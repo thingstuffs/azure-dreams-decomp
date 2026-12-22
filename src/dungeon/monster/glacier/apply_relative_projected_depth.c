@@ -21,8 +21,7 @@ typedef struct {
 #include "modules/dungeon_ovl_7f43f800_p01.h"
 
 /* Apply a relative projected depth with a direction bias and propagate output status flags. */
-void apply_relative_projected_depth(GlacierProjectedDepthBody *entity_arg, ObjectPosition *position, SpriteFrameState *output) {
-    GlacierProjectedDepthBody *entity = entity_arg;
+void apply_relative_projected_depth(GlacierProjectedDepthBody *entity, ObjectPosition *position, SpriteFrameState *sprite) {
     Stack3 coords;
     s32 projection_flags;
     s32 depth_cue;
@@ -30,9 +29,7 @@ void apply_relative_projected_depth(GlacierProjectedDepthBody *entity_arg, Objec
     s16 depth_delta;
     s32 depth_bias;
     ObjectPosition *base_position;
-    SpriteFrameState *result;
 
-    result = output;
     coords.x0 = position->x.w.i;
     coords.x1 = position->y.w.i;
     coords.x2 = position->z.w.i;
@@ -43,12 +40,12 @@ void apply_relative_projected_depth(GlacierProjectedDepthBody *entity_arg, Objec
     coords.x2 = base_position->z.w.i;
     depth_delta = depth_delta - RotTransPers(&coords.x0, screen_xy, &depth_cue, &projection_flags);
     depth_bias = view_direction_depth_biases[VIEW_DIRECTION((s16)entity->facing)] * 2;
-    depth_delta = depth_delta + depth_bias;
-    result->flags = (u16) (result->flags & 0xFF7F);
-    result->depth_bias = depth_delta;
-    advance_sprite_animation_and_textures(result);
-    if (result->flags & SPRITE_ANIM_DONE) {
+    depth_delta += depth_bias;
+    sprite->flags &= ~SPRITE_HIDDEN;
+    sprite->depth_bias = depth_delta;
+    advance_sprite_animation_and_textures(sprite);
+    if (sprite->flags & SPRITE_ANIM_DONE) {
         NODE_HEADER(entity)->flags |= NODE_REMOVE;
-        object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

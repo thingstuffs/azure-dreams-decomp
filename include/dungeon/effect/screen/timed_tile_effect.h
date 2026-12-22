@@ -18,7 +18,7 @@ typedef struct TimedTileEffectBody {
     s16 slot_index;
 } TimedTileEffectBody;
 
-void update_timed_tile_effect(TimedTileEffectBody *object, struct ObjectPosition *unused,
-    struct SpriteFrameState *related_object);
+void update_timed_tile_effect(TimedTileEffectBody *body, struct ObjectPosition *unused_position,
+    struct SpriteFrameState *sprite);
 
 #endif

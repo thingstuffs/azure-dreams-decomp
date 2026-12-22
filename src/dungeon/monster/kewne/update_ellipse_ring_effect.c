@@ -11,7 +11,7 @@
 
 /* Prepares an ellipse render region, follows the linked position, emits particles, and fades out the
  * effect. */
-void update_ellipse_ring_effect(KewneEllipseEffect *actor, ObjectPosition *output, SpriteFrameState *sprite)
+void update_ellipse_ring_effect(KewneEllipseEffect *actor, ObjectPosition *position, SpriteFrameState *sprite)
 {
     EllipseDrawRegion draw_region;
     GpuContext *initial_page;
@@ -108,15 +108,15 @@ void update_ellipse_ring_effect(KewneEllipseEffect *actor, ObjectPosition *outpu
     }
     steps_left = 4;
     if (actor->state != 3) {
-        output->x.w.i = actor->source_position->x.w.i;
-        output->y.w.i = actor->source_position->y.w.i;
-        output->z.w.i = actor->source_position->z.w.i - 0xC;
+        position->x.w.i = actor->source_position->x.w.i;
+        position->y.w.i = actor->source_position->y.w.i;
+        position->z.w.i = actor->source_position->z.w.i - 0xC;
         do {
             spawn_randomized_motion_sprite(NODE_HEADER(actor), (*actor->source_facing >> 9) & 7,
                 0xFF);
             next_steps = steps_left - 1;
             steps_left = next_steps;
-        } while ((next_steps << 16) > 0);
+        } while ((s16)next_steps > 0);
     }
 }
 
@@ -150,8 +150,7 @@ void create_ellipse_ring_effect(ObjectNodeHeader *parent, s16 *source_facing, u8
 
         display = effect->sprite;
         display->source = kewne_ellipse_ring_sprite_source;
-        display->scale_y = 0x1000;
-        display->scale_x = 0x1000;
+        display->scale_x = display->scale_y = 0x1000;
         display->color.word = 0;
         display->depth_bias = 8;
 
@@ -172,22 +171,20 @@ void advance_directional_effect_motion(KewneMotionSprite *state, ObjectPosition 
 {
     s16 height;
     s16 speed;
-    height = sample_terrain_surface_height((u16)position->x.w.i,
-        (u16)position->y.w.i, position->z.w.i + 2);
+    height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i + 2);
     if (position->z.w.i < height) {
         position->x.v -= (dir_step_x[state->direction] * state->speed) << 11;
         position->y.v -= (dir_step_y[state->direction] * state->speed) << 11;
         position->z.v += (0xC0 - state->speed) << 10;
     }
-    speed = state->speed - 8;
-    state->speed = speed;
-    if (speed <= 0) {
+    state->speed -= 8;
+    if ((s16)state->speed <= 0) {
         NODE_MARK_REMOVE(state);
     }
 }
 
 /* Creates a sprite near its parent with randomized position and speed along the supplied direction. */
-void spawn_randomized_motion_sprite(ObjectNodeHeader *parent, s16 direction, s32 value)
+void spawn_randomized_motion_sprite(ObjectNodeHeader *parent, s16 direction, s32 color)
 {
     ObjectNodeHeader *object;
     SpriteFrameState *draw;
@@ -203,7 +200,7 @@ void spawn_randomized_motion_sprite(ObjectNodeHeader *parent, s16 direction, s32
         state = NODE_BODY(object);
         draw->source = kewne_motion_particle_sprite_source;
         draw->scale_x = draw->scale_y = 0x1000;
-        draw->color.word = value;
+        draw->color.word = color;
         draw->depth_bias = 8;
         state->direction = direction;
         state->speed = (rand() & 0xFF) | 0x80;

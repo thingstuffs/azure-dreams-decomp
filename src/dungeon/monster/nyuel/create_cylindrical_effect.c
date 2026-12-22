@@ -11,7 +11,7 @@
 
 
 /* Creates a 16-segment cylindrical effect at the supplied position. */
-void create_cylindrical_effect(ActorRecord *source, ObjectPosition *origin)
+void create_cylindrical_effect(ActorRecord *actor, ObjectPosition *origin)
 {
     s16 segment;
     void (*callback)(NyuelEffectBody *, ObjectPosition *, SpriteFrameState *);
@@ -30,7 +30,6 @@ void create_cylindrical_effect(ActorRecord *source, ObjectPosition *origin)
         s16 radial_offset;
         ObjectNodeHeader *init_entity;
         s32 lifetime;
-        s32 unit_scale;
         u8 color_copy;
         s32 trig_angle;
         s32 trig_value;
@@ -44,14 +43,14 @@ void create_cylindrical_effect(ActorRecord *source, ObjectPosition *origin)
         lifetime = 50;
         init_entity = entity;
         sub->lifetime = lifetime;
-        sub->timer = source->action_timer;
+        sub->timer = actor->action_timer;
         entity->update_callback = callback;
         register_node(init_entity, project_sprite_chain);
 
         prim = entity->sprite;
         prim->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         prim->tpage_abr = base_color;
-        prim->flags |= 0x80;
+        prim->flags |= SPRITE_HIDDEN;
 
         position = entity->position;
         position->x.v = origin->x.v;
@@ -91,9 +90,7 @@ void create_cylindrical_effect(ActorRecord *source, ObjectPosition *origin)
         prim = entity->sprite;
         prim->color.c.r = base_color;
         color_copy = base_color;
-        unit_scale = 4096;
-        prim->scale_y = unit_scale;
-        prim->scale_x = unit_scale;
+        prim->scale_x = prim->scale_y = 4096;
         prim->color.c.g = 128;
         prim->color.c.b = base_color;
         sub->red = prim->color.c.r;

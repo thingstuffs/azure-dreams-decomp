@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 #include "shared/dir_step.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
@@ -16,7 +17,6 @@ struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 #include "shared/actor_status_flags.h"
-extern s16 sample_terrain_surface_height();
 
 
 
@@ -28,7 +28,6 @@ void update_monster_facing_and_ground(ActorRecord *body, ObjectPosition *motion,
     s32 direction;
     s16 direction_copy;
     s16 old_direction;
-    u8 * direction_flag;
     s32 facing_angle;
     ActorActionHandler callback;
     u16 monster_flags;
@@ -39,7 +38,7 @@ void update_monster_facing_and_ground(ActorRecord *body, ObjectPosition *motion,
     if (g_dungeon_status.flags & 0x2000) {
         ActorActionHandler special_callback;
 
-        special_callback = body->unk_8C.handler;
+        special_callback = body->action_callback.handler;
         if (special_callback == pulunpa_action_resume_address ||
             special_callback == pulunpa_variant_action_address) {
             special_callback(body, motion, sprite, body);
@@ -69,15 +68,14 @@ void update_monster_facing_and_ground(ActorRecord *body, ObjectPosition *motion,
             body->sprite_direction = direction;
         }
 
-        direction_flag = dir_sprite_flag + direction_copy;
-        if (*direction_flag != 0) {
+        if (dir_sprite_flag[direction_copy] != 0) {
             sprite->flags |= SPRITE_FLIP_X;
         } else {
             sprite->flags &= ~SPRITE_FLIP_X;
         }
 
         if (!(actor->flags1C & ACTOR_PARALYZED)) {
-            if (!(sprite->flags & 0x40)) {
+            if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
                 advance_sprite_animation_and_textures(sprite);
             }
         } else {
@@ -93,12 +91,12 @@ void update_monster_facing_and_ground(ActorRecord *body, ObjectPosition *motion,
         }
     }
 
-    callback = body->unk_8C.handler;
+    callback = body->action_callback.handler;
     if (callback != 0) {
         callback(body, motion, sprite, actor);
     }
 
-    if (body->unk_A4.bytes[3]) {
+    if (body->action_data.bytes[3]) {
         pulunpa_alternate_action_handlers[body->action_id](body, motion, sprite, actor);
     } else {
         pulunpa_default_action_handlers[body->action_id](body, motion, sprite, actor);
@@ -114,16 +112,15 @@ void update_monster_facing_and_ground(ActorRecord *body, ObjectPosition *motion,
     if (body->action_state_flags & 8) {
         body->fall_ticks = 0;
     } else {
-        motion->velocity_z.v += (body->fall_ticks) * 0x14000;
+        motion->velocity_z.v += body->fall_ticks * 0x14000;
         body->fall_ticks++;
     }
 
     body->height_offset.value += motion->velocity_z.v;
 
     if (!(body->action_state_flags & 4)) {
-        floor_height = sample_terrain_surface_height((u16)motion->x.w.i,
-                              (u16)motion->y.w.i,
-                              (s16)(actor->ground_height - 0x20));
+        floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+                              actor->ground_height - 0x20);
         if (floor_height < 0x200) {
             actor_height = actor->ground_height;
             if (body->height_offset.parts.high + actor_height < floor_height) {
@@ -141,9 +138,8 @@ void update_monster_facing_and_ground(ActorRecord *body, ObjectPosition *motion,
             }
             if (actor->flags1C & ACTOR_REFRESH_GROUND) {
                 actor->flags1C &= ACTOR_REFRESH_GROUND_CLEAR_MASK;
-                floor_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
-                                      (sprite->tile_y << 6) | 0x20,
-                                      (s16)(actor->ground_height - 0x20));
+                floor_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
+                                      actor->ground_height - 0x20);
                 body->height_offset.parts.high += actor->ground_height - floor_height;
                 actor->ground_height = floor_height;
             }
@@ -155,6 +151,6 @@ void update_monster_facing_and_ground(ActorRecord *body, ObjectPosition *motion,
     }
 
     motion->z.w.i = actor->ground_height + body->height_offset.parts.high;
-    sprite->flags |= 0x40;
+    sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 
 }

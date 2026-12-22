@@ -1,5 +1,6 @@
 #ifndef DUNGEON_OVL_18EE800_H
 #define DUNGEON_OVL_18EE800_H
+#include "dungeon/level/terrain_surface_height_api.h"
 #include "dungeon/effect/sprite/directional_entries.h"
 #include "dungeon/effect/spell_effect.h"
 #include "sdk/libc.h"
@@ -97,16 +98,15 @@ typedef struct SlidingGroundSpriteBody {
 } SlidingGroundSpriteBody;
 
 s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_coords);
-void advance_jittered_effect_toward_terrain(PointRecord *object_data, ObjectPosition *source_data);
+void advance_jittered_effect_toward_terrain(PointRecord *object_data, ObjectPosition *position);
 void create_jittered_terrain_seeking_point(ObjectNodeHeader *source, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
-void move_and_grow_timed_sprite(GrowingTimedSpriteBody *state, ObjectPosition *position, SpriteFrameState *object);
-void tick_route_effect_countdown(ChasingStarEffectBody *record);
-void advance_damped_ground_sliding_sprite(SlidingGroundSpriteBody *state, ObjectPosition *position, SpriteFrameState *sprite);
+void move_and_grow_timed_sprite(GrowingTimedSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+void tick_route_effect_countdown(ChasingStarEffectBody *body);
+void advance_damped_ground_sliding_sprite(SlidingGroundSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition *pos, SpriteFrameState *gfx);
-void follow_entity_effect_and_cleanup(ChasingStarSpellBody *state, ObjectPosition *position, SpriteFrameState *graphic);
+void follow_entity_effect_and_cleanup(ChasingStarSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 ObjectNodeHeader *allocate_list_node(s32, ObjectNodeHeader **);
 #include "engine/node/registration.h"
-s16 sample_terrain_surface_height(s32, s32, s16);
 extern const SpriteDirectionSteps sprite_route_direction_offsets;
 extern s16 linked_point_effect_updated[5];
 struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, void *, s16);

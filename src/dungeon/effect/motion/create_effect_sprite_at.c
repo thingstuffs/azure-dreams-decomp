@@ -13,7 +13,7 @@
 
 
 /* Creates a type 0x212 object, initializes its appearance, and copies the supplied components. */
-void *create_effect_sprite_at(ObjectPosition *source) {
+void *create_effect_sprite_at(ObjectPosition *origin) {
     SpriteFrameState *appearance;
     ObjectNodeHeader *object;
     ObjectPosition *components;
@@ -23,17 +23,14 @@ void *create_effect_sprite_at(ObjectPosition *source) {
     if (object != 0) {
         object->update_callback = retire_finished_sprite_effect;
         appearance = object->sprite;
-        appearance->color.c.b = 0x80;
-        appearance->color.c.g = 0x80;
-        appearance->color.c.r = 0x80;
+        appearance->color.c.r = appearance->color.c.g = appearance->color.c.b = 0x80;
         select_record_entry_and_value(appearance, effect_sprite_sources, 0);
-        appearance->scale_y = 0x2000;
-        appearance->scale_x = 0x2000;
+        appearance->scale_x = appearance->scale_y = 0x2000;
         register_node(object, project_sprite_chain);
         components = object->position;
-        components->x.w.i = source->x.w.i;
-        components->y.w.i = source->y.w.i;
-        components->z.w.i = source->z.w.i;
+        components->x.w.i = origin->x.w.i;
+        components->y.w.i = origin->y.w.i;
+        components->z.w.i = origin->z.w.i;
         result = object;
         return result;
     } else {

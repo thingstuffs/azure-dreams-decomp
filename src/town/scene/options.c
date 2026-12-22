@@ -27,7 +27,7 @@ void update_enabled_event_cells(void) {
     TownServiceTable *services;
     int (*set_cell)();
     GameState *entry_flags;
-    register Entry *position;
+    Entry *position;
     void *group_flags;
 
     entry_flags = town_scene_root->town_state;
@@ -73,8 +73,7 @@ void update_enabled_event_cells(void) {
                 if (((GameState *)(group_flags + entry_index))->goods_history[0][0] != 0) {
                     position = get_indexed_vertex_and_trace(group_index, entry_index, variant);
                     if (group_index == 0) {
-                        x_offset = 0;
-                        do {
+                        for (x_offset = 0; x_offset < 2; x_offset++) {
                             y_offset = 0;
 y_cell:
                             cell_value = x_offset + y_offset;
@@ -84,8 +83,7 @@ y_cell:
                                 cell_y, cell_value);
                             y_offset += 1;
                             if (y_offset < 2) goto y_cell;
-                            x_offset += 1;
-                        } while (x_offset < 2);
+                        }
                     }
                     entry_index += 1;
                 } else {

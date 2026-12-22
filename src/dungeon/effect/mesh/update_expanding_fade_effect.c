@@ -15,31 +15,23 @@
 
 /* Expand and fade a spiraling effect while updating its position. */
 void update_expanding_fade_effect(ExpandingFadeEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
-    u16 height_offset;
     u16 age;
-    u16 scale;
     u8 brightness;
 
-    age = effect->age + 1;
-    effect->age = age;
-    if ((s16) age >= 0xA) {
+    effect->age++;
+    if ((s16) effect->age >= 0xA) {
         brightness = sprite->color.c.b - 0x10;
-        sprite->color.c.b = brightness;
-        sprite->color.c.g = brightness;
-        sprite->color.c.r = brightness;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
     }
-    effect->angle = effect->angle + 0x100;
+    effect->angle += 0x100;
     effect->radius++;
-    height_offset = (u16) (effect->height_offset - 8) - (rand() % 9);
-    effect->height_offset = height_offset;
+    effect->height_offset = (u16) (effect->height_offset - 8) - (rand() % 9);
     if ((u16) sprite->scale_x < 0x400U) {
-        scale = sprite->scale_y + 0x40;
-        sprite->scale_y = scale;
-        sprite->scale_x = scale;
+        sprite->scale_x = sprite->scale_y = (sprite->scale_y + 0x40);
     }
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | NODE_REMOVE);
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }
@@ -48,6 +40,6 @@ void update_expanding_fade_effect(ExpandingFadeEffectBody *effect, ObjectPositio
     position->y.v = (s32) (effect_position_source->y.v
         + (((rcos(effect->angle) >> 4) * effect->radius)
            << 8));
-    position->z.w.i = (s16) (effect_position_source->z.w.i
+    position->z.w.i = (effect_position_source->z.w.i
         + effect->height_offset);
 }

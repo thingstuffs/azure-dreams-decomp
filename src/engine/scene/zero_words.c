@@ -24,7 +24,6 @@ ObjectNodeHeader *allocate_flagged_object_node(s32 flags)
     u8 *payload_end;
     void *buffer;
     ObjectNodeHeader **freelist_ptr;
-    ObjectNodeHeader **active_ptr;
     ObjectNodeHeader **active_ptr_early;
 
     freelist_ptr = &free_node_list_head;
@@ -39,8 +38,7 @@ ObjectNodeHeader *allocate_flagged_object_node(s32 flags)
         free_node_list_head = node->next;
         zero_words(node, 0x49);
 
-        active_ptr = active_ptr_early;
-        active_head = *active_ptr;
+        active_head = *active_ptr_early;
         active_node_list_head = node;
         node->next = active_head;
         if (active_head != 0) {

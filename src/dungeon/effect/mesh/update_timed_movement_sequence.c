@@ -10,32 +10,19 @@
 /* Advance the entity timers and dispatch its movement and state updates. */
 void update_timed_movement_sequence(InterpolatedLineBody *entity)
 {
-    PlacedEffectSpellBody *spell;
-    u16 timer;
     s32 state;
-    u16 next_state;
-    u16 next_state_4;
-    u16 next_state_3;
-    u16 next_state_2;
 
-    spell = entity->spell;
-    spell->line_activity++;
-    timer = (u16)entity->elapsed_ticks;
-    state = entity->phase;
-    timer++;
-    entity->elapsed_ticks = timer;
+    entity->spell->line_activity++;
+    state = entity->phase; entity->elapsed_ticks++;
     switch (state) {
     case 0:
         func_800257B8();
         func_800257B8();
-        primary_actor_record->facing = primary_actor_record->facing - 0x200;
+        primary_actor_record->facing -= 0x200;
         if ((s16)entity->elapsed_ticks < 8) {
             break;
         }
-        next_state = entity->phase;
-        entity->elapsed_ticks = 0;
-        next_state++;
-        entity->phase = next_state;
+        entity->elapsed_ticks = 0; entity->phase++;
         break;
 
     case 1:
@@ -47,10 +34,7 @@ void update_timed_movement_sequence(InterpolatedLineBody *entity)
         if ((s16)entity->elapsed_ticks < 12) {
             break;
         }
-        next_state_4 = entity->phase;
-        entity->elapsed_ticks = 0;
-        next_state_4++;
-        entity->phase = next_state_4;
+        entity->elapsed_ticks = 0; entity->phase++;
         break;
 
     case 2:
@@ -59,20 +43,14 @@ void update_timed_movement_sequence(InterpolatedLineBody *entity)
         if ((s16)entity->elapsed_ticks < 4) {
             break;
         }
-        next_state_3 = entity->phase;
-        entity->elapsed_ticks = 0;
-        next_state_3++;
-        entity->phase = next_state_3;
+        entity->elapsed_ticks = 0; entity->phase++;
         break;
 
     case 3:
         if ((s16)entity->elapsed_ticks < 8) {
             break;
         }
-            next_state_2 = entity->phase;
-            entity->elapsed_ticks = 0;
-            next_state_2++;
-            entity->phase = next_state_2;
+            entity->elapsed_ticks = 0; entity->phase++;
         break;
 
     case 4:

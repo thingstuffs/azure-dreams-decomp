@@ -18,13 +18,11 @@ void create_scene_brighten_effect(void)
 
     object = allocate_flagged_object_node(0x12);
     if (object != 0) {
-        (object->update_callback) = brighten_scene_tint;
+        object->update_callback = brighten_scene_tint;
         register_node(object, draw_linked_sprites);
 
         primary_state = object->position;
-        primary_state->z.w.i = 0;
-        primary_state->y.w.i = 0;
-        primary_state->x.w.i = 0;
+        primary_state->x.w.i = primary_state->y.w.i = primary_state->z.w.i = 0;
 
         secondary_state = object->sprite;
         secondary_state->scale_y = 0;

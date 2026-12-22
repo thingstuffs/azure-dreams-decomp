@@ -7,11 +7,6 @@
 #include "town/player/state.h"
 
 
-typedef struct S_8001C7A0_1 {
-    u8 pad_00[0x10];
-    void * unk_10;
-} S_8001C7A0_1;
-
 /* Selects the first record matching all four flag checks, or the default data. */
 void select_record_by_four_flags(void)
 {
@@ -27,13 +22,13 @@ void select_record_by_four_flags(void)
             flag_index = 0;
             check_value = check_values;
 
-            do {
+            while (flag_index < 4) {
                 if ((record->flags[flag_index] != 0) != (get_script_flag_mask(*check_value) != 0)) {
                     break;
                 }
                 flag_index++;
                 check_value++;
-            } while (flag_index < 4);
+            }
 
             if (flag_index == 4) {
                 TownPositionState *owner = town_scene_root->position;
@@ -45,6 +40,6 @@ void select_record_by_four_flags(void)
         } while (home_flag_pattern_records[ri].next != 0);
     }
 
-    ((S_8001C7A0_1 *)town_scene_root->position)->unk_10 = home_flag_pattern_fallback_value;
+    town_scene_root->position->script_var_4 = (s32)home_flag_pattern_fallback_value;
 }
 

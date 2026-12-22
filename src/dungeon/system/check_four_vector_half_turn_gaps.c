@@ -17,12 +17,12 @@ s32 check_four_vector_half_turn_gaps(
     s32 angle_d;
     s32 angle_work;
 
-    if (((u32)y_a << 16) == 0) {
-        if (((u32)x_a << 16) == 0)
+    if ((s16)((u32)y_a) == 0) {
+        if ((s16)((u32)x_a) == 0)
             return 1;
     }
-    if (((u32)y_b << 16) == 0) {
-        if (((u32)x_b << 16) == 0)
+    if ((s16)((u32)y_b) == 0) {
+        if ((s16)((u32)x_b) == 0)
             return 1;
     }
     if (y_c == 0) {

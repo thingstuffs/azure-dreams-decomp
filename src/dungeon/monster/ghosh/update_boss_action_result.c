@@ -9,6 +9,7 @@
 
 #include "dungeon/player/object/action_state.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates an entity's state and flags according to its action result. */
 s32 update_boss_action_result(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s16 force_action) {
@@ -29,16 +30,16 @@ s32 update_boss_action_result(ActorRecord *body, ObjectPosition *position, Sprit
     }
 
     switch (action_result) {
-    case 0:
-        body->action_id = 14;
+    case TURN_CHOICE_WAIT:
+        body->action_id = ACTOR_STATE_NO_OP;
         update_actor_status_and_mp(entity_data);
         return 0;
 
-    case 2:
+    case TURN_CHOICE_MOVE:
         advance_boss_actor_movement_state(body, position, sprite, entity_data);
         return 0;
 
-    case 1:
+    case TURN_CHOICE_ACT:
         entity_data->movement_queue_state &= 0x7F;
         if ((s16)has_pending_dungeon_activity(entity_data) != 0) {
             entity_data->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

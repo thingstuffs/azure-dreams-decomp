@@ -63,13 +63,13 @@ extern s16 get_surface_height_at_record(void *);
 extern void *create_actor_sprite_at_tile(u8, s16, s16, s16); /* Unprototyped: this call retains its local argument widths */
 extern void func_80042640(void *, s32);
 extern s32 generate_random_value(void);
-void spin_and_expire_particle(RandomRotationSpriteEffectBody *state, ObjectPosition *motion, SpriteFrameState *transform);
-void *create_random_rotation_sprite_effect(LaunchedEffectBody *context, ObjectPosition *copy_src, s16 initial_value);
-void update_randomized_grayscale_effect(RandomizedGrayscaleEffectBody *entry, ObjectPosition *unused, SpriteFrameState *target);
-void *create_tilted_launched_sprite(LaunchedEffectBody *owner, ObjectPosition *initial_state);
-void update_counted_sprite_effect(CountedSpriteEffectBody *entry, ObjectPosition *position, SpriteFrameState *target);
-void *create_counted_sprite_effect(LaunchedEffectBody *owner, ObjectPosition *initial_state);
-void animate_sprite_once_counting_owner_ticks(SpriteEffectWithDataBody *object_ref, ObjectPosition *unused, SpriteFrameState *target);
-ObjectNodeHeader *create_sprite_effect_with_data(LaunchedEffectBody *owner, ObjectPosition *initial_data);
-void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, SpriteFrameState *part);
+void spin_and_expire_particle(RandomRotationSpriteEffectBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
+void *create_random_rotation_sprite_effect(LaunchedEffectBody *owner, ObjectPosition *origin, s16 initial_value);
+void update_randomized_grayscale_effect(RandomizedGrayscaleEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void *create_tilted_launched_sprite(LaunchedEffectBody *owner, ObjectPosition *source_motion);
+void update_counted_sprite_effect(CountedSpriteEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+void *create_counted_sprite_effect(LaunchedEffectBody *owner, ObjectPosition *source_motion);
+void animate_sprite_once_counting_owner_ticks(SpriteEffectWithDataBody *object_ref, ObjectPosition *unused_position, SpriteFrameState *sprite);
+ObjectNodeHeader *create_sprite_effect_with_data(LaunchedEffectBody *owner, ObjectPosition *source_motion);
+void advance_launched_effect(LaunchedEffectBody *body, ObjectPosition *motion, SpriteFrameState *part);
 #endif

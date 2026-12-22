@@ -16,23 +16,21 @@
 struct ObjectNodeHeader;
 
 /* Spawn objects at randomized coordinates and mark completion when the countdown expires. */
-void spawn_randomized_timed_objects(TownMapSpawnState *source)
+void spawn_randomized_timed_objects(TownMapSpawnState *spawner)
 {
     s16 fixed_coord = 0;
-    s16 state;
     s32 coord_term;
     s32 random_value;
     s32 spawn_count;
     s32 count_bits;
     s32 random_coord;
     s32 base_coord;
-    u16 next_value;
     GameWork *town;
     void (*update)(TownMapFallingObject *);
     TownMapFallingObject *coords;
     ObjectNodeHeader *object;
 
-    count_bits = source->count;
+    count_bits = spawner->count;
     count_bits <<= 0x10;
     spawn_count = count_bits >> 0x11;
     town = &g_game_work;
@@ -50,8 +48,8 @@ void spawn_randomized_timed_objects(TownMapSpawnState *source)
                 coords->tail_x = random_coord;
                 coords->motion.fixed.x.w.i = random_coord;
                 coord_term = rand()
-                % source->span_y;
-                base_coord = source->base_y;
+                % spawner->span_y;
+                base_coord = spawner->base_y;
                 fixed_coord = -0x180;
                 coords->tail_z = fixed_coord;
                 coords->motion.fixed.z.w.i = fixed_coord;
@@ -63,21 +61,18 @@ void spawn_randomized_timed_objects(TownMapSpawnState *source)
             spawn_count -= 1;
         } while (spawn_count >= 0);
     }
-    state = source->state;
-    switch (state) {
+    switch (spawner->state) {
     case 0:
         if (test_resident_bit(0xA1) == 0) {
             return;
         }
-        next_value = source->state + 1;
-        source->state = next_value;
+        spawner->state++;
         return;
     case 1:
-    next_value = source->count - 1;
-    source->count = next_value;
-    if ((next_value << 0x10) <= 0) {
-        NODE_HEADER(source)->flags |= NODE_REMOVE;
-        object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+    spawner->count--;
+    if ((s16)spawner->count <= 0) {
+        NODE_HEADER(spawner)->flags |= NODE_REMOVE;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 
     return;

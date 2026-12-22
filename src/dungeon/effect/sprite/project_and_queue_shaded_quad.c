@@ -39,9 +39,7 @@ void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *positi
 
     PushMatrix();
 
-    scratch->scale.vz = 0x2000;
-    scratch->scale.vy = 0x2000;
-    scratch->scale.vx = 0x2000;
+    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = 0x2000;
     scratch->angles.vx = render_state->angle_x;
     scratch->angles.vz = render_state->angle_z;
     scratch->angles.vy = render_state->angle_y;
@@ -126,43 +124,43 @@ void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *positi
 }
 
 /* Draws a shaded quad for each linked effect node using that node's position and appearance. */
-s32 draw_linked_shaded_quads(RadialSparkBody *state, ObjectPosition *position, SpriteFrameState *appearance) {
+s32 draw_linked_shaded_quads(RadialSparkBody *quad, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectNodeHeader *node;
     for (;;) {
-        project_and_queue_shaded_quad(state, position, appearance, 0);
-        node = NODE_HEADER(state)->chain_next;
-        state = NODE_BODY(node);
+        project_and_queue_shaded_quad(quad, position, sprite, 0);
+        node = NODE_HEADER(quad)->chain_next;
+        quad = NODE_BODY(node);
         if (node == 0) break;
         position = node->position;
-        appearance = node->sprite;
+        sprite = node->sprite;
     }
     return 0;
 }
 
 /* Fades four saved vertex colors in proportion to the remaining lifetime and removes the effect at zero. */
-void fade_four_colors_to_black(RadialSparkBody *work)
+void fade_four_colors_to_black(RadialSparkBody *body)
 {
     s16 color_index;
 
     shaded_effect_update_flag = 1;
-    work->remaining--;
+    body->remaining--;
 
     for (color_index = 0; color_index < 4; color_index++) {
-        work->colors[color_index].c.r =
-            (work->original[color_index].c.r * work->remaining) / work->duration;
-        work->colors[color_index].c.g =
-            (work->original[color_index].c.g * work->remaining) / work->duration;
-        work->colors[color_index].c.b =
-            (work->original[color_index].c.b * work->remaining) / work->duration;
+        body->colors[color_index].c.r =
+            (body->original[color_index].c.r * body->remaining) / body->duration;
+        body->colors[color_index].c.g =
+            (body->original[color_index].c.g * body->remaining) / body->duration;
+        body->colors[color_index].c.b =
+            (body->original[color_index].c.b * body->remaining) / body->duration;
     }
 
-    if (work->remaining <= 0) {
-        NODE_MARK_REMOVE(work);
+    if (body->remaining <= 0) {
+        NODE_MARK_REMOVE(body);
     }
 }
 
 /* Creates a short-lived shaded effect with random color channels and endpoints around the source radius. */
-void create_randomized_radial_effect(ResolvedItemProjectile *source, ObjectPosition *origin, SpriteFrameState *unused_sprite)
+void create_randomized_radial_effect(ResolvedItemProjectile *projectile, ObjectPosition *origin, SpriteFrameState *unused_sprite)
 {
     s32 elevation;
     s32 planar_radius;
@@ -203,8 +201,8 @@ void create_randomized_radial_effect(ResolvedItemProjectile *source, ObjectPosit
         sprite->tpage_abr = 0x20;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         elevation = rand() & 0xFFF;
-        planar_radius = ((s16)source->burst_scale * rcos(elevation)) >> 12;
-        state->vertices[0][2] = ((s16)source->burst_scale * rsin(elevation)) >> 12;
+        planar_radius = ((s16)projectile->burst_scale * rcos(elevation)) >> 12;
+        state->vertices[0][2] = ((s16)projectile->burst_scale * rsin(elevation)) >> 12;
         azimuth = rand() & 0xFFF;
         state->vertices[0][0] = ((s16)planar_radius * rcos(azimuth)) >> 12;
         state->vertices[0][1] = ((s16)planar_radius * rsin(azimuth)) >> 12;
@@ -226,11 +224,8 @@ void create_randomized_radial_effect(ResolvedItemProjectile *source, ObjectPosit
         position->z.w.i = origin->z.w.i;
 
         sprite = effect->sprite;
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
+        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
     }
 }
 
@@ -238,7 +233,6 @@ void create_randomized_radial_effect(ResolvedItemProjectile *source, ObjectPosit
    ends. */
 void update_effect_values_and_expire(PositionedRenderEffectBody *effect, s32 unused, SpriteFrameState *sprite) {
     s32 ticks_left;
-    s16 next_ticks;
     s16 check_result;
     u16 flags;
     u16 paired_value;
@@ -249,34 +243,31 @@ void update_effect_values_and_expire(PositionedRenderEffectBody *effect, s32 unu
 
     if (ticks_left >= 0x29) {
         paired_value = sprite->scale_y + 0xC8;
-        sprite->scale_y = paired_value;
-        sprite->scale_x = paired_value;
+        sprite->scale_x = sprite->scale_y = paired_value;
     } else {
         if (ticks_left < 0x15) {
             paired_value = sprite->scale_y - 0xBE;
-            sprite->scale_y = paired_value;
-            sprite->scale_x = paired_value;
+            sprite->scale_x = sprite->scale_y = paired_value;
         }
     }
 
     check_result = rand_below_clamped_limit(3);
     flags = sprite->flags;
-    if ((flags & 0x80) || check_result != 0) {
-        sprite->flags = flags & 0xFF7F;
+    if ((flags & SPRITE_HIDDEN) || check_result != 0) {
+        sprite->flags = flags & ~SPRITE_HIDDEN;
     } else {
-        sprite->flags = flags | 0x80;
+        sprite->flags = flags | SPRITE_HIDDEN;
     }
 
-    next_ticks = effect->ticks_left - 1;
-    effect->ticks_left = next_ticks;
-    if (next_ticks <= 0) {
+    effect->ticks_left--;
+    if ((s16)effect->ticks_left <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }
 
 /* Creates an initially zero-scale gray effect at the supplied position with copied sprite data and a
    60-step counter. */
-void create_positioned_render_effect(ResolvedItemProjectile *source, ObjectPosition *position, SpriteFrameState *unused_sprite) {
+void create_positioned_render_effect(ResolvedItemProjectile *projectile, ObjectPosition *position, SpriteFrameState *unused_sprite) {
     SpriteFrameState *render_state;
     ObjectNodeHeader *effect;
     PositionedRenderEffectBody *effect_state;
@@ -287,23 +278,20 @@ void create_positioned_render_effect(ResolvedItemProjectile *source, ObjectPosit
     if (effect != NULL) {
         effect_state->ticks_left = 0x3C;
         effect_state->tick_total = 0x3C;
-        effect_state->target = source->target;
+        effect_state->target = projectile->target;
         effect->update_callback = &D_800249FC;
         register_node(effect, project_sprite_chain);
         render_state = effect->sprite;
         render_state->tpage_abr = 0x40;
         render_state->depth_bias = 0xA;
-        render_state->flags = (u16) (render_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+        render_state->flags = render_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         effect_position = effect->position;
-        effect_position->x.w.i = (u16) position->x.w.i;
-        effect_position->y.w.i = (u16) position->y.w.i;
-        effect_position->z.w.i = (u16) position->z.w.i;
+        effect_position->x.w.i = position->x.w.i;
+        effect_position->y.w.i = position->y.w.i;
+        effect_position->z.w.i = position->z.w.i;
         render_state = effect->sprite;
-        render_state->color.c.b = 0x50;
-        render_state->color.c.g = 0x50;
-        render_state->color.c.r = 0x50;
-        render_state->scale_y = 0;
-        render_state->scale_x = 0;
+        render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = 0x50;
+        render_state->scale_x = render_state->scale_y = 0;
         effect_state->part = positioned_effect_sprite_commands_template;
         render_state->source = &effect_state->part;
     }
@@ -311,7 +299,7 @@ void create_positioned_render_effect(ResolvedItemProjectile *source, ObjectPosit
 
 /* Grows a sprite toward twice normal scale, advances animation every fourth update, and fades it to
    removal. */
-void grow_sprite_to_double_scale_and_fade(FadingSpriteEffectBody *effect_body, s32 unused, SpriteFrameState *effect_data) {
+void grow_sprite_to_double_scale_and_fade(FadingSpriteEffectBody *effect_body, s32 unused, SpriteFrameState *sprite) {
     u16 ticks_left;
     u16 updated_value;
     s32 fade_level;
@@ -319,32 +307,28 @@ void grow_sprite_to_double_scale_and_fade(FadingSpriteEffectBody *effect_body, s
     ticks_left = (u16)effect_body->ticks_left;
     shaded_effect_update_flag = 1;
     if (!(ticks_left & 3)) {
-        advance_sprite_animation_and_textures(effect_data);
+        advance_sprite_animation_and_textures(sprite);
     }
 
-    updated_value = effect_data->scale_x + 0x32;
-    effect_data->scale_x = updated_value;
-    if (updated_value >= 0x2001) {
-        effect_data->scale_x = 0x2000;
+    sprite->scale_x += 0x32;
+    if (sprite->scale_x >= 0x2001) {
+        sprite->scale_x = 0x2000;
     }
 
-    updated_value = effect_data->scale_y + 0x32;
-    effect_data->scale_y = updated_value;
-    if (updated_value >= 0x2001) {
-        effect_data->scale_y = 0x2000;
+    sprite->scale_y += 0x32;
+    if (sprite->scale_y >= 0x2001) {
+        sprite->scale_y = 0x2000;
     }
 
     updated_value = (u16)effect_body->ticks_left - 1;
     fade_level = ((s32)(updated_value << 16) >> 9) / effect_body->tick_total;
     effect_body->ticks_left = updated_value;
-    effect_data->color.c.b = fade_level;
-    effect_data->color.c.g = fade_level;
-    effect_data->color.c.r = fade_level;
+    sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = fade_level;
 
     if (effect_body->ticks_left <= 0) {
         NODE_MARK_REMOVE(effect_body);
     }
-    if (effect_data->flags & SPRITE_OFFSCREEN) {
+    if (sprite->flags & SPRITE_OFFSCREEN) {
         NODE_MARK_REMOVE(effect_body);
     }
 }
@@ -383,13 +367,10 @@ void create_random_offset_effect(ResolvedItemProjectile *projectile, ObjectPosit
         position->z.w.i = origin->z.w.i + ((random_value & 0x1F) - 0x10);
 
         render_style = effect->sprite;
-        render_style->scale_y = 0xC00;
-        render_style->scale_x = 0xC00;
-        render_style->color.c.b = 0x80;
-        render_style->color.c.g = 0x80;
-        render_style->color.c.r = 0x80;
+        render_style->scale_x = render_style->scale_y = 0xC00;
+        render_style->color.c.r = render_style->color.c.g = render_style->color.c.b = 0x80;
         render_style->clut = 0x7DCF;
-        render_style->flags = render_style->flags | SPRITE_OWN_CLUT;
+        render_style->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render_style, effect_sprite_sources, 0);
     }
 }
@@ -425,10 +406,7 @@ void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPositi
     s32 near_target;
     u16 next_color;
     u16 start_frame;
-    u16 frames_left;
-    u16 impact_frame;
     u16 scale;
-    u16 burst_frame;
     u16 color_cycle;
     u16 initial_state;
     u16 clamped_scale;
@@ -438,14 +416,12 @@ void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPositi
     initial_state = effect->phase;
     shaded_effect_update_flag = 1;
     if (initial_state < 3U) {
-        sprite->color.c.b = 0x3C;
-        sprite->color.c.g = 0x3C;
-        sprite->color.c.r = 0x3C;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x3C;
         color_cycle = effect->color_cycle;
         next_color = color_cycle + 1;
         effect->color_cycle = next_color;
         if (!(next_color & 7)) {
-            effect->color_cycle = (u16) (color_cycle + 2);
+            effect->color_cycle = color_cycle + 2;
         }
         if (effect->color_cycle & 1) {
             sprite->color.c.r = 0x80;
@@ -458,21 +434,20 @@ void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPositi
         }
     }
     if (effect->phase == 0) {
-        start_frame = effect->phase_timer;
-        effect->phase_timer = start_frame + 1;
+        start_frame = effect->phase_timer++;
         if ((s16) start_frame >= 6) {
             effect_id = shaded_quad_frame_set[0];
             sprite->frameTable = shaded_quad_frame_set;
             select_sprite_entry(sprite, effect_id, 0);
-            effect->phase_timer = 0U;
+            effect->phase_timer = 0;
             effect->phase++;
-            motion->z.w.i = (u16) (motion->z.w.i - 0x5A);
+            motion->z.w.i -= 0x5A;
         }
     }
     completion_state = effect->phase;
     if (completion_state == 1) {
-        if ((check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i,
-            motion->z.w.i, effect->target) << 0x10) == 0) {
+        if (check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i,
+            motion->z.w.i, effect->target) == 0) {
             if (effect->has_target != 0) {
                 target_position = NODE_HEADER(effect->target)->position;
                 sprite->depth_bias = 8;
@@ -546,21 +521,18 @@ void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPositi
                 velocity_z = motion->velocity_z.v;
                 motion->x.v = (s32) (motion->x.v
                     + motion->velocity_x.v);
-                motion->y.v = (s32) (motion->y.v + velocity_y);
-                motion->z.v = (s32) (motion->z.v + velocity_z);
-                frames_left = effect->phase_timer - 1;
-                effect->phase_timer = frames_left;
-                if ((frames_left << 0x10) == 0) {
-                    effect->phase = 2U;
+                motion->y.v += velocity_y;
+                motion->z.v += velocity_z;
+                effect->phase_timer--;
+                if ((s16)effect->phase_timer == 0) {
+                    effect->phase = 2;
                     effect->impact_delay = 6;
-                    effect->phase_timer = 0U;
-                    motion->velocity_z.v = 0;
-                    motion->velocity_y.v = 0;
-                    motion->velocity_x.v = 0;
+                    effect->phase_timer = 0;
+                    motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
                     effect->burst_scale = 0x1E;
                 }
             } else {
-                effect->phase_timer = 0xAU;
+                effect->phase_timer = 0xA;
                 effect->range--;
                 motion->x.v = (s32) (motion->x.v
                     + effect->velocity_x);
@@ -591,9 +563,8 @@ void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPositi
 update_impact:
     impact_state = effect->phase;
     if (impact_state == 2) {
-        impact_frame = effect->phase_timer + 1;
-        effect->phase_timer = impact_frame;
-        if ((s16) impact_frame == impact_state) {
+        effect->phase_timer++;
+        if ((s16) effect->phase_timer == impact_state) {
             create_positioned_render_effect(effect, motion, sprite);
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         }
@@ -610,7 +581,7 @@ update_impact:
             }
         }
         if (effect->phase_timer >= 0x1E) {
-            effect->burst_scale = (u16) (effect->burst_scale + 3);
+            effect->burst_scale += 3;
             create_randomized_radial_effect(effect, motion, sprite);
             if (effect->phase_timer >= 0x28) {
                 create_randomized_radial_effect(effect, motion, sprite);
@@ -620,17 +591,16 @@ update_impact:
             }
         }
         if (effect->phase_timer >= 0x32) {
-            effect->phase = 3U;
-            effect->phase_timer = 0U;
-            sprite->flags = (u16) (sprite->flags | 0x80);
+            effect->phase = 3;
+            effect->phase_timer = 0;
+            sprite->flags |= SPRITE_HIDDEN;
         }
     }
     if (effect->phase == 3) {
-        burst_frame = effect->phase_timer + 1;
-        effect->phase_timer = burst_frame;
-        if ((s16) burst_frame < 0x12) {
+        effect->phase_timer++;
+        if ((s16) effect->phase_timer < 0x12) {
             burst_index = 0;
-            effect->burst_scale = (u16) (effect->burst_scale - 3);
+            effect->burst_scale -= 3;
             do {
                 create_randomized_radial_effect(effect, motion, sprite);
                 next_burst = burst_index + 1;

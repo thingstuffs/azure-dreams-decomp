@@ -61,13 +61,13 @@ void initialize_gauge_menu_display_rows(MenuSelectionWidgets *widgets, MenuSelec
     fixed_index = 1;
     fixed_offset = 0;
     fixed_entry = &widgets->rows[SELECTION_FIRST_ENTRY];
-    do {
+    while (fixed_index < 6) {
         entry = *fixed_entry;
         fixed_entry++;
         fixed_index++;
         entry->vector->position.rotation_y = fixed_offset;
         fixed_offset += 0xC4;
-    } while (fixed_index < 6);
+    }
 
     widgets->rows[SELECTION_CURSOR]->vector->position.offset_x = -4;
 }

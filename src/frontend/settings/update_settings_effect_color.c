@@ -9,7 +9,6 @@ void update_settings_effect_color(ColorEffect *effect)
     u16 flag_masks[2];
     SettingsScreenBody *owner;
     s32 brighten;
-    s32 next_color;
     u32 state_bits;
     u16 selected_flags;
 
@@ -34,11 +33,9 @@ void update_settings_effect_color(ColorEffect *effect)
         brighten = 1;
     }
     if (brighten != 0) {
-        next_color = effect->color + 0x101010;
-        effect->color = next_color;
-        if (next_color > 0x808080) {
-            next_color = 0x808080;
-            effect->color = next_color;
+        effect->color += 0x101010;
+        if (effect->color > 0x808080) {
+            effect->color = 0x808080;
         }
     } else {
         effect->color -= 0x101010;

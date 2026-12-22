@@ -16,13 +16,13 @@
 
 
 /* Refresh the directional sprite and advance the actor state when sprite flags are set. */
-void finish_frog_status_action(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
+void finish_frog_status_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 tracked_addr;
 
-    if (state->action_phase == 0) {
+    if (body->action_phase == 0) {
         apply_clamped_actor_value_delta(actor);
-        state->action_phase++;
+        body->action_phase++;
     }
 
     if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
@@ -44,11 +44,11 @@ void finish_frog_status_action(ActorRecord *state, ObjectPosition *motion, Sprit
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
             clear_slots_of_type(actor, STATUS_FROG);
-            reset_actor_motion_at_sprite_tile(state, motion, sprite, actor);
+            reset_actor_motion_at_sprite_tile(body, motion, sprite, actor);
             return;
         }
 
-        state->action_timer = 8;
-        state->unk_8C.handler = update_actor_commands_and_facing;
+        body->action_timer = 8;
+        body->action_callback.player_handler = update_actor_commands_and_facing;
     }
 }

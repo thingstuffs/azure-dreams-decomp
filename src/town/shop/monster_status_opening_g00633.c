@@ -8,7 +8,6 @@
 
 /* Updates two display entries for the mode and adjusts their spacing. */
 void layout_monster_status_entries(ItemMenuPart **parts, s32 display_mode) {
-    s32 mode;
     s32 total_width;
     s32 entry_index;
     u8 *lookup;
@@ -23,10 +22,9 @@ void layout_monster_status_entries(ItemMenuPart **parts, s32 display_mode) {
     lookup = monster_status_spacing_counts;
     entry_slot = parts;
     do {
-        mode = display_mode;
         entry = entry_slot[20];
-        entry_id = select_display_spacing_table_entry(mode, *(u8 *)(entry_index + (unsigned long)lookup));
-        if ((entry_index == 0) && (mode == 4)) {
+        entry_id = select_display_spacing_table_entry(display_mode, *(u8 *)(entry_index + (unsigned long)lookup));
+        if ((entry_index == 0) && (display_mode == 4)) {
             entry_id -= 1;
         }
         entry->handler = read_display_spacing_word(entry_id);
@@ -50,15 +48,15 @@ void layout_monster_status_entries(ItemMenuPart **parts, s32 display_mode) {
 }
 
 /* Advance the object's five-step sequence, then reset it and set its next handler. */
-void advance_monster_status_opening(ShopFirstCallbackObject *object) {
+void advance_monster_status_opening(ShopFirstCallbackObject *status) {
     s16 step;
 
-    step = object->opening_step;
+    step = status->opening_step;
     if (step < 5) {
-        layout_monster_status_entries(object->parts, step);
-        object->opening_step = object->opening_step + 1;
+        layout_monster_status_entries(status->parts, step);
+        status->opening_step++;
         return;
     }
-    build_monster_status_display(object);
-    object->first_callback = noop_monster_status_idle;
+    build_monster_status_display(status);
+    status->first_callback = noop_monster_status_idle;
 }

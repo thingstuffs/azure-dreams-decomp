@@ -35,23 +35,17 @@ void build_visible_tile_quads(MeshEffectObjectBody *tiles)
     while (tiles->x != 0) {
         if (tiles->height != 0x8000) {
             x = (s32)tiles->x << 6;
-            scratch->vertices[2].vx = x;
-            scratch->vertices[0].vx = x;
+            scratch->vertices[0].vx = scratch->vertices[2].vx = x;
             x += 0x40;
-            scratch->vertices[3].vx = x;
-            scratch->vertices[1].vx = x;
+            scratch->vertices[1].vx = scratch->vertices[3].vx = x;
 
             y = (s32)tiles->y << 6;
-            scratch->vertices[1].vy = y;
-            scratch->vertices[0].vy = y;
+            scratch->vertices[0].vy = scratch->vertices[1].vy = y;
             y += 0x40;
-            scratch->vertices[3].vy = y;
-            scratch->vertices[2].vy = y;
+            scratch->vertices[2].vy = scratch->vertices[3].vy = y;
 
             z = tiles->height;
-            scratch->vertices[2].vz = z;
-            scratch->vertices[1].vz = z;
-            scratch->vertices[0].vz = z;
+            scratch->vertices[0].vz = scratch->vertices[1].vz = scratch->vertices[2].vz = z;
 
             gte_ldv3(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2]);
             scratch->vertices[3].vz = tiles->height;

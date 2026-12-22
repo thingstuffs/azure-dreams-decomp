@@ -4,15 +4,10 @@
 #include "town/person.h"
 
 
-typedef struct S_800AAE00_0 {
-    u8 pad_00[0x15];
-    s8 unk_15;
-} S_800AAE00_0;
 
-
-/* Set the status flag and initialize the context's data pointer and code. */
-void set_person_status_and_code(TownObjectRecord *context, S_800AAE00_0 *status) {
-    status->unk_15 = 1;
-    context->state_callback = &randomize_person_color;
-    context->timer = 0x15;
+/* Activate the collider and initialize the context's data pointer and code. */
+void set_person_status_and_code(TownObjectRecord *object, SceneCollider *collider) {
+    collider->active = 1;
+    object->state_callback = &randomize_person_color;
+    object->timer = 0x15;
 }

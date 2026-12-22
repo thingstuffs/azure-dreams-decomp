@@ -13,7 +13,7 @@ void build_object_set_and_select_lists_rev_b(TownObjectSet *entries, TownSpawnEn
     s32 bucket_id;
     TownSpawnEntry **pp;
     s32 *first_header;
-    PackedResourceEntry *cd_header_2;
+    PackedResourceEntry *header;
     s32 cdhd_cnt;
     TownSpawnEntry *p;
     s32 entry_index;
@@ -78,13 +78,11 @@ void build_object_set_and_select_lists_rev_b(TownObjectSet *entries, TownSpawnEn
 
             if (bucket_bits != bucket_id) {
                 TownBuildingRecord **bucket_banks;
-                TownBuildingRecord *bucket_base;
 
                 pp++;
                 bucket_id = bucket_bits;
                 bucket_banks = town_scene_root->banks;
-                bucket_base = bucket_banks[(bank_bits & 4) >> 2];
-                bucket_base[bucket_id].position_entry.entry_list = pp;
+                bucket_banks[(bank_bits & 4) >> 2][bucket_id].position_entry.entry_list = pp;
                 *pp = 0;
             }
             object_record = entry->object_record;
@@ -105,17 +103,17 @@ void build_object_set_and_select_lists_rev_b(TownObjectSet *entries, TownSpawnEn
     first_header = D_80016FCC;
 
     if (first_header != 0) {
-        cd_header_2 = rev_b_object_selection_buffer.headers;
+        header = rev_b_object_selection_buffer.headers;
         cdhd_cnt = 1;
     } else {
-        cd_header_2 = rev_b_object_selection_buffer.headers;
+        header = rev_b_object_selection_buffer.headers;
         cdhd_cnt = 1;
     }
     if (first_header != 0) {
         do {
-            cd_header_2++;
+            header++;
             cdhd_cnt++;
-        } while (cd_header_2->descriptor != 0);
+        } while (header->descriptor != 0);
     }
 
     town_scene_root->services->callback_168(

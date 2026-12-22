@@ -6,34 +6,35 @@
 
 #include "dungeon/actor/state.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates the actor state, consumes completed counts, and dispatches its action. */
-void resolve_actor_turn_status(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *state) {
+void resolve_actor_turn_status(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 old_count;
 
     if (!(g_dungeon_status.flags & 0x2000)) {
-        if (state->flags1C & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(actor, position, sprite, state);
+        if (actor->flags1C & ACTOR_PUSH_PENDING) {
+            begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
-        if (actor->action_id != 0xE) {
-            actor->action_id = 0xE;
+        if (body->action_id != ACTOR_STATE_NO_OP) {
+            body->action_id = ACTOR_STATE_NO_OP;
         }
     }
-    if (state->pending_turn_updates > 0) {
-        old_count = (s8)((u8)state->pending_turn_updates + 0);
-        state->target = 0;
-        update_actor_status_and_mp(state);
-        if ((old_count != 0) && (state->pending_turn_updates == 0)) {
-            state->hp -= 1;
+    if (actor->pending_turn_updates > 0) {
+        old_count = (s8)((u8)actor->pending_turn_updates + 0);
+        actor->target = 0;
+        update_actor_status_and_mp(actor);
+        if ((old_count != 0) && (actor->pending_turn_updates == 0)) {
+            actor->hp -= 1;
         }
-        if (state->hp == 0) {
-            g_dungeon_status.pending_display_owner = NODE_HEADER(state);
-            begin_actor_display_action(actor, position, sprite, 0);
+        if (actor->hp == 0) {
+            g_dungeon_status.pending_display_owner = NODE_HEADER(actor);
+            begin_actor_display_action(body, position, sprite, 0);
             return;
         }
     }
-    if (state->hp_delta != 0) {
-        begin_ready_actor_directional_action(actor, position, sprite, 0);
+    if (actor->hp_delta != 0) {
+        begin_ready_actor_directional_action(body, position, sprite, 0);
     }
 }

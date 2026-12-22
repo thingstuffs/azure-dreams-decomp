@@ -69,19 +69,18 @@ ObjectNodeHeader *create_town_effect_object(ObjectNodeHeader *parent, IntVector3
         object_position->y.v = position->y;
         object_position->z.v = position->z;
     }
-    render->scale_y = 0x1000;
-    render->scale_x = 0x1000;
+    render->scale_x = render->scale_y = 0x1000;
     render->color.word = 0x808080;
     return object;
 }
 
 /* Invoke the object's callback. */
-void run_object_secondary_callback(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *context) {
-    object->state_callback(object, motion, context);
+void run_object_secondary_callback(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
+    object->state_callback(object, motion, sprite);
 }
 
 /* Clear state, initialize the context resource, and set a 30-tick countdown and handler. */
-void initialize_timed_fade_object(TownObjectRecord *object, ObjectPosition *unused, SpriteFrameState *sprite) {
+void initialize_timed_fade_object(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     sprite->frame_entry = 0;
     sprite->frame_index = 0;
     sprite->frame_ticks = 0;
@@ -91,13 +90,12 @@ void initialize_timed_fade_object(TownObjectRecord *object, ObjectPosition *unus
 }
 
 /* Updates a timed object, expiring it or stopping its motion at the height limit. */
-void update_timed_object_to_height_limit(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *appearance) {
+void update_timed_object_to_height_limit(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 height_limit;
     u16 timer;
 
-    timer = object->timer - 1;
-    object->timer = timer;
-    if ((s16)(timer) < 0) {
+    object->timer--;
+    if ((s16)((s16)object->timer) < 0) {
         unlink_node_if_registered(object);
         NODE_MARK_REMOVE(object);
         return;
@@ -111,27 +109,23 @@ void update_timed_object_to_height_limit(TownObjectRecord *object, ObjectPositio
         motion->velocity_x.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_z.v = 0;
-        appearance->color.c.b = 0x40;
-        appearance->color.c.g = 0x40;
-        appearance->color.c.r = 0x40;
-        appearance->tpage_abr = 0x20;
-        appearance->flags |= 0x1C;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x40;
+        sprite->tpage_abr = 0x20;
+        sprite->flags |= 0x1C;
         object->state_callback = D_8009C5D8;
     }
 }
 
 /* Dims the primitive by six per tick, then unlinks and marks the object for removal at zero brightness. */
-void fade_object_primitive(TownObjectRecord *object, ObjectPosition *unusedContext, SpriteFrameState *primitive)
+void fade_object_primitive(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     s32 brightness;
 
-    brightness = primitive->color.c.b - 6;
+    brightness = sprite->color.c.b - 6;
     if (brightness < 0) {
         brightness = 0;
     }
-    primitive->color.c.b = brightness;
-    primitive->color.c.g = brightness;
-    primitive->color.c.r = brightness;
+    sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
     if (brightness != 0) {
         return;
     }
@@ -148,17 +142,15 @@ void spawn_randomized_effect_parts(TownObjectRecord *source_data, IntVector3 *or
     ObjectPosition *velocity;
     TownObjectRecord *part_data;
     ObjectNodeHeader *part_object;
-    ObjectNodeHeader *source_node;
     s32 random_z;
     ObjectPosition *motion;
 
     memcpy(part_indices, randomized_effect_part_source_indices, 6);
     part_index = 0;
-    velocity_bias = 0xFFFC0000;
+    velocity_bias = -0x40000;
     part_params = randomized_effect_part_callbacks;
-    do {
-        source_node = NODE_HEADER(source_data);
-        part_object = create_town_effect_object(source_node, origin, part_params->update_callback,
+    while (part_index < 6) {
+        part_object = create_town_effect_object(NODE_HEADER(source_data), origin, part_params->update_callback,
             part_params->state_callback);
         if (part_object == NULL) {
             break;
@@ -173,12 +165,12 @@ void spawn_randomized_effect_parts(TownObjectRecord *source_data, IntVector3 *or
         random_z = rand();
         motion = velocity;
         part_params += 1;
-        motion->velocity_z.v = (0xFFF00000 - (random_z * 0x10));
+        motion->velocity_z.v = -0x100000 - (random_z * 0x10);
         motion->x.v =
             (s32)(motion->x.v + (motion->velocity_x.v * 8));
         motion->y.v =
             (s32)(motion->y.v + (motion->velocity_y.v * 8));
         run_object_secondary_callback(part_data, motion, part_object->sprite);
         part_index += 1;
-    } while (part_index < 6);
+    }
 }

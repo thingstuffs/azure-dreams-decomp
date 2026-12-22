@@ -39,7 +39,7 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
     u16 part_flags;
     u16 fade_frame;
     u8 *direction_frames;
-    s32 sample_height;
+    s16 sample_height;
     s16 base_height;
     s32 view_direction;
     s32 state_flags;
@@ -47,7 +47,7 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
     if (g_dungeon_status.flags & 0x2000) {
         ActorActionHandler early_callback;
 
-        early_callback = body->unk_8C.handler;
+        early_callback = body->action_callback.handler;
         if (early_callback == stealth_behavior_entry) {
             early_callback(body, motion, sprite, body);
         } else {
@@ -65,7 +65,7 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
         return;
     }
 
-    callback = body->unk_8C.handler;
+    callback = body->action_callback.handler;
     if (callback != 0) {
         callback(body, motion, sprite, body);
     }
@@ -75,24 +75,23 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
         try_move_actor_to_valid_position(body, motion, sprite, body);
     }
 
-    if ((dungeon_floor_flags & 4) && (body->unk_A4.halves.low < 0)) {
-        if (body->unk_A4.halves.high != 0) {
-            body->unk_A4.halves.low = 0;
-            body->unk_A4.halves.high = 0;
+    if ((dungeon_floor_flags & 4) && (body->action_data.halves.low < 0)) {
+        if (body->action_data.halves.high != 0) {
+            body->action_data.halves.low = 0;
+            body->action_data.halves.high = 0;
             sprite->color.word = 0;
             register_node(NODE_HEADER(body), project_sprite_chain);
         }
     }
 
-    if (body->unk_A4.halves.low >= 0) {
+    if (body->action_data.halves.low >= 0) {
         sprite->color.word += 0x101010;
-        fade_frame = body->unk_A4.halves.low;
-        body->unk_A4.halves.low = fade_frame + 1;
+        fade_frame = body->action_data.halves.low++;
         if ((s16)fade_frame >= 9) {
             sprite->color.word = 0x808080;
             sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
             sprite->clut += 0x80;
-            body->unk_A4.halves.low = -1;
+            body->action_data.halves.low = -1;
         }
     }
 
@@ -116,7 +115,7 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
         }
 
         if (!(state_alias->flags1C & ACTOR_PARALYZED)) {
-            if (!(sprite->flags & 0x40)) {
+            if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
                 advance_sprite_animation_and_textures(sprite);
             }
         } else {
@@ -137,20 +136,20 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
     if (body->action_state_flags & 8) {
         body->fall_ticks = 0;
     } else {
-        motion->velocity_z.v += (body->fall_ticks) * 0x14000;
+        motion->velocity_z.v += body->fall_ticks * 0x14000;
         body->fall_ticks++;
     }
 
     body->height_offset.value += motion->velocity_z.v;
     if (!(body->action_state_flags & 4)) {
-        sample_height = sample_terrain_surface_height((u16)motion->x.w.i, (u16)motion->y.w.i,
+        sample_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                                       state_alias->ground_height - 0x20);
-        if ((s16)sample_height < 0x200) {
+        if (sample_height < 0x200) {
             base_height = state_alias->ground_height;
-            if ((body->height_offset.parts.high + base_height) < (s16)sample_height) {
+            if ((body->height_offset.parts.high + base_height) < sample_height) {
                 state_alias->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
             } else {
-                if ((s16)sample_height >= base_height) {
+                if (sample_height >= base_height) {
                     body->height_offset.value = 0;
                     motion->velocity_z.v = 0;
                     state_alias->flags1C |= ACTOR_GROUNDED;
@@ -159,27 +158,26 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
                     motion->velocity_z.v = 0;
                     state_alias->flags1C |= ACTOR_GROUNDED;
                     body->fall_ticks = 0;
-                    body->height_offset.parts.high = (s16)sample_height - state_alias->ground_height;
+                    body->height_offset.parts.high = sample_height - state_alias->ground_height;
                 }
             }
             state_flags = state_alias->flags1C;
             if (state_flags & ACTOR_REFRESH_GROUND) {
                 state_alias->flags1C = state_flags & ACTOR_REFRESH_GROUND_CLEAR_MASK;
-                sample_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
-                                             (sprite->tile_y << 6) | 0x20,
+                sample_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
+                    tile_center(sprite->tile_y),
                                              state_alias->ground_height - 0x20);
                 body->height_offset.parts.high += state_alias->ground_height - sample_height;
                 state_alias->ground_height = sample_height;
             }
             motion->z.w.i = state_alias->ground_height + body->height_offset.parts.high;
-            sprite->flags |= 0x40;
+            sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
             return;
         }
     }
     state_alias->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
 
     motion->z.w.i = state_alias->ground_height + body->height_offset.parts.high;
-    sprite->flags |= 0x40;
+    sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 
-    return;
 }

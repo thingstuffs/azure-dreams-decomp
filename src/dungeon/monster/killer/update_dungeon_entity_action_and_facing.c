@@ -27,6 +27,7 @@
 /* Updates the entity action, facing direction, and animation from dungeon state. */
 #include "dungeon.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
@@ -36,7 +37,7 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
     u32 dungeon_flags = g_dungeon_status.flags;
 
     if (dungeon_flags & 0x1000) {
-        body->action_id = 0xE;
+        body->action_id = ACTOR_STATE_NO_OP;
         advance_grineut_stored_path(body, position, sprite, actor);
         return;
     }
@@ -52,11 +53,11 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
         return;
     }
 
-    if ((actor->flags1C) & ACTOR_ASLEEP) {
+    if (actor->flags1C & ACTOR_ASLEEP) {
         if (sprite->frameTable == bank_actor_action_frames) {
-            body->action_id = 0xD;
-            body->action_phase = 1;
-            body->unk_8C.handler = 0;
+            body->action_id = ACTOR_STATE_ASLEEP;
+            body->action_phase = ACTOR_REST_WAIT;
+            body->action_callback.handler = 0;
             actor->flags1C &= ~0x40000;
             return;
         }
@@ -66,13 +67,12 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
     }
 
     if (!(g_dungeon_status.flags & 0x2000)) {
-        if ((actor->flags1C) & ACTOR_PUSH_PENDING) {
+        if (actor->flags1C & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
 
-        if (body->action_id != 0xE) {
-            u8 next_state = 0xE;
+        if (body->action_id != ACTOR_STATE_NO_OP) {
 
             anim_table = killer_slot_f_default_frames;
             if (sprite->frameTable != anim_table) {
@@ -81,7 +81,7 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
                     anim_table[VIEW_DIRECTION(actor->facing)],
                     0);
             }
-            body->action_id = next_state;
+            body->action_id = ACTOR_STATE_NO_OP;
         }
 
         body->action_state_flags &= 0xFFF3;
@@ -91,7 +91,7 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
             }
         }
 
-        if ((actor->flags1C) & ACTOR_LIFTED) {
+        if (actor->flags1C & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(body, position, sprite, actor);
             func_8016DA84(body, position, sprite, actor);
             return;
@@ -106,7 +106,7 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
     sprite->room_index = tile_record;
 
     if (actor->pending_turn_updates > 0) {
-        if ((actor->flags1C) & ACTOR_PARALYZED) {
+        if (actor->flags1C & ACTOR_PARALYZED) {
             update_actor_status_and_mp(actor);
             return;
         }
@@ -124,7 +124,7 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
             if ((s16)relink_hikewne_path(body, position, sprite, 0) == 0) {
                     return;
             }
-            actor->action_flags |= 0x4000;
+            actor->action_flags |= ACTOR_ACTION_AUTOMATIC;
             if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
                 choose_block_move_slot_a(body, position, sprite, actor);
                 return;
@@ -132,12 +132,12 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
         }
 
         switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
-        case 9:
+        case TURN_ACTION_SPECIAL:
             body->action_state_flags |= 0x8000;
         /* fall through */
-        case 8:
-            if ((actor->flags1C) & ACTOR_PLAYER_SIDE) {
-                if ((actor->action_flags & ACTOR_ACTION_CODE_MASK) == 8) {
+        case TURN_ACTION_ATTACK:
+            if (actor->flags1C & ACTOR_PLAYER_SIDE) {
+                if ((actor->action_flags & ACTOR_ACTION_CODE_MASK) == TURN_ACTION_ATTACK) {
                     body->action_state_flags &= 0x7FFF;
                 }
             }
@@ -146,9 +146,9 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
                     return;
             }
             return;
-        case 5:
-        case 6:
-        case 7:
+        case TURN_ACTION_COMBINED_1:
+        case TURN_ACTION_COMBINED_2:
+        case TURN_ACTION_COMBINED_3:
             {
                 ActorRecord *global_actor;
                 s32 direction;
@@ -159,29 +159,29 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
                     &direction_aux);
                 global_actor = primary_actor_record;
                 actor->facing = direction;
-                if (global_actor->action_id == 0x11) {
+                if (global_actor->action_id == ACTOR_STATE_ATTACK) {
                     begin_actor_spell_action(body, position, sprite, killer_slot_f_spell_direction_frames, update_dungeon_entity_action_and_facing);
                     return;
                 }
             }
         /* fall through */
-        case 12:
+        case TURN_ACTION_WAIT:
             update_actor_status_and_mp(actor);
             return;
-        case 1:
-        case 2:
-        case 3:
+        case TURN_ACTION_ABILITY_1:
+        case TURN_ACTION_ABILITY_2:
+        case TURN_ACTION_ABILITY_3:
             begin_actor_spell_action(body, position, sprite, killer_slot_f_spell_direction_frames, update_dungeon_entity_action_and_facing);
             return;
         default:
             choose_block_move_slot_a(body, position, sprite, actor);
             return;
         }
-    } else if (!((actor->flags1C) & ACTOR_PLAYER_SIDE)) {
+    } else if (!(actor->flags1C & ACTOR_PLAYER_SIDE)) {
         s32 record_index = (s8)tile_record;
 
         if ((record_index < 0) || !(dungeon_rooms[record_index].flags & 2)) {
-            if (!((actor->flags1C) & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
+            if (!(actor->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
                 if ((s16)test_neighbor_position_relation(sprite->tile_x,
                         sprite->tile_y, reference_tile_object.tile_x,
@@ -198,7 +198,7 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
     if (g_dungeon_status.flags & 0x2000) {
         return;
     }
-    if (sprite->flags & 0x40) {
+    if (sprite->flags & SPRITE_UPDATED_THIS_FRAME) {
         return;
     }
     anim_table = killer_slot_f_default_frames;

@@ -16,10 +16,8 @@ void apply_building_pending_updates(void) {
             GAME_STATE->building_slots[entry_index][1] = 0;
         }
     }
-    byte_index = 0;
-    do {
+    for (byte_index = 0; byte_index < 2; byte_index++) {
         source_value = GAME_STATE->building_palette[1][byte_index];
         GAME_STATE->building_palette[0][byte_index] = source_value;
-        byte_index += 1;
-    } while (byte_index < 2);
+    }
 }

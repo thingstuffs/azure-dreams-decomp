@@ -9,14 +9,13 @@
 #include "shared/pad_state.h"
 
 /* Sets the object action to 0x33, conditionally sets a global flag, and dispatches the target. */
-void begin_action_33_and_dispatch(ActorRecord *object_arg, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *target) {
-    ActorRecord *object = object_arg;
+void begin_action_33_and_dispatch(ActorRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *target) {
     s32 action = 0x33;
     void *saved_target;
 
     object->action_id = action;
     object->action_phase = 0;
-    object->unk_8C.handler = 0;
+    object->action_callback.handler = 0;
     saved_target = target;
 
     if ((GAME_STATE->log.head.flags & 2) || ((g_game_work.buttons & PAD_CIRCLE) && check_action_available_without_nearby_actor())) {

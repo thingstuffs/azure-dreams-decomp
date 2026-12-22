@@ -6,10 +6,10 @@
 #include "town/devkit/old_minigame_imports.h"
 
 /* Advance position by velocity, update the object, and propagate its status flags. */
-void advance_object_by_velocity(void *body, ObjectPosition *movement, SpriteFrameState *sprite) {
-    movement->x.v += movement->velocity_x.v;
-    movement->y.v += movement->velocity_y.v;
-    movement->z.v += movement->velocity_z.v;
+void advance_object_by_velocity(void *body, ObjectPosition *motion, SpriteFrameState *sprite) {
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
     func_8003EA54(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
         u16 *flags = &NODE_HEADER(body)->flags;

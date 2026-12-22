@@ -27,6 +27,7 @@ typedef struct CreatureState CreatureState;
 typedef void (*Callback)(void);
 
 #include "sdk/libgpu_types.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Creates a monster actor and initializes its state, placement, and palette. */
 /* Creates Mandara with frames at mandara_slot_a_direction_frames, copies its palette row and four strips, and attempts tile
@@ -35,11 +36,10 @@ void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 heading)
 {
     s32 kind;
     ActorRecord *actor_state;
-    ActorRecord *body;
+    ActorRecord *actor;
     ObjectNodeHeader *created;
     ObjectPosition *position;
     SpriteFrameState *monster;
-    ActorRecord *actor;
     RECT palette_strip;
     s32 appearance_id;
     s32 palette_y;
@@ -51,8 +51,8 @@ void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 heading)
     actor_state = 0;
     created = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (created != 0) {
-        body = NODE_BODY(created);
-        actor_state = body;
+        actor = NODE_BODY(created);
+        actor_state = actor;
         created->update_callback = D_8014CB40;
         actor_state->species = MONSTER_MANDARA;
         register_node(created, project_sprite_chain);
@@ -62,7 +62,6 @@ void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 heading)
         monster = created->sprite;
         kind = spawn_flags & 3;
         monster->tile_y = tile_y;
-        actor = body;
         monster->frameTable = mandara_slot_a_direction_frames;
         monster->tile_x = tile_x;
 
@@ -72,7 +71,7 @@ void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 heading)
         } else if (kind >= 2) {
             actor_state->flags14 |= ACTOR_CLASS_ENABLED;
             actor_state->flags1C |= ACTOR_PLAYER_SIDE;
-        } else if (((spawn_flags & -4) << 16) == 0) {
+        } else if ((s16)(spawn_flags & -4) == 0) {
             if ((actor_state->flags14 & ACTOR_RESIST_SLEEP) == 0) {
                 if ((generate_random_value() & 1) != 0) {
                     actor_state->flags1C |= ACTOR_ASLEEP;
@@ -86,9 +85,9 @@ void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 heading)
 
         entry_index = 0;
         appearance_id = monster->clut;
-        actor->action_id = 0xFF;
+        actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->unk_8C.handler = &update_creature_action_and_animation;
+        actor->action_callback.handler = &update_creature_action_and_animation;
         actor->tail.scratch.mandara.palette = appearance_id;
 
         entry = monster->source;

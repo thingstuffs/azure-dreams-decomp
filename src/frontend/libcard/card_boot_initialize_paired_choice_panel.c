@@ -7,8 +7,8 @@
 
 
 /* Store the initial value, link embedded data, and update the record. */
-void card_boot_initialize_paired_choice_panel(CardChoiceOwner *record, struct ObjectNodeHeader *owner) {
-    record->owner = owner;
-    init_card_choice_templates(&record->display, &record->display_block, &record->display_vector);
-    card_boot_initialize_paired_choice_layout(record);
+void card_boot_initialize_paired_choice_panel(CardChoiceOwner *choice, struct ObjectNodeHeader *owner) {
+    choice->owner = owner;
+    init_card_choice_templates(&choice->display, &choice->display_block, &choice->display_vector);
+    card_boot_initialize_paired_choice_layout(choice);
 }

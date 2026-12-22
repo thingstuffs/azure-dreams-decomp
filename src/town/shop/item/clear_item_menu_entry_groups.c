@@ -12,18 +12,18 @@ void clear_item_menu_entry_groups(ItemMenuPart **parts) {
 
     first_index = 0x10;
     first_slot = &parts[16];
-    do {
+    while (first_index < 0x1A) {
         first_index += 1;
         flag_optional_object_for_removal((*first_slot)->handler);
         (*first_slot)->handler = 0;
         first_slot += 1;
-    } while (first_index < 0x1A);
+    }
     second_index = 0x1A;
     second_slot = &parts[26];
-    do {
+    while (second_index < 0x24) {
         second_index += 1;
         flag_optional_object_for_removal((*second_slot)->handler);
         (*second_slot)->handler = 0;
         second_slot += 1;
-    } while (second_index < 0x24);
+    }
 }

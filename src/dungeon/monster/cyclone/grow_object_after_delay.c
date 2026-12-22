@@ -8,21 +8,21 @@
 #include "dungeon/monster/cyclone_frames.h"
 
 /* Updates object direction and grows it to full scale after an eight-tick delay. */
-void grow_object_after_delay(DirectionalRenderObjectBody *animation, ObjectPosition *unused_position, SpriteFrameState *object) {
+void grow_object_after_delay(DirectionalRenderObjectBody *animation, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s32 direction_index;
     s16 phase;
     u16 phase_u;
     u16 scale;
 
-    animation->ticks = animation->ticks + 1;
-    advance_sprite_animation_and_textures(object);
-    if (object->flags & SPRITE_ANIM_DONE) {
+    animation->ticks++;
+    advance_sprite_animation_and_textures(sprite);
+    if (sprite->flags & SPRITE_ANIM_DONE) {
         direction_index = g_game_work.view.camera_rotation.parts.viewAngle;
         direction_index += animation->facing_angle;
         direction_index += 0x100;
         direction_index >>= 9;
         direction_index &= 7;
-        select_sprite_entry(object, cyclone_move_direction_frames[direction_index], 0);
+        select_sprite_entry(sprite, cyclone_move_direction_frames[direction_index], 0);
     }
 
     phase = animation->phase;
@@ -40,12 +40,10 @@ void grow_object_after_delay(DirectionalRenderObjectBody *animation, ObjectPosit
         animation->phase = phase_u + 1;
         return;
     }
-    scale = object->scale_y + 0x100;
-    object->scale_y = scale;
-    object->scale_x = scale;
-    if ((u16)scale >= 0x1000U || object->scale_y >= 0x1000U) {
-        object->scale_y = 0x1000;
-        object->scale_x = 0x1000;
-        animation->phase = animation->phase + 1;
+    scale = sprite->scale_y + 0x100;
+    sprite->scale_x = sprite->scale_y = scale;
+    if ((u16)scale >= 0x1000U || sprite->scale_y >= 0x1000U) {
+        sprite->scale_x = sprite->scale_y = 0x1000;
+        animation->phase++;
     }
 }

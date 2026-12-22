@@ -4,18 +4,17 @@
 #include "town/person/state.h"
 
 /* Update the state from its value and countdown, advancing unk72 until timeout. */
-void advance_person_state_value(TownObjectRecord *state) {
+void advance_person_state_value(TownObjectRecord *object) {
     u16 timer;
 
-    if (state->unk_90 < 100) {
-        state->state_callback = move_person_toward_sample;
+    if (object->unk_90 < 100) {
+        object->state_callback = move_person_toward_sample;
     }
-    timer = state->timer - 1;
-    state->timer = timer;
-    if ((s16) timer < 0) {
-        state->state_callback = update_person_countdown_state;
-        state->timer = 20;
+    object->timer--;
+    if ((s16) object->timer < 0) {
+        object->state_callback = update_person_countdown_state;
+        object->timer = 20;
         return;
     }
-    state->heading += 0x200;
+    object->heading += 0x200;
 }

@@ -5,13 +5,13 @@
 
 
 /* Install midpoint tracking and initialize its targets and position. */
-void initialize_midpoint_tracking(TownCameraState *state) {
-    state->track_target = track_camera_midpoint;
-    state->target = &town_position_reference_state;
-    state->previous_target = &town_position_reference_state;
-    state->other = &town_position_reference_state;
-    state->position.x = town_position_reference_state.x.v;
-    state->position.y = state->other->y.v;
-    state->position.z = state->other->z.v;
-    set_view_triplet_source(&state->position);
+void initialize_midpoint_tracking(TownCameraState *camera) {
+    camera->track_target = track_camera_midpoint;
+    camera->target = &town_position_reference_state;
+    camera->previous_target = &town_position_reference_state;
+    camera->other = &town_position_reference_state;
+    camera->position.x = town_position_reference_state.x.v;
+    camera->position.y = camera->other->y.v;
+    camera->position.z = camera->other->z.v;
+    set_view_triplet_source(&camera->position);
 }

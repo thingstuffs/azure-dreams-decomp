@@ -8,9 +8,8 @@
 void card_boot_wait_before_loading_slot(CardSlotMenuState *record_data) {
     s32 countdown;
 
-    countdown = record_data->countdown - 1;
-    record_data->countdown = countdown;
-    if (countdown < 0) {
+    record_data->countdown--;
+    if (record_data->countdown < 0) {
         (NODE_HEADER(record_data))->update_callback = &card_boot_load_selected_slot;
     }
 }

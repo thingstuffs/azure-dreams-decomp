@@ -4,12 +4,12 @@
 #include "engine/audio/spu.h"
 
 /* Populates the global descriptor from a table entry and source fields, then processes it. */
-void sound_apply_indexed_voice_envelope(s32 table_index, SoundVoiceRecord *source) {
+void sound_apply_indexed_voice_envelope(s32 table_index, SoundVoiceRecord *voice) {
     SpuVoiceAttr_ *descriptor = &audio_voice_request;
     descriptor->mask = 0x60100;
     audio_voice_request.voice = audio_voice_masks[table_index];
-    descriptor->adsr1 = source->adsr1;
-    descriptor->adsr2 = source->adsr2;
-    descriptor->a_mode = source->attack_mode;
+    descriptor->adsr1 = voice->adsr1;
+    descriptor->adsr2 = voice->adsr2;
+    descriptor->a_mode = voice->attack_mode;
     apply_spu_voice_attributes(descriptor);
 }

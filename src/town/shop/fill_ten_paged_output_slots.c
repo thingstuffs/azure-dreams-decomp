@@ -8,7 +8,6 @@ void fill_ten_paged_output_slots(ItemMenuPart **part_table, StoragePage *page_in
     s32 page;
     s32 record_index;
     ItemMenuPart **output_ptr;
-    ItemMenuPart **outputs;
     DungeonItemEntry *record;
 
     slot = 0;
@@ -22,8 +21,7 @@ void fill_ten_paged_output_slots(ItemMenuPart **part_table, StoragePage *page_in
         (*output_ptr)->handler = lookup_item_category_mapped_value(record->kind, record->subtype);
         output_ptr++;
     }
-    outputs = part_table;
     for (; slot < 10; slot++) {
-        outputs[slot]->handler = 0;
+        part_table[slot]->handler = 0;
     }
 }

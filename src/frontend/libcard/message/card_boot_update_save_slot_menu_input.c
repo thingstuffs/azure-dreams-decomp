@@ -28,7 +28,7 @@ void card_boot_update_save_slot_menu_input(CardSaveMenuBody *menu)
     held_buttons = g_game_work.buttons;
     status = 0;
     if (held_buttons != 0) {
-        pressed_buttons = (g_game_work.pressed_buttons);
+        pressed_buttons = g_game_work.pressed_buttons;
         if (pressed_buttons & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             release_card_record_handles(NODE_HEADER(menu));
@@ -42,7 +42,7 @@ void card_boot_update_save_slot_menu_input(CardSaveMenuBody *menu)
             if (held_buttons & (PAD_UP | PAD_DOWN)) {
                 if (pressed_buttons & (PAD_UP | PAD_DOWN)) {
                     menu->repeat_ticks = 0;
-                    pressed_buttons = (g_game_work.pressed_buttons);
+                    pressed_buttons = g_game_work.pressed_buttons;
                     if (pressed_buttons & PAD_UP) {
                         status = -1;
                     } else if (pressed_buttons & PAD_DOWN) {

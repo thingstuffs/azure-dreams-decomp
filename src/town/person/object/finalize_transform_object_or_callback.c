@@ -10,7 +10,6 @@ typedef void (*Callback)(TownObjectRecord *, ObjectPosition *, struct SpriteFram
 
 /* Clears and flags the object when the check succeeds, or invokes its callback. */
 void finalize_transform_object_or_callback(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
-    Callback callback;
     TownSpawnEntry *spawn_entry;
 
     if (classify_object_against_bounds(object, position) != 0) {
@@ -22,7 +21,6 @@ void finalize_transform_object_or_callback(TownObjectRecord *object, ObjectPosit
         unlink_node_if_registered(object);
         NODE_MARK_REMOVE(object);
     } else {
-        callback = object->state_callback;
-        callback(object, position, sprite);
+        object->state_callback(object, position, sprite);
     }
 }

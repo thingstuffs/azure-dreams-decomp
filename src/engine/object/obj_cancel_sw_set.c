@@ -33,13 +33,12 @@ s32 obj_disp23_cancel_sw_set(s32 cancel_switch)
  * texture-page, CLUT, and draw-flag overrides, invokes each node callback after saving the
  * primitive cursor, and restores the matrix stack.
  */
-s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *first_transform, SpriteFrameState *first_context) {
+s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *first_transform, SpriteFrameState *sprite) {
     SpriteLinkedScratch *scratch;
     ObjectPosition *transform;
     SpriteFrameState *context;
     WindowModel *object;
     SpritePartCommand *part;
-    u8 *sprite;
     POLY_FT4 *primitive;
     GpuContext *render_state;
     GameWork *work;
@@ -49,8 +48,8 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
     void *work_matrix;
     WindowRenderPrefix *node;
     void (*callback)(struct WindowDrawDescriptor *);
-    s32 left_u;
-    s32 top_v;
+    u8 left_u;
+    u8 top_v;
     s32 coord;
     s32 third_visible;
     s32 corner_visible;
@@ -58,25 +57,16 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
     u8 *prim_cursor;
     s32 sum_u;
     s32 sum_v;
-    s32 bottom_v_bits;
-    s32 uv_word;
     s32 visible;
-    s32 clut_base;
     s32 visible_corners;
-    u16 clut_value;
-    s32 tpage_base;
-    u16 tpage_value;
-    u16 draw_flags;
-    s32 render_disabled;
 
     node = first_node;
     transform = first_transform;
-    context = first_context;
+    context = sprite;
 
-    render_disabled = object_render_cancel_switch;
     work = &g_game_work;
     scratch = LINKED_SPRITE_SCRATCH;
-    if (render_disabled != 0) {
+    if (object_render_cancel_switch != 0) {
         return 0;
     }
 
@@ -158,55 +148,44 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
             SetTransMatrix(matrix);
         }
 
-        if (part != 0) {
-            sprite = &part->code;
-sprite_loop:
+        while (part != NULL) {
             primitive = scratch->packet_cursor;
             scratch->packet_cursor = primitive + 1;
 
-            coord = *(volatile u8 *)(sprite + 0x7);
-            left_u = sprite[0x7];
-            top_v = sprite[0x8];
-            scratch->uv_u_start = (u8)coord;
-            coord = sprite[0x8];
-            scratch->uv_v_start = coord;
-            scratch->uv_u_extent = sprite[0x9];
-            scratch->uv_v_extent = sprite[0xA];
-            if ((left_u + sprite[0x9]) >= 0x100) {
-                scratch->uv_u_extent -= 1;
+            left_u = part->data.texture.u0;
+            top_v = part->data.texture.v0;
+            scratch->uv_u_start = part->data.texture.u0;
+            scratch->uv_v_start = part->data.texture.v0;
+            scratch->uv_u_extent = part->data.texture.width;
+            scratch->uv_v_extent = part->data.texture.height;
+            if (left_u + part->data.texture.width >= 0x100) {
+                scratch->uv_u_extent--;
             }
-            if ((top_v + sprite[0xA]) >= 0x100) {
-                scratch->uv_v_extent -= 1;
+            if (top_v + part->data.texture.height >= 0x100) {
+                scratch->uv_v_extent--;
             }
 
             if ((part->flags ^ scratch->context_flags) & 1) {
-                coord = -((s32)(sprite[1] << 24) >> 23);
-                scratch->vertices[2].vx = coord;
-                scratch->vertices[0].vx = coord;
+                coord = -((s16)(part->offset_x << 1));
+                scratch->vertices[0].vx = scratch->vertices[2].vx = coord;
                 coord -= (u16)scratch->uv_u_extent;
             } else {
-                coord = (s32)(sprite[1] << 24) >> 23;
-                scratch->vertices[2].vx = coord;
-                scratch->vertices[0].vx = coord;
+                coord = (s16)(part->offset_x << 1);
+                scratch->vertices[0].vx = scratch->vertices[2].vx = coord;
                 coord += (u16)scratch->uv_u_extent;
             }
-            scratch->vertices[3].vx = coord;
-            scratch->vertices[1].vx = coord;
+            scratch->vertices[1].vx = scratch->vertices[3].vx = coord;
 
             if ((part->flags ^ scratch->context_flags) & 2) {
-                coord = -((s32)(sprite[2] << 24) >> 23);
-                scratch->vertices[1].vy = coord;
-                scratch->vertices[0].vy = coord;
+                coord = -((s16)(part->offset_y << 1));
+                scratch->vertices[0].vy = scratch->vertices[1].vy = coord;
                 coord -= (u16)scratch->uv_v_extent;
-                scratch->vertices[3].vy = coord;
-                scratch->vertices[2].vy = coord;
+                scratch->vertices[2].vy = scratch->vertices[3].vy = coord;
             } else {
-                coord = (s32)(sprite[2] << 24) >> 23;
-                scratch->vertices[1].vy = coord;
-                scratch->vertices[0].vy = coord;
+                coord = (s16)(part->offset_y << 1);
+                scratch->vertices[0].vy = scratch->vertices[1].vy = coord;
                 coord += (u16)scratch->uv_v_extent;
-                scratch->vertices[3].vy = coord;
-                scratch->vertices[2].vy = coord;
+                scratch->vertices[2].vy = scratch->vertices[3].vy = coord;
             }
 
             RotTransPers4(&scratch->vertices[0], &scratch->vertices[1],
@@ -235,26 +214,14 @@ sprite_loop:
             }
 
             if ((visible_corners | corner_visible) != 0) {
-                s32 projected_xy0;
-                s32 projected_xy1;
-                s32 projected_xy2;
-                s32 projected_xy3;
-                /* BYTES: the GTE writes this named projected XY pair as one packet word. */
-                projected_xy0 = *(s32 *)&scratch->projected_vertices[0];
-                /* BYTES: packed projected XY word store into POLY_FT4. */
-                *(s32 *)&primitive->x0 = projected_xy0;
-                /* BYTES: the GTE writes this named projected XY pair as one packet word. */
-                projected_xy1 = *(s32 *)&scratch->projected_vertices[1];
-                /* BYTES: packed projected XY word store into POLY_FT4. */
-                *(s32 *)&primitive->x1 = projected_xy1;
-                /* BYTES: the GTE writes this named projected XY pair as one packet word. */
-                projected_xy2 = *(s32 *)&scratch->projected_vertices[2];
-                /* BYTES: packed projected XY word store into POLY_FT4. */
-                *(s32 *)&primitive->x2 = projected_xy2;
-                /* BYTES: the GTE writes this named projected XY pair as one packet word. */
-                projected_xy3 = *(s32 *)&scratch->projected_vertices[3];
-                /* BYTES: packed projected XY word store into POLY_FT4. */
-                *(s32 *)&primitive->x3 = projected_xy3;
+                /* BYTES: projected XY pair 0 as one packet word. */
+                *(s32 *)&primitive->x0 = *(s32 *)&scratch->projected_vertices[0];
+                /* BYTES: projected XY pair 1 as one packet word. */
+                *(s32 *)&primitive->x1 = *(s32 *)&scratch->projected_vertices[1];
+                /* BYTES: projected XY pair 2 as one packet word. */
+                *(s32 *)&primitive->x2 = *(s32 *)&scratch->projected_vertices[2];
+                /* BYTES: projected XY pair 3 as one packet word. */
+                *(s32 *)&primitive->x3 = *(s32 *)&scratch->projected_vertices[3];
                 setlen(primitive, 9);
                 context->flags &= ~SPRITE_OFFSCREEN;
 
@@ -269,73 +236,50 @@ sprite_loop:
                     scratch->uv_v_extent = sum_v - 1;
                 }
 
-                bottom_v_bits = scratch->uv_v_extent;
-                uv_word = scratch->uv_v_start;
-                bottom_v_bits <<= 8;
-                scratch->uv_v_extent = bottom_v_bits;
-                uv_word <<= 8;
-                scratch->uv_v_start = uv_word;
-                clut_base = context->clut;
-                uv_word += scratch->uv_u_start;
-                clut_value = clut_base;
-                if (clut_base == 0) {
-                    /* BYTES: read through sprite, which points at the command's code byte; plain member access does not match. */
-                    clut_value = *(u16 *)(sprite + 0x5);
-                }
-                uv_word += (s32)clut_value << 16;
+                scratch->uv_v_extent <<= 8;
+                scratch->uv_v_start <<= 8;
                 /* BYTES: packed UV+CLUT word store into POLY_FT4. */
-                *(s32 *)&primitive->u0 = uv_word;
+                *(s32 *)&primitive->u0 = scratch->uv_v_start + scratch->uv_u_start + ((context->clut != 0 ? context->clut : part->clut) << 16);
 
                 /* BYTES: packed UV halfword store into POLY_FT4. */
-                *(u16 *)&primitive->u1 = (u16)scratch->uv_v_start + (u16)scratch->uv_u_extent;
-                tpage_base = context->tpage_abr;
-                if (tpage_base != 0) {
-                    /* BYTES: read through sprite, which points at the command's code byte; plain member access does not match. */
-                    tpage_value = tpage_base + (*(u16 *)(sprite + 0x3) & 0xFF9F);
+                *(u16 *)&primitive->u1 = scratch->uv_v_start + scratch->uv_u_extent;
+                if (context->tpage_abr != 0) {
+                    primitive->tpage = context->tpage_abr + (part->tpage & 0xFF9F);
                 } else {
-                    /* BYTES: read through sprite, which points at the command's code byte; plain member access does not match. */
-                    tpage_value = *(u16 *)(sprite + 0x3);
+                    primitive->tpage = part->tpage;
                 }
-                primitive->tpage = tpage_value;
-                visible = primitive->x0;
                 /* BYTES: packed UV halfword store into POLY_FT4. */
-                *(u16 *)&primitive->u2 = (u16)scratch->uv_v_extent + (u16)scratch->uv_u_start;
-                sum_u = (u16)scratch->uv_v_extent;
-                clut_base = (u16)scratch->uv_u_extent;
-                coord = primitive->x3;
-                sum_u += clut_base;
+                *(u16 *)&primitive->u2 = scratch->uv_v_extent + scratch->uv_u_start;
                 /* BYTES: packed UV halfword store into POLY_FT4. */
-                *(u16 *)&primitive->u3 = sum_u;
+                *(u16 *)&primitive->u3 = scratch->uv_v_extent + scratch->uv_u_extent;
 
-                if (coord < visible) {
-                    primitive->u1 -= 1;
-                    primitive->u3 -= 1;
+                if (primitive->x0 > primitive->x3) {
+                    primitive->u1--;
+                    primitive->u3--;
                 }
                 if (primitive->y0 > primitive->y3) {
-                    primitive->v2 -= 1;
-                    primitive->v3 -= 1;
+                    primitive->v2--;
+                    primitive->v3--;
                 }
                 if (scratch->input.vx >= 0x1800) {
-                    primitive->u1 -= 1;
-                    primitive->u3 -= 1;
+                    primitive->u1--;
+                    primitive->u3--;
                 }
                 if (scratch->input.vy >= 0x1800) {
-                    primitive->v2 -= 1;
-                    primitive->v3 -= 1;
+                    primitive->v2--;
+                    primitive->v3--;
                 }
 
-                clut_base = sprite[0x0];
-                context->color.c.code = clut_base;
-                draw_flags = scratch->context_flags;
-                if (draw_flags & 8) {
-                    if (draw_flags & 4) {
-                        context->color.c.code = clut_base | 2;
+                context->color.c.code = part->code;
+                if (scratch->context_flags & 8) {
+                    if (scratch->context_flags & 4) {
+                        context->color.c.code |= 2;
                     } else {
-                        context->color.c.code = (u8)clut_base & 0xFD;
+                        context->color.c.code &= ~2;
                     }
                 }
                 if (scratch->context_flags & 0x10) {
-                    context->color.c.code &= 0xFE;
+                    context->color.c.code &= ~1;
                 } else {
                     context->color.c.code |= 1;
                 }
@@ -347,13 +291,10 @@ sprite_loop:
                 context->flags |= SPRITE_OFFSCREEN;
             }
 
-            if ((s8)part->flags >= 0) {
-                part++;
-                sprite += 0xC;
-                if (part != 0) {
-                    goto sprite_loop;
-                }
+            if ((s8)part->flags < 0) {
+                break;
             }
+            part++;
         }
 
         work->draw_buffer->packetCursor = scratch->packet_cursor;
@@ -364,10 +305,10 @@ sprite_loop:
         scratch->packet_cursor = work->draw_buffer->packetCursor;
 
         next_node = NODE_HEADER(node)->chain_next;
-        node = NODE_BODY(next_node);
-        if (next_node == 0) {
+        if (next_node == NULL) {
             break;
         }
+        node = NODE_BODY(next_node);
         transform = next_node->position;
         context = next_node->sprite;
     }

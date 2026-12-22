@@ -28,14 +28,14 @@
 #include "sdk/libgpu_packets.h"
 extern SpritePartCommand shrinking_arc_sprite_source[1];
 static __inline__ s32 radial_coordinate(s32 center, s32 trig, s16 radius);
-void advance_shrinking_arc_effect(RandomAngleSpriteEffectBody *state, ObjectPosition *motion, SpriteFrameState *visual);
+void advance_shrinking_arc_effect(RandomAngleSpriteEffectBody *body, ObjectPosition *motion, SpriteFrameState *visual);
 void * create_shrinking_arc_effect(ApproachingImpactSpellBody *owner, ObjectPosition *source_position);
 void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *origin, s16 step_index, s16 scale_factor);
 void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePointOrbitBody *shape, ObjectPosition *position, s16 scale_num, s16 scale_den);
 void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPosition *origin, s16 step_in, s16 duration_in);
 
-void draw_screen_overlay_fade(ScreenOverlayFadeBody *effect, ObjectPosition *unused, SpriteFrameState *fade_state);
+void draw_screen_overlay_fade(ScreenOverlayFadeBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void create_screen_overlay_effect(FivePointOrbitBody *orbit);
 void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *position);
-void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectPosition *motion, SpriteFrameState *appearance);
+void update_approaching_impact_effect(ApproachingImpactSpellBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
 #endif

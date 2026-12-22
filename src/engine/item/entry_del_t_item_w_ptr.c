@@ -10,15 +10,15 @@ void delete_negative_status_familiar_items(void)
 {
     if (GAME_STATE->item_list[0] != 0) {
         u32 target_type = ITEM_KIND_FAMILIAR;
-        u32 data_base = 0x80010000;
+        GameState *game = GAME_STATE;
         DungeonItemEntry **entry_slot = &GAME_STATE->item_list[0];
 
         do {
             DungeonItemEntry *entry = *entry_slot;
 
             if (entry->kind == target_type) {
-                s8 status = *(s8 *)(data_base + 0x333 +
-                                    (entry->flags & 0x1F) * 84);
+                TownSlotSnapshot *snapshot = game->item_monsters + (entry->flags & 0x1F);
+                s8 status = snapshot->town_monster_slot;
 
                 if (status < 0) {
                     del_t_item_w_ptr(entry);

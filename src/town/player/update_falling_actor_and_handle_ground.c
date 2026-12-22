@@ -10,14 +10,14 @@
 
 
 /* Update the actor's fall and handle contact with the ground. */
-void update_falling_actor_and_handle_ground(TownPlayerRecord *context, ObjectPosition *actor, SpriteFrameState *sprite) {
+void update_falling_actor_and_handle_ground(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 ground_height;
 
-    ground_height = query_capped_surface_height(actor, &position_query_scratch);
-    if (actor->z.w.i >= ground_height) {
-        set_height_and_slope_velocity((actor), ground_height, &position_query_scratch);
-        initialize_record_with_handler_table(context, (actor), sprite);
+    ground_height = query_capped_surface_height(position, &position_query_scratch);
+    if (position->z.w.i >= ground_height) {
+        set_height_and_slope_velocity((position), ground_height, &position_query_scratch);
+        initialize_record_with_handler_table(player, (position), sprite);
         return;
     }
-    add_vertical_gravity(actor);
+    add_vertical_gravity(position);
 }

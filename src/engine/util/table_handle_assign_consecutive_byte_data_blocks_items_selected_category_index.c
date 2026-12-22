@@ -18,7 +18,7 @@ void assign_item_category_data_blocks(void)
     category_table = itemCategoryTable;
     for (; pair_index < 20; pair_index++) {
         if (item_pair->a != 0) {
-            ItemRecord *records = category_table[item_pair->a].records;
+            ItemRecord *records = category_table[item_pair->a].records.full;
             records[item_pair->b].data = item_data;
         }
         item_pair++;

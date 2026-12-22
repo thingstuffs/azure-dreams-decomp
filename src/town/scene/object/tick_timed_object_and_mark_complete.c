@@ -5,32 +5,28 @@
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
 /* Submit the linked value and retire the text node when the sequence finishes. */
-void tick_timed_object_and_mark_complete(TownCollectionText *entry)
+void tick_timed_object_and_mark_complete(TownCollectionText *text)
 {
     s16 selector;
     u16 value;
-    u16 next_value;
     TownCollectionSequence *sequence;
 
-    sequence = entry->sequence;
-    func_80058588(*entry->value, func_80071424(entry->text), entry->text);
-    selector = entry->state;
+    sequence = text->sequence;
+    func_80058588(*text->value, func_80071424(text->text), text->text);
+    selector = text->state;
     switch (selector) {
     case 0:
-        value = entry->timer - 1;
-        entry->timer = value;
+        value = --text->timer;
         if ((value << 0x10) > 0) {
             return;
         }
-        next_value = entry->state + 1;
-        entry->flags &= 0xFFFD;
-        entry->state = next_value;
+        text->flags &= 0xFFFD; text->state++;
         return;
     case 1:
         if (sequence->flags & TOWN_COLLECTION_FINISHED) {
-            u16 *flags = &NODE_HEADER(entry)->flags;
+            u16 *flags = &NODE_HEADER(text)->flags;
             *flags |= 0x8000;
-            scene_object_flags = scene_object_flags | 0x8000;
+            scene_object_flags |= 0x8000;
         }
     }
 }

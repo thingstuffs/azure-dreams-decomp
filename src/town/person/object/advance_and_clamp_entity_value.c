@@ -1,22 +1,22 @@
 #include "common.h"
 #include "shared/entity.h"
 
-s32 get_clamped_transform_coordinate(ObjectPosition *object);
 #include "town/person/object_setup.h"
 #include "town/player.h"
 #include "town/person/object.h"
+#include "town/person.h"
 
 /* Advance the object's fixed-point value and clamp it when it exceeds the limit. */
-void advance_and_clamp_entity_value(TownObjectRecord *context, ObjectPosition *object, SpriteFrameState *update_data) {
+void advance_and_clamp_entity_value(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 limit;
 
-    object->z.v = (s32) (object->z.v + object->velocity_z.v);
-    limit = get_clamped_transform_coordinate(object);
-    if (limit < object->z.w.i) {
-        limit = get_clamped_transform_coordinate(object);
-        object->z.w.i = limit;
-        apply_object_setup_and_update(context, object, update_data);
+    motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
+    limit = get_clamped_transform_coordinate(motion);
+    if (limit < motion->z.w.i) {
+        limit = get_clamped_transform_coordinate(motion);
+        motion->z.w.i = limit;
+        apply_object_setup_and_update(object, motion, sprite);
         return;
     }
-    add_vertical_gravity(object);
+    add_vertical_gravity(motion);
 }

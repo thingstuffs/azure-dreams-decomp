@@ -18,7 +18,7 @@ void step_heading_turn_sequence_reversed(TownObjectRecord *sequence)
         return;
     case 1:
         value = --sequence->timer;
-        if ((value << 16) != 0) {
+        if ((s16)value != 0) {
             return;
         }
         value = 0x800;
@@ -28,7 +28,7 @@ void step_heading_turn_sequence_reversed(TownObjectRecord *sequence)
         return;
     case 2:
         value = --sequence->timer;
-        if ((value << 16) != 0) {
+        if ((s16)value != 0) {
             return;
         }
         value = 0xC00;

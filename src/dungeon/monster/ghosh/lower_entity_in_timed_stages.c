@@ -12,7 +12,6 @@ void lower_entity_in_timed_stages(GhoshSideSpriteBody *entity, ObjectPosition *p
 {
     ObjectNodeHeader *context_base = ghosh_actor_node;
     s32 state = entity->stage;
-    s32 expected_state;
     u16 initial_state;
     ActorRecord *context;
 
@@ -28,7 +27,7 @@ void lower_entity_in_timed_stages(GhoshSideSpriteBody *entity, ObjectPosition *p
         }
         return;
     case 1:
-        pos->z.v += 0xFFF80000;
+        pos->z.v += -0x80000;
         entity->timer++;
         if ((s16)entity->timer >= 11) {
             entity->timer = 0;
@@ -38,7 +37,7 @@ void lower_entity_in_timed_stages(GhoshSideSpriteBody *entity, ObjectPosition *p
         }
         return;
     case 2:
-        pos->z.v += 0xFFFE0000;
+        pos->z.v += -0x20000;
         entity->timer++;
         if ((s16)entity->timer >= 20) {
             GhoshSideSpriteBody *active_context = NODE_BODY(ghosh_side_sprite_node);

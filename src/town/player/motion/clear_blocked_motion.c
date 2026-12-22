@@ -8,35 +8,35 @@
 
 
 /* Clear motion along blocked directions and update the affected axes. */
-void clear_blocked_motion(ObjectPosition *state)
+void clear_blocked_motion(ObjectPosition *motion)
 {
-    if (town_actor_control.collider.pending_flags[2] != 0 && state->velocity_x.v < 0) {
-        state->velocity_x.v = 0;
-        copy_x_to_collision_motion(state);
+    if (town_actor_control.collider.pending_flags[2] != 0 && motion->velocity_x.v < 0) {
+        motion->velocity_x.v = 0;
+        copy_x_to_collision_motion(motion);
     }
 
-    if (town_actor_control.collider.pending_flags[3] != 0 && state->velocity_x.v > 0) {
-        state->velocity_x.v = 0;
-        copy_x_to_collision_motion(state);
+    if (town_actor_control.collider.pending_flags[3] != 0 && motion->velocity_x.v > 0) {
+        motion->velocity_x.v = 0;
+        copy_x_to_collision_motion(motion);
     }
 
-    if (town_actor_control.collider.pending_flags[4] != 0 && state->velocity_y.v < 0) {
-        state->velocity_y.v = 0;
-        sync_collision_motion_y(state);
+    if (town_actor_control.collider.pending_flags[4] != 0 && motion->velocity_y.v < 0) {
+        motion->velocity_y.v = 0;
+        sync_collision_motion_y(motion);
     }
 
-    if (town_actor_control.collider.pending_flags[5] != 0 && state->velocity_y.v > 0) {
-        state->velocity_y.v = 0;
-        sync_collision_motion_y(state);
+    if (town_actor_control.collider.pending_flags[5] != 0 && motion->velocity_y.v > 0) {
+        motion->velocity_y.v = 0;
+        sync_collision_motion_y(motion);
     }
 
-    if (town_actor_control.collider.pending_flags[1] != 0 && state->velocity_z.v > 0) {
-        state->velocity_z.v = 0;
-        copy_z_to_collision_motion(state);
+    if (town_actor_control.collider.pending_flags[1] != 0 && motion->velocity_z.v > 0) {
+        motion->velocity_z.v = 0;
+        copy_z_to_collision_motion(motion);
     }
 
-    if (town_actor_control.collider.pending_flags[0] != 0 && state->velocity_z.v < 0) {
-        state->velocity_z.v = 0;
-        copy_z_to_collision_motion(state);
+    if (town_actor_control.collider.pending_flags[0] != 0 && motion->velocity_z.v < 0) {
+        motion->velocity_z.v = 0;
+        copy_z_to_collision_motion(motion);
     }
 }

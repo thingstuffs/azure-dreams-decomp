@@ -34,208 +34,164 @@ extern s32 lookup_masked_byte_table(ActorRecord *actor);
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/actor/state/create_status_linked_render_effect_api.h"
 #include "dungeon/monster/unicorn/update_tinted_sprite_effect.h"
-
-   /* the 0x2 bytes before arg0 in update_unicorn_transition, addressed as arg0[-1] */
+#include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates an actor transition through turning, color fading, effects, and replacement. */
 /* Loads Unicorn's transition effects, fades the view tint and emits angular sparks, then replaces the
  * actor and restores facing. */
-void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor) {
+void update_unicorn_transition(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+    ActorRecord *actor) {
+    s16 direction;
+    u16 previous_ticks;
+    u8 status;
+    ActorEffectColor *target_color;
+    GameWork *scene_color = &g_game_work;
+    SpriteFrameState *model_sprite;
+    u8 *direction_frames;
     ObjectNodeHeader *node;
     SpriteFrameState *effect_sprite;
-    GameWork *work = &g_game_work;
-    u32 color;
-    u8 state;
-    s32 next_state;
-    ObjectPosition *effect_pos;
-    s32 pos_z;
-    s16 effect_index;
-    u16 old_timer_2;
-    u16 timer_2;
+    ActorRecord *model;
 
-    state = action->action_phase;
-    switch (state) {
-
-    case 0:
-    {
-        next_state = action->action_phase + 1;
-        action->action_phase = next_state;
+    switch (body->action_phase) {
+    case ACTOR_REPLACE_DELAY:
+        body->action_phase++;
         return;
-    }
-
-    case 1:
+    case ACTOR_REPLACE_LOAD_IMAGES:
         run_cd_image_commands(unicorn_image_commands, unicorn_image_load_done, 0);
-        action->tail.scratch.unicorn.angle_step = 0;
-        action->action_phase++;
-        actor->unk_8A = actor->facing;
-        actor->flags1C = (actor->flags1C & (0xFFFBFFFF));
-
+        body->tail.scratch.unicorn.angle_step = 0;
+        body->action_phase++;
+        actor->action_param = actor->facing;
+        actor->flags1C &= ~ACTOR_HOVERING;
     /* fallthrough */
-    case 2:
-    {
-        s32 direction;
-        u16 angle;
-
+    case ACTOR_REPLACE_TURN_AND_WAIT:
         direction = VIEW_DIRECTION(actor->facing);
-        angle = actor->facing;
         if (unicorn_image_load_done[0] == 0 || direction != 2) {
             if (direction == 2) {
                 return;
             }
-            actor->facing = angle + 0x200;
+            actor->facing += 0x200;
             return;
         }
+
         run_cd_image_commands(unicorn_image_commands, unicorn_image_load_done, 1);
         sound_set_cd_cue_parameters(0, cd_cue_base, 0x04000AD4, 0x05000CC4);
-        Control_CD(0x15, read_stream_cue_start_offset(), 0);
+        Control_CD(0x15, read_stream_cue_start_offset(), NULL);
         unicorn_effect_load_done[0] = 0;
         Control_CD(0xFF, set_byte_one, unicorn_effect_load_done);
         select_nearby_target_and_initialize_slot(NODE_HEADER(actor), position, 8, 0x300);
-        action->action_timer = 0x10;
-        action->action_phase++;
-    }
-
+        body->action_timer = 0x10;
+        body->action_phase++;
     /* fallthrough */
-    case 3:
-    {
-        u16 old_timer = action->action_timer;
-        u16 timer = old_timer - 1;
-        ActorEffectColor *target_color;
-
-        action->action_timer = timer;
-        if ((s32)(timer << 16) <= 0) {
-            u8 cd_done = unicorn_effect_load_done[0];
-            action->action_timer = old_timer;
-            if (cd_done == 0) {
+    case ACTOR_REPLACE_TINT_VIEW:
+        previous_ticks = body->action_timer;
+        if (--body->action_timer <= 0) {
+            status = unicorn_effect_load_done[0];
+            body->action_timer = previous_ticks;
+            if (status == 0) {
                 return;
             }
-            action->action_phase++;
+            body->action_phase++;
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             return;
         }
-
         target_color = actor_effect_color_targets[lookup_masked_byte_table(actor)];
-        work->view.tint.parts.tint_r +=
-            (target_color->r - work->view.tint.parts.tint_r) /
-            action->action_timer;
-        work->view.tint.parts.tint_g +=
-            (target_color->g - work->view.tint.parts.tint_g) /
-            action->action_timer;
-        work->view.tint.parts.tint_b +=
-            (target_color->b - work->view.tint.parts.tint_b) /
-            action->action_timer;
+        scene_color->view.tint.parts.tint_r +=
+            (target_color->r - scene_color->view.tint.parts.tint_r) / body->action_timer;
+        scene_color->view.tint.parts.tint_g +=
+            (target_color->g - scene_color->view.tint.parts.tint_g) / body->action_timer;
+        scene_color->view.tint.parts.tint_b +=
+            (target_color->b - scene_color->view.tint.parts.tint_b) / body->action_timer;
         return;
-    }
+    case ACTOR_REPLACE_CREATE_OVERLAY:
+    {
+        s16 effect_index;
 
-    case 4:
         node = allocate_flagged_object_node(0x12);
         if (node == NULL) {
             return;
         }
         node->update_callback = D_801745D8;
         register_node(node, D_80173F68);
-        color = 0x00808080;
-        action->tail.scratch.unicorn.effect = node;
+        body->tail.scratch.unicorn.effect = node;
         node->position->x.v = position->x.v;
         node->position->y.v = position->y.v;
         node->position->z.v = position->z.v;
-        effect_pos = node->position;
-        pos_z = position->z.v;
-
-        unicorn_sprite_vertex_y_offset[0] = -0x10;
-        effect_pos->z.v = pos_z;
+        unicorn_sprite_vertex_y_offset = -0x10;
+        node->position->z.v = position->z.v;
         effect_sprite = node->sprite;
-        effect_sprite->scale_y = 0x1000;
-        effect_sprite->scale_x = 0x1000;
-        effect_sprite->color.word = color;
+        effect_sprite->scale_x = effect_sprite->scale_y = 0x1000;
+        effect_sprite->color.word = 0x808080;
         effect_index = lookup_masked_byte_table(actor) - 1;
-
         if (effect_index < 0) {
             effect_index = rand() % 3;
         }
         select_record_entry_and_value(effect_sprite, dungeon_resource_buffer + unicorn_effect_sprite_record_offsets[effect_index], 0);
-        entity->flags |= 0x80;
-        action->action_timer = 0;
-        next_state = action->action_phase + 1;
-        action->action_phase = next_state;
+        sprite->flags |= SPRITE_HIDDEN;
+        body->action_timer = 0;
+        body->action_phase++;
         return;
+    }
+    case ACTOR_REPLACE_PLAY_OVERLAY:
+        if (body->action_timer++ < 30) {
+            s32 angle_step = body->tail.scratch.unicorn.angle_step;
 
-    case 5:
-        old_timer_2 = action->action_timer;
-        action->action_timer = old_timer_2 + 1;
-        if ((s16)old_timer_2 < 30) {
-            s32 angle_step = action->tail.scratch.unicorn.angle_step;
-
-            create_orbiting_tinted_sprite(action, position, entity, actor,
-                          (s16)(angle_step << 7), 0);
-            action->tail.scratch.unicorn.angle_step++;
+            create_orbiting_tinted_sprite(body, position, sprite, actor, angle_step << 7, 0);
+            body->tail.scratch.unicorn.angle_step++;
         }
-        node = action->tail.scratch.unicorn.effect;
+        node = body->tail.scratch.unicorn.effect;
         effect_sprite = node->sprite;
         if (effect_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            action->action_timer = 0x10;
-            action->action_phase++;
+            body->action_timer = 0x10;
+            body->action_phase++;
             decrement_monster_entry_count(actor->species, 3);
-            update_map_cell_flags_with_item_limit(entity->tile_x, entity->tile_y, 0x300);
+            update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, 0x300);
             unlink_entity_node(actor);
             node = NODE_HEADER(actor);
             /* Active node dispatch tests the sign bit of this callback word. */
             *(u32 *)&node->update_callback |= 0x80000000;
         }
-
     /* fallthrough */
-    case 6:
-        if (action->action_phase != 6) {
+    case ACTOR_REPLACE_REMOVE_OLD:
+        if (body->action_phase != ACTOR_REPLACE_REMOVE_OLD) {
             return;
         }
-        if (create_status_linked_render_effect(position, unicorn_transition_sprite_source[0], unicorn_sprite_vertex_y_offset[0], &staged_spawn_count) == 0) {
+        if (create_status_linked_render_effect(position, unicorn_transition_sprite_source[0],
+            unicorn_sprite_vertex_y_offset, &staged_spawn_count) == 0) {
             return;
         }
-        action->action_timer = 0x10;
-        action->action_phase++;
+        body->action_timer = 0x10;
+        body->action_phase++;
         decrement_monster_entry_count(actor->species, 3);
-        update_map_cell_flags_with_item_limit(entity->tile_x, entity->tile_y, 0x300);
+        update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, 0x300);
         unlink_entity_node(actor);
         node = NODE_HEADER(actor);
+        /* Active node dispatch tests the sign bit of this callback word. */
         *(u32 *)&node->update_callback |= 0x80000000;
         return;
-
-    case 7:
-    {
-        ActorRecord *replacement_actor;
-        s32 direction;
-        u8 *direction_frames;
-        SpriteFrameState *replacement_sprite;
-        ActorRecord *replacement = advance_staged_entity_load(entity, actor);
-        actor->target = replacement;
-        if (replacement == NULL) {
+    case ACTOR_REPLACE_LOAD_NEW:
+        actor->target = advance_staged_entity_load(sprite, actor);
+        if (actor->target == NULL) {
             return;
         }
-        action->action_timer = 0x10;
-        action->action_phase++;
+        body->action_timer = 0x10;
+        body->action_phase++;
         actor->target->facing = actor->facing;
-        replacement_actor = actor->target;
-
-        replacement_sprite = NODE_HEADER(replacement_actor)->sprite;
-        direction = VIEW_DIRECTION(replacement_actor->facing);
-        direction_frames = replacement_sprite->frameTable;
-        select_indirect_table_entry(replacement_sprite, direction_frames[direction], replacement_sprite->frame_index);
-        replacement_sprite->flags &= ~SPRITE_FLIP_X;
-    }
-
+        model = actor->target;
+        model_sprite = NODE_HEADER(model)->sprite;
+        direction = VIEW_DIRECTION(model->facing);
+        direction_frames = model_sprite->frameTable;
+        select_indirect_table_entry(model_sprite, direction_frames[direction], model_sprite->frame_index);
+        model_sprite->flags &= ~SPRITE_FLIP_X;
     /* fallthrough */
-    case 8:
-        timer_2 = action->action_timer - 1;
-        action->action_timer = timer_2;
-        if ((s32)(timer_2 << 16) > 0) {
+    case ACTOR_REPLACE_FINISH:
+        if (--body->action_timer > 0) {
             return;
         }
-
-        actor->target->facing = actor->unk_8A;
-        NODE_MARK_REMOVE(action);
+        actor->target->facing = actor->action_param;
+        NODE_MARK_REMOVE(body);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->pending_turn_updates = 0;
-
         return;
     }
 }

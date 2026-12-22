@@ -39,12 +39,9 @@ void spawn_cascading_trail_emitter(void) {
         effect_pos->y.v = (s32) source_pos->y.v;
         effect_pos->z.v = (s32) source_pos->z.v;
         sprite = effect->sprite;
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
-        sprite->flags = (u16) (sprite->flags | 0x80);
+        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->flags |= SPRITE_HIDDEN;
         select_record_entry_and_value(sprite, effect_sprite_sources, 0);
         play_sound_if_enabled(0x703);
     }

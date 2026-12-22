@@ -20,6 +20,7 @@ struct ObjectPosition;
 
 #include "dungeon/effect/screen.h"
 #include "dungeon/player/attack_frame_data.h"
+#include "shared/actor_status_flags.h"
 
 /* Advances the attack and mixing sequence, resetting element flags at its start and finish. */
 void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor) {
@@ -28,12 +29,9 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
     u8 *mix_animations;
     s32 sound_id;
     s32 vertical_velocity;
-    s32 unused_result;
     s32 launch_direction_offset;
     s32 resume_direction_offset;
-    u16 attack_delay;
     u16 mix_delay;
-    u16 return_delay;
     u8 jt_index;
 
 #define motion motion
@@ -41,33 +39,33 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
     jt_index = player->actor.action_phase;
     switch (jt_index) {
     case 0:
-        actor->flags14 = (s32) (actor->flags14 & ~ACTOR_ELEMENT_MASK);
-        player->actor.action_phase = (u8) (player->actor.action_phase + 1);
+        actor->flags14 &= ~ACTOR_ELEMENT_MASK;
+        player->actor.action_phase++;
         attack_spell_used_flag[0] = 0;
         return;
     case 1:
-        if ((unsigned short)player->actor.unk_A4.halves.high != 0) {
+        if ((unsigned short)player->actor.action_data.halves.high != 0) {
             animation->frameTable = actor_attack_frames;
             set_sprite_animation_frame(animation, actor_attack_frames[VIEW_DIRECTION(actor->facing)], 0,
                 1);
             player->action_frames = 0;
-            if (player->actor.unk_A4.halves.high >= 2U) {
+            if (player->actor.action_data.halves.high >= 2U) {
                 return;
             }
         } else {
             player->trail_sprite_source = 0;
         }
-        player->actor.action_state_flags = (u16) (player->actor.action_state_flags & 0xDFFF);
-        player->actor.action_phase = (u8) (player->actor.action_phase + 1);
+        player->actor.action_state_flags &= 0xDFFF;
+        player->actor.action_phase++;
     /* fallthrough */
     case 2:
-        if ((unsigned short)player->actor.unk_A4.halves.high == 0) {
+        if ((unsigned short)player->actor.action_data.halves.high == 0) {
             select_nearby_target_and_initialize_slot(NODE_HEADER(actor), motion, 8, 0x300);
             animation->frameTable = player_attack_target_select_direction_frames;
             set_sprite_animation_frame(animation, player_attack_target_select_direction_frames[VIEW_DIRECTION(actor->facing)], 0,
                 1);
             player->action_frames = 0;
-            player->actor.action_phase = (u8) (player->actor.action_phase + 1);
+            player->actor.action_phase++;
             return;
         }
         break;
@@ -78,19 +76,19 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
             launch_direction_offset = (actor->facing >> 8) & 0xE;
             motion->velocity_x.v = (dir_step_x[launch_direction_offset >> 1] << 0x11);
             motion->velocity_y.v = (dir_step_y[launch_direction_offset >> 1] << 0x11);
-            motion->velocity_z.v = 0xFFEBC000;
+            motion->velocity_z.v = -0x144000;
             animation->frameTable = player_attack_leap_direction_frames;
             set_sprite_animation_frame(animation, player_attack_leap_direction_frames[VIEW_DIRECTION(actor->facing)], 0,
                 1);
 
-            if ((actor->weapon) != 0) {
+            if (actor->weapon != 0) {
                 next_animations = player_attack_frame_groups;
             } else {
                 next_animations = player_attack_frame_groups_alt;
             }
             player->action_frames = next_animations;
-            player->actor.action_state_flags = (u16) (player->actor.action_state_flags & 0xFFF7);
-            player->actor.action_phase = (u8) (player->actor.action_phase + 1);
+            player->actor.action_state_flags &= 0xFFF7;
+            player->actor.action_phase++;
             return;
         }
         break;
@@ -102,13 +100,13 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
             animation->frameTable = windup_animations;
             set_sprite_animation_frame(animation, *(windup_animations + VIEW_DIRECTION(actor->facing)), 0, 1);
 
-            if ((actor->weapon) != 0) {
+            if (actor->weapon != 0) {
                 next_v1 = player_attack_strike_direction_frames;
             } else {
                 next_v1 = player_attack_strike_alt_direction_frames;
             }
                 player->action_frames = next_v1;
-            player->actor.action_phase = (u8) (player->actor.action_phase + 1);
+            player->actor.action_phase++;
             return;
         }
         break;
@@ -116,20 +114,19 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             if (player->actor.tail.player.attack_spell_id != 0) {
                 attack_spell_used_flag[0] = 1;
-                player->actor.action_phase = (u8) (player->actor.action_phase + 1);
+                player->actor.action_phase++;
                 return;
             }
-            player->actor.action_timer = 4U;
-            player->actor.action_phase = (u8) (player->actor.action_phase + 0xA);
+            player->actor.action_timer = 4;
+            player->actor.action_phase += 0xA;
             return;
         }
         break;
     case 15:
-        attack_delay = player->actor.action_timer - 1;
-        player->actor.action_timer = attack_delay;
-        if (((attack_delay << 0x10) <= 0) || (animation->flags & SPRITE_OFFSCREEN)) {
+        player->actor.action_timer--;
+        if (((s16)player->actor.action_timer <= 0) || (animation->flags & SPRITE_OFFSCREEN)) {
             sound_id = 0x606;
-            if ((actor->weapon) != 0) {
+            if (actor->weapon != 0) {
                 sound_id = 0x605;
             }
             play_sound_if_enabled(sound_id);
@@ -137,32 +134,29 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
             animation->frameTable = attack_animations;
             set_sprite_animation_frame(animation, *(attack_animations + VIEW_DIRECTION(actor->facing)), 0, 1);
             player->action_frames = player_attack_start_frames;
-            player->actor.action_timer = 2U;
-            player->actor.action_phase = 7U;
+            player->actor.action_timer = 2;
+            player->actor.action_phase = 7;
             return;
         }
         break;
     case 6:
-        animation->flags = (u16) (animation->flags
-            | SPRITE_ANIM_PAUSED);
-        player->actor.action_state_flags = (u16) (player->actor.action_state_flags | 8);
+        animation->flags |= SPRITE_ANIM_PAUSED;
+        player->actor.action_state_flags |= 8;
         vertical_velocity = motion->velocity_z.v;
         motion->velocity_x.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_z.v = 0;
-        mix_delay = player->actor.action_timer - 1;
-        player->actor.action_timer = mix_delay;
+        mix_delay = --player->actor.action_timer;
         attack_saved_velocity_z[0] = vertical_velocity;
         if ((s16)mix_delay < 0) {
             resume_direction_offset = (actor->facing >> 8) & 0xE;
             motion->velocity_x.v = (dir_step_x[resume_direction_offset >> 1] << 0x11);
             motion->velocity_y.v = (dir_step_y[resume_direction_offset >> 1] << 0x11);
             motion->velocity_z.v = vertical_velocity;
-            animation->flags =
-                (u16) (animation->flags & ~SPRITE_ANIM_PAUSED);
-            player->actor.action_timer = 4U;
-            player->actor.action_state_flags = (u16) (player->actor.action_state_flags & 0xFFF7);
-            player->actor.action_phase = (u8) (player->actor.action_phase + 1);
+            animation->flags &= ~SPRITE_ANIM_PAUSED;
+            player->actor.action_timer = 4;
+            player->actor.action_state_flags &= 0xFFF7;
+            player->actor.action_phase++;
             create_oriented_offset_effect(NODE_HEADER(player), player->trail_sprite_source, 0x40);
             mix_animations = player->action_frames;
             animation->frameTable = mix_animations;
@@ -174,9 +168,9 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         break;
     case 7:
         if (animation->flags & SPRITE_OFFSCREEN) {
-            player->actor.action_timer = 0U;
+            player->actor.action_timer = 0;
         } else {
-            player->actor.action_timer = player->actor.action_timer - 1;
+            player->actor.action_timer--;
         }
         if (player->actor.action_timer == 0) {
             if (player->special_attack == 0) {
@@ -185,12 +179,12 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
                 attack_target = (ActorRecord *)resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
                 if (attack_target != 0) {
                     update_attached_effect_state(player->actor.tail.player.attack_spell_id, (s32)(unsigned long)attack_target, actor);
-                    player->actor.tail.player.attack_spell_id = 0U;
+                    player->actor.tail.player.attack_spell_id = 0;
                 } else {
                     attack_target = actor->target;
                     if (attack_target != 0) {
                         actor->target = 0;
-                        attack_target->flags1C = (s32) (attack_target->flags1C & 0xEFFFFFFF);
+                        attack_target->flags1C &= ~ACTOR_NO_STATUS_TINT;
                         NODE_HEADER(attack_target)->sprite->color.word = 0x808080;
                         }
                 }
@@ -199,7 +193,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
 
                 attached_object = actor->target;
                 if (attached_object != 0) {
-                    attached_object->flags14 = (s32) (attached_object->flags14 | 0x01000000);
+                    attached_object->flags14 |= 0x01000000;
                 }
             }
         }
@@ -209,22 +203,20 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
             set_sprite_animation_frame(animation, player_attack_start_frames[VIEW_DIRECTION(actor->facing)], 0,
                 1);
             player->action_frames = player_attack_followup_frames;
-            player->actor.action_phase = (u8) (player->actor.action_phase + 1);
+            player->actor.action_phase++;
         }
                 /* fallthrough */
     case 8:
-        if (player->actor.unk_A0.parts.high & 0x10) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+        if (player->actor.action_work.player.input_flags & 0x10) {
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             if (player->actor.tail.player.attack_spell_id != 0) {
-                player->actor.tail.player.attack_spell_id = 0U;
+                player->actor.tail.player.attack_spell_id = 0;
             }
             if (player->actor.action_timer <= 0) {
                 animation->frameTable = player_attack_followup_frames;
                 set_sprite_animation_frame(animation, player_attack_followup_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
                 player->action_frames = player_attack_frames;
-                player->actor.action_phase = 9U;
+                player->actor.action_phase = 9;
                 return;
             }
         }
@@ -239,7 +231,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
             animation->frameTable = player_attack_frames;
             set_sprite_animation_frame(animation, player_attack_frames[VIEW_DIRECTION(actor->facing)], 0,
                 1);
-            player->actor.action_timer = 2U;
+            player->actor.action_timer = 2;
             delta_x = animation->tile_x << 6;
             delta_y = motion->x.w.i;
             delta_y -= 0x20;
@@ -250,7 +242,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
                 << 0x10) / player->actor.action_timer);
 load_state_9b:
 bump_state_9b:
-            player->actor.action_phase = (u8) (player->actor.action_phase + 1);
+            player->actor.action_phase++;
             return;
         }
         break;
@@ -260,14 +252,11 @@ bump_state_9b:
         DungeonGlobalStatus *end_base;
         s32 end_mask;
         s32 end_timer_state;
-        return_delay = player->actor.action_timer - 1;
-        player->actor.action_timer = return_delay;
-        if (((return_delay << 0x10) <= 0) || (animation->flags & SPRITE_OFFSCREEN)) {
+        player->actor.action_timer--;
+        if (((s16)player->actor.action_timer <= 0) || (animation->flags & SPRITE_OFFSCREEN)) {
             SpriteFrameState *case10_animation;
 
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, animation->tile_x, animation->tile_y);
             case10_animation = animation;
             case10_animation->frameTable = player_attack_end_direction_frames;
@@ -275,14 +264,14 @@ bump_state_9b:
             process_unflagged_linked_entries(actor->next_actor_header);
             end_base = &g_dungeon_status;
             end_mask = ~ACTOR_ELEMENT_MASK;
-            end_base->flags = (u16) (end_base->flags | 0x412);
-            player->actor.unk_8C.handler = handle_player_input;
+            end_base->flags |= 0x412;
+            player->actor.action_callback.player_handler = handle_player_input;
             end_timer_state = attack_spell_used_flag[0];
             actor->flags14 &= end_mask;
             if (end_timer_state == 0) {
                 end_base->active_actor = 0;
             }
-            player->actor.action_timer = 0U;
+            player->actor.action_timer = 0;
         }
         break;
     }

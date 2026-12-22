@@ -22,10 +22,9 @@
 
 
 /* Spawns a moving actor and advances the action through animation and recovery. */
-void update_weadog_projectile_attack(ActorRecord *action_work, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_weadog_projectile_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     SignedPair16 direction_vectors[8];
     s32 state;
-    u16 timer;
     u16 flags;
     u8 *animations;
     s32 direction_index;
@@ -34,31 +33,27 @@ void update_weadog_projectile_attack(ActorRecord *action_work, ObjectPosition *p
     WeadogFlightBody *spawned_work;
     ObjectPosition *spawned_pos;
     SignedPair16 *direction_ptr;
-    s16 direction_y;
     s32 tile_coord;
     u8 *facing_frames;
 
     __builtin_memcpy(direction_vectors, weadog_slot_g_direction_steps, sizeof(direction_vectors));
-    state = action_work->action_phase;
+    state = body->action_phase;
     switch (state) {
     case 0:
-        position->velocity_z.v = 0;
-        position->velocity_y.v = 0;
-        position->velocity_x.v = 0;
-        timer = action_work->action_timer + 1;
-        action_work->action_timer = timer;
-        if (((s16)timer < 0x14) && !(sprite->flags & SPRITE_OFFSCREEN)) {
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        body->action_timer++;
+        if (((s16)body->action_timer < 0x14) && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         animations = weadog_projectile_attack_direction_frames;
         sprite->frameTable = animations;
         select_sprite_entry(sprite,
             animations[VIEW_DIRECTION(actor->facing)], 0);
-        action_work->action_timer = 0x14;
-        action_work->action_phase = action_work->action_phase + 1;
+        body->action_timer = 0x14;
+        body->action_phase++;
     /* fallthrough */
     case 1:
-        if ((action_work->action_timer == 0x13) || (sprite->flags & SPRITE_OFFSCREEN)) {
+        if ((body->action_timer == 0x13) || (sprite->flags & SPRITE_OFFSCREEN)) {
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 play_sound_if_enabled(0x707);
             }
@@ -69,7 +64,7 @@ void update_weadog_projectile_attack(ActorRecord *action_work, ObjectPosition *p
                 register_node(spawned_actor, project_sprite_chain);
                 spawned_sprite = spawned_actor->sprite;
                 spawned_sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-                spawned_work->owner = action_work;
+                spawned_work->owner = body;
                 spawned_pos = spawned_actor->position;
                 spawned_pos->x.w.i = position->x.w.i;
                 spawned_pos->y.w.i = position->y.w.i;
@@ -80,33 +75,29 @@ void update_weadog_projectile_attack(ActorRecord *action_work, ObjectPosition *p
                 direction_index = (actor->facing >> 7) & 0x1C;
                 spawned_work->velocity_y =
                     (u16)direction_vectors[direction_index >> 2].y << 0x13;
-                spawned_work->velocity_z = 0xFFF20000;
+                spawned_work->velocity_z = -0xE0000;
                 spawned_work->gravity = 0x14900;
                 spawned_work->direction = (actor->facing >> 9) & 7;
                 spawned_sprite = spawned_actor->sprite;
-                spawned_sprite->scale_y = 0x1000;
-                spawned_sprite->scale_x = 0x1000;
+                spawned_sprite->scale_x = spawned_sprite->scale_y = 0x1000;
                 direction_index = (actor->facing >> 7) & 0x1C;
                 direction_ptr += direction_index >> 2;
-                direction_y = *(volatile u16 *)&direction_ptr->y;
-                spawned_sprite->depth_bias = direction_y * 6;
-                action_work->unk_A4.halves.low = 0x4D;
+                spawned_sprite->depth_bias = (s16)(*(volatile u16 *)&direction_ptr->y) * 6;
+                body->action_data.halves.low = 0x4D;
                 spawned_work->spawner_tile_x = position->x.w.i / 64;
                 tile_coord = position->y.w.i;
                 spawned_work->spawner_tile_y = (tile_coord / 64);
-                spawned_sprite->color.c.b = 0x80;
-                spawned_sprite->color.c.g = 0x80;
-                spawned_sprite->color.c.r = 0x80;
+                spawned_sprite->color.c.r = spawned_sprite->color.c.g = spawned_sprite->color.c.b =
+                    0x80;
                 spawned_sprite->source = weadog_projectile_sprite_source;
             }
         }
-        if ((action_work->action_timer == 0x12) || (sprite->flags & SPRITE_OFFSCREEN)) {
+        if ((body->action_timer == 0x12) || (sprite->flags & SPRITE_OFFSCREEN)) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
         }
-        timer = action_work->action_timer - 1;
-        action_work->action_timer = timer;
-        if (((s32)(timer << 16) <= 0) || (sprite->flags & SPRITE_OFFSCREEN)) {
-            action_work->action_phase = action_work->action_phase + 1;
+        body->action_timer--;
+        if (((s16)body->action_timer <= 0) || (sprite->flags & SPRITE_OFFSCREEN)) {
+            body->action_phase++;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
             return;
         }
@@ -115,20 +106,17 @@ void update_weadog_projectile_attack(ActorRecord *action_work, ObjectPosition *p
         if (((sprite->frame_index == state) && (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
-            action_work->action_timer = 0x23;
+            body->action_timer = 0x23;
         }
-        timer = action_work->action_timer - 1;
-        action_work->action_timer = timer;
-        if (((s32)(timer << 16) <= 0) || (sprite->flags & SPRITE_OFFSCREEN)) {
-            action_work->action_timer = 0;
+        body->action_timer--;
+        if (((s16)body->action_timer <= 0) || (sprite->flags & SPRITE_OFFSCREEN)) {
+            body->action_timer = 0;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        position->velocity_z.v = 0;
-        position->velocity_y.v = 0;
-        position->velocity_x.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable == weadog_frame_set_3) {
             return;
@@ -138,12 +126,12 @@ void update_weadog_projectile_attack(ActorRecord *action_work, ObjectPosition *p
         direction_index = VIEW_DIRECTION(actor->facing);
         facing_frames = sprite->frameTable;
         select_sprite_entry(sprite, facing_frames[direction_index], 0);
-        action_work->action_phase = action_work->action_phase + 1;
+        body->action_phase++;
         return;
     case 3:
-        if (action_work->unk_A4.halves.low != 0x4D) {
+        if (body->action_data.halves.low != 0x4D) {
             spend_actor_mp(actor, 0x2000);
-            action_work->unk_8C.handler = weadog_action_resume_address;
+            body->action_callback.handler = weadog_action_resume_address;
             g_dungeon_status.active_actor = 0;
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }

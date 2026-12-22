@@ -56,6 +56,6 @@ typedef struct WindowParameters {
 } WindowParameters;
 
 void copy_window_params(DRAW_DESC *draw, const WindowParameters *source);
-void create_default_window_object(struct ScriptController *value);
+void create_default_window_object(struct ScriptController *script_controller);
 
 #endif

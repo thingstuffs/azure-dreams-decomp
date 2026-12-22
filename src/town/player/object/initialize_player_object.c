@@ -6,14 +6,12 @@
 
 
 /* Initializes the object state and registers its enclosing record globally. */
-void initialize_player_object(TownPlayerRecord *object_arg) {
-    TownPlayerRecord *object = object_arg;
-
+void initialize_player_object(TownPlayerRecord *player) {
     ObjectIndexSlot *slots;
 
-    object->handler_entries = town_player_handler_entries;
-    object->slot = 1;
+    player->handler_entries = town_player_handler_entries;
+    player->slot = 1;
     slots = object_index_slots;
-    slots[1].object = NODE_HEADER(object);
+    slots[1].object = NODE_HEADER(player);
     slots[1].motion_id = 0;
 }

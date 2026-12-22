@@ -9,6 +9,7 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/item.h"
 #include "dungeon/effect.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Starts Ghosh's front attack against a compatible neighbour within 64 height
  * units; returns 1 when started, 0 if no target suits, -1 while busy. */
@@ -37,7 +38,7 @@ s32 begin_ghosh_front_attack(ActorRecord *body, ObjectPosition *position, Sprite
         return -1;
     }
 
-    if ((u32)(((0 - get_actor_height_difference(target, actor)) + 0x40) & 0xFFFF) >= 0x81U) {
+    if ((u16)(-get_actor_height_difference(target, actor) + 0x40) >= 0x81U) {
         return 0;
     }
 
@@ -48,9 +49,9 @@ s32 begin_ghosh_front_attack(ActorRecord *body, ObjectPosition *position, Sprite
     apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
 
     if (try_claim_dungeon_action_slot(actor) == 0) {
-        body->action_id = 0x11;
+        body->action_id = ACTOR_STATE_ATTACK;
         body->action_phase = 0;
-        body->unk_8C.handler = 0;
+        body->action_callback.handler = 0;
         actor->accuracy = 0x7C;
         actor->attack_bonus = 6;
         actor->pending_turn_updates--;

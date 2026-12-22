@@ -10,7 +10,7 @@ typedef struct ProjectedRectangleBody {
     s16 phase;
 } ProjectedRectangleBody;
 
-s32 queue_projected_rectangle_chain(ProjectedRectangleBody *object, struct ObjectPosition *position,
+s32 queue_projected_rectangle_chain(ProjectedRectangleBody *body, struct ObjectPosition *position,
                                     struct SpriteFrameState *sprite);
 
 #endif

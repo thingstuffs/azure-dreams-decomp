@@ -18,7 +18,7 @@ void decrement_entry_counter_if_flag(void) {
         entry = (town_scene_root->entry_index * 8) + ((s32)town_scene_root->event_data);
         counter = entry->counter;
         if (counter != 0) {
-            entry->counter = (u8) (counter - 1);
+            entry->counter = counter - 1;
         }
     }
 }

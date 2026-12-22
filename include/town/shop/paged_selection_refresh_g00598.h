@@ -10,6 +10,6 @@
 
 /* Functions defined in this file. */
 s32 count_leading_typed_records(DungeonItemEntry *entries);
-void refresh_paged_selection_state(GridMenuObject *record);
+void refresh_paged_selection_state(GridMenuObject *grid);
 
 #endif

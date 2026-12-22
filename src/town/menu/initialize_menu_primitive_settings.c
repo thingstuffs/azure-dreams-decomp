@@ -11,7 +11,7 @@ extern s32 D_8002D69C[1];
 extern s32 D_8002D6A4[1];
 extern s32 D_8002D6A8[1];
 /* Copies default primitive settings and configures a 512-wide menu primitive at (-160, -120). */
-void initialize_menu_primitive_settings(MenuDisplayNode *work, MenuDisplayBlock *primitive, StorageVector *settings) {
+void initialize_menu_primitive_settings(MenuDisplayNode *node, MenuDisplayBlock *primitive, StorageVector *settings) {
     s32 setting;
     primitive->words[0] = menu_primitive_defaults[0];
     setting = menu_settings_defaults[0];
@@ -21,11 +21,11 @@ void initialize_menu_primitive_settings(MenuDisplayNode *work, MenuDisplayBlock 
     settings->words.unk0 = setting;
     settings->words.unk4 = D_8002D6A4[0];
     settings->words.unk8 = D_8002D6A8[0];
-    work->block = primitive;
-    work->vector = settings;
-    work->draw_commands = 0;
-    work->block->fields.x = -160;
-    work->block->fields.y = -120;
-    work->block->fields.depth = 512;
-    work->block->fields.mode = 4;
+    node->block = primitive;
+    node->vector = settings;
+    node->draw_commands = 0;
+    node->block->fields.x = -160;
+    node->block->fields.y = -120;
+    node->block->fields.depth = 512;
+    node->block->fields.mode = 4;
 }

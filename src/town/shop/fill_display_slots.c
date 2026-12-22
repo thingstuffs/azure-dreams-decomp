@@ -4,7 +4,7 @@
 #include "town/shop.h"
 
 /* Fill up to three output slots from source entries and clear unused slots. */
-void fill_display_slots(ActorRecord *source, ItemMenuPart **output) {
+void fill_display_slots(ActorRecord *actor, ItemMenuPart **output) {
     DungeonItemEntry *entries[3];
     s32 index;
     s32 slot_count;
@@ -18,14 +18,14 @@ void fill_display_slots(ActorRecord *source, ItemMenuPart **output) {
     slot_count = 0;
     index = slot_count;
     do {
-        if (source->abilities[index].id != 0) {
-            populate_action_display_row(&source->abilities[index], output, slot_count);
+        if (actor->abilities[index].id != 0) {
+            populate_action_display_row(&actor->abilities[index], output, slot_count);
             slot_count += 1;
         }
         index += 1;
     } while (index < 3);
     bzero(entries, 0xC);
-    collect_selected_record_values(entries, source);
+    collect_selected_record_values(entries, actor);
     index = 0;
     has_room = slot_count < 3;
     scan_base = slot_count;
@@ -41,8 +41,8 @@ void fill_display_slots(ActorRecord *source, ItemMenuPart **output) {
             entry_cursor++;
         } while ((index + scan_base) < 3);
     }
-    if ((slot_count < 3) && (source->carried_item.kind != 0)) {
-        populate_display_row(&source->carried_item, output, slot_count);
+    if ((slot_count < 3) && (actor->carried_item.kind != 0)) {
+        populate_display_row(&actor->carried_item, output, slot_count);
         slot_count += 1;
     }
     index = slot_count;

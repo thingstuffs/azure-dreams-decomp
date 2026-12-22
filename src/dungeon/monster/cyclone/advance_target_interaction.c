@@ -14,12 +14,12 @@
 #include "shared/actor_action_flags.h"
 
 /* Advances the timed target interaction and updates the directional animation. */
-void advance_target_interaction(ActorRecord *action, ObjectPosition *scene, SpriteFrameState *sprite, ActorRecord *actor) {
+void advance_target_interaction(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 sprite_flags;
     u16 timer;
     ActorRecord *target;
 
-    switch (action->action_phase) {
+    switch (body->action_phase) {
     case 0:
         sprite_flags = sprite->flags;
         if (sprite_flags & SPRITE_OFFSCREEN) {
@@ -43,7 +43,7 @@ void advance_target_interaction(ActorRecord *action, ObjectPosition *scene, Spri
                     request_random_slot_effect(target);
                 }
             }
-            action->action_phase = 2;
+            body->action_phase = 2;
             return;
         }
 
@@ -57,7 +57,7 @@ void advance_target_interaction(ActorRecord *action, ObjectPosition *scene, Spri
             break;
         }
 
-        create_source_to_owner_sprite(action, scene, sprite);
+        create_source_to_owner_sprite(body, position, sprite);
         if (actor->flags14 & ACTOR_PARTY_MEMBER) {
             show_entity_message(1, actor);
         } else if (actor->target->flags14 & 0x4000) {
@@ -65,14 +65,13 @@ void advance_target_interaction(ActorRecord *action, ObjectPosition *scene, Spri
         }
         play_sound_if_enabled(0x708);
         timer = 0x20;
-        action->action_timer = timer;
-        action->action_phase++;
+        body->action_timer = timer;
+        body->action_phase++;
         break;
 
     case 1:
-        timer = action->action_timer - 1;
-        action->action_timer = timer;
-        if ((timer << 16) == 0 || (sprite->flags & SPRITE_OFFSCREEN)) {
+        body->action_timer--;
+        if ((s16)body->action_timer == 0 || (sprite->flags & SPRITE_OFFSCREEN)) {
             if (actor->flags14 & ACTOR_PARTY_MEMBER) {
                 target = actor->target;
                 if (clear_anorexia_if_present(target)) {
@@ -92,20 +91,19 @@ void advance_target_interaction(ActorRecord *action, ObjectPosition *scene, Spri
                     request_random_slot_effect(target);
                 }
             }
-            action->action_timer = 4;
-            action->action_phase++;
+            body->action_timer = 4;
+            body->action_phase++;
         }
         break;
 
     case 2:
-        timer = action->action_timer - 1;
-        action->action_timer = timer;
-        if ((timer << 16) == 0 || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        body->action_timer--;
+        if ((s16)body->action_timer == 0 || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             spend_actor_mp(actor, 0x400);
-            set_record_integer_tile_center(scene, sprite->tile_x, sprite->tile_y);
-            action->unk_8C.handler = dispatch_cyclone_actions;
+            set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+            body->action_callback.handler = dispatch_cyclone_actions;
             g_dungeon_status.active_actor = 0;
-            (actor->action_flags) &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
         break;
     }
@@ -116,6 +114,6 @@ void advance_target_interaction(ActorRecord *action, ObjectPosition *scene, Spri
         sprite->frameTable = cyclone_move_direction_frames;
         direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
         select_sprite_entry(sprite, cyclone_move_direction_frames[direction & 7], 0);
-        action->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= 0xFFF7;
     }
 }

@@ -15,22 +15,22 @@ extern u8 pulunpa_direction_frames[];
 
 
 
-void advance_directional_action_and_reset(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *anim, ActorRecord *actor);
+void advance_directional_action_and_reset(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *anim, ActorRecord *actor);
 
 
 
-void animate_hop_to_actor_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void animate_hop_to_actor_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-void finish_pulunpa_hop_and_grow(ActorRecord *object, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *extra);
-void finish_pulunpa_floor_trap_check(ActorRecord *object, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void finish_pulunpa_hop_and_grow(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void finish_pulunpa_floor_trap_check(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void display_record_name_message(ActorRecord *record);
+void display_record_name_message(ActorRecord *actor);
 void display_actor_message(ActorRecord *source);
 
-void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *movement);
+void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_pulunpa_parent_motion(ActorRecord *object_arg, ObjectPosition *position, SpriteFrameState *source_arg, ActorRecord *actor);
-void update_pulunpa_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *creature);
+void update_pulunpa_parent_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_pulunpa_behavior(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *creature);
 
 void *spawn_pulunpa_in_slot_g(s16 flags, s16 kind_id, s16 variant, s16 spawn_value);
 
@@ -43,6 +43,11 @@ void pulunpa_action_resume_address(struct ActorRecord *, struct ObjectPosition *
 void pulunpa_variant_action_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 
-s32 select_nearby_target_and_start_action(ActorRecord *action_state, ObjectPosition *unused, SpriteFrameState *actor_pos_arg, ActorRecord *actor);
-s32 select_pulunpa_action(ActorRecord *object, ObjectPosition *position, SpriteFrameState *sprite, s32 action_override);
+s32 select_nearby_target_and_start_action(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+s32 select_pulunpa_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 action_override);
+/* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
+enum PulunpaState {
+    PULUNPA_STATE_REPLACE_FAMILIAR = 0x17, /* send a familiar of the player away and take its side */
+};
+
 #endif

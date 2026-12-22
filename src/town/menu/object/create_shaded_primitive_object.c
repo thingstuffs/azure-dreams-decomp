@@ -24,8 +24,7 @@ ObjectNodeHeader *create_shaded_primitive_object(struct DoorTransitionEffect *pa
     payload->parent = parent;
     payload->index = index;
 
-    display->scale_y = 0xAAA;
-    display->scale_x = 0xAAA;
+    display->scale_x = display->scale_y = 0xAAA;
     display->depth_bias = 9;
     return object;
 }

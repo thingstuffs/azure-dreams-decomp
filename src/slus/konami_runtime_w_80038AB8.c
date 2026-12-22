@@ -38,7 +38,7 @@ ScriptOpcodeHandler script_opcode_handlers[SCRIPT_OP_COUNT] = {
     [SCRIPT_OP_SET_TEXT_SPEED]              = script_set_text_speed,
     [SCRIPT_OP_NEW_LINE]                    = script_new_line,
     [SCRIPT_OP_INSTANT_TEXT]                = script_instant_text,
-    [SCRIPT_OP_SET_FLAG]                    = (ScriptOpcodeHandler)script_set_flag,
+    [SCRIPT_OP_SET_FLAG]                    = script_set_flag,
     [SCRIPT_OP_CLEAR_FLAG]                  = script_clear_flag,
     [SCRIPT_OP_NOP_0E]                      = script_nop_0e,
     [SCRIPT_OP_SET_ACTOR_MOTION]            = script_set_actor_motion,
@@ -160,7 +160,7 @@ fallback:
             }
             return 0;
         }
-        window->cursor = window->cursor + 1;
+        window->cursor++;
         window->message_handler = select_message_wait_handler(window);
     }
 

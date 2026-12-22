@@ -35,9 +35,7 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
     s32 move_kind;
     ActorRecord *target;
     SpriteFrameState *target_sprite;
-    s32 target_x;
     u16 position[3];
-    u16 ticks_left;
 
     state = body->action_phase;
     use_player = 0;
@@ -46,22 +44,22 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             move_kind = (actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
             switch (move_kind) {
-            case 6:
+            case TURN_ACTION_COMBINED_3 - 1:
                 use_player = 1;
             /* fallthrough */
-            case 2:
+            case TURN_ACTION_ABILITY_3 - 1:
                 move_id = &actor->abilities[2].id;
                 break;
-            case 5:
+            case TURN_ACTION_COMBINED_2 - 1:
                 use_player = 1;
             /* fallthrough */
-            case 1:
+            case TURN_ACTION_ABILITY_2 - 1:
                 move_id = &actor->abilities[1].id;
                 break;
-            case 4:
+            case TURN_ACTION_COMBINED_1 - 1:
                 use_player = 1;
             /* fallthrough */
-            case 0:
+            case TURN_ACTION_ABILITY_1 - 1:
                 move_id = &actor->abilities[0].id;
                 break;
             default:
@@ -71,13 +69,13 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
         } else {
             move_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (move_kind) {
-            case 3:
+            case TURN_ACTION_ABILITY_3:
                 move_id = &actor->abilities[2].id;
                 break;
-            case 2:
+            case TURN_ACTION_ABILITY_2:
                 move_id = &actor->abilities[1].id;
                 break;
-            case 1:
+            case TURN_ACTION_ABILITY_1:
                 move_id = &actor->abilities[0].id;
                 break;
             default:
@@ -93,7 +91,7 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
                 target_sprite = NODE_HEADER(target)->sprite;
                 actor->target_tile_x = target_sprite->tile_x;
                 actor->target_tile_y = target_sprite->tile_y;
-            } else if (item_action_definitions[*move_id].kind == 2) {
+            } else if (item_action_definitions[*move_id].kind == SPELL_AIM_TARGET) {
                 target = actor->target;
                 if (target != 0) {
                     target_sprite = NODE_HEADER(target)->sprite;
@@ -124,17 +122,14 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
             return;
         }
 
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
-        primary_actor_record->unk_A4.halves.high--;
+        primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
-        body->unk_8C.address = &unicorn_action_continuation_address;
-        actor->target_tile_y = 0;
-        actor->target_tile_x = 0;
+        body->action_callback.address = &unicorn_action_continuation_address;
+        actor->target_tile_x = actor->target_tile_y = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
@@ -146,7 +141,7 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
-        (sprite->frameTable) = unicorn_frame_set_1;
+        sprite->frameTable = unicorn_frame_set_1;
         select_sprite_entry(
             sprite,
             unicorn_frame_set_1[VIEW_DIRECTION(actor->facing)],
@@ -154,18 +149,17 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
         body->action_state_flags |= 8;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         body->action_timer = 8;
-        motion->velocity_z.v = 0xFFF00000;
+        motion->velocity_z.v = -0x100000;
         body->action_phase++;
         return;
 
     case 2:
         motion->velocity_z.v += 0x10000;
-        ticks_left = body->action_timer - 1;
-        body->action_timer = ticks_left;
-        if ((s32)(ticks_left << 16) > 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
-        (sprite->frameTable) = unicorn_spell_cast_direction_frames;
+        sprite->frameTable = unicorn_spell_cast_direction_frames;
         select_sprite_entry(
             sprite,
             unicorn_spell_cast_direction_frames[VIEW_DIRECTION(actor->facing)],
@@ -194,7 +188,7 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        (sprite->frameTable) = unicorn_frame_set_1;
+        sprite->frameTable = unicorn_frame_set_1;
         select_sprite_entry(
             sprite,
             unicorn_frame_set_1[VIEW_DIRECTION(actor->facing)],
@@ -209,7 +203,7 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        (sprite->frameTable) = unicorn_spell_recovery_direction_frames;
+        sprite->frameTable = unicorn_spell_recovery_direction_frames;
         select_sprite_entry(
             sprite,
             unicorn_spell_recovery_direction_frames[VIEW_DIRECTION(actor->facing)],
@@ -221,30 +215,27 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != unicorn_frame_set) {
-            (sprite->frameTable) = unicorn_frame_set;
+            sprite->frameTable = unicorn_frame_set;
             select_sprite_entry(
                 sprite,
                 unicorn_frame_set[VIEW_DIRECTION(actor->facing)],
                 0);
         }
 
-        if ((g_dungeon_status.active_actor) != 0) {
+        if (g_dungeon_status.active_actor != 0) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        body->unk_8C.address = &unicorn_action_continuation_address;
+        body->action_callback.address = &unicorn_action_continuation_address;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {
             actor->pending_turn_updates--;
         }
-        actor->target_tile_y = 0;
-        actor->target_tile_x = 0;
+        actor->target_tile_x = actor->target_tile_y = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
 

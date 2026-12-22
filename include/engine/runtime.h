@@ -14,10 +14,10 @@ void refresh_items_and_add_counter(void);
 void cd_inc_retry_counters(void);
 
 /* clear_resident_bit.c */
-void clear_resident_bit(s16 value);
+void clear_resident_bit(s16 bit_id);
 
 /* create_animated_selection_menu_entries.c */
-s32 create_animated_selection_menu_entries(AnimatedSelectionMenuBody *state);
+s32 create_animated_selection_menu_entries(AnimatedSelectionMenuBody *menu);
 
 /* destroy_animated_selection_menu.c */
 void destroy_animated_selection_menu(struct ObjectNodeHeader *entity);
@@ -26,13 +26,13 @@ void destroy_animated_selection_menu(struct ObjectNodeHeader *entity);
 int poll_window_switch_flags(void);
 
 /* set_resident_bit.c */
-void set_resident_bit(s16 value);
+void set_resident_bit(s16 bit_id);
 
 /* set_dungeon_exit_flags.c */
 void set_dungeon_exit_flags(s32 mode);
 
 /* test_resident_bit.c */
 s32 func_80033BC0(s16 value);
-s32 test_resident_bit(s16 value);
+s32 test_resident_bit(s16 bit_id);
 
 #endif

@@ -4,8 +4,8 @@
 #include "town/scene.h"
 #include "town/scene/motion.h"
 #include "town/scene/flags/low_id_required_data.h"
+#include "town/scene/nico_house_scene_data.h"
 
-extern u8 D_800189EC[];
 
 /*
  * Calls apply_entry_position with the two local tables, request, and selector only when the selector has
@@ -13,10 +13,10 @@ extern u8 D_800189EC[];
  */
 void *lookup_special_data_or_dispatch_request(TownObjectSet *request, s32 unused, s32 selector)
 {
-    s32 *special_data = get_special_data_for_low_value_id(selector);
+    u8 *special_data = get_special_data_for_low_value_id(selector);
 
     if (special_data == 0) {
-        return apply_entry_position(D_800189EC, nico_house_low_id_required_flags, request, selector);
+        return apply_entry_position(nico_house_low_id_response_entries, nico_house_low_id_required_flags, request, selector);
     }
     return special_data;
 }

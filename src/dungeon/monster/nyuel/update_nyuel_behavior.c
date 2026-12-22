@@ -24,13 +24,14 @@
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates entity actions, facing, and animation from state and terrain. */
 /* Selects Nyuel's movement, attacks, spells, and turn processing, dimming its status sprite when its
  * callback is cleared. */
-void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *state) {
+void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 direction_aux;
-    void *resume_handler;
+    ActorActionHandler resume_handler;
     ActorRecord *reference_entity;
     s16 target_angle;
     s32 idle_flags;
@@ -42,139 +43,137 @@ void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *context, SpriteF
     u32 idle_mode;
 
     if (g_dungeon_status.flags & 0x1000) {
-        entity->action_id = 0xEU;
-        advance_grineut_stored_path(entity, context, sprite, state);
+        entity->action_id = ACTOR_STATE_NO_OP;
+        advance_grineut_stored_path(entity, position, sprite, actor);
         return;
     }
-    if (state->mp == 0) {
-        advance_actor_pending_action(entity, context, sprite, state);
+    if (actor->mp == 0) {
+        advance_actor_pending_action(entity, position, sprite, actor);
         if (sprite->frameTable == &nyuel_frame_set_1) {
             return;
         }
-        (sprite->frameTable) = nyuel_frame_set_3;
-        select_sprite_entry(sprite, nyuel_frame_set_3[VIEW_DIRECTION(state->facing)], 0);
+        sprite->frameTable = nyuel_frame_set_3;
+        select_sprite_entry(sprite, nyuel_frame_set_3[VIEW_DIRECTION(actor->facing)], 0);
         return;
     }
-    state_flags = state->flags1C;
+    state_flags = actor->flags1C;
     if (state_flags & ACTOR_ASLEEP) {
         if (sprite->frameTable == &nyuel_frame_set_1) {
-            entity->action_id = 0xDU;
-            entity->action_phase = 1;
-            entity->unk_8C.handler = 0;
-            state->flags1C = (state->flags1C & 0xFFFBFFFF);
-            sprite->color.c.b = 0x40;
-            sprite->color.c.g = 0x40;
-            sprite->color.c.r = 0x40;
+            entity->action_id = ACTOR_STATE_ASLEEP;
+            entity->action_phase = ACTOR_REST_WAIT;
+            entity->action_callback.handler = 0;
+            actor->flags1C &= ~ACTOR_HOVERING;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x40;
             return;
         }
-        if (reset_actor_action_state(entity, context, sprite, &nyuel_frame_set_3) == 0) {
+        if (reset_actor_action_state(entity, position, sprite, &nyuel_frame_set_3) == 0) {
             return;
         }
-        state->flags1C |= 0x10000000;
+        actor->flags1C |= ACTOR_NO_STATUS_TINT;
         return;
     }
     if (!(g_dungeon_status.flags & 0x2000)) {
         if (state_flags & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(entity, context, sprite, state);
+            begin_pushed_actor_move(entity, position, sprite, actor);
             return;
         }
         current_mode = entity->action_id;
-        idle_mode = 0xE;
+        idle_mode = ACTOR_STATE_NO_OP;
         if (current_mode != idle_mode) {
             if (sprite->frameTable != nyuel_frame_set_2) {
-                (sprite->frameTable) = nyuel_frame_set_2;
-                select_sprite_entry(sprite, nyuel_frame_set_2[VIEW_DIRECTION(state->facing)], 0);
+                sprite->frameTable = nyuel_frame_set_2;
+                select_sprite_entry(sprite, nyuel_frame_set_2[VIEW_DIRECTION(actor->facing)], 0);
             }
             entity->action_id = idle_mode;
         }
-        entity->action_state_flags = (u16)(entity->action_state_flags & 0xFFF3);
-        if (state->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(entity, context, sprite, nyuel_frame_set_11) != 0) {
+        entity->action_state_flags &= 0xFFF3;
+        if (actor->hp_delta != 0) {
+            if (begin_ready_actor_directional_action(entity, position, sprite, nyuel_frame_set_11) != 0) {
                 return;
             }
         }
-        if (state->flags1C & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(entity, context, sprite, state);
-            func_801737C4(entity, context, sprite, state);
+        if (actor->flags1C & ACTOR_LIFTED) {
+            begin_actor_move_to_target_facing(entity, position, sprite, actor);
+            func_801737C4(entity, position, sprite, actor);
             return;
         }
-        if ((can_entity_gain_level(state) << 0x10) != 0) {
-            if (process_selected_actor_record(entity, context, sprite, state) != 0) {
-                wait_for_kid_action_slot(entity, context, sprite, state);
+        if (can_entity_gain_level(actor) != 0) {
+            if (process_selected_actor_record(entity, position, sprite, actor) != 0) {
+                wait_for_kid_action_slot(entity, position, sprite, actor);
             }
         }
     }
     terrain_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
     sprite->room_index = terrain_index;
-    if (state->pending_turn_updates > 0) {
-        if (state->flags1C & ACTOR_PARALYZED) {
-            update_actor_status_and_mp(state);
+    if (actor->pending_turn_updates > 0) {
+        if (actor->flags1C & ACTOR_PARALYZED) {
+            update_actor_status_and_mp(actor);
             return;
         }
         if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
-            update_actor_movement_and_tile_position(entity, context, sprite, state);
+            update_actor_movement_and_tile_position(entity, position, sprite, actor);
             return;
         }
-        if (!(state->action_flags & ACTOR_ACTION_PENDING)) {
+        if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & 0x2000) {
-                if ((check_entity_relation(state, NODE_BODY(primary_actor_record->previous_actor_header)) << 0x10) != 0) {
+                if (check_entity_relation(actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                     return;
                 }
             }
-            if (relink_hikewne_path(entity, context, sprite, 0) == 0) {
+            if (relink_hikewne_path(entity, position, sprite, 0) == 0) {
                 return;
             }
-            action_flags = state->action_flags | 0x4000;
-            state->action_flags = action_flags;
+            action_flags = actor->action_flags | ACTOR_ACTION_AUTOMATIC;
+            actor->action_flags = action_flags;
             if (!(action_flags & ACTOR_ACTION_PENDING)) {
-                update_actor_movement_and_tile_position(entity, context, sprite, state);
+                update_actor_movement_and_tile_position(entity, position, sprite, actor);
                 return;
             }
         }
-        action_id = state->action_flags & ACTOR_ACTION_CODE_MASK;
+        action_id = actor->action_flags & ACTOR_ACTION_CODE_MASK;
         switch (action_id) {
-        case 8:
-        case 9:
-            if ((check_movement_and_initialize_action(entity, context, sprite, state) << 0x10) != 0) {
+        case TURN_ACTION_ATTACK:
+        case TURN_ACTION_SPECIAL:
+            if ((s16)check_movement_and_initialize_action(entity, position, sprite, actor) != 0) {
                 return;
             }
-            start_directional_animation_if_allowed(entity, context, sprite, state);
+            start_directional_animation_if_allowed(entity, position, sprite, actor);
             return;
-        case 5:
-        case 6:
-        case 7:
+        case TURN_ACTION_COMBINED_1:
+        case TURN_ACTION_COMBINED_2:
+        case TURN_ACTION_COMBINED_3:
             target_angle = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
                 reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_aux);
             reference_entity = primary_actor_record;
-            state->facing = target_angle;
-            if (reference_entity->action_id == 0x11) {
+            actor->facing = target_angle;
+            if (reference_entity->action_id == ACTOR_STATE_ATTACK) {
                 resume_handler = update_nyuel_behavior;
-                begin_actor_spell_action(entity, context, sprite, &nyuel_frame_set_12, resume_handler);
+                begin_actor_spell_action(entity, position, sprite, &nyuel_frame_set_12, resume_handler);
                 return;
             }
         /* fallthrough */
-        case 12:
-            update_actor_status_and_mp(state);
+        case TURN_ACTION_WAIT:
+            update_actor_status_and_mp(actor);
             return;
-        case 1:
-        case 2:
-        case 3:
+        case TURN_ACTION_ABILITY_1:
+        case TURN_ACTION_ABILITY_2:
+        case TURN_ACTION_ABILITY_3:
             resume_handler = update_nyuel_behavior;
-            begin_actor_spell_action(entity, context, sprite, &nyuel_frame_set_12, resume_handler);
+            begin_actor_spell_action(entity, position, sprite, &nyuel_frame_set_12, resume_handler);
             return;
-        case 11:
+        case TURN_ACTION_MOVE:
         default:
-            update_actor_movement_and_tile_position(entity, context, sprite, state);
+            update_actor_movement_and_tile_position(entity, position, sprite, actor);
             return;
         }
     }
-    idle_flags = state->flags1C;
+    idle_flags = actor->flags1C;
     if (!(idle_flags & ACTOR_PLAYER_SIDE)) {
         if (terrain_index < 0 || !(dungeon_rooms[terrain_index].flags & 2)) {
             if (!(idle_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
-                if ((test_neighbor_position_relation(sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_x, reference_tile_object.tile_y) << 0x10) != 0) {
-                    state->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
+                if (test_neighbor_position_relation(sprite->tile_x, sprite->tile_y,
+                    reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
+                    actor->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
                         sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_aux);
                 }
             }
@@ -184,13 +183,12 @@ check_sprite_update:
     if (g_dungeon_status.flags & 0x2000) {
         return;
     }
-    if (sprite->flags & 0x40) {
+    if (sprite->flags & SPRITE_UPDATED_THIS_FRAME) {
         return;
     }
     if (sprite->frameTable == nyuel_frame_set_2) {
         return;
     }
-    (sprite->frameTable) = nyuel_frame_set_2;
-    select_sprite_entry(sprite, nyuel_frame_set_2[VIEW_DIRECTION(state->facing)], 0);
-    return;
+    sprite->frameTable = nyuel_frame_set_2;
+    select_sprite_entry(sprite, nyuel_frame_set_2[VIEW_DIRECTION(actor->facing)], 0);
 }

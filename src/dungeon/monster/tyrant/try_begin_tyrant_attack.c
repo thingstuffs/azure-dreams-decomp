@@ -1,5 +1,6 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
+#include "dungeon/actor/state_ids.h"
 #include "dungeon/monster/tyrant/try_begin_tyrant_attack.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/effect.h"
@@ -9,13 +10,13 @@
 #include "dungeon/player/object/action_state.h"
 
 /* Checks action eligibility and updates the actor state and directional animation on success. */
-s32 try_begin_tyrant_attack(ActorRecord *action_state, ObjectPosition *action_id, SpriteFrameState *sprite, ActorRecord *actor) {
+s32 try_begin_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 unused[2]; /* never accessed: retail's frame reserves 8 bytes for this unused local */
     ActorRecord *target;
     u16 status_flags;
     u16 state_flag;
 
-    actor->movement_queue_state = actor->movement_queue_state & 0x7F;
+    actor->movement_queue_state &= 0x7F;
     if (g_dungeon_status.flags & 0x2000) {
         return -1;
     }
@@ -23,7 +24,7 @@ s32 try_begin_tyrant_attack(ActorRecord *action_state, ObjectPosition *action_id
     target = probe_directional_neighbor(actor, sprite->tile_x,
         sprite->tile_y, actor->facing);
 
-    if ((action_state->action_state_flags & 0x8000)
+    if ((body->action_state_flags & 0x8000)
         ? target == 0
         : check_entity_interaction_compatibility(actor, target) == 0) {
         return 0;
@@ -42,20 +43,20 @@ s32 try_begin_tyrant_attack(ActorRecord *action_state, ObjectPosition *action_id
     if ((u16)(-get_actor_height_difference(target, actor) + 0x40) >= 0x81U) {
         return 0;
     }
-    if ((try_claim_dungeon_action_slot(actor) << 0x10) != 0) {
+    if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;
     }
 
-    apply_camera_offset_and_select_target(NODE_HEADER(actor), action_id, 8, 0x300);
-    if ((try_claim_dungeon_action_slot(actor) << 0x10) != 0) {
+    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+    if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;
     }
-    action_state->action_id = 0x11;
-    action_state->action_phase = 0;
-    action_state->unk_8C.handler = 0;
+    body->action_id = ACTOR_STATE_ATTACK;
+    body->action_phase = 0;
+    body->action_callback.handler = 0;
     actor->accuracy = 0x7C;
     actor->attack_bonus = 0;
-    state_flag = action_state->action_state_flags & 0x8000;
+    state_flag = body->action_state_flags & 0x8000;
     /* BYTES: the original tests this value but the branch left no code; the assignment inside is a stand-in that nothing reads. */
     if (state_flag) {
         target = 0;
@@ -64,7 +65,7 @@ s32 try_begin_tyrant_attack(ActorRecord *action_state, ObjectPosition *action_id
     select_sprite_entry(sprite,
         tyrant_direction_frames[VIEW_DIRECTION(actor->facing)],
         0);
-    actor->pending_turn_updates = actor->pending_turn_updates - 1;
+    actor->pending_turn_updates--;
     prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
     return 1;
 }

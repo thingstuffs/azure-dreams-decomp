@@ -5,6 +5,6 @@
 void resume_kid_behavior_after_spinning_fall(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
 {
     if (update_spinning_actor_fall(actor, motion, sprite, entity)) {
-        actor->unk_8C.handler = update_kid_behavior;
+        actor->action_callback.handler = update_kid_behavior;
     }
 }

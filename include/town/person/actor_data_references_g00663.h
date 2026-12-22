@@ -21,7 +21,7 @@ extern s32 owner_followed_heading_entries[];
 struct SpriteFrameState;
 
 /* Functions defined in this file. */
-void set_linked_data_pointers_variant_1(TownObjectRecord *record, ObjectPosition *unused_context, struct SpriteFrameState *unused_sprite);
+void set_linked_data_pointers_variant_1(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void set_linked_data_pointers_variant_2(TownObjectRecord *object);
 void set_linked_data_field_pointer(TownObjectRecord *object);
 

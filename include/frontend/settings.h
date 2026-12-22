@@ -83,7 +83,7 @@ struct SettingsControllerBody;
 struct SettingsPositionPair;
 
 /* build_settings_sprite_tiles.c */
-s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *scroll_state);
+s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *position);
 
 /* create_settings_controller.c */
 void create_settings_controller(void);
@@ -111,16 +111,16 @@ void update_color_channel_entry(MainTitleValueEntry *entry);
 void update_settings_color_cycle(struct ColorEffect *effect);
 
 /* update_volume_slider_entry.c */
-void update_volume_slider_entry(struct MainTitleValueEntry *entry);
+void update_volume_slider_entry(struct MainTitleValueEntry *value_entry);
 
 /* update_packed_color_entry.c */
 void update_packed_color_entry(MainTitleValueEntry *dest);
 
 /* remove_value_entry_with_marked_source.c */
-void remove_value_entry_with_marked_source(MainTitleValueEntry *entry);
+void remove_value_entry_with_marked_source(MainTitleValueEntry *value_entry);
 
 /* queue_settings_sprite_grid.c */
-s32 queue_settings_sprite_grid(struct SettingsControllerBody *entry, ObjectPosition *position);
+s32 queue_settings_sprite_grid(struct SettingsControllerBody *menu, ObjectPosition *position);
 
 /* update_settings_effect.c */
 void update_settings_effect(SettingsVisualEffectBody *effect);
@@ -129,13 +129,13 @@ void update_settings_effect(SettingsVisualEffectBody *effect);
 void update_settings_effect_color(struct ColorEffect *effect);
 
 /* update_settings_effect_object.c */
-void update_settings_effect_object(SettingsEffectObjectBody *object, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_settings_effect_object(SettingsEffectObjectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 /* update_settings_menu_animation.c */
 void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *position);
 
 /* update_settings_phase_motion.c */
-void update_settings_phase_motion(SettingsEffectObjectBody *state, ObjectPosition *motion, SpriteFrameState *update_data);
+void update_settings_phase_motion(SettingsEffectObjectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 
 /* Remove a callback object when its linked owner is marked. */

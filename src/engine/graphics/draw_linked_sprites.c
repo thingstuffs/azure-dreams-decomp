@@ -8,7 +8,7 @@
 
 
 /* Process linked entries with flag 0x80 clear using their coordinates and combined offset. */
-s32 draw_linked_sprites(void *first_payload, ObjectPosition *first_coords, SpriteFrameState *first_record) {
+s32 draw_linked_sprites(void *first_payload, ObjectPosition *first_coords, SpriteFrameState *sprite) {
     void *payload;
     ObjectPosition *coords;
     SpriteFrameState *record;
@@ -17,14 +17,14 @@ s32 draw_linked_sprites(void *first_payload, ObjectPosition *first_coords, Sprit
 
     payload = first_payload;
     coords = first_coords;
-    record = first_record;
+    record = sprite;
     scratch = SPRITE_SCRATCH;
 
     while (1) {
-        if (!(record->flags & 0x80)) {
-            scratch->position.vx = (coords->x).w.i;
+        if (!(record->flags & SPRITE_HIDDEN)) {
+            scratch->position.vx = coords->x.w.i;
             scratch->position.vy = coords->y.w.i;
-            draw_sprite_parts(payload, record, (s16)((coords->z).w.i + ((u16)(record->depth_bias))));
+            draw_sprite_parts(payload, record, (s16)(coords->z.w.i + ((u16)(record->depth_bias))));
         }
 
         next_node = NODE_HEADER(payload)->chain_next;

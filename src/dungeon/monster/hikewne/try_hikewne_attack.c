@@ -10,27 +10,27 @@
 #include "dungeon/effect.h"
 #include "dungeon/monster/hikewne.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/effect/screen.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
 
 
-extern ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
 struct ActorRecord;
 
 /* Starts Hikewne's attack against a compatible neighbor within 64 height units; returns 1, 0 if
  * unsuitable, or -1 if busy. */
-s32 try_hikewne_attack(ActorRecord *action, ObjectPosition *effect, SpriteFrameState *target, ActorRecord *actor_data) {
+s32 try_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data) {
     s32 result;
-    ActorRecord *actor = actor_data;
     s32 action_ready;
     ActorRecord *nearby_actor;
     u8 actor_flags;
 
-    actor_flags = actor->movement_queue_state;
+    actor_flags = actor_data->movement_queue_state;
 
-    actor_flags = (u8)(actor_flags & 0x7F);
-    actor->movement_queue_state = actor_flags;
+    actor_flags &= 0x7F;
+    actor_data->movement_queue_state = actor_flags;
     action_ready = 0;
 
     if (g_dungeon_status.flags & 0x2000) {
@@ -38,59 +38,54 @@ s32 try_hikewne_attack(ActorRecord *action, ObjectPosition *effect, SpriteFrameS
     }
 
     nearby_actor = probe_directional_neighbor(
-        actor, target->tile_x, target->tile_y,
-        actor->facing);
+        actor_data, sprite->tile_x, sprite->tile_y,
+        actor_data->facing);
     result = 0;
 
-    if ((s16)check_entity_interaction_compatibility(actor, nearby_actor) == 0) {
+    if ((s16)check_entity_interaction_compatibility(actor_data, nearby_actor) == 0) {
         return action_ready;
     }
     if (g_dungeon_status.flags & 0x2000) {
         return -1;
     }
-    if ((actor->action_flags & ACTOR_ACTION_PENDING) == 0) {
+    if ((actor_data->action_flags & ACTOR_ACTION_PENDING) == 0) {
         if (g_dungeon_status.flags & 8) {
             return -1;
         }
     }
 
-    if ((u16)(0 - get_actor_height_difference(nearby_actor, actor) + 0x40) >= 0x81U) {
+    if ((u16)(0 - get_actor_height_difference(nearby_actor, actor_data) + 0x40) >= 0x81U) {
         return action_ready;
     }
 
     action_ready = 1;
-    if ((actor->action_flags & ACTOR_ACTION_PENDING) == 0) {
+    if ((actor_data->action_flags & ACTOR_ACTION_PENDING) == 0) {
         if (g_dungeon_status.flags & 8) {
             return -1;
         }
     }
-    if (try_claim_dungeon_action_slot(actor) != 0) {
+    if (try_claim_dungeon_action_slot(actor_data) != 0) {
         return -1;
     }
 
-    apply_camera_offset_and_select_target(NODE_HEADER(actor), effect, 8, 0x300);
+    apply_camera_offset_and_select_target(NODE_HEADER(actor_data), position, 8, 0x300);
 
-    if (try_claim_dungeon_action_slot(actor) != 0) {
+    if (try_claim_dungeon_action_slot(actor_data) != 0) {
         return -1;
     }
     result = action_ready;
 
-    action->action_phase = 0;
-    action->action_timer = 0;
+    body->action_phase = 0;
+    body->action_timer = 0;
     if (result != 0) {
-        ActorRecord *active_actor = actor;
-        SpriteFrameState *action_target = target;
         s32 facing;
-        u8 remaining_count;
 
-        action->unk_8C.handler = 0;
-        action->action_id = 0x11;
-        facing = active_actor->facing;
-        active_actor->accuracy = 0x7C;
-        remaining_count = active_actor->pending_turn_updates;
-        active_actor->attack_bonus = 0;
-        active_actor->pending_turn_updates = (u8)(remaining_count - 1);
-        prepare_directional_attack(active_actor, action_target, facing, 1, 0);
+        body->action_callback.handler = 0;
+        body->action_id = ACTOR_STATE_ATTACK;
+        facing = actor_data->facing;
+        actor_data->accuracy = 0x7C;
+        actor_data->attack_bonus = 0; actor_data->pending_turn_updates--;
+        prepare_directional_attack(actor_data, sprite, facing, 1, 0);
     }
 
     return result;

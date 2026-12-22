@@ -24,25 +24,25 @@ struct DroppedObjectMotionBody;
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 
 /* Applies a value according to the target and mode, then updates bookkeeping. */
-s32 use_item_to_reveal_items(ActorRecord *target, DungeonItemEntry *value, s16 mode,
-    struct DroppedObjectMotionBody *context)
+s32 use_item_to_reveal_items(ActorRecord *target, DungeonItemEntry *item, s16 mode,
+    struct DroppedObjectMotionBody *thrown)
 {
     if (mode == 13) {
-        return resolve_item_attack(value, context);
+        return resolve_item_attack(item, thrown);
     }
 
     if (target == dungeon_actor_ring_anchor) {
-        ((PlayerRecord *)target)->pending_item_action = value;
-        begin_mode_selected_item_action(target, ((&view_reference_entity)), ((&reference_tile_object)), target);
+        ((PlayerRecord *)target)->pending_item_action = item;
+        begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
 
     if ((u32)target <= 0x9FFFFFFF) {
-        display_actor_item_status_message(target, value);
+        display_actor_item_status_message(target, item);
         if (feed_actor_restore_mp(target,
                           entity_action_selectors[target->species] & 3,
-                          value) == 0) {
-            place_actor_item(target, value);
+                          item) == 0) {
+            place_actor_item(target, item);
             return 1;
         }
     } else {
@@ -51,6 +51,6 @@ s32 use_item_to_reveal_items(ActorRecord *target, DungeonItemEntry *value, s16 m
     }
 
     g_dungeon_status.activity_counts.parts.pending_action_count--;
-    clear_item_slot(value);
+    clear_item_slot(item);
     return 1;
 }

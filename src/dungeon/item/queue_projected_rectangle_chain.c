@@ -8,7 +8,7 @@
 #include "dungeon/item/projected_rectangle.h"
 
 /* Build scratch parameters and apply them to each object in a linked chain. */
-s32 queue_projected_rectangle_chain(ProjectedRectangleBody *object, ObjectPosition *position,
+s32 queue_projected_rectangle_chain(ProjectedRectangleBody *body, ObjectPosition *position,
                                     SpriteFrameState *sprite)
 {
     SpriteQuadScratch *scratch;
@@ -29,17 +29,17 @@ s32 queue_projected_rectangle_chain(ProjectedRectangleBody *object, ObjectPositi
             &scratch->gte_flag);
         scratch->sort_depth = transform_result - sprite->depth_bias;
 
-        scratch->screen_origin.x -= object->copy.width >> 1;
+        scratch->screen_origin.x -= body->copy.width >> 1;
         scratch->screen_origin.x +=
-            (rsin((object->phase << 8) + (object->displacement << 7)) * (object->displacement >> 2)) >> 9;
+            (rsin((body->phase << 8) + (body->displacement << 7)) * (body->displacement >> 2)) >> 9;
 
-        queue_visible_rectangle_copy(&object->copy, scratch);
+        queue_visible_rectangle_copy(&body->copy, scratch);
 
-        next_node = NODE_HEADER(object)->chain_next;
+        next_node = NODE_HEADER(body)->chain_next;
         if (next_node == 0) {
             break;
         }
-        object = NODE_BODY(next_node);
+        body = NODE_BODY(next_node);
         position = next_node->position;
         sprite = next_node->sprite;
     } while (1);

@@ -6,7 +6,7 @@
 #include "slus.h"
 
 /* Updates two selected records and writes their table values to paired destinations. */
-void card_boot_refresh_paired_choice_labels(CardChoiceOwner *state)
+void card_boot_refresh_paired_choice_labels(CardChoiceOwner *choice)
 {
     s32 slot;
     const u8 (*id_table)[2];
@@ -30,22 +30,22 @@ void card_boot_refresh_paired_choice_labels(CardChoiceOwner *state)
 
         /* Subtracting the negative index keeps the shifted row index as
          * the first add operand. Direct indexing swaps the registers. */
-        row = id_table - (-state->selection);
+        row = id_table - (-choice->selection);
         id = (*row)[slot];
-        entry = state->pointers[id + 2];
+        entry = choice->pointers[id + 2];
         if (entry->payload.word != 0) {
-            initialize_scaled_entry_cursor(&state->choice_cursors[id], card_paired_choice_cursor_templates[slot], &entry->payload.data);
+            initialize_scaled_entry_cursor(&choice->choice_cursors[id], card_paired_choice_cursor_templates[slot], &entry->payload.data);
         }
 
-        first_link = state->pointers[slot];
-        row = id_table - (-state->selection);
+        first_link = choice->pointers[slot];
+        row = id_table - (-choice->selection);
         id = (*row)[slot];
         first_dest = &first_link->block->fields.unk_00;
         first_value = value_table[id];
         *first_dest = first_value;
 
-        second_link = state->pointers[slot + 2];
-        second_row = id_table - (-state->selection);
+        second_link = choice->pointers[slot + 2];
+        second_row = id_table - (-choice->selection);
         second_id = (*second_row)[slot];
         second_dest = &second_link->block->fields.unk_00;
         second_value = value_table[second_id];

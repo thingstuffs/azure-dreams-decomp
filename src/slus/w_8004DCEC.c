@@ -6,7 +6,5 @@ typedef void (*FuncPtr_8004DCEC)(char *);
 /* Calls the selected mode handler with the shared work buffer. */
 void call_message_mode_handler(void)
 {
-    FuncPtr_8004DCEC handler;
-    handler = message_mode_handlers[message_handler_mode];
-    handler(message_mode_work_buffer);
+    message_mode_handlers[message_handler_mode](message_mode_work_buffer);
 }

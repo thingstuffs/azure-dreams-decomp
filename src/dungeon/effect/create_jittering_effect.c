@@ -18,9 +18,9 @@ ObjectNodeHeader *create_jittering_effect(ObjectNodeHeader *previous, s32 x, s32
         node->update_callback = jitter_effect_position_and_fade;
         register_node(node, draw_linked_segment_aligned_quads);
         sprite = node->position;
-        sprite->x.w.i = (u16)position->x.w.i;
-        sprite->y.w.i = (u16)position->y.w.i;
-        sprite->z.w.i = (u16)position->z.w.i;
+        sprite->x.w.i = position->x.w.i;
+        sprite->y.w.i = position->y.w.i;
+        sprite->z.w.i = position->z.w.i;
         work = NODE_BODY(node);
         sprite->velocity_x.w.i = x;
         work->base_position[0] = x;
@@ -30,8 +30,7 @@ ObjectNodeHeader *create_jittering_effect(ObjectNodeHeader *previous, s32 x, s32
         work->base_position[2] = z;
         render = node->sprite;
         render->source = command;
-        render->scale_y = 0x1000;
-        render->scale_x = 0x1000;
+        render->scale_x = render->scale_y = 0x1000;
         render->color.word = 0x808080;
         index = frame;
         if (index != 0) {

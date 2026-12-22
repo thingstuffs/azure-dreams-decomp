@@ -15,7 +15,7 @@
 #include "dungeon/effect.h"
 
 /* Creates an object with shared or copied source coordinates and initializes its display state. */
-void *create_source_linked_fading_effect(ObjectNodeHeader *source, s16 copy_position) {
+void *create_source_linked_fading_effect(ObjectNodeHeader *source_node, s16 copy_position) {
     s32 display_value;
     SpriteFrameState *display;
     ObjectNodeHeader *object;
@@ -23,24 +23,23 @@ void *create_source_linked_fading_effect(ObjectNodeHeader *source, s16 copy_posi
     SpriteFrameState *source_display;
     ObjectPosition *position;
 
-    object = allocate_list_node(0x100, &source->next);
+    object = allocate_list_node(0x100, &source_node->next);
     if (object != NULL) {
         object->update_callback = &fade_effect_primitive;
         register_node(object, project_sprite_chain);
         display = object->sprite;
         select_record_entry_and_value(display, &source_linked_fading_effect_sprite_sources, 0);
-        display->scale_y = 0x1400;
-        display->scale_x = 0x1400;
+        display->scale_x = display->scale_y = 0x1400;
         display->tpage_abr = 0x20;
-        display->flags = (u16) (display->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-        if ((copy_position << 0x10) == 0) {
-            object->position = source->position;
+        display->flags = display->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        if ((s16)copy_position == 0) {
+            object->position = source_node->position;
         } else {
             position = object->position;
-            position->x.w.i = (u16) source->position->x.w.i;
-            position->y.w.i = (u16) source->position->y.w.i;
-            position->z.w.i = (u16) source->position->z.w.i;
-            source_display = source->sprite;
+            position->x.w.i = source_node->position->x.w.i;
+            position->y.w.i = source_node->position->y.w.i;
+            position->z.w.i = source_node->position->z.w.i;
+            source_display = source_node->sprite;
             display_value = source_display->color.word;
             display->tpage_abr = 0x60;
             display->color.word = display_value;
@@ -48,7 +47,7 @@ void *create_source_linked_fading_effect(ObjectNodeHeader *source, s16 copy_posi
 
         display->depth_bias = -1;
         state = NODE_BODY(object);
-        state->source_node = source;
+        state->source_node = source_node;
         state->copy_position = copy_position;
         state->fade_steps_left = 8;
     }

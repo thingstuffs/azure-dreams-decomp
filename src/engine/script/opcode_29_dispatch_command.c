@@ -50,5 +50,4 @@ void script_play_voice_cue(MessageWindow *window)
                   payload_word);
     SD_Call(0x300);
     window->message_handler = 0;
-    return;
 }

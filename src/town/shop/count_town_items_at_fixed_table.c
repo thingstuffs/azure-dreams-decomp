@@ -11,7 +11,7 @@ s32 count_town_items_at_fixed_table(void) {
     count = 0;
     if (entry[0] != 0) {
         do {
-            entry = entry + 1;
+            entry++;
             count++;
         } while (entry[0] != 0);
     }

@@ -43,9 +43,7 @@ void create_owner_linked_directional_object(ActorRecord *owner_data, ObjectPosit
         sprite_field_1c = source_sprite->scale_x;
         sprite->scale_x = sprite_field_1c;
         sprite_field_1e = source_sprite->scale_y;
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
         sprite->scale_y = sprite_field_1e;
         sprite->depth_bias =
             view_direction_depth_biases[VIEW_DIRECTION(owner_data->facing)] * 4;

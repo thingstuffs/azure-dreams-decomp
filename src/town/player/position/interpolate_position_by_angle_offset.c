@@ -6,12 +6,10 @@
 
 /* Interpolate the position toward an angle-based offset until the countdown expires. */
 void interpolate_position_by_angle_offset(TownPlayerRecord *motion, ObjectPosition *position) {
-    u16 ticks_left;
     s32 old_y;
 
-    ticks_left = motion->timer - 1;
-    motion->timer = ticks_left;
-    if ((ticks_left << 0x10) > 0) {
+    motion->timer--;
+    if ((s16)motion->timer > 0) {
         position->x.v =
             ((rsin(motion->facing) << 9)
              + (motion->move_target_x << 0x10)

@@ -23,6 +23,7 @@
 #include "slus/jtbl_80052144.h"
 #include "shared/timed_stream.h"
 #include "engine/entity.h"
+#include "engine/graphics.h"
 #include "engine/text.h"
 #include "slus.h"
 #include "engine/audio.h"
@@ -43,6 +44,12 @@
 #include "slus/data.h"
 #include "shared/dungeon_item_entries.h"
 #include "slus/display_commands.h"
+#include "engine/node.h"
+#include "shared/object_node_flags.h"
+#include "slus/cue_parameters_data.h"
+#include "engine/texture/sprite_resource_buffers_data.h"
+#include "slus/animation_tick_data.h"
+#include "engine/audio/spu/sound_register_helpers.h"
 
 /* Initialize memory card services and disable automatic pad interrupt clearing. */
 void initialize_memory_card_services(s32 enable_pad) {
@@ -124,8 +131,6 @@ int identity_int(int value)
     return value;
 }
 
-#include "slus/cue_parameters_data.h"
-
 /* Return the global status block. */
 int *read_sound_stream_cue_pointer(void) {
     return cd_cue_parameters;
@@ -152,13 +157,13 @@ void wait_512_vertical_syncs(void) {
 }
 
 /* Pack a tag and 23-bit ID into a record and store its accompanying value. */
-void pack_tagged_resource_descriptor(int tag, int id, int *record, int value)
+void pack_tagged_resource_descriptor(int tag, int id, int *descriptor, int value)
 {
     id &= 0x7FFFFF;
     tag <<= 23;
     id |= tag;
-    record[0] = id;
-    record[1] = value;
+    descriptor[0] = id;
+    descriptor[1] = value;
 }
 
 extern void *free_node_list_head;
@@ -182,7 +187,7 @@ void flag_all_active_nodes(void)
 
     if (node != 0) {
         do {
-            node->flags |= 0xC00;
+            node->flags |= NODE_SKIP_CALLBACK | NODE_SKIP_DRAW;
             node = node->next;
         } while (node != 0);
     }
@@ -225,9 +230,9 @@ struct S_800423C0_Obj;
 struct S_800423C0_Src;
 
 /* Configure an entity with a signed halfword value and update its status. */
-void apply_actor_template_and_class(ActorRecord *entity, int value, DungeonItemEntry *source)
+void apply_actor_template_and_class(ActorRecord *entity, int species, DungeonItemEntry *item)
 {
-    apply_actor_template_and_direction(entity, (short)value, source);
+    apply_actor_template_and_direction(entity, (short)species, item);
     update_owner_class_bits(entity);
 }
 
@@ -250,24 +255,24 @@ int read_stream_cue_start_offset(void)
 {
     int *status = read_sound_stream_cue_pointer();
     int ticks = status[2] & 0xFFFFFF;
-    ticks = ticks - 0x20;
+    ticks -= 0x20;
     return ticks + status[1];
 }
 
 /* Draw each linked mesh from its node position and signed depth bias. */
-int draw_linked_lit_meshes(void *object, ObjectPosition *position, SpriteFrameState *record)
+int draw_linked_lit_meshes(void *object, ObjectPosition *position, SpriteFrameState *sprite)
 {
     void *current = object;
     ObjectNodeHeader *next_node;
 
     do {
-        draw_lit_mesh(current, position, record, record->depth_bias);
+        draw_lit_mesh(current, position, sprite, sprite->depth_bias);
         next_node = NODE_HEADER(current)->chain_next;
         current = NODE_BODY(next_node);
         if (next_node == 0)
             break;
         position = next_node->position;
-        record = next_node->sprite;
+        sprite = next_node->sprite;
     } while (1);
 
     return 0;
@@ -277,9 +282,9 @@ struct ObjectPosition;
 struct SpriteFrameState;
 
 /* Return the query result as a signed halfword. */
-short draw_linked_sprites_and_narrow_result(void *payload, struct ObjectPosition *coords, struct SpriteFrameState *record)
+short draw_linked_sprites_and_narrow_result(void *payload, struct ObjectPosition *coords, struct SpriteFrameState *sprite)
 {
-    return (short)draw_linked_sprites(payload, coords, record);
+    return (short)draw_linked_sprites(payload, coords, sprite);
 }
 
 /* Run both update steps on an entity. */
@@ -294,8 +299,6 @@ void clear_sprite_work_table(void)
 {
     bzero(sprite_resource_slots, sizeof sprite_resource_slots);
 }
-
-#include "engine/texture/sprite_resource_buffers_data.h"
 
 /* Return the indexed 0xD000-byte global block. */
 void *get_sprite_resource_slot_buffer(s32 index)
@@ -317,9 +320,9 @@ s32 get_resource_block_index_from_address(struct SpriteBundle *address)
 
 
 /* Set entity flag 0x400 and reselect its entry. */
-void select_sprite_entry_with_flag(SpriteFrameState *entity, short index, short offset) {
-    entity->flags |= 0x400;
-    select_sprite_entry(entity, index, offset);
+void select_sprite_entry_with_flag(SpriteFrameState *sprite, short index, short offset) {
+    sprite->flags |= SPRITE_DOUBLE_OFFSETS;
+    select_sprite_entry(sprite, index, offset);
 }
 
 /* Load the indexed entry from table zero. */
@@ -340,26 +343,20 @@ void load_equipment_change_palette(short index)
     load_resource_and_mirror_palette(index, 2);
 }
 
-extern int load_indexed_sprite_bundle(int a0); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
-
 /* Return the result of query zero. */
-int load_dungeon_sprite_bundle(void)
+SpriteBundle **load_dungeon_sprite_bundle(void)
 {
     return load_indexed_sprite_bundle(0);
 }
 
-extern int load_indexed_sprite_bundle(int a0);
-
 /* Return the result of query one. */
-int load_town_sprite_bundle(void)
+SpriteBundle **load_town_sprite_bundle(void)
 {
     return load_indexed_sprite_bundle(1);
 }
 
-extern int load_indexed_sprite_bundle(int);
-
 /* Return the result of query two. */
-int load_alternate_town_sprite_bundle(void)
+SpriteBundle **load_alternate_town_sprite_bundle(void)
 {
     return load_indexed_sprite_bundle(2);
 }
@@ -407,14 +404,14 @@ int is_type_twenty(int type)
 }
 
 /* Test whether the record's low five type bits equal 0x14. */
-int record_has_type_twenty(DungeonItemEntry *record)
+int record_has_type_twenty(DungeonItemEntry *item)
 {
-    return is_type_twenty(record->flags & 0x1F);
+    return is_type_twenty(item->flags & 0x1F);
 }
 
 /* Process an object using the fixed global table. */
-void get_item_name(struct DungeonItemEntry *object) {
-    get_item_name_text(object, item_name_text_table);
+void get_item_name(struct DungeonItemEntry *item) {
+    get_item_name_text(item, item_name_text_table);
 }
 
 struct DungeonItemEntry;
@@ -440,12 +437,12 @@ int get_low_flag_priority(int flags) {
 }
 
 /* Return the record's flag priority, or 3 when its enabling byte is clear. */
-s32 get_enabled_record_flag_priority(ActorRecord *record)
+s32 get_enabled_record_flag_priority(ActorRecord *actor)
 {
     int priority = 3;
 
-    if (record->species != 0) {
-        priority = get_low_flag_priority(record->flags14);
+    if (actor->species != 0) {
+        priority = get_low_flag_priority(actor->flags14);
     }
 
     return priority;
@@ -466,11 +463,11 @@ void initialize_packet_pair_from_record(ColorCommand *line, const RECT *rect)
 
 /* Advance an index by delta and correct a single wrap in either direction. */
 int advance_index_with_single_wrap(int index, int delta, int limit) {
-    index = index + delta;
+    index += delta;
     if (delta > 0) {
         if (index < limit) {
         } else {
-            index = index - limit;
+            index -= limit;
         }
     } else {
         index = (index >= 0) ? index : (limit + index);
@@ -544,9 +541,9 @@ void sort_with_comparator(void *base, s32 count, s32 size, s32 (*compar)(u8 *, u
     selection_sort_elements(base, count, size, compar);
 }
 
-/* Forward an object with fixed leading arguments zero and one. */
-void create_single_callback_payload(void *object) {
-    create_node_with_record_pair(0, 1, (unsigned long)object);
+/* Creates a node that watches no value; the last word is passed on unused. */
+void create_single_callback_payload(unsigned long unused_value) {
+    create_node_with_record_pair(0, 1, unused_value);
 }
 
 /* Find the target node in the global linked list. */
@@ -593,16 +590,14 @@ void *create_item_view_without_event(int object, int value)
     return create_item_view_for_entry(object, value, 0);
 }
 
-#include "slus/animation_tick_data.h"
-
-/* Start a timed stream at entry: scale its duration by the animation tick rate and, when there is an
- * output word, write the entry's value to it. */
-void initialize_scaled_entry_cursor(FrameState *state, FrameNode *entry, void **cursor) {
-    state->node = entry;
-    state->countdown = entry->duration / animation_tick_scale;
-    state->output = cursor;
+/* Start a timed stream at node: scale its duration by the animation tick rate and, when there is an
+ * output word, write the node's value to it. */
+void initialize_scaled_entry_cursor(FrameState *stream, FrameNode *node, void **cursor) {
+    stream->node = node;
+    stream->countdown = node->duration / animation_tick_scale;
+    stream->output = cursor;
     if (cursor != 0) {
-        *cursor = entry->value;
+        *cursor = node->value;
     }
 }
 
@@ -623,11 +618,11 @@ DisplayCommand *advance_packed_record_by_type(DisplayCommand *command) {
 }
 
 /* Encode the value's nibbles and fixed dimensions into a four-byte record. */
-void glyph_id_to_rect(u32 value, u8 *record) {
-    record[0] = (value & 0xF) << 3;
-    record[1] = (value & 0xF0) - 0x20;
-    record[2] = 8;
-    record[3] = 0x10;
+void glyph_id_to_rect(u32 glyph_id, u8 *rect) {
+    rect[0] = (glyph_id & 0xF) << 3;
+    rect[1] = (glyph_id & 0xF0) - 0x20;
+    rect[2] = 8;
+    rect[3] = 0x10;
 }
 
 /* Sets a glyph entry's signed offsets from its text column and row (decode_fullwidth_text passes the column, the
@@ -724,13 +719,13 @@ void *create_resource_transition_task(struct ObjectNodeHeader *owner)
 }
 
 /* Initialize four embedded records and then the containing object. */
-void build_menu_backdrop_display_buffers(SevenEntryMenuBackdropBody *object)
+void build_menu_backdrop_display_buffers(SevenEntryMenuBackdropBody *backdrop)
 {
-    build_ellipse_glow_commands(&object->ellipse_glow.commands);
-    build_menu_backdrop_corner_glow(&object->upper_glow.commands);
-    build_menu_backdrop_corner_glow_mirrored(&object->lower_glow.commands);
-    init_tpage_prims((struct Prim12 *)object->tile_page_commands);
-    layout_menu_backdrop_display_entries(object);
+    build_ellipse_glow_commands(&backdrop->ellipse_glow.commands);
+    build_menu_backdrop_corner_glow(&backdrop->upper_glow.commands);
+    build_menu_backdrop_corner_glow_mirrored(&backdrop->lower_glow.commands);
+    init_tpage_prims((struct Prim12 *)backdrop->tile_page_commands);
+    layout_menu_backdrop_display_entries(backdrop);
 }
 
 
@@ -787,9 +782,9 @@ s32 resolve_selected_menu_entry(ObjectNodeHeader *object)
 }
 
 /* Calls handle_selection_menu_input with object. */
-void handle_selection_menu_object_input(MenuSelectionBody *object)
+void handle_selection_menu_object_input(MenuSelectionBody *menu)
 {
-    handle_selection_menu_input(object);
+    handle_selection_menu_input(menu);
 }
 
 /* Leading handler of a node body; it takes the node update callback's (body, position, sprite):
@@ -852,7 +847,7 @@ void mark_staged_motion_effect_complete(ObjectNodeHeader *object) {
 void mark_sine_motion_effect_complete(ObjectNodeHeader *node)
 {
     if (node->update_callback == update_sine_motion_effect) {
-        EffectState800517CC *effect = NODE_BODY(node);
+        SineMotionBody *effect = NODE_BODY(node);
 
         effect->trigger = 1;
     }
@@ -888,9 +883,9 @@ void mark_timed_animation_sequence_complete(ObjectNodeHeader *node)
 }
 
 /* Process a record with command six and finish the update. */
-void submit_cd_command_six_and_drain(void *record)
+void submit_cd_command_six_and_drain(void *descriptor)
 {
-    Control_CD(6, record, 0);
+    Control_CD(6, descriptor, 0);
     drain_cd_command_queue();
 }
 
@@ -949,12 +944,12 @@ void clear_audio_command_queue(void) {
 }
 
 /* Initialize the state record's values and two counters. */
-void initialize_audio_ramp_defaults(SoundTask *state) {
-    state->ramp_level = 0x80;
-    state->ramp_mode = 3;
-    state->fade_mode = 0;
-    state->fade_in_step = 0xA;
-    state->fade_out_step = 0xA;
+void initialize_audio_ramp_defaults(SoundTask *task) {
+    task->ramp_level = 0x80;
+    task->ramp_mode = 3;
+    task->fade_mode = 0;
+    task->fade_in_step = 0xA;
+    task->fade_out_step = 0xA;
 }
 
 /* Return without performing any work. */
@@ -984,8 +979,6 @@ void noop_midi_aftertouch(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2) {
 /* Return without performing any work. */
 void noop_midi_channel_pressure(s32 unused_arg0, s32 unused_arg1) {
 }
-
-#include "engine/audio/data.h"
 
 /* Invoke audio_tick_sequence_tracks when the global flag is set. */
 void tick_enabled_sequence_tracks(void) {
@@ -1202,21 +1195,9 @@ void set_dma_channel_4_callback(void (*callback)(void))
     DMACallback(4, callback);
 }
 
-typedef struct {
-    u8 pad[0x1AA];
-    u16 field_1AA;
-} TargetStruct;
-
-typedef struct {
-    TargetStruct *ptr;
-    u32 pad2[2]; /* pad2 only makes the type larger on purpose; without it the access to spu_registers does not match. */
-} D_80079958_t;
-
-extern D_80079958_t spu_registers;
-
-/* Test bit 0x80 in the global target's halfword at offset 0x1AA. */
+/* Test the reverb enable bit of the control register. */
 s32 is_tone_parameter_flag_set(void) {
-    if (spu_registers.ptr->field_1AA & 0x80)
+    if (spu_registers[0x1AA / 2] & 0x80)
         return 1;
     return 0;
 }
@@ -1233,11 +1214,9 @@ s32 get_reverb_voice_mask(void)
 }
 
 /* Update an object and pass its first word to the mode-one handler. */
-void apply_voice_attributes_and_key_on(SpuVoiceAttr_ *object)
+void apply_voice_attributes_and_key_on(SpuVoiceAttr_ *attributes)
 {
-    SpuVoiceAttr_ *current = object;
-
-    apply_spu_voice_attributes(object);
-    SpuSetKey(1, current->voice);
+    apply_spu_voice_attributes(attributes);
+    SpuSetKey(1, attributes->voice);
 }
 

@@ -24,7 +24,6 @@ s32 start_voice_on_channel(s16 channel_arg, s16 bank_arg, s16 program_arg, s16 t
     VagAtr *tone_data;
     u16 adsr1;
     u16 adsr2;
-    s32 program_offset;
     s32 note_pitch;
     s32 *voice_id;
     s32 voice_state;
@@ -53,10 +52,9 @@ s32 start_voice_on_channel(s16 channel_arg, s16 bank_arg, s16 program_arg, s16 t
     }
     if (channel != (-1)) {
         bank_data = audio_bank_slots[bank_arg].source;
-        program_offset = (program_arg << 0x10) >> 0xC;
-        program_data = (ProgAtr *)((u8 *)bank_data->programs + program_offset);
+        program_data = &bank_data->programs[program_arg];
         note_pitch = (note_arg << 8) + fine_note_arg;
-        tone_data = &bank_data->tones[program_offset + tone_arg];
+        tone_data = &bank_data->tones[program_arg * 16 + tone_arg];
         if ((note_arg >= ((s32) tone_data->min)) && (((s32) tone_data->max) >= note_arg)) {
             s32 * voice_ids;
 
@@ -111,7 +109,7 @@ s32 start_voice_on_channel(s16 channel_arg, s16 bank_arg, s16 program_arg, s16 t
             audio_voice_records[channel].index = channel;
             audio_voice_records[channel].program_id = program;
             audio_voice_records[channel].unk_08 = tone;
-            audio_voice_records[channel].note = (s16) (note_pitch >> 8);
+            audio_voice_records[channel].note = note_pitch >> 8;
             audio_voice_records[channel].channel = 0x11;
             audio_voice_records[channel].active = 1;
             audio_voice_records[channel].pitch_bend_up = tone_param;
@@ -144,9 +142,9 @@ s32 start_voice_on_channel(s16 channel_arg, s16 bank_arg, s16 program_arg, s16 t
             right_volume = ((s32) (right_volume * bank_volume)) >> 7;
             left_scaled = left_volume * ((s16) left_gain);
             right_scaled = right_volume * ((s16) right_gain);
-            audio_voice_records[channel].left_volume = (s16) (left_scaled >> 7);
-            audio_voice_records[channel].right_volume = (u16) (right_scaled >> 7);
-            voice_request.volume.left = (s16) audio_voice_records[channel].left_volume;
+            audio_voice_records[channel].left_volume = left_scaled >> 7;
+            audio_voice_records[channel].right_volume = right_scaled >> 7;
+            voice_request.volume.left = audio_voice_records[channel].left_volume;
             voice_request.volume.right = audio_voice_records[channel].right_volume;
             voice_request.note = note_pitch;
 

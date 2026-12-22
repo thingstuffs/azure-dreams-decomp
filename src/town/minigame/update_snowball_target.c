@@ -14,7 +14,7 @@
 
 
 /* Updates a sprite's launch, bounce, and fade states. */
-void update_snowball_target(SnowballTargetBody *state, ObjectPosition *motion, SpriteFrameState *sprite)
+void update_snowball_target(SnowballTargetBody *target, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     TownCollectionSequence *root;
     ObjectPosition *motion_source;
@@ -24,14 +24,14 @@ void update_snowball_target(SnowballTargetBody *state, ObjectPosition *motion, S
     u16 sprite_flags_2;
 
     next_sprite = 0;
-    root = state->sequence;
+    root = target->sequence;
     motion_source = root->owner->position;
     sprite_choices = snowball_target_launch_animations;
     advance_sprite_animation_and_textures(sprite);
     add_motion_deltas_to_position(motion);
     choices_ptr = &sprite_choices;
 
-    switch (state->mode) {
+    switch (target->mode) {
     case 0:
         sprite->color.word += 0x101010;
         if ((u8)sprite->color.word < 0xa0) {
@@ -43,11 +43,11 @@ void update_snowball_target(SnowballTargetBody *state, ObjectPosition *motion, S
         sprite_flags_2 &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
 
         sprite->flags = sprite_flags_2;
-        state->mode++;
+        target->mode++;
         break;
 
     case 1:
-        if (state->flags & 1) {
+        if (target->flags & 1) {
             next_sprite = choices_ptr->ptr[rand() % 3];
             motion->velocity_x.v = ((rand() & 0x7f) - 0x40) << 15;
             motion->velocity_z.v = (0 - ((rand() & 0xf) + 8)) << 16;
@@ -55,7 +55,7 @@ void update_snowball_target(SnowballTargetBody *state, ObjectPosition *motion, S
                 sprite->flags |= SPRITE_FLIP_X;
             }
             motion->velocity_y.v = motion_source->velocity_y.v;
-            state->mode = 0x20;
+            target->mode = 0x20;
         }
         if (root->state != 10) {
             break;
@@ -65,7 +65,7 @@ void update_snowball_target(SnowballTargetBody *state, ObjectPosition *motion, S
         } else {
             next_sprite = snowball_target_finish_frames_b;
         }
-        state->mode = 0x100;
+        target->mode = 0x100;
         break;
 
     case 0x20:
@@ -79,11 +79,11 @@ void update_snowball_target(SnowballTargetBody *state, ObjectPosition *motion, S
             motion->velocity_z.v = (-motion->velocity_z.v) >> 3;
         }
         if (sprite->flags & SPRITE_ANIM_DONE) {
-            state->timer = 10;
+            target->timer = 10;
             if (sprite->frame_entry == snowball_target_terminal_hit_frames) {
                 sprite->color.word = 0xa0a0a0;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                state->mode = 0x22;
+                target->mode = 0x22;
                 break;
             }
             if (rand() & 1) {
@@ -91,7 +91,7 @@ void update_snowball_target(SnowballTargetBody *state, ObjectPosition *motion, S
             } else {
                 next_sprite = snowball_target_rebound_frames_b;
             }
-            state->mode++;
+            target->mode++;
         }
         motion->velocity_x.v -= motion->velocity_x.v >> 3;
         motion->velocity_y.v -= motion->velocity_y.v >> 3;
@@ -117,7 +117,7 @@ void update_snowball_target(SnowballTargetBody *state, ObjectPosition *motion, S
         }
         sprite->flags = sprite_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         sprite->color.word = 0xa0a0a0;
-        state->mode++;
+        target->mode++;
         break;
     }
 
@@ -131,29 +131,29 @@ void update_snowball_target(SnowballTargetBody *state, ObjectPosition *motion, S
             sprite->color.word = 0;
         }
         if (root->state != 9) {
-            state->timer--;
-            if (state->timer > 0) {
+            target->timer--;
+            if (target->timer > 0) {
                 break;
             }
         }
-        state->mode = 0xfff;
+        target->mode = 0xfff;
         break;
 
     case 0x100:
         sprite->color.word = 0xa0a0a0;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        state->mode++;
+        target->mode++;
                         /* fallthrough */
     case 0x101:
         sprite->color.word += (s32)0xffdfdfe0;
         if ((u8)sprite->color.word < 0x20) {
             sprite->color.word = 0;
-            state->mode = 0xfff;
+            target->mode = 0xfff;
         }
         break;
 
     case 0xfff:
-        NODE_MARK_REMOVE(state);
+        NODE_MARK_REMOVE(target);
         break;
 
     }

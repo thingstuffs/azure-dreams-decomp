@@ -10,100 +10,65 @@
 #include "sdk/libgte.h"
 
 /* Transform, light, and queue visible textured mesh quads for rendering. */
-void draw_lit_mesh(void *unused, ObjectPosition *position_arg, SpriteFrameState *sprite, s16 depth_bias)
+void draw_lit_mesh(void *unused, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
 {
     LitMeshSprite *object = (LitMeshSprite *)sprite;
-    ObjectPosition *position = position_arg;
     MATRIX view_matrix;
-    GameWork *render_globals;
-    MapVertex *vertex_table;
-    SVECTOR *normal_table;
-    GpuContext *render_state;
     LitMeshFace *face;
     LitMeshQuadPacket *prim;
     LitMeshDrawScratch *scratch;
-    u32 vertex_word;
-    u16 index_b;
-    u16 index_c;
-    u16 vertex_index;
-    unsigned long vertex_data;
-    void *vertex_0;
-    void *vertex_1;
-    s32 clip_xy_0;
-    s32 clip_xy_1;
-    s32 clip_xy_2;
-    s32 flip_flags;
-    s32 depth_offset;
     u16 flags;
-    u16 colour;
-    u32 depth;
-
-    render_globals = &g_game_work;
-    vertex_table = render_globals->map.vertices;
-    normal_table = render_globals->map.surface_planes;
+    s32 xy;
+    u32 second;
+    u32 third;
+    u32 fourth;
+    u32 last;
+    GameWork *work = &g_game_work;
+    MapVertex *vertex_table = work->map.vertices;
+    SVECTOR *normal_table = work->map.surface_planes;
 
     PushMatrix();
-
-    vertex_word = *&object->scale[0];
     scratch = (LitMeshDrawScratch *)0x1F800000;
-
-    scratch->scale[0] = vertex_word;
-    scratch->scale[1] = object->scale[1];
-    scratch->scale[2] = object->scale[2];
-    scratch->translation[0] = position->x.w.i;
-    scratch->translation[1] = position->y.w.i;
-    scratch->translation[2] = position->z.w.i;
-
+    scratch->scale.vx = object->scale[0];
+    scratch->scale.vy = object->scale[1];
+    scratch->scale.vz = object->scale[2];
+    scratch->translation.vx = position->x.w.i;
+    scratch->translation.vy = position->y.w.i;
+    scratch->translation.vz = position->z.w.i;
     ReadRotMatrix(&view_matrix);
-    vertex_0 = scratch;
-    vertex_0 = (void *)((unsigned long)vertex_0 | 0x50);
-    vertex_1 = scratch;
-    vertex_1 = (void *)((unsigned long)vertex_1 | 0x40);
-    TransMatrix(vertex_0, vertex_1);
-    vertex_0 = &object->rotation[0];
-    vertex_1 = scratch;
-    vertex_1 = (void *)((unsigned long)vertex_1 | 0x50);
-    RotMatrix(vertex_0, vertex_1);
-
+    TransMatrix(&scratch->transform, &scratch->translation);
+    RotMatrix((SVECTOR *)&object->rotation[0], &scratch->transform);
     if (sprite->flags & SPRITE_FLIP_X) {
-        scratch->scale[0] = -scratch->scale[0];
+        scratch->scale.vx = -scratch->scale.vx;
     }
     if (sprite->flags & SPRITE_FLIP_Y) {
-        scratch->scale[1] = -scratch->scale[1];
+        scratch->scale.vy = -scratch->scale.vy;
     }
-
-    ScaleMatrix((void *)0x1F800050, (void *)0x1F800030);
-    CompMatrix(&view_matrix, (void *)0x1F800050, (void *)0x1F8000D0);
-    SetTransMatrix((void *)0x1F8000D0);
-    SetRotMatrix((void *)0x1F8000D0);
-
-    depth_offset = depth_bias;
-    render_state = g_game_work.draw_buffer;
-    scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
-    prim = render_state->packetCursor;
+    ScaleMatrix(&scratch->transform, &scratch->scale);
+    CompMatrix(&view_matrix, &scratch->transform, &scratch->view_transform);
+    SetTransMatrix(&scratch->view_transform);
+    SetRotMatrix(&scratch->view_transform);
+    scratch->ordering_table = &work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
+    prim = work->draw_buffer->packetCursor;
     sprite->flags |= SPRITE_OFFSCREEN;
-
-    face = render_globals->map.cell_faces[object->mesh_index];
-
+    face = work->map.cell_faces[object->mesh_index];
     for (;;) {
-        vertex_data = vertex_table[face->vertex_indices[0]].xy;
-        index_b = face->vertex_indices[1];
-        scratch->vertices[0].xy = vertex_data;
-        vertex_data = vertex_table[index_b].xy;
-        index_c = face->vertex_indices[2];
-        scratch->vertices[1].xy = vertex_data;
-        vertex_data = face->vertex_indices[3];
-        vertex_data = (vertex_data << 3) + (unsigned long)vertex_table;
-        scratch->vertices[2].xy = vertex_table[index_c].xy;
-        vertex_data = ((MapVertex *)vertex_data)->xy;
+        /* BYTES: each vertex word is read before the previous one is stored. */
+        xy = vertex_table[face->vertex_indices[0]].xy;
+        second = face->vertex_indices[1];
+        scratch->vertices[0].xy = xy;
+        xy = vertex_table[second].xy;
+        third = face->vertex_indices[2];
+        scratch->vertices[1].xy = xy;
+        fourth = face->vertex_indices[3];
+        scratch->vertices[2].xy = vertex_table[third].xy;
+        xy = vertex_table[fourth].xy;
         scratch->vertices[0].z = vertex_table[face->vertex_indices[0]].z;
         scratch->vertices[1].z = vertex_table[face->vertex_indices[1]].z;
         scratch->vertices[2].z = vertex_table[face->vertex_indices[2]].z;
-        vertex_index = face->vertex_indices[3];
-        scratch->vertices[3].xy = vertex_data;
-        vertex_data = vertex_table[vertex_index].z;
-        scratch->vertices[3].z = vertex_data;
-
+        last = face->vertex_indices[3];
+        scratch->vertices[3].xy = xy;
+        scratch->vertices[3].z = vertex_table[last].z;
         scratch->depth = RotAverage4(
             &scratch->vertices[0],
             &scratch->vertices[1],
@@ -115,76 +80,52 @@ void draw_lit_mesh(void *unused, ObjectPosition *position_arg, SpriteFrameState 
             &prim->xy3,
             &scratch->depth_cue,
             &scratch->gte_flag);
-
-        flip_flags = sprite->flags & (SPRITE_FLIP_X | SPRITE_FLIP_Y);
-        switch (flip_flags) {
+        switch (sprite->flags & (SPRITE_FLIP_X | SPRITE_FLIP_Y)) {
         case 0:
-            clip_xy_0 = prim->xy0;
-            clip_xy_1 = prim->xy1;
-            clip_xy_2 = prim->xy2;
-            scratch->clip = NormalClip(clip_xy_0, clip_xy_1, clip_xy_2);
+            scratch->clip = NormalClip(prim->xy0, prim->xy1, prim->xy2);
             break;
         case 1:
-            clip_xy_0 = prim->xy1;
-            clip_xy_1 = prim->xy0;
-            clip_xy_2 = prim->xy3;
-            scratch->clip = NormalClip(clip_xy_0, clip_xy_1, clip_xy_2);
+            scratch->clip = NormalClip(prim->xy1, prim->xy0, prim->xy3);
             break;
         case 2:
-            clip_xy_0 = prim->xy3;
-            clip_xy_1 = prim->xy2;
-            clip_xy_2 = prim->xy1;
-            scratch->clip = NormalClip(clip_xy_0, clip_xy_1, clip_xy_2);
+            scratch->clip = NormalClip(prim->xy3, prim->xy2, prim->xy1);
             break;
         default:
-            clip_xy_0 = prim->xy2;
-            clip_xy_1 = prim->xy3;
-            clip_xy_2 = prim->xy0;
-            scratch->clip = NormalClip(clip_xy_0, clip_xy_1, clip_xy_2);
+            scratch->clip = NormalClip(prim->xy2, prim->xy3, prim->xy0);
             break;
         }
-
         if (scratch->clip > 0) {
-            depth = scratch->depth - depth_offset;
-            scratch->depth = depth;
-            if (depth < 0x1E0U) {
+            scratch->depth -= depth_bias;
+            if ((u32)scratch->depth < 0x1E0) {
                 NormalColorCol(
                     &normal_table[face->normal_index],
                     (CVECTOR *)&sprite->color,
                     (CVECTOR *)&prim->color);
-
                 prim->uv_clut.word = face->uv_clut;
                 prim->uv_clut.halves.clut += sprite->clut;
                 prim->uv_page.word = face->uv_page;
-
-                colour = sprite->tpage_abr;
-                if (colour != 0) {
-                    prim->uv_page.halves.page = colour + (prim->uv_page.halves.page & 0xFF9F);
+                if (sprite->tpage_abr != 0) {
+                    prim->uv_page.halves.page = sprite->tpage_abr + (prim->uv_page.halves.page & 0xFF9F);
                 }
-
                 prim->uv2 = face->uv2;
                 prim->uv3 = face->uv3;
                 SetPolyFT4(prim);
-
                 flags = sprite->flags;
                 if (flags & SPRITE_SET_SEMI_TRANS) {
                     if (flags & SPRITE_SEMI_TRANS) {
                         prim->color.c.code |= 2;
                     }
                 }
-
                 AddPrim(&scratch->ordering_table[scratch->depth], prim);
                 prim++;
                 sprite->flags &= ~SPRITE_OFFSCREEN;
             }
         }
-
         if (face->kind == 1 && face->flags < 0) {
             break;
         }
         face++;
     }
-
     PopMatrix();
-    render_globals->draw_buffer->packetCursor = prim;
+    work->draw_buffer->packetCursor = prim;
 }

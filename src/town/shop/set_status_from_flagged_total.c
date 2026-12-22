@@ -6,8 +6,8 @@
 #include "engine/message.h"
 
 /* Store whether the record check returns a nonzero result. */
-void set_status_from_flagged_total(GridMenuObject *record) {
-    if (sum_flagged_entry_prices(record->entry_base, record->price_mode) != 0) {
+void set_status_from_flagged_total(GridMenuObject *grid) {
+    if (sum_flagged_entry_prices(grid->entry_base, grid->price_mode) != 0) {
         runtime_script_state.variables[14] = 1;
         return;
     }

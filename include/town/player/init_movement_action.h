@@ -7,6 +7,6 @@ struct ObjectPosition;
 struct TownObjectRecord;
 struct SpriteFrameState;
 
-void init_movement_action(struct TownPlayerRecord *record, struct ObjectPosition *unused, struct SpriteFrameState *sprite);
+void init_movement_action(struct TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
 #endif

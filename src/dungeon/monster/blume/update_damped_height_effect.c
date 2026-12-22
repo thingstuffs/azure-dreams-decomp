@@ -9,56 +9,49 @@
 
 
 /* Applies damped motion and height limits, updates the object, and checks its lifetime. */
-void update_damped_height_effect(DirectionalParticlesAndResetActorBody *state, ObjectPosition *position_arg, SpriteFrameState *object)
+void update_damped_height_effect(DirectionalParticlesAndResetActorBody *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    ObjectPosition *position = position_arg;
     s32 height;
-    u16 ticks_left;
 
-    position->x.v += state->velocity_x;
-    state->velocity_x = (state->velocity_x * 2) / 3;
-    if ((s16)check_left_tile_and_center_height((u16)position->x.w.i,
-                           (u16)position->y.w.i,
+    position->x.v += body->velocity_x;
+    body->velocity_x = (body->velocity_x * 2) / 3;
+    if (check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
                            position->z.w.i) != 0) {
-        position->x.v -= state->velocity_x;
-        state->velocity_x = 0;
+        position->x.v -= body->velocity_x;
+        body->velocity_x = 0;
     }
 
-    position->y.v += state->velocity_y;
-    state->velocity_y = (state->velocity_y * 2) / 3;
-    if ((s16)check_left_tile_and_center_height((u16)position->x.w.i,
-                           (u16)position->y.w.i,
+    position->y.v += body->velocity_y;
+    body->velocity_y = (body->velocity_y * 2) / 3;
+    if (check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
                            position->z.w.i) != 0) {
-        position->y.v -= state->velocity_y;
-        state->velocity_y = 0;
+        position->y.v -= body->velocity_y;
+        body->velocity_y = 0;
     }
 
-    position->z.v += state->velocity_z;
-    state->velocity_z += state->acceleration_z;
+    position->z.v += body->velocity_z;
+    body->velocity_z += body->acceleration_z;
 
     height = position->z.w.i;
-    if ((s16)sample_terrain_surface_height((u16)position->x.w.i,
-                      (u16)position->y.w.i,
+    if (sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                       position->z.w.i - 4) - 0x10 < height) {
-        state->velocity_z = 0;
-        position->z.w.i = (s16)sample_terrain_surface_height(
-            (u16)position->x.w.i, (u16)position->y.w.i,
+        body->velocity_z = 0;
+        position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
             position->z.w.i - 4) - 0x11;
         position->z.w.frac = 0;
-        if (state->hit_state == 0) {
-            state->hit_state = 1;
-            state->lifetime = 0;
+        if (body->hit_state == 0) {
+            body->hit_state = 1;
+            body->lifetime = 0;
         }
     }
 
-    state->tick_count++;
-    advance_sprite_animation_and_textures(object);
-    ticks_left = state->lifetime - 1;
-    state->lifetime = ticks_left;
-    if ((s16)ticks_left <= 0) {
-        NODE_MARK_REMOVE(state);
+    body->tick_count++;
+    advance_sprite_animation_and_textures(sprite);
+    body->lifetime--;
+    if ((s16)body->lifetime <= 0) {
+        NODE_MARK_REMOVE(body);
     }
-    if (object->flags & SPRITE_OFFSCREEN) {
-        NODE_MARK_REMOVE(state);
+    if (sprite->flags & SPRITE_OFFSCREEN) {
+        NODE_MARK_REMOVE(body);
     }
 }

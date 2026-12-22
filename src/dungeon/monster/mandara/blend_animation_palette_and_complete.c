@@ -7,114 +7,51 @@
 /* Blend palette colors for the current animation frame and flag completion. */
 void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect)
 {
-    /* Four rectangle halfwords and 256 colors precede the three sample pairs. */
-    enum { RED_SAMPLES = 0x104, GREEN_SAMPLES = 0x108, BLUE_SAMPLES = 0x10C };
-    s16 buffer[270];
-    s16 *buffer_base;
-    register u16 *color_ptr;
-    register s32 channel_pair;
-    s16 *samples;
-    register s32 blend_frame;
-    register s32 blend_scale;
-    s32 palette_row;
-    register s32 palette_index;
-    register s32 sample_count;
+    struct {
+        RECT rect;
+        u16 colors[256];
+        s16 red[4];
+        s16 green[4];
+        s16 blue[4];
+    } palette;
+    s16 blend_frame;
+    s32 row;
     s32 column;
-    register s32 sample_index;
-    register s32 sample_offset;
-    register u16 packed_color;
-    register u16 result_color;
-    register u16 next_frame;
-    register u16 frame;
+    s32 i;
+    s16 color;
 
-    next_frame = effect->frame + 1;
-    effect->frame = next_frame;
-    if (effect->duration < (s16)next_frame) {
+    effect->frame++;
+    if (effect->duration < (s16)effect->frame) {
         NODE_MARK_REMOVE(effect);
         return;
     }
-
-    StoreImage(&effect->source_rect, &buffer[4]);
-    buffer[0] = 0x340;
-    buffer[2] = 0x80;
-    buffer[3] = 2;
+    StoreImage(&effect->source_rect, palette.colors);
+    palette.rect.x = 0x340;
+    palette.rect.w = 0x80;
+    palette.rect.h = 2;
     if (effect->mode == 0) {
-        buffer[1] = 0x100;
+        palette.rect.y = 0x100;
         blend_frame = effect->frame;
     } else {
-        buffer[1] = 0x102;
-        column = effect->duration;
-        frame = effect->frame;
-        blend_frame = (u16)column - frame;
+        palette.rect.y = 0x102;
+        blend_frame = effect->duration - effect->frame;
     }
     DrawSync(0);
-
-    palette_row = 12;
-    buffer_base = buffer;
-    blend_scale = blend_frame;
-    blend_scale = (s16)blend_scale;
-    column = 15;
-    do {
-        palette_index = (palette_row << 4) + 15;
-        do {
-            s16 red;
-            s32 green;
-            s32 blue;
-            s32 blue_step;
-            s32 pixel_offset;
-
-            sample_count = 0;
-            channel_pair = (s32)buffer_base;
-            sample_index = palette_index;
-            sample_offset = sample_index << 1;
-            sample_index += 0x30;
-            packed_color = *(u16 *)(u32)(sample_offset + (u32)(s8 *)buffer_base + 8);
-unpack_pair:
-            sample_count++;
-            samples = (s16 *)channel_pair;
-            samples[RED_SAMPLES] = packed_color & 0x1F;
-            samples[GREEN_SAMPLES] = ((packed_color << 16) >> 21) & 0x1F;
-            samples[BLUE_SAMPLES] = ((packed_color << 16) >> 26) & 0x1F;
-            channel_pair += 2;
-            if (sample_count < 2) {
-                sample_offset = sample_index << 1;
-                sample_index += 0x30;
-                packed_color = *(u16 *)(u32)(sample_offset + (u32)(s8 *)buffer_base + 8);
-                goto unpack_pair;
+    for (row = 12; row >= 0; row -= 4) {
+        for (column = 15; column >= 0; column--) {
+            for (i = 0; i < 2; i++) {
+                color = palette.colors[row * 16 + column + i * 0x30];
+                palette.red[i] = color & 0x1F;
+                palette.green[i] = (color >> 5) & 0x1F;
+                palette.blue[i] = (color >> 10) & 0x1F;
             }
-
-            channel_pair = effect->duration;
-            channel_pair = ((buffer[RED_SAMPLES + 1] - buffer[RED_SAMPLES]) * blend_scale) / channel_pair;
-            buffer[RED_SAMPLES] = (u16)buffer[RED_SAMPLES] + channel_pair;
-            buffer[GREEN_SAMPLES] = (u16)buffer[GREEN_SAMPLES] +
-                ((buffer[GREEN_SAMPLES + 1] - buffer[GREEN_SAMPLES]) * blend_scale) / effect->duration;
-
-            blue_step = ((buffer[BLUE_SAMPLES + 1] - buffer[BLUE_SAMPLES]) * blend_scale) /
-                effect->duration;
-            pixel_offset = palette_index << 1;
-            palette_index--;
-            buffer[BLUE_SAMPLES] = (u16)buffer[BLUE_SAMPLES] + blue_step;
-            color_ptr = (u16 *)(u32)(pixel_offset + (u32)(s8 *)buffer_base);
-            sample_index = color_ptr[4];
-            result_color = (u16)sample_index;
-            column--;
-            result_color &= 0x8000;
-            color_ptr[4] = result_color;
-
-            blue = (u16)buffer[BLUE_SAMPLES];
-            green = (u16)buffer[GREEN_SAMPLES];
-            red = (u16)buffer[RED_SAMPLES];
-            blue <<= 10;
-            green <<= 5;
-            blue += green;
-            red += blue;
-            result_color += red;
-            color_ptr[4] = result_color;
-        } while (column >= 0);
-        palette_row -= 4;
-        column = 15;
-    } while (palette_row >= 0);
-
-    LoadImage(buffer, &buffer[4]);
+            palette.red[0] += (palette.red[1] - palette.red[0]) * blend_frame / effect->duration;
+            palette.green[0] += (palette.green[1] - palette.green[0]) * blend_frame / effect->duration;
+            palette.blue[0] += (palette.blue[1] - palette.blue[0]) * blend_frame / effect->duration;
+            palette.colors[row * 16 + column] &= 0x8000;
+            palette.colors[row * 16 + column] += palette.red[0] + ((palette.blue[0] << 10) + (palette.green[0] << 5));
+        }
+    }
+    LoadImage(&palette.rect, palette.colors);
     DrawSync(0);
 }

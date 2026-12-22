@@ -16,7 +16,7 @@
 #include "shared/actor_status_flags.h"
 
 /* Creates a relocation task and updates the object's tile and height. */
-void *teleport_familiar_near_player(ActorRecord *object, s16 action_arg) {
+void *teleport_familiar_near_player(ActorRecord *actor, s16 action_arg) {
     s16 tile_x;
     s16 tile_y;
     s32 tile_mask;
@@ -27,46 +27,42 @@ void *teleport_familiar_near_player(ActorRecord *object, s16 action_arg) {
     SpriteFrameState *position;
     HeightRestoreTask *task_data;
     ObjectNodeHeader *task;
-    s32 object_index;
     u8 old_x;
     u8 old_y;
 
     task = allocate_flagged_object_node(2);
     if (task != NULL) {
-        object_index = get_entity_class(object);
-        create_orbiting_teleport_effect(object, actor_event_values[object_index], action_arg, 3);
+        create_orbiting_teleport_effect(actor, actor_event_values[get_entity_class(actor)], action_arg, 3);
         tile_mask = 0x3000;
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(g_dungeon_status.activity_counts.parts.pending_action_count + 1);
-        position = NODE_HEADER(object)->sprite;
+        g_dungeon_status.activity_counts.parts.pending_action_count++;
+        position = NODE_HEADER(actor)->sprite;
         task_data = NODE_BODY(task);
         old_x = position->tile_x;
         old_y = position->tile_y;
-        if (object->flags1C & ACTOR_PLAYER_SIDE) {
+        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             tile_mask = 0x300;
         }
         update_map_cell_flags_with_item_limit(old_x, old_y, tile_mask);
-        if ((find_valid_nearby_position(0, reference_tile_object.tile_x, reference_tile_object.tile_y, &tile_x, &tile_y) << 16) == 0) {
+        if (find_valid_nearby_position(0, reference_tile_object.tile_x, reference_tile_object.tile_y, &tile_x, &tile_y) == 0) {
             tile_x = position->tile_x;
-            source_height = object->ground_height;
+            source_height = actor->ground_height;
             source_y = position->tile_y;
             tile_y = source_y;
             task_data->height = source_height;
         } else {
-            target_height = sample_terrain_surface_height(((tile_x << 6) + 0x20) & 0xFFE0,
-                                          ((tile_y << 6) + 0x20) & 0xFFE0,
-                                          object->ground_height - 0x20);
+            target_height = sample_terrain_surface_height(tile_center(tile_x), tile_center(tile_y),
+                                          actor->ground_height - 0x20);
             task_data->height = target_height;
             if ((s16)target_height >= 0x201) {
-                task_data->height = sample_terrain_surface_height(((tile_x << 6) + 0x20) & 0xFFE0,
-                                                        ((tile_y << 6) + 0x20) & 0xFFE0,
+                task_data->height = sample_terrain_surface_height(tile_center(tile_x), tile_center(tile_y),
                                                         -0x400);
             }
         }
-        position->tile_x = (u8)tile_x;
-        position->tile_y = (u8)tile_y;
-        object->ground_height = task_data->height;
+        position->tile_x = tile_x;
+        position->tile_y = tile_y;
+        actor->ground_height = task_data->height;
         task->update_callback = tick_height_restore_effect;
-        task_data->target = object;
+        task_data->target = actor;
         task_data->remaining_ticks = 0x20;
         task_data->tile_x = position->tile_x;
         task_object = task_data->target;

@@ -17,7 +17,7 @@ void *func_8004E928(char *text, int parse_arg);
 void *build_positioned_text_glyphs(struct SpritePartTexture *glyphs, char *text, s32 style);
 
 /* decode_glyph_fields.c */
-struct SpritePartTexture *decode_glyph_fields(struct SpritePartTexture *record, s32 code);
+struct SpritePartTexture *decode_glyph_fields(struct SpritePartTexture *glyph, s32 code);
 
 /* initialize_styled_glyph_rectangle.c */
 void initialize_styled_glyph_rectangle(s32 data_id, s32 style_flags, struct SpritePartTexture *glyph);

@@ -9,13 +9,11 @@
 /* Waits for the linked object flag, then dims the color and sets completion flags. */
 void fade_linked_object_color(SceneTileObject *fade) {
     KeimaSelectionMenu *menu;
-    s16 state;
     s32 color;
 
     menu = fade->linked;
-    state = fade->state;
 
-    switch (state) {
+    switch (fade->state) {
     case 0:
         if (menu->flags & -32768) {
             fade->state++;
@@ -23,9 +21,8 @@ void fade_linked_object_color(SceneTileObject *fade) {
         break;
 
     case 1:
-        color = fade->panel.color + 0xFFF7F7F8U;
-        fade->panel.color = color;
-        if (color <= 0x80808) {
+        fade->panel.color += 0xFFF7F7F8U;
+        if (fade->panel.color <= 0x80808) {
             NODE_MARK_REMOVE(fade);
         }
         break;

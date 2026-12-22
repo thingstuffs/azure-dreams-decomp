@@ -6,9 +6,9 @@
 #include "town/player/state.h"
 #include "town/scene/flags.h"
 #include "town/scene/motion.h"
+#include "town/scene/nico_house_scene_data.h"
 
 #include "town/data.h"
-extern u8 D_8001A495[];
 
 /* Looks up an entry and applies special-case overrides for selectors 0xB and 0x1C. */
 void *lookup_entry_with_selector_overrides(TownObjectSet *entry_id, s32 unused_arg, s32 selector)
@@ -28,7 +28,7 @@ void *lookup_entry_with_selector_overrides(TownObjectSet *entry_id, s32 unused_a
     if (selector == 0x1C) {
         if (get_script_flag_mask(F_sbs34_pad18) == 0) {
             set_script_flag_bit(F_sbs34_pad18);
-            return D_8001A495;
+            return nico_house_pad18_first_script;
         }
     }
     return entry_data;

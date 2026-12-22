@@ -8,7 +8,7 @@
 #include "shared/gpu_packets.h"
 
 /* Queues drawing commands and a black 64-by-64 rectangle in the active draw buffer. */
-void queue_black_draw_buffer_rectangle(InactiveTypeTwelveObjectBody *object) {
+void queue_black_draw_buffer_rectangle(InactiveTypeTwelveObjectBody *transition) {
     s32 draw_rect[2];
     s32 rect_y;
     s32 adjust_y;
@@ -26,7 +26,7 @@ void queue_black_draw_buffer_rectangle(InactiveTypeTwelveObjectBody *object) {
     draw_buffer->packetCursor = area_packet + 1;
     SetDrawArea(area_packet, &g_game_work.draw_buffer->draw.clip);
     AddPrim(ordering_table, area_packet);
-    draw_nearby_map_markers(ordering_table, object);
+    draw_nearby_map_markers(ordering_table, transition);
 
     rect_packet = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = rect_packet + 1;

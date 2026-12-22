@@ -24,7 +24,7 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, Sp
     ObjectNodeHeader *caster_node;
     ObjectPosition *target_position;
     int i;
-    ObjectPosition *source_2;
+    ObjectPosition *caster_position;
     u16 tile_x, tile_y;
     u16 end_tile_x, end_tile_y;
     s16 grid_x, grid_y;
@@ -53,11 +53,11 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, Sp
             !(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
-        source_2 = caster_node->position;
+        caster_position = caster_node->position;
 
-        motion->x.w.i = source_2->x.w.i;
-        motion->y.w.i = source_2->y.w.i;
-        motion->z.w.i = source_2->z.w.i;
+        motion->x.w.i = caster_position->x.w.i;
+        motion->y.w.i = caster_position->y.w.i;
+        motion->z.w.i = caster_position->z.w.i;
         if (!(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             motion->x.w.i += delta[0];
             motion->y.w.i += delta[1];
@@ -73,14 +73,10 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, Sp
             break;
         }
         if (caster->target) {
-            ActorRecord *target_4;
-            ActorRecord *target_3;
-
             target_position = NODE_HEADER(caster->target)->position;
             delta[0] = abs(target_position->x.w.i - motion->x.w.i);
             delta[1] = abs(target_position->y.w.i - motion->y.w.i);
-            target_4 = caster->target;
-            delta[2] = abs(target_4->ground_height - motion->z.w.i);
+            delta[2] = abs(caster->target->ground_height - motion->z.w.i);
             spell->duration = delta[0];
             for (i = 1; i < 3; i++) {
                 if (delta[i] > spell->duration) {
@@ -93,8 +89,7 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, Sp
             }
             motion->velocity_x.w.i = (target_position->x.w.i - motion->x.w.i) / spell->duration;
             motion->velocity_y.w.i = (target_position->y.w.i - motion->y.w.i) / spell->duration;
-            target_3 = caster->target;
-            motion->velocity_z.w.i = (target_3->ground_height - motion->z.w.i) / spell->duration;
+            motion->velocity_z.w.i = (caster->target->ground_height - motion->z.w.i) / spell->duration;
             spell->effect.phase++;
         } else {
             i = 0;
@@ -105,12 +100,12 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, Sp
             while (i < 8) {
                 grid_x = tile_x;
                 grid_y = tile_y;
-                if ((s16)check_layer_offset_height((grid_x << 6) & 0xFFC0, (grid_y << 6) & 0xFFC0, caster->ground_height,
-                                                   (s16)(spell->direction << 9))) {
+                if (check_layer_offset_height(tile_origin(grid_x), tile_origin(grid_y), caster->ground_height,
+                                                   spell->direction << 9)) {
                     break;
                 }
-                height = sample_terrain_surface_height((((grid_x + dir_step_x[spell->direction]) << 6) + 32) & 0xFFE0,
-                                                       (((grid_y + dir_step_y[spell->direction]) << 6) + 32) & 0xFFE0,
+                height = sample_terrain_surface_height(tile_center(grid_x + dir_step_x[spell->direction]),
+                    tile_center(grid_y + dir_step_y[spell->direction]),
                                                        caster->ground_height - 32);
                 if ((s16)height > 512 || (s16)(height - caster->ground_height) < -63) {
                     break;
@@ -153,15 +148,12 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, Sp
         motion->y.w.i += motion->velocity_y.w.i;
         motion->z.w.i += motion->velocity_z.w.i;
         if (spell->timer >= spell->duration) {
-            ActorRecord *target_2;
-
             spell->timer = 0;
             spell->effect.phase++;
             target_position = NODE_HEADER(caster->target)->position;
             motion->x.w.i = target_position->x.w.i;
             motion->y.w.i = target_position->y.w.i;
-            target_2 = caster->target;
-            motion->z.w.i = target_2->ground_height;
+            motion->z.w.i = caster->target->ground_height;
             spell->core = create_effect_sprite_at(motion);
             play_sound_if_enabled(0x300);
         } else {

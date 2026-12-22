@@ -10,7 +10,7 @@
 #include "sdk/libgpu_types.h"
 
 /* Clear display regions and draw the selected entry images and numbered label. */
-void draw_catalog_secondary_detail(CatalogDisplay *state)
+void draw_catalog_secondary_detail(CatalogDisplay *display)
 {
     RECT clear_rect;
     char label[16];
@@ -38,42 +38,42 @@ void draw_catalog_secondary_detail(CatalogDisplay *state)
     clear_rect.h = 0xF0;
     ClearImage(&clear_rect, 0, 0, 0);
 
-    entry_index = state->previous_entry;
+    entry_index = display->previous_entry;
     draw_cached_catalog_text(catalog_glyphs[entry_index].image, 0x1C0, 0x90);
     draw_vram_glyph_text(catalog_habitat_label, 0x1C7, 0xC0);
 
-    entry_index = state->previous_entry;
+    entry_index = display->previous_entry;
     draw_vram_glyph_text(*catalog_glyphs[entry_index].image_ref,
                   (s16)(0x1CF - catalog_glyphs[entry_index].label_width), 0xD0);
 
-    entry_index = state->previous_entry;
+    entry_index = display->previous_entry;
     pos = 0;
     if (catalog_detail_images[entry_index].count != 0) {
         image_lists = catalog_detail_images;
         do {
             draw_vram_glyph_text(image_lists[entry_index].images[pos], 0x2C0, (s16)(pos * 0x10));
-            if ((pos & 1) || (pos < (image_lists[state->previous_entry].count - 1))) {
+            if ((pos & 1) || (pos < (image_lists[display->previous_entry].count - 1))) {
                 DrawSync(0);
             }
             pos++;
-            entry_index = state->previous_entry;
+            entry_index = display->previous_entry;
         } while (pos < image_lists[entry_index].count);
     }
     DrawSync(0);
 
     pos = 10;
     label_cursor = &label[10];
-    do {
+    while (pos >= 0) {
         *label_cursor = 0;
         pos--;
         label_cursor--;
-    } while (pos >= 0);
+    }
 
     strcat(label, catalog_number_prefix);
     number_text[0] = 0x82;
-    number_text[1] = ((state->previous_entry + 1) / 10) + 0x4F;
+    number_text[1] = ((display->previous_entry + 1) / 10) + 0x4F;
     number_text[2] = 0x82;
-    number_text[3] = ((state->previous_entry + 1) % 10) + 0x4F;
+    number_text[3] = ((display->previous_entry + 1) % 10) + 0x4F;
     number_text[4] = 0;
     strcat(label, number_text);
     draw_cached_catalog_text(label, 0x1DB, 0x90);

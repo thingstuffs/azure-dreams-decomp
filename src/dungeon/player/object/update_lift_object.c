@@ -29,12 +29,10 @@
 
 
 /* Updates the timed effect state, entity flags, and directional animation. */
-void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, SpriteFrameState *animation_arg, PlayerRecord *owner) {
+void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, SpriteFrameState *animation, PlayerRecord *owner) {
     void *effect_id;
     ActorRecord *message_actor;
-    SpriteFrameState *animation = animation_arg;
     u8 *effect_result;
-    u16 ticks_left;
     u8 state;
     SpriteFrameState *target;
 
@@ -61,12 +59,12 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
                     effect_target = animation;
                     if ((s16)wait_roll < 6) {
                         effect_state->actor.action_timer = 0x10;
-                        effect_state->actor.action_phase = effect_state->actor.action_phase + 1;
+                        effect_state->actor.action_phase++;
                         return;
                     }
                 }
             }
-            effect_state->actor.unk_8C.handler = handle_carrying_player_input;
+            effect_state->actor.action_callback.player_handler = handle_carrying_player_input;
             effect_target->frameTable = player_carry_frames;
             set_sprite_animation_frame(effect_target,
                 player_carry_frames[VIEW_DIRECTION(owner->actor.facing)],
@@ -77,29 +75,23 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
         if (state == 1) {
             ActorRecord *entity;
             s32 saved_global;
-            u32 entity_mask;
-            u32 owner_mask;
 
             lift_jitter_offsets[0] = (rand() & 0xF) - 8;
             lift_jitter_offsets[1] = (rand() & 0xF) - 8;
-            ticks_left = effect_state->actor.action_timer - 1;
-            effect_state->actor.action_timer = ticks_left;
-            if ((s16)ticks_left > 0) {
+            effect_state->actor.action_timer--;
+            if ((s16)effect_state->actor.action_timer > 0) {
                 return;
             }
             play_sound_if_enabled(0x510);
             adjust_source_value_and_finalize(effect_state->unk_124, dungeon_lift_object_dislike_tail_message);
 
-            entity_mask = 0xFFF7FFFF;
-            owner_mask = 0xFFEF0000;
             entity = effect_state->unk_124;
             saved_global = *(s32 *)&held_item_record;
-            owner_mask |= 0xFFFF;
             *(s32 *)&held_item_record = 0;
-            entity->flags1C = entity->flags1C & entity_mask;
+            entity->flags1C &= 0xFFF7FFFF;
             saved_held_item_word = saved_global;
-            owner->actor.flags1C = owner->actor.flags1C & owner_mask;
-            effect_state->actor.action_phase = effect_state->actor.action_phase + 1;
+            owner->actor.flags1C &= 0xFFEFFFFF;
+            effect_state->actor.action_phase++;
             return;
         }
 
@@ -107,7 +99,7 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
         process_unflagged_linked_entries_alt(owner->actor.next_actor_header);
         process_unflagged_linked_entries(owner->actor.next_actor_header);
         target = animation;
-        effect_state->actor.unk_8C.handler = handle_player_input;
+        effect_state->actor.action_callback.player_handler = handle_player_input;
         target->frameTable = player_wait_frames;
         set_sprite_animation_frame(target,
             player_wait_frames[VIEW_DIRECTION(owner->actor.facing)],
@@ -122,13 +114,12 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
         }
         animation->flags |= SPRITE_ANIM_PAUSED;
         effect_state->actor.action_timer = 0x10;
-        effect_state->actor.action_phase = effect_state->actor.action_phase + 1;
+        effect_state->actor.action_phase++;
         return;
     }
 
-    ticks_left = effect_state->actor.action_timer - 1;
-    effect_state->actor.action_timer = ticks_left;
-    if ((s16)ticks_left > 0) {
+    effect_state->actor.action_timer--;
+    if ((s16)effect_state->actor.action_timer > 0) {
         return;
     }
     animation->flags &= ~SPRITE_ANIM_PAUSED;
@@ -142,7 +133,7 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
     clear_byte_and_advance(expand_text_control_codes(dungeon_lift_object_too_heavy_tail_message, effect_result));
     display_text_with_fullwidth_adjustment(saved_effect_id);
     target = animation;
-    effect_state->actor.unk_8C.handler = handle_player_input;
+    effect_state->actor.action_callback.player_handler = handle_player_input;
     target->frameTable = player_wait_frames;
     set_sprite_animation_frame(target,
         player_wait_frames[VIEW_DIRECTION(owner->actor.facing)],

@@ -82,7 +82,7 @@ s32 ratan2(s32, s32);
 
 /* Functions defined in this file. */
 struct ObjectPosition;
-s32 draw_linked_oriented_mesh_quads(void *initial_state, struct ObjectPosition *position, SpriteFrameState *data);
+s32 draw_linked_oriented_mesh_quads(void *initial_state, struct ObjectPosition *position, SpriteFrameState *sprite);
 void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoints, SpriteFrameState *sprite, s16 depth_bias, s16 orient_mode);
 
 #endif

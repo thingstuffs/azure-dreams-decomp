@@ -16,13 +16,10 @@ void mark_populated_building_entities(void)
     do {
         entity_id = GAME_STATE->building_slots[entry_index][0];
         if (entity_id != 0) {
-            s8 state_value;
-
             func_800B7B48(record->x, record->y,
                           entities[entity_id].tile_entry);
             entity_id = GAME_STATE->building_slots[entry_index][0];
-            state_value = 1;
-            entities[entity_id].marked = state_value;
+            entities[entity_id].marked = 1;
         }
         record++;
         entry_index++;

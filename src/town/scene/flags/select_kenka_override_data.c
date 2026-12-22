@@ -10,13 +10,11 @@
 
 
 /* Return the dispatch result, overriding it when the 0x1390 check succeeds. */
-u8 *select_kenka_override_data(TownObjectSet *dispatch_arg, s32 unused, s32 dispatch_option) {
+u8 *select_kenka_override_data(TownObjectSet *first_arg, s32 unused, s32 dispatch_option) {
     u8 *result;
-    TownObjectSet *first_arg = dispatch_arg;
-    s32 fourth_arg = dispatch_option;
 
 
-    result = apply_entry_position(&town_map_selfi_kenka_response_entries, scene_dispatch_context, first_arg, fourth_arg);
+    result = apply_entry_position(&town_map_selfi_kenka_response_entries, scene_dispatch_context, first_arg, dispatch_option);
     if (get_script_flag_mask(F_selfy_dungeon_kenka_b) != 0) {
         return town_map_selfi_kenka_override_response;
     }

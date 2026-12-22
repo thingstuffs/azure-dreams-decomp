@@ -19,10 +19,10 @@
 
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates hop movement and animation, then completes the timed action. */
-void update_hop_movement_and_animation(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *map_entity, ActorRecord *actor) {
-    s32 state;
+void update_hop_movement_and_animation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 move_ticks;
     s32 target_x;
     s32 pos_x;
@@ -30,34 +30,32 @@ void update_hop_movement_and_animation(ActorRecord *action, ObjectPosition *moti
     s32 arc_offset;
     s32 pos_y;
     s32 next_move_ticks;
-    s32 action_ticks;
     s32 actor_flags;
     u16 direction_aux;
     DungeonGlobalStatus *globals;
 
-    state = action->action_phase;
-    switch (state) {
-    case 0:
-        if (!(map_entity->flags & SPRITE_ANIM_DONE)) {
+    switch (body->action_phase) {
+    case ACTOR_HOP_TAKE_OFF:
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
-        map_entity->frameTable = snowman_slot_f_hop_direction_frames;
+        sprite->frameTable = snowman_slot_f_hop_direction_frames;
         select_sprite_entry(
-            map_entity,
+            sprite,
             snowman_slot_f_hop_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
-        action->action_state_flags |= 8;
+        body->action_state_flags |= 8;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        action->unk_9E = 5;
-        action->unk_A4.value = 0;
-        action->action_phase++;
+        body->action_count = 5;
+        body->action_data.height = 0;
+        body->action_phase++;
 
     /* fallthrough */
-    case 1:
-        move_ticks = action->unk_9E;
-        action->height_offset.value -= action->unk_A4.value;
+    case ACTOR_HOP_AIRBORNE:
+        move_ticks = body->action_count;
+        body->height_offset.value -= body->action_data.height;
         if (move_ticks != 0) {
-            target_x = map_entity->tile_x;
+            target_x = sprite->tile_x;
             pos_x = motion->x.w.i;
             target_x <<= 6;
             pos_x -= 0x20;
@@ -67,65 +65,58 @@ void update_hop_movement_and_animation(ActorRecord *action, ObjectPosition *moti
             pos_y = motion->y.w.i;
             pos_y -= 0x20;
             motion->velocity_y.v =
-                (((map_entity->tile_y << 6) - pos_y) << 16) /
-                action->unk_9E;
+                (((sprite->tile_y << 6) - pos_y) << 16) /
+                body->action_count;
 
-            action->unk_A4.value =
-                (-rsin(action->unk_9E * 0x199)) << 10;
+            body->action_data.height =
+                (-rsin(body->action_count * 0x199)) << 10;
         }
 
-        height = action->height_offset.value;
-        arc_offset = action->unk_A4.value;
-        next_move_ticks = (u16)action->unk_9E;
+        height = body->height_offset.value;
+        arc_offset = body->action_data.height;
         height += arc_offset;
-        next_move_ticks -= 1;
-        action->unk_9E = next_move_ticks;
-        action->height_offset.value = height;
-        if ((next_move_ticks << 16) < 0) {
-            action->height_offset.value = 0;
-            action->action_state_flags &= 0xFFF7;
+        next_move_ticks = --body->action_count;
+        body->height_offset.value = height;
+        if ((s16)next_move_ticks < 0) {
+            body->height_offset.value = 0;
+            body->action_state_flags &= 0xFFF7;
             actor->flags1C |= ACTOR_GROUNDED;
-            action->action_phase++;
+            body->action_phase++;
         }
 
     /* fallthrough */
-    case 2:
+    case ACTOR_HOP_LAND:
         if (actor->flags1C & ACTOR_GROUNDED) {
-            action->action_state_flags &= 0xFFF7;
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            set_record_integer_tile_center(motion, map_entity->tile_x, map_entity->tile_y);
-            map_entity->frameTable = snowman_slot_f_landing_direction_frames;
+            body->action_state_flags &= 0xFFF7;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+            sprite->frameTable = snowman_slot_f_landing_direction_frames;
             select_sprite_entry(
-                map_entity,
+                sprite,
                 snowman_slot_f_landing_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
-            action->action_phase++;
+            body->action_phase++;
         }
         break;
 
-    case 3:
-        if (map_entity->frameTable == snowman_frame_set_9) {
+    case ACTOR_HOP_RECOVER:
+        if (sprite->frameTable == snowman_frame_set_9) {
             break;
         }
-        map_entity->frameTable = snowman_frame_set_9;
+        sprite->frameTable = snowman_frame_set_9;
         select_sprite_entry(
-            map_entity,
+            sprite,
             snowman_frame_set_9[VIEW_DIRECTION(actor->facing)],
             0);
         break;
     }
-    action_ticks = (u16)action->action_timer - 1;
-    action->action_timer = action_ticks;
-    if ((action_ticks << 16) > 0) {
+    body->action_timer--;
+    if ((s16)body->action_timer > 0) {
         return;
     }
 
-    motion->velocity_z.v = 0;
-    motion->velocity_y.v = 0;
-    motion->velocity_x.v = 0;
-    set_record_integer_tile_center(motion, map_entity->tile_x, map_entity->tile_y);
+    motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+    set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
     spend_actor_mp(actor, 4);
     advance_status_timers(actor);
 
@@ -142,15 +133,15 @@ void update_hop_movement_and_animation(ActorRecord *action, ObjectPosition *moti
     } else if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
         if (actor_flags & ACTOR_PLAYER_AWARE) {
             actor->facing = get_rounded_facing_and_rounding_flag(
-                map_entity->tile_x,
-                map_entity->tile_y,
+                sprite->tile_x,
+                sprite->tile_y,
                 reference_tile_object.tile_x,
                 reference_tile_object.tile_y,
                 &direction_aux);
         }
     }
-    if (check_actor_floor_trap(map_entity, actor) > 0) {
-        action->unk_8C.handler = D_8016B7F4;
+    if (check_actor_floor_trap(sprite, actor) > 0) {
+        body->action_callback.handler = D_8016B7F4;
         on_actor_status_updated(actor);
     }
 }

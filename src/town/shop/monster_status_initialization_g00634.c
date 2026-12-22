@@ -9,19 +9,19 @@ SpritePartCommand *get_monster_status_type_data(s32 index) {
 }
 
 /* Initializes the record, resolves its type data, and runs its setup routine. */
-void initialize_monster_status_state(ShopFirstCallbackObject *record, struct ActorRecord *actor, s32 type_id) {
-    record->slot_index = type_id;
-    record->actor = actor;
-    record->unk_0C = 0;
-    record->opening_step = 0;
-    record->first_callback = advance_monster_status_opening;
-    record->texture = get_monster_status_type_data(record->slot_index);
-    queue_monster_status_reload(record);
+void initialize_monster_status_state(ShopFirstCallbackObject *status, struct ActorRecord *actor, s32 type_id) {
+    status->slot_index = type_id;
+    status->actor = actor;
+    status->unk_0C = 0;
+    status->opening_step = 0;
+    status->first_callback = advance_monster_status_opening;
+    status->texture = get_monster_status_type_data(status->slot_index);
+    queue_monster_status_reload(status);
 }
 
 /* Initialize an object's position, internal links, and resource state. */
-void initialize_monster_status_object(ShopFirstCallbackObject *object, struct ActorRecord *actor, s32 resourceIndex, s32 positionX, s32 positionY, s32 positionZ) {
-    initialize_positioned_display_templates(&object->display, &object->display_template, &object->display_position, positionX, positionY, positionZ);
-    reset_monster_status_links(object);
-    initialize_monster_status_state(object, actor, resourceIndex);
+void initialize_monster_status_object(ShopFirstCallbackObject *status, struct ActorRecord *actor, s32 resourceIndex, s32 positionX, s32 positionY, s32 positionZ) {
+    initialize_positioned_display_templates(&status->display, &status->display_template, &status->display_position, positionX, positionY, positionZ);
+    reset_monster_status_links(status);
+    initialize_monster_status_state(status, actor, resourceIndex);
 }

@@ -9,59 +9,53 @@
 #include "dungeon/system.h"
 
 /* Interpolate target values after a delay, then reduce its counter to zero and update flags. */
-void update_map_marker_reveal(MapMarkerRevealBody *state, ObjectPosition *unused, SpriteFrameState *sprite) {
+void update_map_marker_reveal(MapMarkerRevealBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     u16 ticks_left;
     u16 target_counter;
     s32 *global_state;
     s32 *status_flags;
     s32 prior_flags;
-    s32 state_flags;
     s32 merged_flags;
     s32 cleared_flags;
 
-    if (state->phase == 0) {
-        ticks_left = state->ticks_left - 1;
-        state->ticks_left = ticks_left;
-        if ((s16)ticks_left <= 0) {
-            register_node(NODE_HEADER(state), draw_linked_sprites);
-            state->ticks_left = 8;
-            state->phase++;
+    if (body->phase == 0) {
+        body->ticks_left--;
+        if ((s16)body->ticks_left <= 0) {
+            register_node(NODE_HEADER(body), draw_linked_sprites);
+            body->ticks_left = 8;
+            body->phase++;
             play_sound_if_enabled(0x80F);
         }
-    } else if (state->phase == 1) {
-        sprite->color.c.r += (state->color.c.r - sprite->color.c.r) / (s16)state->ticks_left;
-        sprite->color.c.g += (state->color.c.g - sprite->color.c.g) / (s16)state->ticks_left;
-        sprite->color.c.b += (state->color.c.b - sprite->color.c.b) / (s16)state->ticks_left;
-        ticks_left = state->ticks_left - 1;
-        state->ticks_left = ticks_left;
-        if ((s16)ticks_left <= 0) {
-            sprite->color.word = state->color.word;
-            state->ticks_left = 0x10;
-            state->phase++;
+    } else if (body->phase == 1) {
+        sprite->color.c.r += (body->color.c.r - sprite->color.c.r) / (s16)body->ticks_left;
+        sprite->color.c.g += (body->color.c.g - sprite->color.c.g) / (s16)body->ticks_left;
+        sprite->color.c.b += (body->color.c.b - sprite->color.c.b) / (s16)body->ticks_left;
+        body->ticks_left--;
+        if ((s16)body->ticks_left <= 0) {
+            sprite->color.word = body->color.word;
+            body->ticks_left = 0x10;
+            body->phase++;
             return;
         }
     } else {
         target_counter = sprite->scale_x;
-        target_counter -= target_counter / (s16)state->ticks_left;
+        target_counter -= target_counter / (s16)body->ticks_left;
         sprite->scale_x = target_counter;
         sprite->scale_y = target_counter;
-        ticks_left = state->ticks_left - 1;
-        state->ticks_left = ticks_left;
-        if ((s16)ticks_left <= 0) {
+        body->ticks_left--;
+        if ((s16)body->ticks_left <= 0) {
             global_state = &dungeon_floor_flags;
             prior_flags = *global_state;
-            state_flags = state->floor_flags;
-            merged_flags = prior_flags | state_flags;
+            merged_flags = prior_flags | body->floor_flags;
             *global_state = merged_flags;
-            *(u16 *)((u8 *)state - 2) |= 0x8000;
+            *(u16 *)((u8 *)body - 2) |= 0x8000;
             status_flags = ((s32 *)(&object_flag_block));
             status_flags[0] |= 0x8000;
-            if (state->mode == 0) {
+            if (body->mode == 0) {
                 cleared_flags = merged_flags & 0xFFFBFFFF;
                 *global_state = cleared_flags;
             }
         }
     }
 
-    return;
 }

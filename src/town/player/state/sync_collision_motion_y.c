@@ -4,7 +4,7 @@
 #include "town/player/state.h"
 
 /* Copy the Y position and clear the previous Y step. */
-void sync_collision_motion_y(ObjectPosition *source) {
+void sync_collision_motion_y(ObjectPosition *position) {
     town_collision_motion.velocity_y.v = 0;
-    town_collision_motion.y.v = source->y.v;
+    town_collision_motion.y.v = position->y.v;
 }

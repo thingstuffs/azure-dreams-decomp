@@ -10,7 +10,6 @@
 void create_view_color_flash(s32 payload, s16 trigger_event) {
     ObjectNodeHeader *object;
     ViewColorFlashState *state;
-    s16 held_event = trigger_event;
 
     object = allocate_list_node(0x200, &scene_object_list_anchor.next);
     if (object != NULL) {
@@ -18,10 +17,9 @@ void create_view_color_flash(s32 payload, s16 trigger_event) {
         state->frames_remaining = 0x20;
         object->update_callback = &tick_view_color_flash;
         state->target.word = payload;
-        if ((held_event << 0x10) != 0) {
+        if ((s16)trigger_event != 0) {
             play_sound_if_enabled(0x501);
         }
-        g_dungeon_status.activity_counts.parts.pending_action_count =
-            (u16)(g_dungeon_status.activity_counts.parts.pending_action_count + 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
 }

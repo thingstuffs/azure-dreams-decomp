@@ -26,16 +26,13 @@ void build_screen_outline(
 
     left = view->clip_x;
     use_fallback = 0;
-    corners[3].vx = left;
-    corners[0].vx = left;
+    corners[0].vx = corners[3].vx = left;
 
     right = view->clip_x + view->clip_width;
-    corners[2].vx = right;
-    corners[1].vx = right;
+    corners[1].vx = corners[2].vx = right;
 
     top = view->clip_y;
-    corners[1].vy = top;
-    corners[0].vy = top;
+    corners[0].vy = corners[1].vy = top;
 
     bottom = view->clip_y + view->clip_height;
     screen_origin[0] = 0;

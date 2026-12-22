@@ -32,16 +32,16 @@ void update_gym_lane_selection(struct TownPlayerRecord *unused, EntityRec *objec
         record_base = &view_reference_entity;
         choice_index = gym_lane;
         choice_id = gym_lane_positions[choice_index];
-        buttons = (button_base->pressed_buttons);
+        buttons = button_base->pressed_buttons;
 
         record_base->velocity_x.v = 0;
         record_base->x.w.i = choice_id;
         if ((buttons & PAD_LEFT) && choice_index != 0) {
             gym_lane--;
-            record_base->velocity_x.v = 0xFFD00000;
+            record_base->velocity_x.v = -0x300000;
             gym_lane_delay = 3;
             apply_global_scene_value(type_six_action_handler_table);
-        } else if (((button_base->pressed_buttons) & PAD_RIGHT) && gym_lane < 2) {
+        } else if ((button_base->pressed_buttons & PAD_RIGHT) && gym_lane < 2) {
             gym_lane++;
             view_reference_entity.velocity_x.v = 0x300000;
             gym_lane_delay = 3;

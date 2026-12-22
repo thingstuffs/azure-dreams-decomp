@@ -6,11 +6,9 @@
 
 /* Returns the current entry value or fallback address after calling set_entry_bit_flag. */
 s32 read_flag_row_fallback(void) {
-    DevkitShopRow *rows;
     s32 selected_value;
     if (devkit_shop_selection == 0) {
-        rows = (DevkitShopRow *)(devkit_globals_page + 0x1E28);
-        selected_value = rows[devkit_selected_shop_row].entries[1].value;
+        selected_value = devkit_shop_rows[devkit_selected_shop_row].entries[1].value;
     } else {
         selected_value = (s32)devkit_shop_row_fallback_data;
     }

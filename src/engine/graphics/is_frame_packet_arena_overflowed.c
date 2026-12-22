@@ -10,16 +10,16 @@
 #include "engine/graphics/sprite_scratch.h"
 
 /* Projects coordinates and processes linked entries whose 0x80 flag is clear. */
-s32 project_and_draw_sprite_node_chain(u8 *first_data, ObjectPosition *first_coords, SpriteFrameState *first_entry)
+s32 project_and_draw_sprite_node_chain(u8 *first_data, ObjectPosition *first_coords, SpriteFrameState *sprite)
 {
     u8 *node_data = first_data;
     ObjectPosition *coords = first_coords;
-    SpriteFrameState *entry = first_entry;
+    SpriteFrameState *entry = sprite;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     ObjectNodeHeader *next_node;
 
     for (;;) {
-        if (!(entry->flags & 0x80)) {
+        if (!(entry->flags & SPRITE_HIDDEN)) {
             scratch->vertices[0].vx = coords->x.w.i;
             scratch->vertices[0].vy = coords->y.w.i;
             scratch->vertices[0].vz = coords->z.w.i;

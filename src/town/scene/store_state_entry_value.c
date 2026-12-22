@@ -2,17 +2,11 @@
 #include "common.h"
 #include "town/scene.h"
 
-s32 store_state_1_entry_value(TownObjectSet *object, s32 index) {
-    TownObjectSet *saved_object;
-    s32 saved_index;
-
+s32 store_state_1_entry_value(TownObjectSet *set, s32 index) {
     if (town_event_state->selection_mode != 1) {
         return 1;
     }
-                    /* object and index are copied into locals before the call, to match the original. */
-    saved_object = object;
-    saved_index = index;
-    saved_object->choices[saved_index].value =
+    set->choices[index].value =
         prepare_stored_value_pair();
     return 0;
 }

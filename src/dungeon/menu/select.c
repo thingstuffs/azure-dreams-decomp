@@ -31,6 +31,8 @@ enum SelectionShadeState {
 #include "dungeon/level.h"
 #include "dungeon/menu.h"
 #include "shared/pad_state.h"
+#include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
 #include "dungeon/menu/select.h"
 #include "dungeon/item.h"
 #include "slus/animation_tick_data.h"
@@ -38,12 +40,15 @@ enum SelectionShadeState {
 #include "shared/sprite_frame_state.h"
 #include "dungeon/player/motion.h"
 #include "engine/graphics.h"
+#include "shared/object_node.h"
+#include "shared/game_work.h"
+#include "sdk/libgpu_types.h"
+#include "sdk/libgpu_packets.h"
 /* Eases the selection sprite toward the selected entry, advances its animation, and toggles visibility
    while blinking. */
-void follow_selection_and_blink_sprite(SelectionBlinkBody *blink, ObjectPosition *position, SpriteFrameState *draw_state) {
+void follow_selection_and_blink_sprite(SelectionBlinkBody *blink, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 move_ticks;
     s32 target_y;
-    s16 ticks_left;
     ObjectPosition *target_pos;
     ObjectNodeHeader *target_node;
     Objects *owner;
@@ -72,23 +77,22 @@ void follow_selection_and_blink_sprite(SelectionBlinkBody *blink, ObjectPosition
         position->y.v = (s32) (position->y.v
             + ((s32) (target_pos->y.v
             - position->y.v) / (s16) blink->move_ticks));
-        ticks_left = (u16) blink->move_ticks - 1;
-        blink->move_ticks = ticks_left;
-        if ((ticks_left << 0x10) <= 0) {
+        blink->move_ticks--;
+        if ((s16)blink->move_ticks <= 0) {
             position->x.w.i = (s16) (u16) target_pos->x.w.i;
             position->y.w.i = (s16) (u16) target_pos->y.w.i;
             blink->move_ticks = 0;
         }
     }
-    advance_sprite_animation_and_textures(draw_state, target_y, target_pos, position);
+    advance_sprite_animation_and_textures(sprite, target_y, target_pos, position);
     blink_ticks = selection_blink_timer[0];
     if (blink_ticks != 0) {
         selection_blink_timer[0] = blink_ticks - 1;
     }
     if (selection_blink_timer[0] & 1) {
-        draw_state->flags = (u16) (draw_state->flags | 0x80);
+        sprite->flags |= SPRITE_HIDDEN;
     } else {
-        draw_state->flags = (u16) (draw_state->flags & 0xFF7F);
+        sprite->flags &= ~SPRITE_HIDDEN;
     }
 }
 
@@ -104,11 +108,10 @@ ObjectNodeHeader *create_selection_blink_sprite(Objects *owner) {
         sprite = object->sprite;
         object->update_callback = follow_selection_and_blink_sprite;
         select_record_entry_and_value(sprite, &menu_effect_sprite_entries, 0);
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
+        sprite->scale_x = sprite->scale_y = 0x1000;
         sprite->color.word = 0x2C808080;
         sprite->tpage_abr = 0x20;
-        sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         blink = NODE_BODY(object);
         blink->owner = owner;
     }
@@ -117,34 +120,20 @@ ObjectNodeHeader *create_selection_blink_sprite(Objects *owner) {
 
 /* Animates the direction-selection menu, handles familiar direction changes, and retires its child
    objects. */
-void update_selection_menu_animation(Objects *menu_in, ObjectPosition *motion_in, SpriteFrameState *appearance_in) {
+void update_selection_menu_animation(Objects *menu_in, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 *side_ptr;
     SelectionPreview *preview;
     u16 target_y;
     u16 entry_counter;
     void *side_data;
-    s16 exit_ticks;
-    s16 selected_side;
-    s16 turn_ticks;
-    s16 enter_left;
-    s16 turn_left;
     s32 exit_left;
     s32 state;
     s32 step_index;
-    s16 wrap_side;
     s32 x_in_bounds;
-    u16 *other_dir_dst;
-    u16 *other_dir_src;
-    u16 *wrapped_dir_src;
-    u16 *other_dir;
-    u16 *next_dir_dst;
     u16 scale_y;
-    u16 scale_z;
     u16 enter_tilt;
-    u16 exit_tilt;
     u32 target_x;
     u32 input_angle;
-    u8 exit_shade;
     u8 faded_shade;
     u8 enter_shade;
     u8 lit_shade;
@@ -159,12 +148,12 @@ void update_selection_menu_animation(Objects *menu_in, ObjectPosition *motion_in
     SpriteFrameState *appearance;
     DungeonActorPage *world_page;
     Objects *menu = menu_in;
-    void *motion_data = motion_in;
+    void *motion_data = position;
 
     entry_counter = selection_animation_counters[0];
     selection_animation_counters[0] = entry_counter + 1;
     motion = motion_data;
-    appearance = appearance_in;
+    appearance = sprite;
     state_base = &g_game_work;
     state = menu->unk_1C;
     switch ((u32)state) {
@@ -172,46 +161,41 @@ void update_selection_menu_animation(Objects *menu_in, ObjectPosition *motion_in
         register_node(NODE_HEADER(menu), &render_three_by_three_terrain_grid);
         motion->x.w.i = -0x180;
         motion->y.w.i = -0x20;
-        appearance->angle_x = 0x1000U;
-        appearance->scale_y = 0x1000U;
-        appearance->scale_x = 0x1000U;
+        appearance->angle_x = 0x1000;
+        appearance->scale_y = 0x1000;
+        appearance->scale_x = 0x1000;
         menu->unk_22 = 8;
-        menu->unk_1C = (s16) ((u16) menu->unk_1C + 1);
+        menu->unk_1C++;
                     /* fallthrough */
     case SELECTION_MENU_OPEN:
         side_data = (void *)(menu->unk_22);
         if (((s16)side_data) != 0) {
-            motion->x.w.i = (s16) ((u16) motion->x.w.i + ((s32) (-0x80 - motion->x.w.i) / ((s16)side_data)));
+            motion->x.w.i = (u16) motion->x.w.i + ((s32) (-0x80 - motion->x.w.i) / ((s16)side_data));
             motion->z.w.i = rsin(menu->unk_22 << 5) + 0x400;
             enter_tilt = appearance->angle_x;
-            appearance->angle_x = (u16) (enter_tilt + ((s32) (0xD00
+            appearance->angle_x = (enter_tilt + ((s32) (0xD00
                 - enter_tilt) / (s16) menu->unk_22));
             enter_shade = appearance->color.c.b;
             lit_shade = enter_shade + ((s32) (0x80 - enter_shade) / (s16) menu->unk_22);
-            appearance->color.c.b = lit_shade;
-            appearance->color.c.g = lit_shade;
-            appearance->color.c.r = lit_shade;
+            appearance->color.c.r = appearance->color.c.g = appearance->color.c.b = lit_shade;
         }
-        enter_left = (u16) menu->unk_22 - 1;
-        menu->unk_22 = enter_left;
-        if ((enter_left << 0x10) <= 0) {
+        menu->unk_22--;
+        if ((s16)menu->unk_22 <= 0) {
             motion->x.w.i = -0x80;
             motion->y.w.i = -0x20;
             motion->z.w.i = 0x400;
-            appearance->angle_x = 0xD00U;
-            appearance->color.c.b = 0x80U;
-            appearance->color.c.g = 0x80U;
-            appearance->color.c.r = 0x80U;
+            appearance->angle_x = 0xD00;
+            appearance->color.c.r = appearance->color.c.g = appearance->color.c.b = 0x80;
             menu->unk_22 = 0;
-            menu->unk_1C = (s16) ((u16) menu->unk_1C + 1);
+            menu->unk_1C++;
             /* fallthrough */
             case SELECTION_MENU_INPUT:
         }
         if (selection_blink_timer[0] == 0) {
             SpriteFrameState *cell;
             input_angle = resolve_player_input_facing((appearance->angle_z >> 9) & 7,
-                &dungeon_actor_ring_anchor->unk_A0.parts.high, 0) & 0xFFFF;
-            if ((input_angle != 0xFFF) && ((state_base->pressed_buttons) & PAD_DIRECTIONS)) {
+                &dungeon_actor_ring_anchor->action_work.player.input_flags, 0) & 0xFFFF;
+            if ((input_angle != 0xFFF) && (state_base->pressed_buttons & PAD_DIRECTIONS)) {
                 s32 step_value;
                 s32 cell_coord;
                 s32 step;
@@ -290,13 +274,13 @@ void update_selection_menu_animation(Objects *menu_in, ObjectPosition *motion_in
                 }
                 if ((x_in_bounds != 0) && (target_y < 3U)) {
                     ((SelectionPreview *)side_data)->move_ticks = 8;
-                    cell->tile_x = (u8) x_value;
-                    cell->tile_y = (u8) target_y;
+                    cell->tile_x = x_value;
+                    cell->tile_y = target_y;
                 }
             }
-            if ((state_base->pressed_buttons) & PAD_CROSS) {
+            if (state_base->pressed_buttons & PAD_CROSS) {
                 s32 side_index;
-                ActorRecord *player_2;
+                ActorRecord *player;
                 s32 turned_dir;
                 s16 direction;
 
@@ -304,9 +288,9 @@ void update_selection_menu_animation(Objects *menu_in, ObjectPosition *motion_in
 
                 world_page = (DungeonActorPage *)0x800E0000;
                 side_index = menu->unk_26;
-                player_2 = &world_page->player->actor;
+                player = &world_page->player->actor;
                 cell = menu->extra[side_index]->sprite;
-                actor = player_2->tail.player.familiars[side_index];
+                actor = player->tail.player.familiars[side_index];
                 direction = ((u32)get_rounded_facing_and_rounding_flag(1, 1, cell->tile_x, cell->tile_y,
                     &target_y) >> 9) & 7;
 
@@ -315,66 +299,43 @@ void update_selection_menu_animation(Objects *menu_in, ObjectPosition *motion_in
                 if ((turned_dir & 7) != GAME_STATE->familiar_direction[(s16)step_index]) {
                     direction = (direction - 2) & 7;
                     GAME_STATE->familiar_direction[(s16)step_index] = direction;
-                    actor->approach_direction = (s8) direction;
+                    actor->approach_direction = direction;
                     append_packed_action_record(&world_page->player->actor, 0x90, menu->unk_26,
                         direction);
-                    selected_side = menu->unk_26;
-                    other_dir = &GAME_STATE->familiar_direction[0];
-                    if (selected_side == 0) {
-                        other_dir = &GAME_STATE->familiar_direction[1];
-                    }
-                    if (*other_dir == GAME_STATE->familiar_direction[selected_side]) {
-                        next_dir_dst = &GAME_STATE->familiar_direction[0];
-                        if (selected_side == 0) {
-                            next_dir_dst = &GAME_STATE->familiar_direction[1];
-                        }
-                        other_dir_src = &GAME_STATE->familiar_direction[0];
-                        if (selected_side == 0) {
-                            other_dir_src = &GAME_STATE->familiar_direction[1];
-                        }
-                        *next_dir_dst = *other_dir_src + 1;
-                        wrap_side = menu->unk_26;
-                        other_dir_dst = &GAME_STATE->familiar_direction[0];
-                        if (wrap_side == 0) {
-                            other_dir_dst = &GAME_STATE->familiar_direction[1];
-                        }
-                        wrapped_dir_src = &GAME_STATE->familiar_direction[0];
-                        if (wrap_side == 0) {
-                            wrapped_dir_src = &GAME_STATE->familiar_direction[1];
-                        }
-                        *other_dir_dst = *wrapped_dir_src & 7;
+                    if (GAME_STATE->familiar_direction[menu->unk_26 == 0 ? 1 : 0] ==
+                        GAME_STATE->familiar_direction[menu->unk_26]) {
+                        GAME_STATE->familiar_direction[menu->unk_26 == 0 ? 1 : 0] =
+                            GAME_STATE->familiar_direction[menu->unk_26 == 0 ? 1 : 0] + 1;
+                        GAME_STATE->familiar_direction[menu->unk_26 == 0 ? 1 : 0] =
+                            GAME_STATE->familiar_direction[menu->unk_26 == 0 ? 1 : 0] & 7;
                     }
                 }
                 if (last_frame_ticks != 0) {
                     selection_blink_target[0] = (u16) menu->unk_26;
-                    selection_blink_timer[0] = (s16) (0x20 / (s32) last_frame_ticks);
+                    selection_blink_timer[0] = 0x20 / last_frame_ticks;
                 }
                 preview = NODE_BODY(menu->extra[menu->unk_26]);
                 preview->move_ticks = 1;
             }
-            if ((state_base->pressed_buttons) & PAD_R1) {
-                menu->unk_20 = (u16) (menu->unk_20 - 0x200);
+            if (state_base->pressed_buttons & PAD_R1) {
+                menu->unk_20 -= 0x200;
             }
-            if ((state_base->pressed_buttons) & PAD_L1) {
-                menu->unk_20 = (u16) (menu->unk_20 + 0x200);
+            if (state_base->pressed_buttons & PAD_L1) {
+                menu->unk_20 += 0x200;
             }
         }
         if (menu->unk_1E != (s16) menu->unk_20) {
-            menu->unk_1E = (s16) menu->unk_20;
+            menu->unk_1E = menu->unk_20;
             menu->unk_24 = 8;
         }
-        turn_ticks = menu->unk_24;
-        if (turn_ticks != 0) {
-            appearance->angle_z = (u16) (appearance->angle_z + ((s32) (menu->unk_1E
-                - (s16) appearance->angle_z) / turn_ticks));
-            turn_left = (u16) menu->unk_24 - 1;
-            menu->unk_24 = turn_left;
-            if ((turn_left << 0x10) <= 0) {
-                appearance->angle_z = (u16) menu->unk_1E;
+        if (menu->unk_24 != 0) {
+            appearance->angle_z += (menu->unk_1E - (s16)appearance->angle_z) / menu->unk_24;
+            if (--menu->unk_24 <= 0) {
+                appearance->angle_z = menu->unk_1E;
                 menu->unk_24 = 0;
-                appearance->angle_z = (u16) (appearance->angle_z & 0xFFF);
-                menu->unk_1E = (s16) ((u16) menu->unk_1E & 0xFFF);
-                menu->unk_20 = (u16) (menu->unk_20 & 0xFFF);
+                appearance->angle_z &= 0xFFF;
+                menu->unk_1E &= 0xFFF;
+                menu->unk_20 &= 0xFFF;
                 return;
             }
         }
@@ -387,29 +348,20 @@ void update_selection_menu_animation(Objects *menu_in, ObjectPosition *motion_in
             }
         }
         menu->unk_22 = 8;
-        motion->velocity_z.w.i = 8U;
-        menu->unk_1C = (s16) ((u16) menu->unk_1C + 1);
+        motion->velocity_z.w.i = 8;
+        menu->unk_1C++;
         /* fallthrough */
     case SELECTION_MENU_CLOSE:
-                exit_ticks = menu->unk_22;
-                if (exit_ticks != 0) {
-                    motion->x.w.i = (s16) ((u16) motion->x.w.i + ((s32) (-0x480 - motion->x.w.i) / exit_ticks));
-                    motion->z.w.i = motion->z.w.i + rsin(menu->unk_22 << 5);
-                    exit_tilt = appearance->angle_x;
-                    appearance->angle_x = (u16) (exit_tilt + ((s32) (0x1000
-                        - exit_tilt) / (s16) menu->unk_22));
-                    exit_shade = appearance->color.c.b;
-                    scale_y = appearance->scale_x;
-                    faded_shade = exit_shade + ((s32) (0 - exit_shade) / (s16) menu->unk_22);
-                    appearance->color.c.b = faded_shade;
-                    appearance->color.c.g = faded_shade;
-                    appearance->color.c.r = faded_shade;
-                    scale_z = appearance->scale_y;
-                    appearance->scale_x = (u16) (scale_y + ((s32) (0x200
-                        - scale_y) / (s16) menu->unk_22));
-                    appearance->scale_y = (u16) (scale_z + ((s32) (0x200
-                        - scale_z) / (s16) menu->unk_22));
-                    motion->velocity_z.w.i = (u16) ((u16)motion->velocity_z.w.i * 2);
+                if (menu->unk_22 != 0) {
+                    motion->x.w.i += (-0x480 - motion->x.w.i) / menu->unk_22;
+                    motion->z.w.i += rsin(menu->unk_22 << 5);
+                    appearance->angle_x += (0x1000 - appearance->angle_x) / menu->unk_22;
+                    faded_shade = appearance->color.c.b + (0 - appearance->color.c.b) / menu->unk_22;
+                    appearance->color.c.r = appearance->color.c.g = appearance->color.c.b =
+                        faded_shade;
+                    appearance->scale_x += (0x200 - appearance->scale_x) / menu->unk_22;
+                    appearance->scale_y += (0x200 - appearance->scale_y) / menu->unk_22;
+                    motion->velocity_z.w.i = (u16)motion->velocity_z.w.i * 2;
                     side_ptr = (s32 *)0x80080000;
                     exit_left = (u16) menu->unk_22 - 1;
                     menu->unk_22 = exit_left;
@@ -418,25 +370,24 @@ void update_selection_menu_animation(Objects *menu_in, ObjectPosition *motion_in
                     exit_left = (u16) menu->unk_22 - 1;
                     menu->unk_22 = exit_left;
                 }
-                if ((exit_left << 0x10) <= 0) {
+                if ((s16)exit_left <= 0) {
                     s32 object_or_flags;
                     s32 flags_or_page;
                     s32 object_or_state;
                     ObjectNodeHeader *main_node;
 
-                    NODE_HEADER(menu)->flags = (u16) (NODE_HEADER(menu)->flags | NODE_REMOVE);
+                    NODE_HEADER(menu)->flags |= NODE_REMOVE;
                     flags_or_page = ((S_8002520C_17 *)side_ptr)->unk_14A0;
                     main_node = menu->main;
                     object_or_flags = flags_or_page | 0x8000;
                     ((S_8002520C_17 *)side_ptr)->unk_14A0 = object_or_flags;
                     if (main_node != 0) {
-                        main_node->flags =
-                            (u16) (main_node->flags | NODE_REMOVE);
+                        main_node->flags |= NODE_REMOVE;
                     }
                     side_count = 0;
                     side_data = side_ptr;
                     side_ptr = (s32 *)menu;
-                    do {
+                    while (side_count < 2) {
                         object_or_flags = (s32) ((S_8002520C_17 *)side_ptr)->unk_0C;
                         if (object_or_flags != 0) {
                             s32 saved_flags;
@@ -449,7 +400,7 @@ void update_selection_menu_animation(Objects *menu_in, ObjectPosition *motion_in
                         }
                         side_count += 1;
                         side_ptr += 1;
-                    } while (side_count < 2);
+                    }
                     side_count = (s32) menu->sprite;
                     if (side_count != 0) {
                         flags_or_page = (s32) 0x80080000;
@@ -466,124 +417,96 @@ void update_selection_menu_animation(Objects *menu_in, ObjectPosition *motion_in
 }
 
 /* Fades a directional actor sprite in and out with the selection menu while updating its facing animation. */
-void update_directional_object_fade(DirectionalPreview *state_arg, ObjectPosition *buffer, SpriteFrameState *obj)
+void update_directional_object_fade(DirectionalPreview *state_arg, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     DirectionalPreview *state;
     u16 update_count;
     s32 fade_ticks;
     u16 render_flags;
-    s8 phase;
     u8 fade_in_value;
-    u8 fade_in_value_2;
     u8 fade_out_value;
-    u8 current_phase;
-    s16 unit_scale;
     s16 direction;
-    SpriteFrameState *owner;
     u8 *frames;
 
     update_count = selection_animation_counters[0];
     state = state_arg;
     update_count++;
     selection_animation_counters[0] = update_count;
-    phase = state->phase;
-    switch (phase) {
+    switch (state->phase) {
     case PREVIEW_FADE_INIT:
-        unit_scale = 0x1000;
-        buffer->x.w.i = 0;
-        buffer->y.w.i = 0;
-        buffer->z.w.i = 0;
-        obj->scale_y = unit_scale;
-        obj->scale_x = unit_scale;
-        obj->color.c.b = 0;
-        obj->color.c.g = 0;
-        obj->color.c.r = 0;
-        obj->animation_resource = reference_tile_object.animation_resource;
-        obj->flags = reference_tile_object.flags & (~(SPRITE_FLIP_X | SPRITE_FLIP_Y));
-        obj->frameTable = player_camera_reset_frames;
-        obj->flags |= 0x200;
+        motion->x.w.i = 0;
+        motion->y.w.i = 0;
+        motion->z.w.i = 0;
+        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
+        sprite->animation_resource = reference_tile_object.animation_resource;
+        sprite->flags = reference_tile_object.flags & (~(SPRITE_FLIP_X | SPRITE_FLIP_Y));
+        sprite->frameTable = player_camera_reset_frames;
+        sprite->flags |= SPRITE_UPLOAD_ALWAYS;
         state->fade_ticks = 8;
-        state->phase = state->phase + 1;
+        state->phase++;
                         /* fall through */
     case PREVIEW_FADE_IN:
         fade_ticks = (s32)state->fade_ticks;
         if (fade_ticks != 0) {
-            fade_in_value = obj->color.c.b;
+            fade_in_value = sprite->color.c.b;
             fade_in_value += (0x40 - fade_in_value) / fade_ticks;
-            obj->color.c.b = fade_in_value;
-            obj->color.c.g = fade_in_value;
-            obj->color.c.r = fade_in_value;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = fade_in_value;
         }
-        fade_in_value_2 = state->fade_ticks - 1;
-        state->fade_ticks = fade_in_value_2;
-        if ((s8)fade_in_value_2 <= 0) {
-            obj->color.c.b = 0x40;
-            obj->color.c.g = 0x40;
-            obj->color.c.r = 0x40;
-            current_phase = state->phase;
-            state->fade_ticks = 0;
-            state->phase = current_phase + 1;
+        state->fade_ticks--;
+        if ((s8)state->fade_ticks <= 0) {
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x40;
+            state->fade_ticks = 0; state->phase++;
         }
                         /* fall through */
     case PREVIEW_FADE_HOLD:
         if (selection_menu_closing != 0) {
             state->fade_ticks = 8;
-            buffer->velocity_z.w.i = 8;
-            current_phase = state->phase;
-            state->phase = current_phase + 1;
+            motion->velocity_z.w.i = 8;
+            state->phase++;
         }
         break;
     case PREVIEW_FADE_OUT:
         fade_ticks = (s32)state->fade_ticks;
         if (fade_ticks != 0) {
-            fade_out_value = obj->color.c.b;
+            fade_out_value = sprite->color.c.b;
             fade_out_value += (0 - fade_out_value) / fade_ticks;
-            obj->color.c.b = fade_out_value;
-            obj->color.c.g = fade_out_value;
-            obj->color.c.r = fade_out_value;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = fade_out_value;
         }
-        fade_out_value = state->fade_ticks - 1;
-        state->fade_ticks = fade_out_value;
-        if ((s8)fade_out_value <= 0) {
-            current_phase = state->phase;
-            state->phase = current_phase + 1;
+        state->fade_ticks--;
+        if ((s8)state->fade_ticks <= 0) {
+            state->phase++;
         }
         break;
     default:
         return;
     }
 
-    owner = NODE_HEADER(state->owner)->sprite;
-    direction = ((owner->angle_z + 0x500) >> 9) & 7;
+    direction = (((NODE_HEADER(state->owner)->sprite)->angle_z + 0x500) >> 9) & 7;
     if (state->direction != direction) {
         state->direction = direction;
-        frames = obj->frameTable;
-        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags((struct S_800489F4_Obj *)obj, frames[direction],
-                      obj->frame_index, 2);
+        frames = sprite->frameTable;
+        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(sprite, frames[direction],
+                      sprite->frame_index, 2);
     }
-    step_actor_animation(obj, 2);
+    step_actor_animation(sprite, 2);
     if (dir_sprite_flag[direction] != 0) {
-        render_flags = obj->flags | SPRITE_FLIP_X;
+        render_flags = sprite->flags | SPRITE_FLIP_X;
     } else {
-        render_flags = obj->flags & ~SPRITE_FLIP_X;
+        render_flags = sprite->flags & ~SPRITE_FLIP_X;
     }
-    obj->flags = render_flags;
-    return;
+    sprite->flags = render_flags;
 }
 
 /* Moves and fades a familiar preview, draws it with the menu rotation, and dims the unselected familiar. */
 void update_preview_monster_fade(SelectionPreview *object_arg, ObjectPosition *position_arg, SpriteFrameState *sprite_arg) {
     s16 move_ticks;
     s32 start_y;
-    s32 move_ticks_left;
     s32 draw_scale;
     s32 direction;
     s8 fade_out_ticks;
-    s8 fade_out_left;
-    s8 state;
     u16 saved_render_value;
     u16 update_count;
-    u8 fade_in_left;
     u8 fade_out_level;
     u8 next_fade_out;
     u8 fade_in_level;
@@ -606,14 +529,10 @@ void update_preview_monster_fade(SelectionPreview *object_arg, ObjectPosition *p
     object = motion;
     selection_animation_counters[0] = update_count + 1;
     render_context = &g_game_work;
-    state = object->phase;
-    switch (state) {
+    switch (object->phase) {
     case PREVIEW_FADE_INIT:
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
-        sprite->color.c.b = 0U;
-        sprite->color.c.g = 0U;
-        sprite->color.c.r = 0U;
+        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
         object->fade_ticks = 8;
         object->draw_scale = 0x400;
         direction = (GAME_STATE->familiar_direction[object->slot] + 2) & 7;
@@ -621,34 +540,29 @@ void update_preview_monster_fade(SelectionPreview *object_arg, ObjectPosition *p
         start_y = direction_y_offsets[direction];
         position->z.w.i = 0;
         position->y.w.i = start_y;
-        sprite->tile_x = (u8) (dir_step_x[direction] + 1);
-        sprite->tile_y = (u8) (dir_step_y[direction] + 1);
-        object->phase = object->phase + 1;
+        sprite->tile_x = dir_step_x[direction] + 1;
+        sprite->tile_y = dir_step_y[direction] + 1;
+        object->phase++;
     /* fallthrough */
     case PREVIEW_FADE_IN:
         fade_in_ticks = object->fade_ticks;
         if (fade_in_ticks != 0) {
             fade_in_level = sprite->color.c.b;
             next_fade_in = fade_in_level + ((s32) (0x80 - fade_in_level) / fade_in_ticks);
-            sprite->color.c.b = next_fade_in;
-            sprite->color.c.g = next_fade_in;
-            sprite->color.c.r = next_fade_in;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = next_fade_in;
         }
-        fade_in_left = object->fade_ticks - 1;
-        object->fade_ticks = fade_in_left;
-        if ((fade_in_left << 0x18) <= 0) {
-            sprite->color.c.b = 0x80U;
-            sprite->color.c.g = 0x80U;
-            sprite->color.c.r = 0x80U;
-            object->fade_ticks = 0U;
-            object->phase = object->phase + 1;
+        object->fade_ticks--;
+        if ((s8)object->fade_ticks <= 0) {
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+            object->fade_ticks = 0;
+            object->phase++;
         }
     /* fallthrough */
     case PREVIEW_FADE_HOLD:
         if (selection_menu_closing != 0) {
-            object->fade_ticks = 8U;
+            object->fade_ticks = 8;
             position->velocity_z.w.i = 8;
-            object->phase = object->phase + 1;
+            object->phase++;
         }
         break;
     case PREVIEW_FADE_OUT:
@@ -656,14 +570,11 @@ void update_preview_monster_fade(SelectionPreview *object_arg, ObjectPosition *p
         if (fade_out_ticks != 0) {
             fade_out_level = sprite->color.c.b;
             next_fade_out = fade_out_level + ((s32) (0 - fade_out_level) / fade_out_ticks);
-            sprite->color.c.b = next_fade_out;
-            sprite->color.c.g = next_fade_out;
-            sprite->color.c.r = next_fade_out;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = next_fade_out;
         }
-        fade_out_left = object->fade_ticks - 1;
-        object->fade_ticks = fade_out_left;
-        if ((fade_out_left << 0x18) <= 0) {
-            object->phase = object->phase + 1;
+        object->fade_ticks--;
+        if ((s8)((s8)object->fade_ticks) <= 0) {
+            object->phase++;
         }
         break;
     default:
@@ -676,9 +587,8 @@ void update_preview_monster_fade(SelectionPreview *object_arg, ObjectPosition *p
             - position->x.w.i) << 0x10) / move_ticks));
         position->y.v = (s32) (position->y.v + ((s32) ((((sprite->tile_y - 1) << 6)
             - position->y.w.i) << 0x10) / (s16) motion->move_ticks));
-        move_ticks_left = (u16) motion->move_ticks - 1;
-        motion->move_ticks = move_ticks_left;
-        if ((move_ticks_left << 0x10) <= 0) {
+        motion->move_ticks--;
+        if ((s16)motion->move_ticks <= 0) {
             motion->move_ticks = 0;
         }
     }
@@ -691,9 +601,9 @@ void update_preview_monster_fade(SelectionPreview *object_arg, ObjectPosition *p
     appearance = NODE_HEADER(object->owner)->sprite;
     saved_render_value = ((u16)render_context->view.camera_rotation.parts.viewAngle);
     render_context->view.camera_rotation.parts.viewAngle = appearance->angle_z;
-    sprite->flags = (u16) (sprite->flags & 0xFFBF);
-    position->x.w.i = (u16) (position->x.w.i + 0x100);
-    position->y.w.i = (u16) (position->y.w.i + 0x100);
+    sprite->flags &= ~SPRITE_UPDATED_THIS_FRAME;
+    position->x.w.i += 0x100;
+    position->y.w.i += 0x100;
     if (selection_blink_target[0] == object->slot) {
         draw_scale = ((*selection_blink_timer) << 9) + 0x400;
         object->draw_scale = draw_scale;
@@ -701,8 +611,8 @@ void update_preview_monster_fade(SelectionPreview *object_arg, ObjectPosition *p
         object->draw_scale = 0x400;
     }
     object->draw(motion, position, sprite, motion);
-    position->x.w.i = (u16) (position->x.w.i - 0x100);
-    position->y.w.i = (u16) (position->y.w.i - 0x100);
+    position->x.w.i -= 0x100;
+    position->y.w.i -= 0x100;
     render_context->view.camera_rotation.parts.viewAngle = saved_render_value;
     object->ground_height = 0;
     red = appearance->color.c.r;
@@ -720,7 +630,6 @@ void update_preview_monster_fade(SelectionPreview *object_arg, ObjectPosition *p
         blue = blue >> 1;
     }
     sprite->color.c.b = blue;
-    return;
 }
 
 /* Restores the previous menu entry's directional tile offsets and updates the selection index in both
@@ -768,7 +677,6 @@ void update_selection_menu_controller(SelectionController *owner)
     s32 signed_kind;
     s32 shifted_kind;
     s32 parent_value;
-    s32 entity_flags;
     s32 flags_mask;
     s32 clear_pairs_left;
     u16 spawn_bits;
@@ -876,7 +784,7 @@ void update_selection_menu_controller(SelectionController *owner)
     source = dungeon_actor_ring_anchor->tail.player.familiars[source_slot];
     if (source != NULL) {
         object_or_kind = 0x1E;
-        if (!(source->flags14 & 0x20000000)) {
+        if (!(source->flags14 & ACTOR_STAND_IN)) {
             object_or_kind = source->species;
         }
         if (source->species == 0x2E) {
@@ -943,17 +851,16 @@ void update_selection_menu_controller(SelectionController *owner)
 
         mask_work = 0xBFFFFFFF;
         entity_arg = entity;
-        entity_flags = 0x64;
-        entity->mp = entity_flags;
+        entity->mp = 0x64;
         entity->ground_height = 0;
         entity->flags1C &= ~0x1EF8;
         entity->flags1C &= mask_work;
-        entity->flags1C |= 0x40000;
+        entity->flags1C |= ACTOR_HOVERING;
         unlink_entity_node(entity_arg);
 
         flags_mask = source->flags14;
         parent = NODE_HEADER(entity)->sprite;
-        flags_mask &= 0x20000000;
+        flags_mask &= ACTOR_STAND_IN;
         if (flags_mask) {
             parent_value = get_entity_class(source) << 2;
             parent->clut = parent_value;
@@ -983,70 +890,52 @@ void update_selection_menu_controller(SelectionController *owner)
     }
     owner->state++;
 
-    return;
 }
 /* Sets up a shaded rectangle, fades its center to gray over eight updates, and fades it out when state
    3 is set. */
-void update_selection_menu_shade(MenuFadeRect *effect, ObjectPosition *control)
+void update_selection_menu_shade(MenuFadeRect *effect, ObjectPosition *position)
 {
-    s16 state;
     s16 dark_frames;
     s16 light_frames;
-    s16 dark_frames_left;
-    s16 light_frames_left;
     u8 dark_color;
-    u8 dark_next_color;
     u8 light_color;
-    u8 light_next_color;
 
-    state = effect->state;
-    switch (state) {
+    switch (effect->state) {
     case SELECTION_SHADE_INIT:
         register_node(NODE_HEADER(effect), queue_four_shaded_quadrants);
         effect->x = 0x50;
         effect->extent_x = 0xA0;
         effect->y = 0x58;
         effect->extent_y = 0xB0;
-        control->z.w.i = 0x40;
+        position->z.w.i = 0x40;
         effect->frames_left = 8;
-        effect->state = effect->state + 1;
+        effect->state++;
                         /* fall through */
     case SELECTION_SHADE_IN:
         light_frames = effect->frames_left;
         if (light_frames != 0) {
             light_color = effect->color.c.b;
-            light_next_color =
-                light_color + ((0x60 - light_color) / light_frames);
-            effect->color.c.b = light_next_color;
-            effect->color.c.g = light_next_color;
-            effect->color.c.r = light_next_color;
+            effect->color.c.r = effect->color.c.g = effect->color.c.b = (light_color + ((0x60 - light_color) / light_frames));
         }
-        light_frames_left = effect->frames_left - 1;
-        effect->frames_left = light_frames_left;
-        if ((light_frames_left << 0x10) > 0) {
+        effect->frames_left--;
+        if ((s16)effect->frames_left > 0) {
             return;
         }
-        effect->color.c.b = 0x60;
-        effect->color.c.g = 0x60;
-        effect->color.c.r = 0x60;
-        effect->state = effect->state + 1;
+        effect->color.c.r = effect->color.c.g = effect->color.c.b = 0x60;
+        effect->state++;
         return;
     case SELECTION_SHADE_OUT_INIT:
         effect->frames_left = 8;
-        effect->state = effect->state + 1;
+        effect->state++;
                         /* fall through */
     case SELECTION_SHADE_OUT:
         dark_frames = effect->frames_left;
         if (dark_frames != 0) {
             dark_color = effect->color.c.b;
-            dark_next_color = dark_color + ((0 - dark_color) / dark_frames);
-            effect->color.c.b = dark_next_color;
-            effect->color.c.g = dark_next_color;
-            effect->color.c.r = dark_next_color;
+            effect->color.c.r = effect->color.c.g = effect->color.c.b = (dark_color + ((0 - dark_color) / dark_frames));
         }
-        dark_frames_left = effect->frames_left - 1;
-        effect->frames_left = dark_frames_left;
-        if ((dark_frames_left << 0x10) > 0) {
+        effect->frames_left--;
+        if ((s16)effect->frames_left > 0) {
             return;
         }
         NODE_MARK_REMOVE(effect);
@@ -1115,7 +1004,6 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
     u32 vert3_ref_y;
     u32 vert1_ref_y;
     u32 vert2_y;
-    s32 vert0_y;
     u32 y1_high;
     u32 y3_high;
     u32 y2_high;
@@ -1162,15 +1050,15 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
             /* UNION: The initialized packed1 local combines the second vertex coordinates. */
             union { u32 value; } packed1 = {0};
             /* UNION: The initialized vert0_addr local locates the first vertex. */
-            union { u32 value; } vert0_addr = {0};
+            union { Vert *value; } vert0_addr = {0};
             /* UNION: The initialized vert1_addr local locates the second vertex. */
             union { u32 value; } vert1_addr = {0};
             /* UNION: The initialized vert2_addr local locates the third vertex. */
-            union { u32 value; } vert2_addr = {0};
+            union { Vert *value; } vert2_addr = {0};
             /* UNION: The initialized vert2_ref local holds the third index and then its vertex address. */
             union { u32 value; } vert2_ref = {0};
             /* UNION: The initialized vert3_addr local locates the fourth vertex. */
-            union { u32 value; } vert3_addr = {0};
+            union { Vert *value; } vert3_addr = {0};
             /* UNION: The initialized index1 local selects the second vertex for its height. */
             union { u32 value; } index1 = {0};
             /* UNION: The initialized index1_xy local selects the second vertex for its coordinates. */
@@ -1190,12 +1078,11 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
                 if (mesh_index.value != 0) {
                     face = (Face *)geometry->cell_faces[mesh_index.value];
                     for (;;) {
-                        vert0_addr.value = face->i0 * 8 + (u32)vertices;
-                        packed0.value = ((Vert *)vert0_addr.value)->x;
-                        packed0.value = packed0.value + cell_x;
-                        packed0.value = packed0.value & 0xFFFF;
-                        vert0_y = ((Vert *)vert0_addr.value)->y;
-                        y0_high.value = (cell_y.value + vert0_y) << 0x10;
+                        vert0_addr.value = (Vert *)(face->i0 * 8 + (u32)vertices);
+                        packed0.value = vert0_addr.value->x;
+                        packed0.value += cell_x;
+                        packed0.value &= 0xFFFF;
+                        y0_high.value = (cell_y.value + vert0_addr.value->y) << 0x10;
                         packed0.value = packed0.value | y0_high.value;
                         *(s32 *)&scratch->vertices[0].xy = packed0.value; /* BYTES: Direct XY member stores move the face-index reads. */
                         /* BYTES: the face indices are read at raw offsets to match the original; member reads change the order. */
@@ -1209,9 +1096,9 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
                         vert2_ref.value = vert2_ref.value << 3;
                         vert2_ref.value = vert2_ref.value + (u32)vertices;
                         vert3_ref_y = vert3_ref_y << 3;
-                        vert3_ref_y = vert3_ref_y + (u32)vertices;
+                        vert3_ref_y += (u32)vertices;
                         vert0_ref = vert0_ref * 8;
-                        vert0_ref = vert0_ref + (u32)vertices;
+                        vert0_ref += (u32)vertices;
                         x1_shifted = x1.value + cell_x;
                         x1_shifted &= 0xFFFF;
                         x1_masked = (u16)x1_shifted;
@@ -1222,7 +1109,7 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
                         x3 = ((Vert *)vert3_ref_y)->x;
                         height0 = ((Vert *)vert0_ref)->w;
                         height_bias = menu_mesh_cells[cell_index].bias;
-                        height0 = height0 - height_bias;
+                        height0 -= height_bias;
                         vert3_ref_y += 2;
                         vert3_y = *(s16 *)vert3_ref_y; /* BYTES: vert3_y is read through a moved pointer to match the original; a plain member read does not. */
                         packed2 = packed2 + cell_x;
@@ -1241,18 +1128,18 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
                         height1 = height1 - menu_mesh_cells[cell_index].bias;
                         scratch->vertices[1].z = height1;
                         index2.value = *(u16 *)((u8 *)face + 4); /* BYTES: read at a raw offset; reading the member moves the face index reads. */
-                        vert2_addr.value = index2.value * 8 + (u32)vertices;
-                        height2 = ((Vert *)vert2_addr.value)->w;
+                        vert2_addr.value = (Vert *)(index2.value * 8 + (u32)vertices);
+                        height2 = vert2_addr.value->w;
                         /* BYTES: Direct XY member store moves surrounding face-index reads. */
                         *(s32 *)&scratch->vertices[2].xy = packed2;
                         height2 = height2 - menu_mesh_cells[cell_index].bias;
                         scratch->vertices[2].z = height2;
                         index3.value = face->i3;
-                        vert3_addr.value = index3.value * 8 + (u32)vertices;
+                        vert3_addr.value = (Vert *)(index3.value * 8 + (u32)vertices);
                         packed3 = x3_masked | y3_high;
                         scratch->vertices[3].xy = packed3;
-                        height3 = ((Vert *)vert3_addr.value)->w;
-                        height3 = height3 - menu_mesh_cells[cell_index].bias;
+                        height3 = vert3_addr.value->w;
+                        height3 -= menu_mesh_cells[cell_index].bias;
                         scratch->vertices[3].z = height3;
                         facing.value = func_800656C0(&scratch->vertices[0].xy, &scratch->vertices[1].xy, &scratch->vertices[2].xy, &scratch->vertices[3].xy,
                                           &prim->x0, &prim->x1, &prim->x2, &prim->x3,
@@ -1319,8 +1206,7 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
             D_8002713A[0] = -2;
             render_camera_facing_sprite(main_entry->position, main_entry->sprite, -2, scratch->depth_base);
         }
-        object_index = 0;
-        do {
+        for (object_index = 0; object_index < 2; object_index++) {
             if (objects->extra[object_index] != 0) {
                 scratch->clear = 0;
                 extra_object = objects->extra[object_index];
@@ -1328,13 +1214,12 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
                 extra_entry = objects->extra[object_index];
                 render_camera_facing_sprite(extra_entry->position, extra_entry->sprite, 0, scratch->depth_base);
             }
-            object_index += 1;
-        } while (object_index < 2);
+        }
 
         sprite = objects->sprite;
         if (sprite != 0) {
             sprite_data = sprite->sprite;
-            if (!(sprite_data->flags & 0x80)) {
+            if (!(sprite_data->flags & SPRITE_HIDDEN)) {
                 draw_sprite_clipped(NODE_BODY(sprite), sprite->position, sprite_data, (s16) scratch->depth_base);
             }
         }
@@ -1367,14 +1252,10 @@ void render_camera_facing_sprite(ObjectPosition *position, SpriteFrameState *spr
     render_projected_sprite_with_depth_bias(position, sprite, call_mode, call_extra);
 }
 
-#include "shared/object_node.h"
-#include "shared/game_work.h"
 /* POLY_G4 packet: four packed color words interleaved with screen points. */
-#include "sdk/libgpu_types.h"
-#include "sdk/libgpu_packets.h"
 
 /* Queues four shaded quads fading from each linked rectangle's center color to black at its edges. */
-s32 queue_four_shaded_quadrants(MenuFadeRect *rect_arg, ObjectPosition *owner_arg)
+s32 queue_four_shaded_quadrants(MenuFadeRect *rect_arg, ObjectPosition *position)
 {
     MenuFadeRect *rect_data;
     ObjectPosition *owner;
@@ -1389,7 +1270,7 @@ s32 queue_four_shaded_quadrants(MenuFadeRect *rect_arg, ObjectPosition *owner_ar
     s32 packet_word;
 
     rect_data = rect_arg;
-    owner = owner_arg;
+    owner = position;
     render_state_ptr = &g_game_work.draw_buffer;
     for (;;) {
         quadrant = 3;
@@ -1399,28 +1280,24 @@ s32 queue_four_shaded_quadrants(MenuFadeRect *rect_arg, ObjectPosition *owner_ar
             render_state->packetCursor = (packet + 1);
 
             center_coord = rect_data->x;
-            packet->x2 = center_coord;
-            packet->x0 = center_coord;
+            packet->x0 = packet->x2 = center_coord;
 
             if (quadrant & 1) {
                 edge_coord = rect_data->x - rect_data->extent_x;
             } else {
                 edge_coord = rect_data->x + rect_data->extent_x;
             }
-            packet->x3 = edge_coord;
-            packet->x1 = edge_coord;
+            packet->x1 = packet->x3 = edge_coord;
 
             center_coord = rect_data->y;
-            packet->y1 = center_coord;
-            packet->y0 = center_coord;
+            packet->y0 = packet->y1 = center_coord;
 
             if (quadrant & 2) {
                 edge_coord = rect_data->y - rect_data->extent_y;
             } else {
                 edge_coord = rect_data->y + rect_data->extent_y;
             }
-            packet->y3 = edge_coord;
-            packet->y2 = edge_coord;
+            packet->y2 = packet->y3 = edge_coord;
 
             packet_word = rect_data->color.word;
             /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */

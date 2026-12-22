@@ -8,6 +8,6 @@
 void script_wait_sound_idle(MessageWindow *window) {
     if (read_sound_mode_blocking_status(4) != 0) {
         window->message_handler = 0;
-        window->cursor = window->cursor - 1;
+        window->cursor--;
     }
 }

@@ -28,15 +28,12 @@ void create_encounter_actor_object(void) {
         register_node(object, project_sprite_chain);
         position_storage = object->position;
         position = position_storage;
-        render_state->flags = (u16)(render_state->flags | 0x80);
+        render_state->flags |= SPRITE_HIDDEN;
         position->x.w.i = ((u16)view_reference_entity.x.w.i);
         position->y.w.i = ((u16)view_reference_entity.y.w.i);
         position->z.w.i = ((u16)view_reference_entity.z.w.i);
-        render_state->scale_y = 0x1000;
-        render_state->scale_x = 0x1000;
-        render_state->color.c.b = 0x80;
-        render_state->color.c.g = 0x80;
-        render_state->color.c.r = 0x80;
+        render_state->scale_x = render_state->scale_y = 0x1000;
+        render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = 0x80;
         encounter_recovery_flag = 0;
     }
 }

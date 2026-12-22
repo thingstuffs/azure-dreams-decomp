@@ -15,23 +15,21 @@
 #include "engine/node.h"
 #include "engine/node/allocation.h"
 #include "dungeon/actor.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 /* Creates Tyrant with default frames at D_8016DFB8, applies spawn flags, and attempts valid tile
  * placement. */
 void *spawn_tyrant_with_slot_f_action(s16 spawn_flags, s16 param_a, s16 param_b, s32 param_c)
 {
-    register ActorRecord *result;
+    ActorRecord *result;
     ObjectNodeHeader *object;
     ObjectPosition *motion;
     s8 held_a;
     s16 held_b;
     s32 held_c;
-    ActorRecord *tail_actor;
     ActorRecord *state_data;
-    SpriteFrameState *tail_entity;
     SpriteFrameState *part_data;
-    s32 value;
     u16 tail_flags;
 
     held_a = param_a;
@@ -41,7 +39,7 @@ void *spawn_tyrant_with_slot_f_action(s16 spawn_flags, s16 param_a, s16 param_b,
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != 0) {
         result = NODE_BODY(object);
-        (object->update_callback) = D_8016AAA4;
+        object->update_callback = D_8016AAA4;
         result->species = MONSTER_TYRANT;
         register_node(object, project_sprite_chain);
 
@@ -63,12 +61,11 @@ void *spawn_tyrant_with_slot_f_action(s16 spawn_flags, s16 param_a, s16 param_b,
                 result->flags1C |= ACTOR_PLAYER_SIDE;
                 result->action_state_flags |= 0x4000;
             } else {
-                if (((spawn_flags & -4) << 16) == 0 &&
+                if ((s16)(spawn_flags & -4) == 0 &&
                     !(result->flags14 & ACTOR_RESIST_SLEEP)) {
                     if (generate_random_value() & 1) {
                         result->flags1C |= ACTOR_ASLEEP;
-                        value = generate_random_value();
-                        set_or_clear_actor_status_slot(result, STATUS_SLEEP, (value & 0x3F) | 0x20);
+                        set_or_clear_actor_status_slot(result, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
                         part_data->frameTable = tyrant_slot_f_sleep_direction_frames;
                     }
                 }
@@ -76,16 +73,14 @@ void *spawn_tyrant_with_slot_f_action(s16 spawn_flags, s16 param_a, s16 param_b,
         }
         initialize_actor_sprite_and_animation(object, motion, part_data, spawn_flags);
 
-        tail_actor = state_data;
-        tail_actor->action_id = 0xFF;
-        tail_actor->route_room = -1;
-        tail_actor->unk_8C.handler = tyrant_slot_f_action_callback;
+        state_data->action_id = ACTOR_STATE_NONE;
+        state_data->route_room = -1;
+        state_data->action_callback.handler = tyrant_slot_f_action_callback;
         tail_flags = part_data->flags;
-        tail_entity = part_data;
         tail_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        tail_entity->flags = tail_flags;
-        tail_actor->tail.scratch.tyrant.element = result->flags14 & ACTOR_ELEMENT_MASK;
-        try_move_actor_to_valid_position(tail_actor, motion, tail_entity, result);
+        part_data->flags = tail_flags;
+        state_data->tail.scratch.tyrant.element = result->flags14 & ACTOR_ELEMENT_MASK;
+        try_move_actor_to_valid_position(state_data, motion, part_data, result);
     }
     return result;
 }

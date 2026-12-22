@@ -4,14 +4,14 @@
 #include "slus.h"
 
 /* Resets the object's transition state, switches callbacks, and advances its saved value. */
-void begin_selection_menu_index_change(AnimatedSelectionMenuBody *object, int target)
+void begin_selection_menu_index_change(AnimatedSelectionMenuBody *menu, int index_delta)
 {
-    object->transition_tick = 0;
-    if (object->animate == animate_selection_menu_entry_spacing) {
-        object->spacing = 0x20;
-        animate_selection_menu_entry_spacing(object);
+    menu->transition_tick = 0;
+    if (menu->animate == animate_selection_menu_entry_spacing) {
+        menu->spacing = 0x20;
+        animate_selection_menu_entry_spacing(menu);
     }
-    object->previous_index = object->selected_index;
-    object->animate = animate_selection_menu_index_transition;
-    object->selected_index = advance_index_with_single_wrap(object->selected_index, target, object->count);
+    menu->previous_index = menu->selected_index;
+    menu->animate = animate_selection_menu_index_transition;
+    menu->selected_index = advance_index_with_single_wrap(menu->selected_index, index_delta, menu->count);
 }

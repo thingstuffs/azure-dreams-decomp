@@ -20,23 +20,20 @@ ObjectNodeHeader *create_source_to_owner_sprite(ActorRecord *owner, ObjectPositi
     GteOffset offset;
     ObjectPosition *reference;
     ObjectNodeHeader * obj;
-    SpriteFrameState *source_obj;
     ObjectPosition *coords;
     SpriteFrameState *child;
     CycloneBobbingMotionBody *part;
     s32 delta;
 
-    source_obj = sprite;
-    reference = NODE_HEADER((owner->target))->position;
+    reference = NODE_HEADER(owner->target)->position;
     obj = allocate_flagged_object_node(0x312);
     if (obj != 0) {
-        (obj->update_callback) = advance_cyclone_bobbing_effect;
+        obj->update_callback = advance_cyclone_bobbing_effect;
         register_node(obj, project_sprite_chain);
 
         child = obj->sprite;
-        child->animation_resource = source_obj->animation_resource;
-        child->scale_y = 0x800;
-        child->scale_x = 0x800;
+        child->animation_resource = sprite->animation_resource;
+        child->scale_x = child->scale_y = 0x800;
         child->color.word = 0x808080;
         child->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         child->tpage_abr |= 0x20;
@@ -46,10 +43,8 @@ ObjectNodeHeader *create_source_to_owner_sprite(ActorRecord *owner, ObjectPositi
         part = NODE_BODY(obj);
         part->path = *position;
 
-        offset.distance[2] = 0;
-        offset.distance[1] = 0;
-        offset.distance[0] = 0;
-        if (resolve_record_orientation_or_fallback(source_obj->source, source_obj, &offset.orientation, 1) != 0) {
+        offset.distance[0] = offset.distance[1] = offset.distance[2] = 0;
+        if (resolve_record_orientation_or_fallback(sprite->source, sprite, &offset.orientation, 1) != 0) {
             part->path.x.w.i += offset.distance[0];
             coords->x.w.i = part->path.x.w.i;
             part->path.y.w.i += offset.distance[1];

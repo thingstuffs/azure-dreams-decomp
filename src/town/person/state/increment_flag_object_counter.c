@@ -4,5 +4,5 @@
 
 /* Increment the object's 16-bit counter at offset 0x68. */
 void increment_flag_object_counter(TownObjectRecord *object) {
-    object->phase = (u16) (object->phase + 1);
+    object->phase++;
 }

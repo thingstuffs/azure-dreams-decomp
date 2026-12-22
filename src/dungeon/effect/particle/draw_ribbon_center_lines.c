@@ -12,7 +12,7 @@
 
 
 /* Project edge midpoints and queue line and draw-mode packets in the ordering table. */
-void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *position, SpriteFrameState *render_data, s32 depth_bias)
+void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *position, SpriteFrameState *sprite, s32 depth_bias)
 {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     GpuContext *render_state = g_game_work.draw_buffer;
@@ -42,16 +42,14 @@ void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *posit
     scratch->local_matrix.t[1] = position->y.w.i;
     saved_depth_bias = depth_bias;
     scratch->local_matrix.t[2] = position->z.w.i;
-    render_data->flags |= SPRITE_OFFSCREEN;
+    sprite->flags |= SPRITE_OFFSCREEN;
     work = &g_game_work;
     PushMatrix();
 
-    scratch->scale.vz = 0x2000;
-    scratch->scale.vy = 0x2000;
-    scratch->scale.vx = 0x2000;
-    scratch->angles.vx = render_data->angle_x;
-    scratch->angles.vz = render_data->angle_z;
-    scratch->angles.vy = render_data->angle_y;
+    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = 0x2000;
+    scratch->angles.vx = sprite->angle_x;
+    scratch->angles.vz = sprite->angle_z;
+    scratch->angles.vy = sprite->angle_y;
     RotMatrix(&scratch->angles, &scratch->local_matrix);
     ReadRotMatrix(&matrix);
     CompMatrix(&matrix, &scratch->local_matrix, &scratch->composed_matrix);
@@ -59,8 +57,8 @@ void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *posit
     SetTransMatrix(&scratch->composed_matrix);
     SetRotMatrix(&scratch->composed_matrix);
 
-    texture_entry = render_data->source;
-    scratch->render_flags = render_data->flags;
+    texture_entry = sprite->source;
+    scratch->render_flags = sprite->flags;
 
     for (;;) {
         packet = work->draw_buffer->packetCursor;
@@ -68,26 +66,20 @@ void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *posit
 
         point_a = &scratch->vertices[0];
         mid_a_x = (geometry->start[0][0] + geometry->start[1][0]) / 2;
-        scratch->vertices[2].vx = mid_a_x;
-        scratch->vertices[0].vx = mid_a_x;
+        scratch->vertices[0].vx = scratch->vertices[2].vx = mid_a_x;
         point_b = &scratch->vertices[1];
         mid_b_x = (geometry->end[0][0] + geometry->end[1][0]) / 2;
-        scratch->vertices[3].vx = mid_b_x;
-        scratch->vertices[1].vx = mid_b_x;
+        scratch->vertices[1].vx = scratch->vertices[3].vx = mid_b_x;
         point_a_copy = &scratch->vertices[2];
         mid_a_y = (geometry->start[0][1] + geometry->start[1][1]) / 2;
-        scratch->vertices[2].vy = mid_a_y;
-        scratch->vertices[0].vy = mid_a_y;
+        scratch->vertices[0].vy = scratch->vertices[2].vy = mid_a_y;
         point_b_copy = &scratch->vertices[3];
         mid_b_y = (geometry->end[0][1] + geometry->end[1][1]) / 2;
-        scratch->vertices[3].vy = mid_b_y;
-        scratch->vertices[1].vy = mid_b_y;
+        scratch->vertices[1].vy = scratch->vertices[3].vy = mid_b_y;
         mid_a_z = (geometry->start[0][2] + geometry->start[1][2]) / 2;
-        scratch->vertices[2].vz = mid_a_z;
-        scratch->vertices[0].vz = mid_a_z;
+        scratch->vertices[0].vz = scratch->vertices[2].vz = mid_a_z;
         mid_b_z = (geometry->end[0][2] + geometry->end[1][2]) / 2;
-        scratch->vertices[3].vz = mid_b_z;
-        scratch->vertices[1].vz = mid_b_z;
+        scratch->vertices[1].vz = scratch->vertices[3].vz = mid_b_z;
 
         ot_index = RotAverage4(point_a, point_b, point_a_copy, point_b_copy,
                                  (s32 *)&packet->x0, (s32 *)&packet->x1,
@@ -98,11 +90,11 @@ void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *posit
         render_flags = scratch->render_flags;
         if (render_flags & 8) {
             if (render_flags & 4) {
-                draw_flags = render_data->color.c.code | 2;
+                draw_flags = sprite->color.c.code | 2;
             } else {
-                draw_flags = render_data->color.c.code & 0xFD;
+                draw_flags = sprite->color.c.code & 0xFD;
             }
-            render_data->color.c.code = draw_flags;
+            sprite->color.c.code = draw_flags;
         }
 
         color = geometry->colors[0].unsigned_word;

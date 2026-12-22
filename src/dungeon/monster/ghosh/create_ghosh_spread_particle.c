@@ -12,65 +12,37 @@ struct ObjectNodeHeader;
 /* Creates an effect with direction-based position offsets and randomized velocity. */
 /* Creates a directional Ghosh particle with forward-biased velocity and wide or narrow random spread
  * selected by mode. */
-void create_ghosh_spread_particle(ObjectNodeHeader *source, s16 angle, s32 initial_value, s32 unused, s16 spread_mode)
+void create_ghosh_spread_particle(ObjectNodeHeader *parent, s16 angle, s32 initial_value, s32 unused, s16 spread_mode)
 {
-    u16 saved_angle = angle;
     PackedDirectionOffsets direction_table = ghosh_effect_direction_vectors;
-    ObjectPosition *y_position;
-    ObjectPosition *x_position;
-    ObjectPosition *motion;
-    Resource10DirectionOffset *direction_entry;
-    ObjectPosition *y_motion;
     ObjectNodeHeader *effect;
-    ObjectNodeHeader *effect_obj;
     GhoshTrailFade *fade;
-    s32 motion_value;
-    s32 y_velocity;
-    ObjectPosition *velocity_base;
-    Resource10DirectionOffset *entry;
 
-    effect = allocate_list_node(0x211, &source->next);
+    effect = allocate_list_node(0x211, &parent->next);
     if (effect != 0) {
         effect->update_callback = &func_801718E4;
-        entry = &direction_table.pair[(angle >> 9) & 7];
-        effect->position->x.w.i = (u16)source->position->x.w.i;
-        effect->position->y.w.i = (u16)source->position->y.w.i;
-        effect->position->z.w.i = (s16) ((u16)source->position->z.w.i - 0x14);
-        x_position = effect->position;
-        x_position->x.w.i = (u16) (x_position->x.w.i + entry->x * 0x10);
-        y_position = effect->position;
-        y_position->y.w.i = (u16) (y_position->y.w.i
-            + (((s32) (entry->y << 0x10)) >> 0xC));
+        effect->position->x.w.i = parent->position->x.w.i;
+        effect->position->y.w.i = parent->position->y.w.i;
+        effect->position->z.w.i = parent->position->z.w.i - 0x14;
+        effect->position->x.w.i += direction_table.pair[(angle >> 9) & 7].x * 0x10;
+        effect->position->y.w.i += direction_table.pair[(angle >> 9) & 7].y * 0x10;
         effect->sprite->depth_bias = 6;
         fade = NODE_BODY(effect);
         if (spread_mode == 0) {
-            effect->position->velocity_x.v =
-                (((rand() & 0x7FFF) - 0x4000) << 7);
-            y_velocity = (s32) (((rand() & 0x7FFF) - 0x4000) << 7);
-            velocity_base = effect->position;
-            velocity_base->velocity_y.v = y_velocity;
+            effect->position->velocity_x.v = ((rand() & 0x7FFF) - 0x4000) << 7;
+            effect->position->velocity_y.v = ((rand() & 0x7FFF) - 0x4000) << 7;
         }
         else {
-            effect->position->velocity_x.v =
-                (((rand() & 0x7FFF) - 0x4000) << 6);
-            y_velocity = (s32) (((rand() & 0x7FFF) - 0x4000) << 6);
-            velocity_base = effect->position;
-            velocity_base->velocity_y.v = y_velocity;
+            effect->position->velocity_x.v = ((rand() & 0x7FFF) - 0x4000) << 6;
+            effect->position->velocity_y.v = ((rand() & 0x7FFF) - 0x4000) << 6;
         }
-        motion_value = (s32) (((rand() & 0x7FFF) - 0x4000) << 5);
-        direction_entry = &direction_table.pair[(saved_angle >> 9) & 7];
-        velocity_base = effect->position;
-        velocity_base->velocity_z.v = motion_value;
-        effect_obj = effect;
-
-        motion = effect_obj->position;
-        motion->velocity_x.v = (s32) (motion->velocity_x.v + direction_entry->x * 0x160000);
-        y_motion = effect_obj->position;
-        y_motion->velocity_y.v = (s32) (y_motion->velocity_y.v + ((s16) direction_entry->y) * 0x160000);
-        fade->spread_angle = saved_angle;
+        effect->position->velocity_z.v = ((rand() & 0x7FFF) - 0x4000) << 5;
+        effect->position->velocity_x.v += direction_table.pair[(angle >> 9) & 7].x * 0x160000;
+        effect->position->velocity_y.v += direction_table.pair[(angle >> 9) & 7].y * 0x160000;
+        fade->spread_angle = angle;
         fade->steps = 7;
         fade->divisor = 7;
-        register_node(effect_obj, ghosh_object_callback_2);
+        register_node(effect, ghosh_object_callback_2);
         fade->initial_color.word = initial_value;
         fade->color = initial_value;
     }

@@ -23,149 +23,111 @@
 /* Advances the actor's movement state, height arc, and return to its tile. */
 /* Checks terrain ahead, arcs Golem toward a target or tile, resolves damage, then returns to its tile and
  * spends MP. */
-void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *record, ActorRecord *actor) {
-    u8 state;
-    s32 terrain_height;
+void advance_actor_height_arc(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+    s16 terrain_height;
 
-    state = action->action_phase;
-    switch (state) {
+    switch (body->action_phase) {
     case 0:
     {
         s32 direction;
 
-        if (record->flags & SPRITE_OFFSCREEN) {
-            action->action_phase = 4;
-            record->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, record, actor->facing, 1);
+        if (sprite->flags & SPRITE_OFFSCREEN) {
+            body->action_phase = 4;
+            sprite->flags |= SPRITE_ANIM_DONE;
+            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
 
-        action->tail.scratch.golem.action.parts.motion_flag = 0;
+        body->tail.scratch.golem.action.parts.motion_flag = 0;
         if (actor->target == 0) {
             direction = (actor->facing >> 9) & 7;
-            if ((s16)check_layer_offset_height(record->tile_x << 6,
-                                   record->tile_y << 6,
+            if (check_layer_offset_height(tile_origin(sprite->tile_x), tile_origin(sprite->tile_y),
                                    actor->ground_height,
                                    direction << 9) == 0) {
-                terrain_height = sample_terrain_surface_height(
-                    (((record->tile_x +
-                       dir_step_x[direction]) << 6) + 0x20) & 0xFFE0,
-                    (((record->tile_y +
-                       dir_step_y[direction]) << 6) + 0x20) & 0xFFE0,
-                    actor->ground_height - 0x20);
-                if ((u16)(terrain_height - actor->ground_height + 0x3F) >= 0x7F) {
-                    action->tail.scratch.golem.action.parts.motion_flag = 1;
+                if ((u16)((sample_terrain_surface_height(tile_center(sprite->tile_x + dir_step_x[direction]),
+                    tile_center(sprite->tile_y + dir_step_y[direction]),
+                    actor->ground_height - 0x20)) - actor->ground_height + 0x3F) >= 0x7F) {
+                    body->tail.scratch.golem.action.parts.motion_flag = 1;
                 }
             } else {
-                action->tail.scratch.golem.action.parts.motion_flag = 1;
+                body->tail.scratch.golem.action.parts.motion_flag = 1;
             }
         }
 
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        action->action_timer = 6;
-        action->action_phase++;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        body->action_timer = 6;
+        body->action_phase++;
     }
 
     /* fallthrough */
     case 1:
     {
-        s16 timer;
         s32 direction;
 
-        timer = action->action_timer - 1;
-        action->action_timer = timer;
-        if ((timer << 16) != 0) {
+        body->action_timer--;
+        if (body->action_timer != 0) {
             return;
         }
 
-        if (action->tail.scratch.golem.action.parts.motion_flag == 0) {
-            direction = (actor->facing >> 8) & 0xE;
+        if (body->tail.scratch.golem.action.parts.motion_flag == 0) {
+            direction = (actor->facing >> 9) & 7;
             motion->velocity_x.v =
-                (dir_step_x[direction >> 1] << 22) / 8;
+                (dir_step_x[direction] << 22) / 8;
             motion->velocity_y.v =
-                (dir_step_y[direction >> 1] << 22) / 8;
+                (dir_step_y[direction] << 22) / 8;
         }
-        action->action_state_flags |= 0xC;
+        body->action_state_flags |= 0xC;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        action->unk_A0.value = 0;
-        action->action_timer = 0x10;
-        action->action_phase++;
+        body->action_work.height = 0;
+        body->action_timer = 0x10;
+        body->action_phase++;
         return;
     }
 
     case 2:
     {
-        s16 timer;
-        s16 next_timer;
-        s32 next_height;
-        u32 fall_step;
-        s32 scaled_arc;
-
-        action->height_offset.value -= action->unk_A0.value;
-        timer = (action->action_timer);
-        if (timer >= 9) {
+        body->height_offset.value -= body->action_work.height;
+        if (body->action_timer >= 9) {
             if (actor->target != 0) {
                 s32 height_delta;
                 s32 arc_sample;
-                ActorRecord *target = actor->target;
                 ObjectPosition *target_position;
 
-                target_position = NODE_HEADER(target)->position;
-                arc_sample = rsin(action->action_timer << 7) >> 4;
-                fall_step = entity_height_offsets[
-                    actor->target->species] + 0x20;
-                scaled_arc = arc_sample * fall_step;
-                height_delta = (target_position->z.w.i - actor->ground_height) << 13;
-                height_delta *= 0x11 - action->action_timer;
-                arc_sample = scaled_arc << 8;
-                next_height = height_delta - arc_sample;
-                action->unk_A0.value = next_height;
-            } else if (action->tail.scratch.golem.action.parts.motion_flag != 0) {
+                target_position = NODE_HEADER(actor->target)->position;
+                body->action_work.height = ((target_position->z.w.i - actor->ground_height) << 13) * (0x11
+                    - body->action_timer)
+                    - (((rsin(body->action_timer << 7) >> 4) * (entity_height_offsets[actor->target->species]
+                        + 0x20)) << 8);
+            } else if (body->tail.scratch.golem.action.parts.motion_flag != 0) {
                 s32 arc_sample;
 
-                arc_sample = rsin(action->action_timer << 7) >> 4;
-                action->unk_A0.value = -((arc_sample * 3) << 13);
+                body->action_work.height = -(((rsin(body->action_timer << 7) >> 4) * 3) << 13);
             } else {
                 s32 direction;
                 s32 height_offset;
-                s32 signed_terrain_height;
                 s32 arc_sample;
                 s32 height_delta;
 
-                direction = (actor->facing >> 8) & 0xE;
-                terrain_height = sample_terrain_surface_height(
-                    (((record->tile_x +
-                       dir_step_x[direction >> 1]) << 6) + 0x20) & 0xFFE0,
-                    (((record->tile_y +
-                       dir_step_y[direction >> 1]) << 6) + 0x20) & 0xFFE0,
+                direction = (actor->facing >> 9) & 7;
+                terrain_height = sample_terrain_surface_height(tile_center(sprite->tile_x + dir_step_x[direction]),
+                    tile_center(sprite->tile_y + dir_step_y[direction]),
                     actor->ground_height - 0x20);
-                arc_sample = rsin(action->action_timer << 7);
-                signed_terrain_height = terrain_height << 16;
-                signed_terrain_height >>= 16;
-                height_delta = (signed_terrain_height - actor->ground_height) << 13;
-                scaled_arc = action->action_timer;
-                height_offset = height_delta * (0x11 - scaled_arc);
-                arc_sample = ((arc_sample >> 4) * 3) << 13;
-                action->unk_A0.value = height_offset - arc_sample;
+                arc_sample = rsin(body->action_timer << 7);
+                height_offset = ((terrain_height - actor->ground_height) << 13) * (0x11 - body->action_timer);
+                body->action_work.height = height_offset - (((arc_sample >> 4) * 3) << 13);
             }
         } else {
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            fall_step = 0x40000;
-            next_height = action->unk_A0.value + fall_step;
-            action->unk_A0.value = next_height;
+            motion->velocity_x.v = motion->velocity_y.v = 0;
+            body->action_work.height += 0x40000;
         }
 
-        action->height_offset.value += action->unk_A0.value;
-        next_timer = action->action_timer - 1;
-        action->action_timer = next_timer;
-        if (next_timer > 0) {
+        body->height_offset.value += body->action_work.height;
+        body->action_timer--;
+        if (body->action_timer > 0) {
             return;
         }
         play_sound_if_enabled(0x803);
-        action->action_phase++;
+        body->action_phase++;
         return;
     }
 
@@ -173,107 +135,85 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
     {
         s32 direction;
 
-        if (((record->frame_index == 0xC) &&
-             (record->flags & SPRITE_ANIM_STEPPED)) ||
-            (record->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-            if (resolve_attack_damage_and_effects(actor, record, actor->facing, 1) != 0) {
+        if (((sprite->frame_index == 0xC) &&
+             (sprite->flags & SPRITE_ANIM_STEPPED)) ||
+            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            if (resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1) != 0) {
                 play_sound_if_enabled(0x809);
-                create_large_animation_effect(action, motion, record);
+                create_large_animation_effect(body, motion, sprite);
             }
         }
 
-        if (((record->frame_index == 0x14) &&
-             (record->flags & SPRITE_ANIM_STEPPED)) ||
-            (record->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-            if (action->tail.scratch.golem.action.parts.motion_flag == 0) {
-                direction = (actor->facing >> 8) & 0xE;
+        if (((sprite->frame_index == 0x14) &&
+             (sprite->flags & SPRITE_ANIM_STEPPED)) ||
+            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            if (body->tail.scratch.golem.action.parts.motion_flag == 0) {
+                direction = (actor->facing >> 9) & 7;
                 motion->velocity_x.v =
-                    -((dir_step_x[direction >> 1] << 22) / 8);
+                    -((dir_step_x[direction] << 22) / 8);
                 motion->velocity_y.v =
-                    -((dir_step_y[direction >> 1] << 22) / 8);
+                    -((dir_step_y[direction] << 22) / 8);
             }
-            action->action_timer = 8;
-            action->action_phase++;
+            body->action_timer = 8;
+            body->action_phase++;
         }
         return;
     }
 
     case 4:
     {
-        s16 timer;
-
-        action->height_offset.value -= action->unk_A0.value;
-        timer = action->action_timer - 1;
-        action->action_timer = timer;
-        if (timer >= 0) {
+        body->height_offset.value -= body->action_work.height;
+        body->action_timer--;
+        if (body->action_timer >= 0) {
             if (actor->target != 0) {
                 s32 height_delta;
                 s32 arc_sample;
                 s32 height_offset;
-                ActorRecord *target = actor->target;
                 ObjectPosition *target_position;
 
-                target_position = NODE_HEADER(target)->position;
-                arc_sample = rsin(action->action_timer << 8);
-                height_delta = target_position->z.w.i -
-                           entity_height_offsets[actor->target->species] -
-                           actor->ground_height;
-                height_delta <<= 13;
-                height_offset = height_delta * action->action_timer;
-                arc_sample = (arc_sample >> 4) << 13;
-                action->unk_A0.value = height_offset - arc_sample;
-            } else if (action->tail.scratch.golem.action.parts.motion_flag != 0) {
+                target_position = NODE_HEADER(actor->target)->position;
+                arc_sample = rsin(body->action_timer << 8);
+                height_delta = target_position->z.w.i - entity_height_offsets[actor->target->species]
+                    - actor->ground_height;
+                body->action_work.height = (height_delta << 13) * body->action_timer - ((arc_sample >> 4) << 13);
+            } else if (body->tail.scratch.golem.action.parts.motion_flag != 0) {
                 s32 arc_sample;
 
-                arc_sample = rsin(action->action_timer << 8) >> 4;
-                action->unk_A0.value =
-                    -(action->action_timer << 19) - (arc_sample << 13);
+                arc_sample = rsin(body->action_timer << 8) >> 4;
+                body->action_work.height =
+                    -(body->action_timer << 19) - (arc_sample << 13);
             } else {
                 s32 direction;
                 s32 height_delta;
                 s32 arc_sample;
                 s32 height_offset;
-                s32 signed_terrain_height;
                 s32 base_height;
 
-                direction = (actor->facing >> 8) & 0xE;
-                terrain_height = sample_terrain_surface_height(
-                    (((record->tile_x +
-                       dir_step_x[direction >> 1]) << 6) + 0x20) & 0xFFE0,
-                    (((record->tile_y +
-                       dir_step_y[direction >> 1]) << 6) + 0x20) & 0xFFE0,
+                direction = (actor->facing >> 9) & 7;
+                terrain_height = sample_terrain_surface_height(tile_center(sprite->tile_x + dir_step_x[direction]),
+                    tile_center(sprite->tile_y + dir_step_y[direction]),
                     actor->ground_height - 0x20);
-                arc_sample = rsin(action->action_timer << 8);
-                signed_terrain_height = terrain_height << 16;
-                signed_terrain_height >>= 16;
-                base_height = actor->ground_height;
-                base_height += 0x40;
-                height_delta = signed_terrain_height - base_height;
-                height_delta <<= 13;
-                height_offset = height_delta * action->action_timer;
-                arc_sample = (arc_sample >> 4) << 13;
-                action->unk_A0.value = height_offset - arc_sample;
+                arc_sample = rsin(body->action_timer << 8);
+                base_height = actor->ground_height + 0x40;
+                body->action_work.height = ((terrain_height - base_height) << 13) * body->action_timer
+                    - ((arc_sample >> 4) << 13);
             }
         } else {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            action->unk_A0.value = 0;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            body->action_work.height = 0;
         }
 
-        action->height_offset.value += action->unk_A0.value;
-        if (record->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            set_record_integer_tile_center(motion, record->tile_x,
-                          record->tile_y);
+        body->height_offset.value += body->action_work.height;
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            set_record_integer_tile_center(motion, sprite->tile_x,
+                          sprite->tile_y);
             spend_actor_mp(actor, 0x200);
-            action->unk_8C.handler = golem_action_continuation_address;
+            body->action_callback.handler = golem_action_continuation_address;
             g_dungeon_status.active_actor = 0;
-            (actor->action_flags) &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-            action->action_state_flags &= 0xFFF3;
-            actor->flags1C = ((actor->flags1C) | (ACTOR_GROUNDED));
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            body->action_state_flags &= 0xFFF3;
+            actor->flags1C |= ACTOR_GROUNDED;
             advance_status_timers(actor);
         }
     }

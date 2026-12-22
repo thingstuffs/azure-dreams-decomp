@@ -169,6 +169,11 @@ struct SpriteFrameState;
 typedef void (*ActorActionHandler)(struct ActorRecord *body, struct ObjectPosition *position,
                                    struct SpriteFrameState *sprite, struct ActorRecord *actor);
 
+/* The same call on the player's record, whose fields past the shared ActorRecord the routine may read. */
+struct PlayerRecord;
+typedef void (*PlayerActionHandler)(struct PlayerRecord *player, struct ObjectPosition *position,
+                                    struct SpriteFrameState *sprite, struct ActorRecord *actor);
+
 /* Two signed halfwords of a 4-byte action-scratch slot (+0xA4/+0xAC/+0xB0/+0xB4). */
 typedef struct ActorScratchHalves {
     short low;
@@ -202,7 +207,7 @@ typedef struct ActorRecord {
     /* 0x029 */ unsigned char max_hp; /* effective maximum HP: level_max_hp, doubled under a status bit and capped at 255 */
     /* 0x02A */ short facing; /* actor angle; 0x1000 units per turn, direction = (facing >> 9) & 7 */
     /* 0x02C */ ActorStatusSlot status[4]; /* status id (ActorStatusId, 0 = empty) and signed duration/value per slot; zero value does not expire; advance_status_timers moves a nonzero value toward zero and clears the id on expiry */
-    /* 0x034 */ unsigned char name[13]; /* the creature's name text, 13 bytes: copy_entity_record copies all 13 into the town snapshot, party-member message text and the town status text print it from +0x34 */
+    /* 0x034 */ char name[13]; /* the creature's name text, 13 bytes: copy_entity_record copies all 13 into the town snapshot, party-member message text and the town status text print it from +0x34 */
     /* 0x041 */ signed char pending_experience_high; /* high byte of a pending experience award */
     /* 0x042 */ signed char pending_experience_low; /* low byte of a pending experience award */
     /* 0x043 */ unsigned char town_monster_slot; /* index into the stored town monster table (town_monsters[64], 0x54 bytes each) when below 0x40; 0xFD..0xFF mark dungeon-made familiars (0xFF: released, 0xFE: vanished) */
@@ -236,11 +241,13 @@ typedef struct ActorRecord {
     /* 0x086 */ unsigned char defense_bonus; /* shield defense bonus read on the target (get_shield_defense_bonus pairs it with the shield value); equip loads it from the shield table */
     /* 0x087 */ unsigned char unk_87;
     /* 0x088 */ short ground_height; /* terrain height sampled beneath the actor, in world units */
-    /* 0x08A */ short unk_8A;                     /* mostly the path cursor into path_x/path_y; callback variants also keep five other values here (queued terrain height, throw travel steps, ...) */
+    /* 0x08A */ short action_param; /* a value the current action keeps for itself. 32 of the 72 routines that use it keep an index into path_x and path_y;
+                                      * others keep the facing to return to, a familiar slot, an item index, the steps of a throw, a height or an input mode */
     /* 0x08C */ union {
-        void *address; /* imported entry points and the player-specific input handler */
+        void *address; /* imported entry points */
         ActorActionHandler handler; /* called with body, position, sprite and the same body */
-    } unk_8C;
+        PlayerActionHandler player_handler; /* the player's control routines, installed by the player's own actions; called with the player's record */
+    } action_callback; /* the routine run each frame for the current action */
     /* UNION: update_actor_gravity adds the fall speed to the whole 16.16 word of its actor (value) and, when
      * the actor meets the ground, stores the integer half alone (parts.high) on the same actor. A store into
      * half of the word has no plain spelling. The layout is that of Fixed1616. */
@@ -255,28 +262,30 @@ typedef struct ActorRecord {
     /* 0x09B */ unsigned char action_phase; /* phase within the selected action */
     /* 0x09C */ signed char route_room; /* room index of the exit the actor routes toward; select_actor_route_target keeps the target while the sprite's room matches it */
     /* 0x09D */ signed char fall_ticks; /* ticks spent airborne: the gravity update adds it times 0x14000 to the fall speed, increments it while airborne and clears it on contact */
-    /* 0x09E */ short unk_9E;
-    /* UNION: src/dungeon/monster/kewne/advance_kewne_ellipse_attack.c:65,67,69,80 (high half) and :111,142 (whole word) -
-     * the same ActorRecord body reads and writes the high half and updates the whole scratch word.
+    /* 0x09E */ short action_count; /* a count of the current action: ticks of a bob, frames left in a move, number of child nodes.
+                                      * The player keeps the view direction, 0 to 7, for resolve_player_input_facing */
+    /* UNION: advance_kewne_ellipse_attack reads and writes the high half and updates the whole word
+     * of the one body it is called with.
      * Other actions keep a child node here. Maximum and Naplass retain a SentinelSpriteNode,
      * while Cyclone keeps the node returned by create_directional_render_object. */
     /* 0x0A0 */ union {
-        int value;
-        struct { short low; short high; } parts;
+        int height; /* 16.16 height added to height_offset or taken from it */
+        struct { short ticks; short high; } parts; /* ticks: wait or bob step; high: whole units of height */
+        struct { short pad; short input_flags; } player; /* the player only: flags of the input handlers */
         void *effect_node; /* borrowed until the action releases its child */
-    } unk_A0; /* callback scratch word with signed halves */
-    /* UNION: wait_death_status_and_animate reads the high half of its body (halves.high), reads the whole
-     * word (value) and then clears the high half alone, all on the one body it is called with;
+    } action_work; /* work word of the current action */
+    /* UNION: wait_death_status_and_animate reads the high half of its body (halves.high), copies the whole
+     * word (height) and then clears the high half alone, all on the one body it is called with;
      * select_creature_action_and_target reads the high half and its top byte (bytes[3]) on one creature. The
      * address and child_nodes members are pointer views of the same word that other action handlers keep
      * here; no overlapping use of those on one body is cited. */
     /* 0x0A4 */ union {
-        int value; /* landing uses it for accumulated 16.16 vertical displacement */
+        int height; /* 16.16 height added to height_offset or taken from it; landing adds the fall up here */
         ActorScratchHalves halves;
         unsigned char bytes[4];
         void *address; /* kraken links its child ObjectNodeHeader through this scratch slot */
-        struct ObjectNodeHeader *child_nodes[1]; /* the child node a spawner allocates and keeps here, indexed by its loop below unk_9E, which kid, univern and kraken set to 1. Flame keeps three from this word on, over unk_A8 and unk_AC; those are not read through this member */
-    } unk_A4; /* callback scratch with word/halfword/byte views */
+        struct ObjectNodeHeader *child_nodes[1]; /* the child node a spawner allocates and keeps here, indexed by its loop below action_count, which kid, univern and kraken set to 1. Flame keeps three from this word on, over unk_A8 and unk_AC; those are not read through this member */
+    } action_data; /* second work word of the current action */
     /* UNION: initialize_dungeon_actor sets both player anchors to the embedded actor.
      * Of 182 reviewed spell and familiar accesses, 103 have trace rows, all on the player
      * body. The other 79 follow player pointers in source. Pooled actors use these
@@ -488,7 +497,7 @@ typedef struct ActorRecord {
                 /* 0x0BB */ unsigned char script_queued;
             } beldo;
             struct {
-                unsigned char pad_A8[4];
+                /* 0x0A8 */ struct SentinelSpriteNode *effect; /* item-use effect, kept at the actor until its animation ends */
                 /* 0x0AC */ unsigned char saved_luck;
             } killer;
             struct {

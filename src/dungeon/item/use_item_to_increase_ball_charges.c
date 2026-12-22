@@ -38,7 +38,7 @@ s32 use_item_to_increase_ball_charges(ActorRecord *target, DungeonItemEntry *act
 
     if (target == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)target)->pending_item_action = action;
-        begin_mode_selected_item_action(target, ((&view_reference_entity)), ((&reference_tile_object)), target);
+        begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
 

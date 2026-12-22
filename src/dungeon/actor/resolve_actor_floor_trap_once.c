@@ -14,12 +14,12 @@ s32 resolve_actor_floor_trap_once(ActorRecord *body, ObjectPosition *position, S
         if (g_dungeon_status.flags & 0x2000) {
             return 0;
         }
-        if ((try_claim_dungeon_action_slot(actor) << 16) != 0) {
+        if (try_claim_dungeon_action_slot(actor) != 0) {
             return 0;
         }
 
         result = trigger_actor_floor_trap(sprite, actor);
-        if ((result << 16) != 0) {
+        if ((s16)result != 0) {
             g_dungeon_status.active_actor = 0;
             g_dungeon_status.trap_counts.pending_trap_count -= 1;
             body->action_phase = 1;

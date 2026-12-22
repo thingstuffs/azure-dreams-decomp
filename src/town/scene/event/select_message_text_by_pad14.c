@@ -15,9 +15,8 @@ extern char D_8001C8DC[];
 /* Select dialogue from event state and update flags for the selected interaction. */
 char *select_message_text_by_pad14(struct TownObjectSet *unused_set, s32 unused_1, s32 dialogue_id)
 {
-    s32 dialogue_selector = dialogue_id;
 
-    switch (dialogue_selector - 12) {
+    switch (dialogue_id - 12) {
     case 7:
         if (get_script_flag_mask(F_sbs32_pad14) == 0) {
             return bar_pad14_clear_message;
@@ -43,13 +42,11 @@ char *select_message_text_by_pad14(struct TownObjectSet *unused_set, s32 unused_
             return event_string_fallback;
         }
         if (get_script_flag_mask(F_sbs32_pad35) != 0) {
-            TownResidentPage *globals_base;
 
             clear_script_flag_bit(F_sbs32_pad35);
             set_script_flag_bit(F_sbs32_pad34);
-            globals_base = (TownResidentPage *)0x80010000;
-            globals_base->scene_root->services->callback_258(1);
-            if (globals_base->scene_root->position->y < 0x460) {
+            town_scene_root->services->callback_258(1);
+            if (town_scene_root->position->y < 0x460) {
                 return bar_pad35_low_y_message;
             }
             return bar_pad35_high_y_message;
@@ -58,7 +55,7 @@ char *select_message_text_by_pad14(struct TownObjectSet *unused_set, s32 unused_
     case 40:
     case 41:
     case 42:
-        return award_next_unearned_milestone(dialogue_selector);
+        return award_next_unearned_milestone(dialogue_id);
     default:
         return scene_string_fallback;
     }

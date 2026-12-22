@@ -7,25 +7,23 @@
 #include "engine/script.h"
 
 /* Cycles a town prop's animations as its script-controlled trigger becomes active or inactive. */
-void cycle_prop_animation_until_done(TownPropAnimationActor *self, ObjectPosition *unused_position, SpriteFrameState *destination) {
-    s32 state;
+void cycle_prop_animation_until_done(TownPropAnimationActor *self, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     SpriteSourceEntry *callValue;
 
-    advance_sprite_animation_and_textures(destination);
-    state = self->state;
-    switch (state) {
+    advance_sprite_animation_and_textures(sprite);
+    switch (self->state) {
     case 0:
         if (service_script_controller() && check_town_target_and_callback(self)) {
             callValue = self->sources[1];
-            select_record_entry_and_value(destination, callValue, 0);
+            select_record_entry_and_value(sprite, callValue, 0);
             self->state++;
             return;
         }
         return;
     case 1:
-        if (destination->flags & SPRITE_ANIM_DONE) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             callValue = self->sources[2];
-            select_record_entry_and_value(destination, callValue, 0);
+            select_record_entry_and_value(sprite, callValue, 0);
             self->state++;
             return;
         }
@@ -41,7 +39,7 @@ void cycle_prop_animation_until_done(TownPropAnimationActor *self, ObjectPositio
             return;
         }
         callValue = self->sources[0];
-        select_record_entry_and_value(destination, callValue, 0);
+        select_record_entry_and_value(sprite, callValue, 0);
         self->state++;
         return;
     case 4:

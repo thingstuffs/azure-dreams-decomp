@@ -18,7 +18,7 @@
 
 
 /* Creates six linked effects at an offset from the origin and initializes their points. */
-void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosition *target_pos, ActorRecord *actor, SpriteFrameState *source)
+void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosition *target_pos, ActorRecord *actor, SpriteFrameState *source_sprite)
 {
     SVECTOR offset;
     void (*callback)(ActorTrailWork *, ObjectPosition *, SpriteFrameState *);
@@ -35,13 +35,13 @@ void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosit
 
     chain_head = NULL;
     offset.vx = offset.vy = 0;
-    if (resolve_record_orientation_or_fallback(source->source, source, &offset, 0) == 0) {
+    if (resolve_record_orientation_or_fallback(source_sprite->source, source_sprite, &offset, 0) == 0) {
         offset.vz = (0 - entity_height_offsets[0]) + 0x10;
     }
     effect_index = 0;
     callback = update_trailing_effect_animation;
     effect_entry = linked_effect_direction_entries;
-    do {
+    while (effect_index < 6) {
         effect = allocate_list_node(0x12, &scene_object_list_anchor.next);
         if (effect != NULL) {
             effect->update_callback = callback;
@@ -60,8 +60,7 @@ void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosit
             effect_pos->velocity_z.w.i = coord_xz;
             render_data = effect->sprite;
             render_data->source = effect_entry;
-            render_data->scale_y = 0x1000;
-            render_data->scale_x = 0x1000;
+            render_data->scale_x = render_data->scale_y = 0x1000;
             render_data->flags = render_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
             effect_data->target = (TrailVector *)target_pos;
             effect_data->owner = actor;
@@ -78,7 +77,7 @@ void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosit
         }
         effect_index += 1;
         effect_entry += 1;
-    } while (effect_index < 6);
+    }
     create_alternating_shade_sprite((s16)(origin->x.w.i + ((u16)offset.vx)),
                   (s16)(origin->y.w.i + ((u16)offset.vy)),
                   (s16)(origin->z.w.i + ((u16)offset.vz)), 0x800);

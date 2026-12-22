@@ -21,13 +21,13 @@
  * Calls the indexed inventory_menu_handlers entry with the context and the address of that handler
  * entry.
  */
-void dispatch_item_window_action(ItemWindowBody *context, s32 handler_index) {
+void dispatch_item_window_action(ItemWindowBody *window, s32 handler_index) {
     DispatchFunc *table;
     DispatchFunc *handler_entry;
 
     table = inventory_menu_handlers;
     handler_entry = table + handler_index;
-    (*handler_entry)(context, handler_entry);
+    (*handler_entry)(window, handler_entry);
 }
 
 /* Writes index times 16 minus 0x38 to the vertical offset of both linked entries. */
@@ -56,7 +56,7 @@ void restore_item_text_before_edit(ItemWindowBody *item_object)
             ItemRecord *records;
 
             free_item_data_slot(category, subobject->item_index);
-            records = item_category_groups[object->item_kind].records;
+            records = item_category_groups[object->item_kind].records.full;
             records[subobject->item_index].data = subobject->fallback_text;
             return;
         }
@@ -68,16 +68,14 @@ void restore_item_text_before_edit(ItemWindowBody *item_object)
  * Selects null data when the object byte-pair check passes, or inventory_default_entry_data
  * otherwise.
  */
-void select_item_window_entry_data(ItemWindowBody *object)
+void select_item_window_entry_data(ItemWindowBody *window_body)
 {
-    ItemWindowBody *window = object;
-
-    if (has_text_editor_content(window->owner_body->children[ITEM_VIEW_SELECTION])) {
-        object->parts[12]->handler = 0;
+    if (has_text_editor_content(window_body->owner_body->children[ITEM_VIEW_SELECTION])) {
+        window_body->parts[12]->handler = 0;
         return;
     }
 
-    object->parts[12]->handler = inventory_default_entry_data;
+    window_body->parts[12]->handler = inventory_default_entry_data;
 }
 
 /* Returns whether the selected action is 4 and the item view's selection node fails the byte-pair content check. */
@@ -126,14 +124,14 @@ void handle_item_window_input(ItemWindowBody *menu) {
                 }
             } else {
                 if (menu->repeat_ticks >= 9) {
-                    menu->repeat_ticks = menu->repeat_ticks - 1;
+                    menu->repeat_ticks--;
                     if (input->buttons & PAD_UP) {
                         selection_step = -1;
                     } else if (input->buttons & PAD_DOWN) {
                         selection_step = 1;
                     }
                 } else {
-                    menu->repeat_ticks = menu->repeat_ticks + 1;
+                    menu->repeat_ticks++;
                 }
             }
             if (selection_step != 0) {
@@ -152,14 +150,12 @@ void update_inventory_menu(ItemWindowBody *menu) { handle_item_window_input(menu
 
 /* Steps the inventory opening transform for five updates, then installs its regular menu callback. */
 void step_inventory_open_animation(ItemWindowBody *entity) {
-    s32 next_state;
     s32 t;
 
     t = entity->opening_step;
     entity->draw_root.block->fields.scale_y = t << 10;
-    next_state = entity->opening_step + 1;
-    entity->opening_step = next_state;
-    if (next_state >= 5) {
+    entity->opening_step++;
+    if (entity->opening_step >= 5) {
         entity->opening_step = 0;
         NODE_HEADER(entity)->update_callback = update_inventory_menu;
     }
@@ -182,8 +178,7 @@ ColorCommand *init_action_row_sprites(ColorCommand *entries) {
     s32 entryIndex;
     s32 sharedEntryValue;
 
-    entryIndex = 0;
-    do {
+    for (entryIndex = 0; entryIndex < 5; entryIndex++) {
         entries[entryIndex].code = 40;
         sharedEntryValue = inventory_shared_entry_value;
         entries[entryIndex].y = (entryIndex * 16) - 62;
@@ -191,8 +186,7 @@ ColorCommand *init_action_row_sprites(ColorCommand *entries) {
         entries[entryIndex].width = 12;
         entries[entryIndex].height = 12;
         entries[entryIndex].color = sharedEntryValue;
-        entryIndex += 1;
-    } while (entryIndex < 5);
+    }
     entries[entryIndex - 1].flags = 128;
     return entries;
 }
@@ -228,7 +222,7 @@ void init_small_editor_descriptor(ColorCommand *packet) {
     packet->width = 0xC;
     packet->height = 0xC;
     packet->color = payload;
-    packet->flags = (u8)(flags | 0x80);
+    packet->flags = flags | 0x80;
 }
 
 /*
@@ -241,7 +235,7 @@ struct ItemMenuPart *create_item_window_chain(struct ItemMenuPart **parts) {
 
 /* Copies default display records into the inventory widget and sets its position, depth, and flags. */
 void init_item_window_display_defaults(ItemWindowBody *unused, MenuPartsDrawRoot *owner, MenuDisplayBlock *patch,
-                                       ItemMenuDisplayPosition *state) {
+                                       ItemMenuDisplayPosition *position) {
     MenuDisplayBlock *patch_defaults = &display_block_defaults;
     DisplayPositionWords *state_defaults = &display_vector_defaults;
     s32 *state_first_word;
@@ -252,12 +246,12 @@ void init_item_window_display_defaults(ItemWindowBody *unused, MenuPartsDrawRoot
     patch->words[2] = patch_defaults->words[2];
     patch->words[3] = patch_defaults->words[3];
 
-    state->words.unk0 = *state_first_word;
-    state->words.unk4 = state_defaults->unk4;
-    state->words.unk8 = state_defaults->unk8;
+    position->words.unk0 = *state_first_word;
+    position->words.unk4 = state_defaults->unk4;
+    position->words.unk8 = state_defaults->unk8;
 
     owner->block = patch;
-    owner->vector = state;
+    owner->vector = position;
     owner->draw_commands = 0;
 
     owner->block->fields.x = 0x2C;
@@ -268,7 +262,7 @@ void init_item_window_display_defaults(ItemWindowBody *unused, MenuPartsDrawRoot
 }
 
 /* Assigns inventory widget resources, text buffers, action rows, and their display offsets. */
-void initialize_item_window_layout(ItemWindowBody *source, struct ItemMenuPart **owners)
+void initialize_item_window_layout(ItemWindowBody *window, struct ItemMenuPart **owners)
 {
     s32 owner_idx;
 
@@ -278,15 +272,15 @@ void initialize_item_window_layout(ItemWindowBody *source, struct ItemMenuPart *
     owners[1]->handler = menu_cursor_marker_widget_resource;
     owners[1]->position->x = -20;
 
-    owners[2]->handler = &source->commands[1];
+    owners[2]->handler = &window->commands[1];
     owners[2]->position->x = -20;
     set_item_window_cursor_row(owners, 0);
 
-    owners[3]->handler = source->commands;
+    owners[3]->handler = window->commands;
     owners[3]->position->y = -64;
-    init_action_row_sprites(&source->commands[2]);
+    init_action_row_sprites(&window->commands[2]);
 
-    owners[4]->handler = &source->commands[2];
+    owners[4]->handler = &window->commands[2];
     owners[4]->position->x = -20;
     owners[4]->position->y = 8;
 
@@ -300,7 +294,7 @@ void initialize_item_window_layout(ItemWindowBody *source, struct ItemMenuPart *
         owners[owner_idx]->position->y = (owner_idx * 16) - 137;
     }
 
-    select_item_window_entry_data(source);
+    select_item_window_entry_data(window);
     owners[12]->position->x = -12;
     owners[12]->position->y = 23;
 }
@@ -323,29 +317,29 @@ void initialize_text_editor_context(ItemWindowBody *window, ObjectNodeHeader *ow
  * Initializes the text editor context, binds the three embedded owner-data blocks, and initializes
  * pointers from the linked owner state.
  */
-void init_item_window_object(ItemWindowBody *state, ObjectNodeHeader *owner, s32 initial_value, char *text) {
-    initialize_text_editor_context(state, owner, initial_value, text);
-    init_item_window_display_defaults(state, &state->draw_root, &state->display, &state->position);
-    initialize_item_window_layout(state, state->parts);
+void init_item_window_object(ItemWindowBody *window, ObjectNodeHeader *owner, s32 initial_value, char *text) {
+    initialize_text_editor_context(window, owner, initial_value, text);
+    init_item_window_display_defaults(window, &window->draw_root, &window->display, &window->position);
+    initialize_item_window_layout(window, window->parts);
 }
 
 /* Allocates inventory widget buffers, copies the default vector, and shares it among 13 entries. */
-s32 allocate_item_window_buffers(ItemWindowBody *state, s32 input)
+s32 allocate_item_window_buffers(ItemWindowBody *window, s32 entry_count)
 {
     s32 success = 0;
-    u16 **buffer = state->buffers;
+    u16 **buffer = window->buffers;
     void *call_result;
 
-    call_result = rebuild_pointer_pool(buffer, input, 6);
-    state->parts = call_result;
+    call_result = rebuild_pointer_pool(buffer, entry_count, 6);
+    window->parts = call_result;
     if (call_result != 0) {
         call_result = append_allocated_node_body(buffer, 6);
-        state->commands = call_result;
+        window->commands = call_result;
         if (call_result != 0) {
-            state->part_vector.words.unk0 = display_vector_defaults.unk0;
-            state->part_vector.words.unk4 = display_vector_defaults.unk4;
-            state->part_vector.words.unk8 = display_vector_defaults.unk8;
-            set_menu_part_vectors(state->parts, &state->part_vector, 13);
+            window->part_vector.words.unk0 = display_vector_defaults.unk0;
+            window->part_vector.words.unk4 = display_vector_defaults.unk4;
+            window->part_vector.words.unk8 = display_vector_defaults.unk8;
+            set_menu_part_vectors(window->parts, &window->part_vector, 13);
             success = 1;
         }
     }
@@ -393,14 +387,13 @@ void close_item_window(ObjectNodeHeader *object)
     s32 global_flags;
 
     if (object != 0) {
-        ObjectNodeHeader *node = object;
-        ItemWindowBody *body = NODE_BODY(node);
+        ItemWindowBody *body = NODE_BODY(object);
 
         release_item_window_handle(body->parts);
         release_null_terminated_entries(body->buffers);
-        object_flags = node->flags;
+        object_flags = object->flags;
         global_flags = object_flag_block.flags;
-        node->flags = object_flags | NODE_REMOVE;
+        object->flags = object_flags | NODE_REMOVE;
         object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
     }
 }

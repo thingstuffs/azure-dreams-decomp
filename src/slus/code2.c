@@ -8,6 +8,7 @@
 #include "common.h"
 #include "shared/object_node.h"
 #include "engine/menu/selection_menu.h"
+#include "shared/game_state.h"
 #include "shared/game_work.h"
 #include "engine/item.h"
 #include "engine/texture.h"
@@ -19,6 +20,8 @@
 #include "slus/display_resource_cache_keys_data.h"
 #include "slus/audio_sequence_state_data.h"
 #include "engine/audio/ram_block.h"
+#include "slus/cue_parameters_data.h"
+#include "engine/resource/camera_shake.h"
 
 /* game_view_state_alias is g_game_work.view declared on its own. bind_view_triplet_source and
  * bind_global_triplet_source do not match when they go through g_game_work. */
@@ -27,15 +30,13 @@
 
 
 /* Stores the next callback in runtime_dispatch_state and clears its two phase flag bytes. */
-void set_scene_phase_callback(SceneUpdateCallback value) {
+void set_scene_phase_callback(SceneUpdateCallback update) {
     RuntimeDispatchState *state = &runtime_dispatch_state;
 
-    state->update = value;
+    state->update = update;
     state->field_D = 0;
     state->field_C = 0;
 }
-
-#include "slus/cue_parameters_data.h"
 
 /* Copies the four supplied words into cd_cue_parameters in order. */
 void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3)
@@ -58,14 +59,13 @@ void reset_scene_frame_callback_list(void) {
 /* func_8004D0C8 */
 
 /* Registers the state pointer and the default callback copy_camera_position_from_object. */
-void bind_view_triplet_source(void *state)
+void bind_view_triplet_source(void *source)
 {
-    game_view_state_alias.slot[0].position_source = state;
+    game_view_state_alias.slot[0].position_source = source;
     game_view_state_alias.slot[0].callback = copy_camera_position_from_object;
 }
 
 /* func_800419EC */
-#include "engine/resource/camera_shake.h"
 
 /*
  * Stores the countdown and total amount, then computes the per-tick quotient in
@@ -81,9 +81,9 @@ void initialize_timed_motion_step(unsigned short countdown, unsigned int amount)
 
 
 /* Registers the state pointer and the default callback copy_view_source_position. */
-void bind_global_triplet_source(struct Vec3s *state)
+void bind_global_triplet_source(struct Vec3s *source)
 {
-    game_view_state_alias.slot[0].unk_04 = state;
+    game_view_state_alias.slot[0].unk_04 = source;
     game_view_state_alias.slot[0].callback = copy_view_source_position;
 }
 
@@ -163,23 +163,18 @@ struct Source_827C { char pad[0xC]; struct Target_827C *target; };
  * Resolves the sprite resource ID, stores the matching slot address in the source target, and
  * returns the source.
  */
-struct Source_827C *bind_sprite_resource_slot_record(struct Source_827C *source, short entry_id) {
-    source->target->entry = &sprite_resource_slots[find_sprite_resource_slot_by_id(entry_id)];
-    return source;
+struct Source_827C *bind_sprite_resource_slot_record(struct Source_827C *node, short entry_id) {
+    node->target->entry = &sprite_resource_slots[find_sprite_resource_slot_by_id(entry_id)];
+    return node;
 }
-
-typedef struct { short a, b; } TableValuePair;
 
 /* Finds the item data slot and clears both halfwords when the returned index is below 20. */
 void item_clear_recorded_category_pair(int first_value, int second_value)
 {
     int index = find_item_data_slot(first_value, second_value);
     if (index < 0x14) {
-        /* Keep the fixed table page separate from the scaled entry offset. */
-        u32 table_page = 0x80010000;
-        s32 offset = index * 4;
-        ((TableValuePair *)(table_page + offset + 0x3564))->a = 0;
-        ((TableValuePair *)(table_page + offset + 0x3564))->b = 0;
+        GAME_STATE->item_data_keys[index].a = 0;
+        GAME_STATE->item_data_keys[index].b = 0;
     }
 }
 
@@ -263,7 +258,7 @@ void audio_set_channel_pitch_bend_value(s32 unused, s16 index, s32 value) {
 
 /* Publishes the selected descriptor and submits it as the payload of CD task six. */
 void resource_load_current_optional_descriptor(void) {
-    void *descriptor = map_runtime_state.next_descriptor;
+    CdReadCommand *descriptor = map_runtime_state.next_descriptor;
 
     map_runtime_state.loaded_descriptor = descriptor;
     if (descriptor != 0) {

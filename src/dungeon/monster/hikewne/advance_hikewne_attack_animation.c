@@ -15,74 +15,66 @@
 #include "shared/actor_action_flags.h"
 
 /* Advances a timed action through animation setup, execution, and cleanup. */
-void advance_hikewne_attack_animation(ActorRecord *action_data, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data)
+void advance_hikewne_attack_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data)
 {
-    register ActorRecord *action = action_data;
-    register ActorRecord *actor = actor_data;
     u8 state;
     u16 timer;
 
-    state = action->action_phase;
+    state = body->action_phase;
     if ((u32)state >= 5) {
         return;
     }
     switch (state) {
     case 0:
-        timer = action->action_timer;
-        action->action_timer = timer + 1;
+        timer = body->action_timer++;
         if ((s16)timer < 4 && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
-        state = action->action_phase;
-        action->action_timer = 0;
-        action->action_phase = state + 1;
+        body->action_timer = 0; body->action_phase++;
         return;
 
     case 1:
-        if (action->unk_A0.parts.high != 0 &&
+        if (body->action_work.parts.high != 0 &&
             !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         sprite->frameTable = hikewne_frame_set_16;
         select_sprite_entry(
             sprite,
-            hikewne_frame_set_16[VIEW_DIRECTION(actor->facing)],
+            hikewne_frame_set_16[VIEW_DIRECTION(actor_data->facing)],
             0);
-        state = action->action_phase;
-        action->action_timer = 0;
-        action->unk_A0.parts.high = 0;
-        action->unk_9E = 0;
-        action->action_phase = state + 1;
+        state = body->action_phase;
+        body->action_timer = 0;
+        body->action_work.parts.high = 0;
+        body->action_count = 0;
+        body->action_phase = state + 1;
         return;
 
     case 2:
-        timer = action->action_timer + 1;
-        action->action_timer = timer;
-        if ((s16)timer == 9 || (sprite->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
-            action->action_timer = 0;
-            action->action_phase++;
+        body->action_timer++;
+        if ((s16)body->action_timer == 9 || (sprite->flags & SPRITE_OFFSCREEN)) {
+            resolve_attack_damage_and_effects(actor_data, sprite, actor_data->facing, 1);
+            body->action_timer = 0;
+            body->action_phase++;
         }
-        if (action->action_timer != 6) {
+        if (body->action_timer != 6) {
             return;
         }
         play_sound_if_enabled(0x808);
         return;
 
     case 3:
-        state = action->action_phase;
-        action->action_timer = 0;
-        action->action_phase = state + 1;
+        body->action_timer = 0; body->action_phase++;
     /* fallthrough */
     case 4:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        spend_actor_mp(actor, 0x100);
-        action->unk_8C.handler = update_hikewne_actor_behavior;
+        spend_actor_mp(actor_data, 0x100);
+        body->action_callback.handler = update_hikewne_actor_behavior;
         g_dungeon_status.active_actor = 0;
-        advance_status_timers(actor);
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        advance_status_timers(actor_data);
+        actor_data->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
 
         return;
     }

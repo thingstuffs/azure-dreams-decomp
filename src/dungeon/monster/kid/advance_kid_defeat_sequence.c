@@ -16,12 +16,7 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
-
-   /* the 0x2 bytes before arg3 in advance_kid_defeat_sequence, addressed as arg3[-1] */
-
-
-
-
+#include "dungeon/actor/state_ids.h"
 
 /* Advance an entity through directional motion, fading, and removal. */
 void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
@@ -30,7 +25,6 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
     s32 direction_y;
     s32 direction_offset;
     s32 status_flags;
-    u16 next_brightness;
     u32 phase;
     u32 sound_x;
     u32 sound_y;
@@ -41,7 +35,7 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
     direction_x = dir_step_x[direction_offset >> 1];
     direction_y = dir_step_y[direction_offset >> 1];
     switch (phase) {
-    case 0:
+    case ACTOR_HOP_DEFEAT_JUMP:
     {
         ActorRecord *entity_view = entity;
         u32 clear_bit_27 = 0xF7FFFFFF;
@@ -50,7 +44,7 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
         u16 anim_flags;
 
         anim_flags = body->action_state_flags;
-        clear_bit_18 = 0xFFFBFFFF;
+        clear_bit_18 = -0x40001;
         anim_flags |= 8;
         body->action_state_flags = anim_flags;
         entity_flags = (entity_view->flags1C);
@@ -59,49 +53,46 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
         entity_view->flags1C = entity_flags;
         motion->velocity_x.v = direction_x << 0x10;
         motion->velocity_y.v = direction_y << 0x10;
-        motion->velocity_z.v = 0xFFF40000;
+        motion->velocity_z.v = -0xC0000;
         play_sound_if_enabled(0x805);
-        body->action_phase = body->action_phase + 1;
+        body->action_phase++;
     }
     /* fallthrough */
-    case 1:
-        (motion->velocity_z.v) += 0x1C000;
+    case ACTOR_HOP_DEFEAT_FALL:
+        motion->velocity_z.v += 0x1C000;
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
-        body->action_phase = body->action_phase + 1;
+        body->action_phase++;
     /* fallthrough */
-    case 2:
+    case ACTOR_HOP_DEFEAT_ANNOUNCE:
         status_flags = entity->flags14;
         if (status_flags & ACTOR_PARTY_MEMBER) {
-            if (!(status_flags & 0x20000000)) {
+            if (!(status_flags & ACTOR_STAND_IN)) {
                 announce_familiar_defeat(entity);
             }
         }
         sprite->tpage_abr = 0x60;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        body->action_phase = body->action_phase + 1;
+        body->action_phase++;
     /* fallthrough */
-    case 3:
+    case ACTOR_HOP_DEFEAT_PLAY_OUT:
         motion->velocity_z.v += 0x1C000;
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
-        body->action_timer = 0x80U;
-        body->action_phase = body->action_phase + 1;
+        body->action_timer = 0x80;
+        body->action_phase++;
         return;
-    case 4:
+    case ACTOR_HOP_DEFEAT_FADE_OUT:
     {
         ActorRecord *entity_view = entity;
-        entity_view->flags1C |= 0x10000000;
+        entity_view->flags1C |= ACTOR_NO_STATUS_TINT;
         motion->velocity_z.v += 0x20000;
         brightness = body->action_timer;
-        sprite->color.c.b = brightness;
-        sprite->color.c.g = brightness;
-        sprite->color.c.r = brightness;
-        next_brightness = body->action_timer - 0x18;
-        body->action_timer = next_brightness;
-        if ((s16)next_brightness >= 0x18) {
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
+        body->action_timer -= 0x18;
+        if ((s16)body->action_timer >= 0x18) {
             return;
         }
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {

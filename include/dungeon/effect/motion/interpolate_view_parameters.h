@@ -1,5 +1,6 @@
 #ifndef DUNGEON_OVL_1936800_H
 #define DUNGEON_OVL_1936800_H
+#include "dungeon/level/terrain_surface_height_api.h"
 #include "shared/sprite_part_command.h"
 #include "dungeon/level/tile_flags.h"
 #include "dungeon/effect/screen.h"
@@ -105,7 +106,6 @@ void AddPrim(void *, void *);
 #include "engine/node/allocation.h"
 #include "sdk/abs.h"
 s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
-s32 sample_terrain_surface_height(u16, u16, s16);
 extern u8 camera_z_ease_pending_flag[16];
 
 void D_800241E4(DeceleratingSpriteEffect *, ObjectPosition *, SpriteFrameState *);
@@ -122,16 +122,16 @@ void D_80025094(AttachedRandomAngleEffectBody *, ObjectPosition *, struct Sprite
 #include "shared/entity_height_offsets.h"
 struct TrackedCameraWork;
 void interpolate_view_parameters(struct TrackedCameraWork *tracker);
-s32 begin_view_parameter_transition(ObjectNodeHeader *unused, ObjectPosition *request_id, s32 request_value, s16 request_param);
-void update_decelerating_sprite_effect(DeceleratingSpriteEffect *effect, ObjectPosition *transform, SpriteFrameState *update_context);
-void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition *initial_data, ActorRecord *source);
-void queue_screen_flash_tile(ScreenFlashBody *flash, ObjectPosition *unused, SpriteFrameState *sprite);
+s32 begin_view_parameter_transition(ObjectNodeHeader *unused, ObjectPosition *target_position, s32 request_value, s16 request_param);
+void update_decelerating_sprite_effect(DeceleratingSpriteEffect *effect, ObjectPosition *transform, SpriteFrameState *sprite);
+void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition *origin, ActorRecord *actor);
+void queue_screen_flash_tile(ScreenFlashBody *flash, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void create_translucent_screen_quad(TargetedDamageSpell *owner);
-void update_completion_counting_particle(TargetCompletionEffectBody *object_slot, ObjectPosition *unused, struct SpriteFrameState *target);
-void *create_rotating_particle_sprite(OrbitProjectileBody *projectile, ObjectPosition *initial_data);
+void update_completion_counting_particle(TargetCompletionEffectBody *object_slot, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void *create_rotating_particle_sprite(OrbitProjectileBody *projectile, ObjectPosition *origin);
 ObjectNodeHeader *create_radial_effect_from_source(OrbitProjectileBody *source, ObjectPosition *origin, s16 size_step);
-void burst_orbit_projectile(OrbitProjectileBody *object, ObjectPosition *position, struct SpriteFrameState *visual);
-void update_orbit_projectile(OrbitProjectileBody *motion, ObjectPosition *position, struct SpriteFrameState *effect);
+void burst_orbit_projectile(OrbitProjectileBody *projectile, ObjectPosition *position, struct SpriteFrameState *visual);
+void update_orbit_projectile(OrbitProjectileBody *motion, ObjectPosition *position, struct SpriteFrameState *sprite);
 void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, ObjectPosition *start_pos);
 void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, ObjectPosition *transform, struct SpriteFrameState *visual);
 void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, s16 effect_index);

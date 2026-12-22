@@ -3,20 +3,21 @@
 #include "sdk/memory.h"
 #include "town.h"
 #include "shared/town_dispatch_data.h"
+#include "shared/item_ids.h"
 
 
 /* Initialize a record with the default header and field values. */
 TownFlaggedSceneEntryTable *init_scene_entry_table_defaults(TownFlaggedSceneEntryTable *table) {
     memcpy(&table->entries[0], &weapon_shop_registered_scene_entries_default_header[0], sizeof(table->entries[0]));
-    table->entries[1].kind = 15;
+    table->entries[1].kind = ITEM_KIND_SWORD;
     table->entries[1].subtype = 2;
     table->entries[1].flags = 0;
     table->entries[1].amount = 0;
     table->entries[2].subtype = 1;
-    table->entries[2].kind = 1;
+    table->entries[2].kind = ITEM_KIND_HERB;
     table->entries[2].flags = 0;
     table->entries[2].amount = 0;
-    table->entries[3].kind = 0;
+    table->entries[3].kind = ITEM_KIND_NONE;
     table->entries[3].subtype = 0;
     return table;
 }

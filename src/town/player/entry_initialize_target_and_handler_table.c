@@ -9,19 +9,16 @@
 void initialize_target_and_handler_table();
 
 /* Check the record, tick its countdown, and dispatch the appropriate handler. */
-void advance_timed_script_controller(TownPlayerRecord *record, ObjectPosition *call_arg_1, SpriteFrameState *call_arg_2, s32 check_arg) {
-    u16 countdown;
-
+void advance_timed_script_controller(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, s32 check_arg) {
     if (service_script_controller() == 0) {
-        countdown = record->timer - 1;
-        record->timer = countdown;
-        if ((countdown << 0x10) > 0) {
+        player->timer--;
+        if ((s16)player->timer > 0) {
             return;
         }
-        if (record->direction_frames == flagged_action_direction_frames) {
-            init_flagged_entity_action(record, call_arg_1, call_arg_2);
+        if (player->direction_frames == flagged_action_direction_frames) {
+            init_flagged_entity_action(player, position, sprite);
             return;
         }
     }
-    initialize_target_and_handler_table(record, call_arg_1, call_arg_2);
+    initialize_target_and_handler_table(player, position, sprite);
 }

@@ -17,8 +17,7 @@ void create_eight_linked_scene_sprites(TownCollectionSequence *owner) {
     ObjectNodeHeader *object;
     ObjectPosition *image;
 
-    slot_index = 7;
-    do {
+    for (slot_index = 7; slot_index >= 0; slot_index--) {
         object = allocate_list_node(0x136, &scene_object_list_anchor.next);
         owner->targets[slot_index] = object;
         if (object != 0) {
@@ -33,12 +32,10 @@ void create_eight_linked_scene_sprites(TownCollectionSequence *owner) {
             image->y.w.i = snowball_target_spawn_positions[owner->round_index][slot_index].y;
             object_data->tpage_abr = 0x60;
             object_data->color.word = 0;
-            object_data->scale_y = 0x1000;
-            object_data->scale_x = 0x1000;
+            object_data->scale_x = object_data->scale_y = 0x1000;
             object_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             select_record_entry_and_value(object_data, snowball_target_sprite_sources, 0);
         }
-        slot_index--;
-    } while (slot_index >= 0);
+    }
 }
 

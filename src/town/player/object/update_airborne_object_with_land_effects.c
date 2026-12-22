@@ -14,26 +14,26 @@ struct TownVec;
 #include "town/player/action_initializers.h"
 
 /* Updates a town object based on its table value, limit, and a global flag. */
-void update_airborne_object_with_land_effects(TownPlayerRecord *player, ObjectPosition *object, struct SpriteFrameState *update_arg)
+void update_airborne_object_with_land_effects(TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite)
 {
     s16 table_value;
 
-    resolve_collision_axis_order(object);
+    resolve_collision_axis_order(motion);
     store_input_angle(player);
-    accelerate_toward_input_keep_speed(object);
-    table_value = query_capped_surface_height(object, (&position_query_scratch));
+    accelerate_toward_input_keep_speed(motion);
+    table_value = query_capped_surface_height(motion, &position_query_scratch);
 
-    if (object->z.w.i >= table_value) {
+    if (motion->z.w.i >= table_value) {
         play_overlay_height_sound();
-        set_height_and_slope_velocity(object, table_value, (&position_query_scratch));
-        spawn_person_radial_effects(object);
-        initialize_scene_action_record(player, object, update_arg);
+        set_height_and_slope_velocity(motion, table_value, &position_query_scratch);
+        spawn_person_radial_effects(motion);
+        initialize_scene_action_record(player, motion, sprite);
     } else if (town_actor_control.collider.pending_flags[1] != 0) {
         play_overlay_height_sound();
-        object->velocity_z.v = 0;
-        copy_z_to_collision_motion(object);
-        initialize_scene_action_record(player, object, update_arg);
+        motion->velocity_z.v = 0;
+        copy_z_to_collision_motion(motion);
+        initialize_scene_action_record(player, motion, sprite);
     } else {
-        add_vertical_gravity(object);
+        add_vertical_gravity(motion);
     }
 }

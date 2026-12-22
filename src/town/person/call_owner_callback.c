@@ -4,8 +4,8 @@
 
 
 /* Invokes the owner's callback. */
-void call_owner_callback(TownObjectRecord *owner, ObjectPosition *motion, SpriteFrameState *output) {
+void call_owner_callback(TownObjectRecord *owner, ObjectPosition *motion, SpriteFrameState *sprite) {
     TownIndexedHandler callback = owner->state_callback;
 
-    callback(owner, motion, output);
+    callback(owner, motion, sprite);
 }

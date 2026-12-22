@@ -7,28 +7,28 @@
 #include "shared/game_state.h"
 
 /* Run the record update sequence and process its stored value. */
-void refresh_item_menu_page(ItemMenuObject *record) {
-    populate_item_menu_lower_entries(record);
-    update_item_menu_page_bounds(record);
-    populate_current_item_menu_page(record);
-    populate_item_menu_page_entries(record->parts, record);
-    item_menu_no_op(record->parts, record);
+void refresh_item_menu_page(ItemMenuObject *menu) {
+    populate_item_menu_lower_entries(menu);
+    update_item_menu_page_bounds(menu);
+    populate_current_item_menu_page(menu);
+    populate_item_menu_page_entries(menu->parts, menu);
+    item_menu_no_op(menu->parts, menu);
 }
 
 /* Disables the menu and opens the selected entry's display controller in a two-column, five-row layout. */
-ObjectNodeHeader *open_selected_item_display(ItemMenuObject *entry) {
+ObjectNodeHeader *open_selected_item_display(ItemMenuObject *menu) {
     s32 x_pos;
     s32 page_slot;
 
-    page_slot = entry->menu->position % 10;
+    page_slot = menu->menu->position % 10;
     x_pos = -0xB4;
     if ((page_slot / 5) != 0) {
         x_pos = 0x28;
     }
-    entry->enabled = 0;
-    return create_item_menu_display_controller(entry->owner, entry->menu->position, x_pos,
+    menu->enabled = 0;
+    return create_item_menu_display_controller(menu->owner, menu->menu->position, x_pos,
         ((page_slot % 5) * 0x18) - 0x80,
-        entry->menu->entries[entry->menu->position]);
+        menu->menu->entries[menu->menu->position]);
 }
 
 /* Store the selected-entry display controller and restore the saved update callback once it exists. */
@@ -60,19 +60,19 @@ void update_item_menu_selection(ItemMenuObject *obj)
         return;
     }
     if (obj->menu->count == 0) {
-        if ((g_game_work.pressed_buttons) & PAD_CIRCLE) {
+        if (g_game_work.pressed_buttons & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             set_item_menu_release_callback(obj->owner);
         }
         return;
     }
 
-    if ((g_game_work.pressed_buttons) & PAD_CIRCLE) {
+    if (g_game_work.pressed_buttons & PAD_CIRCLE) {
         SD_Call(AUDIO_CANCEL);
         set_item_menu_release_callback(obj->owner);
         return;
     }
-    if ((g_game_work.pressed_buttons) & PAD_CROSS) {
+    if (g_game_work.pressed_buttons & PAD_CROSS) {
         SD_Call(AUDIO_ACCEPT);
         obj->menu->display_controller = open_selected_item_display(obj);
         if (obj->menu->display_controller != 0) {
@@ -81,7 +81,7 @@ void update_item_menu_selection(ItemMenuObject *obj)
         obj->saved_update = ITEM_MENU_OBJECT_NODE(obj)->header.update_callback;
         ITEM_MENU_OBJECT_NODE(obj)->header.update_callback = D_800AF96C;
         return;
-    } else if ((g_game_work.pressed_buttons) & PAD_TRIANGLE) {
+    } else if (g_game_work.pressed_buttons & PAD_TRIANGLE) {
         SD_Call(AUDIO_MENU_CONFIRM);
         sort_entries_by_category(GAME_STATE->item_list);
         refresh_item_menu_page(obj);
@@ -93,15 +93,15 @@ void update_item_menu_selection(ItemMenuObject *obj)
     if (!(held_buttons & PAD_DIRECTIONS)) {
         return;
     }
-    if ((g_game_work.pressed_buttons) & PAD_DIRECTIONS) {
+    if (g_game_work.pressed_buttons & PAD_DIRECTIONS) {
         obj->repeat_delay = 0;
-        if ((g_game_work.pressed_buttons) & PAD_LEFT)
+        if (g_game_work.pressed_buttons & PAD_LEFT)
             move_step = -5;
-        else if ((g_game_work.pressed_buttons) & PAD_RIGHT)
+        else if (g_game_work.pressed_buttons & PAD_RIGHT)
             move_step = 5;
-        else if ((g_game_work.pressed_buttons) & PAD_UP)
+        else if (g_game_work.pressed_buttons & PAD_UP)
             move_step = -1;
-        else if ((g_game_work.pressed_buttons) & PAD_DOWN)
+        else if (g_game_work.pressed_buttons & PAD_DOWN)
             move_step = 1;
     } else {
         if (obj->repeat_delay >= 5) {
@@ -113,7 +113,7 @@ void update_item_menu_selection(ItemMenuObject *obj)
                 move_step = -1;
             else if (held_buttons & PAD_DOWN)
                 move_step = 1;
-            obj->repeat_delay = *&obj->repeat_delay - 1;
+            obj->repeat_delay--;
         } else {
             obj->repeat_delay++;
             return;
@@ -158,14 +158,9 @@ void update_item_menu_frame(ItemMenuObject *entity) {
 
 /* Ramp the display block open over five steps, then install the steady-state update callback. */
 void advance_item_menu_open_ramp(ItemMenuObject *object) {
-    s32 step;
-    s32 nextStep;
-
-    step = object->open_step;
-    object->links.display->ramp = (s16) ((step << 0xC) / 5);
-    nextStep = object->open_step + 1;
-    object->open_step = nextStep;
-    if (nextStep < 6) {
+    object->links.display->ramp = (object->open_step << 0xC) / 5;
+    object->open_step++;
+    if (object->open_step < 6) {
     } else {
         ITEM_MENU_OBJECT_NODE(object)->header.update_callback = item_menu_record_callback;
     }

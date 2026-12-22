@@ -12,7 +12,7 @@
 
 
 /* Initialize object state and rendering data from the source and position. */
-void init_fading_particle_from_emitter(ObjectNodeHeader *object, TimedParticleEmitter *source, ObjectPosition *position, s32 unused_spawn_context)
+void init_fading_particle_from_emitter(ObjectNodeHeader *object, TimedParticleEmitter *emitter, ObjectPosition *position, s32 unused_spawn_context)
 {
     SpriteFrameState *render_config;
     SpriteFrameState *render_data;
@@ -22,7 +22,7 @@ void init_fading_particle_from_emitter(ObjectNodeHeader *object, TimedParticleEm
     u16 flags;
 
     state = NODE_BODY(object);
-    state->source_emitter = source;
+    state->source_emitter = emitter;
     register_node(object, project_sprite_chain);
     render_config = object->sprite;
     render_config->tpage_abr = 0x20;
@@ -32,10 +32,9 @@ void init_fading_particle_from_emitter(ObjectNodeHeader *object, TimedParticleEm
     object_position->y.w.i = position->y.w.i;
     object_position->z.w.i = position->z.w.i;
     render_data = object->sprite;
-    render_data->scale_y = 0x800;
-    render_data->scale_x = 0x800;
-    state->color.word = source->color;
-    source_value = source->color;
+    render_data->scale_x = render_data->scale_y = 0x800;
+    state->color.word = emitter->color;
+    source_value = emitter->color;
     flags = render_data->flags;
     render_data->clut = 0x7DCF;
     flags |= SPRITE_OWN_CLUT;

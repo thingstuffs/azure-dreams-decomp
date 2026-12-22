@@ -3,7 +3,6 @@
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
-extern u8 D_80017478[];
 void init_sbs09_scene(void);
 s16 get_clamped_town_state_field(void);
 #endif

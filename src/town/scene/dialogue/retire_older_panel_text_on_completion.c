@@ -17,8 +17,7 @@ void retire_older_panel_text_on_completion(TownCollectionText *text) {
     sequence = text->sequence;
     switch (state) {
     case 0:
-        remaining = text->timer - 1;
-        text->timer = remaining;
+        remaining = --text->timer;
         if ((s16)remaining <= 0) {
             next_state = text->state;
             flags = text->flags;

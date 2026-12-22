@@ -18,27 +18,22 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
     CdImageCommand *header;
     s32 item_idx;
     s32 color_idx;
-    s32 flags;
-    
+
     s32 item_count;
-    s32 command_idx;
     u8 *src_addr;
     s32 vram_offset;
     s32 tile_count;
     u8 *buffer_base;
     void *tile_src;
-    u32 *input;
-    CdImageCopyCommand *copy;
 
-    input = stream_ref;
     if (execute == 0) {
-        Control_CD(6, input, 0);
+        Control_CD(6, stream_ref, 0);
         *state = 0;
         Control_CD(0xFF, set_byte_one, state);
         return;
     }
 
-    base = (u8 *)(*input & 0x7FFFFF);
+    base = (u8 *)(*stream_ref & 0x7FFFFF);
     cmd = (CdImageUploadCommand *)((u32)base | 0x80000000);
     base = (u8 *)cmd;
     DrawSync(0);
@@ -47,45 +42,28 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
     buffer = buffer_base;
 
     while (1) {
-        command_idx = cmd->header.type - 1;
         header = &cmd->header;
-        switch (command_idx) {
+        switch (cmd->header.type) {
         default:
             return;
 
-        case 0:
+        case 1:
         decompress_lz(base + header->source, buffer);
         LoadImage(&cmd->x, buffer);
         DrawSync(0);
-        if (cmd->header.next == 0) {
-            return;
-        }
-        cmd = (CdImageUploadCommand *)((u8 *)cmd + cmd->header.next);
-        continue;
+        break;
 
-        case 4:
+        case 5:
         LoadImage(&cmd->x, base + header->source);
         DrawSync(0);
-        if (cmd->header.next == 0) {
-            return;
-        }
-        cmd = (CdImageUploadCommand *)((u8 *)cmd + cmd->header.next);
-        continue;
+        break;
 
-        case 1:
-        {
-            s32 source_offset;
+        case 2:
+        upload_vram_row_and_cache(base + header->source, cmd->x, cmd->y, cmd->flags);
+        DrawSync(0);
+        break;
 
-            vram_offset = cmd->x;
-            tile_count = cmd->y;
-            source_offset = header->source;
-            flags = cmd->flags;
-            src_addr = base + source_offset;
-            upload_vram_row_and_cache(src_addr, vram_offset, tile_count, flags);
-            DrawSync(0);
-            break;
-        }
-        case 5:
+        case 6:
         item_count = (u16)cmd->flags;
         vram_offset = cmd->x;
         tile_count = cmd->y;
@@ -95,36 +73,26 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
         src_addr = tile_src;
         goto convert_flags;
 
-        case 6:
+        case 7:
         tile_src = base + header->source;
         src_addr = tile_src;
-        item_count = (s32)cmd->y << 4;
+        item_count = cmd->y << 4;
         color = (u16 *)tile_src + 1;
-        item_idx = 1;
-        while (item_idx < item_count) {
-            *color |= 0x8000;
-            item_idx++;
-            color++;
+        for (item_idx = 1; item_idx < item_count; item_idx++) {
+            *color++ |= 0x8000;
         }
         goto masked_tile;
 
-        case 7:
+        case 8:
         tile_src = base + header->source;
         src_addr = tile_src;
         item_count = cmd->y;
         color = tile_src;
-        item_idx = 0;
-        if (item_count != 0) {
-            do {
-                color++;
-                color_idx = 1;
-                do {
-                    *color |= 0x8000;
-                    color_idx++;
-                    color++;
-                } while (color_idx < 16);
-                item_idx++;
-            } while (item_idx < item_count);
+        for (item_idx = 0; item_idx < item_count; item_idx++) {
+            color++;
+            for (color_idx = 1; color_idx < 16; color_idx++, color++) {
+                *color |= 0x8000;
+            }
         }
 
     masked_tile:
@@ -133,31 +101,22 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
         tile_count = cmd->y;
         item_count |= 2;
     convert_flags:
-        item_idx = (u32)item_count << 16;
-        flags = item_idx >> 16;
+        item_idx = item_count << 16;
 
-        upload_vram_row_and_cache(src_addr, vram_offset, tile_count, flags);
+        upload_vram_row_and_cache(src_addr, vram_offset, tile_count, item_idx >> 16);
         DrawSync(0);
         break;
 
-        case 2:
-        decompress_lz(base + header->source, ((CdImageCopyCommand *)header)->destination);
-        if (cmd->header.next == 0) {
-            return;
-        }
-        cmd = (CdImageUploadCommand *)((u8 *)cmd + cmd->header.next);
-        continue;
-
         case 3:
-        copy = (CdImageCopyCommand *)header;
-        memcpy(copy->destination, base + header->source, copy->size);
-        if (cmd->header.next == 0) {
-            return;
-        }
-        cmd = (CdImageUploadCommand *)((u8 *)cmd + cmd->header.next);
-        continue;
+        decompress_lz(base + header->source, ((CdImageCopyCommand *)header)->destination);
+        break;
 
-        case 8:
+        case 4:
+        memcpy(((CdImageCopyCommand *)header)->destination, base + header->source,
+            ((CdImageCopyCommand *)header)->size);
+        break;
+
+        case 9:
         item_idx = cmd->x;
         reloc = (CdImageRelocation *)(base + header->source);
         if (item_idx > 0) {

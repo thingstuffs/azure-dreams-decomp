@@ -26,7 +26,7 @@
 s32 use_return_magic(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
     if (entity == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)entity)->pending_item_action = item;
-        begin_deferred_item_action(entity, ((&view_reference_entity)), ((&reference_tile_object)), entity);
+        begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
     if (entity->flags14 & ACTOR_PARTY_MEMBER) {

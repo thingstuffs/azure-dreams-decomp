@@ -1,48 +1,21 @@
-/* Clears six selected development bitmap bits using signed index rounding helpers. */
+/* Clears six selected development bitmap bits named by the page flag tables. */
 #include "common.h"
 #include "town/devkit.h"
+#include "town/data.h"
 
-extern u8 devkit_globals_page[];
+/* Clears one indexed bit in the shared bitmap. */
+static __inline__ void clear_bitmap_bit(s16 id) {
+    s32 *word = &devkit_flag_state->words[id / 32];
 
-/* Adds 31 to negative bit indices and leaves nonnegative indices unchanged. */
-static __inline__ s32 rounded_bit_index(s32 bit_index) {
-    s32 rounded_index = bit_index;
-    if (bit_index < 0) rounded_index = bit_index + 31;
-    return rounded_index;
+    *word &= ~(1 << (id % 32));
 }
 
-/* Clears the selected bitmap bit using the supplied rounded word index. */
-static __inline__ void clear_indexed_bit(s32 bitmap, s32 bit_index, s32 rounded_index, s32 one_bit) {
-    s32 word_addr;
-    s32 bit_value;
-    s32 bitmap_word;
-    s32 *word_ptr;
-    rounded_index >>= 5;
-    word_addr = rounded_index << 2;
-    bit_value = bit_index - (rounded_index << 5);
-    bitmap = *(s32 *)(bitmap + 0x1968);
-    word_ptr = (s32 *)(word_addr + (s32)bitmap);
-    bitmap_word = *word_ptr;
-    *word_ptr = ~(one_bit << bit_value) & bitmap_word;
-}
-
-/* Clears six indexed bits in the shared bitmap. */
+/* Clears the target and source flags of the last three pages. */
 void clear_six_devkit_bitmap_bits(void) {
-    s32 slot = 1;
-    s32 one_bit = 1;
-    s16 *bit_index_ptr = (s16 *)(devkit_globals_page + 0xBAE);
-    do {
-        s32 slot_offset = 0;
-        s32 bit_index;
-        s32 rounded_index;
-        slot_offset = slot << 1;
-        bit_index = *bit_index_ptr;
-        rounded_index = rounded_bit_index(bit_index);
-        clear_indexed_bit(0x80700000, bit_index, rounded_index, one_bit);
-        bit_index = *(s16 *)(devkit_globals_page + slot_offset + 0xBA4);
-        rounded_index = rounded_bit_index(bit_index);
-        slot += 1;
-        bit_index_ptr += 1;
-        clear_indexed_bit(0x80700000, bit_index, rounded_index, one_bit);
-    } while (slot < 4);
+    s32 slot;
+
+    for (slot = 1; slot < 4; slot++) {
+        clear_bitmap_bit(devkit_page_target_flags[slot]);
+        clear_bitmap_bit(devkit_page_source_flags[slot]);
+    }
 }

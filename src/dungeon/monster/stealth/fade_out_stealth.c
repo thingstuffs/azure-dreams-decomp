@@ -12,25 +12,25 @@
 #include "shared/actor_action_flags.h"
 
 /* Dims the effect and clears its object and owner state when flagged. */
-void fade_out_stealth(ActorRecord *effect, ObjectPosition *unused, SpriteFrameState *primitive, ActorRecord *owner) {
+void fade_out_stealth(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 intensity;
     void *effect_object;
 
-    if (effect->action_phase == 0) {
-        intensity = primitive->color.c.r - 0x10;
-        primitive->color.c.b = intensity;
-        primitive->color.c.g = intensity;
-        primitive->color.c.r = intensity;
-        if (primitive->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            effect_object = NODE_HEADER(effect);
+    if (body->action_phase == 0) {
+        intensity = sprite->color.c.r - 0x10;
+        sprite->color.c.b = intensity;
+        sprite->color.c.g = intensity;
+        sprite->color.c.r = intensity;
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
+            effect_object = NODE_HEADER(body);
             unlink_node(effect_object);
             retire_tracked_effect_by_id(effect_object);
-            spend_actor_mp(owner, 0x800);
+            spend_actor_mp(actor, 0x800);
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            primitive->color.word = 0;
-            owner->pending_turn_updates = 0;
-            owner->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-            effect->unk_8C.handler = stealth_behavior_entry;
+            sprite->color.word = 0;
+            actor->pending_turn_updates = 0;
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            body->action_callback.handler = stealth_behavior_entry;
         }
     }
 }

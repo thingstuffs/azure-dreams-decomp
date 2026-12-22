@@ -8,6 +8,6 @@
 
 
 /* Functions defined in this file. */
-void initialize_neutral_primitive(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *primitive);
+void initialize_neutral_primitive(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 #endif

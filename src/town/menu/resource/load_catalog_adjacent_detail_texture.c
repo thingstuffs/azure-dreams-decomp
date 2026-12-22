@@ -9,34 +9,33 @@
 
 
 /* Loads an image and palette into VRAM, then updates the loading state. */
-void load_catalog_adjacent_detail_texture(CatalogDisplay *context_arg) {
+void load_catalog_adjacent_detail_texture(CatalogDisplay *display) {
     u32 state_value;
-    CatalogDisplay *context = context_arg;
     RECT image_rect;
     RECT palette_rect;
     void *compressed;
     void *pixels;
     u8 load_phase;
 
-    load_phase = context->texture_load_phase;
+    load_phase = display->texture_load_phase;
     if (load_phase != 0) {
         if (load_phase != 1) {
             return;
         }
     } else {
         pack_tagged_resource_descriptor(8, catalog_texture_buffer, catalog_texture_request,
-                      catalog_texture_resources[context->selected_entry][1]);
+                      catalog_texture_resources[display->selected_entry][1]);
         Control_CD(6, catalog_texture_request, 0);
-        context->texture_load_done = 0;
-        Control_CD(0xFF, resource_completion_callback_address, &context->texture_load_done);
-        context->texture_load_phase++;
+        display->texture_load_done = 0;
+        Control_CD(0xFF, resource_completion_callback_address, &display->texture_load_done);
+        display->texture_load_phase++;
     }
-    if (context->texture_load_done == 0) {
+    if (display->texture_load_done == 0) {
         return;
     }
 
     palette_rect.x = 0;
-    palette_rect.y = context->active_detail_slot + 0x1CA;
+    palette_rect.y = display->active_detail_slot + 0x1CA;
     palette_rect.w = 0x100;
     palette_rect.h = 1;
     LoadImage(&palette_rect, catalog_texture_buffer);
@@ -45,24 +44,24 @@ void load_catalog_adjacent_detail_texture(CatalogDisplay *context_arg) {
     pixels = catalog_texture_pixels;
     decompress_lz(compressed, pixels);
 
-    image_rect.x = (context->active_detail_slot << 6) + 0x240;
+    image_rect.x = (display->active_detail_slot << 6) + 0x240;
     image_rect.y = 0x80;
     image_rect.w = 0x40;
     image_rect.h = 0x80;
     LoadImage(&image_rect, catalog_texture_pixels);
 
-    context->choices[context->active_detail_slot] =
-        context->selected_entry;
+    display->choices[display->active_detail_slot] =
+        display->selected_entry;
 
-    state_value = context->selected_entry;
+    state_value = display->selected_entry;
 
-    state_value = state_value < context->previous_entry;
+    state_value = state_value < display->previous_entry;
     if (state_value == 0) {
-        context->phase = 0xB;
+        display->phase = 0xB;
     } else {
-        context->phase = 0xA;
+        display->phase = 0xA;
     }
-    context->transition_frame = 1;
-    context->texture_load_phase = 0;
-    context->transition_duration = 0x19;
+    display->transition_frame = 1;
+    display->texture_load_phase = 0;
+    display->transition_duration = 0x19;
 }

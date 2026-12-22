@@ -9,7 +9,7 @@
 #include "sdk/rand.h"
 
 /* Advance a random number of flight sprite frames and signal that the parent spell is busy. */
-void advance_random_rotation_flight_sprite(LinkedCounterSpriteBody *body, ObjectPosition *unused, SpriteFrameState *target)
+void advance_random_rotation_flight_sprite(LinkedCounterSpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     s32 random_value;
     s16 update_count;
@@ -17,7 +17,7 @@ void advance_random_rotation_flight_sprite(LinkedCounterSpriteBody *body, Object
     s16 next_index;
 
     body->owner->busy++;
-    target->angle_z = 0;
+    sprite->angle_z = 0;
 
     random_value = rand();
     update_count = (random_value % 4) + 1;
@@ -25,13 +25,13 @@ void advance_random_rotation_flight_sprite(LinkedCounterSpriteBody *body, Object
     update_index = 0;
     if (update_count > 0) {
         do {
-            advance_sprite_animation_and_textures(target);
+            advance_sprite_animation_and_textures(sprite);
             next_index = update_index + 1;
             update_index = next_index;
         } while (next_index < update_count);
     }
 
-    if (target->flags & SPRITE_ANIM_DONE) {
+    if (sprite->flags & SPRITE_ANIM_DONE) {
         NODE_MARK_REMOVE(body);
     }
 }

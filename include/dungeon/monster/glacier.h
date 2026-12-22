@@ -49,7 +49,7 @@ extern u8 glacier_direction_frames[];
 
 
 
-void update_glacier_hit_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *target, ActorRecord *actor);
+void update_glacier_hit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 
@@ -57,25 +57,25 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
 
 
 
-void update_glacier_hop_animation(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_glacier_hop_animation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_glacier_actor_behavior(ActorRecord *actor_arg, ObjectPosition *context_arg, SpriteFrameState *sprite_arg, ActorRecord *stats_arg);
+void update_glacier_actor_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_arg, ActorRecord *stats_arg);
 
 /* Callback entry points. */
 struct DirectionalEffectBody;
-void advance_particle_with_collision(struct DirectionalEffectBody *motion, ObjectPosition *position, SpriteFrameState *update_arg);
+void advance_particle_with_collision(struct DirectionalEffectBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 void update_glacier_actor(ActorRecord *entity_arg, ObjectPosition *motion_arg, SpriteFrameState *monster_arg);
 
 struct SelectedItemActionEffectBody;
-void update_relative_depth_and_expire(struct SelectedItemActionEffectBody *state, ObjectPosition *position, SpriteFrameState *entity);
+void update_relative_depth_and_expire(struct SelectedItemActionEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void set_action_sprite_frame(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void spawn_brief_directional_particle(GlacierPushEffectBody *source, ObjectPosition *origin, SpriteFrameState *unused);
-void spawn_directional_particle(GlacierPushEffectBody *source, ObjectPosition *origin, SpriteFrameState *unused_sprite);
+void spawn_brief_directional_particle(GlacierPushEffectBody *push, ObjectPosition *origin, SpriteFrameState *unused_sprite);
+void spawn_directional_particle(GlacierPushEffectBody *push, ObjectPosition *origin, SpriteFrameState *unused_sprite);
 
-struct ObjectNodeHeader *find_eligible_actor_on_tile(ActorRecord *current, s32 wanted_24, s32 wanted_25, s32 height_center);
+struct ObjectNodeHeader *find_eligible_actor_on_tile(ActorRecord *cursor, s32 wanted_24, s32 wanted_25, s32 height_center);
 
 void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 

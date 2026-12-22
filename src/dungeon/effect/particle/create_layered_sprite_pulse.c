@@ -39,11 +39,11 @@ void create_layered_sprite_pulse(ObjectPosition *origin) {
             register_node(effect, project_sprite_chain);
             render_params = effect->sprite;
             render_params->tpage_abr = 0x60;
-            render_params->flags = (u16) (render_params->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+            render_params->flags = render_params->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
             position = effect->position;
             position->x.v = (s32) origin->x.v;
             position->y.v = (s32) origin->y.v;
-            position->z.v = (s32) (origin->z.v + 0xFFC00000);
+            position->z.v = (s32) (origin->z.v + (-0x400000));
             sprite = effect->sprite;
             sprite->scale_x = scale_x;
             sprite->scale_y = scale_y;
@@ -52,7 +52,7 @@ void create_layered_sprite_pulse(ObjectPosition *origin) {
             sprite->color.c.r = 0;
             sprite->depth_bias = 0;
             sprite->clut = 0x7DCF;
-            sprite->flags = (u16) (sprite->flags | SPRITE_OWN_CLUT);
+            sprite->flags |= SPRITE_OWN_CLUT;
             select_record_entry_and_value(sprite, ribbon_sprite_entries, 0);
         }
         scale_y += 0x200;

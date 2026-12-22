@@ -33,7 +33,7 @@ void register_node_if_unregistered(void *block_data, s32 (*draw_callback)());
 void run_active_node_callbacks(void);
 
 /* update_fade_manager.c */
-void update_fade_manager(struct FadeManagerBody *entry, struct ObjectPosition *output, struct SpriteFrameState *context);
+void update_fade_manager(struct FadeManagerBody *fade, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* table_set_bit_in_node_global_flags_node_exists.c */
 void flag_node_for_removal(struct ObjectNodeHeader *node);
@@ -51,7 +51,7 @@ void unlink_node_if_registered(void *block_data);
 void update_active_nodes(void);
 
 /* update_fade_draw_registration.c */
-void update_fade_draw_registration(struct FadeManagerBody *state, struct SpriteFrameState *context);
+void update_fade_draw_registration(struct FadeManagerBody *fade, struct SpriteFrameState *sprite);
 
 #include "shared/object_node_flags.h"
 

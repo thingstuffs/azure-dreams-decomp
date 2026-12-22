@@ -5,7 +5,7 @@
 #include "shared/object_node.h"
 
 /* The label has a four-byte prefix and a five-column value. It
- * remains in place until process_slot_machine_state enters mode 3, the
+ * remains in place until process_slot_machine_state enters state 3, the
  * countdown before closing the display. The sign of the vertical step
  * sends the label towards the nearer edge of the screen. */
 typedef struct SlotValueLabel {
@@ -13,7 +13,7 @@ typedef struct SlotValueLabel {
     s16 step_y;
     char *text;
     u16 *units;
-    SlotMachineState *machine;
+    SlotMachineBody *machine;
     u8 pad_10[6];
     s16 y;
 } SlotValueLabel;
@@ -23,9 +23,8 @@ typedef struct SlotValueLabel {
 void update_minigame_outbound_motion(void *object)
 {
     SlotValueLabel *label;
-    SlotMachineState *machine;
+    SlotMachineBody *machine;
     s16 state;
-    register u16 units;
 
     label = object;
     state = ((s16)label->state);
@@ -33,10 +32,9 @@ void update_minigame_outbound_motion(void *object)
 
     switch (state) {
     case 0:
-        units = *label->units;
-        format_decimal_field_space_padded(units * 100, 5, label->text + 4);
+        format_decimal_field_space_padded((*label->units) * 100, 5, label->text + 4);
 
-        if (machine->mode != 3) {
+        if (machine->state != 3) {
             return;
         }
 

@@ -3,16 +3,17 @@
 #include "dungeon/player.h"
 #include "dungeon/system.h"
 #include "shared/actor_status_flags.h"
+#include "shared/item_ids.h"
 #include "dungeon/item.h"
 
 /* Changes equipped items unless blocked, displays the result, and updates actor sprites and palettes. */
-void equip_item_and_update_status(ActorRecord *context, DungeonItemEntry *item) {
+void equip_item_and_update_status(ActorRecord *actor, DungeonItemEntry *item) {
     s32 value;
-    register void *result_value;
+    void *result_value;
     s32 item_index;
     s16 tail_index;
     s16 state;
-    s32 item_b3;
+    s32 item_flags;
     u8 *text_end;
     DungeonItemEntry *current_item;
     DungeonItemEntry *selected_item;
@@ -24,10 +25,10 @@ void equip_item_and_update_status(ActorRecord *context, DungeonItemEntry *item) 
     result_value = 0;
     state = 0;
     if (selected_item != NULL) {
-        if (selected_item->kind == 0xF && selected_item->subtype >= 0xD) {
+        if (selected_item->kind == ITEM_KIND_SWORD && selected_item->subtype >= 0xD) {
             play_sound_if_enabled(0x506);
             result_value = get_unused_text_buffer();
-            text_end = append_item_name_with_value(selected_item, expand_text_control_codes(weapon_cannot_equip_mid_text, append_entity_display_text(context, write_text_byte_and_advance(8, result_value))));
+            text_end = append_item_name_with_value(selected_item, expand_text_control_codes(weapon_cannot_equip_mid_text, append_entity_display_text(actor, write_text_byte_and_advance(8, result_value))));
             clear_byte_and_advance(expand_text_control_codes(item_suffix_strings_crystal_bell_loupe, text_end));
             display_text_with_fullwidth_adjustment(result_value);
             return;
@@ -38,7 +39,7 @@ void equip_item_and_update_status(ActorRecord *context, DungeonItemEntry *item) 
         }
     }
 
-    current_item = context->weapon;
+    current_item = actor->weapon;
     if (current_item != NULL) {
         value = current_item->flags;
         if (value & 0x40) {
@@ -58,16 +59,16 @@ void equip_item_and_update_status(ActorRecord *context, DungeonItemEntry *item) 
     }
 
     if (selected_item != NULL) {
-        item_b3 = selected_item->flags;
+        item_flags = selected_item->flags;
         item_index = selected_item->subtype;
-        selected_item->flags = item_b3 & 0x7F;
+        selected_item->flags = item_flags & 0x7F;
         result_value = get_unused_text_buffer();
         clear_byte_and_advance(expand_text_control_codes(weapon_equipped_suffix_text, append_item_name_with_value(selected_item, write_text_byte_and_advance(8, result_value))));
         display_text_with_fullwidth_adjustment(result_value);
         actor_direction_sprites = equipped_actor_sprite_sources;
         tail_index = 0x70A;
         if (selected_item->flags & 0x40) {
-            context->flags1C |= ACTOR_CURSED;
+            actor->flags1C |= ACTOR_CURSED;
             play_sound_if_enabled(tail_index);
             result_value = get_unused_text_buffer();
             clear_byte_and_advance(expand_text_control_codes(weapon_cursed_equip_suffix_text, append_item_name_with_value(selected_item, result_value)));
@@ -78,35 +79,35 @@ void equip_item_and_update_status(ActorRecord *context, DungeonItemEntry *item) 
         if (state != 0) {
             result_value = get_unused_text_buffer();
             text_end = write_text_byte_and_advance(8, result_value);
-            text_end = append_item_name_with_value(context->weapon, text_end);
+            text_end = append_item_name_with_value(actor->weapon, text_end);
             text_end = expand_text_control_codes(weapon_unequipped_suffix_text, text_end);
             clear_byte_and_advance(text_end);
             display_text_with_fullwidth_adjustment(result_value);
         }
         head_c = weapon_accuracy_table;
-        context->accuracy = head_c[0];
+        actor->accuracy = head_c[0];
         head_b = weapon_attack_bonus_table;
         head_b_value = head_b[0];
         item_index = 0;
-        context->attack_bonus = head_b_value;
+        actor->attack_bonus = head_b_value;
     }
-    context->weapon = selected_item;
+    actor->weapon = selected_item;
     play_sound_if_enabled(0x508);
     tail_index = item_index;
     /* BUG: process_dungeon_menu_selection unequips with a null item, so selected_item is null here and retail
      * reads its kind through address 1 (kind is at +1). Harmless on the console: the low 64 KB is mapped kernel
      * RAM, so the load does not fault and the byte selects the wand or weapon table for index 0. */
-    if (selected_item->kind == 0x10) {
-        context->accuracy = wand_accuracy_table[tail_index];
-        context->attack_bonus = wand_attack_bonus_table[tail_index];
+    if (selected_item->kind == ITEM_KIND_WAND) {
+        actor->accuracy = wand_accuracy_table[tail_index];
+        actor->attack_bonus = wand_attack_bonus_table[tail_index];
         if (tail_index == 0) {
             clear_alternate_texture_regions(1);
             return;
         }
         load_wand_palette(tail_index);
     } else {
-        context->accuracy = weapon_accuracy_table[tail_index];
-        context->attack_bonus = weapon_attack_bonus_table[tail_index];
+        actor->accuracy = weapon_accuracy_table[tail_index];
+        actor->attack_bonus = weapon_attack_bonus_table[tail_index];
         if (tail_index == 0) {
             clear_alternate_texture_regions(1);
             return;

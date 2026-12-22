@@ -14,34 +14,21 @@ void draw_sprite_list(void)
     SpriteQuadScratch *scratch;
     POLY_FT4 *prim;
     SpritePartCommand *sprite;
-    s32 *transform_flag;
     GpuContext **contexts;
-    GpuContext *context;
     s32 tex_start;
     s32 tex_size;
-    s16 x_end;
-    s16 y_end;
-    s32 width;
-    s32 height;
 
-    context = g_game_work.draw_buffer;
     scratch = SPRITE_SCRATCH;
-    transform_flag = &scratch->gte_flag;
-    prim = context->packetCursor;
+    prim = g_game_work.draw_buffer->packetCursor;
     contexts = &g_game_work.draw_buffer;
     scratch->translation.vz = 0;
-    scratch->vertices[3].vz = 0;
-    scratch->vertices[2].vz = 0;
-    scratch->vertices[1].vz = 0;
-    scratch->vertices[0].vz = 0;
+    scratch->vertices[0].vz = scratch->vertices[1].vz = scratch->vertices[2].vz = scratch->vertices[3].vz = 0;
     PushMatrix();
 
     sprite = scene_sprite_draw_list;
     scratch->translation.vx = 0x100;
     scratch->translation.vy = 0xB0;
-    scratch->rotation.vx = 0;
-    scratch->rotation.vy = 0;
-    scratch->rotation.vz = 0;
+    scratch->rotation.vz = scratch->rotation.vy = scratch->rotation.vx = 0;
     TransMatrix(&scratch->matrix_50, &scratch->translation);
     RotMatrix(&scratch->rotation, &scratch->matrix_50);
     SetRotMatrix(&scratch->matrix_50);
@@ -67,47 +54,31 @@ void draw_sprite_list(void)
         if (sprite->flags & 1) {
             s16 x_start;
             x_start = -sprite->offset_x;
-            width = (u16)scratch->uv_u_extent;
-            scratch->vertices[2].vx = x_start;
-            scratch->vertices[0].vx = x_start;
-            x_end = x_start - width;
-            scratch->vertices[3].vx = x_end;
-            scratch->vertices[1].vx = x_end;
+            scratch->vertices[0].vx = scratch->vertices[2].vx = x_start;
+            scratch->vertices[1].vx = scratch->vertices[3].vx = x_start - scratch->uv_u_extent;
         } else {
             s16 x_start;
             x_start = sprite->offset_x;
-            width = (u16)scratch->uv_u_extent;
-            scratch->vertices[2].vx = x_start;
-            scratch->vertices[0].vx = x_start;
-            x_end = x_start + width;
-            scratch->vertices[3].vx = x_end;
-            scratch->vertices[1].vx = x_end;
+            scratch->vertices[0].vx = scratch->vertices[2].vx = x_start;
+            scratch->vertices[1].vx = scratch->vertices[3].vx = x_start + scratch->uv_u_extent;
         }
 
         if (sprite->flags & 2) {
             s16 y_start;
             y_start = -sprite->offset_y;
-            height = (u16)scratch->uv_v_extent;
-            scratch->vertices[1].vy = y_start;
-            scratch->vertices[0].vy = y_start;
-            y_end = y_start - height;
-            scratch->vertices[3].vy = y_end;
-            scratch->vertices[2].vy = y_end;
+            scratch->vertices[0].vy = scratch->vertices[1].vy = y_start;
+            scratch->vertices[2].vy = scratch->vertices[3].vy = y_start - scratch->uv_v_extent;
         } else {
             s16 y_start;
             y_start = sprite->offset_y;
-            height = (u16)scratch->uv_v_extent;
-            scratch->vertices[1].vy = y_start;
-            scratch->vertices[0].vy = y_start;
-            y_end = y_start + height;
-            scratch->vertices[3].vy = y_end;
-            scratch->vertices[2].vy = y_end;
+            scratch->vertices[0].vy = scratch->vertices[1].vy = y_start;
+            scratch->vertices[2].vy = scratch->vertices[3].vy = y_start + scratch->uv_v_extent;
         }
 
-        RotTransSV(&scratch->vertices[0], (SVECTOR *)&prim->x0, transform_flag);
-        RotTransSV(&scratch->vertices[1], (SVECTOR *)&prim->x1, transform_flag);
-        RotTransSV(&scratch->vertices[2], (SVECTOR *)&prim->x2, transform_flag);
-        RotTransSV(&scratch->vertices[3], (SVECTOR *)&prim->x3, transform_flag);
+        RotTransSV(&scratch->vertices[0], (SVECTOR *)&prim->x0, &scratch->gte_flag);
+        RotTransSV(&scratch->vertices[1], (SVECTOR *)&prim->x1, &scratch->gte_flag);
+        RotTransSV(&scratch->vertices[2], (SVECTOR *)&prim->x2, &scratch->gte_flag);
+        RotTransSV(&scratch->vertices[3], (SVECTOR *)&prim->x3, &scratch->gte_flag);
 
         scratch->uv_u_extent += scratch->uv_u_start;
         scratch->uv_v_extent =
@@ -116,31 +87,25 @@ void draw_sprite_list(void)
 
         prim->clut = sprite->clut;
         /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-        *(u16 *)&prim->u0 = (u16)scratch->uv_v_start + (u16)scratch->uv_u_start;
+        *(u16 *)&prim->u0 = scratch->uv_v_start + scratch->uv_u_start;
         /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-        *(u16 *)&prim->u1 = (u16)scratch->uv_v_start + (u16)scratch->uv_u_extent;
+        *(u16 *)&prim->u1 = scratch->uv_v_start + scratch->uv_u_extent;
         prim->tpage = sprite->tpage;
         /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-        *(u16 *)&prim->u2 = (u16)scratch->uv_v_extent + (u16)scratch->uv_u_start;
+        *(u16 *)&prim->u2 = scratch->uv_v_extent + scratch->uv_u_start;
         /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-        *(u16 *)&prim->u3 = (u16)scratch->uv_v_extent + (u16)scratch->uv_u_extent;
+        *(u16 *)&prim->u3 = scratch->uv_v_extent + scratch->uv_u_extent;
 
         if (prim->x0 > prim->x3) {
-            u8 u_end = prim->u3;
-            prim->u3 = u_end + 0xFF;
-            prim->u1 = u_end;
+            prim->u1 = prim->u3--;
         }
         if (prim->y0 > prim->y3) {
-            u8 v_end = prim->v3;
-            prim->v3 = v_end + 0xFF;
-            prim->v2 = v_end;
+            prim->v2 = prim->v3--;
         }
 
         setlen(prim, 9);
         prim->code = 0x2C;
-        prim->b0 = 0x80;
-        prim->g0 = 0x80;
-        prim->r0 = 0x80;
+        prim->r0 = prim->g0 = prim->b0 = 0x80;
         DrawPrim(prim);
         prim++;
         if ((s8)sprite->flags < 0) {

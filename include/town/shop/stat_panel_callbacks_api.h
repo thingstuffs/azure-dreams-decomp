@@ -2,6 +2,6 @@
 #define TOWN_SHOP_STAT_PANEL_CALLBACKS_API_H
 #include "town/shop/object.h"
 
-void complete_display_transfer(ShopFirstCallbackObject *state);
+void complete_display_transfer(ShopFirstCallbackObject *status);
 
 #endif

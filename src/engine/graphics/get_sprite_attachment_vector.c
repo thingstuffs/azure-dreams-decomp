@@ -12,21 +12,20 @@
  * transform_sprite_attachment_point. */
 
 /* Looks up an entry and fills its vector, using a fixed fallback for flagged entities. */
-SpriteAttachmentEntry *get_sprite_attachment_vector(SpriteAttachmentEntry *table, SpriteFrameState *entity, SVECTOR *out_vec, s16 entry_id) {
+SpriteAttachmentEntry *get_sprite_attachment_vector(SpriteAttachmentEntry *table, SpriteFrameState *sprite, SVECTOR *out_vec, s16 entry_id) {
     SVECTOR vector;
     u16 entry_index;
     SpriteAttachmentEntry *entry;
 
     entry = find_last_flagged_record_by_id(table, entry_id, &entry_index);
     if (entry != NULL) {
-        transform_sprite_attachment_point(entity, entry, &vector);
+        transform_sprite_attachment_point(sprite, entry, &vector);
         out_vec->vx = vector.vx;
         out_vec->vy = vector.vy;
         out_vec->vz = vector.vz;
-    } else if (entity->flags & SPRITE_ANIM_DONE) {
+    } else if (sprite->flags & SPRITE_ANIM_DONE) {
         entry = table;
-        out_vec->vy = 0;
-        out_vec->vx = 0;
+        out_vec->vx = out_vec->vy = 0;
         out_vec->vz = (s16)-0x40;
     }
     return entry;

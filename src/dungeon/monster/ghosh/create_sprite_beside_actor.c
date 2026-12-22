@@ -28,11 +28,8 @@ void create_sprite_beside_actor(void) {
         position->y.v = source_pos->y.v;
         position->z.v = source_pos->z.v;
         sprite = obj->sprite;
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
+        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
         body = NODE_BODY(obj);
         body->sprite_data = ghosh_sprite_payload_template;
         sprite->source = &body->sprite_data;

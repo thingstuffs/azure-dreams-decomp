@@ -8,14 +8,14 @@
 #include "town/person/position_callbacks_api.h"
 
 /* Computes an offset position and subtracts 0x20 from the output state. */
-void place_at_owner_sprite_offset(GraySpriteUserBody *object, ObjectPosition *out_pos, SpriteFrameState *state) {
+void place_at_owner_sprite_offset(GraySpriteUserBody *sprite_user, ObjectPosition *out_pos, SpriteFrameState *sprite) {
     SpritePartCommand *source_part;
     s32 z_product;
     SpriteFrameState *offsets;
     ObjectPosition *base_pos;
     ObjectNodeHeader *owner;
 
-    owner = object->owner;
+    owner = sprite_user->owner;
     base_pos = owner->position;
     offsets = owner->sprite;
     out_pos->y.v = base_pos->y.v;
@@ -26,5 +26,5 @@ void place_at_owner_sprite_offset(GraySpriteUserBody *object, ObjectPosition *ou
     source_part = offsets->source;
     z_product = source_part->offset_y * offsets->scale_y;
     out_pos->z.v = base_pos->z.v + ((z_product / 4096) * owner_sprite_offset_z_scale);
-    state->angle_z = (u16) (state->angle_z - 0x20);
+    sprite->angle_z = (u16) (sprite->angle_z - 0x20);
 }

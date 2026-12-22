@@ -5,6 +5,5 @@
 
 /* Initialize the context in mode 1 with zero optional arguments. */
 void card_boot_show_no_memory_card_notice(ObjectNodeHeader *context) {
-    s32 zero = 0;
-    card_boot_create_or_reset_message_dialog(context, 1, zero, NULL);
+    card_boot_create_or_reset_message_dialog(context, 1, 0, NULL);
 }

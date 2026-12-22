@@ -6,15 +6,12 @@
 
 /* Decrement the record counter, calling the update on even counts and setting flags at zero. */
 void update_cascading_trail_emitter(GhoshTrailEmitterBody *record_data) {
-    u16 remaining;
-
     if (!(record_data->remaining_ticks & 1)) {
         spawn_rising_trail_emitter();
     }
-    remaining = record_data->remaining_ticks - 1;
-    record_data->remaining_ticks = remaining;
-    if ((remaining << 0x10) <= 0) {
+    record_data->remaining_ticks--;
+    if ((s16)record_data->remaining_ticks <= 0) {
         NODE_HEADER(record_data)->flags |= NODE_REMOVE;
-        object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

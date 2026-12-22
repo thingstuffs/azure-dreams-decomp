@@ -14,15 +14,13 @@ void init_double_buffered_gpu_environments(void)
     GpuContext *lower = (GpuContext *)&lower_draw_context;
     s32 origin = 0;
     s32 draw_height = 0xE0;
-    s32 disp_height = 0xF0;
 
     SetDefDrawEnv(&env_base[0].draw, origin, origin, 0x140, draw_height);
     SetDefDrawEnv(&lower->draw, origin, draw_height, 0x140, draw_height);
-    SetDefDispEnv(&env_base[0].disp, origin, draw_height, 0x140, disp_height);
-    SetDefDispEnv(&lower->disp, origin, origin, 0x140, disp_height);
+    SetDefDispEnv(&env_base[0].disp, origin, draw_height, 0x140, 0xF0);
+    SetDefDispEnv(&lower->disp, origin, origin, 0x140, 0xF0);
 
-    env_base[1].disp.screen.y = 0xC;
-    env_base[0].disp.screen.y = 0xC;
+    env_base[0].disp.screen.y = env_base[1].disp.screen.y = 0xC;
     env_base[1].disp.screen.h = draw_height;
     env_base[0].disp.screen.h = draw_height;
 

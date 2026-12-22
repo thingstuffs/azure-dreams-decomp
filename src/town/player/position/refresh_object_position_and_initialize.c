@@ -9,7 +9,7 @@
 
 
 /* Conditionally refreshes object data before passing it to initialize_record_with_handler_table. */
-void refresh_object_position_and_initialize(TownPlayerRecord *context, ObjectPosition *object, SpriteFrameState *sprite) {
+void refresh_object_position_and_initialize(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectPosition *state;
 
     if (town_actor_control.collider.pending_flags[1] != 0) {
@@ -17,12 +17,12 @@ void refresh_object_position_and_initialize(TownPlayerRecord *context, ObjectPos
         if ((state->velocity_x.v != 0) ||
             (state->velocity_y.v != 0) ||
             (state->velocity_z.v != 0)) {
-            set_height_and_slope_velocity(object, query_capped_surface_height(object, &position_query_scratch),
+            set_height_and_slope_velocity(position, query_capped_surface_height(position, &position_query_scratch),
                           &position_query_scratch);
         }
     } else {
-        set_height_and_slope_velocity(object, query_capped_surface_height(object, &position_query_scratch),
+        set_height_and_slope_velocity(position, query_capped_surface_height(position, &position_query_scratch),
                       &position_query_scratch);
     }
-    initialize_record_with_handler_table(context, (object), sprite);
+    initialize_record_with_handler_table(player, (position), sprite);
 }

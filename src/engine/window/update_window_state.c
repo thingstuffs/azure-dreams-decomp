@@ -7,32 +7,32 @@
 #include "engine/window/choice_info.h"
 
 /* Handles active-object state transitions and dispatches the object's handler. */
-void update_window_state(WindowOverlayBody *object, ObjectPosition *position, SpriteFrameState *sprite, s32 state)
+void update_window_state(WindowOverlayBody *overlay, ObjectPosition *position, SpriteFrameState *sprite, s32 child_state)
 {
     WindowObjectBody *parent;
     ObjectNodeHeader *node;
     s32 unset = 0xFF;
 
-    if (object->active != 0) {
-        parent = object->parent;
-        state = parent->child_state[object->index];
+    if (overlay->active != 0) {
+        parent = overlay->parent;
+        child_state = parent->child_state[overlay->index];
 
-        if (state == unset) {
-            parent->finished[object->index] = 1;
-            clear_word(&object->draw.render.model->unk_00);
-            unlink_owner_list_node(&object->owner_link);
-            node = NODE_HEADER(object);
+        if (child_state == unset) {
+            parent->finished[overlay->index] = 1;
+            clear_word(&overlay->draw.render.model->unk_00);
+            unlink_owner_list_node(&overlay->owner_link);
+            node = NODE_HEADER(overlay);
             unlink_node(node);
             unlink_active_node(node);
             return;
         }
 
-        if (state == 0xFE) {
-            object->cursor_state[WINDOW_ADVANCE_CURSOR] = unset;
-            object->cursor_state[WINDOW_CHOICE_CURSOR] = unset;
-            object->handler = advance_cursor_extent;
+        if (child_state == 0xFE) {
+            overlay->cursor_state[WINDOW_ADVANCE_CURSOR] = unset;
+            overlay->cursor_state[WINDOW_CHOICE_CURSOR] = unset;
+            overlay->handler = advance_cursor_extent;
         }
     }
 
-    object->handler(object, position, sprite, state);
+    overlay->handler(overlay, position, sprite, child_state);
 }

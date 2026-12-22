@@ -8,8 +8,7 @@
 void raise_object_flag_when_countdown_expires(FallingSceneLabel *label) {
     u16 countdown;
 
-    countdown = label->ticks - 1;
-    label->ticks = countdown;
+    countdown = --label->ticks;
     if ((countdown << 0x10) <= 0) {
         u16 *flags = &NODE_HEADER(label)->flags;
         *flags |= 0x8000;

@@ -9,7 +9,7 @@
 void reset_beldo_effect_state(void) {
     GameState *page = GAME_STATE;
     u16 flags;
-    u8 *value;
+    ActionLogEntry *value;
 
     flags = page->log.head.flags;
     /* Signed halfword stores keep the script load after the three clears. */

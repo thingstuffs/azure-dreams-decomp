@@ -17,7 +17,7 @@ void set_packed_2bit_flag(s32 field_index, s32 flag) {
     bit_shift = (field_index & 3) << 1;
     old_byte = packed_byte[0x3614];
     field_bits = 1;
-    if ((flag << 16) != 0) {
+    if ((s16)flag != 0) {
         field_bits = 3;
     }
     packed_byte[0x3614] = old_byte | (field_bits << bit_shift);

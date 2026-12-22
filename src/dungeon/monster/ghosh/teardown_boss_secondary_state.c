@@ -16,7 +16,7 @@ void teardown_boss_secondary_state(s32 unused_0, s32 unused_1, s32 unused_2, s32
     s32 i;
     ActorRecord *object;
     ActorRecord *actor;
-    u16 *flags = (&system_update_flags);
+    u16 *flags = &system_update_flags;
 
     actor = NODE_BODY(ghosh_boss_node);
     /*
@@ -31,12 +31,10 @@ void teardown_boss_secondary_state(s32 unused_0, s32 unused_1, s32 unused_2, s32
     reset_timed_sequence_data();
     func_80173ED0();
 
-    i = 0;
-    do {
+    for (i = 0; i < 2; i++) {
         object = dungeon_actor_ring_anchor->tail.player.familiars[i];
         if (object != 0) {
             insert_node_before_primary_actor(NODE_HEADER(object));
         }
-        i++;
-    } while (i < 2);
+    }
 }

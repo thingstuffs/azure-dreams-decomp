@@ -7,7 +7,7 @@
 #include "town/scene/object_slots.h"
 #include "town/person/object.h"
 
-void init_mother_person(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)
+void init_mother_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
 {
     register_object_slot_with_tables(object, 4, mother_state_handlers, mother_script_action_handlers, mother_animation_lists, mother_descriptor);
 }

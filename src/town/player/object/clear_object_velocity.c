@@ -4,8 +4,8 @@
 
 
 /* Clears the record's three fields at offsets 0x0C through 0x14. */
-void clear_object_velocity(ObjectPosition *record) {
-    record->velocity_x.v = 0;
-    record->velocity_y.v = 0;
-    record->velocity_z.v = 0;
+void clear_object_velocity(ObjectPosition *motion) {
+    motion->velocity_x.v = 0;
+    motion->velocity_y.v = 0;
+    motion->velocity_z.v = 0;
 }

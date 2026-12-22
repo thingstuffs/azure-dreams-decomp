@@ -7,7 +7,7 @@
 
 
 /* Selects action_object_handler_table and installs update_airborne_object_with_land_effects. */
-void initialize_action_object(TownPlayerRecord *record, ObjectPosition *ptr, SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(action_object_handler_table, record, sprite);
-    record->action_callback = update_airborne_object_with_land_effects;
+void initialize_action_object(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+    dispatch_selected_entry_if_nonzero(action_object_handler_table, player, sprite);
+    player->action_callback = update_airborne_object_with_land_effects;
 }

@@ -8,14 +8,11 @@
 
 
 /* Decrement the record's countdown and run its expiry handlers when it reaches zero. */
-void run_record_countdown_expiry(TownObjectRecord *record, ObjectPosition *position, struct SpriteFrameState *sprite) {
-    u16 countdown;
-
-    countdown = record->timer - 1;
-    record->timer = countdown;
-    if ((countdown << 0x10) <= 0) {
-        set_linked_data_pointers_variant_1(record, position, sprite);
-        create_owner_following_sprite(record);
-        apply_object_setup_and_update(record, position, sprite);
+void run_record_countdown_expiry(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
+    object->timer--;
+    if ((s16)object->timer <= 0) {
+        set_linked_data_pointers_variant_1(object, position, sprite);
+        create_owner_following_sprite(object);
+        apply_object_setup_and_update(object, position, sprite);
     }
 }

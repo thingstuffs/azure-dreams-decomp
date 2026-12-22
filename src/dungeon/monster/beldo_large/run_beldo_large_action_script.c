@@ -18,7 +18,7 @@
 
 /* Interprets timed direction commands, relative script jumps, and form changes while updating actor status
  * and MP. */
-s32 run_beldo_large_action_script(ActorRecord *entity, ObjectPosition *action_value, SpriteFrameState *aux)
+s32 run_beldo_large_action_script(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s32 angle_out[2];
     ActorRecord *actor;
@@ -43,7 +43,7 @@ s32 run_beldo_large_action_script(ActorRecord *entity, ObjectPosition *action_va
 
     actor = entity;
 top:
-    if (aux->flags & 0x40) {
+    if (sprite->flags & SPRITE_UPDATED_THIS_FRAME) {
         return 0;
     }
     script = encounter_script_cursor;
@@ -61,8 +61,8 @@ top:
             beldo_script_timer = 0;
         }
         old_flags = actor->action_flags;
-        actor->facing = (s16)((command & 7) << 9);
-        actor->action_flags = (u16)(old_flags | ACTOR_ACTION_PENDING);
+        actor->facing = (command & 7) << 9;
+        actor->action_flags = old_flags | ACTOR_ACTION_PENDING;
         opcode = command_byte & 0xF8;
         switch (opcode) {
         case 0xD0:
@@ -73,36 +73,36 @@ top:
             goto top;
 
         case 0x08:
-            advance_actor_movement_step(entity, action_value, aux, actor);
+            advance_actor_movement_step(entity, position, sprite, actor);
             return 0;
 
         case 0xF0:
-            start_actor_directional_action(entity, action_value, aux, actor);
+            start_actor_directional_action(entity, position, sprite, actor);
             return 0;
 
         case 0xE8:
-            actor->facing = get_rounded_facing_and_rounding_flag(aux->tile_x, aux->tile_y,
+            actor->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
                 reference_tile_object.tile_x, reference_tile_object.tile_y, angle_out);
-            complete_actor_facing_action(entity, action_value, aux, actor);
+            complete_actor_facing_action(entity, position, sprite, actor);
             return 0;
 
         case 0x10:
             animation = entity->tail.scratch.beldo_large.pose;
             switch (animation) {
-            case 0:
-                old_sequence = aux->frameTable;
+            case BELDO_FORM_FIRST:
+                old_sequence = sprite->frameTable;
                 sequence = beldo_large_frame_set_2;
                 break;
-            case 1:
-                old_sequence = aux->frameTable;
+            case BELDO_FORM_UNUSED:
+                old_sequence = sprite->frameTable;
                 sequence = beldo_large_frame_set_5;
                 break;
-            case 2:
-                old_sequence = aux->frameTable;
+            case BELDO_FORM_SECOND:
+                old_sequence = sprite->frameTable;
                 sequence = beldo_large_frame_set_1;
                 break;
-            case 3:
-                old_sequence = aux->frameTable;
+            case BELDO_FORM_THIRD:
+                old_sequence = sprite->frameTable;
                 sequence = beldo_large_frame_set_3;
                 break;
             default:
@@ -113,11 +113,11 @@ top:
             if (old_sequence == sequence) {
                 break;
             }
-            frame_slot = &aux->frameTable;
+            frame_slot = &sprite->frameTable;
             *frame_slot = sequence;
             sequence_index = VIEW_DIRECTION(actor->facing);
             sequence_index += (long)sequence;
-            select_sprite_entry(aux, *(u8 *)sequence_index, 0);
+            select_sprite_entry(sprite, *(u8 *)sequence_index, 0);
             break;
 
         case 0xF8:
@@ -127,20 +127,20 @@ top:
             {
                 s16 *angle_base;
 
-                if (entity->tail.scratch.beldo_large.pose != 0) {
+                if (entity->tail.scratch.beldo_large.pose != BELDO_FORM_FIRST) {
                     break;
                 }
-                old_sequence = aux->frameTable;
+                old_sequence = sprite->frameTable;
                 start_sequence = beldo_initial_transform_direction_frames;
                 if (old_sequence == start_sequence) {
                     break;
                 }
                 angle_base = &g_game_work.view.camera_rotation.parts.viewAngle;
-                frame_slot = &aux->frameTable;
+                frame_slot = &sprite->frameTable;
                 *frame_slot = start_sequence;
                 sequence_index = ((*angle_base + actor->facing + 0x100) >> 9) & 7;
                 frame = sequence_index + start_sequence;
-                select_sprite_entry(aux, *frame, aux->frame_index);
+                select_sprite_entry(sprite, *frame, sprite->frame_index);
                 entity->action_phase++;
                 entity->action_timer = 0;
                 break;
@@ -149,18 +149,17 @@ top:
             {
                 s16 *angle_base;
 
-                timer = (u16)(entity->action_timer + 1);
-                entity->action_timer = timer;
-                if ((s16)timer < 0x28) {
+                entity->action_timer++;
+                if ((s16)entity->action_timer < 0x28) {
                     break;
                 }
-                entity->tail.scratch.beldo_large.pose = 2;
+                entity->tail.scratch.beldo_large.pose = BELDO_FORM_SECOND;
                 angle_base = &g_game_work.view.camera_rotation.parts.viewAngle;
-                frame_slot = &aux->frameTable;
+                frame_slot = &sprite->frameTable;
                 sequence = (*frame_slot = beldo_large_frame_set_1);
                 sequence_index = ((*angle_base + actor->facing + 0x100) >> 9) & 7;
                 frame = sequence_index + sequence;
-                select_sprite_entry(aux, *frame, 0);
+                select_sprite_entry(sprite, *frame, 0);
                 entity->action_phase++;
                 break;
             }
@@ -175,19 +174,19 @@ top:
                 s16 *angle_base;
                 u8 *event_sequence;
 
-                if (entity->tail.scratch.beldo_large.pose != 2) {
+                if (entity->tail.scratch.beldo_large.pose != BELDO_FORM_SECOND) {
                     break;
                 }
                 event_sequence = beldo_final_transform_direction_frames;
-                if (aux->frameTable == event_sequence) {
+                if (sprite->frameTable == event_sequence) {
                     break;
                 }
                 angle_base = &g_game_work.view.camera_rotation.parts.viewAngle;
-                frame_slot = &aux->frameTable;
+                frame_slot = &sprite->frameTable;
                 *frame_slot = event_sequence;
                 sequence_index = ((*angle_base + actor->facing + 0x100) >> 9) & 7;
                 frame = sequence_index + event_sequence;
-                select_sprite_entry(aux, *frame, aux->frame_index);
+                select_sprite_entry(sprite, *frame, sprite->frame_index);
                 entity->action_phase++;
                 entity->action_timer = 0;
                 break;
@@ -196,9 +195,8 @@ top:
             {
                 s16 *angle_base;
 
-                timer = (u16)(entity->action_timer + 1);
-                entity->action_timer = timer;
-                if ((s16)timer == 0x1A) {
+                entity->action_timer++;
+                if ((s16)entity->action_timer == 0x1A) {
                     advance_secondary_object_state();
                     advance_multi_form_ring_phase();
                     beldo_pulse_fade_trigger = event_state;
@@ -210,12 +208,12 @@ top:
                 if (entity->action_timer < 0x2C) {
                     break;
                 }
-                entity->tail.scratch.beldo_large.pose = 3;
+                entity->tail.scratch.beldo_large.pose = BELDO_FORM_THIRD;
                 angle_base = &g_game_work.view.camera_rotation.parts.viewAngle;
-                frame_slot = &aux->frameTable;
+                frame_slot = &sprite->frameTable;
                 sequence = (*frame_slot = beldo_large_frame_set_3);
                 sequence_index = ((*angle_base + actor->facing + 0x100) >> 9) & 7;
-                select_sprite_entry(aux, sequence[(u16)sequence_index], 0);
+                select_sprite_entry(sprite, sequence[(u16)sequence_index], 0);
                 entity->action_phase++;
                 break;
             }
@@ -232,11 +230,10 @@ top:
                 entity->tail.scratch.beldo_large.shake_step = 0;
             /* fallthrough */
             case 1:
-                actor->facing = get_rounded_facing_and_rounding_flag(aux->tile_x, aux->tile_y,
+                actor->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y, angle_out);
-                timer = (u16)(entity->action_timer + 1);
-                entity->action_timer = timer;
-                if (timer & 1) {
+                entity->action_timer++;
+                if ((s16)entity->action_timer & 1) {
                     entity->tail.scratch.beldo_large.shake_step = -1;
                 } else {
                     entity->tail.scratch.beldo_large.shake_step = 1;
@@ -249,7 +246,7 @@ top:
             state = entity->action_phase;
             switch (state) {
             case 0:
-                actor->facing = get_rounded_facing_and_rounding_flag(aux->tile_x, aux->tile_y,
+                actor->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y, angle_out);
                 entity->action_phase++;
                 entity->action_timer = 0;
@@ -262,25 +259,24 @@ top:
                 s16 *angle_base;
                 u8 *idle_sequence;
 
-                timer = (u16)(entity->action_timer + 1);
-                entity->action_timer = timer;
-                if ((s16)timer >= 4) {
+                entity->action_timer++;
+                if ((s16)entity->action_timer >= 4) {
                     entity->action_timer = 0;
-                    entity->action_phase = (u8)(entity->action_phase + 1);
-                    actor->facing = get_rounded_facing_and_rounding_flag(aux->tile_x, aux->tile_y,
+                    entity->action_phase++;
+                    actor->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y, angle_out);
                     idle_sequence = beldo_large_frame_set_2;
                     angle_base = &g_game_work.view.camera_rotation.parts.viewAngle;
-                    entity->tail.scratch.beldo_large.pose = 0;
-                    frame_slot = &aux->frameTable;
+                    entity->tail.scratch.beldo_large.pose = BELDO_FORM_FIRST;
+                    frame_slot = &sprite->frameTable;
                     *frame_slot = idle_sequence;
                     sequence_index = ((*angle_base + actor->facing + 0x100) >> 9) & 7;
-                    select_sprite_entry(aux, idle_sequence[(u16)sequence_index], 0);
+                    select_sprite_entry(sprite, idle_sequence[(u16)sequence_index], 0);
                 }
             }
             /* fallthrough */
             case 2:
-                actor->facing = get_rounded_facing_and_rounding_flag(aux->tile_x, aux->tile_y,
+                actor->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y, angle_out);
                 break;
             }

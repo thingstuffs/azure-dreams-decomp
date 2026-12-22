@@ -6,7 +6,7 @@
 
 
 /* Initialize the object's shared references and three data block references. */
-void card_boot_bind_command_panel_resources(CardCommandPanelBody *object)
+void card_boot_bind_command_panel_resources(CardCommandPanelBody *panel)
 {
 
     void *shared_data;
@@ -19,14 +19,14 @@ void card_boot_bind_command_panel_resources(CardCommandPanelBody *object)
     slot_index = 0;
     primary_table = cached_selection_row_left_template;
     secondary_table = cached_selection_row_middle_template;
-    shared_data = &object->highlight_packets;
-    object->entries[CARD_COMMAND_HEADING]->payload.data = kind_value;
-    object->entries[CARD_COMMAND_MARKER]->payload.data = menu_leaf_template_6;
+    shared_data = &panel->highlight_packets;
+    panel->entries[CARD_COMMAND_HEADING]->payload.data = kind_value;
+    panel->entries[CARD_COMMAND_MARKER]->payload.data = menu_leaf_template_6;
     do {
-        object->entries[CARD_COMMAND_LEFT + slot_index]->payload.data = primary_table;
-        object->entries[CARD_COMMAND_RIGHT + slot_index]->payload.data = secondary_table;
-        object->entries[CARD_COMMAND_HIGHLIGHT + slot_index]->payload.data = shared_data;
-        object->entries[CARD_COMMAND_LABELS + slot_index]->payload.data = object->label_text[slot_index];
+        panel->entries[CARD_COMMAND_LEFT + slot_index]->payload.data = primary_table;
+        panel->entries[CARD_COMMAND_RIGHT + slot_index]->payload.data = secondary_table;
+        panel->entries[CARD_COMMAND_HIGHLIGHT + slot_index]->payload.data = shared_data;
+        panel->entries[CARD_COMMAND_LABELS + slot_index]->payload.data = panel->label_text[slot_index];
         slot_index++;
     } while (slot_index < 3);
 }

@@ -23,7 +23,6 @@
 void render_scene_frame_with_timing(void)
 {
     u8 *buffer_base;
-    void *current_buffer;
     GpuContext *next_buffer;
     void *ordering_table;
     s32 frame_ticks;
@@ -42,8 +41,7 @@ void render_scene_frame_with_timing(void)
     update_controller_buttons_and_triggers();
 
     next_buffer = upper_draw_context;
-    current_buffer = g_game_work.draw_buffer;
-    if (current_buffer == next_buffer) {
+    if (g_game_work.draw_buffer == next_buffer) {
         next_buffer++;
     }
     ordering_table = next_buffer->orderTag;

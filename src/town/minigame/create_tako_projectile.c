@@ -25,14 +25,13 @@ void create_tako_projectile(TakoProjectileBody *init_data, s32 pos_y, s32 unused
         data = obj->position;
         entity = obj->sprite;
         data->x.v = 0x05380000;
-        data->z.v = 0xFFE00000;
+        data->z.v = -0x200000;
         data->y.v = pos_y;
-        entity->scale_y = 0x1000;
-        entity->scale_x = 0x1000;
+        entity->scale_x = entity->scale_y = 0x1000;
         entity->source = tako_particle_sprite_data;
         entity->frame_index = 0;
         entity->frame_ticks = 0;
         entity->color.word = 0x00808080;
-        entity->flags |= 0x80;
+        entity->flags |= SPRITE_HIDDEN;
     }
 }

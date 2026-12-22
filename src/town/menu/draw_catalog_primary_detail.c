@@ -62,11 +62,11 @@ void draw_catalog_primary_detail(CatalogDisplay *entry_state)
 
     pos = 10;
     label_cursor = &label[10];
-    do {
+    while (pos >= 0) {
         *label_cursor = 0;
         pos--;
         label_cursor--;
-    } while (pos >= 0);
+    }
 
     strcat(label, catalog_number_prefix);
     number_text[0] = 0x82;

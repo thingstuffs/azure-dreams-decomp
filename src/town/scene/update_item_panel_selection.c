@@ -8,10 +8,9 @@
 extern u8 D_805300C4[0x100];
 
 /* Slides panel choices and records a hit choice when the shared value is at least 1000. */
-void update_item_panel_selection(BettingPanel *control_data, ObjectPosition *value_data, LitMeshSprite *output_data) {
+void update_item_panel_selection(BettingPanel *control_data, ObjectPosition *position, LitMeshSprite *output_data) {
     BettingGame *game;
     s16 called;
-    s16 state;
     u16 flags;
 
     game = control_data->game;
@@ -22,22 +21,21 @@ void update_item_panel_selection(BettingPanel *control_data, ObjectPosition *val
     }
 
     if (scene_value_total >= 1000U) {
-        if (func_80252550(D_805300C4, value_data) != 0) {
+        if (func_80252550(D_805300C4, position) != 0) {
             called = 1;
         } else {
             output_data->mesh_index = item_panel_state_sprite_sources[control_data->index + 3];
         }
     }
 
-    state = control_data->state;
-    switch (state) {
+    switch (control_data->state) {
     case 0:
     {
         s32 value;
-        value = value_data->z.v - 0x80000;
-        value_data->z.v = value;
+        value = position->z.v - 0x80000;
+        position->z.v = value;
         if (value <= 0) {
-            value_data->z.v = 0;
+            position->z.v = 0;
             output_data->color.word = 0x808080;
             control_data->state = 1;
         }
@@ -67,10 +65,9 @@ void update_item_panel_selection(BettingPanel *control_data, ObjectPosition *val
     case 2:
     {
         s32 value;
-        value = value_data->z.v + 0x80000;
-        value_data->z.v = value;
-        if (value > 0x3FFFFF) {
-            value_data->z.v = 0x400000;
+        position->z.v += 0x80000;
+        if (position->z.v > 0x3FFFFF) {
+            position->z.v = 0x400000;
         }
         return;
     }

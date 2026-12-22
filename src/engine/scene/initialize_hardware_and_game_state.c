@@ -78,7 +78,7 @@ void initialize_hardware_and_game_state(void)
 
     stream_state = upper_draw_context;
     if (*stream_slot == upper_draw_context) {
-        stream_state = stream_state + 1;
+        stream_state++;
     }
     *stream_slot = stream_state;
     stream_state->packetCursor = stream_state->packets;

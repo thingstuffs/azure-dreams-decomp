@@ -1,5 +1,6 @@
 /* Movie decoder table setup, DMA transfers, completion waits, callbacks and timeout recovery. */
 #include "../../ovmovie/modules/ovmovie_libpress.h"
+#include "movie/playback/decoder_command.h"
 /* Distinct SDK table objects preserve their independent C addresses. */
 static u32 ovm_press_iq[33] = { 0x40000001, 0x13101002, 0x16161310, 0x16161616, 0x1B1A181A, 0x1A1A1B1B, 0x1B1B1A1A, 0x1D1D1D1B, 0x1D222222, 0x1B1B1D1D, 0x20201D1D, 0x26252222, 0x22232325, 0x28262623, 0x30302828, 0x38382E2E, 0x5345453A, 0x13101002, 0x16161310, 0x16161616, 0x1B1A181A, 0x1A1A1B1B, 0x1B1B1A1A, 0x1D1D1D1B, 0x1D222222, 0x1B1B1D1D, 0x20201D1D, 0x26252222, 0x22232325, 0x28262623, 0x30302828, 0x38382E2E, 0x5345453A };
 static u32 ovm_press_coefficient[33] = { 0x60000000, 0x5A825A82, 0x5A825A82, 0x5A825A82, 0x5A825A82, 0x6A6D7D8A, 0x18F8471C, 0xB8E3E707, 0x82759592, 0x30FB7641, 0x89BECF04, 0xCF0489BE, 0x764130FB, 0xE7076A6D, 0xB8E38275, 0x7D8A471C, 0x959218F8, 0xA57D5A82, 0x5A82A57D, 0xA57D5A82, 0x5A82A57D, 0x8275471C, 0x6A6D18F8, 0xE7079592, 0xB8E37D8A, 0x89BE30FB, 0xCF047641, 0x7641CF04, 0x30FB89BE, 0xB8E318F8, 0x82756A6D, 0x95927D8A, 0xE707471C };
@@ -58,34 +59,28 @@ DECDCTENV *copy_decoder_tables_to_buffer(DECDCTENV *env) {
 
     first_dst = (s32 *)env->iq_y;
     first_src = &ovm_press_iq[1];
-    first_countdown = 0xF;
-    do {
+    for (first_countdown = 0xF; first_countdown != -1; first_countdown--) {
         first_word = *first_src;
         first_src++;
-        first_countdown -= 1;
         *first_dst = first_word;
         first_dst++;
-    } while (first_countdown != -1);
+    }
     second_dst = (s32 *)env->iq_c;
     second_src = &ovm_press_iq[17];
-    second_countdown = 0xF;
-    do {
+    for (second_countdown = 0xF; second_countdown != -1; second_countdown--) {
         second_word = *second_src;
         second_src++;
-        second_countdown -= 1;
         *second_dst = second_word;
         second_dst++;
-    } while (second_countdown != -1);
+    }
     third_dst = (s32 *)env->dct;
     third_src = &ovm_press_coefficient[1];
-    third_countdown = 0x1F;
-    do {
+    for (third_countdown = 0x1F; third_countdown != -1; third_countdown--) {
         third_word = *third_src;
         third_src++;
-        third_countdown -= 1;
         *third_dst = third_word;
         third_dst++;
-    } while (third_countdown != -1);
+    }
     return env;
 }
 
@@ -95,42 +90,35 @@ DECDCTENV *copy_decoder_tables_to_buffer(DECDCTENV *env) {
 
 /* Copies the environment's two quantisation tables into the decoder tables and starts their transfer to the decoder. */
 DECDCTENV *copy_decoder_blocks_to_globals(DECDCTENV *env) {
-    DECDCTENV *data_start;
     s32 *src;
     u32 *dst;
     s32 word;
     s32 word_index;
 
-    data_start = env;
     src = (s32 *)env->iq_y;
     dst = &ovm_press_iq[1];
-    word_index = 0xF;
-    do {
+    for (word_index = 0xF; word_index != -1; word_index--) {
         word = *src;
         src++;
-        word_index -= 1;
         *dst = word;
         dst++;
-    } while (word_index != -1);
+    }
 
     dst = &ovm_press_iq[17];
-    src = (s32 *)data_start->iq_c;
-    word_index = 0xF;
-    do {
+    src = (s32 *)env->iq_c;
+    for (word_index = 0xF; word_index != -1; word_index--) {
         word = *src;
         src++;
-        word_index -= 1;
         *dst = word;
         dst++;
-    } while (word_index != -1);
+    }
 
     start_decoder_input_dma(ovm_press_iq, 0x20);
     start_decoder_input_dma(ovm_press_coefficient, 0x20);
-    return data_start;
+    return env;
 }
 
 /* Returns the unsigned 16-bit value at the given pointer. */
-#include "movie/playback/decoder_command.h"
 
 s32 read_decoder_word_count(u16 *command) {
     return *command;
@@ -272,7 +260,6 @@ static s32 report_decoder_error_and_reset(const char *diagnostic_value) {
     u32 decoder_status;
     u32 input_dma_busy;
     u32 output_dma_busy;
-    s32 result;
 
     printf(&movie_decoder_timeout_format, diagnostic_value);
     decoder_status = *(volatile u32 *) movie_mdec_status_register;
@@ -285,8 +272,7 @@ static s32 report_decoder_error_and_reset(const char *diagnostic_value) {
     *movie_mdec_status_register = 0x80000000;
     *movie_mdec_input_dma_control = 0;
     *movie_mdec_output_dma_control = 0;
-    result = 0;
     (void) *(volatile u32 *) movie_mdec_output_dma_control;
     *movie_mdec_status_register = 0x60000000;
-    return result;
+    return 0;
 }

@@ -14,11 +14,19 @@
 #include "sdk/libc.h"
 #include "dungeon/data.h"
 #include "slus.h"
-void (*const dungeon_18b2800_entry)(LaunchedProjectileSpellBody *, ObjectPosition *, SpriteFrameState *) = update_launched_projectile_effect;
 #include "shared/object_flags.h"
+#include "shared/slus_callbacks.h"
+#include "shared/game_work.h"
+#include "records/Rec_D_80082E80.h"
+#include "shared/tile_object.h"
+#include "shared/record_ptrs.h"
+#include "shared/dungeon_status.h"
+#include "shared/dir_step.h"
+#include "shared/entity.h"
+void (*const dungeon_18b2800_entry)(LaunchedProjectileSpellBody *, ObjectPosition *, SpriteFrameState *) = update_launched_projectile_effect;
 
 /* Advance motion and rotation, then set completion flags when the timer exceeds its limit. */
-void advance_accelerating_spin_effect(AcceleratingSpinSpriteBody *spin, ObjectPosition *motion, SpriteFrameState *aux) {
+void advance_accelerating_spin_effect(AcceleratingSpinSpriteBody *spin, ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 timer;
 
     spin->spell->active_children++;
@@ -28,18 +36,16 @@ void advance_accelerating_spin_effect(AcceleratingSpinSpriteBody *spin, ObjectPo
         motion->velocity_z.v *= 2;
     }
     motion->z.v += motion->velocity_z.v;
-    aux->angle_z += 0x300;
-    timer = (u16)spin->timer + 1;
-    spin->timer = timer;
-    if (spin->limit < timer) {
+    sprite->angle_z += 0x300;
+    spin->timer++;
+    if (spin->limit < (s16)spin->timer) {
         NODE_MARK_REMOVE(spin);
     }
 }
-#include "shared/slus_callbacks.h"
 
 
 /* Create an object with a randomly rotated sprite and initialize its copied data. */
-void *create_randomly_rotated_sprite_object(LaunchedProjectileSpellBody *context, ObjectPosition *src_data, s16 state_value)
+void *create_randomly_rotated_sprite_object(LaunchedProjectileSpellBody *spell, ObjectPosition *origin, s16 state_value)
 {
     ObjectNodeHeader *obj;
     AcceleratingSpinSpriteBody *state;
@@ -51,23 +57,20 @@ void *create_randomly_rotated_sprite_object(LaunchedProjectileSpellBody *context
     if (obj != 0) {
         obj->update_callback = advance_accelerating_spin_effect;
         state = NODE_BODY(obj);
-        state->spell = context;
+        state->spell = spell;
         state->timer = 0;
         state->limit = state_value;
 
         sprite = obj->sprite;
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
         sprite->source = accelerating_spin_sprite_source;
         random_rotation = rand();
         sprite->angle_z = random_rotation % 0x1000;
-        sprite->scale_y = 0x800;
-        sprite->scale_x = 0x800;
+        sprite->scale_x = sprite->scale_y = 0x800;
 
         register_node(obj, project_sprite_chain);
         dst_data = obj->position;
-        *dst_data = *src_data;
+        *dst_data = *origin;
         dst_data->velocity_z.v = (s32)0xFFFF0000;
         return obj;
     }
@@ -75,7 +78,7 @@ void *create_randomly_rotated_sprite_object(LaunchedProjectileSpellBody *context
 }
 
 /* Advance the accumulation step, update the target, and flag completion past the final step. */
-void accelerate_and_expire_animated_sprite(VerticalAccelerationSpriteBody *step_state, ObjectPosition *accumulator, SpriteFrameState *target)
+void accelerate_and_expire_animated_sprite(VerticalAccelerationSpriteBody *step_state, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     LaunchedProjectileSpellBody *owner;
     s32 total;
@@ -85,18 +88,18 @@ void accelerate_and_expire_animated_sprite(VerticalAccelerationSpriteBody *step_
     owner->active_children += 1;
     step_state->update_count++;
 
-    total = accumulator->z.v;
-    increment = accumulator->velocity_z.v;
-    accumulator->z.v = total + increment;
+    total = motion->z.v;
+    increment = motion->velocity_z.v;
+    motion->z.v = total + increment;
     if (step_state->update_count < 8) {
-        accumulator->velocity_z.v *= 2;
+        motion->velocity_z.v *= 2;
     }
 
     if (step_state->update_count == step_state->update_limit) {
-        target->scale_y >>= 1;
+        sprite->scale_y >>= 1;
     }
 
-    advance_sprite_animation_and_textures(target);
+    advance_sprite_animation_and_textures(sprite);
 
     if (step_state->update_count > step_state->update_limit) {
         NODE_MARK_REMOVE(step_state);
@@ -119,12 +122,9 @@ void *create_vertical_acceleration_sprite(LaunchedProjectileSpellBody *owner, Ob
         state->update_count = 0;
         state->update_limit = variant;
         sprite = object->sprite;
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
         select_record_entry_and_value(sprite, &tile_actor_sprite_entries, 0);
-        sprite->scale_y = 0x1800;
-        sprite->scale_x = 0x1800;
+        sprite->scale_x = sprite->scale_y = 0x1800;
         register_node(object, project_sprite_chain);
         transform = object->position;
         *transform = *source_transform;
@@ -137,27 +137,17 @@ void *create_vertical_acceleration_sprite(LaunchedProjectileSpellBody *owner, Ob
 
    /* Increment both counters and set completion flags when the count reaches its limit. */
 void expire_counted_child_effect(TimedTransformCopyEffectBody *counter_state) {
-    u16 incrementedCount;
-    LaunchedProjectileSpellBody *linkedCounter;
-
-    linkedCounter = counter_state->linked_counter;
-    linkedCounter->active_children = (u16) (linkedCounter->active_children + 1);
-    incrementedCount = counter_state->frame + 1;
-    counter_state->frame = incrementedCount;
-    if ((s16) incrementedCount >= counter_state->frame_limit) {
+    counter_state->linked_counter->active_children++;
+    counter_state->frame++;
+    if ((s16) counter_state->frame >= counter_state->frame_limit) {
         NODE_HEADER(counter_state)->flags |= NODE_REMOVE;
-        object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
-#include "shared/game_work.h"
-
-   /* the 0x8 bytes before arg0 in draw_red_triangle_fan, addressed as arg0[-1] */
-
 
 /* Draw a red ring around the effect center using eight projected polylines. */
 s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *center)
 {
-    s32 result;
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
     GpuContext *initial_context;
     s32 base_height;
@@ -207,29 +197,29 @@ s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *
             polyline->g = 0;
             polyline->b = 0;
             polyline->r =
-                (s8)(-0x80 - (height << 4));
+                (-0x80 - (height << 4));
 
             x_trig = rsin(start_angle);
 
             angle_base = segment * 2;
             mid_angle = (angle_base + 1) * angle_step;
-            scratch->vertices[0].vx = (s16)(center->x.w.i +
+            scratch->vertices[0].vx = (center->x.w.i +
                 (((x_trig >> 4) * radius) >> 8));
             x_trig = rsin(mid_angle);
 
             end_angle = (angle_base + 2) * angle_step;
-            scratch->vertices[1].vx = (s16)(center->x.w.i +
+            scratch->vertices[1].vx = (center->x.w.i +
                 (((x_trig >> 4) * radius) >> 8));
-            scratch->vertices[2].vx = (s16)(center->x.w.i +
+            scratch->vertices[2].vx = (center->x.w.i +
                 (((rsin(end_angle) >> 4) * radius) >> 8));
-            scratch->vertices[0].vy = (s16)(center->y.w.i +
+            scratch->vertices[0].vy = (center->y.w.i +
                 (((rcos(start_angle) >> 4) * radius) >> 8));
-            scratch->vertices[1].vy = (s16)(center->y.w.i +
+            scratch->vertices[1].vy = (center->y.w.i +
                 (((rcos(mid_angle) >> 4) * radius) >> 8));
 
             end_y_scaled = (rcos(end_angle) >> 4) * radius;
             base_height = end_y_scaled >> 8;
-            scratch->vertices[2].vy = (s16)(center->y.w.i + base_height);
+            scratch->vertices[2].vy = center->y.w.i + base_height;
 
             start_vertex = &scratch->vertices[0];
             mid_vertex = &scratch->vertices[1];
@@ -269,12 +259,11 @@ s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *
         effect = NODE_BODY(next_effect);
         center = next_effect->position;
     }
-    result = 0;
-    return result;
+    return 0;
 }
 
 /* Creates an object with copied data, an adjusted field, and initialized arguments. */
-void *create_timed_transform_copy_effect(LaunchedProjectileSpellBody *object_arg, ObjectPosition *source_data, s16 initial_value, s16 field_delta) {
+void *create_timed_transform_copy_effect(LaunchedProjectileSpellBody *object_arg, ObjectPosition *origin, s16 initial_value, s16 field_delta) {
     ObjectNodeHeader *object;
     TimedTransformCopyEffectBody *body;
     ObjectPosition *data;
@@ -288,7 +277,7 @@ void *create_timed_transform_copy_effect(LaunchedProjectileSpellBody *object_arg
         body->frame = 0;
         body->frame_limit = initial_value;
         data = object->position;
-        *data = *source_data;
+        *data = *origin;
         data->z.w.i += field_delta;
         register_node(object, draw_red_triangle_fan);
     } else {
@@ -297,44 +286,40 @@ void *create_timed_transform_copy_effect(LaunchedProjectileSpellBody *object_arg
     return object;
 }
    /* Advance the object counters, apply the initial frame offset, and flag completion. */
-void emit_animated_transform_copies(AnimatedSpriteBurstBody *state, ObjectPosition *draw_context, SpriteFrameState *update_context) {
+void emit_animated_transform_copies(AnimatedSpriteBurstBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 frame;
     LaunchedProjectileSpellBody *object;
 
-    object = state->counter_state;
-    object->active_children = (u16) (object->active_children + 1);
-    state->update_count = (u16) (state->update_count + 1);
-    advance_sprite_animation_and_textures(update_context);
-    frame = (s16) state->update_count;
+    object = body->counter_state;
+    object->active_children++;
+    body->update_count++;
+    advance_sprite_animation_and_textures(sprite);
+    frame = (s16) body->update_count;
     if (frame < 5) {
-        create_timed_transform_copy_effect(state->counter_state, draw_context, 8, (s16) ((frame * 0x10) - 0x40));
+        create_timed_transform_copy_effect(body->counter_state, position, 8, (s16) ((frame * 0x10) - 0x40));
     }
-    if ((s16) state->update_count > state->update_limit) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+    if ((s16) body->update_count > body->update_limit) {
+        NODE_HEADER(body)->flags |= NODE_REMOVE;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
-#include "records/Rec_D_80082E80.h"
 
    /*
  * Increment the linked counter, reduce the source value by four, and process and flag the target
  * status.
  */
-void step_sprite_height_and_animation(AnimatedSpriteBurstBody *entry, ObjectPosition *source, SpriteFrameState *target) {
-    LaunchedProjectileSpellBody *counter_state;
-
-    counter_state = entry->counter_state;
-    counter_state->active_children = (u16) (counter_state->active_children + 1);
-    source->z.w.i = (u16) (source->z.w.i - 4);
-    advance_sprite_animation_and_textures(target);
-    if (target->flags & SPRITE_ANIM_DONE) {
-        NODE_HEADER(entry)->flags |= NODE_REMOVE;
-        object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+void step_sprite_height_and_animation(AnimatedSpriteBurstBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+    body->counter_state->active_children++;
+    position->z.w.i -= 4;
+    advance_sprite_animation_and_textures(sprite);
+    if (sprite->flags & SPRITE_ANIM_DONE) {
+        NODE_HEADER(body)->flags |= NODE_REMOVE;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
 
 /* Spawns a primary effect and eight randomly offset particles from the supplied data. */
-void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPosition *initial_data, s16 status_param) {
+void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPosition *origin, s16 status_param) {
     SpriteFrameState *sprite;
     ObjectPosition *payload;
     ObjectNodeHeader *effect;
@@ -349,19 +334,15 @@ void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPos
         status->update_count = 0;
         status->update_limit = status_param;
         sprite = effect->sprite;
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
         select_record_entry_and_value(sprite, &tile_actor_sprite_entries, 0);
-        sprite->scale_y = 0x1800;
-        sprite->scale_x = 0x1800;
+        sprite->scale_x = sprite->scale_y = 0x1800;
         register_node(effect, project_sprite_chain);
         payload = effect->position;
-        *payload = *initial_data;
+        *payload = *origin;
         create_timed_transform_copy_effect(source, payload, 8, -0x40);
     }
-    particle_index = 0;
-    do {
+    for (particle_index = 0; particle_index < 8; particle_index++) {
         effect = allocate_flagged_object_node(0x212);
         status = NODE_BODY(effect);
         if (effect != NULL) {
@@ -371,47 +352,34 @@ void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPos
             status->update_count = 0;
             status->update_limit = status_param;
             sprite = effect->sprite;
-            sprite->color.c.b = brightness;
-            sprite->color.c.g = brightness;
-            sprite->color.c.r = brightness;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
             select_record_entry_and_value(sprite, &animated_sprite_burst_frames, 0);
-            sprite->scale_y = 0x800;
-            sprite->scale_x = 0x800;
-            sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-            sprite->tpage_abr = (u16) (sprite->tpage_abr | 0x60);
+            sprite->scale_x = sprite->scale_y = 0x800;
+            sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+            sprite->tpage_abr |= 0x60;
             register_node(effect, project_sprite_chain);
             payload = effect->position;
-            *payload = *initial_data;
-            payload->x.w.i = (u16) (((u16)(payload->x.w.i)) + ((s32) (rsin(rand()) * 2) >> 8));
-            payload->y.w.i = (u16) (((u16)(payload->y.w.i)) + ((s32) (rcos(rand()) * 2) >> 8));
+            *payload = *origin;
+            payload->x.w.i = ((u16)(payload->x.w.i)) + ((s32) (rsin(rand()) * 2) >> 8);
+            payload->y.w.i = ((u16)(payload->y.w.i)) + ((s32) (rcos(rand()) * 2) >> 8);
         }
-        particle_index += 1;
-    } while (particle_index < 8);
+    }
 }
-#include "shared/tile_object.h"
-#include "shared/record_ptrs.h"
-#include "shared/dungeon_status.h"
-#include "shared/dir_step.h"
-#include "shared/entity.h"
 
 
 /* Updates the effect's launch, travel, impact, and cleanup states. */
 void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state, ObjectPosition *effect_motion, SpriteFrameState *color_part)
 {
-    LaunchedProjectileSpellBody *state;
-    ObjectPosition *motion;
-    SpriteFrameState *part;
     ActorRecord *owner;
     ObjectNodeHeader *owner_data;
     SpriteFrameState *owner_node;
     ObjectPosition *owner_motion;
     LaunchedEffectScratch scratch;
-    register SpriteFrameState *origin;
+    SpriteFrameState *origin;
     s32 target_z;
     s32 direction_bits;
     s32 state_id;
     s32 source_z;
-    s32 adjusted_z;
     ObjectPosition *target_pos;
     ActorRecord *spawned_effect;
     SpriteFrameState *node;
@@ -422,12 +390,9 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
     s32 delta_y;
     s32 delta_z;
 
-    state = effect_state;
-    motion = effect_motion;
-    state->timer++;
-    state_id = state->spell.phase;
-    owner = state->spell.caster;
-    part = color_part;
+    effect_state->timer++;
+    state_id = effect_state->spell.phase;
+    owner = effect_state->spell.caster;
     switch (state_id) {
     case 0:
         origin = &reference_tile_object;
@@ -438,11 +403,11 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
             node->tile_x, node->tile_y,
             origin->tile_x + dir_step_x[offset >> 1],
             origin->tile_y + dir_step_y[offset >> 1], &scratch.result);
-        state->timer = 0;
-        state->spell.phase++;
-        state->direction = (owner->facing >> 9) & 7;
-        state->status = 0;
-        part->color.word = 0x00808080;
+        effect_state->timer = 0;
+        effect_state->spell.phase++;
+        effect_state->direction = (owner->facing >> 9) & 7;
+        effect_state->status = 0;
+        color_part->color.word = 0x00808080;
 
     /* fallthrough */
     case 1:
@@ -454,18 +419,18 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
             }
         }
         owner_motion = owner_data->position;
-        motion->x.w.i = (u16)owner_motion->x.w.i;
-        motion->y.w.i = (u16)owner_motion->y.w.i;
+        effect_motion->x.w.i = owner_motion->x.w.i;
+        effect_motion->y.w.i = owner_motion->y.w.i;
         source_z = (u16)owner_motion->z.w.i;
-        motion->z.w.i = source_z;
+        effect_motion->z.w.i = source_z;
         if (!(owner_data->sprite->flags & SPRITE_OFFSCREEN)) {
-            motion->x.w.i += scratch.probe[0];
-            motion->y.w.i += scratch.probe[1];
-            motion->z.w.i += scratch.probe[2];
+            effect_motion->x.w.i += scratch.probe[0];
+            effect_motion->y.w.i += scratch.probe[1];
+            effect_motion->z.w.i += scratch.probe[2];
         } else {
-            motion->z.w.i = source_z - 0x40;
+            effect_motion->z.w.i = source_z - 0x40;
         }
-        if (!(*state->spell.context & 0x80)) {
+        if (!(*effect_state->spell.context & 0x80)) {
             break;
         }
         target_pos = &scratch.target;
@@ -479,108 +444,108 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
 
             x_table = dir_step_x;
             direction_bits = (u16)direction_node->facing;
-            state->x = position_base->tile_x +
+            effect_state->x = position_base->tile_x +
                 x_table[((u32)direction_bits >> 9) & 7];
             y_table = dir_step_y;
             direction_bits = (u16)direction_node->facing;
-            state->y = position_base->tile_y +
+            effect_state->y = position_base->tile_y +
                 y_table[((u32)direction_bits >> 9) & 7];
         } else {
-            state->x = reference_tile_object.tile_x + dir_step_x[state->direction];
-            state->y = reference_tile_object.tile_y + dir_step_y[state->direction];
+            effect_state->x = reference_tile_object.tile_x + dir_step_x[effect_state->direction];
+            effect_state->y = reference_tile_object.tile_y + dir_step_y[effect_state->direction];
         }
 
-        tile_coord = state->x;
+        tile_coord = effect_state->x;
         target_pos->x.w.i = tile_coord * 64 + 0x20;
-        tile_coord = state->y;
+        tile_coord = effect_state->y;
         height_node = primary_actor_record;
         target_pos->y.w.i = tile_coord * 64 + 0x20;
         target_pos->z.w.i = height_node->ground_height - 0x20;
         target_pos->z.w.i = get_surface_height_at_record(target_pos);
-        state->z = target_pos->z.w.i;
-        get_offset_map_cell_value_and_flags(state->x - 1, state->y, 0, &scratch.map_flags);
+        effect_state->z = target_pos->z.w.i;
+        get_offset_map_cell_value_and_flags(effect_state->x - 1, effect_state->y, 0, &scratch.map_flags);
         if ((scratch.map_flags & 0x3300) != 0 ||
             (target_z = target_pos->z.w.i) > 0x200 ||
-            check_left_tile_and_center_height((u16)target_pos->x.w.i, (u16)target_pos->y.w.i, target_z) != 0 ||
+            check_left_tile_and_center_height(target_pos->x.w.i, target_pos->y.w.i, target_z) != 0 ||
             increment_bounded_counter() == 0) {
-            state->spell.phase = 7;
+            effect_state->spell.phase = 7;
         } else {
             /* BUG: `|` where `&` was meant, so the test is always false and the flag is never
              * consulted. Retail compiles it as written. */
             if ((owner_data->flags | 0x2000) == 0) {
-                state->status = 2;
+                effect_state->status = 2;
             } else {
-                state->status = 1;
+                effect_state->status = 1;
             }
-            state->spell.phase++;
+            effect_state->spell.phase++;
         }
 
-        delta_x = target_pos->x.w.i - motion->x.w.i;
+        delta_x = target_pos->x.w.i - effect_motion->x.w.i;
         delta_x = abs(delta_x);
         scratch.probe[0] = delta_x;
-        delta_y = target_pos->y.w.i - motion->y.w.i;
+        delta_y = target_pos->y.w.i - effect_motion->y.w.i;
         delta_y = abs(delta_y);
         scratch.probe[1] = delta_y;
 
         delta_z = target_pos->z.w.i;
-        delta_z -= motion->z.w.i;
+        delta_z -= effect_motion->z.w.i;
         delta_z = abs(delta_z);
         scratch.probe[2] = delta_z;
-        state->duration = 12;
-        motion->velocity_x.v = (target_pos->x.v - motion->x.v) / state->duration;
-        motion->velocity_y.v = (target_pos->y.v - motion->y.v) / state->duration;
-        motion->velocity_z.v = (target_pos->z.v - motion->z.v) / state->duration;
-        create_randomly_rotated_sprite_object(state, motion, state->duration);
-        create_randomly_rotated_sprite_object(state, motion, state->duration);
-        create_randomly_rotated_sprite_object(state, motion, state->duration);
-        state->timer = 0;
+        effect_state->duration = 12;
+        effect_motion->velocity_x.v = (target_pos->x.v - effect_motion->x.v) / effect_state->duration;
+        effect_motion->velocity_y.v = (target_pos->y.v - effect_motion->y.v) / effect_state->duration;
+        effect_motion->velocity_z.v = (target_pos->z.v - effect_motion->z.v) / effect_state->duration;
+        create_randomly_rotated_sprite_object(effect_state, effect_motion, effect_state->duration);
+        create_randomly_rotated_sprite_object(effect_state, effect_motion, effect_state->duration);
+        create_randomly_rotated_sprite_object(effect_state, effect_motion, effect_state->duration);
+        effect_state->timer = 0;
         break;
 
     case 2:
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
-        motion->z.v += motion->velocity_z.v;
-        if (state->timer < state->duration) {
+        effect_motion->x.v += effect_motion->velocity_x.v;
+        effect_motion->y.v += effect_motion->velocity_y.v;
+        effect_motion->z.v += effect_motion->velocity_z.v;
+        if (effect_state->timer < effect_state->duration) {
             break;
         }
-        create_vertical_acceleration_sprite(state, motion, 12);
-        state->timer = 0;
-        state->spell.phase++;
+        create_vertical_acceleration_sprite(effect_state, effect_motion, 12);
+        effect_state->timer = 0;
+        effect_state->spell.phase++;
         break;
 
     case 3:
-        if (state->timer < 8) {
+        if (effect_state->timer < 8) {
             break;
         }
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-        state->timer = 0;
-        state->spell.phase++;
+        effect_state->timer = 0;
+        effect_state->spell.phase++;
         break;
 
     case 4:
-        if (state->timer < 5) {
+        if (effect_state->timer < 5) {
             break;
         }
-        create_animated_sprite_burst(state, motion, 16);
+        create_animated_sprite_burst(effect_state, effect_motion, 16);
         initialize_timed_motion_step(8, 36);
-        state->timer = 0;
-        state->spell.phase++;
+        effect_state->timer = 0;
+        effect_state->spell.phase++;
         break;
 
     case 5:
-        if (state->timer < 0x11) {
+        if (effect_state->timer < 0x11) {
             break;
         }
-        if (state->status != 0) {
+        if (effect_state->status != 0) {
             s32 strength;
             s16 clamped_strength;
             u32 effect_id;
             s32 variation;
 
-            spawned_effect = create_actor_at_tile(state->status, state->x, state->y, state->z);
+            spawned_effect = create_actor_at_tile(effect_state->status, effect_state->x, effect_state->y, effect_state->z);
             func_80042640(spawned_effect, 51);
             variation = generate_random_value();
-            effect_id = state->spell.variant;
+            effect_id = effect_state->spell.variant;
             strength = effect_id >> 1;
             strength += effect_id << 1;
             strength += variation & 3;
@@ -592,26 +557,26 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
             spawned_effect->hp = clamped_strength;
             spawned_effect->max_hp = clamped_strength;
         }
-        state->timer = 0;
-        state->spell.phase++;
+        effect_state->timer = 0;
+        effect_state->spell.phase++;
         break;
 
     case 6:
-        if ((s16)state->active_children != 0) {
+        if ((s16)effect_state->active_children != 0) {
             break;
         }
         g_dungeon_status.active_actor = 0;
-        NODE_MARK_REMOVE(state);
+        NODE_MARK_REMOVE(effect_state);
         break;
 
     case 7:
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
-        if (state->timer >= state->duration) {
-            state->spell.phase = 6;
-            state->timer = 0;
+        effect_motion->x.v += effect_motion->velocity_x.v;
+        effect_motion->y.v += effect_motion->velocity_y.v;
+        if (effect_state->timer >= effect_state->duration) {
+            effect_state->spell.phase = 6;
+            effect_state->timer = 0;
         }
     }
 
-    state->active_children = 0;
+    effect_state->active_children = 0;
 }

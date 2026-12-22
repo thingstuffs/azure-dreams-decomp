@@ -19,4 +19,9 @@ typedef struct DefEntry {
 
 extern DefEntry item_action_definitions[];
 
+/* DefEntry.kind. */
+enum SpellAim {
+    SPELL_AIM_TARGET = 2, /* the spell needs one chosen target (1 = along the heading, SPELL_AIM_LINE; 3 = open) */
+};
+
 #endif

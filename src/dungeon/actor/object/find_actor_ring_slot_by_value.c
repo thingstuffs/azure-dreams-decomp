@@ -8,14 +8,12 @@
 s32 find_actor_ring_slot_by_value(ActorRecord *target_actor) {
     s32 slot;
     ActorRecord **slot_ptr;
-    ActorRecord *slot_value;
     s16 match_index;
 
     slot = 0;
     slot_ptr = (ActorRecord **)dungeon_actor_ring_anchor;
     do {
-        slot_value = slot_ptr[0x39];
-        if (slot_value != target_actor) {
+        if (slot_ptr[0x39] != target_actor) {
             slot++;
             slot_ptr++;
             continue;

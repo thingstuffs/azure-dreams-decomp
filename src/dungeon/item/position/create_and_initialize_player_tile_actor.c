@@ -6,8 +6,8 @@
 #include "common.h"
 #include "engine/entity.h"
 #include "dungeon/item/position.h"
+#include "dungeon/actor/position.h"
 
-extern void *create_player_tile_actor_at_coordinates();
 
 
 

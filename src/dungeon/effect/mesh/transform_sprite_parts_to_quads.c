@@ -40,10 +40,8 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
     scratch->matrix_D0.t[0] = position->x.w.i;
     scratch->matrix_D0.t[1] = position->y.w.i;
     scratch->matrix_D0.t[2] = position->z.w.i;
-    scratch->vertices[3].vz = 0;
-    scratch->vertices[2].vz = 0;
-    scratch->vertices[1].vz = 0;
-    scratch->vertices[0].vz = 0;
+    scratch->vertices[0].vz = scratch->vertices[1].vz = scratch->vertices[2].vz =
+        scratch->vertices[3].vz = 0;
     packet = work->draw_buffer->packetCursor;
     sprite->flags |= SPRITE_OFFSCREEN;
     PushMatrix();
@@ -72,33 +70,25 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
             scratch->uv_v_extent = part->data.texture.height;
             if ((part->flags ^ scratch->sprite_flags) & 1) {
                 vertex_x = (0 - part->offset_x) - scratch->extent_x;
-                scratch->vertices[2].vx = vertex_x;
-                scratch->vertices[0].vx = vertex_x;
+                scratch->vertices[0].vx = scratch->vertices[2].vx = vertex_x;
                 vertex_x -= scratch->uv_u_extent;
-                scratch->vertices[3].vx = vertex_x;
-                scratch->vertices[1].vx = vertex_x;
+                scratch->vertices[1].vx = scratch->vertices[3].vx = vertex_x;
             } else {
                 vertex_x = part->offset_x - scratch->extent_x;
-                scratch->vertices[2].vx = vertex_x;
-                scratch->vertices[0].vx = vertex_x;
+                scratch->vertices[0].vx = scratch->vertices[2].vx = vertex_x;
                 vertex_x = vertex_x + scratch->uv_u_extent;
-                scratch->vertices[3].vx = vertex_x;
-                scratch->vertices[1].vx = vertex_x;
+                scratch->vertices[1].vx = scratch->vertices[3].vx = vertex_x;
             }
             if ((part->flags ^ scratch->sprite_flags) & 2) {
                 vertex_y = (0 - part->offset_y) - scratch->extent_y;
-                scratch->vertices[1].vy = vertex_y;
-                scratch->vertices[0].vy = vertex_y;
+                scratch->vertices[0].vy = scratch->vertices[1].vy = vertex_y;
                 vertex_y -= scratch->uv_v_extent;
-                scratch->vertices[3].vy = vertex_y;
-                scratch->vertices[2].vy = vertex_y;
+                scratch->vertices[2].vy = scratch->vertices[3].vy = vertex_y;
             } else {
                 vertex_y = part->offset_y - scratch->extent_y;
-                scratch->vertices[1].vy = vertex_y;
-                scratch->vertices[0].vy = vertex_y;
+                scratch->vertices[0].vy = scratch->vertices[1].vy = vertex_y;
                 vertex_y = vertex_y + scratch->uv_v_extent;
-                scratch->vertices[3].vy = vertex_y;
-                scratch->vertices[2].vy = vertex_y;
+                scratch->vertices[2].vy = scratch->vertices[3].vy = vertex_y;
             }
 
             depth = (RotAverage4(&scratch->vertices[0], &scratch->vertices[1],

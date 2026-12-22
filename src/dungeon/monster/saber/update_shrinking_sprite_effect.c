@@ -41,7 +41,7 @@ void update_shrinking_sprite_effect(ReturningSpriteEffect *effect, ObjectPositio
     }
     sprite->scale_x = sprite_size;
     sprite->scale_y = sprite_size;
-    effect->fade = effect->fade - 8;
+    effect->fade -= 8;
     advance_sprite_animation_and_textures(sprite);
     if (effect->fade <= 0) {
         NODE_MARK_REMOVE(effect);

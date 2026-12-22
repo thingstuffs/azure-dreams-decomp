@@ -17,7 +17,6 @@ void ease_paired_objects_to_presets(ItemMenuInputObject *pair_state)
     u8 preset_index;
     u8 old_shade;
     s32 current_coord;
-    s16 next_coord;
     s16 second_index;
     u8 *preset_table;
     u8 *shade_table;
@@ -44,8 +43,7 @@ void ease_paired_objects_to_presets(ItemMenuInputObject *pair_state)
         if (preset_index != 0) {
             delta++;
         }
-        next_coord = (s16) (current_coord + (delta >> 1));
-        visual_data->depth = next_coord;
+        visual_data->depth = current_coord + (delta >> 1);
         second_index = 1;
         *((s32 *) (((u8 *) coords) + coord_offset)) = visual_holder->display->depth;
         visual_data = visual_holder->display;

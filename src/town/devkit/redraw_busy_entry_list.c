@@ -8,23 +8,21 @@
 
 /* Devkit list redraw: raise the busy flag, rebuild the list and re-key every row. */
 void redraw_busy_entry_list(void) {
-    s32 limit;
     s32 sentinel;
     u8 *tags;
     s32 i;
     TownSceneListRow *row_base;
 
     if (devkit_entry_list_busy_flag[0] != 0) {
-        devkit_runtime_callback_owner[0]->func68(devkit_redraw_assert_format, devkit_redraw_assert_filename, 0x4B);
-        devkit_runtime_callback_owner[0]->func74(1);
+        devkit_runtime_callback_owner[0]->print(devkit_redraw_assert_format, devkit_redraw_assert_filename, 0x4B);
+        devkit_runtime_callback_owner[0]->set_mode(1);
     }
     /* BYTES: keep the literal address; naming it as devkit_entry_list_busy_flag changes the compiled code. */
     *(s32 *)0x80700740 = 1;
     scale_stored_value_and_base_alt();
     devkit_list_owner_ptr[0]->rows = devkit_scene_list_rows;
     row_base = devkit_list_owner_ptr[0]->rows;
-    limit = 0x80;
-    if (row_base->tag != limit) {
+    if (row_base->tag != 0x80) {
         sentinel = 0x80;
         tags = &row_base->tag;
         i = 0;

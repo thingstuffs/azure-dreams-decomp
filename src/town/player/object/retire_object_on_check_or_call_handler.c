@@ -17,7 +17,7 @@ void retire_object_on_check_or_call_handler(TownObjectRecord *object, ObjectPosi
         }
         unlink_node_if_registered(object);
         NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }
 

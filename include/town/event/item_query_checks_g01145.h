@@ -3,22 +3,12 @@
 /* item query checks g01145. Shared declarations. */
 
 #include "common.h"
+#include "shared/object_node.h"
 #include "slus/town_map_selection_data.h"
 #include "town/player/carry_item.h"
 #include "engine/object/test_resident_bitmap_bit_api.h"
 #include "script_symbols.h"
 
-
-/* Singly-linked list node headed by D_80081498 (shared shape with
-   func_80040418/remove_marked_active_nodes/find_active_list_node/flag_nodes_with_callback_for_removal): next ptr @0x0,
-   a 32-bit id/value field @0x10, and a 16-bit flags field @0x1E. */
-typedef struct S_80081498 {
-    struct S_80081498 *next; /* 0x00 */
-    u8 pad4[0x10 - 0x4];
-    s32 field_10;             /* 0x10 */
-    u8 pad14[0x1E - 0x14];
-    u16 field_1E;             /* 0x1E */
-} S_80081498;
 
 struct DungeonItemEntry;
 
@@ -30,7 +20,7 @@ extern s32 town_query_sell_price_limits[];
 extern u8 takoyaki_item_response;
 extern u8 **item_query_group_response_tables[];
 extern struct {
-    S_80081498 *head;
+    ObjectNodeHeader *head;
     int pad[2];
 } active_node_list_head;
 #include "town/map.h"

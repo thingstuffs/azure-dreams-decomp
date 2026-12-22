@@ -20,6 +20,7 @@
 #include "main.h"
 #include "dungeon/system.h"
 #include "shared/pad_state.h"
+#include "shared/object_node_flags.h"
 
 
 
@@ -29,7 +30,6 @@ void card_boot_update_card_chooser_input(CardChooserBody *menu)
 {
     s32 state_changed[2];
     CardChooserPresence *state;
-    CardChooserPresence *display_state;
     s32 buttons;
     s32 button_flags;
     s32 selection_changed;
@@ -38,7 +38,7 @@ void card_boot_update_card_chooser_input(CardChooserBody *menu)
     buttons = g_game_work.buttons;
     selection_changed = 0;
     if (buttons != 0) {
-        button_flags = (g_game_work.pressed_buttons);
+        button_flags = g_game_work.pressed_buttons;
         if (button_flags & PAD_CIRCLE) {
             ObjectNodeHeader *object;
 
@@ -50,7 +50,7 @@ void card_boot_update_card_chooser_input(CardChooserBody *menu)
             } else {
                 create_deferred_resource_transition_task(0, 0, 0, 0);
                 object = menu->request;
-                object->flags |= 0x2000;
+                object->flags |= NODE_TASK_DONE;
                 if (menu->mode == 2) {
                     restore_actor_blind_flag();
                 }
@@ -86,10 +86,8 @@ void card_boot_update_card_chooser_input(CardChooserBody *menu)
     state = card_boot_debounce_card_presence();
     state_changed[0] = state->first != menu->card_presence.first;
     state_changed[1] = state->second != menu->card_presence.second;
-    display_state = state;
     menu->card_presence = *state;
-    card_boot_update_paired_choice_animations(menu->choices, display_state, state_changed);
+    card_boot_update_paired_choice_animations(menu->choices, state, state_changed);
     no_op_card_stub();
 
-    return;
 }

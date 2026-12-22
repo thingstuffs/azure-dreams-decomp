@@ -4,17 +4,18 @@
 #include "shared/game_work.h"
 #include "shared/entity.h"
 #include "dungeon/monster/baloon.h"
+#include "dungeon/actor/state_ids.h"
 
 typedef struct S_80047784 S_80047784;
 
 struct SpriteFrameState;
 
 /* Initializes state and configures the target using an angle-indexed table entry. */
-void start_baloon_facing_pose(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *target, ActorRecord *angleSource) {
-    state->action_id = 0x10;
-    state->action_phase = 0;
-    target->frameTable = baloon_hop_start_direction_frames;
-    select_sprite_entry(target, *(VIEW_DIRECTION(angleSource->facing) + baloon_hop_start_direction_frames),
+void start_baloon_facing_pose(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+    body->action_id = ACTOR_STATE_HOP_TO_TILE;
+    body->action_phase = 0;
+    sprite->frameTable = baloon_hop_start_direction_frames;
+    select_sprite_entry(sprite, baloon_hop_start_direction_frames[VIEW_DIRECTION(actor->facing)],
         0);
-    state->tail.scratch.baloon.timer = 0;
+    body->tail.scratch.baloon.timer = 0;
 }

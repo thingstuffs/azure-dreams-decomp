@@ -3,11 +3,10 @@
 #include "town/devkit/old_minigame_imports.h"
 
 /* Increment the record counter and pass it to the resource handler. */
-void increment_counter_and_load_resource(GymTimerBody *record) {
+void increment_counter_and_load_resource(GymTimerBody *body) {
     u16 counter;
 
-    counter = record->counter + 1;
-    record->counter = counter;
+    counter = ++body->counter;
     func_8003B0B8(gym_timer_format, (s16)counter);
 }
 

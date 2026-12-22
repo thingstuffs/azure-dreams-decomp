@@ -6,14 +6,14 @@
 #include "dungeon/player/position.h"
 
 /* Sample the tile and use its height for the entry lookup before restoring the actor height. */
-s16 check_tile_entry_at_adjusted_height(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *state_data) {
-    ActorRecord *state = state_data;
+s16 check_tile_entry_at_adjusted_height(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 result;
     u16 saved_value;
 
-    saved_value = ((u16)state->ground_height);
-    state->ground_height = sample_terrain_surface_height((tile->tile_x << 6) | 0x20, (tile->tile_y << 6) | 0x20, saved_value - 0x20);
-    result = find_flagged_tile_entry(actor, motion, tile, state);
-    state->ground_height = saved_value;
+    saved_value = (u16)actor->ground_height;
+    actor->ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
+        saved_value - 0x20);
+    result = find_flagged_tile_entry(player, motion, sprite, actor);
+    actor->ground_height = saved_value;
     return result;
 }

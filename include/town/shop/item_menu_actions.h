@@ -16,7 +16,7 @@ typedef struct ItemMenuInput {
     s32 init_result;
 } ItemMenuInput;
 
-void release_item_menu_object(ItemMenuState *state);
+void release_item_menu_object(ItemMenuState *menu_state);
 /* Code-address alias installed by set_item_menu_secondary_handler. */
 
 

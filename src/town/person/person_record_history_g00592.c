@@ -53,6 +53,6 @@ void load_position_history_entry(Fixed1616 *destination, s32 entry_index) {
 }
 
 /* Copy the indexed table entry's 16-bit value into the record. */
-void copy_history_entry_heading(TownObjectRecord *record, s32 entry_index) {
-    record->heading = town_position_history[entry_index].heading;
+void copy_history_entry_heading(TownObjectRecord *object, s32 entry_index) {
+    object->heading = town_position_history[entry_index].heading;
 }

@@ -9,7 +9,6 @@ s32 update_flagged_selection_index(s32 initial_index, s32 input1, s32 input2, s3
     s32 index;
     u8 *byte_ptr;
     DevkitPageState *record;
-    s32 result;
 
     index = initial_index;
     if (func_80700304(initial_index, input1, input2, input3) > 0) {
@@ -25,9 +24,8 @@ s32 update_flagged_selection_index(s32 initial_index, s32 input1, s32 input2, s3
     }
     devkit_kind_callback_owner[0]->request(2);
     record = devkit_state_block_pointer;
-    record->status = (u8) record->status;
-    result = func_80700DC0(devkit_saved_selection_flag_id);
-    if (result == 0) {
+    record->status = record->status;
+    if (func_80700DC0(devkit_saved_selection_flag_id) == 0) {
         if (devkit_kind_callback_owner[0]->request(2) != 0) {
             index += 1;
         }

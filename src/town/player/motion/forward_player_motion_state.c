@@ -7,6 +7,6 @@
 
 
 /* Forward the state, value, and mode to initialize_record_with_handler_table. */
-void forward_player_motion_state(TownPlayerRecord *state, ObjectPosition *position, SpriteFrameState *sprite) {
-    initialize_record_with_handler_table(state, position, sprite);
+void forward_player_motion_state(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+    initialize_record_with_handler_table(player, position, sprite);
 }

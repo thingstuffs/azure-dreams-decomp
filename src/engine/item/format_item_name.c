@@ -64,7 +64,7 @@ s32 format_item_name(SpritePartTexture *glyphs, DungeonItemEntry *item)
             s8 modifier = item->amount;
             if (modifier != 0) {
                 text[0xA] = (modifier > 0) ? (0x6B) : (0x6C);
-                func_8004E5A0((item->amount >= 0) ? (item->amount) : (-item->amount), 2, &text[0xB]);
+                func_8004E5A0((item->amount >= 0) ? item->amount : (-item->amount), 2, &text[0xB]);
                 remap_flagged_string_bytes(&text[0xB]);
             }
         }

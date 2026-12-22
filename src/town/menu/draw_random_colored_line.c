@@ -14,72 +14,41 @@
 /* Queues a randomly colored line between two projected points with draw mode commands. */
 void draw_random_colored_line(s32 end_point, void *start_point)
 {
-    s32 end_pos = end_point;
-    s32 start_pos = (s32)start_point;
     MenuLineScratch *scratch = (MenuLineScratch *)0x1F800000;
-    GpuContext *draw_ctx;
     MenuLineG2 *line;
     u32 *draw_mode;
-    s32 color_factor;
-    s32 color_factor_2;
-    s32 depth_or_tpage;
-    s32 depth_or_tpage_2;
-    u32 low_mask = 0x00FFFFFF;
-    s32 texture_depth;
-    s32 texture_y;
 
-    draw_ctx = g_game_work.draw_buffer;
-    scratch->ordering_table = &draw_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
-    line = draw_ctx->packetCursor;
-    draw_ctx->packetCursor = line + 1;
-
-    color_factor = rand();
-    line->vertices[0].color.word = (color_factor * rand()) & low_mask;
-    color_factor_2 = rand();
-    line->vertices[1].color.word = (color_factor_2 * rand()) & low_mask;
-
+    scratch->ordering_table = &g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
+    line = g_game_work.draw_buffer->packetCursor;
+    g_game_work.draw_buffer->packetCursor = line + 1;
+    line->vertices[0].color.word = (rand() * rand()) & 0xFFFFFF;
+    line->vertices[1].color.word = (rand() * rand()) & 0xFFFFFF;
     SetLineG2(line);
     SetSemiTrans(line, 1);
-
-    copy_moving_position_to_menu_point(&scratch->vertices[0], (ObjectPosition *)start_pos);
-    copy_moving_position_to_menu_point(&scratch->vertices[1], (ObjectPosition *)end_pos);
+    copy_moving_position_to_menu_point(&scratch->vertices[0], (ObjectPosition *)start_point);
+    copy_moving_position_to_menu_point(&scratch->vertices[1], (ObjectPosition *)end_point);
     scratch->depth = RotTransPers(
         &scratch->vertices[0], &scratch->screen.words[0], &scratch->interp, &scratch->flag);
     RotTransPers(
         &scratch->vertices[1], &scratch->screen.words[1], &scratch->interp, &scratch->flag);
-
-    depth_or_tpage_2 = scratch->depth;
-    depth_or_tpage_2 -= 0x30;
-    scratch->depth = depth_or_tpage_2;
+    scratch->depth -= 0x30;
     line->vertices[0].x = scratch->screen.halves[0][0];
     line->vertices[0].y = scratch->screen.halves[0][1];
     line->vertices[1].x = scratch->screen.halves[1][0];
     line->vertices[1].y = scratch->screen.halves[1][1];
-
     if (scratch->depth >= 0x1E0) {
         scratch->depth = 0x1DF;
     }
     if (scratch->depth < 0) {
         scratch->depth = 0;
     }
-
-    draw_ctx = g_game_work.draw_buffer;
-    draw_mode = draw_ctx->packetCursor;
-    draw_ctx->packetCursor = (u8 *)draw_mode + 0xC;
-    depth_or_tpage = GetTPage(0, 0, 0x140, 0);
-    SetDrawMode(draw_mode, 1, 0, (u16)depth_or_tpage, 0);
-
-    texture_depth = 0;
-    texture_y = 0;
+    draw_mode = g_game_work.draw_buffer->packetCursor;
+    g_game_work.draw_buffer->packetCursor = (u8 *)draw_mode + 0xC;
+    SetDrawMode(draw_mode, 1, 0, GetTPage(0, 0, 0x140, 0), 0);
     addPrim(&scratch->ordering_table[scratch->depth], draw_mode);
-
     addPrim(&scratch->ordering_table[scratch->depth], line);
-
-    draw_ctx = g_game_work.draw_buffer;
-    draw_mode = draw_ctx->packetCursor;
-    draw_ctx->packetCursor = (u8 *)draw_mode + 0xC;
-    depth_or_tpage = GetTPage(texture_depth, 1, 0x140, texture_y);
-    SetDrawMode(draw_mode, 1, 0, (u16)depth_or_tpage, 0);
-
+    draw_mode = g_game_work.draw_buffer->packetCursor;
+    g_game_work.draw_buffer->packetCursor = (u8 *)draw_mode + 0xC;
+    SetDrawMode(draw_mode, 1, 0, GetTPage(0, 1, 0x140, 0), 0);
     addPrim(&scratch->ordering_table[scratch->depth], draw_mode);
 }

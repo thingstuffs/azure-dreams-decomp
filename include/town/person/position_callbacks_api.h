@@ -15,8 +15,8 @@ typedef struct GraySpriteUserBody {
     /* 0x00 */ u8 pad_00[0x9C];
     /* 0x9C */ struct ObjectNodeHeader *owner;
 } GraySpriteUserBody;
-void place_at_owner_sprite_offset(GraySpriteUserBody *object, struct ObjectPosition *out_pos, SpriteFrameState *state);
+void place_at_owner_sprite_offset(GraySpriteUserBody *sprite_user, struct ObjectPosition *out_pos, SpriteFrameState *sprite);
 struct TownObjectRecord;
-void move_toward_offset_town_position(struct TownObjectRecord *actor, struct ObjectPosition *position, struct SpriteFrameState *completion_arg);
+void move_toward_offset_town_position(struct TownObjectRecord *actor, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #endif

@@ -16,7 +16,6 @@ void offset_sprite_part_chains(void *data, s32 flagged_x_offset, s32 y_offset, s
     S_80047054_0 *header = data;
     s32 skip_bytes;
     u32 entry_addr;
-    u8 *entry;
     SpritePartListEntry *item;
     SpritePartCommand *part;
     s32 part_entry_type;
@@ -29,8 +28,7 @@ void offset_sprite_part_chains(void *data, s32 flagged_x_offset, s32 y_offset, s
     skip_bytes = header->unk_08;
     if (entry_addr < skip_bytes) {
         part_entry_type = 2;
-        entry = (u8 *)entry_addr;
-        item = (SpritePartListEntry *)entry;
+        item = (SpritePartListEntry *)((u8 *)entry_addr);
         do {
             if (item->kind == part_entry_type) {
                 part = item->parts;
@@ -45,7 +43,7 @@ void offset_sprite_part_chains(void *data, s32 flagged_x_offset, s32 y_offset, s
                         }
                         part->tpage = x_or_end_flag;
                         if (!(part->flags & 0x20)) {
-                            part->clut = part->clut + y_offset;
+                            part->clut += y_offset;
                         }
                         x_or_end_flag = part->flags & 0x80;
                         part++;

@@ -10,20 +10,15 @@ extern s32 D_8001E958;
 extern u8 D_80021CC0[];
 
 /* Selects a response buffer by request type, refreshing state for the initial request. */
-u8 *select_response_buffer(struct TownObjectSet *entry, s32 entry_index, s32 request) {
-    u8 *state_page;
-    TownEventState **slots;
-    const s32 state_index = -(0x16B0 / (s32)sizeof(*slots));
+u8 *select_response_buffer(struct TownObjectSet *set, s32 entry_index, s32 request) {
     u8 *response;
 
     if (request == 0) {
-        state_page = (u8 *)0x80020000;
-        slots = (TownEventState **)state_page;
         set_ending_event_state();
-        if (check_event_value_in_list(slots[state_index]->selected_entry) == 0) {
-            slots[state_index]->selected_entry = find_first_enabled_entry_id();
+        if (check_event_value_in_list(town_event_state->selected_entry) == 0) {
+            town_event_state->selected_entry = find_first_enabled_entry_id();
         }
-        if (slots[state_index]->selected_entry != 0) {
+        if (town_event_state->selected_entry != 0) {
             D_8001E958 = 1;
             return D_80021CC0;
         }
@@ -37,7 +32,7 @@ u8 *select_response_buffer(struct TownObjectSet *entry, s32 entry_index, s32 req
         return scene_mode_response_data;
     }
     if (request != 1) {
-        response = resolve_event_response_key(entry, entry_index, request);
+        response = resolve_event_response_key(set, entry_index, request);
     } else {
         response = home_default_event_response;
     }

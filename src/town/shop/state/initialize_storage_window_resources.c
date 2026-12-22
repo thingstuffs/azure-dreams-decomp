@@ -7,7 +7,7 @@
 #include "town/shop/storage_menu.h"
 
 /* Initializes state data, applies defaults, and reports initialization success. */
-s32 initialize_storage_window_resources(StorageMenuObject *menu, s32 input)
+s32 initialize_storage_window_resources(StorageMenuObject *menu, s32 entry_count)
 {
     DisplayPositionWords *defaults;
     u16 **state_data;
@@ -17,7 +17,7 @@ s32 initialize_storage_window_resources(StorageMenuObject *menu, s32 input)
 
     success = 0;
     state_data = menu->allocations;
-    setup_result = rebuild_pointer_pool(state_data, input, 0xC);
+    setup_result = rebuild_pointer_pool(state_data, entry_count, 0xC);
     menu->parts = setup_result;
     if (setup_result != 0) {
         defaults = &display_vector_defaults;

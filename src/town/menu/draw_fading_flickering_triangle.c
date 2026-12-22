@@ -51,7 +51,7 @@ void draw_fading_flickering_triangle(FadingTriangleEffectBody *effect)
     phase_x = base_phase_x + effect->phase_x_offset;
     phase_y = base_phase_y + effect->phase_y_offset;
 
-    if ((ticks_left << 16) <= 0) {
+    if ((s16)ticks_left <= 0) {
         NODE_MARK_REMOVE(effect);
     } else {
         render_state = g_game_work.draw_buffer;
@@ -86,9 +86,7 @@ void draw_fading_flickering_triangle(FadingTriangleEffectBody *effect)
         triangle->blue0 = intensity;
         triangle->green0 = intensity;
         triangle->red0 = intensity;
-        triangle->blue2 = 0;
-        triangle->green2 = 0;
-        triangle->red2 = 0;
+        triangle->red2 = triangle->green2 = triangle->blue2 = 0;
         SetPolyG3(triangle);
         SetSemiTrans(triangle, 1);
 

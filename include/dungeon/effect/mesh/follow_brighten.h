@@ -37,10 +37,10 @@ struct S_818B1334_1;
 struct S_818B1334_3;
 struct S_818B1484_1;
 struct S_818B1484_3;
-typedef struct ovl_18d0850_818B1664_WorkFrame {
+typedef struct FollowTargetWork {
     ObjectPosition target;
     SVECTOR distance;
-} ovl_18d0850_818B1664_WorkFrame;
+} FollowTargetWork;
 /* Body of the spell update_radial_effect_toward_target runs (the module entry): the spell effect header, then the
  * routine's own state. dispatch_effect_state_handler, installed on the same node, and the three ring drawers it calls
  * read it too. */
@@ -68,16 +68,16 @@ extern unsigned char resident_globals_page[];
 #include "sdk/libgte.h"
 #include "shared/scratchpad.h"
 extern u8 shaded_line_color_scale_table[];
-void apply_random_actor_value_gain(ActorRecord *entity, s32 value_id, ActorRecord *record);
-void write_fixed_palette_pixels(s16 *unused0, s16 *unused1, SpriteFrameState *unused2);
-void advance_owner_effect_counter(OwnerCounterSpriteBody *effect, ObjectPosition *unused, SpriteFrameState *state);
-ObjectNodeHeader *create_owner_counter_sprite_effect(RadialTargetSpellBody *owner, ObjectPosition *source);
-void advance_height_offset_and_placement(RadialHeightSpriteBody *state, ObjectPosition *position, SpriteFrameState *object);
+void apply_random_actor_value_gain(ActorRecord *entity, s32 value_id, ActorRecord *source);
+void write_fixed_palette_pixels(s16 *unused0, s16 *unused1, SpriteFrameState *unused_sprite);
+void advance_owner_effect_counter(OwnerCounterSpriteBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
+ObjectNodeHeader *create_owner_counter_sprite_effect(RadialTargetSpellBody *owner, ObjectPosition *origin);
+void advance_height_offset_and_placement(RadialHeightSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 ObjectNodeHeader *create_radial_height_offset_effect(RadialTargetSpellBody *owner, ObjectPosition *origin, s16 motion, s16 frame);
-s32 queue_shaded_line_segments(RadialTargetSpellBody *unused_0, ObjectPosition *origin, SpriteFrameState *unused_2, s32 point_scale, s32 plane_z, s32 *points_addr, u8 intensity, s32 color_phase);
-s32 queue_height_offset_rings(RadialTargetSpellBody *source, ObjectPosition *height_ref, SpriteFrameState *context);
-s32 queue_phase_shifted_rings(RadialTargetSpellBody *source, ObjectPosition *target, SpriteFrameState *context);
-s32 draw_remaining_shaded_rings(RadialTargetSpellBody *effect, ObjectPosition *target, SpriteFrameState *context);
-s32 dispatch_effect_state_handler(RadialTargetSpellBody *state_ptr, ObjectPosition *second_ptr, SpriteFrameState *third_ptr);
-void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, ObjectPosition *motion_arg, SpriteFrameState *draw_info);
+s32 queue_shaded_line_segments(RadialTargetSpellBody *unused_0, ObjectPosition *origin, SpriteFrameState *unused_sprite, s32 point_scale, s32 plane_z, s32 *points_addr, u8 intensity, s32 color_phase);
+s32 queue_height_offset_rings(RadialTargetSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+s32 queue_phase_shifted_rings(RadialTargetSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+s32 draw_remaining_shaded_rings(RadialTargetSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+s32 dispatch_effect_state_handler(RadialTargetSpellBody *state_ptr, ObjectPosition *position, SpriteFrameState *sprite);
+void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, ObjectPosition *motion, SpriteFrameState *draw_info);
 #endif

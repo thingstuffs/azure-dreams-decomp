@@ -10,14 +10,6 @@
 #include "shared/item_ids.h"
 #include "slus.h"
 
-/* The elevator category uses the short item text records. */
-typedef struct CachedElevatorDescription {
-    u16 flags;
-    s16 display_index;
-    const char *name;
-    char *script;
-} CachedElevatorDescription;
-
 /* Show the notice for an item action with no matching target. */
 void show_cached_action_unavailable(void)
 {
@@ -73,12 +65,9 @@ ObjectNodeHeader *create_item_action_dialog(ObjectNodeHeader *owner, s32 unused_
         initialize_item_action(menu, owner);
         if (menu->selected_item != 0 && menu->selected_slot == 1 &&
             menu->selected_item->kind == ITEM_KIND_ELEVATOR) {
-            const CachedElevatorDescription *records;
-
             set_message_mode(0);
             call_message_mode_handler();
-            records = itemCategoryTable[ITEM_KIND_ELEVATOR].records;
-            dispatch_control_string_with_suffix(records[menu->selected_item->subtype].script);
+            dispatch_control_string_with_suffix(itemCategoryTable[ITEM_KIND_ELEVATOR].records.brief[menu->selected_item->subtype].text_08);
             callback = poll_item_action_confirmation;
         } else {
             set_message_mode(1);
@@ -116,13 +105,10 @@ ObjectNodeHeader *create_cached_elevator_notice(void)
     ObjectNodeHeader *node = allocate_flagged_object_node(0);
 
     if (node != 0) {
-        const CachedElevatorDescription *records;
-
         clear_win_sw0_resident_bit();
         set_message_mode(0);
         call_message_mode_handler();
-        records = itemCategoryTable[ITEM_KIND_ELEVATOR].records;
-        dispatch_control_string_with_suffix(records[item->subtype].script);
+        dispatch_control_string_with_suffix(itemCategoryTable[ITEM_KIND_ELEVATOR].records.brief[item->subtype].text_08);
         node->update_callback = poll_item_action_notice;
     }
     return node;

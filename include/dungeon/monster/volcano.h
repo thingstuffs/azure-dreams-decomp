@@ -1,6 +1,8 @@
 #ifndef MODULE_DUNGEON_OVL_E0365C_H
 #define MODULE_DUNGEON_OVL_E0365C_H
 
+#include "dungeon/level/terrain_surface_height_api.h"
+#include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/player/object/pending_activity.h"
 #include "dungeon/monster/action_effects.h"
 struct ActorRecord;
@@ -216,12 +218,12 @@ extern u8 volcano_action_suffix_text[];
 #include "engine/cd.h"
 extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 extern void func_80042640(void *, s32);
-extern s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
+extern s32 get_entity_effect_value(ActorRecord *actor, s32 effect_id);
 extern s32 func_80042900(ActorRecord *entry, s32 effect_id);
 
 void select_sprite_entry(void *object_data, s16 table_index, s16 entry_index);
 
-void *get_unused_text_buffer(void);
+#include "dungeon/item/message/buffer.h"
 extern void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 s16 check_diagonal_side_height(s32 direction, s16 tile_x, s16 tile_y, s16 height);
@@ -229,10 +231,9 @@ extern s32 check_movement_clearance_and_height(s16,void *,void *,s32);
 extern ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 extern s16 get_tile_chebyshev_distance(void *, void *);
-/* The signed height difference comes back in a 32-bit value. The two signed comparisons narrow it explicitly,
- * and the other caller does 16-bit wrapping arithmetic. One declaration serves the whole bank. */
-extern s32 get_actor_height_difference(void *,void *);
-extern s32 update_actor_proximity_flag(struct SpriteFrameState *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
+/* One declaration serves the whole bank. */
+extern s16 get_actor_height_difference(struct ActorRecord *left_actor, struct ActorRecord *right_actor);
+extern s32 update_actor_proximity_flag(struct SpriteFrameState *sprite, ActorRecord *actor, s32 lower_limit, s32 upper_limit, s8 *result);
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
 extern s16 try_claim_dungeon_action_slot();
 struct S_80047738;
@@ -242,51 +243,55 @@ extern s32 generate_random_value(void);
 struct ObjectNodeHeader;
 extern void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *node, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 init_flags);
 #include "dungeon/actor/lifecycle.h"
-extern void begin_pushed_actor_move(ActorRecord *state_in, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor_in);
+extern void begin_pushed_actor_move(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor_in);
 extern s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
 #include "dungeon/actor/motion.h"
 
 extern s32 interpolate_actor_to_terrain_tile(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
-void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
-extern s16 sample_terrain_surface_height(s32,s32,s16);
 extern void *create_actor_with_tile_flags(s32, s16, s16, s16); /* Unprototyped: this call retains its local argument widths */
 
 void *spawn_mode_dependent_112_object(s16 flags,s16 attr_x,s16 attr_y,s16 attr_height);
 void update_volcano_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *monster);
-void update_volcano_turn_action(ActorRecord *actor_in, ObjectPosition *context_in, SpriteFrameState *sprite_in, ActorRecord *status_in);
-void update_actor_targeting_and_movement(ActorRecord *object, ObjectPosition *entry_context, SpriteFrameState *tile, ActorRecord *actor);
-void advance_actor_path_step(ActorRecord *action, ObjectPosition *action_id, SpriteFrameState *entity, ActorRecord *move_state);
-void set_actor_directional_animation(ActorRecord *object, ObjectPosition *unused, SpriteFrameState *display, ActorRecord *orientation);
-s32 begin_actor_directional_attack(ActorRecord *action_state, ObjectPosition *action_ctx, SpriteFrameState *sprite, ActorRecord *actor);
-void begin_actor_attack_after_status_check(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor);
-s32 try_begin_action_on_tile_ahead(ActorRecord *action_state, ObjectPosition *source_pos, SpriteFrameState *sprite, ActorRecord *actor);
-void start_actor_directional_animation(ActorRecord *actor_state, ObjectPosition *action_param, SpriteFrameState *sprite, ActorRecord *actor);
-void move_volcano_to_tile_and_check_trap(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_actor_hop_to_tile(ActorRecord *anim, ObjectPosition *motion, struct SpriteFrameState *actor, ActorRecord *actor_state);
+void update_volcano_turn_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_in, ActorRecord *actor);
+void update_actor_targeting_and_movement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *tile, ActorRecord *actor);
+void advance_actor_path_step(ActorRecord *body, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor);
+void set_actor_directional_animation(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *display, ActorRecord *actor);
+s32 begin_actor_directional_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_actor_attack_after_status_check(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+s32 try_begin_action_on_tile_ahead(ActorRecord *body, ObjectPosition *source_pos, SpriteFrameState *sprite, ActorRecord *actor);
+void start_actor_directional_animation(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void move_volcano_to_tile_and_check_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_actor_hop_to_tile(ActorRecord *body, ObjectPosition *motion, struct SpriteFrameState *actor, ActorRecord *actor_state);
 void update_linked_actor_motion_and_trap(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void resolve_actor_attack_damage(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_actor_spell_action(ActorRecord *state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void dampen_actor_movement_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *tile_state, ActorRecord *entity);
-void remove_defeated_volcano(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
-void shrink_hopping_volcano(ActorRecord *state,ObjectPosition *motion,SpriteFrameState *sprite,ActorRecord *actor);
-void advance_volcano_removal(ActorRecord *state, ObjectPosition *action, SpriteFrameState *source, ActorRecord *target);
-void finish_volcano_hop_and_grow(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void wait_volcano_pending_action(ActorRecord *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
-void wait_for_volcano_mp(ActorRecord *controller, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor);
-void update_actor_landing_and_trap(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_actor_spell_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void dampen_actor_movement_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *tile_state, ActorRecord *entity);
+void remove_defeated_volcano(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
+void shrink_hopping_volcano(ActorRecord *body,ObjectPosition *motion,SpriteFrameState *sprite,ActorRecord *actor);
+void advance_volcano_removal(ActorRecord *body, ObjectPosition *position, SpriteFrameState *source, ActorRecord *actor);
+void finish_volcano_hop_and_grow(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void wait_volcano_pending_action(ActorRecord *body, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
+void wait_for_volcano_mp(ActorRecord *body, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor);
+void update_actor_landing_and_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_thrown_actor_and_trap(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void finish_volcano_terrain_interpolation(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void finish_volcano_spinning_fall(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void finish_volcano_fade_in(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void finish_volcano_floor_trap(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void finish_volcano_flag_propagation(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void advance_actor_state_when_allowed(ActorRecord *state_ctx, ObjectPosition *entity_id, SpriteFrameState *action, ActorRecord *entity);
+void finish_volcano_terrain_interpolation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void finish_volcano_spinning_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void finish_volcano_fade_in(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void finish_volcano_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void finish_volcano_flag_propagation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void advance_actor_state_when_allowed(ActorRecord *body, ObjectPosition *position, SpriteFrameState *action, ActorRecord *entity);
 s16 select_actor_relation_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
 void update_gray_sprite_burst_effect(void *state_data, ObjectPosition *motion, SpriteFrameState *object);
-void create_four_gray_sprite_effects(ActorRecord *owner_arg, ObjectPosition *motion_arg, SpriteFrameState *origin_arg);
-void update_growing_gray_sprite_effect(GrowingGraySpriteBody *state, ObjectPosition *unused_position, SpriteFrameState *record);
-ObjectNodeHeader *create_gray_sprite_ahead(ActorRecord *source, ObjectPosition *initial_position, SpriteFrameState *tile_origin);
-void display_formatted_actor_message(ActorRecord *record);
-void display_entity_action_message(ActorRecord *record);
+void create_four_gray_sprite_effects(ActorRecord *actor, ObjectPosition *source_position, SpriteFrameState *source_sprite);
+void update_growing_gray_sprite_effect(GrowingGraySpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *record);
+ObjectNodeHeader *create_gray_sprite_ahead(ActorRecord *actor, ObjectPosition *initial_position, SpriteFrameState *source_sprite);
+void display_formatted_actor_message(ActorRecord *actor);
+void display_entity_action_message(ActorRecord *actor);
+/* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
+enum VolcanoState {
+    VOLCANO_STATE_CREATE_ROCK = 0x17, /* create a rock on the tile ahead */
+    VOLCANO_STATE_CREATE_ROCK_FAILED = 0x18, /* the same gesture and MP cost, but no rock */
+};
+
 #endif

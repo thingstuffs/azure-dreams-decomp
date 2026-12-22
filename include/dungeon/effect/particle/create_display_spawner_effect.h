@@ -22,7 +22,7 @@ typedef struct TransitionParticlePayload {
     PackedResource resource;
 } TransitionParticlePayload;
 
-void fade_primitive_effect(TransitionParticlePayload *particle, ObjectPosition *unused, SpriteFrameState *primitive);
+void fade_primitive_effect(TransitionParticlePayload *particle, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void update_palette_particle_transition(struct PaletteTransitionSpellBody *, ObjectPosition *, SpriteFrameState *);
 extern const RectTable linked_particle_texture_rects;
 extern PackedVec3 D_8002533C;

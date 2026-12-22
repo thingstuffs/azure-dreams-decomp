@@ -10,7 +10,7 @@
 #include "shared/sprite_part_command.h"
 
 /* Traverse object nodes backward and process unflagged primitives with their computed depth. */
-s32 traverse_nodes_and_render_unflagged(TrackedSpriteEffect *node) {
+s32 traverse_nodes_and_render_unflagged(TrackedSpriteEffect *body) {
     GameWork *state = &g_game_work;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     ObjectNodeHeader *previous;
@@ -20,7 +20,7 @@ s32 traverse_nodes_and_render_unflagged(TrackedSpriteEffect *node) {
     scratch->angles.vz = state->view.view_rotation_offset.view_rotation_offset_z;
 
     for (;;) {
-        ObjectNodeHeader *object = node->owner;
+        ObjectNodeHeader *object = body->owner;
         SpriteFrameState *primitive = object->sprite;
 
         if (!(primitive->flags & SPRITE_OFFSCREEN)) {
@@ -33,11 +33,11 @@ s32 traverse_nodes_and_render_unflagged(TrackedSpriteEffect *node) {
                 break;
             }
         }
-        previous = NODE_HEADER(node)->chain_next;
+        previous = NODE_HEADER(body)->chain_next;
         if (previous == 0) {
             break;
         }
-        node = NODE_BODY(previous);
+        body = NODE_BODY(previous);
     }
     return 0;
 }
@@ -61,9 +61,7 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
     s32 uv_word;
     s16 coord_x;
     s16 coord_y;
-    u16 screen_x;
     u16 sprite_z;
-    u16 sprite_flags;
     u16 world_x;
     u16 world_y;
 
@@ -79,8 +77,7 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
     scratch_view->vertices[0].vz = 0;
 
     part = sprite->source;
-    sprite_flags = sprite->flags;
-    scratch_view->sprite_flags = sprite_flags;
+    scratch_view->sprite_flags = sprite->flags;
     world_x = ((u16) position->x.w.i);
     scratch_view->position.vx = world_x;
     world_y = ((u16) position->y.w.i);
@@ -100,9 +97,7 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
     if (ot_index < 0x1E0U) {
         PushMatrix();
 
-        screen_x = scratch_view->screen_origin.x;
-        sprite_z = scratch_view->position.vz;
-        scratch_view->screen_origin.x = screen_x - 0xA0;
+        sprite_z = scratch_view->position.vz; scratch_view->screen_origin.x -= 0xA0;
         scratch_view->screen_origin.y -= 0x78;
         scale = ((position->z.w.i - (s16)sprite_z) << 5) + 0x1000;
         scratch_view->input.vz = scale;
@@ -148,34 +143,26 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
 
                 if ((part->flags ^ scratch_view->sprite_flags) & 1) {
                     coord_x = -part->offset_x;
-                    scratch_view->vertices[2].vx = coord_x;
-                    scratch_view->vertices[0].vx = coord_x;
+                    scratch_view->vertices[0].vx = scratch_view->vertices[2].vx = coord_x;
                     coord_x -= scratch_view->uv_u_extent;
-                    scratch_view->vertices[3].vx = coord_x;
-                    scratch_view->vertices[1].vx = coord_x;
+                    scratch_view->vertices[1].vx = scratch_view->vertices[3].vx = coord_x;
                 } else {
                     coord_x = part->offset_x;
-                    scratch_view->vertices[2].vx = coord_x;
-                    scratch_view->vertices[0].vx = coord_x;
+                    scratch_view->vertices[0].vx = scratch_view->vertices[2].vx = coord_x;
                     coord_x += scratch_view->uv_u_extent;
-                    scratch_view->vertices[3].vx = coord_x;
-                    scratch_view->vertices[1].vx = coord_x;
+                    scratch_view->vertices[1].vx = scratch_view->vertices[3].vx = coord_x;
                 }
 
                 if ((part->flags ^ scratch_view->sprite_flags) & 2) {
                     coord_y = -part->offset_y;
-                    scratch_view->vertices[1].vy = coord_y;
-                    scratch_view->vertices[0].vy = coord_y;
+                    scratch_view->vertices[0].vy = scratch_view->vertices[1].vy = coord_y;
                     coord_y -= scratch_view->uv_v_extent;
-                    scratch_view->vertices[3].vy = coord_y;
-                    scratch_view->vertices[2].vy = coord_y;
+                    scratch_view->vertices[2].vy = scratch_view->vertices[3].vy = coord_y;
                 } else {
                     coord_y = part->offset_y;
-                    scratch_view->vertices[1].vy = coord_y;
-                    scratch_view->vertices[0].vy = coord_y;
+                    scratch_view->vertices[0].vy = scratch_view->vertices[1].vy = coord_y;
                     coord_y += scratch_view->uv_v_extent;
-                    scratch_view->vertices[3].vy = coord_y;
-                    scratch_view->vertices[2].vy = coord_y;
+                    scratch_view->vertices[2].vy = scratch_view->vertices[3].vy = coord_y;
                 }
 
                 scratch_view->vertices[0].vx += 6;
@@ -213,7 +200,7 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
                 uv_word = scratch_view->uv_v_start + scratch_view->uv_u_start;
 
                 {
-                    register u32 texture_page;
+                    u32 texture_page;
 
                     if (part->tpage & 0x80) {
 

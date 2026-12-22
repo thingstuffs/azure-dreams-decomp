@@ -8,12 +8,10 @@
 void release_paired_entry_objects(StorageMenuObject *owner) {
     s32 entry_index;
 
-    entry_index = 0;
-    do {
+    for (entry_index = 0; entry_index < 5; entry_index++) {
         flag_optional_object_for_removal(owner->parts[entry_index + 6]->handler);
         flag_optional_object_for_removal(owner->parts[entry_index + 18]->handler);
-        entry_index++;
-    } while (entry_index < 5);
+    }
 }
 
 /* Updates two object components and sets the object and global high flags. */

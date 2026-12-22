@@ -7,7 +7,6 @@
 void interpolate_view_components(MapSecondaryCallbackState *transition)
 {
     GameWork *state_base;
-    s32 ticks_left;
     u16 target_component;
 
     state_base = &g_game_work;
@@ -24,9 +23,8 @@ void interpolate_view_components(MapSecondaryCallbackState *transition)
         ((transition->current_z - state_base->view.view_offset.parts.view_offset_z) /
          transition->transition_ticks);
 
-    ticks_left = transition->transition_ticks - 1;
-    transition->transition_ticks = ticks_left;
-    if (ticks_left <= 0) {
+    transition->transition_ticks--;
+    if (transition->transition_ticks <= 0) {
         target_component = transition->current_x;
         transition->saved_x = target_component;
         state_base->view.view_offset.parts.view_offset_x = target_component;

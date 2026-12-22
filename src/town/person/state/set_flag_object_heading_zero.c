@@ -3,7 +3,7 @@
 
 
 /* Clear the value at 0x72 and increment the counter at 0x68. */
-void set_flag_object_heading_zero(TownObjectRecord *state) {
-    state->heading = 0;
-    state->phase = (u16) (state->phase + 1);
+void set_flag_object_heading_zero(TownObjectRecord *object) {
+    object->heading = 0;
+    object->phase++;
 }

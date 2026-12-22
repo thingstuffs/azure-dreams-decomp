@@ -10,23 +10,19 @@
 #include "town/scene/position_entry.h"
 
 /* Processes the selected record's pair and optional context action, then returns the record's value. */
-void *process_flag_test_record(ScenePositionEntry *records, s16 *condition_ids, TownObjectSet *context, s32 record_selector)
+void *process_flag_test_record(ScenePositionEntry *records, s16 *condition_ids, TownObjectSet *set, s32 record_selector)
 {
     s32 record_index;
     FlagTestTargetPair16 *pairs;
     s16 selector;
-    s16 source;
-    s16 target;
 
     record_index = find_entry_index_or_assert(records, record_selector);
     /* This image stores source and target pairs at +14, four bytes per selector. */
-    pairs = (FlagTestTargetPair16 *)context->flag_dependencies;
+    pairs = (FlagTestTargetPair16 *)set->flag_dependencies;
     selector = records[record_index].selector;
-    source = pairs[selector].source_flag;
-    target = pairs[selector].target_flag;
-    copy_flag_state_to_target(source, target);
+    copy_flag_state_to_target(pairs[selector].source_flag, pairs[selector].target_flag);
     if (condition_ids != 0 && check_all_flags_set(condition_ids) != 0) {
-        set_object_bitmap_bit(context->entry_flag);
+        set_object_bitmap_bit(set->entry_flag);
     }
     return records[record_index].result;
 }

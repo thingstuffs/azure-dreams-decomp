@@ -20,7 +20,7 @@ struct SpriteFrameState;
 #include "dungeon/actor/motion.h"
 
 /* advance_actor_movement_to_tile.c */
-void advance_actor_movement_to_tile(ActorRecord *entity_ptr, struct ObjectPosition *input_arg_1, void *input_arg_2, struct ActorRecord *actor_ptr);
+void advance_actor_movement_to_tile(ActorRecord *entity_ptr, struct ObjectPosition *position, void *input_arg_2, struct ActorRecord *actor_ptr);
 
 /* create_actor_at_tile.c */
 void *create_actor_at_tile(s16 spawn_kind, u16 tile_x, u16 tile_y, s16 height);
@@ -37,15 +37,15 @@ void *create_actor_sprite_at_tile(s16 object_kind, u16 tile_x, u16 tile_y, s16 h
 void *create_actor_with_tile_flags(s16 variant, u16 tile_x, u16 tile_y, s16 spawn_height);
 
 /* create_player_tile_actor_at_coordinates.c */
-void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, u16 height);
+void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, s16 height);
 extern struct SpriteSourceEntry *salam_tile_actor_frames[8];
 extern const u8 salam_actor_name[11] __attribute__((aligned(4)));
 
 /* interpolate_actor_to_terrain_tile.c */
-s32 interpolate_actor_to_terrain_tile(struct ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *target_tile, struct ActorRecord *height_state);
+s32 interpolate_actor_to_terrain_tile(struct ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, struct ActorRecord *actor);
 
 /* move_actor_to_destination_tile.c */
-void move_actor_to_destination_tile(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *destination, void *context);
+void move_actor_to_destination_tile(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, void *context);
 
 /* update_actor_movement_to_tile.c */
 
@@ -67,10 +67,10 @@ typedef struct ActorStatusPanel {
 } ActorStatusPanel;
 
 /* update_attached_effect_position.c */
-void update_attached_effect_position(ActorStatusPanel *object, ObjectPosition *position, SpriteFrameState *anim_state);
+void update_attached_effect_position(ActorStatusPanel *panel, ObjectPosition *position, SpriteFrameState *anim_state);
 
 /* update_position_history_and_shading.c */
-void update_position_history_and_shading(struct ActorTrailWork *obj, ObjectPosition *coords_out, SpriteFrameState *rgb);
+void update_position_history_and_shading(struct ActorTrailWork *obj, ObjectPosition *coords_out, SpriteFrameState *sprite);
 
 void D_800D20D8(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 void D_800D4158(ActorRecord *, ObjectPosition *, SpriteFrameState *);

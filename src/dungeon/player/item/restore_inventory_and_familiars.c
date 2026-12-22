@@ -19,10 +19,10 @@
 #include "engine/script.h"
 #include "slus.h"
 #include "dungeon/globals.h"
+#include "shared/item_ids.h"
 
 
 
-extern s32 familiar_record_slots[];
 
 
 
@@ -32,8 +32,6 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
     s16 place_y;
     u8 rand_x;
     u8 rand_y;
-    u16 spawn_x;
-    u16 spawn_y;
     u16 flag_was_set;
     GameState *page_base;
     GameState *save_page;
@@ -46,22 +44,19 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
     GameState *state;
     u8 item_index;
     s16 entry_idx;
-    u32 entry_idx32;
+    u32 record_index_or_address;
     s32 ff2;
     s32 sign_shift;
     s32 slot_index;
 
     state = GAME_STATE;
     flag_was_set = GAME_STATE->log.head.flags & 2;
-    GAME_STATE->log.head.flags = GAME_STATE->log.head.flags | 2;
-    spawn_x = base_x;
-    spawn_y = base_y;
+    GAME_STATE->log.head.flags |= 2;
     restore_marked_item_flags();
     restore_actor_stats_from_snapshot(actor, &GAME_STATE->carry.player);
     dungeon->luck_phase = GAME_STATE->carry.player_F8;
     dungeon->dungeon_money = GAME_STATE->carry.dungeon_money;
-    i = 0;
-    do {
+    for (i = 0; i < 0x14; i++) {
         state->items[i] = state->carry.items[i];
         if (state->carry.item_list[i] != 0xFF) {
             state->item_list[i] = &GAME_STATE->items[state->carry.item_list[i]];
@@ -71,13 +66,12 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
         familiar_record_storage[i] = state->carry.familiar_records[i];
         entry_idx = state->carry.familiar_slots[i];
         if (entry_idx != 0xFF) {
-            entry_idx32 = entry_idx;
-            familiar_record_slots[i] = (s32)&familiar_record_storage[entry_idx32];
+            record_index_or_address = entry_idx;
+            familiar_record_slots[i] = &familiar_record_storage[record_index_or_address];
         } else {
             familiar_record_slots[i] = 0;
         }
-        i++;
-    } while (i < 0x14);
+    }
 
     save_page = GAME_STATE;
     GAME_STATE->item_list[i] = 0;
@@ -85,9 +79,9 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
     page_base = save_page;
     ff2 = 0xFF;
     do {
-        entry_idx32 = i + (unsigned long)page_base;
+        record_index_or_address = i + (unsigned long)page_base;
         /* BYTES: indexing familiar_items from the page changes the registers and the address sum, and so does a separate address local. */
-        item_index = ((GameState *)entry_idx32)->carry.familiar_items[0];
+        item_index = ((GameState *)record_index_or_address)->carry.familiar_items[0];
         if (item_index != ff2) {
             dungeon->familiar_items[i] = &GAME_STATE->items[item_index];
         } else {
@@ -111,7 +105,7 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
     slot_ptr = GAME_STATE->items;
     slot_i = 0;
     do {
-        if (slot_ptr->kind == 0x13) {
+        if (slot_ptr->kind == ITEM_KIND_FAMILIAR) {
             i = 0;
             if (slot_ptr->flags & 0x20) {
                 scratch = 0;
@@ -121,14 +115,14 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
                     }
                     i += 1;
                 } while (i < 2);
-                if ((scratch << 0x10) != 0) {
+                if ((s16)scratch != 0) {
                     scratch -= 1;
                     kind = find_or_retain_sprite_resource_slot(slot_ptr->subtype, 3);
                     if (kind != 0) {
-                        if ((find_valid_nearby_position(0, (s16)spawn_x, (s16)spawn_y,
-                                           &place_x, &place_y) << 0x10) == 0) {
+                        if (find_valid_nearby_position(0, (s16)base_x, (s16)base_y,
+                                           &place_x, &place_y) == 0) {
                             do {
-                            } while ((select_dungeon_spawn_tile(&rand_x, &rand_y) << 16) < 0);
+                            } while ((s16)select_dungeon_spawn_tile(&rand_x, &rand_y) < 0);
                             place_x = (s16)rand_x;
                             place_y = (s16)rand_y;
                         }
@@ -145,15 +139,13 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
                                           spawned->species,
                                           slot_ptr);
                             dungeon->familiar_items[slot_index] = slot_ptr;
-                            slot_ptr->flags =
-                                (u8)(slot_ptr->flags | 0x20);
+                            slot_ptr->flags |= 0x20;
                             familiar_turn_counters_alias[slot_index] = 0;
                             if (spawned->mp == 0) {
-                                spawned->flags1C =
-                                    (spawned->flags1C | ACTOR_MP_EMPTY);
+                                spawned->flags1C |= ACTOR_MP_EMPTY;
                             }
                             familiar_record_slots[slot_ptr->flags & 0x1F] =
-                                (s32)spawned;
+                                spawned;
                             update_owner_class_bits(spawned);
                             retain_spawn_resource(slot_ptr->subtype, 3);
                             replay_actor_status_slots(spawned);
@@ -170,8 +162,7 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
         slot_ptr += 1;
     } while (slot_i < 0x14);
     if (flag_was_set == 0) {
-        GAME_STATE->log.head.flags = GAME_STATE->log.head.flags & 0xFFFD;
+        GAME_STATE->log.head.flags &= 0xFFFD;
     }
     call_script(restore_actor_script);
-    return;
 }

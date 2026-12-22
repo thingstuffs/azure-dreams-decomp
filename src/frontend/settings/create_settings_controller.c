@@ -62,8 +62,7 @@ void create_settings_controller(void) {
             object->position->x.w.i = -0x40;
             object->position->y.w.i = sprite_y;
             object->position->velocity_x.v = 0x150000;
-            sprite->scale_y = unit_scale;
-            sprite->scale_x = unit_scale;
+            sprite->scale_x = sprite->scale_y = unit_scale;
             sprite_source = sources.ids[source_offset / sizeof(*sources.ids)];
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
@@ -93,8 +92,7 @@ void create_settings_controller(void) {
         effect_state->state = 0;
         effect_state->child = parent_state;
     }
-    child_index = 1;
-    do {
+    for (child_index = 1; child_index >= 0; child_index--) {
         object = allocate_flagged_object_node(0x111);
         child = (SettingsControllerChildNode *)object;
         parent_state->slotsB[child_index] = child;
@@ -110,18 +108,16 @@ void create_settings_controller(void) {
                 select_record_entry_and_value(sprite, settings_phase_left_child_frames, 0);
             } else {
                 object->position->x.w.i = 0x155;
-                object->position->velocity_x.v = 0xFFEA0000;
+                object->position->velocity_x.v = -0x160000;
                 select_record_entry_and_value(sprite, settings_phase_right_child_frames, 0);
             }
-            object->position->velocity_y.v = 0xFFF80000;
-            sprite->scale_y = 0x1000;
-            sprite->scale_x = 0x1000;
+            object->position->velocity_y.v = -0x80000;
+            sprite->scale_x = sprite->scale_y = 0x1000;
             sprite->color.word = 0x808080;
             child_state->owner = parent_state;
             child_state->index = child_index;
         }
-        child_index -= 1;
-    } while (child_index >= 0);
+    }
     object = allocate_flagged_object_node(1);
     if (object != NULL) {
         object->update_callback = update_settings_effect;

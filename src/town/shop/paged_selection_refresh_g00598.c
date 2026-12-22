@@ -19,17 +19,17 @@ s32 count_leading_typed_records(DungeonItemEntry *entries) {
 }
 
 /* Refresh the entry count, clamp the selection, and update five-entry page indices. */
-void refresh_paged_selection_state(GridMenuObject *record) {
-    if (record != 0) {
-        if ((record->entry_count = count_leading_typed_records(record->entry_base)) != 0) {
-            record->last_page = (record->entry_count - 1) / 5;
-            if (record->selected_index >= record->entry_count) {
-                record->selected_index = record->entry_count - 1;
+void refresh_paged_selection_state(GridMenuObject *grid) {
+    if (grid != 0) {
+        if ((grid->entry_count = count_leading_typed_records(grid->entry_base)) != 0) {
+            grid->last_page = (grid->entry_count - 1) / 5;
+            if (grid->selected_index >= grid->entry_count) {
+                grid->selected_index = grid->entry_count - 1;
             }
         } else {
-            record->selected_index = 0;
-            record->last_page = 0;
+            grid->selected_index = 0;
+            grid->last_page = 0;
         }
-        record->selected_row = record->selected_index / 5;
+        grid->selected_row = grid->selected_index / 5;
     }
 }

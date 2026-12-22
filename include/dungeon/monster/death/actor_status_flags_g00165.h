@@ -14,7 +14,7 @@
 
 
 
-extern s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
+extern s32 get_entity_effect_value(ActorRecord *actor, s32 effect_id);
 extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 extern s32 generate_random_value(void);

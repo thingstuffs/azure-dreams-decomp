@@ -33,6 +33,6 @@ typedef struct CardDevCommandPanel {
     MenuDisplayBlock primitives[CARD_OPTION_ENTRIES];
 } CardDevCommandPanel;
 
-void card_dev_init_options_menu_entries(CardDevCommandPanel *state, s32 entry_count);
+void card_dev_init_options_menu_entries(CardDevCommandPanel *panel, s32 entry_count);
 
 #endif

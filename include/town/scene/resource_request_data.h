@@ -3,11 +3,13 @@
 
 #include "common.h"
 
+struct SpriteBundle;
+
 /* Request index at 0x800CF874, shared by town and dungeon resource loaders. */
 extern s32 town_resource_request;
 
-/* First word receives the CD resource load result. */
-extern s32 loaded_town_resource_attributes[];
+/* The first entry receives the bundle slot the CD resource load returns. */
+extern struct SpriteBundle **loaded_town_resource_attributes[];
 extern u32 town_scene_resource_descriptor[2];
 
 void town_movie3_call(void);

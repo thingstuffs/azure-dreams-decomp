@@ -3,8 +3,8 @@
 
 /* Functions and data declared for other files. */
 struct TownObjectRecord;
-void advance_person_state_value(struct TownObjectRecord *state);
-void update_person_countdown_state(struct TownObjectRecord *record);
+void advance_person_state_value(struct TownObjectRecord *object);
+void update_person_countdown_state(struct TownObjectRecord *object);
 
 struct ObjectPosition;
 struct SpriteFrameState;

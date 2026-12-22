@@ -23,99 +23,95 @@
 #include "dungeon/actor/motion.h"
 #include "dungeon/actor/state.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates actor behavior, animation, and facing from its status and current tile. */
-void update_hikewne_actor_behavior(ActorRecord *actor_arg, ObjectPosition *context_arg, SpriteFrameState *sprite_arg, ActorRecord *stats_arg) {
-    register ActorRecord *actor_head = actor_arg;
-    register ObjectPosition *context = context_arg;
-    register SpriteFrameState *sprite= sprite_arg;
-    register ActorRecord *stats = stats_arg;
+void update_hikewne_actor_behavior(ActorRecord *actor_head, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 distance;
     s32 flags;
-    s32 action_index;
     s8 tile_index;
     s16 angle;
     u16 action_flags;
-    void *callback;
+    ActorActionHandler callback;
     ActorRecord *owner;
     ActorRecord *actor_tail;
 #define actor_arg actor_head
 #define context_arg context
 
     if (g_dungeon_status.flags & 0x1000) {
-        actor_arg->action_id = 14;
-        advance_actor_along_queued_path(actor_arg, context_arg, sprite, stats);
+        actor_head->action_id = ACTOR_STATE_NO_OP;
+        advance_actor_along_queued_path(actor_head, context, sprite, actor);
         return;
     }
 
-    if (stats->mp == 0) {
-        advance_actor_pending_action(actor_arg, context_arg, sprite, stats);
+    if (actor->mp == 0) {
+        advance_actor_pending_action(actor_head, context, sprite, actor);
         if (sprite->frameTable == hikewne_frame_set_2) {
             return;
         }
-        (sprite->frameTable) = hikewne_frame_set_1;
+        sprite->frameTable = hikewne_frame_set_1;
         select_sprite_entry(
             sprite,
-            hikewne_frame_set_1[VIEW_DIRECTION(stats->facing)],
+            hikewne_frame_set_1[VIEW_DIRECTION(actor->facing)],
             0);
         return;
     }
 
-    if ((stats->flags1C) & ACTOR_ASLEEP) {
+    if (actor->flags1C & ACTOR_ASLEEP) {
         if (sprite->frameTable == hikewne_frame_set_2) {
-            actor_arg->action_id = 13;
-            actor_arg->action_phase = 1;
-            actor_arg->unk_8C.handler = 0;
-            stats->flags1C &= ~0x40000;
+            actor_head->action_id = ACTOR_STATE_ASLEEP;
+            actor_head->action_phase = 1;
+            actor_head->action_callback.handler = 0;
+            actor->flags1C &= ~0x40000;
             return;
         }
-        if (reset_actor_action_state(actor_arg, context_arg, sprite, hikewne_frame_set) != 0) {
+        if (reset_actor_action_state(actor_head, context, sprite, hikewne_frame_set) != 0) {
             return;
         }
     }
 
     if ((g_dungeon_status.flags & 0x2000) == 0) {
-        if ((stats->flags1C) & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(actor_arg, context_arg, sprite, stats);
+        if (actor->flags1C & ACTOR_PUSH_PENDING) {
+            begin_pushed_actor_move(actor_head, context, sprite, actor);
             return;
         }
 
-        if (actor_arg->action_id != 14) {
-            actor_arg->action_id = 14;
+        if (actor_head->action_id != ACTOR_STATE_NO_OP) {
+            actor_head->action_id = ACTOR_STATE_NO_OP;
         }
 
         if ((sprite->frameTable != hikewne_direction_frames) &&
             (sprite->frameTable != hikewne_alt_direction_frames)) {
-            (sprite->frameTable) = hikewne_direction_frames;
+            sprite->frameTable = hikewne_direction_frames;
             select_sprite_entry(
                 sprite,
-                hikewne_direction_frames[VIEW_DIRECTION(stats->facing)],
+                hikewne_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
             sprite->frame_ticks = 1;
-            actor_arg->unk_A0.parts.high = 0;
-            actor_arg->unk_9E = 0;
+            actor_head->action_work.parts.high = 0;
+            actor_head->action_count = 0;
         }
 
-        stats->flags1C |= 0x40000;
-        actor_arg->action_state_flags &= 0xFFF7;
+        actor->flags1C |= ACTOR_HOVERING;
+        actor_head->action_state_flags &= 0xFFF7;
 
-        if (stats->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor_arg, context_arg, sprite, hikewne_frame_set_18) != 0) {
+        if (actor->hp_delta != 0) {
+            if (begin_ready_actor_directional_action(actor_head, context, sprite, hikewne_frame_set_18) != 0) {
                 return;
             }
         }
 
-        if ((stats->flags1C) & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(actor_arg, context_arg, sprite, stats);
-            actor_arg->height_offset.parts.high -= actor_arg->unk_A0.parts.high;
-            actor_arg->unk_A0.parts.high = 0;
-            actor_arg->unk_9E = 0;
-            update_directional_sprite_state_and_signals(actor_arg, context_arg, sprite, stats);
+        if (actor->flags1C & ACTOR_LIFTED) {
+            begin_actor_move_to_target_facing(actor_head, context, sprite, actor);
+            actor_head->height_offset.parts.high -= actor_head->action_work.parts.high;
+            actor_head->action_work.parts.high = 0;
+            actor_head->action_count = 0;
+            update_directional_sprite_state_and_signals(actor_head, context, sprite, actor);
             return;
         }
 
-        if ((s16)can_entity_gain_level(stats) != 0) {
-            process_selected_actor_record(actor_arg, context_arg, sprite, stats);
+        if ((s16)can_entity_gain_level(actor) != 0) {
+            process_selected_actor_record(actor_head, context, sprite, actor);
         }
     }
 
@@ -125,84 +121,78 @@ void update_hikewne_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
     tile_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
     sprite->room_index = tile_index;
 
-    if (stats->pending_turn_updates > 0) {
-        if ((stats->flags1C) & ACTOR_PARALYZED) {
-            update_actor_status_and_mp(stats);
+    if (actor->pending_turn_updates > 0) {
+        if (actor->flags1C & ACTOR_PARALYZED) {
+            update_actor_status_and_mp(actor);
             return;
         }
         if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
-            choose_hikewne_move(actor_arg, context_arg, sprite, stats);
+            choose_hikewne_move(actor_head, context, sprite, actor);
             return;
         }
-        action_flags = stats->action_flags;
+        action_flags = actor->action_flags;
         if ((action_flags & ACTOR_ACTION_PENDING) == 0) {
             if (g_dungeon_status.flags & 0x2000) {
-                void *previous_body;
-                ActorRecord *previous_actor;
-
-                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
-                previous_actor = previous_body;
                 if ((s16)check_entity_relation(
-                        stats, previous_actor) != 0) {
+                        actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                     return;
                 }
             }
-            if ((s16)relink_hikewne_path(actor_arg, context_arg, sprite, 0) == 0) {
+            if ((s16)relink_hikewne_path(actor_head, context, sprite, 0) == 0) {
                 return;
             }
-            action_flags = stats->action_flags | 0x4000;
-            stats->action_flags = action_flags;
+            action_flags = actor->action_flags | ACTOR_ACTION_AUTOMATIC;
+            actor->action_flags = action_flags;
             if ((action_flags & ACTOR_ACTION_PENDING) == 0) {
-                choose_hikewne_move(actor_arg, context_arg, sprite, stats);
+                choose_hikewne_move(actor_head, context, sprite, actor);
                 return;
             }
         }
 
-        action_index = (stats->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
-        switch (action_index) {
-        case 7:
-        case 8:
-        case 9:
-            if ((s16)try_hikewne_attack(actor_arg, context_arg, sprite, stats) != 0) {
+        switch ((actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1) {
+        case TURN_ACTION_ATTACK - 1:
+        case TURN_ACTION_SPECIAL - 1:
+        case TURN_ACTION_SPECIAL_2 - 1:
+            if ((s16)try_hikewne_attack(actor_head, context, sprite, actor) != 0) {
                 return;
             }
-            begin_hikewne_attack(actor_arg, context_arg, sprite, stats);
+            begin_hikewne_attack(actor_head, context, sprite, actor);
             return;
 
-        case 4:
-        case 5:
-        case 6:
+        case TURN_ACTION_COMBINED_1 - 1:
+        case TURN_ACTION_COMBINED_2 - 1:
+        case TURN_ACTION_COMBINED_3 - 1:
             angle = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y,
                 reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
             owner = primary_actor_record;
-            stats->facing = angle;
-            if (owner->action_id == 0x11) {
+            actor->facing = angle;
+            if (owner->action_id == ACTOR_STATE_ATTACK) {
                 callback = update_hikewne_actor_behavior;
-                begin_actor_spell_action(actor_arg, context_arg, sprite, 0, callback);
+                begin_actor_spell_action(actor_head, context, sprite, 0, callback);
                 return;
             }
 
         /* fallthrough */
-        case 11:
-            update_actor_status_and_mp(stats);
+        case TURN_ACTION_WAIT - 1:
+            update_actor_status_and_mp(actor);
             return;
 
-        case 0:
-        case 1:
-        case 2:
+        case TURN_ACTION_ABILITY_1 - 1:
+        case TURN_ACTION_ABILITY_2 - 1:
+        case TURN_ACTION_ABILITY_3 - 1:
             callback = update_hikewne_actor_behavior;
 
-            begin_actor_spell_action(actor_arg, context_arg, sprite, 0, callback);
+            begin_actor_spell_action(actor_head, context, sprite, 0, callback);
             return;
 
         default:
-            choose_hikewne_move(actor_arg, context_arg, sprite, stats);
+            choose_hikewne_move(actor_head, context, sprite, actor);
             return;
         }
     }
 
-    flags = (stats->flags1C);
+    flags = actor->flags1C;
     if (flags & ACTOR_PLAYER_SIDE) {
         return;
     }
@@ -220,7 +210,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
             reference_tile_object.tile_x, reference_tile_object.tile_y) == 0) {
         return;
     }
-    stats->facing = get_rounded_facing_and_rounding_flag(
+    actor->facing = get_rounded_facing_and_rounding_flag(
         sprite->tile_x, sprite->tile_y,
         reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
 #undef actor_arg

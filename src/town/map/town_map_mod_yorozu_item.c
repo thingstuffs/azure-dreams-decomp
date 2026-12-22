@@ -23,7 +23,6 @@ SpBuf;
 void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
 {
     SpBuf position;
-    s16 type_index;
     s16 direction;
     s32 spawn_param;
     s32 x;
@@ -44,8 +43,7 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
     u8 *name_buffer;
     entry_index = 0;
     spawn_param = spawn_value;
-    type_index = object_type - 1;
-    shifted_type_index = type_index << 16;
+    shifted_type_index = (s16)(object_type - 1) << 16;
     x = tile_data[0] + 8;
     y_or_state = tile_data[1] + 8;
     position.w[2] = -0x800000;
@@ -90,28 +88,22 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
 
     /* fallthrough */
     case 6:
-        part_index = 1;
         position.w[0] = x << 22;
         position.w[1] = y_or_state << 22;
         position.w[2] = -0x80000;
-        do {
+        for (part_index = 1; part_index >= 0; part_index--) {
             create_positioned_visual_object(position.w, no_op_effect_callback, 0, yorozu_paired_prop_meshes[entry_index][part_index]);
-            part_index--;
         }
-        while (part_index >= 0);
         return;
 
     case 8:
     {
-        entry_index = 3;
         position.w[0] = x << 22;
         position.w[1] = y_or_state << 22;
         position.w[2] = -0x80000;
-        do {
+        for (entry_index = 3; entry_index >= 0; entry_index--) {
             create_positioned_visual_object(position.w, no_op_effect_callback, 0, yorozu_multi_part_prop_meshes[entry_index]);
-            entry_index--;
         }
-        while (entry_index >= 0);
         position.w[0] = (x << 22) + 0x01000000;
         position.w[1] = (y_or_state << 22) + 0x01600000;
         position.h[5] = 0;

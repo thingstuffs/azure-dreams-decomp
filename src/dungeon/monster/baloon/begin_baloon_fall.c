@@ -9,13 +9,13 @@
 #include "dungeon/player/object.h"
 
 /* Reset motion and transfer the pending amount after the entity checks pass. */
-void begin_baloon_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *unused, ActorRecord *actor) {
-    actor->movement_queue_state = actor->movement_queue_state & 0x7F;
-    if (!(g_dungeon_status.flags & 0x2000) && ((try_claim_dungeon_action_slot(actor) << 0x10) == 0)) {
+void begin_baloon_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *unused_sprite, ActorRecord *actor) {
+    actor->movement_queue_state &= 0x7F;
+    if (!(g_dungeon_status.flags & 0x2000) && (try_claim_dungeon_action_slot(actor) == 0)) {
         apply_camera_offset_and_select_target(NODE_HEADER(actor), motion, 8, 0x300);
-        if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
-            body->unk_8C.handler = 0;
-            body->action_id = 0x18;
+        if (try_claim_dungeon_action_slot(actor) == 0) {
+            body->action_callback.handler = 0;
+            body->action_id = BALOON_STATE_CARRY_UP;
             body->action_phase = 0;
             body->action_timer = 0;
             motion->velocity_z.v = 0;
@@ -23,10 +23,10 @@ void begin_baloon_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
             motion->velocity_x.v = 0;
             body->height_offset.parts.high = body->height_offset.parts.high + actor->ground_height;
             body->tail.scratch.baloon.saved_ground_height = actor->ground_height;
-            actor->ground_height = 0U;
-            body->action_state_flags = (u16) (body->action_state_flags | 8);
+            actor->ground_height = 0;
+            body->action_state_flags |= 8;
             advance_status_timers(actor);
-            actor->pending_turn_updates = actor->pending_turn_updates - 1;
+            actor->pending_turn_updates--;
         }
     }
 }

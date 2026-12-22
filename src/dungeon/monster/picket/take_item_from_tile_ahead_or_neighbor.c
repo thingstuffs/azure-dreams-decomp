@@ -16,72 +16,47 @@
  * Attempts to take an item from the tile ahead or a neighboring actor's inventory, rejecting
  * protected items and slots.
  */
-s32 *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *origin, ActorRecord *actor)
+s32 *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite, ActorRecord *actor)
 {
-    s32 direction_offset;
+    s32 direction = ((u16)actor->facing >> 9) & 7;
     s16 ground_index;
     ActorRecord *target;
-    s32 item_offset;
-    u8 kind;
-    u8 *page;
-    u8 *item_slot;
+    DungeonItemEntry *item;
+    s32 count;
+    s32 i;
 
-    direction_offset = (((u16)actor->facing) >> 8) & 0xE;
-    ground_index = find_floor_item_at_world_position(
-        (s16)(origin->tile_x + dir_step_x[direction_offset >> 1]),
-        (s16)(origin->tile_y + dir_step_y[direction_offset >> 1]),
-        actor->ground_height);
+    ground_index = find_floor_item_at_world_position((s16)(sprite->tile_x + dir_step_x[direction]),
+                                                     (s16)(sprite->tile_y + dir_step_y[direction]),
+                                                     actor->ground_height);
     if (ground_index >= 0) {
         picket_slot_f_item_result[0] = *(s32 *)&dungeon_ground_items[ground_index];
         *(s32 *)&dungeon_ground_items[ground_index] = 0;
         return picket_slot_f_item_result;
     }
-
-    target = probe_directional_neighbor(actor, origin->tile_x, origin->tile_y,
-                           actor->facing);
-    if (target != 0) {
-        s32 item_data_2;
-        s32 *carried;
-
+    target = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->facing);
+    if (target != NULL) {
         if (target == dungeon_actor_ring_anchor) {
-            s32 item_data;
-            s16 occupied_count;
-            register s32 slot_index;
-
             if (has_item_theft_protection(target, target) != 0) {
                 return 0;
             }
-            slot_index = 0;
-            occupied_count = slot_index;
-            item_slot = (u8 *)GAME_STATE;
-scan_loop:
-            if (((s32 *)item_slot)[167] != 0) {
-                occupied_count++;
+            for (i = 0, count = 0; i < 20; i++) {
+                if (GAME_STATE->item_list[i] != NULL) {
+                    count++;
+                }
             }
-            slot_index++;
-            item_slot += sizeof(s32);
-            if (slot_index < 20) {
-                goto scan_loop;
-            }
-            if (occupied_count == 0) {
+            if ((s16)count == 0) {
                 return 0;
             }
-            item_offset =
-                (s32)((((generate_random_value() & 0xFFFF) % occupied_count) << 16) >> 14);
-            page = item_offset + (u8 *)GAME_STATE;
-            kind = ((DungeonItemEntry *)(page + 0x248))->kind;
-            if (kind == 0 || kind == 0x13) {
+            count = (s16)((generate_random_value() & 0xFFFF) % (s16)count);
+            if (GAME_STATE->items[count].kind == 0 || GAME_STATE->items[count].kind == 0x13) {
                 return 0;
             }
-            if (((DungeonItemEntry *)(page + 0x248))->flags & 0x20) {
+            if (GAME_STATE->items[count].flags & 0x20) {
                 return 0;
             }
-
-            item_slot = (u8 *)GAME_STATE->items;
-            item_slot += item_offset;
-            item_data = *(s32 *)item_slot;
-            picket_slot_f_item_result[0] = item_data;
-            clear_item_slot(item_slot);
+            item = &GAME_STATE->items[count];
+            picket_slot_f_item_result[0] = *(s32 *)item;
+            clear_item_slot(item);
             return picket_slot_f_item_result;
         }
         if (target->carried_item.kind == 0) {
@@ -90,11 +65,8 @@ scan_loop:
         if (target->carried_item.flags & 0x20) {
             return 0;
         }
-        carried = (s32 *)&target->carried_item;
-
-        item_data_2 = *carried;
-        picket_slot_f_item_result[0] = item_data_2;
-        *carried = 0;
+        picket_slot_f_item_result[0] = *(s32 *)&target->carried_item;
+        *(s32 *)&target->carried_item = 0;
         return picket_slot_f_item_result;
     }
     return 0;

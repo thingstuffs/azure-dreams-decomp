@@ -10,7 +10,6 @@
 void move_resource_to_front(s32 entry_index) {
     ResourceCacheEntry *entries;
     ResourceCacheEntry *entry;
-    TownResourceContext *state;
     s32 saved_field_0;
     s32 saved_field_1;
     s32 saved_field_2;
@@ -26,8 +25,7 @@ void move_resource_to_front(s32 entry_index) {
     scratch_buffer = alloc_gpu_scratch_ring(0x8000);
     memcpy(scratch_buffer, town_resource_context.cache_buffer + sum_resource_bytes(entry_index), data_size);
     shift_resource_entries_and_data(entry_index, data_size);
-    state = &town_resource_context;
-    memcpy(state->cache_buffer, scratch_buffer, data_size);
+    memcpy((&town_resource_context)->cache_buffer, scratch_buffer, data_size);
     resource_cache_records[0].kind = saved_field_0;
     entries->group = saved_field_1;
     entries->id = saved_field_2;

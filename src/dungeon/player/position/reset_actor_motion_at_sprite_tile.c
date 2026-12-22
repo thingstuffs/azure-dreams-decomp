@@ -5,6 +5,7 @@
 #include "dungeon/player/position.h"
 #include "dungeon/player/object.h"
 #include "engine/graphics.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Set the facing animation, reset actor state, and update the map entry. */
@@ -12,13 +13,12 @@ void reset_actor_motion_at_sprite_tile(ActorRecord *state, ObjectPosition *motio
     sprite->frameTable = player_reset_motion_direction_frames;
     set_sprite_animation_frame(sprite, player_reset_motion_direction_frames[VIEW_DIRECTION(actor->facing)], 0,
         1);
-    state->action_id = 8;
+    state->action_id = ACTOR_STATE_DEFEAT;
     state->action_phase = 0;
-    state->unk_8C.handler = 0;
+    state->action_callback.handler = 0;
     clear_player_linked_action_flags();
     actor->flags1C &= ~0x1638;
-    motion->velocity_y.v = 0;
-    motion->velocity_x.v = 0;
+    motion->velocity_x.v = motion->velocity_y.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
     g_dungeon_status.activity_counts.parts.pending_action_count += 1;
 }

@@ -8,5 +8,6 @@ extern ScenePositionEntry gym_entry_response_entries[];
 extern s32 gym_initial_scene_value;
 extern u8 gym_required_entry_flags[];
 extern s32 *gym_current_scene_value;
+extern u8 gym_fixed_entry_record[];
 
 #endif

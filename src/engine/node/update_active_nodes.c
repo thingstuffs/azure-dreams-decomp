@@ -16,7 +16,7 @@ extern s32 D_800814A0;
 /* Runs node callbacks, removes flagged nodes, and updates movement and drawing state. */
 void update_active_nodes(void)
 {
-    GameWork *state = (&g_game_work);
+    GameWork *state = &g_game_work;
     s32 mode;
     if ((node_update_mode == 0) && (state->map.cells != 0)) {
         build_screen_outline(&state->view, state->view.outline, 0);

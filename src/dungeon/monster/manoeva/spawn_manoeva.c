@@ -13,6 +13,7 @@
 #include "engine/node/allocation.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/actor.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
@@ -26,13 +27,11 @@ ActorRecord *spawn_manoeva(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
     ActorRecord *work;
     ActorRecord *actor;
     s8 saved_tile_x;
-    s16 saved_height;
     s8 saved_tile_y;
     void *body;
 
     work = 0;
     saved_tile_x = tile_x;
-    saved_height = spawn_height;
     saved_tile_y = tile_y;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
@@ -42,7 +41,7 @@ ActorRecord *spawn_manoeva(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
         work->species = MONSTER_MANOEVA;
         register_node(obj, project_sprite_chain);
         position = obj->position;
-        position->z.w.i = saved_height;
+        position->z.w.i = spawn_height;
         sprite = obj->sprite;
         sprite->tile_x = saved_tile_x;
         sprite->tile_y = saved_tile_y;
@@ -56,7 +55,7 @@ ActorRecord *spawn_manoeva(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
             work->flags14 |= ACTOR_CLASS_ENABLED;
             work->flags1C |= ACTOR_PLAYER_SIDE;
         } else {
-            if (((spawn_flags & ~3) << 16) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
+            if ((s16)(spawn_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
                 if (generate_random_value() & 1) {
                     set_or_clear_actor_status_slot(work, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
                     sprite->frameTable = manoeva_sleep_frames;
@@ -71,9 +70,9 @@ ActorRecord *spawn_manoeva(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
             }
         }
         initialize_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
-        actor->action_id = 0xFF;
+        actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->unk_8C.handler = manoeva_action_resume_address;
+        actor->action_callback.handler = manoeva_action_resume_address;
         create_terrain_scaled_actor_effect(obj, &work->facing, &actor->action_id,
                                            &actor->action_state_flags);
         try_move_actor_to_valid_position(actor, position, sprite, work);

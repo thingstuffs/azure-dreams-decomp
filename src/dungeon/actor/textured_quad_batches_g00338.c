@@ -11,15 +11,14 @@
 
 /* Transform and emit linked batches of quad primitives into the rendering buffer. */
 s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPosition *initial_position,
-                                  SpriteFrameState *initial_params)
+                                  SpriteFrameState *sprite)
 {
     QuadBatch *batch = initial_batch;
     ObjectPosition *position = initial_position;
-    SpriteFrameState *params = initial_params;
+    SpriteFrameState *params = sprite;
     GameWork *global_addr = &g_game_work;
     QuadBatchScratch *scratch;
     GpuContext *manager;
-    GpuContext *initial_manager;
     POLY_FT4 *packet;
     DisplayCommand **primitive_list;
     u32 *tint;
@@ -29,19 +28,14 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
     s32 reverse_winding;
     s16 vertex_x;
     s16 vertex_y;
-    s32 signed_flags;
-    s32 primitive_flags;
     ObjectNodeHeader *next_batch;
     unsigned long ot_entry_addr;
-    s32 quad_extent;
-    s32 hard_zero = 0;
 
     global_value = global_addr->view.projection_distance;
-    initial_manager = g_game_work.draw_buffer;
     scratch = (QuadBatchScratch *)0x1F800000;
     scratch->transform.t[2] = global_value;
-    packet = initial_manager->packetCursor;
-    scratch->ordering_table = &initial_manager->orderTag[GPU_ORDER_DEPTH_BASE];
+    packet = g_game_work.draw_buffer->packetCursor;
+    scratch->ordering_table = &g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
 
     for (;;) {
     quad_batch_callbacks[batch->projection_mode & 1](position, params, scratch);
@@ -75,45 +69,33 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
 
         primitive = *primitive_list;
         while (primitive != 0) {
-            scratch->vertices[3].vz = 0;
-            scratch->vertices[2].vz = 0;
-            scratch->vertices[1].vz = 0;
-            scratch->vertices[0].vz = 0;
+            scratch->vertices[0].vz = scratch->vertices[1].vz = scratch->vertices[2].vz =
+                scratch->vertices[3].vz = 0;
 
             primitive = (DisplayCommand *)((u32)primitive | 0x80000000U);
 
             if ((primitive->flags ^ params->flags) & 1) {
                 vertex_x = -primitive->x - params->offset_x;
-                scratch->vertices[2].vx = vertex_x;
-                scratch->vertices[0].vx = vertex_x;
+                scratch->vertices[0].vx = scratch->vertices[2].vx = vertex_x;
                 vertex_x -= primitive->width;
-                scratch->vertices[3].vx = vertex_x;
-                scratch->vertices[1].vx = vertex_x;
+                scratch->vertices[1].vx = scratch->vertices[3].vx = vertex_x;
             } else {
                 vertex_x = primitive->x - params->offset_x;
-                scratch->vertices[2].vx = vertex_x;
-                scratch->vertices[0].vx = vertex_x;
-                quad_extent = primitive->width;
-                vertex_x = vertex_x + quad_extent;
-                scratch->vertices[3].vx = vertex_x;
-                scratch->vertices[1].vx = vertex_x;
+                scratch->vertices[0].vx = scratch->vertices[2].vx = vertex_x;
+                vertex_x += primitive->width;
+                scratch->vertices[1].vx = scratch->vertices[3].vx = vertex_x;
             }
 
             if ((primitive->flags ^ params->flags) & 2) {
                 vertex_y = -primitive->y - params->offset_y;
-                scratch->vertices[1].vy = vertex_y;
-                scratch->vertices[0].vy = vertex_y;
+                scratch->vertices[0].vy = scratch->vertices[1].vy = vertex_y;
                 vertex_y -= primitive->height;
-                scratch->vertices[3].vy = vertex_y;
-                scratch->vertices[2].vy = vertex_y;
+                scratch->vertices[2].vy = scratch->vertices[3].vy = vertex_y;
             } else {
                 vertex_y = primitive->y - params->offset_y;
-                scratch->vertices[1].vy = vertex_y;
-                scratch->vertices[0].vy = vertex_y;
-                quad_extent = primitive->height;
-                vertex_y = vertex_y + quad_extent;
-                scratch->vertices[3].vy = vertex_y;
-                scratch->vertices[2].vy = vertex_y;
+                scratch->vertices[0].vy = scratch->vertices[1].vy = vertex_y;
+                vertex_y += primitive->height;
+                scratch->vertices[2].vy = scratch->vertices[3].vy = vertex_y;
             }
 
             RotTransPers4(
@@ -123,10 +105,8 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
                 (s32 *)&scratch->projected_vertices[2], (s32 *)&scratch->projected_vertices[3],
                 &scratch->depth_cue, &scratch->gte_flag);
 
-            signed_flags = (s8)primitive->flags;
-            primitive_flags = primitive->flags;
-            if ((signed_flags >= 0) && (primitive_flags & 8)) {
-                reverse_winding = primitive_flags & 4;
+            if ((s8)primitive->flags >= 0 && (primitive->flags & 8)) {
+                reverse_winding = primitive->flags & 4;
                 /* BYTES: Packing the three screen points from their components changes the facing test. */
                 if (NormalClip(
                         *(s32 *)&scratch->projected_vertices[0],
@@ -198,13 +178,12 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
     }
     manager = global_addr->draw_buffer;
     manager->packetCursor = packet;
-    return hard_zero;
+    return 0;
 }
 
 /* Fill and submit a textured quad, then advance the primitive and texture cursors. */
-void *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *draw_settings,
+void *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *sprite,
                            SpritePartTexture **texture_cursor, POLY_FT4 *packet) {
-    u32 *submit_context;
     u32 texture_page;
     s8 u_end;
     s8 v_end;
@@ -215,11 +194,11 @@ void *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *draw_settings
     u16 page_override;
 
     /* BYTES: Copy the color word before setting the packet command. */
-    *(u32 *)&packet->r0 = draw_settings->color.word;
+    *(u32 *)&packet->r0 = sprite->color.word;
     SetPolyFT4(packet);
     /* BYTES: Sharing a command pointer across the palette store changes the texture page lookup. */
     packet->clut = (*texture_cursor)->clut;
-    page_override = draw_settings->tpage_abr;
+    page_override = sprite->tpage_abr;
     if (page_override != 0) {
         texture_page = page_override + ((*texture_cursor)->tpage & 0xFF9F);
     } else {
@@ -227,22 +206,17 @@ void *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *draw_settings
     }
     packet->tpage = texture_page;
     u_start = (*texture_cursor)->u0;
-    packet->u2 = u_start;
-    packet->u0 = u_start;
+    packet->u0 = packet->u2 = u_start;
     bounds = *texture_cursor;
     u_end = (bounds->u0 + bounds->width) - 1;
-    packet->u3 = u_end;
-    packet->u1 = u_end;
+    packet->u1 = packet->u3 = u_end;
     v_start = (*texture_cursor)->v0;
-    packet->v1 = v_start;
-    packet->v0 = v_start;
+    packet->v0 = packet->v1 = v_start;
     bounds = *texture_cursor;
-    submit_context = ordering_bucket;
 
     v_end = (bounds->v0 + bounds->height) - 1;
-    packet->v3 = v_end;
-    packet->v2 = v_end;
-    AddPrim(submit_context, packet);
+    packet->v2 = packet->v3 = v_end;
+    AddPrim(ordering_bucket, packet);
     texture_entry = *texture_cursor;
     packet++;
     if ((s8)texture_entry->flags < 0) {

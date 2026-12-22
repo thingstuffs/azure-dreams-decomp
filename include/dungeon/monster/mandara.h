@@ -35,15 +35,15 @@ typedef struct MandaraParticleBody {
     u8 unk_9A;
 } MandaraParticleBody;
 
-void advance_actor_action_animation_to_completion(ActorRecord *action, ObjectPosition *actor_id, SpriteFrameState *animation, ActorRecord *actor);
+void advance_actor_action_animation_to_completion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor);
 
-void fade_remove_entity_and_update_tile(ActorRecord *fade_state, ObjectPosition *unused, SpriteFrameState *visual_data, ActorRecord *entity);
+void fade_remove_entity_and_update_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *visual_data, ActorRecord *entity);
 
-void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entity, SpriteFrameState *sprite, ActorRecord *entity);
+void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 
 /* Callback entry points. */
-s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPosition *unused, SpriteFrameState *appearance);
-void fade_out_timed_effect(MandaraWavyStripBody *effect, ObjectPosition *unused, SpriteFrameState *primitive);
+s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void fade_out_timed_effect(MandaraWavyStripBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* Animation counters and the image buffer consumed by StoreImage. */
 typedef struct MandaraEntryEffectBody {
@@ -58,7 +58,7 @@ typedef struct MandaraEntryEffectBody {
 
 void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect);
 
-void advance_action_through_recovery(ActorRecord *action_state, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor);
+void advance_action_through_recovery(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor);
 void *create_mandara_actor_with_parts(s32 spawn_flags, s16 pos_x, s16 pos_y, s16 part_a_value);
 #include "dungeon/monster/mandara/spawn_api_slot_c.h"
 #include "dungeon/monster/mandara/spawn_api_slot_d.h"
@@ -95,8 +95,8 @@ extern u8 mandara_slot_f_direction_frames[];
 extern u8 mandara_slot_f_sleep_direction_frames[];
 extern u8 mandara_spell_direction_frames[];
 
-s32 validate_transition_and_update_action(ActorRecord *state, ObjectPosition *transition_id, SpriteFrameState *sprite, ActorRecord *actor);
-void reset_action_and_select_facing_animation(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor);
+s32 validate_transition_and_update_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void reset_action_and_select_facing_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 struct ActorRecord;
 struct ObjectPosition;
@@ -104,5 +104,10 @@ struct SpriteFrameState;
 
 /* update_mandara_behavior at 0x8014CF6C. */
 void update_creature_action_and_animation(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+
+/* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
+enum MandaraState {
+    MANDARA_STATE_CONFUSION_DANCE = 0x17, /* spinning dance that can confuse */
+};
 
 #endif

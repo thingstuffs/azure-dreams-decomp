@@ -16,40 +16,34 @@
 
 /* Updates movement toward a target tile and advances the actor's animation state. */
 void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *stats_actor) {
-    s16 ticks_left;
     s32 coord_or_ticks;
     s32 motion_value;
-    u32 state_index;
-    u8 state;
     s32 launch_state;
 
-    state = actor->action_phase;
-    state_index = state;
-    switch (state_index) {
+    switch (actor->action_phase) {
     case 0:
     case 8:
     case 10:
         if (sprite->flags & SPRITE_ANIM_DONE) {
             launch_state = actor->action_phase;
             if (launch_state == 0) {
-                motion->velocity_z.v = 0xFFF00000;
+                motion->velocity_z.v = -0x100000;
             } else {
                 motion_value = 8;
                 if (launch_state != motion_value) {
-                    motion_value = 0xFFEC0000;
+                    motion_value = -0x140000;
                 } else {
-                    motion_value = 0xFFF80000;
+                    motion_value = -0x80000;
                 }
                 motion->velocity_z.v = motion_value;
             }
             process_unflagged_linked_entries_alt(stats_actor->next_actor_header);
             process_unflagged_linked_entries(stats_actor->next_actor_header);
-            g_dungeon_status.flags = (u16) (g_dungeon_status.flags | 0x812);
-            actor->action_state_flags = (u16) (actor->action_state_flags & 0xFFF3);
+            g_dungeon_status.flags |= 0x812;
+            actor->action_state_flags &= 0xFFF3;
             sprite->frameTable = player_height_step_frames;
             set_sprite_animation_frame(sprite, player_height_step_frames[VIEW_DIRECTION(stats_actor->facing)], 0, 1);
-            actor->action_phase = (u8) (actor->action_phase
-                + 1);
+            actor->action_phase++;
             play_sound_if_enabled(0x50A);
             return;
         }
@@ -80,9 +74,8 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
             motion_value <<= 0x10;
             motion->velocity_y.v = motion_value / coord_or_ticks;
         }
-        ticks_left = (u16) g_dungeon_status.movement_frames_left - 1;
-        g_dungeon_status.movement_frames_left = ticks_left;
-        if ((ticks_left << 0x10) <= 0) {
+        g_dungeon_status.movement_frames_left--;
+        if ((s16)g_dungeon_status.movement_frames_left <= 0) {
             g_dungeon_status.movement_frames_left = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
@@ -91,13 +84,12 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
                 sprite->frameTable = player_landing_frame_set;
                 set_sprite_animation_frame(sprite, player_landing_frame_set[VIEW_DIRECTION(stats_actor->facing)],
                     0, 1);
-                actor->action_phase =
-                    (u8) (actor->action_phase + 1);
+                actor->action_phase++;
                 g_dungeon_status.movement_frames_left = 1;
                 return;
             }
             if (collect_ground_item(actor, motion, sprite, stats_actor) > 0) {
-                actor->unk_8C.handler = handle_player_input;
+                actor->action_callback.player_handler = handle_player_input;
             }
             return;
         }
@@ -106,7 +98,7 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
         if (sprite->flags & SPRITE_ANIM_DONE) {
             g_dungeon_status.movement_frames_left = 0;
             if (collect_ground_item(actor, motion, sprite, stats_actor) > 0) {
-                actor->unk_8C.handler = handle_player_input;
+                actor->action_callback.player_handler = handle_player_input;
             }
             return;
         }

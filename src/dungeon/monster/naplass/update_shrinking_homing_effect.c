@@ -7,10 +7,8 @@
 #include "dungeon/monster/naplass.h"
 
 /* Moves the effect toward its target, shrinks it, and marks completion after the countdown. */
-void update_shrinking_homing_effect(NaplassHomingParticleBody *effect, ObjectPosition *position, SpriteFrameState *transform) {
-    s16 phase;
+void update_shrinking_homing_effect(NaplassHomingParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 x_delta;
-    u16 scale;
     u16 frames_left;
 
     x_delta = effect->target_x - position->x.w.i;
@@ -19,17 +17,13 @@ void update_shrinking_homing_effect(NaplassHomingParticleBody *effect, ObjectPos
         - position->y.w.i) / 4) << 0x10));
     position->z.v = (s32) (position->z.v + (((s32) (effect->target_z
         - position->z.w.i) / 4) << 0x10));
-    advance_sprite_animation_and_textures(transform);
-    phase = effect->phase;
-    switch (phase) {                              /* irregular */
+    advance_sprite_animation_and_textures(sprite);
+    switch (effect->phase) {                              /* irregular */
     case 0:
-        scale = transform->scale_y - 0x80;
-        transform->scale_y = scale;
-        transform->scale_x = scale;
-        frames_left = effect->frames_left - 1;
-        effect->frames_left = frames_left;
-        if ((frames_left << 0x10) <= 0) {
-            effect->phase = (s16) ((u16) effect->phase + 1);
+        sprite->scale_x = sprite->scale_y = (sprite->scale_y - 0x80);
+        effect->frames_left--;
+        if ((s16)effect->frames_left <= 0) {
+            effect->phase++;
             return;
         }
         return;

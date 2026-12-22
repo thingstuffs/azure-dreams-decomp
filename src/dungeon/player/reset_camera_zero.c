@@ -9,24 +9,21 @@
 
 #include "dungeon/player/input.h"
 #include "dungeon/menu/select.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Advances the camera reset animation and resumes actor state handling. */
-void play_reset_pose_until_player_input(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *transform)
+void play_reset_pose_until_player_input(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor)
 {
     GameWork *camera = &g_game_work;
-    ActorRecord *camera_actor = transform;
-    ActorRecord *actor_state = actor;
-    SpriteFrameState *sprite = animation;
-    s32 phase;
+    ActorRecord *actor_state = &player->actor;
 
-    phase = actor_state->action_phase;
-    switch (phase) {
+    switch (actor_state->action_phase) {
     case 0:
-        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
+        if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             animation->frameTable = player_camera_reset_frames;
             set_sprite_animation_frame(animation,
                 player_camera_reset_frames[((camera->view.camera_rotation.parts.viewAngle +
-                    camera_actor->facing + 0x100) >> 9) & 7], 0, 1);
+                    actor->facing + 0x100) >> 9) & 7], 0, 1);
             actor_state->action_phase += 1;
         }
         break;
@@ -35,7 +32,7 @@ void play_reset_pose_until_player_input(ActorRecord *actor, ObjectPosition *moti
             animation->frameTable = player_camera_reset_exit_direction_frames;
             set_sprite_animation_frame(animation,
                 player_camera_reset_exit_direction_frames[((camera->view.camera_rotation.parts.viewAngle +
-                    camera_actor->facing + 0x100) >> 9) & 7], 0, 1);
+                    actor->facing + 0x100) >> 9) & 7], 0, 1);
             actor_state->action_phase += 1;
 
             g_dungeon_status.flags &= 0xFEFF;
@@ -43,9 +40,9 @@ void play_reset_pose_until_player_input(ActorRecord *actor, ObjectPosition *moti
                 if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
                     g_dungeon_status.flags |= 4;
                 }
-                handle_player_input(actor, motion, animation, transform);
-                if (actor_state->action_id != 0x17) {
-                    player_action_handlers[actor_state->action_id](actor, motion, animation, transform);
+                handle_player_input(player, motion, animation, actor);
+                if (actor_state->action_id != PLAYER_STATE_IDLE_POSE) {
+                    player_action_handlers[actor_state->action_id](&player->actor, motion, animation, actor);
                 }
             }
         }
@@ -55,17 +52,17 @@ void play_reset_pose_until_player_input(ActorRecord *actor, ObjectPosition *moti
             if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
                 g_dungeon_status.flags |= 4;
             }
-            handle_player_input(actor, motion, animation, transform);
-            if (actor_state->action_id != 0x17) {
-                player_action_handlers[actor_state->action_id](actor, motion, animation, transform);
+            handle_player_input(player, motion, animation, actor);
+            if (actor_state->action_id != PLAYER_STATE_IDLE_POSE) {
+                player_action_handlers[actor_state->action_id](&player->actor, motion, animation, actor);
                 return;
             }
         }
 
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            actor->action_id = 0xE;
-            actor->unk_A4.halves.low = 0;
-            actor->unk_8C.handler = handle_player_input;
+            player->actor.action_id = ACTOR_STATE_NO_OP;
+            player->actor.action_data.halves.low = 0;
+            player->actor.action_callback.player_handler = handle_player_input;
         }
         break;
     }

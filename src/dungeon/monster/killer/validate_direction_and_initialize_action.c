@@ -13,11 +13,11 @@
 #include "dungeon/effect.h"
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
-
-extern ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
+#include "dungeon/effect/screen.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Validates the actor's direction and state, then initializes its action and animation. */
-s32 validate_direction_and_initialize_action(ActorRecord *action_state, ObjectPosition *action_id, SpriteFrameState *sprite, ActorRecord *actor) {
+s32 validate_direction_and_initialize_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     DungeonGlobalStatus *flags_base;
     u8 *direction_frames;
     u16 flags;
@@ -50,30 +50,30 @@ s32 validate_direction_and_initialize_action(ActorRecord *action_state, ObjectPo
         return result;
     }
     result = 1;
-    if ((try_claim_dungeon_action_slot(actor) << 16) != 0) {
+    if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;
     }
 
-    apply_camera_offset_and_select_target(NODE_HEADER(actor), action_id, 8, 0x300);
-    if ((try_claim_dungeon_action_slot(actor) << 16) != 0) {
+    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+    if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;
     }
 
-    action_state->action_phase = 0;
-    action_state->unk_8C.handler = 0;
-    if (action_state->action_state_flags & 0x8000) {
-        action_state->action_id = 0x17;
+    body->action_phase = 0;
+    body->action_callback.handler = 0;
+    if (body->action_state_flags & 0x8000) {
+        body->action_id = KILLER_STATE_JUMP_ATTACK;
         if (actor->flags1C & ACTOR_ANGRY) {
-            action_state->action_state_flags |= 0x4000;
+            body->action_state_flags |= 0x4000;
         } else {
-            action_state->action_state_flags &= 0xBFFF;
+            body->action_state_flags &= 0xBFFF;
         }
-        action_state->tail.scratch.killer.saved_luck = actor->luck;
+        body->tail.scratch.killer.saved_luck = actor->luck;
         actor->luck = 0xFF;
         actor->accuracy = 0x7E;
         actor->attack_bonus = 8;
     } else {
-        action_state->action_id = 0x11;
+        body->action_id = ACTOR_STATE_ATTACK;
         actor->accuracy = 0x7C;
         actor->attack_bonus = 8;
     }
@@ -83,8 +83,8 @@ s32 validate_direction_and_initialize_action(ActorRecord *action_state, ObjectPo
     select_sprite_entry(sprite, direction_frames[(((s32)g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
     actor->pending_turn_updates--;
     prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
-    if ((action_state->action_state_flags & 0x8000) == 0) {
-        actor->flags1C &= 0xFEFFFFFF;
+    if ((body->action_state_flags & 0x8000) == 0) {
+        actor->flags1C &= ~ACTOR_CRITICAL_HIT;
     }
     return result;
 }

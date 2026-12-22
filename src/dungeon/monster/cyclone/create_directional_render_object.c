@@ -11,14 +11,12 @@
 
 
 /* Allocate and initialize an object with source direction, render properties, and copied data. */
-ObjectNodeHeader *create_directional_render_object(ActorRecord *direction_src, ObjectPosition *initial_data, SpriteFrameState *render_ref) {
+ObjectNodeHeader *create_directional_render_object(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *source_sprite) {
     SpriteFrameState *render_data;
     DirectionalRenderObjectBody *object_state;
     ObjectNodeHeader *object;
     ObjectPosition *data_dst;
     u16 render_attr;
-    ActorRecord *direction_ref = direction_src;
-    ObjectPosition *data_src = initial_data;
 
     object = allocate_flagged_object_node(0x312);
     if (object != NULL) {
@@ -26,14 +24,13 @@ ObjectNodeHeader *create_directional_render_object(ActorRecord *direction_src, O
         register_node(object, project_sprite_chain);
         object_state = NODE_BODY(object);
         object_state->facing_angle =
-            direction_ref->facing;
+            actor->facing;
         render_data = object->sprite;
         render_data->animation_resource =
-            render_ref->animation_resource;
-        render_attr = render_ref->clut;
+            source_sprite->animation_resource;
+        render_attr = source_sprite->clut;
         render_data->color.word = 0x808080;
-        render_data->scale_y = 0x800;
-        render_data->scale_x = 0x800;
+        render_data->scale_x = render_data->scale_y = 0x800;
         render_data->clut = render_attr;
         select_sprite_entry(
             render_data,
@@ -41,7 +38,7 @@ ObjectNodeHeader *create_directional_render_object(ActorRecord *direction_src, O
                 VIEW_DIRECTION(object_state->facing_angle)],
             0);
         data_dst = object->position;
-        *data_dst = *data_src;
+        *data_dst = *origin;
         return object;
     }
     return NULL;

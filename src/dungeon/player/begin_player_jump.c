@@ -7,12 +7,13 @@
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/player/action_handlers_data.h"
 
 /* Initialize the action state and select the actor's directional sprite. */
-void begin_player_jump(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor) {
-    state->action_id = 0x1A;
+void begin_player_jump(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+    state->action_id = PLAYER_STATE_JUMP;
     state->action_phase = 0;
-    state->unk_8C.handler = 0;
+    state->action_callback.handler = 0;
     if (actor->flags1C & ACTOR_CARRYING) {
         sprite->flags |= SPRITE_ANIM_ENDED;
     } else {
@@ -21,5 +22,5 @@ void begin_player_jump(ActorRecord *state, ObjectPosition *unused, SpriteFrameSt
     }
     play_sound_if_enabled(0x50A);
     state->action_timer = 0;
-    state->unk_A0.parts.high = (u16)(state->unk_A0.parts.high & 0xFFEF);
+    state->action_work.player.input_flags &= 0xFFEF;
 }

@@ -21,6 +21,7 @@
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
@@ -34,33 +35,32 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
     ActorRecord *target;
     DungeonGlobalStatus *scratch_pointer;
     SpriteFrameState *target_sprite;
-    s16 wait_ticks;
 
     is_special = 0;
 
     switch (body->action_phase) {
-    case 0:
+    case ACTOR_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             u32 kind_index;
 
             kind_index = actor->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (kind_index) {
-            case 7:
+            case TURN_ACTION_COMBINED_3:
                 is_special = 1;
             /* fallthrough */
-            case 3:
+            case TURN_ACTION_ABILITY_3:
                 item_slot = &actor->abilities[2].id;
                 break;
-            case 6:
+            case TURN_ACTION_COMBINED_2:
                 is_special = 1;
                 /* fall through */
-            case 2:
+            case TURN_ACTION_ABILITY_2:
                 item_slot = &actor->abilities[1].id;
                 break;
-            case 5:
+            case TURN_ACTION_COMBINED_1:
                 is_special = 1;
                 /* fall through */
-            case 1:
+            case TURN_ACTION_ABILITY_1:
                 item_slot = &actor->abilities[0].id;
                 break;
             default:
@@ -72,13 +72,13 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
 
             item_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (item_kind) {
-            case 3:
+            case TURN_ACTION_ABILITY_3:
                 item_slot = &actor->abilities[2].id;
                 break;
-            case 2:
+            case TURN_ACTION_ABILITY_2:
                 item_slot = &actor->abilities[1].id;
                 break;
-            case 1:
+            case TURN_ACTION_ABILITY_1:
                 item_slot = &actor->abilities[0].id;
                 break;
             default:
@@ -102,7 +102,7 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
                 u8 item_id;
 
                 item_id = *item_slot;
-                if (item_action_definitions[item_id].kind == 2) {
+                if (item_action_definitions[item_id].kind == SPELL_AIM_TARGET) {
                     target = actor->target;
                     if (target != 0) {
                         target_sprite = NODE_HEADER(target)->sprite;
@@ -134,21 +134,18 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
             return;
 
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
-        primary_actor_record->unk_A4.halves.high--;
+        primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
-        actor->pending_turn_updates = actor->pending_turn_updates - 1;
-        body->unk_8C.handler = nyuel_action_resume_address;
-        actor->target_tile_y = 0;
-        actor->target_tile_x = 0;
+        actor->pending_turn_updates--;
+        body->action_callback.handler = nyuel_action_resume_address;
+        actor->target_tile_x = actor->target_tile_y = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
-    case 1:
+    case ACTOR_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth()) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
@@ -157,7 +154,7 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
         body->action_phase++;
 
     /* fallthrough */
-    case 2:
+    case ACTOR_SPELL_FINISH:
         if ((sprite->frame_index == 3 &&
             (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -166,38 +163,32 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
             body->action_state_flags |= 0x80;
         }
 
-        wait_ticks = body->action_timer - 1;
-        body->action_timer = wait_ticks;
-        if (wait_ticks <= 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer <= 0) {
             body->action_timer = 0;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != nyuel_frame_set_2) {
             u8 *direction_frames;
-            s32 direction;
 
             direction_frames = nyuel_frame_set_2;
             sprite->frameTable = direction_frames;
-            direction = VIEW_DIRECTION(actor->facing);
-            select_sprite_entry(sprite, direction_frames[direction], 0);
+            select_sprite_entry(sprite, direction_frames[VIEW_DIRECTION(actor->facing)], 0);
         }
         scratch_pointer = &g_dungeon_status;
         if (scratch_pointer->active_actor != 0) {
             return;
         }
         scratch_pointer->activity_counts.parts.pending_action_count--;
-        body->unk_8C.handler = nyuel_action_resume_address;
+        body->action_callback.handler = nyuel_action_resume_address;
         advance_status_timers(actor);
-        actor->target_tile_y = 0;
-        actor->target_tile_x = 0;
-        actor->pending_turn_updates = actor->pending_turn_updates - 1;
+        actor->target_tile_x = actor->target_tile_y = 0;
+        actor->pending_turn_updates--;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
 

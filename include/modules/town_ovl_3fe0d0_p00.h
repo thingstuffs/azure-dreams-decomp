@@ -32,11 +32,11 @@ s32 dispatch_town_callback_or_fallback(void);
 void run_entry_callback_or_default(s32 value0, s32 value1);
 void install_entry_tables_and_next_step(s32 unused_a, s32 unused_b);
 void set_script_flag_sbs07_pad22(void);
-s32 initialize_context_entry_tables_variant_1(struct TownObjectSet *object, s32 entry_index);
+s32 initialize_context_entry_tables_variant_1(struct TownObjectSet *set, s32 entry_index);
 void install_floor_event_counter_context(void);
 void fade_sequence_audio_fast(void);
 void begin_town_rain_step(void);
-void clear_sbs34_pad15_and_process_entry(struct TownObjectSet *value, s32 context);
+void clear_sbs34_pad15_and_process_entry(struct TownObjectSet *set, s32 entry_index);
 #include "town/scene/motion.h"
 
 void run_scene_service_224(void);

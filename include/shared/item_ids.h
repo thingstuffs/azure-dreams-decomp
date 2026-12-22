@@ -16,6 +16,8 @@ enum ItemKind {
     ITEM_KIND_GLASSES = 0x8,
     ITEM_KIND_LOUPE = 0x9,
     ITEM_KIND_SAND = 0xa,
+    ITEM_KIND_GOODS = 0xc, /* goods such as meat and the collar */
+    ITEM_KIND_TOWN_ITEM = 0xd, /* quest items and other things of the town */
     ITEM_KIND_COIN = 0xe,
     ITEM_KIND_SWORD = 0xf,
     ITEM_KIND_WAND = 0x10,
@@ -24,6 +26,8 @@ enum ItemKind {
     ITEM_KIND_FAMILIAR = 0x13,
     ITEM_KIND_ELEVATOR = 0x14,
     ITEM_KIND_TRAP = 0x15,
+    ITEM_KIND_SHOP_BUTTON = 0x16, /* the pay entry of the shop grid */
+    ITEM_KIND_FURNITURE = 0x18, /* furniture */
 };
 
 /* These IDs require their category: equal numbers in other tables differ. */

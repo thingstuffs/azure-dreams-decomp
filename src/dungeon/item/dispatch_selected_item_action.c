@@ -24,35 +24,33 @@
 struct DroppedObjectMotionBody;
 /* Applies an action to a target or held item and updates the action counter. */
 s32 dispatch_selected_item_action(ActorRecord *target, DungeonItemEntry *action, s16 action_kind,
-    struct DroppedObjectMotionBody *context) {
+    struct DroppedObjectMotionBody *thrown) {
     ActorRecord *state;
     DungeonItemEntry *item;
     u8 *action_value;
-    register u8 *value;
+    u8 *value;
     u8 *text_patch;
-    struct DroppedObjectMotionBody *call_context = context;
     u8 *value_arg;
     u8 *result_value;
     u8 item_type;
 
     if (action_kind == 0xD) {
-        return resolve_item_attack(action, call_context);
+        return resolve_item_attack(action, thrown);
     }
 
     state = dungeon_actor_ring_anchor;
     if (target == state) {
         ((PlayerRecord *)state)->pending_item_action = action;
-        begin_mode_selected_item_action(state, ((&view_reference_entity)), ((&reference_tile_object)), state);
+        begin_mode_selected_item_action(state, &view_reference_entity, &reference_tile_object, state);
         action->flags &= (u8)~0x20;
         return 0;
     }
 
     if ((u32)target <= 0x9FFFFFFF) { /* not the KSEG1 alias of the deferred re-entry */
-        ActorRecord *actor = target;
 
         display_actor_item_status_message(target, action);
 
-        if (feed_actor_restore_mp(actor, entity_action_selectors[actor->species] & 3, 0) == 0) {
+        if (feed_actor_restore_mp(target, entity_action_selectors[target->species] & 3, 0) == 0) {
             place_actor_item(target, action);
             return 1;
         }
@@ -61,7 +59,7 @@ s32 dispatch_selected_item_action(ActorRecord *target, DungeonItemEntry *action,
         if (item != 0) {
             if (!(action->flags & 0x20)) {
                 ((PlayerRecord *)state)->upgrade_effect_color = 0x202080;
-                begin_parameterized_actor_action(state, ((&view_reference_entity)), ((&reference_tile_object)), player_facing_camera_direction_frames, 2);
+                begin_parameterized_actor_action(state, &view_reference_entity, &reference_tile_object, player_facing_camera_direction_frames, 2);
                 action->flags |= 0x20;
                 return 0;
             }
@@ -73,7 +71,7 @@ s32 dispatch_selected_item_action(ActorRecord *target, DungeonItemEntry *action,
                 if (!(item->flags & 0x40)) {
                     value = append_item_name_with_affixes(item, action_value);
                     if ((s8)item->amount < 0x63) {
-                        item->amount = (u8)(item->amount + 1);
+                        item->amount++;
                     }
                     value = append_value_seven_suffix(expand_text_control_codes(weapon_upgrade_lead_text, value));
                     text_patch = value - 2;

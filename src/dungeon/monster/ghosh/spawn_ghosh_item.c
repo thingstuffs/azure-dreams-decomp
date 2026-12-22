@@ -12,7 +12,6 @@
 void spawn_ghosh_item(void)
 {
     s32 x;
-    s32 source_y;
     s32 direction_y;
     void *owner_data;
     ObjectPosition *source_pos;
@@ -43,25 +42,21 @@ void spawn_ghosh_item(void)
         x = direction_table[(owner_state->facing >> 9) & 7].x;
         object_state->velocity_x = x << 18;
         direction_y = direction_table[(owner_state->facing >> 9) & 7].y;
-        object_state->velocity_z = 0xFFF80000;
+        object_state->velocity_z = -0x80000;
         object_state->acceleration_z = 0x14900;
         object_state->velocity_y = direction_y << 18;
 
         object_state->direction = (owner_state->facing >> 9) & 7;
         render_part = spawned_object->sprite;
-        render_part->scale_y = 0x1000;
-        render_part->scale_x = 0x1000;
+        render_part->scale_x = render_part->scale_y = 0x1000;
         direction_entry = &direction_table[(owner_state->facing >> 9) & 7];
         render_part->depth_bias = direction_entry->y * 6;
         owner_state->tail.scratch.ghosh.unk_AA = 0x4D;
 
         x = source_pos->x.w.i;
         object_state->tile_x = x / 64;
-        source_y = source_pos->y.w.i;
-        object_state->tile_y = source_y / 64;
-        render_part->color.c.b = 0x80;
-        render_part->color.c.g = 0x80;
-        render_part->color.c.r = 0x80;
+        object_state->tile_y = source_pos->y.w.i / 64;
+        render_part->color.c.r = render_part->color.c.g = render_part->color.c.b = 0x80;
         render_part->source = &ghosh_dropped_item_sprite_source;
         object_state->item_subtype = 0xF;
         object_state->item_kind = 1;

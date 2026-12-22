@@ -9,7 +9,6 @@
 /* Displays a timed message and signals completion when its owner is ready. */
 void tick_scene_value_text(TownCollectionText *message)
 {
-    s16 state;
     u16 timer;
     TownCollectionSequence *owner;
 
@@ -19,12 +18,10 @@ void tick_scene_value_text(TownCollectionText *message)
         strlen(message->text),
         message->text);
 
-    state = message->state;
-    switch (state) {
+    switch (message->state) {
     case 0:
-        timer = message->timer - 1;
-        message->timer = timer;
-        if ((timer << 16) <= 0) {
+        message->timer--;
+        if ((s16)message->timer <= 0) {
             message->flags &= 0xFFFD;
             message->state++;
         }

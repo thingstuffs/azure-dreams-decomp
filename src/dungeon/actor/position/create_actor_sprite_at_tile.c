@@ -16,56 +16,48 @@ struct ObjectNodeHeader;
 #include "dungeon/player/object.h"
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Create a dungeon object at the given tile and initialize its sprite and tile flags. */
 void *create_actor_sprite_at_tile(s16 object_kind, u16 tile_x, u16 tile_y, s16 height) {
     s32 tile_flags;
-    s16 saved_kind;
     SpriteFrameState *sprite;
     ObjectPosition *position;
     ObjectNodeHeader *object;
     ActorRecord *state;
     u8 saved_tile_x;
-    s16 saved_height;
     u8 saved_tile_y;
-    s32 kind;
     u8 flag_tile_x;
     u8 flag_tile_y;
 
-    saved_kind = object_kind;
     state = NULL;
     saved_tile_x = tile_x;
-    saved_height = height;
     saved_tile_y = tile_y;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != NULL) {
         state = NODE_BODY(object);
         state->species = MONSTER_WALL_OF_ICE;
-        kind = (s16) saved_kind;
-        if (kind == 1) {
-            state->flags14 = (s32) (state->flags14 | ACTOR_CLASS_ENABLED);
-            state->flags1C = (s32) (state->flags1C | ACTOR_PLAYER_SIDE);
+        if (((s16) object_kind) == 1) {
+            state->flags14 |= ACTOR_CLASS_ENABLED;
+            state->flags1C |= ACTOR_PLAYER_SIDE;
         }
         register_node(object, project_sprite_chain);
         position = object->position;
-        position->z.w.i = saved_height;
+        position->z.w.i = height;
         sprite = object->sprite;
         sprite->source = &actor_tile_sprite_source;
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
-        sprite->scale_y = 0x1400;
-        sprite->scale_x = 0x1400;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->scale_x = sprite->scale_y = 0x1400;
         sprite->tile_x = saved_tile_x;
         sprite->tile_y = saved_tile_y;
         object->update_callback = &update_actor_gravity;
-        state->unk_8C.handler = &advance_actor_status_turn;
+        state->action_callback.handler = &advance_actor_status_turn;
         sprite->room_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        state->ground_height = sample_terrain_surface_height(((u16)(position->x.w.i)), ((u16)(position->y.w.i)), position->z.w.i);
+        state->ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i);
         sprite->color.word = 0x2C808080;
-        sprite->flags = (u16) (sprite->flags | SPRITE_OFFSCREEN);
+        sprite->flags |= SPRITE_OFFSCREEN;
         insert_node_before_primary_actor(object);
         flag_tile_x = sprite->tile_x;
         flag_tile_y = sprite->tile_y;
@@ -74,7 +66,7 @@ void *create_actor_sprite_at_tile(s16 object_kind, u16 tile_x, u16 tile_y, s16 h
             tile_flags = 0x300;
         }
         cycle_map_cell_flags(flag_tile_x, flag_tile_y, tile_flags);
-        state->action_id = 0xE;
+        state->action_id = ACTOR_STATE_NO_OP;
         state->route_room = -1;
         state->flags1C = (s32) (state->flags1C | (ACTOR_REFRESH_GROUND | ACTOR_ASLEEP));
     }

@@ -9,9 +9,8 @@
 
 
 /* Load a texture and its palette, then advance the loader after upload. */
-void load_catalog_detail_texture(CatalogDisplay *loader_arg)
+void load_catalog_detail_texture(CatalogDisplay *loader)
 {
-    CatalogDisplay *loader = loader_arg;
     RECT texture_rect;
     RECT palette_rect;
     RECT *upload_rect;

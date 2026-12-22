@@ -7,9 +7,9 @@
 #include "town/player.h"
 
    /* Initialize the record with its handler, count, and a value from the source record. */
-void initialize_source_bound_action(TownPlayerRecord *record, ObjectPosition *source_record, SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(ground_action_direction_frames, record, sprite);
-    record->action_callback = &update_ground_timed_action;
-    record->timer = 5;
-    record->move_target_z = (u16) source_record->z.w.i;
+void initialize_source_bound_action(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+    dispatch_selected_entry_if_nonzero(ground_action_direction_frames, player, sprite);
+    player->action_callback = &update_ground_timed_action;
+    player->timer = 5;
+    player->move_target_z = position->z.w.i;
 }

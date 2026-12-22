@@ -16,26 +16,22 @@ void advance_golem_attack_animation(ActorRecord *body, ObjectPosition *motion, S
         }
     } else {
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->action_phase = 1U;
+            body->action_phase = 1;
             sprite->flags |= SPRITE_ANIM_DONE;
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        body->action_phase = (u8) (body->action_phase + 1);
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        body->action_phase++;
     }
     if (((sprite->frame_index == 5) && (sprite->flags & SPRITE_ANIM_STEPPED)) || (sprite->flags & SPRITE_OFFSCREEN)) {
         play_sound_if_enabled(0x803);
     }
     if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
         body->tail.scratch.golem.action.parts.effect_state = 1;
-        actor->flags14 = (s32) (actor->flags14 | 0x40000000);
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        actor->flags14 |= 0x40000000;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        body->unk_8C.handler = update_golem_actor_behavior;
+        body->action_callback.handler = update_golem_actor_behavior;
         g_dungeon_status.active_actor = 0;
     }
 }

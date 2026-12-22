@@ -10,84 +10,52 @@
 #include "dungeon/monster/picket.h"
 #include "dungeon/data.h"
 
-extern void clear_item_slot(void *, void *); /* Unprototyped: retail call passes more arguments than the callee reads */
+#include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 
 
 
 /* Moves an eligible item from a nearby slot or target into the shared item slot. */
-DungeonItemEntry *move_eligible_item(SpriteFrameState *origin, ActorRecord *actor) {
-    s32 direction_offset;
-    s16 tile_slot;
+DungeonItemEntry *move_eligible_item(SpriteFrameState *sprite, ActorRecord *actor) {
+    s32 direction = ((u16)actor->facing >> 9) & 7;
+    s16 ground_index;
     ActorRecord *target;
-    DungeonItemEntry *item_ptr;
+    DungeonItemEntry *item;
+    s32 count;
+    s32 i;
 
-    direction_offset = (actor->facing >> 8) & 0xE;
-    tile_slot = find_floor_item_at_world_position(
-        (s16)(origin->tile_x + (u16)dir_step_x[direction_offset >> 1]),
-        (s16)(origin->tile_y + (u16)dir_step_y[direction_offset >> 1]),
-        actor->ground_height);
-    if (tile_slot >= 0) {
-        DungeonItemEntry *shared_base;
-        DungeonItemEntry *shared_slot;
-        shared_base = picket_slot_d_item_result;
-        shared_slot = shared_base;
-        *(s32 *)shared_base = *(s32 *)&dungeon_ground_items[tile_slot];
-        *(s32 *)&dungeon_ground_items[tile_slot] = 0;
-        return shared_slot;
+    ground_index = find_floor_item_at_world_position((s16)(sprite->tile_x + dir_step_x[direction]),
+                                                     (s16)(sprite->tile_y + dir_step_y[direction]),
+                                                     actor->ground_height);
+    if (ground_index >= 0) {
+        *(s32 *)picket_slot_d_item_result = *(s32 *)&dungeon_ground_items[ground_index];
+        *(s32 *)&dungeon_ground_items[ground_index] = 0;
+        return picket_slot_d_item_result;
     }
-
-    target = probe_directional_neighbor(actor, origin->tile_x, origin->tile_y,
-                           actor->facing);
+    target = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->facing);
     if (target != NULL) {
-        DungeonItemEntry *shared_base_2;
-        DungeonItemEntry *shared_slot;
-
         if (target == dungeon_actor_ring_anchor) {
-            s32 item_data;
-            DungeonItemEntry *shared_base;
-            s32 slot_index;
-            u8 *page;
-            u8 kind;
-            s16 item_count;
-            GameState *state;
-            s32 count;
-
             if (has_item_theft_protection(target, target) != 0) {
                 return 0;
             }
-            slot_index = 0;
-            count = 0;
-            state = GAME_STATE;
-            for (;;) {
-                if (state->item_list[slot_index] != 0) {
+            for (i = 0, count = 0; i < 20; i++) {
+                if (GAME_STATE->item_list[i] != NULL) {
                     count++;
                 }
-                if (++slot_index >= 20) {
-                    break;
-                }
             }
-            item_count = count;
-            if (item_count == 0) {
+            if ((s16)count == 0) {
                 return 0;
             }
-            count =
-                (s32)((((generate_random_value() & 0xFFFF) % item_count) << 16) >> 14);
-            page = (u8 *)GAME_STATE + count;
-            kind = ((DungeonItemEntry *)(page + 0x248))->kind;
-            if (kind == 0 || kind == 0x13) {
+            count = (s16)((generate_random_value() & 0xFFFF) % (s16)count);
+            if (GAME_STATE->items[count].kind == 0 || GAME_STATE->items[count].kind == 0x13) {
                 return 0;
             }
-            if (((DungeonItemEntry *)(page + 0x248))->flags & 0x20) {
+            if (GAME_STATE->items[count].flags & 0x20) {
                 return 0;
             }
-
-            item_ptr = (DungeonItemEntry *)(count + (u8 *)GAME_STATE->items); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
-            item_data = *(s32 *)item_ptr;
-            shared_base = picket_slot_d_item_result;
-            *(s32 *)shared_base = item_data;
-
-            clear_item_slot(item_ptr, page);
-            return shared_base;
+            item = &GAME_STATE->items[count];
+            *(s32 *)picket_slot_d_item_result = *(s32 *)item;
+            clear_item_slot(item);
+            return picket_slot_d_item_result;
         }
         if (target->carried_item.kind == 0) {
             return 0;
@@ -95,15 +63,9 @@ DungeonItemEntry *move_eligible_item(SpriteFrameState *origin, ActorRecord *acto
         if (target->carried_item.flags & 0x20) {
             return 0;
         }
-
-        shared_base_2 = picket_slot_d_item_result;
-
-        shared_slot = shared_base_2;
-        *(s32 *)shared_base_2 = (*(s32 *)&target->carried_item);
-
+        *(s32 *)picket_slot_d_item_result = *(s32 *)&target->carried_item;
         *(s32 *)&target->carried_item = 0;
-        return shared_slot;
-entry_zero:
+        return picket_slot_d_item_result;
     }
     return 0;
 }

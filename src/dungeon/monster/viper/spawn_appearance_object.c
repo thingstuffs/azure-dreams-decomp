@@ -12,25 +12,24 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/monster/viper.h"
 #include "dungeon/monster/picket.h"
+#include "shared/actor_status_flags.h"
+#include "shared/item_ids.h"
 
 
 /* Spawns an object from stored appearance data and advances the actor's state. */
-void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, SpriteFrameState *render, ActorRecord *actor_data)
+void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor_data)
 {
     s32 pos_z;
     s32 pos_x;
-    s32 state;
     PicketItemDropBody *work_data;
     ObjectNodeHeader *spawned_obj;
     SpriteFrameState *spawned_render;
     PicketItemDropBody *spawned_data;
     void *render_asset;
     ObjectPosition *spawned_transform;
-    ObjectNodeHeader *init_obj;
     s32 angle;
 
-    state = actor->action_phase;
-    switch (state) {
+    switch (actor->action_phase) {
     case 0:
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
@@ -38,28 +37,26 @@ void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, Spri
         actor->action_phase = 1;
     /* fallthrough */
     case 1:
-        if (actor_data->carried_item.kind != 0) {
+        if (actor_data->carried_item.kind != ITEM_KIND_NONE) {
             spawned_obj = allocate_flagged_object_node(0x12);
             if (spawned_obj != 0) {
-                init_obj = spawned_obj;
                 spawned_transform = spawned_obj->position;
                 pos_x = transform->x.v;
                 spawned_render = spawned_obj->sprite;
                 spawned_transform->x.v = pos_x;
                 spawned_transform->y.v = transform->y.v;
                 pos_z = transform->z.v;
-                spawned_transform->velocity_y.v = 0;
-                spawned_transform->velocity_x.v = 0;
-                spawned_transform->velocity_z.v = 0xFFEE0000;
+                spawned_transform->velocity_x.v = spawned_transform->velocity_y.v = 0;
+                spawned_transform->velocity_z.v = -0x120000;
                 spawned_transform->z.v = pos_z;
                 angle = 0xC90;
-                register_node(init_obj, project_sprite_chain);
+                register_node(spawned_obj, project_sprite_chain);
                 spawned_render->color.word = 0x808080;
                 spawned_render->scale_y = angle;
                 spawned_data = NODE_BODY(spawned_obj);
                 spawned_render->scale_x = angle;
                 work_data = spawned_data;
-                if (actor_data->carried_item.kind == 0x12) {
+                if (actor_data->carried_item.kind == ITEM_KIND_EGG) {
                     render_asset = item_effect_descriptor;
                     spawned_render->source = render_asset;
                 } else {
@@ -67,28 +64,28 @@ void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, Spri
                         actor_data->carried_item.kind, actor_data->carried_item.subtype);
                     spawned_render->source = render_asset;
                 }
-                work_data->tile_x = render->tile_x;
-                work_data->tile_y = render->tile_y;
+                work_data->tile_x = sprite->tile_x;
+                work_data->tile_y = sprite->tile_y;
                 spawned_data->drop_item_descriptor =
                     actor_data->carried_item;
                 create_tracked_effect(spawned_obj, 0, 0, 0);
                 spawned_obj->update_callback = &func_80173770;
             }
             actor_data->carried_item.subtype = 0;
-            actor_data->carried_item.kind = 0;
+            actor_data->carried_item.kind = ITEM_KIND_NONE;
         }
 
-        render->tpage_abr = 0x20;
-        render->clut -= 0x80;
-        render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        actor_data->flags1C |= 0x10000000;
-        render->color.word = 0x808080;
+        sprite->tpage_abr = 0x20;
+        sprite->clut -= 0x80;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+        actor_data->flags1C |= ACTOR_NO_STATUS_TINT;
+        sprite->color.word = 0x808080;
         actor->action_timer = 0x10;
         actor->action_phase++;
         play_sound_if_enabled(0x805);
         return;
     case 2:
-        update_actor_defeat_removal(actor, transform, render, actor_data);
+        update_actor_defeat_removal(actor, transform, sprite, actor_data);
         return;
     }
 }

@@ -25,17 +25,18 @@
 #include "sdk/libc.h"
 #include "dungeon/system.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates a move action, spawning particles and resetting state when it ends. */
 /* Starts a targeted spell, emits batches of ten particles ahead during casting, then restores movement and
  * status. */
-void advance_move_action_particles(ActorRecord *action, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
+void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     void (*particle_callback)(NaplassHomingParticleBody *, ObjectPosition *, SpriteFrameState *) = D_80173EC0;
     s32 direction_offset;
     u8 *move_slot;
     s32 phase;
-    register s32 is_special;
+    s32 is_special;
     SVECTOR origin;
     GteOffset attachment;
     s32 direction_x;
@@ -64,34 +65,34 @@ void advance_move_action_particles(ActorRecord *action, ObjectPosition *position
     direction_offset = counter & 0xE;
     direction_x_ptr += direction_offset;
     direction_x = *(s16 *)direction_x_ptr;
-    phase = action->action_phase;
+    phase = body->action_phase;
     direction_y = dir_step_y[direction_offset >> 1];
 
     switch (phase) {
-    case 0:
+    case ACTOR_SPELL_CAST:
     {
         s32 move_kind;
         ActorRecord *move_object;
         s16 special_flag;
 
-        if ((actor->flags1C) & ACTOR_PLAYER_SIDE) {
+        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
-            case 7:
+            case TURN_ACTION_COMBINED_3:
                 is_special = 1;
             /* fallthrough */
-            case 3:
+            case TURN_ACTION_ABILITY_3:
                 move_slot = &actor->abilities[2].id;
                 break;
-            case 6:
+            case TURN_ACTION_COMBINED_2:
                 is_special = 1;
             /* fallthrough */
-            case 2:
+            case TURN_ACTION_ABILITY_2:
                 move_slot = &actor->abilities[1].id;
                 break;
-            case 5:
+            case TURN_ACTION_COMBINED_1:
                 is_special = 1;
             /* fallthrough */
-            case 1:
+            case TURN_ACTION_ABILITY_1:
                 move_slot = &actor->abilities[0].id;
                 break;
             default:
@@ -100,13 +101,13 @@ void advance_move_action_particles(ActorRecord *action, ObjectPosition *position
         } else {
             move_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (move_kind) {
-            case 3:
+            case TURN_ACTION_ABILITY_3:
                 move_slot = &actor->abilities[2].id;
                 break;
-            case 2:
+            case TURN_ACTION_ABILITY_2:
                 move_slot = &actor->abilities[1].id;
                 break;
-            case 1:
+            case TURN_ACTION_ABILITY_1:
                 move_slot = &actor->abilities[0].id;
                 break;
             default:
@@ -114,7 +115,7 @@ void advance_move_action_particles(ActorRecord *action, ObjectPosition *position
             }
         }
         if (*move_slot != 0) {
-            action->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= 0xFF7F;
             special_flag = is_special;
             if (special_flag != 0) {
                 move_object = primary_actor_record;
@@ -122,7 +123,7 @@ void advance_move_action_particles(ActorRecord *action, ObjectPosition *position
                 record = NODE_HEADER(move_object)->sprite;
                 actor->target_tile_x = record->tile_x;
                 actor->target_tile_y = record->tile_y;
-            } else if (item_action_definitions[*move_slot].kind == 2) {
+            } else if (item_action_definitions[*move_slot].kind == SPELL_AIM_TARGET) {
                 move_object = actor->target;
                 if (move_object != 0) {
                     record = NODE_HEADER(move_object)->sprite;
@@ -145,53 +146,48 @@ void advance_move_action_particles(ActorRecord *action, ObjectPosition *position
             origin.vy = ((u16) position->y.w.i);
             origin.vz = ((u16) position->z.w.i);
             if (create_actor_spell_effect(actor, move_slot, is_special,
-                              &action->action_state_flags) == 0) {
+                              &body->action_state_flags) == 0) {
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(0x703);
-            action->tail.scratch.naplass.particle_ticks = -1;
-            action->action_phase++;
+            body->tail.scratch.naplass.particle_ticks = -1;
+            body->action_phase++;
             return;
         }
 
-        position->velocity_z.v = 0;
-        position->velocity_y.v = 0;
-        position->velocity_x.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
-        primary_actor_record->unk_A4.halves.high--;
+        primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
-        action->unk_8C.handler = naplass_action_continuation_address;
-        actor->target_tile_y = 0;
-        actor->target_tile_x = 0;
+        body->action_callback.handler = naplass_action_continuation_address;
+        actor->target_tile_x = actor->target_tile_y = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
     }
-    case 1:
+    case ACTOR_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth() != 0) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        action->action_phase++;
+        body->action_phase++;
     /* fallthrough */
-    case 2:
+    case ACTOR_SPELL_FINISH:
         if (sprite->frame_index == 1 &&
             (sprite->flags & SPRITE_ANIM_STEPPED)) {
-            action->tail.scratch.naplass.particle_ticks = 4;
+            body->tail.scratch.naplass.particle_ticks = 4;
         }
         if ((u32)(((u8)(sprite->frame_index)) - 1) < 2U &&
             sprite->frameTable != naplass_frame_set_1) {
             if (resolve_record_orientation_or_fallback(
                     sprite->source, sprite, &attachment.orientation, 1) == 0) {
-                attachment.distance[2] = 0;
-                attachment.distance[1] = 0;
-                attachment.distance[0] = 0;
+                attachment.distance[0] = attachment.distance[1] = attachment.distance[2] = 0;
             }
-            action->tail.scratch.naplass.particle_ticks--;
-            if (action->tail.scratch.naplass.particle_ticks >= 0) {
+            body->tail.scratch.naplass.particle_ticks--;
+            if (body->tail.scratch.naplass.particle_ticks >= 0) {
                 counter = 9;
                 effect_base = &secondary_sprite;
                 for (; counter >= 0; counter--) {
@@ -235,8 +231,7 @@ void advance_move_action_particles(ActorRecord *action, ObjectPosition *position
                         offset_z = attachment.distance[2];
                         particle_fields->frames_left = 4;
                         particle_fields->target_z = source_z + offset_z;
-                        particle_data->scale_y = 0x600;
-                        particle_data->scale_x = 0x600;
+                        particle_data->scale_x = particle_data->scale_y = 0x600;
                         particle_data->tpage_abr = 0x60;
                         particle_data->frame_entry = effect_base;
                         particle_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -255,20 +250,18 @@ void advance_move_action_particles(ActorRecord *action, ObjectPosition *position
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
-            action->action_timer = 3;
-            action->action_state_flags |= 0x80;
+            body->action_timer = 3;
+            body->action_state_flags |= 0x80;
         }
-        action->action_timer--;
-        if (action->action_timer <= 0) {
-            action->action_timer = 0;
+        body->action_timer--;
+        if (body->action_timer <= 0) {
+            body->action_timer = 0;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
-        position->velocity_z.v = 0;
-        position->velocity_y.v = 0;
-        position->velocity_x.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != naplass_frame_set_1) {
             sprite->frameTable = naplass_frame_set_1;
@@ -277,18 +270,17 @@ void advance_move_action_particles(ActorRecord *action, ObjectPosition *position
                 naplass_frame_set_1[VIEW_DIRECTION(actor->facing)],
                 0);
         }
-        if ((g_dungeon_status.active_actor) != 0) {
+        if (g_dungeon_status.active_actor != 0) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        action->unk_8C.handler = naplass_action_continuation_address;
+        body->action_callback.handler = naplass_action_continuation_address;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {
             actor->pending_turn_updates--;
         }
-        actor->target_tile_y = 0;
-        actor->target_tile_x = 0;
+        actor->target_tile_x = actor->target_tile_y = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
 

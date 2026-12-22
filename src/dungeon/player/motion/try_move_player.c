@@ -24,18 +24,18 @@ extern u8 active_actor_command_code[];
 #include "dungeon/player/position.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/pad_state.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Update movement state, position, and animation from the movement result. */
-void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     GameWork *dungeon_state = &g_game_work;
     u8 *alt_anim;
-    DungeonGlobalStatus *flags;
+    DungeonGlobalStatus *status;
     DungeonGlobalStatus *flags_2;
     DungeonGlobalStatus *check_flags;
     s16 move_result;
     u16 direction_index;
-    register s32 update_mask;
-    s32 actor_flags;
+    s32 update_mask;
     u16 blocked_ticks;
 
     move_result = classify_adjacent_tile_height(actor->facing, motion, sprite,
@@ -43,25 +43,25 @@ void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFram
     if (move_result > 0) {
         u8 x;
 
-        move_state->action_phase = 0;
+        player->actor.action_phase = 0;
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, 0x300);
         direction_index = ((u16)actor->facing >> 8) & 0xE;
         x = sprite->tile_x;
         x = (u8)(x + dir_step_x[direction_index >> 1]);
         sprite->tile_x = x;
         sprite->tile_y =
-            (u8)(sprite->tile_y + dir_step_y[direction_index >> 1]);
+            (sprite->tile_y + dir_step_y[direction_index >> 1]);
         cycle_map_cell_flags(sprite->tile_x, sprite->tile_y, 0x300);
-        flags = &g_dungeon_status;
-        flags->flags |= 8;
-        move_state->unk_8C.handler = 0;
+        status = &g_dungeon_status;
+        status->flags |= 8;
+        player->actor.action_callback.handler = 0;
 
         if (move_result != 4) {
             if ((system_update_flags & 2) ||
                 (((dungeon_state->buttons & PAD_CIRCLE) != 0) &&
-                 ((move_state->unk_A0.parts.high & 0x100) == 0) &&
+                 ((player->actor.action_work.player.input_flags & 0x100) == 0) &&
                  check_action_available_without_nearby_actor())) {
-                flags->flags |= 0x80;
+                status->flags |= 0x80;
                 if (sprite->frameTable != player_move_frames) {
                     sprite->frameTable = player_move_frames;
                     set_sprite_animation_frame(
@@ -89,22 +89,22 @@ void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFram
                         0, 1);
                 }
             }
-            move_state->action_id = 0xF;
+            player->actor.action_id = ACTOR_STATE_WALK;
             dungeon_status_movement_frames_alias[0] = 8;
         } else {
-            register ActorRecord *flag_actor;
+            ActorRecord *flag_actor;
 
-            move_state->action_state_flags |= 0xC;
+            player->actor.action_state_flags |= 0xC;
             if (move_result < 4) {
-                move_state->unk_A0.parts.high |= 1;
+                player->actor.action_work.player.input_flags |= 1;
             } else if ((move_result == 2) || (move_result == 4)) {
-                move_state->action_phase = 8;
+                player->actor.action_phase = 8;
             }
-            check_tile_entry_at_adjusted_height(move_state, motion, sprite, actor);
+            check_tile_entry_at_adjusted_height(player, motion, sprite, actor);
             dungeon_status_movement_frames_alias[0] = 8;
             if (sprite->frameTable == player_push_start_frames) {
                 sprite->flags |= SPRITE_ANIM_DONE;
-                update_player_height_step(move_state, motion, sprite, actor);
+                update_player_height_step(&player->actor, motion, sprite, actor);
             } else {
                 sprite->frameTable = actor_attack_frames;
                 set_sprite_animation_frame(
@@ -112,7 +112,7 @@ void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFram
                     actor_attack_frames[VIEW_DIRECTION(actor->facing)],
                     0, 1);
             }
-            move_state->action_id = 0x10;
+            player->actor.action_id = ACTOR_STATE_HOP_TO_TILE;
             flag_actor = actor;
             flag_actor->flags1C |= ACTOR_REFRESH_GROUND;
             append_packed_action_record(actor, 8, 0, 0);
@@ -121,15 +121,15 @@ void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFram
         append_packed_action_record(actor, 8, 0, 0);
         update_mask = 0x40000000;
     } else {
-        register SpriteFrameState *idle_sprite;
+        SpriteFrameState *idle_sprite;
 
         if (move_result < 0) {
             if ((system_update_flags & 1) ||
-                (blocked_ticks = move_state->action_timer + 1,
-                 move_state->action_timer = blocked_ticks,
+                (blocked_ticks = player->actor.action_timer + 1,
+                 player->actor.action_timer = blocked_ticks,
                  (s16)blocked_ticks >= 0x15)) {
-                begin_player_push(move_state, motion, sprite, actor, (s32)move_result);
-                if (move_state->action_phase >= 0x10) {
+                begin_player_push(player, motion, sprite, actor, (s32)move_result);
+                if (player->actor.action_phase >= 0x10) {
                     actor->flags1C |= ACTOR_REFRESH_GROUND;
                     return;
                 }
@@ -144,15 +144,14 @@ void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFram
             player_wait_frames[((s32)(dungeon_state->view.camera_rotation.parts.viewAngle +
                               actor->facing + 0x100) >> 9) & 7],
             0, 1);
-        move_state->unk_8C.handler = handle_player_input;
+        player->actor.action_callback.player_handler = handle_player_input;
         return;
     }
-    actor_flags = actor->flags1C | update_mask;
-    actor->flags1C = actor_flags;
+    actor->flags1C |= update_mask;
     flags_2 = &g_dungeon_status;
     flags_2->flags |= 0x812;
     clear_pending_action_event();
-    check_tile_entry_at_adjusted_height(move_state, motion, sprite, actor);
+    check_tile_entry_at_adjusted_height(player, motion, sprite, actor);
     if (!(system_update_flags & 8)) {
         return;
     }
@@ -177,8 +176,8 @@ void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFram
 
     if (active_actor_command_code[0] == 0xF8) {
         alt_anim = player_push_start_frames + 8;
-        move_state->unk_A0.parts.high |= 0x100;
-        flags_2->activity_counts.parts.pending_action_count = flags_2->activity_counts.parts.pending_action_count + 1;
+        player->actor.action_work.player.input_flags |= 0x100;
+        flags_2->activity_counts.parts.pending_action_count++;
         if (sprite->frameTable == alt_anim) {
             flags_2->movement_frames_left = (s16)flags_2->movement_frames_left >> 1;
             return;

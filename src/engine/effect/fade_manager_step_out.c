@@ -9,22 +9,20 @@
 extern s32 D_800814A0;
 
 /* Decreases intensity and marks the object finished when its countdown expires. */
-void fade_manager_step_out(FadeManagerBody *manager, ObjectPosition *unused, SpriteFrameState *data) {
-    s32 intensity = data->color.c.b;
-    s32 countdown = data->scale_x;
+void fade_manager_step_out(FadeManagerBody *manager, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+    s32 intensity = sprite->color.c.b;
+    s32 countdown = sprite->scale_x;
     u16 *flags;
 
     intensity -= 0x10;
     countdown -= 0x200;
-    data->scale_x = countdown;
+    sprite->scale_x = countdown;
     if (intensity < 0) {
         intensity = 0;
     }
 
-    data->color.c.b = intensity;
-    data->color.c.g = intensity;
-    data->color.c.r = intensity;
-    if (((s16)(data->scale_x)) > 0) {
+    sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;
+    if (((s16)(sprite->scale_x)) > 0) {
         return;
     }
 

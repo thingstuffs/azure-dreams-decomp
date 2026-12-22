@@ -14,6 +14,7 @@
 s32 check_movement_clearance_and_height(u32, void *, void *, s16);
 #include "dungeon/item/position.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Advance the entity along its stored path and update its heading and movement timing. */
 void advance_path_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -26,28 +27,27 @@ void advance_path_motion(ActorRecord *body, ObjectPosition *position, SpriteFram
     s32 next_x;
     s32 next_y;
     s32 move_flag;
-    ActorRecord *state = actor;
 
-    if ((((s8)state->movement_queue_state) > 0) && ((s32) state->movement_queue_state
-        > state->unk_8A)) {
+    if ((((s8)actor->movement_queue_state) > 0) && ((s32) actor->movement_queue_state
+        > actor->action_param)) {
         if (sprite->frameTable != cyclone_move_direction_frames) {
-            (sprite->frameTable) = cyclone_move_direction_frames;
-            select_sprite_entry(sprite, cyclone_move_direction_frames[VIEW_DIRECTION(state->facing)], 0);
+            sprite->frameTable = cyclone_move_direction_frames;
+            select_sprite_entry(sprite, cyclone_move_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
         }
         old_x = sprite->tile_x;
         old_y = sprite->tile_y;
         old_cell_mask = 0x3000;
-        if (state->flags1C & ACTOR_PLAYER_SIDE) {
+        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             old_cell_mask = 0x300;
         }
         update_map_cell_flags_with_item_limit(old_x, old_y, old_cell_mask);
-        heading = get_rounded_facing_and_rounding_flag(old_x, old_y, state->path_x[state->unk_8A], state->path_y[state->unk_8A],
+        heading = get_rounded_facing_and_rounding_flag(old_x, old_y, actor->path_x[actor->action_param], actor->path_y[actor->action_param],
             &body->action_state_flags);
-        check_movement_clearance_and_height((s16)heading, sprite, state, 0x20);
-        sprite->tile_x = (u8) state->path_x[state->unk_8A];
-        sprite->tile_y = (u8) state->path_y[state->unk_8A];
-        state->unk_8A = state->unk_8A + 1;
-        move_flag = state->flags1C & ACTOR_PLAYER_SIDE;
+        check_movement_clearance_and_height((s16)heading, sprite, actor, 0x20);
+        sprite->tile_x = actor->path_x[actor->action_param];
+        sprite->tile_y = actor->path_y[actor->action_param];
+        actor->action_param++;
+        move_flag = actor->flags1C & ACTOR_PLAYER_SIDE;
         next_x = sprite->tile_x;
         next_y = sprite->tile_y;
         new_cell_mask = 0x3000;
@@ -57,16 +57,16 @@ void advance_path_motion(ActorRecord *body, ObjectPosition *position, SpriteFram
         } else {
             cycle_map_cell_flags(next_x, next_y, new_cell_mask);
         }
-        state->facing = heading;
-        body->action_id = 0xF;
-        body->unk_8C.handler = 0;
-        (state->flags1C) = (s32) (state->flags1C | ACTOR_REFRESH_GROUND);
+        actor->facing = heading;
+        body->action_id = ACTOR_STATE_WALK;
+        body->action_callback.handler = 0;
+        actor->flags1C = (s32) (actor->flags1C | ACTOR_REFRESH_GROUND);
         if (g_dungeon_status.flags & 0x80) {
             body->action_timer = 0;
             return;
         }
         body->action_timer = 8;
-        step_count = (state->movement_queue_state);
+        step_count = actor->movement_queue_state;
         if ((s32) step_count > 0) {
             body->action_timer = 8 / (s32) step_count;
         }

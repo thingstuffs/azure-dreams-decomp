@@ -14,6 +14,7 @@
 #include "dungeon/data.h"
 #include "dungeon/player/familiar_frames.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/player/action_handlers_data.h"
 
 
 
@@ -24,14 +25,12 @@
 void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *entity) {
     s16 countdown;
     s32 direction;
-    s16 state;
     s32 saved_value;
     s16 action_result;
     u32 mask_or_base;
     void *object_or_base;
     SpriteFrameState *init_anim;
     s32 init_entry;
-    u8 init_frame;
     u32 set_mask;
     u32 linked_flags;
     ActorRecord *linked_object;
@@ -46,23 +45,20 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, Spr
     PlayerRecord *player;
     u8 *frames;
 
-    state = actor->action_phase;
-    switch (state) {
-    case 0:
+    switch (actor->action_phase) {
+    case PLAYER_THROW_JUMP:
         init_anim = animation;
-        motion->velocity_z.v = 0xFFEA0000;
+        motion->velocity_z.v = -0x160000;
         init_anim->frameTable = player_throw_frame_set;
 
         init_entry = VIEW_DIRECTION(entity->facing);
-        init_frame = player_throw_frame_set[init_entry];
-        set_sprite_animation_frame(init_anim, init_frame, 0, 1);
+        set_sprite_animation_frame(init_anim, player_throw_frame_set[init_entry], 0, 1);
         actor->action_phase++;
         return;
 
-    case 1:
-        countdown = actor->action_timer - 1;
-        actor->action_timer = countdown;
-        if (countdown > 0) {
+    case PLAYER_THROW_RELEASE:
+        actor->action_timer--;
+        if ((s16)actor->action_timer > 0) {
             return;
         }
 
@@ -82,7 +78,7 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, Spr
         linked_object->flags1C = linked_flags;
         linked_result = player->unk_124;
         active_anim = animation;
-        linked_result->unk_8A = action_result;
+        linked_result->action_param = action_result;
         effect_duration = 0x78;
         object_or_base = player->unk_124;
         ((ActorRecord *)object_or_base)->accuracy = effect_duration;
@@ -113,12 +109,12 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, Spr
         actor->action_phase++;
         return;
 
-    case 2:
+    case PLAYER_THROW_LAND:
         {
             s32 next_entry;
             SpriteFrameState *next_anim;
 
-            if (!(actor->unk_A0.parts.high & 0x10)) {
+            if (!(actor->action_work.player.input_flags & 0x10)) {
                 return;
             }
             motion->velocity_z.v = 0;
@@ -135,7 +131,7 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, Spr
             return;
         }
 
-    case 3:
+    case PLAYER_THROW_FINISH:
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
@@ -143,10 +139,10 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, Spr
         process_unflagged_linked_entries_alt(entity->next_actor_header);
         process_unflagged_linked_entries(entity->next_actor_header);
         if (entity->flags1C & ACTOR_CARRYING) {
-            actor->unk_8C.handler = handle_carrying_player_input;
+            actor->action_callback.player_handler = handle_carrying_player_input;
             animation->frameTable = player_carry_frames;
         } else {
-            actor->unk_8C.handler = handle_player_input;
+            actor->action_callback.player_handler = handle_player_input;
             animation->frameTable = player_wait_frames;
         }
         direction = VIEW_DIRECTION(entity->facing);

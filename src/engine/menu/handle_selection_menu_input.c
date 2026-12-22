@@ -16,7 +16,7 @@ void handle_selection_menu_input(MenuSelectionBody *obj)
     s32 direction;
 
     if (g_game_work.buttons != 0) {
-        action_flags = (g_game_work.pressed_buttons);
+        action_flags = g_game_work.pressed_buttons;
         if (action_flags & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             begin_selection_menu_teardown_and_fade(NODE_HEADER(obj));
@@ -44,7 +44,7 @@ void handle_selection_menu_input(MenuSelectionBody *obj)
             } else if (obj->repeat_ticks >= 3) {
                 s32 repeat_flags;
 
-                obj->repeat_ticks = obj->repeat_ticks - 1;
+                obj->repeat_ticks--;
                 repeat_flags = g_game_work.buttons;
                 if (repeat_flags & PAD_DOWN) {
                     direction = 1;
@@ -54,7 +54,7 @@ void handle_selection_menu_input(MenuSelectionBody *obj)
                     obj->animation_frames = 2;
                 }
             } else {
-                obj->repeat_ticks = obj->repeat_ticks + 1;
+                obj->repeat_ticks++;
             }
             if (direction != 0) {
                 SD_Call(AUDIO_CURSOR_MOVE);

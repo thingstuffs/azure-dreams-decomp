@@ -8,35 +8,32 @@
 #include "sdk/libgte.h"
 #include "dungeon/actor.h"
 #include "dungeon/globals.h"
+#include "shared/actor_status_flags.h"
 
 
 /* Move toward the target while shrinking, then mark the animation complete. */
-s32 update_actor_hop_and_shrink(ActorRecord *animation, ObjectPosition *motion, SpriteFrameState *scale, ActorRecord *render)
+s32 update_actor_hop_and_shrink(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 move_frames;
     s16 frames_left;
     s32 height_offset;
     u16 scale_value;
-    s32 state;
-    s32 next_state;
-    s32 flags_2;
+    s32 actor_flags;
 
-    state = animation->action_phase;
-    switch (state) {
+    switch (body->action_phase) {
     case 0:
-        animation->action_timer = 0x10;
-        render->flags1C &= 0xFFFBFFFF;
-        animation->action_state_flags |= 8;
+        body->action_timer = 0x10;
+        actor->flags1C &= ~ACTOR_HOVERING;
+        body->action_state_flags |= 8;
         if (GAME_STATE->log.head.flags & 2) {
-            animation->action_phase = 2;
+            body->action_phase = 2;
             break;
         }
-        render->unk_8A = 0x800 / (animation->action_timer);
-        next_state = animation->action_phase + 1;
-        animation->action_phase = next_state;
+        actor->action_param = 0x800 / body->action_timer;
+        body->action_phase++;
         break;
     case 1:
-        move_frames = (animation->action_timer) - 2;
+        move_frames = body->action_timer - 2;
         if (move_frames > 0) {
             ObjectPosition *target = &view_reference_entity;
 
@@ -44,17 +41,16 @@ s32 update_actor_hop_and_shrink(ActorRecord *animation, ObjectPosition *motion, 
                 ((target->x.w.i - motion->x.w.i) << 16) / move_frames;
             motion->velocity_y.v =
                 ((target->y.w.i - motion->y.w.i) << 16) /
-                ((animation->action_timer) - 2);
+                (body->action_timer - 2);
         } else {
             ObjectPosition *target = &view_reference_entity;
 
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            motion->velocity_x.v = motion->velocity_y.v = 0;
             motion->x.w.i = ((u16)(target->x.w.i));
             motion->y.w.i = ((u16)(target->y.w.i));
         }
 
-        frames_left = (animation->action_timer);
+        frames_left = body->action_timer;
         if (frames_left != 0) {
             {
                 s16 *target_height = &actor_hop_target_height;
@@ -62,36 +58,33 @@ s32 update_actor_hop_and_shrink(ActorRecord *animation, ObjectPosition *motion, 
                 height_offset = rsin(frames_left << 6) >> 4;
                 motion->velocity_z.v =
                     ((*target_height - height_offset - motion->z.w.i) << 16) /
-                    (animation->action_timer);
+                    body->action_timer;
             }
         }
 
-        scale_value = scale->scale_x - (u16)render->unk_8A;
-        scale->scale_x = scale_value;
-        scale->scale_y = scale_value;
+        scale_value = sprite->scale_x - (u16)actor->action_param;
+        sprite->scale_x = scale_value;
+        sprite->scale_y = scale_value;
 
-        frames_left = animation->action_timer - 1;
-        animation->action_timer = frames_left;
-        if (frames_left < 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer < 0) {
             s32 *velocity = &motion->velocity_z.v;
 
             *velocity = 0;
-            render->ground_height = actor_hop_target_height;
-            motion->z.w.i = (u16)actor_hop_target_height;
-            animation->height_offset.parts.high = 0;
-            next_state = animation->action_phase + 1;
-            animation->action_phase = next_state;
+            actor->ground_height = actor_hop_target_height;
+            motion->z.w.i = actor_hop_target_height;
+            body->height_offset.parts.high = 0;
+            body->action_phase++;
             break;
         }
         break;
     case 2:
-        scale->scale_y = 0;
-        scale->scale_x = 0;
+        sprite->scale_x = sprite->scale_y = 0;
 
-        flags_2 = render->flags1C;
+        actor_flags = actor->flags1C;
 
-        flags_2 |= 0x800000;
-        render->flags1C = flags_2;
+        actor_flags |= ACTOR_SHRINK_DONE;
+        actor->flags1C = actor_flags;
         break;
     }
     return 0;

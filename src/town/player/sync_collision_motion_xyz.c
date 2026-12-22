@@ -8,8 +8,8 @@
  * Copies all three source coordinates into town collision state through the component helpers,
  * clearing their paired motion words.
  */
-void sync_collision_motion_xyz(ObjectPosition *context) {
-    copy_x_to_collision_motion(context);
-    sync_collision_motion_y((context));
-    copy_z_to_collision_motion((context));
+void sync_collision_motion_xyz(ObjectPosition *position) {
+    copy_x_to_collision_motion(position);
+    sync_collision_motion_y((position));
+    copy_z_to_collision_motion((position));
 }

@@ -21,8 +21,8 @@ struct OrbitingParticleBody;
 struct ObjectPosition;
 struct RadialParticleBurstBody;
 struct SpriteFrameState;
-void advance_or_block_fading_record(struct RadialParticleBurstBody *state, struct ObjectPosition *motion, struct SpriteFrameState *record);
-void animate_orbiting_effect_particle(struct OrbitingParticleBody *state, struct ObjectPosition *work, struct SpriteFrameState *color);
-void update_return_magic_ascent(ReturnMagicAscentBody *obj, struct ObjectPosition *motion, struct SpriteFrameState *effect);
+void advance_or_block_fading_record(struct RadialParticleBurstBody *body, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
+void animate_orbiting_effect_particle(struct OrbitingParticleBody *body, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
+void update_return_magic_ascent(ReturnMagicAscentBody *obj, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 #endif

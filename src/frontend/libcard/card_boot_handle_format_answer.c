@@ -5,16 +5,16 @@
 #include "main/data.h"
 
 /* Checks the object's guard field, initializes its state, and installs its dispatch table. */
-void card_boot_handle_format_answer(CardFormatOperationBody *state) {
+void card_boot_handle_format_answer(CardFormatOperationBody *operation) {
     void (*handler)(CardChooserBody *);
 
-    if (state->format_answer != 0) {
+    if (operation->format_answer != 0) {
         handler = card_boot_update_card_chooser_input;
     } else {
-        state->format_countdown = 1;
-        card_boot_show_formatting_progress(NODE_HEADER(state), &state->wait_notice_state);
-        state->wait_notice_state = 1;
+        operation->format_countdown = 1;
+        card_boot_show_formatting_progress(NODE_HEADER(operation), &operation->wait_notice_state);
+        operation->wait_notice_state = 1;
         handler = card_boot_wait_before_formatting_card;
     }
-    NODE_HEADER(state)->update_callback = handler;
+    NODE_HEADER(operation)->update_callback = handler;
 }

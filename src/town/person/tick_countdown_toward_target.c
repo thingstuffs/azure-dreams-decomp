@@ -10,17 +10,15 @@
 #include "town/person.h"
 #include "town/person/object.h"
 /* Decrement the countdown and ease the current values toward their targets. */
-void tick_countdown_toward_target(TownObjectRecord *state, ObjectPosition *current, SpriteFrameState *sprite) {
-    u16 ticks_left;
+void tick_countdown_toward_target(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     u32 target_delta;
 
-    ticks_left = state->timer - 1;
-    state->timer = ticks_left;
-    if ((ticks_left << 0x10) <= 0) {
-        apply_object_setup_and_update(state, current, sprite);
+    object->timer--;
+    if ((s16)object->timer <= 0) {
+        apply_object_setup_and_update(object, position, sprite);
     }
-    current->x.w.i = (s16) ((u16) current->x.w.i + ((s32) (state->origin_x - current->x.w.i) / 2));
-    target_delta = (state->origin_y) - current->y.w.i;
-    current->z.w.i = (s16) ((u16) current->z.w.i + ((s32) (0 - current->z.w.i) / 2));
-    current->y.w.i = (s16) ((u16) current->y.w.i + ((s32) (target_delta + (target_delta >> 0x1F)) >> 1));
+    position->x.w.i = (u16) position->x.w.i + ((s32) (object->origin_x - position->x.w.i) / 2);
+    target_delta = object->origin_y - position->y.w.i;
+    position->z.w.i = (u16) position->z.w.i + ((s32) (0 - position->z.w.i) / 2);
+    position->y.w.i = (u16) position->y.w.i + ((s32) (target_delta + (target_delta >> 0x1F)) >> 1);
 }

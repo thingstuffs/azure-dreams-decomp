@@ -30,12 +30,10 @@ struct S_80170E18_3;
 /* Advances an actor's action state, updating its target, animation, and completion. */
 /* Starts a targeted Beldo spell, emits a sprite effect during its casting sequence, then recenters and
  * updates status. */
-void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
+void advance_actor_action_and_target(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    register s32 is_special = 0;
+    s32 is_special = 0;
     u8 *action_entry;
-    u32 state;
-    u32 prior_state;
     s32 kind;
     SpriteFrameState *target_sprite;
     u32 kind_index;
@@ -43,28 +41,27 @@ void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion
     s32 next_ticks;
     void *target_link;
 
-    state = action->action_phase;
-    switch (state) {
+    switch (body->action_phase) {
     case 0:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             kind_index = actor->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (kind_index) {
-            case 7:
+            case TURN_ACTION_COMBINED_3:
                 is_special = 1;
                 /* fallthrough */
-            case 3:
+            case TURN_ACTION_ABILITY_3:
                 action_entry = &actor->abilities[2].id;
                 break;
-            case 6:
+            case TURN_ACTION_COMBINED_2:
                 is_special = 1;
                 /* fallthrough */
-            case 2:
+            case TURN_ACTION_ABILITY_2:
                 action_entry = &actor->abilities[1].id;
                 break;
-            case 5:
+            case TURN_ACTION_COMBINED_1:
                 is_special = 1;
                 /* fallthrough */
-            case 1:
+            case TURN_ACTION_ABILITY_1:
                 action_entry = &actor->abilities[0].id;
                 break;
             default:
@@ -74,13 +71,13 @@ void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion
         } else {
             kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (kind) {
-            case 3:
+            case TURN_ACTION_ABILITY_3:
                 action_entry = &actor->abilities[2].id;
                 break;
-            case 2:
+            case TURN_ACTION_ABILITY_2:
                 action_entry = &actor->abilities[1].id;
                 break;
-            case 1:
+            case TURN_ACTION_ABILITY_1:
                 action_entry = &actor->abilities[0].id;
                 break;
             default:
@@ -91,7 +88,7 @@ void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion
         if (*action_entry != 0) {
             u8 use_player_target;
 
-            action->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= 0xFF7F;
             use_player_target = is_special;
 
             if (use_player_target) {
@@ -101,7 +98,7 @@ void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion
 
                 actor->target_tile_x = target_sprite->tile_x;
                 actor->target_tile_y = target_sprite->tile_y;
-            } else if (item_action_definitions[*action_entry].kind == 2) {
+            } else if (item_action_definitions[*action_entry].kind == SPELL_AIM_TARGET) {
                 target_link = actor->target;
                 if (target_link != 0) {
                     target_sprite = NODE_HEADER(target_link)->sprite;
@@ -110,11 +107,8 @@ void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion
                     actor->target_tile_y = target_sprite->tile_y;
                 }
             } else {
-                s32 x;
                 s32 abs_x;
                 s32 abs_y;
-                s32 y;
-
                 actor->target = scan_actor_along_heading(
                     actor,
                     sprite->tile_x,
@@ -126,27 +120,22 @@ void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion
                 actor->target_tile_x = abs_x;
                 actor->target_tile_y = abs_y;
             }
-            if (create_actor_spell_effect(actor, action_entry, is_special, &action->action_state_flags) == 0) {
+            if (create_actor_spell_effect(actor, action_entry, is_special, &body->action_state_flags) == 0) {
                 return;
             }
-            action->action_timer = 0;
-            action->action_phase++;
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            body->action_timer = 0;
+            body->action_phase++;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
-        primary_actor_record->unk_A4.halves.high--;
+        primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
-        action->unk_8C.handler = &update_beldo_turn_action;
-        actor->target_tile_y = 0;
-        actor->target_tile_x = 0;
+        body->action_callback.handler = &update_beldo_turn_action;
+        actor->target_tile_x = actor->target_tile_y = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
@@ -156,36 +145,33 @@ void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion
             return;
         }
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        action->action_phase++;
+        body->action_phase++;
         play_sound_if_enabled(0x703);
 
     /* fallthrough */
     case 2:
-        ticks = action->action_timer;
+        ticks = body->action_timer;
         next_ticks = ticks + 1;
-        action->action_timer = next_ticks;
+        body->action_timer = next_ticks;
         if ((s16)ticks < 8 && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
-        prior_state = action->action_phase;
-
-        action->action_timer = 0;
-        action->action_phase = prior_state + 1;
+        body->action_timer = 0; body->action_phase++;
         return;
 
     case 3:
-        if (action->unk_A0.parts.high != 0) {
-            ticks = action->action_timer;
+        if (body->action_work.parts.high != 0) {
+            ticks = body->action_timer;
             next_ticks = ticks + 1;
-            action->action_timer = next_ticks;
+            body->action_timer = next_ticks;
             if ((s16)ticks < 15 && !(sprite->flags & SPRITE_OFFSCREEN)) {
                 return;
             }
         }
-        action->action_timer = 0;
-        action->action_phase++;
+        body->action_timer = 0;
+        body->action_phase++;
         play_sound_if_enabled(0x703);
-        (sprite->frameTable) = beldo_spell_direction_frames;
+        sprite->frameTable = beldo_spell_direction_frames;
         select_sprite_entry(
             sprite,
             beldo_spell_direction_frames[VIEW_DIRECTION(actor->facing)],
@@ -193,68 +179,64 @@ void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion
         return;
 
     case 4:
-        create_beldo_expanding_fade(action, motion, sprite, actor);
-        ticks = action->action_timer;
+        create_beldo_expanding_fade(body, motion, sprite, actor);
+        ticks = body->action_timer;
         next_ticks = ticks + 1;
-        action->action_timer = next_ticks;
+        body->action_timer = next_ticks;
         if ((s16)ticks < 3 && !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         sprite->flags |= SPRITE_ANIM_PAUSED;
-        prior_state = action->action_phase;
-        action->action_phase = prior_state + 1;
+        body->action_phase++;
         return;
 
     case 5:
         sprite->flags |= SPRITE_ANIM_PAUSED;
-        ticks = action->action_timer;
+        ticks = body->action_timer;
         next_ticks = ticks + 1;
-        action->action_timer = next_ticks;
+        body->action_timer = next_ticks;
         if ((s16)ticks < 10 && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
-        action->action_timer = 0;
-        action->action_phase++;
+        body->action_timer = 0;
+        body->action_phase++;
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
         return;
 
     case 6:
-        action->action_state_flags |= 0x80;
-        action->action_timer = 0;
-        action->action_phase++;
+        body->action_state_flags |= 0x80;
+        body->action_timer = 0;
+        body->action_phase++;
         return;
 
     case 7:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        action->action_phase++;
+        body->action_phase++;
         if (sprite->frameTable == beldo_frame_set_1) {
             return;
         }
-        (sprite->frameTable) = beldo_frame_set_1;
+        sprite->frameTable = beldo_frame_set_1;
         select_sprite_entry(
             sprite,
             beldo_frame_set_1[VIEW_DIRECTION(actor->facing)],
             0);
-        action->unk_9E = 0;
-        action->height_offset.parts.high = -0x20;
+        body->action_count = 0;
+        body->height_offset.parts.high = -0x20;
         return;
 
     case 8:
-        if ((g_dungeon_status.active_actor) != 0) {
+        if (g_dungeon_status.active_actor != 0) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        action->unk_8C.handler = &update_beldo_turn_action;
+        body->action_callback.handler = &update_beldo_turn_action;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
-        actor->target_tile_y = 0;
-        actor->target_tile_x = 0;
+        actor->target_tile_x = actor->target_tile_y = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         return;

@@ -1,20 +1,15 @@
 #include "common.h"
 #include "town/devkit.h"
 #include "town/devkit/flag_test_imports.h"
-
-typedef s32 (*Callback)(s32);
-
-extern u8 devkit_globals_page[];
+#include "town/scene/entry_conditions.h"
+#include "town/scene/flag_list.h"
 
 /* Scan the table for the first entry the query rejects and dispatch that index's callback. */
 s32 dispatch_first_rejected_entry(void) {
     s32 index = 0;
-    s32 offset = 0;
 
-    while (func_80700D74(*(u16 *)(devkit_globals_page + offset + 0x650)) != 0) {
-        offset += 4;
+    while (func_80700D74(devkit_rejection_flag_ids[index].first) != 0) {
         index++;
     }
-    return ((Callback *)(devkit_globals_page + 0x6DC))
-    [((s8 *)(devkit_globals_page + 0x6E4))[index]](index);
+    return devkit_rejection_callbacks[devkit_rejection_callback_indices[index]](index);
 }

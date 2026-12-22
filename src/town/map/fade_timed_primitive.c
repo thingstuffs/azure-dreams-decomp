@@ -8,22 +8,19 @@
 #include "town/map.h"
 
 /* Fades the primitive and sets completion flags when the countdown expires. */
-void fade_timed_primitive(TimedPrimitiveBody *body, struct ObjectPosition *unused_position, SpriteFrameState *primitive) {
+void fade_timed_primitive(TimedPrimitiveBody *body, struct ObjectPosition *unused_position, SpriteFrameState *sprite) {
     u16 ticks_left;
     u8 brightness;
-    u8 unused_byte;
-
-    advance_sprite_animation_and_textures(primitive);
-    brightness = primitive->color.c.r;
+    advance_sprite_animation_and_textures(sprite);
+    brightness = sprite->color.c.r;
     if (brightness != 0) {
-        primitive->color.c.r = (brightness - 0x10);
-        primitive->color.c.b = (brightness - 0x10);
-        primitive->color.c.g = (brightness - 0x10);
+        sprite->color.c.r = (brightness - 0x10);
+        sprite->color.c.b = (brightness - 0x10);
+        sprite->color.c.g = (brightness - 0x10);
     }
-    ticks_left = body->ticks_left - 1;
-    body->ticks_left = ticks_left;
-    if ((ticks_left << 0x10) <= 0) {
-        NODE_HEADER(body)->flags = (u16) (NODE_HEADER(body)->flags | NODE_REMOVE);
-        object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+    body->ticks_left--;
+    if ((s16)body->ticks_left <= 0) {
+        NODE_HEADER(body)->flags |= NODE_REMOVE;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

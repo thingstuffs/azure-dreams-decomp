@@ -17,7 +17,7 @@ void *build_ellipse_glow_commands(void *cursor)
     glow->fan.extent = object_header_a_default_word_08[0];
     center_color = object_header_a_default_word_04[0];
     edge_color = object_header_a_default_word_0c[0];
-    glow->fan.opcode = glow->fan.opcode | 2;
+    glow->fan.opcode |= 2;
     glow->fan.center_color = center_color;
     glow->fan.edge_color = edge_color;
 
@@ -26,6 +26,6 @@ void *build_ellipse_glow_commands(void *cursor)
     draw_mode->opcode = 0x81;
     draw_mode->tpage = 0x20;
     draw_mode->dither = 0;
-    draw_mode->flags = draw_mode->flags | 0x80;
+    draw_mode->flags |= 0x80;
     return draw_mode + 1;
 }

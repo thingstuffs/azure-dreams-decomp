@@ -17,15 +17,12 @@ s16 *read_monster_script_entry(void) {
 
         script->head.cursor = entry_index - 1;
         if (*count_byte >= 0) {
-            s32 repeat_count;
-
-            repeat_count = *(u8 *)count_byte;
-            script->head.repeat = repeat_count - 1;
+            script->head.repeat = (u8)*count_byte - 1;
         } else {
             script->head.repeat = 0;
         }
     } else {
-        script->head.repeat = script->head.repeat - 1;
+        script->head.repeat--;
     }
     return script_entry;
 }

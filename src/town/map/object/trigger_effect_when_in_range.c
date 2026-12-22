@@ -9,16 +9,14 @@
 s32 trigger_effect_when_in_range(TownRangeEntry *entry) {
     s32 coord_value_3;
     s32 offset_x;
-    s32 check_id;
-    register TownRangeCallback callback;
+    TownRangeCallback callback;
     s16 distance_x;
     s16 distance_z;
 
     offset_x = entry->x - view_reference_entity.x.w.i;
     distance_x = abs(offset_x);
     distance_z = abs(entry->y - view_reference_entity.y.w.i);
-    check_id = entry->check_id;
-    if (test_resident_bitmap_bit(check_id) != 0) {
+    if (test_resident_bitmap_bit(entry->check_id) != 0) {
         if (entry->inner_range_x >= distance_x) {
             coord_value_3 = distance_z;
             if (entry->inner_range_y >= coord_value_3) {

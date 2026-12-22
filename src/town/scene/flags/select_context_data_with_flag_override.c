@@ -10,12 +10,12 @@
 
 
 /* Selects context data and overrides it when both event flags are set. */
-u8 *select_context_data_with_flag_override(TownObjectSet *context, s32 unused, s32 selector) {
+u8 *select_context_data_with_flag_override(TownObjectSet *set, s32 unused, s32 selector) {
     u8 *selected_data;
 
-    selected_data = apply_entry_position(town_map_theater_build_response_entries, scene_dispatch_context, context, selector);
+    selected_data = apply_entry_position(town_map_theater_build_response_entries, scene_dispatch_context, set, selector);
     if (get_script_flag_mask(F_engei_build) != 0) {
-        if (get_script_flag_mask(context->entry_flag) != 0) {
+        if (get_script_flag_mask(set->entry_flag) != 0) {
             selected_data = town_map_theater_build_repeat_response;
         }
     }

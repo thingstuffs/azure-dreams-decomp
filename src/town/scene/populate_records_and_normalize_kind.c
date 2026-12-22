@@ -19,48 +19,16 @@ TownSpawnEntry *populate_records_and_normalize_kind(void)
     source = source_table[town_scene_root->services->callback_2D4(0)];
     index = 0;
     values = value_table[town_scene_root->services->callback_2D4(index)];
-    if (((((TownSpawnEntry *)((s32)(index * sizeof(TownSpawnEntry)) + (long)scene_record_list)))->flags & 0xC0) != 0x80) {
-        register s32 next_addr_or_end;
-        u8 value_or_flags;
-        s32 record_flags;
-        TownSpawnEntry *record;
-
-        do {
-            TownSpawnOffset *copy_source = source + index;
-            TownSpawnEntry *write_record;
-
-            record = &scene_record_list[index];
-            copy_town_record_pair_fields(record, copy_source);
-            write_record = (TownSpawnEntry *)((s32)(index * sizeof(TownSpawnEntry)) + (long)scene_record_list);
-            value_or_flags = values[index];
-            write_record->facing_index = value_or_flags;
-            index++;
-            next_addr_or_end = (s32)(index * sizeof(TownSpawnEntry)) + (s32)scene_record_list;
-            value_or_flags = ((TownSpawnEntry *)next_addr_or_end)->flags;
-            next_addr_or_end = 128;
-            record_flags = value_or_flags;
-            record_flags &= 0xC0;
-        } while (record_flags != next_addr_or_end);
+    for (; (scene_record_list[index].flags & 0xC0) != 0x80; index++) {
+        copy_town_record_pair_fields(&scene_record_list[index], &source[index]);
+        scene_record_list[index].facing_index = values[index];
     }
-    if ((scene_record_list->flags & 0xC0) != 0x80) {
-        s32 scan_index = 0;
-        s32 end_flags;
-
-        for (;;) {
-            TownSpawnEntry *record = (TownSpawnEntry *)((s32)(scan_index * sizeof(TownSpawnEntry)) + (long)scene_record_list);
-            if (record->callback_id == 11) {
-                end_flags = 128;
-                if (apply_stored_value_17974() != 0)
-                    break;
-                ((TownSpawnEntry *)((s32)(scan_index * sizeof(TownSpawnEntry)) + (long)scene_record_list))->callback_id = 10;
-                break;
-            } else {
-                end_flags = 128;
+    for (index = 0; (scene_record_list[index].flags & 0xC0) != 0x80; index++) {
+        if (scene_record_list[index].callback_id == 11) {
+            if (apply_stored_value_17974() == 0) {
+                scene_record_list[index].callback_id = 10;
             }
-            scan_index++;
-            record = (TownSpawnEntry *)((s32)(scan_index * sizeof(TownSpawnEntry)) + (long)scene_record_list);
-            if ((record->flags & 0xC0) == end_flags)
-                break;
+            break;
         }
     }
     return scene_record_list;

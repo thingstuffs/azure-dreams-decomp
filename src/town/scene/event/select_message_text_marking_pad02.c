@@ -7,10 +7,8 @@
 #include "town/scene/milestone_rewards.h"
 #include "town/scene/event.h"
 #include "town/player/state.h"
+#include "town/scene.h"
 
-
-
-extern void *select_address_based_input(struct TownObjectSet *, s32); /* Unprototyped: retail call passes more arguments than the callee reads */
 
 /* Select event response data and set flags when using fallback responses. */
 void *select_message_text_marking_pad02(struct TownObjectSet *handler_arg_a, s32 handler_arg_b, s32 selector)

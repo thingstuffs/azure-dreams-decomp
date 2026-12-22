@@ -33,9 +33,9 @@ void get_item_name_text(DungeonItemEntry *item, char *const *fallbacks) {
             item_id = item->subtype;
             record_words = item_id * 2;
         }
-        record_words = record_words + item_id;
+        record_words += item_id;
         record_words = record_words * 4;
-        record_words = record_words + (s32)category->records;
+        record_words = record_words + (s32)category->records.full;
         item_text = *(char **)(record_words + 8);
         record_words = item->kind;
         if ((record_words == ITEM_KIND_FAMILIAR) && (record_has_type_twenty(item) != 0)) {

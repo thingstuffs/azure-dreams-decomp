@@ -6,15 +6,15 @@
 #include "town/shop/position.h"
 
 /* Runs the record handlers, then processes the selected entry. */
-void process_item_menu_selected_entry(ItemMenuObject *record) {
+void process_item_menu_selected_entry(ItemMenuObject *menu) {
     ItemMenuState *selection;
 
-    start_item_menu_cursor(record);
-    populate_item_menu_lower_entries(record);
-    populate_current_item_menu_page(record);
-    update_item_menu_page_bounds(record);
-    populate_item_menu_page_entries(record->parts, record);
-    item_menu_no_op(record->parts, record);
-    selection = record->menu;
+    start_item_menu_cursor(menu);
+    populate_item_menu_lower_entries(menu);
+    populate_current_item_menu_page(menu);
+    update_item_menu_page_bounds(menu);
+    populate_item_menu_page_entries(menu->parts, menu);
+    item_menu_no_op(menu->parts, menu);
+    selection = menu->menu;
     get_item_name(selection->entries[selection->position]);
 }

@@ -45,9 +45,9 @@ extern void release_storage_owner_menu(ObjectNodeHeader *object);
 
 /* Functions defined in this file. */
 void collect_enabled_entry_pointers(DungeonItemEntry **entries, s32 entry_count);
-DungeonItemEntry **allocate_item_pointer_list(ItemMenuInputObject *state);
-void write_back_item_table(ItemMenuInputObject *table);
-void init_item_list_group(ItemMenuInputObject *record);
+DungeonItemEntry **allocate_item_pointer_list(ItemMenuInputObject *menu);
+void write_back_item_table(ItemMenuInputObject *menu);
+void init_item_list_group(ItemMenuInputObject *menu);
 void * open_twin_souko(s32 option);
 
 #endif

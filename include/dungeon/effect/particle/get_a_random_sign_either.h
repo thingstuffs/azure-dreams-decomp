@@ -16,10 +16,10 @@ extern u8 D_80020000[];
 s32 random_sign(void);
 struct ObjectPosition;
 /* Raise the point until its brightness reaches zero. */
-void lift_particle_above_terrain_and_age(PointRecord *work, struct ObjectPosition *position);
+void lift_particle_above_terrain_and_age(PointRecord *point, struct ObjectPosition *position);
 struct ObjectNodeHeader;
 void spawn_linked_effect_particle(struct ObjectNodeHeader *owner, s32 direction, s32 color, s32 brightness, s16 dx, s16 dy, s16 dz);
 void update_grayscale_fade_effect(OrbChildEffect *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void update_timed_value_ramp_effect(OrbChildEffect *effect);
-void update_timed_rectangle_effect(OrbChildEffect *effect, ObjectPosition *unused, SpriteFrameState *sprite);
+void update_timed_rectangle_effect(OrbChildEffect *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 #endif

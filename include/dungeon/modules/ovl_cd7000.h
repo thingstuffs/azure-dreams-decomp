@@ -13,16 +13,16 @@ struct ActorRecord;
 
 void initialize_gray_sprite_copy_slot_a(ObjectNodeHeader *object, ActorRecord *owner, struct ObjectPosition *source_coords);
 void update_block_motion_and_facing_slot_a(ActorRecord *entity, struct ObjectPosition *motion, SpriteFrameState *sprite);
-void begin_block_hop_slot_a(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *render_state, ActorRecord *entity);
-void update_block_attack_slot_a(ActorRecord *action, struct ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_block_spell_slot_a(struct ActorRecord *work, struct ObjectPosition *position, struct SpriteFrameState *entity,
+void begin_block_hop_slot_a(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *render_state, ActorRecord *entity);
+void update_block_attack_slot_a(ActorRecord *body, struct ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_block_spell_slot_a(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite,
     struct ActorRecord *actor);
 void spin_and_fade_gray_sprite_slot_a(TimedPrimitiveFade *effect, s32 unused, SpriteFrameState *sprite);
 void create_gray_fading_sprite_slot_a(struct RadialBandSegment *unused_context, struct ObjectPosition *source_pos, s32 unused_value, s16 scale);
-void draw_shaded_effect_quad_slot_a(struct RadialBandSegment *quad, struct ObjectPosition *position, SpriteFrameState *render_info, s16 depth_bias);
-s32 draw_linked_effect_quads_slot_a(struct RadialBandSegment *point, struct ObjectPosition *position, SpriteFrameState *color);
+void draw_shaded_effect_quad_slot_a(struct RadialBandSegment *quad, struct ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
+s32 draw_linked_effect_quads_slot_a(struct RadialBandSegment *point, struct ObjectPosition *position, SpriteFrameState *sprite);
 void update_flashing_effect_segment_slot_a(struct RadialBandSegment *effect, ObjectPosition *position, s32 effect_param);
-void create_segmented_effect_rings_slot_a(ActorRecord *actor, struct ObjectPosition *origin, SpriteFrameState *entity);
-void restore_scene_tint_slot_a(MonsterTintTransition *task, ObjectPosition *context, SpriteFrameState *input);
+void create_segmented_effect_rings_slot_a(ActorRecord *actor, struct ObjectPosition *origin, SpriteFrameState *unused_sprite);
+void restore_scene_tint_slot_a(MonsterTintTransition *task, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 #endif

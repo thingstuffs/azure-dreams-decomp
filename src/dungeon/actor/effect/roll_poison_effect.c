@@ -6,22 +6,20 @@
 #include "dungeon/actor/status.h"
 
 /* Rolls against the actor's luck and limit to set status slot 5, returning 1 on success. */
-s32 roll_poison_effect(ActorRecord *state_ptr, s16 limit_input, s16 byte_input) {
+s32 roll_poison_effect(ActorRecord *actor, s16 limit, s16 byte_input) {
     s32 signed_limit;
-    ActorRecord *state = state_ptr;
-    s16 limit = limit_input;
     s8 byte_value = byte_input;
     s32 result;
     s32 dividend;
     s32 dispatch_v1;
 
-    if (check_entity_flag_20000000(state) != 0) {
+    if (check_entity_flag_20000000(actor) != 0) {
         result = 0;
         return result;
     }
     dividend = generate_random_value() & 0xFFFF;
-    if (state->luck != 0) {
-        dispatch_v1 = dividend % state->luck;
+    if (actor->luck != 0) {
+        dispatch_v1 = dividend % actor->luck;
     } else {
         dispatch_v1 = 0;
     }
@@ -31,7 +29,7 @@ s32 roll_poison_effect(ActorRecord *state_ptr, s16 limit_input, s16 byte_input) 
     result = dispatch_v1 < signed_limit;
     if (result != 0 || signed_limit == (result = 0xFF)) {
         dispatch_v1 =
-            (s32)((u32)set_or_clear_actor_status_slot(state, STATUS_POISON, byte_value) << 16);
+            (s32)((u32)set_or_clear_actor_status_slot(actor, STATUS_POISON, byte_value) << 16);
         result = 1;
         if (dispatch_v1 < 0) {
             result = 0;

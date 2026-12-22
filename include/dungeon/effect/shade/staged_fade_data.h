@@ -12,4 +12,7 @@ extern s16 path_effect_release_flag;
 
 #include "shared/sprite_part_command.h"
 extern SpritePartCommand D_80026490[];
+/* Ellipse drawn into the glow texture; its two colour bytes at +0x0C fade with the effect. */
+extern u8 D_80026478[];
+
 #endif

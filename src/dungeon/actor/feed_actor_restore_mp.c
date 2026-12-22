@@ -15,7 +15,7 @@
 #include "shared/dungeon_floor.h"
 
 /* Displays the mode-specific message and updates the state meter within its limit. */
-s32 feed_actor_restore_mp(ActorRecord *state, s32 mode, DungeonItemEntry *item) {
+s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item) {
     void *message;
     s32 meter;
     void *base_message;
@@ -23,9 +23,9 @@ s32 feed_actor_restore_mp(ActorRecord *state, s32 mode, DungeonItemEntry *item) 
 
     base_message = get_unused_text_buffer();
     message = base_message;
-    if ((get_entity_effect_value(state, STATUS_ANOREXIA) << 16) != 0) {
+    if ((s16)get_entity_effect_value(actor, STATUS_ANOREXIA) != 0) {
         clear_byte_and_advance(expand_text_control_codes(feed_period,
-                                    append_entity_display_text(state,
+                                    append_entity_display_text(actor,
                                                   expand_text_control_codes(feed_refused_anorexia_text, base_message))));
         display_text_with_fullwidth_adjustment(base_message);
         return 0;
@@ -34,34 +34,34 @@ s32 feed_actor_restore_mp(ActorRecord *state, s32 mode, DungeonItemEntry *item) 
     if ((mode == 3) && (item != 0)) {
         if ((item->kind == ITEM_KIND_FRUIT) && (item->subtype == ITEM_PITA_FRUIT)) {
             mode = 2;
-        } else if ((item->kind == 0xC) && (item->subtype == ITEM_MEAT)) {
+        } else if ((item->kind == ITEM_KIND_GOODS) && (item->subtype == ITEM_MEAT)) {
             mode = 2;
         }
     }
 
-    meter = *(u16 *)&state->mp_fraction;
+    meter = *(u16 *)&actor->mp_fraction;
     old_meter = meter;
     switch (mode) {
     case 0:
         message = expand_text_control_codes(feed_period,
-                                append_entity_display_text(state,
+                                append_entity_display_text(actor,
                                               expand_text_control_codes(feed_no_mp_gain_text, message)));
         break;
     case 1:
-        message = append_entity_display_text(state, message);
+        message = append_entity_display_text(actor, message);
         message = expand_text_control_codes(feed_small_mp_gain_text, message);
         meter += 0x300;
         break;
     case 2:
-        message = expand_text_control_codes(feed_medium_mp_gain_text, append_entity_display_text(state, message));
-        if ((item != 0) && (item->kind == 0xC) && (item->subtype == ITEM_MEAT)) {
+        message = expand_text_control_codes(feed_medium_mp_gain_text, append_entity_display_text(actor, message));
+        if ((item != 0) && (item->kind == ITEM_KIND_GOODS) && (item->subtype == ITEM_MEAT)) {
             meter += 0xA00;
         } else {
             meter += 0x3200;
         }
         break;
     case 3:
-        message = expand_text_control_codes(feed_large_mp_gain_text, append_entity_display_text(state, message));
+        message = expand_text_control_codes(feed_large_mp_gain_text, append_entity_display_text(actor, message));
         meter += 0x6400;
         break;
     }
@@ -83,13 +83,13 @@ s32 feed_actor_restore_mp(ActorRecord *state, s32 mode, DungeonItemEntry *item) 
     if (meter > 0x10000) {
         meter = 0xFFFF;
     }
-    *(u16 *)&state->mp_fraction = (u16)meter;
-    if (state->mp != 0) {
-        state->flags1C &= ~ACTOR_MP_EMPTY;
+    *(u16 *)&actor->mp_fraction = (u16)meter;
+    if (actor->mp != 0) {
+        actor->flags1C &= ~ACTOR_MP_EMPTY;
     }
-    if (state->max_mp < state->mp) {
-        state->mp = state->max_mp;
-        state->mp_fraction = 0xFF;
+    if (actor->max_mp < actor->mp) {
+        actor->mp = actor->max_mp;
+        actor->mp_fraction = 0xFF;
     }
     return mode;
 }

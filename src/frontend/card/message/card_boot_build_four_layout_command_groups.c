@@ -57,17 +57,17 @@ ColorCommand *card_boot_build_four_layout_command_groups(ColorCommand *buffer, C
 loop:
     do {
         sized = (ColorCommand *)(size_ptr - 0xB);
-        sized->width = (u8)half_width;
-        sized->height = (u8)half_height;
-        sized->code = (u8)opcode;
+        sized->width = half_width;
+        sized->height = half_height;
+        sized->code = opcode;
         sized->color = shade;
         size_ptr += sizeof(ColorCommand);
         command->flags = *id_ptr;
         command++;
         sized = (ColorCommand *)(size_ptr - 0xB);
-        sized->width = (u8)outer_half_width;
-        sized->height = (u8)((u32)outer_height >> 1);
-        sized->code = (u8)opcode;
+        sized->width = outer_half_width;
+        sized->height = (u32)outer_height >> 1;
+        sized->code = opcode;
         sized->color = shade;
         command_id = *id_ptr;
         size_ptr += sizeof(ColorCommand);
@@ -79,8 +79,8 @@ loop:
         quad->colors.vertex1_color = 0x30BFC0;
         quad->colors.vertex2_color = 0x30BFC0;
         quad->colors.vertex3_color = 0x30BFC0;
-        quad->command.width = (u8)half_width;
-        quad->command.height = (u8)half_height;
+        quad->command.width = half_width;
+        quad->command.height = half_height;
         size_ptr += sizeof(ShadedQuadCommand);
         command_id = *id_ptr;
         id_ptr += 1;

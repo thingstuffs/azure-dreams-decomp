@@ -10,28 +10,28 @@ struct TownObj;
 struct TownVec;
 
 /* Updates a town object based on its computed threshold and the global flag. */
-void update_airborne_object_until_ground(TownPlayerRecord *context, ObjectPosition *object, struct SpriteFrameState *sprite)
+void update_airborne_object_until_ground(TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite)
 {
     s16 threshold;
     struct TownVec **threshold_data;
 
-    resolve_collision_axis_order(object);
-    store_input_angle(context);
-    accelerate_toward_input_keep_speed(object);
+    resolve_collision_axis_order(motion);
+    store_input_angle(player);
+    accelerate_toward_input_keep_speed(motion);
     threshold_data = &position_query_scratch;
-    threshold = query_capped_surface_height(object, threshold_data);
+    threshold = query_capped_surface_height(motion, threshold_data);
 
-    if (object->z.w.i >= threshold) {
-        set_height_and_slope_velocity(object, threshold, threshold_data);
-        initialize_scene_action_record(context, object, sprite);
+    if (motion->z.w.i >= threshold) {
+        set_height_and_slope_velocity(motion, threshold, threshold_data);
+        initialize_scene_action_record(player, motion, sprite);
         return;
     }
 
     if (town_actor_control.collider.pending_flags[1] != 0) {
-        object->velocity_z.v = 0;
-        copy_z_to_collision_motion(object);
-        initialize_scene_action_record(context, object, sprite);
+        motion->velocity_z.v = 0;
+        copy_z_to_collision_motion(motion);
+        initialize_scene_action_record(player, motion, sprite);
     } else {
-        add_vertical_gravity(object);
+        add_vertical_gravity(motion);
     }
 }

@@ -6,11 +6,11 @@
 /* The step uses the flags in SpriteFrameState, also used by select_sprite_entry_with_flag. */
 
 /* Updates the entity, then dispatches and clears bit 0x20 if any flags in 0x1220 are set. */
-void step_actor_animation(SpriteFrameState *entity, s32 slot_index)
+void step_actor_animation(SpriteFrameState *sprite, s32 slot_index)
 {
-    advance_actor_step_sequence(entity);
-    if (entity->flags & 0x1220) {
-        register_sprite_slot(entity, slot_index);
-        entity->flags &= 0xFFDF;
+    advance_actor_step_sequence(sprite);
+    if (sprite->flags & (SPRITE_ANIM_STEPPED | SPRITE_UPLOAD_ALWAYS | SPRITE_UPLOAD_ONCE)) {
+        register_sprite_slot(sprite, slot_index);
+        sprite->flags &= ~SPRITE_UPLOAD_ONCE;
     }
 }

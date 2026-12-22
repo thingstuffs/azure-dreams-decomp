@@ -8,13 +8,10 @@
 
 /* Update motion through approach, oscillation, and withdrawal, flagging completion. */
 void update_minigame_approach_motion(ApproachMotionObject *motion_state, ObjectPosition *motion) {
-    s16 state;
-
     if (motion_state->owner->state == 2) {
         motion_state->state = 3;
     }
-    state = motion_state->state;
-    switch (state) {
+    switch (motion_state->state) {
     case 0:
         if ((motion->z.v += 0x100000) < (s32)0xFF900000) {
             return;

@@ -14,7 +14,7 @@ struct TownObjectRecord;
 extern s32 brighten_object_heading_entries[];
 
 /* Functions defined in this file. */
-void create_object_and_brighten(struct TownObjectRecord *object, struct ObjectPosition *position, SpriteFrameState *callback_arg);
-void reset_object_entry_and_brighten(struct TownObjectRecord *object, struct ObjectPosition *position, SpriteFrameState *packet);
+void create_object_and_brighten(struct TownObjectRecord *object, struct ObjectPosition *position, SpriteFrameState *sprite);
+void reset_object_entry_and_brighten(struct TownObjectRecord *object, struct ObjectPosition *position, SpriteFrameState *sprite);
 
 #endif

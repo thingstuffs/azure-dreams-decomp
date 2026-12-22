@@ -17,27 +17,23 @@
 #include "dungeon/monster/weadog.h"
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Moves an actor to its tile with a timed hop, updates animation, and completes the action. */
-void move_actor_to_tile_with_hop(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
+void move_actor_to_tile_with_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     u16 direction_aux;
-    s32 state;
     s32 move_ticks;
     s32 actor_flags;
     s32 target_x;
     s32 pos_x;
     s32 pos_y;
-    s16 phase_ticks;
-    u16 action_ticks;
     u8 *anim_table;
 
-    state = action->action_phase;
-    switch (state) {
-    case 0:
-        phase_ticks = action->unk_9E - 1;
-        action->unk_9E = phase_ticks;
-        if ((phase_ticks << 16) != 0) {
+    switch (body->action_phase) {
+    case ACTOR_HOP_TAKE_OFF:
+        body->action_count--;
+        if ((s16)body->action_count != 0) {
             break;
         }
 
@@ -46,16 +42,16 @@ void move_actor_to_tile_with_hop(ActorRecord *action, ObjectPosition *motion, Sp
             sprite,
             weadog_tile_move_hop_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
-        action->action_state_flags |= 8;
+        body->action_state_flags |= 8;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        action->unk_9E = 5;
-        action->unk_A0.value = 0;
-        action->action_phase++;
+        body->action_count = 5;
+        body->action_work.height = 0;
+        body->action_phase++;
 
     /* fallthrough */
-    case 1:
-        move_ticks = action->unk_9E;
-        action->height_offset.value -= action->unk_A0.value;
+    case ACTOR_HOP_AIRBORNE:
+        move_ticks = body->action_count;
+        body->height_offset.value -= body->action_work.height;
         if (move_ticks != 0) {
             target_x = sprite->tile_x;
             pos_x = motion->x.w.i;
@@ -67,28 +63,25 @@ void move_actor_to_tile_with_hop(ActorRecord *action, ObjectPosition *motion, Sp
             pos_y -= 0x20;
             motion->velocity_y.v =
                 (((sprite->tile_y << 6) - pos_y) << 16) /
-                action->unk_9E;
-            action->unk_A0.value =
-                (-rsin(action->unk_9E * 0x199)) << 10;
+                body->action_count;
+            body->action_work.height =
+                (-rsin(body->action_count * 0x199)) << 10;
         }
 
-        action->height_offset.value += action->unk_A0.value;
-        phase_ticks = action->unk_9E - 1;
-        action->unk_9E = phase_ticks;
-        if (phase_ticks < 0) {
-            action->height_offset.value = 0;
-            action->action_state_flags &= 0xFFF7;
+        body->height_offset.value += body->action_work.height;
+        body->action_count--;
+        if ((s16)body->action_count < 0) {
+            body->height_offset.value = 0;
+            body->action_state_flags &= 0xFFF7;
             actor->flags1C |= ACTOR_GROUNDED;
-            action->action_phase++;
+            body->action_phase++;
         }
 
     /* fallthrough */
-    case 2:
+    case ACTOR_HOP_LAND:
         if (actor->flags1C & ACTOR_GROUNDED) {
-            action->action_state_flags &= 0xFFF7;
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            body->action_state_flags &= 0xFFF7;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
             sprite->frameTable = weadog_frame_set_6;
@@ -96,11 +89,11 @@ void move_actor_to_tile_with_hop(ActorRecord *action, ObjectPosition *motion, Sp
                 sprite,
                 weadog_frame_set_6[VIEW_DIRECTION(actor->facing)],
                 0);
-            action->action_phase++;
+            body->action_phase++;
         }
         break;
 
-    case 3:
+    case ACTOR_HOP_RECOVER:
         anim_table = weadog_tile_move_idle_direction_frames;
         if (sprite->frameTable != anim_table) {
             sprite->frameTable = anim_table;
@@ -115,15 +108,12 @@ void move_actor_to_tile_with_hop(ActorRecord *action, ObjectPosition *motion, Sp
         break;
     }
 
-    action_ticks = action->action_timer - 1;
-    action->action_timer = action_ticks;
-    if ((s16)action_ticks > 0) {
+    body->action_timer--;
+    if ((s16)body->action_timer > 0) {
         return;
     }
 
-    motion->velocity_z.v = 0;
-    motion->velocity_y.v = 0;
-    motion->velocity_x.v = 0;
+    motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
     spend_actor_mp(actor, 4);
     advance_status_timers(actor);
@@ -146,7 +136,7 @@ void move_actor_to_tile_with_hop(ActorRecord *action, ObjectPosition *motion, Sp
     }
 
     if (check_actor_floor_trap(sprite, actor) > 0) {
-        action->unk_8C.handler = D_8015FCE8;
+        body->action_callback.handler = D_8015FCE8;
         on_actor_status_updated(actor);
     }
 }

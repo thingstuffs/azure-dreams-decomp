@@ -20,16 +20,16 @@ typedef void (*FinalFunc)(void *);
 
 extern Func dungeon_menu_slot_callbacks[];
 struct MenuTableSetup;
-void set_object_value_and_negation(struct MenuTableSetup *object, s32 value);
-extern short SD_Call(int flags);
+void set_object_value_and_negation(struct MenuTableSetup *table, s32 rotation);
+#include "shared/audio_commands.h"
 extern u8 menu_cursor_target_positions[];
 
 #include "dungeon/data.h"
 
 /* Functions defined in this file. */
 void move_value_toward_target(struct DungeonMenuSetupBody *menu, s32 unused_coord, s32 unused_y);
-void slide_menu_cursor_to_index(struct DungeonMenuSetupBody *state);
-void update_state_activity_flags(struct DungeonMenuSetupBody *record);
+void slide_menu_cursor_to_index(struct DungeonMenuSetupBody *menu);
+void update_state_activity_flags(struct DungeonMenuSetupBody *menu);
 void update_dungeon_menu_object(struct DungeonMenuSetupBody *menu);
 
 #endif

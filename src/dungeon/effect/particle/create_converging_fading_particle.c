@@ -13,10 +13,6 @@ void create_converging_fading_particle(
     ObjectNodeHeader *source, s32 initial_value, s32 duration, s32 offset_x,
     s32 offset_y, s32 offset_z)
 {
-    ObjectNodeHeader *source_obj = source;
-    s32 saved_offset_x = offset_x;
-    s32 saved_offset_y = offset_y;
-    s32 saved_offset_z = offset_z;
     ObjectNodeHeader *object;
     ConvergingFadeBody *state;
     s32 calculation;
@@ -24,32 +20,31 @@ void create_converging_fading_particle(
     s32 quotient_y;
     s32 quotient_z;
     s32 rounded_x;
-    s32 rounded_z;
 
-    object = allocate_list_node(0x211, source_obj);
+    object = allocate_list_node(0x211, source);
     if (object != 0) {
         object->update_callback = update_converging_fading_particle;
 
         object->position->x.w.i =
-            source_obj->position->x.w.i + saved_offset_x;
+            source->position->x.w.i + offset_x;
         object->position->y.w.i =
-            source_obj->position->y.w.i + saved_offset_y;
+            source->position->y.w.i + offset_y;
         object->position->z.w.i =
-            source_obj->position->z.w.i + saved_offset_z - 40;
+            source->position->z.w.i + offset_z - 40;
 
         state = NODE_BODY(object);
-        state->target_x = source_obj->position->x.w.i;
-        state->target_y = source_obj->position->y.w.i;
-        state->target_z = source_obj->position->z.w.i;
+        state->target_x = source->position->x.w.i;
+        state->target_y = source->position->y.w.i;
+        state->target_z = source->position->z.w.i;
 
-        quotient_x = -(saved_offset_x << 16) / ((s16)duration / 8);
+        quotient_x = -(offset_x << 16) / ((s16)duration / 8);
         calculation = quotient_x / 2;
         state->velocity_x = calculation;
-        calculation = -(saved_offset_y << 16);
+        calculation = -(offset_y << 16);
         quotient_y = calculation / ((s16)duration / 8);
         calculation = quotient_y / 2;
         state->velocity_y = calculation;
-        calculation = -(saved_offset_z << 16);
+        calculation = -(offset_z << 16);
         quotient_z = calculation / ((s16)duration / 8);
         rounded_x = quotient_z / 2;
         state->velocity_z = rounded_x;
@@ -62,8 +57,7 @@ void create_converging_fading_particle(
 
         state->acceleration_y = quotient_y / 4;
 
-        rounded_z = quotient_z;
-        state->acceleration_z = (rounded_z / 4);
+        state->acceleration_z = quotient_z / 4;
 
         state->fade_level = duration;
         register_node(object, child_particle_draw_address);

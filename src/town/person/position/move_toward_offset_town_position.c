@@ -6,7 +6,7 @@
 #include "town/person/object.h"
 
 /* Moves the position toward the town coordinates plus a vertical offset until the countdown expires. */
-void move_toward_offset_town_position(TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *completion_arg)
+void move_toward_offset_town_position(TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *sprite)
 {
     TownOffsetTargetCoords *coords;
     s32 coord_x;
@@ -20,8 +20,7 @@ void move_toward_offset_town_position(TownObjectRecord *actor, ObjectPosition *p
     coords = person_offset_target_owner->coords;
     coord_x = coords->x;
     base_y = coords->y;
-    countdown = actor->timer - 1;
-    actor->timer = countdown;
+    countdown = --actor->timer;
     ticks_left = (s16)countdown;
     coord_y = base_y + 0x60;
     target_x = (u32)coord_x << 16;
@@ -32,7 +31,7 @@ void move_toward_offset_town_position(TownObjectRecord *actor, ObjectPosition *p
     if (ticks_left <= 0) {
         position->x.v = target_x;
         position->y.v = target_y;
-        apply_object_setup_and_update(actor, position, completion_arg);
+        apply_object_setup_and_update(actor, position, sprite);
         return;
     }
 

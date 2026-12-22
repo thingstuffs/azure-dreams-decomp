@@ -16,14 +16,13 @@
 #include "dungeon/monster/hikewne_frames.h"
 
 #include "dungeon/actor/state.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Advance actor states, select directional animations, and process entity actions. */
-void wait_for_hikewne_mp_recovery(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *animation, ActorRecord *entity) {
-    s32 state;
+void wait_for_hikewne_mp_recovery(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *entity) {
 
-    state = actor->action_phase;
-    switch (state) {
-    case 0:
+    switch (actor->action_phase) {
+    case ACTOR_REST_BEGIN:
     {
         u8 *direction_anims;
 
@@ -33,24 +32,24 @@ void wait_for_hikewne_mp_recovery(ActorRecord *actor, ObjectPosition *context, S
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         direction_anims = hikewne_frame_set_2;
-        (animation->frameTable) = direction_anims;
+        animation->frameTable = direction_anims;
         select_sprite_entry(animation,
             direction_anims[VIEW_DIRECTION(entity->facing)],
             0);
         actor->action_phase++;
         return;
     }
-    case 1:
+    case ACTOR_REST_WAIT:
     {
         u32 entity_flags;
 
         if (entity->mp != 0) {
 
-            (animation->frameTable) = hikewne_frame_set_3;
+            animation->frameTable = hikewne_frame_set_3;
             select_sprite_entry(animation,
                 hikewne_frame_set_3[VIEW_DIRECTION(entity->facing)],
                 0);
-            entity->flags1C |= 0x40000;
+            entity->flags1C |= ACTOR_HOVERING;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
             actor->action_phase++;
             return;
@@ -61,18 +60,18 @@ void wait_for_hikewne_mp_recovery(ActorRecord *actor, ObjectPosition *context, S
         }
 
         if (entity->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor, context, animation, 0) != 0) {
+            if (begin_ready_actor_directional_action(actor, position, animation, 0) != 0) {
                 return;
             }
         }
 
-        if ((has_pending_actor_or_turn_action(entity) << 16) != 0) {
+        if (has_pending_actor_or_turn_action(entity) != 0) {
             return;
         }
 
-        entity_flags = (entity->flags1C);
+        entity_flags = entity->flags1C;
         if (entity_flags & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(actor, context, animation, entity);
+            begin_pushed_actor_move(actor, position, animation, entity);
             return;
         }
 
@@ -80,22 +79,22 @@ void wait_for_hikewne_mp_recovery(ActorRecord *actor, ObjectPosition *context, S
             u16 stored_value;
             u16 pending_decrement;
 
-            begin_actor_move_to_target_facing(actor, context, animation, entity);
+            begin_actor_move_to_target_facing(actor, position, animation, entity);
             stored_value = actor->height_offset.parts.high;
-            pending_decrement = actor->unk_A0.parts.high;
-            actor->unk_A0.parts.high = 0;
-            actor->unk_9E = 0;
+            pending_decrement = actor->action_work.parts.high;
+            actor->action_work.parts.high = 0;
+            actor->action_count = 0;
             actor->height_offset.parts.high = stored_value - pending_decrement;
-            update_directional_sprite_state_and_signals(actor, context, animation, entity);
+            update_directional_sprite_state_and_signals(actor, position, animation, entity);
             return;
         }
 
         if (entity->pending_turn_updates == 0) {
             return;
         }
-        if ((has_pending_actor_or_turn_action(entity) << 16) != 0) {
-            if ((check_entity_relation(entity,
-                    NODE_BODY(primary_actor_record->previous_actor_header)) << 16) != 0) {
+        if (has_pending_actor_or_turn_action(entity) != 0) {
+            if (check_entity_relation(entity,
+                    NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                 return;
             }
         }
@@ -106,21 +105,21 @@ void wait_for_hikewne_mp_recovery(ActorRecord *actor, ObjectPosition *context, S
             return;
         }
 
-        (animation->frameTable) = hikewne_frame_set_3;
+        animation->frameTable = hikewne_frame_set_3;
         select_sprite_entry(animation,
             hikewne_frame_set_3[VIEW_DIRECTION(entity->facing)],
             0);
-        entity->flags1C |= 0x40000;
+        entity->flags1C |= ACTOR_HOVERING;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         actor->action_phase++;
     }
         break;
-    case 2:
+    case ACTOR_REST_END:
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
 
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             entity->flags1C &= ~ACTOR_MP_EMPTY;
-            actor->unk_8C.handler = update_hikewne_actor_behavior;
+            actor->action_callback.handler = update_hikewne_actor_behavior;
         }
 
         return;

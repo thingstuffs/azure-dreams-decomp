@@ -18,45 +18,38 @@
 
 
 /* Updates a staged jump animation and returns the actor to its tile center. */
-void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    u8 state;
+void finish_staged_jump_at_tile_center(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 timer;
-    u16 timer_3;
     s32 target_x_2;
     s32 current_x_2;
     s32 target_y_2;
     s32 current_y_2;
     s16 timer_2;
 
-    state = action->action_phase;
-    switch (state) {
+    switch (body->action_phase) {
 
     case 0:
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            action->action_phase = 5;
-            action->action_timer = 0;
+            body->action_phase = 5;
+            body->action_timer = 0;
             sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        if (action->unk_A4.value != 0) {
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        if (body->action_data.height != 0) {
             return;
         }
         sprite->frameTable = death_leap_windup_direction_frames;
         select_sprite_entry(sprite,
             death_leap_windup_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
-        action->action_timer = 8;
-        action->action_phase++;
+        body->action_timer = 8;
+        body->action_phase++;
         return;
 
     case 1:
-        timer = action->action_timer;
-
-        action->action_timer = timer - 1;
+        timer = body->action_timer--;
         if ((s16)timer > 0 && !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -65,10 +58,10 @@ void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *moti
             death_frame_set_4[VIEW_DIRECTION(actor->facing)],
             0);
         play_sound_if_enabled(0x707);
-        action->action_timer = 6;
-        action->tail.scratch.death.velocity = 0x80000;
-        action->tail.scratch.death.acceleration = -0x20000;
-        action->action_phase++;
+        body->action_timer = 6;
+        body->tail.scratch.death.velocity = 0x80000;
+        body->tail.scratch.death.acceleration = -0x20000;
+        body->action_phase++;
         motion->velocity_x.v =
             -dir_step_x[(actor->facing >> 9) & 7] << 18;
         motion->velocity_y.v =
@@ -76,28 +69,26 @@ void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *moti
         return;
 
     case 2:
-        action->unk_A4.value += action->tail.scratch.death.velocity;
-        action->tail.scratch.death.velocity += action->tail.scratch.death.acceleration;
-        if (action->action_timer < 2) {
+        body->action_data.height += body->tail.scratch.death.velocity;
+        body->tail.scratch.death.velocity += body->tail.scratch.death.acceleration;
+        if (body->action_timer < 2) {
             motion->velocity_x.v =
                 dir_step_x[(actor->facing >> 9) & 7] << 19;
             motion->velocity_y.v =
                 dir_step_y[(actor->facing >> 9) & 7] << 19;
         }
-        timer_3 = action->action_timer;
-
-        action->action_timer = timer_3 - 1;
-        if ((s16)timer_3 > 0 && !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        timer = body->action_timer--;
+        if ((s16)timer > 0 && !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
-        action->action_phase++;
+        body->action_phase++;
         play_sound_if_enabled(0x804);
         return;
 
     case 3:
-        action->unk_A4.value += action->tail.scratch.death.velocity;
-        action->tail.scratch.death.velocity += action->tail.scratch.death.acceleration;
+        body->action_data.height += body->tail.scratch.death.velocity;
+        body->tail.scratch.death.velocity += body->tail.scratch.death.acceleration;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -105,10 +96,10 @@ void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *moti
         select_sprite_entry(sprite,
             death_frame_set_5[VIEW_DIRECTION(actor->facing)],
             0);
-        action->action_phase++;
+        body->action_phase++;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
-        action->unk_A4.value = 0;
+        body->action_data.height = 0;
         return;
 
     case 4:
@@ -119,23 +110,23 @@ void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *moti
         select_sprite_entry(sprite,
             death_frame_set_6[VIEW_DIRECTION(actor->facing)],
             0);
-        action->action_timer = 4;
-        action->unk_A4.value = 0;
-        action->action_phase++;
+        body->action_timer = 4;
+        body->action_data.height = 0;
+        body->action_phase++;
         target_x_2 = sprite->tile_x << 6;
         current_x_2 = motion->x.w.i - 0x20;
 
         motion->velocity_x.v = ((target_x_2 - current_x_2) << 16)
-        / action->action_timer;
+        / body->action_timer;
         target_y_2 = sprite->tile_y << 6;
         current_y_2 = motion->y.w.i - 0x20;
 
         motion->velocity_y.v = ((target_y_2 - current_y_2) << 16)
-        / action->action_timer;
+        / body->action_timer;
         return;
 
     case 5:
-        timer_2 = (action->action_timer);
+        timer_2 = body->action_timer;
 
         if (timer_2 != 0) {
             s32 target_x;
@@ -151,18 +142,17 @@ void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *moti
             current_y = motion->y.w.i - 0x20;
 
             motion->velocity_y.v = ((target_y - current_y) << 16)
-            / action->action_timer;
+            / body->action_timer;
         }
-        action->action_timer--;
+        body->action_timer--;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         spend_actor_mp(actor, 0x100);
-        action->unk_8C.handler = death_action_resume_address;
+        body->action_callback.handler = death_action_resume_address;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = 0;
         motion->x.w.i = (sprite->tile_x << 6) + 0x20;
         motion->y.w.i = (sprite->tile_y << 6) + 0x20;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

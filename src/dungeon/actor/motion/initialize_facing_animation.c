@@ -4,20 +4,21 @@
 #include "shared/game_work.h"
 #include "dungeon/actor/motion.h"
 #include "dungeon/system.h"
+#include "dungeon/player/action_handlers_data.h"
 
 struct Dst;
 struct Elem;
 
 /* Initializes actor state and selects an animation from the adjusted facing angle. */
-void initialize_facing_animation(ActorRecord *actor, ObjectPosition *unused, SpriteFrameState *anim,
-                                 ActorRecord *facing_source) {
-    actor->action_id = 0x38;
-    actor->action_phase = 0;
-    actor->unk_8C.handler = 0;
+void initialize_facing_animation(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *anim,
+                                 ActorRecord *actor) {
+    body->action_id = PLAYER_STATE_FROG_JUMP;
+    body->action_phase = 0;
+    body->action_callback.handler = 0;
     anim->frameTable = actor_alternate_frames;
     select_record_entry_and_value(anim,
-        actor_alternate_frames[VIEW_DIRECTION(facing_source->facing)], 0);
+        actor_alternate_frames[VIEW_DIRECTION(actor->facing)], 0);
     play_sound_if_enabled(0x50A);
-    actor->action_timer = 2;
-    actor->unk_A0.parts.high = (u16) (actor->unk_A0.parts.high & 0xFFEF);
+    body->action_timer = 2;
+    body->action_work.player.input_flags &= 0xFFEF;
 }

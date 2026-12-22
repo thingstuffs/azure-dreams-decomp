@@ -12,11 +12,9 @@
 /* Creates an object with randomized phase and rotation and copies its initial state. */
 /* Creates a gray effect at the owner's height with randomized rotation and phase, preserving the initial
  * motion origin. */
-void * create_randomized_motion_object(ActorRecord *owner, ObjectPosition *initial_state) {
+void * create_randomized_motion_object(ActorRecord *owner, ObjectPosition *origin) {
     s32 color;
-    s32 four;
     s32 phase_rand;
-    s32 rotation_rand;
     s32 biased_phase;
     s32 biased_rotation;
     void *part;
@@ -24,7 +22,6 @@ void * create_randomized_motion_object(ActorRecord *owner, ObjectPosition *initi
     SpriteFrameState *sprite;
     ObjectNodeHeader *object;
     ObjectPosition *state;
-    u16 height;
 
     object = allocate_flagged_object_node(0x212);
     if (object != 0) {
@@ -37,9 +34,8 @@ void * create_randomized_motion_object(ActorRecord *owner, ObjectPosition *initi
             biased_phase = phase_rand + 0xFFF;
         }
         color = 0x606060;
-        body->phase = (s16) (phase_rand - ((biased_phase >> 0xC) << 0xC));
-        four = 4;
-        body->radius_growth = four;
+        body->phase = phase_rand - ((biased_phase >> 0xC) << 0xC);
+        body->radius_growth = 4;
         /* The temporary holds the sprite from here on. */
         part = object->sprite;
         object->sprite->color.word = color;
@@ -49,18 +45,15 @@ void * create_randomized_motion_object(ActorRecord *owner, ObjectPosition *initi
         select_record_entry_and_value(sprite, &secondary_sprite, 0);
         advance_sprite_animation_and_textures(sprite);
         biased_rotation = rand();
-        rotation_rand = biased_rotation;
-        sprite->angle_z = (s16) (rotation_rand % 4096);
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
+        sprite->angle_z = biased_rotation % 4096;
+        sprite->scale_x = sprite->scale_y = 0x1000;
         register_node(object, project_sprite_chain);
 
         state = object->position;
-        *state = *initial_state;
+        *state = *origin;
         state->velocity_x.v = state->x.v;
         state->velocity_y.v = state->y.v;
-        height = owner->ground_height;
-        state->z.w.i = height;
+        state->z.w.i = owner->ground_height;
         return object;
     }
     return 0;

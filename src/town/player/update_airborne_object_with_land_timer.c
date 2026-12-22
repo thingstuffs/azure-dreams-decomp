@@ -20,32 +20,32 @@
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
 
 /* Advance the state counter and update the entity, handling threshold and flag transitions. */
-void update_airborne_object_with_land_timer(TownPlayerRecord *state, ObjectPosition *entity, SpriteFrameState *context) {
+void update_airborne_object_with_land_timer(TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 threshold;
     u16 counter;
 
-    counter = ((u16)state->timer) + 1;
-    state->timer = counter;
+    counter = ((u16)player->timer) + 1;
+    player->timer = counter;
     if ((s16) counter == 6) {
-        dispatch_selected_entry_if_nonzero(action_object_handler_table, state, context);
+        dispatch_selected_entry_if_nonzero(action_object_handler_table, player, sprite);
     }
-    resolve_collision_axis_order(entity);
-    store_input_angle(state);
-    accelerate_toward_input_keep_speed(entity);
-    threshold = query_capped_surface_height(entity, &position_query_scratch);
-    if (entity->z.w.i >= threshold) {
+    resolve_collision_axis_order(motion);
+    store_input_angle(player);
+    accelerate_toward_input_keep_speed(motion);
+    threshold = query_capped_surface_height(motion, &position_query_scratch);
+    if (motion->z.w.i >= threshold) {
         play_overlay_height_sound();
-        set_height_and_slope_velocity((entity), threshold, &position_query_scratch);
-        spawn_person_radial_effects(entity);
-        initialize_action_object_type_six(state, entity, context);
+        set_height_and_slope_velocity((motion), threshold, &position_query_scratch);
+        spawn_person_radial_effects(motion);
+        initialize_action_object_type_six(player, motion, sprite);
         return;
     }
     if (town_actor_control.collider.pending_flags[1] != 0) {
         play_overlay_height_sound();
-        entity->velocity_z.v = 0;
-        copy_z_to_collision_motion((entity));
-        initialize_action_object_type_six(state, entity, context);
+        motion->velocity_z.v = 0;
+        copy_z_to_collision_motion((motion));
+        initialize_action_object_type_six(player, motion, sprite);
         return;
     }
-    add_vertical_gravity(entity);
+    add_vertical_gravity(motion);
 }

@@ -25,27 +25,23 @@ extern s32 D_800C9034();
 
 
 /* Updates effect movement and fading, or copies the chain head's position and appearance. */
-void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition *motion_in, SpriteFrameState *sprite_in) {
+void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition *motion, SpriteFrameState *sprite_in) {
     SpriteFrameState *sprite;
     s32 x_step;
     s32 end_frame;
     SpriteFrameState *resident_sprite;
-    ObjectPosition *source_data;
+    ObjectPosition *head_position;
     ActorRecord *source_data_2;
     u16 linked_flags;
     ObjectFlagBlock *linked_global;
     s16 frame_toggle;
-    s16 fade_ticks;
     s16 next_z;
-    s16 move_ticks;
-    s16 phase;
-    s16 rise_ticks;
-    s16 follow_ticks;
     s32 delta_x;
     s32 delta_y;
     s32 target_x;
     struct SpriteAttachmentEntry *transform_result;
     s32 tile_component;
+    s32 probe_y;
     ActorRecord *target_actor;
     u16 steps_left;
     u8 frame;
@@ -54,20 +50,17 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
     u8 start_tile_y;
     ObjectNodeHeader *head;
     SpriteFrameState *linked_sprite;
-    SVECTOR *offset;
 
     head = effect_in->head;
     sprite = sprite_in;
-    sprite_effect_update_count = sprite_effect_update_count + 1;
+    sprite_effect_update_count++;
     if (head == NULL) {
         step_entry_index_within_bounds(sprite, &effect_in->frame_step, effect_in->first_frame,
             effect_in->last_frame);
         func_80026548(&effect_in->transform, sprite->frame_entry);
-        phase = effect_in->phase;
-        switch (phase) {
+        switch (effect_in->phase) {
         case 0:
-            motion_in->z.v =
-                (s32) (motion_in->z.v + 0xFFFF0000);
+            motion->z.v += -0x10000;
             brightness = sprite->color.c.r;
             next_brightness = brightness + ((s32) (0x80 - brightness) / effect_in->ticks_left);
             sprite->color.c.r = next_brightness;
@@ -75,9 +68,8 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
             sprite->color.c.g = next_brightness;
             frame_toggle = (effect_in->ticks_left ^ 1) & 1;
             effect_in->frame_step = frame_toggle;
-            rise_ticks = effect_in->ticks_left - 1;
-            effect_in->ticks_left = rise_ticks;
-            if (((rise_ticks << 0x10) <= 0) && (sprite->flags & SPRITE_ANIM_ENDED)) {
+            effect_in->ticks_left--;
+            if (((s16)effect_in->ticks_left <= 0) && (sprite->flags & SPRITE_ANIM_ENDED)) {
                 end_frame = 8;
                 source_data_2 = dungeon_actor_ring_anchor;
                 effect_in->first_frame = end_frame;
@@ -90,51 +82,48 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
                 start_tile_y = resident_sprite->tile_y;
                 effect_in->steps_left = end_frame;
                 effect_in->ticks_left = 3;
-                effect_in->phase = (s16) ((u16) effect_in->phase + 1);
+                effect_in->phase++;
                 effect_in->tile_y = start_tile_y;
             }
             break;
         case 1:
             sprite = &reference_tile_object;
-            offset = &effect_in->position_offset;
 
-            transform_result = resolve_record_orientation_or_fallback(sprite->source, sprite, offset, 0);
-            follow_ticks = effect_in->ticks_left - 1;
-            effect_in->ticks_left = follow_ticks;
-            if ((follow_ticks << 0x10) <= 0 || transform_result == 0
+            transform_result = resolve_record_orientation_or_fallback(sprite->source, sprite, &effect_in->position_offset, 0);
+            effect_in->ticks_left--;
+            if ((s16)effect_in->ticks_left <= 0 || transform_result == 0
                 || (sprite->flags & SPRITE_OFFSCREEN) != 0) {
                 if (reference_tile_object.flags & SPRITE_OFFSCREEN) {
-                    motion_in->x.w.i = ((u16)view_reference_entity.x.w.i);
-                    motion_in->y.w.i = ((u16)view_reference_entity.y.w.i);
-                    motion_in->z.w.i = ((u16)view_reference_entity.z.w.i) - 0x10;
+                    motion->x.w.i = ((u16)view_reference_entity.x.w.i);
+                    motion->y.w.i = ((u16)view_reference_entity.y.w.i);
+                    motion->z.w.i = ((u16)view_reference_entity.z.w.i) - 0x10;
                 }
                 effect_in->ticks_left = 0;
-                effect_in->phase = (u16) effect_in->phase + 1;
+                effect_in->phase++;
             } else {
-                motion_in->x.w.i =
-                    (s16) (((u16)view_reference_entity.x.w.i) + (u16)effect_in->position_offset.vx);
-                motion_in->y.w.i =
-                    (s16) (((u16)view_reference_entity.y.w.i) + (u16)effect_in->position_offset.vy);
-                motion_in->z.w.i =
-                    (s16) (((u16)view_reference_entity.z.w.i) + (u16)effect_in->position_offset.vz);
+                motion->x.w.i =
+                    (((u16)view_reference_entity.x.w.i) + (u16)effect_in->position_offset.vx);
+                motion->y.w.i =
+                    (((u16)view_reference_entity.y.w.i) + (u16)effect_in->position_offset.vy);
+                motion->z.w.i =
+                    (((u16)view_reference_entity.z.w.i) + (u16)effect_in->position_offset.vz);
             }
             break;
         case 2:
             if (effect_in->ticks_left == 0) {
+                probe_y = effect_in->tile_y;
                 tile_component = ((effect_in->tile_x << 6) + 0x20) & 0xFFE0;
-                if (check_layer_offset_height(tile_component,
-                    ((effect_in->tile_y << 6) + 0x20) & 0xFFE0,
-                    (s16) (effect_in->ground_height - 0x20),
-                    (s16) (effect_in->direction << 9)) != 0
+                if (check_layer_offset_height(tile_component, (probe_y << 6) + 0x20,
+                    effect_in->ground_height - 0x20, effect_in->direction << 9) != 0
                     || (steps_left = effect_in->steps_left - 1,
-                        effect_in->steps_left = steps_left, (steps_left << 0x10) <= 0)) {
+                        effect_in->steps_left = steps_left, (s16)steps_left <= 0)) {
                     effect_in->phase = 0x10;
-                    motion_in->velocity_x.w.i =
+                    motion->velocity_x.w.i =
                         dir_step_x[effect_in->direction] * 8;
-                    motion_in->velocity_y.w.i =
+                    motion->velocity_y.w.i =
                         dir_step_y[effect_in->direction] * 8;
                     x_step = 8;
-                    motion_in->velocity_z.w.i = x_step;
+                    motion->velocity_z.w.i = x_step;
                     effect_in->ticks_left = x_step;
                 } else {
                     effect_in->tile_x += dir_step_x[effect_in->direction];
@@ -143,26 +132,24 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
                 }
             }
             target_x = effect_in->tile_x << 6;
-            delta_x = motion_in->x.w.i - 0x20;
-            motion_in->x.w.i =
-                (u16) motion_in->x.w.i
+            delta_x = motion->x.w.i - 0x20;
+            motion->x.w.i =
+                (u16) motion->x.w.i
             + ((target_x - delta_x) / effect_in->ticks_left);
             tile_component = effect_in->tile_y;
             tile_component <<= 6;
-            delta_y = motion_in->y.w.i - 0x20;
+            delta_y = motion->y.w.i - 0x20;
             tile_component -= delta_y;
             tile_component /= effect_in->ticks_left;
-            next_z = (u16) motion_in->z.w.i + 5;
-            motion_in->z.w.i = next_z;
-            motion_in->y.w.i =
-                (u16) motion_in->y.w.i + tile_component;
+            next_z = (u16) motion->z.w.i + 5;
+            motion->z.w.i = next_z;
+            motion->y.w.i += tile_component;
             if (((s16) effect_in->ground_height - 0x10) < next_z) {
-                motion_in->z.w.i =
-                    (s16) (effect_in->ground_height - 0x10);
+                motion->z.w.i =
+                    (effect_in->ground_height - 0x10);
             }
-            move_ticks = effect_in->ticks_left - 1;
-            effect_in->ticks_left = move_ticks;
-            if (move_ticks == 2) {
+            effect_in->ticks_left--;
+            if ((s16)effect_in->ticks_left == 2) {
                 target_actor = find_eligible_entry_at_coordinates(dungeon_actor_ring_anchor, (u16) effect_in->tile_x,
                     (u16) effect_in->tile_y);
                 if (target_actor != 0) {
@@ -173,17 +160,17 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
             func_8002589C(NODE_HEADER(effect_in), effect_in->direction, 0xF0);
             break;
         case 0x10:
-            motion_in->x.v += motion_in->velocity_x.v;
-            motion_in->y.v += motion_in->velocity_y.v;
-            motion_in->z.v += motion_in->velocity_z.v;
-            motion_in->velocity_x.v -= motion_in->velocity_x.v
+            motion->x.v += motion->velocity_x.v;
+            motion->y.v += motion->velocity_y.v;
+            motion->z.v += motion->velocity_z.v;
+            motion->velocity_x.v -= motion->velocity_x.v
             >> 2;
-            motion_in->velocity_y.v -= motion_in->velocity_x.v
+            motion->velocity_y.v -= motion->velocity_x.v
             >> 2;
             if (((s16) effect_in->ground_height - 0x10)
-                < motion_in->z.w.i) {
-                motion_in->z.w.i =
-                    (s16) (effect_in->ground_height - 0x10);
+                < motion->z.w.i) {
+                motion->z.w.i =
+                    (effect_in->ground_height - 0x10);
             }
             sprite->color.c.r = sprite->color.c.r
             - ((s32) sprite->color.c.r / effect_in->ticks_left);
@@ -191,9 +178,8 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
             - ((s32) sprite->color.c.g / effect_in->ticks_left);
             sprite->color.c.b = sprite->color.c.b
             - ((s32) sprite->color.c.b / effect_in->ticks_left);
-            fade_ticks = effect_in->ticks_left - 1;
-            effect_in->ticks_left = fade_ticks;
-            if ((fade_ticks << 0x10) <= 0) {
+            effect_in->ticks_left--;
+            if ((s16)effect_in->ticks_left <= 0) {
                 linked_effect_chain_updated[0] = 0;
                 linked_flags = NODE_HEADER(effect_in)->flags;
                 linked_global = &object_flag_block;
@@ -220,10 +206,10 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
             linked_global->flags |= OBJECT_REMOVE_PENDING;
             return;
         }
-        source_data = head->position;
-        motion_in->x.w.i = source_data->x.w.i;
-        motion_in->y.w.i = source_data->y.w.i;
-        motion_in->z.w.i = source_data->z.w.i;
+        head_position = head->position;
+        motion->x.w.i = head_position->x.w.i;
+        motion->y.w.i = head_position->y.w.i;
+        motion->z.w.i = head_position->z.w.i;
         linked_sprite = effect_in->head->sprite;
         func_800266D0(sprite, linked_sprite->frame_index);
         func_80026548(&effect_in->transform, sprite->frame_entry);
@@ -237,6 +223,6 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
     }
     if (effect_in->draw_registered == 0) {
         register_node(NODE_HEADER(effect_in), &D_800C9034);
-        effect_in->draw_registered = (s16) ((u16) effect_in->draw_registered + 1);
+        effect_in->draw_registered++;
     }
 }

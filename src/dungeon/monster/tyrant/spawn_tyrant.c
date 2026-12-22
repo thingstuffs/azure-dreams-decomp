@@ -15,6 +15,7 @@
 #include "engine/node.h"
 #include "dungeon/actor/status.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Creates a Tyrant actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
@@ -22,21 +23,15 @@ void *spawn_tyrant_in_slot_a(s16 input0, s16 input1, s16 input2, s16 input3) {
     ActorRecord *record;
     ActorRecord *body;
     s32 value;
-    u16 flags98;
+    u16 state_flags;
     SpriteFrameState *child_0C;
-    ObjectPosition *child_08;
-    ActorRecord *record_alias;
+    ObjectPosition *position;
     ObjectNodeHeader *allocation;
-    s8 saved_input1;
-    s16 saved_input3;
-    s8 saved_input2;
-    ObjectNodeHeader *allocation_arg;
-    void *call_a1;
-
+    s8 tile_x;
+    s8 tile_y;
     record = NULL;
-    saved_input1 = input1;
-    saved_input3 = input3;
-    saved_input2 = input2;
+    tile_x = input1;
+    tile_y = input2;
     allocation = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (allocation != NULL) {
         body = NODE_BODY(allocation);
@@ -44,42 +39,40 @@ void *spawn_tyrant_in_slot_a(s16 input0, s16 input1, s16 input2, s16 input3) {
         allocation->update_callback = D_8014CAA4;
         record->species = MONSTER_TYRANT;
         register_node(allocation, project_sprite_chain);
-        child_08 = allocation->position;
-        child_08->z.w.i = saved_input3;
+        position = allocation->position;
+        position->z.w.i = input3;
         child_0C = allocation->sprite;
         value = input0 & 3;
-        child_0C->tile_y = saved_input2;
-        record_alias = body;
+        child_0C->tile_y = tile_y;
         child_0C->frameTable = tyrant_slot_a_direction_frames;
-        child_0C->tile_x = saved_input1;
+        child_0C->tile_x = tile_x;
         if (value == 1) {
-            flags98 = record->action_state_flags;
+            state_flags = record->action_state_flags;
             record->flags14 = (s32) (record->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER));
-            record->action_state_flags = (u16) (flags98 | 0x4000);
-            record->flags1C = (record->flags1C | 0x6000);
+            record->action_state_flags = state_flags | 0x4000;
+            record->flags1C |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
         } else if (value >= 2) {
-            flags98 = record->action_state_flags;
-            record->flags14 = (s32) (record->flags14 | ACTOR_CLASS_ENABLED);
-            record->action_state_flags = (u16) (flags98 | 0x4000);
-            record->flags1C = (record->flags1C | ACTOR_PLAYER_SIDE);
-        } else if (((input0 & ~3) << 0x10) == 0) {
+            state_flags = record->action_state_flags;
+            record->flags14 |= ACTOR_CLASS_ENABLED;
+            record->action_state_flags = state_flags | 0x4000;
+            record->flags1C |= ACTOR_PLAYER_SIDE;
+        } else if ((s16)(input0 & ~3) == 0) {
             if (!(record->flags14 & ACTOR_RESIST_SLEEP)) {
                 value = generate_random_value();
                 if (value & 1) {
-                    record->flags1C = (record->flags1C | ACTOR_ASLEEP);
+                    record->flags1C |= ACTOR_ASLEEP;
                     set_or_clear_actor_status_slot(record, 1, (generate_random_value() & 0x3F) | 0x20);
                     child_0C->frameTable = tyrant_slot_a_sleep_direction_frames;
                 }
             }
         }
-        allocation_arg = allocation;
-        initialize_actor_sprite_and_animation(allocation_arg, child_08, child_0C, input0);
-        record_alias->action_id = 0xFF;
-        record_alias->route_room = -1;
-        record_alias->unk_8C.handler = D_8014CF68;
-        child_0C->flags = (u16) (child_0C->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-        record_alias->tail.scratch.tyrant.element = (s16) ((u16) record->flags14 & ACTOR_ELEMENT_MASK);
-        try_move_actor_to_valid_position(record_alias, child_08, child_0C, record);
+        initialize_actor_sprite_and_animation(allocation, position, child_0C, input0);
+        body->action_id = ACTOR_STATE_NONE;
+        body->route_room = -1;
+        body->action_callback.handler = D_8014CF68;
+        child_0C->flags = child_0C->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        body->tail.scratch.tyrant.element = (u16) record->flags14 & ACTOR_ELEMENT_MASK;
+        try_move_actor_to_valid_position(body, position, child_0C, record);
     }
     return record;
 }

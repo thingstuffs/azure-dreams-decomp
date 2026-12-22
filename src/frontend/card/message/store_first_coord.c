@@ -7,39 +7,37 @@
 
 /* Sets the linked record X halfword to twice column_tripled minus half the object width plus 0xA2. */
 static __inline__ void store_first_coord(
-    CardChoiceDisplayNode *record,
-    CardDevDialogDisplay *object,
+    CardChoiceDisplayNode *node,
+    CardDevDialogDisplay *dialog,
     u32 column_tripled
     ) {
-    record->block->fields.x =
-        (s16)((s32)(column_tripled << 1) - (object->width / 2) + 0xA2);
+    node->block->fields.x =
+        ((s32)(column_tripled << 1) - (dialog->width / 2) + 0xA2);
 }
 
 /* Sets the linked record Y halfword to row times 0x11 minus half the object height plus 0x7A. */
-static __inline__ void store_second_coord(CardChoiceDisplayNode *record, CardDevDialogDisplay *object, s32 row)
+static __inline__ void store_second_coord(CardChoiceDisplayNode *node, CardDevDialogDisplay *dialog, s32 row)
 {
-    record->block->fields.y =
-        (s16)((row * 0x11) - (object->height / 2) + 0x7A);
+    node->block->fields.y =
+        ((row * 0x11) - (dialog->height / 2) + 0x7A);
 }
 
 /* Positions the object's record and updates the selected row. */
-void configure_card_grid_entry(CardDevDialogDisplay *object, s32 column, s32 mode, s32 row, s32 value)
+void configure_card_grid_entry(CardDevDialogDisplay *dialog, s32 column, s32 mode, s32 row, s32 value)
 {
     u32 column_tripled;
-    struct CardDevRowEntry *entries;
     u32 saved_value;
     ColorCommand *position;
     CardChoiceDisplayNode *record;
 
     column_tripled = (u32)column * 3U;
-    record = object->entries[5];
-    position = &object->command_buffer[22];
-    store_first_coord(record, object, column_tripled);
-    store_second_coord(record, object, row);
+    record = dialog->entries[5];
+    position = &dialog->command_buffer[22];
+    store_first_coord(record, dialog, column_tripled);
+    store_second_coord(record, dialog, row);
     saved_value = (u32)value;
     saved_value = (saved_value + (u32)row) - (u32)row;
-    init_menu_row_entry(object, position, mode);
+    init_menu_row_entry(dialog, position, mode);
     record->payload.data = position;
-    entries = object->entries[row]->payload.data;
-    card_dev_mark_row_entry_range(entries, (s32)saved_value, mode);
+    card_dev_mark_row_entry_range(dialog->entries[row]->payload.data, (s32)saved_value, mode);
 }

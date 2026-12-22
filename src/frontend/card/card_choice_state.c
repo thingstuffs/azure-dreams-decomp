@@ -1,18 +1,18 @@
 #include "frontend/libcard/paired_choice.h"
 #include "frontend/libcard/interfaces.h"
-/* Update the paired card choice selection and animation state. */
-
 #include "common.h"
 #include "frontend/libcard.h"
+#include "frontend/card.h"
+/* Update the paired card choice selection and animation state. */
+
 
 
 /* Stores a value in the object's embedded state and processes that state. */
-void card_boot_set_paired_choice_selection(ObjectNodeHeader *object_addr, s32 value) {
+void card_boot_set_paired_choice_selection(ObjectNodeHeader *object_addr, s32 selection) {
     CardChoiceOwner *state = NODE_BODY(object_addr);
-    state->selection = value;
+    state->selection = selection;
     card_boot_refresh_paired_choice_labels(state);
 }
-#include "frontend/card.h"
 
 /* Pass the data at offset 0x20 to card_boot_set_paired_choice_animations. */
 void card_boot_update_paired_choice_animations(ObjectNodeHeader *base_addr, s32 *enable_flags, s32 *active_flags) {

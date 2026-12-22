@@ -91,7 +91,7 @@ typedef struct MenuPanelState {
     s32 visible_count;
     s32 last_visible_page;
     FrameState cursor;
-    u8 panel[0x48];
+    PanelRectangleCommands panel; /* two-colour panel packet */
     ItemMenuDisplayBlock display;
     ItemMenuDisplayPosition display_position;
     ItemMenuDisplayPosition part_common;
@@ -114,7 +114,7 @@ void cancel_item_selection(MenuPanelState *display);
 void populate_item_page_text(MenuPanelState *display);
 void populate_item_page_indicators(ItemMenuPart **parts, MenuPanelState *display);
 void refresh_item_cursor_pair(MenuPanelState *display);
-void initialize_item_parts(MenuPanelState *display);
+void initialize_item_parts(MenuPanelState *panel);
 /* The function that allocates resident resources appends the packet buffer to the same pointer pool. */
 
 void populate_item_labels(ItemMenuPart **parts, MenuPanelState *display);
@@ -130,8 +130,8 @@ ItemMenuPart *link_item_display_entries(ItemMenuPart **entries);
 void fade_color_to_gray(void *object, s32 unused);
 void refresh_item_cursor_graphics(MenuPanelState *panel);
 void resume_item_display(ObjectNodeHeader *node);
-void update_menu_panel_colors(MenuPanelState *state);
-void advance_menu_panel_scale(MenuPanelState *state);
+void update_menu_panel_colors(MenuPanelState *panel);
+void advance_menu_panel_scale(MenuPanelState *panel);
 
 extern const u8 menu_entry_link_table[];
 

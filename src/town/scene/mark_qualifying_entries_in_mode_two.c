@@ -7,7 +7,6 @@
 
 #include "town/map/variant_data.h"
 
-extern TownSpawnEntry D_80016608[];
 
 /* Marks qualifying entries and their associated state with 0x400 in mode 2. */
 s32 mark_qualifying_entries_in_mode_two(void)
@@ -18,7 +17,7 @@ s32 mark_qualifying_entries_in_mode_two(void)
     TownSpawnEntry *entries;
 
     if (scene_update_state == 2) {
-        entries = D_80016608;
+        entries = choice_spawn_entries;
         for (entry_index = 1; entry_index < 8; entry_index++) {
             source_entry = &town_indexed_values[entry_index];
             dest_entry = &entries[entry_index];

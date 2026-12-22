@@ -9,7 +9,7 @@
 extern u8 D_8052643C[];
 
 /* Create an object, copy its two records, and initialize rendering state. */
-void create_bouncing_score_sprite(BouncingScoreBody *source_data, ObjectPosition *initial_data)
+void create_bouncing_score_sprite(BouncingScoreBody *source_data, ObjectPosition *source_motion)
 {
     ObjectNodeHeader *object;
     ObjectNodeHeader *allocated;
@@ -24,16 +24,15 @@ void create_bouncing_score_sprite(BouncingScoreBody *source_data, ObjectPosition
         payload = NODE_BODY(object);
         *payload = *source_data;
         object->update_callback = animate_bouncing_score_object;
-        *object->position = *initial_data;
+        *object->position = *source_motion;
         func_8003BC18(object, score_sprite_draw_callback_address);
         part = object->sprite;
-        part->scale_y = 0x1000;
-        part->scale_x = 0x1000;
+        part->scale_x = part->scale_y = 0x1000;
         part->source = score_object_images[source_data->kind];
         part->frame_index = 0;
         part->frame_ticks = 0;
         part->color.word = 0x808080;
-        part->flags |= 0x80;
+        part->flags |= SPRITE_HIDDEN;
         payload->motion_data = table;
         func_8023FA58(payload->work, object->position, score_bounce_update_address);
     }

@@ -11,7 +11,7 @@ void reset_and_release_beldo_effect_slots(void) {
     s16 slot_index;
     s16 next_slot;
     void *familiar;
-    u8 *saved_state;
+    ActionLogEntry *saved_state;
     BeldoEffectScriptState *active_state;
     ObjectNodeHeader *object_header;
     u8 *table_page;

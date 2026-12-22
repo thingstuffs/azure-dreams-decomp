@@ -7,7 +7,6 @@
 /* Initializes the town event once, invokes its callback, and reports whether it ran. */
 s32 start_dispatch_event(struct TownObjectSet *unused_set) {
     s16 *event;
-    TownServiceTable *town;
     int (*callback)();
     s32 started;
 
@@ -16,8 +15,7 @@ s32 start_dispatch_event(struct TownObjectSet *unused_set) {
         town_event_state->dispatchState++;
         started = 1;
         event = select_event_data_table(town_event_state->dispatchState, town_event_state->selection_mode);
-        town = town_scene_root->services;
-        callback = town->callback_2F8;
+        callback = town_scene_root->services->callback_2F8;
         callback(event[0], event[1]);
     } else {
         started = 0;

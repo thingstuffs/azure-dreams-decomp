@@ -8,43 +8,29 @@
 
 
 
-typedef struct S_80020360_2 {
-    u8 pad_00[0x14A0];
-    s32 unk_14A0;
-} S_80020360_2;   /* (void *)page in show_delayed_scene_tile_until_complete */
-
 
 /* Advances the countdown state, then sets object and global flags when the status bit is set. */
-void show_delayed_scene_tile_until_complete(SceneTileObject *object)
+void show_delayed_scene_tile_until_complete(SceneTileObject *tile)
 {
     s16 state;
     TownCollectionSequence *status_data;
-    u16 ticks_left;
     u16 flags;
-    u16 next_state;
-    u32 page;
 
-    state = object->state;
-    status_data = object->linked;
+    state = tile->state;
+    status_data = tile->linked;
     switch (state) {
     case 0:
-        ticks_left = object->delay - 1;
-        object->delay = ticks_left;
-        if ((ticks_left << 16) > 0) {
+        tile->delay--;
+        if ((s16)tile->delay > 0) {
             return;
         }
-        flags = object->panel.flags;
-        next_state = object->state;
+        flags = tile->panel.flags;
         flags &= 0xFFFD;
-        next_state++;
-        object->panel.flags = flags;
-        object->state = next_state;
+        tile->panel.flags = flags; tile->state++;
         break;
     case 1:
         if (status_data->flags & TOWN_COLLECTION_FINISHED) {
-            page = 0x80080000;
-            NODE_HEADER(object)->flags |= NODE_REMOVE;
-            ((S_80020360_2 *)((void *)page))->unk_14A0 |= 0x8000;
+            NODE_MARK_REMOVE(tile);
         }
         break;
     }

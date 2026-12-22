@@ -30,128 +30,93 @@
  * idle state. */
 void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    u8 *item_slot;
-    s32 special;
+    u8 *spell;
+    s32 on_player;
     s32 i;
-    u8 state;
-    u8 next_state;
-    ActorRecord *target;
+    s32 saved_motion;
+    SpriteFrameState *target_sprite;
+    ObjectNodeHeader *node;
+    DeathShrinkFadeBody *fade;
+    ObjectPosition *fade_position;
+    SpriteFrameState *fade_sprite;
 
-    special = 0;
-    state = body->action_phase;
-    switch (state) {
+    on_player = 0;
+    switch (body->action_phase) {
     case 0:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            u32 kind_index;
-
-            kind_index = ((actor->action_flags) & ACTOR_ACTION_CODE_MASK) - 1;
-            switch (kind_index) {
-            case 6:
-                special = 1;
-            /* fallthrough */
-            case 2:
-                item_slot = &actor->abilities[2].id;
+            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+            case TURN_ACTION_COMBINED_3:
+                on_player = 1;
+                /* fallthrough */
+            case TURN_ACTION_ABILITY_3:
+                spell = &actor->abilities[2].id;
                 break;
-            case 5:
-                special = 1;
-            /* fallthrough */
-            case 1:
-                item_slot = &actor->abilities[1].id;
+            case TURN_ACTION_COMBINED_2:
+                on_player = 1;
+                /* fallthrough */
+            case TURN_ACTION_ABILITY_2:
+                spell = &actor->abilities[1].id;
                 break;
-            case 4:
-                special = 1;
-            /* fallthrough */
-            case 0:
-                item_slot = &actor->abilities[0].id;
+            case TURN_ACTION_COMBINED_1:
+                on_player = 1;
+                /* fallthrough */
+            case TURN_ACTION_ABILITY_1:
+                spell = &actor->abilities[0].id;
                 break;
             default:
-                item_slot = 0;
+                spell = NULL;
                 break;
             }
         } else {
-            s32 action_kind;
-
-            action_kind = (actor->action_flags) & ACTOR_ACTION_CODE_MASK;
-            switch (action_kind) {
-            case 3:
-                item_slot = &actor->abilities[2].id;
+            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+            case TURN_ACTION_ABILITY_3:
+                spell = &actor->abilities[2].id;
                 break;
-            case 2:
-                item_slot = &actor->abilities[1].id;
+            case TURN_ACTION_ABILITY_2:
+                spell = &actor->abilities[1].id;
                 break;
-            case 1:
-                item_slot = &actor->abilities[0].id;
+            case TURN_ACTION_ABILITY_1:
+                spell = &actor->abilities[0].id;
                 break;
             default:
-                item_slot = 0;
+                spell = NULL;
                 break;
             }
         }
-
-        if (*item_slot != 0) {
+        if (*spell != 0) {
             body->action_state_flags &= 0xFF7F;
-            {
-                s16 special_test;
-
-                special_test = special;
-                if (special_test != 0) {
-                    target = primary_actor_record;
-                    (actor->target) = target;
-                    {
-                        SpriteFrameState *item_id;
-
-                        item_id = NODE_HEADER(target)->sprite;
-                        actor->target_tile_x = item_id->tile_x;
-                        actor->target_tile_y = item_id->tile_y;
-                    }
-                } else {
-                    SpriteFrameState *item_id;
-                    DefEntry *item_defs;
-
-                    item_defs = item_action_definitions;
-                    item_id = (SpriteFrameState *)(*item_slot);
-                    if (item_defs[(u8)item_id].kind == 2) {
-                        target = (actor->target);
-                        if (target != 0) {
-                            item_id = NODE_HEADER(target)->sprite;
-                            actor->target_tile_x = item_id->tile_x;
-                            actor->target_tile_y = item_id->tile_y;
-                        }
-                    } else {
-
-
-
-                        (actor->target) = scan_actor_along_heading(
-                            actor, sprite->tile_x, sprite->tile_y,
-                            (actor->facing), 0x10);
-                        actor->target_tile_x = abs(actor->target_tile_x);
-                        actor->target_tile_y = abs(actor->target_tile_y);
-                    }
+            if ((s16)on_player != 0) {
+                actor->target = primary_actor_record;
+                target_sprite = NODE_HEADER(actor->target)->sprite;
+                actor->target_tile_x = target_sprite->tile_x;
+                actor->target_tile_y = target_sprite->tile_y;
+            } else if (item_action_definitions[*spell].kind == SPELL_AIM_TARGET) {
+                if (actor->target != NULL) {
+                    target_sprite = NODE_HEADER(actor->target)->sprite;
+                    actor->target_tile_x = target_sprite->tile_x;
+                    actor->target_tile_y = target_sprite->tile_y;
                 }
+            } else {
+                actor->target = scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y, actor->facing, 0x10);
+                actor->target_tile_x = abs(actor->target_tile_x);
+                actor->target_tile_y = abs(actor->target_tile_y);
             }
-
-            if (create_actor_spell_effect(actor, item_slot, special, &body->action_state_flags) == 0) {
+            if (create_actor_spell_effect(actor, spell, on_player, &body->action_state_flags) == 0) {
                 return;
             }
-            next_state = body->action_phase;
-            next_state++;
-            body->action_phase = next_state;
+            body->action_phase++;
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
-        primary_actor_record->unk_A4.halves.high--;
+        primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
-        body->unk_8C.handler = death_action_resume_address;
-        actor->target_tile_y = 0;
-        actor->target_tile_x = 0;
-        (actor->action_flags) &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        body->action_callback.handler = death_action_resume_address;
+        actor->target_tile_x = actor->target_tile_y = 0;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
-
     case 1:
         if (get_cd_command_queue_depth()) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
@@ -160,180 +125,108 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
         body->action_phase++;
         play_sound_if_enabled(0x703);
-
-    /* fallthrough */
+        /* fallthrough */
     case 2:
-    {
-        u16 flags;
-        s16 timer;
-
-        flags = sprite->flags;
-        if (flags & SPRITE_OFFSCREEN) {
-            next_state = body->action_phase;
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0;
-            next_state++;
-            body->action_phase = next_state;
+            body->action_phase++;
             return;
         }
-        if (sprite->frame_index == 2 && (flags & SPRITE_ANIM_STEPPED)) {
-            sprite->flags = flags | SPRITE_ANIM_PAUSED;
+        if (sprite->frame_index == 2 && (sprite->flags & SPRITE_ANIM_STEPPED)) {
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 0x16;
         }
         if (sprite->frame_index < 2) {
             return;
         }
-        timer = body->action_timer - 1;
-        body->action_timer = timer;
-        if (timer <= 0) {
+        body->action_timer--;
+        if (body->action_timer <= 0) {
             body->action_timer = 0;
             body->action_phase++;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         if (body->action_timer >= 7) {
-            i = 0;
-            do {
-                s32 brightness;
-                register s32 offset_x;
-                register s32 offset_y;
-                s16 offset_z;
-
-                i++;
-                brightness = (rand() & 0xFF) | 0x80;
-                offset_x = (s16)((rand() & 0x7F) - 0x40);
-                offset_y = (s16)((rand() & 0x7F) - 0x40);
-                offset_z = (rand() & 0x7F) - 0x40;
-                create_parent_return_effect(NODE_HEADER(body), 0, 0x00C0C0C0,
-                              brightness, offset_x, offset_y, offset_z);
-            } while ((u16)i < 5);
-        }
-    }
-
-        {
-            ObjectNodeHeader * object;
-            DeathShrinkFadeBody *object_base;
-            ObjectPosition *transform;
-            SpriteFrameState *display;
-            u16 timer;
-            u16 flags;
-
-            timer = body->action_timer;
-            if (!(timer & 1) || (s16)timer < 0x13) {
-                return;
+            for (i = 0; (u16)i < 5; i++) {
+                create_parent_return_effect(NODE_HEADER(body), 0, 0xC0C0C0, (rand() & 0xFF) | 0x80, (s16)((rand() & 0x7F) - 0x40),
+                                            (s16)((rand() & 0x7F) - 0x40), (s16)((rand() & 0x7F) - 0x40));
             }
-            object = allocate_flagged_object_node(0x212);
-            if (object == 0) {
-                return;
-            }
-            object_base = NODE_BODY(object);
-            object_base->ticks_left = 0x19;
-            object_base->duration = 0x19;
-            (object->update_callback) = D_80171080;
-            register_node(object, project_sprite_chain);
-            transform = object->position;
-            transform->x.w.i = ((u16)motion->x.w.i);
-            transform->y.w.i = ((u16)motion->y.w.i);
-            transform->z.w.i = ((u16)motion->z.w.i) - 0x60;
-            display = object->sprite;
-            object_base->sprite_source = death_spell_effect_sprite_source;
-            display->source = &object_base->sprite_source;
-            display->tpage_abr = 0x40;
-            display->scale_y = 0x32C8;
-            display->scale_x = 0x32C8;
-            display->depth_bias = 0x64;
-            display->color.word = 0;
-            flags = display->flags;
-            display->flags = flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-            object_base->base_blue = 0x80;
-            object_base->base_green = 0x80;
-            object_base->base_red = 0x80;
         }
+        if (!(body->action_timer & 1) || body->action_timer < 0x13) {
+            return;
+        }
+        node = allocate_flagged_object_node(0x212);
+        if (node == NULL) {
+            return;
+        }
+        fade = NODE_BODY(node);
+        fade->ticks_left = 0x19;
+        fade->duration = 0x19;
+        node->update_callback = D_80171080;
+        register_node(node, project_sprite_chain);
+        fade_position = node->position;
+        fade_position->x.w.i = motion->x.w.i;
+        fade_position->y.w.i = motion->y.w.i;
+        fade_position->z.w.i = motion->z.w.i - 0x60;
+        fade_sprite = node->sprite;
+        fade->sprite_source = death_spell_effect_sprite_source;
+        fade_sprite->source = &fade->sprite_source;
+        fade_sprite->tpage_abr = 0x40;
+        fade_sprite->scale_x = fade_sprite->scale_y = 0x32C8;
+        fade_sprite->depth_bias = 0x64;
+        fade_sprite->color.word = 0;
+        fade_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+        fade->base_red = fade->base_green = fade->base_blue = 0x80;
         return;
-
     case 3:
-        if ((sprite->frame_index == 5 &&
-             (sprite->flags & SPRITE_ANIM_STEPPED)) ||
-            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        if ((sprite->frame_index == 5 && (sprite->flags & SPRITE_ANIM_STEPPED)) || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 0x14;
             body->action_state_flags |= 0x80;
             body->action_phase++;
-            i = 0;
-            do {
-                {
-                    s32 brightness;
-
-                    i++;
-                    brightness = (rand() & 0xFF) | 0x80;
-                    spawn_parent_offset_random_motion_effect(NODE_HEADER(body), 0, 0x00C0C0C0,
-                                  brightness, 0, 0, 0);
-                }
-                if ((u16)i >= 20) {
-                    return;
-                }
-            } while (1);
+            for (i = 0; (u16)i < 20; i++) {
+                spawn_parent_offset_random_motion_effect(NODE_HEADER(body), 0, 0xC0C0C0, (rand() & 0xFF) | 0x80, 0, 0, 0);
+            }
         }
         return;
-
     case 4:
-    {
-        s16 timer;
-
-        if ((g_dungeon_status.active_actor) == 0) {
+        if (g_dungeon_status.active_actor == 0) {
             body->action_timer = 0;
         }
-        timer = body->action_timer - 1;
-        body->action_timer = timer;
-        if (timer > 0 && !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        body->action_timer--;
+        if (body->action_timer > 0 && !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         body->action_timer = 0;
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        next_state = body->action_phase;
-        next_state++;
-        body->action_phase = next_state;
+        body->action_phase++;
         return;
-    }
-
     case 5:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != death_direction_frames) {
-            u8 *anim_table;
-            s32 direction;
-            s32 saved_a4;
-
-            anim_table = death_direction_frames;
-            sprite->frameTable = anim_table;
-            direction = VIEW_DIRECTION(actor->facing);
-            select_sprite_entry(sprite, anim_table[direction], 2);
+            sprite->frameTable = death_direction_frames;
+            select_sprite_entry(sprite, death_direction_frames[VIEW_DIRECTION(actor->facing)], 2);
             sprite->frame_ticks = 1;
-            saved_a4 = body->unk_A4.value;
-            body->unk_A4.halves.high = 0;
+            saved_motion = body->action_data.height;
+            body->action_data.halves.high = 0;
             body->tail.scratch.death.unk_B8 = 0;
             body->tail.scratch.death.velocity = 0;
             body->tail.scratch.death.acceleration = 0;
-            body->tail.scratch.death.saved_motion = saved_a4;
+            body->tail.scratch.death.saved_motion = saved_motion;
         }
-        {
-
-            if ((g_dungeon_status.active_actor) != 0) {
-                return;
-            }
-            g_dungeon_status.activity_counts.parts.pending_action_count--;
-            body->unk_8C.handler = death_action_resume_address;
-            advance_status_timers(actor);
-            actor->target_tile_y = 0;
-            actor->target_tile_x = 0;
-            actor->pending_turn_updates--;
-            (actor->action_flags) &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-            play_sound_if_enabled(AUDIO_FADE_CD_FAST);
+        if (g_dungeon_status.active_actor != 0) {
+            return;
         }
-
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
+        body->action_callback.handler = death_action_resume_address;
+        advance_status_timers(actor);
+        actor->target_tile_x = actor->target_tile_y = 0;
+        actor->pending_turn_updates--;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         return;
     }
 }

@@ -5,14 +5,11 @@
 
 
 /* Decrement the countdown, invoking its handler when exhausted or advancing the cursor by four. */
-void tick_countdown_or_advance_cursor(TownPlayerRecord *countdown_state, ObjectPosition *cursor_state, SpriteFrameState *context_value) {
-    u16 remaining_count;
-
-    remaining_count = countdown_state->timer - 1;
-    countdown_state->timer = remaining_count;
-    if ((s16)remaining_count < 0) {
-        init_approach_record(countdown_state, cursor_state, context_value);
+void tick_countdown_or_advance_cursor(TownPlayerRecord *countdown_state, ObjectPosition *position, SpriteFrameState *sprite) {
+    countdown_state->timer--;
+    if ((s16)countdown_state->timer < 0) {
+        init_approach_record(countdown_state, position, sprite);
         return;
     }
-    cursor_state->x.w.i += 4;
+    position->x.w.i += 4;
 }

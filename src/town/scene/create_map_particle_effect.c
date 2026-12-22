@@ -69,7 +69,7 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
     part_callback = update_angle_driven_offset;
     work = &g_game_work;
     part_params = map_particle_part_parameters;
-    do {
+    while (part_index < 4) {
         node = allocate_list_node(0x136, &NODE_HEADER(parent)->next);
         if (node != 0) {
             node->update_callback = part_callback;
@@ -105,13 +105,13 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
         }
         part_index++;
         part_params++;
-    } while (part_index < 4);
+    }
 
     part_index = 0;
     sprite_callback = spin_object_until_flag_clears;
     sprite_texture = map_particle_first_sprite_entries;
     brightness = 0x80;
-    do {
+    while (part_index < 4) {
         node = allocate_list_node(0x36, &NODE_HEADER(parent)->next);
         if (node != 0) {
             node->update_callback = sprite_callback;
@@ -123,15 +123,12 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
             child->spawn_entry = spawn_entry;
             sprite = node->sprite;
             sprite->source = sprite_texture;
-            sprite->color.c.b = brightness;
-            sprite->color.c.g = brightness;
-            sprite->color.c.r = brightness;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
             sprite->angle_x = 0x370;
             sprite->angle_y = 0;
             sprite_angle = (u16)parent->unk_66;
             scale = 0x1000;
-            sprite->scale_y = scale;
-            sprite->scale_x = scale;
+            sprite->scale_x = sprite->scale_y = scale;
             angle_offset = part_index << 10;
             sprite_angle += angle_offset;
             sprite->angle_z = sprite_angle;
@@ -139,14 +136,14 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
             depth = position->x.v;
             motion->x.v = depth;
             offset_y = position->y.v;
-            depth = 0xFF2C0000;
+            depth = -0xD40000;
             motion->z.v = depth;
             depth = 0x200000;
             offset_y += depth;
             motion->y.v = offset_y;
         }
         part_index++;
-    } while (part_index < 4);
+    }
 
     child_list = &NODE_HEADER(parent)->next;
     node = allocate_list_node(0x36, child_list);
@@ -159,21 +156,18 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
         child->spawn_entry = spawn_entry;
         sprite = node->sprite;
         sprite->source = map_particle_second_sprite_entries;
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
         sprite->angle_x = 0x370;
         sprite->angle_y = 0;
         sprite_angle = (u16)parent->unk_66;
         scale = 0x1000;
-        sprite->scale_y = scale;
-        sprite->scale_x = scale;
+        sprite->scale_x = sprite->scale_y = scale;
         sprite->angle_z = sprite_angle;
         motion = node->position;
         depth = position->x.v;
         motion->x.v = depth;
         offset_y = position->y.v;
-        depth = 0xFF2C0000;
+        depth = -0xD40000;
         motion->z.v = depth;
         depth = 0x200000;
         offset_y += depth;
@@ -192,7 +186,7 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
         mesh->scale[0] = 0x1000;
         mesh->scale[1] = 0x1000;
         mesh->scale[2] = 0x1000;
-        mesh->rotation[2] = (u16)parent->unk_66;
+        mesh->rotation[2] = parent->unk_66;
         palette_red = g_game_work.view.tint.parts.tint_r;
         mesh->color.c.r = palette_red;
         palette_green = g_game_work.view.tint.parts.tint_g;

@@ -5,14 +5,13 @@
 #include "slus/data.h"
 
 /* Decrements the countdown and resets state before switching handlers when it expires. */
-void wait_menu_confirm_countdown(WindowOverlayBody *state) {
+void wait_menu_confirm_countdown(WindowOverlayBody *overlay) {
     u16 countdown;
 
-    countdown = state->countdown - 1;
-    state->countdown = countdown;
-    if ((countdown << 0x10) <= 0) {
-        state->cursor_state[WINDOW_CHOICE_CURSOR] = 0xFF;
-        state->finished[WINDOW_CHOICE_CURSOR] = 0;
-        state->handler = &request_message_advance_on_second_flag;
+    overlay->countdown--;
+    if ((s16)overlay->countdown <= 0) {
+        overlay->cursor_state[WINDOW_CHOICE_CURSOR] = 0xFF;
+        overlay->finished[WINDOW_CHOICE_CURSOR] = 0;
+        overlay->handler = &request_message_advance_on_second_flag;
     }
 }

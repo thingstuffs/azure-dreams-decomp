@@ -16,8 +16,6 @@ AnimatedMenuPanelNode *create_animated_menu_panel(s32 style_flags, s16 start_x, 
     AnimatedMenuPanelBody *state;
     Template96 *buffer_addr;
     void *display_link;
-    s32 saved_style_flags = style_flags;
-    u16 entity_flags;
     s32 global_flags;
     s32 *global_page;
 
@@ -27,10 +25,10 @@ AnimatedMenuPanelNode *create_animated_menu_panel(s32 style_flags, s16 start_x, 
         buffer_addr = allocate_node_body(0);
         state->template_buffer = buffer_addr;
         if (buffer_addr != 0) {
-            state->flags = (u16)flags;
-            state->target_x = (s16)(target_x - 0xA0);
-            state->target_y = (s16)(target_y - 0x80);
-            init_menu_panel(state, saved_style_flags, content_id, (s16)start_x,
+            state->flags = flags;
+            state->target_x = target_x - 0xA0;
+            state->target_y = target_y - 0x80;
+            init_menu_panel(state, style_flags, content_id, (s16)start_x,
                           (s16)start_y,
                           (s16)width);
             display_link = &state->elements[0].link;
@@ -38,8 +36,7 @@ AnimatedMenuPanelNode *create_animated_menu_panel(s32 style_flags, s16 start_x, 
             register_node(entity, draw_tinted_node_sprites_scratch);
             entity->header.update_callback = ease_panel_toward_target;
         } else {
-            entity_flags = entity->header.flags;
-            entity->header.flags = entity_flags | 0x8000;
+            entity->header.flags |= 0x8000;
             global_flags = object_flag_block_load_alias[0];
             entity = 0;
             global_flags |= 0x8000;

@@ -10,10 +10,9 @@
 #include "shared/object_node.h"
 
 /* Copies part state, applies averaged position offsets, and updates phase-based shading. */
-void copy_part_state(AttachedSpriteWithOffsetBody *root, ObjectPosition *out_pos, SpriteFrameState *dst_part_arg)
+void copy_part_state(AttachedSpriteWithOffsetBody *root, ObjectPosition *out_pos, SpriteFrameState *dst_part)
 {
     SVECTOR pos_offset;
-    SpriteFrameState *dst_part= dst_part_arg;
     ObjectNodeHeader *owner;
     SpritePartCommand *command;
     ObjectPosition *owner_position;
@@ -25,8 +24,8 @@ void copy_part_state(AttachedSpriteWithOffsetBody *root, ObjectPosition *out_pos
     owner_sprite = owner->sprite;
     owner_position = owner->position;
 
-    if (!(owner_sprite->flags & 0x80)) {
-        dst_part->flags &= 0xFF7F;
+    if (!(owner_sprite->flags & SPRITE_HIDDEN)) {
+        dst_part->flags &= ~SPRITE_HIDDEN;
     }
 
     out_pos->x.w.i = owner_position->x.w.i;
@@ -58,15 +57,11 @@ void copy_part_state(AttachedSpriteWithOffsetBody *root, ObjectPosition *out_pos
         if (phase < 8) {
             s32 brightness = (phase * 14) + 0x20;
 
-            dst_part->color.c.b = brightness;
-            dst_part->color.c.g = brightness;
-            dst_part->color.c.r = brightness;
+            dst_part->color.c.r = dst_part->color.c.g = dst_part->color.c.b = brightness;
         } else {
             s32 brightness = ((15 - phase) * 14) + 0x20;
 
-            dst_part->color.c.b = brightness;
-            dst_part->color.c.g = brightness;
-            dst_part->color.c.r = brightness;
+            dst_part->color.c.r = dst_part->color.c.g = dst_part->color.c.b = brightness;
         }
         if (!(owner_sprite->flags & SPRITE_OFFSCREEN) &&
             owner_sprite->frame_index == 0xC && owner_sprite->frame_ticks == 1) {
@@ -79,15 +74,11 @@ void copy_part_state(AttachedSpriteWithOffsetBody *root, ObjectPosition *out_pos
         if (phase < 8) {
             s32 brightness = ((7 - phase) * 14) + 0x20;
 
-            dst_part->color.c.b = brightness;
-            dst_part->color.c.g = brightness;
-            dst_part->color.c.r = brightness;
+            dst_part->color.c.r = dst_part->color.c.g = dst_part->color.c.b = brightness;
         } else {
             s32 brightness = ((phase - 8) * 14) + 0x20;
 
-            dst_part->color.c.b = brightness;
-            dst_part->color.c.g = brightness;
-            dst_part->color.c.r = brightness;
+            dst_part->color.c.r = dst_part->color.c.g = dst_part->color.c.b = brightness;
         }
         if (!(owner_sprite->flags & SPRITE_OFFSCREEN) &&
             owner_sprite->frame_index == 0x4 && owner_sprite->frame_ticks == 1) {

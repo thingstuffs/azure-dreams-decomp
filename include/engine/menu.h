@@ -64,13 +64,13 @@ s32 advance_index_with_directional_clamp(s32 index, s32 step, s32 count);
 void animate_selection_menu_entry_spacing(AnimatedSelectionMenuBody *obj);
 
 /* animate_selection_menu_index_transition.c */
-void animate_selection_menu_index_transition(AnimatedSelectionMenuBody *state);
+void animate_selection_menu_index_transition(AnimatedSelectionMenuBody *menu);
 
 /* apply_item_value_modifier.c */
 s32 apply_item_value_modifier(s32 base_value, struct DungeonItemEntry *modifier);
 
 /* begin_selection_menu_index_change.c */
-void begin_selection_menu_index_change(AnimatedSelectionMenuBody *object, int target);
+void begin_selection_menu_index_change(AnimatedSelectionMenuBody *menu, int index_delta);
 
 /* build_menu_line_tile_packets.c */
 s32 build_menu_line_tile_packets(MenuLineBody *first_node);
@@ -90,7 +90,7 @@ struct ObjectNodeHeader *D_8004F5F4(struct ObjectNodeHeader *actor, s32 initial_
 struct ObjectNodeHeader *create_menu_backdrop(struct ObjectNodeHeader *owner, s32 *selection);
 
 /* destroy_animated_selection_menu_owner.c */
-void destroy_animated_selection_menu_owner(AnimatedSelectionMenuOwnerBody *object);
+void destroy_animated_selection_menu_owner(AnimatedSelectionMenuOwnerBody *menu_owner);
 
 /* find_resolved_selection_menu_index.c */
 s32 find_resolved_selection_menu_index(AnimatedSelectionMenuBody *menu, s32 requested_id);
@@ -117,7 +117,7 @@ void init_packet_pair_and_gradient(struct OutlinedGradientCommands *commands, co
 void initialize_menu_backdrop_display_nodes(SevenEntryMenuBackdropBody *body, s32 node_count);
 
 /* initialize_menu_backdrop_layout.c */
-void initialize_menu_backdrop_layout(SevenEntryMenuBackdropBody *object, struct ObjectNodeHeader *owner);
+void initialize_menu_backdrop_layout(SevenEntryMenuBackdropBody *backdrop, struct ObjectNodeHeader *owner);
 
 /* layout_menu_backdrop_display_entries.c */
 void layout_menu_backdrop_display_entries(SevenEntryMenuBackdropBody *body);
@@ -126,10 +126,10 @@ void layout_menu_backdrop_display_entries(SevenEntryMenuBackdropBody *body);
 void assign_menu_object_data_pointers(MenuSelectionWidgets *widgets, StorageVector **group_bases);
 
 /* interpolate_selection_menu_entry_coordinates.c */
-void interpolate_selection_menu_entry_coordinates(AnimatedSelectionMenuBody *state);
+void interpolate_selection_menu_entry_coordinates(AnimatedSelectionMenuBody *menu);
 
 /* interpolate_selection_menu_entry_shade.c */
-void interpolate_selection_menu_entry_shade(AnimatedSelectionMenuBody *state);
+void interpolate_selection_menu_entry_shade(AnimatedSelectionMenuBody *menu);
 
 /* lookup_menu_value_for_flags.c */
 struct SpritePartTexture *lookup_menu_value_for_flags(s32 flags);
@@ -148,7 +148,7 @@ void reset_menu_slot_leaf_records(MenuSelectionWidgets *widgets);
 void initialize_gauge_menu_display_rows(MenuSelectionWidgets *widgets, MenuSelectionBody *body, s32 unused_selection);
 
 /* run_state_callback_and_restore.c */
-s32 run_state_callback_and_restore(MenuSelectionBody *state);
+s32 run_state_callback_and_restore(MenuSelectionBody *menu);
 
 /* set_object_cleanup_flag.c */
 void set_object_cleanup_flag(struct ObjectNodeHeader *object);
@@ -157,17 +157,17 @@ void set_object_cleanup_flag(struct ObjectNodeHeader *object);
 void init_animated_panel_elements(struct AnimatedMenuPanelBody *obj);
 
 /* update_animated_selection_menu.c */
-void update_animated_selection_menu(AnimatedSelectionMenuBody *object);
+void update_animated_selection_menu(AnimatedSelectionMenuBody *menu);
 
 /* update_menu_backdrop_variant.c */
-void update_menu_backdrop_variant(SevenEntryMenuBackdropBody *object);
+void update_menu_backdrop_variant(SevenEntryMenuBackdropBody *backdrop);
 
 /* Data declarations. */
 extern u8 menu_element_order[ 4 ];
 
 /* Functions and data declared for other files. */
 struct AnimatedMenuPanelBody;
-void init_menu_panel_blocks(struct AnimatedMenuPanelBody *object, s32 x, s32 y, s16 extent);
+void init_menu_panel_blocks(struct AnimatedMenuPanelBody *panel, s32 x, s32 y, s16 extent);
 
 extern Template96 menu_record_default_template;
 

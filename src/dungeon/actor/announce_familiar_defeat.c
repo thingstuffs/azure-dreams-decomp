@@ -9,19 +9,16 @@
 
 
 /* Conditionally advances the dungeon counter and processes the input through the result chain. */
-void announce_familiar_defeat(ActorRecord *input_data) {
+void announce_familiar_defeat(ActorRecord *actor) {
     signed char *event_flag;
     void *saved_input;
     void *initial_result;
     void *result;
-    u16 counter;
 
-    saved_input = input_data;
+    saved_input = actor;
     if (!(GAME_STATE->log.head.flags & 1)) {
         event_flag = &dungeon_event_pending_flag;
-        counter = g_dungeon_status.activity_counts.parts.pending_action_count;
-        *event_flag = 1;
-        g_dungeon_status.activity_counts.parts.pending_action_count = counter + 1;
+        *event_flag = 1; g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
     initial_result = get_unused_text_buffer();
     result = expand_text_control_codes(familiar_defeated_message, append_entity_display_text(saved_input, initial_result));

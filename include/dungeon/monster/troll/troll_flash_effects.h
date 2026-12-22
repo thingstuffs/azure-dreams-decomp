@@ -1,5 +1,6 @@
 #ifndef DUNGEON_OVL_7F469800_P01_H
 #define DUNGEON_OVL_7F469800_P01_H
+#include "dungeon/level/terrain_surface_height_api.h"
 #include "engine/node/registration.h"
 #include "shared/vector.h"
 #include "dungeon/monster/action_effects.h"
@@ -53,7 +54,7 @@ typedef struct GrowingBouncingEffectBody {
 #include "shared/entity.h"
 
 #ifndef NULL
-void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *state);
+void update_troll_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 #endif
 
@@ -86,7 +87,6 @@ typedef struct TrackedAttachmentSpriteBody {
 
 
 
-extern s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height);
 #include "engine/scene.h"
 extern s32 generate_random_value(void);
 extern SignedPair16 troll_facing_effect_xy_offsets[8];
@@ -100,13 +100,13 @@ void D_801720B4(ActorRecord *body, ObjectPosition *position, SpriteFrameState *s
 
 
 
-void update_stepped_rgb_flash(FlashLineBody *fade_state, ObjectPosition *unused, SpriteFrameState *sprite);
-void update_normalized_gray_fade(ActorActionEffectBody *countdownState, ObjectPosition *unused, SpriteFrameState *output);
-void update_saved_rgb_fade(FlashLineBody *fade, ObjectPosition *unused, SpriteFrameState *output);
-void update_growing_rotating_flash(GrowingRotatingFlashBody *effect, ObjectPosition *unused, SpriteFrameState *visual);
+void update_stepped_rgb_flash(FlashLineBody *fade_state, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void update_normalized_gray_fade(ActorActionEffectBody *countdownState, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void update_saved_rgb_fade(FlashLineBody *fade, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void update_growing_rotating_flash(GrowingRotatingFlashBody *effect, ObjectPosition *unused_position, SpriteFrameState *visual);
 void update_growing_bouncing_effect(GrowingBouncingEffectBody *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
 #include "dungeon/monster/troll.h"
-void update_tracked_attachment_sprite(TrackedAttachmentSpriteBody *object, ObjectPosition *position, SpriteFrameState *part_state);
+void update_tracked_attachment_sprite(TrackedAttachmentSpriteBody *body, ObjectPosition *position, SpriteFrameState *part_state);
 void * create_actor_entity(s16 spawn_flags, s32 sprite_x, s32 sprite_y, s32 initial_height);
 
 #endif

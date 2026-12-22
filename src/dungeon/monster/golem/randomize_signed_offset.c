@@ -16,5 +16,5 @@ s32 randomize_signed_offset(s32 base)
     if (rand() & 1) {
         result = -offset;
     }
-    return (result << 16) >> 16;
+    return (s16)result;
 }

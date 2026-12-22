@@ -10,18 +10,16 @@
 
 
 /* Update motion toward the shared target and advance state when the countdown expires. */
-void update_motion_toward_shared_target(TownObjectRecord *state, struct MovingCollider *context, ObjectPosition *motion, struct SpriteFrameState *sprite) {
+void update_motion_toward_shared_target(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *motion, struct SpriteFrameState *sprite) {
     s32 position;
-    u16 ticks_left;
 
     position = motion->z.v;
     motion->velocity_z.v = ((s32) ((view_reference_entity.z.v + town_target_height_offset) - position) / 2);
     add_motion_deltas_to_position(motion);
-    apply_bound_adjustments(context, motion);
-    resolve_collider_overlaps(context, motion);
-    ticks_left = state->timer - 1;
-    state->timer = ticks_left;
-    if ((ticks_left << 0x10) <= 0) {
-        initialize_target_motion(state, context, motion, sprite);
+    apply_bound_adjustments(collider, motion);
+    resolve_collider_overlaps(collider, motion);
+    object->timer--;
+    if ((s16)object->timer <= 0) {
+        initialize_target_motion(object, collider, motion, sprite);
     }
 }

@@ -1,12 +1,10 @@
 #include "common.h"
 #include "town/shop/object.h"
+#include "town/shop/shop_window_layout_g00610.h"
 
-typedef struct S_800B1730_0 {
-    u8 pad_00[0x24];
-    s32 unk_24;
-} S_800B1730_0;
+/* Mark the shop window of the node active. */
+void set_shop_object_ready(ObjectNodeHeader *node) {
+    ShopWindow *window = NODE_BODY(node);
 
-/* Sets the object's field at offset 0x24 to one. */
-void set_shop_object_ready(S_800B1730_0 *object) {
-    object->unk_24 = 1;
+    window->active = 1;
 }

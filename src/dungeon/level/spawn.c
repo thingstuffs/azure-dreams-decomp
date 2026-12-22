@@ -59,14 +59,14 @@ void populate_floor_item_records(void)
         count = 0;
         saved_record = dungeon_ground_item_positions;
         item_state = dungeon_ground_items;
-        do {
+        while (count < 0x40) {
             if (item_state->subtype != 0) {
                 cycle_map_cell_flags(saved_record->x, saved_record->y, TILE_HAS_ITEM);
             }
             saved_record++;
             count++;
             item_state++;
-        } while (count < 0x40);
+        }
         return;
     }
 
@@ -156,14 +156,12 @@ main_loop:
                     special_flag = category18_pending;
                     if (special_flag != 0) {
                         u32 item_flags;
-                        ItemRecord *eggs;
 
                         item_category = ITEM_KIND_EGG;
                         item_subtype = floor_species_pool[generate_random_value() & 0x1F];
-                        eggs = item_category_table[ITEM_KIND_EGG].records;
-                        item_flags = eggs[item_subtype].flags;
+                        item_flags = item_category_table[ITEM_KIND_EGG].records.full[item_subtype].flags;
                         if ((item_flags & 0x10) != 0 &&
-                            (((ItemRecord *)item_category_table[ITEM_KIND_FAMILIAR].records)[item_subtype].flags & 0x80) != 0 &&
+                            (item_category_table[ITEM_KIND_FAMILIAR].records.full[item_subtype].flags & 0x80) != 0 &&
                             item_subtype >= 2) {
                             item_subtype++;
                         }
@@ -185,8 +183,8 @@ main_loop:
             } else {
                 item_record->x = tile_x;
                 item_record->y = tile_y;
-                item_record->ground_height = get_surface_height_at_coordinates((tile_x << 6) | 0x20,
-                                                    (tile_y << 6) | 0x20);
+                item_record->ground_height = get_surface_height_at_coordinates(tile_center(tile_x),
+                    tile_center(tile_y));
                 item_record->field_07 = 0;
                 cycle_map_cell_flags(tile_x, tile_y, TILE_HAS_ITEM);
                 item_record->sprite_source_word = get_item_sprite_source(item_state);
@@ -196,8 +194,7 @@ main_loop:
         tile_x = item_record->x;
         tile_y = item_record->y;
         init_random_floor_item_parameters(item_state);
-        item_record->ground_height = get_surface_height_at_coordinates((tile_x << 6) | 0x20,
-                                            (tile_y << 6) | 0x20);
+        item_record->ground_height = get_surface_height_at_coordinates(tile_center(tile_x), tile_center(tile_y));
         item_record->field_07 = 0;
         cycle_map_cell_flags(tile_x, tile_y, TILE_HAS_ITEM);
         item_record->sprite_source_word = get_item_sprite_source(item_state);
@@ -227,15 +224,11 @@ cleanup_loop:
     }
     generate_random_dungeon_item_drops();
 
-    return;
 }
 
 /* Selects a floor-specific special item once when eligible, otherwise uses the weighted item table. */
 s32 select_floor_item_with_special_overrides(s8 *out_group, s8 *out_index, s32 unused, s32 skip_special) {
-    u8 special_selected;
-    special_selected = floor_special_item_selected[0];
-
-    if ((special_selected == 0) && (skip_special == 0) && (GAME_STATE->dungeon_mode_state == 0)) {
+    if ((floor_special_item_selected[0] == 0) && (skip_special == 0) && (GAME_STATE->dungeon_mode_state == 0)) {
         if (current_dungeon_floor == 12) {
             if (((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_slot_state[1] == 0) {
                 *out_group = 12;
@@ -245,21 +238,21 @@ s32 select_floor_item_with_special_overrides(s8 *out_group, s8 *out_index, s32 u
             }
         } else if (current_dungeon_floor == 15) {
             if ((test_resident_bit(0x145E) != 0) && (test_resident_bit(0x1460) == 0)
-                && ((has_recorded_value_pair(0xD, ITEM_GURUS_POT) << 0x10) == 0)) {
+                && (has_recorded_value_pair(0xD, ITEM_GURUS_POT) == 0)) {
                 *out_group = 0xD;
                 *out_index = ITEM_GURUS_POT;
                 floor_special_item_selected[0] = 1;
                 return 1;
             }
         } else if (current_dungeon_floor == 28) {
-            if ((test_resident_bit(0xFC3) != 0) && (test_resident_bit(0xFAD) == 0) && ((has_recorded_value_pair(ITEM_KIND_HERB, ITEM_HEALING_HERB) << 0x10) == 0)) {
+            if ((test_resident_bit(0xFC3) != 0) && (test_resident_bit(0xFAD) == 0) && (has_recorded_value_pair(ITEM_KIND_HERB, ITEM_HEALING_HERB) == 0)) {
                 *out_group = ITEM_KIND_HERB;
                 *out_index = ITEM_HEALING_HERB;
                 floor_special_item_selected[0] = 1;
                 return 1;
             }
         } else if (current_dungeon_floor == 20) {
-            if ((test_resident_bit(0xAC) != 0) && (test_resident_bit(0x12C6) == 0) && ((has_recorded_value_pair(0xD, ITEM_BLUE_CAPE) << 0x10) == 0)) {
+            if ((test_resident_bit(0xAC) != 0) && (test_resident_bit(0x12C6) == 0) && (has_recorded_value_pair(0xD, ITEM_BLUE_CAPE) == 0)) {
                 *out_group = 0xD;
                 *out_index = ITEM_BLUE_CAPE;
                 floor_special_item_selected[0] = 1;
@@ -276,7 +269,6 @@ s32 select_floor_item_with_special_overrides(s8 *out_group, s8 *out_index, s32 u
 
 /* Sets an item's parameter and flags from category-specific random rolls. */
 void init_random_floor_item_parameters(DungeonItemEntry *entity_data) {
-    DungeonItemEntry *entity = entity_data;
     s16 output_flags;
     s16 combined_flags;
     s16 output_value;
@@ -285,18 +277,18 @@ void init_random_floor_item_parameters(DungeonItemEntry *entity_data) {
     u8 case_value;
 
     output_flags = 0;
-    case_value = entity->kind;
+    case_value = entity_data->kind;
     output_value = output_flags;
     switch (case_value) {
     case ITEM_KIND_BALL:
         output_value = 1;
-        if (entity->subtype != ITEM_ACID_RAIN_BALL) {
+        if (entity_data->subtype != ITEM_ACID_RAIN_BALL) {
             output_value = (generate_random_value() & 7) | 4;
         }
         output_flags = -0x80;
         break;
     case ITEM_KIND_SWORD:
-        if (entity->subtype == ITEM_DARK_SWORD) {
+        if (entity_data->subtype == ITEM_DARK_SWORD) {
             output_flags |= 0x40;
         }
     /* fallthrough */
@@ -326,8 +318,8 @@ void init_random_floor_item_parameters(DungeonItemEntry *entity_data) {
     default:
         break;
     }
-    entity->amount = output_value;
-    entity->flags = output_flags;
+    entity_data->amount = output_value;
+    entity_data->flags = output_flags;
 }
 
 /* Clears the 64 words of dungeon_ground_items in reverse order. */
@@ -355,7 +347,7 @@ void build_cumulative_item_weights(void)
     total_weight = 0;
     for (category_index = 1; category_index < 0x13; category_index++) {
         for (item_index = 1; item_index < item_category_groups[category_index].count; item_index++) {
-            records = item_category_groups[category_index].records;
+            records = item_category_groups[category_index].records.full;
             item_flags = records[item_index].flags;
             if (item_flags & 0x10) {
                 continue;
@@ -366,7 +358,7 @@ void build_cumulative_item_weights(void)
             /* BYTES: the record is read a second time here; an indexed category reuses the first read. */
             weight_group = (ItemCategory *)((u8 *)item_category_groups +
                 ((category_index << 3) + (category_index << 1)) * 2);
-            records = weight_group->records;
+            records = weight_group->records.full;
             weight_bits = records[item_index].flags & 0x3000;
             weight_kind = (weight_bits / 0x1000) & 3;
             item_weight = 0x80;
@@ -435,9 +427,7 @@ s32 select_weighted_floor_item(s8 *category_out, s8 *item_out) {
     category_scale_or_weight = category_index * 4;
     entry = &threshold_base[category_index];
     table_base_or_mode = (unsigned long)item_category_groups;
-    scan_value = category_scale_or_weight + category_index;
-    scan_value *= 4;
-    category = (ItemCategory *)(scan_value + table_base_or_mode);
+    category = &item_category_groups[category_index];
     entry--;
     cumulative_weight = *entry;
     if (item_index < category->count) {
@@ -517,7 +507,7 @@ void generate_random_dungeon_item_drops(void)
 {
     u8 x;
     u8 y;
-    register s32 budget;
+    s32 budget;
     s32 index;
     s32 decrement;
     s32 amount;
@@ -528,7 +518,6 @@ void generate_random_dungeon_item_drops(void)
     s32 scan_y;
     s32 scaled;
     u8 *mode_page;
-    s32 entry_state;
     DungeonItemEntry *entry_scan;
     DungeonItemPosition *cell_scan;
     DungeonItemEntry *entry_base;
@@ -583,7 +572,7 @@ void generate_random_dungeon_item_drops(void)
         }
 
         do {
-        } while ((select_dungeon_spawn_tile(&x, &y) << 16) < 0);
+        } while ((s16)select_dungeon_spawn_tile(&x, &y) < 0);
 
         scan_x = x;
         scan_y = y;
@@ -603,7 +592,7 @@ void generate_random_dungeon_item_drops(void)
             entry_base[cell_index].amount = amount;
             cell_base[cell_index].x = x;
             cell_base[cell_index].y = y;
-            cell_base[cell_index].ground_height = get_surface_height_at_coordinates((x << 6) | 32, (y << 6) | 32);
+            cell_base[cell_index].ground_height = get_surface_height_at_coordinates(tile_center(x), tile_center(y));
             cell_base[cell_index].field_07 = 0;
             cycle_map_cell_flags(x, y, TILE_HAS_ITEM);
             cell_base[cell_index].sprite_source_word = get_item_sprite_source(&entry_base[cell_index]);
@@ -612,157 +601,122 @@ void generate_random_dungeon_item_drops(void)
         budget -= decrement;
         } while (budget >= 0);
     }
-    return;
 }
 
 /* Restores recorded monsters, then places and initializes saved or randomly selected floor traps. */
 void restore_spawns_and_place_floor_traps(void) {
     u8 x;
     u8 y;
-    DungeonFloorGenerationState *floor_config;
-    DungeonFloorObjectPosition *position;
-    DungeonItemEntry *meta;
-    s32 *limits;
-    u32 *initial;
     s32 slot;
     s32 spawn_limit;
     s32 trap_budget;
     s32 trap_cost;
-    s32 value;
-    void *availability;
-    s32 trap_state;
-    s16 floor_height;
-    u32 initial_value;
-    s32 flag_bits;
-    u32 shifted_flag_bits;
-    u16 flags;
+    s32 sprite_source;
+    void *resource;
+    ActorRecord *actor;
+    u8 species;
     u8 trap_type;
-    u8 existing_type;
-    s16 store_type;
-    u8 spawn_variant;
-    u8 spawn_marker;
-    s32 spawn_height;
-    ActorRecord *object;
+    u8 amount;
+    u8 object_flags;
+    s32 height;
+    s16 ground;
+    s16 rolled_type;
+    s16 rarity;
 
-    slot = 0;
-    initial = level_experience_table;
-    limits = (s32 *)(initial + 1);
-    meta = floor_objects;
-    position = dungeon_floor_object_positions;
-    do {
-        if (meta[slot].kind == 0x13) {
-            existing_type = meta[slot].subtype;
-            availability = find_or_retain_sprite_resource_slot(existing_type, 1);
-            if (availability != 0) {
-                object = load_monster_code_module(existing_type, availability, 1)
-                (0, position[slot].x, position[slot].y, -0x400);
-                if (object != 0) {
-                    retain_spawn_resource(existing_type, 1);
-                    func_80042640(object, existing_type);
-                    object->town_monster_slot = 0xFF;
-                    object->ai_mode = 0;
-                    initial_value = initial[meta[slot].amount];
-                    object->experience = initial_value;
-                    if (initial_value >= limits[object->level]) {
-                        s32 *loop_limits;
-                        loop_limits = entity_level_thresholds;
+    for (slot = 0; slot < 32; slot++) {
+        if (floor_objects[slot].kind == 0x13) {
+            species = floor_objects[slot].subtype;
+            resource = find_or_retain_sprite_resource_slot(species, 1);
+            if (resource != NULL) {
+                actor = load_monster_code_module(species, resource, 1)(0, dungeon_floor_object_positions[slot].x,
+                                                                      dungeon_floor_object_positions[slot].y, -0x400);
+                if (actor != NULL) {
+                    retain_spawn_resource(species, 1);
+                    func_80042640(actor, species);
+                    actor->town_monster_slot = 0xFF;
+                    actor->ai_mode = 0;
+                    actor->experience = level_experience_table[floor_objects[slot].amount];
+                    if (actor->experience >= level_experience_table[actor->level + 1]) {
                         do {
-                            raise_entity_level(object, 0);
-                        } while (loop_limits[object->level] <=
-                                 (u32)object->experience);
+                            raise_entity_level(actor, 0);
+                        } while (entity_level_thresholds[actor->level] <= (u32)actor->experience);
                     }
-                    object->town_monster_slot = generate_random_value();
+                    actor->town_monster_slot = generate_random_value();
                 }
             }
-            *(s32 *)&meta[slot] = 0;
+            *(s32 *)&floor_objects[slot] = 0;
         }
-        slot++;
-    } while (slot < 0x20);
-
-    floor_config = &floor_generation_state;
-    if (floor_config->room_count == 1) {
+    }
+    if (floor_generation_state.room_count == 1) {
         spawn_limit = (generate_random_value() & 3) + 4;
     } else {
-        spawn_limit = floor_config->room_count / 2 + (generate_random_value() & 3);
+        spawn_limit = floor_generation_state.room_count / 2 + (generate_random_value() & 3);
     }
-    if (spawn_limit >= 0x21) {
-        spawn_limit = 0x20;
+    if (spawn_limit > 32) {
+        spawn_limit = 32;
     }
-
-    value = generate_random_value();
-    slot = 0;
-    trap_state = 0x15;
-    position = dungeon_floor_object_positions;
-    trap_budget = current_dungeon_floor / 2 + (value & 0x3F);
-    meta = floor_objects;
-
-    for (; slot < 0x20; slot++) {
-        s32 *lookup_base;
-        s32 table_index;
-
-        if (meta[slot].kind == trap_state) {
-            x = position[slot].x;
-            y = position[slot].y;
-            trap_type = meta[slot].subtype;
-            spawn_variant = meta[slot].amount;
-            spawn_marker = meta[slot].flags;
-            spawn_height = -0x400;
+    trap_budget = current_dungeon_floor / 2 + (generate_random_value() & 0x3F);
+    for (slot = 0; slot < 32; slot++) {
+        if (floor_objects[slot].kind == 0x15) {
+            x = dungeon_floor_object_positions[slot].x;
+            y = dungeon_floor_object_positions[slot].y;
+            trap_type = floor_objects[slot].subtype;
+            amount = floor_objects[slot].amount;
+            object_flags = floor_objects[slot].flags;
+            height = -0x400;
         } else {
-            if ((floor_loaded_content_flags[0] & 8) || slot >= spawn_limit) continue;
-            meta[slot].kind = 0;
-            meta[slot].subtype = 0;
+            if ((floor_loaded_content_flags[0] & 8) || slot >= spawn_limit) {
+                continue;
+            }
+            floor_objects[slot].kind = 0;
+            floor_objects[slot].subtype = 0;
             trap_budget += generate_random_value() & 0xF;
-            store_type = random_dungeon_range_16(1, 0x13);
-            trap_type = store_type;
-            flags = *(u16 *)(dungeon_trap_definitions_pointer[0] + (trap_type * 0xC));
-            flag_bits = flags & 0x3000;
-            shifted_flag_bits = flag_bits << 16;
-            if (flag_bits == 0x3000) continue;
-            trap_cost = (shifted_flag_bits >> 26) + 4;
-            if (trap_budget < trap_cost) continue;
+            rolled_type = random_dungeon_range_16(1, 19);
+            trap_type = rolled_type;
+            rarity = *(u16 *)(dungeon_trap_definitions_pointer[0] + trap_type * 12) & 0x3000;
+            if (rarity == 0x3000) {
+                continue;
+            }
+            trap_cost = (rarity >> 10) + 4;
+            if (trap_budget < trap_cost) {
+                continue;
+            }
             trap_budget -= trap_cost;
-            if (!((dungeon_floor_flags & 0x20000000) || ((u8)(trap_type - 0xF) >= 2))) continue;
-            meta[slot].kind = trap_state;
-            meta[slot].subtype = store_type;
+            if (!(dungeon_floor_flags & 0x20000000) && (u8)(trap_type - 15) < 2) {
+                continue;
+            }
+            floor_objects[slot].kind = 0x15;
+            floor_objects[slot].subtype = rolled_type;
             do {
             } while ((s16)select_dungeon_spawn_tile(&x, &y) < 0);
-            position[slot].x = x;
-            position[slot].y = y;
-            spawn_variant = (generate_random_value() & 7) | 4;
-            spawn_marker = 0x80;
-            spawn_height = -0x400;
+            dungeon_floor_object_positions[slot].x = x;
+            dungeon_floor_object_positions[slot].y = y;
+            amount = (generate_random_value() & 7) | 4;
+            object_flags = 0x80;
+            height = -0x400;
         }
-        meta[slot].amount = spawn_variant;
-        meta[slot].flags = spawn_marker;
-        floor_height = sample_terrain_surface_height((x << 6) | 0x20,
-                               (y << 6) | 0x20,
-                               spawn_height);
-        position[slot].ground_height = floor_height;
-        position[slot].height = floor_height;
-        position[slot].flags = 0;
+        floor_objects[slot].amount = amount;
+        floor_objects[slot].flags = object_flags;
+        ground = sample_terrain_surface_height(tile_center(x), tile_center(y), height);
+        dungeon_floor_object_positions[slot].height = dungeon_floor_object_positions[slot].ground_height = ground;
+        dungeon_floor_object_positions[slot].flags = 0;
         cycle_map_cell_flags(x, y, TILE_HAS_OBJECT);
-        lookup_base = 0;
-
-        table_index = trap_type;
-        lookup_base = floor_object_sprite_sources;
-        value = lookup_base[table_index];
-        if (value < 0) {
-            select_record_entry_and_value(&position[slot], value, 0);
-            flags = position[slot].flags;
-            position[slot].flags = flags | 0x840;
-            if (value & 0x20000000) {
-                position[slot].flags = flags | 0x940;
+        sprite_source = floor_object_sprite_sources[trap_type];
+        if (sprite_source < 0) {
+            select_record_entry_and_value(&dungeon_floor_object_positions[slot], sprite_source, 0);
+            dungeon_floor_object_positions[slot].flags |= 0x840;
+            if (sprite_source & 0x20000000) {
+                dungeon_floor_object_positions[slot].flags |= 0x100;
             }
         } else {
-            if (value != 0) {
-                position[slot].sprite_source_word = value | 0x80000000;
+            if (sprite_source != 0) {
+                dungeon_floor_object_positions[slot].sprite_source_word = sprite_source | 0x80000000;
             }
-            position[slot].flags |= 0x800;
+            dungeon_floor_object_positions[slot].flags |= 0x800;
         }
-        position[slot].attached_node = 0;
+        dungeon_floor_object_positions[slot].attached_node = 0;
     }
 }
-
 /* Clears the 32 words of floor_objects in reverse order. */
 void clear_dungeon_object_entries(void) {
     s32 entry_index;

@@ -11,10 +11,10 @@
 
 
 /* Initializes the object, assigns its handler table, and clears two global flags. */
-void initialize_indexed_object_and_clear_flags(TownPlayerRecord *object, ObjectPosition *setupValue, SpriteFrameState *initializationValue) {
-    clear_object_velocity((setupValue));
-    dispatch_selected_entry_if_nonzero(player_reset_direction_frames, object, initializationValue);
-    object->sub_callback = dispatch_state_callback_by_mode;
+void initialize_indexed_object_and_clear_flags(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+    clear_object_velocity((position));
+    dispatch_selected_entry_if_nonzero(player_reset_direction_frames, player, sprite);
+    player->sub_callback = dispatch_state_callback_by_mode;
     object_index_slots[1].motion_id = 0;
     object_index_slots[1].active = 0;
 }

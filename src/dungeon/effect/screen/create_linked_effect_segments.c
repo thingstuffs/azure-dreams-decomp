@@ -31,9 +31,8 @@ void *create_linked_effect_segments(ObjectPosition *position) {
     ObjectNodeHeader *previous_segment;
 
     previous_segment = NULL;
-    segment_index = 0;
     angle = calculate_planar_heading(view_reference_entity.x.w.i, view_reference_entity.y.w.i, position->x.w.i, position->y.w.i);
-    do {
+    for (segment_index = 0; segment_index < 0x10; segment_index++) {
         alloc_flags = 0x12;
         if (segment_index != 0) {
             alloc_flags = 0x212;
@@ -55,13 +54,12 @@ void *create_linked_effect_segments(ObjectPosition *position) {
             coords->velocity_z.w.i = z;
             render_state = segment->sprite;
             render_state->source = &linked_effect_segment_sprite_commands;
-            render_state->scale_y = 0x800;
-            render_state->scale_x = 0x800;
+            render_state->scale_x = render_state->scale_y = 0x800;
             segment_state->steps = 0x10;
             if (segment_index == 0) {
-                segment_state->target_x = (s16) (coords->x.w.i + (rcos(angle) >> 5));
-                segment_state->target_y = (s16) (coords->y.w.i + (rsin(angle) >> 5));
-                segment_state->target_z = (s16) (coords->z.w.i - 0x40);
+                segment_state->target_x = coords->x.w.i + (rcos(angle) >> 5);
+                segment_state->target_y = coords->y.w.i + (rsin(angle) >> 5);
+                segment_state->target_z = coords->z.w.i - 0x40;
                 compute_direction_angles_between_points(coords->x.w.i, coords->y.w.i, coords->z.w.i, segment_state->target_x,
                     (s32) segment_state->target_y, (s32) segment_state->target_z, segment_state->angles);
                 setup_params.words[0] = 0x01200340;
@@ -74,7 +72,6 @@ void *create_linked_effect_segments(ObjectPosition *position) {
         } else {
             return previous_segment;
         }
-        segment_index++;
-    } while (segment_index < 0x10);
+    }
     return segment;
 }

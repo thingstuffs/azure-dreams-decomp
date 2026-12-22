@@ -8,8 +8,6 @@
 s32 switch_callback_beyond_distance_limit(TownRangeEntry *entry) {
     s32 y_distance;
     s32 x_distance;
-    s32 axis_delta;
-
     x_distance = abs(entry->x - view_reference_entity.x.w.i);
     y_distance = abs(entry->y - view_reference_entity.y.w.i);
     x_distance = (s32)((u32)x_distance << 16);

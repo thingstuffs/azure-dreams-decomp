@@ -14,33 +14,31 @@
 #include "shared/pad_state.h"
 
 /* Handle input and update the object display position for its current state. */
-void handle_town_map_input(TownMapBody *object, ObjectPosition *transform, SpriteFrameState *context) {
+void handle_town_map_input(TownMapBody *body, ObjectPosition *transform, SpriteFrameState *sprite) {
     GameWork *input = &g_game_work;
-    u8 *entries = object->entries;
+    u8 *entries = body->entries;
     s16 state;
 
     if (town_map_status != 0) {
-        object->update = D_8008BED8;
+        body->update = D_8008BED8;
         return;
     }
 
-    state = object->type_id;
+    state = body->type_id;
     if (state == 0) {
-        u16 timer = object->timer - 1;
-
-        object->timer = timer;
-        if ((timer << 16) <= 0) {
+        u16 timer = --body->timer;
+        if ((s16)timer <= 0) {
             s32 buttons;
 
-            object->timer = 0;
-            if ((input->pressed_buttons) & 0x10000000) {
+            body->timer = 0;
+            if (input->pressed_buttons & PAD_SECOND(PAD_UP)) {
                 transform->z.w.i += 0x10;
             }
-            if ((input->pressed_buttons) & 0x40000000) {
+            if (input->pressed_buttons & PAD_SECOND(PAD_DOWN)) {
                 transform->z.w.i -= 0x10;
             }
 
-            buttons = (input->pressed_buttons);
+            buttons = input->pressed_buttons;
             if (buttons & PAD_CROSS) {
                 town_map_status = 1;
                 call_script(town_map_confirm_script);
@@ -54,9 +52,9 @@ void handle_town_map_input(TownMapBody *object, ObjectPosition *transform, Sprit
         }
     } else if (state == 9) {
 
-        advance_sprite_animation_and_textures(context);
-        object->context->translation_x = view_reference_entity.x.w.i / 64 - 0x18;
-        object->context->translation_y = view_reference_entity.y.w.i / 64 - 0x40;
+        advance_sprite_animation_and_textures(sprite);
+        body->context->translation_x = view_reference_entity.x.w.i / 64 - 0x18;
+        body->context->translation_y = view_reference_entity.y.w.i / 64 - 0x40;
         return;
     } else if (state == 10) {
         s32 buttons;
@@ -64,29 +62,29 @@ void handle_town_map_input(TownMapBody *object, ObjectPosition *transform, Sprit
         u8 entry_id;
         TownBuildingSlotRectangle *positions;
 
-        advance_sprite_animation_and_textures(context);
-        buttons = (input->pressed_buttons);
+        advance_sprite_animation_and_textures(sprite);
+        buttons = input->pressed_buttons;
         if (buttons & (PAD_RIGHT | PAD_DOWN)) {
-            if (++object->selection >= object->entry_count) {
-                object->selection = 0;
+            if (++body->selection >= body->entry_count) {
+                body->selection = 0;
             }
-            write_town_map_resource_command(entries[object->selection]);
+            write_town_map_resource_command(entries[body->selection]);
         } else if (buttons & (PAD_UP | PAD_LEFT)) {
-            if (--object->selection < 0) {
-                object->selection = object->entry_count - 1;
+            if (--body->selection < 0) {
+                body->selection = body->entry_count - 1;
             }
-            write_town_map_resource_command(entries[object->selection]);
+            write_town_map_resource_command(entries[body->selection]);
         }
-        entry_index = object->selection;
+        entry_index = body->selection;
         positions = town_building_slot_rectangles;
         entry_id = entries[entry_index];
-        object->context->translation_x = positions[entry_id].x - 0x18;
+        body->context->translation_x = positions[entry_id].x - 0x18;
 
-        entry_index = object->selection;
+        entry_index = body->selection;
         entry_id = entries[entry_index];
-        object->context->translation_y = positions[entry_id].y - 0x40;
+        body->context->translation_y = positions[entry_id].y - 0x40;
 
-        entry_index = object->selection;
+        entry_index = body->selection;
         town_map_selection = entries[entry_index];
     }
 }

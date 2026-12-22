@@ -17,7 +17,7 @@
  */
 void dispatch_audio_event(s32 event) {
     s32 event_bits = event;
-    register s16 packed_event = event_bits;
+    s16 packed_event = event_bits;
 
     switch (event_bits & 0xF0) {
     case 0x10:

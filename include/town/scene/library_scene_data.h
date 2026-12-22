@@ -12,5 +12,10 @@ extern ScenePositionEntry library_active_entry_response_entries[];
 extern s32 library_lookup_context;
 extern ScenePositionEntry library_conditional_response_entries;
 extern s32 library_entry_flag_response;
+extern ScenePositionEntry library_request_flag_response_entries[];
+extern ScenePositionEntry library_counter_response_entries[];
+extern u8 library_flagged_entry_script[];
+extern u8 library_fixed_script[];
+extern u8 library_repeat_entry_script[];
 
 #endif

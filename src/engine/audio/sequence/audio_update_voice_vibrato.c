@@ -31,7 +31,7 @@ void audio_update_voice_vibrato(SoundVoiceRecord *envelope) {
             } else {
                 envelope->vibrato_depth = envelope->vibrato_depth_step;
             }
-            envelope->vibrato_ramp_ticks = envelope->vibrato_ramp_ticks + 1;
+            envelope->vibrato_ramp_ticks++;
         }
                         /* vibrato_phase is written through an unsigned pointer and read back through a signed
                          * one because the simpler form does not match. */

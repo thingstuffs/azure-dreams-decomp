@@ -18,9 +18,9 @@ void pack_texture_into_vram_wide(SpritePartCommand *part, SpriteBundle *bundle, 
     }
 
     width_words = (part->data.texture.width + 3) / 4;
-    rect.w = (s16)width_words;
+    rect.w = width_words;
 
-    rect.h = (s16)(part->data.texture.height + 1);
+    rect.h = part->data.texture.height + 1;
 
     if ((wide_texture_pack_y + rect.h) >= 0x100) {
         wide_texture_pack_y = 0;
@@ -48,7 +48,7 @@ void pack_texture_into_vram_wide(SpritePartCommand *part, SpriteBundle *bundle, 
     rect.y = wide_texture_pack_y + ((part->tpage << 4) & 0x100);
 
     part->data.texture.u0 = (u8)wide_texture_pack_x << 2;
-    part->data.texture.v0 = (u8)wide_texture_pack_y;
+    part->data.texture.v0 = wide_texture_pack_y;
     wide_texture_pack_y += rect.h;
 
     decode_upload_image_from_wrapping_buffer((bundle->image_data + data_offset), &rect);

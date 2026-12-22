@@ -1,7 +1,6 @@
 /* Input direction angle and its file-private helper. */
 #include "common.h"
 #include "shared/game_work.h"
-static s32 directional_buttons_to_angle(s32);
 
 /* Converts directional button bits to an eight-way angle, returning -1 when no direction is held. */
 static s32 directional_buttons_to_angle(s32 buttons) {

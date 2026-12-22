@@ -3,13 +3,13 @@
 #include "common.h"
 #include "town/scene/milestone_rewards.h"
 #include "town/scene.h"
+#include "town/scene/event/bar_messages.h"
 
-extern char D_800227FB[];
 #include "town/data.h"
 
 
 /* Returns the data pointer selected by the given selector. */
-void *select_data_for_selector(struct TownObjectSet *entry, s32 entry_index, s32 selector)
+void *select_data_for_selector(struct TownObjectSet *unused_set, s32 entry_index, s32 selector)
 {
     switch (selector - 6) {
     case 0:
@@ -18,7 +18,7 @@ void *select_data_for_selector(struct TownObjectSet *entry, s32 entry_index, s32
     case 13:
         return scene_choice_text;
     case 12:
-        return D_800227FB;
+        return bar_choice_eighteen_message;
     case 46:
     case 47:
     case 48:

@@ -10,18 +10,14 @@
 #include "dungeon/effect/particle/vertex_transform.h"
 
 /* Update the effect trajectory and sprite, then flag completion when its animation ends. */
-void update_effect_trajectory_and_sprite(KidTrailParticleBody *effect_arg, MovingPosition *position, SpriteFrameState *sprite_arg)
+void update_effect_trajectory_and_sprite(KidTrailParticleBody *effect, MovingPosition *position, SpriteFrameState *sprite)
 {
-    KidTrailParticleBody *effect = effect_arg;
     VertexTransformRequest transform;
     SVECTOR transformed_position;
-    s16 state;
     s32 quarter_angle;
     u16 angle;
-    SpriteFrameState *sprite = sprite_arg;
 
-    state = ((s16)effect->phase);
-    switch (state) {
+    switch ((s16)effect->phase) {
     case 0:
         advance_sprite_animation_and_textures(sprite);
         if (sprite->flags & SPRITE_ANIM_DONE) {
@@ -36,7 +32,7 @@ void update_effect_trajectory_and_sprite(KidTrailParticleBody *effect_arg, Movin
         angle = effect->angle + 10;
         quarter_angle = (s32)(angle << 16) >> 18;
         effect->angle = angle;
-        effect->vertex_y = (u16)(-(quarter_angle * quarter_angle) >> 4);
+        effect->vertex_y = -(quarter_angle * quarter_angle) >> 4;
 
         transform.source = &effect->vertex_y;
         transform.destination = &transformed_position;

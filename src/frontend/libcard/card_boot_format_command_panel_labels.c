@@ -12,11 +12,11 @@ void card_boot_format_command_panel_labels(CardCommandPanelBody *panel) {
 
     entriesProcessed = 0;
     tableEntry = card_command_panel_label_messages;
-    do {
+    while (entriesProcessed < 3) {
         tableValue = *tableEntry;
         tableEntry += 1;
         entry_text = panel->label_text[entriesProcessed];
         entriesProcessed += 1;
         decode_fullwidth_text(entry_text, tableValue, 1);
-    } while (entriesProcessed < 3);
+    }
 }

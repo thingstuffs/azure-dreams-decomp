@@ -11,26 +11,18 @@
 
 /* Advance a delayed fade after the linked object signals, then flag completion. */
 void fade_delayed_scene_tile_on_completion(SceneTileObject *effect) {
-    s16 state;
-    s32 fade_rgb;
     u16 delay;
     TownCollectionSequence *linked_object;
-    s16 next_state;
     u16 flags;
 
     linked_object = effect->linked;
-    state = effect->state;
-    switch (state) {
+    switch (effect->state) {
     case 0:
-        delay = effect->delay - 1;
-        effect->delay = delay;
-        if ((delay << 0x10) <= 0) {
+        effect->delay--;
+        if ((s16)effect->delay <= 0) {
             flags = effect->panel.flags;
-            next_state = effect->state;
             flags &= 0xFFFD;
-            next_state = (s16) (next_state + 1);
-            effect->panel.flags = flags;
-            effect->state = next_state;
+            effect->panel.flags = flags; effect->state++;
             return;
         }
         return;
@@ -41,9 +33,8 @@ void fade_delayed_scene_tile_on_completion(SceneTileObject *effect) {
         }
         break;
     case 2:
-        fade_rgb = effect->panel.color + 0xFFF7F7F8;
-        effect->panel.color = fade_rgb;
-        if (fade_rgb <= 0x80808) {
+        effect->panel.color += 0xFFF7F7F8;
+        if (effect->panel.color <= 0x80808) {
             NODE_MARK_REMOVE(effect);
         }
         break;

@@ -28,37 +28,37 @@ struct DroppedObjectMotionBody;
 #include "shared/dungeon_floor.h"
 
 /* Handles an object operation and updates its state or triggers its effect. */
-s32 use_item_to_draw_flame_circle(ActorRecord *object, DungeonItemEntry *value, s16 operation,
-    struct DroppedObjectMotionBody *context) {
+s32 use_item_to_draw_flame_circle(ActorRecord *actor, DungeonItemEntry *item, s16 operation,
+    struct DroppedObjectMotionBody *thrown) {
     SpriteFrameState *object_data;
     s32 result;
 
     if (operation == 0xD) {
-        return resolve_item_attack(value, context);
+        return resolve_item_attack(item, thrown);
     }
-    if (object == dungeon_actor_ring_anchor) {
-        ((PlayerRecord *)object)->pending_item_action = value;
-        begin_mode_selected_item_action(object, &view_reference_entity, &reference_tile_object, 0);
+    if (actor == dungeon_actor_ring_anchor) {
+        ((PlayerRecord *)actor)->pending_item_action = item;
+        begin_mode_selected_item_action(actor, &view_reference_entity, &reference_tile_object, 0);
         return 0;
     }
-    if ((u32) object <= 0x9FFFFFFFU) {
-        display_actor_item_status_message(object, value);
-        if (feed_actor_restore_mp(object, entity_action_selectors[object->species] & 3, value) == 0) {
-            place_actor_item(object, value);
+    if ((u32) actor <= 0x9FFFFFFFU) {
+        display_actor_item_status_message(actor, item);
+        if (feed_actor_restore_mp(actor, entity_action_selectors[actor->species] & 3, item) == 0) {
+            place_actor_item(actor, item);
             return 1;
         }
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
     } else {
-        object_data = NODE_HEADER(object)->sprite;
-        if (create_five_point_effect(object_data->tile_x, object_data->tile_y, object->ground_height,
+        object_data = NODE_HEADER(actor)->sprite;
+        if (create_five_point_effect(object_data->tile_x, object_data->tile_y, actor->ground_height,
             &ribbon_sprite_entries, 0x5000, 0x202080, &create_and_initialize_player_tile_actor) == 0) {
             result = 0;
             return result;
         }
         display_formatted_context_message(flame_circle_message);
     }
-    clear_item_slot(value);
+    clear_item_slot(item);
     result = 1;
     return result;
 }

@@ -9,8 +9,8 @@
  * Clears status byte 0x15 and installs move_toward_view_reference with
  * count eight.
  */
-void start_move_toward_view_reference(TownObjectRecord *state, MovingCollider *collider) {
+void start_move_toward_view_reference(TownObjectRecord *object, MovingCollider *collider) {
     collider->head.active = 0;
-    state->state_callback = &move_toward_view_reference;
-    state->timer = 8;
+    object->state_callback = &move_toward_view_reference;
+    object->timer = 8;
 }

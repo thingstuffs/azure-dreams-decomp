@@ -19,14 +19,11 @@
 
 
 /* Advances an actor's timed animation sequence and performs its final cleanup. */
-void advance_timed_animation_and_cleanup(ActorRecord *sequence, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    u8 state;
-
-    state = sequence->action_phase;
-    switch (state) {
+void advance_timed_animation_and_cleanup(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+    switch (body->action_phase) {
     case 0:
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            sequence->action_phase = 4;
+            body->action_phase = 4;
             sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
@@ -34,45 +31,45 @@ void advance_timed_animation_and_cleanup(ActorRecord *sequence, ObjectPosition *
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
-        sequence->action_timer = 0;
-        sequence->action_phase++;
+        body->action_timer = 0;
+        body->action_phase++;
         return;
 
     case 1:
-        if (++sequence->action_timer == 4 ||
+        if (++body->action_timer == 4 ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
             sprite->frameTable = saber_timed_action_direction_frames;
             select_sprite_entry(sprite,
                 saber_timed_action_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
-            sequence->action_timer = 0;
-            sequence->action_phase++;
+            body->action_timer = 0;
+            body->action_phase++;
             return;
         }
         return;
 
     case 2:
-        if (++sequence->action_timer == 9 ||
+        if (++body->action_timer == 9 ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
-            sequence->action_timer = 0;
-            sequence->action_phase++;
+            body->action_timer = 0;
+            body->action_phase++;
         }
-        if (sequence->action_timer == 6) {
+        if (body->action_timer == 6) {
             play_sound_if_enabled(0x808);
             return;
         }
         return;
 
     case 3:
-        if (++sequence->action_timer == 6) {
+        if (++body->action_timer == 6) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
         }
-        if (sequence->action_timer == 15 ||
+        if (body->action_timer == 15 ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            sequence->action_timer = 0;
-            sequence->action_phase++;
+            body->action_timer = 0;
+            body->action_phase++;
             return;
         }
         return;
@@ -80,7 +77,7 @@ void advance_timed_animation_and_cleanup(ActorRecord *sequence, ObjectPosition *
     case 4:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             spend_actor_mp(actor, 0x100);
-            sequence->unk_8C.handler = saber_behavior_entry;
+            body->action_callback.handler = saber_behavior_entry;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

@@ -6,26 +6,10 @@
 #include "town/scene/list_setup.h"
 #include "town/devkit/page_trace_methods_data.h"
 
-/* The devkit's service table. devkit_callback_owner (in the 0x80700000-linked image) and devkit_kind_callback_owner
- * (at devkit_overlay_page + 0xF58) each point at one: the same routines in the two devkit images
- * (find_callback_value_index / find_devkit_callback_value_index, the two selection updaters) call the same slots
- * with the same arguments. */
-typedef struct DevkitServiceTable {
-    u8 pad_00[0x50];
-    s32 (*lookup)(void *key); /* +0x50: the value for a four-byte key; callers pass a copy of a stored key word */
-    s32 (*request)(s32 code); /* +0x54: request 2 answers the status the selection updaters mirror into bit 30 */
-    u8 pad_58[0x4];
-    s32 (*query)(s32 code); /* +0x5C: query 11 returns the value looked up in the kind byte lists */
-    u8 pad_60[4];
-    void (*print)(u8 *format, u8 *name, s32 value); /* +0x64 in the uncached image */
-    u8 pad_68[4];
-    void (*flush)(s32 mode); /* +0x6C in the uncached image */
-} DevkitServiceTable;
-
-extern DevkitServiceTable *devkit_callback_owner[4];
+extern DevkitCachedServiceTable *devkit_callback_owner[4];
 extern DevkitServiceTable *devkit_kind_callback_owner[4];
 
-/* Slot zero at 0x80701968 owns the bitmap and the adjacent input and stage
+/* The state behind devkit_flag_state owns the bitmap and the adjacent input and stage
  * flags. Input handlers update bit 30 at +0x30, page handlers set bits at +0x34. */
 typedef struct DevkitFlagState {
     s32 words[12];
@@ -33,7 +17,7 @@ typedef struct DevkitFlagState {
     u32 stage_flags;
 } DevkitFlagState;
 
-extern DevkitFlagState *devkit_state_slots[];
+extern DevkitFlagState *devkit_flag_state;
 
 struct ObjectNodeHeader;
 struct CopyBlock;
@@ -62,7 +46,8 @@ typedef struct DevkitSelectionWork {
     s32 kind;
     u8 pad_0C[0xC];
     DevkitServiceTable *services;
-    u8 pad_1C[0x18];
+    struct ValueHolder *stage_counter; /* +0x1C: counts the finished stages */
+    u8 pad_20[0x14];
 } DevkitSelectionWork;
 
 /* The uncached devkit images place their work copies at different
@@ -79,7 +64,7 @@ typedef struct DevkitOverlayPage {
     /* 0xB38 */ u8 pad_B38[8];
     /* 0xB40 */ s32 stage_kind;
     /* 0xB44 */ u8 pad_B44[0xC];
-    /* 0xB50 */ DevkitPageTraceMethods *stage_trace;
+    /* 0xB50 */ DevkitServiceTable *stage_trace;
     /* 0xB54 */ u8 pad_B54[0x3C8];
     /* 0xF1C */ u8 source_id_bytes[8];
     /* 0xF24 */ u8 target_id_bytes[8];
@@ -120,7 +105,7 @@ void run_flag_pair_3_leading_id_dispatch(void);
 s32 select_first_unset_devkit_entry(void);
 
 /* set_stage_flag_four_if_ready.c */
-s32 set_stage_flag_four_if_ready(s32 entry);
+s32 set_stage_flag_four_if_ready(s32 entry_index);
 
 /* call_devkit_callback_at_first_failure.c */
 s32 call_devkit_callback_at_first_failure(void);
@@ -243,7 +228,7 @@ void clear_devkit_flag_for_index(s32 index);
 s32 set_stage_flag_two_if_ready(s32 fallback_result);
 
 /* reinit_card_and_write_sector.c */
-void reinit_card_and_write_sector(s32 target);
+void reinit_card_and_write_sector(s32 sector);
 
 /* start_card_dev_slot_screen_mode_one.c */
 void start_card_dev_slot_screen_mode_one(struct ObjectNodeHeader *request);
@@ -294,7 +279,7 @@ void init_card_services(void *context);
 void start_card_services(void);
 
 /* run_stage_updates_when_ready.c */
-s32 run_stage_updates_when_ready(s32 entry);
+s32 run_stage_updates_when_ready(s32 entry_index);
 
 /* scale_stored_value_and_base.c */
 void scale_stored_value_and_base(void);
@@ -391,6 +376,9 @@ extern s32 D_80701004;
 extern u8 devkit_block_assert_format[];
 extern u8 devkit_block_assert_filename[];
 extern s32 D_80702C14[];
+extern s32 devkit_scale_base;
+extern s32 devkit_stored_runtime_word;
+extern s32 devkit_special_value;
 /* The first slot is the list owner in the copied work record at +0x0C. */
 extern TownSceneListRow devkit_block_override_scene_rows[];
 extern TownSceneListRow *devkit_block_scene_row_tables[];
@@ -399,17 +387,12 @@ extern s32 *devkit_block_row_index_lookup;
 extern s32 devkit_indexed_operation_offsets[];
 extern s16 devkit_leading_flag_ids[];
 
-typedef struct {
+typedef struct ValueHolder {
     u8 pad[8];
     s32 *value;
 } ValueHolder;
 
 extern ValueHolder *devkit_stage_value_owner[3];
-
-typedef struct {
-    u8 pad[0xBBC];
-    s16 values[1];
-} InputTable;
 
 extern s16 devkit_page_target_flags[];
 extern s16 devkit_saved_selection_flag_id;
@@ -417,5 +400,9 @@ extern s32 devkit_saved_selection_index;
 
 /* Linked copy of set_devkit_flag_by_index. */
 void func_807002D4(s32);
+extern u32 devkit_packed_index_b;
+extern u32 devkit_packed_index_b_offset;
+extern u32 devkit_packed_index_c;
+extern u32 devkit_packed_index_c_offset;
 
 #endif

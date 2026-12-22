@@ -16,6 +16,7 @@
 #include "dungeon/actor/status.h"
 
 #include "dungeon/monster/ifrit.h"
+#include "dungeon/actor/state_ids.h"
 
 /* The row begins with a 132-byte data bank; the executable body follows it. */
 
@@ -32,12 +33,10 @@ void *spawn_ifrit_slot_d(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
     s32 left;
     s32 right;
     s8 held_a;
-    s16 held_c;
     s8 held_b;
 
     work = 0;
     held_a = attr_a;
-    held_c = attr_c;
     held_b = attr_b;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
@@ -47,7 +46,7 @@ void *spawn_ifrit_slot_d(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
-        part_a->z.w.i = held_c;
+        part_a->z.w.i = attr_c;
         part_b = obj->sprite;
         kind = spawn_flags & 3;
         part_b->tile_y = held_b;
@@ -66,7 +65,7 @@ void *spawn_ifrit_slot_d(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
             work->flags14 = left;
             work->flags1C = right;
         } else {
-            if (((spawn_flags & ~3) << 16) == 0) {
+            if ((s16)(spawn_flags & ~3) == 0) {
                 if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                     left = generate_random_value();
                     if (left & 1) {
@@ -79,9 +78,9 @@ void *spawn_ifrit_slot_d(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
             }
         }
         initialize_actor_sprite_and_animation(obj, part_a, part_b, spawn_flags);
-        actor->action_id = 0xFF;
+        actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->unk_8C.handler = ifrit_slot_d_action_resume_address;
+        actor->action_callback.handler = ifrit_slot_d_action_resume_address;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

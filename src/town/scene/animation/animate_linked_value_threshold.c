@@ -4,8 +4,6 @@
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
 
-   /* the 0x2 bytes before arg0 in animate_linked_value_threshold, addressed as arg0[-1] */
-
 typedef struct S_808127A4_0 {
     u16 unk_00;
     s16 unk_02;
@@ -51,9 +49,9 @@ void animate_linked_value_threshold(void *record_ptr_arg) {
         record_ptr->unk_16 += record_ptr->unk_02 >> 2;
         threshold_value = (record_ptr->unk_16 + 8) & 0xFFFF;
         if (threshold_value >= 0xF9U) {
-            flags = &((ObjectStatusPrefix16 *)record_ptr)[-1].flags;
-            *flags = (u16) (((ObjectStatusPrefix16 *)record_ptr)[-1].flags | 0x8000);
-            scene_object_flags = scene_object_flags | 0x8000;
+            flags = &NODE_HEADER(record_ptr)->flags;
+            *flags |= 0x8000;
+            scene_object_flags |= 0x8000;
         }
     }
 }

@@ -19,9 +19,10 @@
 #include "dungeon/monster/cyclone.h"
 #include "dungeon/monster/cyclone_frames.h"
 #include "shared/slus_callbacks.h"
+#include "dungeon/actor/state_ids.h"
 
 
-/* Spawn this overlay's 0x112 object: fill its two sub-parts from kind_id/variant/spawn_value, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or the random 0x20-mask variant), and run the two setup calls. */
+/* Spawn this overlay's 0x112 object: put it at the given tile and height, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or, with all flags clear, put it to sleep half of the time unless it resists sleep), and run the two setup calls. */
 /* Creates Cyclone with frames at cyclone_move_direction_frames, loads a palette row from cyclone_palette_row, and attempts tile
  * placement. */
 void *spawn_cyclone_actor(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
@@ -35,7 +36,6 @@ void *spawn_cyclone_actor(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
     s32 left;
     s32 right;
     s8 saved_kind_id = kind_id;
-    s16 saved_spawn = spawn_value;
     s8 saved_variant = variant;
 
     obj = allocate_list_node(274, &scene_object_list_anchor.next);
@@ -53,7 +53,7 @@ void *spawn_cyclone_actor(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
-        part_a->z.w.i = saved_spawn;
+        part_a->z.w.i = spawn_value;
         part_b = obj->sprite;
         kind = flags & 3;
         part_b->tile_y = saved_variant;
@@ -67,12 +67,10 @@ void *spawn_cyclone_actor(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
             work->flags14 = left;
             work->flags1C = right;
         } else if (kind >= 2) {
-            left = work->flags14 | ACTOR_CLASS_ENABLED;
-            right = work->flags1C | ACTOR_PLAYER_SIDE;
-            work->flags14 = left;
-            work->flags1C = right;
+            work->flags14 |= ACTOR_CLASS_ENABLED;
+            work->flags1C |= ACTOR_PLAYER_SIDE;
         } else {
-            if (((flags & ~3) << 16) == 0) {
+            if ((s16)(flags & ~3) == 0) {
                 if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                     if (generate_random_value() & 1) {
                         set_or_clear_actor_status_slot(work, STATUS_SLEEP,
@@ -84,10 +82,10 @@ void *spawn_cyclone_actor(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
         }
 
         initialize_actor_sprite_and_animation(obj, part_a, part_b, (s16)flags);
-        actor->action_id = 0xFF;
+        actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->unk_8C.handler = dispatch_cyclone_actions;
-        work->flags1C |= 0x00040000;
+        actor->action_callback.handler = dispatch_cyclone_actions;
+        work->flags1C |= ACTOR_HOVERING;
         actor->height_offset.parts.high = -32;
 
         cursor = part_b->source;

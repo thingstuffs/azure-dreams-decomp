@@ -116,6 +116,6 @@ s32 card_boot_get_remaining_block_summary(void);
 /* func_8000F23C.c */
 
 /* func_80012B38.c */
-void card_boot_set_slot_menu_request(struct S_80025B38_0 *object, s32 value);
+void card_boot_set_slot_menu_request(struct S_80025B38_0 *menu, s32 request);
 
 #endif

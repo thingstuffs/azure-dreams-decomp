@@ -10,19 +10,15 @@
 /* Arm the task's next callback: ready slot -> attach the sub-object, otherwise detach it. */
 void select_card_slot_message(CardSaveOperationBody *task)
 {
-    s32 one;
     ObjectNodeHeader *owner;
-    s32 index;
     void (*callback)(CardSaveOperationBody *menu);
 
     owner = NODE_HEADER(task);
-    index = task->entry_index;
-    if (card_slot_header_cache[index].marker != 0) {
-        one = 1;
-        task->countdown = one;
+    if (card_slot_header_cache[task->entry_index].marker != 0) {
+        task->countdown = 1;
         dispatch_operation_mode_context(owner, &task->state);
         callback = card_dev_save_wait_countdown;
-        task->state = one;
+        task->state = 1;
     } else {
         task->completion_callback = handle_object_menu_input;
         initialize_card_message_object_with_code_7(owner);

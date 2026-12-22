@@ -7,29 +7,26 @@
 #include "town/menu/state_callbacks_api.h"
 
 /* Lowers the third coordinate by 0x240000 and creates up to twelve indexed objects, stopping on failure. */
-void spawn_randomized_motion_burst(ObjectPosition *input) {
+void spawn_randomized_motion_burst(ObjectPosition *origin) {
     ObjectPosition adjustedInput;
     s32 checkIndex;
 
-    adjustedInput.x.v = input->x.v;
-    checkIndex = 0;
-    adjustedInput.y.v = input->y.v;
-    adjustedInput.z.v = input->z.v - 0x240000;
+    adjustedInput.x.v = origin->x.v;
+    adjustedInput.y.v = origin->y.v;
+    adjustedInput.z.v = origin->z.v - 0x240000;
 
-    do {
+    for (checkIndex = 0; checkIndex < 12; checkIndex++) {
         if (create_scattered_motion_object(&adjustedInput, checkIndex) == 0) {
             break;
         }
-        checkIndex++;
-    } while (checkIndex < 12);
+    }
 }
 
 /* Creates an object with copied input data, preset references, and an initial value. */
-void *create_scattered_motion_object(ObjectPosition *source_data, s32 initial_value)
+void *create_scattered_motion_object(ObjectPosition *origin, s32 initial_value)
 {
     ObjectNodeHeader *object;
     ObjectPosition *object_data;
-    ObjectNodeHeader *result;
     RandomizedEffectMotionBody *body;
 
     object = allocate_list_node(0x136, &scene_object_list_anchor.next);
@@ -37,13 +34,12 @@ void *create_scattered_motion_object(ObjectPosition *source_data, s32 initial_va
         return 0;
     }
     object_data = object->position;
-    object_data->x.v = source_data->x.v;
-    object_data->y.v = source_data->y.v;
-    result = object;
-    object_data->z.v = source_data->z.v;
-    result->update_callback = dispatch_menu_state_callback;
-    body = NODE_BODY(result);
+    object_data->x.v = origin->x.v;
+    object_data->y.v = origin->y.v;
+    object_data->z.v = origin->z.v;
+    object->update_callback = dispatch_menu_state_callback;
+    body = NODE_BODY(object);
     body->callback = initialize_randomized_motion_vector;
     body->variant = initial_value;
-    return result;
+    return object;
 }

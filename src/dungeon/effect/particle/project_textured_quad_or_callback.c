@@ -27,14 +27,24 @@ struct ObjectPosition;
 #include "dungeon/system.h"
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"
+#include "shared/actor_status_flags.h"
 #include "dungeon/data.h"
+#include "modules/dungeon_native_abi.h"
+#include "dungeon/effect/screen.h"
+#include "shared/game_work.h"
+#include "sdk/libgte_matrix.h"
+#include "sdk/libgpu_packets.h"
+#include "dungeon/effect/shaded_quad_scratch.h"
+#include "sdk/libgpu_types.h"
+#include "engine/graphics/sprite_scratch.h"
+#include "shared/dungeon_moving_views.h"
+#include "shared/entity_height_offsets.h"
+#include "shared/slus_callbacks.h"
+#include "shared/dungeon_status.h"
+#include "shared/dir_step.h"
 void (*const dungeon_1894800_entry)(TargetParticleStatusSpellBody *, ObjectPosition *, SpriteFrameState *) = update_animated_effect_sprite;
 
 
-#include "modules/dungeon_native_abi.h"
-
-
-#include "dungeon/effect/screen.h"
 
 /* Applies a directional effect and reports the result for flagged entities. */
 void apply_water_protect_status(ActorRecord *entity, s32 direction, ActorRecord *caster)
@@ -67,17 +77,12 @@ void apply_water_protect_status(ActorRecord *entity, s32 direction, ActorRecord 
         }
     }
 }
-#include "shared/gpu_packets.h"
-#include "shared/game_work.h"
 
-#include "sdk/libgte_matrix.h"
-#include "sdk/libgpu_packets.h"
-#include "dungeon/effect/shaded_quad_scratch.h"
 
 typedef void (*Callback)(void *, void *, void *, void *);
 
 /* Projects a textured quad and queues it for drawing, or invokes its texture callback. */
-void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosition *position, SpriteFrameState *material, s16 depth_bias)
+void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
 {
     GpuContext *render_state = g_game_work.draw_buffer;
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
@@ -99,15 +104,13 @@ void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosit
     packet = render_state->packetCursor;
     render_state->packetCursor = packet + 1;
 
-    material->flags |= SPRITE_OFFSCREEN;
+    sprite->flags |= SPRITE_OFFSCREEN;
     PushMatrix();
 
-    scratch->scale.vz = 0x2000;
-    scratch->scale.vy = 0x2000;
-    scratch->scale.vx = 0x2000;
-    scratch->angles.vx = material->angle_x;
-    scratch->angles.vz = material->angle_z;
-    scratch->angles.vy = material->angle_y;
+    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = 0x2000;
+    scratch->angles.vx = sprite->angle_x;
+    scratch->angles.vz = sprite->angle_z;
+    scratch->angles.vy = sprite->angle_y;
     RotMatrix(&scratch->angles, &scratch->local_matrix);
     ReadRotMatrix(&view_matrix);
     CompMatrix(&view_matrix, &scratch->local_matrix, &scratch->composed_matrix);
@@ -115,8 +118,8 @@ void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosit
     SetTransMatrix(&scratch->composed_matrix);
     SetRotMatrix(&scratch->composed_matrix);
 
-    texture = material->source;
-    scratch->render_flags = material->flags;
+    texture = sprite->source;
+    scratch->render_flags = sprite->flags;
 
     if (!(texture->flags & 0x20)) {
         scratch->uv_u_start = texture->data.texture.u0;
@@ -157,7 +160,7 @@ void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosit
                 ) {
                 setlen(packet, 9);
                 packet->code = 0x2C;
-                material->flags &= ~SPRITE_OFFSCREEN;
+                sprite->flags &= ~SPRITE_OFFSCREEN;
 
                 scratch->uv_u_extent += scratch->uv_u_start;
                 if (scratch->uv_u_extent & 0x100) {
@@ -170,7 +173,7 @@ void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosit
                 scratch->uv_v_start <<= 8;
                 scratch->uv_v_extent <<= 8;
 
-                tex_adjust = material->clut;
+                tex_adjust = sprite->clut;
                 if (tex_adjust) {
                     if (scratch->render_flags & 0x100) {
                         packet->clut = tex_adjust;
@@ -189,7 +192,7 @@ void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosit
                 *(u16 *)&packet->u1 = scratch->uv_v_start +
                                            scratch->uv_u_extent;
 
-                tex_adjust = material->tpage_abr;
+                tex_adjust = sprite->tpage_abr;
                 if (tex_adjust) {
                     packet->tpage = tex_adjust +
                                    (texture->tpage & 0xFF9F);
@@ -214,56 +217,53 @@ void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosit
                 }
 
                 tex_flags = texture->code;
-                material->color.c.code = tex_flags;
+                sprite->color.c.code = tex_flags;
                 draw_flags = scratch->render_flags;
                 if (draw_flags & 8) {
-                    material->color.c.code = (draw_flags & 4) ?
+                    sprite->color.c.code = (draw_flags & 4) ?
                         (tex_flags | 2) : (tex_flags & 0xFD);
                 }
 
                 /* BYTES: The sprite color and command are written together. Separate members generate four byte stores. */
-                *(u32 *)&packet->r0 = material->color.word;
+                *(u32 *)&packet->r0 = sprite->color.word;
                 addPrim(&scratch->ordering_table[scratch->ot_index], packet);
             }
         }
     } else {
         callback = *(Callback *)&texture->data;
         if (callback != 0) {
-            callback(quad, position, material, texture);
+            callback(quad, position, sprite, texture);
         }
     }
     PopMatrix();
 }
-#include "shared/object_node.h"
 
 /* Draw the record and then every record chained through each header's chain_next link (the record
  * follows its node header); each node supplies the position and sprite pointers for its record.
  * The chain ends at a null link. */
-s32 project_linked_quad_record(RotatingEffectQuadBody *record, ObjectPosition *context, SpriteFrameState *data) {
+s32 project_linked_quad_record(RotatingEffectQuadBody *quad, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectNodeHeader *node;
 
     for (;;) {
-        project_textured_quad_or_callback(record, context, data, 0);
-        node = NODE_HEADER(record)->chain_next;
+        project_textured_quad_or_callback(quad, position, sprite, 0);
+        node = NODE_HEADER(quad)->chain_next;
         if (node == 0) {
             return 0;
         }
-        record = NODE_BODY(node);
-        context = node->position;
-        data = node->sprite;
+        quad = NODE_BODY(node);
+        position = node->position;
+        sprite = node->sprite;
     }
 }
 /* Draws a textured spherical mesh and adds its visible quads to the ordering table. */
-void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *position, SpriteFrameState *material, u16 depth_bias) {
+void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *position, SpriteFrameState *sprite, u16 depth_bias) {
     MATRIX view_matrix;
-    u16 saved_depth_bias;
     SpritePartCommand *texture;
     s32 column;
     s32 row;
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     GpuContext *page;
     GpuContext *initial_page;
-    u32 page_dependency;
     GpuContext **page_ptr;
     POLY_FT4 *quad;
     s32 column_count;
@@ -301,23 +301,20 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
     scratch->local_matrix.t[0] = position->x.w.i;
     scratch->local_matrix.t[1] = position->y.w.i;
     scratch->local_matrix.t[2] = position->z.w.i;
-    material->flags = material->flags | SPRITE_OFFSCREEN;
-    saved_depth_bias = depth_bias;
+    sprite->flags |= SPRITE_OFFSCREEN;
     PushMatrix();
-    scratch->scale.vz = 0x2000;
-    scratch->scale.vy = 0x2000;
-    scratch->scale.vx = 0x2000;
-    scratch->angles.vx = material->angle_x;
-    scratch->angles.vz = material->angle_z;
-    scratch->angles.vy = material->angle_y;
+    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = 0x2000;
+    scratch->angles.vx = sprite->angle_x;
+    scratch->angles.vz = sprite->angle_z;
+    scratch->angles.vy = sprite->angle_y;
     RotMatrix(&scratch->angles, &scratch->local_matrix);
     ReadRotMatrix(&view_matrix);
     CompMatrix(&view_matrix, &scratch->local_matrix, &scratch->composed_matrix);
     ScaleMatrix(&scratch->composed_matrix, &scratch->scale);
     SetTransMatrix(&scratch->composed_matrix);
     SetRotMatrix(&scratch->composed_matrix);
-    texture = material->source;
-    scratch->render_flags = material->flags;
+    texture = sprite->source;
+    scratch->render_flags = sprite->flags;
     for (;;) {
         for (row = 0; row < mesh->rows; row++) {
             for (column = 0; column < mesh->columns; column++) {
@@ -336,7 +333,7 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
                 next_latitude_offset = (latitude_span * (row + 1)) / row_count;
                 longitude_offset = mesh->longitude_offset;
                 next_longitude = ((column + 1) << 0xC) / column_count;
-                longitude = longitude + longitude_offset;
+                longitude += longitude_offset;
                 latitude = latitude_offset + 0x400;
                 next_latitude = next_latitude_offset + 0x400;
                 if (longitude >= 0x1001) {
@@ -345,7 +342,7 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
                 if (longitude < 0) {
                     longitude += 0x1000;
                 }
-                next_longitude = next_longitude + longitude_offset;
+                next_longitude += longitude_offset;
                 if (next_longitude >= 0x1001) {
                     next_longitude -= 0x1000;
                 }
@@ -369,40 +366,40 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
                 last_vertex_z = -(((mesh->radius.v >> 8) * rsin(next_latitude)) >> 0x14);
                 depth_index = (RotAverage4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2],
                     &scratch->vertices[3], (s32 *)&quad->x0, (s32 *)&quad->x1, (s32 *)&quad->x2, (s32 *)&quad->x3,
-                    &scratch->depth_cue, (scratch->vertices[3].vz = last_vertex_z, &scratch->gte_flag)) - (s16)saved_depth_bias) - 6;
+                    &scratch->depth_cue, (scratch->vertices[3].vz = last_vertex_z, &scratch->gte_flag)) - (s16)depth_bias) - 6;
                 scratch->ot_index = depth_index;
                 if ((u32)depth_index < 0x1E0U) {
                     corner_0_visible = 0;
                     if ((u32)(((u16)quad->x0 + 0x20) & 0xFFFF) < 0x181U) {
                         screen_y = (u16)quad->y0 + 0x20;
-                        screen_y = screen_y & 0xFFFF;
+                        screen_y &= 0xFFFF;
                         corner_0_visible = (u32)screen_y < 0x121U;
                     }
                     corner_1_visible = 0;
                     if ((u32)(((u16)quad->x1 + 0x20) & 0xFFFF) < 0x181U) {
                         screen_y = (u16)quad->y1 + 0x20;
-                        screen_y = screen_y & 0xFFFF;
+                        screen_y &= 0xFFFF;
                         corner_1_visible = (u32)screen_y < 0x121U;
                     }
                     corner_2_visible = 0;
-                    corner_0_visible = corner_0_visible | corner_1_visible;
+                    corner_0_visible |= corner_1_visible;
                     if ((u32)(((u16)quad->x2 + 0x20) & 0xFFFF) < 0x181U) {
                         screen_y = (u16)quad->y2 + 0x20;
-                        screen_y = screen_y & 0xFFFF;
+                        screen_y &= 0xFFFF;
                         corner_2_visible = (u32)screen_y < 0x121U;
                     }
                     corner_3_visible = 0;
                     any_corner_visible = corner_0_visible | corner_2_visible;
                     if ((u32)(((u16)quad->x3 + 0x20) & 0xFFFF) < 0x181U) {
                         screen_y = (u16)quad->y3 + 0x20;
-                        screen_y = screen_y & 0xFFFF;
+                        screen_y &= 0xFFFF;
                         corner_3_visible = (u32)screen_y < 0x121U;
                     }
                     if ((any_corner_visible | corner_3_visible) != 0) {
                         u32 address_mask;
                         u32 tag_mask;
 
-                        material->flags = material->flags & ~SPRITE_OFFSCREEN;
+                        sprite->flags &= ~SPRITE_OFFSCREEN;
                         SetPolyFT4(quad);
                         uv_end = scratch->uv_u_extent + scratch->uv_u_start;
                         scratch->uv_u_extent = uv_end;
@@ -416,7 +413,7 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
                         }
                         scratch->uv_v_start = scratch->uv_v_start << 8;
                         scratch->uv_v_extent = scratch->uv_v_extent << 8;
-                        clut_override = material->clut;
+                        clut_override = sprite->clut;
                         if (clut_override != 0) {
                             if (scratch->render_flags & 0x100) {
                                 quad->clut = clut_override;
@@ -432,7 +429,7 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
                         *(u16 *)&quad->u0 = scratch->uv_v_start + scratch->uv_u_start;
                         /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
                         *(u16 *)&quad->u1 = scratch->uv_v_start + scratch->uv_u_extent;
-                        tpage_override = material->tpage_abr;
+                        tpage_override = sprite->tpage_abr;
                         if (tpage_override != 0) {
                             tpage = tpage_override + (texture->tpage & 0xFF9F);
                         } else {
@@ -452,21 +449,21 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
                             quad->v3--;
                         }
                         texture_flags = texture->code;
-                        material->color.c.code = texture_flags;
+                        sprite->color.c.code = texture_flags;
                         material_flags = scratch->render_flags;
                         if (material_flags & 8) {
                             if (material_flags & 4) {
                                 draw_flags = texture_flags | 2;
-                                material->color.c.code = draw_flags;
+                                sprite->color.c.code = draw_flags;
                             } else {
                                 draw_flags = texture_flags & 0xFD;
-                                material->color.c.code = draw_flags;
+                                sprite->color.c.code = draw_flags;
                             }
                         }
                         address_mask = 0x00FFFFFF;
                         tag_mask = 0xFF000000;
                         /* BYTES: Color and command are written together. Separate members generate four byte stores. */
-                        *(s32 *)&quad->r0 = material->color.word;
+                        *(s32 *)&quad->r0 = sprite->color.word;
                         addPrim(&scratch->ordering_table[scratch->ot_index], quad);
                     }
                 }
@@ -483,23 +480,21 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
 /* Draw the record and then every record chained through each header's chain_next link (the record
  * follows its node header); each node supplies the position and sprite pointers for its record.
  * The chain ends at a null link. */
-s32 draw_chained_object_records(TexturedSparkSphereBody *record, ObjectPosition *context, SpriteFrameState *data) {
+s32 draw_chained_object_records(TexturedSparkSphereBody *mesh, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectNodeHeader *node;
 
     for (;;) {
-        draw_textured_sphere_mesh(record, context, data, 0);
-        node = NODE_HEADER(record)->chain_next;
+        draw_textured_sphere_mesh(mesh, position, sprite, 0);
+        node = NODE_HEADER(mesh)->chain_next;
         if (node == 0) {
             return 0;
         }
-        record = NODE_BODY(node);
-        context = node->position;
-        data = node->sprite;
+        mesh = NODE_BODY(node);
+        position = node->position;
+        sprite = node->sprite;
     }
 }
 
-#include "sdk/libgpu_types.h"
-#include "engine/graphics/sprite_scratch.h"
 
 /* Projects a colored point and links its drawing packets into the ordering table. */
 s32 project_colored_point(TerrainSeekingPointBody *render_data, ObjectPosition *position)
@@ -531,9 +526,9 @@ s32 project_colored_point(TerrainSeekingPointBody *render_data, ObjectPosition *
         if (depth_index < 0x1E0U) {
 
             point_packet->color.word = render_data->color;
-            point_packet->color.c.r = (u8)((point_packet->color.c.r * render_data->intensity) /
+            point_packet->color.c.r = ((point_packet->color.c.r * render_data->intensity) /
                                       render_data->divisor);
-            point_packet->color.c.g = (u8)((point_packet->color.c.g * render_data->intensity) /
+            point_packet->color.c.g = ((point_packet->color.c.g * render_data->intensity) /
                                       render_data->divisor);
             blue = (u8)((point_packet->color.c.b * render_data->intensity) /
                         render_data->divisor);
@@ -560,26 +555,20 @@ s32 project_colored_point(TerrainSeekingPointBody *render_data, ObjectPosition *
     (*context_slot)->packetCursor = scratch->packet_cursor;
     return 0;
 }
-#include "shared/object_flags.h"
 
 /* Adjust height conditionally and set flags when the countdown reaches zero or below. */
-void advance_point_effect_toward_terrain(TerrainSeekingPointBody *state, ObjectPosition *position)
+void advance_point_effect_toward_terrain(TerrainSeekingPointBody *body, ObjectPosition *position)
 {
-    s16 countdown;
-
     sphere_particle_effect_updated = 1;
-    if (position->z.w.i < (s16)sample_terrain_surface_height(
-            (u16)position->x.w.i, (u16)position->y.w.i, position->z.w.i + 2)) {
-        position->z.v += state->z_velocity;
+    if (position->z.w.i < sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i + 2)) {
+        position->z.v += body->z_velocity;
     }
 
-    countdown = state->intensity - 4;
-    state->intensity = countdown;
-    if ((countdown << 16) <= 0) {
-        NODE_MARK_REMOVE(state);
+    body->intensity -= 4;
+    if ((s16)body->intensity <= 0) {
+        NODE_MARK_REMOVE(body);
     }
 }
-#include "shared/dungeon_moving_views.h"
 
 
 /* Spawn and initialize an effect at a randomly offset position relative to the source. */
@@ -627,17 +616,10 @@ void create_terrain_seeking_point_effect(
 
 
 /* Per-state particle step: the c4 state spawns 0x20 randomised sparks in one do-while. */
-void spawn_randomized_spark_burst(TexturedSparkSphereBody *p, ObjectPosition *unused, SpriteFrameState *context)
+void spawn_randomized_spark_burst(TexturedSparkSphereBody *p, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     s16 old;
-    s16 temp;
     s16 h0;
-    s16 timer0;
-    s16 state0;
-    s16 limit0;
-    s16 timer1;
-    s16 adv;
-    s16 state1;
     s16 h1;
     s32 i;
     s32 color;
@@ -654,36 +636,27 @@ void spawn_randomized_spark_burst(TexturedSparkSphereBody *p, ObjectPosition *un
     switch (state) {
     case 0:
         h0 = p->current_radius;
-        old = p->sprite_source.u0;
         p->radius.w.frac = 0;
         p->radius.w.i = h0;
-        p->sprite_source.u0 = old + 2;
+        old = p->sprite_source.u0; p->sprite_source.u0 += 2;
         if ((u8)(old + 2) >= 0xE0) {
             p->sprite_source.u0 = old - 0x1E;
         }
-        timer0 = p->latitude_span + 0x28;
-        p->latitude_span = timer0;
-        if (timer0 < 0x800) {
+        p->latitude_span += 0x28;
+        if ((s16)p->latitude_span < 0x800) {
             return;
         }
-        limit0 = 0x800;
-        state0 = p->mode;
-        p->latitude_span = limit0;
-        p->mode = state0 + 1;
+        p->latitude_span = 0x800; p->mode++;
         return;
 
     case 1:
-        old = p->sprite_source.u0;
-        p->sprite_source.u0 = old + 2;
+        old = p->sprite_source.u0; p->sprite_source.u0 += 2;
         if ((u8)(old + 2) >= 0xE0) {
             p->sprite_source.u0 = old - 0x1E;
         }
-        timer1 = p->timer + 1;
-        p->timer = timer1;
-        if (timer1 >= 11) {
-            state1 = p->mode;
-            p->timer = 0;
-            p->mode = state1 + 1;
+        p->timer++;
+        if ((s16)p->timer >= 11) {
+            p->timer = 0; p->mode++;
         }
         h1 = p->current_radius;
         p->radius.w.frac = 0;
@@ -693,15 +666,12 @@ void spawn_randomized_spark_burst(TexturedSparkSphereBody *p, ObjectPosition *un
         return;
 
     case 2:
-        old = p->sprite_source.u0;
-        p->sprite_source.u0 = old + 2;
+        old = p->sprite_source.u0; p->sprite_source.u0 += 2;
         if ((u8)(old + 2) >= 0xE0) {
             p->sprite_source.u0 = old - 0x1E;
         }
         if (p->radius.w.i < 31) {
-            adv = p->mode;
-            p->timer = 0;
-            p->mode = adv + 1;
+            p->timer = 0; p->mode++;
             return;
         }
         velocity = p->velocity + p->acceleration;
@@ -711,70 +681,56 @@ void spawn_randomized_spark_burst(TexturedSparkSphereBody *p, ObjectPosition *un
         return;
 
     case 3:
-        old = p->sprite_source.u0;
-        p->sprite_source.u0 = old + 2;
+        old = p->sprite_source.u0; p->sprite_source.u0 += 2;
         if ((u8)(old + 2) >= 0xE0) {
             p->sprite_source.u0 = old - 0x1E;
         }
-        temp = p->timer + 1;
-        p->timer = temp;
-        if (temp >= 31) {
-            adv = p->mode;
-            p->timer = 0;
-            p->mode = adv + 1;
+        p->timer++;
+        if ((s16)p->timer >= 31) {
+            p->timer = 0; p->mode++;
             return;
         }
         return;
 
     case 4:
         p->sprite_source = spark_burst_sprite_source;
-        context->source = &p->sprite_source;
-        temp = p->mode;
-        p->timer = 0;
-        p->mode = temp + 1;
+        sprite->source = &p->sprite_source;
+        p->timer = 0; p->mode++;
         p->spell->burst_done = 1;
 
-        i = 0;
-        do {
+        for (i = 0; i < 0x20; i++) {
             r0 = (rand() & 0xFF) | 0x80;
-            i++;
             r1 = (s16)((rand() & 0x7F) - 0x40);
             r2 = (s16)((rand() & 0x7F) - 0x40);
             r3 = (s16)((rand() & 0x3F) - 0x60);
             color = 0xE04040;
             create_terrain_seeking_point_effect(NODE_HEADER(p), 0, color, r0, r1, r2, r3);
-        } while (i < 0x20);
+        }
         return;
 
     case 5:
-        temp = p->timer + 1;
-        p->timer = temp;
-        if (temp >= 16) {
-            adv = p->mode;
-            p->timer = 0;
-            p->mode = adv + 1;
+        p->timer++;
+        if ((s16)p->timer >= 16) {
+            p->timer = 0; p->mode++;
             return;
         }
         return;
 
     case 6:
-        if (context->color.c.r >= 5) {
-            context->color.c.r -= 5;
-            context->color.c.g -= 5;
-            context->color.c.b -= 5;
+        if (sprite->color.c.r >= 5) {
+            sprite->color.c.r -= 5;
+            sprite->color.c.g -= 5;
+            sprite->color.c.b -= 5;
         }
-        if (context->color.c.r < 6) {
-            adv = p->mode;
-            p->timer = 0;
-            p->mode = adv + 1;
+        if (sprite->color.c.r < 6) {
+            p->timer = 0; p->mode++;
             return;
         }
         return;
 
     case 7:
-        temp = p->timer - 1;
-        p->timer = temp;
-        if (temp > 0) {
+        p->timer--;
+        if ((s16)p->timer > 0) {
             return;
         }
         NODE_MARK_REMOVE(p);
@@ -787,9 +743,7 @@ void spawn_randomized_spark_burst(TexturedSparkSphereBody *p, ObjectPosition *un
 
 
 /* Update the effect quad, copy its position and color, and flag completion based on owner state. */
-void update_effect_quad_and_completion(RotatingEffectQuadBody *effect, ObjectPosition *position_out_arg, SpriteFrameState *color_out_arg) {
-    SpriteFrameState *color_out = color_out_arg;
-    ObjectPosition *position_out = position_out_arg;
+void update_effect_quad_and_completion(RotatingEffectQuadBody *effect, ObjectPosition *position_out, SpriteFrameState *sprite) {
     s32 y_factor;
     s16 next_angle;
     u16 angle;
@@ -821,9 +775,9 @@ void update_effect_quad_and_completion(RotatingEffectQuadBody *effect, ObjectPos
         position_out->x.v = effect->source_position->x.v;
         position_out->y.v = effect->source_position->y.v;
         position_out->z.v = effect->source_position->z.v;
-        color_out->color.c.r = effect->source_sprite->color.c.r;
-        color_out->color.c.g = effect->source_sprite->color.c.g;
-        color_out->color.c.b = effect->source_sprite->color.c.b;
+        sprite->color.c.r = effect->source_sprite->color.c.r;
+        sprite->color.c.g = effect->source_sprite->color.c.g;
+        sprite->color.c.b = effect->source_sprite->color.c.b;
         angle = effect->angle;
         next_angle = angle - 0x64;
         effect->angle = next_angle;
@@ -837,10 +791,6 @@ void update_effect_quad_and_completion(RotatingEffectQuadBody *effect, ObjectPos
     (NODE_HEADER(effect)->flags) |= NODE_REMOVE;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 }
-#include "shared/entity_height_offsets.h"
-#include "shared/slus_callbacks.h"
-#include "shared/dungeon_status.h"
-#include "shared/dir_step.h"
 
 
 
@@ -849,13 +799,13 @@ void update_effect_quad_and_completion(RotatingEffectQuadBody *effect, ObjectPos
 /* These resident data/code addresses are not present in the catalog for this
  * cold overlay row; the binds retain real link-resolved symbols. */
 
-const DirectionOffsetTable textured_quad_octant_offsets = {{ {8, 0}, {8, 8}, {0, 8}, {-8, 8}, {-8, 0}, {-8, 65528}, {0, 65528}, {8, 65528} }};
+const EffectDirectionOffsets textured_quad_octant_offsets = {{ {8, 0}, {8, 8}, {0, 8}, {-8, 8}, {-8, 0}, {-8, -8}, {0, -8}, {8, -8} }};
 
 /* Moves an effect toward its target, emits particles, changes target colors, and applies a timed status. */
-void update_animated_effect_sprite(TargetParticleStatusSpellBody *effect, ObjectPosition *entity, SpriteFrameState *sprite)
+void update_animated_effect_sprite(TargetParticleStatusSpellBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     SVECTOR delta;
-    DirectionOffsetTable copy;
+    EffectDirectionOffsets copy;
     ActorRecord *obj;
     ObjectNodeHeader *caster_node;
     ObjectPosition *caster_position;
@@ -868,12 +818,11 @@ void update_animated_effect_sprite(TargetParticleStatusSpellBody *effect, Object
     u16 old_count;
     s16 count;
     s32 result;
-    s32 index;
     s32 value;
     s32 i;
     s32 setup;
     u16 z_value;
-    ObjectNodeHeader *spawn_2;
+    ObjectNodeHeader *second_spawn;
     TexturedSparkSphereBody *sphere;
     ActorRecord *target_actor;
     s32 seen;
@@ -888,13 +837,12 @@ void update_animated_effect_sprite(TargetParticleStatusSpellBody *effect, Object
         setup = 0x00808080;
         sprite->color.word = setup;
         setup = 0x1000;
-        sprite->scale_y = setup;
-        sprite->scale_x = setup;
+        sprite->scale_x = sprite->scale_y = setup;
         effect->sprite_part = animated_effect_sprite_source;
         sprite->source = &effect->sprite_part;
         (&sphere_particle_effect_updated)[0] = 1;
         effect->direction = ((obj->facing >> 9) & 7);
-        effect->spell.phase = (effect->spell.phase + 1);
+        effect->spell.phase++;
     /* fallthrough */
     case 1:
         result = get_sprite_attachment_vector(
@@ -905,18 +853,18 @@ void update_animated_effect_sprite(TargetParticleStatusSpellBody *effect, Object
                 return;
             }
         }
-        entity->x.w.i = caster_position->x.w.i;
-        entity->y.w.i = caster_position->y.w.i;
+        motion->x.w.i = caster_position->x.w.i;
+        motion->y.w.i = caster_position->y.w.i;
         z_value = caster_position->z.w.i;
-        entity->z.w.i = z_value;
+        motion->z.w.i = z_value;
         if (!(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
-            entity->x.w.i += delta.vx;
-            entity->y.w.i += delta.vy;
-            entity->z.w.i = entity->z.w.i + delta.vz;
+            motion->x.w.i += delta.vx;
+            motion->y.w.i += delta.vy;
+            motion->z.w.i += delta.vz;
         } else {
 L0_adjust_z:
                                        /* This separate branch for z is written this way to match the original. */
-            entity->z.w.i = z_value - 0x40;
+            motion->z.w.i = z_value - 0x40;
         }
         if (!(*effect->spell.context & 0x80U)) {
             return;
@@ -924,9 +872,7 @@ L0_adjust_z:
         if (!(effect->render_flags & 4U)) {
             register_node(NODE_HEADER(effect), project_sprite_chain);
             sprite->tpage_abr = 0x20;
-            sprite->color.c.b = 0x80;
-            sprite->color.c.g = 0x80;
-            sprite->color.c.r = 0x80;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             effect->render_flags |= 4;
         }
@@ -943,57 +889,40 @@ L0_adjust_z:
                 dir_step_y[effect->direction];
             target_position = NODE_HEADER(obj->target)->position;
             if (obj->target_tile_x != resident_work->tile_x) {
-                s32 resident_delta;
-                s32 resident_copy;
-                resident_delta = entity->x.w.i;
-                resident_delta = resident_delta - target_position->x.w.i;
-                resident_copy = copy.entries[effect->direction].x;
-                resident_delta = abs(resident_delta);
-                resident_copy = abs(resident_copy);
-                effect->travel_ticks = resident_delta / resident_copy;
+                effect->travel_ticks = abs(motion->x.w.i - target_position->x.w.i) /
+                    abs(copy.entries[effect->direction].x);
             } else {
-                s32 cidx;
-                s32 resident_delta;
-                s32 resident_copy;
-                resident_delta = entity->y.w.i;
-                cidx = effect->direction;
-                resident_delta = resident_delta - target_position->y.w.i;
-                resident_copy = copy.entries[cidx].y;
-                resident_delta = abs(resident_delta);
-                resident_copy = (s32)((u32)resident_copy << 16) >> 16;
-                resident_copy = abs(resident_copy);
-                effect->travel_ticks = resident_delta / resident_copy;
+                effect->travel_ticks = abs(motion->y.w.i - target_position->y.w.i) /
+                    abs(copy.entries[effect->direction].y);
             }
         } else {
             effect->travel_ticks = 0x80;
-            effect->dest_x = entity->x.w.i +
-                ((u16)copy.entries[effect->direction].x << 7);
-            effect->dest_y = entity->y.w.i +
-                (copy.entries[effect->direction].y *
-                 (u16)effect->travel_ticks);
+            effect->dest_x = motion->x.w.i +
+                copy.entries[effect->direction].x * effect->travel_ticks;
+            effect->dest_y = motion->y.w.i +
+                copy.entries[effect->direction].y * effect->travel_ticks;
             effect->dest_z = obj->ground_height - 0x50;
         }
-        entity->velocity_x.v = copy.entries[effect->direction].x << 16;
-        entity->velocity_y.v = copy.entries[effect->direction].y << 16;
-        entity->velocity_z.v =
-            ((effect->dest_z << 16) - entity->z.v) /
+        motion->velocity_x.v = copy.entries[effect->direction].x << 16;
+        motion->velocity_y.v = copy.entries[effect->direction].y << 16;
+        motion->velocity_z.v =
+            ((effect->dest_z << 16) - motion->z.v) /
             effect->travel_ticks;
         effect->phase_timer = 0;
         effect->quad_marker = 55;
         effect->spell.phase++;
-        i = 0;
-        do {
+        for (i = 0; i < 8; i++) {
             ObjectNodeHeader *spawn;
             spawn = allocate_flagged_object_node(0x12);
             if (spawn != 0) {
-                s32 scale1;
+                s32 scale;
                 s32 alpha;
                 RotatingEffectQuadBody *quad;
 
                 particle = NODE_BODY(spawn);
                 quad = particle;
                 quad->source_actor = obj;
-                quad->source_position = entity;
+                quad->source_position = motion;
                 quad->source_sprite = sprite;
                 quad->owner = effect;
                 spawn->update_callback = update_effect_quad_and_completion;
@@ -1011,23 +940,19 @@ L0_adjust_z:
                 dst->x.v = (quad->radius * value) << 4;
                 value = rsin(quad->angle);
                 dst->y.v = (quad->radius * value) << 4;
-                dst->z.w.i = entity->z.w.i;
+                dst->z.w.i = motion->z.w.i;
                 work = spawn->sprite;
-                scale1 = 0x1000;
-                work->scale_y = scale1;
-                work->scale_x = scale1;
+                scale = 0x1000;
+                work->scale_x = work->scale_y = scale;
                 alpha = 0x80;
-                work->color.c.b = alpha;
-                work->color.c.g = alpha;
-                work->color.c.r = alpha;
+                work->color.c.r = work->color.c.g = work->color.c.b = alpha;
                 quad->sprite_source = animated_effect_burst_sprite_source;
                 work->source = &quad->sprite_source;
             }
-            i++;
             if (i < 8) {
                 continue;
             }
-        } while (i < 8);
+        }
         return;
 
     case 2:
@@ -1038,9 +963,9 @@ L0_adjust_z:
             effect->sprite_part.u0 -= 0x18;
             effect->flicker_phase = 0;
         }
-        result = check_adjacent_tile_height_clearance(entity->x.w.i, entity->y.w.i,
-                               entity->z.w.i, obj->target);
-        if ((result << 16) == 0) {
+        result = check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i,
+                               motion->z.w.i, obj->target);
+        if ((s16)result == 0) {
             node = obj->target;
             if (node == 0) {
                 sprite->color.c.r -= 4;
@@ -1050,8 +975,7 @@ L0_adjust_z:
                     effect->travel_ticks = 1;
                 }
             }
-            count = effect->travel_ticks - 1;
-            effect->travel_ticks = count;
+            count = --effect->travel_ticks;
             if (count > 0) {
                 goto L1_calc;
             }
@@ -1059,9 +983,9 @@ L0_adjust_z:
                 effect->spell.phase = 3;
                 effect->phase_timer = 0;
                 target_position = NODE_HEADER(obj->target)->position;
-                entity->x.w.i = target_position->x.w.i;
-                entity->y.w.i = target_position->y.w.i;
-                entity->z.w.i = effect->dest_z;
+                motion->x.w.i = target_position->x.w.i;
+                motion->y.w.i = target_position->y.w.i;
+                motion->z.w.i = effect->dest_z;
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 return;
             }
@@ -1074,17 +998,17 @@ L0_adjust_z:
         return;
 
 L1_calc:
-        entity->velocity_x.v =
-            ((effect->dest_x << 16) - entity->x.v) / count;
-        entity->velocity_y.v =
-            ((effect->dest_y << 16) - entity->y.v) /
+        motion->velocity_x.v =
+            ((effect->dest_x << 16) - motion->x.v) / count;
+        motion->velocity_y.v =
+            ((effect->dest_y << 16) - motion->y.v) /
             effect->travel_ticks;
-        entity->velocity_z.v =
-            ((effect->dest_z << 16) - entity->z.v) /
+        motion->velocity_z.v =
+            ((effect->dest_z << 16) - motion->z.v) /
             effect->travel_ticks;
-        entity->x.v += entity->velocity_x.v;
-        entity->y.v += entity->velocity_y.v;
-        entity->z.v += entity->velocity_z.v;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
         return;
 
     case 3:
@@ -1095,11 +1019,9 @@ L1_calc:
             effect->sprite_part.u0 -= 0x18;
             effect->flicker_phase = 0;
         }
-        spawn_2 = allocate_flagged_object_node(0x12);
-        if (spawn_2 != 0) {
-            s16 scale2;
-
-            particle = NODE_BODY(spawn_2);
+        second_spawn = allocate_flagged_object_node(0x12);
+        if (second_spawn != 0) {
+            particle = NODE_BODY(second_spawn);
             sphere = particle;
             sphere->timer = 0;
             sphere->owner = obj;
@@ -1113,25 +1035,20 @@ L1_calc:
             sphere->unk_1C = 0;
             sphere->current_radius = 0x40;
             target_position = NODE_HEADER(obj->target)->position;
-            spawn_2->update_callback = spawn_randomized_spark_burst;
-            register_node(spawn_2, draw_chained_object_records);
-            work = spawn_2->sprite;
+            second_spawn->update_callback = spawn_randomized_spark_burst;
+            register_node(second_spawn, draw_chained_object_records);
+            work = second_spawn->sprite;
             work->tpage_abr = 0x20;
             work->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            dst = spawn_2->position;
+            dst = second_spawn->position;
             dst->x.v = target_position->x.v;
             dst->y.v = target_position->y.v;
             target_actor = obj->target;
-            index = target_actor->species;
             dst->z.v = target_position->z.v -
-                (entity_height_offsets[index] << 15);
-            work = spawn_2->sprite;
-            scale2 = 0x1000;
-            work->scale_y = scale2;
-            work->scale_x = scale2;
-            work->color.c.b = 0x80;
-            work->color.c.g = 0x80;
-            work->color.c.r = 0x80;
+                (entity_height_offsets[target_actor->species] << 15);
+            work = second_spawn->sprite;
+            work->scale_x = work->scale_y = 0x1000;
+            work->color.c.r = work->color.c.g = work->color.c.b = 0x80;
             sphere->sprite_source = animated_effect_target_sprite_source;
             work->source = &sphere->sprite_source;
         }
@@ -1140,9 +1057,8 @@ L1_calc:
         return;
 
     case 4:
-        count = effect->phase_timer + 1;
-        effect->phase_timer = count;
-        if (count < 30) {
+        effect->phase_timer++;
+        if ((s16)effect->phase_timer < 30) {
             sprite->color.c.r = ((30 - effect->phase_timer) * 0x80) / 30;
             sprite->color.c.g = ((30 - effect->phase_timer) * 0x80) / 30;
             sprite->color.c.b = ((30 - effect->phase_timer) * 0xE0) / 30;
@@ -1166,7 +1082,7 @@ L1_calc:
         }
         effect->spell.phase++;
         effect->phase_timer = 0;
-        sprite->flags |= 0x80;
+        sprite->flags |= SPRITE_HIDDEN;
         return;
 
     case 5:
@@ -1182,10 +1098,9 @@ L1_calc:
         ActorRecord *tail_node;
         ActorRecord *fade_node;
         SpriteFrameState *fade_entry;
-        count = effect->phase_timer + 1;
-        effect->phase_timer = count;
+        effect->phase_timer++;
         fade_node = obj->target;
-        fade_node->flags1C |= 0x10000000;
+        fade_node->flags1C |= ACTOR_NO_STATUS_TINT;
         fade_entry = NODE_HEADER(fade_node)->sprite;
         if (effect->phase_timer >= 36) {
             fade_entry->color.c.r += 2;
@@ -1200,11 +1115,9 @@ L1_calc:
             return;
         }
         tail_node = obj->target;
-        tail_node->flags1C &= 0xEFFFFFFF;
+        tail_node->flags1C &= ~ACTOR_NO_STATUS_TINT;
         fade_entry = NODE_HEADER(tail_node)->sprite;
-        fade_entry->color.c.b = 0x80;
-        fade_entry->color.c.g = 0x80;
-        fade_entry->color.c.r = 0x80;
+        fade_entry->color.c.r = fade_entry->color.c.g = fade_entry->color.c.b = 0x80;
         apply_water_protect_status(obj->target, effect->spell.variant, obj);
         effect->phase_timer = 13;
         effect->spell.phase++;
@@ -1212,8 +1125,7 @@ L1_calc:
     }
 
     case 7:
-        old_count = effect->phase_timer;
-        effect->phase_timer = old_count + 1;
+        old_count = effect->phase_timer++;
         if ((s16)old_count < 15) {
             return;
         }
@@ -1228,5 +1140,4 @@ L1_calc:
         return;
     }
 
-    return;
 }

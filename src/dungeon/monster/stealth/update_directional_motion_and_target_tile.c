@@ -9,18 +9,16 @@
 #include "dungeon/player/object.h"
 
 #include "dungeon/monster/stealth.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates directional movement and returns the entity to its target tile. */
-void update_directional_motion_and_target_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *target, ActorRecord *entity)
+void update_directional_motion_and_target_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
 {
     s16 return_timer;
-    s16 next_timer;
     s16 initial_timer;
     s32 velocity_y;
     s32 direction;
     s32 velocity_x;
-    s32 biased_x;
-    s32 biased_y;
     s32 target_x;
     s32 origin_x;
     s32 target_y;
@@ -31,7 +29,7 @@ void update_directional_motion_and_target_tile(ActorRecord *body, ObjectPosition
     direction = (entity->movement_facing >> 9) & 7;
 
     switch (state) {
-    case 0:
+    case ACTOR_RECOIL_HIT:
         apply_clamped_actor_value_delta(entity);
         motion->velocity_x.v =
             dir_step_x[direction] << 16;
@@ -40,42 +38,38 @@ void update_directional_motion_and_target_tile(ActorRecord *body, ObjectPosition
         body->action_phase++;
 
         if (entity->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            begin_actor_display_action(body, motion, target, stealth_defeat_direction_frames);
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            begin_actor_display_action(body, motion, sprite, stealth_defeat_direction_frames);
             return;
         }
-        if (target->flags & SPRITE_OFFSCREEN) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0;
-            body->action_phase = 2;
+            body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
 
         initial_timer = -1;
-        if ((entity->flags1C) & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (entity->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             initial_timer = 8;
         }
         body->action_timer = initial_timer;
 
         velocity_x = motion->velocity_x.v;
-        biased_x = velocity_x;
-        motion->velocity_x.v = velocity_x - (biased_x / 4);
+        motion->velocity_x.v = velocity_x - (velocity_x / 4);
 
         velocity_y = motion->velocity_y.v;
-        biased_y = velocity_y;
-        motion->velocity_y.v = velocity_y - (biased_y / 4);
+        motion->velocity_y.v = velocity_y - (velocity_y / 4);
 
     /* fallthrough */
-    case 1:
+    case ACTOR_RECOIL_SLIDE:
         motion->velocity_x.v -=
             dir_step_x[direction] << 13;
         motion->velocity_y.v -=
             dir_step_y[direction] << 13;
 
         if (body->action_timer > 0) {
-            body->action_timer = body->action_timer - 1;
-        } else if (target->flags & SPRITE_ANIM_DONE) {
+            body->action_timer--;
+        } else if (sprite->flags & SPRITE_ANIM_DONE) {
             body->action_timer = 0;
         }
 
@@ -83,45 +77,40 @@ void update_directional_motion_and_target_tile(ActorRecord *body, ObjectPosition
             return;
         }
         if (entity->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            begin_actor_display_action(body, motion, target, stealth_defeat_direction_frames);
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            begin_actor_display_action(body, motion, sprite, stealth_defeat_direction_frames);
         } else {
             body->action_timer = 8;
             body->action_phase++;
         }
         return;
 
-    case 2:
-        return_timer = (body->action_timer);
+    case ACTOR_RECOIL_SETTLE:
+        return_timer = body->action_timer;
         if (return_timer != 0) {
-            target_x = target->tile_x << 6;
+            target_x = sprite->tile_x << 6;
             origin_x = motion->x.w.i - 0x20;
             motion->velocity_x.v =
                 ((target_x - origin_x) << 15) / return_timer;
-            target_y = target->tile_y << 6;
+            target_y = sprite->tile_y << 6;
             origin_y = motion->y.w.i - 0x20;
             motion->velocity_y.v =
                 ((target_y - origin_y) << 15) /
                 body->action_timer;
         }
 
-        next_timer = body->action_timer - 1;
-        body->action_timer = next_timer;
-        if (next_timer > 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
 
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        set_record_integer_tile_center(motion, target->tile_x, target->tile_y);
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {
             *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7FFFFFFF;
         }
-        body->unk_8C.handler = stealth_behavior_entry;
+        body->action_callback.handler = stealth_behavior_entry;
 
         return;
     default:

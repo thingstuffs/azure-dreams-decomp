@@ -32,7 +32,7 @@ extern void decrease_primitive_brightness_and_mark_cleanup(RandomizedEffectMotio
 extern SpriteSourceEntry *randomized_effect_animation_lists[];
 
 /* Functions defined in this file. */
-void initialize_randomized_motion_vector(RandomizedEffectMotionBody *obj, ObjectPosition *position, SpriteFrameState *record);
-void advance_motion_and_reset_appearance(RandomizedEffectMotionBody *state, ObjectPosition *transform, SpriteFrameState *appearance);
+void initialize_randomized_motion_vector(RandomizedEffectMotionBody *obj, ObjectPosition *position, SpriteFrameState *sprite);
+void advance_motion_and_reset_appearance(RandomizedEffectMotionBody *effect, ObjectPosition *transform, SpriteFrameState *sprite);
 
 #endif

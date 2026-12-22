@@ -19,9 +19,9 @@ extern s32 Control_CD(s32 event_code, void *event_data, void *payload);
 
 
 /* Functions defined in this file. */
-void fill_cd_read_descriptor(s32 mode, s32 value_base, MonsterStatusCdDescriptor *entry, s32 data_base);
-s32 get_monster_status_species_code(ActorRecord *object);
-void set_monster_status_cd_read_target(ShopFirstCallbackObject *object);
+void fill_cd_read_descriptor(s32 mode, s32 value_base, MonsterStatusCdDescriptor *descriptor, s32 data_base);
+s32 get_monster_status_species_code(ActorRecord *actor);
+void set_monster_status_cd_read_target(ShopFirstCallbackObject *status);
 void clear_monster_status_texture(SpritePartCommand *texture);
 
 #endif

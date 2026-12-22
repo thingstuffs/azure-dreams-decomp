@@ -37,7 +37,6 @@ s32 initialize_race_track_interface(void) {
     s32 widget_index;
     KeimaExitState *widget_params;
     s32 sprite_index;
-    s32 handler_page;
     void (*sprite_handler)();
     SpriteFrameState *grid_sprite;
     ObjectNodeHeader *new_obj;
@@ -103,7 +102,7 @@ s32 initialize_race_track_interface(void) {
     widget_init.owner = owner;
     widget_index = 4;
     widget_params = &widget_init;
-    do {
+    while (widget_index >= 0) {
         void (*widget_handler)(KeimaExitState *);
         KeimaExitState *widget_args;
         widget_handler = remove_completed_race_track_object;
@@ -112,7 +111,7 @@ s32 initialize_race_track_interface(void) {
         widget_init.text = widget_data.labels[widget_index];
         func_8002108C(widget_handler, widget_args);
         widget_index--;
-    } while (widget_index >= 0);
+    }
 
     widget_init.x = 0x3C;
     timer = &GAME_STATE->keima_best_time;
@@ -120,8 +119,7 @@ s32 initialize_race_track_interface(void) {
         *timer = 0x258;
     }
     owner->times[4] = *timer;
-    index = 4;
-    do {
+    for (index = 4; index >= 0; index--) {
         RaceTrackTimeText *text_buffer = &race_track_time_text_buffers[index];
         *text_buffer = race_track_decimal_text_template[0];
         text_buffer->chars[7] = 0;
@@ -129,14 +127,12 @@ s32 initialize_race_track_interface(void) {
         widget_init.text = text_buffer->chars;
         widget_init.value = &owner->times[index];
         func_8002108C(D_80022FD8, &widget_init);
-        index--;
-    } while (index >= 0);
+    }
 
     sprite_index = 7;
-    handler_page = (s32)0x80020000;
     sprite_handler = keima_sprite_callback;
     sprite = (u8 *)0x1000;
-    do {
+    while (sprite_index >= 0) {
         obj = allocate_flagged_object_node(0x136);
         if (obj != 0) {
             register_node(obj, lit_mesh_renderer_address);
@@ -154,31 +150,27 @@ s32 initialize_race_track_interface(void) {
             timed->owner = owner;
         }
         sprite_index--;
-    } while (sprite_index >= 0);
+    }
 
-    index = 3;
-    do {
+    for (index = 3; index >= 0; index--) {
         obj = allocate_flagged_object_node(0x136);
         if (obj != 0) {
             register_node(obj, project_sprite_chain);
             sprite = obj->sprite;
             obj->update_callback = keima_sprite_callback;
-            sprite->scale_y = 0x1000;
-            sprite->scale_x = 0x1000;
+            sprite->scale_x = sprite->scale_y = 0x1000;
             sprite->color.word = 0x808080;
             select_record_entry_and_value(sprite, sprite_images.entries[index], 0);
             sprite->clut = 0xFFC0;
             obj->position->x.v = ((index >> 2) << 22) + 0x0FD00000;
             obj->position->y.v = ((index % 4) << 22) + 0x04100000;
-            obj->position->z.v = 0xFF600000;
+            obj->position->z.v = -0xA00000;
             timed = NODE_BODY(obj);
             timed->owner = owner;
         }
-        index--;
-    } while (index >= 0);
+    }
 
-    index = 2;
-    do {
+    for (index = 2; index >= 0; index--) {
         new_obj = allocate_list_node(0x136, &scene_object_list_anchor.next);
         owner->node[index] = new_obj;
         obj = new_obj;
@@ -190,8 +182,7 @@ s32 initialize_race_track_interface(void) {
             obj->position->y.v = (index << 22) + 0x04200000;
             child_data = NODE_BODY(obj);
             obj->position->z.w.i = query_lowered_transform_position(obj->position);
-            sprite->scale_y = 0x1000;
-            sprite->scale_x = 0x1000;
+            sprite->scale_x = sprite->scale_y = 0x1000;
             sprite_state = &reference_tile_object;
             sprite->animation_resource = sprite_state->animation_resource;
             child_data->facing = 0x800;
@@ -201,8 +192,7 @@ s32 initialize_race_track_interface(void) {
             child_data->owner = owner;
             child_data->lane = index + 1;
         }
-        index--;
-    } while (index >= 0);
+    }
 
     obj = allocate_list_node(0x136, &scene_object_list_anchor.next);
     if (obj != 0) {
@@ -214,8 +204,7 @@ s32 initialize_race_track_interface(void) {
         child_data = NODE_BODY(obj);
         template_page = query_lowered_transform_position(obj->position);
         obj->position->z.w.i = template_page;
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
+        sprite->scale_x = sprite->scale_y = 0x1000;
         sprite->animation_resource = reference_tile_object.animation_resource;
         child_data->facing = 0x800;
         select_record_entry_and_value(sprite, town_directional_sprite_entries, 0);

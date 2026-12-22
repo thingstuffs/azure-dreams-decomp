@@ -39,16 +39,17 @@ typedef struct LitMeshDrawScratch {
     u8 pad00[0x20];
     u32 *ordering_table;
     u8 pad24[0xC];
-    s32 scale[3];
-    u8 pad3C[4];
-    s32 translation[3];
-    u8 pad4C[0x24];
+    VECTOR scale;
+    VECTOR translation;
+    MATRIX transform;
     PackedQuadVertex vertices[4];
     s32 depth_cue;
     s32 gte_flag;
     u8 pad98[0x28];
     s32 depth;
-    u8 padC4[0x50];
+    u8 padC4[0xC];
+    MATRIX view_transform;
+    u8 padF0[0x24];
     s32 clip;
 } LitMeshDrawScratch;
 #endif

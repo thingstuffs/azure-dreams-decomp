@@ -35,13 +35,11 @@ struct DungeonItemEntry;
 struct Entity;
 
 
-extern void *familiar_record_slots[];
 
 /* Advance actor removal, updating its visual effects and clearing its references. */
-s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, SpriteFrameState *visual, ActorRecord *actor) {
+s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFrameState *visual, ActorRecord *actor) {
     s32 effect_flags;
     s16 actor_slot16;
-    s16 fade_ticks;
     s32 actor_slot4;
     s32 object_id16;
     s32 object_id4;
@@ -50,8 +48,6 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
     void *event_source;
     u16 scale_x;
     u16 scale_y;
-    u16 state4_count;
-    u16 state16_count;
     s32 actor_type;
     u8 state_or_type;
     u8 effect_x;
@@ -68,21 +64,20 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
     void *state4_owner;
     s32 effect_actor_flags;
     void *state4_event;
-    register void *state4_result;
+    void *state4_result;
     s32 flags_mask;
 
     actor_flags = actor->flags14;
-    if (actor_flags & 0x20000000) {
-        actor->flags14 = actor_flags | 0x400000;
-        begin_actor_flagged_action(state, unused_context, visual, actor);
+    if (actor_flags & ACTOR_STAND_IN) {
+        actor->flags14 = actor_flags | ACTOR_LEAVE_AFTER_FADE;
+        begin_actor_flagged_action(body, position, visual, actor);
         return 0;
     }
 
-    state_or_type = state->action_phase;
+    state_or_type = body->action_phase;
     switch (state_or_type) {
     case 0:
     {
-        register s32 next_state;
 
         if (actor->town_monster_slot != 0xFD) {
             if (has_active_actor_or_pending_action(actor) != 0) {
@@ -92,8 +87,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
             ((PlayerRecord *)dungeon_actor_ring_anchor)->pending_item_action = 0;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
-        next_state = 3;
-        state->action_phase = next_state;
+        body->action_phase = 3;
         break;
     }
 
@@ -113,36 +107,35 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
                 (s32)state4_event
                     == dungeon_actor_ring_anchor->tail.scratch.common.unk_AC.value,
                     event_mode);
-            state->action_timer = 0;
-            state->action_phase = 0x10;
+            body->action_timer = 0;
+            body->action_phase = 0x10;
             break;
         }
         if (visual->clut == 0) {
-            visual->clut = 0xFF80U;
+            visual->clut = 0xFF80;
         }
         visual->tpage_abr = 0x20;
         visual->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        state->action_timer = 0x10;
-        actor->flags1C |= 0x10000000;
-        state->action_phase++;
+        body->action_timer = 0x10;
+        actor->flags1C |= ACTOR_NO_STATUS_TINT;
+        body->action_phase++;
         break;
 
     case 4:
         visual->color.c.r -=
-            (s32)visual->color.c.r / state->action_timer;
+            (s32)visual->color.c.r / body->action_timer;
         visual->color.c.g -=
-            (s32)visual->color.c.g / state->action_timer;
+            (s32)visual->color.c.g / body->action_timer;
         visual->color.c.b -=
-            (s32)visual->color.c.b / state->action_timer;
+            (s32)visual->color.c.b / body->action_timer;
         scale_x = visual->scale_x;
         visual->scale_x = scale_x +
-            ((s32)(0x400 - scale_x) / state->action_timer);
+            ((s32)(0x400 - scale_x) / body->action_timer);
         scale_y = visual->scale_y;
         visual->scale_y = scale_y +
-            ((s32)(0x400 - scale_y) / state->action_timer);
-        fade_ticks = state->action_timer - 1;
-        state->action_timer = fade_ticks;
-        if (((fade_ticks << 0x10) > 0) &&
+            ((s32)(0x400 - scale_y) / body->action_timer);
+        body->action_timer--;
+        if (((s16)body->action_timer > 0) &&
             !(visual->flags & SPRITE_OFFSCREEN)) {
             return 0;
         }
@@ -184,7 +177,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         } else {
             decrement_monster_entry_count(actor->species, 2);
         }
-        if ((get_entity_effect_value(actor, STATUS_NO_TILE_OCCUPANCY) << 0x10) == 0) {
+        if ((s16)get_entity_effect_value(actor, STATUS_NO_TILE_OCCUPANCY) == 0) {
             effect_actor_flags = actor->flags1C;
             effect_x = visual->tile_x;
             effect_y = visual->tile_y;
@@ -202,10 +195,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         }
         unlink_entity_node(actor);
         NODE_MARK_REMOVE(actor);
-        state4_count = g_dungeon_status.activity_counts.parts.pending_action_count;
-        state4_owner = g_dungeon_status.active_actor;
-        state4_count--;
-        g_dungeon_status.activity_counts.parts.pending_action_count = state4_count;
+        state4_owner = g_dungeon_status.active_actor; g_dungeon_status.activity_counts.parts.pending_action_count--;
         if (state4_owner == actor) {
             g_dungeon_status.active_actor = 0;
             return 0;
@@ -222,7 +212,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         mark_owned_linked_actor_actions(actor);
         actor_type = actor->town_monster_slot;
         actor->unk_44 = 0;
-        if ((get_entity_effect_value(actor, STATUS_FROG) << 0x10) != 0) {
+        if ((s16)get_entity_effect_value(actor, STATUS_FROG) != 0) {
             actor->species = actor->tail.scratch.common.unk_A8;
         }
         template_base = GAME_STATE->town_monsters;
@@ -244,7 +234,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         globals16 = globals_page16->player;
         *object_slot16 = NULL;
         clear_item_slot(globals16->pending_item_action);
-        if ((get_entity_effect_value(actor, STATUS_NO_TILE_OCCUPANCY) << 0x10) == 0) {
+        if ((s16)get_entity_effect_value(actor, STATUS_NO_TILE_OCCUPANCY) == 0) {
             effect_actor_flags = actor->flags1C;
             effect_x = visual->tile_x;
             effect_y = visual->tile_y;
@@ -264,9 +254,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         update_flags = &object_flag_block.flags;
         NODE_HEADER(actor)->flags |= NODE_REMOVE;
         *update_flags |= OBJECT_REMOVE_PENDING;
-        state16_count = g_dungeon_status.activity_counts.parts.pending_action_count;
-        state16_count--;
-        g_dungeon_status.activity_counts.parts.pending_action_count = state16_count;
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
     }
     return 0;
 }

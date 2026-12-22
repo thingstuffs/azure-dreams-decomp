@@ -7,11 +7,11 @@
 extern int D_800814A0;
 
 /* Recycles the object's data and sets bit 0x8000 in its flags and the global flags. */
-void destroy_animated_selection_menu_owner(AnimatedSelectionMenuOwnerBody *object)
+void destroy_animated_selection_menu_owner(AnimatedSelectionMenuOwnerBody *menu_owner)
 {
-    unsigned short *flags = &NODE_HEADER(object)->flags;
+    unsigned short *flags = &NODE_HEADER(menu_owner)->flags;
 
-    destroy_animated_selection_menu(object->result);
+    destroy_animated_selection_menu(menu_owner->result);
     *flags |= NODE_REMOVE;
     D_800814A0 |= OBJECT_REMOVE_PENDING;
 }

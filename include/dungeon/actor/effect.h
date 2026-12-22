@@ -10,7 +10,6 @@
 #include "shared/entity.h"
 #include "shared/sprite_source.h"
 
-struct Rec_D_800287A4;
 
 /* The spell caster joins the actor list for the active phase of the pulse. */
 typedef struct OwnerLinkedPulseBody {
@@ -27,7 +26,7 @@ typedef struct OwnerLinkedPulseBody {
     u8 pad_2C[0x2C];
     ObjectNodeHeader *previous_actor_header;
     ObjectNodeHeader *next_actor_header;
-    struct Rec_D_800287A4 *owner;
+    ActorRecord *owner;
     u8 pad_64[0xE];
     u8 owner_tile_x;
     u8 owner_tile_y;
@@ -44,13 +43,12 @@ typedef struct OwnerLinkedPulseBody {
     u8 pulse_tick;
 } OwnerLinkedPulseBody;
 
-struct Rec_D_800287A4;
-void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos, ActorRecord *source_state, struct Rec_D_800287A4 *owner);
+void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos, ActorRecord *source_state, ActorRecord *owner);
 
 
 
 
-void advance_damage_effect_and_particles(ActorRecord *effect, ObjectPosition *context, SpriteFrameState *record, ActorRecord *actor);
+void advance_damage_effect_and_particles(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 
@@ -85,9 +83,9 @@ typedef struct DroppedObjectMotionBody {
     u8 pad_A6[0x16];
 } DroppedObjectMotionBody;
 
-ObjectNodeHeader *create_dropped_item_object(void *owner, ObjectPosition *source_coords, SpriteFrameState *unused,
-                                 ActorRecord *source_data, DungeonItemEntry *init_data, s16 tile_id);
-void update_dropped_object_motion(DroppedObjectMotionBody *object, register ObjectPosition *motion, SpriteFrameState *tile);
+ObjectNodeHeader *create_dropped_item_object(void *owner, ObjectPosition *source_coords, SpriteFrameState *unused_sprite,
+                                 ActorRecord *actor, DungeonItemEntry *init_data, s16 tile_id);
+void update_dropped_object_motion(DroppedObjectMotionBody *body, register ObjectPosition *motion, SpriteFrameState *sprite);
 
 
 /* Callback entry points. */
@@ -102,8 +100,8 @@ typedef struct OffsetSpritePulseBody {
     s16 brightness;
 } OffsetSpritePulseBody;
 
-void advance_effect_fade_scale_and_pulse(OffsetSpritePulseBody *effect, ObjectPosition *unused,
-                                        SpriteFrameState *output);
+void advance_effect_fade_scale_and_pulse(OffsetSpritePulseBody *effect, ObjectPosition *unused_position,
+                                        SpriteFrameState *sprite);
 
 /* The two endpoints move by the full step and half the step respectively. */
 typedef struct AngularSegmentBody {
@@ -117,7 +115,7 @@ typedef struct AngularSegmentBody {
     u16 facing;
 } AngularSegmentBody;
 
-void advance_effect_positions_and_fade(AngularSegmentBody *effect, ObjectPosition *positions, SpriteFrameState *color);
+void advance_effect_positions_and_fade(AngularSegmentBody *effect, ObjectPosition *positions, SpriteFrameState *sprite);
 
 void unmark_selected_item(void *selection);
 /* Functions and data declared for other files. */
@@ -133,12 +131,12 @@ void mark_category_items(s32 group_bit);
 
 struct ObjectNodeHeader;
 struct State;
-void *create_source_linked_fading_effect(struct ObjectNodeHeader *source, s16 copy_position);
+void *create_source_linked_fading_effect(struct ObjectNodeHeader *source_node, s16 copy_position);
 void *get_item_sprite_source(DungeonItemEntry *item_data);
 void snapshot_item_flag_bitmap(u16 unused_saved_setting);
-s32 roll_paralysis_effect(struct ActorRecord *state, s16 value, s16 flag);
-s32 roll_poison_effect(struct ActorRecord *state_ptr, s16 limit_input, s16 byte_input);
-s32 roll_blind_effect(struct ActorRecord *state_ptr, s16 limit_input, s16 byte_input);
+s32 roll_paralysis_effect(struct ActorRecord *actor, s16 chance_limit, s16 flag);
+s32 roll_poison_effect(struct ActorRecord *actor, s16 limit_input, s16 byte_input);
+s32 roll_blind_effect(struct ActorRecord *actor, s16 limit_input, s16 byte_input);
 s32 try_apply_blind_effect(struct ActorRecord *entity, s16 chance, s16 effect_value);
 
 void compact_item_entry_table(s32 entry_index);
@@ -149,11 +147,11 @@ s32 render_floor_items(s32 unused_value, ObjectPosition *unused_position, Sprite
 void remove_floor_items_at_tile(s16 target_x, s16 target_y);
 
 struct SourceLinkedFadeEffectBody;
-void fade_effect_primitive(struct SourceLinkedFadeEffectBody *effect, ObjectPosition *unused, SpriteFrameState *primitive);
+void fade_effect_primitive(struct SourceLinkedFadeEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 #include "dungeon/actor/state/create_status_linked_render_effect_api.h"
 struct StatusLinkedRenderBody;
-s32 render_actor_sprite_chain(struct StatusLinkedRenderBody *initial_state, ObjectPosition *context, SpriteFrameState *entry);
-void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosition *position, SpriteFrameState *appearance);
+s32 render_actor_sprite_chain(struct StatusLinkedRenderBody *initial_state, ObjectPosition *position, SpriteFrameState *sprite);
+void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern u8 blind_failed_message[];
 extern u8 blinded_message[];
@@ -192,7 +190,7 @@ typedef struct ThrownItemBody {
     s16 target_height;
 } ThrownItemBody;
 
-void update_floor_object_motion(ThrownItemBody *obj, ObjectPosition *pos, SpriteFrameState *target);
+void update_floor_object_motion(ThrownItemBody *obj, ObjectPosition *pos, SpriteFrameState *sprite);
 
 s16 find_nearest_floor_item_in_room(SpriteFrameState *sprite, s32 filter, s16 *out_x, s16 *out_y);
 

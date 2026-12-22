@@ -6,7 +6,7 @@
 #include "slus.h"
 
 /* Uploads image tiles and palettes, updates the object's texture references, and returns the object. */
-void *upload_image_tiles(void *object, u16 texture_page, s32 clut_id, s32 alternate_page, u16 *image)
+SpriteBundle *upload_image_tiles(SpriteBundle *object, u16 texture_page, s32 clut_id, s32 alternate_page, void *image)
 {
     u16 *palette;
 

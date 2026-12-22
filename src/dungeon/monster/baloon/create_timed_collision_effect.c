@@ -12,14 +12,12 @@
 
 
 /* Creates an effect relative to the origin and initializes its motion and appearance. */
-void create_timed_collision_effect(ActorRecord *unused_0, ObjectPosition *origin_ptr_in, SpriteFrameState *unused_2, s16 offset_x, s16 offset_y, s16 offset_z) {
+void create_timed_collision_effect(ActorRecord *unused_actor, ObjectPosition *origin_ptr_in, SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z) {
     void *origin_ptr;
-    u16 render_flags;
     ObjectPosition *origin;
     u16 x;
     s16 y;
     s16 z;
-    s32 size;
     SpriteFrameState *render;
     SpriteFrameState *sprite;
     OriginMotionEffectBody *motion;
@@ -29,8 +27,6 @@ void create_timed_collision_effect(ActorRecord *unused_0, ObjectPosition *origin
 
     origin = origin_ptr;
     x = offset_x;
-    y = offset_y;
-    z = offset_z;
     effect = allocate_flagged_object_node(0x212);
     if (effect != 0) {
         motion = NODE_BODY(effect);
@@ -40,15 +36,13 @@ void create_timed_collision_effect(ActorRecord *unused_0, ObjectPosition *origin
         register_node(effect, project_sprite_chain);
         render = effect->sprite;
         render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        size = 0x60;
-        render->tpage_abr = size;
+        render->tpage_abr = 0x60;
         render->depth_bias = 0;
-        render_flags = render->flags;
-        render->flags = (u16)(render_flags | SPRITE_FLIP_Y);
+        render->flags |= SPRITE_FLIP_Y;
         position = effect->position;
         position->x.w.i = x;
-        position->y.w.i = (u16)y;
-        position->z.w.i = (u16)z;
+        position->y.w.i = offset_y;
+        position->z.w.i = offset_z;
         motion->velocity_z = 0x40000;
         motion->acceleration_z = 0x8000;
         motion->velocity_x = (s32)((s32)position->x.v >> 1);
@@ -59,17 +53,15 @@ void create_timed_collision_effect(ActorRecord *unused_0, ObjectPosition *origin
         }
         motion->acceleration_x = (s32)(0 - ((s32)motion->velocity_x >> 4));
         motion->acceleration_y = (s32)(0 - ((s32)motion->velocity_y >> 4));
-        position->x.w.i = (u16)(((u16)(position->x.w.i)) + origin->x.w.i);
-        position->y.w.i = (u16)(((u16)(position->y.w.i)) + origin->y.w.i);
-        position->z.w.i = (u16)(((u16)(position->z.w.i)) + origin->z.w.i);
+        position->x.w.i = ((u16)(position->x.w.i)) + origin->x.w.i;
+        position->y.w.i = ((u16)(position->y.w.i)) + origin->y.w.i;
+        position->z.w.i = ((u16)(position->z.w.i)) + origin->z.w.i;
         sprite = effect->sprite;
         sprite->scale_x = 0xC00;
         sprite->scale_y = 0xC00;
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
         sprite->clut = 0x7DCF;
-        sprite->flags = (u16)(sprite->flags | SPRITE_OWN_CLUT);
+        sprite->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(sprite, effect_sprite_sources, 0);
     }
 }

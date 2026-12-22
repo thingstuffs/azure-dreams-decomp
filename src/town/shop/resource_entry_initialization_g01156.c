@@ -45,54 +45,54 @@ s32 count_nonzero_entries(DungeonItemEntry **entries) {
 }
 
 /* Acquires a resource and initializes its associated state on success. */
-DungeonItemEntry **allocate_item_pointer_list(ItemMenuInputObject *state) {
+DungeonItemEntry **allocate_item_pointer_list(ItemMenuInputObject *menu) {
     DungeonItemEntry **resourceHandle;
     s32 resourceConfig;
 
     resourceHandle = allocate_node_body(0x100);
-    state->lists[1] = resourceHandle;
+    menu->lists[1] = resourceHandle;
     if (resourceHandle != 0) {
         resourceConfig = get_mode_selected_value();
-        state->count = resourceConfig;
-        collect_enabled_entry_pointers(state->lists[1], resourceConfig);
-        state->groups[1].value = count_nonzero_entries(state->lists[1]);
-        get_zero_based_group_index(&state->groups[1]);
+        menu->count = resourceConfig;
+        collect_enabled_entry_pointers(menu->lists[1], resourceConfig);
+        menu->groups[1].value = count_nonzero_entries(menu->lists[1]);
+        get_zero_based_group_index(&menu->groups[1]);
     }
-    return state->lists[1];
+    return menu->lists[1];
 }
 
 /* Copy leading item values to the fixed output buffer and zero the remaining slots. */
-void write_back_item_table(ItemMenuInputObject *table) {
+void write_back_item_table(ItemMenuInputObject *menu) {
     DungeonItemEntry values[64];
     DungeonItemEntry *item;
     s32 i;
 
-    if (table->lists[1] != 0) {
-        for (i = 0; i < table->count; i++) {
-            item = table->lists[1][i];
+    if (menu->lists[1] != 0) {
+        for (i = 0; i < menu->count; i++) {
+            item = menu->lists[1][i];
             if (item == 0) {
                 break;
             }
             values[i] = *item;
         }
-        for (i = 0; i < table->count; i++) {
-            if (table->lists[1][i] == 0) {
+        for (i = 0; i < menu->count; i++) {
+            if (menu->lists[1][i] == 0) {
                 break;
             }
             GAME_STATE->storage_items[i] = values[i];
         }
-        for (; i < table->count; i++) {
+        for (; i < menu->count; i++) {
             *(s32 *)&GAME_STATE->storage_items[i] = 0;
         }
-        flag_object_for_removal(table->lists[1]);
+        flag_object_for_removal(menu->lists[1]);
     }
 }
 
 /* Initialize the record table pointer, stored value, and group index. */
-void init_item_list_group(ItemMenuInputObject *record) {
-    record->lists[0] = GAME_STATE->item_list;
-    record->groups[0].value = func_800B0718();
-    get_zero_based_group_index(&record->groups[0]);
+void init_item_list_group(ItemMenuInputObject *menu) {
+    menu->lists[0] = GAME_STATE->item_list;
+    menu->groups[0].value = func_800B0718();
+    get_zero_based_group_index(&menu->groups[0]);
 }
 
 /* Initializes the task and resources for open_twin_souko. */
@@ -131,13 +131,13 @@ void * open_twin_souko(s32 option) {
 }
 
 /* Apply three record values, set status flags, and process the record. */
-void close_item_move_menu(ItemMenuInputObject *record)
+void close_item_move_menu(ItemMenuInputObject *menu)
 {
-    func_800B3A80((s32)record->menus[ITEM_MOVE_MENU_ITEMS]);
-    release_storage_owner_menu(record->menus[ITEM_MOVE_MENU_SOURCE]);
-    release_storage_item_menu(record->menus[ITEM_MOVE_MENU_DESTINATION]);
-    NODE_MARK_REMOVE(record);
+    func_800B3A80((s32)menu->menus[ITEM_MOVE_MENU_ITEMS]);
+    release_storage_owner_menu(menu->menus[ITEM_MOVE_MENU_SOURCE]);
+    release_storage_item_menu(menu->menus[ITEM_MOVE_MENU_DESTINATION]);
+    NODE_MARK_REMOVE(menu);
     came_bright_set(3);
     obj_disp23_cancel_sw_set(0);
-    write_back_item_table(record);
+    write_back_item_table(menu);
 }

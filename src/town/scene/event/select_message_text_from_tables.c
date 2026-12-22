@@ -3,22 +3,22 @@
 #include "slus/event_string_fallback_data.h"
 #include "common.h"
 #include "town/scene/milestone_rewards.h"
+#include "town/scene.h"
 
-
-extern char D_80020E44[];
-
-extern char *select_address_based_input(long long); /* Unprototyped: retail call passes more arguments than the callee reads */
 
 
 
 /* Select event data, using fallback data when an event handler returns null. */
-char *select_message_text_from_tables(long long forwarded_arg, s32 event_id)
+char *select_message_text_from_tables(struct TownObjectSet *set, s32 index, s32 event_id)
 {
     char *result_addr;
 
     switch (event_id - 12) {
     case 7:
-        result_addr = select_address_based_input(forwarded_arg);
+        /* BYTES: The loop that runs once matches the original; a plain call does not. */
+        do {
+            result_addr = select_address_based_input(set, index);
+        } while (0);
         scene_event_results[0] = result_addr;
         if (result_addr == 0) {
             return bar_address_input_fallback_message;
@@ -30,7 +30,7 @@ char *select_message_text_from_tables(long long forwarded_arg, s32 event_id)
         if (result_addr != 0) {
             return result_addr;
         }
-        return D_80020E44;
+        return bar_pair_fallback_message;
     case 40:
     case 41:
     case 42:

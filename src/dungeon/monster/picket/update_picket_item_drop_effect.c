@@ -5,25 +5,22 @@
 
 /* Updates a timed movement animation and marks its completion. */
 void update_picket_item_drop_effect(PicketItemDropBody *drop, ObjectPosition *motion, SpriteFrameState *visual) {
-    s32 state;
     s32 z_step;
     s32 speed_or_z;
     s32 current_z;
     s32 next_height;
     u16 timer;
-    u16 next_scale;
     s32 target_x;
     s32 current_x;
 
-    state = drop->phase;
-    switch (state) {
+    switch (drop->phase) {
     case 0:
         if (visual->flags & SPRITE_OFFSCREEN) {
             drop->phase = 2;
             return;
         }
         drop->timer = 12;
-        drop->phase = drop->phase + 1;
+        drop->phase++;
 
     /* fallthrough */
     case 1:
@@ -40,19 +37,16 @@ void update_picket_item_drop_effect(PicketItemDropBody *drop, ObjectPosition *mo
         motion->z.v = next_height;
         z_step -= current_z;
         z_step >>= 1;
-        motion->y.w.i = (u16)motion->y.w.i + z_step;
+        motion->y.w.i += z_step;
         if (visual->scale_x < 0x1000U) {
-            next_scale = visual->scale_y + 0x50;
-            visual->scale_y = next_scale;
-            visual->scale_x = next_scale;
+            visual->scale_x = visual->scale_y = (visual->scale_y + 0x50);
         }
-        timer = drop->timer - 1;
-        drop->timer = timer;
-        if ((timer << 16) != 0) {
+        drop->timer--;
+        if ((s16)drop->timer != 0) {
             return;
         }
         motion->velocity_z.v = 0;
-        drop->phase = drop->phase + 1;
+        drop->phase++;
         return;
 
     case 2:

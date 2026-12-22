@@ -25,17 +25,14 @@ extern s32 town_resource_descriptors[218];
 
 void process_pending_resource_load(void);
 void write_resource_command(s32 value, s32 command);
-void write_town_map_resource_command(s32 entry_index);
 s32 town_map_set(u8 *entries, s32 entry_count);
-s32 town_map_del(void);
-s32 clear_town_map_status(void);
-void initialize_town_map_object_state(s32 mode, TownMapBody *parent, ObjectNodeHeader *init_context, WindowModel *target_object);
-void run_map_object_callback(TownMapBody *object, ObjectPosition *position, SpriteFrameState *sprite);
-void advance_town_map_countdown_callback(TownMapBody *state, ObjectPosition *position, SpriteFrameState *sprite);
+#include "town/map/town_map_calls.h"
+void initialize_town_map_object_state(s32 mode, TownMapBody *parent, ObjectNodeHeader *init_context, WindowModel *model);
+void advance_town_map_countdown_callback(TownMapBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void lower_town_map_object_value_to_input(TownMapBody *state);
-void lower_town_map_value_to_input(TownMapBody *state);
+void lower_town_map_value_to_input(TownMapBody *body);
 void raise_town_map_value_to_input(TownMapBody *actor);
-void lower_town_map_value_and_resume_input(TownMapBody *object);
-void handle_town_map_input(TownMapBody *object, ObjectPosition *view_params, SpriteFrameState *update_context);
-void restore_town_map_input_state(TownMapBody *state);
+void lower_town_map_value_and_resume_input(TownMapBody *body);
+void handle_town_map_input(TownMapBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+void restore_town_map_input_state(TownMapBody *body);
 #endif

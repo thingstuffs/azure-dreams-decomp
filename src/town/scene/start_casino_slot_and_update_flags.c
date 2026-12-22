@@ -13,7 +13,6 @@
 
 void start_casino_slot_and_update_flags(void)
 {
-    s32 zero = 0;
     s32 (*callback)(s32);
     TownResourceContext *owner;
     TownServiceTable *table;
@@ -22,7 +21,7 @@ void start_casino_slot_and_update_flags(void)
     table = owner->services;
     callback = table->callback_2C8;
     casino_slot_active_sets = &casino_slot_scene_record;
-    callback(zero);
+    callback(0);
 
     if (get_script_flag_mask(F_sbs32_pad24) != 0) {
         if (town_pair_table_has_first(0xB) != 0) {

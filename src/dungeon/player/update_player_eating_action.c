@@ -15,69 +15,63 @@
 #include "dungeon/actor/effect.h"
 #include "dungeon/item.h"
 #include "dungeon/data.h"
-#include "shared/actor_status_flags.h"
+#include "dungeon/player/action_handlers_data.h"
 
 /* Turn the actor, spawn the action object and message, and handle completion. */
-void update_player_eating_action(ActorRecord *controller, ObjectPosition *target_position, SpriteFrameState *actor, ActorRecord *transform) {
+void update_player_eating_action(PlayerRecord *player, ObjectPosition *target_position, SpriteFrameState *sprite, ActorRecord *actor) {
     void *text_start;
     void *text_cursor;
-    s32 state;
     ObjectNodeHeader *spawned;
     ObjectPosition *position;
     HeldItemAttachment *spawned_state;
-    SpriteFrameState *animation_actor;
     u8 *animation_entry;
     u8 *animation_table;
-    PlayerRecord *player = (PlayerRecord *)controller;
 
-    state = controller->action_phase;
-    switch (state) {
-    case 0:
-        if (VIEW_DIRECTION(transform->facing) == 2) {
-            animation_actor = actor;
+    switch (player->actor.action_phase) {
+    case PLAYER_EAT_BEGIN:
+        if (VIEW_DIRECTION(actor->facing) == 2) {
             animation_table = player_eating_direction_frames;
-            animation_actor->frameTable = animation_table;
-            animation_entry = VIEW_DIRECTION(transform->facing) + animation_table;
+            sprite->frameTable = animation_table;
+            animation_entry = VIEW_DIRECTION(actor->facing) + animation_table;
             set_sprite_animation_frame(
-                animation_actor,
+                sprite,
                 *animation_entry,
                 0,
                 1);
-            controller->action_phase++;
+            player->actor.action_phase++;
             break;
         }
-        transform->facing =
-            transform->facing + 0x200;
+        actor->facing += 0x200;
         break;
-    case 1:
-        if (find_flagged_record_by_id(actor->source, 0) == 0) {
+    case PLAYER_EAT_MESSAGE:
+        if (find_flagged_record_by_id(sprite->source, 0) == 0) {
             return;
         }
         if (player->pending_item_action == &held_item_record) {
             player->unk_124 = 0;
-            controller->flags1C &= ACTOR_CARRYING_CLEAR_MASK;
+            player->actor.flags1C &= 0xFFEFFFFF;
         }
         spawned = create_item_render_object(
-            NODE_HEADER(controller), player->pending_item_action, 0, 0, 0);
+            NODE_HEADER(player), player->pending_item_action, 0, 0, 0);
         if (spawned != NULL) {
             spawned->update_callback = update_held_item_attachment;
             position = spawned->position;
             position->x.w.i =
-                (actor->tile_x << 6) + 0x20;
+                (sprite->tile_x << 6) + 0x20;
             position->y.w.i =
-                (actor->tile_y << 6) + 0x20;
+                (sprite->tile_y << 6) + 0x20;
             position->z.w.i =
-                transform->ground_height - 0x30;
+                actor->ground_height - 0x30;
             spawned_state = NODE_BODY(spawned);
             spawned_state->lifetime = 0x1E;
             spawned_state->visibility = 2;
-            spawned_state->source_sprite = actor;
+            spawned_state->source_sprite = sprite;
             spawned_state->target_position = target_position;
             spawned_state->item = &player->shown_item;
             text_cursor = get_unused_text_buffer();
             text_start = text_cursor;
             text_cursor = write_text_byte_and_advance(8, text_cursor);
-            text_cursor = append_entity_display_text(transform, text_cursor);
+            text_cursor = append_entity_display_text(actor, text_cursor);
             text_cursor = expand_text_control_codes(dungeon_player_eating_ate_infix_message, text_cursor);
             text_cursor = append_item_name_with_value(
                 player->pending_item_action, text_cursor);
@@ -89,17 +83,17 @@ void update_player_eating_action(ActorRecord *controller, ObjectPosition *target
             play_sound_if_enabled(0x509);
         }
 
-        controller->action_phase++;
+        player->actor.action_phase++;
         break;
-    case 2:
-        if ((actor->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
+    case PLAYER_EAT_FINISH:
+        if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
         if (player->pending_item_action != 0) {
-            begin_deferred_player_item_effect(controller, target_position, actor, transform);
+            begin_deferred_player_item_effect(&player->actor, target_position, sprite, actor);
             return;
         }
-        controller->unk_8C.handler = handle_player_input;
+        player->actor.action_callback.player_handler = handle_player_input;
         break;
     }
 }

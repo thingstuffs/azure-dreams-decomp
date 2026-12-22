@@ -27,20 +27,20 @@ void update_converging_fading_particle(ConvergingFadeBody *effect, ObjectPositio
         target_dy = abs(effect->target_y - position->y.w.i);
         if (target_dy < 0x10) {
             NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }
     scaled_red = effect->base_color.c.r * effect->fade_level;
-    effect->color.c.r = (s8) (scaled_red / 256);
+    effect->color.c.r = scaled_red / 256;
     scaled_green = effect->base_color.c.g * effect->fade_level;
-    effect->color.c.g = (s8) (scaled_green / 256);
+    effect->color.c.g = scaled_green / 256;
     scaled_blue = effect->base_color.c.b * effect->fade_level;
-    effect->color.c.b = (s8) (scaled_blue / 256);
+    effect->color.c.b = scaled_blue / 256;
     fade_level = (u16) effect->fade_level - 8;
     effect->fade_level = fade_level;
     effect->draw_color = (s32) effect->color.word;
-    if ((fade_level << 0x10) <= 0) {
+    if ((s16)fade_level <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

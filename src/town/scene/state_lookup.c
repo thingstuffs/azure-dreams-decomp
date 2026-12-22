@@ -40,11 +40,11 @@ s32 consume_required_flag_once(s32 requiredFlag, s32 completionFlag) {
 }
 
 /* Selects dialogue data from progress thresholds and lookup overrides, setting the associated flags. */
-s32 *select_response_by_town_state_count(s32 first_value, s32 second_value, s32 unused_context) {
+s32 *select_response_by_town_state_count(struct TownObjectSet *set, s32 check_value, s32 unused_selector) {
     s32 *result;
     s32 value;
 
-    if (apply_scene_override_flag(first_value, second_value) != 0) {
+    if (apply_scene_override_flag(set, check_value) != 0) {
         result = &fur_shop_override_flag_response;
     } else {
         value = get_town_state_count();

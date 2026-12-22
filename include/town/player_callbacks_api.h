@@ -5,6 +5,6 @@ struct TownPlayerRecord;
 
 /* Functions and data declared for other files. */
 #include "shared/entity.h"
-void advance_player_toward_target(struct TownPlayerRecord *state_arg, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void advance_player_toward_target(struct TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 #endif

@@ -1,8 +1,6 @@
 #include "common.h"
 #include "engine/audio/slots.h"
-#include "engine/audio/bank_slot.h"
-
-extern SoundBankSlot audio_bank_slots[];
+#include "engine/audio/bank_table.h"
 
 /* Copies an entry's 32-byte block to dst and returns 0, or returns -1 for an invalid slot. */
 s16 copy_sound_slot_info(s16 idx, u8 *dst) {

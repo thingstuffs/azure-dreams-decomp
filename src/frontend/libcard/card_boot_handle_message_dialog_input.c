@@ -17,8 +17,6 @@ void card_boot_handle_message_dialog_input(CardMessageDialogBody *menu)
     s32 held_buttons;
     s32 pressed_buttons;
     s32 repeat_delay;
-    s32 right_pressed;
-    s32 next_delay;
     GameWork *input;
 
     input = &g_game_work;
@@ -70,8 +68,7 @@ void card_boot_handle_message_dialog_input(CardMessageDialogBody *menu)
                 direction = 1;
             }
         } else {
-            next_delay = repeat_delay + 1;
-            menu->repeat_delay = next_delay;
+            menu->repeat_delay = repeat_delay + 1;
         }
     }
 

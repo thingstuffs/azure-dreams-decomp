@@ -591,7 +591,7 @@ def refresh_live_fields(ledger, rows, fields):
         if field in seen or old['status'] == 'retired':
             raise ValueError('expected one live union history for: ' + field)
         row = current[field].copy()
-        for key in ('status', 'evidence', 'retired_to_cast', 'hold_reason', 'loads', 'neutral_loads'):
+        for key in ('status', 'evidence', 'retired_to_cast', 'hold_reason', 'selector', 'loads', 'neutral_loads'):
             if key in old:
                 row[key] = old[key]
         row.setdefault('loads', empty_loads(row['members']))

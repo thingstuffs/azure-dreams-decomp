@@ -22,9 +22,7 @@ void handle_wrapping_menu_cursor_input(WindowOverlayBody *window, ObjectPosition
     flags = ((u32)runtime->pressed_buttons);
     if (flags & PAD_DOWN) {
         SD_Call(AUDIO_CURSOR_MOVE);
-        cursor = window->cursor_state[WINDOW_CHOICE_CURSOR] + 1;
-        message = window->message;
-        window->cursor_state[WINDOW_CHOICE_CURSOR] = cursor;
+        message = window->message; window->cursor_state[WINDOW_CHOICE_CURSOR]++;
         cursor = window->cursor_state[WINDOW_CHOICE_CURSOR];
         selection = cursor % (u32)message->choice_count;
         window->cursor_state[WINDOW_CHOICE_CURSOR] = selection;

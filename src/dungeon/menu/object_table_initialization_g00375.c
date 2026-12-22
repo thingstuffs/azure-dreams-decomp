@@ -35,7 +35,7 @@ s32 initialize_nine_record_tables(MenuTableSetup *setup, MenuDisplayNode *nodes)
 /* Allocate and initialize an object, marking allocation failure in the status flags. */
 void *create_dungeon_menu_object(void) {
     MenuDisplayNode *nodes;
-    register DungeonMenuSetupBody *header;
+    DungeonMenuSetupBody *header;
     s32 *source_table;
     MenuTableSetup *data;
     ObjectNodeHeader *object;

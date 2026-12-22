@@ -10,29 +10,18 @@
 #include "dungeon/data.h"
 #include "engine/scene.h"
 
-/* The sprite copy advances four words at a time. Both end pointers reach register_node. */
-typedef struct {
-    s32 a;
-    s32 b;
-    s32 c;
-    s32 d;
-} SpriteCopyChunk;
-
 #include "engine/node/allocation.h"
 extern s32 register_node();
 
 /* Creates an attached sprite object with copied appearance and an optional position offset. */
 void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition *base_position, SpriteFrameState *sprite_template, s16 offset_id) {
-    u32 sprite_flags;
     u16 sprite_height;
-    s16 saved_offset_id;
     SpriteFrameState *owner_model;
     ObjectPosition *position;
     SpriteFrameState *sprite;
     AttachedSpriteWithOffsetBody *object_data;
     ObjectNodeHeader *object;
 
-    saved_offset_id = offset_id;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != NULL) {
         object_data = NODE_BODY(object);
@@ -46,25 +35,22 @@ void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition 
         register_node(object, project_sprite_chain);
         sprite->frameTable = beldo_frame_set_3;
         select_sprite_entry(sprite, *(beldo_frame_set_3 + VIEW_DIRECTION(owner_data->facing)), 0);
-        sprite_flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-        sprite->flags = sprite_flags;
+        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         sprite->tpage_abr = 0x20;
-        sprite->flags |= 0x80;
+        sprite->flags |= SPRITE_HIDDEN;
         position = object->position;
         position->x.w.i = base_position->x.w.i;
         position->y.w.i = base_position->y.w.i;
         position->z.w.i = base_position->z.w.i;
         owner_model = NODE_HEADER(owner_data)->sprite;
-        if (resolve_record_orientation_or_fallback(owner_model->source, owner_model, (SVECTOR *)&object_data->previous_offset_x, saved_offset_id) != 0) {
+        if (resolve_record_orientation_or_fallback(owner_model->source, owner_model, (SVECTOR *)&object_data->previous_offset_x, offset_id) != 0) {
             position->x.w.i = position->x.w.i + object_data->previous_offset_x;
             position->y.w.i = position->y.w.i + object_data->previous_offset_y;
             position->z.w.i = position->z.w.i + object_data->previous_offset_z;
         }
-        sprite->scale_x = (u16) sprite_template->scale_x;
+        sprite->scale_x = sprite_template->scale_x;
         sprite_height = (u16) sprite_template->scale_y;
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
         sprite->scale_y = sprite_height;
     }
 }

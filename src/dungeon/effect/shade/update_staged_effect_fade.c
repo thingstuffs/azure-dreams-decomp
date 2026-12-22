@@ -10,10 +10,9 @@
 #include "dungeon/effect/shade_callbacks_api.h"
 
 /* Update the effect position, staged motion, and color fades, then mark completion. */
-void update_staged_effect_fade(EffectObjectGroupsBody *effect, ObjectPosition *position, SpriteFrameState *tint)
+void update_staged_effect_fade(EffectObjectGroupsBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
     GpuRectBuffer draw_params;
-    s16 state;
     s16 angle;
     s32 base_angle;
     s32 held_angle;
@@ -35,22 +34,20 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, ObjectPosition *p
     position->velocity_y.w.i = effect->center_y +
         ((effect->radius * rsin(angle)) >> 10);
 
-    state = effect->stage;
-    switch (state) {
+    switch (effect->stage) {
     case 0:
         {
             s32 color;
             s32 target_color;
             s32 fade_frames;
             s32 phase_duration;
-            u16 phase;
             u16 frames_left;
 
             if (effect->max_radius > effect->radius) {
                 effect->radius++;
-                color = tint->color.c.g;
+                color = sprite->color.c.g;
             } else {
-                color = tint->color.c.g;
+                color = sprite->color.c.g;
             }
             target_color = effect->group_index;
             fade_frames = effect->stage_ticks;
@@ -59,16 +56,13 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, ObjectPosition *p
             } else {
                 target_color = 0x20;
             }
-            tint->color.c.g = ((s32)(color + ((s32)((target_color - color) / fade_frames))));
-            frames_left = effect->stage_ticks - 1;
-            effect->stage_ticks = frames_left;
-            if ((frames_left << 16) > 0) {
+            sprite->color.c.g = ((s32)(color + ((s32)((target_color - color) / fade_frames))));
+            frames_left = --effect->stage_ticks;
+            if ((s16)frames_left > 0) {
                 return;
             }
             phase_duration = 0x18;
-            phase = effect->stage;
-            effect->stage_ticks = phase_duration;
-            effect->stage = phase + 1;
+            effect->stage_ticks = phase_duration; effect->stage++;
             return;
         }
 
@@ -78,9 +72,8 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, ObjectPosition *p
 
             position->velocity_z.w.i += (s16)effect->rise_step >> 1;
             effect->rise_step++;
-            frames_left = effect->stage_ticks - 1;
-            effect->stage_ticks = frames_left;
-            if ((frames_left << 16) > 0) {
+            frames_left = --effect->stage_ticks;
+            if ((s16)frames_left > 0) {
                 return;
             }
             effect->stage_ticks = 0x10;
@@ -97,7 +90,7 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, ObjectPosition *p
 
             if ((effect->group_index == 0) &&
                 (effect->object_index == 0)) {
-                glow = staged_glow_data;
+                glow = D_80026478;
                 glow_color = glow[0xC];
                 color_step = (0x14 - glow_color) / effect->stage_ticks;
                 draw_params.words[0] = 0x01000340;
@@ -107,8 +100,7 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, ObjectPosition *p
                 glow[0xD] = glow_color;
                 draw_textured_ellipse(glow, &draw_params.rect, 1, 0);
             }
-            frames_left = effect->stage_ticks - 1;
-            effect->stage_ticks = frames_left;
+            frames_left = --effect->stage_ticks;
             if ((frames_left << 16) > 0) {
                 return;
             }
@@ -131,8 +123,7 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, ObjectPosition *p
             position->z.w.i +=
                 (position->velocity_z.w.i - position->z.w.i) /
                 effect->stage_ticks;
-            angle_step = effect->spin_speed;
-            effect->spin_speed = angle_step + 1;
+            angle_step = effect->spin_speed++;
             effect->spin_angle += angle_step;
             effect->radius +=
                 ((effect->max_radius >> 1) -
@@ -140,7 +131,7 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, ObjectPosition *p
 
             if ((effect->group_index == 0) &&
                 (effect->object_index == 0)) {
-                glow = staged_glow_data;
+                glow = D_80026478;
                 glow_color = glow[0xC];
                 color_step = (0x10 - glow_color) /
                     effect->stage_ticks;
@@ -152,25 +143,23 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, ObjectPosition *p
                 draw_textured_ellipse(glow, &draw_params.rect, 1, 0);
             }
             if (effect->group_index != 0) {
-                fast_color = tint->color.c.g;
+                fast_color = sprite->color.c.g;
                 fade_step = fast_color /
                     (effect->stage_ticks - 6);
                 fast_color -= fade_step;
-                tint->color.c.g = fast_color;
-                frames_left = effect->stage_ticks - 1;
-                effect->stage_ticks = frames_left;
-                if ((s16)frames_left >= 7) {
+                sprite->color.c.g = fast_color;
+                effect->stage_ticks--;
+                if ((s16)effect->stage_ticks >= 7) {
                     return;
                 }
             } else {
-                slow_color = tint->color.c.g;
+                slow_color = sprite->color.c.g;
                 fade_step = slow_color /
                     effect->stage_ticks;
                 slow_color -= fade_step;
-                tint->color.c.g = slow_color;
-                frames_left = effect->stage_ticks - 1;
-                effect->stage_ticks = frames_left;
-                if ((frames_left << 16) > 0) {
+                sprite->color.c.g = slow_color;
+                effect->stage_ticks--;
+                if ((s16)effect->stage_ticks > 0) {
                     return;
                 }
             }
@@ -179,5 +168,4 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, ObjectPosition *p
         }
 
     }
-    return;
 }

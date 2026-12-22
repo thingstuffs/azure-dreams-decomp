@@ -7,11 +7,11 @@
 
 
 /* Reset the entity state, clear the target flag, and decrement its counter. */
-void complete_actor_facing_action(ActorRecord *entity, ObjectPosition *unused_1, SpriteFrameState *unused_sprite, ActorRecord *target) {
-    target->movement_queue_state = target->movement_queue_state & 0x7F;
-    entity->unk_8C.handler = 0;
-    entity->action_id = 0x17;
+void complete_actor_facing_action(ActorRecord *entity, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
+    actor->movement_queue_state &= 0x7F;
+    entity->action_callback.handler = 0;
+    entity->action_id = BELDO_LARGE_STATE_TARGETED_RIBBONS;
     entity->action_phase = 0;
-    advance_status_timers(target);
-    target->pending_turn_updates = target->pending_turn_updates - 1;
+    advance_status_timers(actor);
+    actor->pending_turn_updates--;
 }

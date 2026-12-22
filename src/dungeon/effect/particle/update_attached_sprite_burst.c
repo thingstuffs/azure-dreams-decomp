@@ -30,7 +30,7 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
     case 1:
         remaining = (effect->ticks >> 1) + 5;
         if (sprite->scale_y >= 0x140) {
-            sprite->scale_x = sprite->scale_y = sprite->scale_y - 0x140;
+            sprite->scale_x = sprite->scale_y -= 0x140;
         }
         if (resolve_record_orientation_or_fallback(reference_tile_object.source,
                                                    &reference_tile_object, &offset, 0)) {
@@ -55,7 +55,7 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
         break;
     case 2:
         if (sprite->scale_y >= 0xa00) {
-            sprite->scale_x = sprite->scale_y = sprite->scale_y - 0x200;
+            sprite->scale_x = sprite->scale_y -= 0x200;
         } else {
             sprite->scale_x = sprite->scale_y = 0x800;
         }

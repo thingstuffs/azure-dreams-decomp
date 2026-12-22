@@ -15,107 +15,89 @@
 extern void D_8052F8C4();
 
 /* Per-frame step for the town scene object: dispatch its mode and update the sprite it draws. */
-void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state_in, SpriteFrameState *incoming) {
-    register SpriteFrameState *sprite;
-    register RisingEffectObject *obj_held = obj;
-    register ObjectPosition *state_held = state_in;
+void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state_held, SpriteFrameState *incoming) {
+    SpriteFrameState *sprite;
     ObjectNodeHeader *child;
     RisingScoreChild *payload;
-    s16 state;
-    s16 mode;
     s16 timer;
-    s32 timer0;
-    s32 timer_end;
     s32 step;
-    s32 sum;
+    s32 new_x;
     s32 sum3;
     s32 count;
-    s32 count4;
     s32 x;
     s32 rnd;
     s32 x4;
-    s32 color4;
+    s32 color;
     s32 work_value;
     s16 scale;
     u16 kind;
-    register RisingScorePanel *root;
+    RisingScorePanel *root;
     TownScoreCounterBody *root_obj;
     ObjectPosition *position;
-    TownScoreCounterBody *data0;
     TownScoreCounterBody *data1;
     TownScoreCounterBody *spawn_data;
     SpriteFrameState *child_sprite;
     SpriteColor *money;
     s32 delta;
 
-    root = obj_held->root;
+    root = obj->root;
     root->flags |= 1;
     root_obj = root->score;
-    sprite = incoming;
 
     if (root->progress == 9) {
-        mode = obj_held->mode;
-        if (mode == 1 && state_held->x.v <= 0x04DFFFFF) {
-            state = root->column;
-            switch (state) {
+        if (obj->mode == 1 && state_held->x.v <= 0x04DFFFFF) {
+            switch (root->column) {
             case 0:
-                sprite->color.c.r = 0xFF;
-                count = 3;
-                do {
+                incoming->color.c.r = 0xFF;
+                for (count = 3; count >= 0; count--) {
                     spawn_offset_seed_effect(state_held);
-                    count--;
-                } while (count >= 0);
+                }
                 break;
             case 1:
-                sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                count = 2;
-                do {
+                incoming->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+                for (count = 2; count >= 0; count--) {
                     spawn_scattered_seed_effect(state_held);
-                    count--;
-                } while (count >= 0);
+                }
                 break;
             case 2:
-                timer = sprite->scale_y + 0x200;
-                sprite->scale_y = timer;
-                sprite->scale_x = timer;
+                timer = incoming->scale_y + 0x200;
+                incoming->scale_x = incoming->scale_y = timer;
                 break;
             }
         }
     }
 
-    switch (obj_held->mode) {
+    switch (obj->mode) {
     case 0:
-        if (obj_held->timer == 0x10) {
+        if (obj->timer == 0x10) {
             root->flags |= 4;
         } else {
             root->flags &= 0xFFFB;
         }
-        timer0 = (u16)obj_held->timer - 1;
-        obj_held->timer = timer0;
-        if ((timer0 << 16) > 0) {
+        obj->timer--;
+        if ((s16)obj->timer > 0) {
             break;
         }
         func_80058F88(0x518);
-        data0 = root->score;
-        data0->completed++;
-        obj_held->mode = 1;
-        sprite->flags &= 0xFF7F;
+        root->score->completed++;
+        obj->mode = 1;
+        incoming->flags &= ~SPRITE_HIDDEN;
         break;
 
     case 1:
-        step = obj_held->velocity_x + obj_held->accel_x;
-        obj_held->velocity_x = step;
-        sum = state_held->x.v + obj_held->velocity_x;
-        state_held->x.v = sum;
-        if (sum <= 0x0427FFFF) {
-            obj_held->timer = 6;
+        step = obj->velocity_x + obj->accel_x;
+        obj->velocity_x = step;
+        new_x = state_held->x.v + obj->velocity_x;
+        state_held->x.v = new_x;
+        if (new_x <= 0x0427FFFF) {
+            obj->timer = 6;
             money = &score_minigame_tint_color;
             if (money->c.r >= 9U) {
                 money->word += 0xFFF7F7F8;
             }
-            sprite->flags |= 0x80;
+            incoming->flags |= SPRITE_HIDDEN;
             func_80058F88(0x506);
-            obj_held->mode = 2;
+            obj->mode = 2;
             break;
         }
 
@@ -124,19 +106,19 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
         if (delta > 0x200000) {
             break;
         }
-        if (sum > 0x043FFFFF) {
+        if (new_x > 0x043FFFFF) {
             break;
         }
-        if (obj_held->flags & 4) {
+        if (obj->flags & 4) {
             break;
         }
 
         kind = root_obj->counter - 3;
         if (kind < 3U) {
             func_80058F88(0x513);
-            obj_held->velocity_x = 0x180000;
-            obj_held->mode = 3;
-            obj_held->flags |= 4;
+            obj->velocity_x = 0x180000;
+            obj->mode = 3;
+            obj->flags |= 4;
             data1 = root->score;
             root->progress++;
             data1->score += 2;
@@ -151,7 +133,7 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
         }
 
         func_80058F88(0x510);
-        obj_held->flags |= 4;
+        obj->flags |= 4;
         spawn_data = root->score;
         count = 1;
         spawn_data->score++;
@@ -166,18 +148,17 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
                 position->x.v = state_held->x.v;
                 position->y.v = state_held->y.v;
                 position->z.v = state_held->z.v;
-                work_value = obj_held->velocity_x;
+                work_value = obj->velocity_x;
                 payload = NODE_BODY(child);
                 payload->panel = root;
                 payload->step_x = work_value;
-                child_sprite->scale_y = scale;
-                child_sprite->scale_x = scale;
+                child_sprite->scale_x = child_sprite->scale_y = scale;
                 if (count != 0) {
                     child_sprite->source = rising_effect_split_positive_velocity_y_sprite_source;
                     position->velocity_y.v = 0x80000;
                 } else {
                     child_sprite->source = rising_effect_split_negative_velocity_y_sprite_source;
-                    position->velocity_y.v = 0xFFF80000;
+                    position->velocity_y.v = -0x80000;
                 }
                 child_sprite->frame_index = 0;
                 child_sprite->frame_ticks = 0;
@@ -185,55 +166,51 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
             }
             count--;
         } while (count >= 0);
-        obj_held->mode = 0xFF;
+        obj->mode = 0xFF;
         break;
 
     case 2:
-        count = 7;
-        do {
-            count--;
+        for (count = 7; count >= 0; count--) {
             x = (((func_80071494() & 0xFF) - 0x80) << 14) + state_held->x.v;
             rnd = func_80071494();
             create_object_position_configures_color(0, x, state_held->y.v + 0x80000,
                           ((rnd % 80) << 16) + 0xFFB00000);
-        } while (count >= 0);
-        timer_end = (u16)obj_held->timer - 1;
-        obj_held->timer = timer_end;
-        if ((timer_end << 16) <= 0) {
-            obj_held->mode = 0xFF;
+        }
+        obj->timer--;
+        if ((s16)obj->timer <= 0) {
+            obj->mode = 0xFF;
         }
         break;
 
     case 3:
         root->flags |= 2;
-        sum3 = state_held->x.v + obj_held->velocity_x;
+        sum3 = state_held->x.v + obj->velocity_x;
         state_held->x.v = sum3;
         if (sum3 > 0x055FFFFF) {
-            obj_held->timer = 5;
+            obj->timer = 5;
             func_80058F88(0x50C);
-            obj_held->mode = 4;
+            obj->mode = 4;
         }
         break;
 
     case 4:
         root->flags |= 2;
-        for (count4 = 7; count4 >= 0; count4--) {
+        for (count = 7; count >= 0; count--) {
             x4 = (((func_80071494() & 0xFF) - 0x80) << 14) + 0x05600000;
-            color4 = ((func_80071494() & 0x3F) << 16) | 0xFFC00000;
-            create_object_position_configures_color(0, x4, state_held->y.v + 0x80000, color4);
+            color = ((func_80071494() & 0x3F) << 16) | 0xFFC00000;
+            create_object_position_configures_color(0, x4, state_held->y.v + 0x80000, color);
         }
 
-        timer_end = (u16)obj_held->timer - 1;
-        obj_held->timer = timer_end;
-        if ((timer_end << 16) <= 0) {
-            obj_held->mode = 0xFF;
+        obj->timer--;
+        if ((s16)obj->timer <= 0) {
+            obj->mode = 0xFF;
         }
         break;
 
     case 0xFF:
         root->flags &= 0xFFFE;
         {
-            u16 *flags = &NODE_HEADER(obj_held)->flags;
+            u16 *flags = &NODE_HEADER(obj)->flags;
             *flags |= 0x8000;
         }
         scene_object_flags |= 0x8000;

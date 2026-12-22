@@ -7,6 +7,7 @@
 #include "shared/object_node.h"
 #include "engine/entity.h"
 #include "dungeon/effect/sprite/fading_entries.h"
+#include "shared/actor_property_flags.h"
 
 
 /* Update the effect rotation, position, and fade, marking it finished when needed. */
@@ -68,7 +69,7 @@ void update_rotating_actor_aura(UBoatAuraEffectBody *effect, ObjectPosition *pos
             effect->duration = 0x14;
             effect->ticks = 0x14;
         }
-        if ((entity_saved->flags14 & 0x100000) &&
+        if ((entity_saved->flags14 & ACTOR_MOTION_HELD) &&
             (dungeon_actor_ring_anchor->action_id != 0x28)) {
             effect->phase = 3;
             effect->duration = 0x14;
@@ -115,7 +116,7 @@ void update_rotating_actor_aura(UBoatAuraEffectBody *effect, ObjectPosition *pos
         break;
     }
 
-    if ((get_entity_effect_value(entity_saved, STATUS_FROG) << 16) == 0) {
+    if ((s16)get_entity_effect_value(entity_saved, STATUS_FROG) == 0) {
         return;
     }
 

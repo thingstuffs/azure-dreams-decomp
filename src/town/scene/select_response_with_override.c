@@ -8,11 +8,11 @@
 #include "town/scene/map_entry_responses.h"
 
 /* Process the selected entry and return its result or the override pointer. */
-void *select_response_with_override(struct TownObjectSet *context, s32 unused, s32 entry_id) {
+void *select_response_with_override(struct TownObjectSet *set, s32 unused, s32 entry_id) {
     void *entry_result;
 
-    entry_result = apply_entry_position(&town_map_override_response_entries, active_scene_dispatch_context, context, entry_id);
-    return resolve_entry_flag(&town_map_override_response_entries, context, entry_id) != 0
+    entry_result = apply_entry_position(&town_map_override_response_entries, active_scene_dispatch_context, set, entry_id);
+    return resolve_entry_flag(&town_map_override_response_entries, set, entry_id) != 0
         ? &town_map_square_flag_override_response
     : entry_result;
 }

@@ -7,38 +7,35 @@
 #include "dungeon/effect/sprite/beldo_pulse_data.h"
 
 /* Pulses the actor color, then fades it out and marks completion. */
-void update_pulsing_actor_color(FixedTileEffectIfAvailableBody *state_data, ObjectPosition *unused, SpriteFrameState *actor_data) {
+void update_pulsing_actor_color(FixedTileEffectIfAvailableBody *state_data, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s16 fade_ticks;
     s16 pulse;
     s16 pulse_color;
     u8 fade_color;
-    FixedTileEffectIfAvailableBody *state = state_data;
-    SpriteFrameState *actor = actor_data;
 
-    if (state->phase == 0) {
-        pulse = rsin(state->angle << 7) >> 6;
+    if (state_data->phase == 0) {
+        pulse = rsin(state_data->angle << 7) >> 6;
         pulse_color = pulse + 0x80;
-        pulse = (s32) (pulse << 0x10) >> 0x11;
+        pulse = (s16)pulse >> 1;
         pulse_color += pulse;
-        actor->color.c.g = pulse_color;
-        actor->color.c.b = pulse_color;
-        actor->color.c.r = pulse_color;
+        sprite->color.c.g = pulse_color;
+        sprite->color.c.b = pulse_color;
+        sprite->color.c.r = pulse_color;
         if (beldo_pulse_fade_trigger != 0) {
-            state->fade_ticks = 0x20;
-            state->phase = state->phase + 1;
+            state_data->fade_ticks = 0x20;
+            state_data->phase++;
         }
     } else {
-        fade_color = actor->color.c.r;
-        fade_color -= (s32) fade_color / state->fade_ticks;
-        actor->color.c.r = fade_color;
-        actor->color.c.g = fade_color;
-        actor->color.c.b = fade_color;
-        fade_ticks = (u16) state->fade_ticks - 1;
-        state->fade_ticks = fade_ticks;
-        if ((fade_ticks << 0x10) <= 0) {
-            NODE_MARK_REMOVE(state);
+        fade_color = sprite->color.c.r;
+        fade_color -= (s32) fade_color / state_data->fade_ticks;
+        sprite->color.c.r = fade_color;
+        sprite->color.c.g = fade_color;
+        sprite->color.c.b = fade_color;
+        state_data->fade_ticks--;
+        if ((s16)state_data->fade_ticks <= 0) {
+            NODE_MARK_REMOVE(state_data);
         }
     }
-    actor->angle_z = (u16) (actor->angle_z + 0x40);
-    state->angle = (s16) ((u16) state->angle + 1);
+    sprite->angle_z += 0x40;
+    state_data->angle++;
 }

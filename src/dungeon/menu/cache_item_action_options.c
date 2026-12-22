@@ -45,14 +45,12 @@ void build_item_action_options(CachedPagedMenu *menu)
 
     bzero(menu->entry_ids, sizeof(menu->entry_ids));
     if (format == 0) {
-        const ItemRecord *records;
         if (menu->source_mode == 2) {
             menu->entry_ids[index++] = OPTION_REGISTER_SOURCE_TWO;
         } else if (menu->source_mode == 1) {
             menu->entry_ids[index++] = OPTION_REGISTER_SOURCE_ONE;
         }
-        records = itemCategoryTable[menu->item->kind].records;
-        if (records[menu->item->subtype].flags & 0x800) {
+        if (itemCategoryTable[menu->item->kind].records.full[menu->item->subtype].flags & 0x800) {
             menu->entry_ids[index++] = OPTION_USE_MARKED;
         } else {
             menu->entry_ids[index++] = OPTION_USE;

@@ -47,15 +47,13 @@ char *format_cached_equipment_bonuses(char *output, ActorRecord *actor)
 {
     char digits[64];
     s16 attack;
-    s16 defense;
 
     memcpy(output, cached_equipment_prefix, 7);
     attack = get_clamped_adjusted_value(actor);
     format_int_space_padded(attack, 3, digits);
     strcat(output, digits);
     strcat(output, cached_equipment_separator);
-    defense = get_shield_defense_bonus(actor);
-    format_int_space_padded(defense, 3, digits);
+    format_int_space_padded(get_shield_defense_bonus(actor), 3, digits);
     strcat(output, digits);
     return output;
 }

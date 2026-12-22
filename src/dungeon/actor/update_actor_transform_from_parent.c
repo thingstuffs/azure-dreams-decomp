@@ -19,9 +19,8 @@
 
 
 /* Updates the actor's position and facing relative to its parent. */
-s32 update_actor_transform_from_parent(ActorRecord *state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_body) {
+s32 update_actor_transform_from_parent(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_body) {
 
-    ActorRecord *actor = actor_body;
     SVECTOR offset;
     u16 dest_x;
     u16 dest_y;
@@ -43,53 +42,52 @@ s32 update_actor_transform_from_parent(ActorRecord *state, ObjectPosition *posit
     ActorRecord *parent_rotation;
 
     sprite->depth_bias = 0;
-    phase = state->action_phase;
+    phase = body->action_phase;
     if (phase != 0) {
         if (phase != 1) {
             return 0;
         }
     } else {
-        parent_data = NODE_HEADER(actor->target)->sprite;
+        parent_data = NODE_HEADER(actor_body->target)->sprite;
         if (find_flagged_record_by_id(parent_data->source, 0) == 0) {
             return 0;
         }
-        state->action_phase = (u8) (state->action_phase + 1);
+        body->action_phase++;
     }
-    if (actor->hp_delta < 0) {
+    if (actor_body->hp_delta < 0) {
         clear_player_linked_action_flags();
     }
-    if (actor->pending_turn_updates != 0) {
-        update_actor_status_and_mp(actor);
+    if (actor_body->pending_turn_updates != 0) {
+        update_actor_status_and_mp(actor_body);
     }
-    if (actor->flags1C & 0x200000) {
-        begin_actor_throw_from_attachment(state, position, sprite, actor);
+    if (actor_body->flags1C & ACTOR_THROW_ACTIVE) {
+        begin_actor_throw_from_attachment(body, position, sprite, actor_body);
         return 0;
     }
-    parent_body = actor->target;
+    parent_body = actor_body->target;
     parent_data = NODE_HEADER(parent_body)->sprite;
     parent_position = NODE_HEADER(parent_body)->position;
-    sprite->tile_x = (u8) parent_data->tile_x;
-    sprite->tile_y = (u8) parent_data->tile_y;
-    if (!(actor->flags1C & ACTOR_LIFTED)) {
-        position->velocity_y.v = 0;
-        position->velocity_x.v = 0;
-        state->action_state_flags = (u16) (state->action_state_flags & 0xFFF7);
-        facing = actor->target->facing;
-        actor->movement_facing = facing;
-        sprite->tile_x = (u8) (parent_data->tile_x + (u8)dir_step_x[(facing >> 9) & 7]);
-        sprite->tile_y = (u8) (parent_data->tile_y + (u8)dir_step_y[(actor->movement_facing >> 9) & 7]);
+    sprite->tile_x = parent_data->tile_x;
+    sprite->tile_y = parent_data->tile_y;
+    if (!(actor_body->flags1C & ACTOR_LIFTED)) {
+        position->velocity_x.v = position->velocity_y.v = 0;
+        body->action_state_flags &= 0xFFF7;
+        facing = actor_body->target->facing;
+        actor_body->movement_facing = facing;
+        sprite->tile_x = parent_data->tile_x + (u8)dir_step_x[(facing >> 9) & 7];
+        sprite->tile_y = parent_data->tile_y + (u8)dir_step_y[(actor_body->movement_facing >> 9) & 7];
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        ground_height = sample_terrain_surface_height(((u16)position->x.w.i), ((u16)position->y.w.i), actor->ground_height - 0x20);
+        ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, actor_body->ground_height - 0x20);
         if (ground_height < 0x200) {
-            state->height_offset.parts.high = 0;
-            actor->ground_height = ground_height;
+            body->height_offset.parts.high = 0;
+            actor_body->ground_height = ground_height;
         }
-        if ((find_valid_nearby_position(actor, sprite->tile_x, sprite->tile_y, &dest_x, &dest_y) << 0x10) != 0) {
+        if (find_valid_nearby_position(actor_body, sprite->tile_x, sprite->tile_y, &dest_x, &dest_y) != 0) {
             sprite->tile_x = dest_x;
             sprite->tile_y = dest_y;
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-            flags = actor->flags1C | ACTOR_REFRESH_GROUND;
-            actor->flags1C = flags;
+            flags = actor_body->flags1C | ACTOR_REFRESH_GROUND;
+            actor_body->flags1C = flags;
             tile_x = sprite->tile_x;
             tile_y = sprite->tile_y;
             tile_mask = 0x3000;
@@ -97,28 +95,28 @@ s32 update_actor_transform_from_parent(ActorRecord *state, ObjectPosition *posit
                 tile_mask = 0x300;
             }
             cycle_map_cell_flags(tile_x, tile_y, tile_mask);
-            actor->movement_queue_state = 0;
+            actor_body->movement_queue_state = 0;
             return 1;
         }
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        try_move_actor_to_valid_position(state, position, sprite, actor);
+        try_move_actor_to_valid_position(body, position, sprite, actor_body);
         return 0;
     }
     if (resolve_record_orientation_or_fallback(parent_data->source, parent_data, &offset, 0) != 0) {
-        position->x.w.i = (u16) ((u16) *lift_jitter_offsets + (parent_position->x.w.i + ((u16)offset.vx)));
-        position->y.w.i = (u16) ((u16) lift_jitter_offsets[1] + (parent_position->y.w.i + ((u16)offset.vy)));
-        parent_height = actor->target->ground_height;
-        actor->ground_height = parent_height;
-        state->height_offset.parts.high = (s16) (((parent_position->z.w.i + ((u16)offset.vz)) - parent_height) + 8);
+        position->x.w.i = (u16) *lift_jitter_offsets + (parent_position->x.w.i + ((u16)offset.vx));
+        position->y.w.i = (u16) lift_jitter_offsets[1] + (parent_position->y.w.i + ((u16)offset.vy));
+        parent_height = actor_body->target->ground_height;
+        actor_body->ground_height = parent_height;
+        body->height_offset.parts.high = ((parent_position->z.w.i + ((u16)offset.vz)) - parent_height) + 8;
         sprite->depth_bias = 0x10;
-        actor->flags1C = (actor->flags1C | ACTOR_REFRESH_GROUND);
-        parent_rotation = actor->target;
-        prev_parent_angle = actor->movement_facing;
+        actor_body->flags1C |= ACTOR_REFRESH_GROUND;
+        parent_rotation = actor_body->target;
+        prev_parent_angle = actor_body->movement_facing;
         parent_angle_raw = ((u16)parent_rotation->facing);
         parent_angle = parent_rotation->facing;
-        angle = (u16)actor->facing - (prev_parent_angle - parent_angle);
-        actor->movement_facing = parent_angle_raw;
-        actor->facing = angle;
+        angle = (u16)actor_body->facing - (prev_parent_angle - parent_angle);
+        actor_body->movement_facing = parent_angle_raw;
+        actor_body->facing = angle;
     }
     return 0;
 }

@@ -5,7 +5,7 @@
 /* Opcode 0x4E: Store variable v[source] through entry [index] of the pointer table at the inline address.
  * Only the first byte of that entry is read as the store address, unlike the load opcode 0x4D which assembles
  * all four; no shipped script uses this opcode. */
-void script_store_indirect(MessageWindow *state) {
+void script_store_indirect(MessageWindow *window) {
     u8 *cursor;
     u32 source_entry;
     u32 dest_offset;
@@ -16,19 +16,19 @@ void script_store_indirect(MessageWindow *state) {
     u32 addr_byte3;
     ScriptController *table;
 
-    cursor = state->cursor;
+    cursor = window->cursor;
     source_entry = cursor[0];
     cursor++;
-    state->cursor = cursor;
+    window->cursor = cursor;
     dest_offset = cursor[0];
     addr_bytes = cursor + 1;
-    state->cursor = addr_bytes;
+    window->cursor = addr_bytes;
     dest_lookup = cursor[1];
     addr_byte1 = addr_bytes[1];
     addr_byte2 = addr_bytes[2];
     addr_byte3 = addr_bytes[3];
-    state->cursor = cursor + 5;
-    table = state->controller;
+    window->cursor = cursor + 5;
+    table = window->controller;
     dest_offset <<= 2;
     addr_byte1 <<= 8;
     /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */

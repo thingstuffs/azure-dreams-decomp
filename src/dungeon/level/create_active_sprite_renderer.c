@@ -18,10 +18,7 @@ void create_active_sprite_renderer(void)
         render = node->sprite;
         node->update_callback = 0;
         register_node(node, render_active_sprite_parts_and_shadows);
-        render->color.c.b = 0x80;
-        render->color.c.g = 0x80;
-        render->color.c.r = 0x80;
-        render->scale_y = 0x1000;
-        render->scale_x = 0x1000;
+        render->color.c.r = render->color.c.g = render->color.c.b = 0x80;
+        render->scale_x = render->scale_y = 0x1000;
     }
 }

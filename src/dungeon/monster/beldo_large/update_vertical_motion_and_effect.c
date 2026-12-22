@@ -3,30 +3,26 @@
 #include "shared/object_flags.h"
 #include "sdk/libgte.h"
 #include "dungeon/actor/effect.h"
+#include "shared/item_ids.h"
 
 
 
 /* Updates vertical animation and triggers an effect upon reaching the resting height. */
-void update_vertical_motion_and_effect(LinkedObjectPositionBody *motion, ObjectPosition *position, SpriteFrameState *effect) {
+void update_vertical_motion_and_effect(LinkedObjectPositionBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
     DungeonItemEntry effect_args;
     s16 world_z;
-    s16 state;
     s16 world_x;
     s32 phase;
     s32 tile_z;
     s32 height_offset;
     s32 centered_z;
     u16 frame;
-    u16 frame_2;
     u16 elapsed;
-    u16 old_state;
 
-    state = motion->phase;
-    switch (state) {
+    switch (motion->phase) {
     case 0:
-        frame_2 = motion->elapsed_frames;
-        motion->elapsed_frames = frame_2 + 1;
-        phase = (s32)((u32)frame_2 << 0x10);
+        frame = motion->elapsed_frames++;
+        phase = (s32)((u32)frame << 0x10);
         phase >>= 4;
         motion->height_offset = (0 - rsin(phase / 80)) << 7;
         height_offset = motion->height_offset - 0x200000;
@@ -34,23 +30,19 @@ void update_vertical_motion_and_effect(LinkedObjectPositionBody *motion, ObjectP
 
         return;
     case 1:
-        frame = motion->elapsed_frames;
-        motion->elapsed_frames = frame + 1;
+        frame = motion->elapsed_frames++;
         phase = (s32)((u32)frame << 0x10);
         phase >>= 4;
         motion->height_offset = (0 - rsin(phase / 80)) << 7;
         height_offset = motion->height_offset - 0x200000;
         position->z.v = position->velocity_z.v + height_offset;
 
-        elapsed = motion->elapsed_frames;
-        motion->elapsed_frames = elapsed + 1;
+        elapsed = motion->elapsed_frames++;
         if ((s16)elapsed < 0x14) {
             return;
         }
 
-        old_state = motion->phase;
-        motion->elapsed_frames = 0;
-        motion->phase = old_state + 1;
+        motion->elapsed_frames = 0; motion->phase++;
         return;
     case 2:
         position->z.v += 0x20000;
@@ -59,7 +51,7 @@ void update_vertical_motion_and_effect(LinkedObjectPositionBody *motion, ObjectP
         }
 
         position->z.v = position->velocity_z.v;
-        effect_args.kind = 0x12;
+        effect_args.kind = ITEM_KIND_EGG;
         effect_args.subtype = 1;
         effect_args.amount = 0x32;
         effect_args.flags = 0;
@@ -79,7 +71,7 @@ void update_vertical_motion_and_effect(LinkedObjectPositionBody *motion, ObjectP
         tile_z = centered_z >> 6;
         motion->tile_y = tile_z;
         place_item_at_valid_floor_position(motion->tile_x, (s8)tile_z,
-            position->z.w.i, effect->source, &effect_args);
+            position->z.w.i, sprite->source, &effect_args);
 
         NODE_MARK_REMOVE(motion);
     }

@@ -12,25 +12,24 @@
 
 #include "dungeon/player/input.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/player/action_handlers_data.h"
 
 /* Advances an actor's timed animation state and selects its next behavior. */
-void update_player_landing_recovery(PlayerRecord *player, ObjectPosition *action, SpriteFrameState *sprite, ActorRecord *entity) {
+void update_player_landing_recovery(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     u16 state_or_ticks;
     u16 sprite_flags;
-    s32 state;
     s32 saved_status;
     s32 entity_flags;
     s32 object_flags;
     ActorRecord *linked_object;
 
-    state = player->actor.action_phase;
-    switch (state) {
-    case 0:
-        if (!(player->actor.unk_A0.parts.high & 0x10)) {
+    switch (player->actor.action_phase) {
+    case PLAYER_LANDING_TOUCH_DOWN:
+        if (!(player->actor.action_work.player.input_flags & 0x10)) {
             return;
         }
-        action->velocity_z.v = 0;
-        if ((entity->ground_height - entity->unk_8A) >= 0x41) {
+        motion->velocity_z.v = 0;
+        if ((entity->ground_height - entity->action_param) >= 0x41) {
             initialize_timed_motion_step(8, 0x10);
             if (entity->flags1C & ACTOR_CARRYING) {
                 linked_object = player->unk_124;
@@ -45,33 +44,32 @@ void update_player_landing_recovery(PlayerRecord *player, ObjectPosition *action
             state_or_ticks = 0xC;
             player->actor.action_timer = state_or_ticks;
         } else {
-            player->actor.action_timer = 1U;
+            player->actor.action_timer = 1;
         }
-        player->actor.action_phase = (u8)(player->actor.action_phase + 1);
+        player->actor.action_phase++;
                 /* fall through */
-    case 1:
+    case PLAYER_LANDING_START:
         if (entity->flags1C & ACTOR_CARRYING) {
-            player->actor.unk_8C.handler = handle_carrying_player_input;
+            player->actor.action_callback.player_handler = handle_carrying_player_input;
             return;
         }
         sprite->frameTable = player_landing_frame_set;
         set_sprite_animation_frame(sprite,
             player_landing_frame_set[VIEW_DIRECTION(entity->facing)],
             0, 1);
-        sprite->flags = (u16)(sprite->flags | SPRITE_ANIM_PAUSED);
-        player->actor.action_phase = (u8)(player->actor.action_phase + 1);
+        sprite->flags |= SPRITE_ANIM_PAUSED;
+        player->actor.action_phase++;
         return;
 
-    case 2:
-        state_or_ticks = player->actor.action_timer - 1;
-        player->actor.action_timer = state_or_ticks;
-        if ((state_or_ticks << 0x10) > 0) {
+    case PLAYER_LANDING_RECOVER:
+        player->actor.action_timer--;
+        if ((s16)player->actor.action_timer > 0) {
             return;
         }
         sprite_flags = sprite->flags;
-        sprite->flags = (u16)(sprite_flags & ~SPRITE_ANIM_PAUSED);
+        sprite->flags = sprite_flags & ~SPRITE_ANIM_PAUSED;
         if ((sprite_flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) != 0 || (has_action_input_without_modifier() != 0)) {
-            player->actor.unk_8C.handler = handle_player_input;
+            player->actor.action_callback.player_handler = handle_player_input;
         }
         return;
     }

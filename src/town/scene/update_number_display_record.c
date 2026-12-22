@@ -5,16 +5,16 @@
 #include "town/devkit/old_minigame_imports.h"
 
 /* Processes a state-zero record and sets record/global flags if its linked record has bit 3 set. */
-void update_number_display_record(RisingScoreTextDisplay *record) {
+void update_number_display_record(RisingScoreTextDisplay *text_display) {
     u16 *flags;
     TownScoreCounterBody *linked_record;
 
-    linked_record = record->controller;
-    if (record->state == 0) {
-        func_80058588(*record->value, func_80071424(record->text),
-            record->text);
+    linked_record = text_display->controller;
+    if (text_display->state == 0) {
+        func_80058588(*text_display->value, func_80071424(text_display->text),
+            text_display->text);
         if (linked_record->flags & 8) {
-            flags = &NODE_HEADER(record)->flags;
+            flags = &NODE_HEADER(text_display)->flags;
             *flags |= 0x8000;
             scene_object_flags |= 0x8000;
         }

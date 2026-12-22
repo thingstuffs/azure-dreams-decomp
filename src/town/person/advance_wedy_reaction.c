@@ -8,12 +8,12 @@
 #include "town/scene/object/unlink_scene_list_node_api.h"
 
 /* Advance two accumulators and invoke handlers when flag 0x8000 is set. */
-void advance_weedy_reaction(TownObjectRecord *context, ObjectPosition *accumulators, SpriteFrameState *flagState) {
-    accumulators->x.v = (s32) (accumulators->x.v + 0x40000);
-    accumulators->y.v = (s32) (accumulators->y.v - 0x15555);
-    if (flagState->flags & SPRITE_OFFSCREEN) {
+void advance_weedy_reaction(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+    position->x.v += 0x40000;
+    position->y.v -= 0x15555;
+    if (sprite->flags & SPRITE_OFFSCREEN) {
         set_resident_bitmap_bit(F_act_wedy);
-        unlink_scene_list_node(context);
-        clear_object_slot_and_mark_removed(context);
+        unlink_scene_list_node(object);
+        clear_object_slot_and_mark_removed(object);
     }
 }

@@ -20,13 +20,13 @@ typedef struct {
 } TownCf814Obj;
 
 /* Functions defined in this file. */
-void move_flag_object_until_timer_expiry(TownObjectRecord *state, TownCf814Obj *target, struct SpriteFrameState *unused_sprite, s32 duration, s32 step_x, s32 step_y);
-void move_flag_object_toward_negative_y(TownObjectRecord *state, TownCf814Obj *position, struct SpriteFrameState *sprite);
-void move_flag_object_by_step_16_minus_4_plus_8(TownObjectRecord *state, TownCf814Obj *position, struct SpriteFrameState *sprite);
-void move_flag_object_by_step_16_plus_8_minus_4(TownObjectRecord *state, TownCf814Obj *position, struct SpriteFrameState *sprite);
-void move_flag_object_by_step_16_minus_8(TownObjectRecord *state, TownCf814Obj *obj, struct SpriteFrameState *sprite);
-void move_flag_object_by_step_16_plus_8_plus_4(TownObjectRecord *state, TownCf814Obj *position, struct SpriteFrameState *sprite);
-void move_flag_object_by_step_16_minus_4_minus_8(TownObjectRecord *state, TownCf814Obj *position, struct SpriteFrameState *sprite);
+void move_flag_object_until_timer_expiry(TownObjectRecord *object, TownCf814Obj *target, struct SpriteFrameState *unused_sprite, s32 duration, s32 step_x, s32 step_y);
+void move_flag_object_toward_negative_y(TownObjectRecord *object, TownCf814Obj *position, struct SpriteFrameState *sprite);
+void move_flag_object_by_step_16_minus_4_plus_8(TownObjectRecord *object, TownCf814Obj *position, struct SpriteFrameState *sprite);
+void move_flag_object_by_step_16_plus_8_minus_4(TownObjectRecord *object, TownCf814Obj *position, struct SpriteFrameState *sprite);
+void move_flag_object_by_step_16_minus_8(TownObjectRecord *object, TownCf814Obj *obj, struct SpriteFrameState *sprite);
+void move_flag_object_by_step_16_plus_8_plus_4(TownObjectRecord *object, TownCf814Obj *position, struct SpriteFrameState *sprite);
+void move_flag_object_by_step_16_minus_4_minus_8(TownObjectRecord *object, TownCf814Obj *position, struct SpriteFrameState *sprite);
 void move_flag_object_by_step_32_plus_y_4(TownObjectRecord *state, TownCf814Obj *object, struct SpriteFrameState *sprite);
 
 #endif

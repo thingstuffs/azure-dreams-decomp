@@ -8,11 +8,11 @@
 #include "town/scene/hooks/entry_buffer_data.h"
 #include "town/scene/hooks.h"
 
-s32 apply_entry_selfi_rescued(TownObjectSet *entry, s32 entry_index) {
+s32 apply_entry_selfi_rescued(TownObjectSet *set, s32 entry_index) {
     if (get_script_flag_mask(5000) != 0) {
         set_current_entry_script_flag();
     }
-    return apply_selected_entry_values(entry, entry_index);
+    return apply_selected_entry_values(set, entry_index);
 }
 
 /* Complete choice array, including its terminal fallback record. */

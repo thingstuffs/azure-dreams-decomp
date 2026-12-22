@@ -29,7 +29,7 @@ void spawn_cursor_animation_object(TownObjectRecord *caller_data, ObjectPosition
     object = allocate_flagged_object_node(0x136);
     if (object != NULL) {
         register_node(object, draw_linked_lit_meshes);
-        color = 0x00808080U;
+        color = 0x00808080;
 
         object->update_callback = advance_interaction_state_animating_cursor;
         render_state = object->sprite;
@@ -44,7 +44,7 @@ void spawn_cursor_animation_object(TownObjectRecord *caller_data, ObjectPosition
         position->x.v = 0x02C00000;
         position->y.v = 0x02300000;
         transform_value = cursor_animation_interaction_script_pointer[0];
-        position->z.v = 0xFFC00000;
+        position->z.v = -0x400000;
         transform->setup_value = transform_value;
         init_scene_node_mode_1(&transform->scene, position, cursor_animation_object_bounds);
     }

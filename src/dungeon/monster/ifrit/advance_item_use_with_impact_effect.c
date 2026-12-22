@@ -26,6 +26,7 @@
 
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates actor action states, movement, and impact effects. */
 /* Starts a targeted spell with two rows of effects, emits impact particles at the sprite attachment, then
@@ -34,52 +35,46 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
 {
     u16 pos[3];
     SVECTOR delta;
-    s32 state;
     u32 anim_id;
     u32 action_kind;
     u32 dispatch_index;
     s16 special_mode;
     s32 special_test;
     s32 particle_count;
-    s32 current_state;
     u8 *anim;
-    u16 timer;
     ObjectNodeHeader *effect;
     ActorImpactEffectBody *effect_state;
     struct SpriteFrameState *target_sprite;
     void (*callback)(ActorImpactEffectBody *, ObjectPosition *, SpriteFrameState *);
     ActorRecord *player_state;
     ActorRecord *special_target;
-    s32 offset_x;
     s32 abs_x;
     s32 abs_y;
-    s32 offset_y;
     s32 flags;
 
     special_mode = 0;
-    state = body->action_phase;
-    switch (state) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_HELD_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             action_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
             dispatch_index = action_kind - 1;
             switch (dispatch_index) {
-            case 6:
+            case TURN_ACTION_COMBINED_3 - 1:
                 special_mode = 1;
             /* fallthrough */
-            case 2:
+            case TURN_ACTION_ABILITY_3 - 1:
                 anim = &actor->abilities[2].id;
                 break;
-            case 5:
+            case TURN_ACTION_COMBINED_2 - 1:
                 special_mode = 1;
             /* fallthrough */
-            case 1:
+            case TURN_ACTION_ABILITY_2 - 1:
                 anim = &actor->abilities[1].id;
                 break;
-            case 4:
+            case TURN_ACTION_COMBINED_1 - 1:
                 special_mode = 1;
             /* fallthrough */
-            case 0:
+            case TURN_ACTION_ABILITY_1 - 1:
                 anim = &actor->abilities[0].id;
                 break;
             default:
@@ -88,13 +83,13 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
             }
         } else {
             switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
-            case 3:
+            case TURN_ACTION_ABILITY_3:
                 anim = &actor->abilities[2].id;
                 break;
-            case 2:
+            case TURN_ACTION_ABILITY_2:
                 anim = &actor->abilities[1].id;
                 break;
-            case 1:
+            case TURN_ACTION_ABILITY_1:
                 anim = &actor->abilities[0].id;
                 break;
             default:
@@ -113,7 +108,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
                 actor->target_tile_y = target_sprite->tile_y;
             } else {
                 anim_id = *anim;
-                if (item_action_definitions[anim_id].kind == 2) {
+                if (item_action_definitions[anim_id].kind == SPELL_AIM_TARGET) {
                     if (actor->target != 0) {
                         target_sprite = NODE_HEADER(actor->target)->sprite;
                         actor->target_tile_x = target_sprite->tile_x;
@@ -137,29 +132,24 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
                 play_sound_if_enabled(0x703);
                 create_two_row_object_group(pos, (s16)((*anim - 1) % 3));
-                current_state = body->action_phase;
-                body->action_timer = 30000;
-                body->action_phase = current_state + 1;
+                body->action_timer = 30000; body->action_phase++;
                 return;
             }
             return;
         } else {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             player_state = primary_actor_record;
             g_dungeon_status.active_actor = 0;
-            player_state->unk_A4.halves.high--;
+            player_state->action_data.halves.high--;
             advance_status_timers(actor);
             actor->pending_turn_updates--;
-            body->unk_8C.address = ifrit_action_resume_address;
-            actor->target_tile_y = 0;
-            actor->target_tile_x = 0;
+            body->action_callback.address = ifrit_action_resume_address;
+            actor->target_tile_x = actor->target_tile_y = 0;
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
         }
-    case 1:
+    case ACTOR_HELD_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth() != 0) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
@@ -167,7 +157,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
         body->action_phase++;
     /* fallthrough */
-    case 2:
+    case ACTOR_HELD_SPELL_RELEASE:
         if (resolve_record_orientation_or_fallback(sprite->source, sprite, &delta, 0) == 0) {
             delta.vx = delta.vy = delta.vz = 0;
         }
@@ -194,8 +184,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
                     effect_state->lifetime = 4;
                     target_sprite = effect->sprite;
                     target_sprite->animation_resource = sprite->animation_resource;
-                    target_sprite->scale_y = 0x1000;
-                    target_sprite->scale_x = 0x1000;
+                    target_sprite->scale_x = target_sprite->scale_y = 0x1000;
                     target_sprite->flags = sprite->flags;
                     target_sprite->clut = sprite->clut;
                     target_sprite->color.word = sprite->color.word;
@@ -204,9 +193,8 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
             }
         }
 
-        timer = body->action_timer - 1;
-        body->action_timer = timer;
-        if ((s32)(timer << 16) <= 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer <= 0) {
             body->action_state_flags &= 0x7FFF;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
@@ -214,7 +202,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
         if (body->action_state_flags & 0x8000) {
             particle_count = 7;
             callback = tick_object_motion_and_expire;
-            do {
+            while (particle_count >= 0) {
                 effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
                 if (effect != 0) {
                     register_node(effect, project_sprite_chain);
@@ -236,8 +224,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
                     effect_state->lifetime = 7;
                     target_sprite = effect->sprite;
                     target_sprite->animation_resource = sprite->animation_resource;
-                    target_sprite->scale_y = 0x1000;
-                    target_sprite->scale_x = 0x1000;
+                    target_sprite->scale_x = target_sprite->scale_y = 0x1000;
                     target_sprite->flags = sprite->flags;
                     target_sprite->clut = sprite->clut - 0x80;
                     target_sprite->tpage_abr = 0x60;
@@ -246,7 +233,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
                     select_sprite_entry(target_sprite, 0x2F, 0);
                 }
                 particle_count--;
-            } while (particle_count >= 0);
+            }
         }
 
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
@@ -256,17 +243,15 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
                 sprite,
                 ifrit_item_use_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
-            body->action_phase = body->action_phase + 1;
+            body->action_phase++;
             return;
         }
         return;
-    case 3:
+    case ACTOR_HELD_SPELL_FINISH:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != ifrit_direction_frames) {
             sprite->frameTable = ifrit_direction_frames;
@@ -275,16 +260,15 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
                 ifrit_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
         }
-        if ((g_dungeon_status.active_actor) == 0) {
+        if (g_dungeon_status.active_actor == 0) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            body->unk_8C.address = ifrit_action_resume_address;
+            body->action_callback.address = ifrit_action_resume_address;
             advance_status_timers(actor);
             if (actor->pending_turn_updates > 0) {
                 actor->pending_turn_updates--;
             }
-            actor->target_tile_y = 0;
-            actor->target_tile_x = 0;
+            actor->target_tile_x = actor->target_tile_y = 0;
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         }

@@ -51,7 +51,7 @@ s32 card_dev_event_timeout_handler_804009E8(void);
 s32 card_dev_event_new_handler_804009FC(void);
 void process_four_referenced_values(void *object);   /* placed fade_four_entries at 0x804033EC */
 struct CardDevFadeRefs;
-void card_dev_fade_four_values(struct CardDevFadeRefs *object);
+void card_dev_fade_four_values(struct CardDevFadeRefs *refs);
 struct CardDevDialogDisplay;
 /* server addresses 0x80402CD4 and 0x80402BB8, called by the dialog object's initializer */
 struct ColorCommand *initialize_four_paired_drawing_records(struct ColorCommand *buffer, struct CardDevDialogDisplay *dialog);
@@ -110,8 +110,8 @@ u16 GetClut_80078640(s32 x, s32 y);
 /* Devkit libc stubs. The string builders still share byte and word buffer views. */
 void exit_8007BEF0(s32 status) __attribute__((noreturn));
 void puts_8007BF18(const char *message);
-void func_8007BF50(void *, const void *);
-void func_8007BF80(void *, const char *);
+void func_8007BF50(char *, const void *);
+void func_8007BF80(char *, const char *);
 void bzero_8007BFE0(void *buffer, s32 size);
 s32 printf_8007C040(const char *format, ...);
 /* Devkit BIOS backup initialization and event stubs. */
@@ -123,7 +123,7 @@ s32 EnableEvent_8007C9D8(s32 event);
 void EnterCriticalSection_8007CA38(void);
 void ExitCriticalSection_8007CA48(void);
 /* Devkit file stubs, at a common +0x129B4 offset from the resident SDK stubs. */
-s32 open_8007CA58(const void *path, s32 flags);
+s32 open_8007CA58(const char *path, s32 flags);
 s32 lseek_8007CA68(s32 file, s32 offset, s32 origin);
 s32 read_8007CA78(s32 file, void *buffer, s32 size);
 s32 write_8007CA88(s32 file, void *buffer, s32 size);

@@ -11,8 +11,7 @@ void create_building_resource_object(void);
 /* load_resource_data.c */
 void load_resource_data(void);
 
-/* send_resource_command.c */
-void write_town_map_resource_command(s32 entry_index);
+#include "town/map/town_map_calls.h"
 
 /* town_sd_se_load_init.c */
 void town_sd_se_load_init(void);

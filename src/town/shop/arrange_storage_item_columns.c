@@ -13,10 +13,9 @@
 #include "town/shop/state.h"
 
 void arrange_storage_item_columns(StorageEntry **objects) {
-    s32 index = 0;
-    do {
+    s32 index;
+    for (index = 0; index < 10; index++) {
         objects[index]->position->x = (index / 5) * 128 + 96;
         objects[index]->position->y = (index % 5) * 16 + 136;
-        index++;
-    } while (index < 10);
+    }
 }

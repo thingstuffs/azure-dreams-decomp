@@ -5,173 +5,103 @@
 
 /* Appends an accepted byte pair to the first list and marks its end. */
 void append_valid_key_pair(s32 first_value, s32 second_value, u32 unused_cell) {
-    S_80081508 *entry;
+    TileCoordinateRecord *entry;
 
     if (tile_key_pair_count < 64) {
         if ((s16)has_tile_coordinate_pair((u16)first_value, (u16)second_value) == 0) {
             entry = &tile_coordinate_records[tile_key_pair_count];
-            entry->a = (u8)first_value;
-            entry->b = (u8)second_value;
+            entry->tile_x = first_value;
+            entry->tile_y = second_value;
             tile_key_pair_count++;
-            entry[1].a = 0;
+            entry[1].tile_x = 0;
         }
     }
 }
 
 /* Visit and count flagged grid cells along two opposite directions for up to ten steps. */
 s32 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y) {
-        /* The declaration order of the first six locals matters; another order does not match. */
-    u16 *map_base;
+    MapGrid *grid = &scene_geometry;
+    u16 *cells;
     u16 reverse_dir;
     u16 fwd_count;
     u16 rev_count;
-    s32 fwd_step_offset;
-    s16 *fwd_x_step;
-
-    s32 fwd_dir_offset;
-    register s32 fwd_check_x;
-    s32 fwd_check_y;
-    s32 rev_check_x;
-    s32 rev_check_y;
-    register s16 fwd_y;
-    register s16 rev_y;
-    register s16 fwd_x;
-    register s16 fwd_blocked;
-    register s16 rev_blocked;
-    register MapGrid *grid;
-    register s32 step_count;
-    s32 one;
-    register s32 fwd_x_test;
-    s32 fwd_y_high;
-    s32 fwd_stopped;
-    s32 rev_x_high;
-    s32 rev_y_high;
-    s32 rev_stopped;
-    u16 *fwd_cell;
-    u16 *rev_cell;
-    register u32 fwd_cell_flags;
-    register u32 rev_cell_flags;
+    s32 forward_offset;
+    s16 *forward_x;
+    s32 forward_dir;
+    s32 reverse;
+    s16 *step_x;
+    s16 fwd_x;
+    s16 fwd_y;
     s16 rev_x;
-    s16 *x_steps;
-    s32 fwd_map_y;
-    s32 fwd_dx;
-    s32 rev_map_y;
-    s32 rev_dx;
-    s32 visit_count;
-    s32 fwd_dy;
-    s32 rev_dy;
-    s32 fwd_map_x;
-    u16 *fwd_map_base;
-    u16 *rev_map_base;
-    s32 fwd_row_shift;
-    s32 rev_row_shift;
-    s32 rev_map_x;
-    void *y_steps_addr;
-    s32 rev_step_dir;
-    grid = &scene_geometry;
+    s16 rev_y;
+    s16 fwd_blocked;
+    s16 rev_blocked;
+    u16 *cell;
+    u32 flags;
+    s32 step;
+    s32 one;
+
     rev_blocked = 0;
-    fwd_blocked = rev_blocked;
+    fwd_blocked = 0;
     rev_x = start_x;
     fwd_x = start_x;
     rev_y = start_y;
     fwd_y = start_y;
-    step_count = 0;
+    step = 0;
     one = 1;
-    map_base = scene_geometry.cells;
-    x_steps = dir_step_x;
+    cells = scene_geometry.cells;
+    step_x = dir_step_x;
     rev_count = 0;
     fwd_count = 0;
     reverse_dir = (dir - 2) & 7;
-    fwd_dir_offset = (dir + 2) & 7;
-    fwd_step_offset = fwd_dir_offset << 1;
-    fwd_x_step = x_steps + fwd_dir_offset;
-        /*
-       * The initial assignment keeps the reverse direction read and shift inside the loop.
-       */
-    rev_step_dir = dir;
+    forward_dir = (dir + 2) & 7;
+    forward_offset = forward_dir * 2;
+    forward_x = &step_x[forward_dir];
+    reverse = dir;
     do {
-        fwd_x_test = fwd_x << 0x10;
-        fwd_check_x = fwd_x_test >> 0x10;
-        if ((fwd_check_x < 0) ||
-            ((fwd_check_x < (one << grid->shiftX)) == 0)) {
+        if (fwd_x < 0 || fwd_x >= (one << grid->shiftX)) {
             fwd_blocked = 1;
         }
-        fwd_y_high = fwd_y << 0x10;
-        fwd_check_y = fwd_y_high >> 0x10;
-        if ((fwd_check_y < 0) ||
-            ((fwd_check_y < (one << grid->shiftY)) == 0)) {
+        if (fwd_y < 0 || fwd_y >= (one << grid->shiftY)) {
             fwd_blocked = 1;
         }
-        fwd_stopped = fwd_blocked;
-        if (fwd_stopped == 0) {
-            fwd_map_x = (fwd_x << 0x10) >> 0x10;
-            fwd_map_y = (fwd_y << 0x10) >> 0x10;
-            fwd_row_shift = grid->shiftX;
-            fwd_map_base = map_base;
-            fwd_cell = &fwd_map_base[fwd_map_x + (fwd_map_y << fwd_row_shift)];
-            fwd_cell_flags = *fwd_cell;
-            if (fwd_cell_flags & 0x8000) {
-                u16 *fwd_y_step;
-                s16 *fwd_x_step_ptr;
-
-                *fwd_cell = fwd_cell_flags | 0x4000;
-                append_valid_key_pair((u16)fwd_x, (u16)fwd_y, fwd_cell_flags);
-
-                fwd_count += 1;
-                /* This load uses the adjacent Y table via the X symbol. */
-                y_steps_addr = dir_step_x + 8;
-                fwd_y_step = fwd_step_offset + y_steps_addr;
-                fwd_x_step_ptr = fwd_x_step;
-                fwd_dy = *fwd_y_step;
-                fwd_dx = (u16)*fwd_x_step_ptr;
-                fwd_y += fwd_dy;
-                fwd_x += fwd_dx;
+        if (fwd_blocked == 0) {
+            cell = &cells[fwd_x + (fwd_y << grid->shiftX)];
+            flags = *cell;
+            if (flags & 0x8000) {
+                *cell = flags | 0x4000;
+                append_valid_key_pair((u16)fwd_x, (u16)fwd_y, flags);
+                fwd_count++;
+                /* BYTES: The Y steps follow the X steps; the element (dir_step_x + 8)[forward_dir] scales the index again in the loop. */
+                fwd_y += *(u16 *)(forward_offset + (u8 *)(dir_step_x + 8));
+                fwd_x += *forward_x;
             } else {
                 fwd_blocked = 1;
             }
         }
-        rev_x_high = rev_x << 0x10;
-        rev_check_x = rev_x_high >> 0x10;
-        if ((rev_check_x < 0) ||
-            ((rev_check_x < (one << grid->shiftX)) == 0)) {
+        if (rev_x < 0 || rev_x >= (one << grid->shiftX)) {
             rev_blocked = 1;
         }
-        rev_y_high = rev_y << 0x10;
-        rev_check_y = rev_y_high >> 0x10;
-        if ((rev_check_y < 0) ||
-            ((rev_check_y < (one << grid->shiftY)) == 0)) {
+        if (rev_y < 0 || rev_y >= (one << grid->shiftY)) {
             rev_blocked = 1;
         }
-        rev_stopped = rev_blocked;
-        if (rev_stopped == 0) {
-            rev_map_x = (rev_x << 0x10) >> 0x10;
-            rev_map_y = (rev_y << 0x10) >> 0x10;
-            rev_row_shift = grid->shiftX;
-            rev_map_base = map_base;
-            rev_cell = &rev_map_base[rev_map_x + (rev_map_y << rev_row_shift)];
-            rev_cell_flags = *rev_cell;
-            if (rev_cell_flags & 0x8000) {
-                *rev_cell = rev_cell_flags | 0x4000;
-                append_valid_key_pair((u16)rev_x, (u16)rev_y, rev_cell_flags);
-                {
-
-                    rev_count += 1;
-                    rev_step_dir = reverse_dir;
-                    rev_dx = (u16)x_steps[rev_step_dir];
-                    rev_dy = (u16)dir_step_y[rev_step_dir];
-                    rev_x += rev_dx;
-                    rev_y += rev_dy;
-                }
+        if (rev_blocked == 0) {
+            cell = &cells[rev_x + (rev_y << grid->shiftX)];
+            flags = *cell;
+            if (flags & 0x8000) {
+                *cell = flags | 0x4000;
+                append_valid_key_pair((u16)rev_x, (u16)rev_y, flags);
+                rev_count++;
+                reverse = reverse_dir;
+                rev_x += step_x[reverse];
+                rev_y += dir_step_y[reverse];
             } else {
                 rev_blocked = 1;
             }
         }
-        step_count += 1;
-        visit_count = fwd_x << 0x10; /* The value assigned to visit_count here is never used; the assignment
-                                      * is kept because without it the code does not match. */
-    } while (step_count < 10);
-    visit_count = (s16)(fwd_count + rev_count);
-    return visit_count;
+        step++;
+    } while (step < 10);
+    return (s16)(fwd_count + rev_count);
 }
 
 /* Counts flagged tiles along a direction for up to ten in-bounds positions. */
@@ -238,25 +168,20 @@ s32 count_flagged_tiles_along_direction(s16 direction, s16 start_x, s16 start_y)
 
 /* Clears bit 0x4000 on every listed map cell and empties the coordinate list. */
 void clear_flagged_cells_and_reset_list(void) {
-    u8 *coordinateEntry;
+    TileCoordinateRecord *coordinateEntry;
     u16 *cell;
-    u16 cellFlags;
     MapGrid *gridDescriptor;
     u16 *gridBase;
 
     gridDescriptor = &g_game_work.map;
-    coordinateEntry = (u8 *)tile_coordinate_records;
+    coordinateEntry = tile_coordinate_records;
     gridBase = gridDescriptor->cells;
-    if (coordinateEntry[0] != 0) {
-        do {
-            cell = &gridBase[coordinateEntry[0] + (coordinateEntry[1] << gridDescriptor->shiftX)];
-            cellFlags = *cell;
-            coordinateEntry += 4;
-            *cell = cellFlags & 0xBFFF;
-        } while (coordinateEntry[0] != 0);
+    for (; coordinateEntry->tile_x != 0; coordinateEntry++) {
+        cell = &gridBase[coordinateEntry->tile_x + (coordinateEntry->tile_y << gridDescriptor->shiftX)];
+        *cell &= 0xBFFF;
     }
     tile_key_pair_count = 0;
-    tile_coordinate_records->a = 0;
+    tile_coordinate_records->tile_x = 0;
 }
 
 /* Clears visited tile flags, then scans from the camera's tile in a direction selected by the view angle. */

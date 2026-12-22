@@ -13,38 +13,35 @@
 
 
 #include "shared/gpu_packets.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates directional motion and animation, then settles the entity at its tile center. */
 void settle_entity_after_directional_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
 {
-    s32 state;
     s32 direction;
     s16 timer;
     s32 tracked_addr;
 
     direction = (entity->movement_facing >> 9) & 7;
-    state = body->action_phase;
-    switch (state) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_RECOIL_LONG_HIT:
         apply_clamped_actor_value_delta(entity);
         motion->velocity_x.v = dir_step_x[direction] << 18;
         motion->velocity_y.v = dir_step_y[direction] << 18;
         body->action_phase++;
 
         if (entity->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             begin_actor_display_action(body, motion, sprite, grineut_slot_b_defeat_direction_frames);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0;
-            body->action_phase = 3;
+            body->action_phase = ACTOR_RECOIL_LONG_SETTLE;
             return;
         }
 
-        if ((entity->flags1C) & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (entity->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             timer = 8;
         } else {
             timer = -1;
@@ -55,12 +52,12 @@ void settle_entity_after_directional_motion(ActorRecord *body, ObjectPosition *m
         motion->velocity_y.v -= motion->velocity_y.v / 4;
 
     /* fallthrough */
-    case 1:
+    case ACTOR_RECOIL_LONG_SLIDE:
         motion->velocity_x.v -= dir_step_x[direction] << 14;
         motion->velocity_y.v -= dir_step_y[direction] << 14;
 
         if (body->action_timer > 0) {
-            body->action_timer = body->action_timer - 1;
+            body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
             body->action_timer = 0;
         }
@@ -69,9 +66,7 @@ void settle_entity_after_directional_motion(ActorRecord *body, ObjectPosition *m
             return;
         }
         if (entity->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             begin_actor_display_action(body, motion, sprite, grineut_slot_b_defeat_direction_frames);
             return;
         } else {
@@ -84,7 +79,7 @@ void settle_entity_after_directional_motion(ActorRecord *body, ObjectPosition *m
             return;
         }
 
-    case 2:
+    case ACTOR_RECOIL_LONG_SLIDE_AGAIN:
         motion->velocity_x.v -= dir_step_x[direction] << 14;
         motion->velocity_y.v -= dir_step_y[direction] << 14;
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
@@ -100,8 +95,8 @@ void settle_entity_after_directional_motion(ActorRecord *body, ObjectPosition *m
         body->action_phase++;
         return;
 
-    case 3:
-        timer = (body->action_timer);
+    case ACTOR_RECOIL_LONG_SETTLE:
+        timer = body->action_timer;
         if (timer != 0) {
             s32 tile_x;
             s32 offset_x;
@@ -117,15 +112,12 @@ void settle_entity_after_directional_motion(ActorRecord *body, ObjectPosition *m
                 ((tile_y - offset_y) << 15) / body->action_timer;
         }
 
-        timer = body->action_timer - 1;
-        body->action_timer = timer;
-        if ((s32)(timer << 16) > 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
 
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         motion->x.v = ((sprite->tile_x << 6) + 0x20) << 16;
         motion->y.v = ((sprite->tile_y << 6) + 0x20) << 16;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
@@ -134,7 +126,7 @@ void settle_entity_after_directional_motion(ActorRecord *body, ObjectPosition *m
         if (tracked_addr == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = tracked_addr & 0x7FFFFFFF;
         }
-        body->unk_8C.handler = grineut_slot_b_action_callback;
+        body->action_callback.handler = grineut_slot_b_action_callback;
 
         return;
     default:

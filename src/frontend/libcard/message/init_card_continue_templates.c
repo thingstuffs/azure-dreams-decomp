@@ -3,7 +3,7 @@
 /* Sibling message files declare these templates through their own local views. */
 
 /* Copy the display templates and place the Continue panel at (-152, -98). */
-void init_card_continue_templates(CardChoiceDisplayNode *entry, MenuDisplayBlock *block, DisplayPositionWords *vector)
+void init_card_continue_templates(CardChoiceDisplayNode *node, MenuDisplayBlock *block, DisplayPositionWords *vector)
 {
     MenuDisplayBlock *block_template = &display_block_defaults;
     DisplayPositionWords *vector_template = &display_vector_defaults;
@@ -17,11 +17,11 @@ void init_card_continue_templates(CardChoiceDisplayNode *entry, MenuDisplayBlock
     vector->unk0 = *vector_head;
     vector->unk4 = vector_template->unk4;
     vector->unk8 = vector_template->unk8;
-    entry->block = block;
-    entry->vector = vector;
-    entry->payload.data = 0;
-    entry->block->fields.x = -152;
-    entry->block->fields.y = -98;
-    entry->block->fields.depth = 512;
-    entry->block->fields.mode = 4;
+    node->block = block;
+    node->vector = vector;
+    node->payload.data = 0;
+    node->block->fields.x = -152;
+    node->block->fields.y = -98;
+    node->block->fields.depth = 512;
+    node->block->fields.mode = 4;
 }

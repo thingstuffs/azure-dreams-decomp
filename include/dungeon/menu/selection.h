@@ -32,7 +32,7 @@ typedef struct TextEditorChild {
 #include "slus.h"
 extern u8 text_editor_pair_limits[9];
 void *func_8004DC14(const char *text, s32 glyph_style);
-extern s16 SD_Call(s32);
+#include "shared/audio_commands.h"
 void *memset(void *dest, s32 value, s32 size);
 #include "engine/text.h"
 char *strcpy(char *destination, const char *source);
@@ -46,7 +46,7 @@ extern s32 func_80048EE4(void *pool, s32 record_count);
 extern int D_800814A0;
 extern u8 text_editor_empty_pair[12];
 void position_text_editor_cursor(struct ItemMenuPart **parts, s32 index);
-s32 wrap_text_editor_selection(s32 input_value, s32 target, s32 lookup_index);
+s32 wrap_text_editor_selection(s32 input_value, s32 selection, s32 lookup_index);
 void rebuild_label_glyphs(struct ItemMenuPart **parts, char *text);
 void update_menu_selection_from_input(TextEditorChild *menu);
 void move_text_editor_selection_back(ObjectNodeHeader *node);

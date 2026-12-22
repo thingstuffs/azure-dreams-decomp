@@ -33,8 +33,7 @@ void *create_map_marker(s32 x, s32 y, s32 initial_value, s32 update_param, s32 m
         object->update_callback = &update_map_marker_reveal;
         scratchpad->rotated[0].vx = 0;
         scratchpad->rotated[0].vy = 0;
-        scratchpad->input.vy = 0x1800;
-        scratchpad->input.vx = 0x1800;
+        scratchpad->input.vx = scratchpad->input.vy = 0x1800;
         scratchpad->input.vz = 0;
         scratchpad->rotated[0].vz = camera_config->camera_rotation.parts.viewAngle;
         RotMatrix(&SPRITE_SCRATCH->rotated[0], &SPRITE_SCRATCH->matrix_D0);
@@ -54,8 +53,7 @@ void *create_map_marker(s32 x, s32 y, s32 initial_value, s32 update_param, s32 m
         render_data = object->sprite;
         render_data->flags = 0xC;
         render_data->source = map_marker_sprite_source;
-        render_data->scale_y = 0x2000;
-        render_data->scale_x = 0x2000;
+        render_data->scale_x = render_data->scale_y = 0x2000;
         state = NODE_BODY(object);
         state->ticks_left = 8;
         state->color.word = initial_value;

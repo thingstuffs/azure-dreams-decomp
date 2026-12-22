@@ -3,7 +3,7 @@
 
 #include "dungeon/monster/beldo_large_data.h"
 
-extern Table32 beldo_direction_steps;
+extern PackedDirectionOffsets beldo_direction_steps;
 extern u8 beldo_pulse_fade_trigger;
 
 #endif

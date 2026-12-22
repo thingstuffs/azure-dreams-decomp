@@ -32,8 +32,7 @@ void *create_item_drop_effect(u32 x, u32 y, s32 z, DungeonItemEntry *item) {
         position->velocity_z.w.i = -0x12;
         appearance = effect->sprite;
         appearance->color.word = 0x808080;
-        appearance->scale_y = 0xC90;
-        appearance->scale_x = 0xC90;
+        appearance->scale_x = appearance->scale_y = 0xC90;
         appearance->source = get_item_sprite_source(item);
         grid_position = NODE_BODY(effect);
         grid_position->grid_x = x >> 6;
@@ -44,7 +43,7 @@ void *create_item_drop_effect(u32 x, u32 y, s32 z, DungeonItemEntry *item) {
     } else {
         place_item_at_valid_floor_position((s32)(x << 0xA) >> 0x10,
                       (s32)(y << 0xA) >> 0x10,
-                      (s32)(z << 0x10) >> 0x10,
+                      ((s16)z),
                       item_effect_descriptor, item);
     }
     return effect;

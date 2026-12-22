@@ -8,7 +8,7 @@
 
 
 /* Spawn a 0x136 effect at the seed's offset position with a randomised vertical kick. */
-void spawn_offset_seed_effect(ObjectPosition *seed) {
+void spawn_offset_seed_effect(ObjectPosition *source_motion) {
     u32 page;
     u16 flags;
     void *source_entry;
@@ -22,14 +22,13 @@ void spawn_offset_seed_effect(ObjectPosition *seed) {
         func_8003BC18(slot, &score_sprite_draw_callback_address);
         motion = slot->position;
         sprite = slot->sprite;
-        motion->x.v = (s32) (seed->x.v + 0xFFF90000);
-        motion->y.v = (s32) (seed->y.v + 0xFFFD0000);
-        motion->z.v = (s32) seed->z.v;
-        motion->velocity_x.v = (s32) ((s32) seed->velocity_x.v >> 1);
+        motion->x.v = (s32) (source_motion->x.v + (-0x70000));
+        motion->y.v = (s32) (source_motion->y.v + (-0x30000));
+        motion->z.v = (s32) source_motion->z.v;
+        motion->velocity_x.v = (s32) ((s32) source_motion->velocity_x.v >> 1);
         motion->velocity_z.v = (s32) (((func_80071494() & 0x1FF) - 0x100) << 0xA);
         page = 0x00800000;
-        sprite->scale_y = 0x800;
-        sprite->scale_x = 0x800;
+        sprite->scale_x = sprite->scale_y = 0x800;
         sprite->tpage_abr = 0x60;
         flags = sprite->flags;
         sprite->frame_entry = offset_seed_effect_frames;

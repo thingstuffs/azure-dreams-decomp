@@ -13,7 +13,6 @@
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"
 #include "shared/audio_commands.h"
-/* Warp sequencing, camera effects, linked sprite pieces, particle trails, and color fades. */
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "dungeon/effect.h"
@@ -21,13 +20,24 @@
 #include "dungeon/item/position.h"
 #include "dungeon/system.h"
 #include "engine/scene.h"
-
-void (*const dungeon_19cc800_entry)(struct EventState *event) = run_warp_effect_sequence;
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
-#include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
+#include "shared/slus_callbacks.h"
+#include "shared/dungeon_moving_views.h"
+#include "dungeon/effect/travel/warp_phase_effect.h"
+#include "shared/tile_object.h"
+#include "shared/entity_objects.h"
+#include "dungeon/player/actor_sprite_sources.h"
+#include "modules/dungeon_native_abi.h"
+#include "shared/dir_step.h"
+#include "sdk/libgte_matrix.h"
+#include "dungeon/effect/screen/transform_shade_and_queue_model_quads.h"
+#include "dungeon/effect/travel/waving_segment_body.h"
+/* Warp sequencing, camera effects, linked sprite pieces, particle trails, and color fades. */
+
+void (*const dungeon_19cc800_entry)(struct EventState *event) = run_warp_effect_sequence;
 
 
 extern s32 decode_and_upload_image(void *, void *);
@@ -40,13 +50,9 @@ extern s32 decode_and_upload_image(void *, void *);
 void run_warp_effect_sequence(EventState *event) {
     s32 setup[2];
     GameWork *colors;
-    s32 state;
-    s16 wait_ticks;
-    s16 fade_ticks_2;
 
     colors = &g_game_work;
-    state = event->spell.phase;
-    switch (state) {
+    switch (event->spell.phase) {
     case 0:
     {
         ActorRecord *object;
@@ -79,15 +85,14 @@ void run_warp_effect_sequence(EventState *event) {
         event->mode20 = -1;
         event->timer22 = 0x20;
         event->timer1C = 0x10;
-        primary_actor_record->unk_A4.halves.high--;
+        primary_actor_record->action_data.halves.high--;
         event->spell.phase++;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         break;
 
     case 2:
-        wait_ticks = (s16)(event->timer1C - 1);
-        event->timer1C = wait_ticks;
-        if (wait_ticks >= 0) {
+        event->timer1C--;
+        if ((s16)event->timer1C >= 0) {
             break;
         }
         event->spell.phase++;
@@ -103,13 +108,11 @@ void run_warp_effect_sequence(EventState *event) {
     case 4:
         colors->view.tint.parts.tint_r += (u8)((0x80 - colors->view.tint.parts.tint_r) / event->timer1A);
         colors->view.tint.parts.tint_b += (u8)((0x80 - colors->view.tint.parts.tint_b) / event->timer1A);
-        fade_ticks_2 = (s16)(event->timer1A - 1);
-        event->timer1A = fade_ticks_2;
-        if (fade_ticks_2 > 0) {
+        event->timer1A--;
+        if ((s16)event->timer1A > 0) {
             break;
         }
-        colors->view.tint.parts.tint_b = 0x80;
-        colors->view.tint.parts.tint_r = 0x80;
+        colors->view.tint.parts.tint_r = colors->view.tint.parts.tint_b = 0x80;
         event->spell.phase++;
         break;
 
@@ -121,27 +124,21 @@ void run_warp_effect_sequence(EventState *event) {
         }
     }
     if (event->mode20 < 0) {
-        s16 fade_ticks;
-
         colors->view.tint.parts.tint_r += (u8)((0x20 - colors->view.tint.parts.tint_r) / event->timer22);
         colors->view.tint.parts.tint_b += (u8)((0x20 - colors->view.tint.parts.tint_b) / event->timer22);
-        fade_ticks = (s16)(event->timer22 - 1);
-        event->timer22 = fade_ticks;
-        if (fade_ticks <= 0) {
+        event->timer22--;
+        if ((s16)event->timer22 <= 0) {
             event->mode20 = 0;
         }
     }
     warp_effect_counters[0] = 0;
 }
 
-#include "shared/slus_callbacks.h"
-#include "shared/dungeon_moving_views.h"
-#include "dungeon/effect/travel/warp_phase_effect.h"
 
 
 /* Follows the source sprite's offset and spawns the nine warp trail sprites, then brightens and fades
    the effect. */
-void advance_effect_phases(WarpPhaseEffectBody *object, ObjectPosition *record, SpriteFrameState *sprite)
+void advance_effect_phases(WarpPhaseEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s16 mode;
     u16 mode_value;
@@ -149,31 +146,31 @@ void advance_effect_phases(WarpPhaseEffectBody *object, ObjectPosition *record, 
     SpriteFrameState *data_ptr;
 
     warp_effect_counters[0] = warp_effect_counters[0] + 1;
-    mode = object->phase;
-    mode_value = (u16)object->phase;
+    mode = body->phase;
+    mode_value = (u16)body->phase;
 
     if (mode == 0) {
-        data_ptr = object->source_node->sprite;
-        if (object->initialized == 0) {
+        data_ptr = body->source_node->sprite;
+        if (body->initialized == 0) {
             if (resolve_record_orientation_or_fallback(data_ptr->source, data_ptr,
-                              &object->offset, 0) == 0) {
+                              &body->offset, 0) == 0) {
                 if (data_ptr->flags & SPRITE_OFFSCREEN) {
-                    object->offset.vz = -0x40;
+                    body->offset.vz = -0x40;
                 }
             }
-            object->initialized = 1;
+            body->initialized = 1;
         }
 
-        offsets = object->source_node->position;
-        record->x.w.i =
-            offsets->x.w.i + (u16)object->offset.vx;
-        record->y.w.i =
-            offsets->y.w.i + (u16)object->offset.vy;
-        record->z.w.i =
-            offsets->z.w.i + (u16)object->offset.vz;
-        if (spawn_nine_warp_trail_sprites(record) != 0) {
-            register_node(NODE_HEADER(object), project_sprite_chain);
-            object->phase = (u16)((u16)object->phase + 1);
+        offsets = body->source_node->position;
+        position->x.w.i =
+            offsets->x.w.i + (u16)body->offset.vx;
+        position->y.w.i =
+            offsets->y.w.i + (u16)body->offset.vy;
+        position->z.w.i =
+            offsets->z.w.i + (u16)body->offset.vz;
+        if (spawn_nine_warp_trail_sprites(position) != 0) {
+            register_node(NODE_HEADER(body), project_sprite_chain);
+            body->phase++;
             return;
         }
     } else if (mode == 1) {
@@ -181,12 +178,12 @@ void advance_effect_phases(WarpPhaseEffectBody *object, ObjectPosition *record, 
             sprite->color.word += 0x202020;
             return;
         }
-        object->phase = mode_value + 1;
+        body->phase = mode_value + 1;
         return;
     } else if (mode == 2) {
         sprite->color.word += 0xFFEFEFF0;
         if ((u8)sprite->color.word == 0) {
-            NODE_MARK_REMOVE(object);
+            NODE_MARK_REMOVE(body);
         }
     }
 }
@@ -215,14 +212,13 @@ void *create_warp_phase_effect(ObjectPosition *source_pos, ActorRecord *caster) 
 
         pos = object->position;
         object->update_callback = advance_effect_phases;
-        pos->x.w.i = (u16)source_pos->x.w.i;
-        pos->y.w.i = (u16)source_pos->y.w.i;
-        pos->z.w.i = (u16)source_pos->z.w.i;
+        pos->x.w.i = source_pos->x.w.i;
+        pos->y.w.i = source_pos->y.w.i;
+        pos->z.w.i = source_pos->z.w.i;
 
         sprite = object->sprite;
         sprite->source = warp_sprite_entries;
-        sprite->scale_y = 0xC00;
-        sprite->scale_x = 0xC00;
+        sprite->scale_x = sprite->scale_y = 0xC00;
         record = NODE_BODY(object);
         record->source_node = NODE_HEADER(caster);
     }
@@ -234,20 +230,14 @@ void *create_warp_phase_effect(ObjectPosition *source_pos, ActorRecord *caster) 
     return result;
 }
 
-#include "shared/tile_object.h"
-#include "shared/entity_objects.h"
-
-#include "dungeon/player/actor_sprite_sources.h"
 
 /* Per trail sprite: pick a point by the player's facing, ease this sprite to it, fade out and fire the arrival effects. */
-void run_warp_cutscene(WarpTrailMotion *motion, ObjectPosition *position, SpriteFrameState *color)
+void run_warp_cutscene(WarpTrailMotion *motion, ObjectPosition *position, SpriteFrameState *sprite)
 {
     SVECTOR delta;
     SVECTOR base;
-    register ActorRecord *entity;
+    ActorRecord *entity;
     SpriteFrameState *source;
-    u16 final_state;
-    s32 index;
 
     *warp_effect_counters = *warp_effect_counters + 1;
 
@@ -257,12 +247,10 @@ void run_warp_cutscene(WarpTrailMotion *motion, ObjectPosition *position, Sprite
         base.vy = view_reference_entity.y.w.i;
         entity = dungeon_actor_ring_anchor;
         base.vz = entity->ground_height - 0x50;
-        index =
-            VIEW_DIRECTION(entity->facing);
 
         resolve_record_orientation_or_fallback(
-            actor_direction_sprites[index],
-            ((&reference_tile_object)), &delta, 0);
+            actor_direction_sprites[VIEW_DIRECTION(entity->facing)],
+            &reference_tile_object, &delta, 0);
 
         base.vx += delta.vx;
         motion->target_x = base.vx;
@@ -307,18 +295,16 @@ void run_warp_cutscene(WarpTrailMotion *motion, ObjectPosition *position, Sprite
             return;
         }
         spawn_blinking_sprite_flash(motion->target_x, motion->target_y, motion->target_z);
-        final_state = (u16)motion->state;
-        motion->timer = 5;
-        motion->state = final_state + 1;
+        motion->timer = 5; motion->state++;
         return;
     case 2:
-        color->color.c.g -= color->color.c.g / motion->timer;
+        sprite->color.c.g -= sprite->color.c.g / motion->timer;
         motion->timer--;
         if (motion->timer > 0) {
             return;
         }
         if (motion->phase == 0) {
-            color->color.c.g = 0;
+            sprite->color.c.g = 0;
             motion->effect_timer = 4;
             warp_trail_spawn_counter = 0;
             motion->state++;
@@ -358,12 +344,12 @@ void run_warp_cutscene(WarpTrailMotion *motion, ObjectPosition *position, Sprite
 
 
 /* Spawn the nine trail sprites at the source position, the last one larger and all fading with distance. */
-void *spawn_nine_warp_trail_sprites(ObjectPosition *src)
+void *spawn_nine_warp_trail_sprites(ObjectPosition *origin)
 {
     s32 i;
     void (*handler)(WarpTrailMotion *, ObjectPosition *, SpriteFrameState *);
     u8 *sub_handler;
-    register s32 last_index;
+    s32 last_index;
     ObjectNodeHeader *obj;
     s32 shade;
     u16 scale;
@@ -378,35 +364,35 @@ void *spawn_nine_warp_trail_sprites(ObjectPosition *src)
     handler = run_warp_cutscene;
     sub_handler = warp_sprite_entries;
     last_index = 8;
-    do {
+    while (i < 9) {
         obj = allocate_flagged_object_node(18);
         if (obj != NULL) {
             obj->update_callback = handler;
             register_node(obj, draw_linked_segment_aligned_quads);
             coords = obj->position;
-            x = (u16)src->x.w.i;
+            x = (u16)origin->x.w.i;
             part = NODE_BODY(obj);
             coords->x.w.i = x;
             coords->velocity_x.w.i = x;
             part->current_x = x;
-            y = (u16)src->y.w.i;
+            y = (u16)origin->y.w.i;
             coords->y.w.i = y;
             coords->velocity_y.w.i = y;
             part->current_y = y;
-            z = (u16)src->z.w.i;
+            z = (u16)origin->z.w.i;
             coords->z.w.i = z;
             coords->velocity_z.w.i = z;
             part->current_z = z;
             render = obj->sprite;
             render->source = sub_handler;
             if (i != last_index) {
-                render->scale_y = 0x200U;
+                render->scale_y = 0x200;
             } else {
-                render->scale_y = 0x800U;
+                render->scale_y = 0x800;
             }
             shade = -0x80 - ((s32)((last_index - i) * 4));
             scale = render->scale_y;
-            render->color.c.g = (u8)shade;
+            render->color.c.g = shade;
             render->scale_x = scale;
             part->phase = i;
             if (i == last_index) {
@@ -415,12 +401,10 @@ void *spawn_nine_warp_trail_sprites(ObjectPosition *src)
             part->timer = last_index;
         }
         i += 1;
-    } while (i < 9);
+    }
     return obj;
 }
 
-#include "modules/dungeon_native_abi.h"
-#include "shared/dir_step.h"
 
 /*
  * Update position, reduce movement speed, and flag completion when speed runs out.
@@ -431,22 +415,20 @@ void *spawn_nine_warp_trail_sprites(ObjectPosition *src)
  */
 void advance_effect_motion_and_speed(MotionRecord *motion, ObjectPosition *position)
 {
-    s16 next_speed;
     u16 update_count = warp_effect_counters[0];
     u16 z = position->z.w.i;
     u16 x = position->x.w.i;
     u16 y = position->y.w.i;
 
     warp_effect_counters[0] = update_count + 1;
-    if (position->z.w.i < (s16)sample_terrain_surface_height(x, y, z + 2)) {
+    if (position->z.w.i < sample_terrain_surface_height(x, y, z + 2)) {
         position->x.v -= (dir_step_x[motion->direction] * motion->speed) << 11;
         position->y.v -= (dir_step_y[motion->direction] * motion->speed) << 11;
         position->z.v += (0xC0 - motion->speed) << 10;
     }
 
-    next_speed = (u16)motion->speed - 8;
-    motion->speed = next_speed;
-    if ((next_speed << 16) <= 0) {
+    motion->speed -= 8;
+    if ((s16)motion->speed <= 0) {
         NODE_MARK_REMOVE(motion);
     }
 }
@@ -460,44 +442,39 @@ void advance_effect_motion_and_speed(MotionRecord *motion, ObjectPosition *posit
 /* Render data the header's sprite member points at. */
 
 /* Spawn two pairs of effects at random offsets around the source. */
-void update_effect_position_and_color(ObjectNodeHeader *source, s16 effect_param, s32 render_param)
+void update_effect_position_and_color(ObjectNodeHeader *parent, s16 effect_param, s32 render_param)
 {
     s32 remaining;
     ObjectNodeHeader *effect;
     MotionRecord *record;
     SpriteFrameState *sprite;
-    remaining = 2;
-    do {
-        effect = allocate_list_node(0x212, &source->next);
+    for (remaining = 2; remaining > 0; remaining--) {
+        effect = allocate_list_node(0x212, &parent->next);
         if (effect != 0) {
             effect->update_callback = advance_effect_motion_and_speed;
             register_node(effect, project_sprite_chain);
             record = NODE_BODY(effect);
-            effect->position->x.w.i = (source->position->x.w.i + (rand() & 0x3F)) - 0x20;
-            effect->position->y.w.i = (source->position->y.w.i + (rand() & 0x3F)) - 0x20;
-            effect->position->z.w.i = (source->position->z.w.i + (rand() & 0x3F)) - 0x20;
+            effect->position->x.w.i = (parent->position->x.w.i + (rand() & 0x3F)) - 0x20;
+            effect->position->y.w.i = (parent->position->y.w.i + (rand() & 0x3F)) - 0x20;
+            effect->position->z.w.i = (parent->position->z.w.i + (rand() & 0x3F)) - 0x20;
             sprite = effect->sprite;
             sprite->source = warp_scatter_sprite_source;
-            sprite->scale_y = 0x1000;
-            sprite->scale_x = 0x1000;
+            sprite->scale_x = sprite->scale_y = 0x1000;
             sprite->color.word = render_param;
             sprite->depth_bias = 8;
             record->direction = effect_param;
             record->speed = (rand() & 0xFF) | 0x80;
         }
-        remaining--;
     }
-    while (remaining > 0);
-    remaining = 2;
-    do {
-        effect = allocate_list_node(0x212, &source->next);
+    for (remaining = 2; remaining > 0; remaining--) {
+        effect = allocate_list_node(0x212, &parent->next);
         if (effect != 0) {
             effect->update_callback = advance_effect_motion_and_speed;
             register_node(effect, queue_linked_visible_rectangle_copies);
             record = NODE_BODY(effect);
-            effect->position->x.w.i = (source->position->x.w.i + (rand() & 0x3F)) - 0x20;
-            effect->position->y.w.i = (source->position->y.w.i + (rand() & 0x3F)) - 0x20;
-            effect->position->z.w.i = (source->position->z.w.i + (rand() & 0x3F)) - 0x20;
+            effect->position->x.w.i = (parent->position->x.w.i + (rand() & 0x3F)) - 0x20;
+            effect->position->y.w.i = (parent->position->y.w.i + (rand() & 0x3F)) - 0x20;
+            effect->position->z.w.i = (parent->position->z.w.i + (rand() & 0x3F)) - 0x20;
             record->copy.width = 0x20;
             record->copy.height = 0x20;
             record->copy.delta_x = 1;
@@ -505,9 +482,7 @@ void update_effect_position_and_color(ObjectNodeHeader *source, s16 effect_param
             record->direction = effect_param;
             record->speed = (rand() & 0xFF) | 0x80;
         }
-        remaining--;
     }
-    while (remaining > 0);
 }
 
 
@@ -519,7 +494,7 @@ void update_effect_position_and_color(ObjectNodeHeader *source, s16 effect_param
  *
  * The follower's record (the object header precedes it): it tracks the object stored at +8.
  */
-void copy_follower_owner_position_and_color(FollowerRecord *record, ObjectPosition *position, SpriteFrameState *render)
+void copy_follower_owner_position_and_color(FollowerRecord *record, ObjectPosition *position, SpriteFrameState *sprite)
 {
     ObjectNodeHeader *owner;
     ObjectPosition *owner_pos;
@@ -532,11 +507,11 @@ void copy_follower_owner_position_and_color(FollowerRecord *record, ObjectPositi
         NODE_MARK_REMOVE(record);
         return;
     }
-    render->color.word = owner->sprite->color.word;
+    sprite->color.word = owner->sprite->color.word;
     owner_pos = record->owner->position;
-    position->x.w.i = (u16)owner_pos->x.w.i;
-    position->y.w.i = (u16)owner_pos->y.w.i;
-    position->z.w.i = (u16)owner_pos->z.w.i;
+    position->x.w.i = owner_pos->x.w.i;
+    position->y.w.i = owner_pos->y.w.i;
+    position->z.w.i = owner_pos->z.w.i;
 }
 
 
@@ -551,13 +526,12 @@ void create_warp_follower_sprite(ObjectNodeHeader *owner, s16 angle) {
     if (spawned != 0) {
         spawned->update_callback = copy_follower_owner_position_and_color;
         register_node(spawned, project_sprite_chain);
-        spawned->position->x.w.i = (u16)owner->position->x.w.i;
-        spawned->position->y.w.i = (u16)owner->position->y.w.i;
-        spawned->position->z.w.i = (u16)owner->position->z.w.i;
+        spawned->position->x.w.i = owner->position->x.w.i;
+        spawned->position->y.w.i = owner->position->y.w.i;
+        spawned->position->z.w.i = owner->position->z.w.i;
         sprite = spawned->sprite;
         sprite->source = warp_follower_sprite_source;
-        sprite->scale_y = 0x2800;
-        sprite->scale_x = 0x2800;
+        sprite->scale_x = sprite->scale_y = 0x2800;
         sprite->depth_bias = 8;
         sprite->angle_z = angle + 0x400;
         record = NODE_BODY(spawned);
@@ -576,7 +550,6 @@ void create_warp_follower_sprite(ObjectNodeHeader *owner, s16 angle) {
 s32 rsin(s32);
 s32 rcos(s32);
 void PushMatrix();
-#include "sdk/libgte_matrix.h"
 void RotTrans(void *, void *, s32 *);
 
 /* Per-frame projectile step: fade in/out, fly along its heading, attack actors on each tile it enters and expire. */
@@ -596,14 +569,11 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
         s16 unk0;
         s16 unk2;
         s16 unk4;
-        s16 pad;
     } Local38;
     Local20 warp_params;
     Local38 zero_vec;
     s32 rotated;
     s16 phase;
-    s16 fade_left;
-    s16 fade_left_out;
     s16 hits_left;
     s32 tile_y;
     s32 component;
@@ -633,11 +603,10 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
             sprite->color.c.r = next_tint;
             sprite->color.c.g = next_tint;
             sprite->color.c.b = next_tint;
-            fade_left = (u16) entity->fade_ticks - 1;
-            entity->fade_ticks = fade_left;
-            if ((fade_left << 0x10) <= 0) {
+            entity->fade_ticks--;
+            if ((s16)entity->fade_ticks <= 0) {
                 sprite->color.word = 0x808080;
-                entity->phase = (u16) ((u16) entity->phase + 1);
+                entity->phase++;
             }
         } else if (phase >= 2) {
             tint_out = sprite->color.c.r;
@@ -645,11 +614,10 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
             sprite->color.c.r = next_tint_out;
             sprite->color.c.g = next_tint_out;
             sprite->color.c.b = next_tint_out;
-            fade_left_out = (u16) entity->fade_ticks - 1;
-            entity->fade_ticks = fade_left_out;
-            if ((fade_left_out << 0x10) <= 0) {
+            entity->fade_ticks--;
+            if ((s16)entity->fade_ticks <= 0) {
                 sprite->color.word = 0;
-                NODE_HEADER(entity)->flags = (u16) (NODE_HEADER(entity)->flags | NODE_REMOVE);
+                NODE_HEADER(entity)->flags |= NODE_REMOVE;
                 object_flag_block.flags |= OBJECT_REMOVE_PENDING;
                 return;
             }
@@ -670,8 +638,8 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
         motion->x.v = motion->x.v + motion->velocity_x.v;
         motion->y.v = motion->y.v + motion->velocity_y.v;
         motion->z.v = motion->z.v + motion->velocity_z.v;
-        sprite->angle_x = 0x400U;
-        sprite->angle_z = (u16) (calculate_planar_heading(0, 0, motion->velocity_x.v >> 16,
+        sprite->angle_x = 0x400;
+        sprite->angle_z = (calculate_planar_heading(0, 0, motion->velocity_x.v >> 16,
             motion->velocity_y.v >> 16) - 0x400);
         advance_animation_index_within_bounds(sprite, &entity->animation_index, entity->animation_start, entity->animation_end);
         copy_anim_entry_and_widen_fields(&entity->animation_state, sprite->frame_entry);
@@ -679,12 +647,12 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
             sprite->frame_index = 0;
         }
         if (entity->hits_left > 0) {
-            entity->current_tile.tile.x = (s16) ((s16) motion->x.w.i / 64);
+            entity->current_tile.tile.x = (s16) motion->x.w.i / 64;
             tile_y = (s16) motion->y.w.i / 64;
-            entity->current_tile.tile.y = (s16) tile_y;
+            entity->current_tile.tile.y = tile_y;
             if (entity->previous_tile.packed != entity->current_tile.packed) {
-                if (check_left_tile_and_center_height(((entity->current_tile.tile.x << 6) + 0x20) & 0xFFE0,
-                    ((tile_y << 6) + 0x20) & 0xFFE0, motion->z.w.i) != 0) {
+                if (check_left_tile_and_center_height(tile_center(entity->current_tile.tile.x),
+                    tile_center(tile_y), motion->z.w.i) != 0) {
                     entity->fade_ticks = 4;
                     entity->phase = 3;
                     return;
@@ -720,15 +688,13 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
                     } while (node != (void *) (primary_actor_record));
                 }
                 saved_x = (u16) entity->current_tile.tile.x;
-                hits_left = (u16) entity->hits_left;
                 saved_y = (u16) entity->current_tile.tile.y;
-                hits_left -= 1;
-                entity->hits_left = hits_left;
+                hits_left = --entity->hits_left;
                 entity->previous_tile.tile.x = saved_x;
                 entity->previous_tile.tile.y = saved_y;
-                if ((hits_left << 0x10) <= 0) {
+                if ((s16)hits_left <= 0) {
                     entity->fade_ticks = 4;
-                    entity->phase = (s16) ((u16) entity->phase + 1);
+                    entity->phase++;
                 }
             }
         }
@@ -739,7 +705,7 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
     } else {
         attached = (void *) ((s32) link | 0x80000000);
         if (attached->flags & NODE_REMOVE) {
-            NODE_HEADER(entity)->flags = (u16) (NODE_HEADER(entity)->flags | NODE_REMOVE);
+            NODE_HEADER(entity)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
         }
@@ -766,9 +732,9 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
             zero_vec.unk4 = 0;
             RotTrans(&zero_vec, &motion->velocity_x.v, &rotated);
             PopMatrix();
-            warp_params.unk2 = (u16) motion->velocity_x.v;
-            warp_params.unk6 = (u16) motion->velocity_y.v;
-            warp_params.unkA = (u16) motion->velocity_z.v;
+            warp_params.unk2 = motion->velocity_x.v;
+            warp_params.unk6 = motion->velocity_y.v;
+            warp_params.unkA = motion->velocity_z.v;
             warp_params.unkC = rcos(linked_body->heading) * 0x10;
             warp_params.unk10 = rsin(linked_body->heading) * 0x10;
             warp_params.unk14 = 0;
@@ -797,12 +763,10 @@ void *create_linked_sprite_pieces(s16 x, s16 y, s16 z, s16 heading) {
     SpriteFrameState *color_table;
     SpriteFrameState *sprite;
     LinkedWarpProjectileBody *effect_state;
-    u8 *link_data;
     ObjectPosition *position;
     u8 color_first;
     u32 color_second;
     u32 offset_addr;
-    s32 x_offset;
     s32 y_offset;
     u16 sprite_flags;
 
@@ -813,7 +777,7 @@ void *create_linked_sprite_pieces(s16 x, s16 y, s16 z, s16 heading) {
     piece_index = 0;
     x_offsets = dir_step_x;
     color_table = &reference_tile_object;
-    do {
+    while (piece_index < 12) {
         ObjectNodeHeader **list_head;
 
         if (piece_index != 0) {
@@ -827,8 +791,7 @@ void *create_linked_sprite_pieces(s16 x, s16 y, s16 z, s16 heading) {
 
         offset_addr = (heading >> 8) & 0xE;
         position = objects[piece_index]->position;
-        x_offset = dir_step(x_offsets, offset_addr) << 5;
-        position->x.w.i = x + x_offset;
+        position->x.w.i = x + (dir_step(x_offsets, offset_addr) << 5);
         y_offset = dir_step(dir_step_y, offset_addr) << 5;
         position->z.w.i = z;
         position->y.w.i = y + y_offset;
@@ -846,18 +809,11 @@ void *create_linked_sprite_pieces(s16 x, s16 y, s16 z, s16 heading) {
 
         effect_state = NODE_BODY(objects[piece_index]);
         if (piece_index != 0) {
-            u32 link_value;
-            u32 parent_index;
-
-            link_data = warp_piece_link_parents + piece_index;
-            parent_index = *link_data;
-            if (parent_index != 0) {
-                link_data = (u8 *)0x7FFFFFFF;
-                link_value = (u32)objects[parent_index - 1] & (u32)link_data;
+            if (warp_piece_link_parents[piece_index] != 0) {
+                effect_state->linked_node = (void *)((u32)objects[warp_piece_link_parents[piece_index] - 1] & 0x7FFFFFFF);
             } else {
-                link_value = (u32)objects[piece_index - 1];
+                effect_state->linked_node = objects[piece_index - 1];
             }
-            effect_state->linked_node = (void *)link_value;
         }
 
         effect_state->fade_ticks = 4;
@@ -873,7 +829,7 @@ void *create_linked_sprite_pieces(s16 x, s16 y, s16 z, s16 heading) {
         effect_state->current_tile.tile.y = color_second;
         effect_state->previous_tile.tile.y = color_second;
         piece_index++;
-    } while (piece_index < 12);
+    }
 
     return objects[0];
 }
@@ -897,7 +853,6 @@ void copy_anim_entry_and_widen_fields(AnimFrame *dst, AnimEntry *src)
 /* Select the current frame, then step its index and set the clamp flag at either limit. */
 void advance_animation_index_within_bounds(SpriteFrameState *sprite, s16 *index_step, s32 min_index, s32 max_index) {
     s16 step;
-    u32 clamp_flags;
     s8 index;
     s32 initial_index = sprite->frame_index;
     LauncherAnimationSlot *source = sprite->source;
@@ -905,21 +860,21 @@ void advance_animation_index_within_bounds(SpriteFrameState *sprite, s16 *index_
     sprite->frame_entry = &source->entries[initial_index];
     step = *index_step;
     if (step > 0) {
-        sprite->frame_index = sprite->frame_index + 1;
+        sprite->frame_index++;
     } else if (step < 0) {
-        sprite->frame_index = sprite->frame_index - 1;
+        sprite->frame_index--;
     }
     index = sprite->frame_index;
     if (index < (s16)min_index) {
-        clamp_flags = sprite->flags | SPRITE_ANIM_ENDED;
         sprite->frame_index = min_index;
-        sprite->flags = clamp_flags;
+        sprite->flags |=
+            SPRITE_ANIM_ENDED;
         return;
     }
     if (index > (s16)max_index) {
-        clamp_flags = sprite->flags | SPRITE_ANIM_ENDED;
         sprite->frame_index = max_index;
-        sprite->flags = clamp_flags;
+        sprite->flags |=
+            SPRITE_ANIM_ENDED;
         return;
     }
     sprite->flags &= ~SPRITE_ANIM_ENDED;
@@ -953,7 +908,7 @@ extern struct MATRIX *RotMatrixY(s32, void *);
 extern struct MATRIX *RotMatrixZ(s32, void *);
 
 /* Build and install a transform from position, rotation, and a base matrix. */
-void set_effect_gte_matrix(AnimFrame *base_matrix, ObjectPosition *position, SpriteFrameState *rotation)
+void set_effect_gte_matrix(AnimFrame *base_matrix, ObjectPosition *position, SpriteFrameState *sprite)
 {
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     MATRIX matrix;
@@ -969,9 +924,9 @@ void set_effect_gte_matrix(AnimFrame *base_matrix, ObjectPosition *position, Spr
         scratch->matrix_50.m[1][0] = scratch->matrix_50.m[1][2] =
         scratch->matrix_50.m[2][0] = scratch->matrix_50.m[2][1] = 0;
 
-    RotMatrixX(rotation->angle_x, &scratch->matrix_50);
-    RotMatrixZ(rotation->angle_z, &scratch->matrix_50);
-    RotMatrixY(rotation->angle_y, &scratch->matrix_50);
+    RotMatrixX(sprite->angle_x, &scratch->matrix_50);
+    RotMatrixZ(sprite->angle_z, &scratch->matrix_50);
+    RotMatrixY(sprite->angle_y, &scratch->matrix_50);
     TransMatrix(&scratch->matrix_50, &scratch->translation);
     CompMatrix(&scratch->matrix_50, base_matrix, &scratch->matrix_D0);
     SetTransMatrix(&scratch->matrix_D0);
@@ -980,7 +935,7 @@ void set_effect_gte_matrix(AnimFrame *base_matrix, ObjectPosition *position, Spr
 
 
 /* Fade RGB toward black and set flags when red falls below eight. */
-void fade_warp_color_by_half(AnimFrame *owner, ObjectPosition *unused, SpriteFrameState *sprite) {
+void fade_warp_color_by_half(AnimFrame *owner, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     u8 red;
     u8 green;
     u8 blue;
@@ -998,8 +953,6 @@ void fade_warp_color_by_half(AnimFrame *owner, ObjectPosition *unused, SpriteFra
 }
 
 
-#include "dungeon/effect/screen/transform_shade_and_queue_model_quads.h"
-
 /* Draw each registered sprite with all twelve model slots. */
 s32 draw_warp_pieces(AnimFrame *frame, ObjectPosition *position, SpriteFrameState *sprite)
 {
@@ -1015,14 +968,14 @@ s32 draw_warp_pieces(AnimFrame *frame, ObjectPosition *position, SpriteFrameStat
         slot_index = 0;
         slot = slot_base;
         entry_or_link = sprite;
-        do {
+        while (slot_index < 12) {
             sprite->source = slot++;
             set_animation_entry_address(entry_or_link, sprite->frame_index);
             slot_index++;
             copy_anim_entry_and_widen_fields(frame, sprite->frame_entry);
             transform_shade_and_queue_model_quads(frame, position, sprite, sprite->depth_bias);
             entry_or_link = sprite;
-        } while (slot_index < 12);
+        }
 
         entry_or_link = NODE_HEADER(frame)->chain_next;
         if (entry_or_link == 0) {
@@ -1044,7 +997,7 @@ typedef struct Block32 {
 } Block32;
 
 /* Creates an object and copies the supplied triplet, state fields, and 32-byte data block. */
-void *create_fading_copy_effect(AnimFrame *source_frame, ObjectPosition *source_position, SpriteFrameState *source_state)
+void *create_fading_copy_effect(AnimFrame *source_frame, ObjectPosition *source_position, SpriteFrameState *source_sprite)
 {
     ObjectNodeHeader *object;
     ObjectPosition *triplet;
@@ -1060,29 +1013,27 @@ void *create_fading_copy_effect(AnimFrame *source_frame, ObjectPosition *source_
         triplet->y.w.i = source_position->y.w.i;
         triplet->z.w.i = source_position->z.w.i;
         state = object->sprite;
-        state->scale_x = source_state->scale_x;
-        state->scale_y = source_state->scale_y;
-        state->offset_x = source_state->offset_x;
-        state->angle_x = source_state->angle_x;
-        state->angle_y = source_state->angle_y;
-        state->angle_z = source_state->angle_z;
-        state->color.word = source_state->color.word;
-        state->flags = source_state->flags;
-        state->frame_entry = source_state->frame_entry;
-        state->source = source_state->source;
-        state->tpage_abr = source_state->tpage_abr;
-        state->frame_index = source_state->frame_index;
+        state->scale_x = source_sprite->scale_x;
+        state->scale_y = source_sprite->scale_y;
+        state->offset_x = source_sprite->offset_x;
+        state->angle_x = source_sprite->angle_x;
+        state->angle_y = source_sprite->angle_y;
+        state->angle_z = source_sprite->angle_z;
+        state->color.word = source_sprite->color.word;
+        state->flags = source_sprite->flags;
+        state->frame_entry = source_sprite->frame_entry;
+        state->source = source_sprite->source;
+        state->tpage_abr = source_sprite->tpage_abr;
+        state->frame_index = source_sprite->frame_index;
         frame = NODE_BODY(object);
         *frame = *(Block32 *)source_frame;
     }
     return object;
 }
 
-#include "dungeon/effect/travel/waving_segment_body.h"
-
 
 /* Update two animated points, fade their intensity, and flag expiration. */
-void animate_waving_point_pair_and_fade(WavingSegmentEffectBody *state, ObjectPosition *points, SpriteFrameState *appearance) {
+void animate_waving_point_pair_and_fade(WavingSegmentEffectBody *body, ObjectPosition *points, SpriteFrameState *sprite) {
     s32 phase_angle;
     s32 phase_step;
     s32 side_offset_x;
@@ -1100,52 +1051,51 @@ void animate_waving_point_pair_and_fade(WavingSegmentEffectBody *state, ObjectPo
     u16 ticks_left;
     u8 intensity;
 
-    phase_step = state->wave_phase;
+    phase_step = body->wave_phase;
     phase_angle = (s16)(phase_step << 6);
     *warp_effect_counters = *warp_effect_counters + 1;
     start_wave_x = rsin(phase_angle);
-    points->x.v = (state->origin_x << 0x10) +
-        ((s32)(start_wave_x * rcos(state->angle
-            + 0x400) * state->wave_radius) >> 7);
+    points->x.v = (body->origin_x << 0x10) +
+        ((s32)(start_wave_x * rcos(body->angle
+            + 0x400) * body->wave_radius) >> 7);
     start_wave_y = rsin(phase_angle);
-    points->y.v = (state->origin_y << 0x10) +
-        ((s32)(start_wave_y * rsin(state->angle
-            + 0x400) * state->wave_radius) >> 7);
-    points->z.v = (state->origin_z << 0x10) +
-        ((rcos(phase_angle) * state->wave_radius) << 5);
+    points->y.v = (body->origin_y << 0x10) +
+        ((s32)(start_wave_y * rsin(body->angle
+            + 0x400) * body->wave_radius) >> 7);
+    points->z.v = (body->origin_z << 0x10) +
+        ((rcos(phase_angle) * body->wave_radius) << 5);
     end_wave_x = rsin(phase_angle);
-    direction_x = rcos(state->angle + 0x400);
-    side_direction_x = rcos(state->angle + 0x800);
+    direction_x = rcos(body->angle + 0x400);
+    side_direction_x = rcos(body->angle + 0x800);
     radial_offset_x = end_wave_x * direction_x;
     do {
-        radial_offset_x *= state->wave_radius;
+        radial_offset_x *= body->wave_radius;
     } while (0);
-    side_offset_x = side_direction_x * state->segment_length;
-    points->velocity_x.v = (state->origin_x << 0x10) +
+    side_offset_x = side_direction_x * body->segment_length;
+    points->velocity_x.v = (body->origin_x << 0x10) +
         (radial_offset_x >> 7) + (side_offset_x << 6);
     end_wave_y = rsin(phase_angle);
-    direction_y = rsin(state->angle + 0x400);
-    side_direction_y = rsin(state->angle + 0x800);
+    direction_y = rsin(body->angle + 0x400);
+    side_direction_y = rsin(body->angle + 0x800);
     radial_offset_y = end_wave_y * direction_y;
     do {
-        radial_offset_y *= state->wave_radius;
+        radial_offset_y *= body->wave_radius;
     } while (0);
-    side_offset_y = side_direction_y * state->segment_length;
-    points->velocity_y.v = (state->origin_y << 0x10) +
+    side_offset_y = side_direction_y * body->segment_length;
+    points->velocity_y.v = (body->origin_y << 0x10) +
         (radial_offset_y >> 7) + (side_offset_y << 6);
-    points->velocity_z.v = (state->origin_z << 0x10) +
-        ((rcos(phase_angle) * state->wave_radius) << 5);
-    state->segment_length = (u16)state->segment_length + 2;
-    state->wave_phase = (u16)state->wave_phase + 1;
-    intensity = appearance->color.c.g;
-    appearance->color.c.g = intensity - (intensity >> 3);
-    ticks_left = state->ticks_left - 1;
-    state->ticks_left = ticks_left;
-    if ((ticks_left << 0x10) <= 0) {
-        (NODE_HEADER(state)->flags) |= NODE_REMOVE;
+    points->velocity_z.v = (body->origin_z << 0x10) +
+        ((rcos(phase_angle) * body->wave_radius) << 5);
+    body->segment_length += 2;
+    body->wave_phase++;
+    intensity = sprite->color.c.g;
+    sprite->color.c.g = intensity - (intensity >> 3);
+    body->ticks_left--;
+    if ((s16)body->ticks_left <= 0) {
+        (NODE_HEADER(body)->flags) |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
-    state->elapsed_ticks = state->elapsed_ticks + 1;
+    body->elapsed_ticks++;
 }
 
 
@@ -1170,8 +1120,7 @@ void *create_positioned_linked_mesh_effect(s16 x, s16 y, s16 z, s16 effect_param
         position->velocity_z.w.i = z;
         position->z.w.i = z;
         render_state = effect->sprite;
-        render_state->scale_y = 0x200;
-        render_state->scale_x = 0x200;
+        render_state->scale_x = render_state->scale_y = 0x200;
         render_state->color.c.g = 0x20;
         render_state->flags = 0xC;
         render_state->source = &warp_sprite_entries;
@@ -1191,22 +1140,22 @@ void *create_positioned_linked_mesh_effect(s16 x, s16 y, s16 z, s16 effect_param
 
 /* Colour bytes of the effect's render data. */
 /* Fade the effect color and set flags when red falls below four. */
-void fade_warp_color_by_quarter(WarpTrailSpriteBody *record, ObjectPosition *unused, SpriteFrameState *color) {
+void fade_warp_color_by_quarter(WarpTrailSpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     u8 red;
     u8 green;
     u8 blue;
 
     warp_effect_counters[0]++;
 
-    red = color->color.c.r;
-    green = color->color.c.g;
-    color->color.c.r = red - (red >> 2);
-    blue = color->color.c.b;
-    color->color.c.g = green - (green >> 2);
-    color->color.c.b = blue - (blue >> 2);
+    red = sprite->color.c.r;
+    green = sprite->color.c.g;
+    sprite->color.c.r = red - (red >> 2);
+    blue = sprite->color.c.b;
+    sprite->color.c.g = green - (green >> 2);
+    sprite->color.c.b = blue - (blue >> 2);
 
-    if (color->color.c.r < 4) {
-        NODE_MARK_REMOVE(record);
+    if (sprite->color.c.r < 4) {
+        NODE_MARK_REMOVE(body);
     }
 }
 
@@ -1237,8 +1186,7 @@ void *spawn_warp_trail_sprites(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor) 
             coord->y.w.i = y;
             coord->z.w.i = z;
             prim = actor->sprite;
-            prim->scale_y = 1024;
-            prim->scale_x = 1024;
+            prim->scale_x = prim->scale_y = 1024;
             prim->source = warp_sprite_entries;
             prim->color.word = 0x808080;
             prim->tpage_abr = 32;
@@ -1268,7 +1216,7 @@ void *spawn_warp_trail_sprites(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor) 
             warp_motion_target.y = y;
             warp_motion_target.z = z;
         }
-        warp_trail_spawn_counter = warp_trail_spawn_counter + 1;
+        warp_trail_spawn_counter++;
     }
     return actor;
 }

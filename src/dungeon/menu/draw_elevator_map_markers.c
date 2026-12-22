@@ -11,7 +11,7 @@ void draw_elevator_map_markers(void) {
     begin_map_marker_draw();
     for (entry_count = 0; entry_count < 4; entry_count++) {
         record = &dungeon_floor_marker_entries[entry_count];
-        if (record->kind != 2) {
+        if (record->kind != FLOOR_MARKER_ELEVATOR) {
             break;
         }
         color = 0x208020;

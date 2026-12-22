@@ -7,8 +7,8 @@
 #include "engine/node.h"
 
 /* Copy a directional sprite as a translucent four-frame copy and anchor it above the source. */
-void create_baloon_translucent_copy(void *unused, ObjectPosition *anchor,
-    SpriteFrameState *object_template, ActorRecord *facing_source)
+void create_baloon_translucent_copy(void *unused, ObjectPosition *source_motion,
+    SpriteFrameState *source_sprite, ActorRecord *actor)
 {
     ObjectNodeHeader *object;
     SpriteFrameState *sprite;
@@ -23,14 +23,11 @@ void create_baloon_translucent_copy(void *unused, ObjectPosition *anchor,
         work->remaining = 4;
         work->duration = 4;
         object->update_callback = D_800D6FEC;
-        work->source_position = anchor;
+        work->source_position = source_motion;
         sprite = object->sprite;
-        *sprite = *object_template;
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
+        *sprite = *source_sprite;
+        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
         sprite->tpage_abr = 0x20;
         sprite->clut = 0xFF80;
         sprite->depth_bias = -6;
@@ -39,10 +36,10 @@ void create_baloon_translucent_copy(void *unused, ObjectPosition *anchor,
         frames = baloon_translucent_effect_direction_frames;
         sprite->frameTable = frames;
         select_sprite_entry(sprite,
-            frames[VIEW_DIRECTION(facing_source->facing)], 0);
+            frames[VIEW_DIRECTION(actor->facing)], 0);
         position = object->position;
-        position->x.w.i = anchor->x.w.i;
-        position->y.w.i = anchor->y.w.i;
-        position->z.w.i = anchor->z.w.i + anchor->velocity_z.w.i;
+        position->x.w.i = source_motion->x.w.i;
+        position->y.w.i = source_motion->y.w.i;
+        position->z.w.i = source_motion->z.w.i + source_motion->velocity_z.w.i;
     }
 }

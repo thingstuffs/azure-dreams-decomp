@@ -18,19 +18,15 @@ extern struct {
 } D_8028E56C;
 
 /* Per-frame step for the town cutscene actor: integrate its motion, then run its ten-state dispatch. */
-void animate_falling_timed_object(FallingTimedSceneObject *obj, ObjectPosition *motion, SpriteFrameState *incoming_out) {
+void animate_falling_timed_object(FallingTimedSceneObject *obj, ObjectPosition *motion, SpriteFrameState *sprite) {
     FallingSceneController *aux;
-    SpriteFrameState *out;
-    void **entry_slot;
     u16 table[14];
     s32 a0;
     s32 a1;
     s32 value;
     s32 flag;
-    s32 state;
     s16 phase_u16;
     u16 mode;
-    TownSpawnEntry *spawn_entry;
 
     aux = obj->owner;
     __builtin_memcpy(table, falling_timed_object_hit_scale_x_table, 12);
@@ -39,12 +35,10 @@ void animate_falling_timed_object(FallingTimedSceneObject *obj, ObjectPosition *
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;
-    obj->timer = obj->timer - 1;
+    obj->timer--;
     aux->flags |= 1;
 
-    state = obj->state;
-    out = incoming_out;
-    switch (state) {
+    switch (obj->state) {
     case 0:
     {
         s32 state0_flag;
@@ -54,20 +48,17 @@ void animate_falling_timed_object(FallingTimedSceneObject *obj, ObjectPosition *
             a0 = a1 + 14;
         } else {
             if (aux->count >= 19) {
-                state0_flag = a1 < 3;
-                if (state0_flag)
+                if (a1 < 3)
                     goto state0_small;
                 state0_flag = a1 < 5;
             } else if (aux->count >= 7) {
-                state0_flag = a1 < 4;
-                if (state0_flag)
+                if (a1 < 4)
                     goto state0_small;
                 state0_flag = a1 < 8;
             } else {
-                state0_flag = a1 < 6;
-                if (state0_flag) {
+                if (a1 < 6) {
 state0_small:
-                    a1 = (0 - func_80071494()) & 3;
+                    a1 = -func_80071494() & 3;
                     goto state0_finish;
                 }
                 state0_flag = a1 < 7;
@@ -81,15 +72,15 @@ state0_finish:
         }
         obj->timer = a0;
         obj->step_duration = a0;
-        motion->velocity_y.v = (s32)0xFFC00000 / ((s16)(obj->timer));
+        motion->velocity_y.v = -0x400000 / (s16)obj->timer;
         if (obj->phase < 2)
-            out->flags |= SPRITE_FLIP_X;
-        if (((u16)(obj->phase)) & 1) {
-            out->depth_bias = -256;
-            motion->velocity_y.v = 0 - motion->velocity_y.v;
+            sprite->flags |= SPRITE_FLIP_X;
+        if (obj->phase & 1) {
+            sprite->depth_bias = -256;
+            motion->velocity_y.v = -motion->velocity_y.v;
         } else {
-            out->depth_bias = -64;
-            func_80034A1C(out, falling_timed_object_vertical_frames, 0);
+            sprite->depth_bias = -64;
+            func_80034A1C(sprite, falling_timed_object_vertical_frames, 0);
         }
         obj->state = 1;
         break;
@@ -98,15 +89,15 @@ state0_finish:
     case 1:
     {
         s32 case1_value;
-        if (((s16)(obj->timer)) <= 0) {
+        if ((s16)obj->timer <= 0) {
             motion->velocity_y.v = 0;
             phase_u16 = obj->step_duration;
-            case1_value = (s32)0x800000 / (s16)(phase_u16 * 2);
+            case1_value = 0x800000 / (s16)(phase_u16 * 2);
             obj->timer = phase_u16 * 2;
             motion->velocity_x.v = case1_value;
             if (obj->phase < 2)
-                motion->velocity_x.v = 0 - case1_value;
-            func_80034A1C(out, falling_timed_object_horizontal_frames, 0);
+                motion->velocity_x.v = -case1_value;
+            func_80034A1C(sprite, falling_timed_object_horizontal_frames, 0);
             obj->state = 2;
             break;
         }
@@ -115,17 +106,17 @@ state0_finish:
 
     case 2:
     {
-        u16 phase;
-        if (((s16)(obj->timer)) <= 0) {
-            phase = obj->step_duration;
-            obj->timer = phase;
-            mode = ((u16)(obj->phase));
-            value = (s32)0xFFC00000 / (s16)phase;
+        u16 duration_or_timer;
+        if ((s16)obj->timer <= 0) {
+            duration_or_timer = obj->step_duration;
+            obj->timer = duration_or_timer;
+            mode = obj->phase;
+            value = -0x400000 / (s16)duration_or_timer;
             if (mode & 1) {
                 if ((s16)mode == 1)
                     a0 = value;
                 else
-                    a0 = 0 - value;
+                    a0 = -value;
                 motion->velocity_x.v = a0;
                 motion->velocity_y.v = 0;
             } else {
@@ -139,22 +130,20 @@ state0_finish:
     }
 
     case 3:
-        if (((s16)(obj->timer)) <= 0) {
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            motion->y.v += (s32)0xFFFC0000;
-            entry_slot = &out->frame_entry;
-            *entry_slot = falling_timed_object_frames;
-            out->source = D_8028E56C.source;
-            out->frame_index = 0;
-            out->frame_ticks = 0;
+        if ((s16)obj->timer <= 0) {
+            motion->velocity_x.v = motion->velocity_y.v = 0;
+            motion->y.v -= 0x40000;
+            sprite->frame_entry = falling_timed_object_frames;
+            sprite->source = D_8028E56C.source;
+            sprite->frame_index = 0;
+            sprite->frame_ticks = 0;
             if (func_80071494() & 7) {
-                u16 phase3;
+                u16 duration;
                 /* BYTES: obj->timer is stored twice as in the original; the read between the stores keeps the first one. */
                 obj->timer = 16;
-                phase3 = obj->step_duration;
-                obj->timer = phase3;
-                motion->velocity_z.v = ((s32)0xFF900000 - motion->z.v) / ((s16)phase3);
+                duration = obj->step_duration;
+                obj->timer = duration;
+                motion->velocity_z.v = (-0x700000 - motion->z.v) / ((s16)duration);
                 obj->state = 4;
             } else {
                 s32 pos;
@@ -162,11 +151,9 @@ state0_finish:
                 obj->timer = 12;
                 acceleration = (func_80071494() & 0xFF) << 12;
                 pos = motion->z.v;
-                a0 = 0x580000;
-                pos += a0;
-                a0 = ((s16)(obj->timer));
+                pos += 0x580000;
                 acceleration -= pos;
-                acceleration /= a0;
+                acceleration /= (s16)obj->timer;
                 motion->velocity_z.v = acceleration;
                 obj->state = 5;
             }
@@ -175,41 +162,40 @@ state0_finish:
         break;
 
     case 4:
-        if (motion->z.v <= (s32)0xFFA80000 &&
+        if (motion->z.v <= -0x580000 &&
             !(obj->flags & 2)) {
-            out->depth_bias = 0;
+            sprite->depth_bias = 0;
             obj->unk_48 = D_805266D8;
             obj->flags |= 2;
             func_8023FA58(obj, motion, falling_timed_object_collision_bounds);
-            aux->level += 1;
+            aux->level++;
         }
-        if (((s16)(obj->timer)) == 3) {
-            entry_slot = &out->frame_entry;
-            *entry_slot = falling_timed_object_frames;
-            out->source = D_8028E56C.source;
-            out->frame_index = 0;
-            out->frame_ticks = 0;
+        if ((s16)obj->timer == 3) {
+            sprite->frame_entry = falling_timed_object_frames;
+            sprite->source = D_8028E56C.source;
+            sprite->frame_index = 0;
+            sprite->frame_ticks = 0;
         }
-        if (((s16)(obj->timer)) <= 0) {
+        if ((s16)obj->timer <= 0) {
             motion->velocity_z.v = 0;
             obj->state = 7;
-            obj->timer = ((s16)(obj->step_duration)) * 2 + 20;
+            obj->timer = (s16)obj->step_duration * 2 + 20;
         }
         break;
 
     case 5:
-        if (((s16)(obj->timer)) <= 0) {
+        if ((s16)obj->timer <= 0) {
             obj->timer = 6;
-            motion->velocity_z.v = ((s32)0xFFD80000 - motion->z.v) /
+            motion->velocity_z.v = (-0x280000 - motion->z.v) /
                 obj->timer;
             obj->state = 6;
         }
         break;
 
     case 6:
-        if (((s16)(obj->timer)) <= 0) {
+        if ((s16)obj->timer <= 0) {
             obj->timer = 8;
-            motion->velocity_z.v = ((s32)0xFF900000 - motion->z.v) / (obj->timer);
+            motion->velocity_z.v = (-0x700000 - motion->z.v) / obj->timer;
             obj->state = 4;
             break;
         }
@@ -218,18 +204,18 @@ state0_finish:
     case 7:
     {
         SpriteFrameState *call_out;
-        if (((s16)(obj->timer)) <= 0) {
-            call_out = out;
+        if ((s16)obj->timer <= 0) {
+            call_out = sprite;
             if (obj->phase & 1) {
                 value = (s32)falling_timed_object_horizontal_frames;
             } else {
-                out->depth_bias = 64;
+                sprite->depth_bias = 64;
                 value = (s32)falling_timed_object_vertical_frames;
             }
             func_80034A1C(call_out, (void *)value, 0);
             obj->flags &= 0xFFFD;
             aux->flags &= 0xFFFB;
-            flag = ((u16)(obj->phase));
+            flag = (u16)obj->phase;
             obj->timer = 8;
             a1 = -0x80000;
             if (flag & 1) {
@@ -248,11 +234,10 @@ state0_finish:
     }
 
     case 8:
-        if (((s16)(obj->timer)) <= 0) {
+        if ((s16)obj->timer <= 0) {
             func_8023FB18(obj);
-            spawn_entry = obj->spawn_entry;
-            if (spawn_entry != 0)
-                spawn_entry->active = 0;
+            if (obj->spawn_entry != 0)
+                obj->spawn_entry->active = 0;
             func_80050D68(obj);
             {
                 u16 *flags = &NODE_HEADER(obj)->flags;
@@ -264,17 +249,17 @@ state0_finish:
 
     case 9:
     {
-        s32 phase;
-        phase = ((s16)(obj->timer));
-        if (phase == 1) {
+        s32 duration_or_timer;
+        duration_or_timer = (s16)obj->timer;
+        if (duration_or_timer == 1) {
             func_80058F88(0x512);
-            phase = ((s16)(obj->timer));
+            duration_or_timer = (s16)obj->timer;
         }
-        if (phase < 6) {
-            out->scale_x = table[phase];
-            out->scale_y = table[((s16)(obj->timer)) + 8];
+        if (duration_or_timer < 6) {
+            sprite->scale_x = table[duration_or_timer];
+            sprite->scale_y = table[(s16)obj->timer + 8];
         }
-        if (((s16)(obj->timer)) <= 0)
+        if ((s16)obj->timer <= 0)
             obj->state = 8;
         break;
     }
@@ -282,23 +267,16 @@ state0_finish:
         break;
     }
 
-    func_8003EA54(out);
+    func_8003EA54(sprite);
     if ((obj->flags & 2) && func_80252550(falling_timed_object_collision_bounds, motion) != 0) {
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        obj->owner->value += 1;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        obj->owner->value++;
         obj->flags &= 0xFFFD;
-        entry_slot = &out->frame_entry;
-        *entry_slot = falling_timed_object_frames;
-        out->source = D_8028E56C.source;
-        out->frame_index = 0;
-        out->frame_ticks = 0;
+        sprite->frame_entry = falling_timed_object_frames;
+        sprite->source = D_8028E56C.source;
+        sprite->frame_index = 0;
+        sprite->frame_ticks = 0;
         obj->timer = 14;
         obj->state = 9;
     }
-    return;
-#undef obj
-#undef motion
-#undef out
 }

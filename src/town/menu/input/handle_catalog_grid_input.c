@@ -13,7 +13,7 @@
 #include "dungeon/menu.h"
 
 /* Handles input to update object selections, action states, and exit behavior. */
-void handle_catalog_grid_input(CatalogDisplay *object)
+void handle_catalog_grid_input(CatalogDisplay *display)
 {
     GameWork *input_state = &g_game_work;
     u32 input_flags;
@@ -28,38 +28,38 @@ void handle_catalog_grid_input(CatalogDisplay *object)
     if (input_flags & 0x40) {
         s32 slot_index;
 
-        if (!is_catalog_entry_available(object->selected_entry)) {
+        if (!is_catalog_entry_available(display->selected_entry)) {
             return;
         }
         SD_Call(0x702);
-        slot_index = object->active_detail_slot;
-        target_value = object->selected_entry;
-        active_value = object->choices[slot_index];
+        slot_index = display->active_detail_slot;
+        target_value = display->selected_entry;
+        active_value = display->choices[slot_index];
         if (active_value == target_value) {
-            object->phase = 6;
-            object->transition_frame = 1;
-            object->transition_duration = 0x19;
+            display->phase = 6;
+            display->transition_frame = 1;
+            display->transition_duration = 0x19;
             return;
         }
         slot_index ^= 1;
-        alternate_value = object->choices[slot_index];
+        alternate_value = display->choices[slot_index];
         if (alternate_value == target_value) {
-            object->active_detail_slot = slot_index;
-            select_paired_value_tables(object);
-            object->phase = 6;
-            object->transition_frame = 1;
-            object->transition_duration = 0x19;
+            display->active_detail_slot = slot_index;
+            select_paired_value_tables(display);
+            display->phase = 6;
+            display->transition_frame = 1;
+            display->transition_duration = 0x19;
             return;
         }
         if (active_value != 0xFF && alternate_value == 0xFF) {
-            object->active_detail_slot = slot_index;
-            select_paired_value_tables(object);
-            object->phase = 5;
-            object->texture_load_phase = 0;
+            display->active_detail_slot = slot_index;
+            select_paired_value_tables(display);
+            display->phase = 5;
+            display->texture_load_phase = 0;
             return;
         }
-        object->phase = 5;
-        object->texture_load_phase = 0;
+        display->phase = 5;
+        display->texture_load_phase = 0;
         return;
     }
 
@@ -71,9 +71,9 @@ void handle_catalog_grid_input(CatalogDisplay *object)
             for (entry_index = 0; entry_index < 98; entry_index++) {
                 reset_entries[entry_index]->handler = 0;
             }
-            object->owner->flags |= 0x2000;
-            release_null_terminated_entries(object->allocations);
-            NODE_MARK_REMOVE(object);
+            display->owner->flags |= 0x2000;
+            release_null_terminated_entries(display->allocations);
+            NODE_MARK_REMOVE(display);
             remove_scene_runtime_callback();
             animation_tick_scale = 2;
             return;
@@ -85,61 +85,61 @@ void handle_catalog_grid_input(CatalogDisplay *object)
         u8 selection_group;
         s32 group;
 
-        if (object->column_index == 0) {
-            object->page_index += 3;
-            group = object->page_index;
-            object->page_index = group & 3;
+        if (display->column_index == 0) {
+            display->page_index += 3;
+            group = display->page_index;
+            display->page_index = group & 3;
         }
-        selection_group = object->page_index;
-        object->column_index ^= 1;
-        if ((selection_group == 3) && (object->final_page_locked != 0)) {
-            object->page_index = 2;
+        selection_group = display->page_index;
+        display->column_index ^= 1;
+        if ((selection_group == 3) && (display->final_page_locked != 0)) {
+            display->page_index = 2;
         }
-        object->phase = 0;
+        display->phase = 0;
         return;
     }
     if (input_flags & 0x2000) {
         u8 selection_group;
         s32 group;
 
-        if (object->column_index != 0) {
-            object->page_index += 1;
-            group = object->page_index;
-            object->page_index = group & 3;
+        if (display->column_index != 0) {
+            display->page_index += 1;
+            group = display->page_index;
+            display->page_index = group & 3;
         }
-        selection_group = object->page_index;
-        object->column_index ^= 1;
-        if ((selection_group == 3) && (object->final_page_locked != 0)) {
-            object->page_index = 0;
+        selection_group = display->page_index;
+        display->column_index ^= 1;
+        if ((selection_group == 3) && (display->final_page_locked != 0)) {
+            display->page_index = 0;
         }
-        object->phase = 0;
+        display->phase = 0;
         return;
     }
 
     input_flags = ((u32)input_state->buttons);
     if (input_flags & 0x1000) {
-        if (object->page_index != 3) {
+        if (display->page_index != 3) {
             u32 selection_value;
             s32 previous_selection;
             s32 masked;
 
             selection_value = 1;
-            (*&object->transition_frame) = selection_value;
-            selection_value = object->row_index;
+            display->transition_frame = selection_value;
+            selection_value = display->row_index;
             previous_selection = selection_value;
             selection_value += 7;
-            object->row_index = selection_value;
-            object->transition_duration = 4;
-            masked = object->row_index;
-            object->row_index = masked & 7;
-            object->previous_row_index = previous_selection;
-            if ((*&object->row_index) != 7) {
-                object->phase = 2;
+            display->row_index = selection_value;
+            display->transition_duration = 4;
+            masked = display->row_index;
+            display->row_index = masked & 7;
+            display->previous_row_index = previous_selection;
+            if (display->row_index != 7) {
+                display->phase = 2;
                 return;
             }
-            side_value = object->column_index;
-            object->phase = 3;
-            object->column_index = side_value ^ 1;
+            side_value = display->column_index;
+            display->phase = 3;
+            display->column_index = side_value ^ 1;
             return;
         }
     } else {
@@ -147,33 +147,33 @@ void handle_catalog_grid_input(CatalogDisplay *object)
             return;
         }
         input_flags = 1;
-        if (object->page_index != 3) {
+        if (display->page_index != 3) {
             u32 selection_value;
             s32 previous_selection;
             s32 masked;
 
-            selection_value = object->row_index;
+            selection_value = display->row_index;
             previous_selection = selection_value;
             selection_value += 1;
-            object->row_index = selection_value;
-            object->transition_frame = input_flags;
-            masked = object->row_index;
-            object->row_index = masked & 7;
-            object->previous_row_index = previous_selection;
-            object->transition_duration = 4;
-            if ((*&object->row_index) == 0) {
-                side_value = object->column_index;
-                object->phase = 3;
-                object->column_index = side_value ^ 1;
+            display->row_index = selection_value;
+            display->transition_frame = input_flags;
+            masked = display->row_index;
+            display->row_index = masked & 7;
+            display->previous_row_index = previous_selection;
+            display->transition_duration = 4;
+            if (display->row_index == 0) {
+                side_value = display->column_index;
+                display->phase = 3;
+                display->column_index = side_value ^ 1;
                 return;
             }
-            object->phase = 2;
+            display->phase = 2;
             return;
         }
     }
     side_value = 1;
-    object->transition_frame = side_value;
-    object->transition_duration = 4;
-    object->phase = 4;
-    object->column_index = object->column_index ^ 1;
+    display->transition_frame = side_value;
+    display->transition_duration = 4;
+    display->phase = 4;
+    display->column_index ^= 1;
 }

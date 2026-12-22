@@ -24,8 +24,8 @@ struct DungeonItemEntry;
 
 struct DroppedObjectMotionBody;
 /* Applies an entity action to a target and updates the pending count. */
-s32 apply_monster_equipment_item(ActorRecord *entity, DungeonItemEntry *target, s16 action,
-    struct DroppedObjectMotionBody *context) {
+s32 apply_monster_equipment_item(ActorRecord *entity, DungeonItemEntry *item, s16 action,
+    struct DroppedObjectMotionBody *thrown) {
     u8 *entity_value;
     u8 *event_value;
     u8 *external_entity_value;
@@ -36,12 +36,12 @@ s32 apply_monster_equipment_item(ActorRecord *entity, DungeonItemEntry *target, 
 
     if (action == 0xD) {
         if ((entity->species != MONSTER_TROLL) || ((generate_random_value() & 1) != 0)) {
-            return resolve_item_attack(target, context);
+            return resolve_item_attack(item, thrown);
         }
     }
     if (entity == dungeon_actor_ring_anchor) {
-        ((PlayerRecord *)entity)->pending_item_action = target;
-        begin_mode_selected_item_action(entity, ((&view_reference_entity)), ((&reference_tile_object)), entity);
+        ((PlayerRecord *)entity)->pending_item_action = item;
+        begin_mode_selected_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
     address_limit = 0x9FFFFFFFU;
@@ -50,23 +50,23 @@ s32 apply_monster_equipment_item(ActorRecord *entity, DungeonItemEntry *target, 
         u8 *result;
 
         if (entity->species != MONSTER_TROLL) {
-            display_actor_item_status_message(entity, target);
+            display_actor_item_status_message(entity, item);
             if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> 4) & 3, 0) == 0) {
-                place_actor_item(entity, target);
+                place_actor_item(entity, item);
                 return 1;
             }
-            clear_item_slot(target);
-            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
+            clear_item_slot(item);
+            g_dungeon_status.activity_counts.parts.pending_action_count--;
             return 1;
 
         }
         position = NODE_HEADER(entity)->position;
-        entity->carried_item.flags = (u8) (entity->carried_item.flags & 0xDF);
+        entity->carried_item.flags &= 0xDF;
         place_item_at_valid_floor_position((u16) position->x.w.i >> 6, (u16) position->y.w.i >> 6, position->z.w.i,
             lookup_item_category_mapped_value(entity->carried_item.kind,
             entity->carried_item.subtype), &entity->carried_item);
-        entity->carried_item.subtype = (u8) target->subtype;
-        entity->carried_item.flags = (u8) (entity->carried_item.flags | 0x20);
+        entity->carried_item.subtype = item->subtype;
+        entity->carried_item.flags |= 0x20;
         script = get_unused_text_buffer();
         entity_value = append_entity_display_text(entity, script);
         event_value = expand_text_control_codes(monster_equipment_lead_text, entity_value);
@@ -75,14 +75,14 @@ s32 apply_monster_equipment_item(ActorRecord *entity, DungeonItemEntry *target, 
         result = expand_text_control_codes(monster_equipment_space_text, external_entity_value);
         node_offset = external_entity_value - 2;
         external_entity_value = result;
-        result = append_item_name_with_value(target, external_entity_value);
+        result = append_item_name_with_value(item, external_entity_value);
 
         entity_value = external_entity_value;
         external_entity_value = result;
         copy_fullwidth_vowel_bytes(node_offset, entity_value);
         clear_byte_and_advance(expand_text_control_codes(monster_equipment_period, external_entity_value));
         display_text_with_fullwidth_adjustment(script);
-        clear_item_slot(target);
+        clear_item_slot(item);
     } else {
         u8 *node_offset;
         u8 *result;
@@ -95,7 +95,7 @@ s32 apply_monster_equipment_item(ActorRecord *entity, DungeonItemEntry *target, 
         result = expand_text_control_codes(monster_equipment_space_text, external_entity_value);
         node_offset = external_entity_value - 2;
         external_entity_value = result;
-        result = append_item_name_with_value(target, external_entity_value);
+        result = append_item_name_with_value(item, external_entity_value);
 
         entity_value = external_entity_value;
         external_entity_value = result;
@@ -103,6 +103,6 @@ s32 apply_monster_equipment_item(ActorRecord *entity, DungeonItemEntry *target, 
         clear_byte_and_advance(expand_text_control_codes(monster_equipment_period, external_entity_value));
         display_text_with_fullwidth_adjustment(script);
     }
-    g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
+    g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;
 }

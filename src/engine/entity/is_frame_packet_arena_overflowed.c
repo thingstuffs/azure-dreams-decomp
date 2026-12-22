@@ -11,13 +11,13 @@
 
 
 /* Append a value to the counted array; return -1 if its 32 slots are full, otherwise 0. */
-short enqueue_audio_command(int value)
+short enqueue_audio_command(int command)
 {
     unsigned short count = audio_command_queue[0];
     if (count >= 0x20)
         return -1;
     audio_command_queue[0] = count + 1;
-    audio_command_queue[*audio_command_queue] = value;
+    audio_command_queue[*audio_command_queue] = command;
     return 0;
 }
 
@@ -45,8 +45,8 @@ s32 clamp_sound_value_to_seven_bits(s16 value) {
 }
 
 /* Look up a signed table value using the entry byte field plus an index offset. */
-s32 lookup_level_experience_threshold(ActorRecord *entry, s16 index_offset) {
-    return entity_level_thresholds[entry->level + index_offset];
+s32 lookup_level_experience_threshold(ActorRecord *actor, s16 index_offset) {
+    return entity_level_thresholds[actor->level + index_offset];
 }
 
 /* Indexes item_display_icon_words through primary_packet_limit_indices. */
@@ -81,8 +81,8 @@ s32 is_frame_packet_arena_overflowed(const u8 *cursor)
  /* size 0x9C (156) */
 
 /* Store a byte value in the selected entry's first word. */
-void set_audio_channel_program(unsigned char entry_index, unsigned char value) {
-    audio_channel_controls[entry_index].unk00 = value;
+void set_audio_channel_program(unsigned char entry_index, unsigned char program) {
+    audio_channel_controls[entry_index].unk00 = program;
 }
 
 /* Sort the array of four-byte elements using compare_int_values. */

@@ -16,7 +16,7 @@
 #include "dungeon/effect/expiring_sprite_effect_g00370.h"
 
 /* Creates eight radial effect segments using the source position and render data. */
-void create_radial_effect_segments(ActorRecord *unused, ObjectPosition *origin, SpriteFrameState *render_template, ActorRecord *orientation) {
+void create_radial_effect_segments(ActorRecord *unused_body, ObjectPosition *origin, SpriteFrameState *source_sprite, ActorRecord *actor) {
     s32 end_y_scaled;
     s32 start_angle;
     s32 start_x;
@@ -29,7 +29,6 @@ void create_radial_effect_segments(ActorRecord *unused, ObjectPosition *origin, 
     RadialEffectSegmentBody *effect_state;
     SpriteFrameState *render_data;
     ObjectNodeHeader *effect;
-    SpriteFrameState *copy_src;
     u8 *direction_table;
     s32 scale = 3;
 
@@ -40,50 +39,41 @@ void create_radial_effect_segments(ActorRecord *unused, ObjectPosition *origin, 
         effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
         effect_state = NODE_BODY(effect);
         if (effect != NULL) {
-            copy_src = render_template;
             effect_state->ticks_remaining = 0x1E;
             effect_state->total_ticks = 0x1E;
             effect_state->origin_position = origin;
             effect_state->segment_index = segment;
             render_data = effect->sprite;
             effect->update_callback = &update_expiring_sprite_effect;
-            *render_data = *copy_src;
+            *render_data = *source_sprite;
             render_data->tpage_abr = 0x20;
-            render_data->flags = (u16) (render_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+            render_data->flags = render_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
             register_node(effect, &draw_linked_depth_sliced_quads);
             position = effect->position;
-            position->x.w.i = (u16) origin->x.w.i;
+            position->x.w.i = origin->x.w.i;
             start_angle = segment << 9;
-            position->y.w.i = (u16) origin->y.w.i;
-            position->z.w.i = (s16) (origin->z.w.i + 0x28);
-            render_data->scale_y = 0x1000;
-            render_data->scale_x = 0x1000;
-            render_data->color.c.b = 0xFA;
-            render_data->color.c.g = 0xFA;
-            render_data->color.c.r = 0xFA;
+            position->y.w.i = origin->y.w.i;
+            position->z.w.i = origin->z.w.i + 0x28;
+            render_data->scale_x = render_data->scale_y = 0x1000;
+            render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = 0xFA;
             start_x = (s32) (scale * rcos(start_angle)) >> 0xC;
-            effect_state->x[2] = (s16) start_x;
-            effect_state->x[0] = (s16) start_x;
+            effect_state->x[0] = effect_state->x[2] = start_x;
             end_x = (s32) (scale * rcos(end_angle)) >> 0xC;
-            effect_state->x[3] = (s16) end_x;
-            effect_state->x[1] = (s16) end_x;
+            effect_state->x[1] = effect_state->x[3] = end_x;
             start_y = (s32) (scale * rsin(start_angle)) >> 0xC;
-            effect_state->y[2] = (s16) start_y;
-            effect_state->y[0] = (s16) start_y;
+            effect_state->y[0] = effect_state->y[2] = start_y;
             end_y_scaled = scale * rsin(end_angle);
             effect_state->unk_5A = 0;
             effect_state->unk_58 = 0;
             effect_state->unk_56 = 0;
             effect_state->unk_54 = 0;
             end_y = end_y_scaled >> 0xC;
-            effect_state->y[3] = (s16) end_y;
-            effect_state->y[1] = (s16) end_y;
+            effect_state->y[1] = effect_state->y[3] = end_y;
             position->velocity_z.w.i = 0;
             render_data->frameTable = direction_table;
-            select_sprite_entry(render_data, *((u8 *) ((VIEW_DIRECTION(orientation->facing) + (s32) direction_table))), 0);
+            select_sprite_entry(render_data, *((u8 *) ((VIEW_DIRECTION(actor->facing) + (s32) direction_table))), 0);
         }
         segment += 1;
         end_angle += 0x200;
     } while (segment < 8);
-    return;
 }

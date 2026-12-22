@@ -7,15 +7,15 @@
 #include "shared/town_root.h"
 #include "town/player/script_flags.h"
 #include "town/scene.h"
+#include "town/scene/theater_event_data.h"
 
 
 
-extern s32 D_80018FE0;
 
 
 /* Initializes the data pointer, conditionally selects a data source, and dispatches an action. */
 void select_scene_action_data(void) {
-    theater_active_sets = &D_80018FE0;
+    theater_active_sets = theater_object_sets;
     if (get_script_flag_mask(F_sbs11_pad31) != 0) {
         if (get_script_flag_mask(F_sbs11_pad28) != 0) {
             town_scene_root->position->default_script =

@@ -45,7 +45,6 @@ void draw_textured_sprite_quad(void *sprite_arg, struct ObjectPosition *position
     GpuContext *state;
     s32 texture_x;
     s32 left_u;
-    s32 texture_x_2;
     s16 page_x;
     s32 right_u;
     s32 source_y;
@@ -59,7 +58,7 @@ void draw_textured_sprite_quad(void *sprite_arg, struct ObjectPosition *position
     u16 texture_page;
     s32 texture_y;
     s32 height;
-    register s16 top_z;
+    s16 top_z;
     GpuContext *render_state;
     POLY_FT4 *textured_quad;
     FlatOverlayQuadPacket *overlay_quad;
@@ -72,26 +71,20 @@ void draw_textured_sprite_quad(void *sprite_arg, struct ObjectPosition *position
     void *transform_flags;
     void *vertex2;
     void *vertex3;
-    s32 window_size;
-    s32 color;
     POLY_FT4 *quad_packet;
     TownQuadWork *scratch;
 
-    color = 0x800000;
-    window_size = 0x80;
-    texture_window.y = 0;
-    texture_window.x = 0;
-    texture_window.w = window_size;
-    texture_window.h = window_size;
+    texture_window.x = texture_window.y = 0;
+    texture_window.w = 0x80;
+    texture_window.h = 0x80;
 
     state = g_game_work.draw_buffer;
 
     textured_quad = state->packetCursor;
     quad_packet = textured_quad;
     state->packetCursor = textured_quad + 1;
-    color |= 0x8080;
     /* BYTES: Both channel stores and a second typed cursor change quad setup. */
-    *(s32 *)&textured_quad->r0 = color;
+    *(s32 *)&textured_quad->r0 = 0x00808080;
     SetPolyFT4(quad_packet);
 
     texture_page = GetTPage(1, 0,
@@ -103,25 +96,21 @@ void draw_textured_sprite_quad(void *sprite_arg, struct ObjectPosition *position
     scratch = (TownQuadWork *)0x1F800000;
     left_u = (s16)(texture_x % 0x80);
     left_u /= 2;
-    textured_quad->u2 = left_u;
-    textured_quad->u0 = left_u;
+    textured_quad->u0 = textured_quad->u2 = left_u;
 
-    texture_x_2 = sprite->unk_6C;
-    page_x = texture_x_2 % 0x80;
+    texture_x = sprite->unk_6C;
+    page_x = texture_x % 0x80;
     right_u = (page_x / 2) + sprite->unk_70;
-    textured_quad->u3 = right_u;
-    textured_quad->u1 = right_u;
+    textured_quad->u1 = textured_quad->u3 = right_u;
 
     source_y = sprite->unk_6E;
     top_v = source_y % 0x100;
-    textured_quad->v1 = top_v;
-    textured_quad->v0 = top_v;
+    textured_quad->v0 = textured_quad->v1 = top_v;
 
     texture_y = sprite->unk_6E;
 
     bottom_v = (texture_y % 0x100) + sprite->unk_72;
-    textured_quad->v3 = bottom_v;
-    textured_quad->v2 = bottom_v;
+    textured_quad->v2 = textured_quad->v3 = bottom_v;
 
     copy_moving_position_to_menu_point(&scratch->corners[0], position);
     copy_moving_position_to_menu_point(&scratch->corners[1], position);
@@ -137,10 +126,8 @@ void draw_textured_sprite_quad(void *sprite_arg, struct ObjectPosition *position
 
     quad_y = scratch->corners[3].vy - 0x30;
     vertex2 = &scratch->corners[2];
-    scratch->corners[3].vy = quad_y;
-    scratch->corners[2].vy = quad_y;
-    scratch->corners[1].vy = quad_y;
-    scratch->corners[0].vy = quad_y;
+    scratch->corners[0].vy = scratch->corners[1].vy = scratch->corners[2].vy =
+        scratch->corners[3].vy = quad_y;
 
     left_x = scratch->corners[0].vx - sprite->unk_78;
     scratch->corners[0].vx = left_x;

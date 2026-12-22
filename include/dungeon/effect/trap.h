@@ -57,15 +57,15 @@ typedef struct TrapFadeWork {
     s16 value;
     s16 mode;
 } TrapFadeWork;
-void fade_trap_color_to_black(TrapFadeWork *fade, ObjectPosition *unused, SpriteFrameState *color);
+void fade_trap_color_to_black(TrapFadeWork *fade, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 typedef struct TrapOwnedTimedEffectBody {
     ActorRecord *owner;
     u8 pad_04[2];
     u16 ticks_remaining;
 } TrapOwnedTimedEffectBody;
-void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct ObjectPosition *motion_state, struct SpriteFrameState *animation);
-void tick_trap_effect_countdown(TrapOwnedTimedEffectBody *effect);
+void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct ObjectPosition *motion_state, struct SpriteFrameState *sprite);
+void tick_trap_effect_countdown(TrapOwnedTimedEffectBody *body);
 void advance_timed_z_transition(s16 *transition);
 
 /* Position and direction carried by each segment of the five-part target effect. */

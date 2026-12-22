@@ -34,7 +34,7 @@ typedef struct {
 extern const Box strip_texture_rect;
 extern const Box strip_small_texture_rect;
 extern const SignedPair16 strip_direction_steps[8];
-void *get_unused_text_buffer(void);
+#include "dungeon/item/message/buffer.h"
 #include "dungeon/item.h"
 #include "dungeon/effect/screen.h"
 #include "shared/entity.h"
@@ -63,11 +63,11 @@ void try_halve_actor_counter(ActorRecord *entity, s32 chance, ActorRecord *caste
 void build_textured_sprite_strips(u16 screen_pos[2], struct TravelingSpriteEffectBody *sprite, u32 *ordering_table, s32 draw_mode);
 void draw_clipped_sprite_strips(TravelingSpriteEffectBody *draw_data, ScreenRect *clip_rect, StripScreenPoint *screen_pos, u16 clear_rect, s16 draw_param);
 s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *first_position);
-void raise_effect_to_height_limit(PointRecord *object, ObjectPosition *source);
+void raise_effect_to_height_limit(PointRecord *point, ObjectPosition *position);
 void spawn_jittered_rising_tile_effect(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
 void update_effect_animation_slots(TravelingSpriteEffectBody *anim_state);
-void tick_strip_effect_countdown(StripCountdownBody *record);
-void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *context, ObjectPosition *unused, SpriteFrameState *effect_data);
-void update_traveling_strip_effect(TravelingSpellBody *effect, ObjectPosition *motion, SpriteFrameState *render);
-void update_effect_brightness_pulse(TravelingSpriteEffectBody *effect, ObjectPosition *unused, SpriteFrameState *target);
+void tick_strip_effect_countdown(StripCountdownBody *strip);
+void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void update_traveling_strip_effect(TravelingSpellBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_effect_brightness_pulse(TravelingSpriteEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 #endif

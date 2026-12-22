@@ -8,102 +8,93 @@
 #include "records/Rec_D_80082E80.h"
 #include "dungeon/player/object.h"
 #include "dungeon/actor.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Slows directional motion, then aligns the entity to its tile and finishes the motion state. */
-void slow_and_align_motion(ActorRecord *motion_state, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *entity) {
+void slow_and_align_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     s16 frames_left;
     s32 velocity_or_entity;
-    s32 state;
-    s32 next_timer;
 
-    state = motion_state->action_phase;
-    switch (state) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_RECOIL_HIT:
         apply_clamped_actor_value_delta(entity);
         motion->velocity_x.v =
             dir_step_x[(entity->movement_facing >> 9) & 7] << 19;
         motion->velocity_y.v =
             dir_step_y[(entity->movement_facing >> 9) & 7] << 19;
-        motion_state->action_phase++;
+        body->action_phase++;
 
         if (entity->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            begin_actor_display_action(motion_state, motion, tile, cyclone_defeat_direction_frames);
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            begin_actor_display_action(body, motion, sprite, cyclone_defeat_direction_frames);
             return;
         }
-        if (tile->flags & SPRITE_OFFSCREEN) {
-            motion_state->action_timer = 0;
-            motion_state->action_phase = 2;
+        if (sprite->flags & SPRITE_OFFSCREEN) {
+            body->action_timer = 0;
+            body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
         frames_left = -1;
         if (entity->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             frames_left = 8;
         }
-        motion_state->action_timer = frames_left;
+        body->action_timer = frames_left;
     /* fallthrough */
-    case 1:
+    case ACTOR_RECOIL_SLIDE:
         motion->velocity_x.v -= motion->velocity_x.v / 4;
         motion->velocity_y.v -= motion->velocity_y.v / 4;
 
-        if (motion_state->action_timer > 0) {
-            motion_state->action_timer = motion_state->action_timer - 1;
-        } else if (tile->flags & SPRITE_ANIM_DONE) {
-            motion_state->action_timer = 0;
+        if (body->action_timer > 0) {
+            body->action_timer--;
+        } else if (sprite->flags & SPRITE_ANIM_DONE) {
+            body->action_timer = 0;
         }
 
-        if (motion_state->action_timer != 0) {
+        if (body->action_timer != 0) {
             return;
         }
         if (entity->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            begin_actor_display_action(motion_state, motion, tile, cyclone_defeat_direction_frames);
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            begin_actor_display_action(body, motion, sprite, cyclone_defeat_direction_frames);
             return;
         } else {
-            motion_state->action_timer = 8;
-            motion_state->action_phase++;
+            body->action_timer = 8;
+            body->action_phase++;
             return;
         }
-    case 2:
-        frames_left = (motion_state->action_timer);
+    case ACTOR_RECOIL_SETTLE:
+        frames_left = body->action_timer;
         if (frames_left > 0) {
             s32 tile_coord;
             s32 coord_offset;
 
-            tile_coord = tile->tile_x << 6;
+            tile_coord = sprite->tile_x << 6;
             coord_offset = motion->x.w.i;
             coord_offset -= 0x20;
             motion->velocity_x.v = ((tile_coord - coord_offset) << 16) / frames_left;
 
             coord_offset = motion->y.w.i;
             coord_offset -= 0x20;
-            tile_coord = tile->tile_y << 6;
+            tile_coord = sprite->tile_y << 6;
             motion->velocity_y.v =
-                ((tile_coord - coord_offset) << 16) / motion_state->action_timer;
+                ((tile_coord - coord_offset) << 16) / body->action_timer;
         }
 
-        next_timer = (u16)motion_state->action_timer - 1;
-        motion_state->action_timer = next_timer;
-        if ((next_timer << 16) > 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
 
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        set_record_integer_tile_center(motion, tile->tile_x,
-            tile->tile_y);
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        set_record_integer_tile_center(motion, sprite->tile_x,
+            sprite->tile_y);
 
         velocity_or_entity = ((s32)g_dungeon_status.pending_display_owner);
         if (velocity_or_entity == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = velocity_or_entity & 0x7FFFFFFF;
         }
-        motion_state->unk_8C.handler = dispatch_cyclone_actions;
+        body->action_callback.handler = dispatch_cyclone_actions;
     /* fallthrough */
     default:
         return;

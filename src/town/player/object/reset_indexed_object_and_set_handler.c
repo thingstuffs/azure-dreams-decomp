@@ -10,10 +10,10 @@
 #include "town/player/object/entity_record_fields.h"
 
 /* Clears the object's indexed flag and updates its state and handler. */
-void reset_indexed_object_and_set_handler(TownPlayerRecord *object, ObjectPosition *context, struct SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(target_move_direction_frames, object, sprite);
-    object_index_slots[object->slot].motion_id = 0;
-    object->timer = 0xA;
-    clear_object_velocity((context));
-    object->sub_callback = &move_player_toward_target;
+void reset_indexed_object_and_set_handler(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
+    dispatch_selected_entry_if_nonzero(target_move_direction_frames, player, sprite);
+    object_index_slots[player->slot].motion_id = 0;
+    player->timer = 0xA;
+    clear_object_velocity((position));
+    player->sub_callback = &move_player_toward_target;
 }

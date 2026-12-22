@@ -8,23 +8,21 @@
 
 
 /* Advance record values, perform six updates, and flag an expired counter. */
-void update_dual_variant_burst_emitter(GhoshOverheadBurstBody *record_data, ObjectPosition *offset_record, SpriteFrameState *value_record) {
+void update_dual_variant_burst_emitter(GhoshOverheadBurstBody *record_data, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectNodeHeader *base_addr;
-    u16 remaining;
 
     base_addr = NODE_HEADER(record_data);
-    offset_record->x.w.i = (u16) (offset_record->x.w.i + 0x10);
-    value_record->angle_z = (u16) (value_record->angle_z + 0x1F4);
+    position->x.w.i += 0x10;
+    sprite->angle_z += 0x1F4;
     spawn_jittered_trail_particle((base_addr), 0x8080, 0x1C, 1);
     spawn_jittered_trail_particle((base_addr), 0x8080, 0x1C, 1);
     spawn_jittered_trail_particle((base_addr), 0x8080, 0x1C, 1);
     spawn_jittered_trail_particle((base_addr), 0x8080, 0x1C, 2);
     spawn_jittered_trail_particle((base_addr), 0x8080, 0x1C, 2);
     spawn_jittered_trail_particle((base_addr), 0x8080, 0x1C, 2);
-    remaining = record_data->countdown.remaining_ticks - 1;
-    record_data->countdown.remaining_ticks = remaining;
-    if ((remaining << 0x10) <= 0) {
+    record_data->countdown.remaining_ticks--;
+    if ((s16)record_data->countdown.remaining_ticks <= 0) {
         NODE_HEADER(record_data)->flags |= NODE_REMOVE;
-        object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

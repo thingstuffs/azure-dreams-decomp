@@ -9,16 +9,16 @@
 
 
 /* Place the left and right choice items and start each one's cursor stream on its payload word. */
-void position_paired_choice_items(CardChoiceOwner *state) {
+void position_paired_choice_items(CardChoiceOwner *choice) {
     CardChoiceDisplayNode *left_item;
     CardChoiceDisplayNode *right_item;
 
-    left_item = state->pointers[2];
+    left_item = choice->pointers[2];
     left_item->block->fields.x = 0x40;
     left_item->block->fields.y = 0x20;
-    initialize_scaled_entry_cursor(&state->choice_cursors[0], &card_choice_cursor_data, &left_item->payload.data);
-    right_item = state->pointers[3];
+    initialize_scaled_entry_cursor(&choice->choice_cursors[0], &card_choice_cursor_data, &left_item->payload.data);
+    right_item = choice->pointers[3];
     right_item->block->fields.x = 0xC0;
     right_item->block->fields.y = 0x20;
-    initialize_scaled_entry_cursor(&state->choice_cursors[1], &card_choice_cursor_data, &right_item->payload.data);
+    initialize_scaled_entry_cursor(&choice->choice_cursors[1], &card_choice_cursor_data, &right_item->payload.data);
 }

@@ -24,10 +24,8 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
     void *direction_data = position;
     SpriteFrameState *sprite= sprite_in;
     ActorRecord *actor = actor_in;
-    u8 state;
 
-    state = body->action_phase;
-    switch (state) {
+    switch (body->action_phase) {
     case 0:
     {
         s32 facing_angle;
@@ -52,7 +50,7 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
         actor->flags14 = actor_flags & 0xFF7FFFFF;
         body->action_timer = 0;
         body->action_phase++;
-        (sprite->frameTable) = barong_item_replacement_start_frames;
+        sprite->frameTable = barong_item_replacement_start_frames;
         select_sprite_entry(sprite,
             barong_item_replacement_start_frames[VIEW_DIRECTION(actor->facing)],
             0);
@@ -66,7 +64,7 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
         }
         body->action_timer = 0;
         body->action_phase++;
-        (sprite->frameTable) = barong_frame_set_3;
+        sprite->frameTable = barong_frame_set_3;
         select_sprite_entry(sprite,
             barong_frame_set_3[VIEW_DIRECTION(actor->facing)],
             0);
@@ -134,9 +132,8 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
         }
         body->action_timer = 0;
         body->action_phase++;
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
-        (sprite->frameTable) = barong_item_replacement_restored_scale_frames;
+        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->frameTable = barong_item_replacement_restored_scale_frames;
         select_sprite_entry(sprite,
             barong_item_replacement_restored_scale_frames[VIEW_DIRECTION(actor->facing)],
             0);
@@ -162,16 +159,15 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
     {
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        (sprite->frameTable) = barong_frame_set_1;
+        sprite->frameTable = barong_frame_set_1;
         select_sprite_entry(sprite,
             barong_frame_set_1[VIEW_DIRECTION(actor->facing)],
             0);
         spend_actor_mp(actor, 0x1000);
-        body->unk_8C.handler = barong_action_resume_address;
+        body->action_callback.handler = barong_action_resume_address;
         g_dungeon_status.active_actor = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     }
     }
 
-    return;
 }

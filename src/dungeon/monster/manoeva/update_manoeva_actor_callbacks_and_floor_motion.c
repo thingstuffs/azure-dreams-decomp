@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 #include "slus/imports.h"
 #include "shared/dir_step.h"
 #include "shared/game_work.h"
@@ -15,7 +16,6 @@ struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 #include "shared/actor_status_flags.h"
-extern s16 sample_terrain_surface_height(u16, u16, s16);
 
 
 
@@ -24,7 +24,7 @@ void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPo
 {
     ActorRecord *actor = body;
     s16 direction_index;
-    register s32 direction;
+    s32 direction;
     ActorActionHandler callback;
     u16 monster_flags;
     s16 floor_height;
@@ -34,7 +34,7 @@ void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPo
     if (g_dungeon_status.flags & 0x2000) {
         ActorActionHandler early_callback;
 
-        early_callback = body->unk_8C.handler;
+        early_callback = body->action_callback.handler;
         if (early_callback == manoeva_action_resume_address) {
             early_callback(body, position, sprite, body);
         } else {
@@ -51,7 +51,7 @@ void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPo
         }
     }
 
-    callback = body->unk_8C.handler;
+    callback = body->action_callback.handler;
     if (callback != 0) {
         callback(body, position, sprite, actor);
     }
@@ -85,7 +85,7 @@ void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPo
         }
 
         if (!((actor->flags1C) & ACTOR_PARALYZED)) {
-            if (!(sprite->flags & 0x40)) {
+            if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
                 advance_sprite_animation_and_textures(sprite);
             }
         } else {
@@ -104,16 +104,15 @@ void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPo
     if (body->action_state_flags & 8) {
         body->fall_ticks = 0;
     } else {
-        position->velocity_z.v += (body->fall_ticks) * 0x14000;
+        position->velocity_z.v += body->fall_ticks * 0x14000;
         body->fall_ticks++;
     }
 
     body->height_offset.value += position->velocity_z.v;
 
     if (!(body->action_state_flags & 4)) {
-        floor_height = sample_terrain_surface_height(position->x.w.i,
-                              position->y.w.i,
-                              (s16)(actor->ground_height - 0x20));
+        floor_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
+                              actor->ground_height - 0x20);
         if (floor_height < 0x200) {
             actor_height = actor->ground_height;
             if (body->height_offset.parts.high + actor_height < floor_height) {
@@ -132,10 +131,8 @@ void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPo
 
             if ((actor->flags1C) & ACTOR_REFRESH_GROUND) {
                 actor->flags1C &= ACTOR_REFRESH_GROUND_CLEAR_MASK;
-                floor_height = sample_terrain_surface_height(
-                    (sprite->tile_x << 6) | 0x20,
-                    (sprite->tile_y << 6) | 0x20,
-                    (s16)(actor->ground_height - 0x20));
+                floor_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
+                    actor->ground_height - 0x20);
                 body->height_offset.parts.high +=
                     actor->ground_height - floor_height;
                 actor->ground_height = floor_height;
@@ -149,6 +146,6 @@ void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPo
 
     position->z.w.i =
         actor->ground_height + body->height_offset.parts.high;
-    sprite->flags |= 0x40;
+    sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 
 }

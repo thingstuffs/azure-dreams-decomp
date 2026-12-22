@@ -1,14 +1,12 @@
 #include "shared/sound_state.h"
 #include "common.h"
 #include "engine/audio/staging_destinations_data.h"
+#include "engine/audio.h"
 #include "engine/audio/data.h"
 #include "engine/audio/slots.h"
 #include "slus.h"
 
 /* Canonical status block shared across the D_800847D0 family (see w_8005405C.c etc). */
-
-extern void release_enabled_sound_channel(s32 a0);
-extern s16 sound_check_or_wait_for_spu_transfer(s16 wait_for_completion);
 
 /* Initializes an entry, marking it available on success or reporting an error on failure. */
 void sound_load_pending_bank_slot(s16 entry_id) {
@@ -19,7 +17,7 @@ void sound_load_pending_bank_slot(s16 entry_id) {
         index_or_error = 0x01010000;
         identity_int(((entry_index << 8) & 0xFF00) | index_or_error);
     } else if (transfer_sound_slot_body_to_spu(audio_bank_owner_payloads[index_or_error], entry_id) == -1) {
-        release_enabled_sound_channel(index_or_error);
+        release_enabled_sound_channel(entry_id);
         index_or_error = 0x01020000;
         identity_int(((entry_index << 8) & 0xFF00) | index_or_error);
     } else {

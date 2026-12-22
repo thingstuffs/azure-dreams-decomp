@@ -8,7 +8,7 @@
 #include "dungeon/actor/state.h"
 
 /* Walk linked entries, set the vertex y offset, and project entries with bit 0x80 clear. */
-s32 render_actor_sprite_chain(StatusLinkedRenderBody *initial_state, ObjectPosition *context, SpriteFrameState *entry)
+s32 render_actor_sprite_chain(StatusLinkedRenderBody *initial_state, ObjectPosition *position, SpriteFrameState *sprite)
 {
     StatusLinkedRenderBody *state = initial_state;
     ObjectNodeHeader *next;
@@ -16,15 +16,15 @@ s32 render_actor_sprite_chain(StatusLinkedRenderBody *initial_state, ObjectPosit
 
     for (;;) {
         scratch->vertex_y_offset = state->initial_state;
-        if (!(entry->flags & 0x80)) {
-            project_sprite_commands(state, context, entry, entry->depth_bias);
+        if (!(sprite->flags & SPRITE_HIDDEN)) {
+            project_sprite_commands(state, position, sprite, sprite->depth_bias);
         }
 
         next = NODE_HEADER(state)->chain_next;
         if (next != 0) {
             state = NODE_BODY(next);
-            context = next->position;
-            entry = next->sprite;
+            position = next->position;
+            sprite = next->sprite;
             continue;
         }
         return 0;

@@ -23,13 +23,14 @@
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
 /* Update actor animation, facing, and action dispatch from dungeon state. */
 /* Dispatches Death's movement, attacks, spells, and turn processing, resetting its vertical animation
  * offsets on return to idle. */
-void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, SpriteFrameState *entity_in, ActorRecord *actor_in) {
+void dispatch_death_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 *anim_table_2;
     s32 motion_value_2;
     u16 direction_aux;
@@ -37,199 +38,193 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
     u16 action_state;
 
     if (g_dungeon_status.flags & 0x1000) {
-        motion_in->action_id = 0xE;
-        advance_entity_path_state(motion_in, context_in, entity_in, actor_in);
+        body->action_id = ACTOR_STATE_NO_OP;
+        advance_entity_path_state(body, position, sprite, actor);
         return;
     }
-    if (actor_in->mp == 0) {
+    if (actor->mp == 0) {
         u8 *anim_table;
 
-        advance_actor_pending_action(motion_in, context_in, entity_in, actor_in);
-        if (entity_in->frameTable == death_frame_set_2) {
+        advance_actor_pending_action(body, position, sprite, actor);
+        if (sprite->frameTable == death_frame_set_2) {
             return;
         }
         anim_table = death_frame_set_1;
-        (entity_in->frameTable) = anim_table;
-        select_sprite_entry(entity_in,
-            anim_table[VIEW_DIRECTION(actor_in->facing)],
+        sprite->frameTable = anim_table;
+        select_sprite_entry(sprite,
+            anim_table[VIEW_DIRECTION(actor->facing)],
             0);
         return;
     }
 
-    if (actor_in->flags1C & ACTOR_ASLEEP) {
-        if (entity_in->frameTable == death_frame_set_2) {
-            motion_in->action_id = 0xD;
-            motion_in->action_phase = 1;
-            motion_in->unk_8C.handler = 0;
-            actor_in->flags1C &= 0xFFFBFFFF;
+    if (actor->flags1C & ACTOR_ASLEEP) {
+        if (sprite->frameTable == death_frame_set_2) {
+            body->action_id = ACTOR_STATE_ASLEEP;
+            body->action_phase = ACTOR_REST_WAIT;
+            body->action_callback.handler = 0;
+            actor->flags1C &= ~ACTOR_HOVERING;
             return;
         }
-        if (reset_actor_action_state(motion_in, context_in, entity_in, death_frame_set_1) != 0) {
+        if (reset_actor_action_state(body, position, sprite, death_frame_set_1) != 0) {
             return;
         }
     }
 
     if (!(g_dungeon_status.flags & 0x2000)) {
-        u32 next_state;
         void *current_anim;
         u8 *anim_table;
         s32 motion_value_3;
 
-        if (actor_in->flags1C & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(motion_in, context_in, entity_in, actor_in);
+        if (actor->flags1C & ACTOR_PUSH_PENDING) {
+            begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
 
-        next_state = 0xE;
-        if (motion_in->action_id != next_state) {
-            current_anim = entity_in->frameTable;
+        if (body->action_id != ACTOR_STATE_NO_OP) {
+            current_anim = sprite->frameTable;
             anim_table = death_direction_frames;
             if (current_anim != anim_table) {
-                (entity_in->frameTable) = anim_table;
-                select_sprite_entry(entity_in,
-                    anim_table[VIEW_DIRECTION(actor_in->facing)],
+                sprite->frameTable = anim_table;
+                select_sprite_entry(sprite,
+                    anim_table[VIEW_DIRECTION(actor->facing)],
                     1);
-                entity_in->frame_ticks = 1;
-                motion_value_3 = motion_in->unk_A4.value;
-                motion_in->unk_A4.halves.high = 0;
-                motion_in->tail.scratch.death.unk_B8 = 0;
-                motion_in->tail.scratch.death.velocity = 0;
-                motion_in->tail.scratch.death.acceleration = 0;
-                motion_in->tail.scratch.death.saved_motion = motion_value_3;
+                sprite->frame_ticks = 1;
+                motion_value_3 = body->action_data.height;
+                body->action_data.halves.high = 0;
+                body->tail.scratch.death.unk_B8 = 0;
+                body->tail.scratch.death.velocity = 0;
+                body->tail.scratch.death.acceleration = 0;
+                body->tail.scratch.death.saved_motion = motion_value_3;
             }
-            motion_in->action_id = next_state;
+            body->action_id = ACTOR_STATE_NO_OP;
         }
 
-        motion_in->action_state_flags &= 0xFFF3;
-        actor_in->flags1C |= 0x40000;
+        body->action_state_flags &= 0xFFF3;
+        actor->flags1C |= ACTOR_HOVERING;
 
-        if (actor_in->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(motion_in, context_in, entity_in, death_frame_set_7) != 0) {
+        if (actor->hp_delta != 0) {
+            if (begin_ready_actor_directional_action(body, position, sprite, death_frame_set_7) != 0) {
                 return;
             }
         }
 
-        if (actor_in->flags1C & ACTOR_LIFTED) {
+        if (actor->flags1C & ACTOR_LIFTED) {
             u16 base_offset;
             u16 offset_delta;
             s32 motion_value;
 
-            begin_actor_move_to_target_facing(motion_in, context_in, entity_in, actor_in);
-            base_offset = motion_in->height_offset.parts.high;
-            offset_delta = motion_in->unk_A4.halves.high;
-            motion_value = motion_in->unk_A4.value;
-            motion_in->unk_A4.halves.high = 0;
-            motion_in->tail.scratch.death.unk_B8 = 0;
-            motion_in->tail.scratch.death.velocity = 0;
-            motion_in->tail.scratch.death.acceleration = 0;
-            motion_in->height_offset.parts.high = base_offset - offset_delta;
-            motion_in->tail.scratch.death.saved_motion = motion_value;
-            func_801743F0(motion_in, context_in, entity_in, actor_in);
+            begin_actor_move_to_target_facing(body, position, sprite, actor);
+            base_offset = body->height_offset.parts.high;
+            offset_delta = body->action_data.halves.high;
+            motion_value = body->action_data.height;
+            body->action_data.halves.high = 0;
+            body->tail.scratch.death.unk_B8 = 0;
+            body->tail.scratch.death.velocity = 0;
+            body->tail.scratch.death.acceleration = 0;
+            body->height_offset.parts.high = base_offset - offset_delta;
+            body->tail.scratch.death.saved_motion = motion_value;
+            func_801743F0(body, position, sprite, actor);
             return;
         }
 
-        if ((can_entity_gain_level(actor_in) << 16) != 0) {
-            process_selected_actor_record(motion_in, context_in, entity_in, actor_in);
+        if (can_entity_gain_level(actor) != 0) {
+            process_selected_actor_record(body, position, sprite, actor);
         }
     }
 
-    room_id = find_active_rect_containing_point(entity_in->tile_x, entity_in->tile_y);
-    entity_in->room_index = room_id;
+    room_id = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
+    sprite->room_index = room_id;
 
-    if (actor_in->pending_turn_updates > 0) {
-        if (actor_in->flags1C & ACTOR_PARALYZED) {
-            update_actor_status_and_mp(actor_in);
+    if (actor->pending_turn_updates > 0) {
+        if (actor->flags1C & ACTOR_PARALYZED) {
+            update_actor_status_and_mp(actor);
             return;
         }
-        if ((entity_in->tile_x == reference_tile_object.tile_x && entity_in->tile_y == reference_tile_object.tile_y)) {
-            choose_hikewne_move(motion_in, context_in, entity_in, actor_in);
+        if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
+            choose_hikewne_move(body, position, sprite, actor);
             return;
         }
-        if (!(actor_in->action_flags & ACTOR_ACTION_PENDING)) {
+        if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & 0x2000) {
-                void *previous_body;
-                ActorRecord *previous_actor;
 
-                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
-                previous_actor = previous_body;
-                if ((check_entity_relation(actor_in,
-                        previous_actor) << 16) != 0) {
+                if (check_entity_relation(actor,
+                        NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                     return;
                 }
             }
-            if (relink_hikewne_path(motion_in, context_in, entity_in, 0) == 0) {
+            if (relink_hikewne_path(body, position, sprite, 0) == 0) {
                 return;
             }
-            action_state = actor_in->action_flags | 0x4000;
-            actor_in->action_flags = action_state;
+            action_state = actor->action_flags | ACTOR_ACTION_AUTOMATIC;
+            actor->action_flags = action_state;
             if (!(action_state & ACTOR_ACTION_PENDING)) {
-                choose_hikewne_move(motion_in, context_in, entity_in, actor_in);
+                choose_hikewne_move(body, position, sprite, actor);
                 return;
             }
         }
 
-        action_state = actor_in->action_flags & ACTOR_ACTION_CODE_MASK;
+        action_state = actor->action_flags & ACTOR_ACTION_CODE_MASK;
         switch (action_state - 1) {
 
-        case 7:
-        case 8:
-            if ((try_death_attack(motion_in, context_in, entity_in, actor_in) << 16) != 0) {
+        case TURN_ACTION_ATTACK - 1:
+        case TURN_ACTION_SPECIAL - 1:
+            if ((s16)try_death_attack(body, position, sprite, actor) != 0) {
                 return;
             }
-            begin_death_attack(motion_in, context_in, entity_in, actor_in);
+            begin_death_attack(body, position, sprite, actor);
             return;
 
-        case 4:
-        case 5:
-        case 6:
+        case TURN_ACTION_COMBINED_1 - 1:
+        case TURN_ACTION_COMBINED_2 - 1:
+        case TURN_ACTION_COMBINED_3 - 1:
         {
             ActorRecord *player;
             s16 heading;
 
             heading = get_rounded_facing_and_rounding_flag(
-                entity_in->tile_x, entity_in->tile_y,
+                sprite->tile_x, sprite->tile_y,
                 reference_tile_object.tile_x, reference_tile_object.tile_y,
                 &direction_aux);
             player = primary_actor_record;
-            actor_in->facing = heading;
-            if (player->action_id == 0x11) {
-                begin_actor_spell_action(motion_in, context_in, entity_in, death_frame_set_8, death_action_resume_address);
+            actor->facing = heading;
+            if (player->action_id == ACTOR_STATE_ATTACK) {
+                begin_actor_spell_action(body, position, sprite, death_frame_set_8, death_action_resume_address);
                 return;
             }
         }
 
         /* fallthrough */
-        case 11:
-            update_actor_status_and_mp(actor_in);
+        case TURN_ACTION_WAIT - 1:
+            update_actor_status_and_mp(actor);
             return;
 
-        case 0:
-        case 1:
-        case 2:
-            begin_actor_spell_action(motion_in, context_in, entity_in, death_frame_set_8, death_action_resume_address);
+        case TURN_ACTION_ABILITY_1 - 1:
+        case TURN_ACTION_ABILITY_2 - 1:
+        case TURN_ACTION_ABILITY_3 - 1:
+            begin_actor_spell_action(body, position, sprite, death_frame_set_8, death_action_resume_address);
             return;
 
-        case 3:
-        case 9:
-        case 10:
+        case TURN_ACTION_UNUSED - 1:
+        case TURN_ACTION_SPECIAL_2 - 1:
+        case TURN_ACTION_MOVE - 1:
         default:
-            choose_hikewne_move(motion_in, context_in, entity_in, actor_in);
+            choose_hikewne_move(body, position, sprite, actor);
             return;
         }
     }
 
-    if (!(actor_in->flags1C & ACTOR_PLAYER_SIDE)) {
+    if (!(actor->flags1C & ACTOR_PLAYER_SIDE)) {
         s32 room_index = room_id;
 
         if ((room_index < 0) ||
             !(dungeon_rooms[room_index].flags & 2)) {
-            if (!(actor_in->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
+            if (!(actor->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
-                if ((test_neighbor_position_relation(
-                        entity_in->tile_x, entity_in->tile_y,
-                        reference_tile_object.tile_x, reference_tile_object.tile_y) << 16) != 0) {
-                    actor_in->facing = get_rounded_facing_and_rounding_flag(
-                        entity_in->tile_x, entity_in->tile_y,
+                if (test_neighbor_position_relation(
+                        sprite->tile_x, sprite->tile_y,
+                        reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
+                    actor->facing = get_rounded_facing_and_rounding_flag(
+                        sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &direction_aux);
                 }
@@ -240,22 +235,22 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
     if (g_dungeon_status.flags & 0x2000) {
         return;
     }
-    if (entity_in->flags & 0x40) {
+    if (sprite->flags & SPRITE_UPDATED_THIS_FRAME) {
         return;
     }
     anim_table_2 = death_direction_frames;
 
-    if (entity_in->frameTable != anim_table_2) {
-        (entity_in->frameTable) = anim_table_2;
-        select_sprite_entry(entity_in,
-            anim_table_2[VIEW_DIRECTION(actor_in->facing)],
+    if (sprite->frameTable != anim_table_2) {
+        sprite->frameTable = anim_table_2;
+        select_sprite_entry(sprite,
+            anim_table_2[VIEW_DIRECTION(actor->facing)],
             1);
-        entity_in->frame_ticks = 1;
-        motion_value_2 = motion_in->unk_A4.value;
-        motion_in->unk_A4.halves.high = 0;
-        motion_in->tail.scratch.death.unk_B8 = 0;
-        motion_in->tail.scratch.death.velocity = 0;
-        motion_in->tail.scratch.death.acceleration = 0;
-        motion_in->tail.scratch.death.saved_motion = motion_value_2;
+        sprite->frame_ticks = 1;
+        motion_value_2 = body->action_data.height;
+        body->action_data.halves.high = 0;
+        body->tail.scratch.death.unk_B8 = 0;
+        body->tail.scratch.death.velocity = 0;
+        body->tail.scratch.death.acceleration = 0;
+        body->tail.scratch.death.saved_motion = motion_value_2;
     }
 }

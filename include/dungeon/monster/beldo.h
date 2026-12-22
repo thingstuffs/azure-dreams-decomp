@@ -28,21 +28,21 @@ typedef struct AttachedSpriteWithOffsetBody {
 } AttachedSpriteWithOffsetBody;
 
 void copy_part_state(AttachedSpriteWithOffsetBody *root, ObjectPosition *out_pos, SpriteFrameState *dst_part_arg);
-void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition *output_pos, SpriteFrameState *target_data);
+void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition *output_pos, SpriteFrameState *sprite);
 void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition *base_position, SpriteFrameState *sprite_template, s16 offset_id);
 
 void finish_beldo_tile_move(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 void update_actor_movement_and_height(ActorRecord *entity_arg, ObjectPosition *motion_arg, SpriteFrameState *monster_arg);
 
-void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void advance_queued_movement_step(ActorRecord *motion, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *path);
+void advance_actor_action_and_target(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void advance_queued_movement_step(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 void *spawn_beldo_at_tile(s16 entity_id, s32 tile_x, s16 tile_y, u16 initial_height);
 void update_actor_part_brightness(AttachedSpriteWithOffsetBody *root_data, ObjectPosition *position_out, SpriteFrameState *part_out);
-void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectPosition *position_data, SpriteFrameState *render_data);
-void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFrameState *part, ActorRecord *state);
+void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectPosition *position_data, SpriteFrameState *sprite);
+void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *part, ActorRecord *actor);
 
-s32 replay_actor_direction_commands(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *sprite);
+s32 replay_actor_direction_commands(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
 extern u8 beldo_sleep_direction_frames[];
 extern u8 beldo_spell_direction_frames[8];
 extern u8 beldo_hurt_direction_frames[];
@@ -52,7 +52,7 @@ void beldo_object_callback(void *body, struct ObjectPosition *position, struct S
 void reset_beldo_effect_state_for_entry(s32 entry_index);
 void reset_beldo_effect_state(void);
 void reset_and_release_beldo_effect_slots(void);
-extern u8 *beldo_entry_log_script_pointers[];
+extern struct ActionLogEntry *beldo_entry_log_script_pointers[];
 
 extern ActorActionHandler beldo_callbacks[];
 
@@ -64,7 +64,7 @@ void func_80173C30(void);
 extern u8 beldo_effect_pool_script[];
 
 void remove_beldo_active_entity(void);
-s32 return_zero_beldo_hook(void);
+s32 return_zero_beldo_hook(ActorRecord *unused_body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor_data);
 void shift_beldo_entity_tile(s32 offset_index);
 
 #endif

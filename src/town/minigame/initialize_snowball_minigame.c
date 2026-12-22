@@ -29,7 +29,6 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
     SpriteFrameState *object_data;
     s16 *filled_entry;
     s16 *zero_entry;
-    void **images;
     s32 index;
     s32 initial_value;
 
@@ -59,8 +58,7 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
         object->position->y.v = 0x01E00000;
         object->position->z.v = 0x00200000;
         object_part->sequence = root_part;
-        object_data->scale_y = 0x1000;
-        object_data->scale_x = 0x1000;
+        object_data->scale_x = object_data->scale_y = 0x1000;
         select_record_entry_and_value(object_data, snowball_actor_jump_animation, 0);
         object_data->color.word = 0x00808080;
         init_scene_node_mode_2(&object_part->scene, object->position, &snowball_actor_collision_bounds);
@@ -113,12 +111,10 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
     draw.panel.color = 0x808080;
     draw.state = 0;
     draw.linked = root_part;
-    index = 8;
-    do {
+    for (index = 8; index >= 0; index--) {
         draw.panel.x = 0x60 + index * 0x10;
         create_menu_line_object(D_80020360, &draw);
-        index--;
-    } while (index >= 0);
+    }
 
     draw.panel.x = 0x32;
     draw.panel.y = 0xB0;
@@ -140,15 +136,12 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
 
     image_base = snowball_scoreboard_column_labels;
 
-    images = image_base;
     tile.y = 0xA4;
-    index = 8;
-    do {
-        tile.text = images[index];
+    for (index = 8; index >= 0; index--) {
+        tile.text = image_base[index];
         tile.x = 0x64 + index * 0x10;
         create_text_sprite_object(retire_delayed_scene_text_on_completion, &tile);
-        index--;
-    } while (index >= 0);
+    }
 
     tile.x = 0xF4;
     tile.y = 0xB6;

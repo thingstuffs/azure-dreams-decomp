@@ -8,10 +8,9 @@
 #include "town/minigame.h"
 
 /* Initialize two child objects, blink their color, and ease their positions toward active or resting targets. */
-void update_minigame_child_positions(PairedIndicators *state, struct ObjectPosition *unused_1,
-                                     struct SpriteFrameState *unused_2) {
+void update_minigame_child_positions(PairedIndicators *indicators, struct ObjectPosition *unused_position,
+                                     struct SpriteFrameState *unused_sprite) {
     s32 second_pos;
-    s32 rest_distance;
     s32 abs_rest_distance;
     ObjectNodeHeader *child_obj;
     IndicatorChild *child_state;
@@ -22,40 +21,39 @@ void update_minigame_child_positions(PairedIndicators *state, struct ObjectPosit
     s32 child_index;
     u16 blink_ticks;
 
-    switch (state->state) {
+    switch (indicators->state) {
     case 0:
-        state->second_x = 0x410;
-        state->first_x = 0x340;
-        state->second_y = 0x348;
-        state->first_y = 0x348;
-        state->second_z = -0x60;
-        state->first_z = -0x60;
+        indicators->second_x = 0x410;
+        indicators->first_x = 0x340;
+        indicators->second_y = 0x348;
+        indicators->first_y = 0x348;
+        indicators->second_z = -0x60;
+        indicators->first_z = -0x60;
 
-        kind = state->kind;
+        kind = indicators->kind;
         switch (kind) {
         case 0:
-            state->second_target_z = -0x60;
-            state->first_target_z = -0x60;
+            indicators->second_target_z = -0x60;
+            indicators->first_target_z = -0x60;
             break;
         case 1:
-            state->second_target_z = -0x98;
-            state->first_target_z = -0x98;
+            indicators->second_target_z = -0x98;
+            indicators->first_target_z = -0x98;
             break;
         case 2:
-            state->second_target_z = -0x30;
-            state->first_target_z = -0x30;
+            indicators->second_target_z = -0x30;
+            indicators->first_target_z = -0x30;
             break;
         case 3:
-            state->first_target_z = -0xB0;
-            state->second_target_z = -0x10;
+            indicators->first_target_z = -0xB0;
+            indicators->second_target_z = -0x10;
             break;
         case 4:
-            state->first_target_z = -0x10;
-            state->second_target_z = -0xB0;
+            indicators->first_target_z = -0x10;
+            indicators->second_target_z = -0xB0;
         }
 
-        child_index = 1;
-        do {
+        for (child_index = 1; child_index >= 0; child_index--) {
             child_obj = allocate_flagged_object_node(0x136);
             if (child_obj != 0) {
                 child_state = NODE_BODY(child_obj);
@@ -65,18 +63,16 @@ void update_minigame_child_positions(PairedIndicators *state, struct ObjectPosit
                 sprite = (SpriteFrameState *)kind;
                 sprite->flags = 0xC;
                 color = 0x00808080;
-                sprite->scale_y = 0x800;
-                sprite->scale_x = 0x800;
+                sprite->scale_x = sprite->scale_y = 0x800;
                 sprite->source = minigame_paired_indicator_sprite_source;
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
                 sprite->color.word = color;
-                child_state->source = state;
+                child_state->source = indicators;
                 child_state->use_first = child_index;
             }
-            child_index--;
-        } while (child_index >= 0);
-        state->state = 1;
+        }
+        indicators->state = 1;
         break;
 
     case 1:
@@ -86,37 +82,35 @@ void update_minigame_child_positions(PairedIndicators *state, struct ObjectPosit
         return;
     }
 
-    blink_ticks = state->blink_ticks + 1;
-    state->blink_ticks = blink_ticks;
-    if (((blink_ticks >> 2) & 1) != 0) {
-        mask_index = state->kind;
-        color = (s32)state->owner;
-        if ((((IndicatorOwner *)color)->blink_flags & indicator_blink_flag_masks[mask_index]) != 0) {
-            state->blink_color = 0;
+    indicators->blink_ticks++;
+    if ((((s16)indicators->blink_ticks >> 2) & 1) != 0) {
+        mask_index = indicators->kind;
+        color = (s32)indicators->owner;
+        if ((((SlotMachineBody *)color)->win_flags & indicator_blink_flag_masks[mask_index]) != 0) {
+            indicators->blink_color = 0;
         } else {
-            state->blink_color = 0x00FFFFFF;
+            indicators->blink_color = 0x00FFFFFF;
         }
     } else {
-        state->blink_color = 0x00FFFFFF;
+        indicators->blink_color = 0x00FFFFFF;
     }
-    if (state->owner->value >= state->threshold) {
-        s32 first_step = (state->first_target_z - state->first_z) >> 1;
-        s32 second_step = (state->second_target_z - state->second_z) >> 1;
+    if (indicators->owner->bet >= indicators->threshold) {
+        s32 first_step = (indicators->first_target_z - indicators->first_z) >> 1;
+        s32 second_step = (indicators->second_target_z - indicators->second_z) >> 1;
 
-        state->first_z = (u16)state->first_z + first_step;
-        state->second_z = (u16)state->second_z + second_step;
-        state->flags &= ~1;
+        indicators->first_z += first_step;
+        indicators->second_z += second_step;
+        indicators->flags &= ~1;
         return;
     }
 
-    state->first_z = (u16)state->first_z + ((-0x60 - state->first_z) >> 1);
-    second_pos = (u16)state->second_z + ((-0x60 - state->second_z) >> 1);
-    state->second_z = second_pos;
+    indicators->first_z = (u16)indicators->first_z + ((-0x60 - indicators->first_z) >> 1);
+    second_pos = (u16)indicators->second_z + ((-0x60 - indicators->second_z) >> 1);
+    indicators->second_z = second_pos;
     abs_rest_distance = abs((s16)second_pos + 0x60);
     if (abs_rest_distance < 2) {
-        state->flags |= 1;
+        indicators->flags |= 1;
     }
 
-    return;
 }
 

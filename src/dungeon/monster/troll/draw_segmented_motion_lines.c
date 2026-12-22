@@ -14,7 +14,7 @@
  * (at least one), queue one LINE_F2 packet per segment in the ordering
  * table, then queue a draw-mode packet. Sprite flags 8/4 select the
  * semi-transparency bit of both the sprite and the line color command. */
-void draw_segmented_motion_lines(FlashLineBody *state,
+void draw_segmented_motion_lines(FlashLineBody *body,
     ObjectPosition *position, SpriteFrameState *sprite, s32 depth_bias)
 {
     GpuContext **context_ref = &g_game_work.draw_buffer;
@@ -45,20 +45,20 @@ void draw_segmented_motion_lines(FlashLineBody *state,
     SetTransMatrix(&scratch->transform);
     SetRotMatrix(&scratch->transform);
     scratch->flags = sprite->flags;
-    length = abs(state->vector_x.w.i) <= abs(state->vector_y.w.i)
-        ? abs(state->vector_y.w.i) : abs(state->vector_x.w.i);
+    length = abs(body->vector_x.w.i) <= abs(body->vector_y.w.i)
+        ? abs(body->vector_y.w.i) : abs(body->vector_x.w.i);
     segments = length / 16;
     if (segments == 0) segments = 1;
     for (index = 0; index < segments; index++) {
         line = (*context_ref)->packetCursor;
         (*context_ref)->packetCursor = line + 1;
-        scratch->point[0].vx = scratch->point[2].vx = state->vector_x.w.i * index / segments;
+        scratch->point[0].vx = scratch->point[2].vx = body->vector_x.w.i * index / segments;
         next = index + 1;
-        scratch->point[1].vx = scratch->point[3].vx = state->vector_x.w.i * next / segments;
-        scratch->point[0].vy = scratch->point[2].vy = state->vector_y.w.i * index / segments;
-        scratch->point[1].vy = scratch->point[3].vy = state->vector_y.w.i * next / segments;
-        scratch->point[0].vz = scratch->point[2].vz = state->vector_z.w.i * index / segments;
-        scratch->point[1].vz = scratch->point[3].vz = state->vector_z.w.i * next / segments;
+        scratch->point[1].vx = scratch->point[3].vx = body->vector_x.w.i * next / segments;
+        scratch->point[0].vy = scratch->point[2].vy = body->vector_y.w.i * index / segments;
+        scratch->point[1].vy = scratch->point[3].vy = body->vector_y.w.i * next / segments;
+        scratch->point[0].vz = scratch->point[2].vz = body->vector_z.w.i * index / segments;
+        scratch->point[1].vz = scratch->point[3].vz = body->vector_z.w.i * next / segments;
         scratch->depth = RotAverage4(&scratch->point[0], &scratch->point[1],
             &scratch->point[2], &scratch->point[3], (s32 *)&line->x0, (s32 *)&line->x1,
             (s32 *)&line->x0, (s32 *)&line->x1, &scratch->projection,

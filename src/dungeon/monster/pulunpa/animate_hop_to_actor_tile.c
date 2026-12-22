@@ -17,43 +17,41 @@
 #include "sdk/libgte.h"
 #include "dungeon/monster/pulunpa_direction_frames.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
 
 /* Animate a hop to the actor's tile and finish the action when its timer expires. */
-void animate_hop_to_actor_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void animate_hop_to_actor_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 target_distance;
     s32 tile_origin_y;
     s32 hop_frames;
-    s32 next_hop_frame;
     s32 actor_flags;
     u16 action_timer;
-    s32 phase;
 
-    phase = action->action_phase;
-    switch (phase) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_HOP_TAKE_OFF:
         if (sprite->flags & SPRITE_ANIM_DONE) {
             sprite->frameTable = pulunpa_hop_takeoff_frames;
             select_sprite_entry(
                 sprite,
                 pulunpa_hop_takeoff_frames[VIEW_DIRECTION(actor->facing)],
                 0);
-            action->action_state_flags |= 8;
+            body->action_state_flags |= 8;
             actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-            action->unk_9E = 5;
-            action->unk_A0.value = 0;
-            action->action_phase++;
+            body->action_count = 5;
+            body->action_work.height = 0;
+            body->action_phase++;
         } else {
             break;
         }
                         /* fallthrough */
 
-    case 1:
-        hop_frames = action->unk_9E;
-        action->height_offset.value =
-            action->height_offset.value - action->unk_A0.value;
+    case ACTOR_HOP_AIRBORNE:
+        hop_frames = body->action_count;
+        body->height_offset.value =
+            body->height_offset.value - body->action_work.height;
         if (hop_frames != 0) {
             motion->velocity_x.v =
                 (((sprite->tile_x << 6) -
@@ -64,29 +62,26 @@ void animate_hop_to_actor_tile(ActorRecord *action, ObjectPosition *motion, Spri
                 (((sprite->tile_y << 6) -
                   (tile_origin_y = motion->y.w.i - 0x20)) <<
                  0x10) /
-                action->unk_9E;
-            action->unk_A0.value =
-                (-rsin(action->unk_9E * 0x199)) << 9;
+                body->action_count;
+            body->action_work.height =
+                (-rsin(body->action_count * 0x199)) << 9;
         }
-        action->height_offset.value =
-            action->height_offset.value + action->unk_A0.value;
-        next_hop_frame = (u16)action->unk_9E - 1;
-        action->unk_9E = next_hop_frame;
-        if ((s16)next_hop_frame < 0) {
-            action->height_offset.value = 0;
-            action->action_state_flags &= 0xFFF7;
+        body->height_offset.value =
+            body->height_offset.value + body->action_work.height;
+        body->action_count--;
+        if ((s16)body->action_count < 0) {
+            body->height_offset.value = 0;
+            body->action_state_flags &= 0xFFF7;
             actor->flags1C |= ACTOR_GROUNDED;
-            action->action_phase++;
+            body->action_phase++;
         }
 
                         /* fallthrough */
 
-    case 2:
+    case ACTOR_HOP_LAND:
         if (actor->flags1C & ACTOR_GROUNDED) {
-            action->action_state_flags &= 0xFFF7;
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            body->action_state_flags &= 0xFFF7;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x,
                           sprite->tile_y);
             sprite->frameTable = pulunpa_hop_landing_frames;
@@ -94,23 +89,20 @@ void animate_hop_to_actor_tile(ActorRecord *action, ObjectPosition *motion, Spri
                 sprite,
                 pulunpa_hop_landing_frames[VIEW_DIRECTION(actor->facing)],
                 0);
-            action->action_phase++;
+            body->action_phase++;
         }
 
     }
 
-    action_timer = action->action_timer - 1;
-    action->action_timer = action_timer;
-    if ((action_timer << 0x10) <= 0) {
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+    body->action_timer--;
+    if ((s16)body->action_timer <= 0) {
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x,
                       sprite->tile_y);
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);
         if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
-            g_dungeon_status.activity_counts.parts.pending_movement_count = (u16)g_dungeon_status.activity_counts.parts.pending_movement_count - 1;
+            g_dungeon_status.activity_counts.parts.pending_movement_count--;
         }
         actor_flags = actor->flags1C;
         if (actor_flags & ACTOR_PLAYER_SIDE) {
@@ -129,7 +121,7 @@ void animate_hop_to_actor_tile(ActorRecord *action, ObjectPosition *motion, Spri
         }
         apply_poison_damage(actor, motion);
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            action->unk_8C.handler = pulunpa_action_resume_address;
+            body->action_callback.handler = pulunpa_action_resume_address;
             on_actor_status_updated(actor);
         }
     }

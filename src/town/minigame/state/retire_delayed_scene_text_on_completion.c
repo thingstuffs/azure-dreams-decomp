@@ -5,32 +5,26 @@
 #include "town/scene/collection.h"
 
 /* Clear the display flag after the delay and remove the text when the linked sequence finishes. */
-void retire_delayed_scene_text_on_completion(TownCollectionText *object) {
+void retire_delayed_scene_text_on_completion(TownCollectionText *text) {
     s16 state;
     TownCollectionSequence *status_data;
-    s32 ticks_left;
     u16 flags;
-    u16 next_state;
 
-    state = object->state;
-    status_data = object->sequence;
+    state = text->state;
+    status_data = text->sequence;
     switch (state) {
     case 0:
-        ticks_left = object->timer - 1;
-        object->timer = ticks_left;
-        if ((s16)ticks_left > 0) {
+        text->timer--;
+        if ((s16)text->timer > 0) {
             return;
         }
-        flags = object->flags;
-        next_state = object->state;
+        flags = text->flags;
         flags &= 0xFFFD;
-        next_state++;
-        object->flags = flags;
-        object->state = next_state;
+        text->flags = flags; text->state++;
         break;
     case 1:
         if (status_data->flags & TOWN_COLLECTION_FINISHED) {
-            NODE_MARK_REMOVE(object);
+            NODE_MARK_REMOVE(text);
         }
         break;
     }

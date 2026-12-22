@@ -18,6 +18,7 @@
 
 #include "dungeon/monster/blume.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
@@ -36,7 +37,7 @@ void *spawn_blume_actor(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c)
     result = 0;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != 0) {
-        void *handler_2;
+        void *direction_frames;
 
         result = NODE_BODY(object);
         object->update_callback = D_80171A18;
@@ -44,20 +45,20 @@ void *spawn_blume_actor(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c)
         register_node(object, project_sprite_chain);
 
         part0 = object->position;
-        handler_2 = blume_direction_frames;
+        direction_frames = blume_direction_frames;
         part0->z.w.i = attr_c;
         part1 = object->sprite;
         kind = spawn_flags & 3;
         part1->tile_y = attr_b;
         result_copy = result;
-        part1->frameTable = handler_2;
+        part1->frameTable = direction_frames;
         part1->tile_x = attr_a;
 
         if (kind == 1) {
             flags0 = result->flags14;
             flags1 = result->flags1C;
             flags0 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
-            flags1 |= 0x6000;
+            flags1 |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
             result->flags14 = flags0;
             result->flags1C = flags1;
         } else if (kind >= 2) {
@@ -68,7 +69,7 @@ void *spawn_blume_actor(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c)
             result->flags14 = flags0;
             result->flags1C = flags1;
         } else {
-            if (((spawn_flags & -4) << 16) == 0 &&
+            if ((s16)(spawn_flags & -4) == 0 &&
                 (result->flags14 & ACTOR_RESIST_SLEEP) == 0) {
                 if ((generate_random_value() & 1) != 0) {
                     set_or_clear_actor_status_slot(result, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
@@ -77,9 +78,9 @@ void *spawn_blume_actor(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c)
             }
         }
         initialize_actor_sprite_and_animation(object, part0, part1, spawn_flags);
-        result_copy->action_id = 0xFF;
+        result_copy->action_id = ACTOR_STATE_NONE;
         result_copy->route_room = -1;
-        result_copy->unk_8C.handler = dispatch_blume_actions;
+        result_copy->action_callback.handler = dispatch_blume_actions;
         try_move_actor_to_valid_position(result_copy, part0, part1, result);
     }
     return result;

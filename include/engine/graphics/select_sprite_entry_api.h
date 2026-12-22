@@ -3,14 +3,12 @@
 
 #include "common.h"
 
-struct S_80047784;
-struct S_80047694;
+struct SpriteFrameState;
 
-void upload_entry_textures(struct S_80047694 *state);
+void upload_entry_textures(struct SpriteFrameState *sprite);
 
 void select_sprite_entry(void *, s16, s16);
 
-struct SpriteFrameState;
-void set_sprite_animation_frame(struct SpriteFrameState *obj, s16 frame_group, s16 frame_index, s32 slot_index);
+void set_sprite_animation_frame(struct SpriteFrameState *sprite, s16 frame_group, s16 frame_index, s32 slot_index);
 
 #endif

@@ -9,6 +9,7 @@
 #include "engine/scene.h"
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/player/action_handlers_data.h"
 #include "dungeon/menu/panel.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity_height_offsets.h"
@@ -28,7 +29,13 @@
 #include "engine/util.h"
 #include "dungeon/system.h"
 #include "dungeon/actor.h"
-#include "dungeon/data.h"
+#include "shared/entity.h"
+#include "shared/record_ptrs.h"
+#include "shared/object_flags.h"
+#include "shared/game_work.h"
+#include "dungeon/level/generation_cell.h"
+#include "shared/slus_callbacks.h"
+#include "dungeon/effect/sprite/shared_entries.h"
 
 /* Creates an entity panel with numeric labels, centered text, and a shaded background. */
 void *create_actor_status_panel(ActorRecord *owner)
@@ -43,7 +50,6 @@ void *create_actor_status_panel(ActorRecord *owner)
     s32 text_width;
     u8 *text_addr;
     u8 *text_addr_2;
-    s32 red_color;
     s32 red_color_2;
     u16 text_id;
     ObjectPosition *owner_pos;
@@ -52,10 +58,8 @@ void *create_actor_status_panel(ActorRecord *owner)
     void *prim;
     ActorStatusPanel *panel_data;
     s32 *color_ptr;
-    ActorRecord *entity;
     ObjectNodeHeader *panel;
     SpriteFrameState *transform;
-    entity = owner;
     panel = allocate_list_node(0x12, &scene_object_list_anchor.next);
     if (panel != 0) {
         color_or_addr = 0x808080;
@@ -65,15 +69,15 @@ void *create_actor_status_panel(ActorRecord *owner)
         transform->scale_y = 0x1000;
         transform->color.word = color_or_addr;
         transform->angle_y = 0xFC00;
-        owner_pos = NODE_HEADER(entity)->position;
+        owner_pos = NODE_HEADER(owner)->position;
         panel_pos->x.w.i = owner_pos->x.w.i;
         panel_pos->y.w.i = owner_pos->y.w.i;
-        panel_pos->z.w.i = (s16) (owner_pos->z.w.i
-            - (entity_height_offsets[entity->species] + 0x50));
+        panel_pos->z.w.i = (owner_pos->z.w.i
+            - (entity_height_offsets[owner->species] + 0x50));
         panel->update_callback = update_attached_effect_position;
         register_node(panel, transform_linked_quad_batches);
         panel_data = NODE_BODY(panel);
-        panel_data->actor = entity;
+        panel_data->actor = owner;
         panel_data->command_list = panel_data->commands;
         panel_data->tint_list = panel_data->tints;
         /* BYTES: The first command pointer is stored through the node base. A pointer to the body used here changes the generated code. */
@@ -96,7 +100,7 @@ void *create_actor_status_panel(ActorRecord *owner)
             digits = &text_buf[4];
             text_buf[3] = text_style;
             text_buf[1] = text_style;
-            format_int_space_padded(entity->hp, count_or_color, digits);
+            format_int_space_padded(owner->hp, count_or_color, digits);
             /* BYTES: The hp digit record pointer is stored through the node base. A pointer to the body used here changes the generated code. */
             ((ActorStatusPanel *)NODE_BODY(panel))->commands[1] = build_positioned_text_glyphs(prim, text_buf, 0);
             offset_record_coordinates(prim, 8, ((s32) (0 - (((s32) ((u8)((DisplayCommand *)prim)->y << 0x18)) >> 8))) >> 0x10);
@@ -104,7 +108,7 @@ void *create_actor_status_panel(ActorRecord *owner)
             prim += 0x24;
             /* BYTES: The second tint is stored through the node base. A pointer to the body used here changes the generated code. */
             ((ActorStatusPanel *)NODE_BODY(panel))->tints[1].word = color_or_addr;
-            format_int_space_padded(entity->mp, 3, digits);
+            format_int_space_padded(owner->mp, 3, digits);
             /* BYTES: The mp digit record pointer is stored through the node base. A pointer to the body used here changes the generated code. */
             ((ActorStatusPanel *)NODE_BODY(panel))->commands[2] = build_positioned_text_glyphs(prim, text_buf, 0);
             offset_record_coordinates(prim, 8, (s32) ((s16) ((0 - ((DisplayCommand *)prim)->y) + 8)));
@@ -112,12 +116,12 @@ void *create_actor_status_panel(ActorRecord *owner)
             prim += 0x24;
             /* BYTES: The third tint is stored through the node base. A pointer to the body used here changes the generated code. */
             ((ActorStatusPanel *)NODE_BODY(panel))->tints[2].word = color_or_addr;
-            text_id = entity->action_flags;
+            text_id = owner->action_flags;
             color_ptr = &panel_data->tints[3].word;
             if (text_id & ACTOR_ACTION_PENDING) {
                 /* BYTES: The action text record pointer is stored through the node base (joint trial of both stores). A pointer to the body used here changes the generated code. */
                 ((ActorStatusPanel *)NODE_BODY(panel))->commands[3] = decode_fullwidth_text(prim, dungeon_menu_text_entries[text_id & ACTOR_ACTION_CODE_MASK] + 1, 0);
-                text_addr = dungeon_menu_text_entries[entity->action_flags & ACTOR_ACTION_CODE_MASK];
+                text_addr = dungeon_menu_text_entries[owner->action_flags & ACTOR_ACTION_CODE_MASK];
                 prim_index = 4;
                 text_width = strlen(text_addr + 1);
     
@@ -138,24 +142,20 @@ void *create_actor_status_panel(ActorRecord *owner)
             *color_ptr = 0x808080;
             panel_data->commands[prim_index] = prim;
             quad = prim;
-            quad->command.code = 0x38U;
+            quad->command.code = 0x38;
             quad->command.x = -2;
             quad->command.y = -2;
-            quad->command.pad_08[1] = 0;
-            quad->command.pad_08[0] = 0;
-            quad->command.height = 0x24;
-            quad->command.width = 0x24;
+            quad->command.pad_08[0] = quad->command.pad_08[1] = 0;
+            quad->command.width = quad->command.height = 0x24;
             prim_flags = 0xC0;
             quad->command.flags = prim_flags;
             count_or_color = 0x202020;
             blue_color = 0x402020;
             child_position = 0x204020;
-            red_color = 0x200000;
             panel_data->box_colors[0] = count_or_color;
-            red_color |= 0x2040;
             panel_data->box_colors[1] = blue_color;
             panel_data->box_colors[2] = child_position;
-            panel_data->box_colors[3] = red_color;
+            panel_data->box_colors[3] = 0x00202040;
             vertex_color = panel_data->box_colors[0];
             quad->command.color = vertex_color;
             vertex_color = panel_data->box_colors[1];
@@ -164,8 +164,7 @@ void *create_actor_status_panel(ActorRecord *owner)
             prim_index++;
             quad->colors.vertex2_color = vertex_color;
             red_color_2 = panel_data->box_colors[3];
-            vertex_color = quad->command.code | 2;
-            quad->command.code = vertex_color;
+            quad->command.code |= 2;
             quad->colors.vertex3_color = red_color_2;
             prim += sizeof(ShadedQuadCommand);
             panel_data->commands[prim_index] = prim;
@@ -235,11 +234,11 @@ void set_record_flags_and_negate_x(u8 *record, s32 flags) {
  * Writes the halfword at offset 6 in each 12-byte record, including the terminating record whose
  * signed tag is negative.
  */
-void set_record_list_value(void *list, s16 value) {
+void set_record_list_value(void *list, s16 clut) {
     for (;;) {
         SpritePartTexture *command = list;
         s32 tag = *(s8 *)list;
-        command->clut = value;
+        command->clut = clut;
         if (tag < 0) {
             return;
         }
@@ -248,21 +247,21 @@ void set_record_list_value(void *list, s16 value) {
 }
 
 /* Applies a flag mask to each record through the terminal record. */
-void or_record_list_halfword_flags(void *record, s32 flag_mask) {
+void or_record_list_halfword_flags(void *records, s32 flag_mask) {
     for (;;) {
-        SpritePartTexture *command = record;
-        command->tpage = (u16)(command->tpage | flag_mask);
-        if (*(s8 *)record < 0) {
+        SpritePartTexture *command = records;
+        command->tpage |= flag_mask;
+        if (*(s8 *)records < 0) {
             return;
         }
-        record = command + 1;
+        records = command + 1;
     }
 }
 
 /* Set flags in the second byte of each record through the end marker. */
 void or_flags_into_record_list(SpritePartTexture *record, s32 flags) {
     for (;;) {
-        record->code = record->code | flags;
+        record->code |= flags;
         if ((s8)record->flags < 0) {
             return;
         }
@@ -297,8 +296,6 @@ SpritePartTexture *find_record_list_end(SpritePartTexture *record) {
     }
     return record;
 }
-#include "shared/entity.h"
-#include "shared/record_ptrs.h"
 
 /* Returns whether the player record's selected_familiar is zero. */
 s32 check_global_record_field_zero(void) {
@@ -313,11 +310,8 @@ s32 is_no_item_held(void) {
 
 /* Return whether the player record's action_id differs from 0x29. */
 s32 check_current_record_value_not_29(void) {
-    return dungeon_actor_ring_anchor->action_id != 0x29;
+    return dungeon_actor_ring_anchor->action_id != PLAYER_STATE_ITEM_TARGET;
 }
-#include "shared/object_flags.h"
-
-#include "dungeon/menu/panel_callbacks.h"
 
 enum HudFadeState {
     HUD_FADE_IN = 0,
@@ -328,25 +322,21 @@ enum HudFadeState {
 extern void func_8004E994(void *object);
 
 /* Updates effect scale and brightness, then releases its objects when fading out ends. */
-void update_fading_effect_scale(FloatingNumberWidget *effect, ObjectPosition *unused, SpriteFrameState *render_arg)
+void update_fading_effect_scale(FloatingNumberWidget *effect, ObjectPosition *unused_position, SpriteFrameState *render_arg)
 {
     struct { u8 *cursor; } cleanup = {(u8 *)effect};
     SpriteFrameState *sprite = render_arg;
     hud_fade_predicate_fn *dispatch_table;
-    s32 predicate_id;
-    s16 state;
 
     dispatch_table = hud_widget_fade_predicates;
-    predicate_id = effect->dismiss_predicate_id;
 
-    if (dispatch_table[predicate_id]() != 0 &&
+    if (dispatch_table[effect->dismiss_predicate_id]() != 0 &&
         effect->fade_state < HUD_FADE_OUT) {
         effect->fade_steps = 4;
         effect->fade_state = HUD_FADE_OUT;
     }
 
-    state = effect->fade_state;
-    switch (state) {
+    switch (effect->fade_state) {
     case HUD_FADE_HOLD:
         return;
     case HUD_FADE_IN:
@@ -375,19 +365,16 @@ void update_fading_effect_scale(FloatingNumberWidget *effect, ObjectPosition *un
             brightness = sprite->color.c.b;
             steps = effect->fade_steps;
             brightness += (0x80 - brightness) / steps;
-            sprite->color.c.b = brightness;
-            sprite->color.c.g = brightness;
-            sprite->color.c.r = brightness;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
 
-            remaining_steps = effect->fade_steps - 1;
-            effect->fade_steps = remaining_steps;
+            remaining_steps = --effect->fade_steps;
             if ((s16)remaining_steps != 0) {
                 return;
             }
 
             sprite->scale_y = 0x1000;
             sprite->color.word = 0x00808080;
-            effect->fade_state = effect->fade_state + 1;
+            effect->fade_state++;
             return;
         }
 
@@ -405,14 +392,11 @@ void update_fading_effect_scale(FloatingNumberWidget *effect, ObjectPosition *un
                 brightness = sprite->color.c.b;
                 steps = effect->fade_steps;
                 brightness += (-(s32)brightness / steps);
-                sprite->color.c.b = brightness;
-                sprite->color.c.g = brightness;
-                sprite->color.c.r = brightness;
+                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
             }
 
-            remaining_steps = effect->fade_steps - 1;
-            effect->fade_steps = remaining_steps;
-            if ((s16)remaining_steps > 0) {
+            effect->fade_steps--;
+            if ((s16)effect->fade_steps > 0) {
                 return;
             }
 
@@ -461,7 +445,6 @@ void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style,
     s32 slot_x;
     s8 slot_y;
     s32 y_offset;
-    s16 icon_held = icon;
     u32 *cursor;
     s32 style_hold = style;
     s32 count = 0;
@@ -477,7 +460,7 @@ void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style,
     void *new_buf;
     ShadedQuadCommand *buf;
     void *prev_arg;
-    register s32 hard_zero;
+    s32 hard_zero;
     u32 color1;
     u32 color2;
     u8 tail_flags;
@@ -488,7 +471,7 @@ void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style,
         meta = obj->sprite;
         header = obj->position;
         sub = NODE_BODY(obj);
-        if ((compact << 0x10) != 0) {
+        if ((s16)compact != 0) {
             meta->flags |= SPRITE_FLIP_X;
         }
         header->x.w.i = value_a;
@@ -504,20 +487,20 @@ void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style,
         register_node(obj, transform_linked_quad_batches);
         style_byte = style_hold & 0xFF;
         cursor = base;
-        sub->dismiss_predicate_id = (s16)((style_hold << 0x10) >> 0x18);
+        sub->dismiss_predicate_id = ((s16)style_hold >> 8);
         sub->command_list = sub->slots;
         sub->tint_list = cursor;
         buf = (ShadedQuadCommand *)allocate_text_record_buffer();
         sub->text_buffers[0] = buf;
         if (buf != NULL) {
-            if (icon_held != 0) {
+            if (icon != 0) {
                 count = 1;
                 cursor = &sub->tints[1];
                 slot_x = (s32)buf;
                 /* BYTES: The first slot is stored through the node base. A pointer to the body used here changes the generated code. */
                 ((FloatingNumberWidget *)NODE_BODY(obj))->slots[0] = (void *)slot_x;
                 value_a = count;
-                buf = hud_icon_record_lists[icon_held];
+                buf = hud_icon_record_lists[icon];
                 buf = copy_record_list((void *)slot_x, buf);
                 /* BYTES: Storing through the body local changes the icon tint update. */
                 ((FloatingNumberWidget *)NODE_BODY(obj))->tints[0] = 0x808080;
@@ -549,14 +532,12 @@ void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style,
             color1 = 0x808080;
             *cursor = color1;
             cursor++;
-            buf = buf + 4;
+            buf += 4;
             sub->slots[count++] = buf;
-            slot_x = (s32)buf;
-            prev_arg = buf - 4;
-            new_buf = copy_record_list((void *)slot_x, prev_arg);
-            slot_x = (s32)buf;
+            new_buf = copy_record_list(buf, buf - 4);
+            prev_arg = buf;
             buf = new_buf;
-            offset_record_coordinates((void *)slot_x, 1, 1);
+            offset_record_coordinates(prev_arg, 1, 1);
             color2 = 0x80808;
             slot_entry = &sub->slots[count];
             count++;
@@ -575,8 +556,7 @@ void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style,
             slot_x = style_hold + tmp;
             buf->command.x = y_offset;
             buf->command.y = -0xE;
-            buf->command.pad_08[1] = 0;
-            buf->command.pad_08[0] = 0;
+            buf->command.pad_08[0] = buf->command.pad_08[1] = 0;
             if (value_a == 0) {
                 slot_x += 4;
             }
@@ -621,24 +601,17 @@ void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style,
 /* Build the floating item widget for the owner item: allocate it and lay out its icon, name text, shadow and box. */
 void build_owned_floating_number_widget(struct DungeonItemEntry *owner, s32 value_a, s32 value_b, s32 style, s16 compact, u16 flags) {
     u16 saved_flags;
-    DungeonItemEntry *item = owner;
-    s32 a_held = value_a;
-    s32 b_held = value_b;
     s32 style_held = style;
-    s16 compact_held = compact;
     u16 flags_held = flags;
-    register s16 compact_s16;
     s32 offset;
-    ObjectNodeHeader *obj;
     ObjectNodeHeader *widget;
     s32 obj_2;
     s32 style_byte;
-    s32 geom;
     s32 call_kind;
     ObjectNodeHeader **alloc_data;
     s32 copy_a;
     s32 copy_b;
-    void *value_4;
+    void *name_text;
     void *glyph_end;
     s32 tail;
     FloatingNumberWidget *sub;
@@ -652,25 +625,23 @@ void build_owned_floating_number_widget(struct DungeonItemEntry *owner, s32 valu
     call_kind = 0x12;
     saved_flags = flags_held;
     alloc_data = &scene_object_list_anchor.next;
-    obj = allocate_list_node(call_kind, alloc_data);
-    compact_s16 = compact_held;
-    if (obj != 0) {
-        widget = obj;
+    widget = allocate_list_node(call_kind, alloc_data);
+    if (widget != 0) {
         meta = widget->sprite;
         header = widget->position;
-        sub = NODE_BODY(obj);
-        header->x.w.i = a_held;
-        header->y.w.i = b_held;
+        sub = NODE_BODY(widget);
+        header->x.w.i = value_a;
+        header->y.w.i = value_b;
         sub->projection_mode = 1;
         meta->scale_x = 0x1000;
         meta->color.word = 0;
         widget->update_callback = update_fading_effect_scale;
-        register_node(obj, transform_linked_quad_batches);
+        register_node(widget, transform_linked_quad_batches);
         call_kind = 3;
-        style_byte = (s32) (style_held << 0x10) >> 0x18;
-        sub->dismiss_predicate_id = (s16) style_byte;
-        sub->field0A = a_held;
-        sub->field0C = b_held;
+        style_byte = (s16)style_held >> 8;
+        sub->dismiss_predicate_id = style_byte;
+        sub->field0A = value_a;
+        sub->field0C = value_b;
         sub->command_list = sub->slots;
         sub->tint_list = sub->tints;
         if (has_enough_available_nodes(call_kind) != 0) {
@@ -687,7 +658,7 @@ void build_owned_floating_number_widget(struct DungeonItemEntry *owner, s32 valu
             records = text_buffer;
             /* BYTES: The first slot is stored through the node base. A pointer to the body used here changes the generated code. */
             ((FloatingNumberWidget *)NODE_BODY(widget))->slots[0] = records;
-            part = lookup_item_category_mapped_value(item->kind, item->subtype);
+            part = lookup_item_category_mapped_value(owner->kind, owner->subtype);
             style_held = 2;
             records = copy_record_list(records, part);
             or_record_list_halfword_flags(text_buffer, 0x20);
@@ -695,14 +666,14 @@ void build_owned_floating_number_widget(struct DungeonItemEntry *owner, s32 valu
             color_v0 = 0x808080;
             /* BYTES: Storing through the body local changes the icon tint update. */
             ((FloatingNumberWidget *)NODE_BODY(widget))->tints[0] = color_v0;
-            value_4 = get_unused_text_buffer();
-            *append_item_name_with_value(item, value_4) = 0;
-            glyph_end = decode_fullwidth_text(records, value_4, 0);
+            name_text = get_unused_text_buffer();
+            *append_item_name_with_value(owner, name_text) = 0;
+            glyph_end = decode_fullwidth_text(records, name_text, 0);
             mask_v1 = ~0x80000000UL;
             /* BYTES: The second slot is stored through the node base. A pointer to the body used here changes the generated code. */
             ((FloatingNumberWidget *)NODE_BODY(widget))->slots[1] = (void *)((unsigned long)glyph_end & mask_v1);
-            obj_2 = strlen(value_4) * 4;
-            if ((compact_held << 0x10) != 0) {
+            obj_2 = strlen(name_text) * 4;
+            if ((compact << 0x10) != 0) {
                 tail = 0x89 - obj_2;
                 offset = (s16) tail;
             } else {
@@ -711,7 +682,7 @@ void build_owned_floating_number_widget(struct DungeonItemEntry *owner, s32 valu
             offset_record_coordinates(records, offset, (s16) ((0 - ((DisplayCommand *)records)->y)
                 - 0xE));
             offset = 8;
-            if ((compact_s16 << 0x10) != 0) {
+            if ((s16)compact != 0) {
                 offset = 4;
             }
             set_record_flags_and_negate_x(records, offset);
@@ -720,7 +691,7 @@ void build_owned_floating_number_widget(struct DungeonItemEntry *owner, s32 valu
             color_v0_2 = 0x808080;
             *tint = color_v0_2;
             tint++;
-            strlen(value_4);
+            strlen(name_text);
             records = allocate_text_record_buffer();
             sub->text_buffers[1] = records;
             mask_v0 = ~0x80000000UL;
@@ -730,22 +701,19 @@ void build_owned_floating_number_widget(struct DungeonItemEntry *owner, s32 valu
             records = allocate_text_record_buffer();
             sub->text_buffers[2] = records;
             *tint = 0x80808;
-            geom = 0x80000;
             sub->slots[style_held] = records;
             quad = (ShadedQuadCommand *)records;
-            quad->command.code = 0x38U;
+            quad->command.code = 0x38;
             quad->command.x = -0xA;
             quad->command.y = -0x10;
             quad->command.width = obj_2 + 0x18;
-            quad->command.pad_08[1] = 0;
-            quad->command.pad_08[0] = 0;
+            quad->command.pad_08[0] = quad->command.pad_08[1] = 0;
             quad->command.height = 0x14;
             quad->command.flags = 0xC0;
             sub->box_color0 = 0;
             sub->box_color1 = 0;
-            geom |= 0x4008;
-            sub->box_color2 = geom;
-            sub->box_color3 = geom;
+            sub->box_color2 = 0x00084008;
+            sub->box_color3 = 0x00084008;
             quad->command.color = sub->box_color0;
             quad->colors.vertex1_color = sub->box_color1;
             copy_a = sub->box_color2;
@@ -769,20 +737,15 @@ void build_owned_floating_number_widget(struct DungeonItemEntry *owner, s32 valu
 }
 
 /* Advance the cyclic table index every four ticks and apply the selected entry. */
-void cycle_dungeon_palette_row(EntityPanelObjectBody *state) {
-    u16 ticks_left;
-    u16 entry_index;
-
-    ticks_left = state->ticks_remaining - 1;
-    state->ticks_remaining = ticks_left;
-    if ((ticks_left << 0x10) <= 0) {
-        state->ticks_remaining = 4U;
-        entry_index = state->palette_row_offset + 8;
-        state->palette_row_offset = entry_index;
-        if ((s16) entry_index >= 0x60) {
-            state->palette_row_offset = 0U;
+void cycle_dungeon_palette_row(EntityPanelObjectBody *body) {
+    body->ticks_remaining--;
+    if ((s16)body->ticks_remaining <= 0) {
+        body->ticks_remaining = 4;
+        body->palette_row_offset += 8;
+        if ((s16) body->palette_row_offset >= 0x60) {
+            body->palette_row_offset = 0;
         }
-        upload_vram_row_and_cache(((s16) state->palette_row_offset * 4) + dungeon_palette_row_sources, 0x7340, 1, 2);
+        upload_vram_row_and_cache(((s16) body->palette_row_offset * 4) + dungeon_palette_row_sources, 0x7340, 1, 2);
     }
 }
 
@@ -807,38 +770,32 @@ enum PanelMotionState {
 /* Advances timed motion phases, updates the output offset, and sets the global update flag. */
 void advance_timed_panel_motion(TimedPanelMotionBody *animation, ObjectPosition *motion)
 {
-    s16 state;
-    s16 countdown;
     ActorRecord *update_state;
 
-    state = animation->phase;
-    switch (state) {
+    switch (animation->phase) {
     case PANEL_MOTION_INIT:
         animation->ticks_left = 0x10;
         animation->phase++;
     /* fallthrough */
     case PANEL_MOTION_ACCELERATE:
         motion->velocity_z.v -= 0x4000;
-        countdown = animation->ticks_left - 1;
-        animation->ticks_left = countdown;
-        if (countdown < 0) {
+        animation->ticks_left--;
+        if ((s16)animation->ticks_left < 0) {
             animation->ticks_left = 0x40;
             animation->phase++;
         }
         break;
     case PANEL_MOTION_REVERSE:
         motion->velocity_z.v += 0x6000;
-        countdown = animation->ticks_left - 1;
-        animation->ticks_left = countdown;
-        if (countdown < 0) {
+        animation->ticks_left--;
+        if ((s16)animation->ticks_left < 0) {
             animation->ticks_left = 0x3C;
             animation->phase++;
         }
     /* fallthrough */
     case PANEL_MOTION_WAIT:
-        countdown = animation->ticks_left - 1;
-        animation->ticks_left = countdown;
-        if (countdown < 0) {
+        animation->ticks_left--;
+        if ((s16)animation->ticks_left < 0) {
             motion->velocity_z.v = 0;
             animation->ticks_left = 0x3C;
             animation->phase++;
@@ -850,16 +807,11 @@ void advance_timed_panel_motion(TimedPanelMotionBody *animation, ObjectPosition 
     update_state->flags1C |= ACTOR_REFRESH_GROUND;
     *animation->tile_height = 0x20 - motion->z.w.i;
 }
-#include "shared/game_work.h"
-
-#include "dungeon/level/generation_cell.h"
 
 /* Creates an object at the given map position and updates its tile record. */
 void create_map_position_object(s32 world_x, s32 world_z) {
     DungeonGenerationCell *tile;
     ObjectNodeHeader *object;
-    s32 pos_x;
-    s32 pos_z;
     void *init_object;
     void *init_data;
 
@@ -868,8 +820,6 @@ void create_map_position_object(s32 world_x, s32 world_z) {
     ObjectPosition *transform;
     LitMeshSprite *render_state;
 
-    pos_x = world_x;
-    pos_z = world_z;
     tile = g_game_work.map.cells;
     object = allocate_flagged_object_node(0x12);
     if (object != 0) {
@@ -881,16 +831,14 @@ void create_map_position_object(s32 world_x, s32 world_z) {
         object->update_callback = slot;
         register_node(init_object, init_data);
         render_state = (LitMeshSprite *)object->sprite;
-        render_state->scale[2] = 0x1000;
-        render_state->scale[1] = 0x1000;
-        render_state->scale[0] = 0x1000;
+        render_state->scale[0] = render_state->scale[1] = render_state->scale[2] = 0x1000;
         render_state->mesh_index = 2;
         render_state->color.word = 0x808080;
         transform = object->position;
         transform->velocity_z.w.i = 6;
-        transform->x.w.i = pos_x;
-        transform->y.w.i = pos_z;
-        tile += ((pos_x << 0xA) >> 0x10) + (((pos_z << 0xA) >> 0x10) << g_game_work.map.shiftX);
+        transform->x.w.i = world_x;
+        transform->y.w.i = world_z;
+        tile += ((world_x << 0xA) >> 0x10) + (((world_z << 0xA) >> 0x10) << g_game_work.map.shiftX);
         state_fields = NODE_BODY(object);
         state_fields->tile_height = &tile->value;
         tile->kind = 3;
@@ -907,23 +855,17 @@ extern struct { s32 unk0; s32 pad[2]; } D_800814A0;
 
 /* Advances the accumulator and decrements the counter, setting flags on underflow. */
 void update_sprite_chain_countdown(SpriteChainEffectBody *counter, ObjectPosition *position, SpriteFrameState *sprite) {
-    s16 remaining;
-
     position->z.v += 0x8000;
     advance_sprite_animation_and_textures(sprite);
-    remaining = counter->ticks_left - 1;
-    counter->ticks_left = remaining;
-    if (remaining < 0) {
+    counter->ticks_left--;
+    if ((s16)counter->ticks_left < 0) {
         NODE_HEADER(counter)->flags |= NODE_REMOVE;
-        D_800814A0.unk0 = D_800814A0.unk0 | OBJECT_REMOVE_PENDING;
+        D_800814A0.unk0 |= OBJECT_REMOVE_PENDING;
     }
 }
-#include "shared/slus_callbacks.h"
-
-#include "dungeon/effect/sprite/shared_entries.h"
 
 /* Creates an object from the source block and initializes its render part. */
-void create_sprite_chain_effect(ObjectPosition *source)
+void create_sprite_chain_effect(ObjectPosition *origin)
 {
     ObjectNodeHeader *object;
     SpriteChainEffectBody *counter;
@@ -933,12 +875,11 @@ void create_sprite_chain_effect(ObjectPosition *source)
     if (object != 0) {
         object->update_callback = update_sprite_chain_countdown;
         register_node(object, project_sprite_chain);
-        *object->position = *source;
+        *object->position = *origin;
 
         part = object->sprite;
         part->color.word = 0x00808080;
-        part->scale_y = 0x1000;
-        part->scale_x = 0x1000;
+        part->scale_x = part->scale_y = 0x1000;
         select_record_entry_and_value(part, shared_sprite_entries, 0);
         counter = NODE_BODY(object);
         counter->ticks_left = 0x20;

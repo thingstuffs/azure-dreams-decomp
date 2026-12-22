@@ -8,38 +8,37 @@
 #include "dungeon/actor.h"
 #include "dungeon/player/object.h"
 #include "dungeon/monster/ifrit.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Updates directional motion and settles the entity at its grid position. */
-void update_ifrit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *source)
+void update_ifrit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s16 timer;
     s32 direction;
     s32 tracked_addr;
 
-    direction = (source->movement_facing >> 9) & 7;
+    direction = (actor->movement_facing >> 9) & 7;
     switch (body->action_phase) {
-    case 0:
-        apply_clamped_actor_value_delta(source);
+    case ACTOR_RECOIL_HIT:
+        apply_clamped_actor_value_delta(actor);
         motion->velocity_x.v =
             dir_step_x[direction] << 18;
         motion->velocity_y.v =
             dir_step_y[direction] << 18;
         body->action_phase++;
 
-        if (source->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+        if (actor->hp == 0) {
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             begin_actor_display_action(body, motion, sprite, ifrit_defeat_direction_frames);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0;
-            body->action_phase = 2;
+            body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
-        if (source->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             timer = 8;
         } else {
             timer = -1;
@@ -49,23 +48,21 @@ void update_ifrit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         motion->velocity_y.v -= motion->velocity_y.v / 4;
                         /* fall through */
 
-    case 1:
+    case ACTOR_RECOIL_SLIDE:
         motion->velocity_x.v -=
             dir_step_x[direction] << 14;
         motion->velocity_y.v -=
             dir_step_y[direction] << 14;
         if (body->action_timer > 0) {
-            body->action_timer = body->action_timer - 1;
+            body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
             body->action_timer = 0;
         }
         if (body->action_timer != 0) {
             return;
         }
-        if (source->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+        if (actor->hp == 0) {
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             begin_actor_display_action(body, motion, sprite, ifrit_defeat_direction_frames);
             return;
         } else {
@@ -74,7 +71,7 @@ void update_ifrit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
         return;
 
-    case 2:
+    case ACTOR_RECOIL_SETTLE:
         if (body->action_timer != 0) {
             s32 target_x;
             s32 current_x;
@@ -90,21 +87,18 @@ void update_ifrit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
             motion->velocity_y.v = ((target_y - current_y) << 15) >> 1;
         }
-        timer = body->action_timer - 1;
-        body->action_timer = timer;
-        if ((s32)(timer << 16) > 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         tracked_addr = ((s32)g_dungeon_status.pending_display_owner);
-        if (tracked_addr == (s32)NODE_HEADER(source)) {
+        if (tracked_addr == (s32)NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = tracked_addr & 0x7FFFFFFF;
         }
-        body->unk_8C.address = ifrit_action_resume_address;
+        body->action_callback.address = ifrit_action_resume_address;
         return;
 
     default:

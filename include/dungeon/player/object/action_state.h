@@ -12,7 +12,7 @@ s32 is_dungeon_action_blocked(void);
 s16 has_active_actor_or_pending_action(ActorRecord *body);
 
 s16 try_claim_dungeon_action_slot(ActorRecord *actor);
-s16 has_low_actor_mp(ActorRecord *record);
+s16 has_low_actor_mp(ActorRecord *actor);
 
 extern u8 dungeon_defeat_reward_defeated_lead_message[12];
 extern u8 dungeon_defeat_reward_first_exp_tail_message[8];

@@ -14,16 +14,15 @@ void initialize_camera_chase_object(TownObjectRecord *object, ObjectPosition *po
 
     register_object_slot_with_tables(object, 0x1D, camera_chase_state_handlers, camera_chase_script_action_handlers,
                   camera_chase_animation_lists, &camera_chase_descriptor);
-    position->z.v = 0xFF800000;
+    position->z.v = -0x800000;
     object->descriptor->entries[1] = camera_chase_heading_entries;
     NODE_HEADER(object)->update_callback = &set_camera_chase_data;
     display_state->tpage_abr = 0;
-    display_state->flags = (u16) (display_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+    display_state->flags = display_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
     create_gray_sprite_user_object(NODE_HEADER(object));
     create_resource_display_object(0);
     create_resource_display_object(1);
-    display_state->scale_y = 0x800;
-    display_state->scale_x = 0x800;
+    display_state->scale_x = display_state->scale_y = 0x800;
     position->y.v = 0x04300000;
     view_reference_entity.x.v = position->x.v;
     shared_position = &view_reference_entity;
@@ -33,13 +32,13 @@ void initialize_camera_chase_object(TownObjectRecord *object, ObjectPosition *po
 }
 
 /* Set camera chase data and the object handler when the request succeeds. */
-void set_camera_chase_data(TownObjectRecord *object, ObjectPosition *chase_data, SpriteFrameState *request_param, s32 check_param) {
+void set_camera_chase_data(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *unused_sprite, s32 check_param) {
     ObjectPosition *chase_fix;
     s32 second_value;
 
     if (service_script_controller() != 0) {
-        camera_chase_override_target.x.v = chase_data->x.v;
-        second_value = chase_data->y.v;
+        camera_chase_override_target.x.v = position->x.v;
+        second_value = position->y.v;
         chase_fix = &camera_chase_override_target;
         chase_fix->z.v = 0;
         chase_fix->y.v = second_value;
@@ -59,37 +58,37 @@ void clear_slot_flag_and_update(TownObjectRecord *obj, struct ObjectPosition *po
 }
 
 /* Updates and clamps record motion, delegating when the lower bound is reached. */
-void accelerate_to_lower_limit(TownObjectRecord *context, ObjectPosition *record, SpriteFrameState *callback_arg) {
-    if (record->z.v == -0x08000000) {
-        apply_object_setup_and_update(context, record, callback_arg);
+void accelerate_to_lower_limit(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
+    if (motion->z.v == -0x08000000) {
+        apply_object_setup_and_update(object, motion, sprite);
         return;
     }
 
-    record->velocity_y.v += 0xFFFE0000;
-    record->velocity_z.v -= 0x8000;
-    record->y.v += record->velocity_y.v;
-    record->z.v += record->velocity_z.v;
+    motion->velocity_y.v += -0x20000;
+    motion->velocity_z.v -= 0x8000;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
 
-    if (record->velocity_y.v <= (s32)0xFF000000) {
-        record->velocity_y.v = -0x01000000;
+    if (motion->velocity_y.v <= (s32)0xFF000000) {
+        motion->velocity_y.v = -0x01000000;
     }
-    if (record->velocity_z.v <= (s32)0xFF000000) {
-        record->velocity_z.v = -0x01000000;
+    if (motion->velocity_z.v <= (s32)0xFF000000) {
+        motion->velocity_z.v = -0x01000000;
     }
-    if (record->y.v <= (s32)0xF8000000) {
-        record->y.v = -0x08000000;
+    if (motion->y.v <= (s32)0xF8000000) {
+        motion->y.v = -0x08000000;
     }
-    if (record->z.v <= (s32)0xF8000000) {
-        record->z.v = -0x08000000;
+    if (motion->z.v <= (s32)0xF8000000) {
+        motion->z.v = -0x08000000;
     }
 }
 
 /* Clear the actor table flag, install its handler, and initialize state values. */
-void init_actor_handler_state(struct TownObjectRecord *actor, ObjectPosition *state) {
+void init_actor_handler_state(struct TownObjectRecord *actor, ObjectPosition *motion) {
     object_index_slots[actor->slot].motion_id = 0;
     actor->handler = D_800C5100;
-    state->velocity_y.v = 0x80000;
-    state->velocity_z.v = 0x40000;
+    motion->velocity_y.v = 0x80000;
+    motion->velocity_z.v = 0x40000;
 }
 
 /* Allocates an object and initializes its display part and user data. */
@@ -105,19 +104,15 @@ void *create_gray_sprite_user_object(ObjectNodeHeader *owner)
     }
 
     {
-        register void *return_object;
-        register u16 flags;
-        register s32 part_value;
+        void *return_object;
+        u16 flags;
 
         object->update_callback = place_at_owner_sprite_offset;
         body = NODE_BODY(object);
         body->owner = owner;
         part = object->sprite;
-        part->scale_y = 0x1800;
-        part->scale_x = 0x1800;
-        part->color.c.b = 0x4C;
-        part->color.c.g = 0x4C;
-        part->color.c.r = 0x4C;
+        part->scale_x = part->scale_y = 0x1800;
+        part->color.c.r = part->color.c.g = part->color.c.b = 0x4C;
         part->source = dimmed_sprite_source;
         part->frame_entry = 0;
         part->frame_index = 0;
@@ -126,8 +121,7 @@ void *create_gray_sprite_user_object(ObjectNodeHeader *owner)
         register_node(object, D_800345B8);
         return_object = object;
         flags = part->flags;
-        part_value = 0x20;
-        part->tpage_abr = part_value;
+        part->tpage_abr = 0x20;
         part->flags = flags | 0x1C;
         return return_object;
     }

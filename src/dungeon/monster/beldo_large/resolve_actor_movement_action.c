@@ -8,9 +8,10 @@
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/actor/state.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Update the actor's action delay, dispatch movement, and clear completed action flags. */
-s32 resolve_actor_movement_action(ActorRecord *entity, ObjectPosition *action_ctx, SpriteFrameState *position, s32 force_move)
+s32 resolve_actor_movement_action(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move)
 {
     ActorRecord *actor = entity;
     s16 action_result;
@@ -20,13 +21,13 @@ s32 resolve_actor_movement_action(ActorRecord *entity, ObjectPosition *action_ct
     delay = actor->tail.scratch.beldo_large.action_delay;
     action_result = 0;
     if (delay == 0) {
-        action_result = relink_entity_and_clear_high_flag(action_ctx, position, actor, 3, 6,
+        action_result = relink_entity_and_clear_high_flag(position, sprite, actor, 3, 6,
                                       &actor->route_room);
         if ((s16)action_result < 0) {
             return 0;
         }
-        if ((force_move << 16) != 0) {
-            advance_actor_movement_step(actor, action_ctx, position, actor);
+        if ((s16)force_move != 0) {
+            advance_actor_movement_step(actor, position, sprite, actor);
             return 0;
         }
     } else {
@@ -34,17 +35,17 @@ s32 resolve_actor_movement_action(ActorRecord *entity, ObjectPosition *action_ct
     }
 
     switch (action_result) {
-    case 0:
-        result = 0xE;
+    case TURN_CHOICE_WAIT:
+        result = ACTOR_STATE_NO_OP;
         entity->action_id = result;
         update_actor_status_and_mp(actor);
         return 0;
-    case 2:
-        advance_actor_movement_step(entity, action_ctx, position, actor);
+    case TURN_CHOICE_MOVE:
+        advance_actor_movement_step(entity, position, sprite, actor);
         return 0;
-    case 1:
+    case TURN_CHOICE_ACT:
         actor->movement_queue_state &= 0x7F;
-        if ((has_pending_dungeon_activity(actor) << 16) != 0) {
+        if (has_pending_dungeon_activity(actor) != 0) {
             result = 0;
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return result;

@@ -24,12 +24,9 @@ s32 _spu_Fw(u8 *addr, u32 size)
 /* Uploads a buffer to the current SPU transfer address and returns its size. */
 s32 _spu_Fr(s32 buffer_addr, s32 size)
 {
-    s32 upload_addr = buffer_addr;
-    s32 upload_size = size;
-
     _spu_t(2, (s32)spu_transfer_address_units << spu_address_unit_shift);
     _spu_t(0);
-    _spu_t(3, upload_addr, upload_size);
+    _spu_t(3, buffer_addr, size);
 
-    return upload_size;
+    return size;
 }

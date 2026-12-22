@@ -7,13 +7,6 @@
 #include "frontend/libcard.h"
 #include "frontend/card/server_aliases.h"
 
-/* The imported symbol declares the first 0x120 bytes of the static node.
- * The constructor clears 0x180 bytes starting at its body. */
-struct CardDevSmeObject {
-    ObjectNodeHeader node;
-    u8 body_prefix[0x100];
-};
-
 /* Initializes the memory card state object and its working data. */
 ObjectNodeHeader *init_card_sme_object(struct CardDevLoadNode *owner) {
     ObjectNodeHeader *obj = &card_sme_object.node;

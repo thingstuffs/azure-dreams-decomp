@@ -18,7 +18,6 @@ s32 CheckBuildBuildingLand(s32 record_key) {
     s32 record_id;
     u8 pair_id;
     s32 slot_index;
-    TownBuildingRecord *match_record;
     TownBuildingRecord *match_records;
     u8 single_id;
 
@@ -37,12 +36,10 @@ s32 CheckBuildBuildingLand(s32 record_key) {
         pair_id = records[entry_id].partner_building_id;
         if (pair_id == 0)
             return 0;
-        slot = 0;
-        do {
+        for (slot = 0; (u8)slot < 0x21; slot++) {
             if (GAME_STATE->building_slots[(u8)slot][0] == pair_id &&
                 GAME_STATE->building_slots[(u8)slot][1] != entry_id) return 1;
-            slot++;
-        } while ((u8)slot < 0x21);
+        }
         return 0;
     }
     case 16:

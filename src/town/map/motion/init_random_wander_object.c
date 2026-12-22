@@ -11,12 +11,12 @@
 
 
 /* Initialize the object state, motion, and animation. */
-void init_random_wander_object(TownWanderBody *object, ObjectPosition *motion, struct SpriteFrameState *anim) {
-    NODE_HEADER(object)->update_callback = update_random_idle_wander;
-    object->unk_50 = 0;
-    register_node(NODE_HEADER(object), project_sprite_chain);
-    object->direction = 2;
-    init_scene_node_mode_1(&object->scene, motion, town_map_motion_defaults);
-    select_record_entry_and_value(anim, random_wander_direction_sprite_sources[object->direction], 0);
-    object->interaction_script = random_wander_interaction_script_pointer;
+void init_random_wander_object(TownWanderBody *body, ObjectPosition *motion, struct SpriteFrameState *anim) {
+    NODE_HEADER(body)->update_callback = update_random_idle_wander;
+    body->unk_50 = 0;
+    register_node(NODE_HEADER(body), project_sprite_chain);
+    body->direction = 2;
+    init_scene_node_mode_1(&body->scene, motion, town_map_motion_defaults);
+    select_record_entry_and_value(anim, random_wander_direction_sprite_sources[body->direction], 0);
+    body->interaction_script = random_wander_interaction_script_pointer;
 }

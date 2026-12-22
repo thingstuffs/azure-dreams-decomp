@@ -11,7 +11,7 @@
 
 
 /* Updates the record's directional selection and flag from the entity's facing. */
-void update_facing_sprite_actor(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *record)
+void update_facing_sprite_actor(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     ActorRecord *entity;
     u8 *direction_flags;
@@ -19,25 +19,25 @@ void update_facing_sprite_actor(ActorRecord *state, ObjectPosition *unused, Spri
     s32 direction;
 
     entity = NODE_BODY(ghosh_pulunpa_node);
-    advance_sprite_animation_and_textures(record);
+    advance_sprite_animation_and_textures(sprite);
     if (ghosh_pulunpa_node != 0) {
         calculated_direction =
             VIEW_DIRECTION(entity->facing);
         direction = calculated_direction;
 
-        if (state->sprite_direction != direction) {
-            u8 *facing_frames = record->frameTable;
-            select_indirect_table_entry(record,
+        if (actor->sprite_direction != direction) {
+            u8 *facing_frames = sprite->frameTable;
+            select_indirect_table_entry(sprite,
                 facing_frames[direction],
-                record->frame_index);
-            state->sprite_direction = calculated_direction;
+                sprite->frame_index);
+            actor->sprite_direction = calculated_direction;
         }
 
         direction_flags = dir_sprite_flag;
         if (direction_flags[direction] != 0) {
-            record->flags |= SPRITE_FLIP_X;
+            sprite->flags |= SPRITE_FLIP_X;
         } else {
-            record->flags &= ~SPRITE_FLIP_X;
+            sprite->flags &= ~SPRITE_FLIP_X;
         }
     }
 }

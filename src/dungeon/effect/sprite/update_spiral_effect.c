@@ -18,7 +18,6 @@ void update_spiral_effect(RadialEffectBody *effect, ObjectPosition *motion, Spri
     u32 red;
     u32 green;
     u32 blue;
-    s16 state;
 
     velocity_y = motion->velocity_y.v;
     velocity_z = motion->velocity_z.v;
@@ -26,8 +25,7 @@ void update_spiral_effect(RadialEffectBody *effect, ObjectPosition *motion, Spri
     motion->y.v += velocity_y;
     motion->z.v += velocity_z;
 
-    state = effect->stage;
-    switch (state) {
+    switch ((s16)effect->stage) {
     case 0:
         advance_sprite_animation_and_textures(sprite);
         if (sprite->flags & SPRITE_ANIM_DONE) {
@@ -35,14 +33,14 @@ void update_spiral_effect(RadialEffectBody *effect, ObjectPosition *motion, Spri
             sprite->frame_ticks = 0;
         }
 
-        motion->x.w.i = (s16)(effect->center.x +
+        motion->x.w.i = (effect->center.x +
             ((rsin((s16)effect->angle) *
               effect->radius.w.i) >> 12));
-        motion->y.w.i = (s16)(effect->center.y +
+        motion->y.w.i = (effect->center.y +
             ((rcos((s16)effect->angle) *
               effect->radius.w.i) >> 12));
 
-        motion->velocity_z.v += 0xFFFE0000 +
+        motion->velocity_z.v += (-0x20000) +
             ((rand() & 0xFF) << 9);
         effect->angle = (s16)(effect->angle + 0x80 +
             (rand() & 0x3F));

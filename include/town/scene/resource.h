@@ -33,7 +33,7 @@ typedef struct GymTimerBody {
     u16 counter;
 } GymTimerBody;
 
-void increment_counter_and_load_resource(GymTimerBody *record);
+void increment_counter_and_load_resource(GymTimerBody *body);
 extern u8 gym_timer_format[];
 struct ObjectPosition;
 struct SpriteFrameState;

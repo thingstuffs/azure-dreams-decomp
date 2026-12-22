@@ -29,7 +29,7 @@ extern s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 #include "engine/graphics/select_sprite_entry_api.h"
 
 /* Functions defined in this file. */
-void face_target_and_start_action(ActorRecord *action_state, ObjectPosition *event_context, SpriteFrameState *sprite, ActorRecord *actor);
+void face_target_and_start_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 #include "shared/object_node.h"
 

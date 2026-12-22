@@ -9,8 +9,8 @@
 #include "engine/graphics.h"
 
 /* Builds character sprites and draw modes for a linked list of text records. */
-s32 build_text_glyph_sprites(TextGlyphBody *first_text, struct ObjectPosition *unused_1,
-                             struct SpriteFrameState *unused_2)
+s32 build_text_glyph_sprites(TextGlyphBody *first_text, struct ObjectPosition *unused_position,
+                             struct SpriteFrameState *unused_sprite)
 {
     TextGlyphBody *text_record = first_text;
     GameWork *draw_work = &g_game_work;
@@ -38,7 +38,7 @@ s32 build_text_glyph_sprites(TextGlyphBody *first_text, struct ObjectPosition *u
                 sprite->texture.v = glyph_rect[1];
                 sprite->width = glyph_rect[2];
                 sprite->height = glyph_rect[3];
-                cursor_x = cursor_x + glyph_rect[2];
+                cursor_x += glyph_rect[2];
                 SetSprt(sprite);
                 if (text->flags & 1) {
                     SetSemiTrans(sprite, 1);

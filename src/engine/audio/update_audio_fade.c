@@ -12,7 +12,7 @@ s32 update_audio_fade(SoundTask *gauge)
         next_value = (u16)(gauge->fade_level + (u16)gauge->fade_in_step);
         gauge->fade_level = next_value;
         if (gauge->fade_target < (s16)next_value) {
-            gauge->fade_level = (s16)gauge->fade_target;
+            gauge->fade_level = gauge->fade_target;
             gauge->fade_mode = 3;
         }
         break;

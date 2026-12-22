@@ -1,4 +1,3 @@
-#include "town/data.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "shared/record_ptrs.h"

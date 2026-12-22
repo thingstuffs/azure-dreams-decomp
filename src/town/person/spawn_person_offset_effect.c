@@ -17,7 +17,7 @@
 
 
 /* Spawns an offset effect with randomized motion opposite the source velocity. */
-void spawn_person_offset_effect(PersonRadialEffectSource *source, u32 angle)
+void spawn_person_offset_effect(PersonRadialEffectSource *radial_source, u32 angle)
 {
     s16 *y_step;
     s16 *x_steps;
@@ -39,24 +39,21 @@ void spawn_person_offset_effect(PersonRadialEffectSource *source, u32 angle)
         x_steps = dir_step_x;
         y_step = &dir_step_y[direction];
         motion->x.w.i =
-            (s16)(source->x -
+            (radial_source->x -
                   (x_steps[direction] * 0x10));
         motion->y.w.i =
-            (s16)(source->y - (*y_step * 0x10));
-        motion->z.w.i = source->z;
+            (radial_source->y - (*y_step * 0x10));
+        motion->z.w.i = radial_source->z;
         motion->velocity_x.v =
-            0 - (source->velocity_x *
+            0 - (radial_source->velocity_x *
                  ((rand() & 1) + 2));
         motion->velocity_y.v =
-            0 - (source->velocity_y *
+            0 - (radial_source->velocity_y *
                  ((rand() & 1) + 2));
         motion->velocity_z.v = (~rand() & 1) << 0xF;
         select_record_entry_and_value(sprite, &radial_sprite_entries, 0);
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->scale_x = sprite->scale_y = 0x1000;
         sprite->tpage_abr = 0x60;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect_state->ticks_left = (rand() & 3) | 4;

@@ -11,13 +11,11 @@ void copy_words_backward_from_offset(u8 *dest_addr, u8 *src_addr, s32 byte_count
     s32 *dest_word;
     s32 *src_word;
     s32 word;
-    s32 byte_offset;
     s32 words_left;
 
-    byte_offset = byte_count;
-    dest_word = (s32 *)(dest_addr + byte_offset);
-    src_word = (s32 *)(src_addr + byte_offset);
-    words_left = (byte_offset / 4);
+    dest_word = (s32 *)(dest_addr + byte_count);
+    src_word = (s32 *)(src_addr + byte_count);
+    words_left = byte_count / 4;
     if (words_left > 0) {
         do {
             word = *src_word;
@@ -59,35 +57,22 @@ s32 find_resource_index_by_key(s32 first_byte, s32 second_byte, s32 halfword_val
 
 /* Shifts cache records back one slot and moves their data backward by the requested byte offset. */
 void shift_resource_entries_and_data(s32 count, s32 data_offset) {
-    ResourceCacheEntry *entries;
-    TownResourceContext *state;
-    s32 src_index;
-    s32 entry_value;
     u8 *entry_data;
+    s32 size;
 
-    if (count != 0) {
-        entries = resource_cache_records;
-        state = &town_resource_context;
-        do {
-            ResourceCacheEntry *dst_entry = (ResourceCacheEntry *)((count << 3) + (unsigned long)entries);
-            src_index = count - 1;
-            dst_entry->kind = entries[src_index].kind;
-            dst_entry->group = entries[src_index].group;
-            dst_entry->id = entries[src_index].id;
-            entry_value = entries[src_index].size;
-            dst_entry->size = entry_value;
-            entry_data = state->cache_buffer + sum_resource_bytes(src_index);
-            copy_words_backward_from_offset(entry_data + data_offset, entry_data, entry_value);
-            count = src_index;
-        } while (count != 0);
+    for (; count != 0; count--) {
+        resource_cache_records[count].kind = resource_cache_records[count - 1].kind;
+        resource_cache_records[count].group = resource_cache_records[count - 1].group;
+        resource_cache_records[count].id = resource_cache_records[count - 1].id;
+        size = resource_cache_records[count].size = resource_cache_records[count - 1].size;
+        entry_data = town_resource_context.cache_buffer + sum_resource_bytes(count - 1);
+        copy_words_backward_from_offset(entry_data + data_offset, entry_data, size);
     }
 }
-
 /* Saves a cached resource in scratch space, shifts earlier entries, and restores it at the cache front. */
 void move_resource_to_front(s32 entry_index) {
     ResourceCacheEntry *entries;
     ResourceCacheEntry *entry;
-    TownResourceContext *state;
     s32 saved_field_0;
     s32 saved_field_1;
     s32 saved_field_2;
@@ -103,8 +88,7 @@ void move_resource_to_front(s32 entry_index) {
     scratch_buffer = alloc_gpu_scratch_ring(0x8000);
     memcpy(scratch_buffer, town_resource_context.cache_buffer + sum_resource_bytes(entry_index), data_size);
     shift_resource_entries_and_data(entry_index, data_size);
-    state = &town_resource_context;
-    memcpy(state->cache_buffer, scratch_buffer, data_size);
+    memcpy((&town_resource_context)->cache_buffer, scratch_buffer, data_size);
     resource_cache_records[0].kind = saved_field_0;
     entries->group = saved_field_1;
     entries->id = saved_field_2;
@@ -138,7 +122,7 @@ u32 *find_packed_resource_descriptor(s32 key_flag, s32 key_high, s32 key_low) {
 }
 
 /* Makes room at the front of the resource cache, records the descriptor, and starts its CD read. */
-s32 install_resource_descriptor_at_front(s32 kind, s32 state, s32 value, s32 start_index)
+s32 install_resource_descriptor_at_front(s32 kind, s32 group, s32 id, s32 start_index)
 {
     s32 alloc_size;
     s32 available;
@@ -149,7 +133,7 @@ s32 install_resource_descriptor_at_front(s32 kind, s32 state, s32 value, s32 sta
     ResourceCacheEntry *table;
 
     index = start_index;
-    allocation = find_packed_resource_descriptor(kind, state, value);
+    allocation = find_packed_resource_descriptor(kind, group, id);
     if (allocation == 0) {
         return 0;
     }
@@ -176,8 +160,8 @@ s32 install_resource_descriptor_at_front(s32 kind, s32 state, s32 value, s32 sta
     reset_resource_entry(index + 1);
     table = resource_cache_records;
     table[0].kind = kind;
-    table[0].group = state;
-    table[0].id = value;
+    table[0].group = group;
+    table[0].id = id;
     table[0].size = alloc_size;
     start_cd_read(allocation, town_resource_buffer);
     return 0;
@@ -209,8 +193,8 @@ void submit_object_resource_data(TownObjectRecord *object) {
     u32 high_field;
     u32 middle_field;
     u8 *data;
-    u32 data_base;
-    u32 data_offset;
+    u8 *data_base;
+    u16 data_offset;
 
     item = object->spawn_entry;
     if ((item != 0) && (tag_mask = item->creation_argument & 0xC0000000, tag_mask == 0xC0000000)) {
@@ -227,9 +211,9 @@ void submit_object_resource_data(TownObjectRecord *object) {
             town_resource_context.extra_id = (item->callback_id & 0x007F0000) >> 16;
         }
         ensure_resource_at_front(option_bit, high_field, middle_field);
-        data_base = 0x80016000;
-        data_offset = (u16)item->creation_argument;
-        data = (u8 *)(data_base + data_offset);
+        data_base = (u8 *)0x80016000;
+        data_offset = item->creation_argument;
+        data = &data_base[data_offset];
     } else {
         data = (u8 *)object->creation_argument;
     }

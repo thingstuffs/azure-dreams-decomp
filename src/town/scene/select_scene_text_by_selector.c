@@ -8,13 +8,11 @@
 
 
 /* Selects a text string, delegating selector 52 to the shared lookup. */
-char *select_scene_text_by_selector(struct TownObjectSet *entry, s32 entry_index, s32 selector_id)
+char *select_scene_text_by_selector(struct TownObjectSet *unused_set, s32 entry_index, s32 selector_id)
 {
-    s32 saved_selector;
     u32 case_index;
 
     case_index = selector_id - 12;
-    saved_selector = selector_id;
     switch (case_index) {
     case 7:
         return bar_pad06_message;

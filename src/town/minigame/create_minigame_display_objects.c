@@ -27,7 +27,7 @@ void create_minigame_display_objects(void)
     ObjectNodeHeader *node;
     PairedIndicators *indicator;
     MinigameDisplayObjectsBody *reel;
-    SlotMachineState *parent_state;
+    SlotMachineBody *parent_state;
     u8 *callback;
     ObjectPosition *prim;
     SpriteFrameState *draw_state;
@@ -49,7 +49,7 @@ void create_minigame_display_objects(void)
         node->update_callback = D_80022768;
         prim->x.v = 0x04600000;
         prim->y.v = 0x03600000;
-        parent_state->parent = callback;
+        parent_state->mode_data = callback;
         init_scene_node_mode_3(&parent_state->scene, prim, slot_machine_trigger_bounds);
     }
 
@@ -59,7 +59,7 @@ void create_minigame_display_objects(void)
         node = allocate_flagged_object_node(2);
         /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null parent pointer
          * here; the low 64 KB is mapped on the console, so the store does not fault. */
-        parent_state->slot[child_index] = (MinigameReelNode *)node;
+        parent_state->reels[child_index] = node;
         if (node != NULL) {
             node->update_callback = child_script;
             reel = NODE_BODY(node);
@@ -100,13 +100,12 @@ void create_minigame_display_objects(void)
         init_scene_node_mode_3(&gauge->scene, node->position, slot_machine_lit_mesh_bounds);
     }
 
-    child_index = 4;
-    do {
+    for (child_index = 4; child_index >= 0; child_index--) {
         node = allocate_flagged_object_node(0x100);
         if (node != NULL) {
             indicator = NODE_BODY(node);
             register_node(node, draw_depth_sorted_line_nodes);
-            indicator->owner = (IndicatorOwner *)parent_state;
+            indicator->owner = parent_state;
             node->update_callback = D_80023EB0;
             indicator->kind = child_index;
             switch (child_index) {
@@ -125,8 +124,7 @@ void create_minigame_display_objects(void)
                 break;
             }
         }
-        child_index--;
-    } while (child_index >= 0);
+    }
 
     upload_rect.x = 0x40;
     upload_rect.y = 0x1D0;

@@ -16,7 +16,7 @@ void fade_timed_color_object(TimedColorFadeObject *fade_state, s32 unused, Sprit
 
     switch (fade_state->state) {
     case 0:
-        if ((ticks_left << 16) <= 0) {
+        if ((s16)ticks_left <= 0) {
             visual->flags = 12;
             visual->color.word = 0xC0C0C0;
             fade_state->timer = 12;
@@ -32,7 +32,7 @@ void fade_timed_color_object(TimedColorFadeObject *fade_state, s32 unused, Sprit
         if (visual->color.c.r >= 0x10U) {
             color = visual->color.word;
             color_step = 0xFFEFEFF0;
-            color = color + color_step;
+            color += color_step;
             visual->color.word = color;
         }
         if ((s16)fade_state->timer <= 0) {
@@ -49,40 +49,38 @@ void fade_timed_color_object(TimedColorFadeObject *fade_state, s32 unused, Sprit
 }
 
 /* Advance a timed state sequence, decrease its value, and set completion flags. */
-void decay_timed_display_object(TimedDisplayDecayBody *object)
+void decay_timed_display_object(TimedDisplayDecayBody *body)
 {
     s32 state;
     s32 timer;
     s32 decay_value;
-    u16 prior_state;
 
-    state = object->state;
-    timer = object->timer - 1;
-    object->timer = timer;
+    state = body->state;
+    timer = body->timer - 1;
+    body->timer = timer;
     switch (state) {
     case 0:
-        if ((timer << 16) > 0) {
+        if ((s16)timer > 0) {
             return;
         }
-        object->timer = 12;
-        object->panel.blend_mode = 3;
-        object->state++;
+        body->timer = 12;
+        body->panel.blend_mode = 3;
+        body->state++;
         return;
 
     case 1:
-        decay_value = object->panel.color;
+        decay_value = body->panel.color;
         if (decay_value > 0) {
-            object->panel.color = decay_value + (s32)0xFFF7FBFC;
+            body->panel.color = decay_value + (s32)0xFFF7FBFC;
         }
-        if ((s16)object->timer > 0) {
+        if ((s16)body->timer > 0) {
             return;
         }
-        prior_state = object->state;
-        object->state = prior_state + 1;
+        body->state++;
         return;
 
     case 2:
-        NODE_HEADER(object)->flags = NODE_HEADER(object)->flags | NODE_REMOVE;
+        NODE_HEADER(body)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }

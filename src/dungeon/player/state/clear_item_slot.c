@@ -13,22 +13,22 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 /* Clears a slot and updates its associated entry or dungeon state. */
-void clear_item_slot(DungeonItemEntry *slot) {
+void clear_item_slot(DungeonItemEntry *item) {
     s16 lookup_result;
-    if (slot != 0) {
-        *(s32 *)slot = 0;
-        lookup_result = find_table_value_index(slot);
+    if (item != 0) {
+        *(s32 *)item = 0;
+        lookup_result = find_table_value_index(item);
         if (lookup_result >= 0) {
             compact_item_entry_table(lookup_result);
             return;
         }
-        if (slot == &held_item_record) {
+        if (item == &held_item_record) {
             ActorRecord *state = dungeon_actor_ring_anchor;
             ((PlayerRecord *)state)->unk_124 = 0;
             state->flags1C &= ACTOR_CARRYING_CLEAR_MASK;
             return;
         }
-        if (slot == &temporary_item_record || slot == ((PlayerRecord *)dungeon_actor_ring_anchor)->selected_floor_entry) {
+        if (item == &temporary_item_record || item == ((PlayerRecord *)dungeon_actor_ring_anchor)->selected_floor_entry) {
             s16 record_index;
             *(u32 *)&temporary_item_record = 0;
             record_index = get_bounded_stride_index(

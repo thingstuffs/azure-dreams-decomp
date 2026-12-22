@@ -15,7 +15,7 @@
 #include "dungeon/data.h"
 
 /* Spawns two salam particles near the source with randomized positions and velocities. */
-void spawn_salam_particles(ObjectNodeHeader *source, s16 effect_param, s32 render_param) {
+void spawn_salam_particles(ObjectNodeHeader *parent, s16 effect_param, s32 render_param) {
     s16 angle;
     s32 remaining;
     SalamParticleBody *effect_state;
@@ -25,22 +25,21 @@ void spawn_salam_particles(ObjectNodeHeader *source, s16 effect_param, s32 rende
 
     remaining = 2;
     do {
-        particle = allocate_list_node(0x212, &source->next);
+        particle = allocate_list_node(0x212, &parent->next);
         if (particle != NULL) {
             particle->update_callback = &advance_particle_motion_with_floor_collision;
             register_node(particle, project_sprite_chain);
             motion = particle->position;
-            motion->x.w.i = (s16) ((source->position->x.w.i + (rand() & 0x3F)) - 0x20);
-            motion->y.w.i = (s16) ((source->position->y.w.i + (rand() & 0x3F)) - 0x20);
-            motion->z.w.i = (s16) ((source->position->z.w.i + (rand() & 0x3F)) - 0x20);
+            motion->x.w.i = (parent->position->x.w.i + (rand() & 0x3F)) - 0x20;
+            motion->y.w.i = (parent->position->y.w.i + (rand() & 0x3F)) - 0x20;
+            motion->z.w.i = (parent->position->z.w.i + (rand() & 0x3F)) - 0x20;
             angle = rand();
             motion->velocity_x.v = rcos(angle) << 5;
             motion->velocity_y.v = rsin(angle) << 5;
-            motion->velocity_z.w.i = (s16) ((0 - (rand() & 7)) - 8);
+            motion->velocity_z.w.i = (0 - (rand() & 7)) - 8;
             render = particle->sprite;
             effect_state = NODE_BODY(particle);
-            render->scale_y = 0x1000;
-            render->scale_x = 0x1000;
+            render->scale_x = render->scale_y = 0x1000;
             /*
              * BUG: salam_particle_sprite_source supplies a 1x1 command at unit scale. The perspective renderer treats those
              * extents as world units, making these particles too small at the combat camera distance.
@@ -51,7 +50,7 @@ void spawn_salam_particles(ObjectNodeHeader *source, s16 effect_param, s32 rende
             render->color.word = render_param;
             render->depth_bias = 8;
             effect_state->effect_param = effect_param;
-            effect_state->lifetime = (u16) ((rand() & 0xFF) | 0x80);
+            effect_state->lifetime = (rand() & 0xFF) | 0x80;
         }
         remaining -= 1;
     } while (remaining > 0);

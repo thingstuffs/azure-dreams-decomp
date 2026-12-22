@@ -1,10 +1,9 @@
 #include "common.h"
 #include "town/scene.h"
+#include "town/scene/small_scene_data.h"
 
-extern u8 D_80016038[16];
-extern u8 *D_80016D08[3];
 
-/* Point the first data slot at D_80016038. */
+/* Point the first data slot at small_scene_22_object_sets. */
 void set_first_data_slot_pointer(void) {
-    D_80016D08[0] = D_80016038;
+    small_scene_22_active_object_sets = small_scene_22_object_sets;
 }

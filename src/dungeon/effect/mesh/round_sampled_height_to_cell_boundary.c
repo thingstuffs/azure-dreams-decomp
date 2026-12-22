@@ -14,8 +14,8 @@ s16 round_sampled_height_to_cell_boundary(s32 grid_x, s32 grid_y)
     GameView *view;
     DungeonGenerationCell *cell_table;
     u16 cell_height;
-    s32 height;
-    s32 biased_height;
+    s16 height;
+    s16 biased_height;
 
     grid_info = &g_game_work.map;
     view = &g_game_work.view;
@@ -23,15 +23,15 @@ s16 round_sampled_height_to_cell_boundary(s32 grid_x, s32 grid_y)
     grid_y = (s16)grid_y;
     grid_x = (s16)grid_x;
     cell_height = cell_table[(grid_y << grid_info->shiftX) + grid_x].value;
-    height = sample_terrain_surface_height((u16)view->camera_position.camera_position_x,
-                           (u16)view->camera_position.camera_position_y,
-                           (u16)view->camera_position.camera_position_z - 0x20);
-    if ((s16)height < 0x201) {
+    height = sample_terrain_surface_height(view->camera_position.camera_position_x,
+        view->camera_position.camera_position_y,
+        view->camera_position.camera_position_z - 0x20);
+    if (height < 0x201) {
         biased_height = height + 0x3F;
     } else {
-        height = (u16)primary_actor_record->ground_height;
+        height = primary_actor_record->ground_height;
         biased_height = height + 0x3F;
     }
-    return (s16)(((cell_height + biased_height) & -0x40) - cell_height);
+    return (((cell_height + biased_height) & -0x40) - cell_height);
 }
 

@@ -13,6 +13,7 @@
 #include "dungeon/actor.h"
 
 #include "dungeon/monster/ghosh.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
@@ -27,19 +28,15 @@ void *allocate_boss_actor(s16 mode, s16 config_24, s16 config_25, s16 config_0a)
     ObjectPosition *part_a;
     SpriteFrameState *part_b;
     ActorRecord *work;
-    s16 saved_mode;
-    s8 saved_config_24;
-    s16 saved_config_0a;
-    s8 saved_config_25;
+    s8 tile_x;
+    s8 tile_y;
     void *actor;
     ActorRecord *actor_state;
 
     work = 0;
-    saved_config_24 = config_24;
-    saved_config_0a = config_0a;
-    saved_config_25 = config_25;
+    tile_x = config_24;
+    tile_y = config_25;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
-    saved_mode = mode;
     if (obj != 0) {
         work = NODE_BODY(obj);
         ghosh_boss_node = obj;
@@ -48,13 +45,13 @@ void *allocate_boss_actor(s16 mode, s16 config_24, s16 config_25, s16 config_0a)
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
-        part_a->z.w.i = saved_config_0a;
+        part_a->z.w.i = config_0a;
         part_b = obj->sprite;
         mode_kind = mode & 3;
         part_b->frameTable = ghosh_direction_frames;
-        part_b->tile_y = saved_config_25;
+        part_b->tile_y = tile_y;
         actor = work;
-        part_b->tile_x = saved_config_24;
+        part_b->tile_x = tile_x;
 
         if (mode_kind == 1) {
             work->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -64,14 +61,14 @@ void *allocate_boss_actor(s16 mode, s16 config_24, s16 config_25, s16 config_0a)
             work->flags1C |= ACTOR_PLAYER_SIDE;
         }
 
-        initialize_actor_sprite_and_animation(obj, part_a, part_b, saved_mode);
+        initialize_actor_sprite_and_animation(obj, part_a, part_b, mode);
         actor_state = actor;
-        actor_state->action_id = 0xFF;
+        actor_state->action_id = ACTOR_STATE_NONE;
         actor_state->route_room = -1;
-        actor_state->unk_8C.handler = ghosh_motion_resume_address;
+        actor_state->action_callback.handler = ghosh_motion_resume_address;
         actor_state->action_phase = 0;
         actor_state->tail.scratch.ghosh_boss.boss_active = 0;
-        part_b->flags |= 0x80;
+        part_b->flags |= SPRITE_HIDDEN;
         try_move_actor_to_valid_position(actor_state, part_a, part_b, work);
     }
     return work;

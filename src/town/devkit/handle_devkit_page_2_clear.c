@@ -13,7 +13,7 @@ s32 handle_devkit_page_2_clear(s32 value)
         result = value;
     } else {
         clear_devkit_flag_for_index(2);
-        devkit_state_slots[0]->stage_flags |= 0x20;
+        devkit_flag_state->stage_flags |= 0x20;
         result = call_indexed_callback_failed_test();
     }
     return result;

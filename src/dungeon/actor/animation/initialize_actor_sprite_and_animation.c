@@ -36,13 +36,10 @@ void initialize_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPositio
     mode = init_flags & 3;
 
     if (mode == 2) {
-        if ((extra_flags << 16) == 0) {
-            /* animation_resource stays an int until its pointee is decided. */
-            sprite->animation_resource =
-                (s32)(unsigned long)load_and_publish_texture_resource_pair(entity_data->species);
+        if ((s16)extra_flags == 0) {
+            sprite->animation_resource = load_and_publish_texture_resource_pair(entity_data->species);
         } else {
-            /* animation_resource stays an int until its pointee is decided. */
-            sprite->animation_resource = (s32)(unsigned long)loaded_entity_sprite_resource;
+            sprite->animation_resource = loaded_entity_sprite_resource;
         }
         spell_effect_selector_cache = -1;
     } else {
@@ -61,12 +58,10 @@ void initialize_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPositio
                   sprite->tile_y);
 
     entity_data->ground_height =
-        sample_terrain_surface_height((u16)position->x.w.i,
-                      (u16)position->y.w.i,
+        sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                       (u16)position->z.w.i - 0x20);
 
-    sprite->scale_y = 0x1000;
-    sprite->scale_x = 0x1000;
+    sprite->scale_x = sprite->scale_y = 0x1000;
     sprite->color.word = 0x2C808080;
     sprite->flags |= SPRITE_OFFSCREEN;
 

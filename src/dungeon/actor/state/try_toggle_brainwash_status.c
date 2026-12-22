@@ -38,7 +38,7 @@ u32 try_toggle_brainwash_status(ActorRecord *attacker, ActorRecord *target) {
     if (chance >= 0x30) {
         if (attacker->flags1C & ACTOR_PLAYER_SIDE) {
             if (!(target->flags1C & ACTOR_PLAYER_SIDE)) {
-                if ((get_entity_effect_value(target, STATUS_BRAINWASH) << 0x10) != 0) {
+                if ((s16)get_entity_effect_value(target, STATUS_BRAINWASH) != 0) {
                     clear_slots_of_type(target, STATUS_BRAINWASH);
                     status = 0;
                 } else {
@@ -46,7 +46,7 @@ u32 try_toggle_brainwash_status(ActorRecord *attacker, ActorRecord *target) {
                     void *saved;
 
                     status = set_or_clear_actor_status_slot(target, STATUS_PLAYER_SIDE, 0x10);
-                    if ((status << 0x10) < 0) {
+                    if ((s16)status < 0) {
                         goto block_error;
                     }
                     session = get_unused_text_buffer();
@@ -57,12 +57,12 @@ u32 try_toggle_brainwash_status(ActorRecord *attacker, ActorRecord *target) {
                 }
             }
         } else if (target->flags1C & ACTOR_PLAYER_SIDE) {
-            if ((get_entity_effect_value(target, STATUS_PLAYER_SIDE) << 0x10) != 0) {
+            if ((s16)get_entity_effect_value(target, STATUS_PLAYER_SIDE) != 0) {
                 clear_slots_of_type(target, STATUS_PLAYER_SIDE);
                 status = 0;
             } else {
                 status = set_or_clear_actor_status_slot(target, STATUS_BRAINWASH, 0x10);
-                if ((status << 0x10) < 0) {
+                if ((s16)status < 0) {
                     goto block_error;
                 }
                 adjust_source_value_and_finalize(target, &brainwash_applied_message);

@@ -12,13 +12,13 @@ void card_boot_clear_menu_state(CardChooserBody *menu);
 void card_boot_handle_menu_selection_input(CardChooserBody *menu);
 
 /* card_boot_init_chooser_callback.c */
-void card_boot_init_chooser_callback(CardChooserBody *ptr);
+void card_boot_init_chooser_callback(CardChooserBody *chooser);
 
 /* card_boot_poll_status_and_select_context.c */
-void card_boot_poll_status_and_select_context(CardChooserBody *state);
+void card_boot_poll_status_and_select_context(CardChooserBody *chooser);
 
 /* card_boot_update_object_state_and_callback.c */
-void card_boot_update_object_state_and_callback(CardChooserBody *object);
+void card_boot_update_object_state_and_callback(CardChooserBody *chooser);
 
 /* menu.c */
 void decrement_card_menu_countdown(CardChooserBody *record_data);

@@ -42,26 +42,26 @@ typedef struct ScreenTransitionEffectBody {
 } ScreenTransitionEffectBody;
 
 void pass_quarter_damage_to_target(ActorRecord *body, ActorRecord *target);
-void create_wrapped_texture_scroll(s16 value);
+void create_wrapped_texture_scroll(s16 scroll_step);
 void draw_sprite_or_fill_rect(s32 *line_start, s32 *line_end, GpuRect *rect, s16 fill, void *content_id);
-s32 get_masked_record_flags(ActorRecord *record, s32 mask, s32 mode);
+s32 get_masked_record_flags(ActorRecord *actor, s32 mask, s32 mode);
 void pack_and_submit_cell_height_levels(void);
 void update_packed_map_levels(void);
-s32 try_trigger_target_record_effect(ActorRecord *entity_in, s32 flags, void *record_in);
+s32 try_trigger_target_record_effect(ActorRecord *actor, s32 flags, void *record_in);
 
 struct RectangleCopy;
 
 /* Callback entry points. */
-s32 queue_linked_visible_rectangle_copies(struct RectangleCopy *initial_state, ObjectPosition *input_values, struct SpriteFrameState *initial_delta);
+s32 queue_linked_visible_rectangle_copies(struct RectangleCopy *initial_state, ObjectPosition *input_values, struct SpriteFrameState *sprite);
 
-void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power, s16 power_bonus, s16 elements, s16 hit_angle, void *source, u16 hit_kind);
+void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power, s16 power_bonus, s16 elements, s16 hit_angle, void *attacker, u16 hit_kind);
 
 /* Functions and data declared for other files. */
-void spawn_blinking_sprite_flash(s16 x, s16 y, s16 z);
+void spawn_blinking_sprite_flash(s32 x, s32 y, s32 z);
 
 struct SpriteQuadScratch;
-void create_fullscreen_fade(s32 flag, s8 value);
-void queue_visible_rectangle_copy(struct RectangleCopy *copy_rect, struct SpriteQuadScratch *source);
+void create_fullscreen_fade(s32 flag, s8 frames);
+void queue_visible_rectangle_copy(struct RectangleCopy *copy_rect, struct SpriteQuadScratch *scratch);
 
 struct DungeonItemEntry;
 void *create_item_target_selector(struct DungeonItemEntry *selection_data);
@@ -83,12 +83,12 @@ void create_attenuating_moving_effect(ObjectNodeHeader **alloc_arg, s32 child_x,
 
 void refresh_packed_grid_nibbles(void);
 
-void create_actor_linked_effect(ActorRecord *source_data);
+void create_actor_linked_effect(ActorRecord *actor);
 
 #include "dungeon/effect/tracked_sprite.h"
 #include "shared/sprite_part_command.h"
 
-ScreenTransitionEffectBody *create_screen_ellipse_effect(ObjectPosition *source_part, ActorRecord *caster);
+ScreenTransitionEffectBody *create_screen_ellipse_effect(ObjectPosition *origin, ActorRecord *caster);
 
 extern u8 dungeon_battle_attack_possessive_tail_message[12];
 extern u8 dungeon_battle_damage_tail_message[11];
@@ -144,7 +144,7 @@ struct ScreenTransitionSpellBody;
 struct ObjectPosition;
 struct SpriteFrameState;
 void advance_screen_transition(struct ScreenTransitionSpellBody *body);
-void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, struct ObjectPosition *position, struct SpriteFrameState *color);
+void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void process_global_buffer_and_submit(void);
 #endif

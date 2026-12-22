@@ -76,11 +76,6 @@ void update_race_track_minigame(KeimaState *game) {
     s32 other_speed_y;
     s32 other_forward_y_gap;
     u16 settle_timer;
-    u16 exit_timer;
-    u16 start_timer;
-    u16 fall_timer;
-    u16 drop_timer;
-    u16 result_timer;
     u16 effect_state;
     ObjectPosition *partner_position;
     ObjectPosition *object_position;
@@ -105,15 +100,12 @@ void update_race_track_minigame(KeimaState *game) {
     base_object = &scene_object_payload_alias;
     switch (state) {
     case 0:
-        object_index = 3;
-        do {
+        for (object_index = 3; object_index >= 0; object_index--) {
             game->times[object_index] = 0;
-            object_index -= 1;
-        } while (object_index >= 0);
+        }
         object_index = 2;
         motion_mode = 1;
-        game->finishers[1] = -1;
-        game->finishers[0] = -1;
+        game->finishers[0] = game->finishers[1] = -1;
         game->rec[0] = &view_reference_entity;
         game->angle[0] = &base_object->facing;
         for (; object_index >= 0; object_index--) {
@@ -141,7 +133,7 @@ loop_3:
             (*init_slot)->y.v = init_value;
             init_position = *init_slot;
             init_slot_address -= sizeof(game->rec[0]);
-            init_value += 0xFFC00000;
+            init_value += -0x400000;
             init_position->velocity_z.v = 0;
             init_position->velocity_y.v = 0;
             init_position->velocity_x.v = 0;
@@ -150,15 +142,14 @@ loop_3:
             zone_cursor -= sizeof(game->runner_zone[0]);
         if (object_index >= 0)
             goto loop_3;
-        game->stage = (s16) ((u16) game->stage + 1);
+        game->stage++;
                         /* fallthrough */
     case 1:
-        start_timer = game->timer - 1;
-        game->timer = start_timer;
-        if ((start_timer << 0x10) <= 0) {
+        game->timer--;
+        if ((s16)game->timer <= 0) {
             base_object->state = 1;
-            game->timer = 0x20U;
-            game->stage = (s16) ((u16) game->stage + 1);
+            game->timer = 0x20;
+            game->stage++;
             SD_Call(0x521);
         }
         break;
@@ -168,17 +159,17 @@ loop_3:
             SD_Call(0x702);
             object_index = 2;
             phase_value = 3;
-            do {
+            while (object_index >= 0) {
                 fall_object = game->node[object_index];
                 object_index -= 1;
                 object_motion = NODE_BODY(fall_object);
                 object_motion->state = phase_value;
-            } while (object_index >= 0);
+            }
         }
         if ((s16) game->timer < 0x10) {
             object_index = 3;
-            partner_index = 0xFFF00000;
-            do {
+            partner_index = -0x100000;
+            while (object_index >= 0) {
                 fall_position = game->rec[object_index];
                 timer_bits = (s16)game->timer;
                 pair_value = fall_position->x.v;
@@ -191,11 +182,10 @@ loop_3:
                     spawn_person_radial_effects(game->rec[object_index]);
                 }
                 object_index -= 1;
-            } while (object_index >= 0);
+            }
         }
-        fall_timer = game->timer - 1;
-        game->timer = fall_timer;
-        if ((fall_timer << 0x10) <= 0) {
+        game->timer--;
+        if ((s16)game->timer <= 0) {
             s32 stage;
 
             base_object->state = 2;
@@ -203,53 +193,48 @@ loop_3:
                                      /* game->stage is read before the timer value is set, to match the original. */
             transition_timer = 0x10;
             game->timer = transition_timer;
-            game->stage = (s16) (stage + 1);
+            game->stage = stage + 1;
         }
         break;
     case 3:
-        object_index = 3;
-        do {
+        for (object_index = 3; object_index >= 0; object_index--) {
             drop_position = game->rec[object_index];
-            drop_position->x.v += 0xFFF00000;
+            drop_position->x.v += -0x100000;
             drop_random = rand();
             if (drop_random == ((drop_random / 3) * 3)) {
                 spawn_person_radial_effects(game->rec[object_index]);
             }
-            object_index -= 1;
-        } while (object_index >= 0);
-        drop_timer = game->timer - 1;
-        game->timer = drop_timer;
-        if ((drop_timer << 0x10) <= 0) {
+        }
+        game->timer--;
+        if ((s16)game->timer <= 0) {
             s32 stage;
 
             base_object->state = 3;
             object_index = 2;
             shuffle_value = 0x100;
             initial_speed = 0xC0000;
-            do {
+            while (object_index >= 0) {
                 object_motion = NODE_BODY(game->node[object_index]);
                 object_motion->path_index = object_index;
                 object_index -= 1;
                 object_motion->state = shuffle_value;
                 object_motion->waypoint_index = 0;
                 object_motion->speed = initial_speed;
-            } while (object_index >= 0);
-            object_index = 0xA;
-            do {
-                object_index -= 1;
+            }
+            for (object_index = 0xA; object_index >= 0; object_index--) {
                 partner_index = rand() % 3;
                 bounce_x = rand() % 3;
                 shuffle_value = ((KeimaPathActor *)(game->node[partner_index] + 1))->path_index;
                 ((KeimaPathActor *)(game->node[partner_index] + 1))->path_index = ((KeimaPathActor *)(game->node[bounce_x] + 1))->path_index;
                 ((KeimaPathActor *)(game->node[bounce_x] + 1))->path_index = shuffle_value;
-            } while (object_index >= 0);
+            }
             SD_Call(0x1702);
             stage = game->stage;
             game->stage = (s16) (stage + 1);
         }
         break;
     case 4:
-        game->timer = (u16) (game->timer + 1);
+        game->timer++;
         if (game->finishers[1] >= 0) {
             s32 stage;
 
@@ -273,9 +258,9 @@ loop_3:
             if (winning_mask != object_index) {
                 keima_payout_remaining = 0;
             }
-            game->timer = 0x40U;
-            game->result_scale = 0x400U;
-            game->result_angle_z = 0U;
+            game->timer = 0x40;
+            game->result_scale = 0x400;
+            game->result_angle_z = 0;
             dialog_args.x = 0x28;
             dialog_args.y = 0x58;
             dialog_args.width = 0xF0;
@@ -314,7 +299,7 @@ loop_3:
             stage = game->stage;
                                      /* game->stage is read before the timer value is set, to match the original. */
             game->timer = 0x10;
-            game->stage = (s16) (stage + 1);
+            game->stage = stage + 1;
         }
         break;
     case 6:
@@ -340,24 +325,22 @@ loop_3:
                                      /* game->stage is read before the timer value is set, to match the original. */
             transition_timer = 0x21;
             game->timer = transition_timer;
-            game->stage = (s16) (stage + 1);
+            game->stage = stage + 1;
         }
         break;
     case 7:
-        game->result_angle_z = (u16) (game->result_angle_z + 0xA0);
-        settle_timer = game->timer - 1;
-        game->timer = settle_timer;
+        game->result_angle_z += 0xA0;
+        settle_timer = --game->timer;
         settle_timer_signed = settle_timer << 0x10;
-        game->result_scale = (u16) (game->result_scale + ((s32) (0x1EDC
+        game->result_scale = (game->result_scale + ((s32) (0x1EDC
             - (s16) game->result_scale) >> 1));
         if (settle_timer_signed <= 0) {
             s32 stage;
 
-            game->result_angle_z = 0U;
-            stage = game->stage;
+            game->result_angle_z = 0;
             transition_timer = 0x10;
             game->timer = transition_timer;
-            game->stage = (s16) (stage + 1);
+            stage = game->stage++;
         }
         break;
     case 8:
@@ -387,26 +370,24 @@ loop_3:
                                      /* game->stage is read before the timer value is set, to match the original. */
             transition_timer = 0x8F;
             game->timer = transition_timer;
-            game->stage = (s16) (stage + 1);
+            game->stage = stage + 1;
         }
         break;
     case 9:
         if ((s16) game->timer == 0x64) {
             SD_Call(0x702);
         }
-        result_timer = game->timer - 1;
-        game->timer = result_timer;
-        if ((result_timer << 0x10) <= 0) {
+        game->timer--;
+        if ((s16)game->timer <= 0) {
             SD_Call(0x72);
-            game->timer = 0x1EU;
-            game->flags = (u16) (game->flags | 0x8000);
-            game->stage = (u16) (game->stage + 1);
+            game->timer = 0x1E;
+            game->flags |= 0x8000;
+            game->stage++;
         }
         break;
     case 10:
-        exit_timer = game->timer - 1;
-        game->timer = exit_timer;
-        if ((exit_timer << 0x10) <= 0) {
+        game->timer--;
+        if ((s16)game->timer <= 0) {
             s32 stage;
 
             base_object->state = 4;
@@ -502,12 +483,11 @@ object_pairs:
                             x_or_distance = object_velocity->velocity_x.v;
                             bounce_x = -object_velocity->velocity_y.v;
                         }
-                        collision_value = 0x30000;
                         if (object_index != 0) {
                             object_motion = NODE_BODY(motion_slot->node);
-                            object_motion->impulse_x = (s32) (object_motion->impulse_x + bounce_x);
-                            object_motion->impulse_y = (s32) (object_motion->impulse_y + x_or_distance);
-                            collision_value |= 0xFFFF;
+                            object_motion->impulse_x += bounce_x;
+                            object_motion->impulse_y += x_or_distance;
+                            collision_value = 0x0003FFFF;
                             other_speed_y = game->rec[partner_index]->velocity_x.v;
                             pair_value = game->rec[partner_index]->velocity_y.v;
                             other_speed_y = abs(other_speed_y);
@@ -553,13 +533,13 @@ object_pairs:
                                 goto object_collision;
                             }
                         }
-                        base_object->impulse_x = (s32) (base_object->impulse_x + bounce_x);
-                        base_object->impulse_y = (s32) (base_object->impulse_y + x_or_distance);
+                        base_object->impulse_x += bounce_x;
+                        base_object->impulse_y += x_or_distance;
                         break;
 object_collision:
                         object_motion = NODE_BODY(game->node[partner_index - 1]);
-                        object_motion->impulse_x = (s32) (object_motion->impulse_x + bounce_x);
-                        object_motion->impulse_y = (s32) (object_motion->impulse_y + x_or_distance);
+                        object_motion->impulse_x += bounce_x;
+                        object_motion->impulse_y += x_or_distance;
                     }
                 }
                 partner_index += 1;
@@ -572,8 +552,7 @@ object_collision:
             if (other_x != 0) {
                 base_object->speed = 0;
             }
-            object_index = 1;
-            do {
+            for (object_index = 1; object_index < 4; object_index++) {
                 moving_object = game->node[object_index - 1];
                 object_motion = NODE_BODY(moving_object);
                 x_step = resolve_actor_zone_collisions(game->rec[object_index], &game->runner_zone[object_index],
@@ -581,8 +560,7 @@ object_collision:
                 if (x_step != 0) {
                     object_motion->speed = 0;
                 }
-                object_index += 1;
-            } while (object_index < 4);
+            }
         } else {
             goto object_pairs;
         }

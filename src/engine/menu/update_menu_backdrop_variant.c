@@ -2,15 +2,15 @@
 #include "engine/menu.h"
 
 /* Selects one of two embedded subobjects according to the linked state, when present. */
-void update_menu_backdrop_variant(SevenEntryMenuBackdropBody *object)
+void update_menu_backdrop_variant(SevenEntryMenuBackdropBody *backdrop)
 {
-    if (object->selection != 0) {
-        if (*object->selection != 0) {
-            object->nodes[5].draw_commands = 0;
-            object->nodes[6].draw_commands = &object->lower_glow.commands;
+    if (backdrop->selection != 0) {
+        if (*backdrop->selection != 0) {
+            backdrop->nodes[5].draw_commands = 0;
+            backdrop->nodes[6].draw_commands = &backdrop->lower_glow.commands;
         } else {
-            object->nodes[5].draw_commands = &object->upper_glow.commands;
-            object->nodes[6].draw_commands = 0;
+            backdrop->nodes[5].draw_commands = &backdrop->upper_glow.commands;
+            backdrop->nodes[6].draw_commands = 0;
         }
     }
 }

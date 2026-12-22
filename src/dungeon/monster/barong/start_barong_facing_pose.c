@@ -5,17 +5,18 @@
 #include "shared/game_work.h"
 #include "dungeon/monster/barong.h"
 #include "dungeon/data.h"
+#include "dungeon/actor/state_ids.h"
 
 struct SpriteFrameState;
 
 /* Initialize state and configure the object using the direction lookup table. */
-void start_barong_facing_pose(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *object, ActorRecord *angle_source) {
-    state->action_id = 0x10;
-    state->action_phase = 0;
-    state->unk_9E = 2;
-    object->frameTable = barong_jump_start_frames;
-    select_sprite_entry(object,
-                  barong_jump_start_frames[VIEW_DIRECTION(angle_source->facing)],
+void start_barong_facing_pose(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+    body->action_id = ACTOR_STATE_HOP_TO_TILE;
+    body->action_phase = 0;
+    body->action_count = 2;
+    sprite->frameTable = barong_jump_start_frames;
+    select_sprite_entry(sprite,
+                  barong_jump_start_frames[VIEW_DIRECTION(actor->facing)],
                   0);
-    object->scale_y = 0xC00;
+    sprite->scale_y = 0xC00;
 }

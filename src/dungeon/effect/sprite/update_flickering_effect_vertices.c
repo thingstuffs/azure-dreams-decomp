@@ -19,12 +19,11 @@
 void (*const dungeon_1840800_entry)(GroundTrailSpell *, ObjectPosition *, SpriteFrameState *) = run_ground_trail_projectile;
 
 /* Moves an attack toward its target, spawns trailing effects, and applies the hit. */
-void run_ground_trail_projectile(GroundTrailSpell *spell, ObjectPosition *motion, SpriteFrameState *source_data) {
+void run_ground_trail_projectile(GroundTrailSpell *spell, ObjectPosition *motion, SpriteFrameState *sprite) {
     GroundTrailSpell *state_obj;
     ObjectNodeHeader *owner;
     SpriteFrameState *source;
     ActorRecord *actor;
-    u32 facing;
     ActorRecord *target;
     SpriteFrameState *target_data;
     GroundTrailParticle *effect_data;
@@ -38,76 +37,65 @@ void run_ground_trail_projectile(GroundTrailSpell *spell, ObjectPosition *motion
     s32 abs_y;
     s32 dir_offset;
     s32 coord_x;
-    s32 velocity_x;
     s32 velocity_y;
     s32 phase;
-    s32 start_y;
     s32 end_x;
     s32 coord_y;
     u16 duration;
-    SpriteFrameState *tile_data_4;
     s32 search_mode;
-    SpriteFrameState *tile_data_2;
     state_obj = spell;
-    source = source_data;
+    source = sprite;
     actor = state_obj->spell.caster;
     owner = NODE_HEADER(actor);
-    facing = (u16)actor->facing;
-    coord_x = facing >> 8;
+    coord_x = actor->facing >> 8;
     dir_offset = coord_x & 0xE;
     actor_data = NODE_HEADER(actor)->sprite;
     step_x = dir_step_x[dir_offset >> 1];
     step_y = dir_step_y[dir_offset / 2];
-    if (state_obj->spell.phase == 1) {
+    if (spell->spell.phase == 1) {
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
-        coord_x = (s16)sample_terrain_surface_height((u16)motion->x.w.i, (u16)motion->y.w.i,
-            (u16)owner->position->z.w.i - 0x30);
+        coord_x = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+            owner->position->z.w.i - 0x30);
         if (coord_x < 0x200) {
             motion->z.w.i = coord_x;
         }
     }
     phase = state_obj->spell.phase;
-    state_obj->phase_ticks = (u16) (state_obj->phase_ticks - 1);
+    state_obj->phase_ticks--;
     switch (phase) {
     case 0:
     if (!(*state_obj->spell.context & 0x80)) {
         return;
     }
-    start_y = (s16)get_spell_range(3);
-    search_mode = start_y << 0x10;
-    tile_data_4 = actor_data;
-    end_x = tile_data_4->tile_x;
-    target = scan_actor_along_heading(actor, end_x, tile_data_4->tile_y,
+    search_mode = get_spell_range(3) << 0x10;
+    end_x = actor_data->tile_x;
+    target = scan_actor_along_heading(actor, end_x, actor_data->tile_y,
                                                 actor->facing, search_mode >> 0x10);
     actor->target = target;
     if (target == 0) {
-        SpriteFrameState *tile_data_3;
-
         distance_or_script = 0;
         offset_y = 0;
         offset_x = 0;
-        do {
-            SpriteFrameState *tile_data = actor_data;
-            s32 tile_left;
-            coord_x = ((tile_data->tile_x + offset_x) << 6) + 0x20;
-            coord_y = ((tile_data->tile_y + offset_y) << 6) + 0x20;
-            effect = (ObjectNodeHeader *)(unsigned long)(coord_x & 0xFFFF);
-            if ((check_enabled_neighbor_height((u32)effect, (u16)coord_y, (s16)sample_terrain_surface_height((u32)effect, (u16)coord_y, -0x400),
-                actor->facing, actor->target) << 0x10) != 0) {
+        while (distance_or_script < 2) {
+            coord_x = ((actor_data->tile_x + offset_x) << 6) + 0x20;
+            coord_y = ((actor_data->tile_y + offset_y) << 6) + 0x20;
+            effect = (ObjectNodeHeader *)(coord_x & 0xFFFF);
+            if ((s16)check_enabled_neighbor_height((u32)effect, (u16)coord_y,
+                sample_terrain_surface_height((u32)effect, coord_y, -0x400),
+                actor->facing, actor->target) != 0) {
                 break;
             }
-            distance_or_script += 1;
+            distance_or_script++;
             offset_y += step_y;
             offset_x += step_x;
-        } while (distance_or_script < 2);
-        tile_data_3 = actor_data;
-        actor->target_tile_x = (u8) (tile_data_3->tile_x + (step_x * distance_or_script));
-        actor->target_tile_y = (u8) (tile_data_3->tile_y + (step_y * distance_or_script));
+        }
+        actor->target_tile_x = actor_data->tile_x + (step_x * distance_or_script);
+        actor->target_tile_y = actor_data->tile_y + (step_y * distance_or_script);
     } else {
         target_data = NODE_HEADER(target)->sprite;
-        actor->target_tile_x = (u8) target_data->tile_x;
-        actor->target_tile_y = (u8) target_data->tile_y;
+        actor->target_tile_x = target_data->tile_x;
+        actor->target_tile_y = target_data->tile_y;
         if (target_data->flags & SPRITE_OFFSCREEN) {
             if (source->flags & SPRITE_OFFSCREEN) {
                 goto start_hit;
@@ -115,26 +103,24 @@ void run_ground_trail_projectile(GroundTrailSpell *spell, ObjectPosition *motion
         }
     }
 
-    tile_data_2 = actor_data;
     end_x = actor->target_tile_x;
     abs_y = actor->target_tile_y;
-    phase = tile_data_2->tile_x;
-    start_y = tile_data_2->tile_y;
+    phase = actor_data->tile_x;
     coord_x = end_x - phase;
-    coord_y = abs_y - start_y;
+    coord_y = abs_y - actor_data->tile_y;
     distance_or_script = abs(coord_x);
     abs_y = coord_y;
     abs_y = abs(abs_y);
     if (distance_or_script < abs_y) {
         distance_or_script = abs_y;
     }
-    state_obj->phase_ticks = (u16) (distance_or_script * 0xC);
-    motion->x.v = (s32) (((actor_data->tile_x << 6) + 0x20) << 0x10);
-    motion->y.v = (s32) (((actor_data->tile_y << 6) + 0x20) << 0x10);
-    motion->velocity_x.v = (s32) ((step_x << 0x16) / 12);
-    motion->velocity_y.v = (s32) ((step_y << 0x16) / 12);
+    state_obj->phase_ticks = distance_or_script * 0xC;
+    motion->x.v = ((actor_data->tile_x << 6) + 0x20) << 0x10;
+    motion->y.v = ((actor_data->tile_y << 6) + 0x20) << 0x10;
+    motion->velocity_x.v = (step_x << 0x16) / 12;
+    motion->velocity_y.v = (step_y << 0x16) / 12;
     play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-    state_obj->spell.phase = (s16) ((u16) state_obj->spell.phase + 1);
+    state_obj->spell.phase++;
     return;
 
     case 1:
@@ -155,32 +141,30 @@ next_effect:
         effect_data = NODE_BODY(effect);
         effect_data->aux = coord_y;
         effect_data->timer = duration;
-        effect_data->angle = (s16) (rand() & 0xFFF);
-        effect_data->angle2 = (u16) motion->velocity_z.v;
+        effect_data->angle = rand() & 0xFFF;
+        effect_data->angle2 = motion->velocity_z.v;
         effect_data->x.v = motion->x.v;
         effect_data->y.v = motion->y.v;
         effect_data->z.v = 0;
-        velocity_x = motion->velocity_x.v;
-        effect_data->initial_dx = velocity_x;
-        effect_data->dx.v = velocity_x;
+        effect_data->dx.v = effect_data->initial_dx = motion->velocity_x.v;
         velocity_y = motion->velocity_y.v;
-        effect_data->initial_dz = 0xFFFD0000;
-        effect_data->dz = 0xFFFD0000;
+        effect_data->initial_dz = -0x30000;
+        effect_data->dz = -0x30000;
         effect_data->initial_dy = velocity_y;
         effect_data->dy.v = velocity_y;
-        effect_data->height = (u16) motion->z.w.i;
+        effect_data->height = motion->z.w.i;
         effect_data->parent = state_obj;
-        effect_data->state = (s16) ((u16) state_obj->spell.phase - 1);
+        effect_data->state = state_obj->spell.phase - 1;
     }
-    coord_x -= 1;
+    coord_x--;
     if (coord_x >= 0) {
         goto next_effect;
     }
-    if ((s16) state_obj->phase_ticks > 0) {
+    if ((s16)state_obj->phase_ticks > 0) {
         return;
     }
-    state_obj->phase_ticks = 5U;
-    state_obj->spell.phase = (s16) ((u16) state_obj->spell.phase + 1);
+    state_obj->phase_ticks = 5;
+    state_obj->spell.phase++;
     if (actor->target != 0) {
         return;
     }
@@ -189,25 +173,26 @@ start_hit:
     return;
     case 3:
     if (actor->target != 0) {
-        apply_attack_power_and_element_effects(actor->target, 0x10, state_obj->spell.variant, 4, (s32) actor->facing, actor, 2);
+        apply_attack_power_and_element_effects(actor->target, 0x10, state_obj->spell.variant, 4, actor->facing,
+            actor, 2);
     }
-    state_obj->phase_ticks = 0x10U;
-    state_obj->spell.phase = (s16) ((u16) state_obj->spell.phase + 1);
+    state_obj->phase_ticks = 0x10;
+    state_obj->spell.phase++;
     return;
     case 4:
-    if ((s16) state_obj->phase_ticks > 0) {
+    if ((s16)state_obj->phase_ticks > 0) {
         return;
     }
-    state_obj->spell.phase = (s16) ((u16) state_obj->spell.phase + 1);
+    state_obj->spell.phase++;
     return;
     case 5:
     if (state_obj->child_flags & 0x8000) {
-        state_obj->child_flags = (s16) ((u16) state_obj->child_flags & 0x7FFF);
+        state_obj->child_flags &= 0x7FFF;
         return;
     }
     g_dungeon_status.active_actor = 0;
     NODE_HEADER(state_obj)->flags |= NODE_REMOVE;
-    object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     return;
     }
 }
@@ -278,8 +263,7 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
     query_height = obj->height;
     query_height -= 0x30;
     query_height = (s16)query_height;
-    height_or_index = (s16)sample_terrain_surface_height((u16)obj->x.w.i,
-                           (u16)obj->y.w.i, query_height);
+    height_or_index = sample_terrain_surface_height(obj->x.w.i, obj->y.w.i, query_height);
     if (height_or_index < 0x200) {
         obj->height = height_or_index;
     }
@@ -297,8 +281,7 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
         size_random &= 7;
         size_random += 8;
         vertex_extent = vertex_size + size_random;
-        obj->vertices[1].vy = vertex_extent;
-        obj->vertices[0].vx = vertex_extent;
+        obj->vertices[0].vx = obj->vertices[1].vy = vertex_extent;
 
         size_random = rand();
         /* Starting the cursor at the last point folds the field offset into the initial displacement. */
@@ -306,12 +289,8 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
         size_jitter = (size_random & 7) + 8;
         vertex_size += size_jitter;
         vertex_size = -vertex_size;
-        obj->vertices[3].vy = vertex_size;
-        obj->vertices[2].vx = vertex_size;
-        obj->vertices[3].vx = 0;
-        obj->vertices[2].vy = 0;
-        obj->vertices[1].vx = 0;
-        obj->vertices[0].vy = 0;
+        obj->vertices[2].vx = obj->vertices[3].vy = vertex_size;
+        obj->vertices[0].vy = obj->vertices[1].vx = obj->vertices[2].vy = obj->vertices[3].vx = 0;
         obj->angle2 += 0x100;
 
         do {
@@ -321,8 +300,7 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
 
         packet.source = obj->vertices;
         packet.destination = obj->vertices;
-        packet.rotation.vy = 0;
-        packet.rotation.vx = 0;
+        packet.rotation.vx = packet.rotation.vy = 0;
         packet.rotation.vz = obj->angle;
         packet.translation.vx = obj->x.w.i
         + (rcos((s16)obj->angle2

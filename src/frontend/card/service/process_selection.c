@@ -25,7 +25,7 @@ s32 process_selection(void)
             if ((libcard_select_slot(card_selected_channel) != 0) &&
                 ((_card_status_80408644(card_selected_channel != 0) & 4) != 0)) {
                 card_ui_event_mode = selection_state;
-                card_ui_operation_state = card_ui_operation_state + 1;
+                card_ui_operation_state++;
                 break;
             }
             card_ui_operation_state = 0;

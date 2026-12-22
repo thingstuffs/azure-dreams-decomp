@@ -16,22 +16,19 @@ void create_short_lived_colored_particle(ObjectNodeHeader *source, s16 duration,
     SpriteFrameState *sprite;
     ColoredLinearParticleBody *effect_state;
     ObjectNodeHeader *effect;
-    s32 held_scale ;
-
     effect = allocate_flagged_object_node(0x212);
     if (effect != 0) {
-        held_scale = scale;
         effect->update_callback = tick_colored_linear_effect;
         effect->position->x.w.i =
-            (s16) (source->position->x.w.i + offset_x);
+            (source->position->x.w.i + offset_x);
         effect->position->y.w.i =
-            (s16) (source->position->y.w.i + offset_y);
+            (source->position->y.w.i + offset_y);
         effect->position->z.w.i =
-            (s16) (source->position->z.w.i + offset_z);
+            (source->position->z.w.i + offset_z);
         effect_state = NODE_BODY(effect);
-        effect_state->origin_x = (u16) source->position->x.w.i;
-        effect_state->origin_y = (u16) source->position->y.w.i;
-        effect_state->origin_z = (u16) source->position->z.w.i;
+        effect_state->origin_x = source->position->x.w.i;
+        effect_state->origin_y = source->position->y.w.i;
+        effect_state->origin_z = source->position->z.w.i;
         effect->position->velocity_x.v = (((rand() & 0x7FFF) - 0x4000) * 0x10);
         effect->position->velocity_y.v = (((rand() & 0x7FFF) - 0x4000) * 0x10);
         effect->position->velocity_z.v = velocity_z;
@@ -40,13 +37,12 @@ void create_short_lived_colored_particle(ObjectNodeHeader *source, s16 duration,
         effect_state->total_ticks = 8;
         register_node(effect, project_sprite_chain);
         sprite = effect->sprite;
-        sprite->scale_y = 0x200;
-        sprite->scale_x = 0x200;
-        sprite->color.word = held_scale;
-        sprite->flags = (u16) (sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS)));
-        effect_state->launch_color.word = held_scale;
-        effect_state->current_color.word = held_scale;
-        effect_state->display_color = held_scale;
+        sprite->scale_x = sprite->scale_y = 0x200;
+        sprite->color.word = scale;
+        sprite->flags = sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+        effect_state->launch_color.word = scale;
+        effect_state->current_color.word = scale;
+        effect_state->display_color = scale;
         effect_state->sprite_template = particle_sprite_template;
         sprite->source = &effect_state->sprite_template;
     }

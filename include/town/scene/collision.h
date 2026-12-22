@@ -66,11 +66,11 @@ typedef struct CollisionOverlap {
 } CollisionOverlap;
 
 
-void apply_collision_entry_adjustment(MovingCollider *collider, ObjectPosition *position, CollisionScratch *entry);
+void apply_collision_entry_adjustment(MovingCollider *collider, ObjectPosition *motion, CollisionScratch *scratch);
 
-void apply_collider_y_response(MovingCollider *collider, ObjectPosition *position, CollisionScratch *entry);
+void apply_collider_y_response(MovingCollider *collider, ObjectPosition *position, CollisionScratch *scratch);
 
-void apply_collider_z_response(MovingCollider *collider, ObjectPosition *position, CollisionScratch *entry);
+void apply_collider_z_response(MovingCollider *collider, ObjectPosition *position, CollisionScratch *scratch);
 
 extern CollisionBounds view_reference_bounds;
 

@@ -24,9 +24,10 @@ s16 get_tile_chebyshev_distance(void *, void *);
 
 #include "dungeon/actor/state.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
-/* Processes object action states, dispatches actor_arg actions, and updates directional tiles. */
-void update_beldo_large_action_state(ActorRecord *obj_arg, ObjectPosition *context_arg, SpriteFrameState *target_arg, ActorRecord *actor_arg) {
+/* Processes object action states, dispatches actor actions, and updates directional tiles. */
+void update_beldo_large_action_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     SpriteFrameState *target;
 
     DungeonGlobalStatus *held_base;
@@ -34,106 +35,99 @@ void update_beldo_large_action_state(ActorRecord *obj_arg, ObjectPosition *conte
     SpriteFrameState *room_base;
     DungeonGlobalStatus *counter_base;
     s32 counter_value;
-    s32 action_state;
     s32 obj_kind;
     s32 actor_flags;
     s8 target_room;
 
-    action_state = obj_arg->action_phase;
-    switch (action_state) {
-    case 0:
-        if (!(target_arg->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+    switch (body->action_phase) {
+    case ACTOR_REST_BEGIN:
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        obj_kind = obj_arg->tail.scratch.beldo_large.pose;
+        obj_kind = body->tail.scratch.beldo_large.pose;
         if (obj_kind == 0xE || (obj_kind < 0xF ? obj_kind == 0xD : obj_kind == 0xF)) {
-            (target_arg->frameTable) = beldo_large_frame_set_4;
-            select_sprite_entry(target_arg, beldo_large_frame_set_4[VIEW_DIRECTION(actor_arg->facing)], 0);
+            sprite->frameTable = beldo_large_frame_set_4;
+            select_sprite_entry(sprite, beldo_large_frame_set_4[VIEW_DIRECTION(actor->facing)], 0);
         }
         counter_base = &g_dungeon_status;
         counter_value = (counter_base->activity_counts.parts.pending_action_count);
         counter_value--;
         counter_base->activity_counts.parts.pending_action_count = counter_value;
-        obj_arg->action_phase++;
+        body->action_phase++;
         return;
 
-    case 1:
-        obj_kind = obj_arg->tail.scratch.beldo_large.pose;
+    case ACTOR_REST_WAIT:
+        obj_kind = body->tail.scratch.beldo_large.pose;
         if (obj_kind == 0xE || (obj_kind < 0xF ? obj_kind == 0xD : obj_kind == 0xF)) {
-            if (target_arg->frameTable != beldo_large_frame_set_4) {
-                (target_arg->frameTable) = beldo_large_frame_set_4;
-                select_sprite_entry(target_arg, beldo_large_frame_set_4[VIEW_DIRECTION(actor_arg->facing)], 0);
+            if (sprite->frameTable != beldo_large_frame_set_4) {
+                sprite->frameTable = beldo_large_frame_set_4;
+                select_sprite_entry(sprite, beldo_large_frame_set_4[VIEW_DIRECTION(actor->facing)], 0);
             }
         }
-        target = target_arg;
-        if ((get_entity_effect_value(actor_arg, STATUS_SLEEP) << 0x10) == 0) {
-            obj_kind = obj_arg->tail.scratch.beldo_large.pose;
+        target = sprite;
+        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
+            obj_kind = body->tail.scratch.beldo_large.pose;
             if (obj_kind == 0xE || (obj_kind < 0xF ? obj_kind == 0xD : obj_kind == 0xF)) {
-                (target->frameTable) = beldo_large_frame_set_7;
-                select_sprite_entry(target, beldo_large_frame_set_7[VIEW_DIRECTION(actor_arg->facing)], 0);
+                target->frameTable = beldo_large_frame_set_7;
+                select_sprite_entry(target, beldo_large_frame_set_7[VIEW_DIRECTION(actor->facing)], 0);
             }
         } else {
             held_base = &g_dungeon_status;
             if (held_base->flags & 0x1000) {
                 return;
             }
-            if (actor_arg->hp_delta != 0) {
-                if (begin_ready_actor_directional_action(obj_arg, context_arg, target, 0) != 0) {
+            if (actor->hp_delta != 0) {
+                if (begin_ready_actor_directional_action(body, position, target, 0) != 0) {
                     return;
                 }
             }
-            if (actor_arg->mp == 0) {
+            if (actor->mp == 0) {
                 if (held_base->flags & 0x2008) {
                     return;
                 }
-                advance_actor_pending_action(obj_arg, context_arg, target, actor_arg);
+                advance_actor_pending_action(body, position, target, actor);
                 return;
             }
-            if ((has_pending_actor_or_turn_action(actor_arg) << 0x10) != 0) {
+            if (has_pending_actor_or_turn_action(actor) != 0) {
                 return;
             }
-            actor_flags = actor_arg->flags1C;
+            actor_flags = actor->flags1C;
             if (actor_flags & ACTOR_PUSH_PENDING) {
-                begin_pushed_actor_move(obj_arg, context_arg, target, actor_arg);
+                begin_pushed_actor_move(body, position, target, actor);
                 return;
             }
             if (actor_flags & ACTOR_LIFTED) {
-                begin_actor_move_to_target_facing(obj_arg, context_arg, target, actor_arg);
-                update_multi_form_actor_movement(obj_arg, context_arg, target, actor_arg);
+                begin_actor_move_to_target_facing(body, position, target, actor);
+                update_multi_form_actor_movement(body, position, target, actor);
                 return;
             }
-            if (actor_arg->pending_turn_updates == 0) {
+            if (actor->pending_turn_updates == 0) {
                 return;
             }
-            if ((has_pending_actor_or_turn_action(actor_arg) << 0x10) != 0) {
-                void *previous_body;
-                ActorRecord *previous_actor;
-
-                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
-                previous_actor = previous_body;
-                if ((check_entity_relation(actor_arg, previous_actor) << 0x10) != 0) {
+            if (has_pending_actor_or_turn_action(actor) != 0) {
+                if (check_entity_relation(actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                     return;
                 }
             }
-            update_actor_status_and_mp(actor_arg);
-            on_actor_status_updated(actor_arg);
-            if ((get_entity_effect_value(actor_arg, STATUS_SLEEP) << 0x10) != 0) {
+            update_actor_status_and_mp(actor);
+            on_actor_status_updated(actor);
+            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 room_base = &reference_tile_object;
-                target_room = ((target->room_index));
+                target_room = target->room_index;
                 if (!(((target_room != room_base->room_index) || (target_room < 0))
                       && get_tile_chebyshev_distance(room_base, target) >= 2)) {
                     if ((generate_random_value() & 7) == 0) {
-                        clear_slots_of_type(actor_arg, STATUS_SLEEP);
+                        clear_slots_of_type(actor, STATUS_SLEEP);
                     }
                 }
             }
-            if ((get_entity_effect_value(actor_arg, STATUS_SLEEP) << 0x10) != 0) {
+            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 return;
             }
-            obj_kind = obj_arg->tail.scratch.beldo_large.pose;
+            obj_kind = body->tail.scratch.beldo_large.pose;
             if (obj_kind == 0xE || (obj_kind < 0xF ? obj_kind == 0xD : obj_kind == 0xF)) {
-                (target->frameTable) = beldo_large_frame_set_7;
-                select_sprite_entry(target, beldo_large_frame_set_7[VIEW_DIRECTION(actor_arg->facing)], 0);
+                target->frameTable = beldo_large_frame_set_7;
+                select_sprite_entry(target, beldo_large_frame_set_7[VIEW_DIRECTION(actor->facing)], 0);
             }
         }
         if (target->flags & SPRITE_OFFSCREEN) {
@@ -143,11 +137,11 @@ void update_beldo_large_action_state(ActorRecord *obj_arg, ObjectPosition *conte
         counter_value = (counter_base->activity_counts.parts.pending_action_count);
         counter_value++;
         counter_base->activity_counts.parts.pending_action_count = counter_value;
-        obj_arg->action_phase++;
+        body->action_phase++;
         return;
 
-    case 2:
-        target = target_arg;
+    case ACTOR_REST_END:
+        target = sprite;
         if (!(target->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -161,5 +155,5 @@ void update_beldo_large_action_state(ActorRecord *obj_arg, ObjectPosition *conte
         return;
     }
     callback = &beldo_large_action_resume_address;
-    obj_arg->unk_8C.address = callback;
+    body->action_callback.address = callback;
 }

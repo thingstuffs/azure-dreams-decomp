@@ -87,7 +87,7 @@ typedef struct LauncherAnimationSlot {
 
 struct ObjectPosition;
 struct SpriteFrameState;
-void transform_shade_and_queue_model_quads(void *parent_matrix, struct ObjectPosition *translation,
+void transform_shade_and_queue_model_quads(void *parent_matrix, struct ObjectPosition *position,
                                            struct SpriteFrameState *sprite, s16 depth_bias);
 
 #endif

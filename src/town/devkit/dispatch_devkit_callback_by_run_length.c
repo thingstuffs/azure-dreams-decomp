@@ -7,7 +7,7 @@ typedef struct {
     TownCallback callback[3];
 } TownCallbackTable;
 
-extern u8 devkit_globals_page[];
+extern const TownCallbackTable devkit_run_length_callbacks;
 
 /* Dispatch a callback based on the number of consecutive set flags in the list. */
 void dispatch_devkit_callback_by_run_length(void) {
@@ -20,11 +20,11 @@ void dispatch_devkit_callback_by_run_length(void) {
     s32 bits;
     s32 one;
 
-    callbacks = *(TownCallbackTable *)(devkit_globals_page + 0xBC8);
+    callbacks = devkit_run_length_callbacks;
     flag_ids = &devkit_flag_ids[4];
     matched_count = 0;
     if (*flag_ids != 0) {
-        flag_words = devkit_state_slots[0]->words;
+        flag_words = devkit_flag_state->words;
         one = 1;
         flag_cursor = flag_ids;
         do {

@@ -29,133 +29,128 @@
 #include "dungeon/monster/battnel_frames.h"
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Update actor behavior, facing, and animation from dungeon state. */
 /* Selects Battnel's movement, attacks, spells, and turn processing, with a ten-tick transition back to its
  * idle frames. */
-void update_battnel_turn_action(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *status) {
+void update_battnel_turn_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 *anim_table;
     s32 room_id;
     u16 direction_aux;
-    s16 anim_ticks;
     u32 initial_flags = g_dungeon_status.flags;
 
     if (initial_flags & 0x1000) {
-        actor->action_id = 0xE;
-        advance_stored_entity_path(actor, context, sprite, status);
+        body->action_id = ACTOR_STATE_NO_OP;
+        advance_stored_entity_path(body, position, sprite, actor);
         return;
     }
 
-    if (status->mp == 0) {
-        advance_actor_pending_action(actor, context, sprite, status);
+    if (actor->mp == 0) {
+        advance_actor_pending_action(body, position, sprite, actor);
         if (sprite->frameTable == battnel_sleep_direction_frames) {
             return;
         }
-        (sprite->frameTable) = battnel_frame_set;
+        sprite->frameTable = battnel_frame_set;
         select_sprite_entry(sprite,
-            battnel_frame_set[VIEW_DIRECTION(status->facing)],
+            battnel_frame_set[VIEW_DIRECTION(actor->facing)],
             0);
         return;
     }
 
-    if (status->flags1C & ACTOR_ASLEEP) {
+    if (actor->flags1C & ACTOR_ASLEEP) {
         if (sprite->frameTable == battnel_sleep_direction_frames) {
-            actor->action_id = 0xD;
-            actor->action_phase = 1;
-            actor->unk_8C.handler = 0;
-            status->flags1C &= ~0x40000;
+            body->action_id = ACTOR_STATE_ASLEEP;
+            body->action_phase = ACTOR_REST_WAIT;
+            body->action_callback.handler = 0;
+            actor->flags1C &= ~0x40000;
             return;
         }
-        if (reset_actor_action_state(actor, context, sprite, battnel_frame_set)) {
+        if (reset_actor_action_state(body, position, sprite, battnel_frame_set)) {
             return;
         }
     }
 
     if (!(g_dungeon_status.flags & 0x2000)) {
-        if (status->flags1C & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(actor, context, sprite, status);
+        if (actor->flags1C & ACTOR_PUSH_PENDING) {
+            begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
 
-        if (actor->action_id != 0xE) {
-            u8 next_state = 0xE;
+        if (body->action_id != ACTOR_STATE_NO_OP) {
 
             if (sprite->frameTable != battnel_direction_frames) {
                 s32 anim_delay = 10;
 
-                actor->unk_A4.halves.low = anim_delay;
-                (sprite->frameTable) = battnel_idle_transition_direction_frames;
+                body->action_data.halves.low = anim_delay;
+                sprite->frameTable = battnel_idle_transition_direction_frames;
                 select_sprite_entry(sprite,
-                    battnel_idle_transition_direction_frames[VIEW_DIRECTION(status->facing)],
+                    battnel_idle_transition_direction_frames[VIEW_DIRECTION(actor->facing)],
                     0);
             }
-            actor->action_id = next_state;
+            body->action_id = ACTOR_STATE_NO_OP;
         }
 
-        actor->action_state_flags &= 0xFFF3;
-        if (status->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor, context, sprite, battnel_hurt_direction_frames)) {
+        body->action_state_flags &= 0xFFF3;
+        if (actor->hp_delta != 0) {
+            if (begin_ready_actor_directional_action(body, position, sprite, battnel_hurt_direction_frames)) {
                 return;
             }
         }
 
-        if (status->flags1C & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(actor, context, sprite, status);
-            func_80173AC0(actor, context, sprite, status);
+        if (actor->flags1C & ACTOR_LIFTED) {
+            begin_actor_move_to_target_facing(body, position, sprite, actor);
+            func_80173AC0(body, position, sprite, actor);
             return;
         }
 
-        if ((s16)can_entity_gain_level(status) != 0) {
-            process_selected_actor_record(actor, context, sprite, status);
+        if ((s16)can_entity_gain_level(actor) != 0) {
+            process_selected_actor_record(body, position, sprite, actor);
         }
     }
 
     room_id = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
     sprite->room_index = room_id;
 
-    if (status->pending_turn_updates > 0) {
-        if (status->flags1C & ACTOR_PARALYZED) {
-            update_actor_status_and_mp(status);
+    if (actor->pending_turn_updates > 0) {
+        if (actor->flags1C & ACTOR_PARALYZED) {
+            update_actor_status_and_mp(actor);
             return;
         }
         if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
-            choose_arachne_move(actor, context, sprite, status);
+            choose_arachne_move(body, position, sprite, actor);
             return;
         }
-        if (!(status->action_flags & ACTOR_ACTION_PENDING)) {
+        if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & 0x2000) {
-                void *previous_body;
-                ActorRecord *previous_actor;
 
-                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
-                previous_actor = previous_body;
-                if ((s16)check_entity_relation(status,
-                    previous_actor) != 0) {
+                if ((s16)check_entity_relation(actor,
+                    NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                     return;
                 }
             }
-            if ((s16)relink_hikewne_path(actor, context, sprite, 0) == 0) {
+            if ((s16)relink_hikewne_path(body, position, sprite, 0) == 0) {
                 return;
             }
-            status->action_flags |= 0x4000;
-            if (!(status->action_flags & ACTOR_ACTION_PENDING)) {
-                choose_arachne_move(actor, context, sprite, status);
+            actor->action_flags |= ACTOR_ACTION_AUTOMATIC;
+            if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
+                choose_arachne_move(body, position, sprite, actor);
                 return;
             }
         }
 
-        switch ((status->action_flags & ACTOR_ACTION_CODE_MASK) - 1) {
-        case 7:
-        case 8:
-            if ((s16)try_dragon_attack(actor, context, sprite, status) == 0) {
-                begin_dragon_attack(actor, context, sprite, status);
+        switch ((actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1) {
+        case TURN_ACTION_ATTACK - 1:
+        case TURN_ACTION_SPECIAL - 1:
+            if ((s16)try_dragon_attack(body, position, sprite, actor) == 0) {
+                begin_dragon_attack(body, position, sprite, actor);
             }
             return;
 
-        case 4:
-        case 5:
-        case 6:
+        case TURN_ACTION_COMBINED_1 - 1:
+        case TURN_ACTION_COMBINED_2 - 1:
+        case TURN_ACTION_COMBINED_3 - 1:
             {
                 ActorRecord *global_actor;
                 s32 direction;
@@ -165,45 +160,45 @@ void update_battnel_turn_action(ActorRecord *actor, ObjectPosition *context, Spr
                     reference_tile_object.tile_x, reference_tile_object.tile_y,
                     &direction_aux);
                 global_actor = primary_actor_record;
-                status->facing = direction;
-                if (global_actor->action_id == 0x11) {
-                    begin_actor_spell_action(actor, context, sprite, battnel_spell_direction_frames, update_battnel_turn_action);
+                actor->facing = direction;
+                if (global_actor->action_id == ACTOR_STATE_ATTACK) {
+                    begin_actor_spell_action(body, position, sprite, battnel_spell_direction_frames, update_battnel_turn_action);
                     return;
                 }
             }
 
         /* fallthrough */
-        case 11:
-            update_actor_status_and_mp(status);
+        case TURN_ACTION_WAIT - 1:
+            update_actor_status_and_mp(actor);
             return;
 
-        case 0:
-        case 1:
-        case 2:
-            begin_actor_spell_action(actor, context, sprite, battnel_spell_direction_frames, update_battnel_turn_action);
+        case TURN_ACTION_ABILITY_1 - 1:
+        case TURN_ACTION_ABILITY_2 - 1:
+        case TURN_ACTION_ABILITY_3 - 1:
+            begin_actor_spell_action(body, position, sprite, battnel_spell_direction_frames, update_battnel_turn_action);
             return;
 
-        case 3:
-        case 9:
-        case 10:
+        case TURN_ACTION_UNUSED - 1:
+        case TURN_ACTION_SPECIAL_2 - 1:
+        case TURN_ACTION_MOVE - 1:
         default:
-            choose_arachne_move(actor, context, sprite, status);
+            choose_arachne_move(body, position, sprite, actor);
             return;
 
         }
     }
 
-    if (!(status->flags1C & ACTOR_PLAYER_SIDE)) {
+    if (!(actor->flags1C & ACTOR_PLAYER_SIDE)) {
         s32 room_index = (s8)room_id;
 
         if ((room_index < 0) ||
             !(dungeon_rooms[room_index].flags & 2)) {
-            if (!(status->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
+            if (!(actor->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
                 if ((s16)test_neighbor_position_relation(sprite->tile_x,
                     sprite->tile_y, reference_tile_object.tile_x,
                     reference_tile_object.tile_y) != 0) {
-                    status->facing = get_rounded_facing_and_rounding_flag(
+                    actor->facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &direction_aux);
@@ -215,22 +210,21 @@ void update_battnel_turn_action(ActorRecord *actor, ObjectPosition *context, Spr
     if (g_dungeon_status.flags & 0x2000) {
         return;
     }
-    if (sprite->flags & 0x40) {
+    if (sprite->flags & SPRITE_UPDATED_THIS_FRAME) {
         return;
     }
     anim_table = battnel_direction_frames;
     if (sprite->frameTable == anim_table) {
         return;
     }
-    anim_ticks = actor->unk_A4.halves.low - 1;
-    actor->unk_A4.halves.low = anim_ticks;
-    if (anim_ticks > 0) {
+    body->action_data.halves.low--;
+    if ((s16)body->action_data.halves.low > 0) {
         return;
     }
-    actor->unk_A4.halves.low = -1;
+    body->action_data.halves.low = -1;
 
-    (sprite->frameTable) = anim_table;
+    sprite->frameTable = anim_table;
     select_sprite_entry(sprite,
-        anim_table[VIEW_DIRECTION(status->facing)],
+        anim_table[VIEW_DIRECTION(actor->facing)],
         0);
 }

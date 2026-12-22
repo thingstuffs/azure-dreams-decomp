@@ -5,7 +5,7 @@
 #include "town/player.h"
 
 /* Spawns effects near the source with randomized positions and evenly spaced directions. */
-void spawn_directional_effects(ObjectPosition *source, s32 effect_count)
+void spawn_directional_effects(ObjectPosition *origin, s32 effect_count)
 {
     PersonRadialEffectSource effect;
     s32 angle;
@@ -16,14 +16,14 @@ void spawn_directional_effects(ObjectPosition *source, s32 effect_count)
         angle_step = 0x1000 / effect_count;
         spawned = 0;
         angle = rand();
-        effect.z = source->z.w.i;
+        effect.z = origin->z.w.i;
         effect.vertical_acceleration = -4;
         if (effect_count > 0) {
             do {
                 spawned++;
-                effect.x = (source->x.w.i +
+                effect.x = (origin->x.w.i +
                             (rand() & 0x1F)) - 0x10;
-                effect.y = (source->y.w.i +
+                effect.y = (origin->y.w.i +
                             (rand() & 0x1F)) - 0x10;
                 effect.velocity_x = rcos(angle) << 5;
                 effect.velocity_y = rsin(angle) << 5;

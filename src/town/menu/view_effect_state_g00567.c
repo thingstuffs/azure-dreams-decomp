@@ -10,17 +10,17 @@
  * Derives effect angle and intensity from the camera heading, copies camera X/Y, and spawns a
  * randomized effect whenever the countdown is reset to 15.
  */
-void spawn_flickering_triangles_from_view(FlickeringTriangleSpawner *state) {
+void spawn_flickering_triangles_from_view(FlickeringTriangleSpawner *spawner) {
 
-    state->intensity_scale = (rcos(g_game_work.view.camera_rotation.parts.viewAngle) + 0x1000) / 2;
-    state->base_x = -rcos(g_game_work.view.camera_rotation.parts.viewAngle) / 24;
-    state->angle = ratan2(state->base_x, 160);
-    state->camera_x = ((u16)g_game_work.view.camera_position.camera_position_x);
-    state->camera_y = ((u16)g_game_work.view.camera_position.camera_position_y);
+    spawner->intensity_scale = (rcos(g_game_work.view.camera_rotation.parts.viewAngle) + 0x1000) / 2;
+    spawner->base_x = -rcos(g_game_work.view.camera_rotation.parts.viewAngle) / 24;
+    spawner->angle = ratan2(spawner->base_x, 160);
+    spawner->camera_x = ((u16)g_game_work.view.camera_position.camera_position_x);
+    spawner->camera_y = ((u16)g_game_work.view.camera_position.camera_position_y);
 
-    if (--state->spawn_cooldown <= 0) {
-        state->spawn_cooldown = 15;
-        create_flickering_triangle(state);
+    if (--spawner->spawn_cooldown <= 0) {
+        spawner->spawn_cooldown = 15;
+        create_flickering_triangle(spawner);
     }
 }
 

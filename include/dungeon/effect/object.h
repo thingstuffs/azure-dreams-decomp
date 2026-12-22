@@ -20,6 +20,6 @@ typedef struct PayloadObjectBody {
 void create_oriented_offset_effect(ObjectNodeHeader *owner, struct SpritePartCommand *trail_source, s16 payloadShortValue);
 
 /* Functions and data declared for other files. */
-void *create_egg_bomb_effect(struct ActorRecord *source, s32 *init_value, s16 unused_dispatch_mode);
+void *create_egg_bomb_effect(struct ActorRecord *actor, s32 *init_value, s16 unused_dispatch_mode);
 
 #endif

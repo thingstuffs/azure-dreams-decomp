@@ -49,7 +49,7 @@ typedef struct MapMarkerRevealBody {
 } MapMarkerRevealBody;
 void hud_dispatch_no_op(void *object, struct ItemMenuPart *slot_data);
 void advance_wrapped_cycle_index(void);
-void or_record_list_halfword_flags(void *record, s32 flag_mask);
+void or_record_list_halfword_flags(void *records, s32 flag_mask);
 void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style, s16 compact, u16 unused_flags);
 void *copy_record_list(void *dest, void *src);
 struct ObjectNodeHeader *get_work_value(struct ObjectNodeHeader *parent);
@@ -57,24 +57,23 @@ struct ObjectNodeHeader *get_second_work_value(struct ObjectNodeHeader *parent);
 char *get_work_value_third(struct ObjectNodeHeader *node);
 void copy_string_to_object_buffer(struct ObjectNodeHeader *object, char *source);
 void write_text_and_advance_selection(struct ObjectNodeHeader *node, char *text);
-void draw_cached_catalog_text(u8 *text, s16 start_x, s16 y);
+#include "shared/catalog_text.h"
 void draw_hud_number_tall(s32 first_number, s32 second_number, u16 width, s16 y, u16 x, s16 mode);
-void draw_vram_glyph_text(u8 *text, s16 x, s16 y);
 void initialize_menu_object_state(struct ObjectNodeHeader *node, s32 initial_value);
 void offset_record_coordinates(u8 *record, s32 x_offset, s32 y_offset);
 void copy_menu_vram_block(void);
-void queue_black_draw_buffer_rectangle(InactiveTypeTwelveObjectBody *object);
+void queue_black_draw_buffer_rectangle(InactiveTypeTwelveObjectBody *transition);
 void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody *unused_object);
 void append_map_dot_tile(s32 x, s32 y, const SpriteColor *color_data, void *submissionTarget);
 void retire_menu_object(struct ObjectNodeHeader *header);
-void select_paired_value_tables(struct CatalogDisplay *record);
+void select_paired_value_tables(struct CatalogDisplay *display);
 struct SpritePartTexture;
 void or_flags_into_record_list(struct SpritePartTexture *record, s32 flags);
 void set_record_flags_and_negate_x(u8 *record, s32 flags);
 
 
 struct SelectionBlinkBody;
-void follow_selection_and_blink_sprite(struct SelectionBlinkBody *blink, ObjectPosition *position, SpriteFrameState *draw_state);
+void follow_selection_and_blink_sprite(struct SelectionBlinkBody *blink, ObjectPosition *position, SpriteFrameState *sprite);
 
 
 void draw_hud_number_short(s32 first, s32 second, u16 width, s16 y, u16 x, s16 mode);
@@ -109,8 +108,8 @@ typedef struct ViewportSpriteQuadScratch {
 #define VIEWPORT_SPRITE_QUAD_SCRATCH ((ViewportSpriteQuadScratch *)0x1F800000)
 
 /* Callback entry points. */
-void update_map_marker_reveal(MapMarkerRevealBody *state, ObjectPosition *unused, SpriteFrameState *sprite);
-s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, ObjectPosition *placement, SpriteFrameState *sprite);
+void update_map_marker_reveal(MapMarkerRevealBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
+s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Functions and data declared for other files. */
 void build_owned_floating_number_widget(struct DungeonItemEntry *owner, s32 value_a, s32 value_b, s32 style, s16 compact, u16 flags);

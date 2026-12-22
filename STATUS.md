@@ -2,7 +2,7 @@
 
 **Azure Dreams (PlayStation, NTSC-U `SLUS-006.14`) rebuilt as readable C that compiles to the retail game's exact bytes.** This page is generated from the ledger by `tools/status.py`; every figure is computed, none is typed in.
 
-Generated 2026-12-22T15:12:58Z. Baseline: first-pass text frozen 2026-09-07.
+Generated 2026-12-22T23:27:53Z. Baseline: first-pass text frozen 2026-09-07.
 
 
 ## At a glance
@@ -78,7 +78,7 @@ Baseline NOT exact: 0 rows
 
 L0 byte-exact, L1 no fidelity blockers, L2 typed field access, L3 readable body landed in `src/`, L4 zero pins and placed in a module with a shared header and current make image proof, L5 nothing left (no fidelity site, goto table, inline asm or `NON_MATCHING`). Full definitions: docs/PLAN.md.
 
-On shared record headers (T7, `include/records/`): 3313 rows, 2,397,516 bytes (28.9%); records used: 5.
+On shared record headers (T7, `include/records/`): 3311 rows, 2,392,016 bytes (28.9%); records used: 3.
 
 L4 residue (rows below L4, by blocker; a row can carry more than one; parked containers excluded): pins 0 rows (0 B), tail_jump 0 rows (0 B), not_in_module 18,630 rows (6,977,672 B).
 
@@ -88,14 +88,14 @@ Defects still present in the current tree (files = source files, bytes = image b
 
 | defect still in the clean tree | files | bytes | % of bytes |
 |---|---:|---:|---:|
-| goto | 110 | 350,956 | 4.2% |
+| goto | 100 | 324,652 | 3.9% |
 | inline asm outside macros | 4 | 6,176 | 0.1% |
 | any fidelity site | 1 | 84 | 0.0% |
 | any live audit site, unnarrowed | 1,595 | 2,673,912 | 32.3% |
-| do{}while(0) scheduling barrier | 17 | 145,620 | 1.8% |
+| do{}while(0) scheduling barrier | 18 | 146,048 | 1.8% |
 | fake dependency x=(e)+a;x-=a / arg+v-v | 1 | 408 | 0.0% |
-| local address-named struct | 98 | 152,388 | 1.8% |
-| clean shape | 7,884 | 7,934,484 | 95.8% |
+| local address-named struct | 60 | 112,856 | 1.4% |
+| clean shape | 7,894 | 7,960,788 | 96.1% |
 
 <details><summary>pinned first-pass text vs current tree, every defect</summary>
 
@@ -105,7 +105,7 @@ Defects still present in the current tree (files = source files, bytes = image b
 | M2C_FIELD raw offsets | 2950 | 1,449,308 | 17.5% | 0 | 0 | 0.0% |
 | m2c local names | 5180 | 2,161,688 | 26.1% | 0 | 0 | 0.0% |
 | ASM_ pins | 2134 | 1,455,988 | 17.6% | 0 | 0 | 0.0% |
-| goto | 1545 | 1,312,068 | 15.8% | 110 | 350,956 | 4.2% |
+| goto | 1545 | 1,312,068 | 15.8% | 100 | 324,652 | 3.9% |
 | computed-goto jump table | 316 | 436,488 | 5.3% | 0 | 0 | 0.0% |
 | inline asm outside macros (clean: minus the composite-row carve debt, counted on its own line below) | 360 | 242,072 | 2.9% | 4 | 6,176 | 0.1% |
 | fidelity blocking site, LABEL_AS_CALL/PASSTHRU_NO_ARGS (pin: baseline audit of the frozen text; clean: live, L5 predicate) | 1489 | 676,096 | 8.2% | 0 | 0 | 0.0% |
@@ -113,10 +113,10 @@ Defects still present in the current tree (files = source files, bytes = image b
 | any live audit site, unnarrowed (clean column only; pin column repeats the row above) | 2654 | 1,280,740 | 15.5% | 1595 | 2,673,912 | 32.3% |
 | noreturn tail-call spelling (scaffolding, docs/FIDELITY.md) | 668 | 489,140 | 5.9% | 0 | 0 | 0.0% |
 | maspsx marker pins (scaffolding) | 394 | 347,664 | 4.2% | 0 | 0 | 0.0% |
-| do{}while(0) scheduling barrier (scaffolding, pure C) | 227 | 156,008 | 1.9% | 17 | 145,620 | 1.8% |
+| do{}while(0) scheduling barrier (scaffolding, pure C) | 227 | 156,008 | 1.9% | 18 | 146,048 | 1.8% |
 | fake dependency x=(e)+a;x-=a / arg+v-v (scaffolding, pure C) | 1 | 408 | 0.0% | 1 | 408 | 0.0% |
-| local address-named struct | 633 | 346,824 | 4.2% | 98 | 152,388 | 1.8% |
-| clean shape (none of boiler/M2C_FIELD/pins/goto/m2c names) | 630 | 154,292 | 1.9% | 7884 | 7,934,484 | 95.8% |
+| local address-named struct | 633 | 346,824 | 4.2% | 60 | 112,856 | 1.4% |
+| clean shape (none of boiler/M2C_FIELD/pins/goto/m2c names) | 630 | 154,292 | 1.9% | 7894 | 7,960,788 | 96.1% |
 
 </details>
 

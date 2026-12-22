@@ -9,7 +9,7 @@
 #include "dungeon/effect/particle.h"
 
 /* Scale effect channels by remaining lifetime, randomize flags, and mark expiration. */
-void update_flickering_layer_sprite(LayeredSpritePulseBody *effect_data, void *unused, SpriteFrameState *effect) {
+void update_flickering_layer_sprite(LayeredSpritePulseBody *effect_data, void *unused, SpriteFrameState *sprite) {
     s16 selected_channel;
     s32 channel_1_scale;
     s32 channel_2_scale;
@@ -29,23 +29,23 @@ void update_flickering_layer_sprite(LayeredSpritePulseBody *effect_data, void *u
     if (selected_channel == 2) {
         channel_2_scale = 0x50;
     }
-    effect->color.c.r = (s8) ((s32) (channel_0_scale * effect_data->ticks_remaining) / (s16) effect_data->total_ticks);
-    effect->color.c.g = (s8) ((s32) (channel_1_scale * effect_data->ticks_remaining) / (s16) effect_data->total_ticks);
-    effect->color.c.b = (s8) ((s32) (channel_2_scale * effect_data->ticks_remaining) / (s16) effect_data->total_ticks);
-    effect_data->ticks_remaining = (s16) ((u16) effect_data->ticks_remaining - 1);
+    sprite->color.c.r = (s32) (channel_0_scale * effect_data->ticks_remaining) / (s16) effect_data->total_ticks;
+    sprite->color.c.g = (s32) (channel_1_scale * effect_data->ticks_remaining) / (s16) effect_data->total_ticks;
+    sprite->color.c.b = (s32) (channel_2_scale * effect_data->ticks_remaining) / (s16) effect_data->total_ticks;
+    effect_data->ticks_remaining--;
     if (rand() & 1) {
-        effect->flags = (u16) (effect->flags | SPRITE_FLIP_X);
+        sprite->flags |= SPRITE_FLIP_X;
     } else {
-        effect->flags = (u16) (effect->flags & ~SPRITE_FLIP_X);
+        sprite->flags &= ~SPRITE_FLIP_X;
     }
     if (rand() & 1) {
-        effect->flags = (u16) (effect->flags | SPRITE_FLIP_Y);
+        sprite->flags |= SPRITE_FLIP_Y;
     } else {
-        effect->flags = (u16) (effect->flags & ~SPRITE_FLIP_Y);
+        sprite->flags &= ~SPRITE_FLIP_Y;
     }
-    advance_sprite_animation_and_textures(effect);
+    advance_sprite_animation_and_textures(sprite);
     if (effect_data->ticks_remaining <= 0) {
         NODE_HEADER(effect_data)->flags |= NODE_REMOVE;
-        object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

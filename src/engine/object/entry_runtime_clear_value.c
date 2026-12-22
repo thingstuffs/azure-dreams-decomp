@@ -9,10 +9,8 @@ void clear_object_pool_records(void) {
     s32 record_index;
 
     record = runtime_object_pool;
-    record_index = 0;
-    do {
+    for (record_index = 0; record_index < 0x14; record_index++) {
         clear_word(&record->unk_00);
-        record_index += 1;
         record++;
-    } while (record_index < 0x14);
+    }
 }

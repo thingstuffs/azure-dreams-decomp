@@ -6,6 +6,7 @@
 #include "dungeon/monster/univern/allocate_object_with_child_displays.h"
 #include "shared/monster_ids.h"
 #include "shared/object_node.h"
+#include "dungeon/actor/state_ids.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor.h"
 #include "slus/data.h"
@@ -27,18 +28,16 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
     s32 kind_copy;
     SpriteFrameState *part;
     ObjectNodeHeader *allocated;
-    s32 allocation_size;
     ObjectNodeHeader **allocation_pool;
 
     saved_kind = kind;
     object = 0;
-    allocation_size = 0x112;
     saved_tile_x = tile_x;
     allocation_pool = &scene_object_list_anchor.next;
 
     height_or_entry = copy_value;
     saved_tile_y = tile_y;
-    allocated = allocate_list_node(allocation_size, allocation_pool);
+    allocated = allocate_list_node(0x112, allocation_pool);
     kind_copy = saved_kind;
     root = allocated;
     if (allocated != 0) {
@@ -91,13 +90,13 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
         initialize_actor_sprite_and_animation(root, copy, part,(s16)((s16)kind_copy));
 
         outer_index = 0;
-        stable_object->action_id = 0xFF;
+        stable_object->action_id = ACTOR_STATE_NONE;
         stable_object->route_room = -1;
-        stable_object->unk_8C.handler = dispatch_univern_actions;
-        object->flags1C |= 0x40000;
+        stable_object->action_callback.handler = dispatch_univern_actions;
+        object->flags1C |= ACTOR_HOVERING;
         stable_object->height_offset.parts.high = -48;
         stable_object->tail.scratch.univern.bob_frame = 0;
-        stable_object->unk_9E = 1;
+        stable_object->action_count = 1;
         stable_object->action_state_flags |= 0x4000;
 
         do {
@@ -105,7 +104,7 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
 
 
             allocated = allocate_list_node(0x112, &scene_object_list_anchor.next);
-            stable_object->unk_A4.child_nodes[outer_index] = allocated;
+            stable_object->action_data.child_nodes[outer_index] = allocated;
             if (allocated != 0) {
                 s32 item_index;
                 s32 more_items;
@@ -118,7 +117,7 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
                     SpriteFrameState *item;
                     void **frame_slot;
                     s32 direction_index;
-                    s32 part_value;
+                    struct SpriteBundle **part_value;
                     ObjectNodeHeader *outer_child;
 
                     block = (BlockSpriteBody *)saved_kind;
@@ -128,7 +127,7 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
                     item->tpage_abr = 0x20;
                     item->color.word = 0x00808080;
                     item->animation_resource = part_value;
-                    outer_child = stable_object->unk_A4.child_nodes[outer_index];
+                    outer_child = stable_object->action_data.child_nodes[outer_index];
                     height_or_entry = 0;
                     outer_child->update_callback = child_object_update_address;
                     frame_slot = &item->frameTable;
@@ -145,7 +144,7 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
                 } while (more_items);
             }
 
-            child_count = stable_object->unk_9E;
+            child_count = stable_object->action_count;
             outer_index++;
             if (outer_index >= child_count) {
                 break;

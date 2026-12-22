@@ -16,7 +16,7 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
     s16 depth_bias)
 {
     u32 depth;
-    u32 sort_depth_2;
+    u32 sort_depth;
     u32 biased_depth;
     GameWork *render_globals = &g_game_work;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
@@ -54,10 +54,10 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
 
     sprite->flags |= SPRITE_OFFSCREEN;
     depth = scratch->sort_depth;
-    sort_depth_2 = (biased_depth = depth - 6, biased_depth - (s16)depth_bias);
+    sort_depth = (biased_depth = depth - 6, biased_depth - (s16)depth_bias);
     matrix = &sprite_projection_matrix;
     matrix->t[2] = depth * 4;
-    scratch->sort_depth = sort_depth_2;
+    scratch->sort_depth = sort_depth;
 
     if (scratch->sort_depth < 0x1E0U) {
         PushMatrix();

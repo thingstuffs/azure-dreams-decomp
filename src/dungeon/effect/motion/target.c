@@ -22,9 +22,8 @@ void move_effect_toward_target(TargetEasingEffectBody *motion, ObjectPosition *p
     owner = motion->owner;
     owner->child_flags |= 0x8000;
 
-    ticks_left = motion->ticks_left - 1;
-    motion->ticks_left = ticks_left;
-    if ((ticks_left << 16) > 0) {
+    motion->ticks_left--;
+    if ((s16)motion->ticks_left > 0) {
         motion->target_x = (s32)(motion->target_x + motion->vel_x);
         motion->target_y = (s32)(motion->target_y + motion->vel_y);
         motion->target_z = (s32)(motion->target_z + motion->vel_z);
@@ -54,7 +53,7 @@ void move_effect_toward_target(TargetEasingEffectBody *motion, ObjectPosition *p
 
     if ((u8)visual->color.c.r >= 0x60U) {
         NODE_HEADER(motion)->flags |= NODE_REMOVE;
-        object_flag_block.flags = (s32)(object_flag_block.flags | OBJECT_REMOVE_PENDING);
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }
 
@@ -81,13 +80,11 @@ void advance_effect_state_and_frame(DirectionalActorEffectBody *effect)
     case 0:
         effect->timer = 0;
         effect->frame = 0;
-        effect->texture_v_step = 0x1F;
-        effect->texture_u_step = 0x1F;
+        effect->texture_u_step = effect->texture_v_step = 0x1F;
         effect->state++;
                         /* fallthrough */
     case 1:
-        counter = effect->frame + 1;
-        effect->frame = counter;
+        counter = ++effect->frame;
         effect->z_offset = (s16)counter * 0x30;
 
         if ((s16)effect->frame >= 4) {
@@ -137,13 +134,13 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
         screen_base = screen_points;
         strip_base = strip_points;
 
-        world_points[4].vx = (s16)(node->x + 0x20);
-        world_points[4].vy = (s16)(node->y + 0x20);
+        world_points[4].vx = node->x + 0x20;
+        world_points[4].vy = node->y + 0x20;
         world_points[4].vz = node->z;
         for (corner_index = 3; corner_index >= 0; corner_index--) {
-            world_base[corner_index].vx = (s16)(node->x +
+            world_base[corner_index].vx = (node->x +
                                     ((corner_index >> 1) << 6));
-            world_base[corner_index].vy = (s16)(node->y +
+            world_base[corner_index].vy = (node->y +
                                     ((corner_index % 2) << 6));
             world_base[corner_index].vz = (node->z +
                                     node->z_offset);
@@ -171,12 +168,12 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
                 jitter_point = &strip_base[4];
                 row_offset = step << 2;
 
-                do {
+                while (segment_index > 0) {
                     s32 x_jitter;
                     u32 half_step;
                     s16 corner_x;
 
-                    jitter_point->vy = (s16)((u16)screen_points[4].vy +
+                    jitter_point->vy = ((u16)screen_points[4].vy +
                                             row_offset);
                     x_jitter = rand() % step;
                     segment_index--;
@@ -184,27 +181,27 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
                     half_step = jitter_corner->vx;
                     corner_x = half_step;
                     half_step = step >> 1;
-                    jitter_point->vx = (s16)(corner_x +
+                    jitter_point->vx = (corner_x +
                                             x_jitter - half_step);
                     jitter_point--;
-                } while (segment_index > 0);
+                }
 
                 segment_index = 3;
                 segment_start = &strip_base[3];
                 screen_offset = corner_offset;
                 for (; segment_index >= 0; segment_index--) {
-                    GpuContext *context;
-                    GpuContext *context_2;
+                    GpuContext *primitive_buffer;
+                    GpuContext *order_buffer;
                     s16 vertex_y;
                     s16 tex_coord;
                     s32 next_index;
                     POLY_FT4 *primitive;
                     u32 primitive_color;
 
-                    context = global_base->draw_buffer;
-                    primitive = context->packetCursor;
+                    primitive_buffer = global_base->draw_buffer;
+                    primitive = primitive_buffer->packetCursor;
                     /* Each 0x28-byte FT4 occupies a 0x34-byte reservation here. */
-                    context->packetCursor = (u8 *)primitive + 0x34;
+                    primitive_buffer->packetCursor = (POLY_GT4 *)primitive + 1;
                     primitive_color = 0x00808080;
                     *(u32 *)&primitive->r0 = primitive_color;
                     SetPolyFT4(primitive);
@@ -214,47 +211,41 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
                     primitive->clut = GetClut(0xA0, 0x1F7);
 
                     vertex_y = segment_start->vy;
-                    primitive->y2 = (u16)vertex_y;
-                    primitive->y0 = (u16)vertex_y;
+                    primitive->y0 = primitive->y2 = vertex_y;
                     next_index = segment_index + 1;
                     segment_end = &strip_base[next_index];
                     vertex_y = segment_end->vy;
-                    primitive->y3 = (u16)vertex_y;
-                    primitive->y1 = (u16)vertex_y;
+                    primitive->y1 = primitive->y3 = vertex_y;
 
                     step = ((s32)((ScreenPoint16 *)((u8 *)screen_base + screen_offset))->vy -
                                   (s32)screen_points[4].vy) >> 4;
                     if (step == 0) {
                         step = 1;
                     }
-                    primitive->x0 = (u16)(segment_start->vx - step);
-                    primitive->x1 = (u16)(segment_end->vx - step);
+                    primitive->x0 = segment_start->vx - step;
+                    primitive->x1 = segment_end->vx - step;
                     primitive->x2 =
-                        (s16)(primitive->x0 + step);
+                        (primitive->x0 + step);
                     primitive->x3 =
-                        (s16)(primitive->x1 + step);
+                        (primitive->x1 + step);
 
                     tex_coord = (u8)node->texture_u;
-                    primitive->u2 = (u8)tex_coord;
-                    primitive->u0 = (u8)tex_coord;
+                    primitive->u0 = primitive->u2 = tex_coord;
                     tex_coord = (s16)(tex_coord + (u8)node->texture_u_step);
-                    primitive->u3 = (s8)tex_coord;
-                    primitive->u1 = (s8)tex_coord;
+                    primitive->u1 = primitive->u3 = tex_coord;
                     tex_coord = (u8)node->texture_v;
-                    primitive->v1 = (u8)tex_coord;
-                    primitive->v0 = (u8)tex_coord;
+                    primitive->v0 = primitive->v1 = tex_coord;
                     tex_coord = (s16)(tex_coord + (u8)node->texture_v_step);
-                    primitive->v3 = (s8)tex_coord;
-                    primitive->v2 = (s8)tex_coord;
+                    primitive->v2 = primitive->v3 = tex_coord;
 
                     primitive->tag =
                         (primitive->tag & 0xFF000000) |
                         ((global_base->draw_buffer->orderTag + depth_bucket)[GPU_ORDER_DEPTH_BASE] &
                          address_mask);
                     segment_start--;
-                    context_2 = global_base->draw_buffer;
-                    (context_2->orderTag + depth_bucket)[GPU_ORDER_DEPTH_BASE] = (u32)(
-                        ((context_2->orderTag + depth_bucket)[GPU_ORDER_DEPTH_BASE] &
+                    order_buffer = global_base->draw_buffer;
+                    (order_buffer->orderTag + depth_bucket)[GPU_ORDER_DEPTH_BASE] = (u32)(
+                        ((order_buffer->orderTag + depth_bucket)[GPU_ORDER_DEPTH_BASE] &
                          0xFF000000) |
                         ((u32)primitive & address_mask));
                 }
@@ -272,7 +263,7 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
 }
 
 /* Copies one of six table pairs into the linked record's scale fields, defaulting to pair zero. */
-void select_target_sprite_scale(ActorRecord *record_field, s32 pair_index) {
+void select_target_sprite_scale(ActorRecord *actor, s32 pair_index) {
     TargetSpriteScale value_pairs[6];
     SpriteFrameState *linked_record;
     TargetSpriteScale *pair;
@@ -282,7 +273,7 @@ void select_target_sprite_scale(ActorRecord *record_field, s32 pair_index) {
         pair_index = 0;
     }
     pair = &value_pairs[(s16)pair_index];
-    linked_record = NODE_HEADER(record_field)->sprite;
+    linked_record = NODE_HEADER(actor)->sprite;
     linked_record->scale_x = pair->x;
     linked_record->scale_y = pair->y;
 }

@@ -23,6 +23,7 @@
 
 
 #include "dungeon/monster/ifrit.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Creates an Ifrit actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
@@ -66,7 +67,7 @@ void *queue_projected_point_primitives_2(s16 mask, s16 value_24_input, s16 value
             value_1C = work->flags1C | ACTOR_PLAYER_SIDE;
             work->flags14 = value_14;
             work->flags1C = value_1C;
-        } else if (((mask & ~3) << 16) == 0) {
+        } else if ((s16)(mask & ~3) == 0) {
             if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                 value_14 = generate_random_value();
                 if (value_14 & 1) {
@@ -78,9 +79,9 @@ void *queue_projected_point_primitives_2(s16 mask, s16 value_24_input, s16 value
             }
         }
         initialize_actor_sprite_and_animation(((object)), part_a, part_b, mask);
-        actor->action_id = 0xFF;
+        actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->unk_8C.handler = ifrit_slot_f_action_resume_address;
+        actor->action_callback.handler = ifrit_slot_f_action_resume_address;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

@@ -7,13 +7,11 @@
 /* Move the motion value halfway toward the target sum and switch callbacks when the countdown expires. */
 void move_motion_value_halfway_toward(TownObjectRecord *actor, ObjectPosition *motion) {
     s32 current_value;
-    u16 ticks_left;
 
     current_value = motion->z.v;
     motion->z.v = (s32) (current_value + ((s32) ((view_reference_entity.z.v + town_target_height_offset) - current_value) / 2));
-    ticks_left = actor->timer - 1;
-    actor->timer = ticks_left;
-    if ((ticks_left << 0x10) <= 0) {
+    actor->timer--;
+    if ((s16)actor->timer <= 0) {
         actor->handler = &move_coordinates_halfway_toward_target;
     }
 }

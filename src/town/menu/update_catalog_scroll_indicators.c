@@ -4,19 +4,17 @@
 #include "town/menu.h"
 
 
-extern void **D_80129758[];
-extern void **D_8012975C[];
 #include "town/menu/catalog_scroll_data.h"
 
 /* Set town slots from an active object's flags, or clear them when inactive. */
-void update_catalog_scroll_indicators(CatalogDisplay *object)
+void update_catalog_scroll_indicators(CatalogDisplay *display)
 {
-    if (object->scroll_indicator_visible != 0) {
-        if (object->scroll_direction_mask & 1) {
-            *D_80129758[0] = catalog_scroll_up_indicator_commands;
+    if (display->scroll_indicator_visible != 0) {
+        if (display->scroll_direction_mask & 1) {
+            catalog_display_node_slots[12]->handler = catalog_scroll_up_indicator_commands;
         }
-        if (object->scroll_direction_mask & 2) {
-            *D_8012975C[0] = catalog_scroll_down_indicator_commands;
+        if (display->scroll_direction_mask & 2) {
+            catalog_display_node_slots[13]->handler = catalog_scroll_down_indicator_commands;
             return;
         }
     } else {

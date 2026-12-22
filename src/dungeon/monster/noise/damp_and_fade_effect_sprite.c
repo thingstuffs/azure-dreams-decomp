@@ -17,7 +17,6 @@
 void damp_and_fade_effect_sprite(NoiseAttackParticleBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     DepthProjectionWork projection;
-    s16 next_life;
     s16 life;
     s32 effect_depth;
     s32 render_value;
@@ -31,13 +30,11 @@ void damp_and_fade_effect_sprite(NoiseAttackParticleBody *effect, ObjectPosition
     motion->velocity_z.v = motion->velocity_z.v * 8 / 10;
 
     if (sprite->scale_x == 0) {
-        sprite->scale_y = 0x400;
-        sprite->scale_x = 0x400;
+        sprite->scale_x = sprite->scale_y = 0x400;
     }
 
     render_value = sprite->scale_y + 0x32;
-    sprite->scale_y = render_value;
-    sprite->scale_x = render_value;
+    sprite->scale_x = sprite->scale_y = render_value;
 
     projection.position.vx = motion->x.w.i;
     projection.position.vy = motion->y.w.i;
@@ -58,15 +55,12 @@ void damp_and_fade_effect_sprite(NoiseAttackParticleBody *effect, ObjectPosition
         sprite->clut = 0xFF80;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render_value = (life << 7) / 10;
-        sprite->color.c.b = render_value;
-        sprite->color.c.g = render_value;
-        sprite->color.c.r = render_value;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = render_value;
     }
 
     advance_sprite_animation_and_textures(sprite);
-    next_life = effect->remaining - 1;
-    effect->remaining = next_life;
-    if ((next_life << 16) <= 0) {
+    effect->remaining--;
+    if ((s16)effect->remaining <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

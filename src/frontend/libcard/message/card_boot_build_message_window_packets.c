@@ -5,9 +5,8 @@
 #include "frontend/libcard/message_dialog.h"
 
 /* Builds four groups of display records and stores the padded layout dimensions. */
-void *card_boot_build_message_window_packets(ColorCommand *buffer, CardMessageDialogBody *layout_arg)
+void *card_boot_build_message_window_packets(ColorCommand *buffer, CardMessageDialogBody *layout)
 {
-    CardMessageDialogBody *layout = layout_arg;
     u8 record_flags[4];
     s32 group_index;
     u32 row_count;
@@ -16,7 +15,6 @@ void *card_boot_build_message_window_packets(ColorCommand *buffer, CardMessageDi
     s32 outer_width;
     u32 outer_height;
     u32 fill_color;
-    s32 entry_index;
     u8 record_tag;
     s32 line_color;
     CardMenuEntry *table_base;
@@ -33,8 +31,7 @@ void *card_boot_build_message_window_packets(ColorCommand *buffer, CardMessageDi
     record_tag = 0x48;
     line_color = 0x104058;
     table_base = card_menu_entry_values;
-    entry_index = layout->entry_index;
-    entry = table_base + entry_index;
+    entry = table_base + layout->entry_index;
     row_count = entry->line_count;
     width = entry->max_chars * 4;
     height = row_count * 0x11 + row_count - row_count;

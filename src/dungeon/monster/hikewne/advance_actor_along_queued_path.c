@@ -10,15 +10,14 @@
 
 
 
-   /* (u8 *)arg3 + ((S_80171A18_0 *)arg3)->unk_8A.s in advance_actor_along_queued_path */
-
 #include "dungeon/monster/hikewne.h"
 #include "engine/graphics.h"
 #include "dungeon/item.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Advances the actor along its queued path and updates movement timing. */
-void advance_actor_along_queued_path(ActorRecord *motion, ObjectPosition *unused, SpriteFrameState *actor, ActorRecord *move_state) {
+void advance_actor_along_queued_path(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 step_count;
     u8 *anim_table;
     s32 old_x;
@@ -26,69 +25,66 @@ void advance_actor_along_queued_path(ActorRecord *motion, ObjectPosition *unused
     s32 new_x;
     s32 new_y;
     s32 occupancy_mask;
-    s32 move_offset;
     s32 remaining_offset;
 
-    if (((s8)move_state->movement_queue_state) <= 0) {
+    if (((s8)actor->movement_queue_state) <= 0) {
         return;
     }
-    if (move_state->movement_queue_state <= move_state->unk_8A) {
+    if (actor->movement_queue_state <= actor->action_param) {
         return;
     }
 
-    anim_table = actor->frameTable;
+    anim_table = sprite->frameTable;
     if (anim_table != hikewne_direction_frames && anim_table != hikewne_alt_direction_frames) {
-        (actor->frameTable) = hikewne_direction_frames;
+        sprite->frameTable = hikewne_direction_frames;
         select_sprite_entry(
-            actor,
-            hikewne_direction_frames[VIEW_DIRECTION(move_state->facing)],
+            sprite,
+            hikewne_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
     }
 
-    if (actor->tile_x == move_state->path_x[move_state->unk_8A]
-        && actor->tile_y == move_state->path_y[move_state->unk_8A]) {
-        move_offset = (u16)motion->height_offset.parts.high;
-        remaining_offset = ((u16)move_state->ground_height);
-        motion->height_offset.parts.high = move_offset + 0x20;
-        move_state->ground_height = remaining_offset - 0x20;
-        move_state->unk_8A = move_state->unk_8A + 1;
+    if (sprite->tile_x == actor->path_x[actor->action_param]
+        && sprite->tile_y == actor->path_y[actor->action_param]) {
+        remaining_offset = ((u16)actor->ground_height); body->height_offset.parts.high += 0x20;
+        actor->ground_height = remaining_offset - 0x20;
+        actor->action_param++;
     } else {
-        old_x = actor->tile_x;
-        old_y = actor->tile_y;
+        old_x = sprite->tile_x;
+        old_y = sprite->tile_y;
         occupancy_mask = 0x3000;
-        if (move_state->flags1C & ACTOR_PLAYER_SIDE) {
+        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             occupancy_mask = 0x300;
         }
         update_map_cell_flags_with_item_limit(old_x, old_y, occupancy_mask);
 
-        actor->tile_x = move_state->path_x[move_state->unk_8A];
-        actor->tile_y = move_state->path_y[move_state->unk_8A];
-        move_state->unk_8A++;
+        sprite->tile_x = actor->path_x[actor->action_param];
+        sprite->tile_y = actor->path_y[actor->action_param];
+        actor->action_param++;
 
-        new_x = actor->tile_x;
-        new_y = actor->tile_y;
+        new_x = sprite->tile_x;
+        new_y = sprite->tile_y;
         occupancy_mask = 0x3000;
-        if (move_state->flags1C & ACTOR_PLAYER_SIDE) {
+        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             occupancy_mask = 0x300;
         }
         cycle_map_cell_flags(new_x, new_y, occupancy_mask);
 
-        move_state->facing = get_rounded_facing_and_rounding_flag(
-            old_x, old_y, actor->tile_x, actor->tile_y,
-            &motion->action_state_flags);
+        actor->facing = get_rounded_facing_and_rounding_flag(
+            old_x, old_y, sprite->tile_x, sprite->tile_y,
+            &body->action_state_flags);
     }
-    motion->action_id = 0xF;
-    motion->unk_8C.handler = 0;
-    move_state->flags1C = (move_state->flags1C | (ACTOR_REFRESH_GROUND));
+    body->action_id = ACTOR_STATE_WALK;
+    body->action_callback.handler = 0;
+    actor->flags1C |= ACTOR_REFRESH_GROUND;
 
     if (g_dungeon_status.flags & 0x80) {
-        motion->action_timer = 0;
+        body->action_timer = 0;
         return;
     }
 
-    motion->action_timer = 8;
-    step_count = move_state->movement_queue_state;
+    body->action_timer = 8;
+    step_count = actor->movement_queue_state;
     if (step_count > 0) {
-        motion->action_timer = 8 / step_count;
+        body->action_timer = 8 / step_count;
     }
 }

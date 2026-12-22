@@ -23,12 +23,12 @@ typedef struct RisingLandingEffectBody {
 } RisingLandingEffectBody;
 
 
-void begin_pushed_actor_move(ActorRecord *state_in, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor_in);
+void begin_pushed_actor_move(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor_in);
 s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
 void begin_actor_move_to_target_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void resolve_actor_turn_status(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *state);
+void resolve_actor_turn_status(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_airborne_actor_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_airborne_actor_motion(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 struct ActorHopState;
 struct ActorHopMotion;
@@ -38,18 +38,18 @@ struct ActorHopExtra;
 void update_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *part);
 void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
-s32 interpolate_actor_to_terrain_tile(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *height);
-void run_terrain_tile_interpolation(ActorRecord *owner, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *height);
+s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void run_terrain_tile_interpolation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 struct CallbackOwner;
 struct Rec_D_80082E80;
-s32 update_actor_transform_from_parent(struct ActorRecord *state, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
+s32 update_actor_transform_from_parent(struct ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
 
 
 
 s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition *motion, void *target_tile, ActorRecord *actor);
 struct S_800D9884_0;
-void update_actor_target_after_check(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *target);
+void update_actor_target_after_check(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 /* Creators initialize eight 8-byte trail samples at work +0x24; callbacks
@@ -85,9 +85,9 @@ typedef struct LinkedGraphicTrailBody {
     s16 effect_option;
 } LinkedGraphicTrailBody;
 
-void *create_six_trailing_effects(s16 x, s16 y, s16 z, SpriteFrameState *source);
+void *create_six_trailing_effects(s16 x, s16 y, s16 z, SpriteFrameState *source_sprite);
 
-void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data);
+void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data);
 
 /* Functions and data declared for other files. */
 s32 update_linked_actor_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);

@@ -21,9 +21,10 @@ struct ActorRecord; struct Rec_D_80082E80;
 
 #include "dungeon/monster/ghosh.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates movement toward a tile and completes the timed action. */
-void move_boss_actor_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *entity) {
+void move_boss_actor_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     u16 facing_aux;
     s32 frames_left;
     s32 next_frame;
@@ -34,20 +35,20 @@ void move_boss_actor_to_tile(ActorRecord *action, ObjectPosition *motion, Sprite
     s32 entity_flags;
     u16 action_timer;
 
-    switch (action->action_phase) {
-    case 0:
-        action->action_state_flags = (u16) (action->action_state_flags | 8);
-        entity->flags1C = (entity->flags1C & ACTOR_GROUNDED_CLEAR_MASK);
-        action->unk_9E = 5;
-        action->unk_A4.value = 0;
-        action->action_phase = (u8) (action->action_phase + 1);
+    switch (body->action_phase) {
+    case ACTOR_HOP_TAKE_OFF:
+        body->action_state_flags |= 8;
+        entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        body->action_count = 5;
+        body->action_data.height = 0;
+        body->action_phase++;
                         /* fall through */
-    case 1:
-        frames_left = action->unk_9E;
-        action->height_offset.value = (s32) (action->height_offset.value - action->unk_A4.value);
+    case ACTOR_HOP_AIRBORNE:
+        frames_left = body->action_count;
+        body->height_offset.value = (s32) (body->height_offset.value - body->action_data.height);
         if (frames_left != 0) {
             s32 x_offset;
-            x_step = tile->tile_x;
+            x_step = sprite->tile_x;
 
             x_offset = motion->x.w.i;
             x_step <<= 6;
@@ -56,49 +57,42 @@ void move_boss_actor_to_tile(ActorRecord *action, ObjectPosition *motion, Sprite
             x_step = (s32) ((x_step - x_offset) << 0x10) / frames_left;
             y_offset = motion->y.w.i - 0x20;
             motion->velocity_x.v = x_step;
-            motion->velocity_y.v = ((s32) (((tile->tile_y << 6) - y_offset) << 0x10) / action->unk_9E);
-            action->unk_A4.value = (s32) ((0 - rsin(action->unk_9E * 0x199)) << 0xA);
+            motion->velocity_y.v = ((s32) (((sprite->tile_y << 6) - y_offset) << 0x10) / body->action_count);
+            body->action_data.height = (s32) ((0 - rsin(body->action_count * 0x199)) << 0xA);
         }
-        height = action->height_offset.value;
-        height += action->unk_A4.value;
-        next_frame = (u16)action->unk_9E - 1;
-
-        action->unk_9E = next_frame;
-        action->height_offset.value = height;
-        if ((next_frame << 0x10) < 0) {
-            action->height_offset.value = 0;
-            action->action_state_flags = (u16) (action->action_state_flags & 0xFFF7);
-            entity->flags1C = (entity->flags1C | ACTOR_GROUNDED);
-            action->action_phase = (u8) (action->action_phase + 1);
+        height = body->height_offset.value;
+        height += body->action_data.height;
+        next_frame = --body->action_count;
+        body->height_offset.value = height;
+        if ((s16)next_frame < 0) {
+            body->height_offset.value = 0;
+            body->action_state_flags &= 0xFFF7;
+            entity->flags1C |= ACTOR_GROUNDED;
+            body->action_phase++;
         }
                         /* fall through */
-    case 2:
+    case ACTOR_HOP_LAND:
         if (entity->flags1C & ACTOR_GROUNDED) {
-            action->action_state_flags = (u16) (action->action_state_flags & 0xFFF7);
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            set_record_integer_tile_center(motion, tile->tile_x, tile->tile_y);
-            action->action_phase = action->action_phase + 1;
+            body->action_state_flags &= 0xFFF7;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+            body->action_phase++;
         }
         break;
-    case 3:
-        if (tile->frameTable != ghosh_direction_frames) {
-            tile->frameTable = ghosh_direction_frames;
-            select_sprite_entry(tile, ghosh_direction_frames[VIEW_DIRECTION(entity->facing)], 0);
+    case ACTOR_HOP_RECOVER:
+        if (sprite->frameTable != ghosh_direction_frames) {
+            sprite->frameTable = ghosh_direction_frames;
+            select_sprite_entry(sprite, ghosh_direction_frames[VIEW_DIRECTION(entity->facing)], 0);
         }
         break;
     }
-    action_timer = action->action_timer - 1;
-    action->action_timer = action_timer;
-    if ((action_timer << 0x10) <= 0) {
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        set_record_integer_tile_center(motion, tile->tile_x, tile->tile_y);
+    body->action_timer--;
+    if ((s16)body->action_timer <= 0) {
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         advance_status_timers(entity);
         if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
-            g_dungeon_status.activity_counts.parts.pending_movement_count = (u16) g_dungeon_status.activity_counts.parts.pending_movement_count - 1;
+            g_dungeon_status.activity_counts.parts.pending_movement_count--;
         }
         entity_flags = entity->flags1C;
         if (entity_flags & ACTOR_PLAYER_SIDE) {
@@ -109,13 +103,13 @@ void move_boss_actor_to_tile(ActorRecord *action, ObjectPosition *motion, Sprite
         } else {
             if (!(entity_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
                 if (entity_flags & ACTOR_PLAYER_AWARE) {
-                    entity->facing = get_rounded_facing_and_rounding_flag(tile->tile_x, tile->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y,
+                    entity->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &facing_aux);
                 }
             }
         }
-        if (check_actor_floor_trap(tile, entity) > 0) {
-            action->unk_8C.handler = update_boss_actor_action;
+        if (check_actor_floor_trap(sprite, entity) > 0) {
+            body->action_callback.handler = update_boss_actor_action;
             on_actor_status_updated(entity);
         }
     }

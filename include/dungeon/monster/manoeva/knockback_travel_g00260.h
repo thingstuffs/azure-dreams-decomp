@@ -48,6 +48,6 @@ extern s8 manoeva_knockback_spawn_xy_offsets[];
 
 /* Functions defined in this file. */
 s32 check_adjacent_tile_height(s16 tile_x, s16 tile_y, s32 height, s16 direction, s16 *sample_out);
-void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPosition *position, SpriteFrameState *record);
+void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 
 #endif

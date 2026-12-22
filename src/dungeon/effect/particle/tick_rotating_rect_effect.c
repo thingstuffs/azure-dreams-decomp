@@ -8,21 +8,19 @@
 #include "dungeon/effect/particle/display_copy_records.h"
 
 /* Updates a timed effect around the rectangle's center and flags its expiration. */
-void tick_rotating_rect_effect(RotatingClippedSpriteBody *effect, ObjectPosition *unused, SpriteFrameState *phase_state)
+void tick_rotating_rect_effect(RotatingClippedSpriteBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     Rect rect;
     SignedPair16 center;
-    u16 timer;
 
     rect = rotating_rect_effect_clip_rect;
     center.x = rect.x + ((s16)rect.w >> 1);
     center.y = rect.y + ((s16)rect.h >> 1);
-    phase_state->angle_z += 0x28;
+    sprite->angle_z += 0x28;
     draw_transformed_sprite_with_clip_rect(effect, &rect, &center, 1, 1);
 
-    timer = effect->ticks_remaining - 1;
-    effect->ticks_remaining = timer;
-    if ((s16)timer <= 0) {
+    effect->ticks_remaining--;
+    if ((s16)effect->ticks_remaining <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

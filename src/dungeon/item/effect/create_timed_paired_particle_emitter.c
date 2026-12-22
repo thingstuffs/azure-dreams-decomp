@@ -19,13 +19,11 @@
  * Draws the effect initialization ellipse and starts a 64-tick particle emitter at the source
  * position.
  */
-void create_timed_paired_particle_emitter(ObjectPosition *source, s32 effect_param, ActorRecord *state_param)
+void create_timed_paired_particle_emitter(ObjectPosition *origin, s32 effect_param, ActorRecord *actor)
 {
     GpuRectBuffer effect_init;
     ObjectNodeHeader *object;
-    s32 init_value;
     ObjectPosition *components;
-    DungeonGlobalStatus *status;
     PairedParticleEmitterState *state;
     s32 *color;
     u16 component_x;
@@ -40,26 +38,24 @@ void create_timed_paired_particle_emitter(ObjectPosition *source, s32 effect_par
     color = &dungeon_ellipse_parameters.center_color.word;
     *color = effect_param;
     effect_init.words[0] = 0x01000340;
-    init_value = 0x00200020;
-    effect_init.words[1] = init_value;
+    effect_init.words[1] = 0x00200020;
     draw_textured_ellipse(&dungeon_ellipse_parameters, &effect_init.rect, 1, 0);
 
     state = NODE_BODY(object);
     state->count = 0x40;
     object->update_callback = tick_paired_particle_emitter;
     components = object->position;
-    component_x = (u16)source->x.w.i;
+    component_x = (u16)origin->x.w.i;
     components->x.w.i = component_x;
     state->source_x = component_x;
-    component_y = (u16)source->y.w.i;
+    component_y = (u16)origin->y.w.i;
     components->y.w.i = component_y;
     state->source_y = component_y;
-    component_z = (u16)source->z.w.i;
+    component_z = (u16)origin->z.w.i;
     components->z.w.i = component_z;
     state->source_z = component_z;
-    state->data = source;
-    state->meta = state_param;
+    state->data = origin;
+    state->meta = actor;
     play_sound_if_enabled(0x702);
-    status = &g_dungeon_status;
-    status->activity_counts.parts.pending_action_count++;
+    (&g_dungeon_status)->activity_counts.parts.pending_action_count++;
 }

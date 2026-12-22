@@ -12,14 +12,13 @@
 
 
 /* Builds and positions saved-slot text, play time and eight icons from the selected card record. */
-void card_boot_format_saved_slot_details(CardFileListPanel *record) {
+void card_boot_format_saved_slot_details(CardFileListPanel *panel) {
     char textBuffer[256];
     char numberBuffer[16];
     s32 coordinate;
     s32 *tableCursor;
     s32 totalMinutes;
     s32 hours;
-    s32 elapsedSeconds;
     s32 value;
     u32 displayValue;
     u32 boundedValue;
@@ -38,88 +37,85 @@ void card_boot_format_saved_slot_details(CardFileListPanel *record) {
     SpritePartTexture *asset6;
     CardSlotNumberText *number_text;
     CardFileListEntry *assetSlot;
-    CardSaveSlot *recordData;
     s32 *global_table;
 
-    assetSlot = record->pointers[4];
-    format_fullwidth_decimal(record->selected_slot + 1, textBuffer);
+    assetSlot = panel->pointers[4];
+    format_fullwidth_decimal(panel->selected_slot + 1, textBuffer);
     strcat(textBuffer, card_slot_name_label_message);
     slot_titles = card_slot_payload;
-    strcat(textBuffer, (char *)slot_titles[record->selected_slot]);
-    asset0 = record->text_buffers[0];
+    strcat(textBuffer, (char *)slot_titles[panel->selected_slot]);
+    asset0 = panel->text_buffers[0];
     decode_fullwidth_text(asset0, textBuffer, 1);
     assetSlot->display.payload.data = asset0;
     assetSlot->display.block->fields.x = 0xA8;
     assetSlot->display.block->fields.y = 0x110;
-    assetSlot = record->pointers[5];
+    assetSlot = panel->pointers[5];
     strcpy(textBuffer, card_boot_saved_slot_detail_blank_text);
-    asset1 = record->text_buffers[1];
+    asset1 = panel->text_buffers[1];
     decode_fullwidth_text(asset1, textBuffer, 1);
     assetSlot->display.payload.data = asset1;
     assetSlot->display.block->fields.x = 0xA0;
     assetSlot->display.block->fields.y = 0x110;
     recordBase = (CardSaveSlot *)(slot_titles[0] - 0xC);
-    if (recordBase[record->selected_slot].load_marker != 0) {
+    if (recordBase[panel->selected_slot].load_marker != 0) {
         number_text = &card_slot_detail_number_affixes;
-        assetSlot = record->pointers[6];
+        assetSlot = panel->pointers[6];
         strcpy(textBuffer, number_text->prefix);
-        format_fullwidth_decimal(recordBase[record->selected_slot].unk_34, numberBuffer);
+        format_fullwidth_decimal(recordBase[panel->selected_slot].unk_34, numberBuffer);
         strcat(textBuffer, numberBuffer);
         strcat(textBuffer, number_text->suffix);
-        asset2 = record->text_buffers[2];
+        asset2 = panel->text_buffers[2];
         decode_fullwidth_text(asset2, textBuffer, 1);
         assetSlot->display.payload.data = asset2;
         assetSlot->display.block->fields.x = 0xB8;
         assetSlot->display.block->fields.y = 0x140;
     }
-    assetSlot = record->pointers[7];
-    format_int_space_padded(recordBase[record->selected_slot].unk_24, 0xA, textBuffer);
+    assetSlot = panel->pointers[7];
+    format_int_space_padded(recordBase[panel->selected_slot].unk_24, 0xA, textBuffer);
     remap_flagged_string_bytes(textBuffer);
-    asset3 = record->text_buffers[3];
+    asset3 = panel->text_buffers[3];
     build_positioned_text_glyphs(asset3, textBuffer, 1);
     assetSlot->display.payload.data = asset3;
     assetSlot->display.block->fields.x = 0x148;
     assetSlot->display.block->fields.y = 0x110;
-    recordData = recordBase + record->selected_slot;
-    scaledTime = recordData->play_frames / 60;
-    elapsedSeconds = scaledTime;
-    assetSlot = record->pointers[8];
-    hours = elapsedSeconds / 3600;
+    scaledTime = (recordBase + panel->selected_slot)->play_frames / 60;
+    assetSlot = panel->pointers[8];
+    hours = scaledTime / 3600;
     value = 0x3E7;
     if (hours < 0x3E8) {
         value = hours;
     }
     format_int_space_padded(value, 3, textBuffer);
     strcat(textBuffer, card_play_time_separator_text);
-    totalMinutes = elapsedSeconds / 60;
+    totalMinutes = scaledTime / 60;
     format_int_zero_padded(totalMinutes - (hours * 0x3C), 2, numberBuffer);
     strcat(textBuffer, numberBuffer);
     strcat(textBuffer, card_play_time_separator_text);
-    format_int_zero_padded(elapsedSeconds - (totalMinutes * 0x3C), 2, numberBuffer);
+    format_int_zero_padded(scaledTime - (totalMinutes * 0x3C), 2, numberBuffer);
     strcat(textBuffer, numberBuffer);
     remap_flagged_string_bytes(textBuffer);
-    asset4 = record->text_buffers[4];
+    asset4 = panel->text_buffers[4];
     build_positioned_text_glyphs(asset4, textBuffer, 1);
     assetSlot->display.payload.data = asset4;
     assetSlot->display.block->fields.x = 0x150;
     assetSlot->display.block->fields.y = 0x120;
-    displayValue = (u32)recordBase[record->selected_slot].unk_2C;
-    assetSlot = record->pointers[9];
+    displayValue = (u32)recordBase[panel->selected_slot].unk_2C;
+    assetSlot = panel->pointers[9];
     boundedValue = 0x3E7;
     if (displayValue < 0x3E8U) {
         boundedValue = displayValue;
     }
     format_int_space_padded((s32) boundedValue, 3, textBuffer);
     remap_flagged_string_bytes(textBuffer);
-    asset5 = record->text_buffers[5];
+    asset5 = panel->text_buffers[5];
     build_positioned_text_glyphs(asset5, textBuffer, 1);
     assetSlot->display.payload.data = asset5;
     assetSlot->display.block->fields.x = 0x100;
     assetSlot->display.block->fields.y = 0x120;
-    assetSlot = record->pointers[10];
-    format_int_space_padded(recordBase[record->selected_slot].unk_28, 2, textBuffer);
+    assetSlot = panel->pointers[10];
+    format_int_space_padded(recordBase[panel->selected_slot].unk_28, 2, textBuffer);
     remap_flagged_string_bytes(textBuffer);
-    asset6 = record->text_buffers[6];
+    asset6 = panel->text_buffers[6];
     build_positioned_text_glyphs(asset6, textBuffer, 1);
     value = 0;
     loop_base = recordBase;
@@ -132,8 +128,8 @@ void card_boot_format_saved_slot_details(CardFileListPanel *record) {
     assetSlot->display.block->fields.x = 0x188;
     assetSlot->display.block->fields.y = 0x130;
     do {
-        assetSlot = record->pointers[11 + value];
-        if (loop_base[record->selected_slot].icon_flags & (one << value)) {
+        assetSlot = panel->pointers[11 + value];
+        if (loop_base[panel->selected_slot].icon_flags & (one << value)) {
             displayValue = *tableCursor;
         } else {
             displayValue = global_table[8];

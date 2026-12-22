@@ -13,7 +13,7 @@ s16 update_sequence_slot_state(s16 entry_index)
     if (entry->state == 1) {
         s32 next_state = get_sequence_play_state();
         if (next_state == 3) {
-            entry->state = (s16)next_state;
+            entry->state = next_state;
         }
     }
     return audio_sequence_slots[entry_index].state;

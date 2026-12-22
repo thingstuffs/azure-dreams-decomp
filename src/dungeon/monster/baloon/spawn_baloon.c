@@ -15,6 +15,7 @@
 #include "engine/node/allocation.h"
 #include "dungeon/actor/status.h"
 #include "engine/node.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
@@ -38,12 +39,10 @@ void *spawn_baloon(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
     s32 left;
     s32 right;
     s8 saved_kind_id;
-    s16 saved_spawn;
     s8 saved_variant;
 
     work = 0;
     saved_kind_id = kind_id;
-    saved_spawn = spawn_value;
     saved_variant = variant;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
@@ -53,14 +52,14 @@ void *spawn_baloon(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
-        part_a->z.w.i = saved_spawn;
+        part_a->z.w.i = spawn_value;
         part_b = obj->sprite;
         kind = flags & 3;
         part_b->tile_y = saved_variant;
         actor = work;
         part_b->frameTable = baloon_default_frames;
         part_b->tile_x = saved_kind_id;
-        work->unk_9E = 0;
+        work->action_count = 0;
 
         if (kind == 1) {
             left = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -73,7 +72,7 @@ void *spawn_baloon(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
             work->flags14 = left;
             work->flags1C = right;
         } else {
-            if (((flags & ~3) << 16) == 0) {
+            if ((s16)(flags & ~3) == 0) {
                 if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                     left = generate_random_value();
                     if (left & 1) {
@@ -86,10 +85,10 @@ void *spawn_baloon(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
         }
 
         initialize_actor_sprite_and_animation(obj, part_a, part_b, flags);
-        actor->action_id = 0xFF;
+        actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->unk_8C.handler = update_baloon_turn_action;
-        work->flags1C |= 0x40000;
+        actor->action_callback.handler = update_baloon_turn_action;
+        work->flags1C |= ACTOR_HOVERING;
         actor->height_offset.parts.high = -0x20;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }

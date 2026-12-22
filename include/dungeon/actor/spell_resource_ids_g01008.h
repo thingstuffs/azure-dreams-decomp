@@ -1,3 +1,4 @@
+#include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/item/message.h"
 #include "shared/sound_state.h"
 #ifndef DUNGEON_ACTOR_SPELL_RESOURCE_IDS_G01008_H
@@ -25,23 +26,16 @@ struct ObjectPosition;
 #include "sdk/rand.h"
 struct S_800AD594_0;
 
-typedef struct SpellResourceWeaponView {
-    u8 pad[1];
-    u8 flag;
-} SpellResourceWeaponView;
-
 
 
 #include "dungeon/actor/spell_resource_ids_data.h"
 extern u8 active_spell_parameters[];
 s16 get_tile_chebyshev_distance();
-void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 extern u8 spell_period[];
 extern u8 spell_mp_costs[];
 extern u8 alternate_spell_mp_costs[];
 extern u8 spell_cast_verb_text[12];
 #include "modules/control_cd.h"
-extern void sound_set_cd_cue_parameters(s32, s32, s32, s32);
 extern void pack_tagged_resource_descriptor(s32, void *, void *, s32);
 extern u8 spell_resource_load_state;
 extern s32 spell_audio_cues[];

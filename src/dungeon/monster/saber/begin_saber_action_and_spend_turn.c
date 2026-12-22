@@ -14,20 +14,20 @@
 #include "shared/gpu_packets.h"
 
 /* Clear the actor flag and apply an effect and animation change when allowed. */
-void begin_saber_action_and_spend_turn(ActorRecord *action_state, ObjectPosition *effect_arg, SpriteFrameState *anim_state, ActorRecord *actor) {
-    actor->movement_queue_state = actor->movement_queue_state & 0x7F;
-    if (!(g_dungeon_status.flags & 0x2000) && ((try_claim_dungeon_action_slot(actor) << 0x10) == 0)) {
-        apply_camera_offset_and_select_target(NODE_HEADER(actor), effect_arg, 8, 0x300);
-        if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
-            action_state->action_id = 0x17;
-            action_state->unk_8C.handler = 0;
-            action_state->action_phase = 0;
-            (anim_state->frameTable) = saber_frame_set_1;
+void begin_saber_action_and_spend_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *anim_state, ActorRecord *actor) {
+    actor->movement_queue_state &= 0x7F;
+    if (!(g_dungeon_status.flags & 0x2000) && (try_claim_dungeon_action_slot(actor) == 0)) {
+        apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+        if (try_claim_dungeon_action_slot(actor) == 0) {
+            body->action_id = SABER_STATE_DIRECTIONAL_ATTACK;
+            body->action_callback.handler = 0;
+            body->action_phase = 0;
+            anim_state->frameTable = saber_frame_set_1;
             select_sprite_entry(anim_state,
                           saber_frame_set_1[VIEW_DIRECTION(actor->facing)],
                           0);
             advance_status_timers(actor);
-            actor->pending_turn_updates = actor->pending_turn_updates - 1;
+            actor->pending_turn_updates--;
         }
     }
 }

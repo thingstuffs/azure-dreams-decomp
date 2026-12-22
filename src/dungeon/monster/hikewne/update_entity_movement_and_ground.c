@@ -31,21 +31,20 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
     ActorRecord *entity_state = entity;
     s16 previous_state;
     s16 sprite_direction;
-    s16 anim_direction;
     s32 height_offset;
     s32 signed_tick;
     u32 bob_angle;
     s16 ground_height;
     s16 ground_delta;
     u16 sprite_flags;
-    register s32 bob_tick;
+    s32 bob_tick;
     u32 entity_flags;
     s32 bob_offset;
     ActorActionHandler pause_callback;
     ActorActionHandler update_callback;
 
     if (g_dungeon_status.flags & 0x2000) {
-        pause_callback = entity->unk_8C.handler;
+        pause_callback = entity->action_callback.handler;
         if (pause_callback == hikewne_action_resume_address) {
             pause_callback(entity, motion, sprite, entity);
             return;
@@ -59,7 +58,7 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
         return;
     }
 
-    update_callback = entity->unk_8C.handler;
+    update_callback = entity->action_callback.handler;
     if (update_callback != 0) {
         update_callback(entity, motion, sprite, entity);
     }
@@ -71,7 +70,7 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
 
-    if (!(entity->flags1C & 0x40000) &&
+    if (!(entity->flags1C & ACTOR_HOVERING) &&
         !(entity->action_state_flags & 8)) {
         motion->velocity_z.v += entity->fall_ticks * 0x14000;
         entity->fall_ticks++;
@@ -86,15 +85,14 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
         u32 airborne_flags;
 
         sprite_direction = VIEW_DIRECTION(entity_state->facing);
-        anim_direction = sprite_direction;
-        if (entity->sprite_direction != anim_direction) {
+        if (entity->sprite_direction != sprite_direction) {
             u8 *facing_frames = sprite->frameTable;
             select_indirect_table_entry(sprite,
-                facing_frames[anim_direction],
+                facing_frames[sprite_direction],
                 sprite->frame_index);
             entity->sprite_direction = sprite_direction;
         }
-        if (dir_sprite_flag[anim_direction] != 0) {
+        if (dir_sprite_flag[sprite_direction] != 0) {
             flip_flags = sprite->flags | SPRITE_FLIP_X;
         } else {
             flip_flags = sprite->flags & ~SPRITE_FLIP_X;
@@ -102,25 +100,24 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
         sprite->flags = flip_flags;
         apply_monster_koyaw_data(entity_state->flags1C, &sprite->color.c.r);
         if (!(entity_state->flags1C & ACTOR_PARALYZED)) {
-            if (!(sprite->flags & 0x40)) {
+            if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
                 advance_sprite_animation_and_textures(sprite);
             }
         } else {
             sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
-            entity_state->flags1C &= 0xFFFBFFFF;
+            entity_state->flags1C &= ~ACTOR_HOVERING;
         }
 
         airborne_flags = entity_state->flags1C & ACTOR_GROUNDED_CLEAR_MASK;
         entity_state->flags1C = airborne_flags;
-        airborne_flags &= 0x40000;
+        airborne_flags &= ACTOR_HOVERING;
         if (!airborne_flags) {
-            s32 offset = entity->unk_A0.value;
-            entity->unk_9E = 0;
-            entity->unk_A0.value = 0;
+            s32 offset = entity->action_work.height;
+            entity->action_count = 0;
+            entity->action_work.height = 0;
             entity->height_offset.value -= offset;
             if (!(entity->action_state_flags & 8)) {
-                ground_height = sample_terrain_surface_height(((u16) motion->x.w.i),
-                    ((u16) motion->y.w.i),
+                ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                     entity_state->ground_height - 0x20);
                 ground_delta = ground_height - entity_state->ground_height;
                 if (ground_delta < entity->height_offset.parts.high) {
@@ -131,26 +128,26 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
                 }
             }
         } else {
-            if (!(sprite->flags & 0x40)) {
+            if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
                 if (sprite->frameTable == hikewne_direction_frames) {
                     if (SPRITE_FRAME_PAIR(sprite) == 0x100) {
-                        entity->unk_9E = 0;
+                        entity->action_count = 0;
                     }
-                    bob_tick = entity->unk_9E++;
-                    signed_tick = (s32)((u32)bob_tick << 16) >> 16;
+                    bob_tick = entity->action_count++;
+                    signed_tick = (s16)bob_tick;
                     bob_angle = signed_tick * 0xE3;
-                    entity->unk_A0.value = rsin(bob_angle) << 7;
+                    entity->action_work.height = rsin(bob_angle) << 7;
                     if (SPRITE_FRAME_PAIR(sprite) == 0x103) {
-                        (sprite->frameTable) = hikewne_alt_direction_frames;
+                        sprite->frameTable = hikewne_alt_direction_frames;
                         select_sprite_entry(sprite, hikewne_alt_direction_frames[VIEW_DIRECTION(entity_state->facing)], 0);
                     }
                 } else if (sprite->frameTable == hikewne_alt_direction_frames) {
-                    bob_tick = entity->unk_9E++;
-                    signed_tick = (s32)((u32)bob_tick << 16) >> 16;
+                    bob_tick = entity->action_count++;
+                    signed_tick = (s16)bob_tick;
                     bob_angle = signed_tick * 0xE3;
-                    entity->unk_A0.value = rsin(bob_angle) << 7;
+                    entity->action_work.height = rsin(bob_angle) << 7;
                     if (SPRITE_FRAME_PAIR(sprite) == 0x103) {
-                        (sprite->frameTable) = hikewne_direction_frames;
+                        sprite->frameTable = hikewne_direction_frames;
                         select_sprite_entry(sprite, hikewne_direction_frames[VIEW_DIRECTION(entity_state->facing)], 0);
                     }
                 }
@@ -177,14 +174,13 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
             ? (sprite_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED)))
         : (sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
         entity_state->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        if (!(entity_state->flags1C & 0x40000)) {
-            bob_offset = entity->unk_A0.value;
-            entity->unk_9E = 0;
-            entity->unk_A0.value = 0;
+        if (!(entity_state->flags1C & ACTOR_HOVERING)) {
+            bob_offset = entity->action_work.height;
+            entity->action_count = 0;
+            entity->action_work.height = 0;
             entity->height_offset.value -= bob_offset;
             if (!(entity->action_state_flags & 8)) {
-                ground_height = sample_terrain_surface_height(((u16) motion->x.w.i),
-                    ((u16) motion->y.w.i),
+                ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                     entity_state->ground_height - 0x20);
                 ground_delta = ground_height - entity_state->ground_height;
                 if (ground_delta < entity->height_offset.parts.high) {
@@ -195,26 +191,26 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
                 }
             }
         } else {
-            if (!(sprite->flags & 0x40)) {
+            if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
                 if (sprite->frameTable == hikewne_direction_frames) {
                     if (SPRITE_FRAME_PAIR(sprite) == 0x100) {
-                        entity->unk_9E = 0;
+                        entity->action_count = 0;
                     }
-                    bob_tick = entity->unk_9E++;
-                    signed_tick = (s32)((u32)bob_tick << 16) >> 16;
+                    bob_tick = entity->action_count++;
+                    signed_tick = (s16)bob_tick;
                     bob_angle = signed_tick * 0xE3;
-                    entity->unk_A0.value = rsin(bob_angle) << 7;
+                    entity->action_work.height = rsin(bob_angle) << 7;
                     if (SPRITE_FRAME_PAIR(sprite) == 0x103) {
-                        (sprite->frameTable) = hikewne_alt_direction_frames;
+                        sprite->frameTable = hikewne_alt_direction_frames;
                         select_sprite_entry(sprite, hikewne_alt_direction_frames[VIEW_DIRECTION(entity_state->facing)], 0);
                     }
                 } else if (sprite->frameTable == hikewne_alt_direction_frames) {
-                    bob_tick = entity->unk_9E++;
-                    signed_tick = (s32)((u32)bob_tick << 16) >> 16;
+                    bob_tick = entity->action_count++;
+                    signed_tick = (s16)bob_tick;
                     bob_angle = signed_tick * 0xE3;
-                    entity->unk_A0.value = rsin(bob_angle) << 7;
+                    entity->action_work.height = rsin(bob_angle) << 7;
                     if (SPRITE_FRAME_PAIR(sprite) == 0x103) {
-                        (sprite->frameTable) = hikewne_direction_frames;
+                        sprite->frameTable = hikewne_direction_frames;
                         select_sprite_entry(sprite, hikewne_direction_frames[VIEW_DIRECTION(entity_state->facing)], 0);
                     }
                 }
@@ -241,9 +237,7 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
     entity_flags = entity_state->flags1C;
     if (entity_flags & 0x40000000) {
         entity_state->flags1C = entity_flags & 0xBFFFFFFF;
-        ground_height = sample_terrain_surface_height(
-            (sprite->tile_x << 6) | 0x20,
-            (sprite->tile_y << 6) | 0x20,
+        ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
             entity_state->ground_height - 0x20);
         if (ground_height < 0x200) {
             entity->height_offset.parts.high =
@@ -254,6 +248,6 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
     }
 
     motion->z.w.i = entity_state->ground_height +
-        entity->height_offset.parts.high - entity->unk_A0.parts.high;
-    sprite->flags |= 0x40;
+        entity->height_offset.parts.high - entity->action_work.parts.high;
+    sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

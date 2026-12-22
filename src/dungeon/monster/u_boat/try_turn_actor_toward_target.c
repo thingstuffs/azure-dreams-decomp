@@ -10,15 +10,15 @@
 #include "records/Rec_func_800A9E70_arg0.h"
 #include "dungeon/monster/u_boat.h"
 #include "dungeon/effect.h"
-
-ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
+#include "dungeon/effect/screen.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /*
  * Checks a compatible neighbor within 64 height units, then starts U-Boat's normal attack or
  * exclusive action mode.
  */
-s32 try_turn_actor_toward_target(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *target, ActorRecord *actor) {
+s32 try_turn_actor_toward_target(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     ActorRecord *nearby_actor;
     u16 relative_height;
     u16 result;
@@ -32,8 +32,8 @@ s32 try_turn_actor_toward_target(ActorRecord *action_state, ObjectPosition *acti
         return -1;
     }
 
-    nearby_actor = probe_directional_neighbor(actor, target->tile_x,
-        target->tile_y, actor->facing);
+    nearby_actor = probe_directional_neighbor(actor, sprite->tile_x,
+        sprite->tile_y, actor->facing);
     if (check_entity_interaction_compatibility(actor, nearby_actor) == 0) {
         return result;
     }
@@ -47,26 +47,25 @@ s32 try_turn_actor_toward_target(ActorRecord *action_state, ObjectPosition *acti
     relative_height = -get_actor_height_difference(nearby_actor, actor);
     if ((u16)(relative_height + 0x40) < 0x81U) {
         result = 1;
-        if ((try_claim_dungeon_action_slot(actor) << 0x10) != 0) {
+        if (try_claim_dungeon_action_slot(actor) != 0) {
             return -1;
         }
-        apply_camera_offset_and_select_target(NODE_HEADER(actor), action_context, 8, 0x300);
-        if ((try_claim_dungeon_action_slot(actor) << 0x10) != 0) {
+        apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+        if (try_claim_dungeon_action_slot(actor) != 0) {
             return -1;
         }
 
-        action_state->action_phase = 0;
-        if (action_state->tail.scratch.u_boat.aura_active == 0) {
-            action_state->action_id = 0x11;
-            action_state->unk_8C.handler = 0;
+        body->action_phase = 0;
+        if (body->tail.scratch.u_boat.aura_active == 0) {
+            body->action_id = ACTOR_STATE_ATTACK;
+            body->action_callback.handler = 0;
             actor->accuracy = 0x7C;
             actor->attack_bonus = 0;
-            action_state->action_state_flags =
-                (u16)(action_state->action_state_flags | 8);
-            prepare_directional_attack(actor, target, actor->facing, 1, 0);
+            body->action_state_flags |= 8;
+            prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
             actor->pending_turn_updates--;
         } else {
-            begin_actor_exclusive_action(action_state, action_context, target, 1, 1);
+            begin_actor_exclusive_action(body, position, sprite, 1, 1);
         }
     }
     return result;

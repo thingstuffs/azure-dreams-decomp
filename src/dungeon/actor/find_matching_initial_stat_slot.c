@@ -4,7 +4,7 @@
 #include "dungeon/actor.h"
 
 /* Finds a record slot matching an initial-stat value group, or returns -1. */
-s32 find_matching_initial_stat_slot(u8 *record) {
+s16 find_matching_initial_stat_slot(u8 *record) {
     s32 initial_index;
     s32 initial_value;
     s32 entry_index;
@@ -25,7 +25,7 @@ s32 find_matching_initial_stat_slot(u8 *record) {
                 entry_value = entry[8];
                 if ((entry_value != 0) &&
                     (value_group == ((entry_value - 1) / 3))) {
-                    return (s16)entry_index;
+                    return entry_index;
                 }
                 entry_index += 1;
                 /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */

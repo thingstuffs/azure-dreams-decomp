@@ -14,7 +14,7 @@ void shuffle_category_item_data(s32 category) {
 
     ptr_count = 0;
     record_count = itemCategoryTable[category].count;
-    records = itemCategoryTable[category].records;
+    records = itemCategoryTable[category].records.full;
     index = 0;
     if (record_count != 0) {
         record = records;
@@ -32,7 +32,7 @@ void shuffle_category_item_data(s32 category) {
     index = 0;
     if (ptr_count > 0) {
         do {
-            shuffle.indices[index] = (u8)index;
+            shuffle.indices[index] = index;
             index += 1;
         } while (index < ptr_count);
     }

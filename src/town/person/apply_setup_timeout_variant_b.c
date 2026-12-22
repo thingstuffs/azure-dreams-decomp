@@ -8,11 +8,8 @@
 #include "town/person/object.h"
 /* Decrement the countdown and call apply_object_setup_and_update when it reaches zero or becomes negative. */
 void apply_setup_on_timeout_variant_2(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    u16 countdown;
-
-    countdown = object->timer - 1;
-    object->timer = countdown;
-    if ((countdown << 0x10) <= 0) {
+    object->timer--;
+    if ((s16)object->timer <= 0) {
         apply_object_setup_and_update(object, position, sprite);
     }
 }

@@ -13,9 +13,9 @@
  * Initializes offset_town_position_heading_entries, clears the indexed object slot and installs
  * move_toward_offset_town_position with count 300.
  */
-void initialize_offset_town_position_entry_group(TownObjectRecord *object, struct ObjectPosition *unused_position, SpriteFrameState *output)
+void initialize_offset_town_position_entry_group(TownObjectRecord *object, struct ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
-    initialize_object_entries(object, output, offset_town_position_heading_entries);
+    initialize_object_entries(object, sprite, offset_town_position_heading_entries);
     object_index_slots[object->slot].motion_id = 0;
     object->handler = move_toward_offset_town_position;
     object->timer = 300;

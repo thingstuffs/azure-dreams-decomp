@@ -27,6 +27,6 @@ extern D_800DF2A8_fn floor_trap_effect_handlers[];
 
 /* Functions defined in this file. */
 s32 apply_speed_status_to_target(ActorRecord *target);
-s32 clear_confusion_status(ActorRecord *object);
+s32 clear_confusion_status(ActorRecord *actor);
 
 #endif

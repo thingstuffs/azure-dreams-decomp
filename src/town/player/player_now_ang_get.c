@@ -11,14 +11,12 @@ void player_now_ang_get(void)
     ScriptController *controller = &runtime_script_state;
     int player_slot = 1; /* BYTES: the slot index keeps the separate table-base addition. */
     ObjectNodeHeader *node;
-    s32 player_angle;
 
     if (object_index_slots[player_slot].active == 0) {
         node = object_index_slots[player_slot].object;
         if (node != 0) {
             TownPlayerRecord *player = NODE_BODY(node);
-            player_angle = map_angle_to_cardinal_direction(player->facing);
-            controller->variables[0] = player_angle;
+            controller->variables[0] = map_angle_to_cardinal_direction(player->facing);
         }
     }
 }

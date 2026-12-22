@@ -6,29 +6,14 @@
 extern int D_800814A0;
 
 struct Controller;
-typedef struct EffectState800517CC {
+typedef struct SineMotionBody {
     struct Controller *parent;
     s16 state;
     u16 timer;
     s16 wait;
     s16 unkA;
     s16 trigger;
-} EffectState800517CC;
-
-typedef struct VecState800517CC {
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 vx;
-    s32 vy;
-} VecState800517CC;
-
-typedef struct ColorState800517CC {
-    u8 pad[0xC];
-    u8 r;
-    u8 g;
-    u8 b;
-} ColorState800517CC;
+} SineMotionBody;
 
 /* Update the effect motion state and detach it from its parent when finished. */
 

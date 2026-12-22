@@ -3,6 +3,7 @@
 #include "town/devkit/scene_selection.h"
 #include "common.h"
 #include "town/scene.h"
+#include "town/data.h"
 #include "town/devkit/flag_test_imports.h"
 
 
@@ -14,7 +15,7 @@ s32 read_selected_devkit_entry_value(void) {
 
     func_80700894(1);
     entry_index = devkit_scene_list_length;
-    entry_value = D_80700734[entry_index].steps[0].value;
+    entry_value = devkit_group_slot_ready_table[entry_index][0].unk_04;
     post_slot_ready_code(entry_index, 1);
     dev_report_kind_mode_sno_alt(1);
     return entry_value;

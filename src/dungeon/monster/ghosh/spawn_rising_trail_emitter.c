@@ -55,12 +55,9 @@ void spawn_rising_trail_emitter(void)
         coord += random_offset;
         effect_pos->y.w.i = coord;
         sprite = effect->sprite;
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
-        sprite->flags |= 0x80;
+        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->flags |= SPRITE_HIDDEN;
         select_record_entry_and_value(sprite, effect_sprite_sources, 0);
     }
 }

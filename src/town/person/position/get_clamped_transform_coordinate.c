@@ -3,10 +3,10 @@
 #include "town/person/position.h"
 
 /* Return the queried height, clamped to at most zero. */
-s32 get_clamped_transform_coordinate(ObjectPosition *object) {
+s32 get_clamped_transform_coordinate(ObjectPosition *position) {
     s16 result;
 
-    result = query_lowered_transform_position(object);
+    result = query_lowered_transform_position(position);
     if (result > 0) {
         result = 0;
     }

@@ -5,47 +5,43 @@
 
 
 /* Animate primitive colors and mark the effect finished when its timer expires. */
-void animate_effect_colors(RandomlyRotatedOffsetEffectBody *effect_state, ObjectPosition *unused, SpriteFrameState *primitive_arg)
+void animate_effect_colors(RandomlyRotatedOffsetEffectBody *effect_state, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
-    RandomlyRotatedOffsetEffectBody *state = effect_state;
-    s16 frames_left;
     s32 scaled_color;
     s32 color_step;
     u8 color;
-    SpriteFrameState *primitive = primitive_arg;
 
-    primitive->angle_z += 0x320;
+    sprite->angle_z += 0x320;
 
-    if (state->lifetime >= 0x33) {
-        primitive->color.c.r = (state->red * (0x41 - state->lifetime)) / 14;
-        primitive->color.c.g = (state->green * (0x41 - state->lifetime)) / 14;
-        primitive->color.c.b = (state->blue * (0x41 - state->lifetime)) / 14;
-    } else if (state->lifetime < 0x1A) {
-        if (state->lifetime >= 0x10) {
-            color_step = (state->red - state->green) / (state->lifetime - 0xF);
-            color = state->green + color_step;
-            state->green = color;
-            primitive->color.c.g = color;
+    if (effect_state->lifetime >= 0x33) {
+        sprite->color.c.r = (effect_state->red * (0x41 - effect_state->lifetime)) / 14;
+        sprite->color.c.g = (effect_state->green * (0x41 - effect_state->lifetime)) / 14;
+        sprite->color.c.b = (effect_state->blue * (0x41 - effect_state->lifetime)) / 14;
+    } else if (effect_state->lifetime < 0x1A) {
+        if (effect_state->lifetime >= 0x10) {
+            color_step = (effect_state->red - effect_state->green) / (effect_state->lifetime - 0xF);
+            color = effect_state->green + color_step;
+            effect_state->green = color;
+            sprite->color.c.g = color;
 
-            color_step = (state->red - state->blue) / (state->lifetime - 0xF);
-            color = state->blue + color_step;
-            state->blue = color;
-            primitive->color.c.b = color;
-        } else if (state->lifetime >= 8) {
-            primitive->color.c.r = (state->red * (state->lifetime - 8)) / 8;
+            color_step = (effect_state->red - effect_state->blue) / (effect_state->lifetime - 0xF);
+            color = effect_state->blue + color_step;
+            effect_state->blue = color;
+            sprite->color.c.b = color;
+        } else if (effect_state->lifetime >= 8) {
+            sprite->color.c.r = (effect_state->red * (effect_state->lifetime - 8)) / 8;
 
-            primitive->color.c.g = (state->green * (state->lifetime - 8)) / 8;
+            sprite->color.c.g = (effect_state->green * (effect_state->lifetime - 8)) / 8;
 
-            scaled_color = state->blue * (state->lifetime - 8);
-            primitive->color.c.b = scaled_color / 8;
+            scaled_color = effect_state->blue * (effect_state->lifetime - 8);
+            sprite->color.c.b = scaled_color / 8;
         } else {
-            state->lifetime = 0;
+            effect_state->lifetime = 0;
         }
     }
 
-    frames_left = state->lifetime - 1;
-    state->lifetime = frames_left;
-    if ((frames_left << 16) <= 0) {
-        NODE_MARK_REMOVE(state);
+    effect_state->lifetime--;
+    if ((s16)effect_state->lifetime <= 0) {
+        NODE_MARK_REMOVE(effect_state);
     }
 }

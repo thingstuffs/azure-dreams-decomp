@@ -27,7 +27,7 @@ void update_person_object(TownObjectRecord *object, ObjectPosition *position, Sp
         }
         unlink_node_if_registered(object);
         NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }
     update_state_when_active(position);
@@ -47,7 +47,7 @@ void update_person_object(TownObjectRecord *object, ObjectPosition *position, Sp
         } else {
             display_flags = display->flags & ~SPRITE_FLIP_X;
         }
-        display->flags = (u16) display_flags;
+        display->flags = display_flags;
         advance_sprite_animation_and_textures(display);
     }
 }

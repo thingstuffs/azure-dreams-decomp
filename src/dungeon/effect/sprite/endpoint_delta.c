@@ -33,243 +33,119 @@ typedef struct AnimatedLineScratch {
 } AnimatedLineScratch;
 
 /* Returns the end-minus-start difference shifted into the high halfword. */
-static __inline__ s32 endpoint_delta(u16 end, u16 start)
-{
-    return (end - start) << 16;
-}
 
 /* Draw eight shaded lines with animated endpoints and insert them into the ordering table. */
-s32 draw_animated_shaded_lines(SpiralEffectController *effect, SpriteFrameState *unused_render_data)
+s32 draw_animated_shaded_lines(SpiralEffectController *effect, SpriteFrameState *unused_sprite)
 {
-    GpuContext *initial_render_ctx = g_game_work.draw_buffer;
-    GpuContext *render_ctx;
-    GameWork *ctx_ref = &g_game_work;
-    s32 red_scale = 15;
-    s32 blue_scale = 23;
-    s32 red_cap = 0x7F;
-    s32 color_base;
-    s32 delta_mask;
-    s32 radial_step;
-    AnimatedLineScratch *scratch;
-    s32 lines_left;
+    GameWork *work = &g_game_work;
+    AnimatedLineScratch *scratch = (AnimatedLineScratch *)0x1F800000;
     LINE_G2 *packet;
-    void *project_work_a = 0;
-    void *project_work_b = 0;
-    s32 fixed_delta;
+    void *depth_cue = NULL;
+    void *gte_flag = NULL;
+    Fixed1616 delta;
+    s32 red_step = 15;
+    s32 blue_step = 23;
+    s32 full_red = 0x7F;
     s32 angle;
-    s32 stage_index;
-    s32 end_or_blue;
-    s32 offset_or_depth;
-    s32 y_or_blue;
-    s32 start_depth;
-    s32 end_depth;
-    s32 mean_depth;
-    u32 address_mask = 0;
-    u32 tag_mask = 0;
+    s32 timer;
+    s32 step;
+    s32 color;
+    s32 i;
+    u32 link;
 
-    lines_left = 7;
-    delta_mask = 0xFFFF0000;
-    color_base = 0x40;
-    radial_step = 0x15;
-    scratch = (AnimatedLineScratch *)0x1F800000;
-    scratch->ordering_table = &initial_render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
-
-    do {
-        u16 *start_pos;
-        s32 *start_screen;
-        u16 *end_pos;
-        s32 *end_screen;
-        s32 depth_sum;
-        s32 depth_or_sign;
-        s32 red;
-        render_ctx = ctx_ref->draw_buffer;
-        packet = render_ctx->packetCursor;
-        render_ctx->packetCursor = packet + 1;
-
+    scratch->ordering_table = &g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
+    for (i = 7; i >= 0; i--) {
+        packet = work->draw_buffer->packetCursor;
+        work->draw_buffer->packetCursor = packet + 1;
         setlen(packet, 4);
         packet->code = 0x50;
 
         scratch->start_x = effect->saved.x.w.i;
         scratch->start_y = effect->saved.y.w.i;
         scratch->start_z = effect->saved.z.w.i;
-
-        angle = (radial_step % 8) << 9;
-        scratch->end_x =
-            effect->target[0].w.i + ((rsin(angle) * 2) >> 8);
-        scratch->end_y =
-            effect->target[1].w.i + ((rcos(angle) * 2) >> 8);
+        angle = (i * 3 % 8) << 9;
+        scratch->end_x = effect->target[0].w.i + ((rsin(angle) * 2) >> 8);
+        scratch->end_y = effect->target[1].w.i + ((rcos(angle) * 2) >> 8);
         scratch->end_z = effect->target[2].w.i;
 
-        stage_index = effect->timer - 1;
-        switch (stage_index) {
+        switch (effect->timer - 1) {
         case 0: case 1: case 2: case 3: case 4: case 5: case 6:
-        {
-            s32 red_offset;
-            s32 start_or_fade;
-
-            end_or_blue = scratch->end_x;
-            start_or_fade = scratch->start_x;
-            fixed_delta &= 0xFFFF;
-            fixed_delta |= endpoint_delta(end_or_blue, start_or_fade);
-            fixed_delta &= delta_mask;
-            fixed_delta >>= 3;
-            fixed_delta *= effect->timer + 1;
-
-            offset_or_depth = fixed_delta >> 16;
-            end_or_blue = scratch->end_y;
-            y_or_blue = scratch->start_y;
-            fixed_delta &= 0xFFFF;
-            fixed_delta |= (end_or_blue - y_or_blue) << 16;
-            fixed_delta &= delta_mask;
-            start_or_fade += offset_or_depth;
-            scratch->end_x = start_or_fade;
-            fixed_delta >>= 3;
-            fixed_delta *= effect->timer + 1;
-
-            offset_or_depth = fixed_delta >> 16;
-            end_or_blue = scratch->end_z;
-            start_or_fade = scratch->start_z;
-            fixed_delta &= 0xFFFF;
-            fixed_delta |= (end_or_blue - start_or_fade) << 16;
-            fixed_delta &= delta_mask;
-            y_or_blue += offset_or_depth;
-            scratch->end_y = y_or_blue;
-            fixed_delta >>= 3;
-            fixed_delta *= effect->timer + 1;
-            start_or_fade += fixed_delta >> 16;
-            scratch->end_z = start_or_fade;
-
-            start_or_fade = effect->timer;
-            red_offset =
-                (start_or_fade + 1) * red_scale;
-
-            y_or_blue = (start_or_fade + 1) * blue_scale;
-            packet->r0 = color_base;
-            packet->g0 = color_base;
-            packet->b0 = color_base;
-            packet->g1 = color_base - ((7 - start_or_fade) * 8);
-            red = 0x40 + red_offset;
-
-            packet->r1 = red;
-            packet->b1 = 0x40 + y_or_blue;
-        }
+            delta.w.i = scratch->end_x - scratch->start_x;
+            delta.w.frac = 0;
+            delta.v >>= 3;
+            delta.v *= effect->timer + 1;
+            scratch->end_x = scratch->start_x + delta.w.i;
+            delta.w.i = scratch->end_y - scratch->start_y;
+            delta.w.frac = 0;
+            delta.v >>= 3;
+            delta.v *= effect->timer + 1;
+            scratch->end_y = scratch->start_y + delta.w.i;
+            delta.w.i = scratch->end_z - scratch->start_z;
+            delta.w.frac = 0;
+            delta.v >>= 3;
+            delta.v *= effect->timer + 1;
+            scratch->end_z = scratch->start_z + delta.w.i;
+            color = 0x40;
+            timer = effect->timer;
+            packet->r0 = color;
+            packet->g0 = color;
+            packet->b0 = color;
+            packet->g1 = color - (7 - timer) * 8;
+            packet->r1 = 0x40 + (timer + 1) * red_step;
+            packet->b1 = 0x40 + (timer + 1) * blue_step;
             break;
-
         case 7:
-        packet->r0 = color_base;
-        packet->g0 = color_base;
-        packet->b0 = color_base;
-        packet->r1 = (u8)red_cap;
-        packet->g1 = 0;
-        packet->b1 = 0xFF;
-            break;
-
-        case 8: case 9: case 10: case 11: case 12: case 13: case 14:
-        {
-            s32 red_offset;
-            s32 color_step;
-            s32 start_or_fade;
-
-            end_or_blue = scratch->end_x;
-            start_or_fade = scratch->start_x;
-            fixed_delta &= 0xFFFF;
-            fixed_delta |= endpoint_delta(end_or_blue, start_or_fade);
-            fixed_delta &= delta_mask;
-            fixed_delta >>= 3;
-            fixed_delta *= effect->timer - 7;
-
-            offset_or_depth = fixed_delta >> 16;
-            end_or_blue = scratch->end_y;
-            y_or_blue = scratch->start_y;
-            fixed_delta &= 0xFFFF;
-            fixed_delta |= (end_or_blue - y_or_blue) << 16;
-            fixed_delta &= delta_mask;
-            start_or_fade += offset_or_depth;
-            scratch->start_x = start_or_fade;
-            fixed_delta >>= 3;
-            fixed_delta *= effect->timer - 7;
-
-            offset_or_depth = fixed_delta >> 16;
-            end_or_blue = scratch->end_z;
-            start_or_fade = scratch->start_z;
-            fixed_delta &= 0xFFFF;
-            fixed_delta |= (end_or_blue - start_or_fade) << 16;
-            fixed_delta &= delta_mask;
-            y_or_blue += offset_or_depth;
-            scratch->start_y = y_or_blue;
-            fixed_delta >>= 3;
-            fixed_delta *= effect->timer - 7;
-            start_or_fade += fixed_delta >> 16;
-            scratch->start_z = start_or_fade;
-
-            start_or_fade = effect->timer;
-            color_step = start_or_fade - 7;
-            red_offset =
-                color_step * red_scale;
-
-            y_or_blue = color_step * blue_scale;
+            packet->r0 = 0x40;
+            packet->g0 = 0x40;
+            packet->b0 = 0x40;
+            packet->r1 = full_red;
             packet->g1 = 0;
-            color_step = 0xFF;
-            packet->r1 = (u8)red_cap;
-            start_or_fade = red_scale - start_or_fade;
-            start_or_fade <<= 3;
-            packet->b1 = (u8)color_step;
-            red = 0x40 + red_offset;
-
-            packet->r0 = red;
-            packet->g0 = (u8)start_or_fade;
-            packet->b0 = 0x40 + y_or_blue;
+            packet->b1 = 0xFF;
+            break;
+        case 8: case 9: case 10: case 11: case 12: case 13: case 14:
+            delta.w.i = scratch->end_x - scratch->start_x;
+            delta.w.frac = 0;
+            delta.v >>= 3;
+            delta.v *= effect->timer - 7;
+            scratch->start_x += delta.w.i;
+            delta.w.i = scratch->end_y - scratch->start_y;
+            delta.w.frac = 0;
+            delta.v >>= 3;
+            delta.v *= effect->timer - 7;
+            scratch->start_y += delta.w.i;
+            delta.w.i = scratch->end_z - scratch->start_z;
+            delta.w.frac = 0;
+            delta.v >>= 3;
+            delta.v *= effect->timer - 7;
+            scratch->start_z += delta.w.i;
+            timer = effect->timer;
+            step = timer - 7;
+            packet->r1 = full_red;
+            packet->g1 = 0;
+            timer = red_step - timer;
+            timer *= 8;
+            packet->b1 = 0xFF;
+            packet->r0 = 0x40 + step * red_step;
+            packet->g0 = timer;
+            packet->b0 = 0x40 + step * blue_step;
+            break;
         }
-        }
 
-        project_work_a = &scratch->depth_cue;
-        project_work_b = &scratch->gte_flag;
-        start_pos = &scratch->start_x;
-        start_screen = &scratch->screen[0].word;
-        start_depth = RotTransPers(start_pos, start_screen, project_work_a, project_work_b);
-        scratch->start_depth = start_depth;
-        end_pos = &scratch->end_x;
-        end_screen = &scratch->screen[1].word;
-        end_depth = RotTransPers(end_pos, end_screen, project_work_a, project_work_b);
-        scratch->end_depth = end_depth;
-
+        depth_cue = &scratch->depth_cue;
+        gte_flag = &scratch->gte_flag;
+        scratch->start_depth = RotTransPers(&scratch->start_x, &scratch->screen[0].word, depth_cue, gte_flag);
+        scratch->end_depth = RotTransPers(&scratch->end_x, &scratch->screen[1].word, depth_cue, gte_flag);
         packet->x0 = scratch->screen[0].parts.x;
         packet->y0 = scratch->screen[0].parts.y;
         packet->x1 = scratch->screen[1].parts.x;
         packet->y1 = scratch->screen[1].parts.y;
 
-        depth_sum = scratch->start_depth;
-        depth_or_sign = scratch->end_depth;
-
-        depth_sum += depth_or_sign;
-        depth_or_sign = (u32)depth_sum >> 31;
-        depth_sum += depth_or_sign;
-        offset_or_depth = depth_sum >> 1;
-        scratch->mean_depth = offset_or_depth;
-        if ((u32)offset_or_depth < 0x1E0U) {
-            u32 bucket_addr;
-            u32 *ordering_table;
-
-            address_mask = 0x00FFFFFF;
-
-            bucket_addr =
-                (u32)offset_or_depth << 2;
-
-            tag_mask = 0xFF000000;
-
-            bucket_addr += (u32)scratch->ordering_table;
-            packet->tag =
-                (packet->tag & tag_mask) |
-                (*(u32 *)bucket_addr & address_mask);
-            ordering_table = scratch->ordering_table;
-            ordering_table[scratch->mean_depth] =
-                (ordering_table[scratch->mean_depth] & tag_mask) |
-                ((u32)packet & address_mask);
+        scratch->mean_depth = (scratch->start_depth + scratch->end_depth) / 2;
+        if ((u32)scratch->mean_depth < 0x1E0) {
+            link = scratch->ordering_table[scratch->mean_depth];
+            packet->tag = (packet->tag & 0xFF000000) | (link & 0x00FFFFFF);
+            scratch->ordering_table[scratch->mean_depth] = (scratch->ordering_table[scratch->mean_depth] & 0xFF000000) | ((u32)packet & 0x00FFFFFF);
         }
-
-        radial_step -= 3;
-        lines_left -= 1;
-    } while (lines_left >= 0);
-
+    }
     return 0;
 }

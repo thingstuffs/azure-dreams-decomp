@@ -43,7 +43,7 @@ void advance_normal_tile_center_motion(PlayerRecord *entity, ObjectPosition *mot
             move_frames;
     }
 
-    if (entity->actor.unk_A0.parts.high & 0x100) {
+    if (entity->actor.action_work.player.input_flags & 0x100) {
         frames_left = g_dungeon_status.movement_frames_left;
         if (((GAME_STATE->log.head.flags & 8) && frames_left == 3) ||
             (!(GAME_STATE->log.head.flags & 8) && frames_left == 6)) {
@@ -53,10 +53,10 @@ void advance_normal_tile_center_motion(PlayerRecord *entity, ObjectPosition *mot
     }
 
 continue_update:
-    flags = entity->actor.unk_A0.parts.high;
+    flags = entity->actor.action_work.player.input_flags;
     if (!(flags & 0x10)) {
         if (sprite->frameTable != player_tile_motion_frames) {
-            entity->actor.unk_A0.parts.high = flags | 1;
+            entity->actor.action_work.player.input_flags = flags | 1;
             sprite->frameTable = player_tile_motion_frames;
             set_sprite_animation_frame(
                 sprite,
@@ -67,9 +67,8 @@ continue_update:
     }
 
     late_status = &g_dungeon_status;
-    timer = late_status->movement_frames_left - 1;
-    late_status->movement_frames_left = timer;
-    if (timer > 0) {
+    late_status->movement_frames_left--;
+    if ((s16)late_status->movement_frames_left > 0) {
         return;
     }
 
@@ -81,6 +80,6 @@ continue_update:
 
     sprite->flags |= SPRITE_ANIM_ENDED;
     if ((s16)collect_ground_item(entity, motion, sprite, stats_actor) > 0) {
-        entity->actor.unk_8C.handler = handle_player_input;
+        entity->actor.action_callback.player_handler = handle_player_input;
     }
 }

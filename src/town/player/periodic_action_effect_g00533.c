@@ -28,19 +28,18 @@ void update_actor_with_periodic_effect(TownPlayerRecord *actor, ObjectPosition *
     }
     effect_timer = ((u16)actor->timer) - 1;
     actor->timer = effect_timer;
-    if ((effect_timer << 0x10) <= 0) {
-        actor->timer = (u16)(scale_random_by_limit(4) + 3);
+    if ((s16)effect_timer <= 0) {
+        actor->timer = scale_random_by_limit(4) + 3;
         periodic_effect_position.x.v = position->x.v;
         effect_pos = &periodic_effect_position;
         effect_pos->y.v = position->y.v;
-        effect_pos->z.v = position->z.v + 0xFFB00000;
+        effect_pos->z.v = position->z.v + (-0x500000);
         spawn_radial_effect_objects(effect_pos, &periodic_radial_effect_spread,
                       (scale_random_by_limit(2) & 0xFFFF) + 2);
     }
     state_flags = state->buttons;
     if ((state_flags & PAD_DIRECTIONS) && (state_flags & PAD_CIRCLE)) {
-        action_timer = actor->step_sound_timer - 1;
-        actor->step_sound_timer = (u16)action_timer;
+        action_timer = --actor->step_sound_timer;
         play_periodic_sound(action_timer, 8);
         store_input_angle(actor);
         accelerate_toward_input_angle(position);
@@ -50,10 +49,10 @@ void update_actor_with_periodic_effect(TownPlayerRecord *actor, ObjectPosition *
 }
 
 /* Resets the handler when state flags are set, then invokes the base handler. */
-void reset_action_handler_on_flag(TownPlayerRecord *handler_slot, ObjectPosition *context, struct SpriteFrameState *state) {
-    if (state->flags & SPRITE_ANIM_DONE) {
-        dispatch_selected_entry_if_nonzero(periodic_action_direction_frames, handler_slot, state);
+void reset_action_handler_on_flag(TownPlayerRecord *handler_slot, ObjectPosition *position, struct SpriteFrameState *sprite) {
+    if (sprite->flags & SPRITE_ANIM_DONE) {
+        dispatch_selected_entry_if_nonzero(periodic_action_direction_frames, handler_slot, sprite);
         handler_slot->action_callback = &update_actor_with_periodic_effect;
     }
-    update_actor_with_periodic_effect(handler_slot, context, state);
+    update_actor_with_periodic_effect(handler_slot, position, sprite);
 }

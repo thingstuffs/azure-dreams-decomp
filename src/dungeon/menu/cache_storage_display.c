@@ -29,7 +29,7 @@ ItemMenuPart *link_storage_display_entries(ItemMenuPart **entries)
 }
 
 /* Copy the display defaults and set the storage panel position. */
-void configure_storage_display_blocks(ItemMenuDisplayLinks *state, StorageDisplayBlock *primary,
+void configure_storage_display_blocks(ItemMenuDisplayLinks *links, StorageDisplayBlock *primary,
                                              ItemMenuDisplayPosition *secondary)
 {
     s32 *defaults = display_block_defaults.words;
@@ -45,14 +45,14 @@ void configure_storage_display_blocks(ItemMenuDisplayLinks *state, StorageDispla
     secondary->words.unk0 = head;
     secondary->words.unk4 = vector->unk4;
     secondary->words.unk8 = vector->unk8;
-    state->display = &primary->display;
-    state->position = secondary;
-    state->unk_00 = 0;
-    state->display->x = offset;
-    state->display->y = offset;
-    state->display->depth = 0x200;
-    state->position->position.offset_y = 0x30;
-    state->display->mode = 4;
+    links->display = &primary->display;
+    links->position = secondary;
+    links->unk_00 = 0;
+    links->display->x = offset;
+    links->display->y = offset;
+    links->display->depth = 0x200;
+    links->position->position.offset_y = 0x30;
+    links->display->mode = 4;
 }
 
 /* Collect the extra items and select the active storage row. */
@@ -238,11 +238,8 @@ void cancel_storage_selection(CachedStoragePanel *panel)
     if (list->script_pending == 0) {
         schedule_menu_pair_close(panel->owner);
     } else {
-        DungeonItemEntry *selected;
-
         list->script_pending = 0;
-        selected = selected_item_record_alias.item;
-        selected->flags &= ~0x40;
+        selected_item_record_alias.item->flags &= ~0x40;
         selected_item_record_alias.item = 0;
         selected_item_record_alias.request = 0;
         refresh_storage_panel(panel);
@@ -273,7 +270,7 @@ void populate_storage_panel_rows(CachedStoragePanel *panel)
             s32 mode;
             const char *text = select_item_data(panel->extra_entries[index], &mode);
             DungeonItemEntry *item = panel->extra_entries[index];
-            const ItemRecord *records = categories[item->kind].records;
+            const ItemRecord *records = categories[item->kind].records.full;
 
             if ((records[item->subtype].flags & 0x800) && (item->flags & 0x40)) {
                 mode = 6;

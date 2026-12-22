@@ -43,22 +43,20 @@ void create_expand_fade_sprite_effect(void)
         angle_random = rand();
         angle_quotient = angle_random;
         angle_quotient = angle_random / 4096;
-        motion->angle = (s16) (angle_random % 4096);
+        motion->angle = angle_random % 4096;
         height_random = rand();
         height_quotient = height_random;
         height_quotient /= 32;
         height_or_shade = (height_quotient << 5) - height_random;
         render_config = expand_fade_sprite_source;
-        motion->height_offset = (u16) height_or_shade;
+        motion->height_offset = height_or_shade;
         render_data = obj->sprite;
         render_data->color.c.b = (height_or_shade = 0x80);
-        render_data->color.c.g = height_or_shade;
-        render_data->color.c.r = height_or_shade;
+        render_data->color.c.r = render_data->color.c.g = height_or_shade;
         select_record_entry_and_value(render_data, render_config, 0);
-        render_data->scale_y = 0x200;
-        render_data->scale_x = 0x200;
-        render_data->flags = (u16) (render_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-        render_data->tpage_abr = (u16) (render_data->tpage_abr | 0x20);
+        render_data->scale_x = render_data->scale_y = 0x200;
+        render_data->flags = render_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        render_data->tpage_abr |= 0x20;
         position = obj->position;
         axis_offset = (rsin(motion->angle) >> 4) * motion->radius;
         position->x.v = effect_position_source->x.v + (axis_offset << 8);
@@ -66,7 +64,7 @@ void create_expand_fade_sprite_effect(void)
         axis_offset = (axis_factor >> 4) * motion->radius;
         origin = effect_position_source;
         position->y.v = origin->y.v + (axis_offset << 8);
-        position->z.w.i = (s16) (origin->z.w.i + motion->height_offset);
+        position->z.w.i = origin->z.w.i + motion->height_offset;
         register_node(obj, project_sprite_chain);
     }
 }

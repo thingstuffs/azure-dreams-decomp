@@ -1,9 +1,8 @@
 #include "common.h"
-#include "m2c_compat.h"
+#include "town/scene/paired_scene_data.h"
 
-extern M2C_UNK D_80016400;
 
-/* Returns the address of D_80016400. */
-s32 *get_data_pointer_16400(void) {
-    return &D_80016400;
+/* Returns the address of sbs03_second_object_sets. */
+TownObjectSet *get_data_pointer_16400(void) {
+    return sbs03_second_object_sets;
 }

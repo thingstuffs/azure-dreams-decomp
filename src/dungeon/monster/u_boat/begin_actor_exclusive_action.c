@@ -4,16 +4,17 @@
 #include "dungeon/actor/status.h"
 #include "dungeon/monster/u_boat.h"
 #include "dungeon/actor.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
 
 
 /*
- * Claims an exclusive U-Boat action when dungeon activity allows it; otherwise selects idle state
- * 14.
+ * Claims an exclusive U-Boat action when dungeon activity allows it; otherwise selects
+ * ACTOR_STATE_NO_OP.
  */
-void begin_actor_exclusive_action(ActorRecord *entity, ObjectPosition *unused_1, SpriteFrameState *unused_sprite, s32 unused_3, s32 requested_mode)
+void begin_actor_exclusive_action(ActorRecord *entity, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, s32 unused_3, s32 requested_mode)
 {
     s32 mode;
     s32 state_or_flags;
@@ -31,12 +32,12 @@ void begin_actor_exclusive_action(ActorRecord *entity, ObjectPosition *unused_1,
 
         state_or_flags = state->flags;
         if (state_or_flags & 0x2000) {
-            saved_entity->action_id = 14;
+            saved_entity->action_id = ACTOR_STATE_NO_OP;
             return;
         }
         if (state->active_actor != entity) {
             if (state->active_actor != 0 || state->pending_display_owner != 0 || (state_or_flags & 8)) {
-                entity->action_id = 14;
+                entity->action_id = ACTOR_STATE_NO_OP;
                 return;
             }
         }
@@ -45,11 +46,10 @@ void begin_actor_exclusive_action(ActorRecord *entity, ObjectPosition *unused_1,
 
         if ((state->flags & 0x2000) ||
             (s16)state->activity_counts.parts.pending_action_count != 0) {
-            saved_entity->action_id = 14;
+            saved_entity->action_id = ACTOR_STATE_NO_OP;
             return;
         }
-        state->activity_counts.parts.pending_action_count =
-            state->activity_counts.parts.pending_action_count + 1;
+        state->activity_counts.parts.pending_action_count++;
     }
 
     mode = (s16)raw_mode;
@@ -58,8 +58,8 @@ void begin_actor_exclusive_action(ActorRecord *entity, ObjectPosition *unused_1,
         DungeonGlobalStatus *state = &g_dungeon_status;
         state->activity_counts.parts.pending_action_count++;
     }
-    entity->unk_8C.handler = 0;
-    entity->action_id = 0x19;
+    entity->action_callback.handler = 0;
+    entity->action_id = U_BOAT_STATE_LEAVE_AURA;
     entity->action_phase = 0;
     entity->action_timer = 0;
     entity->tail.scratch.u_boat.phase = 0;
@@ -71,6 +71,5 @@ void begin_actor_exclusive_action(ActorRecord *entity, ObjectPosition *unused_1,
         saved_entity->pending_turn_updates = saved_entity->pending_turn_updates - 1;
     }
 
-    return;
 }
 

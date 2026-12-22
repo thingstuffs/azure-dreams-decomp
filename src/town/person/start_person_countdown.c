@@ -9,8 +9,8 @@
 
 
 
-void start_person_countdown(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *output) {
-    initialize_object_entries(actor, output, person_countdown_action_entries);
+void start_person_countdown(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+    initialize_object_entries(actor, sprite, person_countdown_action_entries);
     object_index_slots[actor->slot].motion_id = 0;
     actor->handler = person_countdown_update_address;
     actor->timer = 28;

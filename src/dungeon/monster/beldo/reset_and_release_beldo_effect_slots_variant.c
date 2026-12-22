@@ -18,7 +18,7 @@ void reset_and_release_beldo_effect_slots_variant(void) {
     s16 next_slot;
     s32 object_addr;
     s32 slot_offset;
-    u8 *saved_state;
+    ActionLogEntry *saved_state;
     s32 saved_value;
     ActiveState *active_state;
     void *object_header;

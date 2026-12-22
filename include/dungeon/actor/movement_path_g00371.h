@@ -2,6 +2,7 @@
 #define DUNGEON_ACTOR_MOVEMENT_PATH_G00371_H
 /* Movement path shared declarations. */
 
+#include "dungeon/level/terrain_surface_height_api.h"
 #include "common.h"
 #include "dungeon/player/actor_sprite_sources.h"
 #include "dungeon/actor.h"
@@ -40,18 +41,17 @@ extern ActorActionHandler actor_contact_callbacks[];
 /* A second name for D_80082E80 on purpose: with one name, the register that holds its address is reused,
  * while the original forms the address again after the calls. */
 extern SpriteFrameState reference_tile_object_initial __asm__("D_80082E80");
-s32 update_actor_proximity_flag(struct SpriteFrameState *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
+s32 update_actor_proximity_flag(struct SpriteFrameState *sprite, ActorRecord *actor, s32 lower_limit, s32 upper_limit, s8 *result);
 s32 generate_random_value(void);
 
 struct Dst; struct Elem;
-extern s16 sample_terrain_surface_height(s32, s32, s16);
 extern void cycle_map_cell_flags(s16, s16, u16);
 extern void update_map_cell_flags_with_item_limit(s32, s32, u16);
 extern s32 check_movement_clearance_and_height(u32, SpriteFrameState *, ActorRecord *, s16);
 
 /* Functions defined in this file. */
-void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *monster);
+void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
 void advance_actor_queued_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void advance_actor_traversable_heading(ActorRecord *body, ObjectPosition *context, SpriteFrameState *position, ActorRecord *actor);
+void advance_actor_traversable_heading(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
 #endif

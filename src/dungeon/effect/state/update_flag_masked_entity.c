@@ -12,22 +12,22 @@
 
 /* actor_render_callbacks[5] receives the same actor in both body slots. */
 /* Update an entity using source bytes and a flag-dependent mask, then set completion flags. */
-void update_flag_masked_entity(ActorRecord *unused_0, ObjectPosition *unused_1, SpriteFrameState *source, ActorRecord *entity) {
+void update_flag_masked_entity(ActorRecord *unused_body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity) {
     s32 update_mask;
-    u8 source_24;
-    u8 source_25;
+    u8 tile_x;
+    u8 tile_y;
 
-    if ((g_dungeon_status.pending_display_owner) == NODE_HEADER(entity)) {
+    if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {
         *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7FFFFFFF;
     }
     detach_record_and_update_slot_state(entity);
-    source_24 = source->tile_x;
-    source_25 = source->tile_y;
+    tile_x = sprite->tile_x;
+    tile_y = sprite->tile_y;
     update_mask = 0x3000;
     if (entity->flags1C & ACTOR_PLAYER_SIDE) {
         update_mask = 0x300;
     }
-    update_map_cell_flags_with_item_limit(source_24, source_25, update_mask);
+    update_map_cell_flags_with_item_limit(tile_x, tile_y, update_mask);
     unlink_entity_node(entity);
     NODE_MARK_REMOVE(entity);
 }

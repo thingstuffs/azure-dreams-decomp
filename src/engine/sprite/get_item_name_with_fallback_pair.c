@@ -7,7 +7,7 @@
 
 
 /* Choose the fallback pair and submit the item name. */
-void get_item_name_with_fallback_pair(struct DungeonItemEntry *object)
+void get_item_name_with_fallback_pair(struct DungeonItemEntry *item)
 {
     int check_result = check_required_building_slots();
     char **selected_array;
@@ -18,5 +18,5 @@ void get_item_name_with_fallback_pair(struct DungeonItemEntry *object)
         selected_array = item_text_default_fallback_pair;
     }
 
-    get_item_name_text(object, selected_array);
+    get_item_name_text(item, selected_array);
 }

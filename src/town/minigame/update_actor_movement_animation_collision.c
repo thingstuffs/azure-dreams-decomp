@@ -115,8 +115,7 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
 
     case 3:
         if (actor->ticks <= 0) {
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            motion->velocity_x.v = motion->velocity_y.v = 0;
             motion->y.v += -0x40000;
             anim->frame_entry = minigame_sprite_entries;
             anim->source = minigame_sprite_entries[0].source;
@@ -235,9 +234,7 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
     }
     advance_sprite_animation_and_textures(anim);
     if ((actor->flags & 2) && test_three_axis_box_overlap(minigame_actor_bounds, motion)) {
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         actor->controller->score++;
         actor->flags &= ~2;
         anim->frame_entry = minigame_sprite_entries;

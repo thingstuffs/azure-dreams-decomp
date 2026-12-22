@@ -17,7 +17,7 @@
 
 
 /* Updates the target and dispatches actions based on its value, a countdown, and state flags. */
-void update_actor_interaction_actions(TownPlayerRecord *self_arg, ObjectPosition *target_arg, SpriteFrameState *sprite) {
+void update_actor_interaction_actions(TownPlayerRecord *self_arg, ObjectPosition *position, SpriteFrameState *sprite) {
     TownPlayerRecord *self;
     SpriteFrameState *context;
     s16 target_value;
@@ -28,29 +28,29 @@ void update_actor_interaction_actions(TownPlayerRecord *self_arg, ObjectPosition
     context = sprite;
     state = &g_game_work;
 
-    resolve_collision_axis_order(target_arg);
+    resolve_collision_axis_order(position);
     self = self_arg;
 
-    apply_velocity_friction(target_arg);
+    apply_velocity_friction(position);
     if (is_map_state_in_special_range() == 0) {
-        target_value = query_capped_surface_height(target_arg, &position_query_scratch);
-        if ((target_value - target_arg->z.w.i) >= 4) {
+        target_value = query_capped_surface_height(position, &position_query_scratch);
+        if ((target_value - position->z.w.i) >= 4) {
             if (town_actor_control.collider.pending_flags[1] == 0) {
-                initialize_action_object(self, target_arg, context);
+                initialize_action_object(self, position, context);
                 return;
             }
         } else if (town_actor_control.collider.pending_flags[1] == 0) {
-            set_height_and_slope_velocity(target_arg, target_value, &position_query_scratch);
+            set_height_and_slope_velocity(position, target_value, &position_query_scratch);
         }
         countdown = self->timer - 1;
         self->timer = countdown;
         if ((s16) countdown >= 0) {
             if (state->buttons & PAD_DIRECTIONS) {
-                initialize_motion_action(self, target_arg, context);
+                initialize_motion_action(self, position, context);
                 return;
             }
-            if ((state->pressed_buttons) & PAD_TRIANGLE) {
-                initialize_actor_action_state(self, target_arg, context);
+            if (state->pressed_buttons & PAD_TRIANGLE) {
+                initialize_actor_action_state(self, position, context);
                 return;
             }
             return;
@@ -62,5 +62,5 @@ void update_actor_interaction_actions(TownPlayerRecord *self_arg, ObjectPosition
             return;
         }
     }
-    initialize_scene_action_record(self, target_arg, context);
+    initialize_scene_action_record(self, position, context);
 }

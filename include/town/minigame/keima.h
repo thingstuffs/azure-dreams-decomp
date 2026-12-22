@@ -164,11 +164,7 @@ extern RaceTrackTimeText race_track_time_text_buffers[];
 extern RaceTrackTimeText race_track_decimal_text_template[];
 
 /* Copied to characters 1 through 7 of an eight-byte time readout. */
-typedef struct RaceTrackOverflowText {
-    u8 bytes[7];
-} RaceTrackOverflowText;
-
-extern RaceTrackOverflowText race_track_time_overflow_text;
+extern char race_track_time_overflow_text[7];
 
 typedef struct Palette {
     void *source[5];

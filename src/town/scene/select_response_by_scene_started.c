@@ -7,7 +7,7 @@
 
 
 /* Dispatch a code using the active table, with special handling for code 0x3E. */
-void *select_response_by_scene_started(struct TownObjectSet *entry, s32 entry_index, s32 code) {
+void *select_response_by_scene_started(struct TownObjectSet *set, s32 entry_index, s32 code) {
     s32 *active_table;
     void *response;
 
@@ -20,9 +20,9 @@ void *select_response_by_scene_started(struct TownObjectSet *entry, s32 entry_in
         scene_dispatch_started = 1;
     }
     if (code != 0x3E) {
-        response = apply_entry_position(active_table, active_scene_dispatch_context, entry, code);
+        response = apply_entry_position(active_table, active_scene_dispatch_context, set, code);
     } else {
-        response = select_data_for_pad82_flag(entry, entry_index, 0x3E);
+        response = select_data_for_pad82_flag(set, entry_index, 0x3E);
     }
     return response;
 }

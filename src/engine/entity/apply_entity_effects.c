@@ -13,13 +13,11 @@ void apply_entity_effects(void *entity)
     s32 boosted_stat;
 
     {
-        s32 scale;
         s32 scale_flags;
 
         actor->turn_speed = 0x100;
         scale_flags = actor->status_flags;
-        scale = 0x10;
-        actor->unk_87 = scale;
+        actor->unk_87 = 0x10;
         if (scale_flags & 1) {
             s32 base_scale;
             u8 read_scale;
@@ -41,7 +39,7 @@ void apply_entity_effects(void *entity)
             actor->turn_speed = (u16)actor->turn_speed * 2;
             actor->unk_87 = actor->unk_87 * 2;
         } else if (boosted_stat < 0) {
-            actor->turn_speed = (s32)((u16)actor->turn_speed << 16) >> 17;
+            actor->turn_speed = (s16)((u16)actor->turn_speed) >> 1;
             actor->unk_87 = actor->unk_87 >> 1;
         }
     }
@@ -87,9 +85,9 @@ void apply_entity_effects(void *entity)
     }
 
     {
-        s32 slot_index = 2;
+        s32 slot_index;
 
-        do {
+        for (slot_index = 2; slot_index >= 0; slot_index--) {
             if (actor->abilities[slot_index].id != 0) {
                 if (actor->status_flags & 0x80) {
                     boosted_stat = actor->abilities[slot_index].stored_level * 2;
@@ -101,8 +99,7 @@ void apply_entity_effects(void *entity)
                     actor->abilities[slot_index].effective_level = actor->abilities[slot_index].stored_level;
                 }
             }
-            slot_index--;
-        } while (slot_index >= 0);
+        }
     }
 
     if (actor->status_flags & 0x04000000) {

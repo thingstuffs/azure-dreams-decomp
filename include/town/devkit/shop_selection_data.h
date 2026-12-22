@@ -4,7 +4,7 @@
 #include "common.h"
 
 /* Each of the four entries in a row has a value followed by the step
- * flags checked by set_entry_bit_flag. Rows start at page offset 0x1E28. */
+ * flags checked by set_entry_bit_flag. */
 typedef struct DevkitShopEntry {
     s32 value;
     s32 step_flags;
@@ -14,23 +14,16 @@ typedef struct DevkitShopRow {
     DevkitShopEntry entries[4];
 } DevkitShopRow;
 
-/* Three consecutive lookup tables at page offset 0x1F88. */
-typedef struct DevkitShopChoices {
-    s32 values[3];
-    s8 indices[4];
-} DevkitShopChoices;
-
-/* A scene list row has two steps; the flag word of a step comes before its value. */
-typedef struct DevkitSceneStep {
-    s32 flags;
-    s32 value;
-} DevkitSceneStep;
-
-typedef struct DevkitSceneRow {
-    DevkitSceneStep steps[2];
-} DevkitSceneRow;
-
-extern u8 devkit_globals_page[];
+extern DevkitShopRow devkit_shop_rows[];
+/* Shop lists: the selection picks an index byte, the index picks a value. */
+extern s32 devkit_shop_current_values[];
+extern s8 devkit_shop_current_indices[];
+extern s32 devkit_shop_second_values[];
+extern s8 devkit_shop_second_indices[];
+extern s32 devkit_shop_third_values[];
+extern s8 devkit_shop_third_indices[];
+extern s32 devkit_shop_selected_values[];
+extern u8 devkit_shop_selected_indices[];
 
 /* Current shop selection word at 0x80701DC8. */
 extern s32 devkit_shop_selection;
@@ -44,6 +37,6 @@ extern char devkit_shop_report_value_format[];
 extern char devkit_shop_report_kind_label[];
 extern char devkit_shop_report_mode_label[];
 extern char sno_label[];
-extern DevkitSceneRow D_80700734[];
-extern u8 D_80700670[];
+extern s32 devkit_shop_row_second_values[];
+
 #endif

@@ -12,7 +12,7 @@
 #include "town/scene/object/menu_visual_data.h"
 
 /* Advances the object's motion sequence, switches animations, spawns effects, and handles its exit. */
-void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, SpriteFrameState *in2) {
+void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 *count_cursor;
     s16 next_state;
     s32 slot_count;
@@ -29,17 +29,13 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
     void *animation_descriptor;
     s32 clamped_x;
     s32 tmpx;
-    s32 state4_v0;
-    s32 state4_a1;
-    s32 high_v0;
-    register s32 abs_v1;
+    s32 abs_v1;
     s32 state6_v0;
     s32 state6_v1;
     s32 orbit_ticks;
     u16 approach_ticks;
     u16 high_phase_ticks;
     u16 return_ticks;
-    u16 phase_before_increment;
     u16 sequence_flags;
     u16 primitive_flags;
     u16 *flags;
@@ -48,7 +44,6 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
     CollectionScoreFollower *follower;
     TownCollectionSequence *sequence;
     SpriteFrameState *spawned_primitive;
-    SpriteFrameState *primitive = in2;
     s32 *input;
     s32 *animation_or_scale;
 
@@ -68,9 +63,9 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
     }
     if (motion->z.w.i >= floor_height) {
         motion->z.w.i = floor_height;
-        func_8003EA54(primitive);
+        func_8003EA54(sprite);
     } else {
-        func_8003EA54(primitive);
+        func_8003EA54(sprite);
     }
     phase = in0->state;
     switch (phase) {
@@ -78,34 +73,33 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         motion->x.v = 0x03A00000;
         motion->y.v = 0x01E00000;
         motion->z.w.i = func_8025E01C(motion);
-        in0->timer = 0x40U;
+        in0->timer = 0x40;
         in0->scene.active = 0;
         in0->state = 1;
     /* fallthrough */
     case 1:
-        if (primitive->flags & SPRITE_ANIM_DONE) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             motion->velocity_y.v = 0x80000;
             animation_descriptor = collection_actor_walk_frames;
         }
         if (in0->flags & 1) {
-            orbit_ticks = in0->timer - 1;
-            in0->timer = orbit_ticks;
+            orbit_ticks = --in0->timer;
             if ((s16) orbit_ticks >= 0) {
                 motion->x.v = (s32) ((func_8006A3A4((s16) orbit_ticks << 7) << 7) + 0x03A00000);
             }
         }
         if (motion->y.v > 0x0477FFFF) {
-            primitive->flags = (u16) (primitive->flags | SPRITE_FLIP_X);
+            sprite->flags |= SPRITE_FLIP_X;
             motion->velocity_x.v = 0x80000;
             animation_descriptor = collection_actor_turn_frames;
             in0->state = 2;
         }
         if (animation_descriptor != 0) {
-            func_80034A1C(primitive, animation_descriptor, 0);
+            func_80034A1C(sprite, animation_descriptor, 0);
         }
         return;
     case 2:
-        if (primitive->flags & SPRITE_ANIM_DONE) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             animation_descriptor = collection_actor_advance_frames;
         }
         if (motion->y.v > 0x048FFFFF) {
@@ -116,7 +110,7 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         }
         break;
     case 3:
-        if (primitive->flags & SPRITE_ANIM_DONE) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             animation_descriptor = collection_actor_advance_frames;
         }
         if (motion->x.v > 0x03DFFFFF) {
@@ -127,19 +121,16 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         break;
     case 4:
         x_before_acceleration = motion->x.v;
-        state4_a1 = 0x48000;
-        state4_v0 = motion->velocity_z.v + state4_a1;
-        motion->velocity_z.v = state4_v0;
+        motion->velocity_z.v += 0x48000;
         if (x_before_acceleration > 0x041FFFFF) {
-            motion->velocity_z.v = 0;
-            motion->velocity_x.v = 0;
+            motion->velocity_x.v = motion->velocity_z.v = 0;
             in0->scene.active = 1;
             in0->state = 5;
         }
         break;
     case 5:
         if (*animation_or_scale == (s32)D_802430A8) {
-            in0->timer = 7U;
+            in0->timer = 7;
             *animation_or_scale = (s32)D_80243200;
             in0->scene.active = 0;
             in0->state = 6;
@@ -154,13 +145,10 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         motion->velocity_z.v = state6_v0 >> 1;
         func_80245C10(motion);
         *animation_or_scale = (s32)D_80243200;
-        approach_ticks = in0->timer - 1;
-        in0->timer = approach_ticks;
+        approach_ticks = --in0->timer;
         if ((approach_ticks << 0x10) <= 0) {
             *animation_or_scale = (s32)D_80243200;
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             in0->state = 7;
         }
         break;
@@ -169,7 +157,7 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
     case 9:
         motion->x.v = (s32) town_motion_state.x.v;
         motion->y.v = (s32) town_motion_state.y.v;
-        motion->z.v = (s32) (town_motion_state.z.v + collection_actor_target_z_offset[0] + 0xFFF80000);
+        motion->z.v = (s32) (town_motion_state.z.v + collection_actor_target_z_offset[0] + (-0x80000));
         input += 4;
         if (*input & 0x20) {
             if (town_motion_state.z.w.i == 0) {
@@ -187,9 +175,8 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
             if (in0->state == 9) {
                 func_80058F88(0x700);
             }
-            sequence->flags = (u16)(sequence->flags & ~4);
-            phase_before_increment = (u16)in0->state;
-            in0->state = (s16) (phase_before_increment + 1);
+            sequence->flags &= ~4;
+            in0->state++;
         }
         break;
     case 10:
@@ -203,11 +190,11 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
             motion->velocity_y.v = -0x40000;
         }
         sequence->angle = (sequence->angle
-            - ((s32) ((u16)sequence->angle_step << 0x10) >> 0x14));
+            - ((s16)((u16)sequence->angle_step) >> 4));
         if (motion->z.v > 0) {
             sequence_flags = sequence->flags;
             if (!(sequence_flags & 4)) {
-                sequence->flags = (u16) (sequence_flags | 4);
+                sequence->flags = sequence_flags | 4;
                 func_80058F88(0x701);
             }
             x_before_clamp = motion->x.v;
@@ -234,7 +221,7 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
             if (collection_round_item_counts[sequence->round_index] == 8) {
                 loop_index = 1;
                 animation_or_scale = (s32 *)0x1000;
-                in0->flags = (s32) (in0->flags | 1);
+                in0->flags |= 1;
                 do {
                     spawned_object = func_800374FC(0x136, &scene_object_factory_data);
                     if (spawned_object != NULL) {
@@ -251,36 +238,33 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
                     }
                 } while (--loop_index >= 0);
             } else {
-                in0->flags = (s32) (in0->flags & ~1);
+                in0->flags &= ~1;
             }
             animation_descriptor = collection_actor_round_end_frames;
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            in0->timer = 0x14U;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            in0->timer = 0x14;
             in0->state = 0xB;
         }
         break;
     case 11:
-        primitive_flags = primitive->flags;
+        primitive_flags = sprite->flags;
         if ((primitive_flags & SPRITE_ANIM_DONE) && ((s16)in0->timer > 0)) {
             animation_descriptor = collection_actor_walk_frames;
-            primitive->flags = (u16) (primitive_flags | SPRITE_ANIM_PAUSED);
+            sprite->flags = primitive_flags | SPRITE_ANIM_PAUSED;
         }
         current_x = motion->x.v;
         x_limit_flags_or_phase = 0x03A00000;
         if (current_x > x_limit_flags_or_phase) {
-            x_limit_flags_or_phase = primitive->flags & ~SPRITE_FLIP_X;
+            x_limit_flags_or_phase = sprite->flags & ~SPRITE_FLIP_X;
         } else {
-            x_limit_flags_or_phase = primitive->flags | SPRITE_FLIP_X;
+            x_limit_flags_or_phase = sprite->flags | SPRITE_FLIP_X;
         }
-        primitive->flags = (u16)x_limit_flags_or_phase;
+        sprite->flags = x_limit_flags_or_phase;
         current_y = motion->y.v;
         motion->y.v = (s32) (((s32) (0x01E00000 - current_y) >> 1) + current_y);
-        return_ticks = in0->timer - 1;
-        in0->timer = return_ticks;
+        return_ticks = --in0->timer;
         if ((return_ticks << 0x10) == 0) {
-            primitive->flags = (u16) (primitive->flags & ~SPRITE_ANIM_PAUSED);
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
             current_x = motion->x.v;
             if (current_x > 0x03A80000) {
                 motion->velocity_x.v = -0x80000;
@@ -301,7 +285,7 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         delta = motion->x.v + abs_v1;
         if ((abs(delta)) <= 0x80000) {
             if (((s32) (s16)in0->timer) < 0) {
-                sequence->flags = (u16) (sequence->flags | 2);
+                sequence->flags |= 2;
                 motion->velocity_z.v = 0;
                 motion->velocity_y.v = 0;
                 motion->velocity_x.v = 0;
@@ -328,29 +312,25 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         }
         animation_descriptor = collection_actor_walk_frames;
         motion->velocity_y.v = 0x80000;
-        in0->timer = 0x1EU;
-        in0->state = (s16) ((u16) in0->state + 1);
+        in0->timer = 0x1E;
+        in0->state++;
     /* fallthrough */
     case 0x100:
     case 0x102:
-        high_phase_ticks = in0->timer - 1;
-        in0->timer = high_phase_ticks;
+        high_phase_ticks = --in0->timer;
         if ((high_phase_ticks << 0x10) <= 0) {
             motion->velocity_y.v = 0;
             motion->velocity_z.v = -0x100000;
-            phase_before_increment = (u16)in0->state;
-            in0->state = (s16) (phase_before_increment + 1);
+            in0->state++;
         }
         break;
     case 0x101:
     case 0x103:
-        high_v0 = motion->velocity_z.v + 0x20000;
-        motion->velocity_z.v = high_v0;
+        motion->velocity_z.v += 0x20000;
         if (motion->z.v > 0x1FFFFF) {
             motion->z.v = 0x200000;
             motion->velocity_z.v = 0;
-            phase_before_increment = (u16)in0->state;
-            in0->state = (s16) (phase_before_increment + 1);
+            in0->state++;
         }
         break;
     case 0x104:
@@ -371,21 +351,17 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
     case 0x107:
         count_sum_or_color = 0xC0C0C0;
         motion->velocity_y.v = -0x80000;
-        primitive_flags = primitive->flags;
-        primitive->tpage_abr = 0x60;
-        primitive->color.word = count_sum_or_color;
+        primitive_flags = sprite->flags;
+        sprite->tpage_abr = 0x60;
+        sprite->color.word = count_sum_or_color;
         primitive_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        primitive->flags = primitive_flags;
-        x_limit_flags_or_phase = (u16)in0->state;
-        animation_descriptor = collection_actor_fadeout_frames;
-        x_limit_flags_or_phase += 1;
-        in0->state = (s16) x_limit_flags_or_phase;
+        sprite->flags = primitive_flags;
+        animation_descriptor = collection_actor_fadeout_frames; in0->state++;
         break;
     case 0x108:
-        primitive->color.word = (s32) (primitive->color.word + 0xFFF7F7F8);
-        if (primitive->color.c.r < 0x11U) {
-            phase_before_increment = (u16)in0->state;
-            in0->state = (s16) (phase_before_increment + 1);
+        sprite->color.word += 0xFFF7F7F8;
+        if (sprite->color.c.r < 0x11U) {
+            in0->state++;
         }
         break;
     case 0x109:
@@ -396,6 +372,6 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         return;
     }
     if (animation_descriptor != 0) {
-        func_80034A1C(primitive, animation_descriptor, 0);
+        func_80034A1C(sprite, animation_descriptor, 0);
     }
 }

@@ -10,11 +10,9 @@
 #include "engine/menu.h"
 
 /* Initialize the object state from its byte value and set the context resource and callback. */
-void initialize_item_effect_sprite(TownObjectRecord *object_arg, ObjectPosition *unused, struct SpriteFrameState *context) {
-    TownObjectRecord *object = object_arg;
-
+void initialize_item_effect_sprite(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     NODE_HEADER(object)->update_callback = &follow_linked_position_or_retire;
     object->slot = (s32) object->variant;
-    context->source = item_effect_descriptor;
+    sprite->source = item_effect_descriptor;
     register_node_if_unregistered(object, project_sprite_chain);
 }

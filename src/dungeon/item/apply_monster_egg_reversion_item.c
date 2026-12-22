@@ -30,9 +30,10 @@
 #include "dungeon/item.h"
 
 #include "shared/dungeon_floor.h"
+#include "shared/item_ids.h"
 
 /* Handles entity removal, displays its message, and updates dungeon state. */
-s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *source, s16 reason)
+s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item, s16 reason)
 {
     DungeonItemEntry spawn_data;
     void *text_buffer;
@@ -50,13 +51,13 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *sour
     s32 cleared_selection;
 
     if (entity == dungeon_actor_ring_anchor) {
-        ((PlayerRecord *)entity)->pending_item_action = source;
-        begin_deferred_item_action(entity, ((&view_reference_entity)), ((&reference_tile_object)), entity);
+        ((PlayerRecord *)entity)->pending_item_action = item;
+        begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
 
     if ((u32)entity <= 0x9FFFFFFF) {
-        display_item_status_message(entity, source, reason);
+        display_item_status_message(entity, item, reason);
     }
 
     if (entity->flags14 & ACTOR_PARTY_MEMBER) {
@@ -67,7 +68,7 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *sour
         } else {
             text_end = append_entity_display_text(entity, text_buffer);
             text_end = expand_text_control_codes(egg_reversion_wrong_target_lead_text, text_end);
-            text_end = append_item_name_with_value(source, text_end);
+            text_end = append_item_name_with_value(item, text_end);
             text_end = expand_text_control_codes(egg_reversion_period, text_end);
         }
         clear_byte_and_advance(text_end);
@@ -83,7 +84,7 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *sour
             (spawn_type == 0xF) || (spawn_type == 0x11) || (spawn_type == 0x13)) {
             spawn_data.subtype++;
         }
-        spawn_data.kind = 0x12;
+        spawn_data.kind = ITEM_KIND_EGG;
         spawn_data.amount = (generate_random_value() & 0xF) + 0xA;
         spawn_data.flags = 0;
         unmark_selected_item(&spawn_data);
@@ -111,7 +112,7 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *sour
             }
         }
 
-        if ((get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) << 16) == 0) {
+        if ((s16)get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) == 0) {
             map_position = NODE_HEADER(entity)->sprite;
             tile_x = map_position->tile_x;
             tile_y = map_position->tile_y;
@@ -131,10 +132,10 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *sour
         unlink_entity_node(entity);
         NODE_MARK_REMOVE(entity);
     } else {
-        place_actor_item(entity, source);
+        place_actor_item(entity, item);
         return 1;
     }
-    clear_item_slot(source);
+    clear_item_slot(item);
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;
 }

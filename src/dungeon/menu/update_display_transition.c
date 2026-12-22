@@ -18,7 +18,6 @@ enum DisplayTurnStage {
 void update_display_transition(DungeonMenuSetupBody *transition, MenuDisplayNode *node) {
     s32 phase_offset;
     s32 flag_or_delay;
-    s32 frames_left;
     s32 stage;
     s16 *angle;
     s16 *angle_step;
@@ -57,15 +56,15 @@ void update_display_transition(DungeonMenuSetupBody *transition, MenuDisplayNode
         case DISPLAY_TURN_SECOND_QUARTER:
             if ((((u16)node->vector->position.rotation_x >> 0xA) & 3) == 2) {
                 transition->turn_delay = 0x10;
-                transition->turn_stage = (s32) (transition->turn_stage + 1);
+                transition->turn_stage++;
             }
             break;
         case DISPLAY_TURN_THIRD_QUARTER:
             if ((((u16)node->vector->position.rotation_x >> 0xA) & 3) == 3) {
                 SD_Call(0x504);
                 transition->turn_stage = DISPLAY_TURN_FIRST_QUARTER;
-                transition->label_shown = (s32) (transition->label_shown ^ 1);
-                transition->label_pending = (s32) (transition->label_pending ^ 1);
+                transition->label_shown ^= 1;
+                transition->label_pending ^= 1;
             }
             break;
         }
@@ -74,7 +73,7 @@ void update_display_transition(DungeonMenuSetupBody *transition, MenuDisplayNode
                 flag_optional_object_for_removal(transition->tables.nodes[8].draw_commands);
                 copy_cached_hud_rectangle_to_fixed_position();
                 layout = transition->tables.blocks;
-                layout[8].fields.x = (s16) (((3 - (strlen(transition->label_text) >> 1)) * 6) + 0xA4);
+                layout[8].fields.x = ((3 - (strlen(transition->label_text) >> 1)) * 6) + 0xA4;
                 transition->tables.nodes[8].draw_commands = create_label_glyph_entries(transition->label_text, 6);
                 if (transition->tables.nodes[8].draw_commands == 0) {
                     return;
@@ -99,36 +98,28 @@ void update_display_transition(DungeonMenuSetupBody *transition, MenuDisplayNode
         } else {
             shade = (phase_offset >> 3) - 0x80;
         }
-        blue_channel->color.b = shade;
-        green_channel->color.g = shade;
-        red_channel->color.r = shade;
+        red_channel->color.r = green_channel->color.g = blue_channel->color.b = shade;
         shade_source = node->block;
         paired_color = transition->tables.nodes[8].block;
         paired_shade = shade_source->color.r;
-        paired_color->color.b = paired_shade;
-        paired_color->color.g = paired_shade;
-        paired_color->color.r = paired_shade;
+        paired_color->color.r = paired_color->color.g = paired_color->color.b = paired_shade;
         flag_or_delay = transition->turn_delay;
         if (flag_or_delay == 0) {
             angle_step = &node->vector->position.rotation_x;
             *angle_step += 0x80;
             paired_angle = &transition->tables.nodes[8].vector->position.rotation_x;
             *paired_angle += 0x80;
-            frames_left = transition->turn_frames - 1;
-            transition->turn_frames = frames_left;
-            if (frames_left == 0) {
+            transition->turn_frames--;
+            if (transition->turn_frames == 0) {
                 transition->turn_stage = DISPLAY_TURN_FIRST_QUARTER;
                 node->vector->position.rotation_x = 0;
                 transition->tables.nodes[8].vector->position.rotation_x = 0x800;
-                neutral_shade = 0x80U;
+                neutral_shade = 0x80;
                 color_reset = node->block;
-                color_reset->color.b = neutral_shade;
-                color_reset->color.g = neutral_shade;
-                color_reset->color.r = neutral_shade;
+                color_reset->color.r = color_reset->color.g = color_reset->color.b = neutral_shade;
                 paired_color_reset = transition->tables.nodes[8].block;
-                paired_color_reset->color.b = neutral_shade;
-                paired_color_reset->color.g = neutral_shade;
-                paired_color_reset->color.r = neutral_shade;
+                paired_color_reset->color.r = paired_color_reset->color.g =
+                    paired_color_reset->color.b = neutral_shade;
             }
         } else {
             transition->turn_delay = (s32) (flag_or_delay - 1);

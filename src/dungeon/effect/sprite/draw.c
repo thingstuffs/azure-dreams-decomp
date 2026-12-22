@@ -9,16 +9,16 @@
 #include "dungeon/effect/sprite.h"
 
 /* Projects waving sprite strips, queues visible textured quads, and invokes custom part callbacks. */
-void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position, SpriteFrameState *state, s32 depth_offset)
+void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position, SpriteFrameState *sprite, s32 depth_offset)
 {
     s32 init_flags;
     SpriteQuadScratch *layout;
-    SpritePartTexture *part;
+    SpritePartCommand *part;
     POLY_FT4 *packet;
     s32 angle;
     s32 half;
     s32 strip_x;
-    register s32 invalid_coord;
+    s32 invalid_coord;
     SpriteStripProjection projection;
     u16 depth_bias;
     u16 end_column;
@@ -52,15 +52,15 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
     position_z = position->z.w.i;
     layout->matrix_D0.t[2] = position_z;
     packet = graphics->packetCursor;
-    state->flags = (u16)(state->flags | SPRITE_OFFSCREEN);
+    sprite->flags |= SPRITE_OFFSCREEN;
     depth_bias = depth_offset;
     PushMatrix();
-    layout->input.vx = state->scale_x * 2;
-    layout->input.vy = state->scale_y * 2;
+    layout->input.vx = sprite->scale_x * 2;
+    layout->input.vy = sprite->scale_y * 2;
     layout->input.vz = 0x2000;
-    layout->angles.vx = state->angle_x;
-    layout->angles.vz = state->angle_z;
-    layout->angles.vy = state->angle_y;
+    layout->angles.vx = sprite->angle_x;
+    layout->angles.vz = sprite->angle_z;
+    layout->angles.vy = sprite->angle_y;
     RotMatrix(&layout->angles, &layout->matrix_D0);
     ReadRotMatrix(&projection.rotation);
     CompMatrix(&projection.rotation, &layout->matrix_D0, &layout->matrix_50);
@@ -68,8 +68,8 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
     SetTransMatrix(&layout->matrix_50);
     SetRotMatrix(&layout->matrix_50);
     edge_cache = &projection;
-    part = state->source;
-    init_flags = state->flags;
+    part = sprite->source;
+    init_flags = sprite->flags;
     invalid_coord = 0x7D00;
     layout->sprite_flags = init_flags;
 
@@ -84,9 +84,9 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
             s32 state_flags;
 
             angle = geometry->angle;
-            first_column = part->u0;
-            texture_value = first_column + part->width;
-            first_part = state->source;
+            first_column = part->data.texture.u0;
+            texture_value = first_column + part->data.texture.width;
+            first_part = sprite->source;
             end_column = (u16)texture_value;
             start_x = (u8)first_part->offset_x;
             start_x = (s8)start_x;
@@ -100,56 +100,48 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
             } while (++half < 2);
 
             do {
-                s32 angle_step_2;
-
                 half = 0;
                 column_or_x = column;
                 texture_u = (s32)(s16)column_or_x;
                 do {
                     s32 left_z;
-                    s32 angle_step_4;
                     s32 right_z;
-                    s32 angle_step_3;
                     s32 edge_x;
                     u16 part_flags;
                     s16 edge_y;
 
-                    part = state->source;
+                    part = sprite->source;
                     if (half == 0) {
                         s32 half_height;
                         s32 texture_v;
                         layout->uv_u_start = texture_u;
-                        texture_v = part->v0;
+                        texture_v = part->data.texture.v0;
                         layout->uv_u_extent = 1;
                         layout->uv_v_start = texture_v;
-                        half_height = (u32)part->height >> 1;
+                        half_height = (u32)part->data.texture.height >> 1;
                         layout->uv_v_extent = half_height;
                     } else {
                         s32 half_height;
                         s32 texture_v;
                         layout->uv_u_start = texture_u;
-                        texture_v = part->v0;
-                        state_flags = part->height;
+                        texture_v = part->data.texture.v0;
+                        state_flags = part->data.texture.height;
                         layout->uv_u_extent = 1;
                         state_flags = (u32)state_flags >> 1;
-                        texture_v = texture_v + state_flags;
+                        texture_v += state_flags;
                         layout->uv_v_start = texture_v;
-                        half_height = (u32)part->height >> 1;
+                        half_height = (u32)part->data.texture.height >> 1;
                         layout->uv_v_extent = half_height;
                     }
                     left_z = (rsin(angle) * geometry->amplitude) >> 0x10;
-                    layout->vertices[2].vz = (s16)left_z;
-                    layout->vertices[0].vz = (s16)left_z;
-                    angle_step_4 = geometry->angle_step;
-                    angle += angle_step_4;
+                    layout->vertices[0].vz = layout->vertices[2].vz = left_z;
+                    angle += geometry->angle_step;
                     if (angle >= 0x1001) {
                         angle -= 0x1000;
                     }
                     right_z = (rsin(angle) * geometry->amplitude) >> 0x10;
-                    layout->vertices[3].vz = (s16)right_z;
-                    layout->vertices[1].vz = (s16)right_z;
-                    angle_step_3 = geometry->angle_step;
-                    angle -= angle_step_3;
+                    layout->vertices[1].vz = layout->vertices[3].vz = right_z;
+                    angle -= geometry->angle_step;
                     if (angle < 0) {
                         angle += 0x1000;
                     }
@@ -157,19 +149,16 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                         s32 left_x, width;
                         left_x = -strip_x;
                         width = (u16)layout->uv_u_extent;
-                        layout->vertices[2].vx = (s16)left_x;
-                        layout->vertices[0].vx = (s16)left_x;
+                        layout->vertices[0].vx = layout->vertices[2].vx = left_x;
 
                         edge_x = left_x - width;
                     } else {
                         s32 width;
                         width = (u16)layout->uv_u_extent;
-                        layout->vertices[2].vx = (s16)strip_x;
-                        layout->vertices[0].vx = (s16)strip_x;
+                        layout->vertices[0].vx = layout->vertices[2].vx = strip_x;
                         edge_x = strip_x + width;
                     }
-                    layout->vertices[3].vx = (s16)edge_x;
-                    layout->vertices[1].vx = (s16)edge_x;
+                    layout->vertices[1].vx = layout->vertices[3].vx = edge_x;
                     part_flags = part->flags;
                     part_flags = layout->sprite_flags ^ part_flags;
                     if (part_flags & 2) {
@@ -177,11 +166,9 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                             edge_y = (u8)part->offset_y;
                             packed_uv = (u16)layout->uv_v_extent;
                             edge_y = -(s32)(s8)edge_y;
-                            layout->vertices[1].vy = (s16)edge_y;
-                            layout->vertices[0].vy = (s16)edge_y;
-                            edge_y = edge_y - packed_uv;
-                            layout->vertices[3].vy = (s16)edge_y;
-                            layout->vertices[2].vy = (s16)edge_y;
+                            layout->vertices[0].vy = layout->vertices[1].vy = edge_y;
+                            edge_y -= packed_uv;
+                            layout->vertices[2].vy = layout->vertices[3].vy = edge_y;
                         } else {
                             s16 offset_y;
                             edge_y = (u8)part->offset_y;
@@ -190,34 +177,28 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                             position_z = -edge_y;
                             texture_value = packed_uv;
                             offset_y = position_z;
-                            offset_y = offset_y - packed_uv;
-                            layout->vertices[1].vy = (s16)offset_y;
-                            layout->vertices[0].vy = (s16)offset_y;
-                            offset_y = offset_y - texture_value;
-                            layout->vertices[3].vy = (s16)offset_y;
-                            layout->vertices[2].vy = (s16)offset_y;
+                            offset_y -= packed_uv;
+                            layout->vertices[0].vy = layout->vertices[1].vy = offset_y;
+                            offset_y -= texture_value;
+                            layout->vertices[2].vy = layout->vertices[3].vy = offset_y;
                         }
                     } else {
                         if (half == 0) {
                             edge_y = (u8)part->offset_y;
                             packed_uv = (u16)layout->uv_v_extent;
                             edge_y = (s8)edge_y;
-                            layout->vertices[1].vy = (s16)edge_y;
-                            layout->vertices[0].vy = (s16)edge_y;
-                            edge_y = edge_y + packed_uv;
-                            layout->vertices[3].vy = (s16)edge_y;
-                            layout->vertices[2].vy = (s16)edge_y;
+                            layout->vertices[0].vy = layout->vertices[1].vy = edge_y;
+                            edge_y += packed_uv;
+                            layout->vertices[2].vy = layout->vertices[3].vy = edge_y;
                         } else {
                             edge_y = (u8)part->offset_y;
                             packed_uv = (u16)layout->uv_v_extent;
                             edge_y = (s8)edge_y;
                             texture_value = packed_uv;
-                            edge_y = edge_y + packed_uv;
-                            layout->vertices[1].vy = (s16)edge_y;
-                            layout->vertices[0].vy = (s16)edge_y;
-                            edge_y = edge_y + texture_value;
-                            layout->vertices[3].vy = (s16)edge_y;
-                            layout->vertices[2].vy = (s16)edge_y;
+                            edge_y += packed_uv;
+                            layout->vertices[0].vy = layout->vertices[1].vy = edge_y;
+                            edge_y += texture_value;
+                            layout->vertices[2].vy = layout->vertices[3].vy = edge_y;
                         }
                     }
                     /* BYTES: Projection returns the four coordinates as packed words. */
@@ -272,7 +253,7 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
 
                             /* Only the packet length byte changes here. */
                             setlen(packet, 9);
-                            state->flags = (u16)(state->flags & ~SPRITE_OFFSCREEN);
+                            sprite->flags &= ~SPRITE_OFFSCREEN;
                             {
                                 s32 right_u, bottom_v;
                                 right_u = layout->uv_u_extent + layout->uv_u_start;
@@ -289,13 +270,11 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                             layout->uv_v_start <<= 8;
                             layout->uv_v_extent <<= 8;
                             if (layout->sprite_flags & 0x100) {
-                                s32 clut;
-                                clut = state->clut;
-                                packet->clut = (s16)clut;
+                                packet->clut = sprite->clut;
                             } else {
-                                packed_uv = state->clut;
+                                packed_uv = sprite->clut;
                                 packed_uv = packed_uv + part->clut;
-                                packet->clut = (s16)packed_uv;
+                                packet->clut = packed_uv;
                             }
                             packed_uv = (u16)layout->uv_v_start;
                             packed_uv = packed_uv + (u16)layout->uv_u_start;
@@ -307,7 +286,7 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                             *(u16 *)&packet->u1 = packed_uv;
                             {
                                 s32 page_override, texture_page;
-                                page_override = state->tpage_abr;
+                                page_override = sprite->tpage_abr;
                                 if (page_override != 0) {
                                     s32 masked_page;
                                     masked_page = part->tpage & 0xFF9F;
@@ -315,7 +294,7 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                                 } else {
                                     texture_page = part->tpage;
                                 }
-                                packet->tpage = (u16)texture_page;
+                                packet->tpage = texture_page;
                             }
                             packed_uv = (u16)layout->uv_v_extent;
                             packed_uv = packed_uv + (u16)layout->uv_u_start;
@@ -331,8 +310,8 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                                 u8 edge_uv, corner_uv;
                                 edge_uv = packet->u1;
                                 corner_uv = packet->u3;
-                                edge_uv = (u8)(edge_uv - 1);
-                                corner_uv = (u8)(corner_uv - 1);
+                                edge_uv--;
+                                corner_uv--;
                                 packet->u1 = edge_uv;
                                 packet->u3 = corner_uv;
                             }
@@ -341,27 +320,27 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                                 u8 edge_uv, corner_uv;
                                 edge_uv = packet->v2;
                                 corner_uv = packet->v3;
-                                edge_uv = (u8)(edge_uv - 1);
-                                corner_uv = (u8)(corner_uv - 1);
+                                edge_uv--;
+                                corner_uv--;
                                 packet->v2 = edge_uv;
                                 packet->v3 = corner_uv;
                             }
                             texture_value = part->code;
-                            state->color.c.code = (u8)texture_value;
+                            sprite->color.c.code = texture_value;
                             render_flags = layout->sprite_flags;
                             if (render_flags & 8) {
                                 if (render_flags & 4) {
                                     s32 blend_command;
                                     blend_command = texture_value | 2;
-                                    state->color.c.code = (u8)blend_command;
+                                    sprite->color.c.code = blend_command;
                                 } else {
                                     s32 opaque_command;
                                     opaque_command = texture_value & 0xFD;
-                                    state->color.c.code = (u8)opaque_command;
+                                    sprite->color.c.code = opaque_command;
                                 }
                             }
                             /* BYTES: Separate channels change the quad setup. */
-                            *(s32 *)&packet->r0 = state->color.word;
+                            *(s32 *)&packet->r0 = sprite->color.word;
                             ot_tag = layout->ordering_table[layout->sort_depth];
                             packet_tag = packet->tag & 0xFF000000;
                             packet->tag = packet_tag | (ot_tag & 0xFFFFFF);
@@ -373,20 +352,19 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                     }
                     half += 1;
                 } while (half < 2);
-                angle_step_2 = geometry->angle_step;
-                angle += angle_step_2;
+                angle += geometry->angle_step;
                 if (angle >= 0x1001) {
                     angle -= 0x1000;
                 }
-                column = (u16)(column + 1);
+                column++;
                 strip_x += 1;
             } while ((s32)(s16)column != (s32)end_column);
         } else {
             void (*callback)(void *, void *, void *, void *);
 
-            callback = ((Row_818F2800_S_BODY_2 *)part)->unk_08;
+            callback = (void (*)(void *, void *, void *, void *))part->data.callback;
             if (callback != 0) {
-                callback(geometry, position, state, part);
+                callback(geometry, position, sprite, part);
             }
         }
         part_flags_2 = (s8)part->flags;
@@ -401,17 +379,17 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
 
 /* Draws textured parts for every linked effect node using each node's position, appearance, and depth
    bias. */
-s32 draw_linked_gap_effects(BoltBurst *state, ObjectPosition *position, SpriteFrameState *appearance) {
+s32 draw_linked_gap_effects(BoltBurst *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectNodeHeader *node;
     for (;;) {
-        render_textured_effect_parts(state, position, appearance, appearance->depth_bias);
-        node = NODE_HEADER(state)->chain_next;
+        render_textured_effect_parts(body, position, sprite, sprite->depth_bias);
+        node = NODE_HEADER(body)->chain_next;
         if (node == 0) {
             break;
         }
-        state = NODE_BODY(node);
+        body = NODE_BODY(node);
         position = node->position;
-        appearance = node->sprite;
+        sprite = node->sprite;
     }
     return 0;
 }

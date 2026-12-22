@@ -19,8 +19,8 @@ void mia_storker_set(s32 timer, s32 variant, s32 x, s32 y)
 {
     s16 work_value = timer;
     s16 work_byte = variant;
-    s16 header_value_02 = x;
-    s16 header_value_06 = y;
+    s16 start_x = x;
+    s16 start_y = y;
     ObjectNodeHeader *node;
     ObjectPosition *header;
     TownObjectRecord *work;
@@ -35,8 +35,8 @@ void mia_storker_set(s32 timer, s32 variant, s32 x, s32 y)
     work = NODE_BODY(node);
     work->timer = work_value;
     work->variant = work_byte;
-    header->x.w.i = header_value_02;
-    header->y.w.i = header_value_06;
+    header->x.w.i = start_x;
+    header->y.w.i = start_y;
     header->z.w.i = query_lowered_transform_position(header);
     initialize_object_entries(work, node_aux, mia_storker_heading_entries);
     register_node_if_unregistered(work, project_sprite_chain);

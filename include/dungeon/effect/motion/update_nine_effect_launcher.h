@@ -95,14 +95,6 @@ typedef struct LinkedHomingEffectBody {
     u16 aim_timer;
     ActorRecord *target;
 } LinkedHomingEffectBody;
-/* BYTES: The two approach-completion reads use this view to retain their load order. */
-typedef struct ActorPointerSlotView {
-    ActorRecord *actor;
-} ActorPointerSlotView;
-typedef struct ovl_19a332c_81984BF0_S_81984BF0_0 {
-    u8 pad_00[0x5C];
-    s32 unk_5C;
-} ovl_19a332c_81984BF0_S_81984BF0_0;
 extern s16 image_tint_update_count;
 extern s32 D_800269D0;
 extern M2C_UNK tint_transition_image;
@@ -123,8 +115,7 @@ extern FixedPosition3D curved_trail_position;
 void apply_attack_power_and_element_effects(ActorRecord *, s16, s16, s16, s16, void *, u16);
 s32 calculate_planar_heading(s16 start_x, s16 start_y, s16 end_x, s16 end_y);
 void draw_textured_ellipse(void *parameters, GpuRect *rectangle, u16 fill_rect, u16 draw_mode); /* kept here: dungeon/effect/screen.h also prototypes the next routine */
-/* Unprototyped: the s16 parameters of the definition add conversions at the call in update_nine_effect_launcher.c. */
-void spawn_blinking_sprite_flash();
+void spawn_blinking_sprite_flash(s32 x, s32 y, s32 z);
 extern u8 linked_homing_part_animated_flags[];
 extern u8 homing_effect_frame_particle_counts[];
 #include "dungeon/player/actor_sprite_sources.h"
@@ -140,9 +131,9 @@ void update_nine_effect_launcher(EllipseEffectBody *entity, ObjectPosition *posi
 EllipseEffectBody *create_double_ellipse_sprite_effect(ObjectPosition *source_position, ActorRecord *owner_body);
 void move_fade_and_expand_effect(HomingEffectBody *effect_data, ObjectPosition *motion, SpriteFrameState *sprite_data);
 void *spawn_random_motion_particles(s16 x, s16 y, s16 z, s16 heading, s16 count);
-void advance_effect_motion_and_color_fade(HomingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *color);
+void advance_effect_motion_and_color_fade(HomingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 void *spawn_thirty_two_angled_particles(s16 x, s16 y, s16 z, s16 angle, s32 unused_context);
-void fade_effect_color_by_quarter(TrailFadeBody *effect_data, ObjectPosition *unused, SpriteFrameState *color);
+void fade_effect_color_by_quarter(TrailFadeBody *effect_data, ObjectPosition *unused_position, SpriteFrameState *sprite);
 ObjectNodeHeader *spawn_effect_actor_or_curved_trail(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor);
 void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *visual);
 void *create_nine_linked_effects(s32 x, s32 y, s32 z, s32 angle);
@@ -153,5 +144,5 @@ void clear_nonplayer_actor_node_flag(PlayerRecord *unused_actor);
 ActorRecord *find_eligible_nearby_entity(SpriteFrameState *source_sprite);
 struct TrackedCameraWork;
 void ease_launcher_camera(struct TrackedCameraWork *tracker);
-s32 set_camera_track_target(ObjectNodeHeader *unused, ObjectPosition *state_key, s32 value, s16 secondary_value);
+s32 set_camera_track_target(ObjectNodeHeader *unused, ObjectPosition *target_position, s32 transition_frames_left, s16 secondary_value);
 #endif

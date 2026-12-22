@@ -25,21 +25,21 @@ extern u8 player_wait_frames[8];
 
 s16 has_action_input_without_modifier(void);
 
-void handle_carrying_player_input(ActorRecord *object, ObjectPosition *aux_entity, SpriteFrameState *sprite, ActorRecord *entity);
+void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 
 /* The turn coordinator supplies all four actor contexts; this input step only reads actor. */
 s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_motion,
-    SpriteFrameState *unused_sprite, ActorRecord *unused_stats);
+    SpriteFrameState *unused_sprite, ActorRecord *unused_actor);
 
 /* Functions and data declared for other files. */
 #include "shared/dungeon_actor_callbacks.h"
 
-void handle_sleeping_player_input(PlayerRecord *controller, ObjectPosition *move_state,
-    SpriteFrameState *entity, ActorRecord *actor);
+void handle_sleeping_player_input(PlayerRecord *controller, ObjectPosition *motion,
+    SpriteFrameState *sprite, ActorRecord *actor);
 
-ActorActionHandler refresh_actor_lists_and_select_controller(
-    ActorRecord *body, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *actor);
+PlayerActionHandler refresh_actor_lists_and_select_controller(
+    ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 
-void begin_targeted_player_action(ActorRecord *action, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
+void begin_targeted_player_action(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 
 #endif

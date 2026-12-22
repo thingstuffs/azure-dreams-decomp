@@ -16,17 +16,17 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
 
 
 
-void advance_actor_animation_and_fall(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void advance_actor_animation_and_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_ptr);
 
 void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Directional template constructor used by the Baloon rise effect. */
-void create_baloon_translucent_copy(void *unused, ObjectPosition *anchor,
-    SpriteFrameState *object_template, ActorRecord *facing_source);
+void create_baloon_translucent_copy(void *unused, ObjectPosition *source_motion,
+    SpriteFrameState *source_sprite, ActorRecord *actor);
 
-void spawn_angled_random_velocity_effect(ObjectNodeHeader *source, u32 angle, s32 effect_param);
+void spawn_angled_random_velocity_effect(ObjectNodeHeader *parent, u32 angle, s32 effect_param);
 
 /* Timer and fade divisor for a directional random-velocity effect. */
 typedef struct DirectionalRandomVelocityEffectBody {
@@ -59,14 +59,14 @@ typedef struct OriginMotionEffectBody {
 void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect,
     ObjectPosition *position, SpriteFrameState *visual);
 
-void start_baloon_facing_pose(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *target, ActorRecord *angleSource);
+void start_baloon_facing_pose(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *object);
+void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void advance_baloon_along_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void wait_for_baloon_activity(ActorRecord *body, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *actor);
-s32 try_baloon_attack(ActorRecord *action_state, ObjectPosition *action_param, SpriteFrameState *sprite, ActorRecord *actor);
-void begin_baloon_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *unused, ActorRecord *actor);
+void wait_for_baloon_activity(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
+s32 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_baloon_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *unused_sprite, ActorRecord *actor);
 
 struct SpriteDecayState;
 void D_800D707C(struct SpriteDecayState *state, ObjectPosition *motion, SpriteFrameState *sprite);
@@ -94,19 +94,25 @@ void update_baloon_motion_and_facing(ActorRecord *, ObjectPosition *, SpriteFram
 extern ActorActionHandler baloon_callbacks[];
 
 /* Functions and data declared for other files. */
-void create_anchored_directional_object(ActorRecord *unused, ObjectPosition *anchor, SpriteFrameState *object_template, ActorRecord *facing_source, s32 initial_value);
+void create_anchored_directional_object(ActorRecord *unused_actor, ObjectPosition *source_motion, SpriteFrameState *source_sprite, ActorRecord *facing_source, s32 initial_value);
 
-void begin_baloon_attack(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *entity);
+void begin_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
-void create_timed_collision_effect(struct ActorRecord *unused_0, struct ObjectPosition *origin_ptr_in, struct SpriteFrameState *unused_2, s16 offset_x, s16 offset_y, s16 offset_z);
+void create_timed_collision_effect(struct ActorRecord *unused_actor, struct ObjectPosition *origin_ptr_in, struct SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z);
 
 /* update_baloon_turn_action at 0x80171F1C. */
 void baloon_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 /* Linked copy of random_below_limit. */
 s32 func_80167088(s32);
+
+/* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
+enum BaloonState {
+    BALOON_STATE_TELEPORT = 0x17, /* teleport to another tile */
+    BALOON_STATE_CARRY_UP = 0x18, /* carry the player to the next floor */
+};
 
 #endif

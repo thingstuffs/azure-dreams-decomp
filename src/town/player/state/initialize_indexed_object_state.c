@@ -11,11 +11,11 @@
 
 
 /* Initializes object state and resets global state before processing the supplied context. */
-void initialize_indexed_object_state(TownPlayerRecord *object, ObjectPosition *context, struct SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(indexed_object_state_direction_frames, object, sprite);
+void initialize_indexed_object_state(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
+    dispatch_selected_entry_if_nonzero(indexed_object_state_direction_frames, player, sprite);
     object_index_slots[1].motion_id = 0;
     object_index_slots[1].active = 0;
-    object->sub_callback = tick_countdown_and_initialize_target;
-    object->timer = 4;
-    clear_object_velocity(context);
+    player->sub_callback = tick_countdown_and_initialize_target;
+    player->timer = 4;
+    clear_object_velocity(position);
 }

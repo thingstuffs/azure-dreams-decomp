@@ -29,12 +29,13 @@
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/callback.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Updates dungeon actor behavior, facing, and animation from its current state. */
 /* Selects Picket's movement, attacks, spells, and turn processing; suppresses its special action while
  * scripted_boundary_active is set. */
-void update_picket_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {
+void update_picket_behavior(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     u8 *anim_table;
     u16 distance;
     s8 room_id;
@@ -42,17 +43,17 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
     u16 initial_flags = g_dungeon_status.flags;
 
     if (initial_flags & 0x1000) {
-        actor->action_id = 0xE;
-        advance_stored_entity_path(actor, context, sprite, entity);
+        actor->action_id = ACTOR_STATE_NO_OP;
+        advance_stored_entity_path(actor, position, sprite, entity);
         return;
     }
 
     if (entity->mp == 0) {
-        advance_actor_pending_action(actor, context, sprite, entity);
+        advance_actor_pending_action(actor, position, sprite, entity);
         if (sprite->frameTable != picket_frame_set_6) {
             u8 *next_anim_table = picket_frame_set_3;
 
-            (sprite->frameTable) = next_anim_table;
+            sprite->frameTable = next_anim_table;
             select_sprite_entry(sprite,
                 next_anim_table[VIEW_DIRECTION(entity->facing)],
                 0);
@@ -60,53 +61,52 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
         return;
     }
 
-    if ((entity->flags1C) & ACTOR_ASLEEP) {
+    if (entity->flags1C & ACTOR_ASLEEP) {
         if (sprite->frameTable == picket_frame_set_6) {
-            actor->action_id = 0xD;
+            actor->action_id = ACTOR_STATE_ASLEEP;
             actor->action_phase = 1;
-            actor->unk_8C.handler = 0;
-            entity->flags1C &= 0xFFFBFFFF;
+            actor->action_callback.handler = 0;
+            entity->flags1C &= ~ACTOR_HOVERING;
             return;
         }
-        if (reset_actor_action_state(actor, context, sprite, picket_frame_set_3) != 0) {
+        if (reset_actor_action_state(actor, position, sprite, picket_frame_set_3) != 0) {
             return;
         }
     }
 
     if (!(g_dungeon_status.flags & 0x2000)) {
-        if ((entity->flags1C) & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(actor, context, sprite, entity);
+        if (entity->flags1C & ACTOR_PUSH_PENDING) {
+            begin_pushed_actor_move(actor, position, sprite, entity);
             return;
         }
 
-        if (actor->action_id != 0xE) {
-            u8 actor_state = 0xE;
+        if (actor->action_id != ACTOR_STATE_NO_OP) {
 
             anim_table = picket_frame_set_1;
             if (sprite->frameTable != anim_table) {
-                (sprite->frameTable) = anim_table;
+                sprite->frameTable = anim_table;
                 select_sprite_entry(sprite,
                     anim_table[VIEW_DIRECTION(entity->facing)],
                     0);
             }
-            actor->action_id = actor_state;
+            actor->action_id = ACTOR_STATE_NO_OP;
         }
 
         actor->action_state_flags &= 0xFFF3;
         if (entity->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor, context, sprite, picket_frame_set_4) != 0) {
+            if (begin_ready_actor_directional_action(actor, position, sprite, picket_frame_set_4) != 0) {
                 return;
             }
         }
 
-        if ((entity->flags1C) & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(actor, context, sprite, entity);
-            func_80174060(actor, context, sprite, entity);
+        if (entity->flags1C & ACTOR_LIFTED) {
+            begin_actor_move_to_target_facing(actor, position, sprite, entity);
+            func_80174060(actor, position, sprite, entity);
             return;
         }
 
-        if ((can_entity_gain_level(entity) << 16) != 0) {
-            process_selected_actor_record(actor, context, sprite, entity);
+        if (can_entity_gain_level(entity) != 0) {
+            process_selected_actor_record(actor, position, sprite, entity);
         }
     }
 
@@ -114,59 +114,55 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
     sprite->room_index = room_id;
 
     if (entity->pending_turn_updates > 0) {
-        if ((entity->flags1C) & ACTOR_PARALYZED) {
+        if (entity->flags1C & ACTOR_PARALYZED) {
             update_actor_status_and_mp(entity);
             return;
         }
         if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
-            choose_block_move_slot_a(actor, context, sprite, entity);
+            choose_block_move_slot_a(actor, position, sprite, entity);
             return;
         }
         if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & 0x2000) {
-                void *previous_body;
-                ActorRecord *previous_actor;
 
-                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
-                previous_actor = previous_body;
-                if ((check_entity_relation(entity,
-                        previous_actor) << 16) != 0) {
+                if (check_entity_relation(entity,
+                        NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                     return;
                 }
             }
-            if (relink_hikewne_path(actor, context, sprite, 0) == 0) {
+            if (relink_hikewne_path(actor, position, sprite, 0) == 0) {
                 return;
             }
-            action_state = entity->action_flags | 0x4000;
+            action_state = entity->action_flags | ACTOR_ACTION_AUTOMATIC;
             entity->action_flags = action_state;
             if (!(action_state & ACTOR_ACTION_PENDING)) {
-                choose_block_move_slot_a(actor, context, sprite, entity);
+                choose_block_move_slot_a(actor, position, sprite, entity);
                 return;
             }
         }
 
         action_state = entity->action_flags & ACTOR_ACTION_CODE_MASK;
         switch (action_state) {
-        case 8:
-            if (try_dragon_attack(actor, context, sprite, entity) == 0) {
-                begin_dragon_attack(actor, context, sprite, entity);
+        case TURN_ACTION_ATTACK:
+            if (try_dragon_attack(actor, position, sprite, entity) == 0) {
+                begin_dragon_attack(actor, position, sprite, entity);
             }
             return;
 
-        case 10:
-            start_picket_action_if_idle(actor, context, sprite, entity);
+        case TURN_ACTION_SPECIAL_2:
+            start_picket_action_if_idle(actor, position, sprite, entity);
             return;
 
-        case 9:
+        case TURN_ACTION_SPECIAL:
             if (scripted_boundary_active != 0) {
                 break;
             }
-            start_picket_steal_attempt(actor, context, sprite, entity);
+            start_picket_steal_attempt(actor, position, sprite, entity);
             return;
 
-        case 5:
-        case 6:
-        case 7:
+        case TURN_ACTION_COMBINED_1:
+        case TURN_ACTION_COMBINED_2:
+        case TURN_ACTION_COMBINED_3:
         {
             ActorRecord *player;
             s16 facing_angle;
@@ -177,42 +173,42 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
                 &distance);
             player = primary_actor_record;
             entity->facing = facing_angle;
-            if (player->action_id == 0x11) {
-                begin_actor_spell_action(actor, context, sprite, picket_frame_set_9, update_picket_behavior);
+            if (player->action_id == ACTOR_STATE_ATTACK) {
+                begin_actor_spell_action(actor, position, sprite, picket_frame_set_9, update_picket_behavior);
                 return;
             }
         }
 
         /* fallthrough */
-        case 12:
+        case TURN_ACTION_WAIT:
             update_actor_status_and_mp(entity);
             return;
 
-        case 1:
-        case 2:
-        case 3:
-            begin_actor_spell_action(actor, context, sprite, picket_frame_set_9, update_picket_behavior);
+        case TURN_ACTION_ABILITY_1:
+        case TURN_ACTION_ABILITY_2:
+        case TURN_ACTION_ABILITY_3:
+            begin_actor_spell_action(actor, position, sprite, picket_frame_set_9, update_picket_behavior);
             return;
 
-        case 11:
-        case 4:
+        case TURN_ACTION_MOVE:
+        case TURN_ACTION_UNUSED:
         default:
             break;
         }
-        choose_block_move_slot_a(actor, context, sprite, entity);
+        choose_block_move_slot_a(actor, position, sprite, entity);
         return;
     }
 
-    if (!((entity->flags1C) & ACTOR_PLAYER_SIDE)) {
+    if (!(entity->flags1C & ACTOR_PLAYER_SIDE)) {
         s32 room_index = room_id;
 
         if ((room_index < 0) ||
             !(dungeon_rooms[room_index].flags & 2)) {
-            if (!((entity->flags1C) & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
+            if (!(entity->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
-                if ((test_neighbor_position_relation(
+                if (test_neighbor_position_relation(
                         sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_x, reference_tile_object.tile_y) << 16) != 0) {
+                        reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
                     entity->facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y,
@@ -225,7 +221,7 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
     if (g_dungeon_status.flags & 0x2000) {
         return;
     }
-    if (sprite->flags & 0x40) {
+    if (sprite->flags & SPRITE_UPDATED_THIS_FRAME) {
         return;
     }
     anim_table = picket_frame_set_1;
@@ -233,7 +229,7 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
         return;
     }
 
-    (sprite->frameTable) = anim_table;
+    sprite->frameTable = anim_table;
     select_sprite_entry(sprite,
         anim_table[VIEW_DIRECTION(entity->facing)],
         0);

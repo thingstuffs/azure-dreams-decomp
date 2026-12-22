@@ -3,19 +3,19 @@
 #include "common.h"
 #include "town/scene/milestone_rewards.h"
 #include "town/scene.h"
+#include "town/scene/event/bar_messages.h"
 
 #include "town/data.h"
-extern char D_800227FB[];
 
 
 /* Selects a data pointer by ID, using default data for unhandled IDs. */
-void *select_scene_text_by_id(struct TownObjectSet *entry, s32 entry_index, s32 data_id)
+void *select_scene_text_by_id(struct TownObjectSet *unused_set, s32 entry_index, s32 data_id)
 {
     switch (data_id - 12) {
     case 7:
         return scene_choice_text;
     case 6:
-        return D_800227FB;
+        return bar_choice_eighteen_message;
     case 0:
         return event_string_fallback;
     case 40:

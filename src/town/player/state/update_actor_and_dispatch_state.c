@@ -15,18 +15,18 @@ struct EntityRec;
 
 
 /* Update the actor record and dispatch follow-up processing when its state is nonnegative. */
-void update_actor_and_dispatch_state(TownPlayerRecord *actor, ObjectPosition *record, SpriteFrameState *sprite) {
-    update_position_upper_bound(record);
-    resolve_collision_axis_order(record);
+void update_actor_and_dispatch_state(TownPlayerRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
+    update_position_upper_bound(motion);
+    resolve_collision_axis_order(motion);
     store_input_angle(actor);
-    accelerate_toward_input_keep_speed(record);
+    accelerate_toward_input_keep_speed(motion);
     if (town_actor_control.collider.pending_flags[0] != 0) {
-        record->velocity_z.v = 0;
-        copy_z_to_collision_motion((record));
+        motion->velocity_z.v = 0;
+        copy_z_to_collision_motion((motion));
     } else {
-        add_vertical_gravity(record);
+        add_vertical_gravity(motion);
     }
-    if (record->velocity_z.v >= 0) {
-        initialize_threshold_interaction_action(actor, record, sprite);
+    if (motion->velocity_z.v >= 0) {
+        initialize_threshold_interaction_action(actor, motion, sprite);
     }
 }

@@ -19,7 +19,7 @@ void card_dev_init_row_view(CardDevMenuEntry *entry, MenuDisplayBlock *placement
     entry->settings = settings;
     entry->display.payload.word = 0;
     entry->display.block->fields.x = -0xA0;
-    entry->display.block->fields.y = (s16) ((row_index * 0x18) - 0x78);
+    entry->display.block->fields.y = (row_index * 0x18) - 0x78;
     entry->display.block->fields.depth = 0x200;
     entry->display.block->fields.mode = 4;
 }

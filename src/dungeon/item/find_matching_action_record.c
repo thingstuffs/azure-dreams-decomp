@@ -15,7 +15,7 @@ ActionLogEntry *find_matching_action_record(s32 wanted_kind, s32 wanted_flag) {
     ActionLogEntry *entry;
 
     entry_index = GAME_STATE->log.head.length - 1;
-    entries = (ActionLogEntry *)GAME_STATE->log_data;
+    entries = GAME_STATE->log_data;
     if (entry_index >= 0) {
         group_70 = 0x70;
         group_78 = 0x78;

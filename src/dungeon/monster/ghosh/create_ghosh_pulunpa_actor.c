@@ -12,6 +12,7 @@ struct ObjectNodeHeader;
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/slus_callbacks.h"
 #include "shared/actor_status_flags.h"
+#include "shared/monster_ids.h"
 
 /* Create and initialize an object at the supplied coordinates and store it globally. */
 void create_ghosh_pulunpa_actor(u16 x, u16 y, s32 z) {
@@ -32,7 +33,7 @@ void create_ghosh_pulunpa_actor(u16 x, u16 y, s32 z) {
         s32 z_offset;
 
         state = NODE_BODY(object);
-        state->species = 0x15;
+        state->species = MONSTER_PULUNPA;
         object->update_callback = &D_801714B0;
         register_node(call_object, project_sprite_chain);
         call_object = object;

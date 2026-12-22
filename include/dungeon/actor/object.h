@@ -10,7 +10,7 @@ s32 count_occupied_entity_slots(struct ActorRecord *entity);
 
 /* Functions and data declared for other files. */
 struct ActorRecord;
-s32 has_anchor_linked_object_flag(struct ActorRecord *object);
+s32 has_anchor_linked_object_flag(struct ActorRecord *actor);
 s32 find_actor_ring_slot_by_value(struct ActorRecord *target_actor);
 void *select_object_by_flags_and_keys(struct ActorRecord *first, struct ActorRecord *second, s16 *out_mask);
 
@@ -36,7 +36,7 @@ void D_80026E3C(struct AlternatingShadeBody *, s32, struct SpriteFrameState *);
 struct OffsetSpritePulseBody;
 void D_80027164(struct OffsetSpritePulseBody *, ObjectPosition *, struct SpriteFrameState *);
 
-void *create_offset_sprite_object_with_z(s16 pos_x, s16 pos_y, s16 pos_z, ActorRecord *source);
+void *create_offset_sprite_object_with_z(s16 pos_x, s16 pos_y, s16 pos_z, ActorRecord *actor);
 
 struct ObjectPosition;
 
@@ -47,10 +47,10 @@ void func_800CB570(struct TownObjectRecord *, struct ObjectPosition *, struct Sp
 void func_800C68E0(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 void func_800C899C(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
-void apply_entity_action_flags(ActorRecord *object, s32 action);
+void apply_entity_action_flags(ActorRecord *actor, s32 action);
 
 struct TownPlayerRecord;
-void init_radial_effects_action(struct TownPlayerRecord *record, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
-void initialize_busy_checked_countdown_action(struct TownPlayerRecord *state, ObjectPosition *argument, struct SpriteFrameState *sprite);
-void initialize_interaction_fallback_action(struct TownPlayerRecord *state, ObjectPosition *unused, struct SpriteFrameState *context);
+void init_radial_effects_action(struct TownPlayerRecord *player, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void initialize_busy_checked_countdown_action(struct TownPlayerRecord *player, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void initialize_interaction_fallback_action(struct TownPlayerRecord *player, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 #endif

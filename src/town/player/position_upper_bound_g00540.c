@@ -16,21 +16,21 @@ s32 query_position_upper_bound(ObjectPosition *position) {
 }
 
 /* Set the record value, clear its secondary value, and refresh it with the global flag set. */
-void set_player_z_and_sync_collision(ObjectPosition *record, s32 value) {
+void set_player_z_and_sync_collision(ObjectPosition *motion, s32 value) {
     player_z_sync_flag = 1;
-    record->z.v = value;
-    record->velocity_z.v = 0;
-    copy_z_to_collision_motion(record);
+    motion->z.v = value;
+    motion->velocity_z.v = 0;
+    copy_z_to_collision_motion(motion);
 }
 
 /* Update the record to the computed upper bound when the global state permits. */
-void update_position_upper_bound(ObjectPosition *record) {
+void update_position_upper_bound(ObjectPosition *position) {
     s32 upper_bound;
 
     if (position_upper_bound_z_offset < 0) {
-        upper_bound = (query_position_upper_bound((record)) << 0x10) - 1;
-        if (upper_bound >= record->z.v) {
-            set_player_z_and_sync_collision(record, upper_bound);
+        upper_bound = (query_position_upper_bound((position)) << 0x10) - 1;
+        if (upper_bound >= position->z.v) {
+            set_player_z_and_sync_collision(position, upper_bound);
         }
     }
 }

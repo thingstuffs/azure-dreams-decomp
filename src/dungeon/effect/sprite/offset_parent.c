@@ -23,15 +23,12 @@ s32 project_linked_vertical_point_quads(DirectionalEffectWork *sprite_data, Obje
     VerticalQuadSlot *slot;
     POLY_FT4 *primitive;
     GpuContext *state;
-    GpuContext *table_state;
     s32 uv;
     s32 uv_low;
     s32 uv_high;
     ObjectNodeHeader *node;
     u16 half_width;
     u16 center_x;
-    u32 table_offset;
-
     work = &g_game_work;
     screen_base = screen_points;
     scratch_base = scratch.w;
@@ -42,14 +39,14 @@ loop:
     world_pos.vz = position->z.w.i - 0x20;
     point_index = 0;
     screen_cursor = screen_base;
-    do {
+    while (point_index < 2) {
         ordering_index =
             RotTransPers(&world_pos, (s32 *)screen_cursor, scratch_base, scratch_base);
         ordering_index -= 8;
         screen_cursor++;
         point_index++;
         world_pos.vz += 0x40;
-    } while (point_index < 2);
+    }
 
     width = screen_points[0].vy - screen_points[1].vy;
     if (ordering_index < 0x1E0U) {
@@ -96,8 +93,6 @@ loop:
         goto loop;
     }
     {
-        s32 zero = 0;
-
-        return zero;
+        return 0;
     }
 }

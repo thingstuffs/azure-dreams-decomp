@@ -5,13 +5,13 @@
 
 
 
-/* Runs the fallback if the value is unchanged and both state fields are zero. */
-void run_action_with_idle_fallback(TownPlayerRecord *value, ObjectPosition *state, SpriteFrameState *sprite) {
+/* Runs the fallback if the action is unchanged and the player does not move along x or y. */
+void run_action_with_idle_fallback(TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite) {
     void *old_action;
 
-    old_action = value->action_callback;
-    dispatch_actor_interaction_actions(value, state, sprite);
-    if ((old_action == value->action_callback) && (state->velocity_x.v == 0) && (state->velocity_y.v == 0)) {
-        initialize_scene_action_record(value, state, sprite);
+    old_action = player->action_callback;
+    dispatch_actor_interaction_actions(player, motion, sprite);
+    if ((old_action == player->action_callback) && (motion->velocity_x.v == 0) && (motion->velocity_y.v == 0)) {
+        initialize_scene_action_record(player, motion, sprite);
     }
 }

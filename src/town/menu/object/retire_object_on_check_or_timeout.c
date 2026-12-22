@@ -12,7 +12,6 @@
 void retire_object_on_check_or_timeout(TownObjectRecord *object, ObjectPosition *position)
 {
     TownSpawnEntry *spawn_entry;
-    u16 ticks_left;
 
     if (classify_object_against_bounds(object, position) != 0) {
         spawn_entry = object->spawn_entry;
@@ -20,9 +19,8 @@ void retire_object_on_check_or_timeout(TownObjectRecord *object, ObjectPosition 
             spawn_entry->active = 0;
         }
     } else {
-        ticks_left = object->timer - 1;
-        object->timer = ticks_left;
-        if ((s16)ticks_left > 0) {
+        object->timer--;
+        if ((s16)object->timer > 0) {
             return;
         }
     }

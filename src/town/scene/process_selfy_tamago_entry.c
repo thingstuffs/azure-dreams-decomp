@@ -5,11 +5,11 @@
 #include "town/scene/event.h"
 
 /* Apply the object's flag when flag 0x145B is set, then process its action and handle failure. */
-s32 process_selfy_tamago_entry(TownObjectSet *object, s32 actionParameter) {
+s32 process_selfy_tamago_entry(TownObjectSet *set, s32 actionParameter) {
     if (get_script_flag_mask(F_selfy_get_tamago) != 0) {
-        set_script_flag_bit(object->entry_flag);
+        set_script_flag_bit(set->entry_flag);
     }
-    if (process_checked_entry(object, actionParameter) == 0) {
+    if (process_checked_entry(set, actionParameter) == 0) {
         invoke_callback_event_11();
         return 0;
     }

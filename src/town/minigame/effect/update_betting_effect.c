@@ -31,12 +31,11 @@
 #include "shared/pad_state.h"
 
 /* Updates the betting effect, handling input, animation, payouts, and refunds. */
-void update_betting_effect(TownEffect *input)
+void update_betting_effect(TownEffect *effect)
 {
     GameWork *controls;
     TownPlayerRecord *primitive;
     SpinPhaseWork *child;
-    TownEffect *effect = input;
     BettingPickupFrame frame;
     s32 state;
 
@@ -68,7 +67,7 @@ void update_betting_effect(TownEffect *input)
         effect->flags &= ~8;
         grid_origin_x = 0x05200000;
 
-        frame.message.kind = 0;
+        frame.message.kind = PICKUP_SHOW_COUNT;
         frame.message.owner = effect;
         frame.message.x = 2;
         do {
@@ -81,9 +80,8 @@ void update_betting_effect(TownEffect *input)
                     grid_x = frame.message.x;
                     row_depth = 0x03E00000;
                     frame.motion.y.v = row_depth;
-                    frame.motion.velocity_z.v = 0;
-                    frame.motion.velocity_y.v = 0;
-                    frame.motion.velocity_x.v = 0;
+                    frame.motion.velocity_x.v = frame.motion.velocity_y.v =
+                        frame.motion.velocity_z.v = 0;
                     frame.motion.x.v = grid_origin_x - (grid_x << 22);
                     frame.motion.z.v = -((s32)frame.message.y << 19);
                     create_bouncing_pickup(message_ptr, &frame.motion);
@@ -159,25 +157,25 @@ void update_betting_effect(TownEffect *input)
         } else {
             effect->timer = 5;
         }
-        if ((((controls->pressed_buttons) & PAD_UP) != 0 || ((controls->buttons & PAD_UP) != 0 && effect->timer <= 0))
+        if (((controls->pressed_buttons & PAD_UP) != 0 || ((controls->buttons & PAD_UP) != 0 && effect->timer <= 0))
             && effect->amount < 10000 && (u32)GAME_STATE->town_money >= 100) {
             SD_Call(AUDIO_CURSOR_MOVE);
             GAME_STATE->town_money -= 100;
-            effect->amount = effect->amount + 100;
+            effect->amount += 100;
         } else {
-            if (((controls->pressed_buttons) & PAD_DOWN) != 0 || ((controls->buttons & PAD_DOWN) != 0 && effect->timer <= 0)) {
+            if ((controls->pressed_buttons & PAD_DOWN) != 0 || ((controls->buttons & PAD_DOWN) != 0 && effect->timer <= 0)) {
                 if (effect->amount >= 100) {
                     SD_Call(AUDIO_CURSOR_MOVE);
                     GAME_STATE->town_money += 100;
-                    effect->amount = effect->amount - 100;
+                    effect->amount -= 100;
                 }
             }
         }
         effect->ticks = effect->amount / 100;
         if (effect->ticks != 0) {
-            pressed_buttons = (controls->pressed_buttons);
+            pressed_buttons = controls->pressed_buttons;
         } else {
-            pressed_buttons = (controls->pressed_buttons);
+            pressed_buttons = controls->pressed_buttons;
         }
         if ((pressed_buttons & PAD_CROSS) != 0) {
             if (effect->amount > 0) {
@@ -229,8 +227,7 @@ void update_betting_effect(TownEffect *input)
         if (effect->timer <= 0) {
             view_reference_entity.x.v = 0x03600000;
             view_reference_entity.y.v = 0x02A00000;
-            view_reference_entity.velocity_y.v = 0;
-            view_reference_entity.velocity_x.v = 0;
+            view_reference_entity.velocity_x.v = view_reference_entity.velocity_y.v = 0;
             view_reference_entity.velocity_z.v = 0x00180000;
             effect->state = 12;
         }
@@ -249,7 +246,7 @@ void update_betting_effect(TownEffect *input)
         }
         motion->z.v = (s32)0xFF000000;
         effect->state = 4;
-        initialize_scene_action_record(primitive, motion, ((&reference_tile_object)));
+        initialize_scene_action_record(primitive, motion, &reference_tile_object);
         stop_scene_player_and_defer_action_setup();
         break;
     }
@@ -257,7 +254,7 @@ void update_betting_effect(TownEffect *input)
     case 4:
     {
         ObjectPosition *motion;
-        if (((controls->pressed_buttons) & PAD_CROSS) == 0 ||
+        if ((controls->pressed_buttons & PAD_CROSS) == 0 ||
             child->phase != 2) {
             break;
         }
@@ -265,7 +262,7 @@ void update_betting_effect(TownEffect *input)
         apply_global_scene_value(type_three_action_handler_table);
         motion = &view_reference_entity;
         motion->velocity_y.v = 0x48000;
-        motion->velocity_z.v = 0xFFF40000;
+        motion->velocity_z.v = -0xC0000;
         effect->count = 0;
         effect->state = 5;
         break;
@@ -284,8 +281,7 @@ void update_betting_effect(TownEffect *input)
         if (motion->velocity_z.v <= z_speed_limit) {
             motion->velocity_z.v += 0x20000;
         }
-        old_count = (u16)effect->count;
-        effect->count = (s16)(old_count + 1);
+        old_count = effect->count++;
         frame_index = (s16)old_count;
         switch (frame_index) {
 
@@ -302,7 +298,7 @@ void update_betting_effect(TownEffect *input)
                 u8 **animation = town_scene_record_handlers;
                 ObjectPosition *child_motion;
                 child_motion = &view_reference_entity;
-                child_motion->velocity_z.v = 0xFFF40000;
+                child_motion->velocity_z.v = -0xC0000;
                 child_motion->velocity_y.v = y_speed;
                 apply_global_scene_value(animation);
             }
@@ -324,19 +320,19 @@ void update_betting_effect(TownEffect *input)
                 u8 **animation = town_scene_record_handlers;
                 ObjectPosition *child_motion;
                 child_motion = &view_reference_entity;
-                child_motion->velocity_z.v = 0xFFF80000;
+                child_motion->velocity_z.v = -0x80000;
                 child_motion->velocity_y.v = 0x20000;
                 apply_global_scene_value(animation);
             }
             break;
         case 48:
             SD_Call(0x508);
-            view_reference_entity.velocity_z.v = 0xFFFC0000;
+            view_reference_entity.velocity_z.v = -0x40000;
             apply_global_scene_value(town_scene_record_handlers);
             break;
         case 61:
             SD_Call(0x508);
-            view_reference_entity.velocity_z.v = 0xFFFC8000;
+            view_reference_entity.velocity_z.v = -0x38000;
             apply_global_scene_value(town_scene_record_handlers);
 
         }
@@ -348,7 +344,7 @@ void update_betting_effect(TownEffect *input)
             u8 **animation = town_scene_record_handlers;
             ObjectPosition *child_motion;
             child_motion = &view_reference_entity;
-            child_motion->velocity_z.v = 0xFFFB0000;
+            child_motion->velocity_z.v = -0x50000;
             child_motion->velocity_y.v = 0;
             child_motion->z.v = (s32)0xFFC00000;
             apply_global_scene_value(animation);
@@ -363,7 +359,6 @@ void update_betting_effect(TownEffect *input)
         ObjectPosition *motion;
         ObjectPosition *motion_words;
         s32 old_count;
-        s32 next_count;
         s32 frame_index;
 
         motion = &view_reference_entity;
@@ -371,8 +366,7 @@ void update_betting_effect(TownEffect *input)
         motion_words->z.v += motion_words->velocity_z.v;
         motion_words->velocity_z.v += 0x10000;
         old_count = (u16)effect->count;
-        next_count = old_count + 1;
-        effect->count = (s16)next_count;
+        effect->count = old_count + 1;
         frame_index = (s16)old_count;
         switch (frame_index) {
 
@@ -386,7 +380,7 @@ void update_betting_effect(TownEffect *input)
             break;
         case 10:
             SD_Call(0x508);
-            view_reference_entity.velocity_z.v = 0xFFFC0000;
+            view_reference_entity.velocity_z.v = -0x40000;
             apply_global_scene_value(town_scene_record_handlers);
             break;
         case 18:
@@ -449,8 +443,6 @@ void update_betting_effect(TownEffect *input)
     case 8:
     {
         s32 particle_index;
-        s32 tick_dec;
-        s32 timer_dec;
         s32 origin_xy;
         s32 angle;
         s32 payout_tens;
@@ -463,16 +455,14 @@ void update_betting_effect(TownEffect *input)
         s32 digit_count;
         u16 digit_count_raw;
         s32 digit_index;
-        tick_dec = (u16)effect->ticks - 2;
-        effect->ticks = (s16)tick_dec;
-        if ((s16)tick_dec < 0) {
+        effect->ticks -= 2;
+        if ((s16)effect->ticks < 0) {
             initialize_town_context_action();
             effect->ticks = 0;
             effect->flags |= 8;
         }
-        timer_dec = (u16)effect->timer - 1;
-        effect->timer = (s16)timer_dec;
-        if ((s16)timer_dec > 0 || (effect->flags & 8) == 0) {
+        effect->timer--;
+        if ((s16)effect->timer > 0 || (effect->flags & 8) == 0) {
             break;
         }
 
@@ -480,28 +470,28 @@ void update_betting_effect(TownEffect *input)
         effect->timer = 0xF0;
         payout_tens = particle_index / 10;
         ones_digit = particle_index - payout_tens * 10;
-        frame.digits[0] = (s16)ones_digit;
+        frame.digits[0] = ones_digit;
         digit_sum = (s16)ones_digit;
         payout_hundreds = payout_tens / 10;
         tens_digit = payout_tens - payout_hundreds * 10;
-        frame.digits[1] = (s16)tens_digit;
+        frame.digits[1] = tens_digit;
         digit_sum += (s16)tens_digit;
         hundreds_digit = payout_hundreds - (payout_hundreds / 10) * 10;
         digit_sum += (s16)hundreds_digit;
-        frame.digits[2] = (s16)hundreds_digit;
+        frame.digits[2] = hundreds_digit;
         if (digit_sum < 10) {
             if ((s16)hundreds_digit > 0) {
                 digit_sum += 9;
-                frame.digits[2] = (s16)(hundreds_digit - 1);
-                frame.digits[1] = (s16)(tens_digit + 10);
+                frame.digits[2] = hundreds_digit - 1;
+                frame.digits[1] = tens_digit + 10;
             } else if ((s16)tens_digit > 0) {
                 digit_sum += 9;
-                frame.digits[1] = (s16)(tens_digit - 1);
-                frame.digits[0] = (s16)(ones_digit + 10);
+                frame.digits[1] = tens_digit - 1;
+                frame.digits[0] = ones_digit + 10;
             }
         }
         effect->flags &= ~8;
-        frame.message.kind = 1;
+        frame.message.kind = PICKUP_SET_FRAMES;
         frame.message.owner = effect;
         frame.message.scene.active = 0;
         frame.message.timer = 8;
@@ -509,7 +499,7 @@ void update_betting_effect(TownEffect *input)
         while (particle_index < digit_sum) {
             do {
                 random_value = rand();
-                frame.message.x = (s16)(random_value % 3);
+                frame.message.x = random_value % 3;
                 digit_index = frame.message.x;
                 digit_count = frame.digits[digit_index];
                 digit_count_raw = ((u16)frame.digits[digit_index]);
@@ -535,10 +525,8 @@ void update_betting_effect(TownEffect *input)
 
     case 9:
     {
-        s32 timer_left;
-        timer_left = (u16)effect->timer - 1;
-        effect->timer = (s16)timer_left;
-        if ((s16)timer_left > 0) {
+        effect->timer--;
+        if ((s16)effect->timer > 0) {
             break;
         }
         set_advance_inner_value_callback(betting_display_object);
@@ -549,7 +537,6 @@ void update_betting_effect(TownEffect *input)
 
     case 10:
     {
-        s32 ticks_left;
         s32 money;
         if (effect->amount != 0) {
             money = GAME_STATE->town_money;
@@ -559,16 +546,15 @@ void update_betting_effect(TownEffect *input)
                 GAME_STATE->town_money = money + 200;
             }
         }
-        ticks_left = (u16)effect->ticks - 2;
-        effect->ticks = (s16)ticks_left;
-        if ((s16)ticks_left > 0) {
+        effect->ticks -= 2;
+        if ((s16)effect->ticks > 0) {
             break;
         }
         set_advance_inner_value_callback(betting_display_object);
         effect->ticks = 0;
         effect->state = 0;
         effect->flags |= 0xA;
-        initialize_scene_action_record(primitive, ((&view_reference_entity)), ((&reference_tile_object)));
+        initialize_scene_action_record(primitive, &view_reference_entity, &reference_tile_object);
     }
     }
 

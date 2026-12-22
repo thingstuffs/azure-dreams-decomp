@@ -5,7 +5,7 @@
 #include "town/system_callbacks_api.h"
 
 /* Create a display controller and its child display object. */
-ObjectNodeHeader *create_item_menu_display_controller(ItemMenuStateNode *owner, s32 display_config, s32 x, s32 y, DungeonItemEntry *entry) {
+ObjectNodeHeader *create_item_menu_display_controller(ItemMenuStateNode *owner, s32 display_config, s32 x, s32 y, DungeonItemEntry *item) {
     s32 init_result;
     ObjectNodeHeader *display_object;
     ItemMenuInput *state;
@@ -15,10 +15,10 @@ ObjectNodeHeader *create_item_menu_display_controller(ItemMenuStateNode *owner, 
     if (object != NULL) {
         state = NODE_BODY(object);
         state->owner = owner;
-        state->callback_arg = entry;
+        state->callback_arg = item;
         state->display_config = display_config;
         bzero(state->entry_ids, sizeof(state->entry_ids));
-        init_result = set_item_menu_flag_and_return_one(state->entry_ids, entry);
+        init_result = set_item_menu_flag_and_return_one(state->entry_ids, item);
         state->init_result = init_result;
         if (init_result != 0) {
             object->update_callback = handle_item_menu_input;
@@ -34,13 +34,12 @@ ObjectNodeHeader *create_item_menu_display_controller(ItemMenuStateNode *owner, 
 }
 
 /* Set the record and global high flags, then process the stored record value. */
-void release_item_menu_display(ItemMenuInput *record) {
+void release_item_menu_display(ItemMenuInput *menu_input) {
     ObjectNodeHeader *record_value;
-    s32 global_flags;
 
-    NODE_HEADER(record)->flags = (u16) (NODE_HEADER(record)->flags | NODE_REMOVE);
-    global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
-    record_value = record->object;
-    object_flag_block.flags = global_flags;
+    NODE_HEADER(menu_input)->flags |= NODE_REMOVE;
+    record_value = menu_input->object;
+    object_flag_block.flags |=
+        OBJECT_REMOVE_PENDING;
     release_item_menu_list_object(record_value);
 }

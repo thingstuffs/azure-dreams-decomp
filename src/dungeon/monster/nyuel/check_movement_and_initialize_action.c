@@ -14,20 +14,21 @@
 
 
 typedef struct Ent Ent;
-ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *, u32, s32, ActorRecord *);
 #include "dungeon/data.h"
+#include "dungeon/effect/screen.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Check movement conditions and initialize the actor action and directional animation. */
 /* Starts Nyuel's attack against a compatible neighbor within 63 height units; returns 1, 0 if unsuitable,
  * or -1 if busy. */
-s32 check_movement_and_initialize_action(ActorRecord *action_state, ObjectPosition *action_ctx, SpriteFrameState *sprite, ActorRecord *actor) {
+s32 check_movement_and_initialize_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 unused[2]; /* never accessed: retail's frame reserves 8 bytes for this unused local */
     u8 *direction_table;
     ActorRecord *nearby_actor;
     u16 relative_height;
     u16 flags;
 
-    actor->movement_queue_state = actor->movement_queue_state & 0x7F;
+    actor->movement_queue_state &= 0x7F;
     if (g_dungeon_status.flags & 0x2000) {
         return -1;
     }
@@ -49,20 +50,20 @@ s32 check_movement_and_initialize_action(ActorRecord *action_state, ObjectPositi
     if ((u16)(relative_height + 0x3F) >= 0x7FU) {
         return 0;
     }
-    if ((try_claim_dungeon_action_slot(actor) << 0x10) != 0) {
+    if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;
     }
-    apply_camera_offset_and_select_target(NODE_HEADER(actor), action_ctx, 8, 0x300);
-    if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
-        action_state->action_id = 0x11;
-        action_state->action_phase = 0;
-        action_state->unk_8C.handler = 0;
+    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+    if (try_claim_dungeon_action_slot(actor) == 0) {
+        body->action_id = ACTOR_STATE_ATTACK;
+        body->action_phase = 0;
+        body->action_callback.handler = 0;
         actor->accuracy = 0x7C;
         actor->attack_bonus = 0;
         direction_table = nyuel_frame_set_8;
-        (sprite->frameTable) = direction_table;
+        sprite->frameTable = direction_table;
         select_sprite_entry(sprite, direction_table[VIEW_DIRECTION(actor->facing)], 0);
-        actor->pending_turn_updates = actor->pending_turn_updates - 1;
+        actor->pending_turn_updates--;
         prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
         return 1;
     }

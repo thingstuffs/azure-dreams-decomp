@@ -4,21 +4,19 @@
 #include "sdk/libc.h"
 
 /* Return existing item data, or allocate, clear, and register it. */
-void *get_or_create_item_data(s32 category, s32 item)
+void *get_or_create_item_data(s32 category, s32 index)
 {
     void *item_data;
     ItemCategory *categories;
-    ItemRecord *records;
 
-    item_data = get_item_data_record(category, item);
+    item_data = get_item_data_record(category, index);
 
     if (item_data == 0) {
-        item_data = alloc_item_data_slot(category, item);
+        item_data = alloc_item_data_slot(category, index);
         if (item_data != 0) {
             bzero(item_data, 0x13);
             categories = itemCategoryTable;
-            records = categories[category].records;
-            records[item].data = item_data;
+            categories[category].records.full[index].data = item_data;
         }
     }
 

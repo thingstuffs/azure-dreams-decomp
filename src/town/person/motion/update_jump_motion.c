@@ -12,10 +12,7 @@
 /* Advances a jump through ascent and descent, clamping the landing height. */
 void update_jump_motion(TownObjectRecord *actor, ObjectPosition *motion, struct SpriteFrameState *sprite, s16 jump_velocity)
 {
-    s16 state;
-
-    state = ((s16)actor->sequence_step);
-    switch (state) {
+    switch ((s16)actor->sequence_step) {
     case 0:
         initialize_object_entries(actor, sprite, &person_jump_ascent_entries);
         motion->velocity_z.w.i = jump_velocity;

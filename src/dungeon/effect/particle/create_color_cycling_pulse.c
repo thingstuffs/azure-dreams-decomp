@@ -20,7 +20,7 @@ void create_color_cycling_pulse(ObjectPosition *origin)
         node = NODE_BODY(object);
         node->ticks_remaining = 0x1E;
         node->total_ticks = 0x1E;
-        (object->update_callback) = update_color_cycling_pulse;
+        object->update_callback = update_color_cycling_pulse;
         register_node(object, project_sprite_chain);
 
         control = object->sprite;
@@ -41,7 +41,7 @@ void create_color_cycling_pulse(ObjectPosition *origin)
         control->color.c.g = 0;
         control->color.c.r = 0;
         control->depth_bias = 0;
-        control->flags = control->flags | 0x80;
+        control->flags |= SPRITE_HIDDEN;
 
         __builtin_memcpy(&node->parts[0], color_cycling_pulse_sprite_sources + 0, sizeof(node->parts[0]));
         __builtin_memcpy(&node->parts[1], color_cycling_pulse_sprite_sources + 0xC, sizeof(node->parts[0]));

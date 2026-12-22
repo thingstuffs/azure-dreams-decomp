@@ -7,18 +7,18 @@
 
 
 /* Copy global state into the object and values, then conditionally call set_person_velocity_from_angle. */
-void update_person_global_state(TownObjectRecord *object, s32 call_arg, ObjectPosition *values) {
+void update_person_global_state(TownObjectRecord *object, s32 call_arg, ObjectPosition *position) {
     u16 saved_value = town_saved_motion_heading;
     IntVector3 *saved_values = town_saved_motion_pointer;
 
     object->heading = saved_value;
     if (saved_values != 0) {
-        values->x.v = saved_values->x;
-        values->y.v = saved_values->y;
-        values->z.v = saved_values->z;
+        position->x.v = saved_values->x;
+        position->y.v = saved_values->y;
+        position->z.v = saved_values->z;
     }
 
     if (scene_object_payload_alias.action_callback != update_input_motion_and_action) {
-        set_person_velocity_from_angle(object, call_arg, values);
+        set_person_velocity_from_angle(object, call_arg, position);
     }
 }

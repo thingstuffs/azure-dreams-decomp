@@ -22,13 +22,10 @@
 #include "dungeon/actor.h"
 #include "dungeon/monster/weadog.h"
 
-   /* the 0x14 bytes before ptr in update_actor_targeted_action, addressed as ptr[-1] */
-
-
 /* Updates an actor action through targeting, particle effects, and recovery. */
 /* Starts a targeted spell, emits three randomly colored offset effects per casting tick, then restores
  * idle and status. */
-void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_actor_targeted_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 use_player_target;
     s32 particle_count;
     s32 offset_z;
@@ -40,38 +37,35 @@ void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, S
     s32 particle_color;
     s32 offset_x;
     s32 offset_y;
-    u16 timer;
     u16 sprite_flags;
     u16 raw_kind;
-    u32 kind_index;
     u8 state;
     u8 *action_data;
     ObjectNodeHeader *particle_origin;
 
-    state = action->action_phase;
+    state = body->action_phase;
     use_player_target = 0;
     switch (state) {
     case 0:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             raw_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
-            kind_index = raw_kind - 1;
-            switch (kind_index) {
-            case 6:
+            switch (raw_kind - 1) {
+            case TURN_ACTION_COMBINED_3 - 1:
                 use_player_target = 1;
                 /* fall through */
-            case 2:
+            case TURN_ACTION_ABILITY_3 - 1:
                 action_data = &actor->abilities[2].id;
                 break;
-            case 5:
+            case TURN_ACTION_COMBINED_2 - 1:
                 use_player_target = 1;
                 /* fall through */
-            case 1:
+            case TURN_ACTION_ABILITY_2 - 1:
                 action_data = &actor->abilities[1].id;
                 break;
-            case 4:
+            case TURN_ACTION_COMBINED_1 - 1:
                 use_player_target = 1;
                 /* fall through */
-            case 0:
+            case TURN_ACTION_ABILITY_1 - 1:
                 action_data = &actor->abilities[0].id;
                 break;
             default:
@@ -81,13 +75,13 @@ void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, S
         } else {
             action_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (action_kind) {
-            case 3:
+            case TURN_ACTION_ABILITY_3:
                 action_data = &actor->abilities[2].id;
                 break;
-            case 2:
+            case TURN_ACTION_ABILITY_2:
                 action_data = &actor->abilities[1].id;
                 break;
-            case 1:
+            case TURN_ACTION_ABILITY_1:
                 action_data = &actor->abilities[0].id;
                 break;
             default:
@@ -97,9 +91,9 @@ void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, S
         }
         if (*action_data != 0) {
 
-            direction = action->action_state_flags;
+            direction = body->action_state_flags;
             direction &= 0xFF7F;
-            action->action_state_flags = direction;
+            body->action_state_flags = direction;
             direction = use_player_target;
             if (direction != 0) {
                 u8 facing;
@@ -112,7 +106,7 @@ void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, S
                 actor->target_tile_x = facing;
                 facing = target_sprite->tile_y;
                 actor->target_tile_y = facing;
-            } else if (item_action_definitions[*action_data].kind == 2) {
+            } else if (item_action_definitions[*action_data].kind == SPELL_AIM_TARGET) {
                 target_owner = actor->target;
                 if (target_owner != 0) {
                     u8 facing;
@@ -136,24 +130,21 @@ void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, S
                 actor->target_tile_y = abs(actor->target_tile_y);
             }
 
-            if (create_actor_spell_effect(actor, action_data, use_player_target, &action->action_state_flags) == 0) {
+            if (create_actor_spell_effect(actor, action_data, use_player_target, &body->action_state_flags) == 0) {
                 return;
             }
-            action->action_phase++;
+            body->action_phase++;
             return;
 
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
-        primary_actor_record->unk_A4.halves.high--;
+        primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
-        action->unk_8C.handler = weadog_action_resume_address;
-        actor->target_tile_y = 0;
-        actor->target_tile_x = 0;
+        body->action_callback.handler = weadog_action_resume_address;
+        actor->target_tile_x = actor->target_tile_y = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
@@ -163,37 +154,36 @@ void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, S
             return;
         }
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        action->action_phase++;
+        body->action_phase++;
         play_sound_if_enabled(0x703);
 
     /* fallthrough */
     case 2:
         sprite_flags = sprite->flags;
         if (sprite_flags & SPRITE_OFFSCREEN) {
-            action->action_timer = 0;
-            action->action_phase++;
-            action->action_state_flags |= 0x80;
+            body->action_timer = 0;
+            body->action_phase++;
+            body->action_state_flags |= 0x80;
             return;
         }
 
         if ((sprite->frame_index == 2) && (sprite_flags & SPRITE_ANIM_STEPPED)) {
             sprite->flags = sprite_flags | SPRITE_ANIM_PAUSED;
-            action->action_timer = 0x16;
+            body->action_timer = 0x16;
         }
         if (sprite->frame_index < 2) {
             return;
         }
 
-        timer = action->action_timer - 1;
-        action->action_timer = timer;
-        if ((s16)timer <= 0) {
-            action->action_timer = 0;
-            action->action_phase++;
+        body->action_timer--;
+        if ((s16)body->action_timer <= 0) {
+            body->action_timer = 0;
+            body->action_phase++;
         }
-        if (action->action_timer == 2) {
-            action->action_state_flags |= 0x80;
+        if (body->action_timer == 2) {
+            body->action_state_flags |= 0x80;
         }
-        if (action->action_timer < 0xA) {
+        if (body->action_timer < 0xA) {
             return;
         }
 
@@ -203,7 +193,7 @@ void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, S
             offset_x = (s16)((rand() & 0x3F) - 0x20);
             offset_y = (s16)((rand() & 0x3F) - 0x20);
             offset_z = rand();
-            particle_origin = NODE_HEADER(action);
+            particle_origin = NODE_HEADER(body);
             particle_zero = 0;
             particle_color = 0xC0C0C0;
             offset_z = (s16)((offset_z & 0x3F) - 0x20);
@@ -211,7 +201,7 @@ void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, S
                 particle_origin,
                 particle_zero,
                 particle_color,
-                (action->action_timer - 2),
+                (body->action_timer - 2),
                 offset_x,
                 offset_y,
                 offset_z);
@@ -221,27 +211,24 @@ void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, S
         } while (1);
 
     case 3:
-        action->action_timer = 0x14;
-        action->action_phase++;
+        body->action_timer = 0x14;
+        body->action_phase++;
 
     /* fallthrough */
     case 4:
-        if ((g_dungeon_status.active_actor) == 0) {
-            action->action_timer = 0;
+        if (g_dungeon_status.active_actor == 0) {
+            body->action_timer = 0;
         }
-        timer = action->action_timer - 1;
-        action->action_timer = timer;
-        if ((s16)timer <= 0) {
-            action->action_timer = 0;
+        body->action_timer--;
+        if ((s16)body->action_timer <= 0) {
+            body->action_timer = 0;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
 
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         if (sprite->frameTable != weadog_frame_set_3) {
@@ -249,15 +236,14 @@ void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, S
             direction = VIEW_DIRECTION(actor->facing);
             select_sprite_entry(sprite, weadog_frame_set_3[direction], 0);
         }
-        if ((g_dungeon_status.active_actor) != 0) {
+        if (g_dungeon_status.active_actor != 0) {
             return;
         }
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        action->unk_8C.handler = weadog_action_resume_address;
+        body->action_callback.handler = weadog_action_resume_address;
         advance_status_timers(actor);
-        actor->target_tile_y = 0;
-        actor->target_tile_x = 0;
+        actor->target_tile_x = actor->target_tile_y = 0;
         actor->pending_turn_updates--;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);

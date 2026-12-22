@@ -23,7 +23,6 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
     void *focus_arg;
     CameraRotationTarget *offset_arg;
     s32 transition_ticks;
-    u16 previous_state;
     s32 y_sum_2;
     GameWork *globals_2;
 
@@ -42,8 +41,7 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
         beldo_camera_position[1] = actor->y.w.i - 0x100;
         beldo_camera_position[2] = (u16)actor->z.w.i;
         globals = &g_game_work;
-        globals->view.slot[2].callback = 0;
-        globals->view.slot[0].callback = 0;
+        globals->view.slot[0].callback = globals->view.slot[2].callback = 0;
         queue_view_slot(1);
         queue_view_slot(0);
         set_camera_targets(beldo_camera_position, &beldo_camera_rotation, 0xA);
@@ -57,10 +55,8 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
         } else {
             focus_arg = beldo_camera_position;
             offset_arg = &beldo_camera_rotation;
-            previous_state = camera->state;
             transition_ticks = 0x14;
-            camera->timer = 0;
-            camera->state = previous_state + 1;
+            camera->timer = 0; camera->state++;
             set_camera_targets(focus_arg, offset_arg, transition_ticks);
             return;
         }
@@ -72,11 +68,9 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
         }
         focus_arg = 0;
         offset_arg = &dungeon_camera_targets.rotation;
-        previous_state = camera->state;
         transition_ticks = 0xA;
 
-        camera->timer = 0;
-        camera->state = previous_state + 1;
+        camera->timer = 0; camera->state++;
         set_camera_targets(focus_arg, offset_arg, transition_ticks);
         return;
 
@@ -100,8 +94,7 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
         beldo_camera_position[1] = y_sum / 2;
         beldo_camera_position[2] = (u16)actor->z.w.i;
         globals = &g_game_work;
-        globals->view.slot[2].callback = 0;
-        globals->view.slot[0].callback = 0;
+        globals->view.slot[0].callback = globals->view.slot[2].callback = 0;
         queue_view_slot(1);
         queue_view_slot(0);
         set_camera_targets(beldo_camera_position, &beldo_camera_rotation, 0xA);
@@ -128,8 +121,7 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
         beldo_camera_position[1] = y_sum / 2;
         beldo_camera_position[2] = (u16)actor->z.w.i;
         globals = &g_game_work;
-        globals->view.slot[2].callback = 0;
-        globals->view.slot[0].callback = 0;
+        globals->view.slot[0].callback = globals->view.slot[2].callback = 0;
         queue_view_slot(1);
         queue_view_slot(0);
         set_camera_targets(beldo_camera_position, &beldo_camera_rotation, 2);
@@ -152,8 +144,7 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
             beldo_camera_position[1] = y_sum_2 / 2;
             beldo_camera_position[2] = (u16)actor->z.w.i;
             globals_2 = &g_game_work;
-            globals_2->view.slot[2].callback = 0;
-            globals_2->view.slot[0].callback = 0;
+            globals_2->view.slot[0].callback = globals_2->view.slot[2].callback = 0;
             queue_view_slot(1);
             queue_view_slot(0);
             set_camera_targets(beldo_camera_position, &beldo_camera_rotation, 4);

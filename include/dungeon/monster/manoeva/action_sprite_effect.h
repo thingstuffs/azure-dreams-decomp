@@ -13,8 +13,8 @@ typedef struct ActionSpriteEffectBody {
     ObjectPosition *linked_position;
 } ActionSpriteEffectBody;
 
-void create_action_sprite_effect(ObjectNodeHeader *source);
-void copy_linked_position_and_check_status(ActionSpriteEffectBody *object, ObjectPosition *dest, SpriteFrameState *status);
+void create_action_sprite_effect(ObjectNodeHeader *parent);
+void copy_linked_position_and_check_status(ActionSpriteEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern u8 manoeva_stopped_action_frames[];
 #endif

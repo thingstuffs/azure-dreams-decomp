@@ -32,27 +32,23 @@ void create_random_offset_sprite_effect(SpiralEffectController *owner, ObjectPos
         spark = NODE_BODY(effect);
         spark->owner = owner;
         color = 0x80;
-        sprite->color.c.b = color;
-        sprite->color.c.g = color;
-        sprite->color.c.r = color;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = color;
         select_record_entry_and_value(sprite, rising_sprite_entries, 0);
-        sprite->scale_y = 0x1800;
-        sprite->scale_x = 0x1800;
+        sprite->scale_x = sprite->scale_y = 0x1800;
         sprite->clut = 0x7E0B;
-        sprite->tpage_abr =
-            (u16)(sprite->tpage_abr | 0x60);
+        sprite->tpage_abr |= 0x60;
         sprite->flags =
-            (u16)(sprite->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT));
+            (sprite->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT));
         register_node(effect, project_sprite_chain);
         effect_pos = effect->position;
         rand();
         effect_pos->x.w.i =
-            (u16)source_pos->x.w.i;
+            source_pos->x.w.i;
         effect_pos->y.w.i =
-            (u16)source_pos->y.w.i;
+            source_pos->y.w.i;
         random_offset = rand();
         effect_pos->z.w.i =
-            (s16)(((u16)source_pos->z.w.i - 0x20) -
+            (((u16)source_pos->z.w.i - 0x20) -
                   (random_offset % 16));
     }
 }

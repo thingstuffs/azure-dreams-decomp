@@ -7,11 +7,11 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_item_entries.h"
-void create_familiar_deployment_effect_with_owner_state(void *owner_body, ObjectPosition *source_pos, SpriteFrameState *owner);
-void enter_idle_timeout_pose(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *animation, ActorRecord *orientation);
+void create_familiar_deployment_effect_with_owner_state(void *owner_body, ObjectPosition *source_pos, SpriteFrameState *source_sprite);
+void enter_idle_timeout_pose(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *orientation);
 
 
-void clear_item_slot(DungeonItemEntry *slot);
+void clear_item_slot(DungeonItemEntry *item);
 struct DroppedObjectMotionBody;
 s32 resolve_item_attack(DungeonItemEntry *request, struct DroppedObjectMotionBody *thrown);
 

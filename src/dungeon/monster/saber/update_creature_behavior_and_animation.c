@@ -27,9 +27,10 @@
 #include "dungeon/actor/state.h"
 #include "dungeon/level.h"
 #include "dungeon/monster/saber_frames.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates creature behavior, facing, and animation from dungeon and action state. */
-void update_saber_behavior(ActorRecord *actor_in, ObjectPosition *context_in, SpriteFrameState *sprite, ActorRecord *creature_in) {
+void update_saber_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 *anim_table;
     u16 distance;
     s8 room_id;
@@ -37,132 +38,126 @@ void update_saber_behavior(ActorRecord *actor_in, ObjectPosition *context_in, Sp
     u32 initial_flags = g_dungeon_status.flags;
 
     if (initial_flags & 0x1000) {
-        actor_in->action_id = 0xE;
-        advance_entity_along_stored_path(actor_in, context_in, sprite, creature_in);
+        body->action_id = ACTOR_STATE_NO_OP;
+        advance_entity_along_stored_path(body, position, sprite, actor);
         return;
     }
 
-    if (creature_in->mp == 0) {
-        advance_actor_pending_action(actor_in, context_in, sprite, creature_in);
+    if (actor->mp == 0) {
+        advance_actor_pending_action(body, position, sprite, actor);
         if (sprite->frameTable == saber_direction_frames_2) {
             return;
         }
-        (sprite->frameTable) = saber_frame_set_11;
+        sprite->frameTable = saber_frame_set_11;
         select_sprite_entry(sprite,
-            saber_frame_set_11[VIEW_DIRECTION(creature_in->facing)],
+            saber_frame_set_11[VIEW_DIRECTION(actor->facing)],
             0);
         return;
     }
 
-    if ((creature_in->flags1C) & ACTOR_ASLEEP) {
+    if (actor->flags1C & ACTOR_ASLEEP) {
         if (sprite->frameTable == saber_direction_frames_2) {
-            actor_in->action_id = 0xD;
-            actor_in->action_phase = 1;
-            actor_in->unk_8C.handler = 0;
-            creature_in->flags1C &= 0xFFFBFFFF;
+            body->action_id = ACTOR_STATE_ASLEEP;
+            body->action_phase = ACTOR_REST_WAIT;
+            body->action_callback.handler = 0;
+            actor->flags1C &= ~ACTOR_HOVERING;
             return;
         }
-        if (reset_actor_action_state(actor_in, context_in, sprite, saber_frame_set_11) != 0) {
+        if (reset_actor_action_state(body, position, sprite, saber_frame_set_11) != 0) {
             return;
         }
     }
 
     if (!(g_dungeon_status.flags & 0x2000)) {
-        u32 next_state;
 
-        if ((creature_in->flags1C) & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(actor_in, context_in, sprite, creature_in);
+        if (actor->flags1C & ACTOR_PUSH_PENDING) {
+            begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
 
-        next_state = 0xE;
-        if (actor_in->action_id != next_state) {
+        if (body->action_id != ACTOR_STATE_NO_OP) {
             anim_table = saber_direction_frames;
             if (sprite->frameTable != anim_table) {
-                (sprite->frameTable) = anim_table;
+                sprite->frameTable = anim_table;
                 select_sprite_entry(sprite,
-                    anim_table[VIEW_DIRECTION(creature_in->facing)],
+                    anim_table[VIEW_DIRECTION(actor->facing)],
                     0);
             }
-            actor_in->unk_9E = 0;
-            actor_in->unk_A0.parts.low = 0x14;
-            actor_in->action_id = next_state;
+            body->action_count = 0;
+            body->action_work.parts.ticks = 0x14;
+            body->action_id = ACTOR_STATE_NO_OP;
         }
 
-        actor_in->action_state_flags &= 0xFFF3;
-        if (creature_in->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor_in, context_in, sprite, saber_frame_set_10) != 0) {
+        body->action_state_flags &= 0xFFF3;
+        if (actor->hp_delta != 0) {
+            if (begin_ready_actor_directional_action(body, position, sprite, saber_frame_set_10) != 0) {
                 return;
             }
         }
 
-        if ((creature_in->flags1C) & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(actor_in, context_in, sprite, creature_in);
-            func_801743E8(actor_in, context_in, sprite, creature_in);
-            (sprite->frameTable) = saber_direction_frames;
+        if (actor->flags1C & ACTOR_LIFTED) {
+            begin_actor_move_to_target_facing(body, position, sprite, actor);
+            func_801743E8(body, position, sprite, actor);
+            sprite->frameTable = saber_direction_frames;
             select_sprite_entry(sprite,
-                saber_direction_frames[VIEW_DIRECTION(creature_in->facing)],
+                saber_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
-            actor_in->height_offset.value = 0;
+            body->height_offset.value = 0;
             return;
         }
 
-        if ((can_entity_gain_level(creature_in) << 16) != 0) {
-            process_selected_actor_record(actor_in, context_in, sprite, creature_in);
+        if (can_entity_gain_level(actor) != 0) {
+            process_selected_actor_record(body, position, sprite, actor);
         }
     }
 
     room_id = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
     sprite->room_index = room_id;
 
-    if (creature_in->pending_turn_updates > 0) {
-        if ((creature_in->flags1C) & ACTOR_PARALYZED) {
-            update_actor_status_and_mp(creature_in);
+    if (actor->pending_turn_updates > 0) {
+        if (actor->flags1C & ACTOR_PARALYZED) {
+            update_actor_status_and_mp(actor);
             return;
         }
         if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
-            choose_griffon_move(actor_in, context_in, sprite, creature_in);
+            choose_griffon_move(body, position, sprite, actor);
             return;
         }
-        if (!(creature_in->action_flags & ACTOR_ACTION_PENDING)) {
+        if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & 0x2000) {
-                void *previous_body;
-                ActorRecord *previous_actor;
 
-                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
-                previous_actor = previous_body;
-                if ((check_entity_relation(creature_in,
-                    previous_actor) << 16) != 0) {
+                if (check_entity_relation(actor,
+                    NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                     return;
                 }
             }
-            if (relink_hikewne_path(actor_in, context_in, sprite, 0) == 0) {
+            if (relink_hikewne_path(body, position, sprite, 0) == 0) {
                 return;
             }
-            action_flags = creature_in->action_flags | 0x4000;
-            creature_in->action_flags = action_flags;
+            action_flags = actor->action_flags | ACTOR_ACTION_AUTOMATIC;
+            actor->action_flags = action_flags;
             if (!(action_flags & ACTOR_ACTION_PENDING)) {
-                choose_griffon_move(actor_in, context_in, sprite, creature_in);
+                choose_griffon_move(body, position, sprite, actor);
                 return;
             }
         }
 
-        action_flags = creature_in->action_flags & ACTOR_ACTION_CODE_MASK;
+        action_flags = actor->action_flags & ACTOR_ACTION_CODE_MASK;
         switch (action_flags) {
-        case 8:
-            if (try_dragon_attack(actor_in, context_in, sprite, creature_in) != 0) {
+        case TURN_ACTION_ATTACK:
+            if (try_dragon_attack(body, position, sprite, actor) != 0) {
                 return;
             }
-            begin_dragon_attack(actor_in, context_in, sprite, creature_in);
+            begin_dragon_attack(body, position, sprite, actor);
             return;
 
-        case 9:
-            begin_saber_action_and_spend_turn(actor_in, context_in, sprite, creature_in);
+        case TURN_ACTION_SPECIAL:
+            begin_saber_action_and_spend_turn(body, position, sprite, actor);
             return;
 
-        case 5:
-        case 6:
-        case 7:
+        case TURN_ACTION_COMBINED_1:
+        case TURN_ACTION_COMBINED_2:
+        case TURN_ACTION_COMBINED_3:
             {
                 ActorRecord *player;
                 s16 heading;
@@ -172,42 +167,42 @@ void update_saber_behavior(ActorRecord *actor_in, ObjectPosition *context_in, Sp
                     reference_tile_object.tile_x, reference_tile_object.tile_y,
                     &distance);
                 player = primary_actor_record;
-                creature_in->facing = heading;
-                if (player->action_id == 0x11) {
-                    begin_actor_spell_action(actor_in, context_in, sprite, saber_frame_set_2, &saber_behavior_entry);
+                actor->facing = heading;
+                if (player->action_id == ACTOR_STATE_ATTACK) {
+                    begin_actor_spell_action(body, position, sprite, saber_frame_set_2, &saber_behavior_entry);
                     return;
                 }
             }
 
         /* fallthrough */
-        case 12:
-            update_actor_status_and_mp(creature_in);
+        case TURN_ACTION_WAIT:
+            update_actor_status_and_mp(actor);
             return;
 
-        case 1:
-        case 2:
-        case 3:
-            begin_actor_spell_action(actor_in, context_in, sprite, saber_frame_set_2, &saber_behavior_entry);
+        case TURN_ACTION_ABILITY_1:
+        case TURN_ACTION_ABILITY_2:
+        case TURN_ACTION_ABILITY_3:
+            begin_actor_spell_action(body, position, sprite, saber_frame_set_2, &saber_behavior_entry);
             return;
 
-        case 10:
+        case TURN_ACTION_SPECIAL_2:
         default:
-            choose_griffon_move(actor_in, context_in, sprite, creature_in);
+            choose_griffon_move(body, position, sprite, actor);
             return;
         }
     }
 
-    if (!((creature_in->flags1C) & ACTOR_PLAYER_SIDE)) {
+    if (!(actor->flags1C & ACTOR_PLAYER_SIDE)) {
         s32 room_index = room_id;
 
         if ((room_index < 0) ||
             !(dungeon_rooms[room_index].flags & 2)) {
-            if (!((creature_in->flags1C) & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
+            if (!(actor->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
-                if ((test_neighbor_position_relation(
+                if (test_neighbor_position_relation(
                     sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_x, reference_tile_object.tile_y) << 16) != 0) {
-                    creature_in->facing = get_rounded_facing_and_rounding_flag(
+                    reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
+                    actor->facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &distance);
@@ -219,15 +214,15 @@ void update_saber_behavior(ActorRecord *actor_in, ObjectPosition *context_in, Sp
     if (g_dungeon_status.flags & 0x2000) {
         return;
     }
-    if (sprite->flags & 0x40) {
+    if (sprite->flags & SPRITE_UPDATED_THIS_FRAME) {
         return;
     }
     anim_table = saber_direction_frames;
     if (sprite->frameTable == anim_table) {
         return;
     }
-    (sprite->frameTable) = anim_table;
+    sprite->frameTable = anim_table;
     select_sprite_entry(sprite,
-        *(VIEW_DIRECTION(creature_in->facing) + anim_table),
+        anim_table[VIEW_DIRECTION(actor->facing)],
         0);
 }

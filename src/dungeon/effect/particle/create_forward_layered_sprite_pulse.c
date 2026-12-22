@@ -21,11 +21,8 @@
 /* Spawn sixteen effects offset in the current object's facing direction with increasing sizes. */
 void create_forward_layered_sprite_pulse(s32 unused_phase, ActorRecord *unused_target_state)
 {
-    Table32 direction_offsets;
-    s32 size_step;
+    PackedDirectionOffsets direction_offsets;
     s32 effect_index;
-    SignedPair16 *direction_entry;
-    SignedPair16 *steps;
     SpriteFrameState *render_flags;
     ObjectPosition *effect_pos;
     SpriteFrameState *sprite;
@@ -35,10 +32,9 @@ void create_forward_layered_sprite_pulse(s32 unused_phase, ActorRecord *unused_t
     LayeredSpritePulseBody *effect_state;
 
     direction_offsets = beldo_direction_steps;
-    effect_index = 0;
     source_state = NODE_BODY(beldo_actor_nodes);
     source_pos = beldo_actor_nodes->position;
-    do {
+    for (effect_index = 0; effect_index < 0x10; effect_index++) {
         effect = allocate_flagged_object_node(0x212);
         if (effect != NULL) {
             effect_state = NODE_BODY(effect);
@@ -48,36 +44,23 @@ void create_forward_layered_sprite_pulse(s32 unused_phase, ActorRecord *unused_t
             register_node(effect, project_sprite_chain);
             render_flags = effect->sprite;
             render_flags->tpage_abr = 0x60;
-            render_flags->flags =
-                (u16)(render_flags->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+            render_flags->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             effect_pos = effect->position;
-            steps = (SignedPair16 *)&direction_offsets;
             effect_pos->x.v = source_pos->x.v;
             effect_pos->y.v = source_pos->y.v;
-            effect_pos->z.v =
-                source_pos->z.v + (s32)0xFFCE0000;
-            direction_entry = steps + ((source_state->facing >> 9) & 7);
-            effect_pos->x.w.i =
-                (u16)(((u16)(effect_pos->x.w.i)) +
-                (direction_entry->x * 0x14));
-            size_step = effect_index << 9;
-            /* Read facing again after the X store, as in the movement script. */
-            direction_entry = steps + ((source_state->facing >> 9) & 7);
-            effect_pos->y.w.i =
-                (u16)(((u16)(effect_pos->y.w.i)) +
-                (direction_entry->y * 0x14));
+            effect_pos->z.v = source_pos->z.v - 0x320000;
+            effect_pos->x.w.i += direction_offsets.pair[(source_state->facing >> 9) & 7].x * 0x14;
+            effect_pos->y.w.i += direction_offsets.pair[(source_state->facing >> 9) & 7].y * 0x14;
             sprite = effect->sprite;
-            sprite->scale_x = (s16)(size_step + 0x1C00);
-            sprite->scale_y = (s16)(size_step + 0x1400);
+            sprite->scale_x = effect_index * 0x200 + 0x1C00;
+            sprite->scale_y = effect_index * 0x200 + 0x1400;
             sprite->color.c.b = 0;
             sprite->color.c.g = 0;
             sprite->color.c.r = 0;
             sprite->depth_bias = 0;
             sprite->clut = 0x7DCF;
-            sprite->flags =
-                (u16)(sprite->flags | SPRITE_OWN_CLUT);
+            sprite->flags |= SPRITE_OWN_CLUT;
             select_record_entry_and_value(sprite, ribbon_sprite_entries, 0);
         }
-        effect_index += 1;
-    } while (effect_index < 0x10);
+    }
 }

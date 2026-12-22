@@ -13,69 +13,64 @@
 #include "dungeon/item.h"
 
 #include "dungeon/data.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Advance arcing movement toward the destination tile and finalize the landing. */
-void complete_actor_arc_movement(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *destination, ActorRecord *entity) {
+void complete_actor_arc_movement(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     u16 query_output;
     s32 frames_left;
     s32 entity_flags;
-    s32 phase;
 
-    phase = action->action_phase;
-    switch (phase) {
-    case 0:
-        action->action_state_flags |= 8;
-        motion->velocity_z.v = 0xFFEE0000;
+    switch (body->action_phase) {
+    case ACTOR_HOP_TAKE_OFF:
+        body->action_state_flags |= 8;
+        motion->velocity_z.v = -0x120000;
         entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        action->unk_A0.value = 0;
-        action->action_phase++;
+        body->action_work.height = 0;
+        body->action_phase++;
     /* fallthrough */
-    case 1:
-        frames_left = action->action_timer;
-        action->height_offset.value -= action->unk_A0.value;
+    case ACTOR_HOP_AIRBORNE:
+        frames_left = body->action_timer;
+        body->height_offset.value -= body->action_work.height;
         if (frames_left != 0) {
             s32 target_x;
             s32 current_x;
             s32 target_y;
             s32 current_y;
 
-            target_x = destination->tile_x << 6;
+            target_x = sprite->tile_x << 6;
             current_x = motion->x.w.i - 0x20;
 
             motion->velocity_x.v = ((target_x - current_x) << 16) / frames_left;
-            target_y = destination->tile_y << 6;
+            target_y = sprite->tile_y << 6;
             current_y = motion->y.w.i - 0x20;
 
             motion->velocity_y.v =
-                ((target_y - current_y) << 16) / action->action_timer;
-            action->unk_A0.value += motion->velocity_z.v;
+                ((target_y - current_y) << 16) / body->action_timer;
+            body->action_work.height += motion->velocity_z.v;
             motion->velocity_z.v += 0x40000;
         }
 
-        action->height_offset.value += action->unk_A0.value;
-        if (action->action_timer < 2) {
-            action->height_offset.value = 0;
-            action->action_state_flags &= 0xFFF7;
+        body->height_offset.value += body->action_work.height;
+        if (body->action_timer < 2) {
+            body->height_offset.value = 0;
+            body->action_state_flags &= 0xFFF7;
             entity->flags1C |= ACTOR_GROUNDED;
-            action->action_phase++;
+            body->action_phase++;
         }
     /* fallthrough */
-    case 2:
+    case ACTOR_HOP_LAND:
         if (entity->flags1C & ACTOR_GROUNDED) {
-            action->action_state_flags &= 0xFFF7;
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            set_record_integer_tile_center(motion, destination->tile_x, destination->tile_y);
-            action->action_phase++;
+            body->action_state_flags &= 0xFFF7;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+            body->action_phase++;
         }
     }
 
-    if (--action->action_timer <= 0) {
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        set_record_integer_tile_center(motion, destination->tile_x, destination->tile_y);
+    if (--body->action_timer <= 0) {
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(entity, 4);
         advance_status_timers(entity);
 
@@ -92,16 +87,15 @@ void complete_actor_arc_movement(ActorRecord *action, ObjectPosition *motion, Sp
             if (entity_flags & ACTOR_PLAYER_AWARE) {
 
                 entity->facing = get_rounded_facing_and_rounding_flag(
-                    destination->tile_x, destination->tile_y,
+                    sprite->tile_x, sprite->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y, &query_output);
             }
         }
 
-        if (check_actor_floor_trap(destination, entity) > 0) {
-            action->unk_8C.handler = battnel_action_resume_address;
+        if (check_actor_floor_trap(sprite, entity) > 0) {
+            body->action_callback.handler = battnel_action_resume_address;
             on_actor_status_updated(entity);
         }
     }
 
-    return;
 }

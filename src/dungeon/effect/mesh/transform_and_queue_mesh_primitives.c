@@ -10,8 +10,8 @@
 #include "dungeon/effect/mesh/star_edge_effect.h"
 #include "shared/actor_property_flags.h"
 #include "shared/object_flags.h"
+#include "shared/actor_status_flags.h"
 #include "shared/actor_status_ids.h"
-/* Mesh and point rendering, star effects, and projectile trails with target hit animation. */
 #include "modules/dungeon_native_abi.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
@@ -21,11 +21,23 @@
 #include "sdk/libgpu_packets.h"
 #include "engine/graphics/line_packet.h"
 #include "dungeon/system.h"
-
 #include "dungeon/effect/screen.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
-#include "dungeon/data.h"
+#include "shared/game_work.h"
+#include "sdk/libgte_matrix.h"
+#include "shared/object_node.h"
+#include "shared/position_views.h"
+#include "shared/gpu_packets.h"
+#include "sdk/libgpu_types.h"
+#include "engine/graphics/sprite_scratch.h"
+#include "shared/dungeon_moving_views.h"
+#include "shared/dungeon_projectile_views.h"
+#include "shared/entity_height_offsets.h"
+#include "shared/dungeon_status.h"
+#include "shared/dir_step.h"
+/* Mesh and point rendering, star effects, and projectile trails with target hit animation. */
+
 
 void (*const dungeon_189a800_entry)(ProjectileEffect *, ObjectPosition *, SpriteFrameState *) = update_projectile_trail_and_hit_effect;
 
@@ -61,9 +73,6 @@ void try_apply_wind_protection(ActorRecord *target, s32 effect_arg, ActorRecord 
         }
     }
 }
-#include "shared/game_work.h"
-
-#include "sdk/libgte_matrix.h"
 
 typedef struct {} EmptyArg;
 
@@ -78,7 +87,7 @@ extern void RotMatrix(void *, void *);
 
 
 /* Transform the mesh and enqueue textured quads or lines in the ordering table. */
-void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPosition *transform, SpriteFrameState *object, s32 depth_bias)
+void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPosition *transform, SpriteFrameState *sprite, s32 depth_bias)
 {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     SpritePartTexture *texture;
@@ -92,16 +101,14 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
     scratch->local_matrix.t[0] = transform->x.w.i;
     scratch->local_matrix.t[1] = transform->y.w.i;
     scratch->local_matrix.t[2] = transform->z.w.i;
-    object->flags |= SPRITE_OFFSCREEN;
+    sprite->flags |= SPRITE_OFFSCREEN;
 
     PushMatrix();
 
-    scratch->scale.vz = 0x2000;
-    scratch->scale.vy = 0x2000;
-    scratch->scale.vx = 0x2000;
-    scratch->angles.vx = object->angle_x;
-    scratch->angles.vz = object->angle_z;
-    scratch->angles.vy = object->angle_y;
+    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = 0x2000;
+    scratch->angles.vx = sprite->angle_x;
+    scratch->angles.vz = sprite->angle_z;
+    scratch->angles.vy = sprite->angle_y;
     RotMatrix(&scratch->angles, &scratch->local_matrix);
     ReadRotMatrix(&matrix);
     CompMatrix(&matrix, &scratch->local_matrix, &scratch->composed_matrix);
@@ -110,8 +117,8 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
     SetRotMatrix(&scratch->composed_matrix);
 
     depth_offset = (s16)depth_bias;
-    texture = object->source;
-    scratch->render_flags = object->flags;
+    texture = sprite->source;
+    scratch->render_flags = sprite->flags;
 
     for (;;) {
         if (mesh->texture.width != 0) {
@@ -164,7 +171,7 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
 
                 setlen(packet, 9);
                 packet->code = 0x2C;
-                object->flags &= ~SPRITE_OFFSCREEN;
+                sprite->flags &= ~SPRITE_OFFSCREEN;
 
                 scratch->uv_u_extent += scratch->uv_u_start;
                 if (scratch->uv_u_extent & 0x100) {
@@ -177,7 +184,7 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
                 scratch->uv_v_start <<= 8;
                 scratch->uv_v_extent <<= 8;
 
-                texture_adjust = object->clut;
+                texture_adjust = sprite->clut;
                 if (texture_adjust != 0) {
                     if (scratch->render_flags & 0x100) {
                         packet->clut = texture_adjust;
@@ -196,7 +203,7 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
                 /* BYTES: Separate U and V stores change the mesh setup. */
                 *(u16 *)&packet->u1 = scratch->uv_v_start + scratch->uv_u_extent;
 
-                texture_adjust = object->tpage_abr;
+                texture_adjust = sprite->tpage_abr;
                 if (texture_adjust != 0) {
                     packet->tpage = texture_adjust + (texture->tpage & 0xFF9F);
                 } else {
@@ -218,14 +225,14 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
                 }
 
                 texture_flags = texture->code;
-                object->color.c.code = texture_flags;
+                sprite->color.c.code = texture_flags;
                 render_flags = scratch->render_flags;
                 if (render_flags & 8) {
-                    object->color.c.code = (render_flags & 4) ?
+                    sprite->color.c.code = (render_flags & 4) ?
                         (texture_flags | 2) : (texture_flags & 0xFD);
                 }
 
-                __builtin_memcpy(&packet->r0, &object->color.word, sizeof(object->color.word));
+                __builtin_memcpy(&packet->r0, &sprite->color.word, sizeof(sprite->color.word));
                 addPrim(&scratch->ordering_table[scratch->ot_index], packet);
             }
         }
@@ -250,33 +257,27 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
             coord_a = mesh->quad_x0;
             coord_b = mesh->quad_x2;
             midpoint = (coord_a + coord_b) / 2;
-            scratch->vertices[2].vx = midpoint;
-            scratch->vertices[0].vx = midpoint;
+            scratch->vertices[0].vx = scratch->vertices[2].vx = midpoint;
             coord_a = mesh->quad_x1;
             coord_b = mesh->quad_x3;
             midpoint = (coord_a + coord_b) / 2;
-            scratch->vertices[3].vx = midpoint;
-            scratch->vertices[1].vx = midpoint;
+            scratch->vertices[1].vx = scratch->vertices[3].vx = midpoint;
             coord_a = mesh->quad_y0;
             coord_b = mesh->quad_y2;
             midpoint = (coord_a + coord_b) / 2;
-            scratch->vertices[2].vy = midpoint;
-            scratch->vertices[0].vy = midpoint;
+            scratch->vertices[0].vy = scratch->vertices[2].vy = midpoint;
             coord_a = mesh->quad_y1;
             coord_b = mesh->quad_y3;
             midpoint = (coord_a + coord_b) / 2;
-            scratch->vertices[3].vy = midpoint;
-            scratch->vertices[1].vy = midpoint;
+            scratch->vertices[1].vy = scratch->vertices[3].vy = midpoint;
             coord_a = mesh->quad_z0;
             coord_b = mesh->quad_z2;
             midpoint = (coord_a + coord_b) / 2;
-            scratch->vertices[2].vz = midpoint;
-            scratch->vertices[0].vz = midpoint;
+            scratch->vertices[0].vz = scratch->vertices[2].vz = midpoint;
             end_z_a = mesh->quad_z1;
             end_z_b = mesh->quad_z3;
             midpoint_z = (end_z_a + end_z_b) / 2;
-            scratch->vertices[3].vz = midpoint_z;
-            scratch->vertices[1].vz = midpoint_z;
+            scratch->vertices[1].vz = scratch->vertices[3].vz = midpoint_z;
 
             ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
                                      &scratch->vertices[2], &scratch->vertices[3],
@@ -289,13 +290,13 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
             render_flags = scratch->render_flags;
             if (render_flags & 8) {
                 if (render_flags & 4) {
-                    object->color.c.code |= 2;
+                    sprite->color.c.code |= 2;
                 } else {
-                    object->color.c.code &= 0xFD;
+                    sprite->color.c.code &= 0xFD;
                 }
             }
 
-            render_flags = ((u32)(object->color.word));
+            render_flags = ((u32)(sprite->color.word));
             line->tag.bytes.len = 3;
             /* BYTES: copy the color word before setting the line command. */
             *(u32 *)&line->r0 = render_flags;
@@ -316,25 +317,23 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
     }
     PopMatrix();
 }
-#include "shared/object_node.h"
 
 
 /* Draw each registered star edge with its own position and sprite. */
-s32 draw_chained_mesh_records(StarEdgeEffectBody *record, ObjectPosition *context, SpriteFrameState *data) {
+s32 draw_chained_mesh_records(StarEdgeEffectBody *mesh, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectNodeHeader *node;
 
     for (;;) {
-        transform_and_queue_mesh_primitives(record, context, data, 0);
-        node = NODE_HEADER(record)->chain_next;
+        transform_and_queue_mesh_primitives(mesh, position, sprite, 0);
+        node = NODE_HEADER(mesh)->chain_next;
         if (node == 0) {
             return 0;
         }
-        record = NODE_BODY(node);
-        context = node->position;
-        data = node->sprite;
+        mesh = NODE_BODY(node);
+        position = node->position;
+        sprite = node->sprite;
     }
 }
-#include "shared/position_views.h"
 
 extern struct MATRIX *CompMatrix(void *, void *, void *);
 extern void PushMatrix(void);
@@ -352,7 +351,7 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
     ShadedQuadScratch *scratch;
     MATRIX *transform_matrix;
     GameWork *global;
-    register void *cursor;
+    void *cursor;
     GpuContext *cur_state;
     u8 *tag;
     GpuContext *frame;
@@ -367,7 +366,7 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
     void *depth_cue;
     void *projection_flags;
     u8 *tail;
-    ObjectNodeHeader *tail_2;
+    ObjectNodeHeader *next_node;
 
     global = &g_game_work;
     scratch = SHADED_QUAD_SCRATCH;
@@ -378,9 +377,7 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
         scratch->local_matrix.t[1] = position->y.w.i;
         scratch->local_matrix.t[2] = position->z.w.i;
         PushMatrix();
-        scratch->scale.vz = 0x1000;
-        scratch->scale.vy = 0x1000;
-        scratch->scale.vx = 0x1000;
+        scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = 0x1000;
         scratch->angles.vx = sprite->angle_x;
         scratch->angles.vz = sprite->angle_z;
         component = sprite->angle_y;
@@ -416,13 +413,13 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
                     /* The packed color word is stored before channel scaling. */
                     point_packet->color.word = points->color;
                     point_packet->color.c.r =
-                        (s8)((point_packet->color.c.r *
+                        ((point_packet->color.c.r *
                         points->intensity) / points->divisor);
                     point_packet->color.c.g =
-                        (u8)((point_packet->color.c.g *
+                        ((point_packet->color.c.g *
                         points->intensity) / points->divisor);
                     point_packet->color.c.b =
-                        (u8)((point_packet->color.c.b *
+                        ((point_packet->color.c.b *
                         points->intensity) / points->divisor);
                     setlen(point_packet, 2);
                     point_packet->color.c.code = 0x6A;
@@ -444,35 +441,30 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
             } while (point_index < point_count);
         }
         PopMatrix();
-        tail_2 = NODE_HEADER(points)->chain_next;
-        points = NODE_BODY(tail_2);
-        if (tail_2 == 0) {
+        next_node = NODE_HEADER(points)->chain_next;
+        points = NODE_BODY(next_node);
+        if (next_node == 0) {
             break;
         }
-        position = tail_2->position;
-        sprite = tail_2->sprite;
+        position = next_node->position;
+        sprite = next_node->sprite;
     } while (1);
     return hard_zero;
 }
-#include "shared/object_flags.h"
 
 /* Add the object increment to the target and flag completion when its countdown expires. */
-void rotate_point_cloud_until_expired(RandomRadialVectorEffectBody *object, ObjectPosition *unused, SpriteFrameState *target) {
-    RandomRadialVectorEffectBody *object_data = object;
+void rotate_point_cloud_until_expired(RandomRadialVectorEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     u16 remaining;
 
-    target->angle_z += object_data->spin_rate;
-    remaining = object_data->intensity - 0x20;
+    sprite->angle_z += body->spin_rate;
+    remaining = body->intensity - 0x20;
     point_cloud_update_flag[0] = 1;
-    object_data->intensity = remaining;
+    body->intensity = remaining;
     if ((s16)remaining <= 0) {
-        NODE_MARK_REMOVE(object_data);
+        NODE_MARK_REMOVE(body);
     }
 }
 
-#include "shared/gpu_packets.h"
-#include "sdk/libgpu_types.h"
-#include "engine/graphics/sprite_scratch.h"
 
 extern s32 RotTransPers(void *, void *, void *, void *);
 
@@ -506,9 +498,9 @@ s32 project_colored_point_to_ordering_table(TerrainSeekingColoredPointBody *rend
         if (depth_index < 0x1E0U) {
 
             point_packet->color.word = render_data->color;
-            point_packet->color.c.r = (u8)((point_packet->color.c.r * render_data->intensity) /
+            point_packet->color.c.r = ((point_packet->color.c.r * render_data->intensity) /
                                       render_data->divisor);
-            point_packet->color.c.g = (u8)((point_packet->color.c.g * render_data->intensity) /
+            point_packet->color.c.g = ((point_packet->color.c.g * render_data->intensity) /
                                       render_data->divisor);
             blue = (u8)((point_packet->color.c.b * render_data->intensity) /
                         render_data->divisor);
@@ -537,26 +529,22 @@ s32 project_colored_point_to_ordering_table(TerrainSeekingColoredPointBody *rend
 }
 
 /* Conditionally advances the position and decrements a counter, setting flags when it expires. */
-void advance_colored_point_toward_terrain(TerrainSeekingColoredPointBody *object, ObjectPosition *position)
+void advance_colored_point_toward_terrain(TerrainSeekingColoredPointBody *point, ObjectPosition *position)
 {
-    s16 counter;
-
     s16 minimum_height = position->z.w.i + 2;
     u16 query_x = position->x.w.i;
     u16 query_y = position->y.w.i;
 
     *point_cloud_update_flag = 1;
-    if (position->z.w.i < (s16)sample_terrain_surface_height(query_x, query_y, minimum_height)) {
-        position->z.v += object->z_velocity;
+    if (position->z.w.i < sample_terrain_surface_height(query_x, query_y, minimum_height)) {
+        position->z.v += point->z_velocity;
     }
 
-    counter = object->intensity - 4;
-    object->intensity = counter;
-    if ((counter << 16) <= 0) {
-        NODE_MARK_REMOVE(object);
+    point->intensity -= 4;
+    if ((s16)point->intensity <= 0) {
+        NODE_MARK_REMOVE(point);
     }
 }
-#include "shared/dungeon_moving_views.h"
 
 
 /* Creates an object at a randomized offset from the source and initializes its actor data. */
@@ -569,10 +557,8 @@ void create_terrain_seeking_colored_point(
     s16 y_offset,
     s32 z_offset)
 {
-    ObjectNodeHeader *source_obj = source;
     s16 saved_field_04 = field_04_value;
     u32 saved_field_00 = field_00_value;
-    s16 saved_pair ;
     s32 saved_z_offset = z_offset;
     ObjectNodeHeader *spawned_obj;
     TerrainSeekingColoredPointBody *actor_data;
@@ -588,45 +574,42 @@ void create_terrain_seeking_colored_point(
     ObjectPosition *y_dest;
     ObjectPosition *z_dest;
 
-    spawned_obj = allocate_list_node(0x211, &source_obj->next);
+    spawned_obj = allocate_list_node(0x211, &source->next);
     if (spawned_obj != NULL) {
-        saved_pair = paired_value;
         spawned_obj->update_callback = advance_colored_point_toward_terrain;
         z_offset = rand() & 0x1F;
-        x_pos = source_obj->position->x.w.i;
+        x_pos = source->position->x.w.i;
         x_dest = spawned_obj->position;
         x_pos += z_offset;
         x_bias = x_offset - 0x10;
         x_pos += x_bias;
-        x_dest->x.w.i = (s16)x_pos;
+        x_dest->x.w.i = x_pos;
 
         y_jitter = rand() & 0x1F;
-        y_pos = source_obj->position->y.w.i;
+        y_pos = source->position->y.w.i;
         y_dest = spawned_obj->position;
         y_pos += y_jitter;
         y_bias = y_offset - 0x10;
         y_pos += y_bias;
-        y_dest->y.w.i = (s16)y_pos;
+        y_dest->y.w.i = y_pos;
 
         z_jitter = rand();
         z_jitter &= 0x1F;
-        z_pos = (u16)source_obj->position->z.w.i;
+        z_pos = (u16)source->position->z.w.i;
         actor_data = NODE_BODY(spawned_obj);
         z_dest = spawned_obj->position;
         z_pos += z_jitter;
         z_bias = saved_z_offset - 0x10;
         z_pos += z_bias;
-        z_dest->z.w.i = (s16)z_pos;
+        z_dest->z.w.i = z_pos;
         actor_data->direction = saved_field_04;
-        actor_data->intensity = saved_pair;
-        actor_data->divisor = saved_pair;
+        actor_data->intensity = paired_value;
+        actor_data->divisor = paired_value;
         register_node(spawned_obj, project_colored_point_to_ordering_table);
         actor_data->z_velocity = rand() + 0x10000;
         actor_data->color = saved_field_00;
     }
 }
-
-#include "shared/dungeon_projectile_views.h"
 
 
 
@@ -651,9 +634,8 @@ void create_random_radial_vector_effect(s32 radius, s32 initial_value, s16 exten
 
     effect = allocate_flagged_object_node(0x212);
     if (effect != NULL) {
-        point_count = 0;
         state = NODE_BODY(effect);
-        do {
+        for (point_count = 0; point_count < 0x17; point_count++) {
             angle_a = rand() & 0xFFF;
             angle_b = rand() & 0xFFF;
             plane_radius = (radius * rcos(angle_a)) >> 12;
@@ -663,15 +645,13 @@ void create_random_radial_vector_effect(s32 radius, s32 initial_value, s16 exten
             state->point_y[point_count] = component;
             component = (radius * rsin(angle_a)) >> 12;
             state->point_z[point_count] = component;
-            point_count++;
-        } while (point_count < 0x17);
+        }
         position = effect->position;
         position->x.w.i = position_x;
         position->y.w.i = position_y;
         position->z.w.i = position_z;
         scale = effect->sprite;
-        scale->scale_y = 0x1000;
-        scale->scale_x = 0x1000;
+        scale->scale_x = scale->scale_y = 0x1000;
         state->point_count = 0x17;
         effect->update_callback = rotate_point_cloud_until_expired;
         state->spin_rate = (rand() & 0x3F) + 0x3C;
@@ -684,9 +664,8 @@ void create_random_radial_vector_effect(s32 radius, s32 initial_value, s16 exten
 
 
 /* Advance the effect animation, fade its colors, and mark it for removal when its lifetime ends. */
-void advance_fading_effect_animation(StarEdgeEffectBody *effect_data, ObjectPosition *unused_arg, SpriteFrameState *color_data) {
-    SpriteFrameState *colors = color_data;
-    register s32 tick_limit;
+void advance_fading_effect_animation(StarEdgeEffectBody *effect_data, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+    s32 tick_limit;
     s32 phase_state;
 
     point_cloud_update_flag[0] = 1;
@@ -701,10 +680,8 @@ void advance_fading_effect_animation(StarEdgeEffectBody *effect_data, ObjectPosi
         mid_y = (effect_data->end_y + effect_data->quad_y0) / 2;
         effect_data->tip_y = mid_y;
         mid_x = effect_data->tip_x;
-        effect_data->quad_y3 = mid_y;
-        effect_data->quad_y1 = mid_y;
-        effect_data->quad_x3 = mid_x;
-        effect_data->quad_x1 = mid_x;
+        effect_data->quad_y1 = effect_data->quad_y3 = mid_y;
+        effect_data->quad_x1 = effect_data->quad_x3 = mid_x;
     }
 
     phase_state = effect_data->unk_40.at00.v;
@@ -728,10 +705,8 @@ void advance_fading_effect_animation(StarEdgeEffectBody *effect_data, ObjectPosi
         u32 start_x = (u16)effect_data->end_x;
         u32 start_y = (u16)effect_data->end_y;
 
-        effect_data->quad_x3 = start_x;
-        effect_data->quad_x1 = start_x;
-        effect_data->quad_y3 = start_y;
-        effect_data->quad_y1 = start_y;
+        effect_data->quad_x1 = effect_data->quad_x3 = start_x;
+        effect_data->quad_y1 = effect_data->quad_y3 = start_y;
     }
 
     if (effect_data->unk_40.at00u.v == tick_limit) {
@@ -777,13 +752,11 @@ void advance_fading_effect_animation(StarEdgeEffectBody *effect_data, ObjectPosi
         case 7:
         effect_data->texture.width = 0;
         effect_data->texture.height = 0;
-        colors->color.c.g = 0xFF;
-        colors->color.c.r = 0xFF;
-        colors->color.c.b = 0;
-        effect_data->base_green = 0xFF;
-        effect_data->base_red = 0xFF;
+        sprite->color.c.r = sprite->color.c.g = 0xFF;
+        sprite->color.c.b = 0;
+        effect_data->base_red = effect_data->base_green = 0xFF;
         effect_data->base_blue = 0;
-        colors->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         break;
         case 8:
         default:
@@ -794,11 +767,11 @@ void advance_fading_effect_animation(StarEdgeEffectBody *effect_data, ObjectPosi
     }
 
     if ((s16)effect_data->remaining_ticks < 30) {
-        colors->color.c.r =
+        sprite->color.c.r =
             (effect_data->base_red * (s16)effect_data->remaining_ticks) / 30;
-        colors->color.c.g =
+        sprite->color.c.g =
             (effect_data->base_green * (s16)effect_data->remaining_ticks) / 30;
-        colors->color.c.b =
+        sprite->color.c.b =
             (effect_data->base_blue * (s16)effect_data->remaining_ticks) / 30;
     }
 
@@ -812,15 +785,12 @@ void advance_fading_effect_animation(StarEdgeEffectBody *effect_data, ObjectPosi
 
 
 /* Advance the effect fade, scale primitive colors, and flag completion. */
-void update_projectile_trail_flash(ProjectileTrailFlashBody *effect, s32 unused, SpriteFrameState *primitive)
+void update_projectile_trail_flash(ProjectileTrailFlashBody *effect, s32 unused, SpriteFrameState *sprite)
 {
-    s16 phase;
-
     point_cloud_update_flag[0] = 1;
     effect->remaining_ticks--;
 
-    phase = effect->flicker_phase;
-    switch (phase) {
+    switch (effect->flicker_phase) {
     case 0:
         effect->flicker_phase = 1;
         effect->texture.u0 += 24;
@@ -831,13 +801,13 @@ void update_projectile_trail_flash(ProjectileTrailFlashBody *effect, s32 unused,
         break;
     }
 
-    primitive->color.c.r =
+    sprite->color.c.r =
         effect->base_red * effect->remaining_ticks /
         effect->duration;
-    primitive->color.c.g =
+    sprite->color.c.g =
         effect->base_green * effect->remaining_ticks /
         effect->duration;
-    primitive->color.c.b =
+    sprite->color.c.b =
         effect->base_blue * effect->remaining_ticks /
         effect->duration;
 
@@ -845,7 +815,7 @@ void update_projectile_trail_flash(ProjectileTrailFlashBody *effect, s32 unused,
         NODE_MARK_REMOVE(effect);
     }
 
-    if (primitive->flags & SPRITE_OFFSCREEN) {
+    if (sprite->flags & SPRITE_OFFSCREEN) {
         NODE_MARK_REMOVE(effect);
     }
 }
@@ -866,8 +836,8 @@ void initialize_star_effect_sequence(StarSequenceBody *state_data, ObjectPositio
     s32 mode;
     u16 next_coord;
     u16 next_coord_5;
-    u16 next_coord_4;
-    u16 next_coord_3;
+    u16 y1;
+    u16 y3;
     u16 next_coord_2;
 
     mode = state_data->mode;
@@ -877,8 +847,7 @@ void initialize_star_effect_sequence(StarSequenceBody *state_data, ObjectPositio
     default:
         return;
     case 0:
-        vertex_index = 0;
-        do {
+        for (vertex_index = 0; vertex_index < 5; vertex_index++) {
             angle_offset = (vertex_index << 12) / 5;
             state_data->x[vertex_index] =
                 (state_data->radius *
@@ -886,8 +855,7 @@ void initialize_star_effect_sequence(StarSequenceBody *state_data, ObjectPositio
             state_data->y[vertex_index] =
                 (state_data->radius *
                  rsin(state_data->base_angle + angle_offset)) >> 12;
-            vertex_index++;
-        } while (vertex_index < 5);
+        }
 
         state_data->edge_index = 0;
         state_data->frame = 0;
@@ -948,11 +916,11 @@ void initialize_star_effect_sequence(StarSequenceBody *state_data, ObjectPositio
                     state_data->x[1];
                 edge_data->quad_y0 = edge_data->quad_y2 =
                     state_data->y[4];
-                next_coord_4 = state_data->y[1];
+                y1 = state_data->y[1];
 
                 edge_data->quad_z0 = edge_data->quad_z1 = 0;
                 edge_data->quad_z2 = edge_data->quad_z3 = 0x18;
-                edge_data->quad_y1 = edge_data->quad_y3 = next_coord_4;
+                edge_data->quad_y1 = edge_data->quad_y3 = y1;
                 break;
             case 3:
                 edge_data->quad_x0 = edge_data->quad_x2 =
@@ -961,11 +929,11 @@ void initialize_star_effect_sequence(StarSequenceBody *state_data, ObjectPositio
                     state_data->x[3];
                 edge_data->quad_y0 = edge_data->quad_y2 =
                     state_data->y[1];
-                next_coord_3 = state_data->y[3];
+                y3 = state_data->y[3];
 
                 edge_data->quad_z0 = edge_data->quad_z1 = 0;
                 edge_data->quad_z2 = edge_data->quad_z3 = 0x18;
-                edge_data->quad_y1 = edge_data->quad_y3 = next_coord_3;
+                edge_data->quad_y1 = edge_data->quad_y3 = y3;
                 break;
             case 4:
                 edge_data->quad_x0 = edge_data->quad_x2 =
@@ -1027,9 +995,6 @@ void initialize_star_effect_sequence(StarSequenceBody *state_data, ObjectPositio
 }
 
 
-#include "shared/entity_height_offsets.h"
-#include "shared/dungeon_status.h"
-#include "shared/dir_step.h"
 
 typedef struct {
     s16 x;
@@ -1052,9 +1017,9 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
     ObjectNodeHeader *star_node;
     u16 facing;
     ObjectPosition *owner_pos;
-    u16 next_tick;
-    u16 next_tick_2;
-    ActorRecord *tact_2;
+    u16 fade_next_timer;
+    u16 target_next_timer;
+    ActorRecord *hit_actor;
     ActorRecord *released;
     /* The owner and spawn headers share this temporary with the target position. */
     void *object;
@@ -1094,8 +1059,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
 
     case 0:
         sprite->color.word = 0x00808080;
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
+        sprite->scale_x = sprite->scale_y = 0x1000;
         effect->sprite_data = projectile_trail_sprite_source;
         sprite->source = &effect->sprite_data;
         facing = owner->facing;
@@ -1113,13 +1077,13 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
         }
 
         owner_pos = object_data;
-        motion->x.w.i = (u16)owner_pos->x.w.i;
-        motion->y.w.i = (u16)owner_pos->y.w.i;
+        motion->x.w.i = owner_pos->x.w.i;
+        motion->y.w.i = owner_pos->y.w.i;
         owner_z = (u16)owner_pos->z.w.i;
         motion->z.w.i = owner_z;
         if (!(owner_node->sprite->flags & SPRITE_OFFSCREEN)) {
-            motion->x.w.i = (u16)motion->x.w.i + origin_offset[0];
-            motion->y.w.i = (u16)motion->y.w.i + origin_offset[1];
+            motion->x.w.i += origin_offset[0];
+            motion->y.w.i += origin_offset[1];
             effect_z = (u16)motion->z.w.i + origin_offset[2];
             motion->z.w.i = effect_z;
         } else {
@@ -1134,8 +1098,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
             effect_object = NODE_HEADER(effect);
             register_node(effect_object, project_sprite_chain);
             sprite->tpage_abr = 0x20;
-            sprite->color.c.g = 0x80;
-            sprite->color.c.r = 0x80;
+            sprite->color.c.r = sprite->color.c.g = 0x80;
             sprite->color.c.b = 0x20;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             effect->flags |= 4;
@@ -1144,18 +1107,16 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
         hit_target = owner->target;
         offset_value = 0x10;
         if (hit_target != 0) {
-            ActorRecord *tact;
-            s32 height;
+            ActorRecord *target_actor;
             ObjectPosition *tpos;
             s32 grid;
 
             object = NODE_HEADER(hit_target)->position;
             tpos = object;
-            effect->target_x = (u16)tpos->x.w.i;
-            effect->target_y = (u16)tpos->y.w.i;
-            tact = owner->target;
-            height = entity_height_offsets[tact->species] + 0x20;
-            effect->target_z = (u16)tpos->z.w.i - height;
+            effect->target_x = tpos->x.w.i;
+            effect->target_y = tpos->y.w.i;
+            target_actor = owner->target;
+            effect->target_z = (u16)tpos->z.w.i - (entity_height_offsets[target_actor->species] + 0x20);
             owner_sprite = NODE_HEADER(owner)->sprite;
             effect->next_tile_x = owner_sprite->tile_x + (u8)dir_step_x[effect->direction];
             effect->next_tile_y = owner_sprite->tile_y + (u8)dir_step_y[effect->direction];
@@ -1173,16 +1134,16 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
             }
             effect->travel_ticks = tile_distance * 2 - 1;
         } else {
-            s16 travel_ticks_2;
+            s16 travel_ticks;
             u16 y_step;
 
             effect->travel_ticks = (u32)offset_value;
             offset_value = (u16)direction_steps.p[effect->direction].x << 4;
             effect->target_x = (u16)motion->x.w.i + (u32)offset_value;
             y_step = direction_steps.p[effect->direction].y;
-            travel_ticks_2 = (u8)effect->travel_ticks;
-            travel_ticks_2 = (s8)travel_ticks_2;
-            effect->target_y = (u16)motion->y.w.i + y_step * (s8)travel_ticks_2;
+            travel_ticks = (u8)effect->travel_ticks;
+            travel_ticks = (s8)travel_ticks;
+            effect->target_y = (u16)motion->y.w.i + y_step * (s8)travel_ticks;
             effect->target_z = owner->ground_height - 0x50;
         }
 
@@ -1213,18 +1174,15 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
                 spawn_sprite->tpage_abr = 0x20;
                 spawn_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 spawn_pos = flash_node->position;
-                spawn_pos->x.w.i = (u16)motion->x.w.i;
-                spawn_pos->y.w.i = (u16)motion->y.w.i;
-                spawn_pos->z.w.i = (u16)motion->z.w.i;
+                spawn_pos->x.w.i = motion->x.w.i;
+                spawn_pos->y.w.i = motion->y.w.i;
+                spawn_pos->z.w.i = motion->z.w.i;
                 spawn_sprite = flash_node->sprite;
-                spawn_sprite->scale_y = 0x1000;
-                spawn_sprite->scale_x = 0x1000;
-                spawn_sprite->color.c.g = trail_color;
-                spawn_sprite->color.c.r = trail_color;
+                spawn_sprite->scale_x = spawn_sprite->scale_y = 0x1000;
+                spawn_sprite->color.c.r = spawn_sprite->color.c.g = trail_color;
                 spawn_sprite->color.c.b = 0x10;
                 flash->base_blue = 0x10;
-                flash->base_green = trail_color;
-                flash->base_red = trail_color;
+                flash->base_red = flash->base_green = trail_color;
                 flash->texture = projectile_trail_sprite_source;
                 spawn_sprite->source = &flash->texture;
             }
@@ -1234,12 +1192,12 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
                 effect->spell.phase = 7;
                 effect->timer = 0;
                 render_flags = sprite->flags;
-                render_flags |= 0x80;
+                render_flags |= SPRITE_HIDDEN;
                 sprite->flags = render_flags;
                 return;
             }
 
-            effect->travel_ticks = effect->travel_ticks - 1;
+            effect->travel_ticks--;
             if (effect->travel_ticks <= 0) {
                 if (owner->target != 0) {
                     ObjectPosition *tpos;
@@ -1248,8 +1206,8 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
                     effect->timer = 0;
                     object = NODE_HEADER(owner->target)->position;
                     tpos = object;
-                    motion->x.w.i = (u16)tpos->x.w.i;
-                    motion->y.w.i = (u16)tpos->y.w.i;
+                    motion->x.w.i = tpos->x.w.i;
+                    motion->y.w.i = tpos->y.w.i;
                     motion->z.w.i = effect->target_z;
                     play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                     return;
@@ -1257,10 +1215,8 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
                 effect->spell.phase = 7;
                 effect->timer = 0;
                 render_flags = sprite->flags;
-                sprite->color.c.b = 0;
-                sprite->color.c.g = 0;
-                sprite->color.c.r = 0;
-                render_flags |= 0x80;
+                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
+                render_flags |= SPRITE_HIDDEN;
                 sprite->flags = render_flags;
                 return;
             }
@@ -1276,10 +1232,10 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
     case 3:
         if (effect->impact_phase == 0) {
             effect->impact_phase = 1;
-            effect->sprite_data.u0 = effect->sprite_data.u0 + 0x18;
+            effect->sprite_data.u0 += 0x18;
         } else {
             effect->impact_phase = 0;
-            effect->sprite_data.u0 = effect->sprite_data.u0 - 0x18;
+            effect->sprite_data.u0 -= 0x18;
         }
 
         object = allocate_flagged_object_node(0x12);
@@ -1297,33 +1253,31 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
             spawn_sprite->tpage_abr = 0x20;
             spawn_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             spawn_pos = star_node->position;
-            spawn_pos->x.w.i = (u16)motion->x.w.i;
-            spawn_pos->y.w.i = (u16)motion->y.w.i;
-            spawn_pos->z.w.i = (u16)motion->z.w.i;
+            spawn_pos->x.w.i = motion->x.w.i;
+            spawn_pos->y.w.i = motion->y.w.i;
+            spawn_pos->z.w.i = motion->z.w.i;
             star->texture = mesh_edge_payload_template;
             spawn_sprite->source = &star->texture;
         }
-        effect->blue = 0;
-        effect->green = 0;
-        effect->red = 0;
+        effect->red = effect->green = effect->blue = 0;
         effect->spell.phase = 4;
         effect->timer = 0;
         return;
 
     case 4:
-        next_tick = effect->timer + 1;
-        fade_out_tick = (s16)next_tick;
-        effect->timer = next_tick;
+        fade_next_timer = effect->timer + 1;
+        fade_out_tick = (s16)fade_next_timer;
+        effect->timer = fade_next_timer;
         if (fade_out_tick < 0x14) {
             sprite->color.c.r = ((0x14 - fade_out_tick) * 0xE0) / 0x14;
             sprite->color.c.g = ((0x14 - effect->timer) * 0xE0) / 0x14;
             sprite->color.c.b = ((0x14 - effect->timer) * 0x20) / 0x14;
             if (effect->impact_phase == 0) {
                 effect->impact_phase = 1;
-                effect->sprite_data.u0 = effect->sprite_data.u0 + 0x18;
+                effect->sprite_data.u0 += 0x18;
             } else {
                 effect->impact_phase = 0;
-                effect->sprite_data.u0 = effect->sprite_data.u0 - 0x18;
+                effect->sprite_data.u0 -= 0x18;
             }
 
             for (particle_index = 0; particle_index < 4; particle_index++) {
@@ -1366,9 +1320,9 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
         return;
 
     case 6:
-        next_tick_2 = effect->timer + 1;
-        target_tick = (s16)next_tick_2;
-        effect->timer = next_tick_2;
+        target_next_timer = effect->timer + 1;
+        target_tick = (s16)target_next_timer;
+        effect->timer = target_next_timer;
         if (target_tick >= 0x24) {
             effect->blue = ((0x46 - target_tick) * 0x20) / 0x23;
             effect->green = ((0x46 - effect->timer) * 0xE0) / 0x23;
@@ -1386,8 +1340,8 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
         }
 
         target = owner->target;
-        tact_2 = target;
-        tact_2->flags1C |= 0x10000000;
+        hit_actor = target;
+        hit_actor->flags1C |= ACTOR_NO_STATUS_TINT;
         target_data = NODE_HEADER(target)->sprite;
         if (effect->timer >= 0x24) {
             target_data->color.c.r -= 3;
@@ -1404,10 +1358,8 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
 
         released = owner->target;
         target_data = NODE_HEADER(released)->sprite;
-        released->flags1C &= 0xEFFFFFFF;
-        target_data->color.c.b = 0x80;
-        target_data->color.c.g = 0x80;
-        target_data->color.c.r = 0x80;
+        released->flags1C &= ~ACTOR_NO_STATUS_TINT;
+        target_data->color.c.r = target_data->color.c.g = target_data->color.c.b = 0x80;
         try_apply_wind_protection(owner->target, effect->spell.variant, owner);
         effect->timer = 0x14;
         effect->spell.phase += 1;

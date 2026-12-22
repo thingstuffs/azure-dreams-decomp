@@ -13,13 +13,15 @@
 #include "dungeon/effect.h"
 
 
-extern ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *, u32, s32, ActorRecord *);
 #include "shared/dungeon_floor.h"
+#include "shared/actor_status_flags.h"
+#include "dungeon/effect/screen.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Select and start an actor action based on the target delta. */
 /* Chooses one of three Kewne attacks by target height; returns its mode, 0 for no valid target, or -1
  * while busy. */
-s16 try_kewne_attack(ActorRecord *action_state, ObjectPosition *action_param, SpriteFrameState *visual_data, ActorRecord *actor) {
+s16 try_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *visual_data, ActorRecord *actor) {
     u8 *frame_table;
     u8 *phase_page;
     u8 new_action;
@@ -62,39 +64,39 @@ s16 try_kewne_attack(ActorRecord *action_state, ObjectPosition *action_param, Sp
         action_mode = 3;
     }
 
-    if ((try_claim_dungeon_action_slot(actor) << 16) != 0) {
+    if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;
     }
-    apply_camera_offset_and_select_target(NODE_HEADER(actor), action_param, 8, 0x300);
-    if ((try_claim_dungeon_action_slot(actor) << 16) != 0) {
+    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+    if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;
     }
 
     selected_mode = action_mode;
-    action_state->action_phase = 0;
+    body->action_phase = 0;
     if (selected_mode == 1) {
-        action_state->unk_8C.handler = 0;
+        body->action_callback.handler = 0;
         visual_data->frameTable = kewne_trail_attack_start_direction_frames;
-        new_action = 0x11;
-        action_state->action_state_flags |= 8;
-        action_state->action_id = new_action;
+        new_action = ACTOR_STATE_ATTACK;
+        body->action_state_flags |= 8;
+        body->action_id = new_action;
         actor->accuracy = 0x7C;
         actor->attack_bonus = 0;
     } else if (selected_mode == 2) {
-        action_state->unk_8C.handler = 0;
+        body->action_callback.handler = 0;
         visual_data->frameTable = kewne_frame_set_3;
-        new_action = 0x17;
-        action_state->action_state_flags |= 8;
-        action_state->action_id = new_action;
+        new_action = KEWNE_STATE_ELLIPSE_ATTACK;
+        body->action_state_flags |= 8;
+        body->action_id = new_action;
         actor->accuracy = 0x7C;
         actor->attack_bonus = 0;
     } else {
-        action_state->unk_8C.handler = 0;
+        body->action_callback.handler = 0;
         visual_data->frameTable = kewne_frame_set;
-        action_state->action_id = 0x18;
+        body->action_id = KEWNE_STATE_LEAP_ATTACK;
         actor->accuracy = 0x7C;
         actor->attack_bonus = 0;
-        actor->flags1C &= 0xFFFBFFFF;
+        actor->flags1C &= ~ACTOR_HOVERING;
     }
 
     /* BYTES: Loading the named angle changes the frame selection code. */
@@ -106,10 +108,10 @@ s16 try_kewne_attack(ActorRecord *action_state, ObjectPosition *action_param, Sp
         >> 9) & 7], 0);
     actor->pending_turn_updates--;
     prepare_directional_attack(actor, visual_data, actor->facing, 1, 0);
-    stored_amount = action_state->height_offset.parts.high;
-    pending_amount = action_state->unk_A0.parts.high;
-    action_state->unk_A0.parts.high = 0;
-    action_state->unk_9E = 0;
-    action_state->height_offset.parts.high = stored_amount - pending_amount;
+    stored_amount = body->height_offset.parts.high;
+    pending_amount = body->action_work.parts.high;
+    body->action_work.parts.high = 0;
+    body->action_count = 0;
+    body->height_offset.parts.high = stored_amount - pending_amount;
     return action_mode;
 }

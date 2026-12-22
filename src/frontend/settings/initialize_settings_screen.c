@@ -15,19 +15,10 @@
 #include "slus/card_selection_display_data.h"
 #include "slus/saved_volume_scales_data.h"
 
-typedef struct Sol9Copy8 {
-    u8 bytes[8];
-} Sol9Copy8;
-
-/* Copies the Sol9Copy8 record to the destination; the size argument is unused. */
-static inline void sol9_copy8(void *dst, const void *src, s32 ignored_size) {
-    Sol9Copy8 *output = dst;
-    const Sol9Copy8 *input = src;
-
-    *output = *input;
-    (void)ignored_size;
+/* The palette rectangle in the settings data has no alignment. */
+static inline void copy_rectangle(RECT *output, const void *input) {
+    __builtin_memcpy(output, input, sizeof(RECT));
 }
-
 
 /* Initializes the settings screen palette, labels, panels, and sliders. */
 void initialize_settings_screen(void) {
@@ -50,14 +41,14 @@ void initialize_settings_screen(void) {
     s32 palette_mask;
     s32 *levels;
     s32 descriptor_color;
-    register s32 index;
+    s32 index;
     s32 item_index;
     s32 third_level;
-    register ObjectNodeHeader *screen_object;
+    ObjectNodeHeader *screen_object;
     SettingsScreenBody *settings;
 
     settings = NULL;
-    sol9_copy8(&frame.rectangle, &settings_palette_rect, 8);
+    copy_rectangle(&frame.rectangle, settings_palette_rect);
     first_level = 0x100;
     animation_tick_scale = 1;
     levels = volume_slider_levels;
@@ -80,10 +71,10 @@ void initialize_settings_screen(void) {
     DrawSync(0);
     index = 0xFF;
     palette_mask = ~0x7FFF;
-    do {
-        frame.palette[index] = frame.palette[index] | palette_mask;
+    while (index >= 0) {
+        frame.palette[index] |= palette_mask;
         index -= 1;
-    } while (index >= 0);
+    }
     LoadImage(&frame.rectangle, (u32 *)frame.palette);
     screen_object = allocate_flagged_object_node(0x11);
     if (screen_object != NULL) {
@@ -92,7 +83,7 @@ void initialize_settings_screen(void) {
         settings = NODE_BODY(screen_object);
         screen_object->position->y.w.i = 0xF0;
         settings->fade.param = 0x20;
-        settings->shade = (s16) ((u8) GAME_STATE->options.draw_mode >> 5);
+        settings->shade = (u8) GAME_STATE->options.draw_mode >> 5;
         index = 2;
         (*(s16 *)((u8 *)settings + 0xE)) = (u8)GAME_STATE->options.option_color;
         (*(s16 *)((u8 *)settings + 0x10)) = /* BYTES: Shifting the options color changes the green channel load. */
@@ -106,9 +97,9 @@ void initialize_settings_screen(void) {
             index -= 1;
         } while (index >= 0);
         if ((GAME_STATE->options.toggle_flags & 1) == 0) {
-            settings->flags = (u16) (settings->flags | 2);
+            settings->flags |= 2;
         } else {
-            settings->flags = (u16) (settings->flags & 0xFFFD);
+            settings->flags &= 0xFFFD;
         }
     }
     render_screen_fade_decreasing_intensity(settings);
@@ -127,76 +118,62 @@ void initialize_settings_screen(void) {
     frame.label.flags = 0;
     frame.label.font = 0x7C80;
     frame.label.color = 0x808080;
-    index = 0x1A;
     frame.label.owner = settings;
     frame.label.state = 0;
-    do {
+    for (index = 0x1A; index >= 0; index--) {
         frame.label.x = index * 8 + 48;
         footer_text = settings_footer_label_pointers[index];
         frame.label.timer = index * 2 + 30;
         frame.label.text = footer_text;
         create_settings_color_effect(cycle_owner_effect_color, &frame.label);
-        index -= 1;
-    } while (index >= 0);
+    }
     frame.label.x = 0x74;
     frame.label.y = 0xC;
     frame.label.text = settings_screen_title_text_pointer;
     create_settings_color_effect(remove_effect_with_marked_owner, &frame.label);
-    index = 0;
     frame.label.x = 0x20;
-    do {
+    for (index = 0; index < 2; index++) {
         frame.label.y = index * 0xC + 0x20;
         top_text = (&settings_top_section_label_pointers)[index];
         frame.label.text = top_text;
         create_settings_color_effect(remove_effect_with_marked_owner, &frame.label);
-        index += 1;
-    } while (index < 2);
-    item_index = 0;
+    }
     frame.label.y -= 6;
-    do {
+    for (item_index = 0; item_index < 2; item_index++) {
         frame.label.selector = 0;
         frame.label.active = item_index;
         frame.label.x = item_index * 0x40 + 0xBE;
         choice_text = (&settings_top_choice_label_pointers)[item_index];
         frame.label.text = choice_text;
         create_settings_color_effect(update_settings_effect_color, &frame.label);
-        item_index += 1;
-    } while (item_index < 2);
+    }
     frame.label.x = 0x20;
-    item_index = 3;
-    do {
+    for (item_index = 3; item_index >= 0; item_index--) {
         frame.label.y = item_index * 0xC + 0x40;
         middle_text = settings_volume_section_label_pointers[item_index];
         frame.label.text = middle_text;
         create_settings_color_effect(remove_effect_with_marked_owner, &frame.label);
-        item_index -= 1;
-    } while (item_index >= 0);
-    item_index = 1;
-    do {
+    }
+    for (item_index = 1; item_index >= 0; item_index--) {
         frame.label.x = item_index * 0x40 + 0xBE;
         choice_heading = settings_volume_heading_label_pointers[item_index];
         frame.label.text = choice_heading;
         create_settings_color_effect(remove_effect_with_marked_owner, &frame.label);
-        item_index -= 1;
-    } while (item_index >= 0);
+    }
     frame.label.x = 0x20;
-    item_index = 0;
-    do {
+    for (item_index = 0; item_index < 2; item_index++) {
         frame.label.y = item_index * 0xC + 0x78;
         bottom_text = (&settings_color_section_label_pointers)[item_index];
         frame.label.text = bottom_text;
         create_settings_color_effect(remove_effect_with_marked_owner, &frame.label);
-        item_index += 1;
-    } while (item_index < 2);
+    }
     frame.label.x = 0xB2;
-    item_index = 2;
-    do {
+    for (item_index = 2; item_index >= 0; item_index--) {
         frame.label.y = item_index * 0xC + 0x7E;
         channel_text = settings_color_channel_label_pointers[item_index];
         frame.label.text = channel_text;
         create_settings_color_effect(remove_effect_with_marked_owner, &frame.label);
-        item_index -= 1;
-    } while (item_index >= 0);
+    }
     frame.panel.panel.x = 0x1C;
     frame.panel.panel.width = 0x100;
     frame.panel.panel.blend_mode = 2;
@@ -228,8 +205,7 @@ void initialize_settings_screen(void) {
         frame.panel.panel.color = 0xFF << (frame.panel.index * 8);
         frame.panel.panel.y = (frame.panel.index * 0xC) + 0x7E;
         create_settings_value_entry(update_color_channel_entry, &frame.panel);
-        next_channel = frame.panel.index - 1;
-        frame.panel.index = next_channel;
+        next_channel = --frame.panel.index;
     } while (next_channel >= 0);
     frame.panel.panel.height = 8;
     frame.panel.panel.color = 0xFFFFFF;
@@ -239,7 +215,6 @@ void initialize_settings_screen(void) {
     do {
         frame.panel.panel.y = ((frame.panel.index + 1) * 0xC) + 0x40;
         create_settings_value_entry(update_volume_slider_entry, &frame.panel);
-        next_slider = frame.panel.index - 1;
-        frame.panel.index = next_slider;
+        next_slider = --frame.panel.index;
     } while (next_slider >= 0);
 }

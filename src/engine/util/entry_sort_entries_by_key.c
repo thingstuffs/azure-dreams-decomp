@@ -9,7 +9,6 @@ s32 reserve_sound_ram_region(s32 size)
     u8 initial_reserve_index;
     s32 *initial_reserve_sizes;
     s32 memory_end;
-    s32 alloc_size;
     s32 offset;
     SoundRamBlock *first_entry;
     s32 initial_end;
@@ -21,13 +20,12 @@ s32 reserve_sound_ram_region(s32 size)
     s32 entry_index;
     u8 reserve_index;
 
-    alloc_size = size;
     offset = 0x1010;
     first_entry = &audio_ram_blocks[0];
     if (first_entry->address != 0) {
         goto loop_start;
     }
-    initial_end = alloc_size + 0x1010;
+    initial_end = size + 0x1010;
     initial_reserve_index = sound_ram_reserve_mode[0];
     initial_reserve_sizes = sound_ram_reserved_sizes;
 
@@ -36,12 +34,12 @@ s32 reserve_sound_ram_region(s32 size)
         return -1;
     }
     first_entry->address = offset;
-    first_entry->size = alloc_size;
+    first_entry->size = size;
     goto tail;
 
 found:
     entry->address = end_offset;
-    entry->size = alloc_size;
+    entry->size = size;
     sort_sound_ram_blocks();
     return offset;
 
@@ -56,7 +54,7 @@ loop_start:
         }
         reserved_size = (reserve_sizes = sound_ram_reserved_sizes)[reserve_index];
         offset = entry->address;
-        end_offset = offset + alloc_size;
+        end_offset = offset + size;
         if ((u32)end_offset >= (u32)(memory_end - reserved_size)) {
             return -1;
         }

@@ -6,23 +6,21 @@
 
 
 /* Advance the scale animation countdown and restore normal scale when it ends. */
-void animate_scale_and_restore(TownObjectRecord *state, ObjectPosition *position, SpriteFrameState *scale) {
+void animate_scale_and_restore(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 frames_left;
     s32 shrink_value;
     s32 grow_value;
     s32 shrink_amount;
 
-    frames_left = state->timer - 1;
-    state->timer = frames_left;
+    frames_left = --object->timer;
     if (frames_left <= 0) {
-        scale->scale_y = 0x1000;
-        scale->scale_x = 0x1000;
-        apply_object_setup_and_update(state, position, scale);
+        sprite->scale_x = sprite->scale_y = 0x1000;
+        apply_object_setup_and_update(object, position, sprite);
         return;
     }
     shrink_value = rsin(frames_left * 0x199);
     shrink_amount = (shrink_value / 4);
-    scale->scale_x = (s16) (0x1000 - shrink_amount);
-    grow_value = rsin((state->timer) * 0x199);
-    scale->scale_y = (s16) ((grow_value / 4) + 0x1000);
+    sprite->scale_x = 0x1000 - shrink_amount;
+    grow_value = rsin(object->timer * 0x199);
+    sprite->scale_y = (grow_value / 4) + 0x1000;
 }

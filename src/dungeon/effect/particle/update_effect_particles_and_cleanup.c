@@ -30,6 +30,7 @@
 #include "dungeon/effect/sprite_callbacks_api.h"
 #include "dungeon/actor/value_adjustment.h"
 #include "engine/node/registration.h"
+#include "shared/actor_property_flags.h"
 
 /* Updates an effect's movement, particles, target effects, and cleanup state. */
 void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -39,23 +40,15 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
     RECT texture_rect;
     SignedPair16 center;
     Packed32 direction_steps;
-    s32 particle_size;
-    s32 spawn_tick;
     s32 state;
-    u32 render_value;
-    s32 effect_active;
     ActorRecord *follow_target;
-    s16 fade_tick;
     s32 red_tick;
     s32 green_tick;
     s32 blue_tick;
     s32 launch_particle;
     s32 impact_particle;
     s32 tile_distance;
-    s8 parent_tile;
-    s8 remaining_ticks;
     u16 impact_angle;
-    u16 release_tick;
     u16 cleanup_tick;
     u16 flight_angle;
     u16 hit_angle;
@@ -65,14 +58,9 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
     u16 old_cleanup_tick;
     u16 parent_height;
     u16 old_flight_angle;
-    u16 parent_flags;
     u8 flight_ticks;
     s32 origin_tile;
-    u16 sprite_flags;
-    s32 source_id;
     SpriteFrameState *origin;
-    ActorRecord *hit_target;
-    ActorRecord *released_target;
     SpriteFrameState *parent_sprite;
     ObjectPosition *target_pos_or_step;
     ObjectNodeHeader *parent_object;
@@ -90,7 +78,6 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
     ObjectPosition *second_position;
     ObjectPosition *third_position;
     ObjectPosition *fourth_position;
-    SpriteFrameState *target_release_sprite;
     ActorRecord *flight_target;
     ActorRecord *impact_target;
 
@@ -100,15 +87,14 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
     state = effect->spell.phase;
     parent_object = NODE_HEADER(parent);
     parent_position = parent_object->position;
-    switch ((u32)(state)) {
+    switch (state) {
     case 0:
         sprite->color.word = 0x808080;
         effect->sprite_data = particle_cleanup_main_sprite_command;
         sprite->source = &effect->sprite_data;
-        parent_flags = parent->facing;
         particle_update_flag = 1;
-        effect->direction = (s16) ((parent_flags >> 9) & 7);
-        effect->spell.phase = (s16) ((u16) effect->spell.phase + 1);
+        effect->direction = (parent->facing >> 9) & 7;
+        effect->spell.phase++;
     /* fallthrough */
     case 1:
         parent_sprite = parent_object->sprite;
@@ -116,27 +102,24 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             && !(parent_object->sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
-        motion->x.w.i = (u16) parent_position->x.w.i;
-        motion->y.w.i = (u16) parent_position->y.w.i;
+        motion->x.w.i = parent_position->x.w.i;
+        motion->y.w.i = parent_position->y.w.i;
         parent_height = parent_position->z.w.i;
         motion->z.w.i = parent_height;
         if (!(parent_object->sprite->flags & SPRITE_OFFSCREEN)) {
-            motion->x.w.i = (u16) (motion->x.w.i + ((u16)offset.vx));
-            motion->y.w.i = (u16) (motion->y.w.i + ((u16)offset.vy));
-            motion->z.w.i = (u16) (motion->z.w.i + ((u16)offset.vz));
+            motion->x.w.i += offset.vx;
+            motion->y.w.i += offset.vy;
+            motion->z.w.i += offset.vz;
         } else {
-            motion->z.w.i = (u16) (parent_height - 0x40);
+            motion->z.w.i = parent_height - 0x40;
         }
         if (!(effect->flags & 4)) {
             register_node(NODE_HEADER(effect), project_sprite_chain);
             sprite->tpage_abr = 0x60;
-            sprite->color.c.b = 0x14;
-            sprite->color.c.g = 0x14;
-            sprite->color.c.r = 0x14;
-            sprite->scale_y = 0x1000;
-            sprite->scale_x = 0x1000;
-            sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-            effect->flags = (u8) (effect->flags | 4);
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x14;
+            sprite->scale_x = sprite->scale_y = 0x1000;
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            effect->flags |= 4;
         }
         if (!(*effect->spell.context & 0x80)) {
             return;
@@ -144,102 +127,86 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         flight_target = parent->target;
         if (flight_target != NULL) {
             target_pos_or_step = NODE_HEADER(flight_target)->position;
-            effect->target_height = (s16) (target_pos_or_step->z.w.i
+            effect->target_height = (target_pos_or_step->z.w.i
                 - (entity_height_offsets[flight_target->species] + 0x40));
             origin = NODE_HEADER(parent)->sprite;
-            effect->next_tile_x = (s8) (origin->tile_x + dir_step_x[effect->direction]);
-            effect->next_tile_y = (s8) (origin->tile_y + dir_step_y[effect->direction]);
-            parent_tile = parent->target_tile_x;
-            tile_distance = parent_tile;
+            effect->next_tile_x = origin->tile_x + dir_step_x[effect->direction];
+            effect->next_tile_y = origin->tile_y + dir_step_y[effect->direction];
+            tile_distance = parent->target_tile_x;
             origin_tile = origin->tile_x;
             if (tile_distance != origin_tile) {
-                tile_distance = tile_distance - origin_tile;
+                tile_distance -= origin_tile;
             } else {
-                parent_tile = parent->target_tile_y;
-                tile_distance = parent_tile;
+                tile_distance = parent->target_tile_y;
                 origin_tile = origin->tile_y;
-                tile_distance = tile_distance - origin_tile;
+                tile_distance -= origin_tile;
             }
-            if (tile_distance < 0) {
-                tile_distance = 0 - tile_distance;
-            }
-            effect->flight_ticks = (s8) ((tile_distance * 2) - 1);
+            tile_distance = abs(tile_distance);
+            effect->flight_ticks = (tile_distance * 2) - 1;
         } else {
-            effect->target_height = (s16) (parent->ground_height - 0x50);
+            effect->target_height = parent->ground_height - 0x50;
             effect->flight_ticks = 0x20;
         }
         motion->velocity_x.v = (direction_steps.pair[effect->direction].first << 0x10);
         motion->velocity_y.v = (direction_steps.pair[effect->direction].second
             << 0x10);
-        motion->velocity_z.v = ((s32) ((effect->target_height << 0x10)
+        motion->velocity_z.v = (((effect->target_height << 0x10)
             - motion->z.v) / effect->flight_ticks);
-        flight_ticks = (u8) effect->flight_ticks;
-        effect->timer = 0U;
-        effect->spell.phase = (s16) ((u16) effect->spell.phase + 1);
-        effect->initial_ticks = (s16) (s8) (u8) effect->flight_ticks;
-        effect->ticks_squared = (s16) ((s8) flight_ticks * (s8) flight_ticks);
+        flight_ticks = effect->flight_ticks;
+        effect->timer = 0;
+        effect->spell.phase++;
+        effect->initial_ticks = effect->flight_ticks;
+        effect->ticks_squared = (s8)flight_ticks * (s8)flight_ticks;
         create_owner_linked_mirrored_sprite(&effect->spell, motion, sprite);
         return;
     case 2:
-        launch_particle = 0;
-        for (; launch_particle < 4; launch_particle++) {
-            s32 particle_color;
-            s32 random_value;
-            random_value = rand();
-            particle_color = 0x2020E0;
-            particle_size = (random_value & 0xFF) | 0x80;
-            spawn_jittered_child_effect(NODE_HEADER(effect), effect->direction, particle_color, particle_size, 0, 0, 0);
+        for (launch_particle = 0; launch_particle < 4; launch_particle++) {
+            spawn_jittered_child_effect(NODE_HEADER(effect), effect->direction, 0x2020E0, (rand() & 0xFF) | 0x80,
+                0, 0, 0);
         }
         old_flight_angle = sprite->angle_z;
         flight_angle = old_flight_angle + 0x190;
         sprite->angle_z = flight_angle;
-        if ((u32) (flight_angle & 0xFFFF) >= 0x1001U) {
-            sprite->angle_z = (u16) (old_flight_angle - 0xE70);
+        if ((flight_angle & 0xFFFF) >= 0x1001) {
+            sprite->angle_z = old_flight_angle - 0xE70;
         }
         red_tick = (effect->initial_ticks - effect->flight_ticks) + 1;
         sprite->color.c.r =
-            (s8) (((s32) (red_tick * red_tick * 0x6C) / effect->ticks_squared) + 0x14);
+            (((red_tick * red_tick * 0x6C) / effect->ticks_squared) + 0x14);
         green_tick = (effect->initial_ticks - effect->flight_ticks) + 1;
         sprite->color.c.g =
-            (s8) (((s32) (green_tick * green_tick * 0x6C) / effect->ticks_squared) + 0x14);
+            (((green_tick * green_tick * 0x6C) / effect->ticks_squared) + 0x14);
         blue_tick = (effect->initial_ticks - effect->flight_ticks) + 1;
         sprite->color.c.b =
-            (s8) (((s32) (blue_tick * blue_tick * 0x6C) / effect->ticks_squared) + 0x14);
-        if ((check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i,
-            motion->z.w.i, parent->target) << 0x10) != 0) {
+            (((blue_tick * blue_tick * 0x6C) / effect->ticks_squared) + 0x14);
+        if (check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i, motion->z.w.i, parent->target) != 0) {
             effect->spell.phase = 8;
-            effect->timer = 0U;
-            sprite->color.c.b = 0;
-            sprite->color.c.g = 0;
-            sprite->color.c.r = 0;
+            effect->timer = 0;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
             return;
         }
-        remaining_ticks = (u8) effect->flight_ticks - 1;
-        effect->flight_ticks = remaining_ticks;
-        if ((remaining_ticks << 0x18) <= 0) {
+        effect->flight_ticks--;
+        if ((s8)((s8)effect->flight_ticks) <= 0) {
             if (parent->target != NULL) {
                 effect->spell.phase = 3;
-                effect->timer = 0U;
+                effect->timer = 0;
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 impact_target = parent->target;
                 target_hit_flags = NODE_HEADER(impact_target)->sprite;
-                if ((u32) (impact_target->species - 0x33) >= 4U) {
-                    target_hit_flags->flags = (u16) (target_hit_flags->flags | SPRITE_ANIM_PAUSED);
-                    hit_target = parent->target;
-                    hit_target->flags14 = (hit_target->flags14 | 0x100000);
+                if ((u32)(impact_target->species - 0x33) >= 4) {
+                    target_hit_flags->flags |= SPRITE_ANIM_PAUSED;
+                    parent->target->flags14 |= ACTOR_MOTION_HELD;
                 }
                 target_pos_or_step = NODE_HEADER(parent->target)->position;
-                motion->x.w.i = (u16) target_pos_or_step->x.w.i;
-                motion->y.w.i = (u16) target_pos_or_step->y.w.i;
-                motion->z.w.i = (u16) effect->target_height;
+                motion->x.w.i = target_pos_or_step->x.w.i;
+                motion->y.w.i = target_pos_or_step->y.w.i;
+                motion->z.w.i = effect->target_height;
                 create_owner_linked_mirrored_sprite(&effect->spell, motion, sprite);
                 return;
             }
             effect->spell.phase = 8;
-            effect->timer = 0U;
-            sprite->color.c.b = 0;
-            sprite->color.c.g = 0;
-            sprite->color.c.r = 0;
+            effect->timer = 0;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
             create_owner_linked_mirrored_sprite(&effect->spell, motion, sprite);
             return;
         }
@@ -250,88 +217,69 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         return;
     case 3:
     {
-        s32 impact_tick;
-        s32 rect_y;
         s32 rect_width;
-        s32 rect_bottom;
         RECT *rect_start;
         SignedPair16 *rect_end;
-        RECT *texture_start;
-        SignedPair16 *texture_end;
         s32 rect_right;
         s32 rect_height;
         s32 rect_left;
         old_hit_angle = sprite->angle_z;
         hit_angle = old_hit_angle + 0x190;
         sprite->angle_z = hit_angle;
-        if ((u32) (hit_angle & 0xFFFF) >= 0x1001U) {
-            sprite->angle_z = (u16) (old_hit_angle - 0xE70);
+        if ((hit_angle & 0xFFFF) >= 0x1001) {
+            sprite->angle_z = old_hit_angle - 0xE70;
         }
         create_owner_linked_mirrored_sprite(&effect->spell, motion, sprite);
-        hit_tick = effect->timer + 1;
-        effect->timer = hit_tick;
-        if ((s16) hit_tick == 1) {
+        hit_tick = ++effect->timer;
+        if ((s16)hit_tick == 1) {
             rect_start = &texture_rect;
-            texture_start = rect_start;
             rect_end = &center;
-            texture_end = rect_end;
             rect_left = 0x340;
-            texture_rect.x = (s16) rect_left;
+            texture_rect.x = rect_left;
             texture_rect.y = 0x154;
             texture_rect.w = 0x60;
             rect_height = 0x54;
             rect_right = 0x370;
-            texture_rect.h = (s16) rect_height;
-            center.x = (s16) rect_right;
-            center.y = (s16) 0x19A;
-            draw_transformed_sprite_with_clip_rect(parent->target, texture_start, texture_end, 1, (s32) (s16) hit_tick);
-            texture_start = rect_start;
-            texture_end = rect_end;
-            texture_rect.x = (s16) rect_left;
-            rect_y = 0x1A8;
-            texture_rect.y = (s16) rect_y;
+            texture_rect.h = rect_height;
+            center.x = rect_right;
+            center.y = 0x19A;
+            draw_transformed_sprite_with_clip_rect(parent->target, rect_start, rect_end, 1, hit_tick);
+            texture_rect.x = rect_left;
+            texture_rect.y = 0x1A8;
             rect_width = 0x60;
-            texture_rect.w = (s16) rect_width;
-            texture_rect.h = (s16) rect_height;
-            center.x = (s16) rect_right;
-            rect_bottom = 0x1EF;
-            center.y = (s16) rect_bottom;
-            draw_transformed_sprite_with_clip_rect(parent->target, texture_start, texture_end, 1, (s32) (s16) hit_tick);
+            texture_rect.w = rect_width;
+            texture_rect.h = rect_height;
+            center.x = rect_right;
+            center.y = 0x1EF;
+            draw_transformed_sprite_with_clip_rect(parent->target, rect_start, rect_end, 1, hit_tick);
         }
-        impact_tick = (s16) effect->timer;
-        if (impact_tick != 4) {
+        if ((s16)effect->timer != 4) {
             return;
         }
         first_object = allocate_flagged_object_node(0x212);
         child_effect = NODE_BODY(first_object);
         if (first_object != NULL) {
             child_effect->timer = 0x78;
-            (first_object->update_callback) = expire_effect_at_unit_scale;
+            first_object->update_callback = expire_effect_at_unit_scale;
             register_node(first_object, project_sprite_chain);
             first_sprite = first_object->sprite;
             first_sprite->depth_bias = 0;
-            render_value = first_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-            first_sprite->flags = render_value;
-            render_value = 0x40;
-            first_sprite->tpage_abr = render_value;
-            sprite_flags = first_sprite->flags;
-            state = sprite_flags | 0x80;
+            first_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            first_sprite->tpage_abr = 0x40;
+            state = first_sprite->flags | SPRITE_HIDDEN;
             first_sprite->flags = state;
             first_position = first_object->position;
             child_effect->bob_phase = 0;
             child_effect->unk_0C = 0;
             target_pos_or_step = NODE_HEADER(parent->target)->position;
-            first_position->x.v = (s32) target_pos_or_step->x.v;
-            first_position->y.v = (s32) target_pos_or_step->y.v;
-            first_position->z.v = (s32) target_pos_or_step->z.v;
+            first_position->x.v = target_pos_or_step->x.v;
+            first_position->y.v = target_pos_or_step->y.v;
+            first_position->z.v = target_pos_or_step->z.v;
             first_sprite = first_object->sprite;
-            first_sprite->scale_x = 0x1004;
-            first_sprite->scale_y = 0x1004;
-            first_sprite->offset_y = (s16) ((s32) (0
+            first_sprite->scale_y = first_sprite->scale_x = 0x1004;
+            first_sprite->offset_y = ((0
                 - entity_height_offsets[parent->target->species]) / 2);
-            first_sprite->color.c.b = 0x80;
-            first_sprite->color.c.g = 0x80;
-            first_sprite->color.c.r = 0x80;
+            first_sprite->color.c.r = first_sprite->color.c.g = first_sprite->color.c.b = 0x80;
             child_effect->part = particle_cleanup_still_child_command;
             first_sprite->source = &child_effect->part;
             part_tpage = GetTPage(2, 2, 0x340, 0x154);
@@ -342,7 +290,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         child_effect = NODE_BODY(second_object);
         if (second_object != NULL) {
             child_effect->timer = 0x78;
-            (second_object->update_callback) = &advance_timed_visual_effect;
+            second_object->update_callback = &advance_timed_visual_effect;
             register_node(second_object, project_sprite_chain);
             second_sprite = second_object->sprite;
             second_sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
@@ -357,15 +305,12 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             child_effect->bob_phase = 0;
             child_effect->unk_0C = 0;
             target_pos_or_step = NODE_HEADER(parent->target)->position;
-            second_position->x.v = (s32) target_pos_or_step->x.v;
-            second_position->y.v = (s32) target_pos_or_step->y.v;
-            second_position->z.v = (s32) target_pos_or_step->z.v;
+            second_position->x.v = target_pos_or_step->x.v;
+            second_position->y.v = target_pos_or_step->y.v;
+            second_position->z.v = target_pos_or_step->z.v;
             second_sprite = second_object->sprite;
-            second_sprite->scale_y = 0x1000;
-            second_sprite->scale_x = 0x1000;
-            second_sprite->color.c.b = 0x80;
-            second_sprite->color.c.g = 0x80;
-            second_sprite->color.c.r = 0x80;
+            second_sprite->scale_x = second_sprite->scale_y = 0x1000;
+            second_sprite->color.c.r = second_sprite->color.c.g = second_sprite->color.c.b = 0x80;
             child_effect->part = particle_cleanup_bobbing_child_command;
             second_sprite->source = &child_effect->part;
             part_tpage = GetTPage(2, 1, 0x340, 0x1A8);
@@ -376,30 +321,24 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         child_effect = NODE_BODY(third_object);
         if (third_object != NULL) {
             child_effect->timer = 0x78;
-            (third_object->update_callback) = &D_800245EC;
+            third_object->update_callback = &D_800245EC;
             register_node(third_object, project_sprite_chain);
             second_sprite = third_object->sprite;
             second_sprite->depth_bias = 0;
-            render_value = second_sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-            second_sprite->flags = render_value;
-            render_value = 0x20;
-            second_sprite->tpage_abr = render_value;
-            sprite_flags = second_sprite->flags;
-            state = sprite_flags | 0x80;
+            second_sprite->flags = second_sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+            second_sprite->tpage_abr = 0x20;
+            state = second_sprite->flags | 0x80;
             second_sprite->flags = state;
             third_position = third_object->position;
             child_effect->bob_phase = 0;
             child_effect->unk_0C = 0;
             target_pos_or_step = NODE_HEADER(parent->target)->position;
-            third_position->x.v = (s32) target_pos_or_step->x.v;
-            third_position->y.v = (s32) target_pos_or_step->y.v;
-            third_position->z.v = (s32) target_pos_or_step->z.v;
+            third_position->x.v = target_pos_or_step->x.v;
+            third_position->y.v = target_pos_or_step->y.v;
+            third_position->z.v = target_pos_or_step->z.v;
             second_sprite = third_object->sprite;
-            second_sprite->color.c.b = 0x80;
-            second_sprite->color.c.g = 0x80;
-            second_sprite->color.c.r = 0x80;
-            second_sprite->scale_y = 0;
-            second_sprite->scale_x = 0;
+            second_sprite->color.c.r = second_sprite->color.c.g = second_sprite->color.c.b = 0x80;
+            second_sprite->scale_x = second_sprite->scale_y = 0;
             child_effect->part = particle_cleanup_animated_child_command;
             second_sprite->source = &child_effect->part;
         }
@@ -412,110 +351,90 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             child_effect->still_child = NODE_BODY(first_object);
             child_effect->animated_child = NODE_BODY(third_object);
             child_effect->bobbing_child = NODE_BODY(second_object);
-            (fourth_object->update_callback) = &update_tiled_fade_effect;
+            fourth_object->update_callback = &update_tiled_fade_effect;
             register_node(fourth_object, project_sprite_chain);
             second_sprite = fourth_object->sprite;
             second_sprite->depth_bias = 0;
-            render_value = second_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-            second_sprite->flags = render_value;
-            render_value = 0x20;
-            second_sprite->tpage_abr = render_value;
-            sprite_flags = second_sprite->flags;
-            state = sprite_flags | 0x80;
+            second_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            second_sprite->tpage_abr = 0x20;
+            state = second_sprite->flags | 0x80;
             second_sprite->flags = state;
             fourth_position = fourth_object->position;
             child_effect->bob_phase = 0;
             child_effect->unk_0C = 0;
             target_pos_or_step = NODE_HEADER(parent->target)->position;
-            fourth_position->x.v = (s32) target_pos_or_step->x.v;
-            fourth_position->y.v = (s32) target_pos_or_step->y.v;
-            fourth_position->z.v = (s32) target_pos_or_step->z.v;
+            fourth_position->x.v = target_pos_or_step->x.v;
+            fourth_position->y.v = target_pos_or_step->y.v;
+            fourth_position->z.v = target_pos_or_step->z.v;
             second_sprite = fourth_object->sprite;
-            second_sprite->scale_y = 0x1000;
-            second_sprite->scale_x = 0x1000;
-            second_sprite->color.c.b = 0x80;
-            second_sprite->color.c.g = 0x80;
-            second_sprite->color.c.r = 0x80;
+            second_sprite->scale_x = second_sprite->scale_y = 0x1000;
+            second_sprite->color.c.r = second_sprite->color.c.g = second_sprite->color.c.b = 0x80;
             child_effect->part = particle_cleanup_tiled_fade_command;
             second_sprite->source = &child_effect->part;
         }
-        spawn_tick = (s16) effect->timer;
-        if (spawn_tick != impact_tick) {
+        if ((s16)effect->timer != 4) {
             return;
         }
-        effect->spell.phase = spawn_tick;
-        effect->timer = 0U;
+        effect->spell.phase = 4;
+        effect->timer = 0;
         effect->fade_done = 0;
         return;
     }
     case 4:
-        impact_particle = 0;
-        effect->timer = (u16) (effect->timer + 1);
-        for (; impact_particle < 3; impact_particle++) {
-            s32 particle_color;
-            s32 random_value;
-            random_value = rand();
-            particle_color = 0x2020E0;
-            particle_size = (random_value & 0xFF) | 0x80;
-            spawn_jittered_child_effect(NODE_HEADER(effect), effect->direction, particle_color, particle_size, 0, 0, 0);
+        effect->timer++;
+        for (impact_particle = 0; impact_particle < 3; impact_particle++) {
+            spawn_jittered_child_effect(NODE_HEADER(effect), effect->direction, 0x2020E0, (rand() & 0xFF) | 0x80,
+                0, 0, 0);
         }
         old_impact_angle = sprite->angle_z;
         impact_angle = old_impact_angle + 0x190;
         sprite->angle_z = impact_angle;
-        if ((u32) (impact_angle & 0xFFFF) >= 0x1001U) {
-            sprite->angle_z = (u16) (old_impact_angle - 0xE70);
+        if ((impact_angle & 0xFFFF) >= 0x1001) {
+            sprite->angle_z = old_impact_angle - 0xE70;
         }
-        fade_tick = (s16) effect->timer;
-        if (fade_tick >= 0x51) {
-            sprite->color.c.r = (s8) (((0x64 - fade_tick) << 7) / 20);
-            sprite->color.c.g = (s8) (((0x64 - (s16) effect->timer) << 7) / 20);
-            sprite->color.c.b = (s8) (((0x64 - (s16) effect->timer) << 7) / 20);
+        if ((s16)effect->timer >= 0x51) {
+            sprite->color.c.r = ((0x64 - (s16)effect->timer) << 7) / 20;
+            sprite->color.c.g = ((0x64 - (s16)effect->timer) << 7) / 20;
+            sprite->color.c.b = ((0x64 - (s16)effect->timer) << 7) / 20;
         }
         create_owner_linked_mirrored_sprite(&effect->spell, motion, sprite);
-        if ((s16) effect->timer < 0x64) {
+        if ((s16)effect->timer < 0x64) {
             return;
         }
-        effect->timer = 0U;
-        effect->spell.phase = (s16) ((u16) effect->spell.phase + 1);
+        effect->timer = 0;
+        effect->spell.phase++;
         return;
     case 5:
         if (effect->fade_done == 0) {
             return;
         }
-        source_id = 0xFF;
-        if (current_spell_effect_variant != 0xFF) {
-            source_id = effect->spell.variant;
-        }
-        apply_random_actor_value_adjustment(parent->target, source_id, parent);
-        effect->timer = 0U;
-        effect->spell.phase = (s16) ((u16) effect->spell.phase + 1);
+        apply_random_actor_value_adjustment(parent->target,
+            current_spell_effect_variant != 0xFF ? effect->spell.variant : 0xFF, parent);
+        effect->timer = 0;
+        effect->spell.phase++;
         return;
     case 6:
-        release_tick = effect->timer + 1;
-        effect->timer = release_tick;
-        if ((s16) release_tick < 0x1F) {
+        effect->timer++;
+        if ((s16)effect->timer < 0x1F) {
             return;
         }
-        target_release_sprite = NODE_HEADER(parent->target)->sprite;
-        target_release_sprite->flags = (u16) (target_release_sprite->flags & ~SPRITE_ANIM_PAUSED);
-        released_target = parent->target;
-        released_target->flags14 = (released_target->flags14 & 0xFFEFFFFF);
+        (NODE_HEADER(parent->target)->sprite)->flags &= ~SPRITE_ANIM_PAUSED;
+        parent->target->flags14 &= ~ACTOR_MOTION_HELD;
         effect->spell.phase = 8;
-        effect->timer = 0x1EU;
+        effect->timer = 0x1E;
         return;
     case 8:
         old_cleanup_tick = effect->timer;
         cleanup_tick = old_cleanup_tick + 1;
         effect->timer = cleanup_tick;
-        if ((s16) cleanup_tick < 0x1F) {
+        if ((s16)cleanup_tick < 0x1F) {
             return;
         }
-        effect_active = (s32) particle_update_flag;
         effect->timer = old_cleanup_tick;
-        if (effect_active == 0) {
+        if (particle_update_flag == 0) {
             g_dungeon_status.active_actor = 0;
             NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            (*&object_flag_block.flags) = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
         }
         particle_update_flag = 0;

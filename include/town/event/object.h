@@ -20,24 +20,24 @@ void dispatch_object_event_or_retire(TownObjectRecord *object, ObjectPosition *p
 void initialize_moving_object(TownObjectRecord *context, TownObjectRecord *object);
 
 /* initialize_object_action_with_default_data.c */
-void initialize_object_action_with_default_data(TownObjectRecord *object, ObjectPosition *action, struct SpriteFrameState *state);
+void initialize_object_action_with_default_data(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* initialize_object_and_maybe_play_sound.c */
 struct MovingCollider;
 struct SpriteFrameState;
-void initialize_object_and_maybe_play_sound(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *motion, struct SpriteFrameState *unused);
+void initialize_object_and_maybe_play_sound(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *motion, struct SpriteFrameState *unused_sprite);
 
 /* initialize_timed_object_action.c */
 #include "shared/sprite_frame_state.h"
-void initialize_timed_object_action(TownObjectRecord *context, ObjectPosition *source, SpriteFrameState *record);
+void initialize_timed_object_action(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* select_object_value_by_height_band.c */
-void select_object_value_by_height_band(TownObjectRecord *object, void *context, ObjectPosition *position, struct SpriteFrameState *output);
+void select_object_value_by_height_band(TownObjectRecord *object, void *context, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* Functions and data declared for other files. */
 /* The timer and position access view remains private to the implementation. */
 
-void update_object_and_dispatch_actions(struct TownPlayerRecord *timer_obj, ObjectPosition *object, SpriteFrameState *sprite);
+void update_object_and_dispatch_actions(struct TownPlayerRecord *timer_obj, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern s32 timed_object_action_sprite_source[];
 

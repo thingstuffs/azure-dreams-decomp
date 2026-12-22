@@ -9,11 +9,10 @@
 
 
 /* Advance effect motion, fade its color, and flag it when its lifetime expires. */
-void advance_effect_fade_and_flag(OppositeOffsetEffectBody *effect, ObjectPosition *motion, SpriteFrameState *primitive) {
+void advance_effect_fade_and_flag(OppositeOffsetEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 velocity_y;
     s32 velocity_z;
     s32 accel_z_step;
-    u16 life_left;
     u8 faded_red;
     u8 faded_green;
     u8 faded_blue;
@@ -24,42 +23,41 @@ void advance_effect_fade_and_flag(OppositeOffsetEffectBody *effect, ObjectPositi
     motion->velocity_x.v = (motion->velocity_x.v + effect->acceleration_x);
     motion->velocity_y.v = (motion->velocity_y.v + effect->acceleration_y);
     accel_z_step = effect->acceleration_z * effect->acceleration_step;
-    motion->velocity_z.v = (motion->velocity_z.v + accel_z_step);
-    effect->acceleration_step = (s16) ((u16) effect->acceleration_step + 1);
+    motion->velocity_z.v += accel_z_step;
+    effect->acceleration_step++;
     velocity_y = motion->velocity_y.v;
     velocity_z = motion->velocity_z.v;
     motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
-    motion->y.v = (s32) (motion->y.v + velocity_y);
-    motion->z.v = (s32) (motion->z.v + velocity_z);
-    advance_sprite_animation_and_textures(primitive);
-    red = primitive->color.c.r;
+    motion->y.v += velocity_y;
+    motion->z.v += velocity_z;
+    advance_sprite_animation_and_textures(sprite);
+    red = sprite->color.c.r;
     if (red != 0) {
         faded_red = red - effect->red_step;
-        primitive->color.c.r = faded_red;
+        sprite->color.c.r = faded_red;
         if ((u32) (faded_red & 0xFF) >= 0x81U) {
-            primitive->color.c.r = 0x80U;
+            sprite->color.c.r = 0x80;
         }
     }
-    green = primitive->color.c.g;
+    green = sprite->color.c.g;
     if (green != 0) {
         faded_green = green - effect->green_step;
-        primitive->color.c.g = faded_green;
+        sprite->color.c.g = faded_green;
         if ((u32) (faded_green & 0xFF) >= 0x81U) {
-            primitive->color.c.g = 0x80U;
+            sprite->color.c.g = 0x80;
         }
     }
-    blue = primitive->color.c.b;
+    blue = sprite->color.c.b;
     if (blue != 0) {
         faded_blue = blue - effect->blue_step;
-        primitive->color.c.b = faded_blue;
+        sprite->color.c.b = faded_blue;
         if ((u32) (faded_blue & 0xFF) >= 0x81U) {
-            primitive->color.c.b = 0x80U;
+            sprite->color.c.b = 0x80;
         }
     }
-    life_left = effect->lifetime - 1;
-    effect->lifetime = life_left;
-    if ((life_left << 0x10) <= 0) {
+    effect->lifetime--;
+    if ((s16)effect->lifetime <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

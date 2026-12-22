@@ -22,55 +22,54 @@ struct TownPlayerRecord;
  * once. The interaction button checks adjacent entries before testing
  * attack availability. Without it, directional input can select an
  * entry before the fallback action. */
-void update_actor_input_actions(TownPlayerRecord *context, ObjectPosition *entity, struct SpriteFrameState *sprite)
+void update_actor_input_actions(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite)
 {
     GameWork *state = &g_game_work;
     s16 reference_value;
     s32 state_flags;
     s32 check_result;
 
-    resolve_collision_axis_order(entity);
-    apply_velocity_friction(entity);
-    reference_value = query_capped_surface_height(entity, &position_query_scratch);
-    if ((reference_value - entity->z.w.i) >= 4) {
+    resolve_collision_axis_order(position);
+    apply_velocity_friction(position);
+    reference_value = query_capped_surface_height(position, &position_query_scratch);
+    if ((reference_value - position->z.w.i) >= 4) {
         if (town_actor_control.collider.pending_flags[1] == 0) {
-            initialize_action_object(context, entity, sprite);
+            initialize_action_object(player, position, sprite);
             return;
         }
     }
     else if (town_actor_control.collider.pending_flags[1] == 0) {
-        set_height_and_slope_velocity(entity, reference_value, &position_query_scratch);
+        set_height_and_slope_velocity(position, reference_value, &position_query_scratch);
     }
 
-    state_flags = (state->pressed_buttons);
+    state_flags = state->pressed_buttons;
     if (state_flags & PAD_TRIANGLE) {
-        initialize_actor_action_state(context, entity, sprite);
+        initialize_actor_action_state(player, position, sprite);
         return;
     }
     if (state_flags & PAD_CROSS) {
-        check_result = select_adjacent_source_entry(context, &town_actor_control.collider);
+        check_result = select_adjacent_source_entry(player, &town_actor_control.collider);
         if (check_result != 0) {
             if (check_result == 2) {
-                initialize_actor_movement_interaction_action(context, entity, sprite);
+                initialize_actor_movement_interaction_action(player, position, sprite);
                 return;
             }
-            initialize_action_object_with_counter(context, entity, sprite);
+            initialize_action_object_with_counter(player, position, sprite);
             return;
         }
         if (test_resident_bitmap_bit(F_t_attack_enable) != 0) {
-            init_threshold_countdown_action(context, entity, sprite);
+            init_threshold_countdown_action(player, position, sprite);
             return;
         }
     }
     else {
         if (state->buttons & PAD_DIRECTIONS) {
-            store_input_angle(context);
+            store_input_angle(player);
             if (select_entry_by_input_direction(&town_actor_control.collider) > 0) {
                 return;
             }
         }
-        initialize_interaction_fallback_action(context, entity, sprite);
+        initialize_interaction_fallback_action(player, position, sprite);
     }
 
-    return;
 }

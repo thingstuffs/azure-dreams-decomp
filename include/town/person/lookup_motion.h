@@ -4,6 +4,6 @@
 struct TownObjectRecord;
 struct ObjectPosition;
 
-void set_object_z_from_lookup(struct TownObjectRecord *source, struct ObjectPosition *object);
+void set_object_z_from_lookup(struct TownObjectRecord *object, struct ObjectPosition *position);
 
 #endif

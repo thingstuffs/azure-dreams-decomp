@@ -1,24 +1,17 @@
 #include "common.h"
 #include "slus/audio_voice_data.h"
+#include "engine/audio/bank_table.h"
 #include "engine/audio/sequence.h"
 #include "engine/audio/spu.h"
 #include "slus.h"
 #include "slus/data.h"
 
-typedef struct S_8005C2C0_kind
-{
-    u8 pad00[0x10];
-    s32 field_10;
-    u8 pad14[0x1C - 0x14];
-}
-S_8005C2C0_kind;
-extern S_8005C2C0_kind audio_bank_slots;
 /* Initialize a sound voice with the requested volume, pitch, and note. */
 s16 audio_configure_explicit_voice(s16 sound_id, s32 voice_id, s16 note, unsigned short note_offset, u16 pitch, u16 left_volume,
     u16 right_volume)
 {
     SpuVoiceAttr_ voice_attr;
-    S_8005C2C0_kind *sounds;
+    SoundBankSlot *sounds;
     SoundVoiceRecord *voice_slots;
     SoundVoiceRecord *voice;
     s32 *voice_mask;
@@ -49,10 +42,10 @@ s16 audio_configure_explicit_voice(s16 sound_id, s32 voice_id, s16 note, unsigne
             voice_attr.sl = 0;
             voice_attr.volmode.left = 0;
             voice_attr.volmode.right = 0;
-            sounds = &audio_bank_slots;
+            sounds = audio_bank_slots;
             voice_slots = audio_voice_records;
             voice_attr.voice = *voice_mask;
-            voice_attr.addr = sounds[sound_id].field_10;
+            voice_attr.addr = sounds[sound_id].transfer.spu_address;
             full_volume = 0x7F;
             /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
             do {

@@ -13,7 +13,7 @@ void insert_active_node_after(ObjectNodeHeader *anchor, ObjectNodeHeader *node)
 {
     ObjectNodeHeader *next_node;
 
-    node->flags |= 0x4000;
+    node->flags |= NODE_ACTIVE;
 
     next_node = anchor->next;
     anchor->next = node;

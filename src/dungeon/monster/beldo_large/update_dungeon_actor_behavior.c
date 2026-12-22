@@ -10,8 +10,10 @@
 #include "shared/tile_object.h"
 #include "sdk/libc.h"
 #include "sdk/libgpu.h"
+#include "shared/actor_status_flags.h"
+#include "dungeon/effect/screen.h"
+#include "dungeon/actor/state_ids.h"
 
-extern void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 extern void create_offset_half_scale_sprite(ObjectPosition *position, s32 offset_x,
                                             s32 offset_y, s32 offset_z);
 extern void create_damped_directional_projectile(); /* Unprototyped: the call passes x and y at full width; the definition's s16 parameters would narrow them here */
@@ -47,28 +49,26 @@ void update_beldo_particle_burst(EncounterBurstBody *effect) {
     s32 early_x;
     s32 early_y;
     u32 flag_mask;
-    s32 enabled;
 
     clip = beldo_burst_sprite_clip_rect;
     burst_context = &scene_object_list_anchor;
     state = effect->phase;
     render_state = NODE_BODY(burst_context);
-    enabled = 1;
 
     switch (state) {
-    case 0:
+    case ENCOUNTER_BURST_WAIT:
         actor = dungeon_actor_ring_anchor;
-        if (actor->action_id != 0x11) {
+        if (actor->action_id != ACTOR_STATE_ATTACK) {
             return;
         }
         actor->action_timer += 0x3C;
         effect->ticks = 0;
         effect->phase++;
-        actor->tail.player.attack_spell_id = enabled;
+        actor->tail.player.attack_spell_id = 1;
         beldo = NODE_BODY(beldo_actor_nodes);
         beldo->current_defense = 0;
         return;
-    case 1:
+    case ENCOUNTER_BURST_BRIGHTEN:
         effect->ticks++;
         if (effect->ticks == 6) {
             center[0] = clip.x + (clip.w >> 1);
@@ -90,9 +90,7 @@ void update_beldo_particle_burst(EncounterBurstBody *effect) {
         render_state->flags1C |= flag_mask;
         if (particle_level < 0xFC) {
             shade = particle->color.c.b + 3;
-            particle->color.c.b = shade;
-            particle->color.c.g = shade;
-            particle->color.c.r = shade;
+            particle->color.c.r = particle->color.c.g = particle->color.c.b = shade;
         }
 
         timer_snapshot = effect->ticks;
@@ -127,52 +125,43 @@ void update_beldo_particle_burst(EncounterBurstBody *effect) {
             } while (ramp_count > 0);
         }
         if (effect->ticks >= 0x3C) {
-            next_state = effect->phase;
-            effect->ticks = 0;
-            effect->phase = next_state + 1;
+            effect->ticks = 0; effect->phase++;
         }
         return;
-    case 2:
-        old_timer = effect->ticks;
-        effect->ticks = old_timer + 1;
+    case ENCOUNTER_BURST_EMIT:
+        old_timer = effect->ticks++;
         if ((u32)(old_timer - 0xE) < 9U) {
-            late_count = 8;
-            do {
-                late_count--;
+            for (late_count = 8; late_count > 0; late_count--) {
                 late_x = (s16)((rand() & 0x3F) - 0x20);
                 late_y = (s16)((rand() & 0x3F) - 0x20);
                 create_damped_directional_projectile(&view_reference_entity, late_x, late_y,
                     (s16)(-(rand() & 0x1F) - 0x18));
-            } while (late_count > 0);
+            }
         }
         if (effect->ticks < 0xE) {
-            early_count = 5;
-            do {
-                early_count--;
+            for (early_count = 5; early_count > 0; early_count--) {
                 early_x = (s16)((rand() & 0x3F) - 0x20);
                 early_y = (s16)((rand() & 0x3F) - 0x20);
                 create_offset_half_scale_sprite(&view_reference_entity, early_x, early_y,
                     (s16)(-(rand() & 0x3F) - 0x10));
-            } while (early_count > 0);
+            }
         } else {
         }
         if (reference_tile_object.color.c.r >= 0x81) {
             shade = reference_tile_object.color.c.b - 3;
-            reference_tile_object.color.c.b = shade;
-            reference_tile_object.color.c.g = shade;
-            reference_tile_object.color.c.r = shade;
+            reference_tile_object.color.c.r = reference_tile_object.color.c.g =
+                reference_tile_object.color.c.b = shade;
             return;
         }
         render_flags = render_state->flags1C;
-        reference_tile_object.color.c.b = 0x80;
-        reference_tile_object.color.c.g = 0x80;
-        reference_tile_object.color.c.r = 0x80;
-        render_state->flags1C = render_flags & 0xEFFFFFFF;
+        reference_tile_object.color.c.r = reference_tile_object.color.c.g =
+            reference_tile_object.color.c.b = 0x80;
+        render_state->flags1C = render_flags & ~ACTOR_NO_STATUS_TINT;
 
         next_state = effect->phase;
         effect->phase = next_state + 1;
         return;
-    case 3:
+    case ENCOUNTER_BURST_REMOVE:
         g_dungeon_status.active_actor = 0;
         NODE_MARK_REMOVE(effect);
 

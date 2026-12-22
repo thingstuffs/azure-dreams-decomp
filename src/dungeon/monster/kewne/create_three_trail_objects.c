@@ -12,7 +12,7 @@
 
 
 /* Creates three linked objects and initializes their shared palette data. */
-void create_three_trail_objects(ObjectNodeHeader *source, s16 *source_facing) {
+void create_three_trail_objects(ObjectNodeHeader *parent, s16 *source_facing) {
     u16 palette_rect[4];
     s16 next_palette_x;
     s32 object_index;
@@ -30,33 +30,29 @@ void create_three_trail_objects(ObjectNodeHeader *source, s16 *source_facing) {
 
     object_index = 0;
     object_callback = &update_effect_fade_and_history;
-    do {
-        object = allocate_list_node(0x12, &source->next);
+    while (object_index < 3) {
+        object = allocate_list_node(0x12, &parent->next);
         if (object != NULL) {
             object_data = NODE_BODY(object);
             object->update_callback = object_callback;
-            object_data->source_sprite = source->sprite;
-            object_data->source_position = source->position;
-            first_component = source->position->x.w.i;
-            object_data->x_history[2] = first_component;
-            object_data->x_history[1] = first_component;
-            object_data->x_history[0] = first_component;
-            second_component = source->position->y.w.i;
-            object_data->y_history[2] = second_component;
-            object_data->y_history[1] = second_component;
-            object_data->y_history[0] = second_component;
-            third_component = source->position->z.w.i;
+            object_data->source_sprite = parent->sprite;
+            object_data->source_position = parent->position;
+            first_component = parent->position->x.w.i;
+            object_data->x_history[0] = object_data->x_history[1] = object_data->x_history[2] =
+                first_component;
+            second_component = parent->position->y.w.i;
+            object_data->y_history[0] = object_data->y_history[1] = object_data->y_history[2] =
+                second_component;
+            third_component = parent->position->z.w.i;
             object_data->source_facing = source_facing;
             object_data->delay = object_index;
-            object_data->z_history[2] = third_component;
-            object_data->z_history[1] = third_component;
-            object_data->z_history[0] = third_component;
+            object_data->z_history[0] = object_data->z_history[1] = object_data->z_history[2] =
+                third_component;
             scale_state = object->sprite;
-            scale_state->scale_y = 0x1000;
-            scale_state->scale_x = 0x1000;
+            scale_state->scale_x = scale_state->scale_y = 0x1000;
             register_node(object, project_sprite_chain);
             if (object_index == 0) {
-                texture_entry = source->sprite->source;
+                texture_entry = parent->sprite->source;
                 do {
                     entry_flags = texture_entry->flags;
                     texture_entry++;
@@ -77,11 +73,11 @@ void create_three_trail_objects(ObjectNodeHeader *source, s16 *source_facing) {
                 } while (next_palette_x < 0x100);
             }
             render_state = object->sprite;
-            render_state->clut = (u16) (render_state->clut - 0x40);
+            render_state->clut -= 0x40;
             object->sprite->tpage_abr = 0x20;
         }
         object_index += 1;
-    } while (object_index < 3);
+    }
 }
 
 /* In create_three_trail_objects the palette is referred to through the external symbol kewne_palette_colors

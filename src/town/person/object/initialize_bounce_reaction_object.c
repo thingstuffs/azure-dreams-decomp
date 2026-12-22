@@ -9,13 +9,13 @@
 #include "town/person/object/initialize_object_entries_api.h"
 
 /* Initializes the object from its table entry and resets the companion state. */
-void initialize_bounce_reaction_object(TownObjectRecord *object, ObjectPosition *state, SpriteFrameState *sprite) {
+void initialize_bounce_reaction_object(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
     s8 entry_value;
 
     initialize_object_entries((object), sprite, person_reaction_object_entries);
     object_index_slots[5].motion_id = 0;
     entry_value = (s8)object_index_slots[object->slot].motion_param;
     object->handler = &person_bounce_handler_address;
-    object->unk_90 = (s16) entry_value;
-    state->velocity_z.v = 0xFFF60000;
+    object->unk_90 = entry_value;
+    motion->velocity_z.v = -0xA0000;
 }

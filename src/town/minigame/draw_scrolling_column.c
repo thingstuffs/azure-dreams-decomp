@@ -17,10 +17,9 @@ void draw_scrolling_column(s16 column, s16 tile_index, s16 scroll_y)
 
     base_index = tile_index + 0xC;
     dest_x = (column * 0x10) + 0x180;
-    row = -1;
     rect.w = 0x10;
     rect.h = 0x20;
-    do {
+    for (row = -1; row < 3; row++) {
         if ((row >= 0) || (scroll_y != 0)) {
             tile = slot_machine_column_tiles[column][(base_index + row) % 12];
             row_y = ((2 - row) << 5) - scroll_y;
@@ -35,6 +34,5 @@ void draw_scrolling_column(s16 column, s16 tile_index, s16 scroll_y)
             }
             MoveImage(&rect, dest_x, dest_y);
         }
-        row += 1;
-    } while (row < 3);
+    }
 }

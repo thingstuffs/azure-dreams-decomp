@@ -1,5 +1,6 @@
 #ifndef DUNGEON_OVL_1954800_H
 #define DUNGEON_OVL_1954800_H
+#include "dungeon/level/terrain_surface_height_api.h"
 #include "common.h"
 #include "dungeon/effect/screen.h"
 #include "m2c_compat.h"
@@ -69,8 +70,7 @@ void D_80024928(void *body, struct ObjectPosition *position, struct SpriteFrameS
 
 ObjectNodeHeader *allocate_list_node(s32, void *);
 #include "engine/node/registration.h"
-s16 sample_terrain_surface_height();
-s32 decrement_flagged_item_parameters(ActorRecord *object);
-void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPosition *output);
+s32 decrement_flagged_item_parameters(ActorRecord *actor);
+void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPosition *position);
 void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect);
 #endif

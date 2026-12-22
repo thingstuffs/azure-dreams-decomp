@@ -9,10 +9,10 @@
 #include "town/map/object/clear_object_link_and_mark_complete_g01169.h"
 #include "town/scene.h"
 
-void init_lit_mesh_sprite(TownObjectRecord *state, ObjectPosition *position, LitMeshSprite *mesh) {
-    NODE_HEADER(state)->update_callback = update_player_spun_object;
-    register_node(NODE_HEADER(state), lit_mesh_renderer_address);
-    state->unk_66 = 0;
+void init_lit_mesh_sprite(TownObjectRecord *object, ObjectPosition *position, LitMeshSprite *mesh) {
+    NODE_HEADER(object)->update_callback = update_player_spun_object;
+    register_node(NODE_HEADER(object), lit_mesh_renderer_address);
+    object->unk_66 = 0;
     mesh->scale[0] = 0x1000;
     mesh->scale[1] = 0x1000;
     mesh->scale[2] = 0x1000;

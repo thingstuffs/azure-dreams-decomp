@@ -8,8 +8,8 @@
 
 /* Creates a gray, randomly rotated sprite with copied motion, a saved starting height, and the
    supplied tag. */
-ObjectNodeHeader *allocate_display_object_and_copy_state(TransformSpellState *owner, ObjectPosition *input, s16 duration) {
-    s32 random_or_w2;
+ObjectNodeHeader *allocate_display_object_and_copy_state(TransformSpellState *owner, ObjectPosition *origin, s16 duration) {
+    s32 random_or_height;
     s32 rounded_random;
     ObjectNodeHeader *object;
     TransformArcSpriteBody *state;
@@ -24,22 +24,19 @@ ObjectNodeHeader *allocate_display_object_and_copy_state(TransformSpellState *ow
         state->elapsed = 0;
         state->duration = duration;
         display = object->sprite;
-        display->color.c.b = 0x80;
-        display->color.c.g = 0x80;
-        display->color.c.r = 0x80;
+        display->color.c.r = display->color.c.g = display->color.c.b = 0x80;
         display->source = transform_effect_sprite_source;
         display->clut = 0x7E02;
         display->flags |= SPRITE_OWN_CLUT;
         rounded_random = rand();
-        random_or_w2 = rounded_random;
-        display->angle_z = random_or_w2 % 4096;
-        display->scale_y = 0x800;
-        display->scale_x = 0x800;
+        random_or_height = rounded_random;
+        display->angle_z = random_or_height % 4096;
+        display->scale_x = display->scale_y = 0x800;
         register_node(object, project_sprite_chain);
         input_copy = object->position;
-        *input_copy = *input;
-        random_or_w2 = input_copy->z.v;
-        state->base_z = random_or_w2;
+        *input_copy = *origin;
+        random_or_height = input_copy->z.v;
+        state->base_z = random_or_height;
         return object;
     }
     return 0;
@@ -47,34 +44,29 @@ ObjectNodeHeader *allocate_display_object_and_copy_state(TransformSpellState *ow
 
 /* Advances sprite animation and three timed stages of grayscale brightening and horizontal or vertical
    growth. */
-void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, ObjectPosition *unused, SpriteFrameState *record)
+void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     s16 word_or_frame;
-    s16 state;
     s32 next_high_word;
 
     growth->owner->active++;
     growth->stage_ticks++;
-    advance_sprite_animation_and_textures(record);
+    advance_sprite_animation_and_textures(sprite);
 
-    state = growth->stage;
-    switch (state) {
+    switch (growth->stage) {
     case 0:
     {
         u8 channel_value;
         u16 low_word;
 
-        channel_value = record->color.c.b;
-        word_or_frame = record->scale_y;
-        channel_value++;
-        record->color.c.b = channel_value;
-        record->color.c.g = channel_value;
-        record->color.c.r = channel_value;
-        low_word = record->scale_x;
+        word_or_frame = sprite->scale_y;
+        channel_value = ++sprite->color.c.b;
+        sprite->color.c.r = sprite->color.c.g = channel_value;
+        low_word = sprite->scale_x;
         word_or_frame += 0x10;
-        record->scale_y = word_or_frame;
+        sprite->scale_y = word_or_frame;
         low_word += 0x100;
-        record->scale_x = low_word;
+        sprite->scale_x = low_word;
         if (growth->stage_ticks < growth->stage_length) {
             return;
         }
@@ -87,16 +79,13 @@ void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, ObjectP
         u8 channel_value;
         u16 low_word;
 
-        channel_value = record->color.c.b;
-        low_word = record->scale_x;
-        channel_value++;
+        low_word = sprite->scale_x;
         low_word += 0x80;
-        record->color.c.b = channel_value;
-        record->color.c.g = channel_value;
-        record->color.c.r = channel_value;
-        record->scale_x = low_word;
+        channel_value = ++sprite->color.c.b;
+        sprite->color.c.r = sprite->color.c.g = channel_value;
+        sprite->scale_x = low_word;
         next_high_word = growth->stage_ticks << 8;
-        record->scale_y = next_high_word;
+        sprite->scale_y = next_high_word;
         if (growth->stage_ticks < growth->stage_length) {
             return;
         }
@@ -108,14 +97,12 @@ void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, ObjectP
     {
         u8 channel_value;
 
-        channel_value = record->color.c.b + 6;
-        record->color.c.b = channel_value;
-        record->color.c.g = channel_value;
-        record->color.c.r = channel_value;
+        channel_value = sprite->color.c.b + 6;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = channel_value;
         word_or_frame = growth->stage_ticks;
 
         next_high_word = (word_or_frame + 0x10) << 8;
-        record->scale_y = next_high_word;
+        sprite->scale_y = next_high_word;
         if (growth->stage_ticks < growth->stage_length) {
             return;
         }
@@ -124,7 +111,7 @@ void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, ObjectP
         return;
     }
     case 3:
-        advance_sprite_animation_and_textures(record);
+        advance_sprite_animation_and_textures(sprite);
         return;
     default:
         return;
@@ -134,21 +121,20 @@ void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, ObjectP
 /* Creates an initially black, zero-scale sprite with copied motion and a random starting animation frame. */
 ObjectNodeHeader *create_randomized_transform_effect(TransformSpellState *owner, ObjectPosition *transform)
 {
-    ObjectNodeHeader *return_value;
     SpriteFrameState *sprite;
-    ObjectNodeHeader *object;
+    ObjectNodeHeader *return_value;
     TransformGrowthSpriteBody *state;
     ObjectPosition *object_transform;
 
-    object = allocate_flagged_object_node(0x212);
-    if (object != 0) {
-        state = NODE_BODY(object);
-        object->update_callback = &D_80024264;
+    return_value = allocate_flagged_object_node(0x212);
+    if (return_value != 0) {
+        state = NODE_BODY(return_value);
+        return_value->update_callback = &D_80024264;
         state->owner = owner;
         state->stage = 0;
         state->stage_ticks = 0;
         state->stage_length = 0x10;
-        sprite = object->sprite;
+        sprite = return_value->sprite;
         sprite->clut = 0x7E02;
         sprite->color.c.b = 0;
         sprite->color.c.g = 0;
@@ -159,9 +145,8 @@ ObjectNodeHeader *create_randomized_transform_effect(TransformSpellState *owner,
         sprite->tpage_abr |= 0x20;
         sprite->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(sprite, &ice_wall_sprite_source, rand() % 16);
-        register_node(object, transform_effect_tag);
-        object_transform = object->position;
-        return_value = object;
+        register_node(return_value, transform_effect_tag);
+        object_transform = return_value->position;
         *object_transform = *transform;
         return return_value;
     }

@@ -8,7 +8,7 @@
 #include "town/player/probe_offset_data.h"
 
 /* Queries the input and, for a large offset, returns the larger original or shifted result. */
-s16 query_larger_position_result(ObjectPosition *input)
+s16 query_larger_position_result(ObjectPosition *position)
 {
     s32 sample[6];
     s32 original_result;
@@ -18,7 +18,7 @@ s16 query_larger_position_result(ObjectPosition *input)
     s32 offset;
 
     map_slot = &town_position_entry_samples;
-    source = input;
+    source = position;
     sample[0] = source->x.v;
     sample[1] = source->y.v;
     sample[2] = source->z.v;

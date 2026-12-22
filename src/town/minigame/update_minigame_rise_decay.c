@@ -9,7 +9,7 @@ void update_minigame_rise_decay(MinigameGaugeBody *cycle, ObjectPosition *unused
     cycle->timer--;
     switch (cycle->state) {
     case 0:
-        if (cycle->machine->mode == 4) {
+        if (cycle->machine->state == 4) {
             cycle->timer = 10;
             cycle->state++;
         }

@@ -4,12 +4,6 @@
 #include "slus.h"
 #include "town/minigame.h"
 
-   /* the 0x2 bytes before arg0 in tick_timed_sound, addressed as arg0[-1] */
-
-
-
-
-
 /* Starts a timed state and sets completion flags when its countdown expires. */
 void tick_timed_sound(TimedSoundObject *object)
 {
@@ -23,12 +17,11 @@ void tick_timed_sound(TimedSoundObject *object)
         }
     } else {
         SD_Call(0x603);
-        object->state = object->state + 1;
+        object->state++;
     }
 
-    timer = object->timer - 1;
-    object->timer = timer;
-    if ((timer << 16) <= 0) {
+    object->timer--;
+    if ((s16)object->timer <= 0) {
         SD_Call(0x1603);
         NODE_MARK_REMOVE(object);
     }

@@ -16,28 +16,26 @@
 #include "engine/node.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/monster/dreamin.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Allocates an object and initializes its state and attached data from the supplied flags and values. */
 /* Creates Dreamin with default frames at dreamin_slot_c_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
 void *damp_effect_motion_and_fade_sprite(s16 init_flags, s16 value_24, s16 value_25, s16 value_0a) {
-    s32 unused_stack;
     s32 init_mode;
     SpriteFrameState *data_0c;
-    ObjectPosition *data_08;
+    ObjectPosition *position;
     ObjectNodeHeader *object;
     ActorRecord *extended_state;
     ActorRecord *state = NULL;
     void *body;
-    s8 saved_value_24;
-    s8 saved_value_25;
-    s16 saved_value_0a;
+    s8 tile_x;
+    s8 tile_y;
     void *object_arg;
     void *data_arg;
 
-    saved_value_24 = value_24;
-    saved_value_0a = value_0a;
-    saved_value_25 = value_25;
+    tile_x = value_24;
+    tile_y = value_25;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != NULL) {
         body = object + 1;
@@ -45,37 +43,37 @@ void *damp_effect_motion_and_fade_sprite(s16 init_flags, s16 value_24, s16 value
         object->update_callback = D_80158A3C;
         state->species = MONSTER_DREAMIN;
         register_node(object, project_sprite_chain);
-        data_08 = object->position;
-        data_08->z.w.i = saved_value_0a;
+        position = object->position;
+        position->z.w.i = value_0a;
         data_0c = object->sprite;
         init_mode = init_flags & 3;
-        data_0c->tile_y = saved_value_25;
+        data_0c->tile_y = tile_y;
         extended_state = body;
         data_0c->frameTable = dreamin_slot_c_direction_frames;
-        data_0c->tile_x = saved_value_24;
+        data_0c->tile_x = tile_x;
         if (init_mode == 1) {
             state->flags14 = (s32) (state->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER));
             state->flags1C = (state->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER));
         } else if (init_mode >= 2) {
-            state->flags14 = (s32) (state->flags14 | ACTOR_CLASS_ENABLED);
-            state->flags1C = (state->flags1C | ACTOR_PLAYER_SIDE);
+            state->flags14 |= ACTOR_CLASS_ENABLED;
+            state->flags1C |= ACTOR_PLAYER_SIDE;
         } else {
             object_arg = object;
-            if (((init_flags & ~3) << 0x10) == 0) {
+            if ((s16)(init_flags & ~3) == 0) {
                 if (!(state->flags14 & ACTOR_RESIST_SLEEP)) {
-                    data_arg = data_08;
+                    data_arg = position;
                     if (generate_random_value() & 1) {
-                        state->flags1C = (state->flags1C | ACTOR_ASLEEP);
+                        state->flags1C |= ACTOR_ASLEEP;
                         set_or_clear_actor_status_slot(state, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
                     }
                 }
             }
         }
-        initialize_actor_sprite_and_animation(object, data_08, data_0c, init_flags);
-        extended_state->action_id = 0xFF;
+        initialize_actor_sprite_and_animation(object, position, data_0c, init_flags);
+        extended_state->action_id = ACTOR_STATE_NONE;
         extended_state->route_room = -1;
-        extended_state->unk_8C.handler = D_80158E68;
-        try_move_actor_to_valid_position(extended_state, data_08, data_0c, state);
+        extended_state->action_callback.handler = D_80158E68;
+        try_move_actor_to_valid_position(extended_state, position, data_0c, state);
     }
     return state;
 }

@@ -4,15 +4,15 @@
 
 #include "common.h"
 
-typedef struct S_800799BC {
+typedef struct SpuRamBlock {
     u32 flags;
     u32 size;
-} S_800799BC;
+} SpuRamBlock;
 
 extern s32 spu_address_unit_shift;
 extern s32 spu_ram_block_record_count;
 extern s32 D_800799B8;
-extern S_800799BC *spu_ram_block_records;
+extern SpuRamBlock *spu_ram_block_records;
 
 
 #endif

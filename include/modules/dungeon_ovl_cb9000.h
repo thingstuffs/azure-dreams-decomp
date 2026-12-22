@@ -1,5 +1,7 @@
 #ifndef MODULE_DUNGEON_OVL_CB9000_H
 #define MODULE_DUNGEON_OVL_CB9000_H
+#include "dungeon/level/terrain_surface_height_api.h"
+#include "dungeon/actor/spend_actor_mp_api.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 struct ActorRecord;
 #include "shared/dungeon_effect_status.h"
@@ -62,8 +64,8 @@ struct SpriteFrameState;
 /* Advances the entity along its stored path and updates movement state. */
 
 /* Selects a movement direction and updates the actor's position and movement state.
- * move_data: the movement record (turn flags at +0x98, turn side at +0x9C); position_data: the grid cell
- * the actor stands on; actor_data: the actor. */
+ * body: the movement record (action_state_flags holds the turn flags, route_room the room the actor routes toward);
+ * sprite: its tile is the grid cell the actor stands on; actor_data: the actor. */
 
 
 
@@ -279,9 +281,9 @@ extern ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameSt
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/item.h"
-extern s16 get_actor_height_difference(void *,void *);
+extern s16 get_actor_height_difference(struct ActorRecord *left_actor, struct ActorRecord *right_actor);
 #include "dungeon/item/position.h"
-extern s32 update_actor_proximity_flag(struct SpriteFrameState *source, struct ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
+extern s32 update_actor_proximity_flag(struct SpriteFrameState *sprite, struct ActorRecord *actor, s32 lower_limit, s32 upper_limit, s8 *result);
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
 extern s16 try_claim_dungeon_action_slot(ActorRecord *actor);
 #include "dungeon/player/object/action_state.h"
@@ -292,41 +294,39 @@ extern s32 generate_random_value(); /* Unprototyped: zero or one ignored argumen
 struct ObjectNodeHeader;
 extern void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *, struct ObjectPosition *, struct SpriteFrameState *, s32);
 #include "dungeon/actor/lifecycle.h"
-extern void begin_pushed_actor_move(ActorRecord *state_in, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor_in);
+extern void begin_pushed_actor_move(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor_in);
 #include "dungeon/actor/motion.h"
 
-extern void spend_actor_mp(void *, s32);
 
 #include "dungeon/actor/state/create_status_linked_render_effect_api.h"
 /* Retail banks use the signed-halfword height-query return view; this
  * is the existing certified fa7000 contract, not a per-function flag. */
-extern s16 sample_terrain_surface_height(s32,s32,s16);
 
 void initialize_gray_sprite_copy(ObjectNodeHeader *object, ActorRecord *owner, ObjectPosition *source_coords);
 void *spawn_block_slot_f(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c);
-void advance_block_path_slot_f(ActorRecord *motion, ObjectPosition *update_param, SpriteFrameState *entity, ActorRecord *state);
-void choose_block_move_slot_f(ActorRecord *move_data, ObjectPosition *context, SpriteFrameState *position_data, ActorRecord *actor_data);
-s32 try_begin_block_attack_slot_f(ActorRecord *action_state, ObjectPosition *motion_param, SpriteFrameState *sprite_arg, ActorRecord *actor);
-void begin_block_attack_slot_f(ActorRecord *state, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);
-s32 check_block_action_ready_slot_f(struct ActorRecord *entity_arg, ObjectPosition *primary_context_arg, SpriteFrameState *secondary_context_arg, s32 force_state_arg);
-void update_block_hop_slot_f(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *map_entry, ActorRecord *actor);
+void advance_block_path_slot_f(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void choose_block_move_slot_f(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
+s32 try_begin_block_attack_slot_f(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_block_attack_slot_f(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);
+s32 check_block_action_ready_slot_f(struct ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
+void update_block_hop_slot_f(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_block_linked_motion_slot_f(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_block_value_reaction_slot_f(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *action, ActorRecord *entity);
-void update_block_defeat_slot_f(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
-void update_block_hop_shrink_slot_f(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
-void update_block_removal_slot_f(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
-void finish_block_hop_grow_slot_f(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
-void update_block_status_animation_slot_f(ActorRecord *action, ObjectPosition *context, SpriteFrameState *sprite_in, ActorRecord *actor_in);
-void wait_block_mp_recovery_slot_f(ActorRecord *actor_in, ObjectPosition *position, SpriteFrameState *target, ActorRecord *entity_in);
-void update_block_parent_motion_slot_f(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_block_value_reaction_slot_f(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
+void update_block_defeat_slot_f(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
+void update_block_hop_shrink_slot_f(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
+void update_block_removal_slot_f(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
+void finish_block_hop_grow_slot_f(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
+void update_block_status_animation_slot_f(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void wait_block_mp_recovery_slot_f(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity_in);
+void update_block_parent_motion_slot_f(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_block_thrown_travel_slot_f(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void finish_block_terrain_move_slot_f(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
-void finish_block_spinning_fall_slot_f(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
-void finish_block_fade_in_slot_f(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
+void finish_block_terrain_move_slot_f(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
+void finish_block_spinning_fall_slot_f(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
+void finish_block_fade_in_slot_f(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void spin_and_fade_gray_sprite_slot_f(TimedPrimitiveFade *effect, s32 unused, SpriteFrameState *sprite);
-void finish_block_floor_trap_slot_f(ActorRecord *state,ObjectPosition *position,SpriteFrameState *sprite,ActorRecord *entity);
-void finish_block_action_flag_slot_f(ActorRecord *state,ObjectPosition *position,SpriteFrameState *sprite,ActorRecord *entity);
+void finish_block_floor_trap_slot_f(ActorRecord *body,ObjectPosition *position,SpriteFrameState *sprite,ActorRecord *entity);
+void finish_block_action_flag_slot_f(ActorRecord *body,ObjectPosition *position,SpriteFrameState *sprite,ActorRecord *entity);
 extern u8 texture_masked_byte_values[];
 
 #endif

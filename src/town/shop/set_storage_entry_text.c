@@ -12,14 +12,14 @@
 #include "town/shop/object.h"
 #include "town/shop/state.h"
 
-void set_storage_entry_text(ItemMenuPart *entry, char *text, s32 style, s16 x, s32 y) {
-    void *old_text = entry->handler;
+void set_storage_entry_text(ItemMenuPart *part, char *text, s32 style, s16 x, s32 y) {
+    void *old_text = part->handler;
     if (old_text != 0) {
         flag_object_for_removal(old_text);
-        entry->handler = 0;
+        part->handler = 0;
     }
-    entry->position->x = x;
-    entry->position->y = y;
-    entry->handler = alloc_parsed_string(text, style);
-    entry->position->type = 1;
+    part->position->x = x;
+    part->position->y = y;
+    part->handler = alloc_parsed_string(text, style);
+    part->position->type = 1;
 }

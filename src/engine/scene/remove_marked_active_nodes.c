@@ -19,7 +19,7 @@ void remove_marked_active_nodes(void)
             if (node->flags & NODE_REMOVE) {
                 unlink_node(node);
                 unlink_active_node(node);
-                if (!(node->flags & 0x80)) {
+                if (!(node->flags & NODE_KEEP_STORAGE)) {
                     push_node_onto_free_list(node);
                 }
             }

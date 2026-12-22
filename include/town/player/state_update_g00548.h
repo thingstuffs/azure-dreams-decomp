@@ -26,7 +26,7 @@ extern u8 *player_interaction_handler_entries[];
 
 /* Functions defined in this file. */
 void update_player_global_state(struct TownPlayerRecord *entity, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void advance_player_state_table(struct TownPlayerRecord *state, struct ObjectPosition *update_arg, struct SpriteFrameState *shared_arg);
+void advance_player_state_table(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 struct SpriteFrameState;
 
 #endif

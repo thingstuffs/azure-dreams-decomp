@@ -47,7 +47,7 @@ typedef struct ItemDropEffectBody {
     s16 grid_y;
 } ItemDropEffectBody;
 
-void animate_item_drop_effect(ItemDropEffectBody *object, ObjectPosition *motion, SpriteFrameState *display);
+void animate_item_drop_effect(ItemDropEffectBody *body, ObjectPosition *motion, SpriteFrameState *display);
 
 /* Body allocated with flags 0x201 by the bank timed-visual sequence and its
  * relinks. create_cylindrical_effect decrements +0x48, advances +0x4C and
@@ -99,10 +99,10 @@ typedef struct LinkedCounterSpriteBody {
 struct ObjectNodeHeader;
 struct ObjectNodeHeader *allocate_effect_at_coordinates(struct OrbitBurstSpell *owner, struct ObjectPosition *source_coords);
 struct DelayedSpellSprite;
-void advance_delayed_sprite_animation(struct DelayedSpellSprite *state_data, ObjectPosition *unused, SpriteFrameState *sprite);
-void advance_linked_object_counter(LinkedCounterSpriteBody *entry, ObjectPosition *unused, SpriteFrameState *target);
+void advance_delayed_sprite_animation(struct DelayedSpellSprite *state_data, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void advance_linked_object_counter(LinkedCounterSpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
-void select_target_sprite_scale(ActorRecord *record_field, s32 pair_index);
+void select_target_sprite_scale(ActorRecord *actor, s32 pair_index);
 
 /* Orbit center and angle for the indexed-color sprite. */
 typedef struct IndexedColorSpriteBody {
@@ -113,7 +113,7 @@ typedef struct IndexedColorSpriteBody {
     s16 orbit_angle;
 } IndexedColorSpriteBody;
 
-void advance_orbit_and_position(IndexedColorSpriteBody *orbit, ObjectPosition *position, SpriteFrameState *object);
+void advance_orbit_and_position(IndexedColorSpriteBody *orbit, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Target ownership marker written when the homing effect completes. */
 typedef struct RadialOffsetSpriteEffectBody {
@@ -122,7 +122,7 @@ typedef struct RadialOffsetSpriteEffectBody {
     s16 angle;
 } RadialOffsetSpriteEffectBody;
 
-void update_sprite_angle_and_drop(RadialOffsetSpriteEffectBody *angle_source, ObjectPosition *position, SpriteFrameState *angle_state);
+void update_sprite_angle_and_drop(RadialOffsetSpriteEffectBody *angle_source, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Radius, rotation, and countdown for a spiraling effect. */
 typedef struct SpiralingBody {
@@ -152,9 +152,9 @@ s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_posi
 
 void retire_finished_sprite_effect(void *body, ObjectPosition *position, SpriteFrameState *sprite);
 void *create_random_rotation_effect_sprite(struct OrbitBurstSpell *owner, struct ObjectPosition *position);
-void advance_random_rotation_flight_sprite(LinkedCounterSpriteBody *body, ObjectPosition *unused, SpriteFrameState *target);
+void advance_random_rotation_flight_sprite(LinkedCounterSpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
-void *create_effect_sprite_at(struct ObjectPosition *source);
+void *create_effect_sprite_at(struct ObjectPosition *origin);
 void spawn_sprite_at_random_radial_offset(struct ObjectPosition *origin);
 s32 dispatch_effect_rendering(struct OrbitBurstSpell *spell, s32 position, s32 render_param);
 

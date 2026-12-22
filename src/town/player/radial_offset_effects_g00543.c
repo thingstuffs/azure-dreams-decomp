@@ -32,11 +32,8 @@ ObjectNodeHeader *create_randomized_offset_effect(ReverseMotionSource *source, u
         motion->velocity_y.v = -(source->velocity_y * ((rand() & 1) + 2)) / 16;
         motion->velocity_z.v = (~rand() & 1) << 0xF;
         select_record_entry_and_value(appearance, &radial_sprite_entries, 0);
-        appearance->color.c.b = 0xFF;
-        appearance->color.c.g = 0xFF;
-        appearance->color.c.r = 0xFF;
-        appearance->scale_y = 0x1000;
-        appearance->scale_x = 0x1000;
+        appearance->color.c.r = appearance->color.c.g = appearance->color.c.b = 0xFF;
+        appearance->scale_x = appearance->scale_y = 0x1000;
         appearance->tpage_abr = 0x60;
         appearance->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect_params->ticks_left = scale_random_by_limit(7) + scale_random_by_limit(7);

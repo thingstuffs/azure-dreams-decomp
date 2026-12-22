@@ -22,17 +22,14 @@
 #include "dungeon/monster/beldo_large_frames.h"
 
 /* Extracts flag 0x2000 from the supplied word. */
-static __inline__ u16 active_flag(u32 value)
+static __inline__ u16 active_flag(u32 flags)
 {
-    return value & 0x2000;
+    return flags & 0x2000;
 }
 
 /* Create and initialize a dungeon object and store it as the active object. */
 void create_scripted_encounter_object(void) {
     s32 masked_flags;
-    s32 flag_mask;
-    s32 state_flags;
-    s16 initial_offset;
     s32 cell_x;
     s32 cell_y;
     ObjectNodeHeader *object;
@@ -41,41 +38,35 @@ void create_scripted_encounter_object(void) {
     s32 origin_y;
     ObjectPosition *object_attrs;
     SpriteFrameState *sprite;
-    ActorRecord *state;
     ActorRecord *st;
 
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != NULL) {
         u8 *facing_frames;
 
-        state = NODE_BODY(object);
-        st = state;
+        st = NODE_BODY(object);
         object->update_callback = &advance_linked_actor_motion_script;
         st->species = MONSTER_KEWNE;
         register_node(object, project_sprite_chain);
         object_attrs = object->position;
         object_attrs->z.w.i =
-            (u16) scene_object_list_anchor.position->z.w.i;
+            scene_object_list_anchor.position->z.w.i;
         sprite = object->sprite;
         origin_x = reference_tile_object.tile_x;
-        sprite->tile_x = (u8) (origin_x - 1);
+        sprite->tile_x = origin_x - 1;
         origin_y = reference_tile_object.tile_y;
         sprite->frameTable = beldo_large_frame_set_8;
-        sprite->tile_y = (u8) (origin_y + 7);
+        sprite->tile_y = origin_y + 7;
         initialize_actor_sprite_and_animation(object, object_attrs, sprite, 0);
         st->facing = 0xC00;
         facing_frames = sprite->frameTable;
         select_sprite_entry(sprite, facing_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + 0xD00)
             >> 9) & 7], 0);
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
-        flag_mask = 0x40000;
-        state_flags = st->flags1C | flag_mask;
-        st->flags1C = state_flags;
-        st->unk_A0.value = 0;
+        sprite->scale_x = sprite->scale_y = 0x1000;
+        st->flags1C |= 0x40000;
+        st->action_work.height = 0;
         masked_flags = active_flag(st->flags1C);
-        initial_offset = -0x20;
-        st->height_offset.parts.high = initial_offset;
+        st->height_offset.parts.high = -0x20;
         cell_x = sprite->tile_x;
         cell_y = sprite->tile_y;
         cell_mask = 0x3000;

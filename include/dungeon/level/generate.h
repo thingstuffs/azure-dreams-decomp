@@ -11,6 +11,7 @@
 #include "shared/game_state.h"
 #include "dungeon/level/monster_spawn.h"
 #include "shared/dungeon_floor.h"
+#include "shared/dungeon_height_query.h"
 #include "shared/dungeon_item_entries.h"
 #include "shared/dir_step.h"
 #include "shared/runtime_dispatch.h"
@@ -33,12 +34,6 @@ typedef struct {
     u8 table_index;
     u8 special;
 } FloorTrackConfiguration;
-typedef struct floor_generate_isolated_80285E80_Packed16_80285E80 {
-    s32 w0;
-    s32 w4;
-    s32 w8;
-    s32 wC;
-} __attribute__((packed)) floor_generate_isolated_80285E80_Packed16_80285E80;
 typedef struct {
     u8 bytes[0x20];
 } __attribute__((packed)) floor_generate_isolated_802864C4_Copy32;
@@ -69,28 +64,24 @@ extern DungeonRoomEntry generation_region_cell_entries[][16];
 extern s32 generate_random_value(void);
 #include "modules/control_cd.h"
 extern u8 *decompress_lz(u8 *src, u8 *dst);
-extern s32 get_surface_height_at_coordinates(s32, s32);
 extern void *floor_layout_resource_descriptors[];
 extern s16 floor_layout_loaded;
 #include "dungeon/level/floor_object_sprite_sources.h"
 #include "dungeon/system.h"
-extern void bind_view_triplet_source(void *state);
-extern void runtime_load_packed_resource_chunks(s16 entry_id, u8 *stream);
-extern void file_load_com();
+extern void bind_view_triplet_source(void *source);
+extern void file_load_com(void *packed_data);
 extern FloorTrackConfiguration floor_track_configuration_records[];
-extern s32 floor_track_resource_descriptors[];
+extern void *floor_track_resource_descriptors[];
 extern u8 floor_generation_track_variant;
-extern s32 floor_variant_resource_descriptors[];
+extern void *floor_variant_resource_descriptors[];
 extern u8 floor_resource_buffer[];
-extern void wait_until_sound_idle(void);
-short SD_Call(int flags);
+#include "shared/audio_commands.h"
 extern void drain_audio_commands_and_service_channels(void);
 extern s32 random_dungeon_range_16(s32 lower, u16 upper);
 extern void pack_tagged_resource_descriptor(s32, void *, s32 *, s32);
 extern s8 D_80012D52;
 extern s16 sound_stream_buffer_index;
 #include "slus/data.h"
-extern s32 dungeon_mode_state;
 extern s32 generation_room_columns;
 extern s32 generation_room_rows;
 extern u16 generation_unflagged_room_count;
@@ -106,7 +97,7 @@ s16 find_first_nonzero_rectangle_field(s16 start_x, s16 start_y, s16 width, s16 
 void fill_generation_cell_marks(s16 start_x, s16 y, s16 width, s32 height, u16 fill_value);
 void compact_generation_regions(void);
 void clear_generation_region_entries(void);
-void append_generation_region_entry(s16 row_index, s16 first_byte, s16 second_byte, s16 value);
+void append_generation_region_entry(s16 row_index, s16 first_byte, s16 second_byte, s16 kind);
 void place_random_floor_elevators(void);
 void initialize_grid_border_cells(void);
 s32 mark_path_through_neighboring_tiles(s16 region_id);

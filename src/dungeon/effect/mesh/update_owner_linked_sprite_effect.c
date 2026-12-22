@@ -9,13 +9,13 @@
  * Increments the linked object's counter and advances sprite animation; flags removal when the
  * sprite reports 0x6000.
  */
-void update_owner_linked_sprite_effect(OwnerLinkedSpriteEffectBody *object_slot, ObjectPosition *unused, SpriteFrameState *state) {
+void update_owner_linked_sprite_effect(OwnerLinkedSpriteEffectBody *object_slot, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     PlacedEffectSpellBody *spell;
 
     spell = object_slot->owner;
     spell->line_activity += 1;
-    advance_sprite_animation_and_textures(state);
-    if (state->flags & SPRITE_ANIM_DONE) {
+    advance_sprite_animation_and_textures(sprite);
+    if (sprite->flags & SPRITE_ANIM_DONE) {
         NODE_MARK_REMOVE(object_slot);
     }
 }

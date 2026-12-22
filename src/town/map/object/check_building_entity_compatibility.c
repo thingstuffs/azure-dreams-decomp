@@ -10,24 +10,19 @@
 s32 check_building_entity_compatibility(s32 record_id, s32 entity_id)
 {
     s32 slot_index;
-    s32 entity_index;
-    s32 record_index;
-    u8 record_kind;
     TownBuildingRecord *entity_base;
     TownBuildingRecord *entity;
     TownBuildingSlotRectangle *record_base;
     TownBuildingSlotRectangle *record;
 
     entity_base = town_building_records;
-    entity_index = entity_id & 0xFF;
-    entity = &entity_base[entity_index];
+    entity = &entity_base[(entity_id & 0xFF)];
     if (test_resident_bitmap_bit(entity->availability_bit) == 0) {
         return 0;
     }
 
     record_base = town_building_slot_rectangles;
-    record_index = record_id & 0xFF;
-    record = record_base + record_index;
+    record = record_base + (record_id & 0xFF);
     if (record->width != entity->slot_width || record->height != entity->slot_height) {
         return 0;
     }
@@ -35,8 +30,7 @@ s32 check_building_entity_compatibility(s32 record_id, s32 entity_id)
         return 0;
     }
 
-    record_kind = record->kind;
-    switch (record_kind) {
+    switch (record->kind) {
     case 0:
         return 0;
 
@@ -44,13 +38,11 @@ s32 check_building_entity_compatibility(s32 record_id, s32 entity_id)
         if ((entity->kind & 1) == 0) {
             return 0;
         }
-        slot_index = 0;
-        do {
+        for (slot_index = 0; (u32)(slot_index & 0xFF) < 0x21U; slot_index++) {
             if (GAME_STATE->building_slots[(u8)slot_index][0] == (entity_id & 0xFF) || GAME_STATE->building_slots[(u8)slot_index][1] == (entity_id & 0xFF)) {
                 return 0;
             }
-            slot_index++;
-        } while ((u32)(slot_index & 0xFF) < 0x21U);
+        }
         break;
 
     case 2:
@@ -59,12 +51,10 @@ s32 check_building_entity_compatibility(s32 record_id, s32 entity_id)
         s32 no_match;
         s32 other_entity_index;
         TownBuildingRecord *other_entity_base;
-        TownBuildingRecord *other_entity;
         no_match = 0;
         other_entity_base = town_building_records;
         other_entity_index = GAME_STATE->building_slots[record_id & 0xFF][0];
-        other_entity = &other_entity_base[other_entity_index];
-        if (other_entity->linked_building_id != (entity_id & 0xFF)) {
+        if ((&other_entity_base[other_entity_index])->linked_building_id != (entity_id & 0xFF)) {
             return no_match;
         }
         break;

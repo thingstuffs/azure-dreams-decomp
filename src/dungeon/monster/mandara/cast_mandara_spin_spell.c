@@ -37,11 +37,10 @@ extern RECT D_8017086C;
 /* Spawns and rotates an object, emits particles, then restores the actor state. */
 /* Targets a monster ahead, rotates it amid green particles, attempts confusion, and spends Mandara's MP
  * before restoring movement. */
-void cast_mandara_spin_spell(ActorRecord *effect, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
+void cast_mandara_spin_spell(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     RECT spawn = D_8017086C;
     ScreenPoint16 center;
-    s32 state;
     ActorRecord *spawned_object;
     ActorRecord *rotating_object;
     ObjectPosition *particle_pos;
@@ -54,12 +53,10 @@ void cast_mandara_spin_spell(ActorRecord *effect, ObjectPosition *motion, Sprite
     void *previous_context;
     s32 random;
     void *result;
-    s32 height;
-    s32 ticks_left;
+    s16 height;
     void *actor_to_reset;
 
-    state = effect->action_phase;
-    switch (state) {
+    switch (body->action_phase) {
     case 0:
         spawned_object = scan_actor_along_heading(actor, sprite->tile_x,
             sprite->tile_y, actor->facing, 0x10);
@@ -70,14 +67,12 @@ void cast_mandara_spin_spell(ActorRecord *effect, ObjectPosition *motion, Sprite
             direction_table[VIEW_DIRECTION(actor->facing)],
             0);
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            effect->action_phase = 2;
+            body->action_phase = 2;
             return;
         }
 
-        effect->action_phase = 1;
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        body->action_phase = 1;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         if (actor->target == 0) {
             return;
         }
@@ -95,7 +90,7 @@ void cast_mandara_spin_spell(ActorRecord *effect, ObjectPosition *motion, Sprite
         actor->target_tile_y = tile->tile_y;
         center.vx = spawn.x + (spawn.w >> 1);
         center.vy = spawn.y + (spawn.h >> 1);
-        draw_transformed_sprite_with_clip_rect(effect, &spawn, &center, 1, 0);
+        draw_transformed_sprite_with_clip_rect(body, &spawn, &center, 1, 0);
 
         effect_alloc = allocate_list_node(0x201, &scene_object_list_anchor.next);
         if (effect_alloc == 0) {
@@ -108,7 +103,7 @@ void cast_mandara_spin_spell(ActorRecord *effect, ObjectPosition *motion, Sprite
         effect_data->position.vx = (sprite->tile_x << 6) + 0x20;
         effect_data->position.vy = (sprite->tile_y << 6) + 0x20;
         {
-            register u32 color;
+            u32 color;
             s32 countdown;
             u16 motion_param;
             color = 0x00808080;
@@ -117,13 +112,13 @@ void cast_mandara_spin_spell(ActorRecord *effect, ObjectPosition *motion, Sprite
             effect_data->color = color;
             effect_data->ticks_remaining = countdown;
             effect_data->position.vz = motion_param;
-            effect->action_timer = countdown;
+            body->action_timer = countdown;
             return;
         }
 
     case 1:
         rotating_object = actor->target;
-        if ((rotating_object != 0) && (effect->action_timer < 0x34)) {
+        if ((rotating_object != 0) && (body->action_timer < 0x34)) {
             rotating_object->facing =
                 (rotating_object->facing + 0x200) & 0x3FFF;
             effect_alloc = allocate_list_node(0x312, &scene_object_list_anchor.next);
@@ -148,15 +143,13 @@ void cast_mandara_spin_spell(ActorRecord *effect, ObjectPosition *motion, Sprite
                 effect_alloc->position->y.w.i =
                     (tile_y << 6) + (random % 64);
                 particle_pos = effect_alloc->position;
-                height = sample_terrain_surface_height(((u16)(particle_pos->x.w.i)),
-                    ((u16)(particle_pos->y.w.i)), -0x400);
+                height = sample_terrain_surface_height(particle_pos->x.w.i, particle_pos->y.w.i, -0x400);
                 height_random = rand();
                 height -= height_random % 95;
                 height -= 0x20;
                 effect_alloc->position->z.w.i = height;
 
-                tile->scale_y = 0xC04;
-                tile->scale_x = 0xC04;
+                tile->scale_x = tile->scale_y = 0xC04;
                 tile->tpage_abr = 0x60;
                 tile->frame_entry = rotating_particle_sprite_entries;
                 tile->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -169,23 +162,21 @@ void cast_mandara_spin_spell(ActorRecord *effect, ObjectPosition *motion, Sprite
                 particle->unk_9A = 0;
             }
         }
-        ticks_left = (u16)effect->action_timer - 1;
-        effect->action_timer = ticks_left;
-        if ((ticks_left << 16) > 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
-        effect->action_phase++;
+        body->action_phase++;
         return;
 
     case 2:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        actor->target_tile_y = 0;
-        actor->target_tile_x = 0;
+        actor->target_tile_x = actor->target_tile_y = 0;
         spend_actor_mp(actor, 0x800);
         actor_to_reset = actor;
-        effect->unk_8C.handler = update_mandara_behavior;
+        body->action_callback.handler = update_mandara_behavior;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor_to_reset);
         if (actor->pending_turn_updates == 0) {

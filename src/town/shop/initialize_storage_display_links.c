@@ -14,7 +14,7 @@
 #include "town/shop/state.h"
 #include "town/shop/floating_number_widget_g00612.h"
 
-void initialize_storage_display_links(ItemMenuDisplayLinks *state, StorageDisplayBlock *primary, ItemMenuDisplayPosition *secondary) {
+void initialize_storage_display_links(ItemMenuDisplayLinks *links, StorageDisplayBlock *primary, ItemMenuDisplayPosition *secondary) {
     s32 *defaults = display_block_defaults.words;
     DisplayPositionWords *vector = &display_vector_defaults;
     s32 head;
@@ -27,13 +27,13 @@ void initialize_storage_display_links(ItemMenuDisplayLinks *state, StorageDispla
     secondary->words.unk0 = head;
     secondary->words.unk4 = vector->unk4;
     secondary->words.unk8 = vector->unk8;
-    state->display = &primary->display;
-    state->position = secondary;
-    state->unk_00 = 0;
-    state->display->x = offset;
-    state->display->y = offset;
-    state->display->depth = 0x228;
-    state->display->ramp = 0;
-    state->position->position.offset_y = 0x30;
-    state->display->mode = 4;
+    links->display = &primary->display;
+    links->position = secondary;
+    links->unk_00 = 0;
+    links->display->x = offset;
+    links->display->y = offset;
+    links->display->depth = 0x228;
+    links->display->ramp = 0;
+    links->position->position.offset_y = 0x30;
+    links->display->mode = 4;
 }

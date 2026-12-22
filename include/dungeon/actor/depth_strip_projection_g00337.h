@@ -42,8 +42,8 @@ extern void AddPrim();
 void SetPolyGT4(void *);
 
 /* Functions defined in this file. */
-s32 process_circular_segments(ObjectPhaseBody *shape, struct ObjectPosition *unused, SpriteFrameState *segment);
+s32 process_circular_segments(ObjectPhaseBody *shape, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
 /* packet_buffer holds the two quads of each visible strip; returns the next free packet, or null when none was drawn. */
-POLY_GT4 *project_depth_strips_and_quads(ObjectPhaseBody *origin, SpriteFrameState *unused, DepthStripScratch *scratch, POLY_GT4 *packet_buffer, s16 texture_arg);
+POLY_GT4 *project_depth_strips_and_quads(ObjectPhaseBody *origin, SpriteFrameState *unused_sprite, DepthStripScratch *scratch, POLY_GT4 *packet_buffer, s16 texture_arg);
 
 #endif

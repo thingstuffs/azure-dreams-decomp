@@ -5,42 +5,41 @@
 #include "dungeon/system.h"
 #include "dungeon/actor.h"
 #include "dungeon/monster/picket.h"
+#include "shared/actor_status_flags.h"
 
 /*
  * Waits for pending actions, creates an optional display, applies the defeat tint/flags with a
  * 16-tick delay and sound 0x805, then runs the shared defeat-removal update.
  */
-void update_picket_defeat(ActorRecord *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {
-    s32 one;
+void update_picket_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     s32 phase;
 
-    phase = action->action_phase;
-    one = 1;
+    phase = body->action_phase;
     switch (phase) {
     case 0:
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
-        action->action_phase = (u8)one;
+        body->action_phase = 1;
     /* fallthrough */
     case 1:
         if (entity->carried_item.kind != 0) {
-            create_picket_held_item_sprite(context, sprite, entity);
+            create_picket_held_item_sprite(position, sprite, entity);
             entity->carried_item.subtype = 0;
-            entity->carried_item.kind = 0U;
+            entity->carried_item.kind = 0;
         }
 
         sprite->tpage_abr = 0x20;
-        sprite->clut = (u16)(sprite->clut - 0x80);
-        sprite->flags = (u16)(sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-        entity->flags1C = entity->flags1C | 0x10000000;
+        sprite->clut -= 0x80;
+        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        entity->flags1C |= ACTOR_NO_STATUS_TINT;
         sprite->color.word = 0x808080;
-        action->action_timer = 0x10;
-        action->action_phase = (u8)(action->action_phase + 1);
+        body->action_timer = 0x10;
+        body->action_phase++;
         play_sound_if_enabled(0x805);
         return;
     case 2:
-        update_actor_defeat_removal(action, context, sprite, entity);
+        update_actor_defeat_removal(body, position, sprite, entity);
         return;
     }
 }

@@ -10,7 +10,7 @@ struct WindowTextureRect;
 struct MessageWindow;
 
 /* copy_window_offset_rectangle.c */
-void copy_window_offset_rectangle(struct WindowTextureRect *destination, struct MessageWindow *source);
+void copy_window_offset_rectangle(struct WindowTextureRect *destination, struct MessageWindow *window);
 
 /* grow_window_extent_to_limit.c */
 void grow_window_extent_to_limit(struct AttachedMessageWindowBody *window, struct ObjectPosition *position);

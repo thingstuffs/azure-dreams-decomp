@@ -29,7 +29,6 @@ void update_spawn_controller(MoleGameController *controller)
     s16 spawn_rate;
     s32 score_threshold;
     u16 best_score;
-    s32 state;
     s32 dialog_zero;
 
     callback = mole_game_finish_label;
@@ -43,8 +42,7 @@ void update_spawn_controller(MoleGameController *controller)
         view_reference_entity.y.v = 0x03200000;
     }
 
-    state = controller->state;
-    switch (state) {
+    switch (controller->state) {
     case 0:
     case 1:
         if (((s16)controller->timer % spawn_interval) == 0) {
@@ -64,12 +62,11 @@ void update_spawn_controller(MoleGameController *controller)
                 inner_data = object->sprite;
                 object->position->x.v = 0x03200000;
                 object->position->y.v = 0x02E00000;
-                object->position->z.v = 0xFFFC0000;
+                object->position->z.v = -0x40000;
                 object_phase = controller->phase;
                 object_tail->controller = controller;
                 object_tail->hole = object_phase;
-                inner_data->scale_y = 0x1000;
-                inner_data->scale_x = 0x1000;
+                inner_data->scale_x = inner_data->scale_y = 0x1000;
                 inner_data->depth_bias = -0x100;
                 select_record_entry_and_value(inner_data, spawn_controller_actor_frames, 0);
                 inner_data->color.word = 0x00808080;

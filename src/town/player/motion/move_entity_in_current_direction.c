@@ -7,30 +7,28 @@
 extern void initialize_target_and_handler_table();
 
 /* Move the entity in its current direction until the movement countdown expires. */
-void move_entity_in_current_direction(TownPlayerRecord *move_state, ObjectPosition *entity, SpriteFrameState *finish_arg) {
+void move_entity_in_current_direction(TownPlayerRecord *move_state, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 direction;
-    u16 steps_left;
 
-    entity->z.w.i = query_lowered_transform_position(entity);
-    steps_left = move_state->timer - 1;
-    move_state->timer = steps_left;
-    if ((s16)steps_left < 0) {
-        initialize_target_and_handler_table(move_state, entity, finish_arg);
+    position->z.w.i = query_lowered_transform_position(position);
+    move_state->timer--;
+    if ((s16)move_state->timer < 0) {
+        initialize_target_and_handler_table(move_state, position, sprite);
         return;
     }
     direction = move_state->facing;
     switch (direction) {
     case 0x400:
-        entity->x.v += 0x120000;
+        position->x.v += 0x120000;
         break;
     case 0xC00:
-        entity->x.v -= 0x120000;
+        position->x.v -= 0x120000;
         break;
     case 0:
-        entity->y.v += 0x120000;
+        position->y.v += 0x120000;
         break;
     default:
-        entity->y.v -= 0x120000;
+        position->y.v -= 0x120000;
         break;
     }
 }

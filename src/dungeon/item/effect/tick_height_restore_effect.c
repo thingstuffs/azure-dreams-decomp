@@ -8,12 +8,10 @@
 
 /* Decrements an entity's countdown and finalizes it when the countdown expires. */
 void tick_height_restore_effect(HeightRestoreTask *task) {
-    s16 remainingTicks;
     ActorRecord *destination;
 
-    remainingTicks = task->remaining_ticks - 1;
-    task->remaining_ticks = remainingTicks;
-    if (remainingTicks <= 0) {
+    task->remaining_ticks--;
+    if ((s16)task->remaining_ticks <= 0) {
         destination = task->target;
         destination->ground_height = task->height;
         NODE_MARK_REMOVE(task);

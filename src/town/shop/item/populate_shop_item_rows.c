@@ -15,21 +15,17 @@
 void populate_shop_item_rows(ShopWindow *ctx) {
     char price_text[32];
     s32 item_info;
-    const char *item_data;
     s32 item_value;
-    s32 page;
     s32 item_index;
     s32 row;
     void *widget_data;
 
     reset_five_shop_slots(ctx);
     row = 0;
-    page = ctx->page;
-    item_index = page * 5;
+    item_index = ctx->page * 5;
     while (row < 5 && item_index < ctx->entry_count) {
         ctx->widgets->rows[0][row]->handler = lookup_item_category_mapped_value(ctx->items[item_index].kind, ctx->items[item_index].subtype);
-        item_data = select_item_data(&ctx->items[item_index], &item_info);
-        widget_data = create_label_glyph_entries(item_data, item_info);
+        widget_data = create_label_glyph_entries(select_item_data(&ctx->items[item_index], &item_info), item_info);
         ctx->widgets->rows[2][row]->handler = widget_data;
         if (check_shop_entry_type_and_flags(&ctx->items[item_index]) != 0) {
             if (ctx->price_mode == 0) {

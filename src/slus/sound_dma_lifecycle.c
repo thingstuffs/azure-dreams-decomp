@@ -1,12 +1,12 @@
 /* SPU register and voice initialization, FIFO and DMA transfers, and completion signaling. */
 #include "slus/sound_dma_lifecycle.h"
+#include "slus.h"
 
 
 /* Initialize the SPU, resetting voice settings on a cold start. */
 s32 _spu_init(s32 warm)
 {
     s32 entry_index;
-    s32 result;
     u32 status_polls;
     volatile u16 *clear_entry;
     SoundTransferRegisters *spu_regs;
@@ -35,8 +35,8 @@ s32 _spu_init(s32 warm)
     spu_registers->transfer_control = 4;
     spu_registers->rvoll = 0;
     spu_registers->rvolr = 0;
-    spu_registers->keyoff_lo = 0xFFFF;
-    spu_registers->keyoff_hi = 0xFFFF;
+    spu_registers->keyoff_lo = -0x1;
+    spu_registers->keyoff_hi = -0x1;
     spu_registers->rev_lo = 0;
     spu_registers->rev_hi = 0;
     entry_index = 0;
@@ -65,25 +65,24 @@ s32 _spu_init(s32 warm)
             spu_regs->voice[entry_index].adsr1 = 0;
             spu_regs->voice[entry_index].adsr2 = 0;
         }
-        spu_registers->keyon_lo = 0xFFFF;
+        spu_registers->keyon_lo = -0x1;
         spu_registers->keyon_hi = 0xFF;
         _spu_Fw1ts();
         _spu_Fw1ts();
         _spu_Fw1ts();
         _spu_Fw1ts();
-        spu_registers->keyoff_lo = 0xFFFF;
+        spu_registers->keyoff_lo = -0x1;
         spu_registers->keyoff_hi = 0xFF;
         _spu_Fw1ts();
         _spu_Fw1ts();
         _spu_Fw1ts();
         _spu_Fw1ts();
     }
-    result = 0;
     spu_transfer_complete = 1;
     spu_registers->control = 0xC000;
     spu_transfer_callback = 0;
     D_80079994 = 0;
-    return result;
+    return 0;
 }
 
 /* Writes source data to SPU RAM through the transfer FIFO and waits for completion. */
@@ -197,7 +196,6 @@ s32 _spu_t(s32 command, ...)
 {
     va_list_t args;
     u16 expected_addr;
-    u16 current_addr;
     u32 poll_count;
     u32 spu_addr;
     s32 transfer_arg;
@@ -265,7 +263,7 @@ s32 _spu_t(s32 command, ...)
             _spu_FsetDelayW();
         }
         transfer_arg = VA_ARG(args, s32);
-        *&spu_dma_ram_address = transfer_arg;
+        spu_dma_ram_address = transfer_arg;
         transfer_arg = VA_ARG(args, s32);
         block_count = (u32)transfer_arg >> 6;
         partial_block = ((u32)transfer_arg & 0x3F) != 0;
@@ -281,7 +279,6 @@ s32 _spu_t(s32 command, ...)
     }
     return 0;
 }
-#include "slus.h"
 
 /* Multiplies a volatile stack value by 13 sixty times, then discards the result. */
 void _spu_Fw1ts(void) {

@@ -31,8 +31,7 @@ void create_eight_objects_from_kind_table(TownCollectionSequence *owner)
             position->y.w.i = kind_table_object_positions[owner->round_index][slot].y;
             sprite->tpage_abr = 0x60;
             sprite->color.word = 0;
-            sprite->scale_y = 0x1000;
-            sprite->scale_x = 0x1000;
+            sprite->scale_x = sprite->scale_y = 0x1000;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             func_80034A1C(sprite, kind_table_target_initial_frames, 0);
         }

@@ -38,6 +38,7 @@
 #include "dungeon/monster/saber.h"
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
@@ -45,7 +46,7 @@
 /* Updates actor behavior, facing, and timed animation effects in the dungeon. */
 /* Dispatches Glacier's movement, attacks, spells, and turn processing, adding timed idle gestures and an
  * attached effect. */
-void update_glacier_actor_behavior(ActorRecord *actor_arg, ObjectPosition *context_arg, SpriteFrameState *sprite_arg, ActorRecord *stats_arg) {
+void update_glacier_actor_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_arg, ActorRecord *stats_arg) {
     u8 *main_table;
     ActorRecord *actor;
     ObjectPosition *context;
@@ -56,13 +57,13 @@ void update_glacier_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
     GteOffset spawn_offset;
     u32 initial_flags = g_dungeon_status.flags;
 
-    actor = actor_arg;
-    context = context_arg;
+    actor = body;
+    context = position;
     sprite = sprite_arg;
     stats = stats_arg;
 
     if (initial_flags & 0x1000) {
-        actor->action_id = 0xE;
+        actor->action_id = ACTOR_STATE_NO_OP;
         advance_grineut_stored_path(actor, context, sprite, stats);
         return;
     }
@@ -72,7 +73,7 @@ void update_glacier_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
         if (sprite->frameTable != glacier_frame_set_2) {
             u8 *state_table = glacier_zero_mp_direction_frames;
 
-            (sprite->frameTable) = state_table;
+            sprite->frameTable = state_table;
             select_sprite_entry(sprite,
                 state_table[VIEW_DIRECTION(stats->facing)],
                 0);
@@ -81,11 +82,11 @@ void update_glacier_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
         return;
     }
 
-    if ((stats->flags1C) & ACTOR_ASLEEP) {
+    if (stats->flags1C & ACTOR_ASLEEP) {
         if (sprite->frameTable == glacier_frame_set_2) {
-            actor->action_id = 0xD;
-            actor->action_phase = 1;
-            actor->unk_8C.handler = 0;
+            actor->action_id = ACTOR_STATE_ASLEEP;
+            actor->action_phase = ACTOR_REST_WAIT;
+            actor->action_callback.handler = 0;
             stats->flags1C &= ~0x40000;
             return;
         }
@@ -95,24 +96,23 @@ void update_glacier_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
     }
 
     if (!(g_dungeon_status.flags & 0x2000)) {
-        if ((stats->flags1C) & ACTOR_PUSH_PENDING) {
+        if (stats->flags1C & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor, context, sprite, stats);
             return;
         }
 
-        if (actor->action_id != 0xE) {
-            u8 state = 0xE;
+        if (actor->action_id != ACTOR_STATE_NO_OP) {
             u8 *state_table = glacier_direction_frames;
 
             if (sprite->frameTable != state_table) {
-                (sprite->frameTable) = state_table;
+                sprite->frameTable = state_table;
                 select_sprite_entry(sprite,
                     state_table[VIEW_DIRECTION(stats->facing)],
                     0);
             }
-            actor->unk_9E = 0;
-            actor->unk_A0.parts.low = (rand() & 0x1F) + 0xF;
-            actor->action_id = state;
+            actor->action_count = 0;
+            actor->action_work.parts.ticks = (rand() & 0x1F) + 0xF;
+            actor->action_id = ACTOR_STATE_NO_OP;
         }
 
         actor->action_state_flags &= 0xFFF3;
@@ -122,7 +122,7 @@ void update_glacier_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
             }
         }
 
-        if ((stats->flags1C) & ACTOR_LIFTED) {
+        if (stats->flags1C & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(actor, context, sprite, stats);
             func_8017412C(actor, context, sprite, stats);
             return;
@@ -137,27 +137,23 @@ void update_glacier_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
     sprite->room_index = room_id;
 
     if (stats->pending_turn_updates > 0) {
-        if (!((stats->flags1C) & ACTOR_PARALYZED)) {
+        if (!(stats->flags1C & ACTOR_PARALYZED)) {
             if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
                 choose_block_move_slot_a(actor, context, sprite, stats);
                 return;
             }
             if (!(stats->action_flags & ACTOR_ACTION_PENDING)) {
                 if (g_dungeon_status.flags & 0x2000) {
-                    void *previous_body;
-                    ActorRecord *previous_actor;
 
-                    previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
-                    previous_actor = previous_body;
                     if ((s16)check_entity_relation(stats,
-                            previous_actor) != 0) {
+                            NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                         return;
                     }
                 }
                 if ((s16)relink_hikewne_path(actor, context, sprite, 0) == 0) {
                     return;
                 }
-                stats->action_flags |= 0x4000;
+                stats->action_flags |= ACTOR_ACTION_AUTOMATIC;
                 if (!(stats->action_flags & ACTOR_ACTION_PENDING)) {
                     choose_block_move_slot_a(actor, context, sprite, stats);
                     return;
@@ -165,20 +161,20 @@ void update_glacier_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
             }
 
             switch (stats->action_flags & ACTOR_ACTION_CODE_MASK) {
-            case 8:
+            case TURN_ACTION_ATTACK:
                 if ((s16)try_dragon_attack(actor, context, sprite, stats) == 0) {
                     begin_dragon_attack(actor, context, sprite, stats);
                     return;
                 }
                 return;
 
-            case 9:
+            case TURN_ACTION_SPECIAL:
                 begin_saber_action_and_spend_turn(actor, context, sprite, stats);
                 return;
 
-            case 5:
-            case 6:
-            case 7:
+            case TURN_ACTION_COMBINED_1:
+            case TURN_ACTION_COMBINED_2:
+            case TURN_ACTION_COMBINED_3:
             {
                 ActorRecord *player;
                 s16 heading;
@@ -189,17 +185,17 @@ void update_glacier_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
                     &distance);
                 player = primary_actor_record;
                 stats->facing = heading;
-                if (player->action_id == 0x11) {
+                if (player->action_id == ACTOR_STATE_ATTACK) {
                     begin_actor_spell_action(actor, context, sprite, glacier_spell_direction_frames, update_glacier_actor_behavior);
                     return;
                 }
                 break;
             }
-            case 1:
-            case 2:
-            case 3:
+            case TURN_ACTION_ABILITY_1:
+            case TURN_ACTION_ABILITY_2:
+            case TURN_ACTION_ABILITY_3:
                 goto aaf_cleanup;
-            case 12:
+            case TURN_ACTION_WAIT:
                 break;
             default:
                 goto ordinary_cleanup;
@@ -216,11 +212,11 @@ aaf_cleanup:
 ordinary_cleanup:
         choose_block_move_slot_a(actor, context, sprite, stats);
         return;
-    } else if (!((stats->flags1C) & ACTOR_PLAYER_SIDE)) {
+    } else if (!(stats->flags1C & ACTOR_PLAYER_SIDE)) {
         s32 room_index = (s8)room_id;
 
         if ((room_index < 0) || !(dungeon_rooms[room_index].flags & 2)) {
-            if (!((stats->flags1C) & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
+            if (!(stats->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
                 if ((s16)test_neighbor_position_relation(
                         sprite->tile_x, sprite->tile_y,
@@ -237,10 +233,10 @@ ordinary_cleanup:
     if (g_dungeon_status.flags & 0x2000) {
         return;
     }
-    if (sprite->flags & 0x40) {
+    if (sprite->flags & SPRITE_UPDATED_THIS_FRAME) {
         return;
     }
-    if ((stats->flags1C) & ACTOR_PARALYZED) {
+    if (stats->flags1C & ACTOR_PARALYZED) {
         return;
     }
 
@@ -248,26 +244,24 @@ ordinary_cleanup:
 
     if (sprite->frameTable != main_table) {
         if (sprite->frameTable != glacier_frame_set_1) {
-            (sprite->frameTable) = main_table;
+            sprite->frameTable = main_table;
             select_sprite_entry(sprite,
                 main_table[VIEW_DIRECTION(stats->facing)],
                 0);
-            actor->unk_9E = 0;
-            actor->unk_A0.parts.low = (rand() & 0x1F) + 0xF;
+            actor->action_count = 0;
+            actor->action_work.parts.ticks = (rand() & 0x1F) + 0xF;
         }
     }
 
     if (sprite->frameTable == main_table) {
-        s16 idle_timer = actor->unk_9E;
-
-        actor->unk_9E = idle_timer + 1;
-        if (idle_timer >= (actor->unk_A0.parts.low)) {
+        s16 idle_timer = actor->action_count++;
+        if (idle_timer >= actor->action_work.parts.ticks) {
             ObjectNodeHeader *object;
             GlacierProjectedDepthBody *object_data;
 
             u8 *alt_table = glacier_frame_set_1;
 
-            (sprite->frameTable) = alt_table;
+            sprite->frameTable = alt_table;
             select_sprite_entry(sprite,
                 alt_table[VIEW_DIRECTION(stats->facing)],
                 0);
@@ -279,27 +273,27 @@ ordinary_cleanup:
             } while (0);
             if (object != 0) {
                 SpriteFrameState *owner;
-                SpriteFrameState *part_2;
+                SpriteFrameState *object_sprite;
 
                 initialize_depth_sprite_object(object, actor, context);
                 object->update_callback = D_80170A0C;
                 object_data = NODE_BODY(object);
                 object_data->reference_position = context;
-                object_data->facing = (stats->facing);
+                object_data->facing = stats->facing;
 
                 owner = NODE_HEADER(actor)->sprite;
 
                 if (resolve_record_orientation_or_fallback(
                         owner->source, owner, &spawn_offset.orientation, 0xF)) {
-                    ObjectPosition *part = object->position;
+                    ObjectPosition *object_position = object->position;
 
-                    (part->x).w.i += (spawn_offset.distance[0]);
-                    (part->y).w.i += (spawn_offset.distance[1]);
-                    (part->z).w.i += (spawn_offset.distance[2]);
+                    object_position->x.w.i += spawn_offset.distance[0];
+                    object_position->y.w.i += spawn_offset.distance[1];
+                    object_position->z.w.i += spawn_offset.distance[2];
                 }
-                part_2 = object->sprite;
-                part_2->flags |= 0x80;
-                select_record_entry_and_value(part_2, &secondary_sprite, 0);
+                object_sprite = object->sprite;
+                object_sprite->flags |= SPRITE_HIDDEN;
+                select_record_entry_and_value(object_sprite, &secondary_sprite, 0);
             }
         }
     }
@@ -308,11 +302,11 @@ ordinary_cleanup:
         (sprite->flags & SPRITE_ANIM_DONE)) {
         u8 *state_table = glacier_direction_frames;
 
-        (sprite->frameTable) = state_table;
+        sprite->frameTable = state_table;
         select_sprite_entry(sprite,
             state_table[VIEW_DIRECTION(stats->facing)],
             0);
-        actor->unk_9E = 0;
-        actor->unk_A0.parts.low = (rand() & 0x1F) + 0xF;
+        actor->action_count = 0;
+        actor->action_work.parts.ticks = (rand() & 0x1F) + 0xF;
     }
 }

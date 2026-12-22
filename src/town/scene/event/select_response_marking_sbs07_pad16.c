@@ -4,8 +4,8 @@
 #include "town/player/script_flags.h"
 #include "town/scene/flags.h"
 #include "town/scene.h"
+#include "town/scene/library_scene_data.h"
 
-extern u8 D_80019A10[];
 
 /* Select a data array based on flag 0x507, setting the flag on first use. */
 void *select_response_marking_sbs07_pad16(TownObjectSet *first_input, s32 second_input) {
@@ -16,7 +16,7 @@ void *select_response_marking_sbs07_pad16(TownObjectSet *first_input, s32 second
         set_script_flag_bit(F_sbs07_pad16);
         result = library_pad16_first_response;
     } else {
-        result = D_80019A10;
+        result = library_repeat_entry_script;
     }
     return result;
 }

@@ -23,31 +23,31 @@ extern u8 card_message_chain_indices[];
 extern u8 card_slot_chain_indices[];
 
 /* card_boot_center_message_dialog_display.c */
-void card_boot_center_message_dialog_display(CardMessageDialogBody *object);
+void card_boot_center_message_dialog_display(CardMessageDialogBody *dialog);
 
 /* card_boot_close_dialog_when_response_clears.c */
-void card_boot_close_dialog_when_response_clears(struct CardMessageDialogBody *record);
+void card_boot_close_dialog_when_response_clears(struct CardMessageDialogBody *dialog);
 
 /* card_boot_create_slot_window.c */
 struct ObjectNodeHeader *card_boot_create_slot_window(struct ObjectNodeHeader *parent_object, s32 object_index);
 
 /* card_boot_layout_empty_slot_window.c */
-void card_boot_layout_empty_slot_window(struct CardSlotWindow *object);
+void card_boot_layout_empty_slot_window(struct CardSlotWindow *window);
 
 /* card_boot_link_message_display_entries.c */
-struct ItemMenuPart *card_boot_link_message_display_entries(CardChoiceDisplayNode **input);
+struct ItemMenuPart *card_boot_link_message_display_entries(CardChoiceDisplayNode **entries);
 
 /* card_boot_link_slot_window_entries.c */
-struct ItemMenuPart *card_boot_link_slot_window_entries(CardChoiceDisplayNode **value);
+struct ItemMenuPart *card_boot_link_slot_window_entries(CardChoiceDisplayNode **entries);
 
 /* card_boot_measure_dialog_choice_word.c */
 void card_boot_measure_dialog_choice_word(u8 *text, s32 word_index, s32 *offset_out, s32 *length_out, s32 *prior_chars_out);
 
 /* card_boot_prepare_copy_destination_message.c */
-void card_boot_prepare_copy_destination_message(struct CardSlotMenuState *context);
+void card_boot_prepare_copy_destination_message(struct CardSlotMenuState *menu);
 
 /* card_boot_release_five_message_entries.c */
-void card_boot_release_five_message_entries(CardMessageDialogBody *record);
+void card_boot_release_five_message_entries(CardMessageDialogBody *dialog);
 
 /* card_boot_release_command_panel_text.c */
 void card_boot_release_command_panel_text(struct CardCommandPanelBody *panel);
@@ -62,7 +62,7 @@ void format_save_heading_text(struct CardHeadingDrawState *heading);
 void card_boot_store_save_icon_clut_and_frames(struct CardSaveImage *save, s32 record_index);
 
 /* release_save_heading_text.c */
-void release_save_heading_text(struct CardHeadingDrawState *object);
+void release_save_heading_text(struct CardHeadingDrawState *heading);
 
 /* card_boot_update_save_slot_menu_input.c */
 void card_boot_update_save_slot_menu_input(struct CardSaveMenuBody *menu);
@@ -129,18 +129,18 @@ typedef struct CardFileListPanel {
 struct CardChoiceOwner;
 struct CardSlotWindow;
 void card_boot_initialize_slot_window_frame(CardChoiceDisplayNode *node, MenuDisplayBlock *primary, DisplayPositionWords *secondary, s32 slot_index);
-void init_card_choice_templates(CardChoiceDisplayNode *entry, MenuDisplayBlock *block, DisplayPositionWords *vector);
+void init_card_choice_templates(CardChoiceDisplayNode *node, MenuDisplayBlock *block, DisplayPositionWords *vector);
 void init_card_choice_nodes(struct CardChoiceOwner *owner, s32 count);
 void init_card_continue_nodes(struct CardCommandPanelBody *owner, s32 count);
 void init_card_file_list_nodes(CardFileListPanel *owner, s32 count);
-void init_card_continue_templates(CardChoiceDisplayNode *entry, MenuDisplayBlock *block, DisplayPositionWords *vector);
+void init_card_continue_templates(CardChoiceDisplayNode *node, MenuDisplayBlock *block, DisplayPositionWords *vector);
 
 extern RECT card_boot_save_icon_frame_rect;
 extern CardMessageDialogBody card_boot_message_dialog_body;
 
 extern CardSaveIconPalette card_boot_save_icon_palettes[];
 
-void card_boot_position_dialog_selection_marker(CardMessageDialogBody *context, s32 column, s32 mode, s32 row, s32 row_value);
+void card_boot_position_dialog_selection_marker(CardMessageDialogBody *dialog, s32 column, s32 mode, s32 row, s32 row_value);
 
 /* Linked copy of init_card_continue_templates. */
 void func_800271C0(CardChoiceDisplayNode *entry, MenuDisplayBlock *block, DisplayPositionWords *vector);

@@ -11,13 +11,13 @@
 
 
 /* Selects a result for the context, applying an override when both checks pass. */
-void *select_response_if_entry_flag_set(TownObjectSet *context, s32 unused, s32 mode)
+void *select_response_if_entry_flag_set(TownObjectSet *set, s32 unused, s32 mode)
 {
     void *result;
 
-    result = apply_entry_position(&hal_house_entry_flag_response_entries, hal_house_entry_required_flags, context, mode);
-    if (query_referenced_flag_for_table_entry(&hal_house_entry_flag_response_entries, context, mode) != 0) {
-        if (get_script_flag_mask(context->entry_flag) != 0) {
+    result = apply_entry_position(&hal_house_entry_flag_response_entries, hal_house_entry_required_flags, set, mode);
+    if (query_referenced_flag_for_table_entry(&hal_house_entry_flag_response_entries, set, mode) != 0) {
+        if (get_script_flag_mask(set->entry_flag) != 0) {
             result = hal_house_entry_flag_set_response;
         }
     }

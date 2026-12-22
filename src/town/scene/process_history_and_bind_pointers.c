@@ -4,9 +4,8 @@
 #include "town/scene.h"
 #include "town/scene/flags/call_reset_dispatch_state_flags_g01229.h"
 #include "town/scene/event/active_entry_data.h"
+#include "town/scene/paired_scene_data.h"
 
-extern s32 D_8001691C;
-extern s32 *D_80019BB8;
 
 /* Call process_history_entries_by_mode, then set the global pointer and base-derived value. */
 void process_history_and_bind_pointers(void) {
@@ -14,6 +13,6 @@ void process_history_and_bind_pointers(void) {
 
     process_history_entries_by_mode();
     base = town_scene_root;
-    D_80019BB8 = &D_8001691C;
+    paired_scene_active_object_sets = paired_scene_third_object_sets;
     scene_progress_event_entry = &base->event_data[1];
 }

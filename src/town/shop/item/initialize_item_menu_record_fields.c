@@ -4,10 +4,10 @@
 
 
 /* Set four record values and initialize its trailing data. */
-void initialize_item_menu_record_fields(ItemMenuTransition *record, ObjectNodeHeader *owner, s32 value_34, s32 value_28, u8 *entry_ids) {
-    record->owner = owner;
-    record->unk_34 = value_34;
-    record->entry_count = value_28;
-    record->entry_ids = entry_ids;
-    init_item_menu_sub_record_pair(&record->row_panel);
+void initialize_item_menu_record_fields(ItemMenuTransition *transition, ObjectNodeHeader *owner, s32 value_34, s32 value_28, u8 *entry_ids) {
+    transition->owner = owner;
+    transition->unk_34 = value_34;
+    transition->entry_count = value_28;
+    transition->entry_ids = entry_ids;
+    init_item_menu_sub_record_pair(&transition->row_panel);
 }

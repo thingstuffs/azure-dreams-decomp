@@ -60,7 +60,7 @@ typedef struct TerrainSeekingColoredPointBody {
     u8 pad_14[0xA0];
     s32 z_velocity;
 } TerrainSeekingColoredPointBody;
-void advance_colored_point_toward_terrain(TerrainSeekingColoredPointBody *object, ObjectPosition *position);
+void advance_colored_point_toward_terrain(TerrainSeekingColoredPointBody *point, ObjectPosition *position);
 s32 project_colored_point_to_ordering_table(TerrainSeekingColoredPointBody *render_data, ObjectPosition *position);
 /* Projectile callback work at node +0x20. The +0x98 sprite template is
  * installed in sprite->source and its +8 byte is alternated during impact. */
@@ -163,12 +163,35 @@ typedef struct TargetTintWork {
     s16 timer;
 } TargetTintWork;
 
-void update_directional_actor_effect(TargetTintWork *state);
+void update_directional_actor_effect(TargetTintWork *body);
 
 s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y);
 void mark_tiles_in_view_direction(void);
 
 /* Base address view used by clear_listed_tile_flags; cells start at +0x4000. */
+/* Wave body built by the projectile impact (allocate_flagged_object_node(0x212)): its 0x60 levels are the
+ * per-row displacement amplitudes, rotation_angle the starting sine phase and phase_step the phase step per
+ * strip. Allocating the node clears the body, so a zero wave_axis displaces rows and a nonzero one columns. */
+/* View of the wave particle body used by this overlay's update callbacks. */
+typedef struct ParticleState {
+    s16 phase;
+    s16 unk_02; /* fade duration or timed-wave frame, according to installed callback */
+    s16 frame;
+    u8 pad_06[0x4];
+    s16 peak_frame;
+    u8 pad_0C[0xE];
+    SpritePartTexture anim;
+    u8 pad_26[0x2];
+    void *parent;
+    void *target;
+    struct ProjectileSelf *source;
+    void *flash_state;
+    u8 levels[0x60];
+    s16 rotation_angle;
+    s16 phase_step;
+    s16 wave_axis; /* draw_wave_distorted_sprite: zero displaces rows along X, nonzero columns along Y */
+} ParticleState;
+
 #include "shared/resident_resources.h"
 
 /* Callback entry points. */
@@ -177,14 +200,14 @@ s32 draw_linked_sprite_parts_as_quads(struct CentralChildEffectState *payload, O
 struct PointRecord;
 s32 queue_projected_mesh_points_and_texture_packets(struct PointRecord *item_data, struct ObjectPosition *coords);
 void build_visible_tile_quads(MeshEffectObjectBody *tiles);
-void update_owner_linked_sprite_effect(OwnerLinkedSpriteEffectBody *object, ObjectPosition *unused, SpriteFrameState *state);
+void update_owner_linked_sprite_effect(OwnerLinkedSpriteEffectBody *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* Functions and data declared for other files. */
 void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 void render_map_cell_mesh(void);
 
 #include "shared/dungeon_effect_views.h"
-void raise_entity_to_ground(PointRecord *state, ObjectPosition *position);
+void raise_entity_to_ground(PointRecord *point, ObjectPosition *position);
 
 void try_apply_wind_protection(ActorRecord *target, s32 effect_arg, ActorRecord *caster);
 
@@ -229,7 +252,7 @@ typedef struct FivePointOrbitBody {
     u8 blue;
 } FivePointOrbitBody;
 
-void *create_five_point_orbit_effect(struct ApproachingImpactSpellBody *owner, ObjectPosition *source_data, s16 ground_height);
+void *create_five_point_orbit_effect(struct ApproachingImpactSpellBody *owner, ObjectPosition *origin, s16 ground_height);
 
 /* Each native module importing these text bytes declares them in a header of its own module contract. */
 /* Full-screen fade keeps its owning spell active until the countdown ends. */
@@ -317,7 +340,7 @@ void func_800257B8(void);
  * update or draw dispatcher. Declared here so the definitions are checked against one prototype. */
 struct ObjectNodeHeader;
 void create_particle_burst_effect(struct ObjectNodeHeader *line);
-s32 draw_shaded_rotating_vertex_strip(ShadedVertexStripRecord *record);
+s32 draw_shaded_rotating_vertex_strip(ShadedVertexStripRecord *strip);
 void update_timed_movement_sequence(InterpolatedLineBody *entity);
 
 void create_expand_fade_sprite_effect(void);

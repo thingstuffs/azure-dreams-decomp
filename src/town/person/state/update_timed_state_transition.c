@@ -4,18 +4,17 @@
 #include "town/person/motion.h"
 
 /* Changes the handler below value 100 and on timer expiry; otherwise turns field +0x72 by -0x400. */
-void update_timed_state_transition(TownObjectRecord *state) {
+void update_timed_state_transition(TownObjectRecord *object) {
     u16 timer;
 
-    if (state->unk_90 < 100) {
-        state->state_callback = move_person_toward_sample;
+    if (object->unk_90 < 100) {
+        object->state_callback = move_person_toward_sample;
     }
-    timer = state->timer - 1;
-    state->timer = timer;
-    if ((s16) timer < 0) {
-        state->state_callback = update_person_coordinates;
-        state->timer = 150;
+    object->timer--;
+    if ((s16) object->timer < 0) {
+        object->state_callback = update_person_coordinates;
+        object->timer = 150;
         return;
     }
-    state->heading -= 0x400;
+    object->heading -= 0x400;
 }

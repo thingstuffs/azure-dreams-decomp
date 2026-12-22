@@ -13,7 +13,6 @@
 void update_entity_and_handle_flagged_action(TownPlayerRecord *record_arg, ObjectPosition *position, SpriteFrameState *sprite) {
     void *previous_action;
     GameWork *global_state;
-    u16 ticks_left;
 
     global_state = &g_game_work;
     previous_action = record_arg->action_callback;
@@ -27,9 +26,8 @@ void update_entity_and_handle_flagged_action(TownPlayerRecord *record_arg, Objec
                 return;
             }
         } else {
-            ticks_left = record_arg->timer - 1;
-            record_arg->timer = ticks_left;
-            if ((ticks_left << 0x10) <= 0) {
+            record_arg->timer--;
+            if ((s16)record_arg->timer <= 0) {
                 init_button_transition_action(record_arg, position, sprite);
             }
         }

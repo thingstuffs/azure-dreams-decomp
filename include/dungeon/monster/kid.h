@@ -27,16 +27,16 @@ typedef struct KidTrailParticleBody {
 
 
 
-void advance_stored_actor_path(ActorRecord *body, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor);
+void advance_stored_actor_path(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void wait_for_kid_mp_recovery(ActorRecord *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
-void update_actor_action_and_animation(ActorRecord *controller_in, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_actor_action_and_animation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 
 void *spawn_kid(s32 kind, s32 tile_x, s32 tile_y, s32 height);
 void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
-void update_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *actor);
+void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *actor);
 
 /* Callback entry points. */
 typedef struct RandomlyRotatedOffsetEffectBody {
@@ -48,27 +48,27 @@ typedef struct RandomlyRotatedOffsetEffectBody {
     u8 pad_1C[0xC];
     u8 sprite_source[12];
 } RandomlyRotatedOffsetEffectBody;
-void animate_effect_colors(RandomlyRotatedOffsetEffectBody *effect_state, ObjectPosition *unused, SpriteFrameState *primitive);
-void wait_for_kid_action_slot(ActorRecord *entity_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *other_data);
+void animate_effect_colors(RandomlyRotatedOffsetEffectBody *effect_state, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void wait_for_kid_action_slot(ActorRecord *entity_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 
-void create_randomly_rotated_offset_effect(ActorRecord *unused_ptr, ObjectPosition *source_pos, SpriteFrameState *unused_value, s16 scale);
+void create_randomly_rotated_offset_effect(ActorRecord *unused_actor, ObjectPosition *source_pos, SpriteFrameState *unused_sprite, s16 scale);
 
 void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-void finish_kid_effect_and_tint(MonsterTintTransition *task, ObjectPosition *context, SpriteFrameState *input);
-void begin_kid_attack_action(ActorRecord *action_state, ObjectPosition *context, SpriteFrameState *animation, ActorRecord *entity);
+void finish_kid_effect_and_tint(MonsterTintTransition *task, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void begin_kid_attack_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *entity);
 
-void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void advance_item_action_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_kid_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
+void update_kid_behavior(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 struct SpriteFrameState;
 
 void resume_kid_behavior_after_fade_in(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);
-void resume_kid_behavior_after_interpolation(ActorRecord *actor, ObjectPosition *motion, struct SpriteFrameState *tile, ActorRecord *height);
+void resume_kid_behavior_after_interpolation(ActorRecord *body, ObjectPosition *motion, struct SpriteFrameState *sprite, ActorRecord *actor);
 void resume_kid_behavior_after_spinning_fall(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 
 extern u8 kid_backward_leap_direction_frames[];
-extern void *kid_callbacks[3];
+extern ActorActionHandler kid_callbacks[3];
 extern u8 kid_child_display_direction_frames[];
 extern u8 kid_defeat_direction_frames[];
 extern s32 kid_fade_effect_image_offsets[];
@@ -81,7 +81,7 @@ void update_effect_trajectory_and_sprite(KidTrailParticleBody *effect, struct Mo
                                          SpriteFrameState *sprite);
 void D_801743EC(KidTrailParticleBody *effect, struct MovingPosition *position, SpriteFrameState *sprite);
 
-s32 project_kid_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *entry_data, SpriteFrameState *entry, s32 unused);
+s32 project_kid_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *position, SpriteFrameState *sprite, s32 unused);
 
 struct MonsterTintTransition;
 struct ObjectPosition;
@@ -91,5 +91,10 @@ void func_8017487C(struct MonsterTintTransition *, struct ObjectPosition *, stru
 
 extern s16 kid_effect_depth_offset;
 void kid_action_resume_address(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *state);
+
+/* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
+enum KidState {
+    KID_STATE_REPLACEMENT = 0x17, /* replaced by another monster */
+};
 
 #endif

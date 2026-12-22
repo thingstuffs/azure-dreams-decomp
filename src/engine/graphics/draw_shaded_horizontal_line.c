@@ -3,6 +3,7 @@
 #include "common.h"
 #include "shared/game_work.h"
 #include "engine/graphics.h"
+#include "sdk/libgpu.h"
 
 /* Draw a shaded horizontal line with dimmer translucent lines above and below. */
 void draw_shaded_horizontal_line(s16 x, s16 y, s16 width, s16 shade_step)
@@ -43,9 +44,7 @@ void draw_shaded_horizontal_line(s16 x, s16 y, s16 width, s16 shade_step)
         center_line->x1 = x + width - 1;
         center_line->y1 = y;
     }
-    center_line->tag.word = (center_line->tag.word & 0xFF000000) | (draw_work->draw_buffer->orderTag[112] & 0xFFFFFF);
-    draw_work->draw_buffer->orderTag[112] = (draw_work->draw_buffer->orderTag[112] & 0xFF000000)
-    | ((u32)center_line & 0xFFFFFF);
+    addPrim(&draw_work->draw_buffer->orderTag[112], center_line);
 
     blue = blue / 3;
     blue = blue * 2;
@@ -70,9 +69,7 @@ void draw_shaded_horizontal_line(s16 x, s16 y, s16 width, s16 shade_step)
         upper_line->x1 = x + width - 1;
         upper_line->y1 = y - 1;
     }
-    upper_line->tag.word = (upper_line->tag.word & 0xFF000000) | (draw_work->draw_buffer->orderTag[112] & 0xFFFFFF);
-    draw_work->draw_buffer->orderTag[112] = (draw_work->draw_buffer->orderTag[112] & 0xFF000000)
-    | ((u32)upper_line & 0xFFFFFF);
+    addPrim(&draw_work->draw_buffer->orderTag[112], upper_line);
 
     lower_line = draw_work->draw_buffer->packetCursor;
     draw_work->draw_buffer->packetCursor = lower_line + 1;
@@ -92,7 +89,5 @@ void draw_shaded_horizontal_line(s16 x, s16 y, s16 width, s16 shade_step)
         lower_line->x1 = x + width - 1;
         lower_line->y1 = y + 1;
     }
-    lower_line->tag.word = (lower_line->tag.word & 0xFF000000) | (draw_work->draw_buffer->orderTag[112] & 0xFFFFFF);
-    draw_work->draw_buffer->orderTag[112] = (draw_work->draw_buffer->orderTag[112] & 0xFF000000)
-    | ((u32)lower_line & 0xFFFFFF);
+    addPrim(&draw_work->draw_buffer->orderTag[112], lower_line);
 }

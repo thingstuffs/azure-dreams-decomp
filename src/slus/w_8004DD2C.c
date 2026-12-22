@@ -3,7 +3,7 @@
 #include "slus.h"
 
 /* Build a command sequence with a header and terminator, then submit it. */
-void submit_script_with_registered_context(const void *context)
+void submit_script_with_registered_context(const char *text)
 {
     s32 submit_index;
     s32 entry_value;
@@ -20,7 +20,7 @@ void submit_script_with_registered_context(const void *context)
     entry_value = buffer_value;
     script_message_command_words[write_index] = entry_value;
     message_command_write_index = header_index + 1;
-    register_message_command_object(context);
+    register_message_command_object(text);
 
     buffer_value = message_command_write_index;
     write_index = buffer_value;

@@ -16,12 +16,11 @@
 void (*const dungeon_ovl_18b8824_entry)(LaunchedEffectBody *state, ObjectPosition *motion, SpriteFrameState *part) = advance_launched_effect;
 
 /* Advances and spins a particle, increments its owner's counter, and removes it after its lifetime. */
-void spin_and_expire_particle(RandomRotationSpriteEffectBody *state, ObjectPosition *motion, SpriteFrameState *transform)
+void spin_and_expire_particle(RandomRotationSpriteEffectBody *body, ObjectPosition *motion, SpriteFrameState *sprite)
 {
-    s16 tick_count;
     LaunchedEffectBody *linked_state;
 
-    linked_state = state->owner;
+    linked_state = body->owner;
     linked_state->child_updates++;
     motion->x.v =
         motion->x.v + motion->velocity_x.v;
@@ -29,17 +28,16 @@ void spin_and_expire_particle(RandomRotationSpriteEffectBody *state, ObjectPosit
         motion->y.v + motion->velocity_y.v;
     motion->z.v =
         motion->z.v + motion->velocity_z.v;
-    transform->angle_z += 0x300;
-    tick_count = state->ticks + 1;
-    state->ticks = tick_count;
-    if (state->lifetime < tick_count) {
-        NODE_MARK_REMOVE(state);
+    sprite->angle_z += 0x300;
+    body->ticks++;
+    if (body->lifetime < (s16)body->ticks) {
+        NODE_MARK_REMOVE(body);
     }
 }
 
 /* Creates a randomly rotated half-scale gray sprite with copied motion, an owner link, and a saved
    setting. */
-void *create_random_rotation_sprite_effect(LaunchedEffectBody *context, ObjectPosition *copy_src, s16 initial_value)
+void *create_random_rotation_sprite_effect(LaunchedEffectBody *owner, ObjectPosition *origin, s16 initial_value)
 {
     ObjectNodeHeader *obj;
     RandomRotationSpriteEffectBody *fields;
@@ -51,23 +49,20 @@ void *create_random_rotation_sprite_effect(LaunchedEffectBody *context, ObjectPo
     if (obj != 0) {
         obj->update_callback = spin_and_expire_particle;
         fields = NODE_BODY(obj);
-        fields->owner = context;
+        fields->owner = owner;
         fields->ticks = 0;
         fields->lifetime = initial_value;
 
         sprite = obj->sprite;
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
         sprite->source = random_rotation_particle_source;
         random_value = rand();
         sprite->angle_z = random_value % 0x1000;
-        sprite->scale_y = 0x800;
-        sprite->scale_x = 0x800;
+        sprite->scale_x = sprite->scale_y = 0x800;
 
         register_node(obj, project_sprite_chain);
         dst = obj->position;
-        *dst = *copy_src;
+        *dst = *origin;
         return obj;
     }
     return 0;
@@ -77,21 +72,21 @@ void *create_random_rotation_sprite_effect(LaunchedEffectBody *context, ObjectPo
  * Increments the linked object and entry counters, advances sprite animation, and flags removal
  * when animation flags 0x6000 are set.
  */
-void update_randomized_grayscale_effect(RandomizedGrayscaleEffectBody *entry, ObjectPosition *unused, SpriteFrameState *target)
+void update_randomized_grayscale_effect(RandomizedGrayscaleEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     LaunchedEffectBody *object;
 
-    object = entry->owner;
+    object = body->owner;
     object->child_updates += 1;
-    entry->ticks += 1;
-    advance_sprite_animation_and_textures(target);
-    if (target->flags & SPRITE_ANIM_DONE) {
-        NODE_MARK_REMOVE(entry);
+    body->ticks += 1;
+    advance_sprite_animation_and_textures(sprite);
+    if (sprite->flags & SPRITE_ANIM_DONE) {
+        NODE_MARK_REMOVE(body);
     }
 }
 
 /* Creates a gray sprite with copied motion, a fixed rotation, and a starting height offset of 80 units. */
-void *create_tilted_launched_sprite(LaunchedEffectBody *owner, ObjectPosition *initial_state)
+void *create_tilted_launched_sprite(LaunchedEffectBody *owner, ObjectPosition *source_motion)
 {
     ObjectPosition *state;
     SpriteFrameState *appearance;
@@ -105,21 +100,19 @@ void *create_tilted_launched_sprite(LaunchedEffectBody *owner, ObjectPosition *i
         body = NODE_BODY(object);
         body->owner = owner;
         body->ticks = 0;
-        appearance->color.c.b = 0x80;
-        appearance->color.c.g = 0x80;
-        appearance->color.c.r = 0x80;
+        appearance->color.c.r = appearance->color.c.g = appearance->color.c.b = 0x80;
         select_record_entry_and_value(appearance, &randomized_grayscale_effect_sprite_sources, 0);
         appearance->scale_x = 0x2000;
         appearance->scale_y = 0x1000;
         appearance->angle_z = 0xC00;
         register_node(object, project_sprite_chain);
         state = object->position;
-        state->x.v = initial_state->x.v;
-        state->y.v = initial_state->y.v;
-        state->z.v = initial_state->z.v + 0x500000;
-        state->velocity_x.v = initial_state->velocity_x.v;
-        state->velocity_y.v = initial_state->velocity_y.v;
-        state->velocity_z.v = initial_state->velocity_z.v;
+        state->x.v = source_motion->x.v;
+        state->y.v = source_motion->y.v;
+        state->z.v = source_motion->z.v + 0x500000;
+        state->velocity_x.v = source_motion->velocity_x.v;
+        state->velocity_y.v = source_motion->velocity_y.v;
+        state->velocity_z.v = source_motion->velocity_z.v;
         return object;
     } else {
         return NULL;
@@ -127,33 +120,32 @@ void *create_tilted_launched_sprite(LaunchedEffectBody *owner, ObjectPosition *i
 }
 
 /* Advances sprite animation, creates a gray child at count 8, and removes the effect at count 16. */
-void update_counted_sprite_effect(CountedSpriteEffectBody *entry, ObjectPosition *position, SpriteFrameState *target)
+void update_counted_sprite_effect(CountedSpriteEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
     LaunchedEffectBody *object;
     s16 count;
 
-    object = entry->owner;
+    object = body->owner;
     object->child_updates++;
 
-    count = entry->ticks + 1;
-    entry->ticks = count;
+    count = ++body->ticks;
 
     switch (count) {
     case 8:
-        create_tilted_launched_sprite(entry->owner, position);
+        create_tilted_launched_sprite(body->owner, position);
         break;
     case 0x10:
     {
-        NODE_MARK_REMOVE(entry);
+        NODE_MARK_REMOVE(body);
         break;
     }
     }
-    advance_sprite_animation_and_textures(target);
+    advance_sprite_animation_and_textures(sprite);
 }
 
 /* Creates a blue-tinted sprite with copied motion and installs the callback that advances its timed
    target effect. */
-void *create_counted_sprite_effect(LaunchedEffectBody *owner, ObjectPosition *initial_state) {
+void *create_counted_sprite_effect(LaunchedEffectBody *owner, ObjectPosition *source_motion) {
     SpriteFrameState *display;
     ObjectNodeHeader *object;
     CountedSpriteEffectBody *body;
@@ -167,9 +159,7 @@ void *create_counted_sprite_effect(LaunchedEffectBody *owner, ObjectPosition *in
         body = NODE_BODY(object);
         body->owner = owner;
         body->ticks = 0;
-        display->color.c.b = 0x80;
-        display->color.c.g = 0x80;
-        display->color.c.r = 0x80;
+        display->color.c.r = display->color.c.g = display->color.c.b = 0x80;
         display->color.c.b = 0xC0;
         select_record_entry_and_value(display, &counted_sprite_effect_sprite_sources, 0);
         display->scale_x = 0x2000;
@@ -180,12 +170,12 @@ void *create_counted_sprite_effect(LaunchedEffectBody *owner, ObjectPosition *in
         display->flags |= SPRITE_OWN_CLUT;
         register_node(object, project_sprite_chain);
         state = object->position;
-        state->x.v = initial_state->x.v;
-        state->y.v = initial_state->y.v;
-        state->z.v = initial_state->z.v;
-        state->velocity_x.v = initial_state->velocity_x.v;
-        state->velocity_y.v = initial_state->velocity_y.v;
-        state->velocity_z.v = initial_state->velocity_z.v;
+        state->x.v = source_motion->x.v;
+        state->y.v = source_motion->y.v;
+        state->z.v = source_motion->z.v;
+        state->velocity_x.v = source_motion->velocity_x.v;
+        state->velocity_y.v = source_motion->velocity_y.v;
+        state->velocity_z.v = source_motion->velocity_z.v;
         result = object;
         return result;
     } else {
@@ -198,20 +188,17 @@ void *create_counted_sprite_effect(LaunchedEffectBody *owner, ObjectPosition *in
  * Increments the linked object counter and advances sprite animation, setting local and global
  * removal flags when animation flags 0x6000 are set.
  */
-void animate_sprite_once_counting_owner_ticks(SpriteEffectWithDataBody *object_ref, ObjectPosition *unused, SpriteFrameState *target) {
-    LaunchedEffectBody *object;
-
-    object = object_ref->owner;
-    object->child_updates += 1;
-    advance_sprite_animation_and_textures(target);
-    if (target->flags & SPRITE_ANIM_DONE) {
+void animate_sprite_once_counting_owner_ticks(SpriteEffectWithDataBody *object_ref, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+    object_ref->owner->child_updates += 1;
+    advance_sprite_animation_and_textures(sprite);
+    if (sprite->flags & SPRITE_ANIM_DONE) {
         NODE_MARK_REMOVE(object_ref);
     }
 }
 
 /* Creates a gray sprite with copied motion and a 160-unit height offset, signaling its owner when the
    target finishes. */
-ObjectNodeHeader *create_sprite_effect_with_data(LaunchedEffectBody *owner, ObjectPosition *initial_data) {
+ObjectNodeHeader *create_sprite_effect_with_data(LaunchedEffectBody *owner, ObjectPosition *source_motion) {
     ObjectNodeHeader *obj;
     SpriteEffectWithDataBody *body;
     SpriteFrameState *sprite;
@@ -223,21 +210,18 @@ ObjectNodeHeader *create_sprite_effect_with_data(LaunchedEffectBody *owner, Obje
         sprite = obj->sprite;
         body = NODE_BODY(obj);
         body->owner = owner;
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
-        sprite->scale_y = 0x1400;
-        sprite->scale_x = 0x1400;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->scale_x = sprite->scale_y = 0x1400;
         select_record_entry_and_value(sprite, sprite_effect_with_data_sprite_sources, 0);
         register_node(obj, project_sprite_chain);
 
         data = obj->position;
-        data->x.v = initial_data->x.v;
-        data->y.v = initial_data->y.v;
-        data->z.v = initial_data->z.v + 0xA00000;
-        data->velocity_x.v = initial_data->velocity_x.v;
-        data->velocity_y.v = initial_data->velocity_y.v;
-        data->velocity_z.v = initial_data->velocity_z.v;
+        data->x.v = source_motion->x.v;
+        data->y.v = source_motion->y.v;
+        data->z.v = source_motion->z.v + 0xA00000;
+        data->velocity_x.v = source_motion->velocity_x.v;
+        data->velocity_y.v = source_motion->velocity_y.v;
+        data->velocity_z.v = source_motion->velocity_z.v;
         return obj;
     }
 
@@ -245,7 +229,7 @@ ObjectNodeHeader *create_sprite_effect_with_data(LaunchedEffectBody *owner, Obje
 }
 
 /* Launches an effect toward a checked tile, emits timed visuals, and creates an actor there when allowed. */
-void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, SpriteFrameState *part)
+void advance_launched_effect(LaunchedEffectBody *body, ObjectPosition *motion, SpriteFrameState *part)
 {
     ActorRecord *owner;
     ObjectNodeHeader *owner_header;
@@ -269,15 +253,14 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
     s32 raised_z;
     s32 delta_y;
     s32 delta_z;
-    s32 current_y;
     s32 y_step;
     s32 move_frames;
     s32 raised_z_2;
     s32 z_offset;
 
-    state->timer++;
-    state_id = state->spell.phase;
-    owner = state->spell.caster;
+    body->timer++;
+    state_id = body->spell.phase;
+    owner = body->spell.caster;
 
     switch (state_id) {
     case 0:
@@ -287,10 +270,10 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
         dir = (primary_actor_record->facing >> 9) & 7;
         owner->facing = get_rounded_facing_and_rounding_flag(node->tile_x, node->tile_y,
             origin->tile_x + dir_step_x[dir], origin->tile_y + dir_step_y[dir], &cell_result);
-        state->timer = 0;
-        state->spell.phase++;
-        state->direction = ((u16)owner->facing >> 9) & 7;
-        state->status = 0;
+        body->timer = 0;
+        body->spell.phase++;
+        body->direction = ((u16)owner->facing >> 9) & 7;
+        body->status = 0;
         part->color.word = 0x00808080;
 
     /* fallthrough */
@@ -315,7 +298,7 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
         } else {
             motion->z.w.i = source_z - 0x40;
         }
-        if (!(*state->spell.context & 0x80)) {
+        if (!(*body->spell.context & 0x80)) {
             break;
         }
 
@@ -325,29 +308,29 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
         if ((owner_header->flags | 0x2000) != 0) {
             ActorRecord *direction_node = primary_actor_record;
 
-            state->x = reference_tile_object.tile_x + dir_step_x[(direction_node->facing >> 9) & 7];
-            state->y = reference_tile_object.tile_y + dir_step_y[(direction_node->facing >> 9) & 7];
+            body->x = reference_tile_object.tile_x + dir_step_x[(direction_node->facing >> 9) & 7];
+            body->y = reference_tile_object.tile_y + dir_step_y[(direction_node->facing >> 9) & 7];
         } else {
-            state->x = reference_tile_object.tile_x + dir_step_x[state->direction];
-            state->y = reference_tile_object.tile_y + dir_step_y[state->direction];
+            body->x = reference_tile_object.tile_x + dir_step_x[body->direction];
+            body->y = reference_tile_object.tile_y + dir_step_y[body->direction];
         }
 
-        tile_coord = state->x;
+        tile_coord = body->x;
         target_pos->x.w.i = tile_coord * 64 + 0x20;
-        tile_coord = state->y;
+        tile_coord = body->y;
         height_node = primary_actor_record;
         target_pos->y.w.i = tile_coord * 64 + 0x20;
         target_pos->z.w.i = height_node->ground_height - 0x20;
         target_pos->z.w.i = get_surface_height_at_record(target_pos);
-        state->z = target_pos->z.w.i;
-        get_offset_map_cell_value_and_flags(state->x - 1, state->y, 0, &map_flags);
+        body->z = target_pos->z.w.i;
+        get_offset_map_cell_value_and_flags(body->x - 1, body->y, 0, &map_flags);
         if (map_flags & 0x3300) {
             s32 fallback_value;
 
             fallback_value =
                 primary_actor_record->ground_height << 16;
             target_pos->z.v = fallback_value;
-            state->spell.phase = 6;
+            body->spell.phase = 6;
         } else {
             target_z = target_pos->z.w.i;
 
@@ -357,30 +340,30 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
                 fallback_value =
                     primary_actor_record->ground_height << 16;
                 target_pos->z.v = fallback_value;
-                state->spell.phase = 6;
-            } else if (check_left_tile_and_center_height((u16)target_pos->x.w.i, (u16)target_pos->y.w.i, target_z) != 0) {
+                body->spell.phase = 6;
+            } else if (check_left_tile_and_center_height(target_pos->x.w.i, target_pos->y.w.i, target_z) != 0) {
                 s32 fallback_value;
 
                 fallback_value =
                     primary_actor_record->ground_height << 16;
                 target_pos->z.v = fallback_value;
-                state->spell.phase = 6;
+                body->spell.phase = 6;
             } else if (increment_bounded_counter() == 0) {
                 s32 fallback_value;
 
                 fallback_value =
                     primary_actor_record->ground_height << 16;
                 target_pos->z.v = fallback_value;
-                state->spell.phase = 6;
+                body->spell.phase = 6;
             } else {
                 /* BUG: `|` where `&` was meant, so the test is always true and the flag is never
                  * consulted. Retail compiles it as written. */
                 if ((owner_header->flags | 0x2000) != 0) {
-                    state->status = 1;
+                    body->status = 1;
                 } else {
-                    state->status = 2;
+                    body->status = 2;
                 }
-                state->spell.phase++;
+                body->spell.phase++;
             }
         }
 
@@ -395,69 +378,68 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
         delta_z = target_pos->z.w.i - raised_z;
         delta_z = abs(delta_z);
         attachment.distance[2] = delta_z;
-        state->duration = delta_x;
+        body->duration = delta_x;
         do {
             s32 axis_delta;
 
             axis_delta = (s16)attachment.distance[axis];
-            if (state->duration < axis_delta) {
-                state->duration = (s16)attachment.distance[axis];
+            if (body->duration < axis_delta) {
+                body->duration = attachment.distance[axis];
             }
             axis++;
         } while (axis < 3);
-        state->duration =
-            (state->duration >> 4) + (state->duration >> 5);
-        if (state->duration == 0) {
-            state->duration = 1;
+        body->duration =
+            (body->duration >> 4) + (body->duration >> 5);
+        if (body->duration == 0) {
+            body->duration = 1;
         }
         motion->velocity_x.v =
-            (target_pos->x.v - motion->x.v) / state->duration;
+            (target_pos->x.v - motion->x.v) / body->duration;
 
-        current_y = motion->y.v;
-        y_step = target_pos->y.v - current_y;
-        move_frames = state->duration;
+        y_step = target_pos->y.v - motion->y.v;
+        move_frames = body->duration;
         y_step /= move_frames;
         motion->velocity_y.v = y_step;
 
         z_offset = 0x00A00000;
         raised_z_2 = motion->z.v + z_offset;
         motion->velocity_z.v =
-            (target_pos->z.v - raised_z_2) / state->duration;
-        create_random_rotation_sprite_effect(state, motion, state->duration);
-        create_random_rotation_sprite_effect(state, motion, state->duration);
-        create_random_rotation_sprite_effect(state, motion, state->duration);
-        state->timer = 0;
+            (target_pos->z.v - raised_z_2) / body->duration;
+        create_random_rotation_sprite_effect(body, motion, body->duration);
+        create_random_rotation_sprite_effect(body, motion, body->duration);
+        create_random_rotation_sprite_effect(body, motion, body->duration);
+        body->timer = 0;
         break;
 
     case 2:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
-        if (state->timer < state->duration) {
+        if (body->timer < body->duration) {
             break;
         }
-        create_counted_sprite_effect(state, motion);
+        create_counted_sprite_effect(body, motion);
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-        state->timer = 0;
-        state->spell.phase++;
+        body->timer = 0;
+        body->spell.phase++;
         break;
 
     case 3:
-        if (state->timer < 0x10) {
+        if (body->timer < 0x10) {
             break;
         }
-        create_sprite_effect_with_data(state, motion);
-        state->timer = 0;
-        state->spell.phase++;
+        create_sprite_effect_with_data(body, motion);
+        body->timer = 0;
+        body->spell.phase++;
         break;
 
     case 4:
-        if (state->timer < 0x11) {
+        if (body->timer < 0x11) {
             break;
         }
-        if (state->status != 0) {
-            ActorRecord *effect = create_actor_sprite_at_tile(state->status, state->x, state->y,
-                                         state->z);
+        if (body->status != 0) {
+            ActorRecord *effect = create_actor_sprite_at_tile(body->status, body->x, body->y,
+                                         body->z);
             s32 intensity;
             s16 clamped_intensity;
             u32 effect_id;
@@ -465,7 +447,7 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
 
             func_80042640(effect, 52);
             random_bits = generate_random_value();
-            effect_id = state->spell.variant;
+            effect_id = body->spell.variant;
             intensity = effect_id >> 1;
             intensity += effect_id << 1;
             intensity += random_bits & 3;
@@ -477,27 +459,27 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
             effect->hp = clamped_intensity;
             effect->max_hp = clamped_intensity;
         }
-        state->timer = 0;
-        state->spell.phase++;
+        body->timer = 0;
+        body->spell.phase++;
         break;
 
     case 5:
-        if (state->child_updates != 0) {
+        if (body->child_updates != 0) {
             break;
         }
         g_dungeon_status.active_actor = 0;
-        NODE_MARK_REMOVE(state);
+        NODE_MARK_REMOVE(body);
         break;
 
     case 6:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
-        if (state->timer >= state->duration) {
-            state->spell.phase = 5;
-            state->timer = 0;
+        if (body->timer >= body->duration) {
+            body->spell.phase = 5;
+            body->timer = 0;
         }
 
     }
 
-    state->child_updates = 0;
+    body->child_updates = 0;
 }

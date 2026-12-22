@@ -104,7 +104,6 @@ s32 card_boot_has_directory_name_prefix(s32 count, const char *text)
 s32 card_boot_format_card_and_wait(s32 card_slot) {
     const char *const *card_device;
     s32 status;
-    s32 result;
 
     _card_wait(0);
     _card_wait(1);
@@ -127,8 +126,7 @@ s32 card_boot_format_card_and_wait(s32 card_slot) {
             status = 5;
         }
     }
-    result = status;
-    return result;
+    return status;
 }
 
 /* Builds a string from the selected prefix, a separator, and an indexed suffix. */

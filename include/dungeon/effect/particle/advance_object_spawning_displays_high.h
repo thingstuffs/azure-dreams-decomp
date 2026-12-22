@@ -47,14 +47,14 @@ typedef struct TintParticleSpriteSource {
 
 extern const TintParticleSpriteSource tint_particle_sprite_source;
 void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner);
-void create_free_slot_display_spawner(SpellEffectHeader *source, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
+void create_free_slot_display_spawner(SpellEffectHeader *owner, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
 s32 draw_brightness_scaled_point_chain(PointRecord *first_point, ObjectPosition *first_position);
 void lower_timed_effect_position(PointRecord *point, ObjectPosition *position);
-void spawn_lowering_effect_under_parent(struct ObjectNodeHeader *source, s32 direction, s32 color, s32 brightness, s16 x_offset, s16 y_offset, s16 z_offset);
-void expand_rotating_countdown_sprite(RotatingCountdownSpriteBody *countdown_state, ObjectPosition *unused, SpriteFrameState *animation_state);
-void advance_timed_effect_animation(TintAnimationBody *object, ObjectPosition *unused, SpriteFrameState *sprite);
-void tick_packed_sprite_countdown(PackedSpriteEffectBody *object);
-void *create_packed_sprite_effect(SpellEffectHeader *source, ObjectPosition *unused_1, SpriteFrameState *unused_2, void *packed_data, s32 render_param, s32 render_x, s32 render_y, s32 render_mode);
+void spawn_lowering_effect_under_parent(struct ObjectNodeHeader *parent_node, s32 direction, s32 color, s32 brightness, s16 x_offset, s16 y_offset, s16 z_offset);
+void expand_rotating_countdown_sprite(RotatingCountdownSpriteBody *countdown_state, ObjectPosition *unused_position, SpriteFrameState *animation_state);
+void advance_timed_effect_animation(TintAnimationBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void tick_packed_sprite_countdown(PackedSpriteEffectBody *body);
+void *create_packed_sprite_effect(SpellEffectHeader *source, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, const SpritePartTexture *packed_data, s32 render_param, s32 render_x, s32 render_y, s32 render_mode);
 /* Work at node +0x20 for advance_actor_tint_particle_sequence. Attachment
  * coordinates are returned by get_sprite_attachment_vector; the previous and
  * midpoint copies seed the particles between successive attachment positions. */

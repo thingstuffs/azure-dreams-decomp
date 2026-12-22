@@ -31,7 +31,7 @@ void *build_positioned_text_glyphs(SpritePartTexture *glyphs, char *text, s32 st
             else if (char_code == 0xA) {
                 text += 1;
                 x = 0;
-                y = y + 8;
+                y += 8;
             }
             else if (char_code == 0x9) {
                 text += 1;

@@ -1,6 +1,7 @@
 /* Ghosh level clamping and actor animation, movement, and terrain updates. */
 
 #include "common.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 #include "dungeon/monster/ghosh/entries.h"
 #include "shared/game_state.h"
 #include "dungeon/level/experience_data.h"
@@ -26,7 +27,6 @@ struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 #include "shared/actor_status_flags.h"
-s16 sample_terrain_surface_height(u16, u16, s16);
 
 typedef struct S_8016B0E8_4 {
     u8 pad_00[0x3D7C];
@@ -46,44 +46,26 @@ static __inline__ u16 clamp_level(u32 level)
  * resolves movement and ground height.
  */
 void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
-    register ActorActionHandler update_callback;
-    register ActorActionHandler paused_callback;
-    register s16 base_height;
-    register s32 view_direction;
+    ActorActionHandler update_callback;
+    ActorActionHandler paused_callback;
+    s16 base_height;
+    s32 view_direction;
     s16 direction_index;
-    register s16 prior_direction;
+    s16 prior_direction;
     s16 floor_height;
-    s16 height_delta;
-    register ActorRecord *linked_actor;
-    register s32 animation_id;
-    s32 motion_position;
-    s32 motion_delta;
-    u16 motion_flags;
-    register s32 level_seed;
-    register u8 * direction_animations;
-    register s32 actor_flags;
+    ActorRecord *linked_actor;
+    s32 level_seed;
+    u8 * direction_animations;
     s32 actor_index;
 
-    register u32 level_index;
-    register s16 prior_state;
-    register u16 height_bits;
+    s16 prior_state;
     u16 sprite_flags;
-    u16 display_flags;
-    u32 mode_bits;
-    register u32 initial_exp;
-    register u32 scaled_level;
-    register u8 countdown;
-    register u8 facing_flip;
-    register u8 fall_ticks;
-    register u32 *exp_table;
-    register u32 *exp_limits;
-    register u32 *level_limits;
-    u8 *message;
-    ActorRecord *actor_slot;
-    register ActorRecord *linked_entry;
-    register ObjectNodeHeader *actor_header;
-    register SpriteFrameState *linked_sprite;
-    register ObjectNodeHeader *status_record;
+    u32 scaled_level;
+    u8 countdown;
+    u8 fall_ticks;
+    ActorRecord *linked_entry;
+    ObjectNodeHeader *actor_header;
+    ObjectNodeHeader *status_record;
 
 
     ActorRecord *actor;
@@ -100,83 +82,65 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
         if (level_seed < 0) {
             scaled_level = (u32) (level_seed + 3) >> 2;
         }
-        level_index = clamp_level(scaled_level);
-        exp_table = level_experience_table;
-        exp_limits = exp_table + 1;
-        initial_exp = exp_table[level_index] + 1;
-        entity->experience = initial_exp;
-        if (initial_exp >= (u32) exp_limits[entity->level]) {
-            level_limits = exp_limits;
-            do {
-                raise_entity_level(actor, 0);
-            } while (!((u32) level_limits[actor->level] > (u32) actor->experience));
+        entity->experience = level_experience_table[clamp_level(scaled_level)] + 1;
+        while (level_experience_table[actor->level + 1] <= actor->experience) {
+            raise_entity_level(actor, 0);
         }
     }
     if (entity->tail.scratch.ghosh.progress.parts.mode != 0) {
-        if (((g_dungeon_status.active_actor) != 0) || ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 1)) {
+        if ((g_dungeon_status.active_actor != 0) || ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 1)) {
             return;
         }
         if (entity->tail.scratch.ghosh.progress.parts.mode == (s16)g_dungeon_status.activity_counts.parts.pending_action_count) {
-            message = ghosh_encounter_end_script;
-
-
-
             GAME_STATE->log.head.flags |= 8;
 
-            queue_pool_service_script(message);
+            queue_pool_service_script(ghosh_encounter_end_script);
             actor_index = 0;
             actors_page = (S_8016B0E8_4 *)0x800E0000;
-            actor->pending_turn_updates = 0U;
+            actor->pending_turn_updates = 0;
             entity->action_phase = 0;
-            entity->tail.scratch.ghosh.progress.parts.mode = 0U;
-            do {
+            entity->tail.scratch.ghosh.progress.parts.mode = 0;
+            for (; actor_index < 2; actor_index++) {
                 linked_actor = actors_page->player->tail.player.familiars[actor_index];
-                if (linked_actor != 0) {
+                if (linked_actor != NULL) {
                     clear_actor_action_markers(linked_actor);
-                    actor_slot = actors_page->player->tail.player.familiars[actor_index];
-                    actor_header = NODE_HEADER(actor_slot);
+                    actor_header = NODE_HEADER(actors_page->player->tail.player.familiars[actor_index]);
                     *(u32 *)&actor_header->update_callback |= 0x80000000;
                 }
-                actor_index += 1;
-            } while (actor_index < 2);
+            }
         }
     }
 
     if (GAME_STATE->log.head.flags & 8) {
-        actor_index = 1;
-        do {
+        for (actor_index = 1; actor_index >= 0; actor_index--) {
             linked_entry = dungeon_actor_ring_anchor->tail.player.familiars[actor_index];
-            if (linked_entry != 0) {
-                linked_sprite = NODE_HEADER(linked_entry)->sprite;
-                linked_sprite->flags = (u16) (linked_sprite->flags & 0xFFBF);
+            if (linked_entry != NULL) {
+                NODE_HEADER(linked_entry)->sprite->flags &= ~SPRITE_UPDATED_THIS_FRAME;
             }
-            actor_index -= 1;
-        } while (actor_index >= 0);
+        }
     }
     if (entity->tail.scratch.ghosh.state != 0) {
-        countdown = entity->tail.scratch.ghosh.countdown - 1;
-        entity->tail.scratch.ghosh.countdown = countdown;
-        if (!(countdown & 0xFF)) {
-            actor->flags14 = (s32) (actor->flags14 & 0xFFEFFFFF);
-            entity->tail.scratch.ghosh.state = 0U;
-            g_dungeon_status.activity_counts.parts.pending_action_count = (s16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
-            status_record = entity->unk_A4.address;
-            status_record->flags = (u16) (status_record->flags | NODE_REMOVE);
-            object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+        if (--entity->tail.scratch.ghosh.countdown == 0) {
+            actor->flags14 &= ~ACTOR_MOTION_HELD;
+            entity->tail.scratch.ghosh.state = 0;
+            g_dungeon_status.activity_counts.parts.pending_action_count--;
+            status_record = entity->action_data.address;
+            status_record->flags |= NODE_REMOVE;
+            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }
     if (g_dungeon_status.flags & 0x2000) {
-        paused_callback = entity->unk_8C.handler;
+        paused_callback = entity->action_callback.handler;
         if (paused_callback == &ghosh_action_resume_address) {
             paused_callback(entity, motion, sprite, actor);
             return;
         }
-        actor->movement_queue_state = actor->movement_queue_state & 0x7F;
+        actor->movement_queue_state &= 0x7F;
         return;
     }
     prior_state = actor->pending_turn_updates;
     if (refresh_actor_facing_and_lifecycle(entity, motion, sprite, actor) == 0) {
-        update_callback = entity->unk_8C.handler;
+        update_callback = entity->action_callback.handler;
         if (update_callback != 0) {
             update_callback(entity, motion, sprite, actor);
         }
@@ -185,98 +149,77 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
             try_move_actor_to_valid_position(entity, motion, sprite, actor);
         }
         sprite_flags = sprite->flags;
-        mode_bits = sprite_flags & SPRITE_OFFSCREEN;
-        if (!mode_bits) {
+        if (!(sprite_flags & SPRITE_OFFSCREEN)) {
             view_direction = VIEW_DIRECTION(actor->facing);
             prior_direction = entity->sprite_direction;
             direction_index = view_direction;
             if (prior_direction != direction_index) {
                 direction_animations = sprite->frameTable;
-                if (direction_animations != 0) {
-                    animation_id = *(direction_animations + direction_index);
-                    select_indirect_table_entry(sprite, animation_id, sprite->frame_index);
+                if (direction_animations != NULL) {
+                    select_indirect_table_entry(sprite, direction_animations[direction_index], sprite->frame_index);
                 }
                 entity->sprite_direction = view_direction;
             }
-            facing_flip = dir_sprite_flag[direction_index];
-            if (facing_flip != 0) {
+            if (dir_sprite_flag[direction_index] != 0) {
                 sprite->flags |= SPRITE_FLIP_X;
             } else {
-                sprite->flags &= ~SPRITE_FLIP_X;
+                sprite->flags &= ~1;
             }
             if (!(actor->flags1C & ACTOR_PARALYZED)) {
-                if (!(sprite->flags & 0x40)) {
+                if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
                     advance_sprite_animation_and_textures(sprite);
                 }
             } else {
-                sprite->flags = (u16) (sprite->flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
+                sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
             }
             apply_monster_koyaw_data(actor->flags1C, &sprite->color.c.r);
         } else {
-            mode_bits = sprite_flags & SPRITE_ANIM_PAUSED;
-            if (mode_bits) {
-                display_flags = sprite_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
+            if (sprite_flags & SPRITE_ANIM_PAUSED) {
+                sprite->flags = sprite_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
             } else {
-                display_flags = sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
+                sprite->flags = sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
             }
-            sprite->flags = display_flags;
         }
-        motion->x.v = (s32) (motion->x.v
-            + motion->velocity_x.v);
-        motion->y.v = (s32) (motion->y.v
-            + motion->velocity_y.v);
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
         if (entity->action_state_flags & 8) {
             entity->fall_ticks = 0;
         } else {
-            motion->velocity_z.v = (motion->velocity_z.v
-                + ((entity->fall_ticks) * 0x14000));
-            fall_ticks =  entity->fall_ticks + 1;
-            entity->fall_ticks = fall_ticks;
+            motion->velocity_z.v += entity->fall_ticks * 0x14000;
+            entity->fall_ticks++;
         }
-        motion_position = entity->height_offset.value;
-        motion_delta = motion->velocity_z.v;
-        motion_flags = entity->action_state_flags;
-        motion_position += motion_delta;
-        entity->height_offset.value = motion_position;
-        if (!(motion_flags & 4)) {
-            floor_height = sample_terrain_surface_height(((u16) motion->x.w.i),
-                ((u16) motion->y.w.i), (s16) (actor->ground_height - 0x20));
+        entity->height_offset.value += motion->velocity_z.v;
+        if (!(entity->action_state_flags & 4)) {
+            floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i, actor->ground_height - 0x20);
             if (floor_height < 0x200) {
                 base_height = actor->ground_height;
                 if ((entity->height_offset.parts.high + base_height) < floor_height) {
-                    actor->flags1C = (actor->flags1C & ACTOR_GROUNDED_CLEAR_MASK);
+                    actor->flags1C &= ~0x08000000;
                 } else {
-                    height_bits = actor->ground_height;
                     if (floor_height >= base_height) {
                         entity->height_offset.value = 0;
                     } else {
-                        height_delta = floor_height - height_bits;
-                        entity->height_offset.parts.high = height_delta;
+                        entity->height_offset.parts.high = floor_height - actor->ground_height;
                     }
                     motion->velocity_z.v = 0;
-                    actor->flags1C = (actor->flags1C | ACTOR_GROUNDED);
+                    actor->flags1C |= ACTOR_GROUNDED;
                     entity->fall_ticks = 0;
                 }
-                actor_flags = actor->flags1C;
-                if (actor_flags & ACTOR_REFRESH_GROUND) {
-                    actor->flags1C = (actor_flags & ACTOR_REFRESH_GROUND_CLEAR_MASK);
-                    floor_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
-                        (sprite->tile_y << 6) | 0x20,
-                        (s16) (actor->ground_height - 0x20));
-                    entity->height_offset.parts.high = entity->height_offset.parts.high
-                        + (actor->ground_height - floor_height);
+                if (actor->flags1C & ACTOR_REFRESH_GROUND) {
+                    actor->flags1C &= ~0x40000000;
+                    floor_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
+                        tile_center(sprite->tile_y),
+                        actor->ground_height - 0x20);
+                    entity->height_offset.parts.high += actor->ground_height - floor_height;
                     actor->ground_height = floor_height;
                 }
-                motion->z.w.i = (s16) (actor->ground_height
-                    + entity->height_offset.parts.high);
-                sprite->flags = (u16) (sprite->flags | 0x40);
+                motion->z.w.i = actor->ground_height + entity->height_offset.parts.high;
+                sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
                 return;
             }
         }
-        actor->flags1C = (actor->flags1C & ACTOR_GROUNDED_CLEAR_MASK);
-        motion->z.w.i = (s16) (actor->ground_height
-            + entity->height_offset.parts.high);
-        sprite->flags = (u16) (sprite->flags | 0x40);
+        actor->flags1C &= ~0x08000000;
+        motion->z.w.i = actor->ground_height + entity->height_offset.parts.high;
+        sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
     }
-    return;
 }

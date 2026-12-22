@@ -10,22 +10,20 @@ void D_8010BA44(void *body, struct ObjectPosition *position, struct SpriteFrameS
 /* Update the emitter position, spawn scattered particles, and retire it when its lifetime expires. */
 void spawn_scattered_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition *position, s32 spawn_context) {
     u16 age;
-    u16 life_left;
     ObjectNodeHeader *parent;
     ObjectPosition *particle_coords;
     EmitterParticleNode *particle;
     SpriteFrameState *particle_render;
 
     parent = emitter->anchor;
-    position->x.w.i = (s16)(parent->position->x.w.i
+    position->x.w.i = (parent->position->x.w.i
         + emitter->offset_x);
-    position->y.w.i = (s16)(parent->position->y.w.i
+    position->y.w.i = (parent->position->y.w.i
         + emitter->offset_y);
-    position->z.w.i = (s16)(parent->position->z.w.i
+    position->z.w.i = (parent->position->z.w.i
         + emitter->offset_z);
-    age = emitter->age + 1;
-    emitter->age = age;
-    if ((s16)age < 0x14) {
+    emitter->age++;
+    if ((s16)emitter->age < 0x14) {
         particle = func_7003CF18(0x212);
         if (particle != 0) {
             func_7010BD54(particle, emitter, position, spawn_context);
@@ -43,9 +41,8 @@ void spawn_scattered_emitter_particles(TimedParticleEmitter *emitter, ObjectPosi
             particle_render->scale_x = 0x400;
         }
     }
-    life_left = emitter->lifetime - 1;
-    emitter->lifetime = life_left;
-    if ((life_left << 0x10) <= 0) {
+    emitter->lifetime--;
+    if ((s16)emitter->lifetime <= 0) {
         u16 *global_count = emitted_effect_counter;
         u16 next_global_count;
 

@@ -6,13 +6,14 @@
 #include "dungeon/monster/viper/spawn_factory_slot_f.h"
 #include "modules/dungeon_ovl_7f211800.h"
 #include "shared/monster_ids.h"
+#include "dungeon/actor/state_ids.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/monster/viper_frames.h"
 #include "dungeon/monster/viper/spawn_factory_default.h"
 #include "dungeon/monster/golem.h"
 #include "dungeon/monster/viper.h"
 
-/* Spawn this overlay's 0x112 object: fill its two sub-parts from kind_id/variant/spawn_value, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or the random 0x20-mask variant), and run the two setup calls. */
+/* Spawn this overlay's 0x112 object: put it at the given tile and height, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or, with all flags clear, put it to sleep half of the time unless it resists sleep), and run the two setup calls. */
 /* Creates Viper with default frames at viper_slot_f_idle_direction_frames, applies spawn flags, and attempts valid tile placement. */
 void *spawn_viper(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
@@ -25,12 +26,10 @@ void *spawn_viper(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
     s32 left;
     s32 right;
     s8 saved_tile_x;
-    s16 saved_height;
     s8 saved_tile_y;
 
     work = 0;
     saved_tile_x = tile_x;
-    saved_height = spawn_height;
     saved_tile_y = tile_y;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
@@ -40,7 +39,7 @@ void *spawn_viper(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
-        part_a->z.w.i = saved_height;
+        part_a->z.w.i = spawn_height;
         part_b = obj->sprite;
         kind = spawn_flags & 3;
         part_b->tile_y = saved_tile_y;
@@ -59,7 +58,7 @@ void *spawn_viper(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
             work->flags14 = left;
             work->flags1C = right;
         } else {
-            if (((spawn_flags & ~3) << 16) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
+            if ((s16)(spawn_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
                 left = generate_random_value();
                 if (left & 1) {
                     work->flags1C |= ACTOR_ASLEEP;
@@ -70,9 +69,9 @@ void *spawn_viper(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
             }
         }
         initialize_actor_sprite_and_animation(obj, part_a, part_b, spawn_flags);
-        actor->action_id = 0xFF;
+        actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->unk_8C.handler = &func_80170E94;
+        actor->action_callback.handler = &func_80170E94;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

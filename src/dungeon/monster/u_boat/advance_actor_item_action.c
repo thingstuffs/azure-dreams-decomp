@@ -27,6 +27,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/system.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Advances an actor's item action, spawning its visual effect and restoring idle state. */
@@ -40,28 +41,28 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
 
     use_player = 0;
     switch (actor_state->action_phase) {
-    case 0:
+    case ACTOR_HELD_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             u32 kind_index;
 
             kind_index = (actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
             switch (kind_index) {
-            case 6:
+            case TURN_ACTION_COMBINED_3 - 1:
                 use_player = 1;
             /* fallthrough */
-            case 2:
+            case TURN_ACTION_ABILITY_3 - 1:
                 item_id = &actor->abilities[2].id;
                 break;
-            case 5:
+            case TURN_ACTION_COMBINED_2 - 1:
                 use_player = 1;
             /* fallthrough */
-            case 1:
+            case TURN_ACTION_ABILITY_2 - 1:
                 item_id = &actor->abilities[1].id;
                 break;
-            case 4:
+            case TURN_ACTION_COMBINED_1 - 1:
                 use_player = 1;
             /* fallthrough */
-            case 0:
+            case TURN_ACTION_ABILITY_1 - 1:
                 item_id = &actor->abilities[0].id;
                 break;
             default:
@@ -70,13 +71,13 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
             }
         } else {
             switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
-            case 3:
+            case TURN_ACTION_ABILITY_3:
                 item_id = &actor->abilities[2].id;
                 break;
-            case 2:
+            case TURN_ACTION_ABILITY_2:
                 item_id = &actor->abilities[1].id;
                 break;
-            case 1:
+            case TURN_ACTION_ABILITY_1:
                 item_id = &actor->abilities[0].id;
                 break;
             default:
@@ -100,7 +101,7 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
                 actor->target_tile_x = linked_sprite->tile_x;
                 offset_x = linked_sprite->tile_y;
                 actor->target_tile_y = offset_x;
-            } else if (item_action_definitions[*item_id].kind == 2) {
+            } else if (item_action_definitions[*item_id].kind == SPELL_AIM_TARGET) {
                 linked_actor = actor->target;
                 if (linked_actor != 0) {
                     SpriteFrameState *linked_sprite;
@@ -133,21 +134,18 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
             return;
         }
 
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
-        primary_actor_record->unk_A4.halves.high--;
+        primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
-        actor->pending_turn_updates = actor->pending_turn_updates - 1;
-        actor_state->unk_8C.handler = update_actor_turn_and_action;
-        actor->target_tile_y = 0;
-        actor->target_tile_x = 0;
+        actor->pending_turn_updates--;
+        actor_state->action_callback.handler = update_actor_turn_and_action;
+        actor->target_tile_x = actor->target_tile_y = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
-    case 1:
+    case ACTOR_HELD_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth() != 0) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
@@ -157,13 +155,10 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
         play_sound_if_enabled(0x703);
                         /* fall through */
 
-    case 2:
+    case ACTOR_HELD_SPELL_RELEASE:
     {
-        u16 timer;
-
-        timer = actor_state->action_timer + 1;
-        actor_state->action_timer = timer;
-        if ((s16)timer == 3) {
+        actor_state->action_timer++;
+        if ((s16)actor_state->action_timer == 3) {
             ObjectNodeHeader *effect;
 
             effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
@@ -180,14 +175,12 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
                 effect_state->ticks_remaining = 0x10;
                 effect->update_callback = D_800D58D8;
                 effect_state->reference_position = motion;
-                effect_state->direction_index = (u16)actor->facing;
+                effect_state->direction_index = actor->facing;
                 effect_sprite = effect->sprite;
                 *effect_sprite = *sprite;
-                effect_sprite->scale_y = 0x1000;
-                effect_sprite->scale_x = 0x1000;
-                effect_sprite->color.c.b = 0x80;
-                effect_sprite->color.c.g = 0x80;
-                effect_sprite->color.c.r = 0x80;
+                effect_sprite->scale_x = effect_sprite->scale_y = 0x1000;
+                effect_sprite->color.c.r = effect_sprite->color.c.g = effect_sprite->color.c.b =
+                    0x80;
                 register_node(effect, project_sprite_chain);
 
                 anim_table = u_boat_item_action_effect_direction_frames;
@@ -237,7 +230,7 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
         return;
     }
 
-    case 3:
+    case ACTOR_HELD_SPELL_FINISH:
     {
         DungeonGlobalStatus *action_status;
 
@@ -250,11 +243,10 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
             return;
         }
         action_status->activity_counts.parts.pending_action_count--;
-        actor_state->unk_8C.handler = update_actor_turn_and_action;
+        actor_state->action_callback.handler = update_actor_turn_and_action;
         advance_status_timers(actor);
-        actor->target_tile_y = 0;
-        actor->target_tile_x = 0;
-        actor->pending_turn_updates = actor->pending_turn_updates - 1;
+        actor->target_tile_x = actor->target_tile_y = 0;
+        actor->pending_turn_updates--;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         return;

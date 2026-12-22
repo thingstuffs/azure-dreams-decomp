@@ -19,15 +19,13 @@
 
 
 #include "dungeon/monster/kewne.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Advances the actor action state, updating directional animation and entity status. */
-void wait_for_kewne_mp(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *animation, ActorRecord *entity) {
+void wait_for_kewne_mp(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *entity) {
 
-    s32 state;
-
-    state = actor->action_phase;
-    switch (state) {
-    case 0:
+    switch (actor->action_phase) {
+    case ACTOR_REST_BEGIN:
     {
         u8 *direction_anims;
 
@@ -38,7 +36,7 @@ void wait_for_kewne_mp(ActorRecord *actor, ObjectPosition *context, SpriteFrameS
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         direction_anims = kewne_frame_set_1;
         if (animation->frameTable != direction_anims) {
-            (animation->frameTable) = direction_anims;
+            animation->frameTable = direction_anims;
             select_sprite_entry(animation,
                 direction_anims[VIEW_DIRECTION(entity->facing)],
                 0);
@@ -46,17 +44,17 @@ void wait_for_kewne_mp(ActorRecord *actor, ObjectPosition *context, SpriteFrameS
         actor->action_phase++;
         return;
     }
-    case 1:
+    case ACTOR_REST_WAIT:
     {
         u32 entity_flags;
 
         if (entity->mp != 0) {
 
-            (animation->frameTable) = kewne_frame_set_2;
+            animation->frameTable = kewne_frame_set_2;
             select_sprite_entry(animation,
                 kewne_frame_set_2[VIEW_DIRECTION(entity->facing)],
                 0);
-            entity->flags1C |= 0x40000;
+            entity->flags1C |= ACTOR_HOVERING;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
             actor->action_phase++;
             return;
@@ -67,18 +65,18 @@ void wait_for_kewne_mp(ActorRecord *actor, ObjectPosition *context, SpriteFrameS
         }
 
         if (entity->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor, context, animation, 0) != 0) {
+            if (begin_ready_actor_directional_action(actor, position, animation, 0) != 0) {
                 return;
             }
         }
 
-        if ((has_pending_actor_or_turn_action(entity) << 16) != 0) {
+        if (has_pending_actor_or_turn_action(entity) != 0) {
             return;
         }
 
-        entity_flags = (entity->flags1C);
+        entity_flags = entity->flags1C;
         if (entity_flags & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(actor, context, animation, entity);
+            begin_pushed_actor_move(actor, position, animation, entity);
             return;
         }
 
@@ -86,27 +84,23 @@ void wait_for_kewne_mp(ActorRecord *actor, ObjectPosition *context, SpriteFrameS
             u16 stat_value;
             u16 stat_delta;
 
-            begin_actor_move_to_target_facing(actor, context, animation, entity);
+            begin_actor_move_to_target_facing(actor, position, animation, entity);
             stat_value = actor->height_offset.parts.high;
-            stat_delta = actor->unk_A0.parts.high;
-            actor->unk_A0.parts.high = 0;
-            actor->unk_9E = 0;
+            stat_delta = actor->action_work.parts.high;
+            actor->action_work.parts.high = 0;
+            actor->action_count = 0;
             actor->height_offset.parts.high = stat_value - stat_delta;
-            update_kewne_parent_motion(actor, context, animation, entity);
+            update_kewne_parent_motion(actor, position, animation, entity);
             return;
         }
 
         if (entity->pending_turn_updates == 0) {
             return;
         }
-        if ((has_pending_actor_or_turn_action(entity) << 16) != 0) {
-            void *previous_body;
-            ActorRecord *previous_actor;
+        if (has_pending_actor_or_turn_action(entity) != 0) {
 
-            previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
-            previous_actor = previous_body;
-            if ((check_entity_relation(entity,
-                    previous_actor) << 16) != 0) {
+            if (check_entity_relation(entity,
+                    NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                 return;
             }
         }
@@ -117,21 +111,21 @@ void wait_for_kewne_mp(ActorRecord *actor, ObjectPosition *context, SpriteFrameS
             return;
         }
 
-        (animation->frameTable) = kewne_frame_set_2;
+        animation->frameTable = kewne_frame_set_2;
         select_sprite_entry(animation,
             kewne_frame_set_2[VIEW_DIRECTION(entity->facing)],
             0);
-        entity->flags1C |= 0x40000;
+        entity->flags1C |= ACTOR_HOVERING;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         actor->action_phase++;
         return;
     }
-    case 2:
+    case ACTOR_REST_END:
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
 
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             entity->flags1C &= ~ACTOR_MP_EMPTY;
-            actor->unk_8C.handler = kewne_action_resume_address;
+            actor->action_callback.handler = kewne_action_resume_address;
         }
 
         return;

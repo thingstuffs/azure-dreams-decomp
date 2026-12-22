@@ -12,6 +12,8 @@
 #include "engine/node.h"
 #include "dungeon/data.h"
 #include "dungeon/actor/animation.h"
+#include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Create a dungeon entity and initialize its state and placement. */
@@ -21,7 +23,6 @@ void *spawn_beldo_at_tile(s16 entity_id, s32 tile_x, s16 tile_y, u16 initial_hei
     ActorRecord *entity_state = NULL;
     s16 saved_tile_x;
     s16 saved_height;
-    s16 saved_tile_y;
     u16 saved_tile_1c;
     u16 saved_tile_1e;
     SpriteFrameState *tile_state;
@@ -30,7 +31,6 @@ void *spawn_beldo_at_tile(s16 entity_id, s32 tile_x, s16 tile_y, u16 initial_hei
 
     saved_tile_x = tile_x;
     saved_height = initial_height;
-    saved_tile_y = tile_y;
     entity = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (entity != NULL) {
         entity_state = NODE_BODY(entity);
@@ -42,25 +42,25 @@ void *spawn_beldo_at_tile(s16 entity_id, s32 tile_x, s16 tile_y, u16 initial_hei
         position->z.w.i = saved_height;
         tile_state = entity->sprite;
         tile_state->tile_x = saved_tile_x;
-        tile_state->tile_y = saved_tile_y;
+        tile_state->tile_y = tile_y;
         tile_state->frameTable = beldo_frame_set_1;
-        entity_state->unk_9E = 0;
+        entity_state->action_count = 0;
         initialize_actor_sprite_and_animation(entity, position, tile_state, entity_id);
-        entity_state->action_id = 0xFF;
+        entity_state->action_id = ACTOR_STATE_NONE;
         entity_state->route_room = -1;
-        entity_state->unk_8C.handler = &update_beldo_turn_action;
-        entity_state->flags1C = (entity_state->flags1C | 0x40000);
+        entity_state->action_callback.handler = &update_beldo_turn_action;
+        entity_state->flags1C |= ACTOR_HOVERING;
         tile_state->tpage_abr = 0x20;
-        tile_state->flags = (u16) (tile_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+        tile_state->flags = tile_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         try_move_actor_to_valid_position(entity_state, position, tile_state, entity_state);
         position->z.w.i = view_reference_entity.z.w.i;
-        position->velocity_z.w.i = (s16) (position->z.w.i - 0x20);
-        position->z.w.i = (u16) (position->z.w.i - 0x190);
+        position->velocity_z.w.i = position->z.w.i - 0x20;
+        position->z.w.i -= 0x190;
         saved_tile_1c = tile_state->scale_x;
         saved_tile_1e = tile_state->scale_y;
-        tile_state->scale_x = 0U;
-        tile_state->scale_y = 0U;
-        tile_state->flags = (u16) (tile_state->flags | 0x80);
+        tile_state->scale_x = 0;
+        tile_state->scale_y = 0;
+        tile_state->flags |= SPRITE_HIDDEN;
         create_attached_sprite_with_offset(entity_state, position, tile_state, 1);
         create_attached_sprite_with_offset(entity_state, position, tile_state, 2);
         tile_state->scale_x = saved_tile_1c;

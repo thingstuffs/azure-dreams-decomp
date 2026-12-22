@@ -442,7 +442,7 @@ def declarations(text, names, aliases, *, positions=False):
         begin = max(clean.rfind(c, 0, match.start()) for c in ';{}')
         head = clean[begin + 1:match.start()].strip()
         words = TOKEN.findall(head)
-        if not words or any(w in KEYWORD_HEADS for w in words) or any(c in head for c in '=(:,?!+-/&|'):
+        if not words or any(w in KEYWORD_HEADS for w in words) or any(c in head for c in '=(:,?!+-/&|<>%^~'):
             continue
         if not any(re.match(r'[A-Za-z_]', w) and w not in STORAGE for w in words):
             continue

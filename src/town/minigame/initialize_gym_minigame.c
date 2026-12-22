@@ -25,12 +25,10 @@ s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s
     SpriteFrameState *render_record;
     s32 *shared_data;
     GymPhaseSpriteBody *object_data;
-    s32 count;
 
     parent_link = NULL;
     shared_data = &gym_phase_sprite_shared_data;
-    count = GAME_STATE->gym_high_score;
-    if (count < 20) {
+    if (GAME_STATE->gym_high_score < 20) {
         GAME_STATE->gym_high_score = 20;
     }
 
@@ -67,8 +65,7 @@ s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s
         register_node(node, project_sprite_chain);
 
         render_record = node->sprite;
-        render_record->scale_y = 0x1000;
-        render_record->scale_x = 0x1000;
+        render_record->scale_x = render_record->scale_y = 0x1000;
         render_record->source = &gym_sprite_source;
         render_record->frame_index = 0;
         render_record->frame_ticks = 0;

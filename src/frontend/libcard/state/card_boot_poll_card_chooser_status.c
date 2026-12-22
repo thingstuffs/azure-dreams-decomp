@@ -11,30 +11,30 @@
 
 
 /* Updates the selected callback or triggers a one-time action when no callback is selected. */
-void card_boot_poll_card_chooser_status(CardChooserBody *state) {
+void card_boot_poll_card_chooser_status(CardChooserBody *chooser) {
     s32 callback_index;
     void (*callback)(CardChooserBody *);
 
-    if ((g_game_work.buttons != 0) && ((g_game_work.pressed_buttons) & PAD_CIRCLE)) {
+    if ((g_game_work.buttons != 0) && (g_game_work.pressed_buttons & PAD_CIRCLE)) {
         card_boot_toggle_channel();
-        state->wait_notice_state = 0;
-        (NODE_HEADER(state))->update_callback = card_boot_update_card_chooser_input;
+        chooser->wait_notice_state = 0;
+        (NODE_HEADER(chooser))->update_callback = card_boot_update_card_chooser_input;
         return;
     }
 
     callback_index = card_boot_debounce_card_status_events();
     no_op_card_stub();
     if (callback_index != 0) {
-        state->wait_notice_state = 0;
-        state->slot_status = callback_index;
+        chooser->wait_notice_state = 0;
+        chooser->slot_status = callback_index;
         callback = card_chooser_status_callbacks[callback_index];
-        state->unk_34 = callback_index;
-        (NODE_HEADER(state))->update_callback = callback;
+        chooser->unk_34 = callback_index;
+        (NODE_HEADER(chooser))->update_callback = callback;
         return;
     }
 
-    if ((card_boot_get_operation_state() == 3) && (state->wait_notice_state == 0)) {
-        card_boot_show_please_wait_notice(NODE_HEADER(state), &state->wait_notice_state);
-        state->wait_notice_state = 1;
+    if ((card_boot_get_operation_state() == 3) && (chooser->wait_notice_state == 0)) {
+        card_boot_show_please_wait_notice(NODE_HEADER(chooser), &chooser->wait_notice_state);
+        chooser->wait_notice_state = 1;
     }
 }

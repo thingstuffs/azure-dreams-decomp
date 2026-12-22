@@ -31,7 +31,7 @@ void present_flower_set(s32 initial_value) {
 }
 
 /* Place the part's follow coordinates: when the mode query is off, detach it and raise its busy flags; otherwise offset the output from the anchor object's position by the anchor's angle. */
-void update_linked_part_position(TownObjectRecord *part, ObjectPosition *position, SpriteFrameState *unused)
+void update_linked_part_position(TownObjectRecord *part, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
     u8 index = part->slot;
     Object *object;

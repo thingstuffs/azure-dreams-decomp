@@ -13,6 +13,7 @@
 #include "dungeon/actor/object.h"
 #include "shared/actor_action_flags.h"
 #include "engine/entity/effect_slots.h"
+#include "dungeon/player/familiar_record.h"
 
 /* Copy the indexed entry data into the entity and clear its final byte. */
 void copy_species_name_to_actor(ActorRecord *actor) {
@@ -24,8 +25,8 @@ void copy_species_name_to_actor(ActorRecord *actor) {
 }
 
 /* Checks whether the scaled value reaches the stored threshold. */
-s16 check_scaled_value_threshold(ActorRecord *state) {
-    return ((s32) state->max_hp / (s32) (((u8) state->level >> 1) + 2)) >= (s32) state->hp;
+s16 check_scaled_value_threshold(ActorRecord *actor) {
+    return ((s32) actor->max_hp / (s32) (((u8) actor->level >> 1) + 2)) >= (s32) actor->hp;
 }
 
 /* Return the first of three slots with a matching entry kind, or -1. */
@@ -96,13 +97,13 @@ static __inline__ s32 position_delta_abs(u8 a, u8 b) {
 }
 
 /* Return whether two positions share a row, column, or diagonal. */
-s32 check_row_column_or_diagonal_alignment(SpriteFrameState *source, SpriteFrameState *target) {
+s32 check_row_column_or_diagonal_alignment(SpriteFrameState *source_sprite, SpriteFrameState *target_sprite) {
     s32 aligned;
     s32 y_delta;
     s32 x_delta;
 
-    x_delta = position_delta_abs(source->tile_x, target->tile_x);
-    y_delta = position_delta_abs(source->tile_y, target->tile_y);
+    x_delta = position_delta_abs(source_sprite->tile_x, target_sprite->tile_x);
+    y_delta = position_delta_abs(source_sprite->tile_y, target_sprite->tile_y);
 
     aligned = 0;
     if ((x_delta == y_delta) || (x_delta == 0) || (y_delta == 0)) {
@@ -120,7 +121,7 @@ s32 check_tile_path_clear(ActorRecord *source, ActorRecord *target) {
     s32 check_param;
     s32 tile_x;
     s32 tile_y;
-    s32 height;
+    u16 height;
     s16 check_height;
 
     source_pos = NODE_HEADER(source)->sprite;
@@ -144,24 +145,22 @@ s32 check_tile_path_clear(ActorRecord *source, ActorRecord *target) {
     }
     tile_x = source_pos->tile_x;
     tile_y = source_pos->tile_y;
-    height = (u16)source->ground_height;
+    height = source->ground_height;
 
     while (tile_x != target_pos->tile_x ||
            tile_y != target_pos->tile_y) {
-        s32 next_height;
+        s16 next_height;
 
         check_height = height;
-        if (check_layer_offset_height((tile_x << 6) & 0xFFC0,
-                           (tile_y << 6) & 0xFFC0,
-                           check_height, (s16)check_param) != 0) {
+        if (check_layer_offset_height(tile_origin(tile_x), tile_origin(tile_y), check_height, check_param) != 0) {
             return 0;
         }
         tile_x -= step_x;
         tile_y -= step_y;
-        next_height = sample_terrain_surface_height(((tile_x << 6) + 0x20) & 0xFFE0,
-                                    ((tile_y << 6) + 0x20) & 0xFFE0,
+        next_height = sample_terrain_surface_height(tile_center(tile_x),
+                                    tile_center(tile_y),
                                     height - 0x20);
-        if ((s16)next_height < check_height) {
+        if (next_height < check_height) {
             height = next_height;
         }
     }
@@ -222,8 +221,8 @@ s32 choose_usable_ability_or_attack(ActorRecord *actor, ActorRecord *target, u16
         }
     }
     flags = actor->flags14;
-    if (!(flags & 0x10000)) {
-        actor->flags14 = flags | 0x10000;
+    if (!(flags & ACTOR_ABILITY_ROLLED)) {
+        actor->flags14 = flags | ACTOR_ABILITY_ROLLED;
         if ((s16)get_tile_chebyshev_distance(&reference_tile_object, actor_entity) < 0x11
             && ((actor->flags14 & (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER)) || !(self->action_state_flags & 0x10) || !(generate_random_value() & 0xF))
             && !(generate_random_value() & 3) && (s16)get_entity_effect_value(actor, STATUS_MAGIC_BIND) == 0) {
@@ -306,7 +305,7 @@ s32 choose_usable_ability_or_attack(ActorRecord *actor, ActorRecord *target, u16
 }
 
 /* Selects the best eligible list candidate, resolving ties with the global candidate. */
-ActorRecord *choose_best_eligible_entry(SpriteFrameState *owner_arg, ActorRecord *start, s32 score_limit)
+ActorRecord *choose_best_eligible_entry(SpriteFrameState *sprite, ActorRecord *actor, s32 score_limit)
 {
     ActorRecord *candidate;
     ActorRecord *base;
@@ -314,14 +313,13 @@ ActorRecord *choose_best_eligible_entry(SpriteFrameState *owner_arg, ActorRecord
     ActorRecord *special;
     s16 special_score;
     s16 best_score;
-    DungeonActorPage *global_page;
     SpriteFrameState *candidate_owner;
     ObjectNodeHeader *next_link;
     s32 score;
     s32 special_cmp;
     s32 best_cmp;
 
-    candidate = start;
+    candidate = actor;
     best = 0;
     special = best;
     special_score = 0x100;
@@ -331,7 +329,7 @@ ActorRecord *choose_best_eligible_entry(SpriteFrameState *owner_arg, ActorRecord
         best_score = -score_limit;
     } else {
         best_score = 0x100;
-        if ((owner_arg->room_index) < 0) {
+        if (sprite->room_index < 0) {
             best_score = score_limit;
         }
     }
@@ -339,15 +337,14 @@ ActorRecord *choose_best_eligible_entry(SpriteFrameState *owner_arg, ActorRecord
     next_link = candidate->next_actor_header;
     candidate = NODE_BODY(next_link);
     if (candidate != base) {
-        global_page = (DungeonActorPage *)0x800e0000;
         while (candidate != base) {
             ObjectNodeHeader *entry_link;
             if ((s16)check_entity_interaction_compatibility(base, candidate) != 0 && (s16)check_entity_eligibility(candidate) != 0) {
                 candidate_owner = NODE_HEADER(candidate)->sprite;
-                if ((owner_arg->room_index) == (candidate_owner->room_index)) {
-                    score = get_tile_chebyshev_distance(candidate_owner, owner_arg);
+                if (sprite->room_index == candidate_owner->room_index) {
+                    score = get_tile_chebyshev_distance(candidate_owner, sprite);
                     if ((s16)score < best_score) {
-                        if (candidate == &global_page->player->actor) {
+                        if (candidate == dungeon_actor_ring_anchor) {
                             special = candidate;
                             special_score = score;
                         } else {
@@ -355,13 +352,13 @@ ActorRecord *choose_best_eligible_entry(SpriteFrameState *owner_arg, ActorRecord
                             best_score = score;
                         }
                     }
-                } else if ((s16)can_reach_adjacent_tile_at_height(owner_arg->tile_x,
-                                              owner_arg->tile_y,
+                } else if ((s16)can_reach_adjacent_tile_at_height(sprite->tile_x,
+                                              sprite->tile_y,
                                               base->ground_height,
                                               candidate_owner->tile_x,
                                               candidate_owner->tile_y,
                                               candidate->ground_height) != 0) {
-                    if (candidate == &global_page->player->actor) {
+                    if (candidate == dungeon_actor_ring_anchor) {
                         special = candidate;
                         special_score = 1;
                     } else {
@@ -419,7 +416,7 @@ ActorRecord *find_eligible_nearby_entry(s32 x, s32 y, ActorRecord *end, ActorRec
         do {
             if (check_entity_eligibility(current) != 0) {
                 entry_data = NODE_HEADER(current)->sprite;
-                if (lookup_id == (entry_data->room_index) && lookup_id >= 0) {
+                if (lookup_id == entry_data->room_index && lookup_id >= 0) {
                     return current;
                 }
                 distance = target_x - entry_data->tile_x;
@@ -449,8 +446,7 @@ s32 check_active_object_state_567(void) {
     u16 state;
     ActorRecord *object;
 
-    index = 0;
-    do {
+    for (index = 0; index < 2; index++) {
         object = primary_actor_record->tail.player.familiars[index];
         if ((object != NULL) &&
             (state = object->action_flags, (state & ACTOR_ACTION_PENDING) != 0) &&
@@ -459,8 +455,7 @@ s32 check_active_object_state_567(void) {
             return result;
         }
 
-        index++;
-    } while (index < 2);
+    }
 
     result = 0;
     return result;
@@ -572,7 +567,7 @@ s32 find_familiar_slot_index(ActorRecord *target) {
     requiredRecordType = 0x13;
     slotTable = familiar_record_slots;
     record = GAME_STATE->items;
-    do {
+    while (recordIndex < 0x14) {
         if (record->kind == requiredRecordType) {
             slotIndex = record->flags & 0x1F;
             if (slotTable[slotIndex] == target) {
@@ -581,12 +576,12 @@ s32 find_familiar_slot_index(ActorRecord *target) {
         }
         recordIndex++;
         record++;
-    } while (recordIndex < 0x14);
+    }
     return -1;
 }
 
 /* Selects data at the entity's position and updates the owner's map or floor entry. */
-void select_position_data_and_update_owner(SpriteFrameState *entity, ActorRecord *search_state) {
+void select_position_data_and_update_owner(SpriteFrameState *sprite, ActorRecord *actor) {
     s16 lookup_code;
     ActorRecord *owner;
     u32 map_index_bits, floor_index_bits;
@@ -596,15 +591,15 @@ void select_position_data_and_update_owner(SpriteFrameState *entity, ActorRecord
     DungeonItemEntry *floor_base;
     DungeonItemEntry *map_entry;
 
-    lookup_code = lookup_definition_pair_value(entity->tile_x, entity->tile_y);
+    lookup_code = lookup_definition_pair_value(sprite->tile_x, sprite->tile_y);
     if (lookup_code != 0) {
         *(s16 *)&temporary_item_record = lookup_code | 0x1400;
         ((PlayerRecord *)primary_actor_record)->selected_floor_entry = 0;
         return;
     } else {
-        map_index_bits = (u32)find_entry_at_tile_coordinates(entity->tile_x,
-                                            entity->tile_y,
-                                            search_state->ground_height) << 16;
+        map_index_bits = (u32)find_entry_at_tile_coordinates(sprite->tile_x,
+                                            sprite->tile_y,
+                                            actor->ground_height) << 16;
         map_index = (s16)((s32)map_index_bits >> 16);
         if (map_index >= 0) {
             map_base = floor_objects;
@@ -618,9 +613,9 @@ void select_position_data_and_update_owner(SpriteFrameState *entity, ActorRecord
             return;
         }
 
-        floor_index_bits = (u32)find_floor_item_at_world_position(entity->tile_x,
-                                              entity->tile_y,
-                                              search_state->ground_height) << 16;
+        floor_index_bits = (u32)find_floor_item_at_world_position(sprite->tile_x,
+                                              sprite->tile_y,
+                                              actor->ground_height) << 16;
         floor_index = (s16)((s32)floor_index_bits >> 16);
         if (floor_index >= 0) {
             floor_base = dungeon_ground_items;
@@ -672,78 +667,49 @@ s16 lookup_definition_pair_value(s16 firstKey, s16 secondKey) {
 }
 
 /* Tests for a flagged floor or a height above 0x200 at the layer-offset cell. */
-s16 check_layer_offset_height(x, y, height, flags)
-    u16 x, y;
-    s16 height;
-    u32 flags;
-{
+s16 check_layer_offset_height(u16 x, u16 y, s16 height, s16 direction_bits) {
     s16 floor_height;
-    s16 offset_height;
-    s32 probe_height;
     u16 offset_cell_x;
     u16 offset_cell_y;
-    s16 saved_height;
-    u32 cell_x;
-    u32 cell_y;
+    s32 cell_x;
+    s32 cell_y;
     s32 layer;
-    s32 query_cell_x;
-    s32 query_cell_y;
 
-    saved_height = height;
     cell_x = x >> 6;
-    query_cell_x = cell_x;
     cell_y = y >> 6;
-    query_cell_y = cell_y;
-    layer = (flags >> 9) & 7;
-
-    if ((get_offset_map_cell_value_and_flags(query_cell_x, query_cell_y, layer, &floor_height) << 16) == 0) {
+    layer = (direction_bits >> 9) & 7;
+    if (get_offset_map_cell_value_and_flags(cell_x, cell_y, layer, &floor_height) == 0) {
         return 0;
     }
     if (floor_height & 0x8000) {
         return 1;
     }
 
-    probe_height = (s16)(saved_height - 0x20);
     offset_cell_x = dir_step_x[layer] + cell_x;
     offset_cell_y = dir_step_y[layer] + cell_y;
-    offset_height = sample_terrain_surface_height(
-        ((((offset_cell_x) & 0xFFFF) << 6) + 0x20) & 0xFFE0,
-        ((((offset_cell_y) & 0xFFFF) << 6) + 0x20) & 0xFFE0,
-        probe_height);
-    floor_height = offset_height;
-    return (offset_height << 16) > 0x02000000;
+    floor_height = sample_terrain_surface_height(tile_center(offset_cell_x), tile_center(offset_cell_y),
+        height - 0x20);
+    return floor_height > 0x200;
 }
 
 /* Checks the current tile flags and samples its center height when needed. */
-s16 check_left_tile_and_center_height(s32 x, s32 y, s16 z)
+s16 check_left_tile_and_center_height(u16 x, u16 y, s16 z)
 {
     s16 height;
-    s32 grid_x;
-    s32 grid_y;
-    u16 tile_x;
-    u16 tile_y;
-    s32 height_result;
-    s32 height_limit;
+    u16 grid_x;
+    u16 grid_y;
 
-    grid_x = (u16)x >> 6;
-    grid_y = (u16)y >> 6;
-    tile_x = grid_x;
-    tile_y = grid_y;
-    if ((get_offset_map_cell_value_and_flags(grid_x - 1, grid_y, 0, &height) << 16) == 0) {
+    grid_x = x >> 6;
+    grid_y = y >> 6;
+    if (get_offset_map_cell_value_and_flags(grid_x - 1, grid_y, 0, &height) == 0) {
         return 0;
     }
     if (height & 0x8000) {
         return 1;
     }
 
-    height_result = sample_terrain_surface_height((tile_x << 6) | 0x20,
-                                  (tile_y << 6) | 0x20,
-                                  z - 0x20);
-    height = height_result;
-    height_result <<= 16;
-    height_limit = 0x02000000;
-
-    return height_limit < height_result;
+    height = sample_terrain_surface_height(tile_center(grid_x), tile_center(grid_y), z - 0x20);
+    return height > 0x200;
 }
 
 /* Checks whether the selected neighbor has a sampled height above 512 when enabled. */
@@ -758,11 +724,10 @@ s32 check_enabled_neighbor_height(s32 world_x, s32 world_y, s16 world_z, u32 dir
     s32 call_x;
     u32 call_y;
     u16 sector;
-    s32 height;
+    s16 height;
     s32 sample_z;
     u16 neighbor_x;
     u16 neighbor_y;
-    register s32 result;
 
     tile_x = (u32)(world_x & 0xFFFF) >> 6;
     tile_y = (u32)(world_y & 0xFFFF) >> 6;
@@ -775,7 +740,7 @@ s32 check_enabled_neighbor_height(s32 world_x, s32 world_y, s16 world_z, u32 dir
     call_x = tile_x;
     call_y = tile_y;
     sector = sector_arg;
-    if ((get_offset_map_cell_value_and_flags(call_x, call_y, sector_arg, &tile_value) << 16) == 0) {
+    if (get_offset_map_cell_value_and_flags(call_x, call_y, sector_arg, &tile_value) == 0) {
         return 0;
     }
 
@@ -784,18 +749,14 @@ s32 check_enabled_neighbor_height(s32 world_x, s32 world_y, s16 world_z, u32 dir
     y_offset = dir_step_y[sector];
     neighbor_x = x_offset + tile_x;
     neighbor_y = y_offset + tile_y;
-    height = sample_terrain_surface_height(
-        ((((neighbor_x) & 0xFFFF) << 6) + 0x20) & 0xFFE0,
-        ((((neighbor_y) & 0xFFFF) << 6) + 0x20) & 0xFFE0,
-        sample_z);
-    result = 0x02000000 < (height << 16);
+    height = sample_terrain_surface_height(tile_center(neighbor_x), tile_center(neighbor_y), sample_z);
     tile_value = height;
-    return result;
+    return height > 0x200;
 }
 
 /* Checks whether the current and offset tile centers both yield values above 0x200. */
-s16 check_adjacent_tile_height_clearance(u16 x, u16 y, s32 z, ActorRecord *skip_check) {
-    s16 probe_result;
+s16 check_adjacent_tile_height_clearance(u16 x, u16 y, s32 z, ActorRecord *target) {
+    s16 probe_result; 
     s16 center_result;
     s32 center_delta;
     s32 x_distance;
@@ -814,7 +775,7 @@ s16 check_adjacent_tile_height_clearance(u16 x, u16 y, s32 z, ActorRecord *skip_
     u32 coord_work;
 
     source_z = z;
-    if (skip_check == 0) {
+    if (target == 0) {
         cell = x >> 6;
         probe_x = cell - 1;
         cell_y = y >> 6;
@@ -911,12 +872,11 @@ s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value) {
 }
 
 /* Return whether any of the four spaced status bytes is zero. */
-s32 has_empty_status_slot(s32 record_addr) {
+s32 has_empty_status_slot(ActorRecord *actor) {
     s32 status_index;
-    void *status_cursor;
 
-    for (status_index = 3, status_cursor = (void *)(record_addr + 6); status_index >= 0; status_index--, status_cursor -= 2) {
-        if (((S_800A4A9C_0 *)status_cursor)->unk_2C == 0) {
+    for (status_index = 3; status_index >= 0; status_index--) {
+        if (actor->status[status_index].type == 0) {
             return 1;
         }
     }
@@ -924,34 +884,30 @@ s32 has_empty_status_slot(s32 record_addr) {
 }
 
 /* Advance four status timers toward zero and clear expired statuses. */
-void advance_status_timers(ActorRecord *record) {
+void advance_status_timers(ActorRecord *actor) {
     s32 slot_index;
     s8 status;
     s8 duration;
     u8 expired_status;
-    slot_index = 3;
-    do {
-        status = record->status[slot_index].type;
+    for (slot_index = 3; slot_index >= 0; slot_index--) {
+        status = actor->status[slot_index].type;
         if (status != 0) {
             if (status == STATUS_POISON) {
-                apply_poison_damage(record, NODE_HEADER(record)->position);
+                apply_poison_damage(actor, NODE_HEADER(actor)->position);
             }
-            duration = record->status[slot_index].value;
+            duration = actor->status[slot_index].value;
             if (duration != 0) {
                 if (duration > 0) {
-                    record->status[slot_index].value =
-                    (s8)((u8)record->status[slot_index].value - 1);
+                    actor->status[slot_index].value--;
                 } else if (duration < 0) {
-                    record->status[slot_index].value =
-                    (s8)((u8)record->status[slot_index].value + 1);
+                    actor->status[slot_index].value++;
                 }
-                if (record->status[slot_index].value == 0) {
-                    expired_status = (u8)record->status[slot_index].type;
-                    record->status[slot_index].type = 0;
-                    end_status_effect_message(record, (s8)expired_status);
+                if (actor->status[slot_index].value == 0) {
+                    expired_status = (u8)actor->status[slot_index].type;
+                    actor->status[slot_index].type = 0;
+                    end_status_effect_message(actor, (s8)expired_status);
                 }
             }
         }
-        slot_index -= 1;
-    } while (slot_index >= 0);
+    }
 }

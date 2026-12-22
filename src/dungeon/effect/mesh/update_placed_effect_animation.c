@@ -17,14 +17,13 @@ extern void func_800243C0(void *, void *);
 #include "dungeon/item.h"
 #include "dungeon/effect/mesh.h"
 #include "dungeon/system.h"
+#include "shared/actor_status_flags.h"
 
 extern s16 get_surface_height_at_record(void *);
 
 /* Advances the object effect through placement, animation, and cleanup states. */
-void update_placed_effect_animation(PlacedEffectSpellBody *state, ObjectPosition *position_out)
+void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition *position_out)
 {
-    PlacedEffectSpellBody *self = state;
-    ObjectPosition *position = position_out;
     ObjectPosition *target_pos;
     s32 step_count;
     SpriteFrameState *tile_map;
@@ -33,33 +32,26 @@ void update_placed_effect_animation(PlacedEffectSpellBody *state, ObjectPosition
     ActorRecord *spawned_object;
     u16 timer;
     s32 state_index;
-    s32 tile_step;
-    s32 tile_step_2;
+    s32 step_x;
+    s32 step_y;
     s32 tile_step_3;
     s32 tile_step_4;
-    ActorRecord *player_2;
+    ActorRecord *start_player;
     u16 wait_frames;
-    u16 next_state_2;
+    u16 phase_or_timer;
     ActorRecord *child_object;
     ActorRecord *tinted_object;
 
-    timer = self->counter;
-    state_index = self->spell.phase;
-    timer++;
-    self->counter = timer;
+    state_index = spell->spell.phase; spell->counter++;
     switch (state_index) {
     case 0:
         {
             ActorRecord *init_page;
-            u16 next_state;
 
-            next_state = self->spell.phase;
             init_page = primary_actor_record;
-            self->counter = 0;
-            next_state++;
-            self->spell.phase = next_state;
+            spell->counter = 0; spell->spell.phase++;
             ((PlayerRecord *)init_page)->trail_sprite_source = 0;
-            func_800243C0(NODE_HEADER(self->spell.caster), self->spell.context);
+            func_800243C0(NODE_HEADER(spell->spell.caster), spell->spell.context);
         }
     /* fallthrough */
     case 1:
@@ -67,17 +59,17 @@ void update_placed_effect_animation(PlacedEffectSpellBody *state, ObjectPosition
             ActorRecord *player_state;
             ActorRecord *facing_player;
 
-            if ((*self->spell.context & 0x80) == 0) {
+            if ((*spell->spell.context & 0x80) == 0) {
                 break;
             }
             player_state = primary_actor_record;
-            self->timer = 10;
+            spell->timer = 10;
             player_state->action_timer = 8;
-            player_state->unk_A4.halves.high--;
-            player_state->tail.player.attack_spell_id = self->spell.spell_id;
+            player_state->action_data.halves.high--;
+            player_state->tail.player.attack_spell_id = spell->spell.spell_id;
             facing_player = primary_actor_record;
-            self->angle = facing_player->facing;
-            self->spell.phase++;
+            spell->angle = facing_player->facing;
+            spell->spell.phase++;
             if (read_sound_mode_blocking_status(4) != 2) {
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 break;
@@ -87,41 +79,34 @@ void update_placed_effect_animation(PlacedEffectSpellBody *state, ObjectPosition
         }
 
     case 2:
-        timer = self->timer;
-        timer--;
-        self->timer = timer;
-        if ((s32)((u32)timer << 16) > 0) {
+        spell->timer--;
+        if ((s16)((u32)(s16)spell->timer) > 0) {
             break;
         }
 
-        player_2 = primary_actor_record;
-        position->x.v = view_reference_entity.x.v;
-        position->y.v = view_reference_entity.y.v;
-        position->z.v = (s32)player_2->ground_height << 16;
+        start_player = primary_actor_record;
+        position_out->x.v = view_reference_entity.x.v;
+        position_out->y.v = view_reference_entity.y.v;
+        position_out->z.v = (s32)start_player->ground_height << 16;
         tile_map = &reference_tile_object;
-        spawned_object = scan_actor_along_heading(player_2, tile_map->tile_x, tile_map->tile_y, player_2->facing, 8);
-        self->object = spawned_object;
+        spawned_object = scan_actor_along_heading(start_player, tile_map->tile_x, tile_map->tile_y, start_player->facing, 8);
+        spell->object = spawned_object;
         if (spawned_object != 0) {
             target_pos = NODE_HEADER(spawned_object)->position;
         } else {
-            u8 tile_x;
-            u8 tile_y;
-
             target_pos = &fallback_pos;
 
-            tile_x = tile_map->tile_x;
-            target_pos->x.w.i = (tile_x << 6) + 0x20;
-            tile_y = tile_map->tile_y;
-            target_pos->y.w.i = (tile_y << 6) + 0x20;
+            target_pos->x.w.i = (tile_map->tile_x << 6) + 0x20;
+            target_pos->y.w.i = (tile_map->tile_y << 6) + 0x20;
 
             for (step_count = 0; step_count < 8; step_count++) {
                 ActorRecord *step_player;
 
                 step_player = primary_actor_record;
-                tile_step = dir_step_x[(step_player->facing >> 9) & 7];
-                target_pos->x.w.i += tile_step << 6;
-                tile_step_2 = dir_step_y[(step_player->facing >> 9) & 7];
-                target_pos->y.w.i += tile_step_2 << 6;
+                step_x = dir_step_x[(step_player->facing >> 9) & 7];
+                target_pos->x.w.i += step_x << 6;
+                step_y = dir_step_y[(step_player->facing >> 9) & 7];
+                target_pos->y.w.i += step_y << 6;
                 target_pos->z.w.i = step_player->ground_height;
                 target_pos->z.w.i = get_surface_height_at_record(target_pos);
                 if (target_pos->z.w.i >= 0x201) {
@@ -130,7 +115,7 @@ void update_placed_effect_animation(PlacedEffectSpellBody *state, ObjectPosition
                     target_pos->z.w.i = player->ground_height;
                 }
 
-                if (check_left_tile_and_center_height((u16)target_pos->x.w.i, (u16)target_pos->y.w.i,
+                if (check_left_tile_and_center_height(target_pos->x.w.i, target_pos->y.w.i,
                                     target_pos->z.w.i) != 0) {
                     ActorRecord *player;
 
@@ -151,41 +136,36 @@ void update_placed_effect_animation(PlacedEffectSpellBody *state, ObjectPosition
             }
         }
 
-        create_interpolated_line_effect(self, position, target_pos);
+        create_interpolated_line_effect(spell, position_out, target_pos);
         wait_frames = 0x10;
-        self->timer = wait_frames;
-        self->spell.phase = self->spell.phase + 1;
+        spell->timer = wait_frames;
+        spell->spell.phase++;
         break;
 
     case 3:
-        timer = self->timer;
-        timer--;
-        self->timer = timer;
-        if ((s32)((u32)timer << 16) > 0) {
+        spell->timer--;
+        if ((s32)((u32)(s16)spell->timer << 16) > 0) {
             break;
         }
-        next_state_2 = 0x18;
+        phase_or_timer = 0x18;
 
-        self->timer = next_state_2;
-        next_state_2 = self->spell.phase;
-        child_object = self->object;
-        next_state_2++;
-        self->spell.phase = next_state_2;
+        spell->timer = phase_or_timer;
+        child_object = spell->object; spell->spell.phase++;
         if (child_object != 0) {
-            func_80025508(self, NODE_HEADER(child_object)->position);
+            func_80025508(spell, NODE_HEADER(child_object)->position);
         }
         break;
 
     case 4:
-        tinted_object = self->object;
+        tinted_object = spell->object;
 
         if (tinted_object != 0) {
             ActorRecord *reloaded_object;
             s16 tint_timer;
 
-            tinted_object->flags1C |= 0x10000000;
-            tint_timer = self->timer;
-            reloaded_object = self->object;
+            tinted_object->flags1C |= ACTOR_NO_STATUS_TINT;
+            tint_timer = spell->timer;
+            reloaded_object = spell->object;
             tint_data = NODE_HEADER(reloaded_object)->sprite;
             if (tint_timer >= 0xC) {
                 u8 blue = tint_data->color.c.b + 8;
@@ -203,49 +183,44 @@ void update_placed_effect_animation(PlacedEffectSpellBody *state, ObjectPosition
         }
 
         if ((reference_tile_object.flags & SPRITE_OFFSCREEN) == 0) {
-            timer = self->timer;
-            timer--;
-            self->timer = timer;
-            if ((s32)((u32)timer << 16) >= 0) {
+            spell->timer--;
+            if ((s32)((u32)(s16)spell->timer << 16) >= 0) {
                 break;
             }
         }
 
-        if (self->object != 0) {
+        if (spell->object != 0) {
             u32 clear_tint_mask;
             u32 neutral_color;
             ActorRecord *reset_object;
-            s32 effect_size = 10;
-            s32 effect_scale;
-            effect_scale = effect_size;
-            apply_attack_power_and_element_effects(self->object, effect_size, self->spell.variant, effect_scale,
-                          (s16)((self->angle << 9) + 0x800), self->spell.caster, 1);
+            apply_attack_power_and_element_effects(spell->object, 10, spell->spell.variant, 10,
+                          (s16)((spell->angle << 9) + 0x800), spell->spell.caster, 1);
             clear_tint_mask = 0xEFFFFFFF;
             neutral_color = 0x00808080;
-            reset_object = self->object;
+            reset_object = spell->object;
             tint_data = NODE_HEADER(reset_object)->sprite;
 
             reset_object->flags1C &= clear_tint_mask;
             tint_data->color.word = neutral_color;
         }
-        if (self->line_activity != 0) {
-            self->spell.phase++;
+        if (spell->line_activity != 0) {
+            spell->spell.phase++;
             break;
         }
         g_dungeon_status.active_actor = 0;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        NODE_MARK_REMOVE(self);
+        NODE_MARK_REMOVE(spell);
         return;
 
     case 5:
-        if (self->line_activity != 0) {
+        if (spell->line_activity != 0) {
             break;
         }
 
         g_dungeon_status.active_actor = 0;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        NODE_MARK_REMOVE(self);
+        NODE_MARK_REMOVE(spell);
         return;
     }
-    self->line_activity = 0;
+    spell->line_activity = 0;
 }

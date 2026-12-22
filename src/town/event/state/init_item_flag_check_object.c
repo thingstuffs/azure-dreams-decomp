@@ -9,10 +9,8 @@
 
 
 /* Initialize the record's pointers and clear the associated state field. */
-void init_item_flag_check_object(TownObjectRecord *record_data, ObjectPosition *placement, struct SpriteFrameState *unused_sprite) {
-    ObjectPosition *state = placement;
-
+void init_item_flag_check_object(TownObjectRecord *record_data, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
     NODE_HEADER(record_data)->update_callback = &retire_object_on_check_or_callback;
     record_data->state_callback = &set_ultima_egg_pickup_flag;
-    state->z.v = 0;
+    position->z.v = 0;
 }

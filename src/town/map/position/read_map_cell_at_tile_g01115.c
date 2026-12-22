@@ -72,12 +72,9 @@ void upload_town_movie_pixels(void) {
 /* Processes the current index, advances it, and marks completion at 128. */
 void advance_index_and_mark_completion(TownMapEntryProcessorBody *processor)
 {
-    s32 nextIndex;
-
     pack_map_row_into_table(processor->current_index);
-    nextIndex = processor->current_index + 1;
-    processor->current_index = nextIndex;
-    if (nextIndex >= 0x80) {
+    processor->current_index++;
+    if (processor->current_index >= 0x80) {
         NODE_HEADER(processor)->flags |= NODE_REMOVE;
         town_map_processor = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;

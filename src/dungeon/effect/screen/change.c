@@ -9,9 +9,8 @@
 #include "shared/actor_status_flags.h"
 #include "shared/actor_status_ids.h"
 #include "shared/actor_action_flags.h"
+#include "shared/item_ids.h"
 #include "dungeon/effect/screen/change.h"
-#include "dungeon/level.h"
-
 #include "sdk/libgpu_packets.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
@@ -21,7 +20,6 @@
 #include "shared/object_flags.h"
 #include "dungeon/actor/effect.h"
 #include "dungeon/actor/object.h"
-#include "dungeon/effect/screen.h"
 #include "dungeon/item.h"
 #include "dungeon/player.h"
 #include "dungeon/player/object.h"
@@ -33,7 +31,16 @@
 #include "engine/util.h"
 #include "dungeon/system.h"
 #include "dungeon/actor.h"
-#include "dungeon/data.h"
+#include "shared/record_ptrs.h"
+#include "modules/dungeon_engine_transition_effects_abi_views.h"
+#include "shared/dungeon_status.h"
+#include "shared/dir_step.h"
+#include "modules/trap_effects_candidate.h"
+#include "shared/entity.h"
+#include "modules/dungeon_engine_transition_effects_fragment_b7c20.h"
+#include "shared/dungeon_floor.h"
+#include "shared/tile_object.h"
+
 
 
 struct S_8003E2D8;
@@ -42,11 +49,10 @@ extern s32 AddPrim(void *, void *);
 extern s32 SetTile(void *, s32);
 
 /* Draw a full-screen fade and mark the effect complete when its countdown ends. */
-void draw_fullscreen_fade(void *effect, ObjectPosition *unused, SpriteFrameState *fade) {
+void draw_fullscreen_fade(void *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     DR_MODE *mode;
     s32 intensity;
     s16 color_value;
-    s8 frames_left;
     void *packet;
     TILE *tile;
     GameWork *render_context;
@@ -58,20 +64,18 @@ void draw_fullscreen_fade(void *effect, ObjectPosition *unused, SpriteFrameState
     tile->x0 = 0;
     tile->y0 = 0;
     tile->h = 0xE0;
-    intensity = (0xC0 / fade->depth_bias) * (s8)fade->frame_ticks;
+    intensity = (0xC0 / sprite->depth_bias) * (s8)sprite->frame_ticks;
     color_value = intensity;
     render_context = &g_game_work;
-    if (fade->frame_index != 0) {
-        tile->b0 = color_value;
-        tile->g0 = color_value;
-        tile->r0 = color_value;
+    if (sprite->frame_index != 0) {
+        tile->r0 = tile->g0 = tile->b0 = color_value;
     } else {
         /* BYTES: The color and command are stored together before SetTile. */
         *(s32 *)&tile->r0 = color_value;
     }
     SetTile(packet, intensity);
     tile = packet;
-    tile->code = (u8) (tile->code | 2);
+    tile->code |= 2;
     AddPrim(&render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], tile);
 
     packet = render_context->draw_buffer->packetCursor;
@@ -81,18 +85,16 @@ void draw_fullscreen_fade(void *effect, ObjectPosition *unused, SpriteFrameState
     ((GpuLinkTag *)&mode->tag)->len = 1;
     mode->code[0] = 0xE1000020;
     AddPrim(&render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], mode);
-    frames_left = fade->frame_ticks - 1;
-    fade->frame_ticks = frames_left;
-    if ((frames_left << 0x18) == 0) {
-        NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | NODE_REMOVE);
-        object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+    sprite->frame_ticks--;
+    if ((s8)((s8)sprite->frame_ticks) == 0) {
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
-#include "shared/record_ptrs.h"
 
 
 /* Creates a type 0x212 object and initializes its flag and value. */
-void create_fullscreen_fade(s32 flag, s8 value) {
+void create_fullscreen_fade(s32 flag, s8 frames) {
     void *owner_body;
     ObjectNodeHeader *owner;
     SpriteFrameState *state;
@@ -104,9 +106,9 @@ void create_fullscreen_fade(s32 flag, s8 value) {
     if (object != NULL) {
         state = object->sprite;
         object->update_callback = &draw_fullscreen_fade;
-        state->frame_ticks = value;
-        state->depth_bias = (s16) value;
-        object->sprite->frame_index = (s8) ((flag << 0x10) != 0);
+        state->frame_ticks = frames;
+        state->depth_bias = frames;
+        object->sprite->frame_index = (s16)flag != 0;
     }
 }
 
@@ -127,7 +129,7 @@ void pass_quarter_damage_to_target(ActorRecord *body, ActorRecord *target) {
 
     shield = body->shield;
     if (shield != NULL && shield->subtype == 0xB && !(generate_random_value() & 3)) {
-        amount = ((s32)((u16)body->hp_delta << 0x10)) >> 0x12;
+        amount = (s16)((u16)body->hp_delta) >> 2;
         signed_amount = amount;
         target->hp_delta += amount;
         if (signed_amount != 0) {
@@ -154,21 +156,12 @@ void pass_quarter_damage_to_target(ActorRecord *body, ActorRecord *target) {
         }
     }
 }
-#include "modules/dungeon_engine_transition_effects_abi_views.h"
 
-#include "shared/dungeon_status.h"
-#include "shared/dir_step.h"
 
-#include "modules/trap_effects_candidate.h"
 extern u8 D_800E0000[];
 
 /* Resolve an attack against the linked target and display its damage and effects. */
 void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState *sprite, s16 direction, s16 distance) {
-    s16 defense;
-    u16 defense_raw;
-    s32 attack_value;
-    u16 attack_raw;
-    void *bonus_actor;
     s16 tile_result;
     s16 height_diff;
     s32 damage;
@@ -179,43 +172,28 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     s32 y;
     s32 ox;
     s32 oy;
-    s32 target_flags;
     s32 target_elements;
     u32 attack_elements;
     void *message_start;
     s32 attack_bonus;
     s8 attacker_kind;
-    s32 half_delta;
     s32 attacker_blocked;
-    s32 quarter_delta;
-    s32 effect_elements;
-    u32 effect_flags;
     void *message_cursor;
     s32 modifier;
-    s32 element_match;
-    s32 element_check;
-    s32 scaled_modifier;
-    s32 signed_value;
     u16 *attack_script;
     u16 target_traits;
-    u8 kind_check;
     void *target_data;
-    s32 element_product;
     ActorRecord *target;
     void *blocked_actor;
-    void *null_result;
 
     modifier = 0;
-    attacker->target_tile_y = 0;
-    attacker->target_tile_x = 0;
+    attacker->target_tile_x = attacker->target_tile_y = 0;
     target = attacker->target;
-    message_state = modifier;
+    message_state = 0;
     if (target == NULL) {
-        null_result = NULL;
         if (attacker == dungeon_actor_ring_anchor) {
             tile_result = find_directional_entry_and_clear_flag(sprite->tile_x, sprite->tile_y,
                 direction, attacker->ground_height);
-            null_result = NULL;
             if (tile_result >= 0) {
                 message_start = get_unused_text_buffer();
                 message_cursor = write_text_byte_and_advance(8, message_start);
@@ -233,12 +211,11 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     message_start = get_unused_text_buffer();
     message_cursor = message_start;
     attacker_kind = attacker->species;
-    kind_check = attacker->species;
     if (attacker_kind >= 0) {
         target_data = NODE_HEADER(target)->sprite;
         target_traits = ((SpriteFrameState *)target_data)->flags;
         if (!(sprite->flags & target_traits & SPRITE_OFFSCREEN)
-            || ((kind_check == MONSTER_STEALTH) && (attacker->unk_A4.halves.high != 0) && !(target_traits & 0x8000))) {
+            || (((u8)attacker->species == MONSTER_STEALTH) && (attacker->action_data.halves.high != 0) && !(target_traits & 0x8000))) {
             message_cursor = append_entity_display_text(attacker, message_start);
             message_cursor = expand_text_control_codes(dungeon_battle_attack_possessive_tail_message, message_cursor);
             message_cursor = write_text_byte_and_advance(0xA, message_cursor);
@@ -254,171 +231,125 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
                 message_state = 1;
             }
         }
-        target->flags14 = (s32) (target->flags14 | 0x01000000);
+        target->flags14 |= 0x01000000;
     } else {
-        target->flags14 = (s32) (target->flags14 | 0x01000000);
+        target->flags14 |= 0x01000000;
     }
-    if (attacker->flags14 & 0x04000000) {
+    if (attacker->flags14 & ACTOR_ATTACK_MISSED) {
         create_actor_value_popup(3, target, -1, 0);
         if ((s8)attacker->species >= 0) {
-            signed_value = message_state << 16;
-            modifier = signed_value >> 16;
-            if (modifier == 0) {
+            if (message_state == 0) {
                 message_cursor = append_entity_display_text(target, message_cursor);
                 message_cursor = expand_text_control_codes(dungeon_battle_deflected_attack_tail_message, message_cursor);
             }
-            null_result = NULL;
-            if (modifier >= 0) {
+            if (message_state >= 0) {
                 clear_byte_and_advance(message_cursor);
                 display_text_with_fullwidth_adjustment(message_start);
-                return 0;
             }
-            return null_result;
         }
-        return 0;
+        return NULL;
     }
     attack_script = (u16 *)attacker->weapon;
     if ((attack_script != NULL) && (*attack_script == 0xF0D)) {
         target->defense_power = target->current_defense;
     } else {
-        target->defense_power = (u16) (target->current_defense + get_shield_defense_bonus(target));
+        target->defense_power = target->current_defense + get_shield_defense_bonus(target);
     }
-    if ((get_entity_effect_value(target, STATUS_FROG) << 0x10) != 0) {
-        target->defense_power = (u16) ((s32) ((u16)target->defense_power << 0x10) >> 0x11);
+    if ((s16)get_entity_effect_value(target, STATUS_FROG) != 0) {
+        target->defense_power = (s16)target->defense_power >> 1;
     }
-    defense = target->defense_power;
-    defense_raw = target->defense_power;
-    if (defense == 0) {
-        target->defense_power = (u16) (defense_raw + 1);
+    if (target->defense_power == 0) {
+        target->defense_power++;
     }
     attack_elements = get_masked_record_flags(attacker, 7, 1);
     target_elements = get_masked_record_flags(target, 7, 0);
     if (attack_elements & 1) {
-        if ((get_entity_effect_value(target, STATUS_WATER_PROTECT) << 0x10) != 0) {
-            attacker->attack_power = (u16) ((s32) ((u16)attacker->attack_power << 0x10)
-                >> 0x12);
+        if ((s16)get_entity_effect_value(target, STATUS_WATER_PROTECT) != 0) {
+            attacker->attack_power = (s16)attacker->attack_power >> 2;
         } else {
             if (target_elements & 4) {
                 modifier += 1;
             }
-            element_match = target_elements & 2;
-            if (element_match) {
+            if (target_elements & 2) {
                 modifier -= 2;
             }
         }
     }
-    element_match = attack_elements & 2;
-    if (element_match != 0) {
-        if ((get_entity_effect_value(target, STATUS_WIND_PROTECT) << 0x10) != 0) {
-            attacker->attack_power = (u16) ((s32) ((u16)attacker->attack_power << 0x10)
-                >> 0x12);
+    if (attack_elements & 2) {
+        if ((s16)get_entity_effect_value(target, STATUS_WIND_PROTECT) != 0) {
+            attacker->attack_power = (s16)attacker->attack_power >> 2;
         } else {
             if (target_elements & 1) {
                 modifier += 1;
             }
-            element_check = target_elements & 4;
-            if (element_check) {
+            if (target_elements & 4) {
                 modifier -= 2;
             }
         }
     }
-    element_check = attack_elements & 4;
-    if (element_check != 0) {
-        if ((get_entity_effect_value(target, STATUS_FIRE_PROTECT) << 0x10) != 0) {
-            attacker->attack_power = (u16) ((s32) ((u16)attacker->attack_power << 0x10)
-                >> 0x12);
+    if (attack_elements & 4) {
+        if ((s16)get_entity_effect_value(target, STATUS_FIRE_PROTECT) != 0) {
+            attacker->attack_power = (s16)attacker->attack_power >> 2;
         } else {
-            element_check = target_elements & 2;
-            if (element_check) {
+            if (target_elements & 2) {
                 modifier += 1;
             }
-            element_check = target_elements & 1;
-            if (element_check) {
+            if (target_elements & 1) {
                 modifier -= 2;
             }
         }
     }
-    height_diff = (u16) attacker->ground_height - target->ground_height;
+    height_diff = attacker->ground_height - target->ground_height;
     if (height_diff >= 0x20) {
-        modifier -= 1;
-    } else {
-        scaled_modifier = height_diff < -0x1F;
-        if (scaled_modifier == 0) {
-            scaled_modifier = modifier << 0x10;
-        } else {
-            modifier += 1;
-            scaled_modifier = modifier << 0x10;
-        }
+        modifier--;
+    } else if (height_diff < -0x1F) {
+        modifier++;
     }
-    scaled_modifier = modifier << 0x10;
-    attack_value = (s16)attacker->attack_power;
-    element_product = attack_value * (scaled_modifier >> 0x10);
-    bonus_actor = attacker;
-    attack_raw = (u16)attacker->attack_power;
-    attack_value = element_product >> 3;
-    attacker->attack_power = (u16)(attack_raw + attack_value);
-    attack_bonus = count_occupied_entity_slots(bonus_actor);
+    attacker->attack_power += ((s16)attacker->attack_power * (s16)modifier) >> 3;
+    attack_bonus = count_occupied_entity_slots(attacker);
     if (attack_bonus != 0) {
-        u16 bonus_base;
-        bonus_base = (u16)attacker->attack_power;
-        attacker->attack_power = (u16)(bonus_base + ((s16)bonus_base >> 3) * attack_bonus);
+        attacker->attack_power += ((s16)attacker->attack_power >> 3) * attack_bonus;
     }
-    if (attacker->flags1C & 0x01000000) {
-        half_delta = (s32) (target->defense_power
-            - (s16) attacker->attack_power) / 2;
-        quarter_delta = (s32) ((s16) half_delta + ((u32) (half_delta << 0x10) >> 0x1F)) >> 1;
-        target->hp_delta = (s16) (half_delta + quarter_delta);
+    if (attacker->flags1C & ACTOR_CRITICAL_HIT) {
+        height_diff = (target->defense_power - (s16)attacker->attack_power) / 2;
+        target->hp_delta = height_diff + height_diff / 2;
     } else {
-        target->hp_delta = (s16) ((s32) (target->defense_power
-            - (s16) attacker->attack_power) / 2);
+        target->hp_delta = (target->defense_power - (s16)attacker->attack_power) / 2;
     }
     if (target->hp_delta >= 0) {
         target->hp_delta = -1;
     }
     modifier = get_entity_effect_value(target, STATUS_DAMAGE_GUARD);
-    signed_value = message_state;
-    signed_value <<= 0x10;
-    if (signed_value == 0) {
-        s32 display_damage;
-
+    if (message_state == 0) {
         message_cursor = append_entity_display_text(target, message_cursor);
         if (attacker->flags14 & ACTOR_CLASS_ENABLED) {
             message_cursor = expand_text_control_codes(dungeon_battle_damage_infix_message, message_cursor);
         } else {
             message_cursor = expand_text_control_codes(dungeon_battle_suffered_infix_message, message_cursor);
         }
-        if ((modifier << 0x10) != 0) {
-            display_damage = 0;
-            message_cursor = format_fullwidth_decimal(display_damage, message_cursor);
+        if ((s16)modifier != 0) {
+            message_cursor = format_fullwidth_decimal(0, message_cursor);
         } else {
-            display_damage = target->hp_delta;
-            display_damage = 0 - display_damage;
-            message_cursor = format_fullwidth_decimal(display_damage, message_cursor);
+            message_cursor = format_fullwidth_decimal(-target->hp_delta, message_cursor);
         }
         message_cursor = expand_text_control_codes(dungeon_battle_damage_tail_message, message_cursor);
-        signed_value = message_state << 0x10;
     }
-    if (signed_value >= 0) {
+    if (message_state >= 0) {
         clear_byte_and_advance(message_cursor);
         display_text_with_fullwidth_adjustment(message_start);
     }
     if (distance == 1) {
         prepare_quarter_damage_return(attacker, target);
     }
-    effect_flags = 0xDFFFFFFF;
-    target_flags = target->flags1C & effect_flags;
     /* BYTES: This use loads dungeon_actor_ring_anchor through the page base. Naming it here makes the later test share the address. */
     target_data = *(ActorRecord **)(D_800E0000 + 0x3D7C);
-    target->flags1C = target_flags;
+    target->flags1C &= 0xDFFFFFFF;
     if (target == target_data) {
         pass_quarter_damage_to_target(target, attacker);
     }
-    signed_value = modifier << 0x10;
     damage = 0;
-    if (signed_value == 0) {
-        signed_value = 0 - (u16) target->hp_delta;
-        signed_value <<= 0x10;
-        damage = signed_value >> 0x10;
+    if ((s16)modifier == 0) {
+        damage = (s16)-target->hp_delta;
     }
     create_actor_value_popup(3, target, damage, 0);
     if (target == dungeon_actor_ring_anchor) {
@@ -427,26 +358,17 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     target->target = attacker;
     attacker->target = target;
     g_dungeon_status.pending_display_owner = NODE_HEADER(target);
-    if (attacker->flags1C & 0x01000000) {
+    if (attacker->flags1C & ACTOR_CRITICAL_HIT) {
         play_sound_if_enabled(0x700);
-        effect_flags = (u16)attacker->flags14;
-        effect_flags &= ACTOR_CLASS_ENABLED;
-        effect_flags <<= 0x10;
-        effect_flags >>= 0x10;
-        create_fullscreen_fade(effect_flags, 4);
+        create_fullscreen_fade((s16)attacker->flags14 & ACTOR_CLASS_ENABLED, 4);
     }
     play_sound_if_enabled(0x601);
     if (!(sprite->flags & SPRITE_OFFSCREEN)) {
         initialize_timed_motion_step(8, 0x10);
     }
-    effect_elements = attack_elements << 0x10;
-    if (attacker == dungeon_actor_ring_anchor) {
-        if (attacker->tail.player.attack_spell_id != 0) {
-            return target;
-        }
+    if (attacker == dungeon_actor_ring_anchor && attacker->tail.player.attack_spell_id != 0) {
+        return target;
     }
-    effect_elements = attack_elements << 0x10;
-    effect_elements >>= 0x10;
     d = (u16)direction >> 9 & 7;
     x = sprite->tile_x + dir_step_x[d] * distance;
     opp = (d + 4) & 7;
@@ -454,16 +376,16 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     y = sprite->tile_y + dir_step_y[d] * distance;
     oy = (dir_step_y[opp] << 5) + 0x20;
     transition_effect_legacy((s16)((x << 6) + ox), (s16)((y << 6) + oy),
-        (s16)(attacker->target->ground_height - 0x30), effect_elements,
+        (s16)(attacker->target->ground_height - 0x30), (s16)attack_elements,
         attacker->facing);
     return target;
 }
 
 extern s32 generate_random_value(void);
-extern void *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 value);
+extern void *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 height);
 
 /* Finds a directional attack target, updates facing and hit flags, and rolls attack and evasion values. */
-ActorRecord *prepare_directional_attack(ActorRecord *a, SpriteFrameState *b, u32 coordArg, s32 mult, ActorRecord *ent2) {
+ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 coordArg, s32 mult, ActorRecord *target) {
     s32 r;
     u8 dance;
     s32 low_bit;
@@ -481,79 +403,79 @@ ActorRecord *prepare_directional_attack(ActorRecord *a, SpriteFrameState *b, u32
 
     coord = coordArg;
     savedMult = mult;
-    if (ent2 == 0) {
+    if (target == 0) {
         s32 f;
         u32 nc;
 
-        base = NODE_HEADER(a);
-        if ((a->flags1C & ACTOR_CONFUSED) != 0 && ((f = a->flags14) & 0x80000000) == 0) {
-            f |= 0x80000000;
-            a->flags14 = f;
+        base = NODE_HEADER(actor);
+        if ((actor->flags1C & ACTOR_CONFUSED) != 0 && ((f = actor->flags14) & 0x80000000) == 0) {
+            f |= ACTOR_CONFUSION_ROLLED;
+            actor->flags14 = f;
             nc = coordArg + ((generate_random_value() & 7) << 9);
             coord = nc;
-            a->facing = nc;
+            actor->facing = nc;
         }
     }
-    base = NODE_HEADER(a);
+    base = NODE_HEADER(actor);
     shifted = coord >> 8;
     direction_index = (shifted & 0xE) >> 1;
 
     setup_object_within_planar_range(base,
-                  (b->tile_x << 6) + ((s16)direction_x_offsets[direction_index] >> 1) + 0x20,
-                  (b->tile_y << 6) + ((s16)direction_y_offsets[direction_index] >> 1) + 0x20,
-                  a->ground_height, 8, 0x300);
-    a->target = ent2;
-    a->flags14 &= ~0x4000000;
-    if (ent2 == 0) {
+                  (sprite->tile_x << 6) + ((s16)direction_x_offsets[direction_index] >> 1) + 0x20,
+                  (sprite->tile_y << 6) + ((s16)direction_y_offsets[direction_index] >> 1) + 0x20,
+                  actor->ground_height, 8, 0x300);
+    actor->target = target;
+    actor->flags14 &= ~0x4000000;
+    if (target == 0) {
         /*
          * BUG: The Salamander passes distance zero and no explicit target. The diagonal corner check can still
-         * reject a wall beside this same-tile attack, leaving unk60 null and dealing no damage.
+         * reject a wall beside this same-tile attack, leaving target null and dealing no damage.
          * Found and documented by the Azure Dreams community
          * (adrando.com/guide/bugs.html).
          */
-        if ((check_diagonal_side_height((a->facing >> 9) & 7, b->tile_x, b->tile_y,
-                           ((u16)(a->ground_height)) - 0x20) << 16) != 0) {
-            ent2 = find_eligible_actor_at_tile_and_height(a,
-                                 (u16)(b->tile_x + (u16)dir_step_x[direction_index] * savedMult),
-                                 (u16)(b->tile_y + (u16)dir_step_y[direction_index] * savedMult),
-                                 a->ground_height);
-            a->target = ent2;
-            if (ent2 == 0) {
+        if ((check_diagonal_side_height((actor->facing >> 9) & 7, sprite->tile_x, sprite->tile_y,
+                           ((u16)(actor->ground_height)) - 0x20) << 16) != 0) {
+            target = find_eligible_actor_at_tile_and_height(actor,
+                                 (u16)(sprite->tile_x + (u16)dir_step_x[direction_index] * savedMult),
+                                 (u16)(sprite->tile_y + (u16)dir_step_y[direction_index] * savedMult),
+                                 actor->ground_height);
+            actor->target = target;
+            if (target == 0) {
                 return 0;
             }
         } else {
             return 0;
         }
     }
-    ent2->movement_facing = a->facing;
-    if (ent2->species != 0 && (ent2->flags1C & (ACTOR_MP_EMPTY | ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_ASLEEP)) == 0 && (ent2->action_flags & ACTOR_ACTION_PENDING) == 0) {
-        ent2->facing = a->facing + 0x800;
+    target->movement_facing = actor->facing;
+    if (target->species != 0 && (target->flags1C & (ACTOR_MP_EMPTY | ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_ASLEEP)) == 0 && (target->action_flags & ACTOR_ACTION_PENDING) == 0) {
+        target->facing = actor->facing + 0x800;
     }
-    a->flags14 |= 0x4000000;
-    ent2->flags14 = (ent2->flags14 | 0x20000) & ~0x1000000;
+    actor->flags14 |= ACTOR_ATTACK_MISSED;
+    target->flags14 = (target->flags14 | ACTOR_ATTACK_DODGED) & ~0x1000000;
 
-    dance = a->accuracy;
+    dance = actor->accuracy;
     value = dance;
     r = generate_random_value() & 0xFFFF;
 
     step = (s16)value;
-    if (a->luck != 0) {
-        r %= a->luck;
+    if (actor->luck != 0) {
+        r %= actor->luck;
         r <<= 2;
         value = step + r;
     } else {
         value = step;
     }
 
-    if (ent2->species == 0) {
-        DungeonItemEntry *p = ent2->shield;
+    if (target->species == 0) {
+        DungeonItemEntry *p = target->shield;
 
         if (p != 0 && p->subtype == 2) {
             value -= (s16)value >> 2;
         }
     }
-    if ((ent2->flags1C & (ACTOR_MP_EMPTY | ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_ASLEEP)) == 0 && (s16)value < 0x80) {
-        return ent2;
+    if ((target->flags1C & (ACTOR_MP_EMPTY | ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_ASLEEP)) == 0 && (s16)value < 0x80) {
+        return target;
     }
     value = generate_random_value();
 
@@ -562,17 +484,17 @@ ActorRecord *prepare_directional_attack(ActorRecord *a, SpriteFrameState *b, u32
     flag = masked != 0;
     sum_2 = low_bit + flag;
         
-    step = sum_2 + (a->current_attack + (s16)get_clamped_adjusted_value(a)) * 2;
-    a->attack_power = step;
-    if (a->flags1C & ACTOR_ANGRY) {
-        value = a->luck >> 1;
+    step = sum_2 + (actor->current_attack + (s16)get_clamped_adjusted_value(actor)) * 2;
+    actor->attack_power = step;
+    if (actor->flags1C & ACTOR_ANGRY) {
+        value = actor->luck >> 1;
     } else {
-        value = a->luck >> 6;
+        value = actor->luck >> 6;
     }
     if ((s16)value >= (s32)(generate_random_value() & 0x7F)) {
-        a->flags1C |= 0x1000000;
+        actor->flags1C |= ACTOR_CRITICAL_HIT;
     } else {
-        a->flags1C &= ~0x1000000;
+        actor->flags1C &= ~0x1000000;
     }
     /*
      * BUG: the luck dodge roll is limited to incapacitated targets and adds an evasion byte left at zero.
@@ -580,37 +502,36 @@ ActorRecord *prepare_directional_attack(ActorRecord *a, SpriteFrameState *b, u32
      * Found and documented by the Azure Dreams community
      * (adrando.com/guide/bugs.html).
      */
-    if ((ent2->flags1C & (ACTOR_MP_EMPTY | ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_ASLEEP)) != 0) {
+    if ((target->flags1C & (ACTOR_MP_EMPTY | ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_ASLEEP)) != 0) {
         s32 sum;
         u8 d;
         s32 rnd;
 
         rnd = generate_random_value() & 0xFFFF;
-        d = ent2->luck;
+        d = target->luck;
 
         if (d != 0) {
-            value = (rnd % ent2->luck) + zero;
+            value = (rnd % target->luck) + zero;
         } else {
             value = 0;
         }
-        sum = value + ent2->unk_70;
+        sum = value + target->unk_70;
         if (((s16)sum >> 7) > 0) {
-            return ent2;
+            return target;
         }
     }
-    a->flags14 &= ~0x4000000;
-    ent2->flags14 &= ~0x20000;
-    if (a == dungeon_actor_ring_anchor) {
-        set_packed_2bit_flag(ent2->species, 0);
+    actor->flags14 &= ~0x4000000;
+    target->flags14 &= ~0x20000;
+    if (actor == dungeon_actor_ring_anchor) {
+        set_packed_2bit_flag(target->species, 0);
     }
-    return ent2;
+    return target;
 }
-#include "shared/entity.h"
 
 
 
 /* Returns masked record flags augmented by the selected kind. */
-s32 get_masked_record_flags(ActorRecord *record, s32 mask, s32 mode) {
+s32 get_masked_record_flags(ActorRecord *actor, s32 mask, s32 mode) {
     s32 shifted_mode;
     s32 base_flags;
     s32 flags;
@@ -619,13 +540,13 @@ s32 get_masked_record_flags(ActorRecord *record, s32 mask, s32 mode) {
     s32 kind;
     DungeonItemEntry *detail;
 
-    base_flags = (u16)record->flags14 & mask;
+    base_flags = (u16)actor->flags14 & mask;
     shifted_mode = mode << 16;
     flags = base_flags;
     if (shifted_mode != 0) {
-        detail = record->weapon;
+        detail = actor->weapon;
         if (detail != NULL) {
-            if (detail->kind == 15) {
+            if (detail->kind == ITEM_KIND_SWORD) {
                 kind = detail->subtype;
                 if (kind == 5) {
                     third_kind = mask & 1;
@@ -656,7 +577,7 @@ s32 get_masked_record_flags(ActorRecord *record, s32 mask, s32 mode) {
         }
         return flags;
     }
-    kind_ptr = record->shield;
+    kind_ptr = actor->shield;
     if (kind_ptr != NULL) {
         kind = kind_ptr->subtype;
         if (kind == 8) {
@@ -674,11 +595,10 @@ s32 get_masked_record_flags(ActorRecord *record, s32 mask, s32 mode) {
     }
     return flags;
 }
-#include "records/Rec_D_800287A4.h"
 
 /* Compute elemental damage for a target and trigger its hit response. */
 void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power, s16 power_bonus, s16 elements,
-                   s16 hit_angle, void *source, u16 hit_kind) {
+                   s16 hit_angle, void *attacker, u16 hit_kind) {
     s32 event_id;
     s16 affinity_product;
     s32 shown_damage;
@@ -689,19 +609,16 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
     s32 damage_delta;
     s32 direction_offset;
     s32 affinity;
-    s16 requested_bonus;
     s32 affinity_shift;
     SpriteFrameState *position;
     s32 source_bits;
-    register u16 base = base_power;
-    s16 element_mask = elements;
+    u16 base = base_power;
     s32 base_shift;
 
-    requested_bonus = power_bonus;
-    bonus = requested_bonus;
+    bonus = power_bonus;
     affinity = 0;
-    if ((target != 0) && (try_trigger_target_record_effect(target, (u16) element_mask, source) == 0)) {
-        if (requested_bonus == 0xFF) {
+    if ((target != 0) && (try_trigger_target_record_effect(target, (u16) elements, attacker) == 0)) {
+        if (power_bonus == 0xFF) {
             s32 scaled_base_shift;
 
             bonus = dungeon_actor_ring_anchor->level * 4;
@@ -718,21 +635,21 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
         power = ((base_shift >> 0x10) + bonus) * 2;
         target->movement_facing = hit_angle;
         if ((target->species != 0)
-            && !(target->flags1C & 0x238)
+            && !(target->flags1C & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_BLIND | ACTOR_MP_EMPTY))
             && !(target->action_flags & ACTOR_ACTION_PENDING)) {
-            target->facing = (u16) (hit_angle + 0x800);
+            target->facing = hit_angle + 0x800;
         }
-        target->defense_power = (u16) (target->current_defense
+        target->defense_power = (target->current_defense
             + get_shield_defense_bonus(target));
-        if ((get_entity_effect_value(target, STATUS_FROG) << 0x10) != 0) {
-            target->defense_power = (u16) ((s32) ((u16)target->defense_power << 0x10) >> 0x11);
+        if ((s16)get_entity_effect_value(target, STATUS_FROG) != 0) {
+            target->defense_power = ((s16)((u16)target->defense_power) >> 1);
         }
         if (target->defense_power == 0) {
-            target->defense_power = (u16) (target->defense_power + 1);
+            target->defense_power++;
         }
         target_elements = get_masked_record_flags(target, 7, 0);
-        if (element_mask & 1) {
-            if ((get_entity_effect_value(target, STATUS_WATER_PROTECT) << 0x10) != 0) {
+        if (elements & 1) {
+            if ((s16)get_entity_effect_value(target, STATUS_WATER_PROTECT) != 0) {
                 power >>= 2;
             } else {
                 if (target_elements & 4) {
@@ -743,8 +660,8 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
                 }
             }
         }
-        if (element_mask & 2) {
-            if ((get_entity_effect_value(target, STATUS_WIND_PROTECT) << 0x10) != 0) {
+        if (elements & 2) {
+            if ((s16)get_entity_effect_value(target, STATUS_WIND_PROTECT) != 0) {
                 power >>= 2;
             } else {
                 if (target_elements & 1) {
@@ -755,8 +672,8 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
                 }
             }
         }
-        if (element_mask & 4) {
-            if ((get_entity_effect_value(target, STATUS_FIRE_PROTECT) << 0x10) != 0) {
+        if (elements & 4) {
+            if ((s16)get_entity_effect_value(target, STATUS_FIRE_PROTECT) != 0) {
                 power >>= 2;
             } else {
                 if (target_elements & 2) {
@@ -783,9 +700,8 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
         if ((s16) damage_delta >= 0) {
             target->hp_delta = -1;
         }
-        target->flags1C = (s32) (target->flags1C
-            | 0x20000000);
-        if ((get_entity_effect_value(target, STATUS_DAMAGE_GUARD) << 0x10) == 0) {
+        target->flags1C |= 0x20000000;
+        if ((s16)get_entity_effect_value(target, STATUS_DAMAGE_GUARD) == 0) {
             shown_damage = (s16) (0 - target->hp_delta);
         } else {
             shown_damage = 0;
@@ -796,8 +712,8 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
             clear_player_linked_action_flags();
         }
         /* The saved source word also supplies the flag for choosing the hit sound. */
-        source_bits = (unsigned long)source;
-        target->target = (ActorRecord *)source;
+        source_bits = (unsigned long)attacker;
+        target->target = (ActorRecord *)attacker;
         g_dungeon_status.pending_display_owner = NODE_HEADER(target);
         if (!(NODE_HEADER(target)->sprite->flags & SPRITE_OFFSCREEN)) {
             initialize_timed_motion_step(8, 0x10);
@@ -813,7 +729,7 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
             (u16) ((position->tile_x << 6) + ((dir_step_x[(u32) direction_offset >> 1] * 0x20) + 0x20)),
             (u16) ((position->tile_y << 6) + ((dir_step_y[(u32) direction_offset >> 1] * 0x20) + 0x20)),
             (s16) (target->ground_height - 0x30),
-            element_mask, hit_angle);
+            elements, hit_angle);
     }
 }
 
@@ -824,32 +740,31 @@ s32 generate_random_value(void);
  * Tests actor effects and a linked item chance, creating a pulsing effect and returning 1 when an
  * effect is triggered.
  */
-s32 try_trigger_target_record_effect(ActorRecord *entity_in, s32 flags, void *record_in) {
-    ActorRecord *entity = entity_in;
-    Rec_D_800287A4 *record = record_in;
+s32 try_trigger_target_record_effect(ActorRecord *actor, s32 flags, void *record_in) {
+    ActorRecord *entity = actor;
+    ActorRecord *record = record_in;
     DungeonItemEntry *value_ptr;
 
     if (!(flags & 8) && (record != NULL)) {
         if (flags & 1) {
-            if (((get_entity_effect_value(entity, 0x16) << 0x10) != 0) && (record->unk_13 >= 0)) {
+            if (((s16)get_entity_effect_value(entity, 0x16) != 0) && ((s8)record->species >= 0)) {
                 create_owner_linked_pulsing_effect(NODE_HEADER(entity)->position, entity, record);
                 return 1;
             }
         } else if (flags & 2) {
-            if ((((get_entity_effect_value(entity, 0x16) << 0x10) != 0) || ((get_entity_effect_value(entity, 0x17) << 0x10) != 0))
-                && (record->unk_13 >= 0)) {
+            if ((((s16)get_entity_effect_value(entity, 0x16) != 0) || ((s16)get_entity_effect_value(entity, 0x17) != 0))
+                && ((s8)record->species >= 0)) {
                 create_owner_linked_pulsing_effect(NODE_HEADER(entity)->position, entity, record);
                 return 1;
             }
-        } else if ((flags & 4) && (((get_entity_effect_value(entity, 0x16) << 0x10) != 0) || ((get_entity_effect_value(entity, 0x15) << 0x10)
-            != 0)) && (record->unk_13 >= 0)) {
+        } else if ((flags & 4) && (((s16)get_entity_effect_value(entity, 0x16) != 0) || ((s16)get_entity_effect_value(entity, 0x15) != 0)) && ((s8)record->species >= 0)) {
             create_owner_linked_pulsing_effect(NODE_HEADER(entity)->position, entity, record);
             return 1;
         }
         if (record != NULL) {
             value_ptr = entity->shield;
             if (value_ptr != NULL) {
-                if ((value_ptr->subtype == 3) && (record->unk_13 >= 0) && (generate_random_value() & 3)) {
+                if ((value_ptr->subtype == 3) && ((s8)record->species >= 0) && (generate_random_value() & 3)) {
                     create_owner_linked_pulsing_effect(NODE_HEADER(entity)->position, entity, record);
                     return 1;
                 }
@@ -862,15 +777,11 @@ s32 try_trigger_target_record_effect(ActorRecord *entity_in, s32 flags, void *re
     return 0;
 }
 
-#include "modules/dungeon_engine_transition_effects_fragment_b7c20.h"
-
 /* Process the 0x200-byte global buffer and run the follow-up routine. */
 void process_global_buffer_and_submit(void) {
     zero_words(packed_tile_heights, 0x200);
     update_packed_map_levels();
 }
-#include "shared/dungeon_floor.h"
-#include "shared/tile_object.h"
 
 /* Update packed map levels for the current region or neighboring tiles, then submit the map. */
 void update_packed_map_levels(void) {
@@ -952,11 +863,11 @@ void update_packed_map_levels(void) {
 void refresh_packed_grid_nibbles(void) {
     UnalignedRect saved_data;
     UnalignedRect *data_source;
-    register u8 *base;
+    u8 *base;
     u8 *cursor;
     GameWork *state;
     MapGrid *grid_dims;
-    register DungeonGenerationCell *table;
+    DungeonGenerationCell *table;
     s32 first_col;
     s32 dimension_unit;
     s16 next_row;
@@ -1001,11 +912,9 @@ void refresh_packed_grid_nibbles(void) {
                         s32 level;
                         s16 clamped_level;
                         s32 col;
-                        register s16 shift;
 
                         col = (s16) col_index;
-                        shift = grid_dims->shiftX;
-                        value_bits_2 = (s16) (table[(row << shift) + col].value + 0x200) / 64;
+                        value_bits_2 = (s16) (table[(row << grid_dims->shiftX) + col].value + 0x200) / 64;
                         clamped_level = value_bits_2;
                         level = value_bits_2;
                         if (level >= 0x10) {
@@ -1063,8 +972,6 @@ void pack_and_submit_cell_height_levels(void) {
     s32 packed_levels;
     u8 packed_empty;
     s32 value;
-    s32 value_2;
-
     upload_pair = tile_height_upload_rect;
     buffer = packed_tile_heights;
     write_ptr = buffer;
@@ -1114,7 +1021,7 @@ void pack_and_submit_cell_height_levels(void) {
                             *write_ptr = value;
                         }
                     } else {
-                        register s32 odd_column;
+                        s32 odd_column;
 
                         packed_empty = *write_ptr;
                         odd_column = column & 1;
@@ -1128,17 +1035,17 @@ void pack_and_submit_cell_height_levels(void) {
                     odd_column_2 = column & 1;
                     if (odd_column_2) {
                         write_ptr += 1;
-                        value_2 = column + 1;
+                        value = column + 1;
                     } else {
-                        value_2 = column + 1;
+                        value = column + 1;
                     }
-                    column = value_2;
-                    value_2 = (u32)value_2 << 16;
-                    value_2 >>= 16;
+                    column = value;
+                    value = (u32)value << 16;
+                    value >>= 16;
                     width_shift = config->shiftX;
                     stride_shift = config->shiftX;
                     width_shift = one << width_shift;
-                    if (value_2 >= width_shift) {
+                    if (value >= width_shift) {
                         break;
                     }
                     row_offset = row_index << stride_shift;
@@ -1146,11 +1053,11 @@ void pack_and_submit_cell_height_levels(void) {
             }
             next_row = row + 1;
             row = next_row;
-            value_2 = (u32)next_row << 16;
-            value_2 >>= 16;
+            value = (u32)next_row << 16;
+            value >>= 16;
             width_shift = config->shiftY;
             width_shift = one << width_shift;
-        } while (value_2 < width_shift);
+        } while (value < width_shift);
     }
     LoadImage(&upload_pair, buffer);
     create_fullscreen_fade(1, 0x20);

@@ -10,43 +10,34 @@
 extern u8 D_800DCF58[9];
 
 /* Updates a spinning movement sequence and restores the actor's original rotation. */
-void update_player_random_warp(ActorRecord *motion, ObjectPosition *position, SpriteFrameState *tile, ActorRecord *actor) {
-    register s32 flags_mask;
-    s32 state;
-    s32 height_offset;
-    s32 actor_flags;
-    u16 ticks_left;
-
-    state = motion->action_phase;
-    switch (state) {
+void update_player_random_warp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    switch (body->action_phase) {
     case 0:
         actor->movement_facing = actor->facing & 0xFFF;
         actor->flags1C &= 0xFFFEFFFF;
-        motion->action_phase++;
+        body->action_phase++;
     /* fallthrough */
     case 1:
         actor->facing += 0x200;
-        position->velocity_z.v += 0xFFFF0000;
-        ticks_left = motion->action_timer - 1;
-        motion->action_timer = ticks_left;
-        if ((ticks_left << 16) > 0) {
+        position->velocity_z.v += -0x10000;
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
         position->velocity_z.v = 0;
-        set_record_integer_tile_center(position, tile->tile_x, tile->tile_y);
-        height_offset = -0x400;
-        actor->ground_height = sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
-                                       (D_800DCF58[0] = 1, height_offset));
-        motion->height_offset.parts.high = -0x200;
-        motion->action_timer = 0x10;
-        motion->action_state_flags &= 0xFFF7;
-        motion->action_phase++;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+        actor->ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
+            (D_800DCF58[0] = 1, -0x400));
+        body->height_offset.parts.high = -0x200;
+        body->action_timer = 0x10;
+        body->action_state_flags &= 0xFFF7;
+        body->action_phase++;
         return;
     case 2:
         actor->facing += 0x200;
-        if (motion->unk_A0.parts.high & 0x10) {
-            motion->action_timer = 0x20;
-            motion->action_phase++;
+        if (body->action_work.player.input_flags & 0x10) {
+            body->action_timer = 0x20;
+            body->action_phase++;
         }
         return;
     case 3:
@@ -54,14 +45,13 @@ void update_player_random_warp(ActorRecord *motion, ObjectPosition *position, Sp
         if ((actor->facing & 0xFFF) != (actor->movement_facing & 0xFFF)) {
             return;
         }
-        cycle_map_cell_flags(tile->tile_x, tile->tile_y,
+        cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
                       (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
-        flags_mask = 0xFFFEFFFF;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        actor_flags = actor->flags1C & flags_mask;
         actor->facing = actor->movement_facing;
-        actor->flags1C = actor_flags;
-        restore_player_control_callback(motion, actor);
+        actor->flags1C &=
+            0xFFFEFFFF;
+        restore_player_control_callback(body, actor);
 
         return;
     default:

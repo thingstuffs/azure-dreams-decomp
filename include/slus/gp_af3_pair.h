@@ -19,7 +19,7 @@ typedef SoundStreamResourceEntry S_8006E704;
 #include "slus/data.h"
 
 extern void drain_audio_commands_and_service_channels(void);
-extern void wait_until_sound_idle(void);
+#include "engine/audio.h"
 
 /* Selects a buffered entry, registering it with the slot marker and applying the requested mode. */
 

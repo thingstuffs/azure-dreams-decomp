@@ -16,7 +16,7 @@ s32 read_base_128_vlq(SequenceTrack *stream)
     if (!(value & 0x80)) {
         return value;
     }
-    value = value & 0x7F;
+    value &= 0x7F;
     do {
         byte = read_sequence_byte(stream);
         value = (value << 7) + (byte & 0x7F);

@@ -25,11 +25,12 @@
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/data.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates actor animation, facing, and actions from its dungeon state. */
-/* Selects Troll's movement, attacks, spells, and turn processing using separate sprite tables for item
- * kinds 13 through 15. */
-void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *state) {
+/* Selects Troll's movement, attacks, spells, and turn processing using separate sprite tables for each
+ * sword (enum TrollSword). */
+void update_troll_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 path_info;
     u8 *next_row;
     s32 *current_row;
@@ -47,74 +48,74 @@ void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFr
     s32 rest_mode;
 
     if (g_dungeon_status.flags & 0x1000) {
-        actor->action_id = 0xEU;
-        advance_troll_stored_path(actor, context, sprite, state);
+        body->action_id = ACTOR_STATE_NO_OP;
+        advance_troll_stored_path(body, position, sprite, actor);
         return;
     }
-    if (state->mp == 0) {
-        advance_actor_pending_action(actor, context, sprite, state);
-        anim_mode = state->carried_item.subtype;
+    if (actor->mp == 0) {
+        advance_actor_pending_action(body, position, sprite, actor);
+        anim_mode = actor->carried_item.subtype;
         switch (anim_mode) {
-        case 0xD:
+        case TROLL_SWORD_THIRD:
             if (sprite->frameTable == &troll_kind13_direction_frames) {
                 return;
             }
-            (sprite->frameTable) = &troll_frame_set_8;
-            select_sprite_entry(sprite, troll_frame_set_8[VIEW_DIRECTION(state->facing)], 0);
+            sprite->frameTable = &troll_frame_set_8;
+            select_sprite_entry(sprite, troll_frame_set_8[VIEW_DIRECTION(actor->facing)], 0);
             return;
-        case 0xE:
+        case TROLL_SWORD_FIRST:
             if (sprite->frameTable == &troll_kind14_direction_frames) {
                 return;
             }
-            (sprite->frameTable) = &troll_frame_set_9;
-            select_sprite_entry(sprite, troll_frame_set_9[VIEW_DIRECTION(state->facing)], 0);
+            sprite->frameTable = &troll_frame_set_9;
+            select_sprite_entry(sprite, troll_frame_set_9[VIEW_DIRECTION(actor->facing)], 0);
             return;
-        case 0xF:
+        case TROLL_SWORD_SECOND:
             if (sprite->frameTable == &troll_kind15_direction_frames) {
                 return;
             }
-            (sprite->frameTable) = &troll_frame_set_10;
-            select_sprite_entry(sprite, troll_frame_set_10[VIEW_DIRECTION(state->facing)], 0);
+            sprite->frameTable = &troll_frame_set_10;
+            select_sprite_entry(sprite, troll_frame_set_10[VIEW_DIRECTION(actor->facing)], 0);
             return;
         }
         return;
     }
-    if (state->flags1C & ACTOR_ASLEEP) {
-        transition_mode = state->carried_item.subtype;
+    if (actor->flags1C & ACTOR_ASLEEP) {
+        transition_mode = actor->carried_item.subtype;
         switch (transition_mode) {
-        case 0xD:
+        case TROLL_SWORD_THIRD:
             if (sprite->frameTable == &troll_kind13_direction_frames) {
-                actor->action_id = transition_mode;
-                actor->action_phase = 1;
-                actor->unk_8C.handler = 0;
-                state->flags1C = (state->flags1C & 0xFFFBFFFF);
+                body->action_id = transition_mode; /* TROLL_SWORD_THIRD and ACTOR_STATE_ASLEEP are the same number */
+                body->action_phase = ACTOR_REST_WAIT;
+                body->action_callback.handler = 0;
+                actor->flags1C &= ~ACTOR_HOVERING;
                 return;
             }
-            if (reset_actor_action_state(actor, context, sprite, &troll_frame_set_8) != 0) {
+            if (reset_actor_action_state(body, position, sprite, &troll_frame_set_8) != 0) {
                 return;
             }
             break;
-        case 0xE:
+        case TROLL_SWORD_FIRST:
             if (sprite->frameTable == &troll_kind14_direction_frames) {
-                actor->action_id = 0xDU;
-                actor->action_phase = 1;
-                actor->unk_8C.handler = 0;
-                state->flags1C = (state->flags1C & 0xFFFBFFFF);
+                body->action_id = ACTOR_STATE_ASLEEP;
+                body->action_phase = ACTOR_REST_WAIT;
+                body->action_callback.handler = 0;
+                actor->flags1C &= ~ACTOR_HOVERING;
                 return;
             }
-            if (reset_actor_action_state(actor, context, sprite, &troll_frame_set_9) != 0) {
+            if (reset_actor_action_state(body, position, sprite, &troll_frame_set_9) != 0) {
                 return;
             }
             break;
-        case 0xF:
+        case TROLL_SWORD_SECOND:
             if (sprite->frameTable == &troll_kind15_direction_frames) {
-                actor->action_id = 0xDU;
-                actor->action_phase = 1;
-                actor->unk_8C.handler = 0;
-                state->flags1C = (state->flags1C & 0xFFFBFFFF);
+                body->action_id = ACTOR_STATE_ASLEEP;
+                body->action_phase = ACTOR_REST_WAIT;
+                body->action_callback.handler = 0;
+                actor->flags1C &= ~ACTOR_HOVERING;
                 return;
             }
-            if (reset_actor_action_state(actor, context, sprite, &troll_frame_set_10) != 0) {
+            if (reset_actor_action_state(body, position, sprite, &troll_frame_set_10) != 0) {
                 return;
             }
             break;
@@ -122,167 +123,167 @@ void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFr
     } else {
     }
     if (!(dungeon_status_flags_alias & 0x2000)) {
-        if (state->flags1C & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(actor, context, sprite, state);
+        if (actor->flags1C & ACTOR_PUSH_PENDING) {
+            begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
-        if (actor->action_id != 0xE) {
-            idle_mode = state->carried_item.subtype;
+        if (body->action_id != ACTOR_STATE_NO_OP) {
+            idle_mode = actor->carried_item.subtype;
             switch (idle_mode) {
-            case 0xD:
+            case TROLL_SWORD_THIRD:
                 if (sprite->frameTable != &troll_frame_set_1) {
-                    (sprite->frameTable) = &troll_frame_set_1;
-                    select_sprite_entry(sprite, troll_frame_set_1[VIEW_DIRECTION(state->facing)], 0);
+                    sprite->frameTable = &troll_frame_set_1;
+                    select_sprite_entry(sprite, troll_frame_set_1[VIEW_DIRECTION(actor->facing)], 0);
                 }
                 break;
-            case 0xE:
+            case TROLL_SWORD_FIRST:
                 if (sprite->frameTable != &troll_frame_set_2) {
-                    (sprite->frameTable) = &troll_frame_set_2;
-                    select_sprite_entry(sprite, troll_frame_set_2[VIEW_DIRECTION(state->facing)], 0);
+                    sprite->frameTable = &troll_frame_set_2;
+                    select_sprite_entry(sprite, troll_frame_set_2[VIEW_DIRECTION(actor->facing)], 0);
                 }
                 break;
-            case 0xF:
+            case TROLL_SWORD_SECOND:
                 if (sprite->frameTable != &troll_frame_set_3) {
-                    (sprite->frameTable) = &troll_frame_set_3;
-                    select_sprite_entry(sprite, troll_frame_set_3[VIEW_DIRECTION(state->facing)], 0);
+                    sprite->frameTable = &troll_frame_set_3;
+                    select_sprite_entry(sprite, troll_frame_set_3[VIEW_DIRECTION(actor->facing)], 0);
                 }
                 break;
             }
-            actor->action_id = 0xEU;
+            body->action_id = ACTOR_STATE_NO_OP;
         }
-        actor->action_state_flags = (u16) (actor->action_state_flags & 0xFFF3);
-        if (state->hp_delta != 0) {
-            effect_mode = state->carried_item.subtype;
+        body->action_state_flags &= 0xFFF3;
+        if (actor->hp_delta != 0) {
+            effect_mode = actor->carried_item.subtype;
             switch (effect_mode) {
-            case 0xD:
-                if (begin_ready_actor_directional_action(actor, context, sprite, troll_frame_set_5) != 0) {
+            case TROLL_SWORD_THIRD:
+                if (begin_ready_actor_directional_action(body, position, sprite, troll_frame_set_5) != 0) {
                     return;
                 }
                 break;
-            case 0xE:
-                if (begin_ready_actor_directional_action(actor, context, sprite, troll_frame_set_6) != 0) {
+            case TROLL_SWORD_FIRST:
+                if (begin_ready_actor_directional_action(body, position, sprite, troll_frame_set_6) != 0) {
                     return;
                 }
                 break;
-            case 0xF:
-                if (begin_ready_actor_directional_action(actor, context, sprite, troll_frame_set_7) != 0) {
+            case TROLL_SWORD_SECOND:
+                if (begin_ready_actor_directional_action(body, position, sprite, troll_frame_set_7) != 0) {
                     return;
                 }
                 break;
             }
         }
-        if (state->flags1C & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(actor, context, sprite, state);
-            update_directional_action_display(actor, context, sprite, state);
+        if (actor->flags1C & ACTOR_LIFTED) {
+            begin_actor_move_to_target_facing(body, position, sprite, actor);
+            update_directional_action_display(body, position, sprite, actor);
             return;
         }
-        if ((can_entity_gain_level(state) << 0x10) != 0) {
-            process_selected_actor_record(actor, context, sprite, state);
+        if (can_entity_gain_level(actor) != 0) {
+            process_selected_actor_record(body, position, sprite, actor);
         }
     }
     room_id = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
     sprite->room_index = room_id;
-    if (state->pending_turn_updates > 0) {
-        if (state->flags1C & ACTOR_PARALYZED) {
-            update_actor_status_and_mp(state);
+    if (actor->pending_turn_updates > 0) {
+        if (actor->flags1C & ACTOR_PARALYZED) {
+            update_actor_status_and_mp(actor);
             return;
         }
         if ((sprite->tile_x == reference_tile_object.tile_x &&
             sprite->tile_y == reference_tile_object.tile_y)) {
-            choose_troll_move(actor, context, sprite, state);
+            choose_troll_move(body, position, sprite, actor);
             return;
         }
-        if (!(state->action_flags & ACTOR_ACTION_PENDING)) {
+        if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & 0x2000) {
-                if ((check_entity_relation(state, NODE_BODY(primary_actor_record->previous_actor_header)) << 0x10) != 0) {
+                if (check_entity_relation(actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                     return;
                 }
             }
-            if ((func_80173EAC(actor, context, sprite, 0) << 0x10) == 0) {
+            if ((s16)func_80173EAC(body, position, sprite, 0) == 0) {
                 return;
             }
-            action_flags = state->action_flags | 0x4000;
-            state->action_flags = action_flags;
+            action_flags = actor->action_flags | ACTOR_ACTION_AUTOMATIC;
+            actor->action_flags = action_flags;
             if (!(action_flags & ACTOR_ACTION_PENDING)) {
-                choose_troll_move(actor, context, sprite, state);
+                choose_troll_move(body, position, sprite, actor);
                 return;
             }
         }
-        action_id = state->action_flags & ACTOR_ACTION_CODE_MASK;
+        action_id = actor->action_flags & ACTOR_ACTION_CODE_MASK;
         switch (action_id) {
-        case 8:
-        case 9:
-            if ((try_begin_troll_attack(actor, context, sprite, state) << 0x10) != 0) {
+        case TURN_ACTION_ATTACK:
+        case TURN_ACTION_SPECIAL:
+            if ((s16)try_begin_troll_attack(body, position, sprite, actor) != 0) {
                 return;
             }
-            begin_troll_attack(actor, context, sprite, state);
+            begin_troll_attack(body, position, sprite, actor);
             return;
-        case 12:
-            update_actor_status_and_mp(state);
+        case TURN_ACTION_WAIT:
+            update_actor_status_and_mp(actor);
             return;
-        case 5:
-        case 6:
-        case 7:
+        case TURN_ACTION_COMBINED_1:
+        case TURN_ACTION_COMBINED_2:
+        case TURN_ACTION_COMBINED_3:
             heading = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
                 reference_tile_object.tile_x, reference_tile_object.tile_y, &path_info);
             player = primary_actor_record;
-            state->facing = heading;
-            if (player->action_id != 0x11) {
-                update_actor_status_and_mp(state);
+            actor->facing = heading;
+            if (player->action_id != ACTOR_STATE_ATTACK) {
+                update_actor_status_and_mp(actor);
                 return;
             }
         /* fallthrough */
-        case 1:
-        case 2:
-        case 3:
-            action_mode = state->carried_item.subtype;
+        case TURN_ACTION_ABILITY_1:
+        case TURN_ACTION_ABILITY_2:
+        case TURN_ACTION_ABILITY_3:
+            action_mode = actor->carried_item.subtype;
             switch (action_mode) {
-            case 0xD:
-                begin_actor_spell_action(actor, context, sprite, &troll_form_13_spell_direction_frames, &update_troll_behavior);
+            case TROLL_SWORD_THIRD:
+                begin_actor_spell_action(body, position, sprite, &troll_form_13_spell_direction_frames, &update_troll_behavior);
                 return;
-            case 0xE:
-                begin_actor_spell_action(actor, context, sprite, &troll_form_14_spell_direction_frames, &update_troll_behavior);
+            case TROLL_SWORD_FIRST:
+                begin_actor_spell_action(body, position, sprite, &troll_form_14_spell_direction_frames, &update_troll_behavior);
                 return;
-            case 0xF:
-                begin_actor_spell_action(actor, context, sprite, &troll_ranged_form_spell_direction_frames, &update_troll_behavior);
+            case TROLL_SWORD_SECOND:
+                begin_actor_spell_action(body, position, sprite, &troll_ranged_form_spell_direction_frames, &update_troll_behavior);
                 return;
             }
             return;
-        case 11:
+        case TURN_ACTION_MOVE:
         default:
-            choose_troll_move(actor, context, sprite, state);
+            choose_troll_move(body, position, sprite, actor);
             return;
         }
     }
-    state_flags = state->flags1C;
+    state_flags = actor->flags1C;
     if ((state_flags & ACTOR_PLAYER_SIDE) || (room_id >= 0 && (dungeon_rooms[room_id].flags & 2)) || (state_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
         if (g_dungeon_status.flags & 0x2000) {
             return;
         }
     } else {
-        if ((test_neighbor_position_relation(sprite->tile_x, sprite->tile_y,
-            reference_tile_object.tile_x, reference_tile_object.tile_y) << 0x10) != 0) {
-            state->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
+        if (test_neighbor_position_relation(sprite->tile_x, sprite->tile_y,
+            reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
+            actor->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
                 reference_tile_object.tile_x, reference_tile_object.tile_y, &path_info);
         }
         if (g_dungeon_status.flags & 0x2000) {
             return;
         }
     }
-    if (sprite->flags & 0x40) {
+    if (sprite->flags & SPRITE_UPDATED_THIS_FRAME) {
         return;
     }
-    rest_mode = state->carried_item.subtype;
+    rest_mode = actor->carried_item.subtype;
     switch (rest_mode) {
-    case 0xD:
+    case TROLL_SWORD_THIRD:
         current_row = sprite->frameTable;
         next_row = troll_frame_set_1;
         break;
-    case 0xE:
+    case TROLL_SWORD_FIRST:
         current_row = sprite->frameTable;
         next_row = troll_frame_set_2;
         break;
-    case 0xF:
+    case TROLL_SWORD_SECOND:
         current_row = sprite->frameTable;
         next_row = troll_frame_set_3;
         break;
@@ -292,8 +293,8 @@ void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFr
     if (current_row == next_row) {
         return;
     }
-    (sprite->frameTable) = next_row;
-    select_sprite_entry(sprite, *(u8 *)((unsigned long)VIEW_DIRECTION(state->facing)
+    sprite->frameTable = next_row;
+    select_sprite_entry(sprite, *(u8 *)((unsigned long)VIEW_DIRECTION(actor->facing)
         + (unsigned long)next_row), 0); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
     return;
 }

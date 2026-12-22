@@ -1,25 +1,24 @@
 #include "dungeon/actor/state.h"
 #include "dungeon/system/random.h"
 #include "shared/entity.h"
+#include "shared/actor_property_flags.h"
 
 
 /* Once per actor, roll flag 0x100 using its divisor. */
 void roll_actor_flag_once(ActorRecord *body, s32 divisor) {
-    ActorRecord *object;
     s32 state_flags;
     u16 result_flags;
 
-    object = body;
-    state_flags = object->flags14;
-    if (!(state_flags & 0x8000)) {
-        object->flags14 = (s32) (state_flags | 0x8000);
+    state_flags = body->flags14;
+    if (!(state_flags & ACTOR_ONCE_PER_TURN_DONE)) {
+        body->flags14 = (s32) (state_flags | ACTOR_ONCE_PER_TURN_DONE);
         if (((s32) (generate_random_value() & 0xFFFF) % divisor) != 0) {
-            result_flags = object->action_state_flags;
-            result_flags = (u16) (result_flags & 0xFEFF);
+            result_flags = body->action_state_flags;
+            result_flags &= 0xFEFF;
         } else {
-            result_flags = object->action_state_flags;
-            result_flags = (u16) (result_flags | 0x100);
+            result_flags = body->action_state_flags;
+            result_flags |= 0x100;
         }
-        object->action_state_flags = result_flags;
+        body->action_state_flags = result_flags;
     }
 }

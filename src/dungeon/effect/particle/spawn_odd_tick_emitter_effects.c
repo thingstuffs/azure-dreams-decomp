@@ -9,15 +9,12 @@ void D_8010BF40(void *body, struct ObjectPosition *position, struct SpriteFrameS
 
 /* Spawn effects on early odd ticks and retire the emitter when its timer expires. */
 void spawn_odd_tick_emitter_effects(TimedParticleEmitter *emitter, ObjectPosition *origin, s32 spawn_param_2) {
-    EmitterHeightSource *emitter_data;
     s16 tick;
-    u16 ticks_left;
     ObjectPosition *effect_state;
     EmitterParticleNode *effect;
     SpriteFrameState *effect_config;
 
-    tick = emitter->age + 1;
-    emitter->age = (u16)tick;
+    tick = ++emitter->age;
     if ((tick < 0x17) && (tick & 1)) {
         effect = func_7003CF18(0x212);
         if (effect != NULL) {
@@ -26,21 +23,18 @@ void spawn_odd_tick_emitter_effects(TimedParticleEmitter *emitter, ObjectPositio
             effect->body.initial_ticks = 0x1E;
             effect->header.update_callback = D_8010BF40;
             effect_state = effect->header.position;
-            emitter_data = emitter->source;
             effect_state->z.w.i =
-                (u16)(effect_state->z.w.i -
-                (emitter_height_offsets[emitter_data->height_index] >> 1));
+                (effect_state->z.w.i -
+                (emitter_height_offsets[emitter->source->height_index] >> 1));
             effect_config = effect->header.sprite;
             effect->body.command = odd_tick_emitter_sprite_command;
             effect_config->source = &effect->body.command;
-            effect_config->scale_y = 0x3E8;
-            effect_config->scale_x = 0x3E8;
+            effect_config->scale_x = effect_config->scale_y = 0x3E8;
             effect_config->depth_bias = 0x64;
         }
     }
-    ticks_left = emitter->lifetime - 1;
-    emitter->lifetime = ticks_left;
-    if ((ticks_left << 0x10) <= 0) {
+    emitter->lifetime--;
+    if ((s16)emitter->lifetime <= 0) {
         u16 *active_count = emitted_effect_counter;
         u16 next_count;
 

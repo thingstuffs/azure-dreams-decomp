@@ -16,7 +16,7 @@
 
 
 /* Creates an object with randomized initial state and source-derived offsets. */
-void *create_randomized_offset_object(ActorRecord *allocation_param, ObjectPosition *initial_data, SpriteFrameState *sprite)
+void *create_randomized_offset_object(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *sprite)
 {
     GteOffset delta;
     s32 random_value;
@@ -26,7 +26,7 @@ void *create_randomized_offset_object(ActorRecord *allocation_param, ObjectPosit
     SpriteFrameState *source;
     ObjectPosition *copy;
 
-    object = allocate_list_node(0x312, &NODE_HEADER(allocation_param)->next);
+    object = allocate_list_node(0x312, &NODE_HEADER(actor)->next);
     if (object != NULL) {
         object->update_callback = &D_80175018;
         register_node(object, project_sprite_chain);
@@ -38,28 +38,23 @@ void *create_randomized_offset_object(ActorRecord *allocation_param, ObjectPosit
         random_value = rand();
         work->azimuth_angle = random_value % 0x1000;
 
-        work->owner = allocation_param;
-        work->owner_position = initial_data;
+        work->owner = actor;
+        work->owner_position = origin;
         work->owner_sprite = sprite;
-        work->source_actor = allocation_param;
+        work->source_actor = actor;
 
         node = object->sprite;
         node->animation_resource = sprite->animation_resource;
-        node->color.c.b = 0x80;
-        node->color.c.g = 0x80;
-        node->color.c.r = 0x80;
-        node->scale_y = 0x1000;
-        node->scale_x = 0x1000;
+        node->color.c.r = node->color.c.g = node->color.c.b = 0x80;
+        node->scale_x = node->scale_y = 0x1000;
         node->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         node->tpage_abr |= 0x20;
         select_sprite_entry(node, 0x3F, 0);
 
         copy = object->position;
-        *copy = *initial_data;
+        *copy = *origin;
 
-        delta.distance[2] = 0;
-        delta.distance[1] = 0;
-        delta.distance[0] = 0;
+        delta.distance[0] = delta.distance[1] = delta.distance[2] = 0;
         source = work->owner_sprite;
         if (resolve_record_orientation_or_fallback(source->source, source, &delta.orientation, 3) != 0) {
             copy->x.w.i += delta.distance[0];

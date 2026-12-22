@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 #include "dungeon/actor.h"
 #include "shared/dungeon_status.h"
 
@@ -7,15 +8,13 @@
 #include "dungeon/data.h"
 #include "shared/actor_status_flags.h"
 
-extern s16 sample_terrain_surface_height(u16, u16, s16);
 
 
 
 
 /* Runs object callbacks, applies movement and gravity, and updates ground height. */
-void update_actor_gravity(ActorRecord *object, ObjectPosition *motion, SpriteFrameState *entity) {
-    SpriteFrameState *ent = entity;
-    ActorRecord *update_obj = object;
+void update_actor_gravity(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
+    ActorRecord *update_obj = actor;
     ActorActionHandler callback;
     s32 x;
     s32 y;
@@ -34,11 +33,11 @@ void update_actor_gravity(ActorRecord *object, ObjectPosition *motion, SpriteFra
     }
 
 
-    callback = update_obj->unk_8C.handler;
+    callback = update_obj->action_callback.handler;
     if (callback != 0) {
-        callback(update_obj, motion, ent, update_obj);
+        callback(update_obj, motion, sprite, update_obj);
     }
-    actor_gravity_callbacks[update_obj->action_id](update_obj, motion, ent, update_obj);
+    actor_gravity_callbacks[update_obj->action_id](update_obj, motion, sprite, update_obj);
 
     x = motion->x.v;
     dx = motion->velocity_x.v;
@@ -53,40 +52,35 @@ void update_actor_gravity(ActorRecord *object, ObjectPosition *motion, SpriteFra
         motion->velocity_z.v += (update_obj->fall_ticks) * 0x14000;
         update_obj->fall_ticks++;
     }
-    fall_offset = object->height_offset.value;
+    fall_offset = actor->height_offset.value;
     fall_speed = motion->velocity_z.v;
-    fall_flags = object->action_state_flags;
-    object->height_offset.value = fall_offset + fall_speed;
+    fall_flags = actor->action_state_flags;
+    actor->height_offset.value = fall_offset + fall_speed;
 
-    if (!(fall_flags & 4) && (ground_height = sample_terrain_surface_height(
-            ((u16) motion->x.w.i),
-            ((u16) motion->y.w.i),
-            (s16)((update_obj->ground_height) - 0x20))) < 0x200) {
+    if (!(fall_flags & 4) && (ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+            (update_obj->ground_height) - 0x20)) < 0x200) {
             base_height_u = ((u16)update_obj->ground_height);
             base_height = update_obj->ground_height;
-            if (object->height_offset.parts.high + base_height < ground_height) {
-                u16 object_flags = object->action_state_flags;
-                object->action_state_flags = object_flags;
+            if (actor->height_offset.parts.high + base_height < ground_height) {
+                u16 object_flags = actor->action_state_flags;
+                actor->action_state_flags = object_flags;
             } else {
                 if (ground_height >= base_height) {
-                    object->height_offset.value = 0;
+                    actor->height_offset.value = 0;
                 } else {
-                    object->height_offset.parts.high = ground_height - base_height_u;
+                    actor->height_offset.parts.high = ground_height - base_height_u;
                 }
                 motion->velocity_z.v = 0;
                 update_obj->flags1C |= ACTOR_GROUNDED;
-                object->fall_ticks = 0;
+                actor->fall_ticks = 0;
             }
 
             if ((update_obj->flags1C) & ACTOR_REFRESH_GROUND) {
                 s32 tile_x;
-                s32 tile_y;
                 update_obj->flags1C &= ~0x40000000;
-                tile_x = (ent->tile_x << 6) | 0x20;
-                tile_y = (ent->tile_y << 6) | 0x20;
-                ground_height = sample_terrain_surface_height(
-                    tile_x, tile_y, (s16)((update_obj->ground_height) - 0x20));
-                object->height_offset.parts.high += (update_obj->ground_height) - ground_height;
+                tile_x = (sprite->tile_x << 6) | 0x20;
+                ground_height = sample_terrain_surface_height(tile_x, (sprite->tile_y << 6) | 0x20, (update_obj->ground_height) - 0x20);
+                actor->height_offset.parts.high += (update_obj->ground_height) - ground_height;
                 update_obj->ground_height = ground_height;
             }
     } else {
@@ -94,7 +88,7 @@ void update_actor_gravity(ActorRecord *object, ObjectPosition *motion, SpriteFra
     }
 
 
-    motion->z.w.i = (update_obj->ground_height) + object->height_offset.parts.high;
-    ent->flags |= 0x40;
+    motion->z.w.i = (update_obj->ground_height) + actor->height_offset.parts.high;
+    sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
     update_obj->flags1C |= ACTOR_ASLEEP;
 }

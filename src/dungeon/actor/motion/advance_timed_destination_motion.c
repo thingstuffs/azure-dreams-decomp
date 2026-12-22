@@ -10,8 +10,7 @@
 #include "dungeon/system.h"
 
 /* Advances timed movement toward a destination and handles completion. */
-void advance_timed_destination_motion(PlayerRecord *action, ObjectPosition *motion, SpriteFrameState *destination, ActorRecord *actor) {
-    u16 delay;
+void advance_timed_destination_motion(PlayerRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 state;
     s32 vertical_speed;
     state = action->actor.action_phase;
@@ -19,18 +18,17 @@ void advance_timed_destination_motion(PlayerRecord *action, ObjectPosition *moti
     case 0:
     case 8:
     case 10:
-        delay = action->actor.action_timer - 1;
-        action->actor.action_timer = delay;
-        if ((s16)delay > 0)
+        action->actor.action_timer--;
+        if ((s16)action->actor.action_timer > 0)
             return;
         state = action->actor.action_phase;
         vertical_speed = 8;
         if (state == 0) {
-            vertical_speed = 0xFFF00000;
+            vertical_speed = -0x100000;
         } else if (state == vertical_speed) {
-            vertical_speed = 0xFFF80000;
+            vertical_speed = -0x80000;
         } else {
-            vertical_speed = 0xFFEC0000;
+            vertical_speed = -0x140000;
         }
         motion->velocity_z.v = vertical_speed;
         process_unflagged_linked_entries_alt(actor->next_actor_header);
@@ -45,11 +43,11 @@ void advance_timed_destination_motion(PlayerRecord *action, ObjectPosition *moti
     case 11:
         if (g_dungeon_status.movement_frames_left != 0) {
             s32 target_x, current_x, current_y;
-            target_x = destination->tile_x << 6;
+            target_x = sprite->tile_x << 6;
             current_x = motion->x.w.i - 0x20;
             motion->velocity_x.v = ((target_x - current_x) << 16) / g_dungeon_status.movement_frames_left;
             current_y = motion->y.w.i - 0x20;
-            motion->velocity_y.v = (((destination->tile_y << 6) - current_y) << 16) / g_dungeon_status.movement_frames_left;
+            motion->velocity_y.v = (((sprite->tile_y << 6) - current_y) << 16) / g_dungeon_status.movement_frames_left;
         }
         g_dungeon_status.movement_frames_left--;
         if (g_dungeon_status.movement_frames_left > 0)
@@ -57,26 +55,26 @@ void advance_timed_destination_motion(PlayerRecord *action, ObjectPosition *moti
         g_dungeon_status.movement_frames_left = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
-        set_record_integer_tile_center(motion, destination->tile_x, destination->tile_y);
+        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (action->actor.action_phase >= 10) {
             g_dungeon_status.movement_frames_left = 1;
             action->actor.action_phase++;
             return;
         }
         if (action->trap_index >= 0) {
-            begin_player_trap_trigger(action, motion, destination, actor);
+            begin_player_trap_trigger(action, motion, sprite, actor);
             return;
         }
-        action->actor.unk_8C.handler = update_actor_commands_and_facing;
+        action->actor.action_callback.player_handler = update_actor_commands_and_facing;
         return;
     case 12:
-        if (destination->flags & SPRITE_ANIM_DONE) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             g_dungeon_status.movement_frames_left = 0;
             if (action->trap_index >= 0) {
-                begin_player_trap_trigger(action, motion, destination, actor);
+                begin_player_trap_trigger(action, motion, sprite, actor);
                 return;
             }
-            action->actor.unk_8C.handler = update_actor_commands_and_facing;
+            action->actor.action_callback.player_handler = update_actor_commands_and_facing;
         }
         return;
     default:

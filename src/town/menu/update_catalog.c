@@ -6,33 +6,33 @@
 
 
 /* Runs the initial handler, packs and bounds the state code, then runs the final handler. */
-void update_catalog(CatalogDisplay *state) {
+void update_catalog(CatalogDisplay *display) {
     void (*initial_handler)(CatalogDisplay *);
     s8 middle_bits;
     u8 packed_code;
     u8 code_bits;
     u16 below_limit;
 
-    initial_handler = catalog_initial_state_callbacks[state->phase];
-    initial_handler(state);
-    code_bits = state->page_index;
-    middle_bits = state->column_index;
-    packed_code = state->row_index;
+    initial_handler = catalog_initial_state_callbacks[display->phase];
+    initial_handler(display);
+    code_bits = display->page_index;
+    middle_bits = display->column_index;
+    packed_code = display->row_index;
     code_bits <<= 4;
     middle_bits <<= 3;
     code_bits += middle_bits;
     packed_code += code_bits;
     code_bits = packed_code & 0xFF;
-    state->selected_entry = packed_code;
+    display->selected_entry = packed_code;
     below_limit = code_bits < 0x38U;
     if (below_limit == 0) {
-        state->selected_entry = 0x31;
+        display->selected_entry = 0x31;
     } else {
         below_limit = code_bits < 0x31U;
         if (below_limit == 0) {
-            state->selected_entry = 0x30;
+            display->selected_entry = 0x30;
         }
     }
-    catalog_callbacks[state->phase](state);
+    catalog_callbacks[display->phase](display);
 }
 

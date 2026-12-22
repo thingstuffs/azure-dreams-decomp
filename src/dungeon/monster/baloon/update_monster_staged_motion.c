@@ -47,7 +47,7 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
     u8 tile_y;
     u8 *animation_table;
     u16 state_or_height;
-    s32 height_offset_2;
+    s32 height_offset;
     s32 original_angle;
     ActorDirectionStep *direction_entry;
     s16 angle;
@@ -61,27 +61,25 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
             break;
         }
 
-        facing_angle = 0;
-        do {
+        for (facing_angle = 0; facing_angle < 0x1000; facing_angle += 0x200) {
             if (((g_game_work.view.camera_rotation.parts.viewAngle + facing_angle + 0x100) >> 9 & 7) == 2) {
                 actor->facing = facing_angle;
             }
-            facing_angle += 0x200;
-        } while (facing_angle < 0x1000);
+        }
 
         animation_table = baloon_hop_frames;
-        (sprite->frameTable) = animation_table;
+        sprite->frameTable = animation_table;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9 & 7;
         select_sprite_entry(sprite, animation_table[direction_index], 0);
         body->action_state_flags |= 8;
-        actor->flags1C &= 0xFFFBFFFF;
+        actor->flags1C &= ~ACTOR_HOVERING;
         body->height_offset.parts.high += actor->ground_height;
         actor->ground_height = 0;
-        height_offset_2 = (u16)body->height_offset.parts.high;
-        body->unk_A0.value = 0;
-        body->action_phase = body->action_phase + 1;
+        height_offset = (u16)body->height_offset.parts.high;
+        body->action_work.height = 0;
+        body->action_phase++;
         state_or_height = ((u16) motion->z.w.i);
-        state_or_height += height_offset_2;
+        state_or_height += height_offset;
         body->tail.scratch.baloon.height = state_or_height;
         dungeon_floor_flags |= 0x40;
         play_sound_if_enabled(0x807);
@@ -90,7 +88,7 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
     case 1:
         body->action_timer = 0;
         body->action_phase++;
-        sprite->offset_y = 0xFFEC;
+        sprite->offset_y = -0x14;
         sprite->scale_x = 0x800;
 
     /* fallthrough */
@@ -170,13 +168,12 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_timer = 0;
         body->action_phase++;
         sprite->angle_z = 0x800;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = 0;
         motion->x.w.i = (sprite->tile_x << 6) + 0x20;
         motion->y.w.i = (sprite->tile_y << 6) + 0x20;
         motion->z.w.i = body->tail.scratch.baloon.height;
         motion->velocity_z.v = 0x280000;
-        body->unk_A0.value = 0;
+        body->action_work.height = 0;
         body->height_offset.parts.high = body->tail.scratch.baloon.height - 0x12C;
         sprite->scale_x = 0x600;
 
@@ -209,14 +206,14 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
             if (check_left_tile_and_center_height(landing_x, landing_y, -0x200) != 0) {
                 continue;
             }
-            if ((s16)sample_terrain_surface_height(landing_x, landing_y, -0x200) < 0x200) {
+            if (sample_terrain_surface_height(landing_x, landing_y, -0x200) < 0x200) {
                 continue;
             }
 
             random_x = 0xB;
             attempt = random_x;
-            (motion->x).w.i += (x_offset);
-            (motion->y).w.i += (y_offset);
+            motion->x.w.i += x_offset;
+            motion->y.w.i += y_offset;
         }
 
         if (random_x == 0xB) {
@@ -225,7 +222,7 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
 
         body->action_phase = 4;
         motion->velocity_z.v = 0;
-        sprite->flags |= 0x80;
+        sprite->flags |= SPRITE_HIDDEN;
         return;
 
     case 3:
@@ -241,7 +238,7 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
             return;
         }
         if (actor->flags14 & ACTOR_PARTY_MEMBER) {
-            if (!(actor->flags14 & 0x20000000)) {
+            if (!(actor->flags14 & ACTOR_STAND_IN)) {
                 announce_familiar_defeat(actor);
             }
         }

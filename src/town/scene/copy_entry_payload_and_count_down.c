@@ -6,19 +6,18 @@
 #include "shared/object_node.h"
 
 /* Copy an entry's 24-byte payload, decrement its count, and flag exhaustion. */
-void copy_entry_payload_and_count_down(CollectionScoreFollower *entry, ObjectPosition *dst,
+void copy_entry_payload_and_count_down(CollectionScoreFollower *follower, ObjectPosition *position,
                                        struct SpriteFrameState *sprite) {
     u16 remaining;
     ObjectPosition *payload;
 
     func_8003EA54(sprite);
-    payload = entry->motion;
-    *dst = *payload;
+    payload = follower->motion;
+    *position = *payload;
 
-    remaining = entry->remaining - 1;
-    entry->remaining = remaining;
+    remaining = --follower->remaining;
     if ((remaining << 16) <= 0) {
-        u16 *flags = &NODE_HEADER(entry)->flags;
+        u16 *flags = &NODE_HEADER(follower)->flags;
         *flags |= 0x8000;
         scene_object_flags |= 0x8000;
     }

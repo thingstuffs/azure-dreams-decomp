@@ -10,6 +10,8 @@
 #include "dungeon/actor/state.h"
 #include "dungeon/level.h"
 #include "dungeon.h"
+#include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
@@ -30,7 +32,7 @@ void dispatch_actor_behavior_state(ActorRecord *actor_state, s32 context, Sprite
             set_actor_action_state_eight(actor_state, context, sprite);
             return;
         }
-        if ((can_entity_gain_level(entity) << 0x10) != 0) {
+        if (can_entity_gain_level(entity) != 0) {
             if ((g_dungeon_status.active_actor == entity) &&
                 ((s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) &&
                 !(g_dungeon_status.flags & 8)) {

@@ -18,13 +18,13 @@ struct Subject;
 
 /* initialize_heading_motion.c */
 struct MovingCollider;
-void initialize_heading_motion(TownObjectRecord *owner, struct MovingCollider *object, ObjectPosition *motion);
+void initialize_heading_motion(TownObjectRecord *owner, struct MovingCollider *collider, ObjectPosition *motion);
 
 /* initialize_target_motion.c */
-void initialize_target_motion(TownObjectRecord *owner, struct MovingCollider *target, ObjectPosition *parameters, SpriteFrameState *sprite);
+void initialize_target_motion(TownObjectRecord *owner, struct MovingCollider *collider, ObjectPosition *motion, SpriteFrameState *sprite);
 
 /* initialize_target_motion_state.c */
-void initialize_target_motion_state(TownObjectRecord *state, struct MovingCollider *status, ObjectPosition *values, struct SpriteFrameState *unused_sprite);
+void initialize_target_motion_state(TownObjectRecord *object, struct MovingCollider *status, ObjectPosition *motion, struct SpriteFrameState *unused_sprite);
 
 /* set_actor_motion_state.c */
 struct SceneCollider;
@@ -32,19 +32,19 @@ void set_actor_motion_state(TownObjectRecord *object, struct SceneCollider *coll
 
 /* update_actor_with_controlled_motion.c */
 struct SpriteFrameState;
-void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingCollider *subject, ObjectPosition *motion, struct SpriteFrameState *context);
+void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingCollider *subject, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 /* update_input_motion_and_action.c */
-void update_input_motion_and_action(struct TownPlayerRecord *controller, ObjectPosition *object, struct SpriteFrameState *sprite);
+void update_input_motion_and_action(struct TownPlayerRecord *controller, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* update_motion_and_handle_terrain_contact.c */
 void update_motion_and_handle_terrain_contact(TownObjectRecord *object, struct MovingCollider *collision, ObjectPosition *motion, s32 callback_arg);
 
 /* update_motion_toward_shared_target.c */
-void update_motion_toward_shared_target(TownObjectRecord *state, struct MovingCollider *context, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void update_motion_toward_shared_target(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 /* update_motion_toward_town_target.c */
-void update_motion_toward_town_target(TownObjectRecord *state, struct MovingCollider *context, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void update_motion_toward_town_target(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 typedef UnsignedPair16 MotionDelta;
 

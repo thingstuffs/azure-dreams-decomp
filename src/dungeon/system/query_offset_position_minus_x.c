@@ -18,7 +18,7 @@ s16 query_offset_position_minus_x(SurfaceQueryOffset *vector, SurfaceQueryOffset
     sum.position.z.v = vector->z + entry->z;
     result = find_greatest_cell_intersection_at(&sum.position);
 
-    if ((result << 16) == 0) {
+    if ((s16)result == 0) {
         return 0;
     }
     return (s16)(result - (entry->x / 0x10000));

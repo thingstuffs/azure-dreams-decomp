@@ -18,7 +18,7 @@ struct SpinPhaseWork;
 
 /* Slot-payout pickup body received by update_bouncing_pickup_after_hit. */
 typedef struct BouncingPickupAfterHitObject {
-    /* 0x00 */ SlotMachineState *slot_state;
+    /* 0x00 */ SlotMachineBody *slot_state;
     /* 0x04 */ s16 state;
     /* 0x06 */ s16 timer;
     /* 0x08 */ SceneCollider scene;
@@ -44,7 +44,7 @@ typedef struct MinigameImageAnimationObject {
 
 /* Per-column scroll state and position for the minigame display children. */
 typedef struct MinigameDisplayObjectsBody {
-    /* 0x00 */ SlotMachineState *parent;
+    /* 0x00 */ SlotMachineBody *parent;
     /* 0x04 */ s16 state;
     /* 0x06 */ u16 ticks;
     /* 0x08 */ s16 column;
@@ -53,15 +53,8 @@ typedef struct MinigameDisplayObjectsBody {
     /* 0x0E */ u16 scroll_offset;
 } MinigameDisplayObjectsBody;
 
-/* The controller keeps the three reel headers. The scroll callback receives
- * the body immediately following each header. */
-typedef struct MinigameReelNode {
-    ObjectNodeHeader header;
-    MinigameDisplayObjectsBody body;
-} MinigameReelNode;
-
 typedef struct MinigameGaugeBody {
-    /* 0x00 */ SlotMachineState *machine;
+    /* 0x00 */ SlotMachineBody *machine;
     /* 0x04 */ s16 state;
     /* 0x06 */ s16 timer;
     /* 0x08 */ SceneCollider scene;
@@ -136,7 +129,7 @@ void initialize_minigame_display(SpritePartTexture *glyphs);
 
 /* Object-pool callbacks: motion is the separate node +8 position record. */
 void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *motion, SpriteFrameState *sprite);
-void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *pickup, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_minigame_approach_motion(ApproachMotionObject *motion_state, ObjectPosition *motion);
 
@@ -146,7 +139,7 @@ void create_minigame_display_objects(void);
 
 /* Callback entry points. */
 struct PairedIndicators;
-s32 draw_depth_sorted_line_nodes(struct PairedIndicators *node);
+s32 draw_depth_sorted_line_nodes(struct PairedIndicators *indicators);
 void fade_falling_particle_until_done(u8 *effect, ObjectPosition *motion, SpriteFrameState *visual);
 struct GymMeshWork;
 struct LitMeshSprite;
@@ -154,14 +147,14 @@ void update_minigame_rise_decay(MinigameGaugeBody *cycle, ObjectPosition *unused
 void rotate_gym_mesh_y(struct GymMeshWork *work, ObjectPosition *position, struct LitMeshSprite *sprite);
 void rotate_gym_mesh_x(struct GymMeshWork *work, ObjectPosition *position, struct LitMeshSprite *sprite);
 void tick_scene_value_text(TownCollectionText *message);
-void tick_summed_scene_value_text(TownCollectionText *entry);
+void tick_summed_scene_value_text(TownCollectionText *text);
 void tick_timed_sound(TimedSoundObject *object);
 struct GymSpriteObject;
-void update_linked_four_column_number(struct GymSpriteObject *entry);
+void update_linked_four_column_number(struct GymSpriteObject *sprite_object);
 void update_minigame_image_animation(MinigameImageAnimationObject *anim);
 void update_minigame_scroll(MinigameDisplayObjectsBody *scroll);
-void update_tako_minigame(TakoMinigameState *state);
-void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition *target);
+void update_tako_minigame(TakoMinigameState *minigame);
+void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition *position);
 
 /* initialize_casino_minigame.c: the casino image (town +0x79D800) loads at 0x80020000. */
 s32 initialize_casino_minigame(void);
@@ -178,16 +171,16 @@ extern s32 casino_digit_source_ids[];            /* payout digit mesh ids */
 struct KeimaPathActor;
 
 struct KeimaPathActor;
-void update_directional_record(struct KeimaPathActor *orientation, struct KeimaPathActor *state_ptr, SpriteFrameState *record);
+void update_directional_record(struct KeimaPathActor *orientation, struct KeimaPathActor *state_ptr, SpriteFrameState *sprite);
 
 /* Functions and data declared for other files. */
-void create_timed_sound(s16 value);
+void create_timed_sound(s16 timer);
 void draw_scrolling_column(s16 column, s16 tile_index, s16 scroll_y);
 
 s32 draw_translucent_gradient_line_list(TownCollectionLine *first_entry);
 
 struct ObjectStatePositionObject;
-void update_proximity_triggered_object(struct ObjectStatePositionObject *self, ObjectPosition *position, struct LitMeshSprite *target);
+void update_proximity_triggered_object(struct ObjectStatePositionObject *self, ObjectPosition *position, struct LitMeshSprite *mesh_sprite);
 
 void create_tako_projectile(TakoProjectileBody *init_data, s32 pos_y, s32 unused_effect_arg);
 s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
@@ -198,7 +191,7 @@ void create_rotating_layered_line_cage(struct TownCollectionSequence *effect);
 void load_race_track_resource(void);
 void load_town_resource(void);
 void load_minigame_module(void);
-void update_motion_spawn_particles(struct EffectPhaseTimer16 *state, ObjectPosition *motion, SpriteFrameState *sprite_data);
+void update_motion_spawn_particles(struct EffectPhaseTimer16 *effect, ObjectPosition *motion, SpriteFrameState *sprite_data);
 
 /* The callers pass four arguments to each of these, but none is used. */
 s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
@@ -235,7 +228,7 @@ void D_800223E8(MinigameTextValueObject *);
 void D_8002241C(struct TownCollectionLine *);
 void D_80022454(struct TownCollectionLine *);
 void D_80022698(struct SnowballTargetBody *, ObjectPosition *, SpriteFrameState *);
-void D_80022768(SlotMachineState *, struct ObjectPosition *);
+void D_80022768(SlotMachineBody *, struct ObjectPosition *);
 void D_80022B80(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void D_80022F60(struct GymState *);
 struct KeimaExitState;
@@ -281,5 +274,15 @@ struct TownCollectionLine;
 
 /* Linked copy of draw_translucent_gradient_line_list. */
 s32 D_8002222C(struct TownCollectionLine *);
+
+/* TakoProjectileBody.phase. */
+enum TakoProjectilePhase {
+    TAKO_SHOT_WIND_UP = 0, /* wind-up */
+    TAKO_SHOT_FLIGHT = 1, /* flight */
+    TAKO_SHOT_BURST = 2, /* burst */
+    TAKO_SHOT_DEFLECTED = 3, /* flight after a deflection */
+    TAKO_SHOT_DEFLECTED_BURST = 4, /* its burst */
+    TAKO_SHOT_REMOVE = 0xFF, /* removal */
+};
 
 #endif

@@ -8,6 +8,7 @@
 #include "frontend/card/server_imports.h"
 #include "frontend/card.h"
 #include "frontend/card/server_aliases.h"
+#include "shared/object_node_flags.h"
 
 
 
@@ -21,7 +22,6 @@ void card_boot_handle_menu_selection_input(CardChooserBody *menu)
 {
     s32 state_changed[2];
     s32 *state;
-    s32 *display_state;
     s32 buttons;
     s32 button_flags;
     s32 selection_changed;
@@ -40,7 +40,7 @@ void card_boot_handle_menu_selection_input(CardChooserBody *menu)
             card_dev_close_events();
             begin_card_chooser_exit_transition_8003FD58(0, 0xF, 0, 0);
             linked_object = menu->request;
-            linked_object->flags |= 0x2000;
+            linked_object->flags |= NODE_TASK_DONE;
         } else if (button_flags & PAD_CIRCLE) {
             SD_Call_80063FF8(0x514);
             set_card_selection_state(menu->selected_channel);
@@ -72,12 +72,10 @@ void card_boot_handle_menu_selection_input(CardChooserBody *menu)
     state = card_devkit_debounce_channel_status();
     state_changed[0] = state[0] != menu->card_presence.first;
     state_changed[1] = state[1] != menu->card_presence.second;
-    display_state = state;
     __builtin_memcpy(&menu->card_presence, state, sizeof(menu->card_presence));
-    update_embedded_selected_slot_outputs(menu->choices, display_state, state_changed);
+    update_embedded_selected_slot_outputs(menu->choices, state, state_changed);
     card_diagnostic_printf_8003FA78(dev_card_first_status_format, dev_card_channel_status_names[state[0]]);
     card_diagnostic_printf_8003FA78(dev_card_second_status_format, dev_card_channel_status_names[state[1]]);
     card_dev_print_status();
 
-    return;
 }

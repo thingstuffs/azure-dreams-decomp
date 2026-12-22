@@ -15,6 +15,7 @@
 #include "dungeon/actor/animation.h"
 #include "engine/node.h"
 #include "engine/node/allocation.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
@@ -52,7 +53,7 @@ void *spawn_hikewne_actor(s16 mask, s16 value_at_24, s16 value_at_25, s32 value_
         actor2 = actor;
         part_b->frameTable = handler;
         part_b->tile_x = value_at_24;
-        actor->unk_9E = 0;
+        actor->action_count = 0;
 
         if (kind == 1) {
             flags14 = actor->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -64,16 +65,16 @@ void *spawn_hikewne_actor(s16 mask, s16 value_at_24, s16 value_at_25, s32 value_
             flags1c = actor->flags1C | ACTOR_PLAYER_SIDE;
             actor->flags14 = flags14;
             actor->flags1C = flags1c;
-        } else if (((mask & ~3) << 16) == 0 && !(actor->flags14 & ACTOR_RESIST_SLEEP) && (generate_random_value() & 1)) {
+        } else if ((s16)(mask & ~3) == 0 && !(actor->flags14 & ACTOR_RESIST_SLEEP) && (generate_random_value() & 1)) {
             set_or_clear_actor_status_slot(actor, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
             part_b->frameTable = hikewne_frame_set_2;
         }
 
         initialize_actor_sprite_and_animation(object, part_a, part_b, mask);
-        actor2->action_id = 0xFF;
+        actor2->action_id = ACTOR_STATE_NONE;
         actor2->route_room = -1;
-        actor2->unk_8C.handler = update_hikewne_actor_behavior;
-        actor->flags1C |= 0x40000;
+        actor2->action_callback.handler = update_hikewne_actor_behavior;
+        actor->flags1C |= ACTOR_HOVERING;
         actor2->height_offset.parts.high = -0x20;
         part_b->tpage_abr = 0x20;
         part_b->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;

@@ -10,18 +10,17 @@
 #include "dungeon/player/object.h"
 #include "dungeon/monster/pulunpa.h"
 #include "dungeon/monster/pulunpa_direction_frames.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Slows directional motion, returns the entity to its tile, and switches behavior. */
 void advance_pulunpa_hit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
 {
-    s32 mark_value;
     s32 tracked_entity;
     s32 signed_timer;
 
-    mark_value = 1;
     switch (body->action_phase) {
-    case 0:
+    case ACTOR_RECOIL_HIT:
         apply_clamped_actor_value_delta(entity);
         motion->velocity_x.v =
             dir_step_x[(entity->movement_facing >> 9) & 7] << 19;
@@ -30,17 +29,15 @@ void advance_pulunpa_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprit
         body->action_phase++;
 
         if (entity->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            if (body->unk_A4.bytes[3] != 0) {
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            if (body->action_data.bytes[3] != 0) {
                 begin_actor_display_action(body, motion, sprite, pulunpa_alternate_recoil_frames);
                 if (body->tail.scratch.pulunpa.recalled_slot_plus_one != 0) {
                     u8 *mark_base;
 
                     mark_base = ((u8 *)dungeon_actor_ring_anchor);
                     mark_base += body->tail.scratch.pulunpa.recalled_slot_plus_one;
-                    mark_base[0xF9] = mark_value;
+                    mark_base[0xF9] = 1;
                 }
                 return;
             }
@@ -50,7 +47,7 @@ void advance_pulunpa_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprit
 
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0;
-            body->action_phase = 2;
+            body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
         signed_timer =
@@ -58,12 +55,12 @@ void advance_pulunpa_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprit
         body->action_timer = signed_timer;
                         /* fall through */
 
-    case 1:
+    case ACTOR_RECOIL_SLIDE:
         motion->velocity_x.v -= motion->velocity_x.v / 4;
         motion->velocity_y.v -= motion->velocity_y.v / 4;
 
         if (body->action_timer > 0) {
-            body->action_timer = body->action_timer - 1;
+            body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
             body->action_timer = 0;
         }
@@ -72,10 +69,8 @@ void advance_pulunpa_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprit
             return;
         }
         if (entity->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            if (body->unk_A4.bytes[3] != 0) {
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            if (body->action_data.bytes[3] != 0) {
                 begin_actor_display_action(body, motion, sprite, pulunpa_alternate_recoil_frames);
                 if (body->tail.scratch.pulunpa.recalled_slot_plus_one != 0) {
                     u8 *mark_base;
@@ -93,15 +88,14 @@ void advance_pulunpa_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprit
         body->action_phase++;
         return;
 
-    case 2:
+    case ACTOR_RECOIL_SETTLE:
     {
         s32 x_step;
         s32 y_distance;
         s32 position_offset;
         s16 frames_left;
-        u16 next_timer;
 
-        frames_left = (body->action_timer);
+        frames_left = body->action_timer;
         if (frames_left > 0) {
             x_step = sprite->tile_x << 6;
             position_offset = motion->x.w.i - 0x20;
@@ -114,25 +108,22 @@ void advance_pulunpa_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprit
                 (y_distance << 16) / body->action_timer;
         }
 
-        next_timer = body->action_timer - 1;
-        body->action_timer = next_timer;
-        if ((s32)(next_timer << 16) > 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
 
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         tracked_entity = ((s32)g_dungeon_status.pending_display_owner);
         if (tracked_entity == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
         }
-        if (body->unk_A4.bytes[3] != 0) {
-            body->unk_8C.handler = pulunpa_variant_action_address;
+        if (body->action_data.bytes[3] != 0) {
+            body->action_callback.handler = pulunpa_variant_action_address;
         } else {
-            body->unk_8C.handler = pulunpa_action_resume_address;
+            body->action_callback.handler = pulunpa_action_resume_address;
         }
         return;
     }

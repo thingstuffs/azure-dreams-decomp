@@ -17,13 +17,13 @@ struct TownPropAnimationActor;
 void fill_wrapped_tile_pair(s16 start_x, s16 start_y, s16 mode, s32 pair_index);
 
 /* cycle_prop_animation_until_done.c */
-void cycle_prop_animation_until_done(struct TownPropAnimationActor *self, struct ObjectPosition *unused_position, SpriteFrameState *destination);
+void cycle_prop_animation_until_done(struct TownPropAnimationActor *self, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* flag_nodes_by_id.c */
-void flag_nodes_by_id(s32 id);
+void flag_nodes_by_id(void (*update_callback)());
 
 /* initialize_white_points_effect.c */
-void initialize_white_points_effect(TownObjectRecord *object, ObjectPosition *placement, struct SpriteFrameState *unused_sprite);
+void initialize_white_points_effect(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 
 /* initialize_town_camera_states.c */
 void initialize_town_camera_states(void);
@@ -32,13 +32,13 @@ void initialize_town_camera_states(void);
 void initialize_secondary_view_state(struct MapSecondaryCallbackState *state);
 
 /* initialize_randomized_velocity_object.c */
-void initialize_randomized_velocity_object(TownObjectRecord *object, ObjectPosition *random_state, SpriteFrameState *settings);
+void initialize_randomized_velocity_object(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite);
 
 /* cycle_prop_animation.c */
-void cycle_prop_animation(struct YorozuToggleProp *record, struct ObjectPosition *unused_position, SpriteFrameState *value);
+void cycle_prop_animation(struct YorozuToggleProp *prop, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* initialize_midpoint_tracking.c */
-void initialize_midpoint_tracking(struct TownCameraState *state);
+void initialize_midpoint_tracking(struct TownCameraState *camera);
 
 /* run_prop_callback_or_retire.c */
 void run_prop_callback_or_retire(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
@@ -56,7 +56,7 @@ void store_state_and_update_grid_center(s8 state);
 void spin_object_until_outside_bounds(TownObjectRecord *object, ObjectPosition *position);
 
 /* fade_sprite_until_animation_ends.c */
-void fade_sprite_until_animation_ends(void *flags_end, ObjectPosition *unused, SpriteFrameState *state);
+void fade_sprite_until_animation_ends(void *flags_end, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 extern const u16 wrapped_map_tile_pairs[8];
 

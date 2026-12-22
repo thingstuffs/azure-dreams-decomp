@@ -9,9 +9,9 @@
 
 
 /* Initialize the record from global data, clear the global flag, and set its table and counter. */
-void initialize_record_with_default_handler(TownPlayerRecord *record, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(type_three_action_handler_table, record, sprite);
+void initialize_record_with_default_handler(TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
+    dispatch_selected_entry_if_nonzero(type_three_action_handler_table, player, sprite);
     town_action_reset_byte[0] = 0;
-    record->sub_callback = &tick_countdown_and_initialize_target;
-    record->timer = 8;
+    player->sub_callback = &tick_countdown_and_initialize_target;
+    player->timer = 8;
 }

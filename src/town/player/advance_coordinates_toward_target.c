@@ -9,27 +9,26 @@
 #include "town/player/object.h"
 
 /* Advance the fixed-point coordinates toward their targets and finish when the countdown expires. */
-void advance_coordinates_toward_target(TownPlayerRecord *state, ObjectPosition *position) {
+void advance_coordinates_toward_target(TownPlayerRecord *player, ObjectPosition *position) {
     s32 remaining;
-    s32 current_coord;
-    s32 current_coord_2;
+    s32 current_y;
+    s32 current_x;
     u16 steps_left;
     s32 target_y;
 
-    steps_left = state->timer - 1;
-    state->timer = steps_left;
+    steps_left = --player->timer;
     if ((s16) steps_left > 0) {
-        current_coord_2 = position->x.v;
-        position->x.v = (s32) (current_coord_2 + ((s32) ((state->target_x << 0x10)
-            - current_coord_2) / (s16) steps_left));
-        target_y = state->target_y;
-        current_coord = position->y.v;
-        remaining = (state->timer);
-        position->y.v = (s32) (current_coord + ((s32) ((target_y << 0x10) - current_coord) / remaining));
+        current_x = position->x.v;
+        position->x.v = (s32) (current_x + ((s32) ((player->target_x << 0x10)
+            - current_x) / (s16) steps_left));
+        target_y = player->target_y;
+        current_y = position->y.v;
+        remaining = player->timer;
+        position->y.v = (s32) (current_y + ((s32) ((target_y << 0x10) - current_y) / remaining));
         return;
     }
-    position->x.v = (s32) (state->target_x << 0x10);
-    position->y.v = (s32) (state->target_y << 0x10);
+    position->x.v = (s32) (player->target_x << 0x10);
+    position->y.v = (s32) (player->target_y << 0x10);
     clear_object_velocity((position));
-    state->sub_callback = &update_falling_actor_and_handle_ground;
+    player->sub_callback = &update_falling_actor_and_handle_ground;
 }

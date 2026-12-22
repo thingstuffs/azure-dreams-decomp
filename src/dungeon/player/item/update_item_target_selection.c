@@ -18,32 +18,32 @@ enum ItemTargetPhase {
 };
 
 /* Starts an operation, waits for completion, then selects the next action from context flags. */
-void update_item_target_selection(PlayerRecord *state, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *context)
+void update_item_target_selection(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor)
 {
     ObjectNodeHeader *operation;
 
-    switch (state->actor.action_phase) {
+    switch (player->actor.action_phase) {
     case ITEM_TARGET_OPEN:
         operation = create_item_target_selector(selected_item_record_alias.item);
-        state->wait_object = operation;
+        player->wait_object = operation;
         if (operation == 0) {
             break;
         }
-        state->actor.action_phase++;
+        player->actor.action_phase++;
     /* fallthrough */
     case ITEM_TARGET_WAIT:
-        operation = state->wait_object;
+        operation = player->wait_object;
         if (operation->flags & NODE_REMOVE) {
-            state->wait_object = 0;
-            state->actor.action_phase++;
+            player->wait_object = 0;
+            player->actor.action_phase++;
         }
         break;
     case ITEM_TARGET_RESTORE_INPUT:
         selected_item_record_alias.request = 0;
-        if (context->flags1C & ACTOR_CARRYING) {
-            state->actor.unk_8C.handler = handle_carrying_player_input;
+        if (actor->flags1C & ACTOR_CARRYING) {
+            player->actor.action_callback.player_handler = handle_carrying_player_input;
         } else {
-            state->actor.unk_8C.handler = handle_player_input;
+            player->actor.action_callback.player_handler = handle_player_input;
         }
         break;
     }

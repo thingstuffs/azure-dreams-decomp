@@ -5,15 +5,15 @@
 
 
 /* Initializes and publishes the record-list head for a positive count, returning the count or zero. */
-s32 SpuInitMalloc(s32 count, S_800799BC *record) {
+s32 SpuInitMalloc(s32 count, SpuRamBlock *block) {
     s32 result = count;
     if (result > 0) {
         s32 shift = spu_address_unit_shift;
-        record->flags = 0x40001010;
-        spu_ram_block_records = record;
+        block->flags = 0x40001010;
+        spu_ram_block_records = block;
         D_800799B8 = 0;
         spu_ram_block_record_count = result;
-        record->size = (0x10000 << shift) - 0x1010;
+        block->size = (0x10000 << shift) - 0x1010;
         return result;
     } else {
         result = 0;
@@ -23,7 +23,7 @@ s32 SpuInitMalloc(s32 count, S_800799BC *record) {
 
 /* Returns whether a non-skipped block contains the address or starts at or beyond it. */
 s32 _SpuIsInAllocateArea(u32 address) {
-    S_800799BC *entry;
+    SpuRamBlock *entry;
     u32 block_start;
     u32 skip_mask;
     u32 end_mask;
@@ -45,7 +45,7 @@ s32 _SpuIsInAllocateArea(u32 address) {
         if (block_start & end_mask) {
             break;
         }
-        block_start = block_start & start_mask;
+        block_start &= start_mask;
         if (block_start >= address) {
             return 1;
         }
@@ -58,13 +58,13 @@ s32 _SpuIsInAllocateArea(u32 address) {
 }
 
 /* Returns whether the shifted value precedes or lies within an active list entry range. */
-s32 _SpuIsInAllocateArea_(u32 value)
+s32 _SpuIsInAllocateArea_(u32 address)
 {
-    S_800799BC *list;
-    S_800799BC *entry;
+    SpuRamBlock *list;
+    SpuRamBlock *entry;
     u32 skip_mask, stop_mask, base_mask;
 
-    value = value << spu_address_unit_shift;
+    address = address << spu_address_unit_shift;
 
     list = spu_ram_block_records;
     if (list == 0) {
@@ -87,10 +87,10 @@ s32 _SpuIsInAllocateArea_(u32 value)
             }
 
             base = flags & base_mask;
-            if (base >= value) {
+            if (base >= address) {
                 return 1;
             }
-            if (value < base + entry->size) {
+            if (address < base + entry->size) {
                 return 1;
             }
         }

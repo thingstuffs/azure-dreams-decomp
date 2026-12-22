@@ -27,7 +27,7 @@
 #include "dungeon/player/state.h"
 #include "dungeon/item.h"
 
-extern void *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 value);
+extern void *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 height);
 extern s32 get_tile_chebyshev_distance();
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/player/object/action_state.h"
@@ -35,24 +35,26 @@ extern s32 get_tile_chebyshev_distance();
 #include "dungeon/item/actor_target.h"
 #include "dungeon/player/object.h"
 #include "shared/dungeon_height_query.h"
+#include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Look up the actor on the tile immediately ahead of the creature's current facing. */
-static __inline__ ActorRecord *find_forward_neighbor(ActorRecord *creature, SpriteFrameState *pos, u16 *dir_out) {
+static __inline__ ActorRecord *find_forward_neighbor(ActorRecord *creature, SpriteFrameState *sprite, u16 *dir_out) {
     u16 facing = ((u16)creature->facing >> 9) & 7;
     *dir_out = facing;
     return find_eligible_actor_at_tile_and_height(creature,
-        (u16)(pos->tile_x + (u16)dir_step_x[facing]),
-        (u16)(pos->tile_y + (u16)dir_step_y[facing]),
+        (u16)(sprite->tile_x + (u16)dir_step_x[facing]),
+        (u16)(sprite->tile_y + (u16)dir_step_y[facing]),
         creature->ground_height);
 }
 
 /* Selects a creature's next action and target from its behavior, species, and nearby tiles. */
-s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *position, ActorRecord *creature, s32 lower_limit, u16 upper_limit, s8 *status_out_addr)
+s32 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *creature, s32 lower_limit, u16 upper_limit, s8 *status_out_addr)
 {
-    s8 room_index_2;
+    s8 room_index;
     u16 facing_2;
-    u8 kind_2;
-    register s32 neighbor_check;
+    u8 species;
+    s32 neighbor_check;
     s32 saved_lower_limit;
     s32 case_code0 = 0;
     s32 case_code1 = 0;
@@ -99,9 +101,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     ActorRecord *move_target;
     ActorRecord *ally;
     s32 action_code_3;
-    s32 result_4;
     s32 action_code_2;
-    s32 result_3;
     s32 height_delta_2;
     u16 ability_flags_5;
     u16 ability_flags_4;
@@ -109,21 +109,17 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     u16 ability_flags_2;
     void *body;
     ActorRecord *context;
-    s32 result_5;
-    s32 action_word;
     s32 facing_4;
     SpriteFrameState *player_pos;
     u16 height;
     s16 *tile_flags_out;
     SpriteFrameState *player_pos_2;
     u16 player_direction;
-    s32 result_2;
-    s32 action_word_2;
     s32 facing_3;
 
     default_action = 2;
     saved_lower_limit = lower_limit;
-    creature->action_flags |= 0x4000;
+    creature->action_flags |= ACTOR_ACTION_AUTOMATIC;
     if (GAME_STATE->log.head.flags & 8) {
         update_actor_status_and_mp(creature);
         return -1;
@@ -133,12 +129,12 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
         goto return_default;
     }
     if (has_low_actor_mp(creature) != 0) {
-        if (find_nearest_floor_item_in_room(position, 0x60C, &tile_x, &tile_y) != 0) {
+        if (find_nearest_floor_item_in_room(sprite, 0x60C, &tile_x, &tile_y) != 0) {
             if (creature->species != MONSTER_WEADOG) {
-                if ((has_pending_actor_or_turn_action(creature) << 16) != 0) {
+                if (has_pending_actor_or_turn_action(creature) != 0) {
                     return -1;
                 }
-                if (tile_x == position->tile_x && tile_y == position->tile_y) {
+                if (tile_x == sprite->tile_x && tile_y == sprite->tile_y) {
                     s16 entry_index = find_floor_item_at_world_position(tile_x, tile_y, creature->ground_height);
                     if (entry_index >= 0) {
                         u8 max_hp;
@@ -171,20 +167,20 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
                     }
                     return 0;
                 }
-                (creature->facing) = get_rounded_facing_and_rounding_flag(
-                    position->tile_x, position->tile_y,
+                creature->facing = get_rounded_facing_and_rounding_flag(
+                    sprite->tile_x, sprite->tile_y,
                     tile_x, tile_y, &slot_or_distance);
-                creature->action_flags = 0x800B;
+                creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_MOVE;
                 return 2;
             }
         }
     }
 
-    update_actor_proximity_flag(position, creature, (s16)saved_lower_limit, (s16)upper_limit, status_out_addr);
+    update_actor_proximity_flag(sprite, creature, (s16)saved_lower_limit, (s16)upper_limit, status_out_addr);
     if ((creature->flags1C & (ACTOR_BLIND | ACTOR_CONFUSED | ACTOR_PLAYER_SIDE)) == 0x2000) {
         ActorRecord *player_anchor = dungeon_actor_ring_anchor;
         behavior_byte = creature->ai_mode;
-        if ((player_anchor->flags1C & (ACTOR_PARALYZED | ACTOR_ASLEEP)) || (get_entity_effect_value(player_anchor, STATUS_FROG) << 16) != 0) {
+        if ((player_anchor->flags1C & (ACTOR_PARALYZED | ACTOR_ASLEEP)) || (s16)get_entity_effect_value(player_anchor, STATUS_FROG) != 0) {
             if (creature->flags1C & ACTOR_PLAYER_AWARE) {
                 if (behavior_byte != 0) {
                     behavior_byte = 1;
@@ -194,39 +190,36 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
         behavior = behavior_byte;
         switch (behavior) {
         case 0:
-            if ((has_pending_actor_or_turn_action(creature) << 16) != 0) {
+            if (has_pending_actor_or_turn_action(creature) != 0) {
                 return -1;
             }
-            if ((get_entity_effect_value(creature, STATUS_MAGIC_BIND) << 16) == 0) {
+            if ((s16)get_entity_effect_value(creature, STATUS_MAGIC_BIND) == 0) {
                 s32 found_slot = find_slot_by_definition_kind(creature, 0x1E);
                 slot_or_distance = found_slot;
-                if ((found_slot << 16) >= 0) {
+                if ((s16)found_slot >= 0) {
                     if (creature->flags1C & ACTOR_PLAYER_AWARE) {
                         idle_player_pos = &reference_tile_object;
-                        idle_player_dist = get_tile_chebyshev_distance(position, idle_player_pos);
+                        idle_player_dist = get_tile_chebyshev_distance(sprite, idle_player_pos);
                         idle_player_range = get_action_slot_range(creature, slot_or_distance);
                         if ((idle_player_dist << 16) < (idle_player_range << 16)) {
                             if (check_scaled_value_threshold(dungeon_actor_ring_anchor) != 0) {
-                                s32 result;
-                                register ActorRecord *player_target;
+                                ActorRecord *player_target;
                                 creature->action_flags = ((u16)slot_or_distance + 1) | 0x8000;
-                                (creature->facing) = get_rounded_facing_and_rounding_flag(
-                                    position->tile_x, position->tile_y,
+                                creature->facing = get_rounded_facing_and_rounding_flag(
+                                    sprite->tile_x, sprite->tile_y,
                                     idle_player_pos->tile_x, idle_player_pos->tile_y, &slot_or_distance);
                                 player_target = primary_actor_record;
-                                result = 4;
                                 creature->target = player_target;
-                                return result;
+                                return 4;
                             }
                         }
                     }
-                    scan_index = 0;
                     ally_index = g_dungeon_status.turn_counter & 1;
-                    do {
+                    for (scan_index = 0; scan_index < 2; scan_index++) {
                         ally = primary_actor_record->tail.player.familiars[ally_index];
                         if (ally != NULL) {
                             target_pos = NODE_HEADER(ally)->sprite;
-                            idle_ally_dist = get_tile_chebyshev_distance(position, target_pos);
+                            idle_ally_dist = get_tile_chebyshev_distance(sprite, target_pos);
                             idle_ally_range = get_action_slot_range(creature, slot_or_distance);
                             distance_scaled = idle_ally_dist << 16;
                             distance = (s32)distance_scaled < (idle_ally_range << 16);
@@ -240,8 +233,8 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
                                         creature->action_flags = slot_action;
                                     }
                                     if (creature != primary_actor_record->tail.player.familiars[ally_index]) {
-                                        (creature->facing) = get_rounded_facing_and_rounding_flag(
-                                            position->tile_x, position->tile_y,
+                                        creature->facing = get_rounded_facing_and_rounding_flag(
+                                            sprite->tile_x, sprite->tile_y,
                                             target_pos->tile_x, target_pos->tile_y, &slot_or_distance);
                                     }
                                     creature->target = primary_actor_record->tail.player.familiars[ally_index];
@@ -249,23 +242,22 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
                                 }
                             }
                         }
-                        scan_index++;
                         ally_index ^= 1;
-                    } while (scan_index < 2);
+                    }
                 }
             }
 
-            move_target = choose_best_eligible_entry(position, creature, 4);
+            move_target = choose_best_eligible_entry(sprite, creature, 4);
             creature->target = move_target;
             if (move_target == NULL) {
                 break;
             }
             action_code_3 = choose_usable_ability_or_attack(creature, move_target, &direction, 0);
             action_or_flags = action_code_3;
-            (creature->facing) = *&direction;
+            creature->facing = direction;
             case_code0 = action_code_3;
-            if ((case_code0 << 16) < 0) {
-                creature->action_flags = 0x800B;
+            if ((s16)case_code0 < 0) {
+                creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_MOVE;
                 return 2;
             }
             pending_action = case_code0 | 0x8000;
@@ -273,39 +265,38 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
             return 1;
 
         case 1:
-            if ((has_pending_actor_or_turn_action(creature) << 16) != 0) {
+            if (has_pending_actor_or_turn_action(creature) != 0) {
                 return -1;
             }
-            if ((get_entity_effect_value(creature, STATUS_MAGIC_BIND) << 16) == 0) {
+            if ((s16)get_entity_effect_value(creature, STATUS_MAGIC_BIND) == 0) {
                 s32 found_slot = find_slot_by_definition_kind(creature, 0x1E);
                 slot_or_distance = found_slot;
-                if ((found_slot << 16) >= 0) {
+                if ((s16)found_slot >= 0) {
                     if (creature->flags1C & ACTOR_PLAYER_AWARE) {
                         follow_player_pos = &reference_tile_object;
-                        follow_player_dist = get_tile_chebyshev_distance(position, follow_player_pos);
+                        follow_player_dist = get_tile_chebyshev_distance(sprite, follow_player_pos);
                         follow_player_range = get_action_slot_range(creature, slot_or_distance);
                         if ((follow_player_dist << 16) < (follow_player_range << 16)) {
                             if (check_scaled_value_threshold(primary_actor_record) != 0) {
                                 ActorRecord *player_target;
-                                register s32 target_direction;
+                                s32 target_direction;
                                 creature->action_flags = ((u16)slot_or_distance + 1) | 0x8000;
                                 target_direction = get_rounded_facing_and_rounding_flag(
-                                    position->tile_x, position->tile_y,
+                                    sprite->tile_x, sprite->tile_y,
                                     follow_player_pos->tile_x, follow_player_pos->tile_y, &slot_or_distance);
                                 player_target = primary_actor_record;
-                                (creature->facing) = target_direction;
+                                creature->facing = target_direction;
                                 creature->target = player_target;
                                 return 4;
                             }
                         }
                     }
-                    scan_index = 0;
                     ally_index = g_dungeon_status.turn_counter & 1;
-                    do {
+                    for (scan_index = 0; scan_index < 2; scan_index++) {
                         ally = primary_actor_record->tail.player.familiars[ally_index];
                         if (ally != NULL) {
                             target_pos = NODE_HEADER(ally)->sprite;
-                            follow_ally_dist = get_tile_chebyshev_distance(position, target_pos);
+                            follow_ally_dist = get_tile_chebyshev_distance(sprite, target_pos);
                             follow_ally_range = get_action_slot_range(creature, slot_or_distance);
                             if ((follow_ally_dist << 16) < (follow_ally_range << 16)) {
                                 if (check_scaled_value_threshold(primary_actor_record->tail.player.familiars[ally_index]) != 0) {
@@ -317,8 +308,8 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
                                         creature->action_flags = slot_action;
                                     }
                                     if (creature != primary_actor_record->tail.player.familiars[ally_index]) {
-                                        (creature->facing) = get_rounded_facing_and_rounding_flag(
-                                            position->tile_x, position->tile_y,
+                                        creature->facing = get_rounded_facing_and_rounding_flag(
+                                            sprite->tile_x, sprite->tile_y,
                                             target_pos->tile_x, target_pos->tile_y, &slot_or_distance);
                                     }
                                     creature->target = primary_actor_record->tail.player.familiars[ally_index];
@@ -326,23 +317,22 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
                                 }
                             }
                         }
-                        scan_index++;
                         ally_index ^= 1;
-                    } while (scan_index < 2);
+                    }
                 }
             }
 
-            move_target = choose_best_eligible_entry(position, creature, -3);
+            move_target = choose_best_eligible_entry(sprite, creature, -3);
             creature->target = move_target;
             if (move_target == NULL) {
                 break;
             }
             action_code_2 = choose_usable_ability_or_attack(creature, move_target, &direction, 0);
             action_or_flags = action_code_2;
-            (creature->facing) = *&direction;
+            creature->facing = direction;
             case_code1 = action_code_2;
             if ((s16)case_code1 < 4) {
-                creature->action_flags = 0x800B;
+                creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_MOVE;
                 return 2;
             }
             pending_action = case_code1 | 0x8000;
@@ -350,28 +340,28 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
             return 1;
 
         case 2:
-            if ((get_entity_effect_value(creature, STATUS_MAGIC_BIND) << 16) == 0) {
+            if ((s16)get_entity_effect_value(creature, STATUS_MAGIC_BIND) == 0) {
                 s32 found_slot = find_slot_by_definition_kind(creature, 0x1E);
                 slot_or_distance = found_slot;
                 if ((found_slot << 16) >= 0) {
                     if (creature->flags1C & ACTOR_PLAYER_AWARE) {
                         assist_player_pos = &reference_tile_object;
-                        assist_player_dist = get_tile_chebyshev_distance(position, assist_player_pos);
+                        assist_player_dist = get_tile_chebyshev_distance(sprite, assist_player_pos);
                         assist_player_range = get_action_slot_range(creature, slot_or_distance);
                         if ((assist_player_dist << 16) < (assist_player_range << 16)) {
                             if (check_scaled_value_threshold(primary_actor_record) != 0) {
-                                if ((has_pending_actor_or_turn_action(creature) << 16) != 0) {
+                                if (has_pending_actor_or_turn_action(creature) != 0) {
                                     return -1;
                                 }
                                 {
                                     ActorRecord *player_target;
-                                    register s32 target_direction;
+                                    s32 target_direction;
                                     creature->action_flags = ((u16)slot_or_distance + 1) | 0x8000;
                                     target_direction = get_rounded_facing_and_rounding_flag(
-                                        position->tile_x, position->tile_y,
+                                        sprite->tile_x, sprite->tile_y,
                                         assist_player_pos->tile_x, assist_player_pos->tile_y, &slot_or_distance);
                                     player_target = primary_actor_record;
-                                    (creature->facing) = target_direction;
+                                    creature->facing = target_direction;
                                     creature->target = player_target;
                                     return 4;
                                 }
@@ -384,11 +374,11 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
                         ally = primary_actor_record->tail.player.familiars[ally_index];
                         if (ally != NULL) {
                             target_pos = NODE_HEADER(ally)->sprite;
-                            assist_ally_dist = get_tile_chebyshev_distance(position, target_pos);
+                            assist_ally_dist = get_tile_chebyshev_distance(sprite, target_pos);
                             assist_ally_range = get_action_slot_range(creature, slot_or_distance);
                             if ((assist_ally_dist << 16) < (assist_ally_range << 16)) {
                                 if (check_scaled_value_threshold(primary_actor_record->tail.player.familiars[ally_index]) != 0) {
-                                    if ((has_pending_actor_or_turn_action(creature) << 16) != 0) {
+                                    if (has_pending_actor_or_turn_action(creature) != 0) {
                                         return -1;
                                     }
                                     {
@@ -399,8 +389,8 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
                                         creature->action_flags = slot_action;
                                     }
                                     if (creature != primary_actor_record->tail.player.familiars[ally_index]) {
-                                        (creature->facing) = get_rounded_facing_and_rounding_flag(
-                                            position->tile_x, position->tile_y,
+                                        creature->facing = get_rounded_facing_and_rounding_flag(
+                                            sprite->tile_x, sprite->tile_y,
                                             target_pos->tile_x, target_pos->tile_y, &slot_or_distance);
                                     }
                                     creature->target = primary_actor_record->tail.player.familiars[ally_index];
@@ -413,9 +403,9 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
                     } while (scan_index < 2);
                 }
                 if (creature->flags1C & ACTOR_PLAYER_AWARE) {
-                    if ((check_active_object_state_567() << 16) == 0) {
+                    if ((s16)check_active_object_state_567() == 0) {
                         ActorRecord *player = primary_actor_record;
-                        if (player->action_id == 0x11) {
+                        if (player->action_id == ACTOR_STATE_ATTACK) {
                             ActorRecord *player_target = player->target;
                             if (player_target != NULL) {
                                 if (!(player_target->flags14 & ACTOR_CLASS_ENABLED)) {
@@ -423,11 +413,11 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
                                     u16 checked_action;
                                     action_or_flags = select_highest_value_item(creature, (u16)get_masked_record_flags(player_target, 7, 0));
                                     checked_action = action_or_flags;
-                                    if ((checked_action << 16) >= 0) {
+                                    if ((s16)checked_action >= 0) {
                                         action_code = checked_action | 0x8000;
                                         creature->action_flags = action_code;
-                                        (creature->facing) = get_rounded_facing_and_rounding_flag(
-                                            position->tile_x, position->tile_y,
+                                        creature->facing = get_rounded_facing_and_rounding_flag(
+                                            sprite->tile_x, sprite->tile_y,
                                             reference_tile_object.tile_x, reference_tile_object.tile_y, &action_or_flags);
                                         return 3;
                                     }
@@ -437,16 +427,16 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
                     }
                 }
             }
-            if ((has_pending_actor_or_turn_action(creature) << 16) == 0) {
+            if (has_pending_actor_or_turn_action(creature) == 0) {
                 break;
             }
             return -1;
 
         case 4:
-            if ((has_pending_actor_or_turn_action(creature) << 16) != 0) {
+            if (has_pending_actor_or_turn_action(creature) != 0) {
                 return -1;
             }
-            move_target = find_compatible_adjacent_actor(creature, position->tile_x, position->tile_y);
+            move_target = find_compatible_adjacent_actor(creature, sprite->tile_x, sprite->tile_y);
             default_action = 0;
             creature->target = move_target;
             if (move_target != NULL) {
@@ -454,37 +444,37 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
                 u16 move_direction;
                 action_code = choose_usable_ability_or_attack(creature, move_target, &direction, 0);
                 action_or_flags = action_code;
-                if ((action_code << 16) < 0) {
+                if ((s16)action_code < 0) {
                     break;
                 }
                 move_direction = direction;
                 creature->action_flags = action_code | 0x8000;
-                (creature->facing) = move_direction;
+                creature->facing = move_direction;
                 return 1;
             }
         }
-        if ((has_pending_actor_or_turn_action(creature) << 16) == 0) {
+        if (has_pending_actor_or_turn_action(creature) == 0) {
             delta_or_result = default_action << 16;
             return (u32)delta_or_result >> 16;
         }
         return -1;
     }
-    if ((has_pending_actor_or_turn_action(creature) << 16) != 0) {
+    if (has_pending_actor_or_turn_action(creature) != 0) {
         return -1;
     }
     if (creature->flags1C & ACTOR_BLIND) {
         delta_or_result = default_action << 16;
         return (u32)delta_or_result >> 16;
     }
-    room_index_2 = (s8)position->room_index;
-    if (room_index_2 >= 0) {
-        if (dungeon_rooms[room_index_2].flags & ROOM_HOLY_BEAM) {
+    room_index = (s8)sprite->room_index;
+    if (room_index >= 0) {
+        if (dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM) {
             delta_or_result = default_action << 16;
             return (u32)delta_or_result >> 16;
         }
     }
 
-    if ((get_entity_effect_value(creature, STATUS_MAGIC_BIND) << 16) == 0) {
+    if ((s16)get_entity_effect_value(creature, STATUS_MAGIC_BIND) == 0) {
         s32 found_slot = find_slot_by_definition_kind(creature, 0x1E);
         slot_or_distance = found_slot;
         if ((found_slot << 16) >= 0) {
@@ -504,14 +494,14 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     if (!(creature->action_state_flags & 0x100)) {
         break;
     }
-    neighbor = find_forward_neighbor(creature, position, &direction);
+    neighbor = find_forward_neighbor(creature, sprite, &direction);
     if (neighbor->species != 0) {
         break;
     }
     if (check_scaled_value_threshold(creature) == 0) {
         break;
     }
-    creature->action_flags = 0x800A;
+    creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL_2;
     return 6;
 
     case MONSTER_TROLL:
@@ -522,18 +512,18 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
         break;
     }
     near_player_pos = &reference_tile_object;
-    if ((s16)get_tile_chebyshev_distance(near_player_pos, position) >= 0xB) {
+    if ((s16)get_tile_chebyshev_distance(near_player_pos, sprite) >= 0xB) {
         break;
     }
-    if (check_row_column_or_diagonal_alignment(position, near_player_pos) == 0) {
+    if (check_row_column_or_diagonal_alignment(sprite, near_player_pos) == 0) {
         break;
     }
     if (check_tile_path_clear(creature, (dungeon_actor_ring_anchor)) == 0) {
         break;
     }
-    creature->action_flags = 0x8008;
-    (creature->facing) = get_rounded_facing_and_rounding_flag(
-        position->tile_x, position->tile_y,
+    creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_ATTACK;
+    creature->facing = get_rounded_facing_and_rounding_flag(
+        sprite->tile_x, sprite->tile_y,
         near_player_pos->tile_x, near_player_pos->tile_y, &action_or_flags);
     return 1;
 
@@ -546,11 +536,11 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
         break;
     }
     ranged_player_pos = &reference_tile_object;
-    ranged_distance = get_tile_chebyshev_distance(ranged_player_pos, position);
+    ranged_distance = get_tile_chebyshev_distance(ranged_player_pos, sprite);
     if ((u32)((ranged_distance - 2) & 0xFFFF) >= 7) {
         break;
     }
-    if (check_row_column_or_diagonal_alignment(position, ranged_player_pos) == 0) {
+    if (check_row_column_or_diagonal_alignment(sprite, ranged_player_pos) == 0) {
         break;
     }
     height_delta_2 = (s16)get_actor_height_difference(creature, dungeon_actor_ring_anchor);
@@ -558,7 +548,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     if (height_delta_2 >= 0x21) {
         break;
     }
-    target_actor = scan_actor_along_heading(creature, position->tile_x, position->tile_y, creature->facing, (s16)ranged_distance);
+    target_actor = scan_actor_along_heading(creature, sprite->tile_x, sprite->tile_y, creature->facing, (s16)ranged_distance);
     if (check_entity_interaction_compatibility(creature, target_actor) == 0) {
         break;
     }
@@ -568,9 +558,9 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     if (creature->tail.scratch.common.unk_AC.parts.effect_state != 0) {
         break;
     }
-    creature->action_flags = 0x8009;
-    (creature->facing) = get_rounded_facing_and_rounding_flag(
-        position->tile_x, position->tile_y,
+    creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL;
+    creature->facing = get_rounded_facing_and_rounding_flag(
+        sprite->tile_x, sprite->tile_y,
         ranged_player_pos->tile_x, ranged_player_pos->tile_y, &action_or_flags);
     return 5;
 
@@ -586,9 +576,9 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     if (ability_flags_5 & 0x8000) {
         break;
     }
-    creature->action_flags = 0x8009;
-    (creature->facing) = get_rounded_facing_and_rounding_flag(
-        position->tile_x, position->tile_y,
+    creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL;
+    creature->facing = get_rounded_facing_and_rounding_flag(
+        sprite->tile_x, sprite->tile_y,
         reference_tile_object.tile_x, reference_tile_object.tile_y, &action_or_flags);
     return 5;
 
@@ -600,23 +590,21 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     if (!(creature->flags1C & ACTOR_PLAYER_AWARE)) {
         break;
     }
-    if ((s8)position->room_index < 0) {
+    if ((s8)sprite->room_index < 0) {
         break;
     }
-    scan_index = 0;
-    do {
+    for (scan_index = 0; scan_index < 2; scan_index++) {
         ally = dungeon_actor_ring_anchor->tail.player.familiars[scan_index];
         if (ally != NULL) {
             if (has_low_actor_mp(ally) != 0) {
-                creature->action_flags = 0x8009;
-                (creature->facing) = get_rounded_facing_and_rounding_flag(
-                    position->tile_x, position->tile_y,
+                creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL;
+                creature->facing = get_rounded_facing_and_rounding_flag(
+                    sprite->tile_x, sprite->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y, &action_or_flags);
                 return 5;
             }
         }
-        scan_index++;
-    } while (scan_index < 2);
+    }
     break;
 
     case MONSTER_GARUDA:
@@ -633,12 +621,12 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
             if (height_delta < 0x21) {
                 if (check_entity_eligibility(scan_target) != 0) {
                     target_pos = NODE_HEADER(scan_target)->sprite;
-                    if ((s16)get_tile_chebyshev_distance(target_pos, position) == 1) {
+                    if ((s16)get_tile_chebyshev_distance(target_pos, sprite) == 1) {
                         if (check_global_or_linked_flag_20000(scan_target) == 0) {
-                            creature->action_flags = 0x8009;
+                            creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL;
                             creature->tail.scratch.garuda.partner = scan_target;
-                            (creature->facing) = get_rounded_facing_and_rounding_flag(
-                                position->tile_x, position->tile_y,
+                            creature->facing = get_rounded_facing_and_rounding_flag(
+                                sprite->tile_x, sprite->tile_y,
                                 target_pos->tile_x, target_pos->tile_y, &action_or_flags);
                             return 5;
                         }
@@ -667,14 +655,14 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     if (!(ability_flags_3 & 0x100)) {
         break;
     }
-    neighbor = find_forward_neighbor(creature, position, &direction);
+    neighbor = find_forward_neighbor(creature, sprite, &direction);
     if (neighbor == NULL) {
         break;
     }
     if (check_entity_interaction_compatibility(creature, neighbor) == 0) {
         break;
     }
-    if ((get_entity_effect_value(neighbor, STATUS_SLEEP) << 16) != 0) {
+    if ((s16)get_entity_effect_value(neighbor, STATUS_SLEEP) != 0) {
         break;
     }
     creature->action_state_flags |= 0x8000;
@@ -688,13 +676,13 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     if (!(creature->flags1C & ACTOR_PLAYER_AWARE)) {
         break;
     }
-    if (creature->unk_A4.halves.high != 0) {
+    if (creature->action_data.halves.high != 0) {
         break;
     }
     if (dungeon_floor_flags & 4) {
         break;
     }
-    creature->action_flags = 0x8009;
+    creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL;
     return 5;
 
     case MONSTER_ZU:
@@ -702,7 +690,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     if (!(creature->action_state_flags & 0x100)) {
         break;
     }
-    neighbor = find_forward_neighbor(creature, position, &direction);
+    neighbor = find_forward_neighbor(creature, sprite, &direction);
     if (neighbor == NULL) {
         break;
     }
@@ -710,10 +698,10 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     if (neighbor_check == 0) {
         break;
     }
-    if ((get_entity_effect_value(neighbor, STATUS_PARALYSIS) << 16) != 0) {
+    if ((s16)get_entity_effect_value(neighbor, STATUS_PARALYSIS) != 0) {
         break;
     }
-    creature->action_flags = 0x8009;
+    creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL;
     return 5;
 
     case MONSTER_MANDARA:
@@ -723,7 +711,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     if (!(ability_flags_2 & 0x100)) {
         break;
     }
-    neighbor = find_forward_neighbor(creature, position, &direction);
+    neighbor = find_forward_neighbor(creature, sprite, &direction);
     target = neighbor;
     if (target == NULL) {
         break;
@@ -731,10 +719,10 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     if (check_entity_interaction_compatibility(creature, neighbor) == 0) {
         break;
     }
-    if ((get_entity_effect_value(neighbor, STATUS_CONFUSION) << 16) != 0) {
+    if ((s16)get_entity_effect_value(neighbor, STATUS_CONFUSION) != 0) {
         break;
     }
-    creature->action_flags = 0x8009;
+    creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL;
     creature->action_state_flags |= 0x8000;
     return 5;
 
@@ -744,11 +732,11 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
         if (!(creature->action_state_flags & 0x100)) {
             break;
         }
-        neighbor = find_forward_neighbor(creature, position, &direction);
+        neighbor = find_forward_neighbor(creature, sprite, &direction);
         if (neighbor != dungeon_actor_ring_anchor) {
             break;
         }
-        creature->action_flags = 0x8009;
+        creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL;
         return 5;
     }
     if (creature->flags1C & (ACTOR_BLIND | ACTOR_CONFUSED)) {
@@ -761,34 +749,34 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     if (!(creature->flags1C & ACTOR_PLAYER_AWARE)) {
         return 2;
     }
-    if ((s8)position->room_index >= 0) {
-        select_actor_route_target(position, creature->route_room, creature, &creature->action_state_flags);
+    if ((s8)sprite->room_index >= 0) {
+        select_actor_route_target(sprite, creature->route_room, creature, &creature->action_state_flags);
     } else {
         flee_player_pos = &reference_tile_object;
-        if ((s16)get_tile_chebyshev_distance(position, flee_player_pos) == 1) {
-            (creature->facing) = get_rounded_facing_and_rounding_flag(
-                position->tile_x, position->tile_y,
+        if ((s16)get_tile_chebyshev_distance(sprite, flee_player_pos) == 1) {
+            creature->facing = get_rounded_facing_and_rounding_flag(
+                sprite->tile_x, sprite->tile_y,
                 flee_player_pos->tile_x, flee_player_pos->tile_y, &creature->action_state_flags) + 0x800;
         }
     }
-    creature->action_flags = 0x800B;
+    creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_MOVE;
     return 2;
 
     case MONSTER_VIPER:
-    creature->action_state_flags = creature->action_state_flags & 0x7FFF;
+    creature->action_state_flags &= 0x7FFF;
     if (creature->carried_item.kind != 0) {
         break;
     }
-    if (find_nearest_floor_item_in_room(position, 0x12, &tile_x, &tile_y) == 0) {
+    if (find_nearest_floor_item_in_room(sprite, 0x12, &tile_x, &tile_y) == 0) {
         break;
     }
-    action_result = get_rounded_facing_and_rounding_flag(position->tile_x, position->tile_y, tile_x, tile_y, &creature->action_state_flags);
+    action_result = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, tile_x, tile_y, &creature->action_state_flags);
     {
         s32 target_x = (u16)tile_x;
         s32 target_y = (u16)tile_y;
         s32 ability_flags = creature->action_state_flags;
         s32 x_delta, y_distance, y_delta;
-        (creature->facing) = action_result;
+        creature->facing = action_result;
         ability_flags |= 0x8000;
         creature->tail.scratch.common.unk_A8 = target_x;
         target_x <<= 16;
@@ -797,13 +785,13 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
         target_y <<= 16;
         target_y >>= 16;
         creature->action_state_flags = ability_flags;
-        x_delta = position->tile_x;
+        x_delta = sprite->tile_x;
         x_delta -= target_x;
         x_delta = abs(x_delta);
         tile_x = x_delta;
         idle_ally_range = x_delta;
         x_delta <<= 16;
-        y_delta = position->tile_y - target_y;
+        y_delta = sprite->tile_y - target_y;
         y_distance = y_delta;
         y_distance = abs(y_distance);
         tile_y = y_distance;
@@ -814,7 +802,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
         if ((s16)distance == 1) {
             goto return_ability;
         }
-        creature->action_flags = 0x800B;
+        creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_MOVE;
         return 2;
     }
 
@@ -823,15 +811,15 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     if (!(creature->action_state_flags & 0x100)) {
         break;
     }
-    creature->action_flags = 0x8009;
+    creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL;
     return 5;
 
     case MONSTER_U_BOAT:
-    if ((s16)get_tile_chebyshev_distance(position, &reference_tile_object) >= 2) {
+    if ((s16)get_tile_chebyshev_distance(sprite, &reference_tile_object) >= 2) {
         if (creature->tail.scratch.u_boat.aura_active == 0) {
             roll_actor_flag_once(creature, 8);
             if (creature->action_state_flags & 0x100) {
-                creature->action_flags = 0x800A;
+                creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL_2;
                 return 6;
             }
         }
@@ -839,16 +827,16 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     if (creature->tail.scratch.u_boat.aura_active == 0) {
         break;
     }
-    neighbor = find_eligible_actor_at_tile_and_height(creature, position->tile_x, position->tile_y, creature->ground_height);
+    neighbor = find_eligible_actor_at_tile_and_height(creature, sprite->tile_x, sprite->tile_y, creature->ground_height);
     if (neighbor == NULL) {
         break;
     }
     if (!(creature->flags1C & ACTOR_PLAYER_AWARE)) {
-        creature->action_flags = 0x800B;
+        creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_MOVE;
         return 2;
     }
-    (creature->facing) = get_rounded_facing_and_rounding_flag(
-        position->tile_x, position->tile_y,
+    creature->facing = get_rounded_facing_and_rounding_flag(
+        sprite->tile_x, sprite->tile_y,
         reference_tile_object.tile_x, reference_tile_object.tile_y, &creature->action_state_flags);
     goto return_wait;
 
@@ -861,19 +849,19 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
         break;
     }
     player_pos = &reference_tile_object;
-    if (check_row_column_or_diagonal_alignment(position, player_pos) == 0) {
+    if (check_row_column_or_diagonal_alignment(sprite, player_pos) == 0) {
         break;
     }
-    distance = get_tile_chebyshev_distance(player_pos, position);
+    distance = get_tile_chebyshev_distance(player_pos, sprite);
     if ((u32)((distance - 2) & 0xFFFF) >= 7) {
         break;
     }
     height = creature->ground_height;
     scan_index = 0;
-    direction = ((u32)get_rounded_facing_and_rounding_flag(position->tile_x, position->tile_y, player_pos->tile_x, player_pos->tile_y, &action_or_flags) >> 9) & 7;
-    tile_x = position->tile_x;
-    tile_y = position->tile_y;
-    if ((distance << 16) > 0) {
+    direction = ((u32)get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, player_pos->tile_x, player_pos->tile_y, &action_or_flags) >> 9) & 7;
+    tile_x = sprite->tile_x;
+    tile_y = sprite->tile_y;
+    if ((s16)distance > 0) {
         u16 *x_steps = dir_step_x;
         u16 *y_steps = dir_step_y;
         do {
@@ -886,11 +874,11 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
             next_y = (u16)tile_y + y_step;
             tile_x = next_x;
             tile_y = next_y;
-            if (check_left_tile_and_center_height((next_x << 6) & 0xFFC0, (next_y << 6) & 0xFFC0, (s16)(height + 0x20)) != 0) {
+            if (check_left_tile_and_center_height(tile_origin(next_x), tile_origin(next_y), height + 0x20) != 0) {
                 step_limit = (s16)distance;
                 break;
             }
-            next_height = sample_terrain_surface_height(((tile_x << 6) + 0x20) & 0xFFE0, ((tile_y << 6) + 0x20) & 0xFFE0, height - 0x20);
+            next_height = sample_terrain_surface_height(tile_center(tile_x), tile_center(tile_y), height - 0x20);
             if (next_height < (s16)height) {
                 break;
             }
@@ -905,12 +893,10 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     if (scan_index != (s16)distance) {
         break;
     }
-    result_5 = 5;
     facing_4 = direction;
-    action_word = 0x8009;
-    creature->action_flags = action_word;
-    (creature->facing) = facing_4 << 9;
-    return result_5;
+    creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL;
+    creature->facing = facing_4 << 9;
+    return 5;
 
     case MONSTER_BLUME:
     roll_actor_flag_once(creature, 4);
@@ -926,11 +912,11 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
             if (height_delta < 0x21) {
                 if (check_entity_eligibility(scan_target) != 0) {
                     target_actor = scan_target;
-                    if ((get_entity_effect_value(target_actor, STATUS_BRAINWASH) << 16) == 0) {
+                    if ((s16)get_entity_effect_value(target_actor, STATUS_BRAINWASH) == 0) {
                         target_pos = NODE_HEADER(scan_target)->sprite;
-                        if ((s16)get_tile_chebyshev_distance(target_pos, position) == 1) {
-                            creature->action_flags = 0x8009;
-                            (creature->facing) = get_rounded_facing_and_rounding_flag( position->tile_x, position->tile_y, target_pos->tile_x, target_pos->tile_y, &action_or_flags);
+                        if ((s16)get_tile_chebyshev_distance(target_pos, sprite) == 1) {
+                            creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL;
+                            creature->facing = get_rounded_facing_and_rounding_flag( sprite->tile_x, sprite->tile_y, target_pos->tile_x, target_pos->tile_y, &action_or_flags);
                             return 5;
                         }
                     }
@@ -943,17 +929,17 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
 
     case MONSTER_SABER:
     case MONSTER_SNOWMAN:
-    neighbor = find_adjacent_actor(creature, position->tile_x, position->tile_y);
+    neighbor = find_adjacent_actor(creature, sprite->tile_x, sprite->tile_y);
     if (neighbor == NULL) {
         break;
     }
     if ((u32)(neighbor->species - MONSTER_WALL_OF_FIRE) >= 4) {
         break;
     }
-    creature->action_flags = 0x8009;
+    creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL;
     target_pos = NODE_HEADER(neighbor)->sprite;
-    (creature->facing) = get_rounded_facing_and_rounding_flag(
-        position->tile_x, position->tile_y,
+    creature->facing = get_rounded_facing_and_rounding_flag(
+        sprite->tile_x, sprite->tile_y,
         target_pos->tile_x, target_pos->tile_y, &action_or_flags);
     return 5;
 
@@ -962,7 +948,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     if (!(creature->action_state_flags & 0x100)) {
         break;
     }
-    neighbor = find_forward_neighbor(creature, position, &direction);
+    neighbor = find_forward_neighbor(creature, sprite, &direction);
     if (neighbor == NULL) {
         break;
     }
@@ -972,7 +958,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     if (neighbor == dungeon_actor_ring_anchor) {
         break;
     }
-    creature->action_flags = 0x8009;
+    creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL;
     return 5;
 
     case MONSTER_VOLCANO:
@@ -985,30 +971,28 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     }
     tile_flags_out = &action_or_flags;
     player_pos_2 = &reference_tile_object;
-    player_direction = ((u32)get_rounded_facing_and_rounding_flag(position->tile_x, position->tile_y, player_pos_2->tile_x, player_pos_2->tile_y, tile_flags_out) >> 9) & 7;
+    player_direction = ((u32)get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, player_pos_2->tile_x, player_pos_2->tile_y, tile_flags_out) >> 9) & 7;
     direction = player_direction;
-    if ((get_offset_map_cell_value_and_flags(position->tile_x, position->tile_y, player_direction, tile_flags_out) << 16) == 0) {
+    if (get_offset_map_cell_value_and_flags(sprite->tile_x, sprite->tile_y, player_direction, tile_flags_out) == 0) {
         break;
     }
     if (action_or_flags & 0xB712) {
         break;
     }
-    if ((s16)get_tile_chebyshev_distance(player_pos_2, position) != 2) {
+    if ((s16)get_tile_chebyshev_distance(player_pos_2, sprite) != 2) {
         break;
     }
-    result_2 = 5;
     facing_3 = direction;
-    action_word_2 = 0x8009;
-    creature->action_flags = action_word_2;
-    (creature->facing) = facing_3 << 9;
-    return result_2;
+    creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL;
+    creature->facing = facing_3 << 9;
+    return 5;
 
     case MONSTER_CYCLONE:
     roll_actor_flag_once(creature, 8);
     if (!(creature->action_state_flags & 0x100)) {
         break;
     }
-    neighbor = find_forward_neighbor(creature, position, &direction);
+    neighbor = find_forward_neighbor(creature, sprite, &direction);
     target_actor = neighbor;
     if (target_actor == NULL) {
         break;
@@ -1020,21 +1004,21 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     if (neighbor_check == 0) {
         break;
     }
-    if ((get_entity_effect_value(target_actor, STATUS_PARALYSIS) << 16) != 0) {
+    if ((s16)get_entity_effect_value(target_actor, STATUS_PARALYSIS) != 0) {
         break;
     }
-    creature->action_flags = 0x8009;
+    creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL;
     return 5;
 
     case MONSTER_PULUNPA:
-    if (creature->unk_A4.bytes[3] != 0) {
+    if (creature->action_data.bytes[3] != 0) {
         if (creature->tail.scratch.pulunpa.recalled_slot_plus_one == 0) {
-            neighbor = find_forward_neighbor(creature, position, &direction);
+            neighbor = find_forward_neighbor(creature, sprite, &direction);
             if (neighbor != NULL) {
                 if (neighbor == dungeon_actor_ring_anchor) {
-                    creature->action_flags = 0x8009;
-                    (creature->facing) = get_rounded_facing_and_rounding_flag(
-                        position->tile_x, position->tile_y,
+                    creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL;
+                    creature->facing = get_rounded_facing_and_rounding_flag(
+                        sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y, &action_or_flags);
                     return 5;
                 }
@@ -1045,14 +1029,14 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     default:
         break;
     }
-    move_target = choose_best_eligible_entry(position, creature, 2);
+    move_target = choose_best_eligible_entry(sprite, creature, 2);
     creature->target = move_target;
     if (move_target != NULL) {
         action_result = choose_usable_ability_or_attack(creature, move_target, &direction, 1);
         action_or_flags = action_result;
-        (creature->facing) = *&direction;
-        if ((action_result << 16) < 0) {
-            creature->action_flags = 0x800B;
+        creature->facing = direction;
+        if ((s16)action_result < 0) {
+            creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_MOVE;
             return 2;
         }
         pending_action = action_result | 0x8000;
@@ -1062,14 +1046,14 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     goto check_forward_target;
 
 return_wait:
-    creature->action_flags = 0x800B;
+    creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_MOVE;
     return 2;
 
 check_forward_target:
-    kind_2 = creature->species;
-    if (kind_2 != MONSTER_MANOEVA || (creature->flags14 & 0x20000000)) {
+    species = creature->species;
+    if (species != MONSTER_MANOEVA || (creature->flags14 & ACTOR_STAND_IN)) {
 
-        if ((s8)position->room_index >= 0) {
+        if ((s8)sprite->room_index >= 0) {
             return 2;
         }
 
@@ -1078,15 +1062,15 @@ check_forward_target:
     }
     facing_2 = (creature->facing >> 9) & 7;
     direction = facing_2;
-    tile_x = position->tile_x + (u16)dir_step_x[facing_2];
-    tile_y = position->tile_y + (u16)dir_step_y[facing_2];
+    tile_x = sprite->tile_x + (u16)dir_step_x[facing_2];
+    tile_y = sprite->tile_y + (u16)dir_step_y[facing_2];
     target = NULL;
     if (creature->tail.scratch.common.unk_AC.parts.mode == 0) {
         target = find_eligible_actor_at_tile_and_height(creature, (u16)tile_x, (u16)tile_y, creature->ground_height);
         if (target != NULL) {
             ActorRecord *candidate = target;
             u8 target_kind = candidate->species;
-            if ((u32)(target_kind - 1) >= 0x2D || target_kind == kind_2) {
+            if ((u32)(target_kind - 1) >= 0x2D || target_kind == species) {
                 target = NULL;
             }
         }
@@ -1095,7 +1079,7 @@ check_forward_target:
         if (target == NULL) {
             target = (u8 *)((s16)find_floor_item_at_world_position(tile_x, tile_y, creature->ground_height) + 1);
         } else {
-            creature->action_flags = 0x8009;
+            creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL;
             return 5;
         }
     }
@@ -1103,11 +1087,11 @@ check_forward_target:
         goto check_room;
     }
 return_ability:
-    creature->action_flags = 0x8009;
+    creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL;
     return 5;
 
 check_room:
-    if ((s8)position->room_index >= 0) {
+    if ((s8)sprite->room_index >= 0) {
         return 2;
     }
 return_default:

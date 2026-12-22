@@ -28,7 +28,6 @@ s32 dispatch_item_target_action(ActorRecord *target, DungeonItemEntry *item, s16
     ItemRecord *item_entries;
     u16 *selector_table;
     s32 selector;
-    s16 item_flags;
     u16 selector_bits;
 
     if (action_type == 0xD) {
@@ -36,16 +35,15 @@ s32 dispatch_item_target_action(ActorRecord *target, DungeonItemEntry *item, s16
     }
     if (target == (dungeon_actor_ring_anchor)) {
         ((PlayerRecord *)target)->pending_item_action = item;
-        begin_mode_selected_item_action(target, ((&view_reference_entity)), ((&reference_tile_object)), target);
+        begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
     if ((u32)target <= 0x9FFFFFFFU) {
         display_actor_item_status_message(target, item);
         category_index = item->kind;
         item_index = item->subtype;
-        item_entries = item_category_groups[category_index].records;
-        item_flags = item_entries[item_index].flags;
-        if (!(item_flags & 0x8000)) {
+        item_entries = item_category_groups[category_index].records.full;
+        if (!((s16)item_entries[item_index].flags & 0x8000)) {
             selector = entity_action_selectors[target->species] & 3;
         } else {
             selector_table = entity_action_selectors;
@@ -60,6 +58,6 @@ s32 dispatch_item_target_action(ActorRecord *target, DungeonItemEntry *item, s16
     } else {
         display_formatted_context_message(&item_target_action_fallback_message);
     }
-    g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
+    g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;
 }

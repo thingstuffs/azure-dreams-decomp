@@ -17,7 +17,7 @@ struct SpriteFrameState;
 extern u8 bicycle_ride_direction_frames[];
 
 /* Functions defined in this file. */
-void initialize_effect_record_handlers(struct TownPlayerRecord *record_data, struct ObjectPosition *unused, struct SpriteFrameState *destination);
+void initialize_effect_record_handlers(struct TownPlayerRecord *record_data, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 void update_target_from_previous_state(void);
 
 #endif

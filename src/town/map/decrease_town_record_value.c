@@ -8,12 +8,9 @@
 void decrease_town_record_value(TownMapBody *body) {
     WindowModel *record;
     WindowModel *first_record;
-    u16 value;
 
     first_record = body->context;
-    value = first_record->rotation_y;
-    value -= 0x100;
-    first_record->rotation_y = value;
+    first_record->rotation_y -= 0x100;
     record = body->context;
     if (record->rotation_y < -0x400) {
         record->rotation_y = -0x400;

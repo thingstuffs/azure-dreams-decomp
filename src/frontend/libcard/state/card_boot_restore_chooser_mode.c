@@ -1,6 +1,7 @@
 #include "common.h"
 #include "shared/object_node.h"
 #include "frontend/libcard/state.h"
+#include "shared/object_node_flags.h"
 
 /* Restore the chooser callback when its notice completes. */
 void card_boot_restore_chooser_mode(CardChooserBody *menu) {
@@ -9,8 +10,8 @@ void card_boot_restore_chooser_mode(CardChooserBody *menu) {
 
     base_record = NODE_HEADER(menu);
     flags = base_record->flags;
-    if (flags & 0x2000) {
-        base_record->flags = (u16) (flags & 0xDFFF);
+    if (flags & NODE_TASK_DONE) {
+        base_record->flags = flags & ~NODE_TASK_DONE;
         NODE_HEADER(menu)->update_callback = menu->resume_input;
     }
 }

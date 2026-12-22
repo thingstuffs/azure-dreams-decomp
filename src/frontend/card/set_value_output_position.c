@@ -8,16 +8,16 @@
 #include "main/data.h"
 
 /* Follow the settings row and mark the cursor when the screen closes. */
-void set_value_output_position(SettingsOwnerLinkedBody *body, ObjectPosition *output, struct SpriteFrameState *sprite)
+void set_value_output_position(SettingsOwnerLinkedBody *body, ObjectPosition *position, struct SpriteFrameState *sprite)
 {
     SettingsScreenBody *owner = body->owner;
 
     if (owner->row == 0 && (owner->flags & 2) != 0) {
-        output->x.w.i = card_value_flagged_output_x[0];
+        position->x.w.i = card_value_flagged_output_x[0];
     } else {
-        output->x.w.i = card_value_default_output_x[0];
+        position->x.w.i = card_value_default_output_x[0];
     }
-    output->y.w.i = card_value_output_y_by_type[owner->row];
+    position->y.w.i = card_value_output_y_by_type[owner->row];
     if (((s16)owner->flags & NODE_REMOVE) != 0) {
         NODE_MARK_REMOVE(body);
     }

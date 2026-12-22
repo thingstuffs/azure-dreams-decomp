@@ -107,7 +107,7 @@ void create_town_hud(void) {
         object = func_800373DC(0x100);
         if (object != NULL) {
             func_8003BC18(object, D_8052E1E0);
-            ((PairedIndicators *)(object + 1))->owner = (IndicatorOwner *)parent;
+            ((PairedIndicators *)(object + 1))->owner = parent;
             object->update_callback = D_8052DF68;
             ((PairedIndicators *)(object + 1))->kind = (s16)i;
             object = NODE_BODY(object);

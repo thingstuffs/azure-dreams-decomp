@@ -13,20 +13,20 @@ struct TownPlayerRecord;
 
 
 /* Set the block's 12-bit value and apply its header parameters. */
-void set_player_block_value(s32 value)
+void set_player_block_value(s32 heading)
 {
     TownPlayerRecord *block;
     ObjectNodeHeader *header;
     struct SpriteFrameState *sprite;
-    ObjectPosition *header_param_08;
+    ObjectPosition *position;
 
     block = &scene_object_payload_alias;
     header = NODE_HEADER(block);
-    header_param_08 = header->position;
+    position = header->position;
     sprite = header->sprite;
-    clear_object_velocity(header_param_08);
-    block->facing = value & 0xFFF;
+    clear_object_velocity(position);
+    block->facing = heading & 0xFFF;
     dispatch_selected_entry_if_nonzero(town_scene_record_handlers, block, sprite);
-    init_motion_action_callback(block, header_param_08, sprite);
+    init_motion_action_callback(block, position, sprite);
     call_script(player_block_value_script);
 }

@@ -9,8 +9,8 @@
 #include "shared/game_work.h"
 
 /* Look up the item selected by the grid. */
-void refresh_selected_item_name(GridMenuObject *record) {
-    get_item_name(&record->entry_base[record->selected_index]);
+void refresh_selected_item_name(GridMenuObject *grid) {
+    get_item_name(&grid->entry_base[grid->selected_index]);
 }
 
 /* Look up the selected item with its fallback names. */
@@ -33,19 +33,19 @@ void handle_twin_shop_input(GridMenuObject *menu) {
         return;
     }
 
-    if ((pad_state->pressed_buttons) & PAD_TRIANGLE) {
+    if (pad_state->pressed_buttons & PAD_TRIANGLE) {
         SD_Call(AUDIO_ACCEPT);
         set_status_from_flagged_total(menu);
         close_twin_shop(NODE_HEADER(menu));
         return;
     }
-    if ((pad_state->pressed_buttons) & PAD_CIRCLE) {
+    if (pad_state->pressed_buttons & PAD_CIRCLE) {
         SD_Call(AUDIO_CANCEL);
         runtime_script_state.variables[14] = 0;
         close_twin_shop(NODE_HEADER(menu));
         return;
     }
-    if ((pad_state->pressed_buttons) & PAD_CROSS) {
+    if (pad_state->pressed_buttons & PAD_CROSS) {
         confirm_selected_entry(menu);
         return;
     }
@@ -53,15 +53,15 @@ void handle_twin_shop_input(GridMenuObject *menu) {
         return;
     }
 
-    if ((pad_state->pressed_buttons) & PAD_DIRECTIONS) {
+    if (pad_state->pressed_buttons & PAD_DIRECTIONS) {
         menu->repeat_ticks = 0;
-        if ((pad_state->pressed_buttons) & PAD_LEFT)
+        if (pad_state->pressed_buttons & PAD_LEFT)
             selection_step = -5;
-        else if ((pad_state->pressed_buttons) & PAD_RIGHT)
+        else if (pad_state->pressed_buttons & PAD_RIGHT)
             selection_step = 5;
-        else if ((pad_state->pressed_buttons) & PAD_UP)
+        else if (pad_state->pressed_buttons & PAD_UP)
             selection_step = -1;
-        else if ((pad_state->pressed_buttons) & PAD_DOWN)
+        else if (pad_state->pressed_buttons & PAD_DOWN)
             selection_step = 1;
     } else {
         if (menu->repeat_ticks >= 9) {
@@ -73,7 +73,7 @@ void handle_twin_shop_input(GridMenuObject *menu) {
                 selection_step = -1;
             else if (held_buttons & PAD_DOWN)
                 selection_step = 1;
-            menu->repeat_ticks = *&menu->repeat_ticks - 1;
+            menu->repeat_ticks--;
         } else {
             menu->repeat_ticks++;
             return;

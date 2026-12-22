@@ -15,7 +15,6 @@ s32 get_item_category_flags(DungeonItemEntry *item)
     u8 kind;
     s32 category_index;
     u16 category_id;
-    ItemRecord *records;
     if (runtime_dispatch_mode_alias[0] != 2) {
         return 0;
     }
@@ -36,8 +35,7 @@ s32 get_item_category_flags(DungeonItemEntry *item)
     if (category->record_format != 0) {
         return 0;
     }
-    records = category->records;
-    category_index = records[item->subtype].flags;
+    category_index = category->records.full[item->subtype].flags;
     category_index &= 0x400;
     category_index <<= 16;
     category_index >>= 16;

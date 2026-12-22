@@ -6,6 +6,6 @@
 
 
 /* Invoke the callback at offset 0x1E8 with code 7. */
-void invoke_callback_code_7(struct MapRuntimeState *unused_0, void *unused_1) {
+void invoke_callback_code_7(struct MapRuntimeState *unused_0, struct CdReadCommand *unused_1) {
     town_scene_root->services->callback_1E8(7);
 }

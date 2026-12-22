@@ -15,6 +15,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/monster/battnel.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Creates a dungeon actor with the supplied placement and spawn flags. */
 /* Creates Battnel with default frames at battnel_slot_d_direction_frames, applies spawn flags, and attempts valid tile
@@ -30,13 +31,11 @@ void *create_placed_dungeon_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 r
     s32 flags_or_roll;
     s32 pending_flags;
     s8 saved_x;
-    s16 saved_rotation;
     s8 saved_y;
     void *saved_part_a;
 
     work = 0;
     saved_x = tile_x;
-    saved_rotation = rotation;
     saved_y = tile_y;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
@@ -46,7 +45,7 @@ void *create_placed_dungeon_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 r
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
-        part_a->z.w.i = saved_rotation;
+        part_a->z.w.i = rotation;
         part_b = obj->sprite;
         kind = spawn_flags & 3;
         part_b->tile_y = saved_y;
@@ -57,7 +56,7 @@ void *create_placed_dungeon_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 r
 
             if (kind == 1) {
                 flags_or_roll = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-            pending_flags = work->flags1C | 0x6000;
+            pending_flags = work->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
             work->flags14 = flags_or_roll;
             work->flags1C = pending_flags;
             } else if (kind >= 2) {
@@ -67,7 +66,7 @@ void *create_placed_dungeon_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 r
             work->flags1C = pending_flags;
             } else {
                 saved_part_a = obj;
-                if (((spawn_flags & ~3) << 16) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
+                if ((s16)(spawn_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
                     saved_part_a = part_a;
                     flags_or_roll = generate_random_value();
                     saved_part_a = obj;
@@ -84,10 +83,10 @@ void *create_placed_dungeon_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 r
 
         } while (0);
         initialize_actor_sprite_and_animation(saved_part_a, part_a, part_b, spawn_flags);
-        actor->action_id = 0xFF;
+        actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->unk_8C.handler = D_8015EE5C;
-        actor->unk_A4.halves.low = -1;
+        actor->action_callback.handler = D_8015EE5C;
+        actor->action_data.halves.low = -1;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

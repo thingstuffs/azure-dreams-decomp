@@ -8,15 +8,24 @@
 #include "dungeon/effect/travel.h"
 #include "dungeon/actor.h"
 #include "dungeon/system.h"
-
-void (*const dungeon_18d6800_entry)(ReachableTileTravelBody *, ObjectPosition *, SpriteFrameState *) = advance_movement_toward_reachable_tile;
 #include "common.h"
 #include "shared/entity.h"
+#include "shared/object_flags.h"
+#include "records/Rec_D_80082E80.h"
+#include "shared/object_node.h"
+#include "shared/slus_callbacks.h"
+#include "dungeon/effect/sprite/shared_entries.h"
+#include "shared/gpu_packets.h"
+#include "shared/game_work.h"
+#include "shared/dungeon_status.h"
+#include "shared/dir_step.h"
+
+void (*const dungeon_18d6800_entry)(ReachableTileTravelBody *, ObjectPosition *, SpriteFrameState *) = advance_movement_toward_reachable_tile;
 
 /* Adds a random gain to the target actor's pending HP delta (doubled when its HP is odd), then caps and applies it. */
 void apply_random_hp_gain(ActorRecord *target, s32 gain_param, ActorRecord *owner) {
     s32 base_gain;
-    register s32 gain;
+    s32 gain;
 
     if (try_trigger_target_record_effect(target, 1, owner) == 0) {
         base_gain = get_random_scaled_value(gain_param & 0xFF) + 8;
@@ -24,39 +33,33 @@ void apply_random_hp_gain(ActorRecord *target, s32 gain_param, ActorRecord *owne
         if (target->hp & 1) {
             gain = base_gain << 1;
         }
-        target->hp_delta = (u16) (((u16)target->hp_delta) + gain);
+        target->hp_delta = ((u16)target->hp_delta) + gain;
         cap_pending_actor_value_delta(target);
         base_gain = 0x8004;
         create_actor_value_popup(base_gain, target, (s16) ((u16)target->hp_delta), 1);
         apply_clamped_actor_value_delta(target);
     }
 }
-#include "shared/object_flags.h"
-#include "records/Rec_D_80082E80.h"
 
    /* Increment counters, reduce the stored value, and propagate status flags. */
-void lower_animated_sprite(ColoredOffsetSpriteBody *counter_state, ObjectPosition *value_state, SpriteFrameState *status) {
+void lower_animated_sprite(ColoredOffsetSpriteBody *counter_state, ObjectPosition *position, SpriteFrameState *sprite) {
     ReachableTileTravelBody *linked_counter;
 
     linked_counter = counter_state->owner_context;
-    linked_counter->active_children = (u16) (linked_counter->active_children + 1);
-    counter_state->update_count = (u16) (counter_state->update_count + 1);
-    value_state->z.v = (s32) (value_state->z.v + 0xFFF60000);
-    advance_sprite_animation_and_textures(status);
-    if (status->flags & SPRITE_ANIM_DONE) {
-        NODE_HEADER(counter_state)->flags = (u16) (NODE_HEADER(counter_state)->flags | NODE_REMOVE);
-        object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+    linked_counter->active_children++;
+    counter_state->update_count++;
+    position->z.v += -0xA0000;
+    advance_sprite_animation_and_textures(sprite);
+    if (sprite->flags & SPRITE_ANIM_DONE) {
+        NODE_HEADER(counter_state)->flags |= NODE_REMOVE;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
-#include "shared/object_node.h"
-#include "shared/slus_callbacks.h"
 
 
-
-#include "dungeon/effect/sprite/shared_entries.h"
 
 /* Create an object with randomized rotation and a radial position offset. */
-ObjectNodeHeader *create_colored_offset_sprite(ReachableTileTravelBody *owner, ObjectPosition *source_state, s32 render_param, RadialBandBody *ignored_context) {
+ObjectNodeHeader *create_colored_offset_sprite(ReachableTileTravelBody *owner, ObjectPosition *origin, s32 render_param, RadialBandBody *ignored_context) {
     s16 offset_angle;
     SpriteFrameState *render_state;
     ObjectPosition *object_state;
@@ -78,11 +81,10 @@ ObjectNodeHeader *create_colored_offset_sprite(ReachableTileTravelBody *owner, O
         render_state->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render_state, shared_sprite_entries, 0);
         render_state->angle_z = rand() % 0x1000;
-        render_state->scale_y = 0xC00;
-        render_state->scale_x = 0xC00;
+        render_state->scale_x = render_state->scale_y = 0xC00;
         register_node(object, project_sprite_chain);
         object_state = object->position;
-        *object_state = *source_state;
+        *object_state = *origin;
         offset_angle = rand() % 0x1000;
         object_state->x.v += (rcos(offset_angle) >> 4) * 0x1200;
         object_state->y.v += (rsin(offset_angle) >> 4) * 0x1200;
@@ -91,151 +93,91 @@ ObjectNodeHeader *create_colored_offset_sprite(ReachableTileTravelBody *owner, O
     return 0;
 }
    /* Cycle through seven colors with fade-in and fade-out, then mark the effect finished. */
-void cycle_seven_color_fade(RadialBandBody *effect, ObjectPosition *render_arg, SpriteFrameState *color_out) {
-    s32 fade_in_color;
-    s16 fade_in_green;
-    s32 hold_color;
-    s32 fade_out_color;
-    s16 fade_out_green;
-    s16 frame;
-    s32 fade_in_blue;
-    s32 fade_work;
-    s32 rounded_color;
-    s32 channel_bit;
-    s32 fade_in_half;
-    s32 fade_out_half;
-    s32 packed_channel;
-    s32 cycle_quotient;
-    s32 packed_color;
-    s32 frames_left;
-    s32 hold_blue;
-    s32 hold_half;
-    s32 cycle_value;
-    s16 fade_in_cycle;
-    s16 hold_cycle;
-    s16 fade_out_cycle;
-    s32 fade_in_tick;
-    u16 hold_tick;
-    u16 fade_out_tick;
-    s32 product_result;
-    s8 red;
-    s8 green;
-    s8 blue;
+void cycle_seven_color_fade(RadialBandBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+    s32 cycle_or_end;
+    s16 in_green;
+    s32 out_color;
+    s16 out_green;
+    s32 in_blue;
+    s32 red_or_blue;
+    s16 cycle;
+    s16 red;
+    s16 green;
+    s16 blue;
+    s32 in_half;
+    s32 out_half;
+    s32 blue_bits;
+    s16 in_cycle;
+    s16 out_cycle;
     SpriteFrameState *target_color;
-    ReachableTileTravelBody *owner;
-    ReachableTileTravelBody *render_owner;
 
-    owner = effect->owner;
-    owner->active_children += 1;
-    effect->frame += 1;
-    effect->tick += 1;
+    effect->owner->active_children++;
+    effect->frame++;
+    effect->tick++;
     effect->scroll_u += 0x80;
     effect->scroll_v += 0x80;
-    frame = effect->frame;
-    if (frame < 8) {
+    if (effect->frame < 8) {
         effect->target->flags1C |= 0x10000000;
-        fade_in_tick = effect->tick;
         target_color = NODE_HEADER(effect->target)->sprite;
-        fade_in_cycle = (s16) fade_in_tick % 7 + 1;
-        packed_channel = (s32) ((u32) fade_in_cycle << 16);
-        fade_in_color = packed_channel >> 16;
-        fade_in_tick = fade_in_color;
-        if (fade_in_color < 0) {
-            fade_in_tick = fade_in_color + 3;
-        }
-        channel_bit = fade_in_tick >> 2;
-        product_result = channel_bit * ((s16) effect->frame << 3);
-        fade_in_half = (fade_in_color + (s32) ((u32) packed_channel >> 31)) >> 1;
-        target_color->color.c.r = (s8) (product_result - 0x80);
-        fade_in_green = (s16) fade_in_half % 2;
-        packed_channel = fade_in_half;
-        packed_channel *= 2;
-        packed_channel = fade_in_color - packed_channel;
-        packed_channel = (u32)packed_channel << 16;
-        product_result = fade_in_green * ((s16) effect->frame << 3);
-        target_color->color.c.g = (s8) (product_result - 0x80);
-        fade_in_blue = packed_channel >> 16;
-        product_result = fade_in_blue * ((s16) effect->frame << 3);
-        target_color->color.c.b = (s8) (product_result - 0x80);
-        product_result = channel_bit * (((s16) effect->frame * 3) << 3);
-        color_out->color.c.r = (s8) product_result;
-        product_result = fade_in_green * (((s16) effect->frame * 3) << 3);
-        color_out->color.c.g = (s8) product_result;
-        product_result = fade_in_blue * (((s16) effect->frame * 3) << 3);
-        color_out->color.c.b = (s8) product_result;
-    } else if (frame < 0x28) {
+        in_cycle = (s16)effect->tick % 7 + 1;
+        cycle_or_end = in_cycle;
+        red_or_blue = cycle_or_end / 4;
+        in_half = cycle_or_end / 2;
+        target_color->color.c.r = red_or_blue * (effect->frame << 3) - 0x80;
+        in_green = (s16)in_half % 2;
+        blue_bits = in_half * 2;
+        blue_bits = cycle_or_end - blue_bits;
+        blue_bits <<= 16;
+        target_color->color.c.g = in_green * (effect->frame << 3) - 0x80;
+        in_blue = blue_bits >> 16;
+        target_color->color.c.b = in_blue * (effect->frame << 3) - 0x80;
+        sprite->color.c.r = red_or_blue * ((effect->frame * 3) << 3);
+        sprite->color.c.g = in_green * ((effect->frame * 3) << 3);
+        sprite->color.c.b = in_blue * ((effect->frame * 3) << 3);
+    } else if (effect->frame < 0x28) {
         effect->target->flags1C |= 0x10000000;
-        hold_tick = effect->tick;
+        cycle = (s16)effect->tick % 7 + 1;
         target_color = NODE_HEADER(effect->target)->sprite;
-        hold_cycle = (s16) hold_tick % 7 + 1;
-        cycle_value = (s32) ((u32) hold_cycle << 16);
-        hold_color = cycle_value >> 16;
-        rounded_color = hold_color;
-        red = (rounded_color / 4) * 0xC0;
-        hold_half = (hold_color + (s32) ((u32) cycle_value >> 31)) >> 1;
-        color_out->color.c.r = red;
-        target_color->color.c.r = red;
-        green = ((s16) hold_half % 2) * 0xC0;
-        hold_blue = (s16) (hold_color - (hold_half * 2));
-        color_out->color.c.g = green;
-        target_color->color.c.g = green;
-        blue = hold_blue * 0xC0;
-        color_out->color.c.b = blue;
-        target_color->color.c.b = blue;
-        render_owner = effect->owner;
-        create_colored_offset_sprite(render_owner, render_arg, color_out->color.word, effect);
+        red = cycle / 4;
+        green = (s16)(cycle / 2) % 2;
+        blue = cycle % 2;
+        target_color->color.c.r = sprite->color.c.r = red * 0xC0;
+        target_color->color.c.g = sprite->color.c.g = green * 0xC0;
+        target_color->color.c.b = sprite->color.c.b = blue * 0xC0;
+        create_colored_offset_sprite(effect->owner, position, sprite->color.word, effect);
     } else {
         /* UNION: The initialized fade_out_red local supplies both fade products. */
         union { s32 v; } fade_out_red = {0};
 
-        if (frame < 0x30) {
+        if (effect->frame < 0x30) {
             effect->target->flags1C |= 0x10000000;
-            fade_out_tick = effect->tick;
             target_color = NODE_HEADER(effect->target)->sprite;
-            fade_out_cycle = (s16) fade_out_tick % 7 + 1;
-            packed_color = (s32) ((u32) fade_out_cycle << 16);
-            fade_out_color = packed_color >> 16;
-            fade_out_red.v = fade_out_color / 4;
-            fade_work = (s16) effect->frame;
-            fade_in_color = 0x30;
-            fade_work = fade_in_color - fade_work;
-            fade_out_half = (fade_out_color + (s32) ((u32) packed_color >> 31)) >> 1;
-            product_result = fade_out_red.v * (fade_work << 3);
-            target_color->color.c.r = (s8) (product_result - 0x80);
-            fade_out_green = (s16) fade_out_half % 2;
-            packed_channel = (s32) ((u32) (fade_out_color - (fade_out_half * 2)) << 16);
-            product_result = fade_out_green * ((fade_in_color - (s16) effect->frame) << 3);
-            target_color->color.c.g = (s8) (product_result - 0x80);
-            channel_bit = packed_channel >> 16;
-            product_result = channel_bit * ((fade_in_color - (s16) effect->frame) << 3);
-            target_color->color.c.b = (s8) (product_result - 0x80);
-            frames_left = (s16) effect->frame;
-            frames_left = fade_in_color - frames_left;
-            product_result = fade_out_red.v * ((frames_left * 3) << 3);
-            color_out->color.c.r = (s8) product_result;
-            frames_left = (s16) effect->frame;
-            frames_left = fade_in_color - frames_left;
-            product_result = fade_out_green * ((frames_left * 3) << 3);
-            color_out->color.c.g = (s8) product_result;
-            frames_left = (s16) effect->frame;
-            frames_left = fade_in_color - frames_left;
-            product_result = channel_bit * ((frames_left * 3) << 3);
-            color_out->color.c.b = (s8) product_result;
+            out_cycle = (s16)effect->tick % 7 + 1;
+            out_color = out_cycle;
+            fade_out_red.v = out_color / 4;
+            cycle_or_end = 0x30;
+            out_half = out_color / 2;
+            target_color->color.c.r = fade_out_red.v * ((cycle_or_end - effect->frame) << 3) - 0x80;
+            out_green = (s16)out_half % 2;
+            blue_bits = (out_color - out_half * 2) << 16;
+            target_color->color.c.g = out_green * ((cycle_or_end - effect->frame) << 3) - 0x80;
+            red_or_blue = blue_bits >> 16;
+            target_color->color.c.b = red_or_blue * ((cycle_or_end - effect->frame) << 3) - 0x80;
+            sprite->color.c.r = fade_out_red.v * (((cycle_or_end - effect->frame) * 3) << 3);
+            sprite->color.c.g = out_green * (((cycle_or_end - effect->frame) * 3) << 3);
+            sprite->color.c.b = red_or_blue * (((cycle_or_end - effect->frame) * 3) << 3);
         } else {
             effect->target->flags1C &= 0xEFFFFFFF;
             NODE_MARK_REMOVE(effect);
         }
     }
 }
-#include "shared/gpu_packets.h"
-#include "shared/game_work.h"
 
 
 
 /* Projects a textured color-gradient quad and links it into the ordering table if its depth is in range. */
-s32 draw_indexed_shaded_quad(s32 texture_index, SpriteFrameState *color_source_arg)
+s32 draw_indexed_shaded_quad(s32 texture_index, SpriteFrameState *sprite)
 {
-    SpriteFrameState *color_source = color_source_arg;
     GpuContext *render_buffer;
     POLY_GT4 *packet;
     RadialBandQuadScratch *scratch;
@@ -283,12 +225,12 @@ s32 draw_indexed_shaded_quad(s32 texture_index, SpriteFrameState *color_source_a
     packet->g1 = 0;
     packet->b1 = 0;
 
-    packet->r2 = color_source->color.c.r;
-    packet->g2 = color_source->color.c.g;
-    packet->b2 = color_source->color.c.b;
-    packet->r3 = color_source->color.c.r;
-    packet->g3 = color_source->color.c.g;
-    packet->b3 = color_source->color.c.b;
+    packet->r2 = sprite->color.c.r;
+    packet->g2 = sprite->color.c.g;
+    packet->b2 = sprite->color.c.b;
+    packet->r3 = sprite->color.c.r;
+    packet->g3 = sprite->color.c.g;
+    packet->b3 = sprite->color.c.b;
 
     scratch->vertices[0].vx = scratch->positions[0].vx >> 16;
     scratch->vertices[1].vx = scratch->positions[1].vx >> 16;
@@ -327,9 +269,8 @@ s32 draw_indexed_shaded_quad(s32 texture_index, SpriteFrameState *color_source_a
 }
 
 /* Builds and draws two eight-segment radial bands around the effect center. */
-s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *center, SpriteFrameState *draw_arg) {
+s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *center, SpriteFrameState *sprite) {
     s32 wave_x_3;
-    s32 scaled_x;
     s32 outer_x;
     s32 outer_y;
     s32 wave_x_2;
@@ -364,8 +305,7 @@ s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *center,
         s32 outer_scale;
         s32 growing_z;
         growing_z = center->z.v - (effect->frame * 0x180000);
-        scratch->positions[1].vz = growing_z;
-        scratch->positions[0].vz = growing_z;
+        scratch->positions[0].vz = scratch->positions[1].vz = growing_z;
         phase_scale = effect->frame;
         inner_scale = phase_scale * 2;
         outer_scale = (inner_scale + phase_scale) * 2;
@@ -375,8 +315,7 @@ s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *center,
         jitter_count = tip_radius + 1;
     } else if (effect->frame < 40) {
         s32 plateau_z = center->z.v - (8 * 0x180000);
-        scratch->positions[1].vz = plateau_z;
-        scratch->positions[0].vz = plateau_z;
+        scratch->positions[0].vz = scratch->positions[1].vz = plateau_z;
         outer_radius = 8 * 6;
         inner_radius = 8 * 2;
         tip_radius = 8 / 2;
@@ -387,8 +326,7 @@ s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *center,
         s32 fading_z;
         jitter_count = 48;
         fading_z = center->z.v - ((jitter_count - effect->frame) * 0x180000);
-        scratch->positions[1].vz = fading_z;
-        scratch->positions[0].vz = fading_z;
+        scratch->positions[0].vz = scratch->positions[1].vz = fading_z;
         jitter_count -= effect->frame;
         inner_scale = jitter_count * 2;
         jitter_count = inner_scale - -jitter_count;
@@ -409,22 +347,22 @@ s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *center,
     jitter_limit = (s16)jitter_count;
     scratch->positions[2].vz = scratch->positions[3].vz = center->z.v;
     do {
-        s32 wave_x;
-        s32 wave_x_4;
+        s32 outer_wave;
+        s32 inner_wave;
 
         angle_step = segment * 512;
         radial_offset = rand() % jitter_limit;
-        wave_x = rsin(effect->scroll_u + angle_step);
+        outer_wave = rsin(effect->scroll_u + angle_step);
         radial_offset = (s16)radial_offset;
         jittered_outer = (s16)outer_radius + radial_offset;
         scratch->positions[1].vx = center->x.v +
-            (((wave_x >> 4) * jittered_outer) << 8);
+            (((outer_wave >> 4) * jittered_outer) << 8);
         scratch->positions[1].vy = center->y.v +
             (((rcos(effect->scroll_u + angle_step) >> 4) * jittered_outer) << 8);
-        wave_x_4 = rsin(effect->scroll_u + angle_step);
+        inner_wave = rsin(effect->scroll_u + angle_step);
         jittered_inner = (s16)inner_radius + radial_offset;
         scratch->positions[2].vx = center->x.v +
-            (((wave_x_4 >> 4) * jittered_inner) << 8);
+            (((inner_wave >> 4) * jittered_inner) << 8);
         scratch->positions[2].vy = center->y.v +
             (((rcos(effect->scroll_u + angle_step) >> 4) * jittered_inner) << 8);
         next_segment = segment + 1;
@@ -433,26 +371,13 @@ s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *center,
             (((rsin(effect->scroll_u + next_angle) >> 4) * (s16)tip_radius) << 8);
         scratch->positions[0].vy = scratch->positions[3].vy = center->y.v +
             (((rcos(effect->scroll_u + next_angle) >> 4) * (s16)tip_radius) << 8);
-        draw_indexed_shaded_quad((s16)segment, draw_arg);
+        draw_indexed_shaded_quad((s16)segment, sprite);
         segment = next_segment;
     } while (segment < 8);
 
     segment = 0;
-    {
-        s32 random_raw = rand();
-        s32 div5_magic = 0x66666667;
-        /* UNION: draw_two_radial_effect_bands stores the outer_offset product in this local and uses its
-         * half.hi for the quotient. */
-        union {
-            long long full;
-            struct { s32 hi; u32 lo; } half;
-        } wide_product;
-        s32 quotient;
-        outer_offset = random_raw;
-        wide_product.full = (long long)outer_offset * div5_magic;
-        quotient = (wide_product.half.hi >> 1) - (outer_offset >> 31);
-        outer_offset = outer_offset - quotient * 5;
-    }
+    outer_offset = rand();
+    outer_offset %= 5;
     wave_x_3 = rsin(effect->scroll_v);
     outer_x = center->x.v +
         (((wave_x_3 >> 4) * ((s16)outer_radius + (s16)outer_offset)) << 8);
@@ -484,21 +409,8 @@ s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *center,
             scratch->positions[3].vx = first_inner_x;
             scratch->positions[3].vy = first_inner_y;
         } else {
-            {
-                s32 random_raw = rand();
-                s32 div5_magic = 0x66666667;
-                /* UNION: draw_two_radial_effect_bands stores the arm_offset product in this local and uses
-                 * its half.hi for the quotient. */
-                union {
-                    long long full;
-                    struct { s32 hi; u32 lo; } half;
-                } wide_product;
-                s32 quotient;
-                arm_offset = random_raw;
-                wide_product.full = (long long)arm_offset * div5_magic;
-                quotient = (wide_product.half.hi >> 1) - (arm_offset >> 31);
-                arm_offset = arm_offset - quotient * 5;
-            }
+            arm_offset = rand();
+            arm_offset %= 5;
             scaled = rsin(effect->scroll_v + (segment * 512)) >> 4;
             arm_radius = (s16)outer_radius + (s16)arm_offset;
             scratch->positions[0].vx = center->x.v +
@@ -511,16 +423,16 @@ s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *center,
             scratch->positions[3].vy = center->y.v +
                 (((rcos(effect->scroll_v + angle_step) >> 4) * (s16)inner_radius) << 8);
         }
-        draw_indexed_shaded_quad((s16)segment, draw_arg);
-        segment = segment + 1;
-        angle_step = angle_step + 512;
+        draw_indexed_shaded_quad((s16)segment, sprite);
+        segment++;
+        angle_step += 512;
     } while (segment < 8);
     return 0;
 }
 
 
 /* Creates an object from source data and payload, initializing two fields randomly. */
-void create_randomized_radial_band_effect(SevenColorSparkBody *source, ObjectPosition *payload) {
+void create_randomized_radial_band_effect(SevenColorSparkBody *source, ObjectPosition *origin) {
     ObjectNodeHeader *obj;
     RadialBandBody *state;
     u16 source_value;
@@ -537,116 +449,95 @@ void create_randomized_radial_band_effect(SevenColorSparkBody *source, ObjectPos
         state->scroll_u = rand() % 0x1000;
         state->scroll_v = rand() % 0x1000;
         state->target = source->target;
-        *obj->position = *payload;
+        *obj->position = *origin;
         register_node(obj, draw_two_radial_effect_bands);
     }
 }
 
 /* Per-frame update for the four-phase spark effect: drift, tint ramp, hold, then flag itself for removal once its animation ends. */
-void update_seven_color_spark_effect(SevenColorSparkBody *obj, ObjectPosition *motion, SpriteFrameState *gfx) {
+void update_seven_color_spark_effect(SevenColorSparkBody *obj, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 variant_index;
-    s16 fade;
     s16 next_tick;
-    s16 phase;
-    s16 elapsed;
-    s16 limit;
-    s32 red_state2;
+    s32 red_phase;
     s32 red;
     s32 fade_offset;
     s32 elapsed_now;
     s32 variant_s16;
     s32 half_variant_b;
-    s32 blue_component;
     s32 half_variant;
-    s32 shifted;
-    s32 vec_x10;
-    s32 vec_x14;
     s32 variant;
-    s32 tick;
-    u16 phase_value;
-    ReachableTileTravelBody *owner;
 
-    owner = obj->owner;
-    owner->active_children = (u16) (owner->active_children + 1);
-    tick = obj->variant;
-    next_tick = tick + 1;
-    obj->elapsed_ticks = (u16) (obj->elapsed_ticks + 1);
-    obj->variant = (u16) next_tick;
-    shifted = next_tick << 0x10;
-    variant = shifted >> 0x10;
+    obj->owner->active_children++;
+    next_tick = obj->variant + 1;
+    obj->elapsed_ticks++;
+    obj->variant = next_tick;
+    variant = (s16)next_tick;
     variant %= 7;
     variant_index = variant + 1;
-    advance_sprite_animation_and_textures(gfx);
-    gfx->angle_z = (u16) (gfx->angle_z + 0x300);
-    phase = obj->phase;
-    switch (phase) {
+    advance_sprite_animation_and_textures(sprite);
+    sprite->angle_z += 0x300;
+    switch (obj->phase) {
     case 0:
-        vec_x10 = motion->velocity_y.v;
-        vec_x14 = motion->velocity_z.v;
-        motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
-        motion->y.v = (s32) (motion->y.v + vec_x10);
-        motion->z.v = (s32) (motion->z.v + vec_x14);
-        elapsed = (s16) obj->elapsed_ticks;
-        limit = obj->duration;
-        if (elapsed >= limit) {
-            phase_value = (u16) obj->phase;
-            obj->elapsed_ticks = 0U;
-            obj->phase = (s16) (phase_value + 1);
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
+        if (obj->elapsed_ticks >= obj->duration) {
+            obj->elapsed_ticks = 0;
+            obj->phase++;
         }
         break;
 
     case 1:
-        variant_s16 = (s16) variant_index;
+        variant_s16 = (s16)variant_index;
         red = variant_s16;
-        gfx->clut = 0;
-        gfx->flags = (u16) (gfx->flags & ~SPRITE_OWN_CLUT);
+        sprite->clut = 0;
+        sprite->flags &= ~SPRITE_OWN_CLUT;
         if (variant_s16 < 0) {
             red = variant_s16 + 3;
         }
         half_variant = variant_s16 / 2;
         red >>= 2;
         red <<= 7;
-        fade_offset = ((s16) obj->elapsed_ticks * 8) - 0x80;
+        fade_offset = (obj->elapsed_ticks * 8) - 0x80;
 
         red -= fade_offset;
-        gfx->color.c.r = (s8) red;
-        gfx->color.c.g = (s8) (((s32) (((s16) half_variant - (((s32) ((s16) half_variant + ((u32) (half_variant << 0x10) >> 0x1F)) >> 1) * 2)) << 0x10) >> 9) - (s16) (((s16) obj->elapsed_ticks * 8) - 0x80));
-        gfx->color.c.b = (s8) (((s32) ((variant_s16 - (half_variant * 2)) << 0x10) >> 9) - (s16) (((s16) obj->elapsed_ticks * 8) - 0x80));
+        sprite->color.c.r = red;
+        sprite->color.c.g = (s8)(((((s16)half_variant - (((s32)((s16)half_variant
+            + ((u32)(half_variant << 0x10) >> 0x1F)) >> 1) * 2)) << 0x10) >> 9) - (s16)((obj->elapsed_ticks * 8)
+            - 0x80));
+        sprite->color.c.b = (s8)((((variant_s16 - (half_variant * 2)) << 0x10) >> 9)
+            - (s16)((obj->elapsed_ticks * 8) - 0x80));
         elapsed_now = obj->elapsed_ticks;
 
-        fade = (0x19 - elapsed_now) << 8;
-        gfx->scale_y = fade;
-        gfx->scale_x = fade;
-        if ((s16) obj->elapsed_ticks >= 0x10) {
+        sprite->scale_x = sprite->scale_y = (0x19 - elapsed_now) << 8;
+        if (obj->elapsed_ticks >= 0x10) {
             create_randomized_radial_band_effect(obj, motion);
-            phase_value = (u16) obj->phase;
-            obj->elapsed_ticks = 0U;
-            obj->phase = (s16) (phase_value + 1);
+            obj->elapsed_ticks = 0;
+            obj->phase++;
         }
         break;
 
     case 2:
-        variant_s16 = (s16) variant_index;
-        red_state2 = variant_s16;
+        variant_s16 = (s16)variant_index;
+        red_phase = variant_s16;
         if (variant_s16 < 0) {
-            red_state2 = variant_s16 + 3;
+            red_phase = variant_s16 + 3;
         }
         half_variant_b = variant_s16 / 2;
-        gfx->color.c.r = (s8) ((red_state2 >> 2) << 7);
-        blue_component = (s32) ((variant_s16 - (half_variant_b * 2)) << 0x10) >> 9;
-        gfx->color.c.g = (s8) ((s32) (((s16) half_variant_b - (((s32) ((s16) half_variant_b + ((u32) (half_variant_b << 0x10) >> 0x1F)) >> 1) * 2)) << 0x10) >> 9);
-        gfx->color.c.b = (s8) blue_component;
-        if ((s16) obj->elapsed_ticks >= 0x20) {
-            phase_value = (u16) obj->phase;
-            obj->elapsed_ticks = 0U;
-            obj->phase = (s16) (phase_value + 1);
+        sprite->color.c.r = (red_phase >> 2) << 7;
+        sprite->color.c.g = ((((s16)half_variant_b - (((s32)((s16)half_variant_b
+            + ((u32)(half_variant_b << 0x10) >> 0x1F)) >> 1) * 2)) << 0x10) >> 9);
+        sprite->color.c.b = ((variant_s16 - (half_variant_b * 2)) << 0x10) >> 9;
+        if (obj->elapsed_ticks >= 0x20) {
+            obj->elapsed_ticks = 0;
+            obj->phase++;
         }
         break;
 
     case 3:
-        if (gfx->flags & SPRITE_ANIM_DONE) {
-            NODE_HEADER(obj)->flags = (u16) (NODE_HEADER(obj)->flags | NODE_REMOVE);
-            object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+        if (sprite->flags & SPRITE_ANIM_DONE) {
+            NODE_HEADER(obj)->flags |= NODE_REMOVE;
+            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }
 }
@@ -674,24 +565,21 @@ s32 spawn_owner_random_variant_effect(ReachableTileTravelBody *owner, ObjectPosi
         part->elapsed_ticks = 0;
         roll = rand();
         model = &seven_color_sprite_data;
-        part->variant = (s16)(roll % 7);
+        part->variant = roll % 7;
         part->duration = owner->travel_ticks;
         part->target = owner->target;
         render = obj->sprite;
-        render->color.c.b = 0x80;
-        render->color.c.g = 0x80;
-        render->color.c.r = 0x80;
+        render->color.c.r = render->color.c.g = render->color.c.b = 0x80;
         render->clut = 0x7E00;
-        render->flags = (u16) (render->flags | SPRITE_OWN_CLUT);
+        render->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render, model, 0);
         adjusted = rand();
         random = adjusted;
         if (random < 0) {
             adjusted = random + 0xFFF;
         }
-        render->angle_z = (s16) (random % 4096);
-        render->scale_y = 0x400;
-        render->scale_x = 0x400;
+        render->angle_z = random % 4096;
+        render->scale_x = render->scale_y = 0x400;
         register_node(obj, draw_linked_sprites_clipped);
         dst = obj->position;
         result = (s32) obj;
@@ -702,16 +590,16 @@ s32 spawn_owner_random_variant_effect(ReachableTileTravelBody *owner, ObjectPosi
 }
 
 /* Advance counters, rotation, and position, and set flags when the counter exceeds its limit. */
-void advance_spinning_effect_motion(TravelSpinBody *owner, ObjectPosition *vec, SpriteFrameState *entity)
+void advance_spinning_effect_motion(TravelSpinBody *owner, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     owner->owner->active_children++;
     owner->elapsed_ticks++;
-    advance_sprite_animation_and_textures(entity);
-    entity->angle_z += 0x300;
+    advance_sprite_animation_and_textures(sprite);
+    sprite->angle_z += 0x300;
 
-    vec->x.v += vec->velocity_x.v;
-    vec->y.v += vec->velocity_y.v;
-    vec->z.v += vec->velocity_z.v;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
 
     if ((s16)owner->elapsed_ticks > owner->duration) {
         NODE_MARK_REMOVE(owner);
@@ -720,7 +608,7 @@ void advance_spinning_effect_motion(TravelSpinBody *owner, ObjectPosition *vec, 
 
 
 /* Spawn a 0x212 effect object owned by `owner`, give it a random 12-bit spin and copy the source transform into it. */
-s32 spawn_owned_random_spin_effect(ReachableTileTravelBody *owner, ObjectPosition *source)
+s32 spawn_owned_random_spin_effect(ReachableTileTravelBody *owner, ObjectPosition *origin)
 {
     s32 random;
     s32 adjusted;
@@ -728,11 +616,8 @@ s32 spawn_owned_random_spin_effect(ReachableTileTravelBody *owner, ObjectPositio
     SpriteFrameState *render;
     TravelSpinBody *sub;
     ObjectPosition *dst;
-    s32 copy0;
     s32 copy0_2;
-    s32 copy1;
     s32 copy1_2;
-    s32 copy2;
     s32 copy3;
 
     obj = allocate_flagged_object_node(0x212);
@@ -743,50 +628,36 @@ s32 spawn_owned_random_spin_effect(ReachableTileTravelBody *owner, ObjectPositio
         sub->elapsed_ticks = 0;
         sub->duration = owner->travel_ticks;
         render = obj->sprite;
-        render->color.c.b = 0x80;
-        render->color.c.g = 0x80;
-        render->color.c.r = 0x80;
+        render->color.c.r = render->color.c.g = render->color.c.b = 0x80;
         render->clut = 0x7E00;
         render->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render, seven_color_sprite_data, 0);
         random = rand();
         adjusted = random;
         render->angle_z = (random % 4096);
-        render->scale_y = 0x400;
-        render->scale_x = 0x400;
+        render->scale_x = render->scale_y = 0x400;
         register_node(obj, draw_linked_sprites_clipped);
         dst = obj->position;
 
-        *dst = *source;
+        *dst = *origin;
         return obj;
     }
     return 0;
 }
-#include "shared/dungeon_status.h"
-#include "shared/dir_step.h"
 
    /* Advance movement toward a target or a reachable tile, then finish the timed action. */
-void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, ObjectPosition *motion_in, SpriteFrameState *render) {
+void advance_movement_toward_reachable_tile(ReachableTileTravelBody *body, ObjectPosition *motion, SpriteFrameState *sprite) {
     /* Both scans start at Y and keep the distance array displacement on the loads. */
     enum { DISTANCE_OFFSET = sizeof(ObjectPosition) / sizeof(u16) };
     ReachableTileWork frame;
     u16 *target_delta_cursor;
-    u16 *path_delta_cursor;
-    u16 base_z;
     s16 floor_z;
-    s32 phase;
     s32 target_dx;
     s16 next_phase;
-    s32 target_ticks;
-    s32 path_ticks;
     s32 world_y;
     s32 world_x;
     s16 *step_y;
-    s32 probe_z;
-    s32 current_z;
     s32 index;
-    s32 target_dy;
-    s32 target_dz;
     u16 source_z;
     u16 last_tile_x;
     u16 saved_y;
@@ -805,97 +676,75 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, Obje
     s16 *step_x;
     SpriteFrameState *tile_data;
 
-    phase = state->spell.phase;
-    owner = state->spell.caster;
-    state->phase_ticks = (u16) (state->phase_ticks + 1);
-    switch (phase) {
+    owner = body->spell.caster;
+    body->phase_ticks++;
+    switch (body->spell.phase) {
     case 0:
-        state->phase_ticks = 0U;
-        state->spell.phase++;
-        state->direction = (u16) (((u16) owner->facing >> 9) & 7);
-        render->color.word = 0x808080;
+        body->phase_ticks = 0;
+        body->spell.phase++;
+        body->direction = (owner->facing >> 9) & 7;
+        sprite->color.word = 0x808080;
     /* fallthrough */
     case 1:
         source_header = NODE_HEADER(owner);
         source_data = source_header->sprite;
         if (resolve_record_orientation_or_fallback(source_data->source, source_data, &frame.offset.orientation, 0) != 0) {
-            binding = source_header->position;
-            source_position = binding;
-            motion_in->x.w.i = (u16) source_position->x.w.i;
-            motion_in->y.w.i = (u16) source_position->y.w.i;
+            source_position = source_header->position;
+            motion->x.w.i = source_position->x.w.i;
+            motion->y.w.i = source_position->y.w.i;
         } else {
             if (!(source_header->sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
             }
             binding = source_header->position;
             source_position = binding;
-            motion_in->x.w.i = (u16) source_position->x.w.i;
-            motion_in->y.w.i = (u16) source_position->y.w.i;
+            motion->x.w.i = source_position->x.w.i;
+            motion->y.w.i = source_position->y.w.i;
         }
         source_z = source_position->z.w.i;
-        motion_in->z.w.i = source_z;
+        motion->z.w.i = source_z;
         if (!(source_header->sprite->flags & SPRITE_OFFSCREEN)) {
-            motion_in->x.w.i = (u16) (motion_in->x.w.i
-                + frame.offset.distance[0]);
-            motion_in->y.w.i = (u16) (motion_in->y.w.i
-                + frame.offset.distance[1]);
-            base_z = motion_in->z.w.i;
-            motion_in->z.w.i = base_z + frame.offset.distance[2];
-            if (!(*state->spell.context & 0x80)) {
+            motion->x.w.i += frame.offset.distance[0];
+            motion->y.w.i += frame.offset.distance[1];
+            motion->z.w.i += frame.offset.distance[2];
+            if (!(*body->spell.context & 0x80)) {
                 break;
             }
             target = owner->target;
             index = 1;
         } else {
-            motion_in->z.w.i = source_z - 0x40;
-            if (!(*state->spell.context & 0x80)) {
+            motion->z.w.i = source_z - 0x40;
+            if (!(*body->spell.context & 0x80)) {
                 break;
             }
             target = owner->target;
             index = 1;
         }
         if (target != NULL) {
-            state->target = target;
-            destination = NODE_HEADER((owner->target))->position;
-            target_dx = destination->x.w.i;
-            target_dx -= motion_in->x.w.i;
-            if (target_dx < 0) {
-                target_dx = 0 - target_dx;
-            }
-            frame.offset.distance[0] = (u16) target_dx;
-            target_dy = destination->y.w.i;
-            target_dy -= motion_in->y.w.i;
-            target_dy = abs(target_dy);
-            frame.offset.distance[1] = (u16) target_dy;
-            target = owner->target;
-            current_z = motion_in->z.w.i;
-            target_dz = target->ground_height;
-            target_dz -= current_z;
+            body->target = target;
+            destination = NODE_HEADER(owner->target)->position;
+            target_dx = abs(destination->x.w.i - motion->x.w.i);
+            frame.offset.distance[0] = target_dx;
+            frame.offset.distance[1] = abs(destination->y.w.i - motion->y.w.i);
+            frame.offset.distance[2] = abs(owner->target->ground_height - motion->z.w.i);
             target_delta_cursor = (u16 *)&frame + 1;
-            target_dz = abs(target_dz);
-            frame.offset.distance[2] = (u16) target_dz;
-            state->travel_ticks = target_dx;
+            body->travel_ticks = target_dx;
             do {
-                if ((s16)target_delta_cursor[DISTANCE_OFFSET] > state->travel_ticks) {
-                    state->travel_ticks = (s16)target_delta_cursor[DISTANCE_OFFSET];
+                if ((s16)target_delta_cursor[DISTANCE_OFFSET] > body->travel_ticks) {
+                    body->travel_ticks = target_delta_cursor[DISTANCE_OFFSET];
                 }
-                index += 1;
-                target_delta_cursor += 1;
+                index++;
+                target_delta_cursor++;
             } while (index < 3);
-            target_ticks = (s32) ((u16) state->travel_ticks << 0x10) >> 0x14;
-            state->travel_ticks = target_ticks;
-            if (target_ticks == 0) {
-                state->travel_ticks = 1;
+            body->travel_ticks >>= 4;
+            if (body->travel_ticks == 0) {
+                body->travel_ticks = 1;
             }
-            motion_in->velocity_x.v = ((s32) (destination->x.v
-                - motion_in->x.v) / state->travel_ticks);
-            motion_in->velocity_y.v = ((s32) (destination->y.v
-                - motion_in->y.v) / state->travel_ticks);
-            motion_in->velocity_z.v =
-                ((s32) ((owner->target->ground_height << 0x10)
-                - motion_in->z.v) / state->travel_ticks);
-            spawn_owner_random_variant_effect(state, motion_in);
-            next_phase = state->spell.phase + 1;
+            motion->velocity_x.v = (destination->x.v - motion->x.v) / body->travel_ticks;
+            motion->velocity_y.v = (destination->y.v - motion->y.v) / body->travel_ticks;
+            motion->velocity_z.v = ((owner->target->ground_height << 16) - motion->z.v) / body->travel_ticks;
+            spawn_owner_random_variant_effect(body, motion);
+            next_phase = body->spell.phase + 1;
         } else {
             index = 0;
             tile_data = source_header->sprite;
@@ -904,112 +753,95 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, Obje
             last_tile_x = tile_x;
             saved_y = tile_y;
             while (index < 8) {
-                grid_x = (s16)tile_x;
-                grid_y = (s16)tile_y;
-                if ((s16)check_layer_offset_height((grid_x << 6) & 0xFFC0, (grid_y << 6) & 0xFFC0, owner->ground_height,
-                    (s16) (state->direction << 9)) != 0) {
+                grid_x = tile_x;
+                grid_y = tile_y;
+                if (check_layer_offset_height(tile_origin(grid_x), tile_origin(grid_y), owner->ground_height,
+                    body->direction << 9) != 0) {
                     break;
                 }
-                binding = &dir_step_x[(s16) state->direction];
+                binding = &dir_step_x[(s16)body->direction];
                 step_x = binding;
-                probe_z = (u16) owner->ground_height;
-                probe_z -= 0x20;
-                probe_z = (u32)probe_z << 16;
-                probe_z >>= 16;
-                step_y = &dir_step_y[(s16) state->direction];
-                floor_z = sample_terrain_surface_height(((grid_x + *step_x) << 6) + 0x20 & 0xFFE0,
-                    ((grid_y + *step_y) << 6) + 0x20 & 0xFFE0, probe_z);
-                if (floor_z >= 0x201 || (s16) (floor_z -  owner->ground_height) < -0x3F) {
+                step_y = &dir_step_y[(s16)body->direction];
+                floor_z = sample_terrain_surface_height(tile_center(grid_x + *step_x), tile_center(grid_y + *step_y),
+                    owner->ground_height - 0x20);
+                if (floor_z >= 0x201 || (s16)(floor_z - owner->ground_height) < -0x3F) {
                     break;
                 }
-                index += 1;
-                tile_x += dir_step_x[(s16) state->direction];
-                tile_y += dir_step_y[(s16) state->direction];
+                index++;
+                tile_x += dir_step_x[(s16)body->direction];
+                tile_y += dir_step_y[(s16)body->direction];
                 saved_y = tile_y;
                 last_tile_x = tile_x;
             }
             destination = &frame.destination;
-            index = 1;
-            path_delta_cursor = (u16 *)&frame + 1;
-            world_x = ((last_tile_x << 16) >> 10) + ((dir_step_x[(s16) state->direction] + 1) << 5);
+            world_x = ((last_tile_x << 16) >> 10) + ((dir_step_x[(s16)body->direction] + 1) << 5);
             destination->x.w.i = world_x;
-            world_y = ((saved_y << 16) >> 10) + ((dir_step_y[(s16) state->direction] + 1) << 5);
+            world_y = ((saved_y << 16) >> 10) + ((dir_step_y[(s16)body->direction] + 1) << 5);
             destination->y.w.i = world_y;
-            destination->z.w.i = motion_in->z.w.i + 0x20;
-            frame.offset.distance[0] = abs(destination->x.w.i - motion_in->x.w.i);
-            frame.offset.distance[1] = abs(destination->y.w.i - motion_in->y.w.i);
-            frame.offset.distance[2] = abs(destination->z.w.i - motion_in->z.w.i);
-            state->travel_ticks = frame.offset.distance[0];
-            do {
-                if ((s16)path_delta_cursor[DISTANCE_OFFSET] > state->travel_ticks) {
-                    state->travel_ticks = (s16)path_delta_cursor[DISTANCE_OFFSET];
+            destination->z.w.i = motion->z.w.i + 0x20;
+            frame.offset.distance[0] = abs(destination->x.w.i - motion->x.w.i);
+            frame.offset.distance[1] = abs(destination->y.w.i - motion->y.w.i);
+            frame.offset.distance[2] = abs(destination->z.w.i - motion->z.w.i);
+            body->travel_ticks = frame.offset.distance[0];
+            for (index = 1; index < 3; index++) {
+                if ((s16)frame.offset.distance[index] > body->travel_ticks) {
+                    body->travel_ticks = frame.offset.distance[index];
                 }
-                index += 1;
-                path_delta_cursor += 1;
-            } while (index < 3);
-            path_ticks = (s32) ((u16) state->travel_ticks << 0x10) >> 0x14;
-            state->travel_ticks = path_ticks;
-            if (path_ticks == 0) {
-                state->travel_ticks = 1;
             }
-            motion_in->velocity_x.v = ((s32) (destination->x.v
-                - motion_in->x.v) / state->travel_ticks);
-            motion_in->velocity_y.v = ((s32) (destination->y.v
-                - motion_in->y.v) / state->travel_ticks);
-            motion_in->velocity_z.v = ((s32) (destination->z.v
-                - motion_in->z.v) / state->travel_ticks);
-            spawn_owned_random_spin_effect(state, motion_in);
+            body->travel_ticks >>= 4;
+            if (body->travel_ticks == 0) {
+                body->travel_ticks = 1;
+            }
+            motion->velocity_x.v = (destination->x.v - motion->x.v) / body->travel_ticks;
+            motion->velocity_y.v = (destination->y.v - motion->y.v) / body->travel_ticks;
+            motion->velocity_z.v = (destination->z.v - motion->z.v) / body->travel_ticks;
+            spawn_owned_random_spin_effect(body, motion);
             next_phase = 6;
         }
-        state->spell.phase = next_phase;
-        state->phase_ticks = 0U;
+        body->spell.phase = next_phase;
+        body->phase_ticks = 0;
         break;
     case 2:
-        motion_in->x.v += motion_in->velocity_x.v;
-        motion_in->y.v += motion_in->velocity_y.v;
-        motion_in->z.v += motion_in->velocity_z.v;
-        if ((s16) state->phase_ticks < state->travel_ticks) {
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
+        if ((s16)body->phase_ticks < body->travel_ticks) {
             break;
         }
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         goto advance_phase;
     case 3:
-        if ((s16) state->phase_ticks >= 0x10) {
-            state->phase_ticks = 0U;
-            state->spell.phase++;
+        if ((s16)body->phase_ticks >= 0x10) {
+            body->phase_ticks = 0;
+            body->spell.phase++;
         }
         break;
     case 4:
-        if ((s16) state->phase_ticks < 0x30) {
+        if ((s16)body->phase_ticks < 0x30) {
             break;
         }
-        apply_random_hp_gain(owner->target, state->spell.variant, owner);
+        apply_random_hp_gain(owner->target, body->spell.variant, owner);
 advance_phase:
-        state->phase_ticks = 0U;
-        state->spell.phase++;
+        body->phase_ticks = 0;
+        body->spell.phase++;
         break;
     case 5:
-        if (state->active_children != 0) {
+        if (body->active_children != 0) {
             break;
         }
         g_dungeon_status.active_actor = 0;
-        NODE_HEADER(state)->flags = (u16) ((NODE_HEADER(state)->flags) | NODE_REMOVE);
-        (*&object_flag_block.flags) = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+        NODE_HEADER(body)->flags |= NODE_REMOVE;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         break;
     case 6:
-        motion_in->x.v = (s32) (motion_in->x.v
-            + motion_in->velocity_x.v);
-        motion_in->y.v = (s32) (motion_in->y.v
-            + motion_in->velocity_y.v);
-        motion_in->z.v = (s32) (motion_in->z.v
-            + motion_in->velocity_z.v);
-        if ((s16) state->phase_ticks < state->travel_ticks) {
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
+        if ((s16)body->phase_ticks < body->travel_ticks) {
             break;
         }
-        next_phase = 5;
-        state->spell.phase = next_phase;
-        state->phase_ticks = 0U;
+        body->spell.phase = 5;
+        body->phase_ticks = 0;
     }
-    state->active_children = 0;
-    return;
+    body->active_children = 0;
 }

@@ -5,6 +5,7 @@
 #include "common.h"
 #include "shared/object_flags.h"
 #include "dungeon/menu/state.h"
+#include "shared/dungeon_item_entries.h"
 #include "dungeon/system.h"
 #include "dungeon/item.h"
 #include "dungeon/menu.h"
@@ -17,7 +18,7 @@ typedef struct S_80025198_3 {
 } S_80025198_3;
 
 /* Allocate and initialize an object, cleaning up if any required resource is missing. */
-void *allocate_item_object(s32 value_00, s32 value_10, s32 value_18, ItemViewDescriptor *descriptor, s32 setup_arg) {
+void *allocate_item_object(s32 value_00, s32 value_10, s32 value_18, DungeonItemEntry *item, s32 setup_arg) {
     s32 *display_ids;
     s32 resource_index;
     ItemViewBody *state;
@@ -28,11 +29,11 @@ void *allocate_item_object(s32 value_00, s32 value_10, s32 value_18, ItemViewDes
         state = NODE_BODY(object);
         state->view_context = value_00;
         state->callback_context = value_10;
-        state->item_category = (s32) descriptor->category;
+        state->item_category = (s32) item->kind;
         state->view_mode = value_18;
-        state->item_index = (s32) descriptor->index;
-        set_item_data_from_lookup(state, descriptor, (char *)(unsigned long)setup_arg);
-        (object->update_callback) = 0;
+        state->item_index = (s32) item->subtype;
+        set_item_data_from_lookup(state, item, (char *)(unsigned long)setup_arg);
+        object->update_callback = 0;
         if (runtime_dispatch_state.mode != 1) {
             clear_dungeon_menu_flag();
         }
@@ -48,7 +49,7 @@ void *allocate_item_object(s32 value_00, s32 value_10, s32 value_18, ItemViewDes
         for (resource_index = 0; resource_index < ITEM_VIEW_CHILD_COUNT; resource_index++) {
             if (state->children[resource_index] == NULL) {
                 release_entity_children(state);
-                NODE_HEADER(state)->flags = (u16) (NODE_HEADER(state)->flags | NODE_REMOVE);
+                NODE_HEADER(state)->flags |= NODE_REMOVE;
                 object = NULL;
                 object_flag_block.flags |= OBJECT_REMOVE_PENDING;
                 break;

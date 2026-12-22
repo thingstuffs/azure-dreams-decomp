@@ -7,32 +7,29 @@
 
 /* Moves the position toward the object's target over the remaining steps, then lowers its height by 0x40
  * and clamps it with get_clamped_transform_coordinate. */
-void move_position_toward_target(TownObjectRecord *work, ObjectPosition *position_data, SpriteFrameState *sprite) {
-    ObjectPosition *pos;
+void move_position_toward_target(TownObjectRecord *object, ObjectPosition *position_data, SpriteFrameState *sprite) {
     u16 remaining_count;
     s32 remaining;
 
-    pos = position_data;
-    remaining_count = work->timer - 1;
-    work->timer = remaining_count;
+    remaining_count = --object->timer;
     remaining = (s16)remaining_count;
     if (remaining <= 0) {
-        pos->x.v = work->target_x << 16;
-        pos->y.v = work->target_y << 16;
-        apply_object_setup_and_update(work, pos, sprite);
+        position_data->x.v = object->target_x << 16;
+        position_data->y.v = object->target_y << 16;
+        apply_object_setup_and_update(object, position_data, sprite);
     } else {
         s32 current_x;
         s32 current_y;
 
-        current_x = pos->x.v;
-        pos->x.v = current_x +
-            ((work->target_x << 16) - current_x) / remaining;
+        current_x = position_data->x.v;
+        position_data->x.v = current_x +
+            ((object->target_x << 16) - current_x) / remaining;
 
-        current_y = pos->y.v;
-        *&pos->y.v = current_y +
-            ((work->target_y << 16) - current_y) / work->timer;
+        current_y = position_data->y.v;
+        position_data->y.v = current_y +
+            ((object->target_y << 16) - current_y) / object->timer;
     }
 
-    pos->z.w.i = (*&pos->z.w.i) - 0x40;
-    pos->z.w.i = get_clamped_transform_coordinate(pos);
+    position_data->z.w.i = position_data->z.w.i - 0x40;
+    position_data->z.w.i = get_clamped_transform_coordinate(position_data);
 }

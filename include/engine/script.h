@@ -199,10 +199,10 @@ void script_set_variable_b(struct MessageWindow *window);
 void script_load_table_word_b(struct MessageWindow *window);
 
 /* opcode_78_store_word_indirect_immediate.c */
-void script_store_indirect(MessageWindow *state);
+void script_store_indirect(MessageWindow *window);
 
 /* opcode_80_store_word_indirect_indexed.c */
-void script_store_indirect_by_variable(MessageWindow *state);
+void script_store_indirect_by_variable(MessageWindow *window);
 
 /* remove_all_controller_nodes.c */
 void remove_all_controller_nodes(struct ScriptController *controller);

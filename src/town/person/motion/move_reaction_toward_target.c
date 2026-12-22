@@ -9,16 +9,14 @@
 /* Move halfway toward the target each tick and finish the transition when the timer expires. */
 void move_reaction_toward_target(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    s16 ticks_left;
     GameWork *game = &g_game_work;
 
     if (object->timer == 8) {
         game->view.unk_08C = 0x10;
     }
 
-    ticks_left = object->timer - 1;
-    object->timer = ticks_left;
-    if (ticks_left <= 0) {
+    object->timer--;
+    if ((s16)object->timer <= 0) {
         start_reaction_ease_to_target(object, position, sprite, game);
         SD_Call(0x605);
         return;

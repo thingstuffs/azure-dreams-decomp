@@ -6,16 +6,15 @@
 
 /* Advance the accumulator and reset it when lowering the stored value. */
 void fall_to_ground_height(s32 unused, ObjectPosition *position) {
-    ObjectPosition *object = position;
     s32 shifted_value;
     s32 new_value;
 
-    shifted_value = func_8025E01C(object) << 0x10;
-    object->velocity_z.v = (object->velocity_z.v + 0x1D000);
+    shifted_value = func_8025E01C(position) << 0x10;
+    position->velocity_z.v += 0x1D000;
     new_value = shifted_value >> 0x10;
-    if (new_value < object->z.w.i) {
-        object->z.w.i = (s16) new_value;
-        object->velocity_z.v = 0;
+    if (new_value < position->z.w.i) {
+        position->z.w.i = new_value;
+        position->velocity_z.v = 0;
     }
 }
 

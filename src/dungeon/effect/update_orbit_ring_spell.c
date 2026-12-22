@@ -29,7 +29,7 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
     ObjectNodeHeader *caster_node;
     ObjectPosition *target_position;
     int i;
-    ObjectPosition *source_2;
+    ObjectPosition *caster_position;
     u16 tile_x, tile_y;
     u16 end_tile_x, end_tile_y;
     s16 grid_x, grid_y;
@@ -56,11 +56,11 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
             !(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
-        source_2 = caster_node->position;
+        caster_position = caster_node->position;
 
-        motion->x.w.i = source_2->x.w.i;
-        motion->y.w.i = source_2->y.w.i;
-        motion->z.w.i = source_2->z.w.i;
+        motion->x.w.i = caster_position->x.w.i;
+        motion->y.w.i = caster_position->y.w.i;
+        motion->z.w.i = caster_position->z.w.i;
         if (!(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             motion->x.w.i += delta.orientation.vx;
             motion->y.w.i += delta.orientation.vy;
@@ -72,18 +72,14 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
             break;
         }
         if (caster->target) {
-            ActorRecord *target_4;
-            ActorRecord *target_3;
-
             target_position = NODE_HEADER(caster->target)->position;
             delta.distance[0] = abs(target_position->x.w.i - motion->x.w.i);
             delta.distance[1] = abs(target_position->y.w.i - motion->y.w.i);
-            target_4 = caster->target;
-            delta.distance[2] = abs(target_position->z.w.i - (entity_height_offsets[target_4->species] >> 1) - motion->z.w.i);
+            delta.distance[2] = abs(target_position->z.w.i - (entity_height_offsets[caster->target->species] >> 1) - motion->z.w.i);
             spell->duration = delta.distance[0];
             for (i = 1; i < 3; i++) {
                 if ((s16)delta.distance[i] > spell->duration) {
-                    spell->duration = (s16)delta.distance[i];
+                    spell->duration = delta.distance[i];
                 }
             }
             spell->duration >>= 4;
@@ -92,8 +88,7 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
             }
             motion->velocity_x.w.i = (target_position->x.w.i - motion->x.w.i) / spell->duration;
             motion->velocity_y.w.i = (target_position->y.w.i - motion->y.w.i) / spell->duration;
-            target_3 = caster->target;
-            motion->velocity_z.w.i = (target_position->z.w.i - (entity_height_offsets[target_3->species] >> 1) -
+            motion->velocity_z.w.i = (target_position->z.w.i - (entity_height_offsets[caster->target->species] >> 1) -
                                   motion->z.w.i) / spell->duration;
             spell->effect.phase++;
         } else {
@@ -105,12 +100,12 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
             while (i < 8) {
                 grid_x = tile_x;
                 grid_y = tile_y;
-                if ((s16)check_layer_offset_height((grid_x << 6) & 0xFFC0, (grid_y << 6) & 0xFFC0, caster->ground_height,
-                                                   (s16)(spell->direction << 9))) {
+                if (check_layer_offset_height(tile_origin(grid_x), tile_origin(grid_y), caster->ground_height,
+                                                   spell->direction << 9)) {
                     break;
                 }
-                height = sample_terrain_surface_height((((grid_x + dir_step_x[spell->direction]) << 6) + 32) & 0xFFE0,
-                                                       (((grid_y + dir_step_y[spell->direction]) << 6) + 32) & 0xFFE0,
+                height = sample_terrain_surface_height(tile_center(grid_x + dir_step_x[spell->direction]),
+                    tile_center(grid_y + dir_step_y[spell->direction]),
                                                        caster->ground_height - 32);
                 if ((s16)height > 512 || (s16)(height - caster->ground_height) < -63) {
                     break;
@@ -133,7 +128,7 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
             spell->duration = delta.distance[0];
             for (i = 1; i < 3; i++) {
                 if ((s16)delta.distance[i] > spell->duration) {
-                    spell->duration = (s16)delta.distance[i];
+                    spell->duration = delta.distance[i];
                 }
             }
             spell->duration >>= 4;
@@ -156,8 +151,6 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
             *spell->trail->position = *motion;
         }
         if (spell->timer >= spell->duration) {
-            ActorRecord *target_2;
-
             spell->timer = 0;
             spell->spin = 0;
             spell->orbit = 0x800;
@@ -165,8 +158,7 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
             target_position = NODE_HEADER(caster->target)->position;
             motion->x.w.i = target_position->x.w.i;
             motion->y.w.i = target_position->y.w.i;
-            target_2 = caster->target;
-            motion->z.w.i = target_position->z.w.i - (entity_height_offsets[target_2->species] >> 1);
+            motion->z.w.i = target_position->z.w.i - (entity_height_offsets[caster->target->species] >> 1);
             spell->ring = create_randomly_rotated_effect(spell, motion);
             for (i = 9; i >= 0; i--) {
                 spell->orbs[i] = create_random_radial_effect(spell, motion, i * -25, i);

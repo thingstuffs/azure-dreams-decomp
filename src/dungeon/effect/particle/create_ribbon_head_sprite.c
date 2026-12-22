@@ -14,7 +14,7 @@
 #include "dungeon/effect/sprite/moving_entries.h"
 
 /* Creates a visual object with a source-indexed position offset and appearance. */
-void create_ribbon_head_sprite(TargetedRibbonBody *source, ObjectPosition *origin, SpriteFrameState *unused_sprite) {
+void create_ribbon_head_sprite(TargetedRibbonBody *ribbon, ObjectPosition *origin, SpriteFrameState *unused_sprite) {
     ObjectPosition *position;
     SpriteFrameState *render_state;
     ObjectNodeHeader *object;
@@ -26,24 +26,21 @@ void create_ribbon_head_sprite(TargetedRibbonBody *source, ObjectPosition *origi
         render_state = object->sprite;
         render_state->tpage_abr = 0x20;
         render_state->depth_bias = 0;
-        render_state->flags = (u16) (render_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+        render_state->flags = render_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         position = object->position;
-        position->x.v = origin->x.v + (ribbon_vertices[source->ribbon_index][0][0][0] << 0x11);
-        position->y.v = origin->y.v + (ribbon_vertices[source->ribbon_index][0][0][1] << 0x11);
-        position->z.v = origin->z.v + (ribbon_vertices[source->ribbon_index][0][0][2] << 0x11);
+        position->x.v = origin->x.v + (ribbon_vertices[ribbon->ribbon_index][0][0][0] << 0x11);
+        position->y.v = origin->y.v + (ribbon_vertices[ribbon->ribbon_index][0][0][1] << 0x11);
+        position->z.v = origin->z.v + (ribbon_vertices[ribbon->ribbon_index][0][0][2] << 0x11);
         render_state = object->sprite;
-        render_state->scale_y = 0x1000;
-        render_state->scale_x = 0x1000;
-        render_state->color.c.b = 0x80;
-        render_state->color.c.g = 0x80;
-        render_state->color.c.r = 0x80;
-        if (source->ribbon_index == 0) {
+        render_state->scale_x = render_state->scale_y = 0x1000;
+        render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = 0x80;
+        if (ribbon->ribbon_index == 0) {
             select_record_entry_and_value(render_state, effect_sprite_sources, 0);
         }
-        if (source->ribbon_index == 1) {
+        if (ribbon->ribbon_index == 1) {
             select_record_entry_and_value(render_state, &moving_sprite_entries, 0);
         }
-        if (source->ribbon_index == 2) {
+        if (ribbon->ribbon_index == 2) {
             select_record_entry_and_value(render_state, &rising_sprite_entries, 0);
         }
     }

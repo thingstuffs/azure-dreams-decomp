@@ -5,5 +5,5 @@
 
 /* Add 0x20000 to the position's vertical increment. */
 void add_vertical_gravity(ObjectPosition *position) {
-    position->velocity_z.v = position->velocity_z.v + 0x20000;
+    position->velocity_z.v += 0x20000;
 }

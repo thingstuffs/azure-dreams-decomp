@@ -7,7 +7,7 @@
  * for a matching direction. Saves the entry and slot, returning -1 for entry type one, one for
  * another match, or zero when absent.
  */
-s32 select_entry_by_input_direction(MovingCollider *record)
+s32 select_entry_by_input_direction(MovingCollider *collider)
 {
     s16 *direction_ptr;
     s16 angle;
@@ -29,10 +29,10 @@ s32 select_entry_by_input_direction(MovingCollider *record)
         do {
             if (direction == *direction_ptr) {
                 slot = *slot_ptr;
-                if (record->pending_flags[slot] != 0) {
-                    entry = record->slots[slot];
-                    record->selected_face = slot;
-                    record->head.selected = entry;
+                if (collider->pending_flags[slot] != 0) {
+                    entry = collider->slots[slot];
+                    collider->selected_face = slot;
+                    collider->head.selected = entry;
                     entry_type = entry->mode;
                     if (entry_type == special_type) {
                         return -1;
@@ -56,7 +56,6 @@ s32 get_status_active_entry_matching_direction(MovingCollider *entries)
     s32 *slot_ptr;
     s32 direction;
     s32 slot;
-    u8 state;
     s32 blocked_state;
     s32 entry_index;
     SceneCollider *entry;
@@ -73,9 +72,7 @@ s32 get_status_active_entry_matching_direction(MovingCollider *entries)
                 slot = *slot_ptr;
                 if (entries->pending_flags[slot] != 0) {
                     entry = entries->slots[slot];
-                    state = entry->mode;
-                                         /* entry->mode is read into the local state before the comparison, to match the original. */
-                    if (state == blocked_state) {
+                    if (entry->mode == blocked_state) {
                         return -1;
                     }
                     return 1;

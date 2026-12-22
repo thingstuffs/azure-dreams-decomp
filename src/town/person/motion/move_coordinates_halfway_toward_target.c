@@ -6,23 +6,22 @@
 #include "shared/object_index_slots.h"
 
 /* Move coordinates halfway toward the target and advance state when the timer expires. */
-void move_coordinates_halfway_toward_target(TownObjectRecord *state, ObjectPosition *position) {
+void move_coordinates_halfway_toward_target(TownObjectRecord *object, ObjectPosition *position) {
     s32 target;
-    s32 value;
-    s32 value2;
+    s32 current_x;
+    s32 current_y;
     u16 timer;
 
     target = view_reference_entity.x.v;
-    value = position->x.v;
-    position->x.v = value + ((target - value) / 2);
+    current_x = position->x.v;
+    position->x.v = current_x + ((target - current_x) / 2);
     target = view_reference_entity.y.v;
-    value2 = position->y.v;
-    position->y.v = value2 + ((target - value2) / 2);
+    current_y = position->y.v;
+    position->y.v = current_y + ((target - current_y) / 2);
 
-    timer = state->timer - 1;
-    state->timer = timer;
-    if ((s16)timer <= 0) {
-        state->handler = copy_view_position_with_height;
-        object_index_slots[state->slot].active = 0;
+    object->timer--;
+    if ((s16)object->timer <= 0) {
+        object->handler = copy_view_position_with_height;
+        object_index_slots[object->slot].active = 0;
     }
 }

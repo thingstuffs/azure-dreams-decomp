@@ -4,6 +4,6 @@
 
 
 /* Pass the record coordinates to sample_terrain_surface_height. */
-s16 get_surface_height_at_record(ObjectPosition *record) {
-    return sample_terrain_surface_height((u16)record->x.w.i, (u16)record->y.w.i, record->z.w.i);
+s16 get_surface_height_at_record(ObjectPosition *position) {
+    return sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i);
 }

@@ -5,6 +5,6 @@
 struct ObjectPosition;
 struct SpriteFrameState;
 struct OrbitingEffectParticleBody;
-void update_orbiting_effect_particle(struct OrbitingEffectParticleBody *effect, struct ObjectPosition *motion, SpriteFrameState *primitive_data);
+void update_orbiting_effect_particle(struct OrbitingEffectParticleBody *effect, struct ObjectPosition *motion, SpriteFrameState *sprite);
 
 #endif

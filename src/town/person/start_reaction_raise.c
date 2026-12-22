@@ -11,8 +11,8 @@
 
 
 /* Initializes entries from primary_reaction_entries, clears the reaction flag and installs raise_reaction_output_until_expiry with count eight. */
-void start_reaction_raise(TownObjectRecord *actor, struct ObjectPosition *unused_position, SpriteFrameState *output) {
-    initialize_object_entries(actor, output, primary_reaction_entries);
+void start_reaction_raise(TownObjectRecord *actor, struct ObjectPosition *unused_position, SpriteFrameState *sprite) {
+    initialize_object_entries(actor, sprite, primary_reaction_entries);
     D_800826B8 = 0;
     actor->handler = raise_reaction_output_until_expiry;
     actor->timer = 0x8;

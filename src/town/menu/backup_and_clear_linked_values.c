@@ -18,12 +18,12 @@ void backup_and_clear_linked_values(struct CatalogDisplay *unused_display) {
     backup_value = menu_value_backup;
     table_base = catalog_display_node_slots;
     value_slot = table_base + 16;
-    do {
+    while (value_index < 0x1C) {
         value_index += 1;
         *backup_value = (*value_slot)->handler;
         value_ptr = *value_slot;
         value_slot += 1;
         value_ptr->handler = 0;
         backup_value += 1;
-    } while (value_index < 0x1C);
+    }
 }

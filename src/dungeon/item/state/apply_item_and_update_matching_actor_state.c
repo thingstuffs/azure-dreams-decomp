@@ -31,7 +31,7 @@ s32 apply_item_and_update_matching_actor_state(ActorRecord *entity, DungeonItemE
     match_state = 0;
     if (entity == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)entity)->pending_item_action = action_id;
-        begin_deferred_item_action(entity, ((&view_reference_entity)), ((&reference_tile_object)), entity);
+        begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
 
@@ -43,7 +43,7 @@ s32 apply_item_and_update_matching_actor_state(ActorRecord *entity, DungeonItemE
         }
 
         type_flags = entity_action_selectors[entity->species];
-        if ((feed_actor_restore_mp(entity, ((u32)type_flags >> 8) & 3, action_id) << 16) == 0) {
+        if ((s16)feed_actor_restore_mp(entity, ((u32)type_flags >> 8) & 3, action_id) == 0) {
             place_actor_item(entity, action_id);
             return 1;
         }

@@ -16,41 +16,41 @@
 #include "shared/pad_state.h"
 
 /* Advances actor animation states, periodic events, and handler transitions. */
-void update_player_sleep_action(ActorRecord *controller, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *actor) {
+void update_player_sleep_action(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *actor) {
     s32 event_code;
     GameWork *scene = &g_game_work;
 
     (void)unused_position;
-    switch (controller->action_phase) {
+    switch (body->action_phase) {
     case 0:
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             animation->frameTable = &player_sleep_frames;
             set_sprite_animation_frame(animation, (&player_sleep_frames)[((s32)(scene->view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0,
                 1);
-            controller->unk_8C.address = handle_sleeping_player_input;
-            controller->action_phase = (s8)(controller->action_phase + 1);
+            body->action_callback.player_handler = handle_sleeping_player_input;
+            body->action_phase++;
         }
         break;
 
     case 1:
-        if (!(controller->action_timer & 0x1F)) {
+        if (!(body->action_timer & 0x1F)) {
             event_code = 0x50F;
-            if (controller->action_timer & 0x20) {
+            if (body->action_timer & 0x20) {
                 event_code = 0x50E;
             }
             play_sound_if_enabled(event_code);
         }
-        if (!(g_dungeon_status.flags & 4) && (controller->unk_A0.parts.high & 0x10)) {
+        if (!(g_dungeon_status.flags & 4) && (body->action_work.player.input_flags & 0x10)) {
             if ((scene->buttons & PAD_CIRCLE) && (check_action_available_without_nearby_actor() != 0)) {
                 g_dungeon_status.flags |= 0x80;
             }
-            if ((get_entity_effect_value(actor, STATUS_SLEEP) << 0x10) == 0) {
+            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
                 animation->frameTable = return_magic_frames;
                 set_sprite_animation_frame(animation, return_magic_frames[VIEW_DIRECTION(actor->facing)],
                     0, 1);
-                controller->unk_8C.handler = 0;
+                body->action_callback.handler = 0;
                 g_dungeon_status.activity_counts.parts.pending_action_count += 1;
-                controller->action_phase += 1;
+                body->action_phase += 1;
             } else {
                 process_unflagged_linked_entries_alt(actor->next_actor_header);
                 process_unflagged_linked_entries(actor->next_actor_header);
@@ -65,11 +65,11 @@ void update_player_sleep_action(ActorRecord *controller, ObjectPosition *unused_
             process_unflagged_linked_entries_alt(actor->next_actor_header);
             process_unflagged_linked_entries(actor->next_actor_header);
             g_dungeon_status.flags |= 0x812;
-            controller->unk_8C.handler = handle_player_input;
+            body->action_callback.player_handler = handle_player_input;
             g_dungeon_status.activity_counts.parts.pending_action_count -= 1;
         }
         break;
     }
 
-    controller->action_timer += 1;
+    body->action_timer += 1;
 }

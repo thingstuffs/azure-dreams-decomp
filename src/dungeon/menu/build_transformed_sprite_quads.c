@@ -12,7 +12,7 @@
 
 
 /* Build and enqueue transformed sprite quads and restore the drawing area. */
-s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, ObjectPosition *placement, SpriteFrameState *sprite)
+s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, ObjectPosition *position, SpriteFrameState *sprite)
 {
     GameWork *state_ptr = &g_game_work;
     GpuContext *state = state_ptr->draw_buffer;
@@ -35,13 +35,13 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
     scratch->unk_48 = 0;
 
     SetDrawArea(packet, &state->draw.clip);
-    AddPrim(scratch->ordering_table + placement->z.w.i,
+    AddPrim(scratch->ordering_table + position->z.w.i,
                   packet);
 
     scratch->scale.x = sprite->scale_x;
     scratch->scale.y = sprite->scale_y;
-    scratch->origin_x = placement->x.w.i;
-    scratch->origin_y = placement->y.w.i;
+    scratch->origin_x = position->x.w.i;
+    scratch->origin_y = position->y.w.i;
     frame = sprite->source;
     scratch->sprite_flags = sprite->flags;
     PushMatrix();
@@ -74,22 +74,16 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
     scratch->tex_height = frame->data.texture.height;
 
     vertex_x = frame->offset_x;
-    scratch->corners[2].vx = vertex_x;
-    scratch->corners[0].vx = vertex_x;
+    scratch->corners[0].vx = scratch->corners[2].vx = vertex_x;
     vertex_x += scratch->tex_width;
-    scratch->corners[3].vx = vertex_x;
-    scratch->corners[1].vx = vertex_x;
+    scratch->corners[1].vx = scratch->corners[3].vx = vertex_x;
 
     vertex_y = frame->offset_y;
-    scratch->corners[3].vz = 0;
-    scratch->corners[2].vz = 0;
-    scratch->corners[1].vz = 0;
-    scratch->corners[0].vz = 0;
-    scratch->corners[1].vy = vertex_y;
-    scratch->corners[0].vy = vertex_y;
+    scratch->corners[0].vz = scratch->corners[1].vz = scratch->corners[2].vz =
+        scratch->corners[3].vz = 0;
+    scratch->corners[0].vy = scratch->corners[1].vy = vertex_y;
     vertex_y += scratch->tex_height;
-    scratch->corners[3].vy = vertex_y;
-    scratch->corners[2].vy = vertex_y;
+    scratch->corners[2].vy = scratch->corners[3].vy = vertex_y;
 
     /* The projected Z values occupy the UV slots until the texture coordinates are filled. */
     RotTransSV(&scratch->corners[0], (SVECTOR *)&packet_view->x0, &scratch->gte_flags);
@@ -137,9 +131,9 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
     copied_quad->v2 = (copied_quad->v3 += 0x40);
     copied_quad->tpage |= 0x100;
 
-    AddPrim(scratch->ordering_table + placement->z.w.i,
+    AddPrim(scratch->ordering_table + position->z.w.i,
                   packet);
-    AddPrim(scratch->ordering_table + placement->z.w.i,
+    AddPrim(scratch->ordering_table + position->z.w.i,
                   packet - 0x28);
 
     quad = (POLY_F4 *)prim;
@@ -160,11 +154,11 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
     SetPolyF4(prim);
     quad->code |= 2;
 
-    AddPrim(scratch->ordering_table + placement->z.w.i,
+    AddPrim(scratch->ordering_table + position->z.w.i,
                   prim);
     prim = packet + 0x40;
     SetDrawMode(prim, 0, 0, 0x40, 0);
-    AddPrim(scratch->ordering_table + placement->z.w.i,
+    AddPrim(scratch->ordering_table + position->z.w.i,
                   prim);
 
     rect[0] = draw_area->view_x;
@@ -177,7 +171,7 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
     }
 
     SetDrawArea(prim, rect);
-    AddPrim(scratch->ordering_table + placement->z.w.i,
+    AddPrim(scratch->ordering_table + position->z.w.i,
                   prim);
     prim = packet + 0x58;
     PopMatrix();

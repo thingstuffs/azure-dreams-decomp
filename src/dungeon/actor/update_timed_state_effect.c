@@ -3,16 +3,9 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/mesh.h"
 
-typedef struct S_800251E8_1 {
-    u8 pad_00[0x1A];
-    u16 unk_1A;
-} S_800251E8_1;
-
 /* Advances the object's timed state and updates its 30 entries. */
-void update_timed_particle_arrays(ShadedVertexStripRecord *object)
+void update_timed_particle_arrays(ShadedVertexStripRecord *strip)
 {
-    S_800251E8_1 *linked;
-    s32 state;
     s32 entry_index;
     u16 accumulated_value;
     u16 increment;
@@ -20,67 +13,64 @@ void update_timed_particle_arrays(ShadedVertexStripRecord *object)
     s32 signed_value;
     s32 adjusted_value;
 
-    linked = *(S_800251E8_1 **)&object->unk_00;
-    linked->unk_1A++;
-    object->index++;
-    state = object->type;
-    switch (state) {
+    strip->unk_00->line_activity++;
+    strip->index++;
+    switch (strip->type) {
     case 0:
-        object->add -= 0xC0;
-        if (object->index < 8) {
+        strip->add -= 0xC0;
+        if (strip->index < 8) {
             break;
         }
-        object->index = 0;
-        object->type++;
+        strip->index = 0;
+        strip->type++;
         break;
     case 1:
-        if (object->index < 12) {
+        if (strip->index < 12) {
             break;
         }
-        object->index = 0;
-        object->type++;
+        strip->index = 0;
+        strip->type++;
         break;
     case 2:
-        if (object->index < 4) {
+        if (strip->index < 4) {
             break;
         }
-        object->index = 0;
-        object->type++;
+        strip->index = 0;
+        strip->type++;
         break;
     case 3:
-        if (object->index < 8) {
+        if (strip->index < 8) {
             break;
         }
-        object->index = 0;
-        object->type++;
+        strip->index = 0;
+        strip->type++;
         break;
     case 4:
-        NODE_MARK_REMOVE(object);
+        NODE_MARK_REMOVE(strip);
         return;
     }
 
     entry_index = 0;
 
     do {
-        accumulated_value = (u16)object->angle[entry_index];
-        increment = (u16)object->add;
-        counter = (u16)object->radius[entry_index];
+        accumulated_value = (u16)strip->angle[entry_index];
+        increment = (u16)strip->add;
+        counter = (u16)strip->radius[entry_index];
         counter++;
-        object->angle[entry_index] = accumulated_value + increment;
+        strip->angle[entry_index] = accumulated_value + increment;
         counter += entry_index / 6;
-        object->radius[entry_index] = counter;
+        strip->radius[entry_index] = counter;
         if (entry_index >= 6) {
-            signed_value = object->height[entry_index];
+            signed_value = strip->height[entry_index];
             if (entry_index < 24) {
                 adjusted_value = signed_value + 5;
                 adjusted_value -= entry_index;
             } else {
                 adjusted_value = signed_value - 19;
             }
-            object->height[entry_index] = adjusted_value;
+            strip->height[entry_index] = adjusted_value;
         }
         entry_index++;
     } while (entry_index < 30);
 
-    return;
 }

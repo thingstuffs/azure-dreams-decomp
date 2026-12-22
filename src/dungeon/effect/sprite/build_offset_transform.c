@@ -8,9 +8,7 @@ void build_offset_transform(SVECTOR *source, s32 offset, VECTOR *output) {
     MATRIX transform;
     s32 input[2]; /* Packed SVECTOR, XY in the first word and Z in the second. */
 
-    transform.t[2] = 0;
-    transform.t[1] = 0;
-    transform.t[0] = 0;
+    transform.t[0] = transform.t[1] = transform.t[2] = 0;
     input[0] = 0;
     input[1] = offset << 0xC;
     RotMatrix(source, &transform);

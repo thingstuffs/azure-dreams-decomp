@@ -13,7 +13,7 @@ typedef struct DoorProjectionScratch {
 } DoorProjectionScratch;
 
 /* Update primitive shading and transform object coordinates, or mark it inactive. */
-void render_shaded_object_primitive(DoorProjectionChild *object, ObjectPosition *coords, SpriteFrameState *primitive) {
+void render_shaded_object_primitive(DoorProjectionChild *object, ObjectPosition *coords, SpriteFrameState *sprite) {
     s32 matrix_index;
     s32 red_scaled;
     s32 green_scaled;
@@ -29,24 +29,24 @@ void render_shaded_object_primitive(DoorProjectionChild *object, ObjectPosition 
         NODE_MARK_REMOVE(object);
         return;
     }
-    object->update(object, coords, primitive);
+    object->update(object, coords, sprite);
     if ((object->color_flags & 0xFF) != 0) {
-        primitive->color.c.r = render_state->intensity;
+        sprite->color.c.r = render_state->intensity;
     } else {
         red_scaled = render_state->intensity * 3;
-        primitive->color.c.r = red_scaled / 4;
+        sprite->color.c.r = red_scaled / 4;
     }
     if (((object->color_flags >> 8) & 0xFF) != 0) {
-        primitive->color.c.g = render_state->intensity;
+        sprite->color.c.g = render_state->intensity;
     } else {
         green_scaled = render_state->intensity * 3;
-        primitive->color.c.g = green_scaled / 4;
+        sprite->color.c.g = green_scaled / 4;
     }
     if (((object->color_flags >> 16) & 0xFF) != 0) {
-        primitive->color.c.b = render_state->intensity;
+        sprite->color.c.b = render_state->intensity;
     } else {
         blue_scaled = render_state->intensity * 3;
-        primitive->color.c.b = blue_scaled / 4;
+        sprite->color.c.b = blue_scaled / 4;
     }
     scratch->position.vx = object->x;
     scratch->position.vy = object->y;

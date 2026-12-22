@@ -4,5 +4,11 @@
 /* ObjectNodeHeader.flags (+0x1E), or the halfword at object body -2.
  * remove_marked_active_nodes unlinks nodes carrying this bit. */
 #define NODE_REMOVE 0x8000 /* retirement request; remove_marked_active_nodes unlinks the node, then recycles it unless allocation flag 0x80 is set */
+#define NODE_INTEGRATE_MOTION 0x8 /* velocity is added to position every frame */
+#define NODE_KEEP_STORAGE 0x80 /* on removal the node is not put back on the free list */
+#define NODE_EVICTABLE 0x200 /* may be removed when a new node finds no room */
+#define NODE_SKIP_DRAW 0x800 /* the draw callback is not run */
+#define NODE_TASK_DONE 0x2000 /* scene and menu tasks: a linked task tells its parent that it finished */
+#define NODE_EFFECT_STRUCK 0x2000 /* dungeon actor node: already hit by the running area effect */
 
 #endif

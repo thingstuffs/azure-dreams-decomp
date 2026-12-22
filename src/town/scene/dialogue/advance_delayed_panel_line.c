@@ -17,8 +17,7 @@ void advance_delayed_panel_line(SceneTileObject *panel) {
     sequence = panel->linked;
     switch (state) {
     case 0:
-        remaining = panel->delay - 1;
-        panel->delay = remaining;
+        remaining = --panel->delay;
         if ((remaining << 0x10) <= 0) {
             next_state = panel->state;
             flags = panel->panel.flags;

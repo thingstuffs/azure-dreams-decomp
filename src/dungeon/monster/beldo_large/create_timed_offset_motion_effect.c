@@ -31,9 +31,9 @@ void create_timed_offset_motion_effect(ObjectNodeHeader *unused, s16 duration, s
         prim->x.v = view_reference_entity.x.v;
         prim->y.v = view_reference_entity.y.v;
         prim->z.v = view_reference_entity.z.v;
-        (prim->x).w.i += (offset_x);
-        (prim->y).w.i += (offset_y);
-        (prim->z).w.i += (offset_z);
+        prim->x.w.i += offset_x;
+        prim->y.w.i += offset_y;
+        prim->z.w.i += offset_z;
         work->target_x = view_reference_entity.x.w.i;
         fixed_value = (u16)view_reference_entity.y.w.i;
         work->target_y = fixed_value;
@@ -45,11 +45,8 @@ void create_timed_offset_motion_effect(ObjectNodeHeader *unused, s16 duration, s
         work->acceleration_y = (-(offset_y << 16) / (duration / 8)) / 4;
         work->acceleration_z = (-(offset_z << 16) / (duration / 8)) / 4;
         packet = obj->sprite;
-        packet->scale_y = 0x1000;
-        packet->scale_x = 0x1000;
-        packet->color.c.b = 0;
-        packet->color.c.g = 0;
-        packet->color.c.r = 0;
+        packet->scale_x = packet->scale_y = 0x1000;
+        packet->color.c.r = packet->color.c.g = packet->color.c.b = 0;
         __builtin_memcpy(work->sprite_commands, timed_offset_motion_effect_commands, sizeof(work->sprite_commands));
         packet->source = work->sprite_commands;
     }

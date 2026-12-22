@@ -17,6 +17,7 @@ struct ResourceTransitionBody;
 #include "engine/audio/spu/sound_range_records.h"
 #include "slus/window_choice_data.h"
 #include "engine/window/params.h"
+#include "engine/scene/command_words.h"
 
 struct InputRecord;
 struct WindowModel;
@@ -43,9 +44,9 @@ extern s32 audio_sequence_reset_state;
 extern int *spu_delay_register_pointer[ 4 ];
 extern u8 message_window_sync_trace_format[ ];
 extern int global_cd_command_six_payload;
-extern char secondary_optional_resource_descriptor[ 16 ];
-extern int primary_optional_resource_descriptor[ 4 ];
-extern u8 map_change_optional_resource_descriptor;
+extern CdReadCommand secondary_optional_resource_descriptor[2];
+extern CdReadCommand primary_optional_resource_descriptor[2];
+extern CdReadCommand map_change_optional_resource_descriptor;
 extern s32 D_800814A0_abs;
 extern s32 object_flag_block_load_alias[ 3 ];
 extern s32 object_flag_block_loop_alias;
@@ -62,7 +63,7 @@ extern MessageAdvanceBytes message_advance_lookup_bytes;
 extern u8 audio_init_hook_data[ ];
 extern s32 sound_mode_four_pending_state;
 extern int sequence_tempo_step[ 4 ];
-extern u32 creature_default_name_pointers[ 3 ];
+extern char *creature_default_name_pointers[ 3 ];
 extern void (*script_indexed_callbacks[])(void); /* script opcode 0x26 calls entry n with no argument and drops its result */
 extern SpritePartCommand shared_fade_initial_sprite_commands[1];
 extern s32 (**script_group_callback_tables[])(u32); /* per service group: a table of message service handlers */
@@ -142,7 +143,7 @@ extern char *item_name_suffix_texts[ ];
 extern char *item_text_checked_fallback_pair[ 4 ];
 extern char *item_text_default_fallback_pair[ 4 ];
 extern s32 item_value_multipliers[ ];
-extern s32 loaded_sprite_bundle_attributes;
+extern SpriteBundle **loaded_sprite_bundle_attributes;
 extern s32 lower_background_flag[ 3 ];
 extern s16 map_change_pending[ 5 ];
 extern u8 menu_leaf_template_0[ 12 ];
@@ -200,7 +201,7 @@ extern u8 resident_byte_lookup_values[ ];
 extern RECT resource_directory_upload_rectangles[];
 extern s8 resource_sentinel_keys[ ];
 extern struct SpeakerResourceEntry *resource_sentinel_values[];
-extern u32 runtime_mode_two_values[ 3 ];
+extern char *runtime_mode_two_values[ 3 ];
 extern struct WindowModel runtime_object_pool[];
 extern u8 runtime_pool_service_script[ ];
 extern u8 runtime_saved_state_byte_06;
@@ -251,7 +252,7 @@ extern s32 sprite_image_read_descriptor[2];
 extern s32 sprite_metadata_read_descriptor[2];
 extern s32 sprite_scaled_depth_word[ ];
 extern u8 sprite_transform_copy_flags[ ];
-extern S_800799BC spu_allocation_record_storage[];
+extern SpuRamBlock spu_allocation_record_storage[];
 extern u16 timed_entity_motion_delta_alias[ ];
 extern u16 town_facing_angles[ ];
 extern M2C_UNK town_initial_object_resource_0;

@@ -3,11 +3,11 @@
 #include "slus/display_commands.h"
 
 /* Set entry fields for the given row and return the next entry address. */
-ColorCommand *init_menu_row_entry(CardDevDialogDisplay *context, ColorCommand *entry, s32 row_index) {
-    entry->code = 0x28;
-    entry->width = (row_index * 0xC) + 4;
-    entry->height = 0x15;
-    entry->color = 0x800000;
-    entry->flags = (u8) (entry->flags | 0x80);
-    return entry + 1;
+ColorCommand *init_menu_row_entry(CardDevDialogDisplay *unused_dialog, ColorCommand *command, s32 row_index) {
+    command->code = 0x28;
+    command->width = (row_index * 0xC) + 4;
+    command->height = 0x15;
+    command->color = 0x800000;
+    command->flags |= 0x80;
+    return command + 1;
 }

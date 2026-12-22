@@ -116,7 +116,7 @@ ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z
 
 void advance_effect_motion_and_fade(VerticalParticleBurstBody *effect_data,
                                     ObjectPosition *motion,
-                                    SpriteFrameState *primitive);
+                                    SpriteFrameState *sprite);
 
 
 #include "engine/scene.h"

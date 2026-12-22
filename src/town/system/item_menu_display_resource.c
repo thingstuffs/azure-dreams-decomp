@@ -15,20 +15,19 @@
 #include "town/shop/item_menu_display_lifecycle_g00607.h"
 
 
-static s32 load_item_menu_display_resource(ItemMenuTransition *payload, s32 value);
 #include "engine/node/registration.h"
 
 /* Allocates menu display entries, copies the default vector, and shares it among the entries on success. */
-static s32 load_item_menu_display_resource(ItemMenuTransition *object, s32 resource_id) {
+static s32 load_item_menu_display_resource(ItemMenuTransition *transition, s32 resource_id) {
     s32 success = 0;
-    ItemMenuPart **parts = rebuild_pointer_pool(object->allocations, resource_id, 8);
+    ItemMenuPart **parts = rebuild_pointer_pool(transition->allocations, resource_id, 8);
 
-    object->parts = parts;
+    transition->parts = parts;
     if (parts != 0) {
-        object->part_vector.words.unk0 = display_vector_defaults.unk0;
-        object->part_vector.words.unk4 = display_vector_defaults.unk4;
-        object->part_vector.words.unk8 = display_vector_defaults.unk8;
-        set_menu_part_vectors(parts, &object->part_vector, 0x1A);
+        transition->part_vector.words.unk0 = display_vector_defaults.unk0;
+        transition->part_vector.words.unk4 = display_vector_defaults.unk4;
+        transition->part_vector.words.unk8 = display_vector_defaults.unk8;
+        set_menu_part_vectors(parts, &transition->part_vector, 0x1A);
         success = 1;
     }
     return success;

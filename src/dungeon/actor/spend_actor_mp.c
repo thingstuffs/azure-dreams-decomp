@@ -6,6 +6,7 @@
 #include "shared/monster_ids.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/player.h"
+#include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/actor.h"
 
 
@@ -20,7 +21,6 @@
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction) {
     s32 remaining_amount;
     s32 reduction;
-    s32 one;
     u8 initial_level;
     u8 level_limit;
 
@@ -28,12 +28,12 @@ void spend_actor_mp(ActorRecord *entity, s32 base_reduction) {
     if ((s8)entity->species > 0) {
         remaining_amount = *(u16 *)&entity->mp_fraction;
         initial_level = entity->mp;
-        if ((get_entity_effect_value(entity, STATUS_NO_MP_DRAIN) << 16) != 0) {
+        if ((s16)get_entity_effect_value(entity, STATUS_NO_MP_DRAIN) != 0) {
             reduction = 0;
         } else if (entity->status_flags & 0x100) {
             reduction = (reduction + 1) >> 1;
         }
-        if ((get_entity_effect_value(entity, STATUS_MP_DRAIN) << 16) != 0) {
+        if ((s16)get_entity_effect_value(entity, STATUS_MP_DRAIN) != 0) {
             reduction *= 2;
         }
         remaining_amount -= reduction;
@@ -43,7 +43,7 @@ void spend_actor_mp(ActorRecord *entity, s32 base_reduction) {
             remaining_amount = 0xFFFF;
         }
         level_limit = entity->max_mp;
-        *(u16 *)&entity->mp_fraction = (u16)remaining_amount;
+        *(u16 *)&entity->mp_fraction = remaining_amount;
         if (level_limit < entity->mp) {
             entity->mp = level_limit;
             entity->mp_fraction = 0xFF;
@@ -51,10 +51,8 @@ void spend_actor_mp(ActorRecord *entity, s32 base_reduction) {
         if (entity->mp == 0) {
             s32 dungeon_mode;
 
-            one = 1;
-
             dungeon_mode = GAME_STATE->dungeon_mode_state;
-            if ((dungeon_mode == one) &&
+            if ((dungeon_mode == 1) &&
                 ((entity->species == MONSTER_KEWNE) ||
                  (entity->species == 0x39))) {
                 entity->mp = dungeon_mode;
@@ -64,8 +62,7 @@ void spend_actor_mp(ActorRecord *entity, s32 base_reduction) {
                 clear_player_linked_action_flags();
             }
             if (initial_level != 0) {
-                g_dungeon_status.activity_counts.parts.pending_action_count =
-                    g_dungeon_status.activity_counts.parts.pending_action_count + 1;
+                g_dungeon_status.activity_counts.parts.pending_action_count++;
             }
         }
     }

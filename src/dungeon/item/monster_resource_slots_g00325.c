@@ -75,10 +75,8 @@ u8 *find_or_retain_sprite_resource_slot(s32 requested_id, s32 requested_type) {
         }
         entry = monster_resource_cache_slots;
         if (entry[0x11] == 0x38) {
-            s32 start_index;
-            start_index = 3;
             entry += 0x18;
-            slot_index = start_index;
+            slot_index = 3;
         } else {
             slot_index = 0;
             if (entry[9] == 0x31) {
@@ -195,7 +193,7 @@ void decrement_monster_entry_count(s16 requested_id, s16 requested_type) {
                         if ((s8)--count[0] <= 0) {
                             count[-1] = 0;
                             count[0] = 0;
-                            if ((has_matching_six_slot_entry(entry_id) << 16) == 0) {
+                            if ((s16)has_matching_six_slot_entry(entry_id) == 0) {
                                 mark_sprite_resource_for_purge(entry_id);
                                 return;
                             }

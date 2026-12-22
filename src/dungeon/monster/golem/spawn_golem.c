@@ -13,6 +13,7 @@
 #include "dungeon/monster/golem_frames.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
@@ -29,16 +30,12 @@ void *create_golem_actor(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 spawn_heig
     SpriteFrameState *part1;
     ActorRecord *result_copy;
     s16 saved_tile_x;
-    s32 saved_height;
     s16 saved_tile_y;
-    s16 flags_copy;
     s32 kind;
 
     saved_tile_x = tile_x;
-    saved_height = spawn_height;
     saved_tile_y = tile_y;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
-    flags_copy = spawn_flags;
     if (object != 0) {
         result = NODE_BODY(object);
         object->update_callback = golem_particle_update_address;
@@ -46,7 +43,7 @@ void *create_golem_actor(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 spawn_heig
         register_node(object, project_sprite_chain);
 
         part0 = object->position;
-        part0->z.w.i = saved_height;
+        part0->z.w.i = spawn_height;
         part1 = object->sprite;
         kind = spawn_flags & 3;
         part1->tile_y = saved_tile_y;
@@ -56,11 +53,11 @@ void *create_golem_actor(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 spawn_heig
 
         if (kind == 1) {
             result->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
-            result->flags1C |= 0x6000;
+            result->flags1C |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
         } else if (kind >= 2) {
             result->flags14 |= ACTOR_CLASS_ENABLED;
             result->flags1C |= ACTOR_PLAYER_SIDE;
-        } else if (((spawn_flags & -4) << 16) == 0 &&
+        } else if ((s16)(spawn_flags & -4) == 0 &&
                    (result->flags14 & ACTOR_RESIST_SLEEP) == 0) {
             if ((generate_random_value() & 1) != 0) {
                 set_or_clear_actor_status_slot(result, 1, (generate_random_value() & 0x3F) | 0x20);
@@ -68,10 +65,10 @@ void *create_golem_actor(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 spawn_heig
             }
         }
 
-        initialize_actor_sprite_and_animation(object, part0, part1, (s16)flags_copy);
-        result_copy->action_id = 0xFF;
+        initialize_actor_sprite_and_animation(object, part0, part1, (s16)spawn_flags);
+        result_copy->action_id = ACTOR_STATE_NONE;
         result_copy->route_room = -1;
-        result_copy->unk_8C.handler = update_golem_actor_behavior;
+        result_copy->action_callback.handler = update_golem_actor_behavior;
         try_move_actor_to_valid_position(result_copy, part0, part1, result);
     }
     return result;

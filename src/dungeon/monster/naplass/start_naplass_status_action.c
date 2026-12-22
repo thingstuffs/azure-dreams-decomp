@@ -15,22 +15,23 @@
 #include "dungeon/actor.h"
 #include "dungeon/monster/naplass.h"
 #include "shared/gpu_packets.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Start the actor's directional animation and update its action state when allowed. */
-void start_naplass_status_action(ActorRecord *action_state, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor) {
-    actor->movement_queue_state = actor->movement_queue_state & 0x7F;
-    if (!(g_dungeon_status.flags & 0x2000) && ((has_pending_dungeon_activity(actor) << 0x10) == 0)) {
-        action_state->action_id = 0xD;
-        action_state->unk_8C.handler = 0;
-        action_state->action_phase = 0;
+void start_naplass_status_action(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+    actor->movement_queue_state &= 0x7F;
+    if (!(g_dungeon_status.flags & 0x2000) && (has_pending_dungeon_activity(actor) == 0)) {
+        body->action_id = ACTOR_STATE_ASLEEP;
+        body->action_callback.handler = 0;
+        body->action_phase = 0;
         sprite->frameTable = naplass_frame_set_4;
         select_sprite_entry(sprite, naplass_frame_set_4[VIEW_DIRECTION(actor->facing)], 0);
-        actor->flags1C = (actor->flags1C | ACTOR_ASLEEP);
+        actor->flags1C |= ACTOR_ASLEEP;
         set_or_clear_actor_status_slot(actor, STATUS_SLEEP, 4);
-        actor->action_flags = (u16) (actor->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK);
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         advance_status_timers(actor);
-        actor->pending_turn_updates = actor->pending_turn_updates - 1;
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count + 1);
+        actor->pending_turn_updates--;
+        g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
 }

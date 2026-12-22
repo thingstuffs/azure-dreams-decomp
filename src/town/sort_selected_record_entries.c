@@ -6,6 +6,6 @@
 
 
 /* Sort the currently selected carried or stored item list. */
-void sort_selected_record_entries(ItemMenuInputObject *record) {
-    sort_entries_by_category(record->lists[record->source_index]);
+void sort_selected_record_entries(ItemMenuInputObject *menu) {
+    sort_entries_by_category(menu->lists[menu->source_index]);
 }

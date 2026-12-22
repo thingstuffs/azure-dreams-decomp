@@ -6,9 +6,9 @@
 #include "shared/actor_status_flags.h"
 
 /* Install the player controller selected by the carrying flag and return it to the caller. */
-ActorActionHandler refresh_actor_lists_and_select_controller(
-    ActorRecord *body, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *actor) {
-    ActorActionHandler next_ptr;
+PlayerActionHandler refresh_actor_lists_and_select_controller(
+    ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
+    PlayerActionHandler next_ptr;
     process_unflagged_linked_entries_alt(actor->next_actor_header);
     process_unflagged_linked_entries(actor->next_actor_header);
     g_dungeon_status.flags |= 0x812;
@@ -17,6 +17,6 @@ ActorActionHandler refresh_actor_lists_and_select_controller(
     } else {
         next_ptr = handle_player_input;
     }
-    body->unk_8C.address = next_ptr;
+    body->action_callback.player_handler = next_ptr;
     return next_ptr;
 }

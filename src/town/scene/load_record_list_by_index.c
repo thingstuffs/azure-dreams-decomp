@@ -12,7 +12,7 @@ void load_record_list_by_index(s32 list_index) {
 
     if (devkit_indexed_list_entered_flag != 0) {
         devkit_page_trace_methods->print(devkit_indexed_list_assert_format, devkit_indexed_list_assert_filename, 0x59);
-        devkit_page_trace_methods->callback70(1);
+        devkit_page_trace_methods->set_mode(1);
     }
     devkit_indexed_list_entered_flag = 1;
     shift_index_and_add_offset_c();

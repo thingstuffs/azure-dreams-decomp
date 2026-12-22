@@ -67,7 +67,7 @@ s32 select_choice_from_input_flags(StorageMenuObject *menu)
 
     choice = -1;
     if (g_game_work.buttons != 0) {
-        town_flags = (g_game_work.pressed_buttons);
+        town_flags = g_game_work.pressed_buttons;
         if (town_flags & PAD_CROSS) {
             choice = 2;
         } else if (town_flags & PAD_TRIANGLE) {
@@ -78,7 +78,7 @@ s32 select_choice_from_input_flags(StorageMenuObject *menu)
     }
     selected_value = 4;
     if (choice != -1) {
-        *((choice - 2) + menu->choice_ticks) = selected_value;
+        *(menu->choice_ticks + (choice - 2)) = selected_value;
     }
     return choice;
 }

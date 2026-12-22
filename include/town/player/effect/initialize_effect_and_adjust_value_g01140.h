@@ -52,10 +52,10 @@ extern void D_800A5DF8(TownPlayerRecord *, ObjectPosition *, struct SpriteFrameS
 #include "engine/resource.h"
 #include "slus.h"
 
-extern s32 input_angle_with_offset(s32 unused, s32 angle_offset);
+#include "town/player/action_object.h"
 
 /* Shared import declarations; data casts preserve each measured view. */
 
-void update_actor_movement_and_actions(TownPlayerRecord *state, ObjectPosition *actor);
+void update_actor_movement_and_actions(TownPlayerRecord *player, ObjectPosition *motion);
 
 #endif

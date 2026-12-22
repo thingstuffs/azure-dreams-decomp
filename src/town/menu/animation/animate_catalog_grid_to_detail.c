@@ -10,12 +10,10 @@ void animate_catalog_grid_to_detail(CatalogDisplay *request)
     s32 action_index;
     s32 entry_index_4;
     ItemMenuPart **entry_slot_4;
-    ItemMenuPart *entry_4;
     ItemMenuDisplayPosition *entry_data_3;
     u16 field_value_3;
     s32 entry_index_3;
     ItemMenuPart **entry_slot_3;
-    ItemMenuPart *entry_3;
     ItemMenuDisplayPosition *entry_data_2;
     u16 field_value_2;
     s32 entry_index_2;
@@ -34,8 +32,7 @@ void animate_catalog_grid_to_detail(CatalogDisplay *request)
         entry_index_4 = 0x1C;
         entry_slot_4 = &catalog_display_node_slots[entry_index_4];
         do {
-            entry_4 = *entry_slot_4;
-            entry_data_3 = entry_4->vector;
+            entry_data_3 = (*entry_slot_4)->vector;
             field_value_3 = entry_data_3->position.rotation_y;
             do {
                 entry_index_4++;
@@ -53,14 +50,14 @@ void animate_catalog_grid_to_detail(CatalogDisplay *request)
 
         entry_index = 0x1E;
         entry_slot = &catalog_display_node_slots[entry_index];
-        do {
+        while (entry_index < 0x62) {
             do {
                 entry = *entry_slot;
             } while (0);
             entry_index++;
             entry->handler = 0;
             entry_slot += 1;
-        } while (entry_index < 0x62);
+        }
     }
     /* fallthrough */
     case 11:
@@ -92,8 +89,7 @@ void animate_catalog_grid_to_detail(CatalogDisplay *request)
         entry_index_3 = 0x1C;
         entry_slot_3 = &catalog_display_node_slots[entry_index_3];
         do {
-            entry_3 = *entry_slot_3;
-            entry_data_2 = entry_3->vector;
+            entry_data_2 = (*entry_slot_3)->vector;
             field_value_2 = entry_data_2->position.rotation_y;
             do {
                 entry_index_3++;
@@ -105,14 +101,14 @@ void animate_catalog_grid_to_detail(CatalogDisplay *request)
 
         entry_index_2 = 0x1C;
         entry_slot_2 = &catalog_display_node_slots[entry_index_2];
-        do {
+        while (entry_index_2 < 0x1E) {
             do {
                 entry_2 = *entry_slot_2;
             } while (0);
             entry_index_2++;
             entry_2->handler = 0;
             entry_slot_2 += 1;
-        } while (entry_index_2 < 0x1E);
+        }
     /* fallthrough */
     case 19:
     default:

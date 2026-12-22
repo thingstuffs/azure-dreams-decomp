@@ -14,19 +14,20 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/player/object.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
 /* Advances the actor action animation and handles completion. */
-void advance_actor_action_animation_to_completion(ActorRecord *action, ObjectPosition *actor_id, SpriteFrameState *animation, ActorRecord *actor) {
+void advance_actor_action_animation_to_completion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor) {
     s32 state;
 
-    state = action->action_phase;
-    action->action_timer--;
+    state = body->action_phase;
+    body->action_timer--;
     switch (state) {
-    case 0:
+    case ACTOR_LONG_ATTACK_WIND_UP:
         if (animation->flags & SPRITE_OFFSCREEN) {
-            action->action_phase = 0xFF;
+            body->action_phase = ACTOR_LONG_ATTACK_FINISH;
             animation->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
             return;
@@ -35,24 +36,24 @@ void advance_actor_action_animation_to_completion(ActorRecord *action, ObjectPos
         select_sprite_entry(animation,
             mandara_attack_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
-        action->action_phase++;
+        body->action_phase++;
         return;
 
-    case 1:
+    case ACTOR_LONG_ATTACK_STRIKE:
         if (((animation->frame_index == 3) &&
              (animation->flags & SPRITE_ANIM_STEPPED)) ||
             (animation->flags & SPRITE_OFFSCREEN)) {
             play_sound_if_enabled(0x804);
             resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
-            action->action_phase = 0xFF;
+            body->action_phase = ACTOR_LONG_ATTACK_FINISH;
         }
         return;
 
-    case 0xFF:
+    case ACTOR_LONG_ATTACK_FINISH:
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            set_record_integer_tile_center(actor_id, animation->tile_x, animation->tile_y);
+            set_record_integer_tile_center(position, animation->tile_x, animation->tile_y);
             spend_actor_mp(actor, 0x100);
-            action->unk_8C.handler = update_mandara_behavior;
+            body->action_callback.handler = update_mandara_behavior;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
             if (actor->pending_turn_updates == 0) {

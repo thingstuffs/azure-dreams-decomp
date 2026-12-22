@@ -10,13 +10,11 @@
 
 /* Creates an effect behind the source with randomized reverse motion and launch speed. */
 ObjectNodeHeader *create_reverse_motion_effect(ReverseMotionSource *source_motion, u32 flags) {
-    s16 *direction_y;
     s16 launch_speed;
     s16 stored_speed;
     s32 direction_index;
     s32 speed_roll;
     s32 velocity_x;
-    s32 velocity_y;
     u32 direction;
     SpriteFrameState *sprite;
     ObjectPosition *motion;
@@ -31,24 +29,19 @@ ObjectNodeHeader *create_reverse_motion_effect(ReverseMotionSource *source_motio
         effect->update_callback = update_fading_effect_motion;
         register_node(effect, project_sprite_chain);
         direction_index = direction;
-        motion->x.w.i = (s16) ((u16)source_motion->x - (dir_step_x[direction_index] * 0x10));
-        direction_y = &dir_step_y[direction_index];
-        motion->y.w.i = (s16) ((u16)source_motion->z - (*direction_y * 0x10));
-        motion->z.w.i = (u16) source_motion->y;
+        motion->x.w.i = (u16)source_motion->x - (dir_step_x[direction_index] * 0x10);
+        motion->y.w.i = (u16)source_motion->z - (*(&dir_step_y[direction_index]) * 0x10);
+        motion->z.w.i = source_motion->y;
         velocity_x = 0 - (source_motion->velocity_x * ((rand() & 1) + 2));
         launch = NODE_BODY(effect);
         motion->velocity_x.v = (velocity_x / 16);
-        velocity_y = 0 - (source_motion->velocity_y * ((rand() & 1) + 2));
-        motion->velocity_y.v = (velocity_y / 16);
+        motion->velocity_y.v = (0 - (source_motion->velocity_y * ((rand() & 1) + 2))) / 16;
         motion->velocity_z.v = ((~rand() & 1) << 0xF);
         select_record_entry_and_value(sprite, &map_animation_sprite_entries, 0);
-        sprite->color.c.b = 0xFF;
-        sprite->color.c.g = 0xFF;
-        sprite->color.c.r = 0xFF;
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0xFF;
+        sprite->scale_x = sprite->scale_y = 0x1000;
         sprite->tpage_abr = 0x60;
-        sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         speed_roll = scale_random_by_limit(7);
         launch_speed = speed_roll + scale_random_by_limit(7);
         launch->timer = launch_speed;

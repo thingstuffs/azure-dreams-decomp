@@ -15,6 +15,6 @@ void *alloc_gpu_scratch_ring(s32 size)
         DrawSync(0);
     }
     allocation = gpu_scratch_write_pointer;
-    gpu_scratch_write_pointer = gpu_scratch_write_pointer + size;
+    gpu_scratch_write_pointer += size;
     return allocation;
 }

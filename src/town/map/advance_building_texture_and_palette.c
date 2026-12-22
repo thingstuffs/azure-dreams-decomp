@@ -6,8 +6,7 @@
 extern void LoadImage();
 
 /* Advance the animation tick and upload the current texture and palette frames. */
-void advance_building_texture_and_palette(BuildingSelectionHandlerBody *state, s32 unused, s32 upload_arg) {
-    u16 next_tick;
+void advance_building_texture_and_palette(BuildingSelectionHandlerBody *body, s32 unused, s32 upload_arg) {
     s16 phase;
     s32 dispatch_index;
     RECT *rect;
@@ -15,13 +14,12 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *state, s
     s32 tile_height;
     s32 tile_height_2;
 
-    next_tick = state->animation_tick + 1;
-    state->animation_tick = next_tick;
-    if ((s16)next_tick >= 48) {
-        state->animation_tick = 0;
+    body->animation_tick++;
+    if ((s16)body->animation_tick >= 48) {
+        body->animation_tick = 0;
     }
 
-    phase = state->animation_tick % 24;
+    phase = body->animation_tick % 24;
     dispatch_index = phase;
     switch (dispatch_index) {
     case 0:
@@ -67,7 +65,7 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *state, s
         break;
     }
 
-    phase = state->animation_tick % 16;
+    phase = body->animation_tick % 16;
     switch (phase) {
     case 0:
         rect = &building_upload_rect;
@@ -110,7 +108,7 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *state, s
         LoadImage(rect, building_texture_phase_12);
     }
 
-    phase = state->animation_tick % 8;
+    phase = body->animation_tick % 8;
     switch (phase) {
     case 0:
         rect = &building_upload_rect;

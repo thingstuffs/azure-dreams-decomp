@@ -34,7 +34,7 @@ void handle_sequence_meta_event(SequenceTrack *track, s32 event_type)
         } else {
             track->tempo = read_sequence_byte(track) << 0x10;
             track->tempo = track->tempo | (read_sequence_byte(track) << 8);
-            track->tempo = track->tempo | read_sequence_byte(track);
+            track->tempo |= read_sequence_byte(track);
         }
         bpm = 0x03938700U / (u32) track->tempo;
         track->tick_step = bpm;

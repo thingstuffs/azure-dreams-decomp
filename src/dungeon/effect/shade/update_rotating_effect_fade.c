@@ -20,54 +20,47 @@ extern void SetTransMatrix(void *);
 extern void RotMatrix(void *, void *);
 
 /* Rotate and move four effect vertices, fade their colors, and mark the effect expired when its lifetime ends. */
-void update_rotating_effect_fade(RotatingFadeQuadBody *effect, ObjectPosition *motion, SpriteFrameState *rotation)
+void update_rotating_effect_fade(RotatingFadeQuadBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     u16 angles[3];
     s32 matrix[8];
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
-    ObjectPosition *motion_state = motion;
     s32 center_z;
     u16 vertex_z;
     u16 update_count;
     u16 relative_z;
-    s32 red_a;
     s32 green_a;
-    s32 blue_a;
     s32 red_b;
-    s32 green_b;
     s32 blue_b;
-    s32 red_step_a;
     s32 green_step_a;
-    s32 blue_step_a;
     s32 red_step_b;
-    s32 green_step_b;
     s32 blue_step_b;
     s16 frames_left;
     s32 frames_test;
 
-    scratch->vertices[0].vx = effect->vertices[0].xy.parts.x - (u16)motion_state->x.w.i;
-    scratch->vertices[1].vx = effect->vertices[1].xy.parts.x - (u16)motion_state->x.w.i;
-    scratch->vertices[2].vx = effect->vertices[2].xy.parts.x - (u16)motion_state->x.w.i;
-    scratch->vertices[3].vx = effect->vertices[3].xy.parts.x - (u16)motion_state->x.w.i;
-    scratch->vertices[0].vy = effect->vertices[0].xy.parts.y - (u16)motion_state->y.w.i;
-    scratch->vertices[1].vy = effect->vertices[1].xy.parts.y - (u16)motion_state->y.w.i;
-    scratch->vertices[2].vy = effect->vertices[2].xy.parts.y - (u16)motion_state->y.w.i;
-    scratch->vertices[3].vy = effect->vertices[3].xy.parts.y - (u16)motion_state->y.w.i;
-    scratch->vertices[0].vz = effect->vertices[0].z - (u16)motion_state->z.w.i;
-    scratch->vertices[1].vz = effect->vertices[1].z - (u16)motion_state->z.w.i;
+    scratch->vertices[0].vx = effect->vertices[0].xy.parts.x - (u16)motion->x.w.i;
+    scratch->vertices[1].vx = effect->vertices[1].xy.parts.x - (u16)motion->x.w.i;
+    scratch->vertices[2].vx = effect->vertices[2].xy.parts.x - (u16)motion->x.w.i;
+    scratch->vertices[3].vx = effect->vertices[3].xy.parts.x - (u16)motion->x.w.i;
+    scratch->vertices[0].vy = effect->vertices[0].xy.parts.y - (u16)motion->y.w.i;
+    scratch->vertices[1].vy = effect->vertices[1].xy.parts.y - (u16)motion->y.w.i;
+    scratch->vertices[2].vy = effect->vertices[2].xy.parts.y - (u16)motion->y.w.i;
+    scratch->vertices[3].vy = effect->vertices[3].xy.parts.y - (u16)motion->y.w.i;
+    scratch->vertices[0].vz = effect->vertices[0].z - (u16)motion->z.w.i;
+    scratch->vertices[1].vz = effect->vertices[1].z - (u16)motion->z.w.i;
 
     update_count = staged_fade_count;
     vertex_z = effect->vertices[2].z;
-    center_z = (u16)motion_state->z.w.i;
+    center_z = (u16)motion->z.w.i;
     update_count++;
     relative_z = vertex_z - center_z;
     staged_fade_count = update_count;
     scratch->vertices[2].vz = relative_z;
-    scratch->vertices[3].vz = effect->vertices[3].z - (u16)motion_state->z.w.i;
+    scratch->vertices[3].vz = effect->vertices[3].z - (u16)motion->z.w.i;
     PushMatrix(center_z);
 
-    angles[0] = rotation->angle_x;
-    angles[1] = rotation->angle_y;
+    angles[0] = sprite->angle_x;
+    angles[1] = sprite->angle_y;
     angles[2] = 0;
     matrix[7] = 0;
     matrix[6] = 0;
@@ -86,31 +79,30 @@ void update_rotating_effect_fade(RotatingFadeQuadBody *effect, ObjectPosition *m
                   &scratch->gte_flag);
     PopMatrix();
 
-    motion_state->x.v = motion_state->x.v + motion_state->velocity_x.v;
-    motion_state->y.v = motion_state->y.v + motion_state->velocity_y.v;
-    motion_state->z.v = motion_state->z.v + motion_state->velocity_z.v;
+    motion->x.v = motion->x.v + motion->velocity_x.v;
+    motion->y.v = motion->y.v + motion->velocity_y.v;
+    motion->z.v = motion->z.v + motion->velocity_z.v;
 
-    effect->vertices[0].xy.parts.x = scratch->rotated[0].vx + (u16)motion_state->x.w.i;
-    effect->vertices[1].xy.parts.x = scratch->rotated[1].vx + (u16)motion_state->x.w.i;
-    effect->vertices[2].xy.parts.x = scratch->rotated[2].vx + (u16)motion_state->x.w.i;
-    effect->vertices[3].xy.parts.x = scratch->rotated[3].vx + (u16)motion_state->x.w.i;
-    effect->vertices[0].xy.parts.y = scratch->rotated[0].vy + (u16)motion_state->y.w.i;
-    effect->vertices[1].xy.parts.y = scratch->rotated[1].vy + (u16)motion_state->y.w.i;
-    effect->vertices[2].xy.parts.y = scratch->rotated[2].vy + (u16)motion_state->y.w.i;
-    effect->vertices[3].xy.parts.y = scratch->rotated[3].vy + (u16)motion_state->y.w.i;
-    effect->vertices[0].z = scratch->rotated[0].vz + (u16)motion_state->z.w.i;
+    effect->vertices[0].xy.parts.x = scratch->rotated[0].vx + (u16)motion->x.w.i;
+    effect->vertices[1].xy.parts.x = scratch->rotated[1].vx + (u16)motion->x.w.i;
+    effect->vertices[2].xy.parts.x = scratch->rotated[2].vx + (u16)motion->x.w.i;
+    effect->vertices[3].xy.parts.x = scratch->rotated[3].vx + (u16)motion->x.w.i;
+    effect->vertices[0].xy.parts.y = scratch->rotated[0].vy + (u16)motion->y.w.i;
+    effect->vertices[1].xy.parts.y = scratch->rotated[1].vy + (u16)motion->y.w.i;
+    effect->vertices[2].xy.parts.y = scratch->rotated[2].vy + (u16)motion->y.w.i;
+    effect->vertices[3].xy.parts.y = scratch->rotated[3].vy + (u16)motion->y.w.i;
+    effect->vertices[0].z = scratch->rotated[0].vz + (u16)motion->z.w.i;
 
-    effect->vertices[1].z = scratch->rotated[1].vz + (u16)motion_state->z.w.i;
-    effect->vertices[2].z = scratch->rotated[2].vz + (u16)motion_state->z.w.i;
-    effect->vertices[3].z = scratch->rotated[3].vz + (u16)motion_state->z.w.i;
+    effect->vertices[1].z = scratch->rotated[1].vz + (u16)motion->z.w.i;
+    effect->vertices[2].z = scratch->rotated[2].vz + (u16)motion->z.w.i;
+    effect->vertices[3].z = scratch->rotated[3].vz + (u16)motion->z.w.i;
     effect->colors[0].c.r -= effect->colors[0].c.r / effect->frames_left;
     effect->colors[0].c.g -= effect->colors[0].c.g / effect->frames_left;
     effect->colors[0].c.b -= effect->colors[0].c.b / effect->frames_left;
     effect->colors[1].c.r -= effect->colors[1].c.r / effect->frames_left;
     effect->colors[1].c.g -= effect->colors[1].c.g / effect->frames_left;
     effect->colors[1].c.b -= effect->colors[1].c.b / effect->frames_left;
-    frames_left = effect->frames_left - 1;
-    effect->frames_left = frames_left;
+    frames_left = --effect->frames_left;
     frames_test = frames_left << 16;
 
 

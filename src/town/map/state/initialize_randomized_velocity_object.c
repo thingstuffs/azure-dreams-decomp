@@ -7,15 +7,15 @@
 #include "town/map.h"
 
 /* Initialize object tables, settings, and randomized state. */
-void initialize_randomized_velocity_object(TownObjectRecord *object, ObjectPosition *random_state, SpriteFrameState *settings) {
+void initialize_randomized_velocity_object(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
     NODE_HEADER(object)->update_callback = run_prop_callback_or_retire;
     object->state_callback = adjust_record_fields;
-    settings->scale_x = 0x37;
-    settings->scale_y = 0x37;
-    settings->offset_x = 0xFF00;
-    random_state->velocity_x.w.i = scale_random_by_limit(0xFFFF);
-    random_state->velocity_y.w.i = scale_random_by_limit(0xFFFF);
-    random_state->velocity_z.w.i = scale_random_by_limit(0xFFFF);
+    sprite->scale_x = 0x37;
+    sprite->scale_y = 0x37;
+    sprite->offset_x = -0x100;
+    motion->velocity_x.w.i = scale_random_by_limit(0xFFFF);
+    motion->velocity_y.w.i = scale_random_by_limit(0xFFFF);
+    motion->velocity_z.w.i = scale_random_by_limit(0xFFFF);
     register_node_if_unregistered(object, draw_linked_shaded_quad_rings);
-    write_map_mod_square(0x10, 0x11, 0x12, 0x13, random_state);
+    write_map_mod_square(0x10, 0x11, 0x12, 0x13, motion);
 }

@@ -27,9 +27,9 @@ extern struct CollisionBounds flat_object_bounds;
 /* The append helper uses the same ring and sentinel as prepend. */
 typedef SceneCollider TownSceneListNode;
 
-s32 prepend_scene_list_node(SceneCollider *node);
-void init_scene_list_node(struct SceneCollider *node, struct ObjectPosition *position, struct CollisionBounds *bounds);
-void init_scene_node_mode_2(struct SceneCollider *node, struct ObjectPosition *position, struct CollisionBounds *bounds);
+s32 prepend_scene_list_node(SceneCollider *collider);
+void init_scene_list_node(struct SceneCollider *collider, struct ObjectPosition *position, struct CollisionBounds *bounds);
+void init_scene_node_mode_2(struct SceneCollider *collider, struct ObjectPosition *position, struct CollisionBounds *bounds);
 
 extern u8 devkit_setup_assert_format[];
 extern u8 devkit_setup_assert_filename[];

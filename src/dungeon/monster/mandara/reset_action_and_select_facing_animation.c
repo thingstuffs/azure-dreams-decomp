@@ -7,33 +7,34 @@
 typedef struct Ent Ent;
 
 
-extern ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *, u32, s32, ActorRecord *);
 #include "dungeon/monster/mandara.h"
 #include "engine/graphics.h"
 #include "dungeon/effect.h"
+#include "dungeon/effect/screen.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Reset actor action state and select a facing-dependent animation when status checks pass. */
-void reset_action_and_select_facing_animation(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor) {
+void reset_action_and_select_facing_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     actor->movement_queue_state &= 0x7F;
 
     if (!(g_dungeon_status.flags & 0x2000) &&
-        ((try_claim_dungeon_action_slot(actor) << 16) == 0) &&
-        (apply_camera_offset_and_select_target(NODE_HEADER(actor), action_context, 8, 0x300),
-         ((try_claim_dungeon_action_slot(actor) << 16) == 0))) {
-        action_state->unk_8C.handler = 0;
-        action_state->action_phase = 0;
+        (try_claim_dungeon_action_slot(actor) == 0) &&
+        (apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300),
+         (try_claim_dungeon_action_slot(actor) == 0))) {
+        body->action_callback.handler = 0;
+        body->action_phase = 0;
 
-        if (action_state->action_state_flags & 0x8000) {
-            action_state->action_id = 0x17;
+        if (body->action_state_flags & 0x8000) {
+            body->action_id = MANDARA_STATE_CONFUSION_DANCE;
             actor->accuracy = 0x28;
             actor->attack_bonus = 0x10;
         } else {
-            action_state->action_id = 0x11;
+            body->action_id = ACTOR_STATE_ATTACK;
             actor->accuracy = 0x7C;
             actor->attack_bonus = 0;
         }
 
-        (sprite->frameTable) = mandara_direction_frames;
+        sprite->frameTable = mandara_direction_frames;
         select_sprite_entry(
             sprite,
             mandara_direction_frames[VIEW_DIRECTION(actor->facing)],

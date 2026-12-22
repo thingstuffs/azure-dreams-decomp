@@ -24,6 +24,8 @@ typedef union SpriteColor {
     struct { unsigned char r /* red modulation byte; 0x80 is neutral */, g /* green modulation byte; 0x80 is neutral */, b /* blue modulation byte; 0x80 is neutral */, code; /* GPU primitive command byte */ } c;
 } SpriteColor;
 
+struct SpriteBundle;
+
 /* SpriteFrameState.flags. */
 #define SPRITE_FLIP_X 0x1 /* mirrored left to right; combined with the same bit of each sprite part */
 #define SPRITE_FLIP_Y 0x2 /* mirrored top to bottom; combined with the same bit of each sprite part */
@@ -36,6 +38,12 @@ typedef union SpriteColor {
 #define SPRITE_ANIM_ENDED 0x4000 /* the animation reached its last frame */
 #define SPRITE_ANIM_DONE 0x6000 /* the animation looped or ended */
 #define SPRITE_OFFSCREEN 0x8000 /* no part of the sprite was visible when it was last projected */
+#define SPRITE_SHADE_TEXTURE 0x10 /* the sprite colour shades the texture */
+#define SPRITE_UPLOAD_ONCE 0x20 /* the texture is uploaded at the next animation step, then the bit is cleared */
+#define SPRITE_UPDATED_THIS_FRAME 0x40 /* the update of this frame is done: animation, bob and boss script steps wait until the next frame or until a frame is selected again */
+#define SPRITE_HIDDEN 0x80 /* the draw chains skip the sprite */
+#define SPRITE_UPLOAD_ALWAYS 0x200 /* the texture is uploaded at every animation step */
+#define SPRITE_DOUBLE_OFFSETS 0x400 /* the part offsets are doubled */
 
 /* Sprite selection, transform and map-location state referenced by an object header.
  * allocate_list_node reserves it; sprite constructors and set_sprite_animation_frame initialize its contents. */
@@ -60,7 +68,7 @@ typedef struct SpriteFrameState {
     /* 0x25 */ unsigned char tile_y; /* current map row, in tiles; distinct from ActorRecord MP at +0x25 */
     /* 0x26 */ signed char room_index; /* room lookup result for the sprite tile; signed by opposite-sign compile trial (every function identical, 75 signed value casts drop) */
     /* 0x27 */ unsigned char movement_index; /* room route entry or defeat orbit step */
-    /* 0x28 */ int animation_resource; /* animation/resource table handle; frame selection follows it to the frame-group tables */
+    /* 0x28 */ struct SpriteBundle **animation_resource; /* slot of the loaded sprite bundle; frame selection follows it to the frame-group list */
     /* 0x2C */ void *frameTable; /* borrowed action/direction table; handlers index it with ((viewAngle + facing + 0x100) >> 9) & 7 */
 } SpriteFrameState;
 
@@ -69,8 +77,9 @@ typedef struct SpriteFrameState {
 #define SPRITE_TILE_PAIR(sprite) (*(u16 *)&(sprite)->tile_x)
 #define SPRITE_FRAME_PAIR(sprite) (*(u16 *)&(sprite)->frame_index)
 
-/* The linked lit-mesh renderer indexes the map face table with mesh_index.
- * Its creators set the tint, rotation and scale in this same node slot. */
+/* The sprite part of a node drawn by draw_linked_lit_meshes, which indexes the map face table with mesh_index.
+ * A creator that registers that routine casts the node's sprite slot to this record; all other nodes hold a
+ * SpriteFrameState there. The two agree up to +0x07 and from +0x0C to +0x1E. */
 typedef struct LitMeshSprite {
     void *frame_entry;
     signed char frame_index;

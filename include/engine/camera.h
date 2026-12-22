@@ -9,7 +9,7 @@ struct CameraRotationTarget;
 struct ViewSlot;
 
 /* advance_three_component_interpolation.c */
-void initialize_three_component_interpolation(void *state_data, s16 *target, s32 duration, s16 *values);
+void initialize_three_component_interpolation(void *state_data, s16 *target, s32 duration, s16 *current_values);
 
 /* copy_camera_rotation.c */
 void copy_camera_rotation(void);
@@ -36,7 +36,7 @@ void run_view_slot_callback(struct ViewSlot *active, struct ViewSlot *queued, s3
 void set_camera_targets(s16 *target_position, struct CameraRotationTarget *target_rotation, u16 transition_param);
 
 /* set_camera_targets_packed.c */
-void set_camera_targets_packed(struct FixedPosition3D *source, struct CameraRotationTarget *forwarded_ptr, u32 value, s32 forwarded_value);
+void set_camera_targets_packed(struct FixedPosition3D *position, struct CameraRotationTarget *forwarded_ptr, u32 value, s32 forwarded_value);
 
 /* state_defaults.c */
 void reset_camera_transition_fields(void);

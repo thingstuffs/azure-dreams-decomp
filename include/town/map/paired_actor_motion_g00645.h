@@ -52,6 +52,7 @@ typedef struct EventToriInBody {
     /* 0x22 */ u16 ticks;
 } EventToriInBody;
 
+/* What event_tori_in copies into the parent body: where the pair starts and how it moves. */
 typedef struct MotionSource {
     EventToriOriginCopy position;
     Copy8 motion;

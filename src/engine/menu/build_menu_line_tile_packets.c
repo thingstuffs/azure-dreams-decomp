@@ -14,7 +14,6 @@ s32 build_menu_line_tile_packets(MenuLineBody *first_node)
     GpuContext *draw_base;
     TILE *tile;
     DR_MODE *draw_mode;
-    s32 tpage;
     ObjectNodeHeader *next;
     node = first_node;
     work = &g_game_work;
@@ -37,8 +36,7 @@ s32 build_menu_line_tile_packets(MenuLineBody *first_node)
         draw_base = work->draw_buffer;
         draw_mode = draw_base->packetCursor;
         draw_base->packetCursor = draw_mode + 1;
-        tpage = GetTPage(0, node->panel.blend_mode, 0, 0);
-        SetDrawMode(draw_mode, 0, 0, tpage & 0xFFFF, 0);
+        SetDrawMode(draw_mode, 0, 0, GetTPage(0, node->panel.blend_mode, 0, 0) & 0xFFFF, 0);
         if (!(node->panel.flags & 2)) {
             addPrim(&work->draw_buffer->orderTag[1], draw_mode);
         }

@@ -4,56 +4,40 @@
 
 /* Checks angular gaps between four stored vectors, returning 0 for a gap over half a turn and 1 for a
    zero vector. */
-s32 check_scratch_quad_half_turn_gaps(ovl_16b08_f6a8_7FFEF6A8_S_7FFEF6A8_0 *poly) {
-    s32 delta_3;
-    s32 angle_1;
-    s32 delta_1;
-    s32 angle_2;
-    s32 delta_2;
-    s32 angle_3;
-    s32 turn_1;
-    s32 turn_2;
-    s32 turn_3;
+s32 check_scratch_quad_half_turn_gaps(ScratchQuad *scratch) {
+    if (scratch->corners[0].vx == 0 && scratch->corners[0].vy == 0) {
+        return 1;
+    }
+    if (scratch->corners[3].vx == 0 && scratch->corners[3].vy == 0) {
+        return 1;
+    }
 
-    if (poly->ovl_16b08_f6a8_7FFEF6A8_unk_6C.ovl_16b08_f6a8_7FFEF6A8_at00.v == 0) {
-        return 1;
-    }
-    if (poly->ovl_16b08_f6a8_7FFEF6A8_unk_78.ovl_16b08_f6a8_7FFEF6A8_at00.v == 0) {
-        return 1;
-    }
-    poly->turn.angles[0] = ratan2(poly->ovl_16b08_f6a8_7FFEF6A8_unk_6C.ovl_16b08_f6a8_7FFEF6A8_at02.v, (s16) poly->ovl_16b08_f6a8_7FFEF6A8_unk_6C.ovl_16b08_f6a8_7FFEF6A8_at00.v);
-    angle_1 = ratan2(poly->ovl_16b08_f6a8_7FFEF6A8_unk_78.ovl_16b08_f6a8_7FFEF6A8_at02.v, (s16) poly->ovl_16b08_f6a8_7FFEF6A8_unk_78.ovl_16b08_f6a8_7FFEF6A8_at00.v);
-    poly->turn.angles[3] = angle_1;
-    delta_1 = angle_1 - poly->turn.angles[0];
-    turn_1 = (0x1000 - delta_1) & 0xFFF;
-    poly->turn.gaps[2] = turn_1;
-    poly->turn.angles[3] = delta_1;
-    if (turn_1 >= 0x801) {
+    scratch->turn.angles[0] = ratan2(scratch->corners[0].vy, scratch->corners[0].vx);
+    scratch->turn.angles[3] = ratan2(scratch->corners[3].vy, scratch->corners[3].vx);
+    scratch->turn.angles[3] -= scratch->turn.angles[0];
+    scratch->turn.gaps[2] = (4096 - scratch->turn.angles[3]) & 0xFFF;
+    if (scratch->turn.gaps[2] >= 2049) {
         return 0;
     }
-    if (poly->ovl_16b08_f6a8_7FFEF6A8_unk_74.ovl_16b08_f6a8_7FFEF6A8_at00.v == 0) {
+    if (scratch->corners[2].vx == 0 && scratch->corners[2].vy == 0) {
         return 1;
     }
-    angle_2 = ratan2(poly->ovl_16b08_f6a8_7FFEF6A8_unk_74.ovl_16b08_f6a8_7FFEF6A8_at02.v, (s16) poly->ovl_16b08_f6a8_7FFEF6A8_unk_74.ovl_16b08_f6a8_7FFEF6A8_at00.v);
-    poly->turn.angles[2] = angle_2;
-    delta_2 = angle_2 - poly->turn.angles[0];
-    turn_2 = (poly->turn.angles[3] - delta_2) & 0xFFF;
-    poly->turn.gaps[1] = turn_2;
-    poly->turn.angles[2] = delta_2;
-    if (turn_2 >= 0x801) {
+
+    scratch->turn.angles[2] = ratan2(scratch->corners[2].vy, scratch->corners[2].vx);
+    scratch->turn.angles[2] -= scratch->turn.angles[0];
+    scratch->turn.gaps[1] = (scratch->turn.angles[3] - scratch->turn.angles[2]) & 0xFFF;
+    if (scratch->turn.gaps[1] >= 2049) {
         return 0;
     }
-    if (poly->ovl_16b08_f6a8_7FFEF6A8_unk_70.ovl_16b08_f6a8_7FFEF6A8_at00.v == 0) {
+    if (scratch->corners[1].vx == 0 && scratch->corners[1].vy == 0) {
         return 1;
     }
-    angle_3 = ratan2(poly->ovl_16b08_f6a8_7FFEF6A8_unk_70.ovl_16b08_f6a8_7FFEF6A8_at02.v, (s16) poly->ovl_16b08_f6a8_7FFEF6A8_unk_70.ovl_16b08_f6a8_7FFEF6A8_at00.v);
-    poly->turn.angles[1] = angle_3;
-    delta_3 = (angle_3 - poly->turn.angles[0]) & 0xFFF;
-    poly->turn.angles[1] = delta_3;
-    if (delta_3 >= 0x801) {
+
+    scratch->turn.angles[1] = ratan2(scratch->corners[1].vy, scratch->corners[1].vx);
+    scratch->turn.angles[1] = (scratch->turn.angles[1] - scratch->turn.angles[0]) & 0xFFF;
+    if (scratch->turn.angles[1] >= 2049) {
         return 0;
     }
-    turn_3 = (poly->turn.angles[2] - delta_3) & 0xFFF;
-    poly->turn.gaps[0] = turn_3;
-    return turn_3 < 0x801;
+    scratch->turn.gaps[0] = (scratch->turn.angles[2] - scratch->turn.angles[1]) & 0xFFF;
+    return scratch->turn.gaps[0] < 2049;
 }

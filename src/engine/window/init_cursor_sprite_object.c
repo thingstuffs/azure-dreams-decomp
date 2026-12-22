@@ -49,7 +49,7 @@ void init_cursor_sprite_object(MenuChoiceCursorStorage *storage, WindowModel *tr
     sprite->frame_entry = 0;
     sprite->frame_index = 0;
     sprite->frame_ticks = 0;
-    sprite->flags = (u16) (sprite->flags | 0x1C);
-    state->variant_offset = (s16) sprite_base;
+    sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS | SPRITE_SHADE_TEXTURE;
+    state->variant_offset = sprite_base;
     update_cursor_blink_colors(state, render_data, sprite);
 }

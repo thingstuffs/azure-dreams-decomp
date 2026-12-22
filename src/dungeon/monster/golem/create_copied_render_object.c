@@ -10,7 +10,7 @@
 
 #include "engine/scene.h"
 /* Create a render object, copy its source state, and apply queried position offsets. */
-s32 create_copied_render_object(ActorRecord *owner, ObjectPosition *source_state, SpriteFrameState *render_data) {
+s32 create_copied_render_object(ActorRecord *owner, ObjectPosition *origin, SpriteFrameState *source_sprite) {
     GteOffset offsets;
     ObjectNodeHeader *object;
     ObjectNodeHeader *owner_node;
@@ -25,26 +25,21 @@ s32 create_copied_render_object(ActorRecord *owner, ObjectPosition *source_state
         register_node(object, project_sprite_chain);
 
         context = NODE_BODY(object);
-        context->source_state = source_state;
-        context->render_data = render_data;
+        context->source_state = origin;
+        context->render_data = source_sprite;
 
         primitive = object->sprite;
-        primitive->animation_resource = render_data->animation_resource;
-        primitive->color.c.b = 0x80;
-        primitive->color.c.g = 0x80;
-        primitive->color.c.r = 0x80;
-        primitive->scale_y = 0x1000;
-        primitive->scale_x = 0x1000;
+        primitive->animation_resource = source_sprite->animation_resource;
+        primitive->color.c.r = primitive->color.c.g = primitive->color.c.b = 0x80;
+        primitive->scale_x = primitive->scale_y = 0x1000;
         primitive->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         primitive->tpage_abr |= 0x20;
         select_sprite_entry(primitive, 0x38, 0);
 
         state = object->position;
-        *state = *source_state;
-        offsets.distance[2] = 0;
-        offsets.distance[1] = 0;
-        offsets.distance[0] = 0;
-        if (resolve_record_orientation_or_fallback(render_data->source, render_data,
+        *state = *origin;
+        offsets.distance[0] = offsets.distance[1] = offsets.distance[2] = 0;
+        if (resolve_record_orientation_or_fallback(source_sprite->source, source_sprite,
                           &offsets.orientation, 0) != 0) {
             state->x.w.i += offsets.distance[0];
             state->y.w.i += offsets.distance[1];

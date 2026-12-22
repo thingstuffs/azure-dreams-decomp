@@ -9,7 +9,7 @@ extern void install_object_handler_and_clear_slot_flag(); /* K&R: retail passes 
 
 
 /* Update the sprite position using frame offsets, save the object position, and apply the update. */
-void update_sprite_offset_and_position(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite_arg)
+void update_sprite_offset_and_position(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite)
 {
     TownSpawnEntry *spawn_entry;
     TownSpawnEntry *written_entry;
@@ -44,5 +44,5 @@ void update_sprite_offset_and_position(TownObjectRecord *object, ObjectPosition 
     }
     object->origin_x = object->target_x;
     object->origin_y = object->target_y;
-    install_object_handler_and_clear_slot_flag(object, position, sprite_arg);
+    install_object_handler_and_clear_slot_flag(object, position, sprite);
 }

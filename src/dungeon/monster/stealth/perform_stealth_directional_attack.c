@@ -14,55 +14,49 @@
 
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /*
  * Starts Stealth's directional attack, resolves damage after two ticks, then recenters, spends MP,
  * and updates status.
  */
-void perform_stealth_directional_attack(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *animation,
+void perform_stealth_directional_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *animation,
     ActorRecord *actor) {
-    u16 delay_ticks;
-    s32 state;
-
-    state = action->action_phase;
-    switch (state) {
-    case 0:
-        action->action_phase = 1;
+    switch (body->action_phase) {
+    case ACTOR_ATTACK_STEP_ON:
+        body->action_phase = ACTOR_ATTACK_WIND_UP;
     /* fallthrough */
-    case 1:
+    case ACTOR_ATTACK_WIND_UP:
         if (animation->flags & SPRITE_OFFSCREEN) {
-            action->action_phase = 3;
+            body->action_phase = ACTOR_ATTACK_FINISH;
             animation->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         animation->frameTable = stealth_attack_direction_frames;
         select_sprite_entry(animation,
             stealth_attack_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
-        action->action_timer = 0;
-        action->action_phase++;
+        body->action_timer = 0;
+        body->action_phase++;
         return;
-    case 2:
-        delay_ticks = action->action_timer + 1;
-        action->action_timer = delay_ticks;
-        if ((s16)delay_ticks != 2) {
+    case ACTOR_ATTACK_STRIKE:
+        body->action_timer++;
+        if ((s16)body->action_timer != 2) {
             return;
         }
         play_sound_if_enabled(0x804);
         resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
-        action->action_phase++;
+        body->action_phase++;
         return;
-    case 3:
+    case ACTOR_ATTACK_FINISH:
         if (!(animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         set_record_integer_tile_center(motion, animation->tile_x, animation->tile_y);
         spend_actor_mp(actor, 0x100);
-        action->unk_8C.handler = stealth_behavior_entry;
+        body->action_callback.handler = stealth_behavior_entry;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         if (actor->pending_turn_updates == 0) {

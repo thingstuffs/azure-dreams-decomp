@@ -14,7 +14,7 @@
  * Creates an owner and its companion object, flagging failed setup for cleanup.
  * The flags word is set through D_800814A0_abs on purpose; the plain form does not match.
  */
-void *create_gauge_with_selection_menu(s32 context)
+void *create_gauge_with_selection_menu(s32 selection)
 {
     ObjectNodeHeader *owner;
     ObjectNodeHeader *object;
@@ -34,7 +34,7 @@ void *create_gauge_with_selection_menu(s32 context)
              * passes to the body's handlers as their third (sprite) argument. */
             object->sprite = (struct SpriteFrameState *)&state->gauge;
             state->gauge.next = link_selection_menu_entries(state->widgets);
-            init_gauge_object(state, context);
+            init_gauge_object(state, selection);
             object->update_callback = invoke_leading_object_callback;
             resource = create_animated_selection_menu(2);
             state->attachment = resource;

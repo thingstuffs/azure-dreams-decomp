@@ -4,19 +4,15 @@
 #include "town/data.h"
 
 /* Advance the animation tick and upload the selected frame to VRAM. */
-void advance_building_animation_frame(BuildingSelectionHandlerBody *state) {
-    u16 next_tick;
-    s32 tick_index;
+void advance_building_animation_frame(BuildingSelectionHandlerBody *body) {
     RECT *rect;
 
-    next_tick = state->animation_tick + 1;
-    state->animation_tick = next_tick;
-    if ((s16)next_tick >= 24) {
-        state->animation_tick = 0;
+    body->animation_tick++;
+    if ((s16)body->animation_tick >= 24) {
+        body->animation_tick = 0;
     }
 
-    tick_index = state->animation_tick % 24;
-    switch (tick_index) {
+    switch (body->animation_tick % 24) {
     case 0:
         rect = &building_upload_rect;
         building_upload_rect.x = 808;

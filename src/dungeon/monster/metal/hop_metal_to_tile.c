@@ -15,87 +15,82 @@
 
 #include "dungeon/monster/metal.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 struct SpriteFrameState;
 
 
 /* Advance movement to the actor's tile and finish the timed action. */
-void hop_metal_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *actor, ActorRecord *entity)
+void hop_metal_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
 {
     s32 direction_work[2];
     s32 direction_index;
-    u8 phase;
     u32 entity_flags;
 
-    phase = action->action_phase;
-    switch (phase) {
-    case 0:
-        if ((actor->flags & SPRITE_ANIM_DONE) == 0) {
+    switch (body->action_phase) {
+    case ACTOR_HOP_TAKE_OFF:
+        if ((sprite->flags & SPRITE_ANIM_DONE) == 0) {
             break;
         }
-        actor->frameTable = metal_movement_frames;
+        sprite->frameTable = metal_movement_frames;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
-        select_sprite_entry(actor, metal_movement_frames[direction_index & 7], 0);
-        action->action_state_flags |= 8;
+        select_sprite_entry(sprite, metal_movement_frames[direction_index & 7], 0);
+        body->action_state_flags |= 8;
         entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        action->unk_9E = 5;
-        action->unk_A0.value = 0;
-        action->action_phase++;
+        body->action_count = 5;
+        body->action_work.height = 0;
+        body->action_phase++;
                         /* fallthrough */
-    case 1:
-        action->height_offset.value -= action->unk_A0.value;
-        if (action->unk_9E != 0) {
+    case ACTOR_HOP_AIRBORNE:
+        body->height_offset.value -= body->action_work.height;
+        if (body->action_count != 0) {
             s32 target_x;
             s32 current_x;
             s32 x_velocity;
             s32 current_y;
 
-            target_x = actor->tile_x << 6;
+            target_x = sprite->tile_x << 6;
             current_x = motion->x.w.i - 0x20;
             x_velocity = ((target_x - current_x) << 16) /
-                         action->unk_9E;
+                         body->action_count;
             current_y = motion->y.w.i - 0x20;
             motion->velocity_x.v = x_velocity;
-            motion->velocity_y.v = (((actor->tile_y << 6) - current_y) << 16) /
-                         action->unk_9E;
-            action->unk_A0.value = -rsin(action->unk_9E * 0x199) << 10;
+            motion->velocity_y.v = (((sprite->tile_y << 6) - current_y) << 16) /
+                         body->action_count;
+            body->action_work.height = -rsin(body->action_count * 0x199) << 10;
         }
-        action->height_offset.value += action->unk_A0.value;
-        action->unk_9E--;
-        if (action->unk_9E < 0) {
-            action->action_state_flags &= 0xFFF7;
-            action->height_offset.value = 0;
+        body->height_offset.value += body->action_work.height;
+        body->action_count--;
+        if (body->action_count < 0) {
+            body->action_state_flags &= 0xFFF7;
+            body->height_offset.value = 0;
             entity->flags1C |= ACTOR_GROUNDED;
-            action->action_phase++;
+            body->action_phase++;
         }
                         /* fallthrough */
-    case 2:
+    case ACTOR_HOP_LAND:
         if ((entity->flags1C & ACTOR_GROUNDED) == 0) {
             break;
         }
-        action->action_state_flags &= 0xFFF7;
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        set_record_integer_tile_center(motion, actor->tile_x, actor->tile_y);
-        actor->frameTable = metal_frame_set_2;
+        body->action_state_flags &= 0xFFF7;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        sprite->frameTable = metal_frame_set_2;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
-        select_sprite_entry(actor, metal_frame_set_2[direction_index & 7], 0);
-        action->action_phase++;
+        select_sprite_entry(sprite, metal_frame_set_2[direction_index & 7], 0);
+        body->action_phase++;
         break;
     default:
         break;
     }
 
-    action->action_timer--;
-    if (action->action_timer > 0) {
+    body->action_timer--;
+    if (body->action_timer > 0) {
         return;
     }
 
-    motion->velocity_z.v = 0;
-    motion->velocity_y.v = 0;
-    motion->velocity_x.v = 0;
-    set_record_integer_tile_center(motion, actor->tile_x, actor->tile_y);
+    motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+    set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
     spend_actor_mp(entity, 4);
     advance_status_timers(entity);
 
@@ -111,13 +106,13 @@ void hop_metal_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameS
     } else if ((entity_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) == 0) {
         if ((entity_flags & ACTOR_PLAYER_AWARE) != 0) {
             entity->facing = get_rounded_facing_and_rounding_flag(
-                actor->tile_x, actor->tile_y, reference_tile_object.tile_x,
+                sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
                 reference_tile_object.tile_y, direction_work);
         }
     }
 
-    if (check_actor_floor_trap(actor, entity) > 0) {
-        action->unk_8C.address = metal_action_resume_address;
+    if (check_actor_floor_trap(sprite, entity) > 0) {
+        body->action_callback.address = metal_action_resume_address;
         on_actor_status_updated(entity);
     }
 }

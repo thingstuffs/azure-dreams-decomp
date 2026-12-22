@@ -23,17 +23,16 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/actor/motion.h"
 
 #include "dungeon/actor/state.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Advances the actor action state and updates its directional animation. */
-void advance_actor_action_controller(ActorRecord *controller, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
+void advance_actor_action_controller(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    s32 state;
     s32 actor_flags;
 
-    state = controller->action_phase;
-    switch (state) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_REST_BEGIN:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             SpriteSourceEntry **direction_table;
             DungeonGlobalStatus *system_base;
@@ -45,16 +44,16 @@ void advance_actor_action_controller(ActorRecord *controller, ObjectPosition *po
                 0);
             system_base = &g_dungeon_status;
             system_base->activity_counts.parts.pending_action_count--;
-            controller->action_phase++;
+            body->action_phase++;
         }
         return;
-    case 1:
+    case ACTOR_REST_WAIT:
         if (g_dungeon_status.flags & 0x1000) {
             return;
         }
 
         if ((actor->hp_delta != 0) &&
-            (begin_ready_actor_directional_action(controller, position, sprite, 0) != 0)) {
+            (begin_ready_actor_directional_action(body, position, sprite, 0) != 0)) {
             return;
         }
 
@@ -62,23 +61,23 @@ void advance_actor_action_controller(ActorRecord *controller, ObjectPosition *po
             if (g_dungeon_status.flags & 0x2008) {
                 return;
             }
-            advance_actor_pending_action(controller, position, sprite, actor);
+            advance_actor_pending_action(body, position, sprite, actor);
             return;
         }
 
-        if ((has_pending_actor_or_turn_action(actor) << 16) != 0) {
+        if (has_pending_actor_or_turn_action(actor) != 0) {
             return;
         }
 
         actor_flags = actor->flags1C;
         if (actor_flags & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(controller, position, sprite, actor);
+            begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
 
         if (actor_flags & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(controller, position, sprite, actor);
-            finish_actor_parent_motion(controller, position, sprite, actor);
+            begin_actor_move_to_target_facing(body, position, sprite, actor);
+            finish_actor_parent_motion(body, position, sprite, actor);
             return;
         }
 
@@ -86,9 +85,9 @@ void advance_actor_action_controller(ActorRecord *controller, ObjectPosition *po
             return;
         }
 
-        if ((has_pending_actor_or_turn_action(actor) << 16) != 0) {
-            if ((check_entity_relation(actor,
-                    NODE_BODY(primary_actor_record->previous_actor_header)) << 16) != 0) {
+        if (has_pending_actor_or_turn_action(actor) != 0) {
+            if (check_entity_relation(actor,
+                    NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                 return;
             }
         }
@@ -96,12 +95,12 @@ void advance_actor_action_controller(ActorRecord *controller, ObjectPosition *po
         update_actor_status_and_mp(actor);
         on_actor_status_updated(actor);
 
-        if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
+        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
             SpriteFrameState *reference_sprite;
             s8 coordinate;
 
             reference_sprite = &reference_tile_object;
-            coordinate = ((sprite->room_index));
+            coordinate = sprite->room_index;
             if ((((coordinate == reference_sprite->room_index) &&
                         (coordinate >= 0)) ||
                  (get_tile_chebyshev_distance(reference_sprite, sprite) < 2)) &&
@@ -110,7 +109,7 @@ void advance_actor_action_controller(ActorRecord *controller, ObjectPosition *po
             }
         }
 
-        if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) == 0) {
+        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
             SpriteSourceEntry **direction_table;
 
             direction_table = actor_action_frames;
@@ -126,11 +125,11 @@ void advance_actor_action_controller(ActorRecord *controller, ObjectPosition *po
             DungeonGlobalStatus *system_base = &g_dungeon_status;
 
             system_base->activity_counts.parts.pending_action_count++;
-            controller->action_phase++;
+            body->action_phase++;
             return;
         }
         break;
-    case 2:
+    case ACTOR_REST_END:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -141,5 +140,5 @@ void advance_actor_action_controller(ActorRecord *controller, ObjectPosition *po
     }
 
     actor->flags1C &= ~ACTOR_ASLEEP;
-    controller->unk_8C.handler = update_actor_facing_animation;
+    body->action_callback.handler = update_actor_facing_animation;
 }

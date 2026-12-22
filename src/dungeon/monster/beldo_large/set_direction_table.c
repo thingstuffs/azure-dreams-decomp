@@ -17,41 +17,39 @@
  * Installs the supplied sprite table and selects its eight-way entry using the input facing
  * relative to the camera.
  */
-static __inline__ void set_direction_table(SpriteFrameState *object, ActorRecord *input, u8 *table) {
+static __inline__ void set_direction_table(SpriteFrameState *sprite, ActorRecord *actor, u8 *frame_table) {
     u32 direction_index;
 
-    object->frameTable = table;
-    direction_index = VIEW_DIRECTION(input->facing);
-    select_sprite_entry(object, *((u8 *)((u32)direction_index + (unsigned long)table)), 0); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
+    sprite->frameTable = frame_table;
+    direction_index = VIEW_DIRECTION(actor->facing);
+    select_sprite_entry(sprite, *((u8 *)((u32)direction_index + (unsigned long)frame_table)), 0); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
 }
 
 /* Advance the timed dungeon object sequence and update its direction table. */
-void advance_beldo_large_pose_sequence(ActorRecord *state, ObjectPosition *work,
-                   SpriteFrameState *object, ActorRecord *input) {
-    u32 state_index;
+void advance_beldo_large_pose_sequence(ActorRecord *body, ObjectPosition *motion,
+                   SpriteFrameState *sprite, ActorRecord *actor) {
     s32 mode_2;
     u16 timer_2;
-    state_index = state->action_phase;
-    switch (state_index) {
+    switch (body->action_phase) {
     case 1:
-        mode_2 = state->tail.scratch.beldo_large.pose;
+        mode_2 = body->tail.scratch.beldo_large.pose;
         switch (mode_2) {
-        case 0:
-            set_direction_table(object, input, beldo_large_frame_set_6);
+        case BELDO_FORM_FIRST:
+            set_direction_table(sprite, actor, beldo_large_frame_set_6);
             break;
-        case 1:
-            set_direction_table(object, input, beldo_large_frame_set_17);
+        case BELDO_FORM_UNUSED:
+            set_direction_table(sprite, actor, beldo_large_frame_set_17);
             break;
-        case 2:
-            set_direction_table(object, input, beldo_large_frame_set_18);
+        case BELDO_FORM_SECOND:
+            set_direction_table(sprite, actor, beldo_large_frame_set_18);
             break;
-        case 3:
-            set_direction_table(object, input, beldo_large_frame_set_6 + 0x18);
+        case BELDO_FORM_THIRD:
+            set_direction_table(sprite, actor, beldo_large_frame_set_6 + 0x18);
             break;
         }
-        create_layered_sprite_pulse(work);
-        state->action_timer = 6;
-        state->action_phase = state->action_phase + 1;
+        create_layered_sprite_pulse(motion);
+        body->action_timer = 6;
+        body->action_phase++;
         play_sound_if_enabled(0x703);
         return;
 
@@ -59,9 +57,8 @@ void advance_beldo_large_pose_sequence(ActorRecord *state, ObjectPosition *work,
     {
         u16 timer;
 
-        timer = state->action_timer - 1;
-        state->action_timer = timer;
-        if ((timer << 16) <= 0 || (object->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))
+        timer = --body->action_timer;
+        if ((s16)timer <= 0 || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))
             goto case0;
         return;
     }
@@ -71,20 +68,19 @@ void advance_beldo_large_pose_sequence(ActorRecord *state, ObjectPosition *work,
         u16 timer;
         s16 current_timer;
 
-        timer = state->action_timer + 1;
-        state->action_timer = timer;
+        timer = ++body->action_timer;
         if ((s16)timer == 1) {
-            create_targeted_ribbon_trail(state, work, object, &view_reference_entity, 0);
-            current_timer = state->action_timer;
+            create_targeted_ribbon_trail(body, motion, sprite, &view_reference_entity, 0);
+            current_timer = body->action_timer;
             if (current_timer == (s16)timer) {
-                create_targeted_ribbon_trail(state, work, object, &view_reference_entity, current_timer);
-                if (state->action_timer == current_timer)
-                    create_targeted_ribbon_trail(state, work, object, &view_reference_entity, 2);
+                create_targeted_ribbon_trail(body, motion, sprite, &view_reference_entity, current_timer);
+                if (body->action_timer == current_timer)
+                    create_targeted_ribbon_trail(body, motion, sprite, &view_reference_entity, 2);
             }
         }
-        if (state->action_timer == 0xB) {
-            state->action_timer = 0;
-            state->action_phase = state->action_phase + 1;
+        if (body->action_timer == 0xB) {
+            body->action_timer = 0;
+            body->action_phase++;
         }
         return;
     }
@@ -95,59 +91,55 @@ void advance_beldo_large_pose_sequence(ActorRecord *state, ObjectPosition *work,
         u8 *direction_table;
         u8 *previous_table;
 
-        if (!(object->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))
             return;
-        work->velocity_z.v = 0;
-        work->velocity_y.v = 0;
-        work->velocity_x.v = 0;
-        set_record_integer_tile_center(work, object->tile_x, object->tile_y);
-        mode = state->tail.scratch.beldo_large.pose;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        mode = body->tail.scratch.beldo_large.pose;
         switch (mode) {
-        case 0:
-            previous_table = object->frameTable;
+        case BELDO_FORM_FIRST:
+            previous_table = sprite->frameTable;
             direction_table = beldo_large_frame_set_2;
             break;
-        case 1:
-            previous_table = object->frameTable;
+        case BELDO_FORM_UNUSED:
+            previous_table = sprite->frameTable;
             direction_table = beldo_large_frame_set_5;
             break;
-        case 2:
-            previous_table = object->frameTable;
+        case BELDO_FORM_SECOND:
+            previous_table = sprite->frameTable;
             direction_table = beldo_large_frame_set_1;
             break;
-        case 3:
-            previous_table = object->frameTable;
+        case BELDO_FORM_THIRD:
+            previous_table = sprite->frameTable;
             direction_table = beldo_large_frame_set_2 + 0x18;
             break;
         default:
             goto case0;
         }
         if (previous_table != direction_table) {
-            set_direction_table(object, input, direction_table);
+            set_direction_table(sprite, actor, direction_table);
         }
-        state->action_timer = 0;
-        state->action_phase = state->action_phase + 1;
+        body->action_timer = 0;
+        body->action_phase++;
         return;
     }
 
     case 5:
-        timer_2 = state->action_timer;
-        state->action_timer = timer_2 + 1;
+        timer_2 = body->action_timer++;
         if ((s16)timer_2 < 0x3C)
         return;
 
 case0:
     case 0:
-        state->action_timer = 0;
-        state->action_phase = state->action_phase + 1;
+        body->action_timer = 0;
+        body->action_phase++;
         return;
 
     case 6:
-        input->target_tile_y = 0;
-        input->target_tile_x = 0;
-        state->unk_8C.handler = beldo_large_action_resume_address;
+        actor->target_tile_x = actor->target_tile_y = 0;
+        body->action_callback.handler = beldo_large_action_resume_address;
         g_dungeon_status.active_actor = 0;
-        input->action_flags = input->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
 
         return;
     }

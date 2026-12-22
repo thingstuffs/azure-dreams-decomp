@@ -8,9 +8,9 @@
 
 
 /* Set the actor flag, copy the global value into its state, and configure mode 2 with its tables. */
-void set_actor_flag_copy_global(TownObjectRecord *actor, ObjectPosition *unused, struct SpriteFrameState *state) {
+void set_actor_flag_copy_global(TownObjectRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     actor->shared_animation = 1;
-    state->animation_resource = loaded_town_resource_attributes[0];
+    sprite->animation_resource = loaded_town_resource_attributes[0];
     register_object_slot_with_tables(actor, 2, town_slot_2_state_handlers, town_slot_2_indexed_handlers, town_slot_2_animation_tables,
                   town_slot_2_descriptor);
 }

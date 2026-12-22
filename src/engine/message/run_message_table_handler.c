@@ -6,11 +6,9 @@ typedef s32 (*Func8003875CHandler)(u32);
 
 /* Calls the selected handler and schedules the follow-up callback on a nonzero result. */
 void run_message_table_handler(MessageWindow *window) {
-    Func8003875CHandler *group;
     s32 result;
 
-    group = script_group_callback_tables[window->service_index];
-    result = group[window->service_entry](window->service_value);
+    result = script_group_callback_tables[window->service_index][window->service_entry](window->service_value);
     if (result != 0) {
         window->service_value = result;
         window->message_handler = update_message_window;

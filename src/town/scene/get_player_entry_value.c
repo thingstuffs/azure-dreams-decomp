@@ -10,7 +10,6 @@
 /* Return the player's table value, calling func_8001E578 if its town record value is zero. */
 s32 get_player_entry_value(void) {
     TownEventState *updated_player;
-    u8 updated_index;
     TownEventState **player_ptr = &town_event_state;
     TownEventState *player = *player_ptr;
     u8 player_index = player->selected_entry;
@@ -20,7 +19,6 @@ s32 get_player_entry_value(void) {
     }
 
     updated_player = *player_ptr;
-    updated_index = updated_player->selected_entry;
 
-    return town_selected_player_entry_values[updated_index];
+    return town_selected_player_entry_values[updated_player->selected_entry];
 }

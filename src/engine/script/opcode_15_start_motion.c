@@ -22,7 +22,7 @@ void script_set_actor_motion(MessageWindow *window)
     ScriptController *controller;
     void *object;
     ObjectNodeHeader *object_header;
-    void *object_type;
+    void (*object_type)();
 
     cursor++;
     window->cursor = cursor;

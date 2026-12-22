@@ -21,6 +21,7 @@ struct ObjectNodeHeader;
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
 #include "dungeon/monster/action_effects.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Creates an object at the given tile and height, initializing its sprite and tile flags. */
 void *create_actor_with_tile_flags(s16 variant, u16 tile_x, u16 tile_y, s16 spawn_height)
@@ -48,24 +49,20 @@ void *create_actor_with_tile_flags(s16 variant, u16 tile_x, u16 tile_y, s16 spaw
         position = object->position;
         position->z.w.i = spawn_height;
         sprite = object->sprite;
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->scale_x = sprite->scale_y = 0x1000;
         sprite->tile_x = saved_tile_x;
         sprite->tile_y = saved_tile_y;
         sprite->clut = 0x7E40;
         sprite->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(sprite, &wall_of_ice_sprite_sources, 0);
         object->update_callback = &D_800D4158;
-        entity->unk_8C.address = &actor_default_action_address;
+        entity->action_callback.address = &actor_default_action_address;
         sprite->room_index =
             find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
         set_record_integer_tile_center(position, sprite->tile_x,
                      sprite->tile_y);
-        ground_height = sample_terrain_surface_height(((u16)(position->x.w.i)),
-                               ((u16)(position->y.w.i)),
+        ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                position->z.w.i);
         entity->ground_height = ground_height;
         entity->height_offset.value = 0;
@@ -80,7 +77,7 @@ void *create_actor_with_tile_flags(s16 variant, u16 tile_x, u16 tile_y, s16 spaw
             tile_flags = 0x300;
         }
         cycle_map_cell_flags(sprite_tile_x, sprite_tile_y, tile_flags);
-        entity->action_id = 0xE;
+        entity->action_id = ACTOR_STATE_NO_OP;
         entity->route_room = -1;
         entity->flags1C |= (ACTOR_REFRESH_GROUND | ACTOR_ASLEEP);
     }

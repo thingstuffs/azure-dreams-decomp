@@ -25,7 +25,7 @@ void file_load_com(void *packed_data_arg)
         scratch = offset_base + ((packed_data->word & 0xFF800000) >> 12);
     } else {
         id_base = gpu_scratch_buffer_base;
-        id_or_base = id_or_base | 0x80000000;
+        id_or_base |= 0x80000000;
         gpu_scratch_write_pointer = id_base;
         scratch = id_base;
     }

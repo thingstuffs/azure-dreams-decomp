@@ -3,7 +3,7 @@
 #include "common.h"
 
 /* Allocate a type 2 object and set its sound callback and countdown. */
-void create_timed_sound(s16 value) {
+void create_timed_sound(s16 timer) {
     ObjectNodeHeader *object;
     TimedSoundObject *sound;
 
@@ -11,6 +11,6 @@ void create_timed_sound(s16 value) {
     if (object != NULL) {
         object->update_callback = tick_timed_sound;
         sound = NODE_BODY(object);
-        sound->timer = value;
+        sound->timer = timer;
     }
 }

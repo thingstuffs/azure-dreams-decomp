@@ -50,7 +50,7 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
             endpoint.x.w.i = ((caster_sprite->tile_x + dx * get_spell_range(4)) << 6) + 32;
             /* BUG: The no-target endpoint uses tile_x as the origin for both axes. */
             endpoint.y.w.i = ((caster_sprite->tile_x + dy * get_spell_range(4)) << 6) + 32;
-            endpoint.z.w.i = sample_terrain_surface_height((u16)endpoint.x.w.i, (u16)endpoint.y.w.i,
+            endpoint.z.w.i = sample_terrain_surface_height(endpoint.x.w.i, endpoint.y.w.i,
                                                             caster_node->position->z.w.i - 48);
             if (endpoint.z.w.i > 0) {
                 endpoint.z.w.i = 0;
@@ -59,9 +59,9 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
                 i = ((caster_sprite->tile_x + dx * distance) << 6) + 32;
                 j = ((caster_sprite->tile_y + dy * distance) << 6) + 32;
                 /* The callee's last parameter is an integer in its other callers; the target pointer is passed as its value. */
-                if ((s16)check_enabled_neighbor_height((u16)i, (u16)j, sample_terrain_surface_height((u16)i, (u16)j, -1024),
+                if ((s16)check_enabled_neighbor_height((u16)i, (u16)j, sample_terrain_surface_height(i, j, -1024),
                         caster->facing, (long)caster->target) ||
-                    (s16)sample_terrain_surface_height((u16)i, (u16)j, caster_node->position->z.w.i - 48) >= 512) {
+                    sample_terrain_surface_height(i, j, caster_node->position->z.w.i - 48) >= 512) {
                     break;
                 }
             }
@@ -103,7 +103,8 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
                     particle = node->sprite;
                     node->position->x.w.i = ((caster_sprite->tile_x + i * dx) << 6) + 32 + dx * (j << 4);
                     node->position->y.w.i = ((caster_sprite->tile_y + i * dy) << 6) + 32 + dy * (j << 4);
-                    node->position->z.w.i = sample_terrain_surface_height((u16)node->position->x.w.i, (u16)node->position->y.w.i,
+                    node->position->z.w.i = sample_terrain_surface_height(node->position->x.w.i,
+                        node->position->y.w.i,
                                                                           caster_node->position->z.w.i - 48);
                     if (node->position->z.w.i >= 512) {
                         node->position->z.w.i = height;
@@ -188,7 +189,7 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
         if (spell->timer >= 22) {
             position->x.v += position->velocity_x.v;
             position->y.v += position->velocity_y.v;
-            position->z.w.i = sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
+            position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                             caster_node->position->z.w.i - 48);
             if (position->z.w.i > 0) {
                 position->z.w.i = 0;

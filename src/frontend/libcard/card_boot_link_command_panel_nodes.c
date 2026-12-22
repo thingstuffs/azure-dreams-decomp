@@ -4,6 +4,6 @@
 #include "main/data.h"
 
 /* Builds a reverse chain using card_panel_chain_indices and limit 0x12. */
-struct ItemMenuPart *card_boot_link_command_panel_nodes(CardChoiceDisplayNode **input) {
-    return build_reverse_indexed_chain(input, card_panel_chain_indices, CARD_COMMAND_ENTRIES);
+struct ItemMenuPart *card_boot_link_command_panel_nodes(CardChoiceDisplayNode **entries) {
+    return build_reverse_indexed_chain(entries, card_panel_chain_indices, CARD_COMMAND_ENTRIES);
 }

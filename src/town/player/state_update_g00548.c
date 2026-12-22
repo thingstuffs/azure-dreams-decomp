@@ -31,19 +31,16 @@ void update_player_global_state(TownPlayerRecord *entity, ObjectPosition *positi
 }
 
 /* Decrement the countdown, switch the state's table on expiry, and update the state. */
-void advance_player_state_table(TownPlayerRecord *state, ObjectPosition *update_arg, SpriteFrameState *shared_arg) {
-    s16 countdown;
-
-    countdown = state->timer - 1;
-    state->timer = countdown;
-    if (countdown <= 0) {
-        dispatch_selected_entry_if_nonzero(town_scene_record_handlers, state, shared_arg);
-        state->sub_callback = forward_player_state_update;
+void advance_player_state_table(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+    player->timer--;
+    if ((s16)player->timer <= 0) {
+        dispatch_selected_entry_if_nonzero(town_scene_record_handlers, player, sprite);
+        player->sub_callback = forward_player_state_update;
     }
-    update_player_global_state(state, update_arg, shared_arg);
+    update_player_global_state(player, position, sprite);
 }
 
 /* Forward the object and values to update_player_global_state. */
-void forward_player_state_update(TownPlayerRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    update_player_global_state(object, position, sprite);
+void forward_player_state_update(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+    update_player_global_state(player, position, sprite);
 }

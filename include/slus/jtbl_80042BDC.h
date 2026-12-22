@@ -16,7 +16,7 @@ extern int D_800814A0;
 
 
 
-extern void *familiar_record_slots[32];
+#include "dungeon/player/familiar_record.h"
 
 extern u8 status_end_action_1_text[];
 extern u8 status_end_action_2_text[];
@@ -34,7 +34,7 @@ extern u8 status_end_action_18_text[];
 extern u8 status_end_action_19_text[];
 extern u8 status_end_action_20_text[];
 
-extern void          *get_unused_text_buffer(void);
+#include "dungeon/item/message/buffer.h"
 #include "dungeon/item/message/text.h"
 extern u8 *find_or_retain_sprite_resource_slot(int a0, s16 a1);
 extern void           update_map_cell_flags_with_item_limit(int a0, int a1, int a2);

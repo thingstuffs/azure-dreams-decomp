@@ -16,7 +16,7 @@ typedef struct ActorLinkedParticleEffectBody {
     u8 particle_values[0x40];
 } ActorLinkedParticleEffectBody;
 
-s32 draw_particle_effect_primitives(ActorLinkedParticleEffectBody *object, ObjectPosition *position);
-void update_actor_linked_particle_effect(ActorLinkedParticleEffectBody *object);
+s32 draw_particle_effect_primitives(ActorLinkedParticleEffectBody *body, ObjectPosition *position);
+void update_actor_linked_particle_effect(ActorLinkedParticleEffectBody *body);
 
 #endif

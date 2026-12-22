@@ -5,6 +5,6 @@
 
 
 /* Invoke the object's callback. */
-void invoke_object_state_callback(TownPlayerRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    object->sub_callback(object, position, sprite);
+void invoke_object_state_callback(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+    player->sub_callback(player, position, sprite);
 }

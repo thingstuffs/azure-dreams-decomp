@@ -30,5 +30,5 @@ typedef struct AttachedMessageWindowBody {
     s8 speaker_resource_index; /* the speaker's sound table entry byte; activate_delayed_window_resource uploads
                                 * the resource it and speaker_id select */
 } AttachedMessageWindowBody;
-void shrink_window_and_signal_linked_record(AttachedMessageWindowBody *state, ObjectPosition *position, SpriteFrameState *sprite);
+void shrink_window_and_signal_linked_record(AttachedMessageWindowBody *window, ObjectPosition *position, SpriteFrameState *sprite);
 #endif

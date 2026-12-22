@@ -1,6 +1,5 @@
 #include "town/scene/event.h"
+#include "town/scene/sbs27_scene_data.h"
 
-extern u8 D_800177AC[];
-extern void *D_80017860;
-/* Stores D_800177AC in D_80017860. */
-void select_data_by_kind_and_index(void) { D_80017860 = D_800177AC; }
+/* Stores sbs27_object_sets in sbs27_active_object_sets. */
+void select_data_by_kind_and_index(void) { sbs27_active_object_sets = sbs27_object_sets; }

@@ -10,7 +10,7 @@
 #include "dungeon/data.h"
 
 /* Creates an object, initializes its primitive, copies state, and applies queried offsets. */
-void * create_large_animation_effect(ActorRecord *unused, ObjectPosition *position, SpriteFrameState *source)
+void * create_large_animation_effect(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *source_sprite)
 {
     GteOffset offsets;
     ObjectNodeHeader *obj;
@@ -23,12 +23,9 @@ void * create_large_animation_effect(ActorRecord *unused, ObjectPosition *positi
         register_node(obj, project_sprite_chain);
 
         prim = obj->sprite;
-        prim->animation_resource = source->animation_resource;
-        prim->color.c.b = 0x80;
-        prim->color.c.g = 0x80;
-        prim->color.c.r = 0x80;
-        prim->scale_y = 0x2000;
-        prim->scale_x = 0x2000;
+        prim->animation_resource = source_sprite->animation_resource;
+        prim->color.c.r = prim->color.c.g = prim->color.c.b = 0x80;
+        prim->scale_x = prim->scale_y = 0x2000;
         prim->depth_bias = 1;
         prim->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         prim->tpage_abr |= 0x20;
@@ -36,10 +33,8 @@ void * create_large_animation_effect(ActorRecord *unused, ObjectPosition *positi
 
         dst_state = obj->position;
         *dst_state = *position;
-        offsets.distance[2] = 0;
-        offsets.distance[1] = 0;
-        offsets.distance[0] = 0;
-        if (resolve_record_orientation_or_fallback(source->source, source,
+        offsets.distance[0] = offsets.distance[1] = offsets.distance[2] = 0;
+        if (resolve_record_orientation_or_fallback(source_sprite->source, source_sprite,
                           &offsets.orientation, 0) != 0) {
             dst_state->x.w.i += offsets.distance[0];
             dst_state->y.w.i += offsets.distance[1];

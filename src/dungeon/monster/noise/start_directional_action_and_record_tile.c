@@ -9,25 +9,25 @@
 #include "engine/scene.h"
 
 /* Start the actor's directional action and record the adjacent tile result. */
-void start_directional_action_and_record_tile(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor) {
+void start_directional_action_and_record_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 direction;
 
-    actor->movement_queue_state = actor->movement_queue_state & 0x7F;
-    if (!(g_dungeon_status.flags & 0x2000) && ((try_claim_dungeon_action_slot(actor) << 0x10) == 0)) {
-        apply_camera_offset_and_select_target(NODE_HEADER(actor), action_context, 8, 0x300);
-        if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
-            action_state->action_id = 0x17;
-            action_state->action_timer = 0xF;
-            action_state->unk_8C.handler = 0;
-            action_state->action_phase = 0;
-            (sprite->frameTable) = noise_action_23_direction_frames;
+    actor->movement_queue_state &= 0x7F;
+    if (!(g_dungeon_status.flags & 0x2000) && (try_claim_dungeon_action_slot(actor) == 0)) {
+        apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+        if (try_claim_dungeon_action_slot(actor) == 0) {
+            body->action_id = NOISE_STATE_BIND_COPY;
+            body->action_timer = 0xF;
+            body->action_callback.handler = 0;
+            body->action_phase = 0;
+            sprite->frameTable = noise_action_23_direction_frames;
             select_sprite_entry(
                 sprite,
                 noise_action_23_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
-            sprite->flags = (u16)(sprite->flags | SPRITE_ANIM_PAUSED);
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             advance_status_timers(actor);
-            actor->pending_turn_updates = actor->pending_turn_updates - 1;
+            actor->pending_turn_updates--;
             direction = (actor->facing >> 9) & 7;
             actor->target = find_eligible_actor_at_tile_and_height(
                 actor,
@@ -41,7 +41,7 @@ void start_directional_action_and_record_tile(ActorRecord *action_state, ObjectP
 /* Advances a timed actor effect, spawning and positioning its visual object before cleanup. */
 /* Creates a timed Noise sprite at its target or source, waits 45 ticks, checks the target action, then
  * spends MP. */
-void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition *position, SpriteFrameState *source_mesh, ActorRecord *actor) {
+void advance_noise_sprite_copy_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     SVECTOR delta;
     DepthProjectionWork projection;
     TimedActorVisualEffectBody *effect_body;
@@ -56,33 +56,25 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
     ObjectPosition *spawn_position;
     s32 anchor_height;
     s32 first_height;
-    u16 timer;
     u16 anchor_z;
-    u16 flags;
     s32 call_value;
     s32 mesh_flags;
     s32 lookup_value;
-    s32 phase;
 
-    owner = NODE_HEADER(effect_state);
-    phase = effect_state->action_phase;
-    switch (phase) {
+    owner = NODE_HEADER(body);
+    switch (body->action_phase) {
     case 0:
-        position->velocity_z.v = 0;
-        position->velocity_y.v = 0;
-        position->velocity_x.v = 0;
-        timer = effect_state->action_timer - 1;
-        effect_state->action_timer = timer;
-        if (((timer << 16) <= 0) ||
-            (source_mesh->flags & SPRITE_OFFSCREEN)) {
-            effect_state->action_timer = 0;
-            effect_state->action_phase++;
-            flags = source_mesh->flags;
-            source_mesh->flags = flags & ~SPRITE_ANIM_PAUSED;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        body->action_timer--;
+        if (((s16)body->action_timer <= 0) ||
+            (sprite->flags & SPRITE_OFFSCREEN)) {
+            body->action_timer = 0;
+            body->action_phase++;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         return;
     case 1:
-        if (!(source_mesh->flags & SPRITE_OFFSCREEN)) {
+        if (!(sprite->flags & SPRITE_OFFSCREEN)) {
             play_sound_if_enabled(0x80D);
         }
         count = 0;
@@ -107,13 +99,10 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
             effect_body->direction = actor->facing;
             effect_mesh = node->sprite;
             anchor_pos = effect_body->reference_position;
-            *effect_mesh = *source_mesh;
+            *effect_mesh = *sprite;
             mesh_flags = effect_mesh->flags;
-            effect_mesh->scale_y = 0x400;
-            effect_mesh->scale_x = 0x400;
-            effect_mesh->color.c.b = 0x80;
-            effect_mesh->color.c.g = 0x80;
-            effect_mesh->color.c.r = 0x80;
+            effect_mesh->scale_x = effect_mesh->scale_y = 0x400;
+            effect_mesh->color.c.r = effect_mesh->color.c.g = effect_mesh->color.c.b = 0x80;
             effect_mesh->tpage_abr = 0x20;
             effect_mesh->clut = 0xFF80;
             mesh_flags |= 0xC;
@@ -156,40 +145,37 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
             effect_mesh->depth_bias = 4;
 
         } while (++count < 1);
-        effect_state->action_timer = 0x2D;
-        effect_state->action_phase++;
+        body->action_timer = 0x2D;
+        body->action_phase++;
         return;
     case 2:
-        if (source_mesh->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            if (source_mesh->frameTable != noise_direction_frames) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
+            if (sprite->frameTable != noise_direction_frames) {
                 u8 *facing_frames;
 
-                source_mesh->frameTable = noise_direction_frames;
-                source_mesh->flags &= ~SPRITE_ANIM_PAUSED;
-                facing_frames = source_mesh->frameTable;
-                select_sprite_entry(source_mesh, facing_frames[VIEW_DIRECTION(actor->facing)], 0);
+                sprite->frameTable = noise_direction_frames;
+                sprite->flags &= ~SPRITE_ANIM_PAUSED;
+                facing_frames = sprite->frameTable;
+                select_sprite_entry(sprite, facing_frames[VIEW_DIRECTION(actor->facing)], 0);
             }
         }
-        if (!(source_mesh->flags & SPRITE_OFFSCREEN)) {
-            timer = effect_state->action_timer - 1;
-            effect_state->action_timer = timer;
-            if ((timer << 16) > 0) {
+        if (!(sprite->flags & SPRITE_OFFSCREEN)) {
+            body->action_timer--;
+            if ((s16)body->action_timer > 0) {
                 return;
             }
         }
-        position->velocity_z.v = 0;
-        position->velocity_y.v = 0;
-        position->velocity_x.v = 0;
-        set_record_integer_tile_center(position, source_mesh->tile_x, source_mesh->tile_y);
-        if (source_mesh->frameTable != noise_direction_frames) {
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+        if (sprite->frameTable != noise_direction_frames) {
             u8 *facing_frames;
 
-            source_mesh->frameTable = noise_direction_frames;
-            source_mesh->flags &= ~SPRITE_ANIM_PAUSED;
-            facing_frames = source_mesh->frameTable;
-            select_sprite_entry(source_mesh, facing_frames[VIEW_DIRECTION(actor->facing)], 0);
+            sprite->frameTable = noise_direction_frames;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
+            facing_frames = sprite->frameTable;
+            select_sprite_entry(sprite, facing_frames[VIEW_DIRECTION(actor->facing)], 0);
         }
-        effect_state->action_phase++;
+        body->action_phase++;
         return;
     case 3:
     {
@@ -198,7 +184,7 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
             try_apply_magic_bind_scaled(actor, target);
         }
         spend_actor_mp(actor, 0x400);
-        effect_state->unk_8C.handler = update_noise_behavior;
+        body->action_callback.handler = update_noise_behavior;
         g_dungeon_status.active_actor = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
 

@@ -9,24 +9,22 @@
  * text values with modes one and 0x90 and offsetting the second copy by (-1, +1).
  */
 void update_slot_menu_elements(StorageMenuObject *owner, EntityDisplayLayout *layout, s32 slot_index) {
-    s32 slot_offset;
     ItemMenuPart *element;
 
-    slot_offset = slot_index;
-    element = (owner->parts + slot_offset)[0];
+    element = (owner->parts + slot_index)[0];
     element->handler = owner->data;
     element->position->x = layout->frame_x;
     element->position->y = layout->frame_y;
-    element = (owner->parts + slot_offset)[12];
+    element = (owner->parts + slot_index)[12];
     element->handler = layout->icon_handler;
     element->position->x = layout->icon_x;
     element->position->y = layout->icon_y;
-    element = (owner->parts + slot_offset)[6];
+    element = (owner->parts + slot_index)[6];
     element->handler = create_label_glyph_entries(layout->label, 1);
     element->position->x = layout->label_x;
     element->position->y = layout->label_y;
-    element = (owner->parts + slot_offset)[18];
+    element = (owner->parts + slot_index)[18];
     element->handler = create_label_glyph_entries(layout->label, 0x90);
-    element->position->x = (s16)(layout->label_x - 1);
-    element->position->y = (s16)(layout->label_y + 1);
+    element->position->x = layout->label_x - 1;
+    element->position->y = layout->label_y + 1;
 }

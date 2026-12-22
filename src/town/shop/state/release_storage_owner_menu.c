@@ -19,7 +19,7 @@ void release_storage_owner_menu(ObjectNodeHeader *object)
     if (object != NULL) {
         resourceFields = NODE_BODY(object);
         release_null_terminated_entries(resourceFields->allocations);
-        flag_object_for_removal((u16 *)resourceFields->data);
+        flag_object_for_removal(resourceFields->data);
         func_800B5020(resourceFields->parts);
         objectFlags = object->flags | NODE_REMOVE;
         globalFlags = object_flag_block.flags | OBJECT_REMOVE_PENDING;

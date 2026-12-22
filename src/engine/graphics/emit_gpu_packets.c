@@ -7,7 +7,7 @@
 
 
 /* Emit GPU packets, link them into the ordering table, and optionally clear the anchor. */
-void *emit_gpu_packets(u32 *ot, SpriteFrameState *source, DisplayCommand **anchor, u8 *entry) {
+void *emit_gpu_packets(u32 *ot, SpriteFrameState *sprite, DisplayCommand **anchor, u8 *packet) {
     DisplayCommand descriptor;
     s32 packets_left;
     DisplayCommand *anchor_value;
@@ -18,10 +18,10 @@ void *emit_gpu_packets(u32 *ot, SpriteFrameState *source, DisplayCommand **ancho
 
     packets_left = 1;
     memcpy(&descriptor, *anchor, 12);
-    *anchor = apply_command_colors(&source->color, &shared_primitive_color, entry, *anchor, &descriptor, &packets_left);
+    *anchor = apply_command_colors(&sprite->color, &shared_primitive_color, packet, *anchor, &descriptor, &packets_left);
 
     empty_count = -1;
-    packets_left = packets_left - 1;
+    packets_left--;
     if (packets_left != empty_count) {
         address_mask = 0x00FFFFFF;
         length_mask = 0xFF000000;
@@ -31,12 +31,12 @@ void *emit_gpu_packets(u32 *ot, SpriteFrameState *source, DisplayCommand **ancho
             s32 next_count;
             u8 payload_words;
 
-            *(u32 *)entry = (*(u32 *)entry & length_mask) | (*ot & address_mask);
-            *ot = (*ot & length_mask) | ((u32)entry & address_mask);
+            *(u32 *)packet = (*(u32 *)packet & length_mask) | (*ot & address_mask);
+            *ot = (*ot & length_mask) | ((u32)packet & address_mask);
             next_count = packets_left;
-            payload_words = entry[3];
-            next_count = next_count - 1;
-            entry = entry + (payload_words << 2) + 4;
+            payload_words = packet[3];
+            next_count--;
+            packet = packet + (payload_words << 2) + 4;
             packets_left = next_count;
         } while (packets_left != stop_count);
     }
@@ -48,5 +48,5 @@ void *emit_gpu_packets(u32 *ot, SpriteFrameState *source, DisplayCommand **ancho
         *anchor = anchor_value + 1;
     }
     *anchor = anchor_value;
-    return entry;
+    return packet;
 }

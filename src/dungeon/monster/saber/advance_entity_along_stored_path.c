@@ -11,6 +11,7 @@
 #include "dungeon/monster/saber.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 extern s32 check_movement_clearance_and_height(u32, void *, void *, s16);
 
@@ -22,40 +23,38 @@ void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion,
     s32 next_x;
     s32 next_y;
     s32 step_count;
-    ActorRecord *path_actor = body;
-    ActorRecord *state = actor;
     s32 move_flags;
     s16 heading;
     s16 move_result;
     s16 x;
     s32 y;
 
-    if (((s8)state->movement_queue_state) <= 0) {
+    if (((s8)actor->movement_queue_state) <= 0) {
         return;
     }
 
-    if (body->action_id != 0xF) {
+    if (body->action_id != ACTOR_STATE_WALK) {
         body->height_offset.value = 0;
         motion->velocity_z.v = 0;
         body->fall_ticks = 0;
     }
 
-    if (state->movement_queue_state <= state->unk_8A) {
+    if (actor->movement_queue_state <= actor->action_param) {
         return;
     }
 
     if (sprite->frameTable != saber_frame_set_9) {
-        (sprite->frameTable) = saber_frame_set_9;
+        sprite->frameTable = saber_frame_set_9;
         select_sprite_entry(
             sprite,
-            saber_frame_set_9[VIEW_DIRECTION(state->facing)],
+            saber_frame_set_9[VIEW_DIRECTION(actor->facing)],
             0);
     }
 
     x = sprite->tile_x;
     y = sprite->tile_y;
     move_flags = 0x3000;
-    if (state->flags1C & ACTOR_PLAYER_SIDE) {
+    if (actor->flags1C & ACTOR_PLAYER_SIDE) {
         move_flags = 0x300;
     }
     update_map_cell_flags_with_item_limit(x, y, move_flags);
@@ -63,47 +62,47 @@ void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion,
     heading = get_rounded_facing_and_rounding_flag(
         x,
         y,
-        state->path_x[state->unk_8A],
-        state->path_y[state->unk_8A],
-        &path_actor->action_state_flags);
-    move_result = check_movement_clearance_and_height(heading, sprite, state, 0x20);
+        actor->path_x[actor->action_param],
+        actor->path_y[actor->action_param],
+        &body->action_state_flags);
+    move_result = check_movement_clearance_and_height(heading, sprite, actor, 0x20);
 
     sprite->tile_x =
-        state->path_x[state->unk_8A];
+        actor->path_x[actor->action_param];
     move_flags = 0x3000;
     sprite->tile_y =
-        state->path_y[state->unk_8A];
-    state->unk_8A++;
+        actor->path_y[actor->action_param];
+    actor->action_param++;
 
     next_x = sprite->tile_x;
     next_y = sprite->tile_y;
 
-    if (state->flags1C & ACTOR_PLAYER_SIDE) {
+    if (actor->flags1C & ACTOR_PLAYER_SIDE) {
         move_flags = 0x300;
     }
     cycle_map_cell_flags(next_x, next_y, move_flags);
 
-    state->facing = heading;
+    actor->facing = heading;
     if (move_result == 3) {
         if (!(g_dungeon_status.flags & 0x80) && !(sprite->flags & SPRITE_OFFSCREEN)) {
-            initialize_actor_facing_sprite(body, motion, sprite, state);
-            body->unk_8C.handler = 0;
+            initialize_actor_facing_sprite(body, motion, sprite, actor);
+            body->action_callback.handler = 0;
         } else {
-            body->action_id = 0xF;
-            body->unk_8C.handler = 0;
+            body->action_id = ACTOR_STATE_WALK;
+            body->action_callback.handler = 0;
         }
     } else {
-        body->action_id = 0xF;
-        body->unk_8C.handler = 0;
+        body->action_id = ACTOR_STATE_WALK;
+        body->action_callback.handler = 0;
     }
-    state->flags1C |= ACTOR_REFRESH_GROUND;
+    actor->flags1C |= ACTOR_REFRESH_GROUND;
     if (g_dungeon_status.flags & 0x80) {
         body->action_timer = 0;
         return;
     }
 
     body->action_timer = 8;
-    step_count = state->movement_queue_state;
+    step_count = actor->movement_queue_state;
     if (step_count > 0) {
         body->action_timer = 8 / step_count;
     }

@@ -6,17 +6,15 @@
 s32 start_actor_fade_effect(void) {
     void *result;
     ObjectNodeHeader *source = ghosh_actor_node;
-    s32 flag;
     ActorRecord *status;
 
     status = NODE_BODY(source);
     result = create_linked_actor_fade_effect(source);
-    status->unk_A4.address = result;
+    status->action_data.address = result;
     if (result == 0) {
         return 0;
     }
-    flag = 1;
-    status->tail.scratch.ghosh.state = flag;
+    status->tail.scratch.ghosh.state = 1;
     status->tail.scratch.ghosh.countdown = 60;
-    return flag;
+    return 1;
 }

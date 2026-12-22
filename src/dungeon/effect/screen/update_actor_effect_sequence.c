@@ -9,11 +9,12 @@
 #include "dungeon/effect/screen/menu.h"
 
 /* Allocate and initialize an effect object from the supplied part data. */
-ScreenTransitionEffectBody *create_screen_ellipse_effect(ObjectPosition *source_part, ActorRecord *caster) {
+ScreenTransitionEffectBody *create_screen_ellipse_effect(ObjectPosition *origin, ActorRecord *caster) {
     GpuRectBuffer init_data;
     ObjectNodeHeader *object;
     ObjectPosition *part;
     SpriteFrameState *effect;
+    ScreenTransitionEffectBody *body;
     ScreenTransitionEffectBody *result;
 
     object = allocate_flagged_object_node(0x12);
@@ -24,16 +25,15 @@ ScreenTransitionEffectBody *create_screen_ellipse_effect(ObjectPosition *source_
 
         part = object->position;
         object->update_callback = D_800243C4;
-        part->x.w.i = source_part->x.w.i;
-        part->y.w.i = source_part->y.w.i;
-        part->z.w.i = source_part->z.w.i;
+        part->x.w.i = origin->x.w.i;
+        part->y.w.i = origin->y.w.i;
+        part->z.w.i = origin->z.w.i;
 
         effect = object->sprite;
         effect->source = screen_ellipse_effect_sprite_commands;
-        effect->scale_y = 0xC00;
-        effect->scale_x = 0xC00;
-        /* The node body is the flash record that this function returns. */
-        ((ScreenTransitionEffectBody *)NODE_BODY(object))->owner = NODE_HEADER(caster);
+        effect->scale_x = effect->scale_y = 0xC00;
+        body = NODE_BODY(object);
+        body->owner = NODE_HEADER(caster);
     }
 
     result = NULL;

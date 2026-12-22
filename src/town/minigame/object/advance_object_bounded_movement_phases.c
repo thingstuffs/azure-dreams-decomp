@@ -6,45 +6,35 @@
 
 /* Advance the object through bounded movement phases and trigger a timed event. */
 void advance_object_bounded_movement_phases(BoundedMovementObject *object, ObjectPosition *position) {
-    s32 event_pos[6];
+    ObjectPosition event_pos;
     s16 move_state;
-    s32 increased_x;
-    s32 decreased_x;
-    s32 decreased_y;
-    s32 increased_y;
-    s32 event_z;
     u16 linked_state;
     u32 state_index;
-    u32 money;
     TownObjectRecord *linked = object->linked_object;
 
     linked_state = linked->phase;
     if ((linked_state & 1) && object->movement_state == 0)
-        object->movement_state = (s16)linked_state;
+        object->movement_state = linked_state;
     move_state = object->movement_state;
     state_index = move_state;
     switch (state_index) {
     case 1:
-        increased_y = position->y.v + 0x40000;
-        position->y.v = increased_y;
-        if (increased_y > 0x023FFFFF) {
+        position->y.v += 0x40000;
+        if (position->y.v > 0x023FFFFF) {
             position->y.v = 0x02400000;
-            object->movement_state = (s16)((u16)object->movement_state + 1);
+            object->movement_state++;
             return;
         }
         return;
 
     case 2:
-        increased_x = position->x.v + 0x40000;
-        position->x.v = increased_x;
-        if (increased_x == 0x10000000) {
-            money = GAME_STATE->town_money;
-            if ((money % 1000U) == 777U) {
-                event_pos[0] = 0x0FA00000;
-                event_z = 0xFFF80000;
-                event_pos[1] = position->y.v;
-                event_pos[2] = event_z;
-                create_directional_sprite_effect(event_pos, 0x200);
+        position->x.v += 0x40000;
+        if (position->x.v == 0x10000000) {
+            if ((GAME_STATE->town_money % 1000U) == 777U) {
+                event_pos.x.v = 0x0FA00000;
+                event_pos.y.v = position->y.v;
+                event_pos.z.v = -0x80000;
+                create_directional_sprite_effect(&event_pos, 0x200);
             }
         }
         if (position->x.v > 0x105FFFFF) {
@@ -55,21 +45,18 @@ void advance_object_bounded_movement_phases(BoundedMovementObject *object, Objec
         return;
 
     case 3:
-        decreased_x = position->x.v + 0xFFFC0000;
-        position->x.v = decreased_x;
-        if (decreased_x <= 0x0FA00000) {
+        position->x.v += -0x40000;
+        if (position->x.v <= 0x0FA00000) {
             position->x.v = 0x0FA00000;
         } else {
             return;
         }
-        object->movement_state =
-            (s16)((u16)object->movement_state + 1);
+        object->movement_state++;
         return;
 
     case 4:
-        decreased_y = position->y.v + 0xFFFC0000;
-        position->y.v = decreased_y;
-        if (decreased_y > 0x02300000)
+        position->y.v += -0x40000;
+        if (position->y.v > 0x02300000)
             return;
         position->y.v = 0x02300000;
         object->movement_state = 0;

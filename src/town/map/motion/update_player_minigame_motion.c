@@ -46,7 +46,6 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
     s32 angle_base;
     s32 angle_value;
     s32 motion_adjustment;
-    s32 state;
     s32 held_buttons;
     s32 angle_delta;
     s32 heading_or_speed;
@@ -74,17 +73,17 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
         ground_probe.z.v = 0xFE000000;
     }
     ground_height = query_lowered_transform_position(&ground_probe);
-    if ((ground_height << 0x10) > 0) {
+    if ((s16)ground_height > 0) {
         ground_height = 0;
     }
     if ((controls->pressed_buttons & PAD_CIRCLE) && (actor->speed <= 0x200000)) {
         spawn_person_radial_effects(motion);
-        actor->speed = (s32) (actor->speed + 0x80000);
+        actor->speed += 0x80000;
     }
     if (controls->pressed_buttons & PAD_CROSS) {
         motion_adjustment = actor->speed;
         if (motion_adjustment >= (s32) 0xFFE00000) {
-            actor->speed = (s32) (motion_adjustment + 0xFFF80000);
+            actor->speed = (s32) (motion_adjustment + (-0x80000));
         }
     }
     held_buttons = controls->buttons;
@@ -98,9 +97,9 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
     } else if (held_buttons & PAD_CROSS) {
         speed = actor->speed;
         if (speed > 0) {
-            actor->speed = (s32) (speed + 0xFFFE0000);
+            actor->speed = (s32) (speed + (-0x20000));
         } else if (speed > (s32) 0xFFF00000) {
-            actor->speed = (s32) (speed + 0xFFFE8000);
+            actor->speed = (s32) (speed + (-0x18000));
         }
     }
     speed = actor->speed;
@@ -137,9 +136,8 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
         }
         break;
     }
-    motion_adjustment = 0x30000;
+    motion_adjustment = 0x0003FFFF;
     heading_or_speed = actor->speed;
-    motion_adjustment |= 0xFFFF;
     heading_or_speed = abs(heading_or_speed);
     motion_adjustment = motion_adjustment < heading_or_speed;
     if (motion_adjustment && (controls->buttons & (PAD_RIGHT | PAD_LEFT))) {
@@ -165,7 +163,7 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
     }
     controls->view.camera_rotation.parts.viewAngle = view_angle;
     view_mask = (u16)controls->view.camera_rotation.parts.viewAngle;
-    controls->view.camera_rotation.parts.viewAngle = (s16) ((view_mask + 0x1000) & 0xFFF);
+    controls->view.camera_rotation.parts.viewAngle = (view_mask + 0x1000) & 0xFFF;
     turn_size = abs(angle_delta);
     if (turn_size >= 0xA0) {
         if (ground_height <= (motion->z.w.i + 2)) {
@@ -195,35 +193,28 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
     if ((controls->pressed_buttons & PAD_TRIANGLE) && (ground_height == motion->z.w.i)) {
         motion->velocity_z.v = -0x140000;
     }
-    motion->velocity_z.v = (motion->velocity_z.v + 0x20000);
-    state = actor->state;
-    switch (state) {
+    motion->velocity_z.v += 0x20000;
+    switch (actor->state) {
     case 0:
         actor->facing = 0xC00;
         motion->z.v = 0;
         progress->checkpoint_index = 0;
         progress->lap_count = 0;
         controls->view.camera_rotation.parts.viewAngle = 0xC00;
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         break;
     case 1:
-        controls->view.camera_rotation.parts.viewAngle = (s16) (((0x20 - course->timer) << 5) + 0xC00);
+        controls->view.camera_rotation.parts.viewAngle = ((0x20 - course->timer) << 5) + 0xC00;
         actor->facing = 0xC00;
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         break;
     case 2:
-        controls->view.camera_rotation.parts.viewAngle = (s16) ((0x10 - course->timer) << 5);
+        controls->view.camera_rotation.parts.viewAngle = (0x10 - course->timer) << 5;
         wait_stage = progress->lap_count;
         if (wait_stage < 4) {
-            course->times[wait_stage] = course->times[wait_stage] + 1;
+            course->times[wait_stage]++;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         break;
     case 3:
         prev_stage = progress->lap_count;
@@ -242,8 +233,7 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
         }
         active_stage = progress->lap_count;
         if (active_stage < 4) {
-            elapsed_time = course->times[active_stage];
-            course->times[active_stage] = elapsed_time + 1;
+            elapsed_time = course->times[active_stage]++;
             if ((s16) elapsed_time >= 0x7530) {
                 course->times[progress->lap_count] = 0x7530;
             }
@@ -253,7 +243,7 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
         event_params = race_track_exit_map_change;
         reserve_tw_mon_load(2);
         change_map(&event_params);
-        actor->state = (s16) ((u16) actor->state + 1);
+        actor->state++;
     }
     angle_base = (s32) actor->facing - 0x1500;
     angle_value = controls->view.camera_rotation.parts.viewAngle;
@@ -264,7 +254,7 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
         if (sprite->frameTable != 0) {
             texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(sprite, actor->direction_frames[angle_delta], sprite->frame_index, 0);
         }
-        actor->facing_sector = (s16) angle_delta;
+        actor->facing_sector = angle_delta;
     }
     if (dir_sprite_flag[angle_delta] != 0) {
         sprite->flags |= SPRITE_FLIP_X;

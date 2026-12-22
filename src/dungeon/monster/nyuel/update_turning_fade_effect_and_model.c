@@ -28,31 +28,12 @@ struct ObjectPosition;
 #include "dungeon/item.h"
 #include "dungeon/data.h"
 
-
-
-   /* the 0x2 bytes before arg0 in update_turning_fade_effect_and_model, addressed as arg0[-1] */
-
-
-typedef struct S_801749A8_2 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-    s32 unk_10;
-    u16 unk_14;
-    u8 pad_16[0x6];
-    s16 unk_1C;
-    s16 unk_1E;
-    u8 pad_20[0x88];
-    u8 unk_A8;
-    u8 unk_A9;
-    u8 unk_AA;
-} S_801749A8_2;
-
-
 struct S_8003E2D8;
 typedef struct S_8003E2D8 S_8003E2D8;
 extern s16 D_80174F48[];
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "dungeon/actor/state_ids.h"
 
 void create_cylindrical_effect(); /* Unprototyped: retail passes an unused sprite; dropping it changes bytes. */
 s32 lookup_masked_byte_table(ActorRecord *actor);
@@ -60,156 +41,143 @@ s32 lookup_masked_byte_table(ActorRecord *actor);
 /* Updates the turning, color fade, effect, and model replacement sequence. */
 /* Loads Nyuel's transition effects, fades the view tint and creates a cylinder, then replaces the actor
  * and restores facing. */
-void update_turning_fade_effect_and_model(ActorRecord *sequence, ObjectPosition *position, SpriteFrameState *actor, ActorRecord *target) {
-    ObjectNodeHeader *effect_node;
-    SpriteFrameState *effect_sprite;
-    ActorEffectColor *target_color;
+void update_turning_fade_effect_and_model(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+    ActorRecord *actor) {
     s16 direction;
-    s32 effect_choice;
-    void *movement_done;
-    ActorRecord *loaded_actor;
-    s16 effect_index;
-    u16 turn_angle;
-    u16 fade_ticks;
-    s16 ticks_left;
-    u16 fade_timer;
-    u8 state;
-    u8 ready;
-    S_801749A8_2 *object;
-    SpriteFrameState *sprite;
-    ActorRecord *replacement;
-    u8 *facing_frames;
+    u16 previous_ticks;
+    u8 status;
+    ActorEffectColor *target_color;
+    GameWork *scene_color = &g_game_work;
+    SpriteFrameState *model_sprite;
+    u8 *direction_frames;
+    ObjectNodeHeader *node;
+    SpriteFrameState *effect_sprite;
+    ActorRecord *model;
 
-    object = ((struct S_8003E2D8 *)&g_game_work);
-    state = sequence->action_phase;
-    switch (state) {
-    case 0:
-        sequence->action_phase = (u8)(sequence->action_phase + 1);
+    switch (body->action_phase) {
+    case ACTOR_REPLACE_DELAY:
+        body->action_phase++;
         return;
-    case 1:
+    case ACTOR_REPLACE_LOAD_IMAGES:
         run_cd_image_commands(&nyuel_image_commands, nyuel_image_load_done, 0);
-        sequence->tail.scratch.common.unk_A8 = 0;
-        sequence->action_phase = (u8) (sequence->action_phase + 1);
-        target->unk_8A = target->facing;
+        body->tail.scratch.common.unk_A8 = 0;
+        body->action_phase++;
+        actor->action_param = actor->facing;
     /* fallthrough */
-    case 2:
-        direction = VIEW_DIRECTION(target->facing);
+    case ACTOR_REPLACE_TURN_AND_WAIT:
+        direction = VIEW_DIRECTION(actor->facing);
         if (nyuel_image_load_done[0] == 0 || direction != 2) {
             if (direction == 2) {
                 return;
             }
-            turn_angle = target->facing + 0x200;
-            target->facing = turn_angle;
+            actor->facing += 0x200;
             return;
         }
+
         run_cd_image_commands(&nyuel_image_commands, nyuel_image_load_done, 1);
         sound_set_cd_cue_parameters(0, cd_cue_base, 0x04000AD4, 0x05000CC4);
         Control_CD(0x15, read_stream_cue_start_offset(), NULL);
         nyuel_effect_load_done[0] = 0;
-        Control_CD(0xFF, (s32) set_byte_one, &nyuel_effect_load_done);
-        select_nearby_target_and_initialize_slot(NODE_HEADER(target), position, 8, 0x300);
-        sequence->action_timer = 0x10U;
-        sequence->action_phase = (u8) (sequence->action_phase + 1);
+        Control_CD(0xFF, (s32)set_byte_one, &nyuel_effect_load_done);
+        select_nearby_target_and_initialize_slot(NODE_HEADER(actor), position, 8, 0x300);
+        body->action_timer = 0x10;
+        body->action_phase++;
     /* fallthrough */
-    case 3:
-        fade_timer = sequence->action_timer;
-        fade_ticks = fade_timer - 1;
-        sequence->action_timer = fade_ticks;
-        if ((fade_ticks << 0x10) <= 0) {
-            ready = nyuel_effect_load_done[0];
-            sequence->action_timer = fade_timer;
-            if (ready == 0) {
+    case ACTOR_REPLACE_TINT_VIEW:
+        previous_ticks = body->action_timer;
+        if (--body->action_timer <= 0) {
+            status = nyuel_effect_load_done[0];
+            body->action_timer = previous_ticks;
+            if (status == 0) {
                 return;
             }
-            sequence->action_phase = (u8) (sequence->action_phase + 1);
+            body->action_phase++;
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             return;
         }
-        target_color = actor_effect_color_targets[lookup_masked_byte_table(target)];
-        object->unk_A8 = (u8) (object->unk_A8 + ((s32) (target_color->r
-            - object->unk_A8) / sequence->action_timer));
-        object->unk_A9 = (u8) (object->unk_A9 + ((s32) (target_color->g
-            - object->unk_A9) / sequence->action_timer));
-        object->unk_AA = (u8) (object->unk_AA + ((s32) (target_color->b
-            - object->unk_AA) / sequence->action_timer));
+        target_color = actor_effect_color_targets[lookup_masked_byte_table(actor)];
+        scene_color->view.tint.parts.tint_r +=
+            (target_color->r - scene_color->view.tint.parts.tint_r) / body->action_timer;
+        scene_color->view.tint.parts.tint_g +=
+            (target_color->g - scene_color->view.tint.parts.tint_g) / body->action_timer;
+        scene_color->view.tint.parts.tint_b +=
+            (target_color->b - scene_color->view.tint.parts.tint_b) / body->action_timer;
         return;
-    case 4:
-        effect_node = allocate_flagged_object_node(0x12);
-        if (effect_node == 0) {
+    case ACTOR_REPLACE_CREATE_OVERLAY:
+    {
+        s16 effect_index;
+
+        node = allocate_flagged_object_node(0x12);
+        if (node == NULL) {
             return;
         }
-        effect_node->update_callback = &func_8017487C;
-        register_node(effect_node, project_sprite_chain);
-        sequence->unk_A4.address = effect_node;
-        effect_node->position->x.v = (s32) position->x.v;
-        effect_node->position->y.v = (s32) position->y.v;
-        effect_node->position->z.v = (s32) position->z.v;
-        effect_sprite = effect_node->sprite;
-        effect_sprite->scale_y = 0x1000;
-        effect_sprite->scale_x = 0x1000;
+        node->update_callback = &func_8017487C;
+        register_node(node, project_sprite_chain);
+        body->action_data.child_nodes[0] = node;
+        node->position->x.v = position->x.v;
+        node->position->y.v = position->y.v;
+        node->position->z.v = position->z.v;
+        effect_sprite = node->sprite;
+        effect_sprite->scale_x = effect_sprite->scale_y = 0x1000;
         effect_sprite->color.word = 0x808080;
-        effect_choice = lookup_masked_byte_table(target) - 1;
-        effect_index = effect_choice;
-        if ((effect_choice << 0x10) < 0) {
+        effect_index = lookup_masked_byte_table(actor) - 1;
+        if (effect_index < 0) {
             effect_index = rand() % 3;
         }
-        select_record_entry_and_value(effect_sprite, &dungeon_resource_buffer[*(((s32) (effect_index << 0x10) >> 0x10) + &nyuel_cd_effect_resource_offsets)], 0);
-        actor->flags = (u16) (actor->flags | 0x80);
-        sequence->action_timer = 0U;
-        sequence->action_phase = (u8) (sequence->action_phase + 1);
-        create_cylindrical_effect(sequence, position, actor);
+        select_record_entry_and_value(effect_sprite, &dungeon_resource_buffer[(&nyuel_cd_effect_resource_offsets)[effect_index]], 0);
+        sprite->flags |= SPRITE_HIDDEN;
+        body->action_timer = 0;
+        body->action_phase++;
+        create_cylindrical_effect(body, position, sprite);
         return;
-    case 5:
-        object = sequence->unk_A4.address;
-        object = object->unk_0C;
-        if (object->unk_14 & 0xE000) {
-            sequence->action_phase = (u8) (sequence->action_phase + 1);
+    }
+    case ACTOR_REPLACE_PLAY_OVERLAY:
+        node = body->action_data.child_nodes[0];
+        effect_sprite = node->sprite;
+        if (effect_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
+            body->action_phase++;
         }
     /* fallthrough */
-    case 6:
-        if (sequence->action_phase != 6) {
+    case ACTOR_REPLACE_REMOVE_OLD:
+        if (body->action_phase != ACTOR_REPLACE_REMOVE_OLD) {
             return;
         }
-        movement_done = create_status_linked_render_effect(position, nyuel_transition_sprite_source[0], D_80174F48[0], &staged_spawn_count);
-        if (movement_done == 0) {
+        if (create_status_linked_render_effect(position, nyuel_transition_sprite_source[0], D_80174F48[0],
+            &staged_spawn_count) == 0) {
             return;
         }
-        sequence->action_timer = 0x10U;
-        sequence->action_phase = (u8) (sequence->action_phase + 1);
-        decrement_monster_entry_count(target->species, 3);
-        update_map_cell_flags_with_item_limit(actor->tile_x, actor->tile_y, 0x300);
-        unlink_entity_node(target);
-        object = ((S_801749A8_2 *)((u8 *)target - 0x20));
-        object->unk_10 = object->unk_10 | 0x80000000;
+        body->action_timer = 0x10;
+        body->action_phase++;
+        decrement_monster_entry_count(actor->species, 3);
+        update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, 0x300);
+        unlink_entity_node(actor);
+        node = NODE_HEADER(actor);
+        /* Active node dispatch tests the sign bit of this callback word. */
+        *(u32 *)&node->update_callback |= 0x80000000;
         return;
-    case 7:
-        loaded_actor = advance_staged_entity_load(actor, target);
-        target->target = loaded_actor;
-        if (loaded_actor == 0) {
+    case ACTOR_REPLACE_LOAD_NEW:
+        actor->target = advance_staged_entity_load(sprite, actor);
+        if (actor->target == NULL) {
             return;
         }
-        sequence->action_timer = 0x10U;
-        sequence->action_phase = (u8) (sequence->action_phase + 1);
-        target->target->facing =
-            target->facing;
-        replacement = target->target;
-        sprite = NODE_HEADER(replacement)->sprite;
-        facing_frames = sprite->frameTable;
-        select_indirect_table_entry(sprite, facing_frames[VIEW_DIRECTION((s16) replacement->facing)], sprite->frame_index);
-        sprite->flags = (u16) (sprite->flags & ~SPRITE_FLIP_X);
+        body->action_timer = 0x10;
+        body->action_phase++;
+        actor->target->facing = actor->facing;
+        model = actor->target;
+        model_sprite = NODE_HEADER(model)->sprite;
+        direction = VIEW_DIRECTION(model->facing);
+        direction_frames = model_sprite->frameTable;
+        select_indirect_table_entry(model_sprite, direction_frames[direction], model_sprite->frame_index);
+        model_sprite->flags &= ~SPRITE_FLIP_X;
     /* fallthrough */
-    case 8:
-        ticks_left = sequence->action_timer - 1;
-        sequence->action_timer = ticks_left;
-        if (ticks_left > 0) {
+    case ACTOR_REPLACE_FINISH:
+        if (--body->action_timer > 0) {
             return;
         }
-        target->target->facing =
-            (u16) target->unk_8A;
-        NODE_HEADER(sequence)->flags |= NODE_REMOVE;
-        object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(g_dungeon_status.activity_counts.parts.pending_action_count - 1);
-        target->pending_turn_updates = 0;
+        actor->target->facing = actor->action_param;
+        NODE_MARK_REMOVE(body);
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
+        actor->pending_turn_updates = 0;
         return;
     }
 }

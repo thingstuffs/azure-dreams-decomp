@@ -17,6 +17,7 @@
 
 #include "dungeon/monster/saber.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /*
  * Spawns a Saber actor on its 0x112 node: sets its default frames, applies the side flags the low
@@ -60,7 +61,7 @@ void *spawn_saber(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c)
             flags0 = result->flags14;
             flags1 = result->flags1C;
             flags0 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
-            flags1 |= 0x6000;
+            flags1 |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
             result->flags14 = flags0;
             result->flags1C = flags1;
         } else if (kind >= 2) {
@@ -71,7 +72,7 @@ void *spawn_saber(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c)
             result->flags14 = flags0;
             result->flags1C = flags1;
         } else {
-            if (((spawn_flags & -4) << 16) == 0) {
+            if ((s16)(spawn_flags & -4) == 0) {
                 if ((result->flags14 & ACTOR_RESIST_SLEEP) == 0) {
                     if ((generate_random_value() & 1) != 0) {
                         set_or_clear_actor_status_slot(result, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
@@ -82,9 +83,9 @@ void *spawn_saber(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c)
         }
 
         initialize_actor_sprite_and_animation(object, part0, part1, spawn_flags);
-        result_copy->action_id = 0xFF;
+        result_copy->action_id = ACTOR_STATE_NONE;
         result_copy->route_room = -1;
-        result_copy->unk_8C.handler = saber_behavior_entry;
+        result_copy->action_callback.handler = saber_behavior_entry;
         try_move_actor_to_valid_position(result_copy, part0, part1, result);
     }
     return result;

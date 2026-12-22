@@ -37,18 +37,15 @@ void create_offset_sprite_by_variant(ObjectPosition *origin, s16 x_offset, s16 y
         position->y.v = origin->y.v;
         x = ((u16)(position->x.w.i));
         origin_z = origin->z.v;
-        position->x.w.i = (u16)(x + x_offset);
+        position->x.w.i = x + x_offset;
         y = ((u16)(position->y.w.i));
         position->z.v = origin_z;
         z = ((u16)(position->z.w.i));
-        position->y.w.i = (u16)(y + y_offset);
-        position->z.w.i = (u16)(z + z_offset);
+        position->y.w.i = y + y_offset;
+        position->z.w.i = z + z_offset;
         display_sub = node->sprite;
-        display_sub->scale_y = 0x1400;
-        display_sub->scale_x = 0x1400;
-        display_sub->color.c.b = 0x80;
-        display_sub->color.c.g = 0x80;
-        display_sub->color.c.r = 0x80;
+        display_sub->scale_x = display_sub->scale_y = 0x1400;
+        display_sub->color.c.r = display_sub->color.c.g = display_sub->color.c.b = 0x80;
         if (variant == 0) {
             select_record_entry_and_value(display_sub, effect_sprite_sources, 0);
         } else {

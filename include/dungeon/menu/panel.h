@@ -62,13 +62,13 @@ typedef struct FloatingNumberWidget {
     void *slots[6]; /* Up to five linked entries and the cleared terminating slot. */
 } FloatingNumberWidget;
 
-void update_fading_effect_scale(FloatingNumberWidget *effect, ObjectPosition *unused, struct SpriteFrameState *render_arg);
+void update_fading_effect_scale(FloatingNumberWidget *effect, ObjectPosition *unused_position, struct SpriteFrameState *render_arg);
 
 /* Frame commands of the actor status panel: create_actor_status_panel stores them as the first entry of the
  * command list that transform_linked_quad_batches walks (QuadBatch.commands is DisplayCommand **). */
 extern DisplayCommand actor_status_panel_frame_records[];
 
 u8 *allocate_text_record_buffer(void);
-void cycle_dungeon_palette_row(EntityPanelObjectBody *state);
+void cycle_dungeon_palette_row(EntityPanelObjectBody *body);
 
 #endif

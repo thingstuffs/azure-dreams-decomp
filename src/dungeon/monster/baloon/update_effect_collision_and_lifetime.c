@@ -8,17 +8,11 @@
 #include "records/Rec_D_80082E80.h"
 #include "shared/object_node.h"
 
-   /* the 0x2 bytes before arg0 in update_effect_collision_and_lifetime, addressed as arg0[-1] */
-
-
 /* Updates effect motion, terrain collisions, visual properties, and lifetime. */
 void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect, ObjectPosition *position, SpriteFrameState *visual)
 {
-    s16 life_left;
     s32 current_z;
     s32 life_scale;
-    s32 terrain_z;
-    u16 updated_value;
     u16 x;
     u16 z;
 
@@ -28,14 +22,11 @@ void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect, Object
     x = position->x.w.i;
     z = position->z.w.i;
     current_z = position->z.w.i;
-    terrain_z = (s16)sample_terrain_surface_height(x,
-                              (u16)position->y.w.i,
-                              z - 4);
-    if (terrain_z - 0x10 < current_z) {
+    if (sample_terrain_surface_height(x, position->y.w.i,
+                              z - 4) - 0x10 < current_z) {
         effect->velocity_z = 0;
         position->z.w.i =
-            (s16)sample_terrain_surface_height((u16)position->x.w.i,
-                          (u16)position->y.w.i,
+            sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                           position->z.w.i - 4) - 0x11;
         position->z.w.frac = 0;
         if (effect->state == 0) {
@@ -46,11 +37,9 @@ void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect, Object
     if (effect->state == 1) {
         position->x.v += effect->velocity_x;
         effect->velocity_x += effect->acceleration_x;
-        if ((s16)sample_terrain_surface_height((u16)position->x.w.i,
-                          (u16)position->y.w.i,
+        if (sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                           position->z.w.i) < 0x200 &&
-            (s16)check_left_tile_and_center_height((u16)position->x.w.i,
-                               (u16)position->y.w.i,
+            check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
                                position->z.w.i) != 0) {
             position->x.v -= effect->velocity_x;
             effect->velocity_x = 0;
@@ -59,11 +48,9 @@ void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect, Object
 
         position->y.v += effect->velocity_y;
         effect->velocity_y += effect->acceleration_y;
-        if ((s16)sample_terrain_surface_height((u16)position->x.w.i,
-                          (u16)position->y.w.i,
+        if (sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                           position->z.w.i) < 0x200 &&
-            (s16)check_left_tile_and_center_height((u16)position->x.w.i,
-                               (u16)position->y.w.i,
+            check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
                                position->z.w.i) != 0) {
             position->y.v -= effect->velocity_y;
             effect->velocity_y = 0;
@@ -72,32 +59,26 @@ void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect, Object
     }
 
     life_scale = (effect->lifetime << 7) / effect->lifetime_divisor;
-    visual->color.c.b = life_scale;
-    visual->color.c.g = life_scale;
-    visual->color.c.r = life_scale;
+    visual->color.c.r = visual->color.c.g = visual->color.c.b = life_scale;
 
-    updated_value = effect->animation_counter + 1;
-    effect->animation_counter = updated_value;
-    if ((s16)updated_value == 3) {
+    effect->animation_counter++;
+    if ((s16)effect->animation_counter == 3) {
         advance_sprite_animation_and_textures(visual);
         effect->animation_counter = 0;
     }
 
-    updated_value = visual->scale_x + 0xC8;
-    visual->scale_x = updated_value;
-    if (updated_value > 0x1000) {
+    visual->scale_x += 0xC8;
+    if (visual->scale_x > 0x1000) {
         visual->scale_x = 0x1000;
     }
 
-    updated_value = visual->scale_y + 0xC8;
-    visual->scale_y = updated_value;
-    if (updated_value > 0x1000) {
+    visual->scale_y += 0xC8;
+    if (visual->scale_y > 0x1000) {
         visual->scale_y = 0x1000;
     }
 
-    life_left = effect->lifetime - 1;
-    effect->lifetime = life_left;
-    if ((life_left << 16) <= 0) {
+    effect->lifetime--;
+    if ((s16)effect->lifetime <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

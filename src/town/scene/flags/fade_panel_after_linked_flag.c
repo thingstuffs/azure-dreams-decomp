@@ -18,8 +18,7 @@ void fade_panel_after_linked_flag(SceneTileObject *panel) {
     sequence = panel->linked;
     switch (state) {
     case 0:
-        timer = panel->delay - 1;
-        panel->delay = timer;
+        timer = --panel->delay;
         if ((timer << 0x10) <= 0) {
             next_state = panel->state;
             flags = panel->panel.flags;
@@ -37,9 +36,8 @@ void fade_panel_after_linked_flag(SceneTileObject *panel) {
         }
         break;
     case 2:
-        color = panel->panel.color + 0xFFF7F7F8;
-        panel->panel.color = color;
-        if (color <= 0x80808) {
+        panel->panel.color += 0xFFF7F7F8;
+        if (panel->panel.color <= 0x80808) {
             u16 *node_flags = &NODE_HEADER(panel)->flags;
             *node_flags |= 0x8000;
             scene_object_flags |= 0x8000;

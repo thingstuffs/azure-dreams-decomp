@@ -5,13 +5,11 @@
 /* Advance the object counters and wrapped phase according to its state. */
 void advance_object_phase_counters(ObjectPhaseBody *obj)
 {
-    s16 state;
     s16 phase;
     s32 offset;
     s32 tick;
 
-    state = obj->state;
-    switch (state) {
+    switch (obj->state) {
     case 0:
         offset = obj->offset;
         tick = obj->ticks;

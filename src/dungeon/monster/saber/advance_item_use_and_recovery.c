@@ -39,10 +39,8 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
     s16 special_or_effect;
     GteOffset effect_offset;
     ObjectNodeHeader *action_object;
-    s32 next_state;
     u8 state;
     ActorRecord *item_target;
-    s16 timer_2;
 
     special_or_effect = 0;
     action_object = NODE_HEADER(body);
@@ -56,22 +54,22 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
 
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
-            case 7:
+            case TURN_ACTION_COMBINED_3:
                 special_or_effect = 1;
                 /* fallthrough */
-            case 3:
+            case TURN_ACTION_ABILITY_3:
                 ability = &actor->abilities[2];
                 break;
-            case 6:
+            case TURN_ACTION_COMBINED_2:
                 special_or_effect = 1;
                 /* fallthrough */
-            case 2:
+            case TURN_ACTION_ABILITY_2:
                 ability = &actor->abilities[1];
                 break;
-            case 5:
+            case TURN_ACTION_COMBINED_1:
                 special_or_effect = 1;
                 /* fallthrough */
-            case 1:
+            case TURN_ACTION_ABILITY_1:
                 ability = &actor->abilities[0];
                 break;
             default:
@@ -80,13 +78,13 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
             }
         } else {
             switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
-            case 3:
+            case TURN_ACTION_ABILITY_3:
                 ability = &actor->abilities[2];
                 break;
-            case 2:
+            case TURN_ACTION_ABILITY_2:
                 ability = &actor->abilities[1];
                 break;
-            case 1:
+            case TURN_ACTION_ABILITY_1:
                 ability = &actor->abilities[0];
                 break;
             default:
@@ -105,7 +103,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
                 actor->target_tile_y = target_sprite->tile_y;
             } else {
                 u8 item_id = ability->id;
-                if (item_action_definitions[item_id].kind == 2) {
+                if (item_action_definitions[item_id].kind == SPELL_AIM_TARGET) {
                     item_target = actor->target;
                     if (item_target != 0) {
                         target_sprite = NODE_HEADER(item_target)->sprite;
@@ -134,17 +132,14 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
             return;
         }
 
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
-        primary_actor_record->unk_A4.halves.high--;
+        primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
-        actor->pending_turn_updates = actor->pending_turn_updates - 1;
-        body->unk_8C.handler = saber_behavior_entry;
-        actor->target_tile_y = 0;
-        actor->target_tile_x = 0;
+        actor->pending_turn_updates--;
+        body->action_callback.handler = saber_behavior_entry;
+        actor->target_tile_x = actor->target_tile_y = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
     }
@@ -160,9 +155,8 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
 
     /* fallthrough */
     case 2:
-        timer_2 = body->action_timer - 1;
-        body->action_timer = timer_2;
-        if (timer_2 == 0xB || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        body->action_timer--;
+        if ((s16)body->action_timer == 0xB || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             effect_handle = allocate_list_node(0x112, &scene_object_list_anchor.next);
             if (effect_handle != 0) {
                 SpriteFrameState *actor_model;
@@ -177,11 +171,8 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
                 effect_state->facing = actor->facing;
                 item_sprite = effect_handle->sprite;
                 *item_sprite = *sprite;
-                item_sprite->scale_y = 0x1000;
-                item_sprite->scale_x = 0x1000;
-                item_sprite->color.c.b = 0x80;
-                item_sprite->color.c.g = 0x80;
-                item_sprite->color.c.r = 0x80;
+                item_sprite->scale_x = item_sprite->scale_y = 0x1000;
+                item_sprite->color.c.r = item_sprite->color.c.g = item_sprite->color.c.b = 0x80;
                 register_node(effect_handle, project_sprite_chain);
                 animation_id = saber_item_effect_frames[0];
                 item_sprite->frameTable = saber_item_effect_frames;
@@ -214,8 +205,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
         }
         if (body->action_timer <= 0 ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-            next_state = body->action_phase + 1;
-            body->action_phase = next_state;
+            body->action_phase++;
         }
         return;
 
@@ -235,14 +225,11 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
     /* fallthrough */
     case 4:
         {
-            s16 timer;
-
-            if ((g_dungeon_status.active_actor) == 0) {
+            if (g_dungeon_status.active_actor == 0) {
                 body->action_timer = 0;
             }
-            timer = body->action_timer - 1;
-            body->action_timer = timer;
-            if (timer <= 0) {
+            body->action_timer--;
+            if ((s16)body->action_timer <= 0) {
                 body->action_timer = 0;
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
             }
@@ -254,32 +241,27 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
                 return;
             }
 
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->flags &= ~SPRITE_OWN_CLUT;
             sprite->clut = body->tail.scratch.saber.saved_clut;
 
             if (sprite->frameTable != saber_direction_frames) {
                 u8 *animations;
-                s32 direction;
 
                 animations = saber_direction_frames;
                 sprite->frameTable = animations;
-                direction = VIEW_DIRECTION(actor->facing);
-                select_sprite_entry(sprite, animations[direction], 0);
+                select_sprite_entry(sprite, animations[VIEW_DIRECTION(actor->facing)], 0);
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
             }
-            if ((g_dungeon_status.active_actor) != 0) {
+            if (g_dungeon_status.active_actor != 0) {
                 return;
             }
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            body->unk_8C.handler = saber_behavior_entry;
+            body->action_callback.handler = saber_behavior_entry;
             advance_status_timers(actor);
-            actor->target_tile_y = 0;
-            actor->target_tile_x = 0;
-            actor->pending_turn_updates = actor->pending_turn_updates - 1;
+            actor->target_tile_x = actor->target_tile_y = 0;
+            actor->pending_turn_updates--;
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         }

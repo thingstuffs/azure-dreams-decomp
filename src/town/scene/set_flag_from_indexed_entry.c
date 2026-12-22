@@ -5,6 +5,6 @@
 #include "town/scene/object.h"
 
 /* Set the script flag named by the indexed entry's identifier. */
-void set_flag_from_indexed_entry(TownObjectSet *table, s32 entry_index) {
-    set_script_flag_bit(table->choices[entry_index].script_flag);
+void set_flag_from_indexed_entry(TownObjectSet *set, s32 entry_index) {
+    set_script_flag_bit(set->choices[entry_index].script_flag);
 }

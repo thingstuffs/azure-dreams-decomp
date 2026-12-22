@@ -9,128 +9,120 @@
 #include "records/Rec_D_80082E80.h"
 #include "dungeon/player/object.h"
 #include "dungeon/data.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
 
 /* Updates directional movement and settles the actor at its tile center. */
-void update_directional_movement_and_center(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *actor, ActorRecord *entity) {
-    s32 state;
+void update_directional_movement_and_center(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     s32 direction;
     s16 timer;
     s32 tracked_entity;
 
     direction = (entity->movement_facing >> 9) & 7;
-    state = action->action_phase;
-    switch (state) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_RECOIL_LONG_HIT:
         apply_clamped_actor_value_delta(entity);
         motion->velocity_x.v = dir_step_x[direction] << 18;
         motion->velocity_y.v = dir_step_y[direction] << 18;
-        action->action_phase++;
+        body->action_phase++;
 
         if (entity->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            begin_actor_display_action(action, motion, actor, grineut_slot_d_defeat_direction_frames);
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            begin_actor_display_action(body, motion, sprite, grineut_slot_d_defeat_direction_frames);
             break;
         }
-        if (actor->flags & SPRITE_OFFSCREEN) {
-            action->action_timer = 0;
-            action->action_phase = 3;
+        if (sprite->flags & SPRITE_OFFSCREEN) {
+            body->action_timer = 0;
+            body->action_phase = ACTOR_RECOIL_LONG_SETTLE;
             break;
         }
 
-        if ((entity->flags1C) & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (entity->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             timer = 8;
         } else {
             timer = -1;
         }
-        action->action_timer = timer;
+        body->action_timer = timer;
 
         motion->velocity_x.v -= motion->velocity_x.v / 4;
         motion->velocity_y.v -= motion->velocity_y.v / 4;
                         /* fall through */
-    case 1:
+    case ACTOR_RECOIL_LONG_SLIDE:
         motion->velocity_x.v -= dir_step_x[direction] << 14;
         motion->velocity_y.v -= dir_step_y[direction] << 14;
 
-        if (action->action_timer > 0) {
-            action->action_timer = action->action_timer - 1;
-        } else if (actor->flags & SPRITE_ANIM_DONE) {
-            action->action_timer = 0;
+        if (body->action_timer > 0) {
+            body->action_timer--;
+        } else if (sprite->flags & SPRITE_ANIM_DONE) {
+            body->action_timer = 0;
         }
 
-        if (action->action_timer != 0) {
+        if (body->action_timer != 0) {
             break;
         }
         if (entity->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            begin_actor_display_action(action, motion, actor, grineut_slot_d_defeat_direction_frames);
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            begin_actor_display_action(body, motion, sprite, grineut_slot_d_defeat_direction_frames);
             break;
         }
-        actor->frameTable = grineut_frame_set_10;
+        sprite->frameTable = grineut_frame_set_10;
         select_sprite_entry(
-            actor,
+            sprite,
             grineut_frame_set_10[VIEW_DIRECTION(entity->facing)],
             0);
-        action->action_phase++;
+        body->action_phase++;
         return;
         break;
-    case 2:
+    case ACTOR_RECOIL_LONG_SLIDE_AGAIN:
         motion->velocity_x.v -= dir_step_x[direction] << 14;
         motion->velocity_y.v -= dir_step_y[direction] << 14;
-        if (!(actor->flags & SPRITE_ANIM_DONE)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
 
-        actor->frameTable = grineut_frame_set_10;
+        sprite->frameTable = grineut_frame_set_10;
         select_sprite_entry(
-            actor,
+            sprite,
             grineut_frame_set_10[VIEW_DIRECTION(entity->facing)],
             0);
-        action->action_timer = 8;
-        action->action_phase++;
+        body->action_timer = 8;
+        body->action_phase++;
         break;
         break;
-    case 3:
-        timer = (action->action_timer);
+    case ACTOR_RECOIL_LONG_SETTLE:
+        timer = body->action_timer;
         if (timer != 0) {
             s32 tile_x;
             s32 offset_x;
             s32 tile_y;
             s32 offset_y;
 
-            tile_x = actor->tile_x << 6;
+            tile_x = sprite->tile_x << 6;
             offset_x = motion->x.w.i - 0x20;
             motion->velocity_x.v = ((tile_x - offset_x) << 15) / timer;
-            tile_y = actor->tile_y << 6;
+            tile_y = sprite->tile_y << 6;
             offset_y = motion->y.w.i - 0x20;
             motion->velocity_y.v =
-                ((tile_y - offset_y) << 15) / action->action_timer;
+                ((tile_y - offset_y) << 15) / body->action_timer;
         }
 
-        timer = action->action_timer - 1;
-        action->action_timer = timer;
-        if ((s32)(timer << 16) > 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
 
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        motion->x.v = ((actor->tile_x << 6) + 0x20) << 16;
-        motion->y.v = ((actor->tile_y << 6) + 0x20) << 16;
-        set_record_integer_tile_center(motion, actor->tile_x, actor->tile_y);
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        motion->x.v = ((sprite->tile_x << 6) + 0x20) << 16;
+        motion->y.v = ((sprite->tile_y << 6) + 0x20) << 16;
+        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         tracked_entity = ((s32)g_dungeon_status.pending_display_owner);
         if (tracked_entity == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
         }
-        action->unk_8C.handler = grineut_slot_d_action_callback;
+        body->action_callback.handler = grineut_slot_d_action_callback;
         break;
     }
 }

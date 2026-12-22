@@ -9,7 +9,6 @@
 void tick_view_color_flash(ViewColorFlashState *state)
 {
     GameView *color_state;
-    u16 frames_left;
 
     color_state = &g_game_work.view;
     if (state->phase == 0) {
@@ -22,9 +21,8 @@ void tick_view_color_flash(ViewColorFlashState *state)
         color_state->tint.parts.tint_b +=
             (state->target.c.b - color_state->tint.parts.tint_b) /
             state->frames_remaining;
-        frames_left = state->frames_remaining - 1;
-        state->frames_remaining = frames_left;
-        if ((s16)frames_left <= 0) {
+        state->frames_remaining--;
+        if ((s16)state->frames_remaining <= 0) {
             state->frames_remaining = 0x10;
             state->phase++;
         }
@@ -38,9 +36,8 @@ void tick_view_color_flash(ViewColorFlashState *state)
         color_state->tint.parts.tint_b +=
             (0x80 - color_state->tint.parts.tint_b) /
             state->frames_remaining;
-        frames_left = state->frames_remaining - 1;
-        state->frames_remaining = frames_left;
-        if ((s16)frames_left <= 0) {
+        state->frames_remaining--;
+        if ((s16)state->frames_remaining <= 0) {
             color_state->tint.parts.tint_r = 0x80;
             color_state->tint.parts.tint_g = 0x80;
             color_state->tint.parts.tint_b = 0x80;

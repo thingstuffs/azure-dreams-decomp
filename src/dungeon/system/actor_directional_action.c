@@ -6,19 +6,20 @@
 #include "engine/graphics.h"
 #include "dungeon/actor.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 static void apply_actor_delta_and_cap_value(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-/* Starts action 7 with directional frames when ready; otherwise applies the pending actor delta. */
+/* Starts ACTOR_STATE_RECOIL with directional frames when ready; otherwise applies the pending actor delta. */
 s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames) {
     if (body->hp_delta > 0) {
         apply_actor_delta_and_cap_value(body, position, sprite, body);
         return 0;
     }
     g_dungeon_status.pending_display_owner = NODE_HEADER(body);
-    body->action_id = 7;
+    body->action_id = ACTOR_STATE_RECOIL;
     body->action_phase = 0;
-    body->unk_8C.handler = NULL;
+    body->action_callback.handler = NULL;
     if (direction_frames != 0) {
         if (!(body->flags1C & ACTOR_PARALYZED)) {
             sprite->frameTable = direction_frames;

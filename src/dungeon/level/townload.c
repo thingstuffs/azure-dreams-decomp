@@ -5,11 +5,11 @@
 #include "town/scene/resource/resource_value_table_contains_g01112.h"
 
 
-s32 resource_value_table_contains(void *value) {
+s32 resource_value_table_contains(CdReadCommand *command) {
     s32 i = 0;
 
     while (town_resource_ids[i] != 0) {
-        if (value == town_resource_ids[i]) {
+        if (command == town_resource_ids[i]) {
             return 1;
         }
         i++;
@@ -96,5 +96,4 @@ void load_reserved_slot_resources(void) {
         return;
     }
     town_resource_queue[0] = 0;
-    return;
 }

@@ -17,42 +17,40 @@
 
 
 /* Updates entity state and selects direction-dependent table entries. */
-void update_keima_view_actor_facing_and_frames(KeimaPathActor *object, ObjectPosition *position, SpriteFrameState *entity_data)
+void update_keima_view_actor_facing_and_frames(KeimaPathActor *actor, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    KeimaPathActor *caller_obj = object;
+    KeimaPathActor *caller_obj = actor;
     TownPlayerRecord *state_base = &scene_object_payload_alias;
-    s32 state;
-    s32 initial_magnitude;
+    struct SpriteBundle **initial_magnitude;
     s32 magnitude;
     u8 *direction_table;
 
-    advance_sprite_animation_and_textures(entity_data);
+    advance_sprite_animation_and_textures(sprite);
     *position = view_reference_entity;
-    object->facing =
+    actor->facing =
         (0x1400 - state_base->facing) & 0xFFF;
 
-    state = object->state;
-    switch (state) {
+    switch (actor->state) {
     case 0:
-        object->state++;
+        actor->state++;
         return;
 
     case 1:
         initial_magnitude = loaded_town_resource_attributes[0];
-        entity_data->frameTable = town_minigame_directional_frames;
-        entity_data->animation_resource = initial_magnitude;
-        select_sprite_entry(entity_data,
+        sprite->frameTable = town_minigame_directional_frames;
+        sprite->animation_resource = initial_magnitude;
+        select_sprite_entry(sprite,
             town_minigame_directional_frames[VIEW_DIRECTION(caller_obj->facing)],
             0);
-        object->state++;
+        actor->state++;
         /* fallthrough */
     case 2:
         if (state_base->state == 2) {
-            entity_data->frameTable = minigame_motion_frames;
-            select_sprite_entry(entity_data,
+            sprite->frameTable = minigame_motion_frames;
+            select_sprite_entry(sprite,
                 minigame_motion_frames[VIEW_DIRECTION(caller_obj->facing)],
                 0);
-            object->state++;
+            actor->state++;
         }
         break;
 
@@ -60,11 +58,11 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *object, ObjectPos
         magnitude = state_base->speed;
         magnitude = abs(magnitude);
         if (0xFFFF >= magnitude) {
-            entity_data->frameTable = town_minigame_directional_frames;
-            select_sprite_entry(entity_data,
+            sprite->frameTable = town_minigame_directional_frames;
+            select_sprite_entry(sprite,
                 town_minigame_directional_frames[VIEW_DIRECTION(caller_obj->facing)],
                 0);
-            object->state++;
+            actor->state++;
         }
         break;
 
@@ -73,18 +71,17 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *object, ObjectPos
         magnitude = abs(magnitude);
         if (0xFFFF < magnitude) {
             direction_table = minigame_motion_frames;
-            entity_data->frameTable = direction_table;
-            select_sprite_entry(entity_data,
+            sprite->frameTable = direction_table;
+            select_sprite_entry(sprite,
                 direction_table[VIEW_DIRECTION(caller_obj->facing)],
                 0);
-            object->state--;
+            actor->state--;
         }
         break;
     }
 
-    if (object->state != 0) {
-        update_directional_record(caller_obj, object, entity_data);
+    if (actor->state != 0) {
+        update_directional_record(caller_obj, actor, sprite);
     }
 
-    return;
 }

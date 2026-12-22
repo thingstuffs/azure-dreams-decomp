@@ -24,4 +24,11 @@ typedef struct TargetEasingEffectBody {
     /* 0x48 */ u16 ticks_left;
 } TargetEasingEffectBody;
 
+/* Body of the moving trail child: its callback's target/velocity record, whose first word is the parent
+ * effect, and the phase after it (the impact child keeps its phase at the same offset). */
+typedef struct DirectionalTrailBody {
+    TargetEasingEffectBody motion;
+    s16 state;
+} DirectionalTrailBody;
+
 #endif

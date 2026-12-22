@@ -5,6 +5,7 @@
 #include "dungeon/monster/kewne.h"
 #include "engine/graphics.h"
 #include "dungeon/level.h"
+#include "shared/actor_status_flags.h"
 
 typedef struct S_80047784 S_80047784;
 
@@ -23,14 +24,12 @@ void update_kewne_charge_counter(ActorRecord *actor_state, ObjectPosition *posit
     get_offset_map_cell_value_and_flags(sprite->tile_x - 1, sprite->tile_y,
                   (actor->facing >> 9) & 7, &tile_flags);
     if (!(tile_flags & 0x8400)) {
-        counter_value = actor_state->tail.scratch.kewne.charge_ticks + 1;
-        actor_state->tail.scratch.kewne.charge_ticks = counter_value;
-        if ((u32)(counter_value & 0xFFFF) >= 0x3D) {
+        actor_state->tail.scratch.kewne.charge_ticks++;
+        if ((u32)((s16)actor_state->tail.scratch.kewne.charge_ticks & 0xFFFF) >= 0x3D) {
             actor_state->tail.scratch.kewne.charge_ticks = 0x3C;
-            g_dungeon_status.activity_counts.parts.pending_action_count =
-                (u16)(g_dungeon_status.activity_counts.parts.pending_action_count + 1);
-            actor_state->action_id = 0x19;
-            actor_state->unk_8C.handler = 0;
+            g_dungeon_status.activity_counts.parts.pending_action_count++;
+            actor_state->action_id = KEWNE_STATE_IDLE_TURN;
+            actor_state->action_callback.handler = 0;
             actor_state->action_phase = 0;
             direction_frames = kewne_frame_set;
             sprite->frameTable = direction_frames;
@@ -38,10 +37,10 @@ void update_kewne_charge_counter(ActorRecord *actor_state, ObjectPosition *posit
                           direction_frames[VIEW_DIRECTION(actor->facing)],
                           0);
             actor_state->tail.scratch.kewne.saved_facing = actor->facing;
-            actor->flags1C = (actor->flags1C & 0xFFFBFFFF);
-            counter_value = actor_state->height_offset.parts.high - actor_state->unk_A0.parts.high;
-            actor_state->unk_A0.parts.high = 0;
-            actor_state->unk_9E = 0;
+            actor->flags1C &= ~ACTOR_HOVERING;
+            counter_value = actor_state->height_offset.parts.high - actor_state->action_work.parts.high;
+            actor_state->action_work.parts.high = 0;
+            actor_state->action_count = 0;
             actor_state->height_offset.parts.high = counter_value;
         }
     }

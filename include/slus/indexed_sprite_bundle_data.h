@@ -11,4 +11,6 @@ typedef struct IndexedSpriteBundleEntry {
 /* The resident table stores an eight-byte CD descriptor/resource address pair. */
 extern IndexedSpriteBundleEntry indexed_sprite_bundle_records[];
 
+struct SpriteBundle **load_dungeon_sprite_bundle(void);
+
 #endif

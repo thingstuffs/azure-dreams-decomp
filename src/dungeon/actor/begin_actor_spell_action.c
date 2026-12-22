@@ -16,12 +16,13 @@ struct ObjectPosition;
 #include "dungeon/effect.h"
 #include "dungeon/player/object.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 struct ActorRecord;
 
 /* Updates the object action state and applies direction data to its target. */
-void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *target, u8 *direction_table, void *next_state) {
+void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_table, ActorActionHandler next_state) {
     ActorRecord *object;
     s32 special_action;
     u8 *slot_data;
@@ -42,14 +43,14 @@ void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, Spri
             ((((s16)object->action_flags) & ACTOR_ACTION_CODE_MASK) >= 5)) {
             special_action = 1;
             if (((*(s32 *)&dungeon_actor_ring_anchor->action_state_flags & 0x3000) == 0x2000) &&
-                ((unsigned short)dungeon_actor_ring_anchor->unk_A4.halves.high == 0)) {
+                ((unsigned short)dungeon_actor_ring_anchor->action_data.halves.high == 0)) {
                 dungeon_actor_ring_anchor->action_state_flags |= 0x1000;
-                dungeon_actor_ring_anchor->unk_A4.halves.high++;
+                dungeon_actor_ring_anchor->action_data.halves.high++;
                 g_dungeon_status.activity_counts.parts.pending_action_count++;
             } else {
                 advance_status_timers(object);
                 object->pending_turn_updates--;
-                actor->unk_8C.address = next_state;
+                actor->action_callback.handler = next_state;
 
                 return;
             }
@@ -66,15 +67,15 @@ void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, Spri
             if (object->flags1C & ACTOR_CONFUSED) {
                 s32 object_flags;
                 object_flags = object->flags14;
-                if (!(object_flags & 0x80000000)) {
-                    object_flags |= 0x80000000;
+                if (!(object_flags & ACTOR_CONFUSION_ROLLED)) {
+                    object_flags |= ACTOR_CONFUSION_ROLLED;
                     object->flags14 = object_flags;
                     object->facing += (generate_random_value() & 7) << 9;
                 }
             }
 
             slot_flags = &object->action_flags;
-            if (!(*slot_flags & 0x4000)) {
+            if (!(*slot_flags & ACTOR_ACTION_AUTOMATIC)) {
                 slot_offset = *slot_flags;
                 slot_offset &= 0x3FFF;
                 type_index = slot_offset;
@@ -85,11 +86,11 @@ void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, Spri
                 slot_data += slot_offset;
                 type_index = slot_data[8];
                 type_data = type_table + type_index;
-                if ((type_data->kind == 2) && (object->target == 0)) {
+                if ((type_data->kind == SPELL_AIM_TARGET) && (object->target == 0)) {
                     object->target = scan_actor_along_heading(
                         object,
-                        target->tile_x,
-                        target->tile_y,
+                        sprite->tile_x,
+                        sprite->tile_y,
                         object->facing,
                         type_data->range);
 
@@ -99,17 +100,17 @@ void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, Spri
             ((PlayerRecord *)dungeon_actor_ring_anchor)->message_actor = object;
         }
 
-        actor->action_id = 0x12;
+        actor->action_id = ACTOR_STATE_SPELL;
         actor->action_phase = 0;
-        actor->unk_8C.handler = 0;
+        actor->action_callback.handler = 0;
         if (direction_table != 0) {
-            (target->frameTable) = direction_table;
+            sprite->frameTable = direction_table;
             select_sprite_entry(
-                target,
+                sprite,
                 direction_table[VIEW_DIRECTION(object->facing)],
                 0);
         }
-        target->flags |= SPRITE_ANIM_PAUSED;
+        sprite->flags |= SPRITE_ANIM_PAUSED;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
 

@@ -42,7 +42,6 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
     DungeonItemEntry *special_item;
     DungeonItemEntry *stored_item;
     DungeonItemEntry *consumed_item;
-    s32 unused_three;
     DungeonItemEntry *inventory_slot;
     ActionLogEntry *active_effect;
     s32 consumed_id;
@@ -92,7 +91,7 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
     }
     ground_items = dungeon_ground_items;
     ground_item = &ground_items[(s16) item_lookup];
-    if ((ground_item->kind == ITEM_KIND_COIN) || ((ground_item->kind == 12) && (ground_item->subtype == ITEM_BLUE_COLLAR))
+    if ((ground_item->kind == ITEM_KIND_COIN) || ((ground_item->kind == ITEM_KIND_GOODS) && (ground_item->subtype == ITEM_BLUE_COLLAR))
         || ((ground_item->kind == ITEM_KIND_EGG) && (ground_item->subtype == MONSTER_HIKEWNE))) {
         named_item = &dungeon_ground_items[(s16) item_lookup];
         message = append_item_name_with_value(named_item, message);
@@ -102,10 +101,10 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
             message = expand_text_control_codes(dungeon_ground_item_obtained_first_tail_message, message);
         }
         special_items = dungeon_ground_items;
-        player->actor.unk_A0.parts.high |= 0x80;
+        player->actor.action_work.player.input_flags |= 0x80;
         special_item = &special_items[(s16) item_lookup];
         item_kind = special_item->kind;
-        if (item_kind == 12) {
+        if (item_kind == ITEM_KIND_GOODS) {
             message = expand_text_control_codes(dungeon_ground_item_two_familiars_second_line_message, write_text_byte_and_advance(10, expand_text_control_codes(dungeon_ground_item_two_familiars_first_line_message, write_text_byte_and_advance(10,
                 message))));
             player->familiar_slot_state[1] = 1;
@@ -144,7 +143,7 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
             /* BYTES: Copy the four item bytes with a single word transfer. */
             *(u32 *)inventory_slot = *(u32 *)stored_item;
             GAME_STATE->item_list[entry_index] = inventory_slot;
-            player->actor.unk_A0.parts.high |= 0x80;
+            player->actor.action_work.player.input_flags |= 0x80;
             stored_item->subtype = 0;
             stored_item->kind = ITEM_KIND_NONE;
             update_map_cell_flags_with_item_limit(dungeon_ground_item_positions[stored_id].x, dungeon_ground_item_positions[stored_id].y, TILE_HAS_ITEM);

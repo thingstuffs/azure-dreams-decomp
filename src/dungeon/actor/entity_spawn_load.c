@@ -12,9 +12,10 @@
 #include "dungeon/level.h"
 #include "engine/texture.h"
 #include "engine/util.h"
+#include "dungeon/player/familiar_record.h"
 
 /* Tries random free room tiles, then scans the floor, falling back to valid input coordinates or (1, 1). */
-s32 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out)
+s16 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out)
 {
     u16 tile;
     s16 areaIndex;
@@ -79,7 +80,7 @@ s32 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out)
 enum { LOAD_PHASE_OFFSET = -0x30A2, LOAD_PHASE_INDEX = LOAD_PHASE_OFFSET / 2 };
 
 /* Advances staged entity loading and replaces the entity while transferring its state. */
-ActorRecord *advance_staged_entity_load(SpriteFrameState *unused, ActorRecord *entity)
+ActorRecord *advance_staged_entity_load(SpriteFrameState *unused_sprite, ActorRecord *entity)
 {
     DungeonGlobalStatus *status = &g_dungeon_status;
     s32 count = (s16)status->activity_counts.parts.pending_action_count;
@@ -89,17 +90,8 @@ ActorRecord *advance_staged_entity_load(SpriteFrameState *unused, ActorRecord *e
     u8 *resource_slot;
     ObjectNodeHeader *saved_next_header;
     ObjectNodeHeader *saved_previous_header;
-    s32 angle;
     s32 global_flags;
-    u16 data_flags;
-    u16 remaining_count;
-    s32 update_flags;
-    s32 update_flags_2;
-    s32 flags_result;
     ActorRecord *copy_call_entity;
-    void *copy_call_zero;
-    s32 scale;
-    void *replace_call_zero;
     s32 load_kind;
     ActorRecord *spawned;
     ActorRecord *replacement;
@@ -181,21 +173,17 @@ case 2:
         func_80042640(spawned, spawned->species);
 
         copy_call_entity = spawned;
-        copy_call_zero = 0;
-        scale = 0x1000;
         entity_data = NODE_HEADER(spawned)->sprite;
-        entity_data->scale_y = scale;
-        entity_data->scale_x = scale;
-        spawned->flags14 &= -8;
-        spawned->flags1C &= -8;
+        entity_data->scale_x = entity_data->scale_y = 0x1000;
+        spawned->flags14 &= ~ACTOR_ELEMENT_MASK;
+        spawned->flags1C &= ~ACTOR_ELEMENT_MASK;
         spawned->flags14 |= entity->flags14 & ACTOR_ELEMENT_MASK;
-        spawned->flags1C |= entity->flags1C & 7;
-        apply_actor_template_and_class(copy_call_entity, spawned->species,
-                      copy_call_zero);
+        spawned->flags1C |= entity->flags1C & ACTOR_ELEMENT_MASK;
+        apply_actor_template_and_class(copy_call_entity, spawned->species, 0);
         copy_entity_record(spawned, entity);
         spawned->flags14 &= ~0x4000;
 
-        tail_dst->unk_8C.handler = base->unk_8C.handler;
+        tail_dst->action_callback.handler = base->action_callback.handler;
         tail_dst->height_offset.value = base->height_offset.value;
         tail_dst->sprite_direction = base->sprite_direction;
         tail_dst->action_state_flags = base->action_state_flags;
@@ -210,12 +198,9 @@ case 2:
         shifted = NODE_HEADER(spawned);
         unlink_node(shifted);
         *(u32 *)&shifted->update_callback |= 0x80000000;
-        update_flags = NODE_HEADER(entity)->flags;
-        NODE_HEADER(entity)->flags = update_flags | NODE_REMOVE;
-        update_flags_2 = object_flag_block.flags;
-        flags_result = 0;
+        NODE_HEADER(entity)->flags |= NODE_REMOVE;
         actor_action_reset_value = 0;
-        object_flag_block.flags = update_flags_2 | OBJECT_REMOVE_PENDING;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return NULL;
         default:
             return 0;
@@ -230,7 +215,7 @@ case 2:
         if (resource_slot != NULL) {
             entity->species--;
             func_8003E188(entity->species, 0);
-            sprite_resource_base = staged_entity_sprite_buffer;
+            sprite_resource_base = resource_queue_image_buffer;
             load_result = begin_sprite_resource_load(entity->species, &sprite_resource_completion_flag);
 
             loaded_entity_sprite_resource = load_result;
@@ -271,17 +256,14 @@ case 2:
             familiar_record_slots[record_data->flags & 0x1F] = replacement;
 
             entity_data = NODE_HEADER(replacement)->sprite;
-            entity_data->scale_y = 0x1000;
-            entity_data->scale_x = 0x1000;
+            entity_data->scale_x = entity_data->scale_y = 0x1000;
             func_80042640(replacement, replacement->species);
             copy_call_entity = replacement;
-            replace_call_zero = 0;
-            replacement->flags14 &= -8;
-            replacement->flags1C &= -8;
+            replacement->flags14 &= ~ACTOR_ELEMENT_MASK;
+            replacement->flags1C &= ~ACTOR_ELEMENT_MASK;
             replacement->flags14 |= entity->flags14 & ACTOR_ELEMENT_MASK;
-            replacement->flags1C |= entity->flags1C & 7;
-            apply_actor_template_and_class(copy_call_entity, replacement->species,
-                          replace_call_zero);
+            replacement->flags1C |= entity->flags1C & ACTOR_ELEMENT_MASK;
+            apply_actor_template_and_class(copy_call_entity, replacement->species, 0);
             copy_entity_record(replacement, entity);
 
             if (replacement->town_monster_slot < 0x40) {
@@ -292,17 +274,14 @@ case 2:
             }
             retain_spawn_resource(replacement->species, 3);
             replay_actor_status_slots(replacement);
-            angle = ((u16)entity->facing);
-            replacement->facing = angle;
-            offset = VIEW_DIRECTION((s16)angle);
+            replacement->facing = entity->facing;
+            offset = VIEW_DIRECTION(replacement->facing);
             select_indirect_table_entry(entity_data, ((u8 *)entity_data->frameTable)[offset],
                           entity_data->frame_index);
-            data_flags = entity_data->flags;
             sprite_resource_base = dungeon_resource_buffer;
-            entity_data->flags = data_flags & ~SPRITE_FLIP_X;
-            remaining_count = status->activity_counts.parts.pending_action_count;
+            entity_data->flags &= ~1;
             staged_spawn_count = count;
-            status->activity_counts.parts.pending_action_count = (s16)(remaining_count - 1);
+            status->activity_counts.parts.pending_action_count--;
             /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
             (*(u16 *)((u8 *)entity + -2)) |= 0x8000;
             global_flags = object_flag_block.flags;

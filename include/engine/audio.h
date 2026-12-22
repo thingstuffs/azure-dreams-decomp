@@ -125,13 +125,13 @@ void service_audio_events(void);
 void service_audio_timer(void);
 
 /* set_cd_audio_mix_mode.c */
-void set_cd_audio_mix_mode(unsigned char mix_mode);
+void set_cd_audio_mix_mode(s32 mix_mode);
 
 /* set_sound_task_priority.c */
 void set_sound_task_priority(s32 pad_event, SoundTask *task);
 
 /* set_volume_scale_by_selector.c */
-void set_volume_scale_by_selector(s16 value, s32 stat_index);
+void set_volume_scale_by_selector(s16 scale, s32 stat_index);
 
 /* sound_assign_sequence_payload_slot.c */
 void sound_assign_sequence_payload_slot(s32 selector);

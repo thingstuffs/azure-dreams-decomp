@@ -13,7 +13,7 @@
 
 /* Both projection callbacks set the screen origin and depth before the
  * batch renderer replaces the depth with its ordering table bucket. */
-typedef struct S_800B06F0_0 {
+typedef struct QuadBatchScratch {
     u8 pad_00[0x20];
     u32 *ordering_table; /* the current draw context's depth buckets */
     u8 pad_24[4];
@@ -51,7 +51,7 @@ struct POLY_FT4;
 /* Functions defined in this file. */
 #include "dungeon/actor.h"
 #include "sdk/libgpu_packets.h"
-void *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *draw_settings,
+void *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *sprite,
                            SpritePartTexture **texture_cursor, struct POLY_FT4 *packet);
 
 #endif

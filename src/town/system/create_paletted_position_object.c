@@ -63,8 +63,7 @@ void create_paletted_position_object(s32 signed_position, s32 palette_index, Kei
 
         palette_value = settings->result_scale;
         tint_color = 0xC0C0C0;
-        primitive->scale_y = palette_value;
-        primitive->scale_x = palette_value;
+        primitive->scale_x = primitive->scale_y = palette_value;
         source = palette_entries[palette_index];
         primitive->frame_index = 0;
         primitive->frame_ticks = 0;

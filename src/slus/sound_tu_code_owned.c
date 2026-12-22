@@ -10,16 +10,6 @@
 #include "slus/data.h"
 
 
-typedef struct {
-    u8 pad[0x1AA];
-    u16 field_1AA;
-} TargetStruct;
-
-typedef struct {
-    TargetStruct *ptr;
-    u32 pad2[2]; /* pad2 only makes the type larger on purpose; without it the access to spu_registers does not match. */
-} D_80079958_t;
-
-extern D_80079958_t spu_registers;
+#include "engine/audio/spu/sound_register_helpers.h"
 
 #include "../build/partition_sources/code__sound_tu_code.c"

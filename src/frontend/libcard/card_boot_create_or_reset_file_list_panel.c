@@ -14,7 +14,7 @@
 
 
 /* Create or reset the shared object and initialize its work area. */
-ObjectNodeHeader *card_boot_create_or_reset_file_list_panel(ObjectNodeHeader *parent, s32 context, s32 mode)
+ObjectNodeHeader *card_boot_create_or_reset_file_list_panel(ObjectNodeHeader *parent, s32 selected_slot, s32 mode)
 {
     ObjectNodeHeader *base;
     CardFileListPanel *work;
@@ -30,7 +30,7 @@ ObjectNodeHeader *card_boot_create_or_reset_file_list_panel(ObjectNodeHeader *pa
         bzero(work, 0xE30);
     }
 
-    work->selected_slot = context;
+    work->selected_slot = selected_slot;
     work->mode = mode;
     init_card_file_list_nodes(work, 0x15);
     base->sprite = &work->list_heading;

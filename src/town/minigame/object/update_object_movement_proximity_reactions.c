@@ -16,7 +16,7 @@
 
 
 /* Updates object movement, proximity reactions, and particle effects through each phase. */
-void update_object_movement_proximity_reactions(TakoProjectileBody *state, ObjectPosition *position, SpriteFrameState *sprite)
+void update_object_movement_proximity_reactions(TakoProjectileBody *projectile, ObjectPosition *position, SpriteFrameState *sprite)
 {
     TakoChildBody *object;
     TakoMinigameState *owner;
@@ -35,11 +35,11 @@ void update_object_movement_proximity_reactions(TakoProjectileBody *state, Objec
     SpriteFrameState *effect_sprite;
     SpriteFrameState *color_state;
 
-    object = state->target;
+    object = projectile->target;
     object->flags |= 1;
     owner = object->parent;
 
-    if (object->deflect_count == 9 && state->phase == 1 && position->x.v <= 0x4DFFFFF) {
+    if (object->deflect_count == 9 && projectile->phase == TAKO_SHOT_FLIGHT && position->x.v <= 0x4DFFFFF) {
         switch (object->column_index) {
         case 0:
             sprite->color.c.r = 0xFF;
@@ -52,11 +52,9 @@ loop_0:
             break;
         case 1:
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            remaining = 2;
-            do {
+            for (remaining = 2; remaining >= 0; remaining--) {
                 create_brief_randomized_particle(position);
-                remaining--;
-            } while (remaining >= 0);
+            }
             break;
         case 2:
             sprite->scale_y += 0x200;
@@ -65,49 +63,49 @@ loop_0:
         }
     }
 
-    switch (state->phase) {
-    case 0:
-        if (state->timer == 0x10) {
+    switch (projectile->phase) {
+    case TAKO_SHOT_WIND_UP:
+        if (projectile->timer == 0x10) {
             object->flags |= 4;
         } else {
             object->flags &= 0xFFFB;
         }
-        state->timer--;
-        if (state->timer > 0) {
+        projectile->timer--;
+        if (projectile->timer > 0) {
             break;
         }
         SD_Call(0x518);
         object->parent->field_12++;
-        state->phase = 1;
-        sprite->flags &= 0xFF7F;
+        projectile->phase = TAKO_SHOT_FLIGHT;
+        sprite->flags &= ~SPRITE_HIDDEN;
         break;
 
-    case 1:
-        state->velocity_x += state->acceleration_x;
-        next_x = position->x.v + state->velocity_x;
+    case TAKO_SHOT_FLIGHT:
+        projectile->velocity_x += projectile->acceleration_x;
+        next_x = position->x.v + projectile->velocity_x;
         position->x.v = next_x;
         if (next_x <= 0x427FFFF) {
-            state->timer = 6;
+            projectile->timer = 6;
             color_state = &reference_tile_object;
             if (color_state->color.c.r >= 9) {
-                color_state->color.unsigned_word = (s32)((s32)(color_state->color.unsigned_word) - (0x80808));
+                color_state->color.unsigned_word -= 0x80808;
             }
-            sprite->flags |= 0x80;
+            sprite->flags |= SPRITE_HIDDEN;
             SD_Call(0x506);
-            state->phase = 2;
+            projectile->phase = TAKO_SHOT_BURST;
             break;
         }
         y_distance = view_reference_entity.y.v - position->y.v;
         y_distance = abs(y_distance);
-        if (y_distance > 0x200000 || next_x > 0x43FFFFF || (state->flags & 4)) {
+        if (y_distance > 0x200000 || next_x > 0x43FFFFF || (projectile->flags & 4)) {
             break;
         }
         type_index = owner->counter - 3;
         if ((u32)type_index < 3) {
             SD_Call(0x513);
-            state->velocity_x = 0x180000;
-            state->phase = 3;
-            state->flags |= 4;
+            projectile->velocity_x = 0x180000;
+            projectile->phase = TAKO_SHOT_DEFLECTED;
+            projectile->flags |= 4;
             object->deflect_count++;
             object->parent->threshold += 2;
             if (object->deflect_count == 10) {
@@ -121,7 +119,7 @@ loop_0:
 
         SD_Call(0x510);
         remaining = 1;
-        state->flags |= 4;
+        projectile->flags |= 4;
         object->parent->threshold++;
         do {
             effect = allocate_flagged_object_node(0x136);
@@ -134,16 +132,15 @@ loop_0:
                 effect_position->x.v = position->x.v;
                 effect_position->y.v = position->y.v;
                 effect_position->z.v = position->z.v;
-                effect_state->drift_x = state->velocity_x;
+                effect_state->drift_x = projectile->velocity_x;
                 effect_state->target = object;
-                effect_sprite->scale_y = 0x1000;
-                effect_sprite->scale_x = 0x1000;
+                effect_sprite->scale_x = effect_sprite->scale_y = 0x1000;
                 if (remaining != 0) {
                     effect_sprite->source = proximity_reaction_positive_y_sprite_source;
                     effect_position->velocity_y.v = 0x80000;
                 } else {
                     effect_sprite->source = proximity_reaction_negative_y_sprite_source;
-                    effect_position->velocity_y.v = 0xFFF80000;
+                    effect_position->velocity_y.v = -0x80000;
                 }
                 effect_sprite->frame_index = 0;
                 effect_sprite->frame_ticks = 0;
@@ -151,50 +148,46 @@ loop_0:
             }
             remaining--;
         } while (remaining >= 0);
-        state->phase = 0xFF;
+        projectile->phase = TAKO_SHOT_REMOVE;
         break;
 
-    case 2:
-        remaining = 7;
-        do {
+    case TAKO_SHOT_BURST:
+        for (remaining = 7; remaining >= 0; remaining--) {
             x_jitter = (rand() & 0xFF) - 0x80;
             particle_x = position->x.v + (x_jitter << 14);
             create_tinted_animated_particle(0, particle_x, position->y.v + 0x80000,
-                ((rand() % 80) << 16) + 0xFFB00000);
-            remaining--;
-        } while (remaining >= 0);
+                ((rand() % 80) << 16) + (-0x500000));
+        }
         goto common_countdown;
 
-    case 3:
+    case TAKO_SHOT_DEFLECTED:
         object->flags |= 2;
-        rebound_x = position->x.v + state->velocity_x;
+        rebound_x = position->x.v + projectile->velocity_x;
         position->x.v = rebound_x;
         if (rebound_x > 0x55FFFFF) {
-            state->timer = 5;
+            projectile->timer = 5;
             SD_Call(0x50C);
-            state->phase = 4;
+            projectile->phase = TAKO_SHOT_DEFLECTED_BURST;
         }
         break;
 
-    case 4:
-        remaining = 7;
+    case TAKO_SHOT_DEFLECTED_BURST:
         object->flags |= 2;
-        do {
+        for (remaining = 7; remaining >= 0; remaining--) {
             burst_x = (((rand() & 0xFF) - 0x80) << 14) + 0x5600000;
             burst_velocity = ((rand() & 0x3F) << 16) | 0xFFC00000;
             create_tinted_animated_particle(0, burst_x, position->y.v + 0x80000, burst_velocity);
-            remaining--;
-        } while (remaining >= 0);
+        }
 common_countdown:
-        state->timer--;
-        if (state->timer <= 0) {
-            state->phase = 0xFF;
+        projectile->timer--;
+        if (projectile->timer <= 0) {
+            projectile->phase = TAKO_SHOT_REMOVE;
         }
         break;
 
-    case 0xFF:
+    case TAKO_SHOT_REMOVE:
         object->flags &= 0xFFFE;
-        NODE_MARK_REMOVE(state);
+        NODE_MARK_REMOVE(projectile);
         break;
     }
 }

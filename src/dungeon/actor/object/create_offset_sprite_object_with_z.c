@@ -13,7 +13,7 @@
 
 
 /* Creates a sprite object at the given position with a source-dependent Z offset. */
-void *create_offset_sprite_object_with_z(s16 pos_x, s16 pos_y, s16 pos_z, ActorRecord *source)
+void *create_offset_sprite_object_with_z(s16 pos_x, s16 pos_y, s16 pos_z, ActorRecord *actor)
 {
     ObjectNodeHeader *object;
     ObjectPosition *part;
@@ -28,13 +28,12 @@ void *create_offset_sprite_object_with_z(s16 pos_x, s16 pos_y, s16 pos_z, ActorR
         part->x.w.i = pos_x;
         part->y.w.i = pos_y;
         part->z.w.i =
-            pos_z - (entity_height_offsets[source->species] >> 1);
+            pos_z - (entity_height_offsets[actor->species] >> 1);
         sprite = object->sprite;
         sprite->source = &offset_sprite_object_source;
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
+        sprite->scale_x = sprite->scale_y = 0x1000;
         work = NODE_BODY(object);
-        work->source_body = source;
+        work->source_body = actor;
         work->ticks_left = 0x10;
     }
     return object;

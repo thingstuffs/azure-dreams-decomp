@@ -32,7 +32,7 @@ u32 *find_packed_resource_descriptor(s32 key_flag, s32 key_high, s32 key_low) {
 }
 
 /* Make room for an allocation, record its metadata, and transfer its data. */
-s32 install_resource_descriptor_at_front(s32 kind, s32 state, s32 value, s32 start_index)
+s32 install_resource_descriptor_at_front(s32 kind, s32 group, s32 id, s32 start_index)
 {
     s32 alloc_size;
     s32 available;
@@ -43,7 +43,7 @@ s32 install_resource_descriptor_at_front(s32 kind, s32 state, s32 value, s32 sta
     ResourceCacheEntry *table;
 
     index = start_index;
-    allocation = find_packed_resource_descriptor(kind, state, value);
+    allocation = find_packed_resource_descriptor(kind, group, id);
     if (allocation == 0) {
         return 0;
     }
@@ -70,8 +70,8 @@ s32 install_resource_descriptor_at_front(s32 kind, s32 state, s32 value, s32 sta
     reset_resource_entry(index + 1);
     table = resource_cache_records;
     table[0].kind = kind;
-    table[0].group = state;
-    table[0].id = value;
+    table[0].group = group;
+    table[0].id = id;
     table[0].size = alloc_size;
     start_cd_read(allocation, town_resource_buffer);
     return 0;
@@ -100,7 +100,7 @@ void submit_object_resource_data(TownObjectRecord *object) {
     u32 high_code;
     u32 low_code;
     u8 *data_base;
-    register u32 data_offset;
+    u32 data_offset;
 
     item = object->spawn_entry;
     if (item != 0 && (type_mask = item->creation_argument & 0xC0000000) == 0xC0000000) {

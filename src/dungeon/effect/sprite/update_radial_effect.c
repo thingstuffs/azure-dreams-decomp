@@ -17,8 +17,6 @@
 void update_radial_effect(RadialEffectState *effect) {
     SpriteFrameState *position_table;
     SVECTOR position_offset;
-    u16 ticks_left;
-    u16 ticks_left_2;
 
     position_table = &reference_tile_object;
     if (resolve_record_orientation_or_fallback(position_table->source, position_table, &position_offset, 0) != 0) {
@@ -41,7 +39,7 @@ void update_radial_effect(RadialEffectState *effect) {
         DungeonGlobalStatus *object_counter = &g_dungeon_status;
         SpriteSourceEntry *object_template = &secondary_sprite;
 
-        do {
+        while (spawn_index >= 0) {
             ObjectNodeHeader *object = allocate_list_node(0x312, &scene_object_list_anchor.next);
             if (object != NULL) {
                 SpriteFrameState *object_inner;
@@ -53,9 +51,8 @@ void update_radial_effect(RadialEffectState *effect) {
                 object_inner = object->sprite;
                 spiral = NODE_BODY(object);
 
-                object->position->velocity_z.v = 0xFFFC0000;
-                object_inner->scale_y = 0x600;
-                object_inner->scale_x = 0x600;
+                object->position->velocity_z.v = -0x40000;
+                object_inner->scale_x = object_inner->scale_y = 0x600;
                 object_inner->tpage_abr = 0x20;
                 object_inner->frame_entry = object_template;
                 object_inner->flags = object_inner->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
@@ -65,26 +62,24 @@ void update_radial_effect(RadialEffectState *effect) {
                 object_inner->color.word = effect->color;
                 spiral->center = effect->center;
                 object->position->z.w.i = effect->center.z;
-                spiral->angle = (s16)((spawn_index << 9) + ((s16)effect->timer * 0x28));
+                spiral->angle = (spawn_index << 9) + ((s16)effect->timer * 0x28);
                 spiral->radius.v = 0x180000 - ((0x3C - (s16)effect->timer) << 0xD);
                 spiral->radius_speed.w.i = 6;
                 spiral->radius_accel = ((s16)effect->timer - 0x3C) << 0xC;
             }
             spawn_index -= 1;
-        } while (spawn_index >= 0);
+        }
     }
 
-        ticks_left = effect->timer - 1;
-        effect->timer = ticks_left;
-        if ((s16)ticks_left <= 0) {
+        effect->timer--;
+        if ((s16)effect->timer <= 0) {
             effect->timer = 8;
             effect->state = 0xFF;
         }
         return;
     case 0xFF:
-        ticks_left_2 = effect->timer - 1;
-        effect->timer = ticks_left_2;
-        if ((s16)ticks_left_2 <= 0) {
+        effect->timer--;
+        if ((s16)effect->timer <= 0) {
             g_dungeon_status.activity_counts.parts.pending_action_count -= 1;
             NODE_MARK_REMOVE(effect);
         }

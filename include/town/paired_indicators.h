@@ -4,17 +4,12 @@
 #include "common.h"
 #include "shared/object_node.h"
 
-/* The two indicator callbacks read these owner values for blinking and reveal. */
-typedef struct IndicatorOwner {
-    u8 pad_00[0x62];
-    u16 blink_flags;
-    u16 value;
-} IndicatorOwner;
+struct SlotMachineBody;
 
 /* Both town indicator initializers fill two position triples. Their child
  * callbacks copy one triple into ObjectPosition and mirror the hidden bit. */
 typedef struct PairedIndicators {
-    IndicatorOwner *owner;
+    struct SlotMachineBody *owner; /* its win flags blink the indicator, its bet reveals it */
     s16 first_x;
     s16 first_y;
     s16 first_z;

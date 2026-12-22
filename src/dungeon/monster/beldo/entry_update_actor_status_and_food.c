@@ -12,7 +12,7 @@
 
 
 /* Advance the repeated command stream and apply its direction and action to the actor. */
-s32 replay_actor_direction_commands(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *sprite) {
+s32 replay_actor_direction_commands(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *saved_actor;
     u8 *entry;
     s32 command;
@@ -47,7 +47,7 @@ s32 replay_actor_direction_commands(ActorRecord *actor, ObjectPosition *action_c
         command_type = command_byte & 0xF8;
         switch (command_type) {
         case 8:
-            func_80171BE0(saved_actor, action_context, sprite, saved_actor);
+            func_80171BE0(saved_actor, position, sprite, saved_actor);
             return 0;
         case 0x10:
             if (sprite->frameTable != beldo_frame_set_2) {

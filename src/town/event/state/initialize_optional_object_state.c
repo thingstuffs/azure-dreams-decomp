@@ -10,7 +10,7 @@
 #include "town/event.h"
 
 /* Initialize object and state, using the supplied value or default data. */
-void initialize_optional_object_state(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *sprite, TownStateHandler *state_handlers) {
+void initialize_optional_object_state(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite, TownStateHandler *state_handlers) {
     NODE_HEADER(object)->update_callback = dispatch_object_event_or_retire;
     register_node_if_unregistered(object, project_sprite_chain);
     object->roam_range_x = 0;
@@ -20,7 +20,7 @@ void initialize_optional_object_state(TownObjectRecord *object, ObjectPosition *
     sprite->frame_ticks = 0;
     if (state_handlers != 0) {
         object->state_handlers = state_handlers;
-        select_object_value_by_height_band(object, object, context, sprite);
+        select_object_value_by_height_band(object, object, position, sprite);
         return;
     }
     object->state_callback = &noop_hook;

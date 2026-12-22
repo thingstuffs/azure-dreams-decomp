@@ -14,19 +14,20 @@ struct ObjectPosition;
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/player/action_handlers_data.h"
 
 extern s8  D_80080AA0;
 
 /* Starts the selected target's action when ready and reports whether a target is active. */
-s32 begin_selected_target_level_up(ActorRecord *actor_state, ObjectPosition *action_arg, SpriteFrameState *sprite, ActorRecord *target) {
+s32 begin_selected_target_level_up(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *target) {
     if (!(dungeon_floor_flags & 0x100000) || g_dungeon_status.active_actor == 0) {
         return 0;
     }
     if (g_dungeon_status.active_actor == target && (s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0 && !(g_dungeon_status.flags & 8)) {
-        actor_state->action_id = 9;
+        actor_state->action_id = PLAYER_STATE_LEVEL_UP;
         actor_state->action_phase = 0;
-        actor_state->unk_8C.handler = 0;
-        select_nearby_target_and_initialize_slot(NODE_HEADER(actor_state), action_arg, 8, 0x300);
+        actor_state->action_callback.handler = 0;
+        select_nearby_target_and_initialize_slot(NODE_HEADER(actor_state), position, 8, 0x300);
         if (!(target->flags1C & ACTOR_CARRYING)) {
             sprite->frameTable = return_magic_frames;
             set_sprite_animation_frame(sprite, return_magic_frames[VIEW_DIRECTION(target->facing)], 1, 1);

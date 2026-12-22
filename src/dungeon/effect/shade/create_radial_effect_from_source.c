@@ -12,10 +12,10 @@ typedef struct ParticleOrigin ParticleOrigin;
 
 
 /* Creates an object, copies three source fields to its child, and applies sixteen setup steps. */
-void *create_fading_particle_ring(void *owner_body, void *source, s32 unused, s32 object_value)
+void *create_fading_particle_ring(void *owner_body, void *origin_or_owner, s32 unused, s32 object_value)
 {
-    ObjectPosition *origin = source;
-    register u32 stored_value;
+    ObjectPosition *origin = origin_or_owner;
+    u32 stored_value;
     ObjectNodeHeader *owner;
     s32 step;
     ObjectPosition *child;
@@ -33,11 +33,11 @@ void *create_fading_particle_ring(void *owner_body, void *source, s32 unused, s3
         step = 0;
         child->y.w.i = origin->y.w.i;
         child->z.w.i = origin->z.w.i;
-        source = owner;
+        origin_or_owner = owner;
         *(s32 *)(NODE_BODY(object)) = stored_value;
 
         do {
-            create_moving_fading_particle(child, (s16)(step << 8), 0x40, -0x100, source);
+            create_moving_fading_particle(child, (s16)(step << 8), 0x40, -0x100, origin_or_owner);
             step += 1;
         } while (step < 0x10);
     }

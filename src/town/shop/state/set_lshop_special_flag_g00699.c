@@ -6,13 +6,13 @@
 #include "town/shop/object.h"
 
 /* Set flag 0x11F8 when the record bytes are 2 and 0xD. */
-void set_water_medal_sold_flag(DungeonItemEntry *record) {
-    if ((record->kind == 0xD) && (record->subtype == ITEM_WATER_MEDAL)) {
+void set_water_medal_sold_flag(DungeonItemEntry *item) {
+    if ((item->kind == ITEM_KIND_TOWN_ITEM) && (item->subtype == ITEM_WATER_MEDAL)) {
         set_script_flag_bit(F_sell_mizu_medaru);
     }
 }
 
-/* Processes flagged four-byte entries according to the mode, skipping type 0x18. */
+/* Processes flagged four-byte entries according to the mode, skipping kind ITEM_KIND_FURNITURE. */
 void apply_shop_transaction(DungeonItemEntry *entries, s32 entry_mode)
 {
     s32 mode_or_kind;
@@ -24,8 +24,8 @@ void apply_shop_transaction(DungeonItemEntry *entries, s32 entry_mode)
     entry = entries;
     mode = mode_or_kind;
     entry_index = 0;
-    if (entry->kind != 0) {
-        mode_or_kind = 0x18;
+    if (entry->kind != ITEM_KIND_NONE) {
+        mode_or_kind = ITEM_KIND_FURNITURE;
         do {
             if ((entry->flags & 0x20) && entry->kind != mode_or_kind) {
                 if (mode == 0) {
@@ -40,7 +40,7 @@ void apply_shop_transaction(DungeonItemEntry *entries, s32 entry_mode)
                 entry++;
             }
             entry_index++;
-        } while (entry->kind != 0);
+        } while (entry->kind != ITEM_KIND_NONE);
     }
     compact_lshop_entry_list();
 }

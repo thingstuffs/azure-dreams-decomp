@@ -92,8 +92,7 @@ void initialize_scene_for_mode(void)
         object->update_callback = rebuild_menu_node_list;
         register_node(object, draw_entry_overlays);
         neutral_color = 0x808080;
-        render->scale_y = 0x1000;
-        render->scale_x = 0x1000;
+        render->scale_x = render->scale_y = 0x1000;
 
         position_entry = state->position;
         x_offset = state->x_offset;
@@ -132,7 +131,7 @@ void initialize_scene_for_mode(void)
 void synchronize_mode_and_pending_callback(void) {
     s32 disabled_flag;
     s32 enabled_flag;
-    s32 mode_result; /* One mode_result local serves both branches, to match the original. */
+    struct SpriteBundle **mode_result; /* One mode_result local serves both branches, to match the original. */
     ObjectPosition *work_state = &view_reference_entity;
     SpriteFrameState *update_state = &reference_tile_object;
     TownPlayerRecord *handler_state = &scene_object_payload_alias;
@@ -151,7 +150,7 @@ void synchronize_mode_and_pending_callback(void) {
             handler_state->sprite_mode = 1;
             enabled_flag = test_resident_bitmap_bit(F_player_mizugi);
             if (enabled_flag != test_resident_bitmap_bit(F_player_mizugi_old)) {
-                s32 selected_mode;
+                struct SpriteBundle **selected_mode;
                 selected_mode = load_alternate_town_sprite_bundle();
                 loaded_sprite_bundle_attributes = selected_mode;
                 update_state->animation_resource = selected_mode;
@@ -198,40 +197,39 @@ void initialize_scene_render_object(void) {
 }
 
 /* Rebuild the town menu's node list for the current mode and hand it to the drawing pass. */
-void rebuild_menu_node_list(TownPlayerRecord *owner, ObjectPosition *node_in, SpriteFrameState *sprite) {
+void rebuild_menu_node_list(TownPlayerRecord *owner, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectPosition *node;
     void *handler;
     MovingCollider *base;
     ObjectNodeHeader *object;
-    TownMotionListNode *work;
-    s16 value;
+    SceneCollider *work;
 
     handler = owner->action_callback;
     if (handler != invoke_object_state_callback || handler != noop_player_scene_action) {
-        apply_actor_control_offsets(node_in);
+        apply_actor_control_offsets(position);
     }
-    add_motion_deltas_to_position(node_in);
+    add_motion_deltas_to_position(position);
 
     handler = owner->action_callback;
     if (handler != invoke_object_state_callback || handler != noop_player_scene_action) {
-        update_object_and_clear_status_fields(node_in);
+        update_object_and_clear_status_fields(position);
     }
 
-    if (node_in->z.v > 0 && map_runtime_state.scene_selector != 12 && node_in->y.v > 0x03FFFFFF) {
-        if (check_masked_value_in_current_range((u16)read_map_cell_at_world_position(node_in->x.w.i,
-                                                  node_in->y.w.i)) == 0) {
-            node_in->z.v = 0;
+    if (position->z.v > 0 && map_runtime_state.scene_selector != 12 && position->y.v > 0x03FFFFFF) {
+        if (check_masked_value_in_current_range((u16)read_map_cell_at_world_position(position->x.w.i,
+                                                  position->y.w.i)) == 0) {
+            position->z.v = 0;
         }
     }
 
-    store_position_and_compute_delta(node_in);
+    store_position_and_compute_delta(position);
 
     work = &town_motion_list;
     work->angle = owner->facing;
     update_record_overlap_node(work);
     if (has_attached_state_type_1_or_3(work) != 0) {
         owner->carried_object = 0;
-        submit_object_resource_data(work->overlap);
+        submit_object_resource_data(work->selected);
 
         object = &window_node_list_storage.task.header;
         object->update_callback(NODE_BODY(object), 0, 0);
@@ -245,53 +243,52 @@ void rebuild_menu_node_list(TownPlayerRecord *owner, ObjectPosition *node_in, Sp
                     struct TownVec **update_work;
 
                     update_work = &position_query_scratch;
-                    value = query_capped_surface_height(node_in, update_work);
-                    set_height_and_slope_velocity(node_in, value, update_work);
+                    set_height_and_slope_velocity(position, query_capped_surface_height(position, update_work), update_work);
                 }
             }
-            sync_collision_motion_xyz(node_in);
+            sync_collision_motion_xyz(position);
             if (owner->action_callback != invoke_object_state_callback) {
-                initialize_record_and_select_active_data(owner, (node_in), sprite);
+                initialize_record_and_select_active_data(owner, (position), sprite);
             }
         }
     }
 
-    resolve_collider_overlaps(&town_actor_control.collider, node_in);
-    owner->action_callback(owner, node_in, sprite);
+    resolve_collider_overlaps(&town_actor_control.collider, position);
+    owner->action_callback(owner, position, sprite);
 
     if (NODE_HEADER(owner)->update_callback == D_800A5638) {
-        turn_entity_toward_target(owner, node_in, sprite);
+        turn_entity_toward_target(owner, position, sprite);
         return;
     }
-    process_scene_record_update(owner, node_in, sprite);
+    process_scene_record_update(owner, position, sprite);
 }
 
 /* In rebuild_menu_node_list, update_work is a separate local in its own block on purpose, to match the
  * original. */
 
 /* Updates camera rotation and facing after collision adjustment, then saves the reference position. */
-void process_scene_record_update(TownPlayerRecord *context, ObjectPosition *input, SpriteFrameState *sprite) {
+void process_scene_record_update(TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite) {
     GameWork *work = &g_game_work;
-    void *callback;
+    TownStateHandler callback;
     s32 initial_flags;
     s32 flags;
     s32 movement;
     s32 index;
 
-    clear_blocked_motion(input);
+    clear_blocked_motion(motion);
 
     if (camera_turn_lock[0] == 0) {
         if (((u16)work->view.camera_rotation.parts.viewAngle) >= 0x800) {
             work->view.camera_rotation.parts.viewAngle |= 0xF000;
         }
 
-        callback = context->action_callback;
+        callback = player->action_callback;
         if (callback == invoke_object_state_callback || callback == &noop_player_scene_action ||
             service_script_controller() != 0) {
             if (map_runtime_state.scene_selector == 12) {
                 to_camera_zero_00();
-            } else if (input->y.w.i < 0x400) {
-                clear_record_state_or_update(input);
+            } else if (motion->y.w.i < 0x400) {
+                clear_record_state_or_update(motion);
             }
         } else if (map_runtime_state.scene_selector == 12) {
             initial_flags = work->buttons;
@@ -308,11 +305,11 @@ void process_scene_record_update(TownPlayerRecord *context, ObjectPosition *inpu
             } else {
                 to_camera_zero_00();
             }
-        } else if (input->y.w.i < 0x400) {
-            clear_record_state_or_update(input);
+        } else if (motion->y.w.i < 0x400) {
+            clear_record_state_or_update(motion);
         } else {
-            movement = estimate_vector_length(input->velocity_x.v,
-                                     input->velocity_y.v);
+            movement = estimate_vector_length(motion->velocity_x.v,
+                                     motion->velocity_y.v);
             if (movement == 0) {
                 work->view.camera_rotation.parts.viewAngle =
                     (((u16)work->view.camera_rotation.parts.viewAngle) + 8) & 0xFFF0;
@@ -328,21 +325,21 @@ void process_scene_record_update(TownPlayerRecord *context, ObjectPosition *inpu
         }
     }
 
-    callback = context->action_callback;
-    if ((callback == (void *)dispatch_actor_input_actions) ||
-        (callback == (void *)update_actor_input_and_interaction)) {
-        context->display_facing =
-            step_angle_toward(context->display_facing,
-                          context->facing, 0x200);
+    callback = player->action_callback;
+    if ((callback == dispatch_actor_input_actions) ||
+        (callback == update_actor_input_and_interaction)) {
+        player->display_facing =
+            step_angle_toward(player->display_facing,
+                          player->facing, 0x200);
     } else {
-        context->display_facing = (u16)context->facing;
+        player->display_facing = player->facing;
     }
-    index = view_relative_angle_sector(context->display_facing);
-    if (context->facing_sector != index) {
-        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags((void *)sprite,
-                      context->direction_frames[index],
+    index = view_relative_angle_sector(player->display_facing);
+    if (player->facing_sector != index) {
+        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(sprite,
+                      player->direction_frames[index],
                       sprite->frame_index, 0);
-        context->facing_sector = index;
+        player->facing_sector = index;
     }
 
     {
@@ -353,13 +350,13 @@ void process_scene_record_update(TownPlayerRecord *context, ObjectPosition *inpu
             sprite->flags &= ~SPRITE_FLIP_X;
         }
     }
-    dispatch_fallback_position(context, input, sprite);
+    dispatch_fallback_position(player, motion, sprite);
     step_actor_animation(sprite, 0);
 
     {
         ObjectPosition *state = &town_position_reference_state;
 
-        copy_object_position_and_velocity(state, input);
+        copy_object_position_and_velocity(state, motion);
         if (camera_height_mode[0] == 0) {
             state->z.v = 0;
             return;
@@ -398,8 +395,8 @@ s32 to_camera_zero_00(void) {
 }
 
 /* Clear the state field or invoke updates according to the record value. */
-void clear_record_state_or_update(ObjectPosition *record) {
-    s16 threshold_value = record->y.w.i;
+void clear_record_state_or_update(ObjectPosition *position) {
+    s16 threshold_value = position->y.w.i;
     GameWork *state = &g_game_work;
 
     if (threshold_value < 0x200) {

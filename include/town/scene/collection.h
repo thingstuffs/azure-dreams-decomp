@@ -1,6 +1,7 @@
 #ifndef TOWN_SCENE_COLLECTION_H
 #define TOWN_SCENE_COLLECTION_H
 
+#include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "shared/entity.h"
 #include "town/scene/collision.h"
@@ -17,7 +18,7 @@ typedef struct CollectionScoreFollower {
     ObjectPosition *motion;
 } CollectionScoreFollower;
 
-void copy_entry_payload_and_count_down(CollectionScoreFollower *entry, ObjectPosition *dst,
+void copy_entry_payload_and_count_down(CollectionScoreFollower *follower, ObjectPosition *position,
                                        struct SpriteFrameState *sprite);
 
 /* Collection-round setup initializes the three velocity words. The betting scene
@@ -82,7 +83,7 @@ typedef struct TownCollectionLine {
     u8 pad_02[2];
     /* 0x04 */ TownCollectionSequence *sequence;
     /* 0x08 */ CollectionLineVector points[2];
-    /* 0x18 */ s32 colors[2];
+    /* 0x18 */ SpriteColor colors[2];
 } TownCollectionLine;
 
 typedef void (*TownCollectionLineUpdate)(TownCollectionLine *);

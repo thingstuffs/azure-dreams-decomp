@@ -73,7 +73,7 @@ typedef struct FallingTimedSceneObject {
 
 void run_menu_entry_animation(FallingSceneController *self);
 void raise_object_flag_when_linked_flag_2(FallingSceneLabel *label);
-void process_entry_and_raise_object_flag(FallingSceneLabel *entry);
+void process_entry_and_raise_object_flag(FallingSceneLabel *label);
 void fade_scene_color_after_linked_flag(FallingScenePanel *panel);
 void raise_object_flag_when_countdown_expires(FallingSceneLabel *label);
 
@@ -90,7 +90,7 @@ typedef struct RisingEffectObject {
 } RisingEffectObject;
 
 /* draw_rotating_collection_frame.c */
-void draw_rotating_collection_frame(struct TownCollectionSequence *object);
+void draw_rotating_collection_frame(struct TownCollectionSequence *sequence);
 
 /* The controller keeps the center node and three choice panels.
  * Each node links back to the controller through its callback body. */
@@ -136,8 +136,8 @@ typedef struct BettingScoreSprite {
 } BettingScoreSprite;
 
 /* Callback entry points. */
-void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, struct ObjectPosition *setup, struct SpriteFrameState *view);
-void animate_falling_timed_object(struct FallingTimedSceneObject *obj, struct ObjectPosition *motion, struct SpriteFrameState *incoming_out);
+void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void animate_falling_timed_object(struct FallingTimedSceneObject *obj, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 void animate_rising_effect_object(RisingEffectObject *obj, struct ObjectPosition *state_in, struct SpriteFrameState *sprite);
 
 /* Functions and data declared for other files. */
@@ -161,7 +161,7 @@ typedef struct BettingCoinSpawnData {
     /* 0x76 */ u8 pad_76[0xA];
 } BettingCoinSpawnData;
 
-void animate_bouncing_score_object(BouncingScoreBody *st, struct ObjectPosition *mot, struct SpriteFrameState *act);
+void animate_bouncing_score_object(BouncingScoreBody *st, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 extern u16 town_motion_state_integer_position_alias[];
 extern char timed_round_finish_label[16];

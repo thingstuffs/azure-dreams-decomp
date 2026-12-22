@@ -11,49 +11,39 @@
 #include "dungeon/effect/mesh.h"
 #include "sdk/libgpu_packets.h"
 #include "dungeon/effect/projected_quad_scratch.h"
+#include "sdk/libgpu_types.h"
 void (*const dungeon_ovl_1930844_entry)(ApproachingImpactSpellBody *state, ObjectPosition *motion, SpriteFrameState *appearance) = update_approaching_impact_effect;
 
 /* Moves a rotating, shrinking sprite along its velocity with a sinusoidal height offset until its
    duration ends. */
-void advance_shrinking_arc_effect(RandomAngleSpriteEffectBody *state, ObjectPosition *motion, SpriteFrameState *visual) {
+void advance_shrinking_arc_effect(RandomAngleSpriteEffectBody *body, ObjectPosition *motion, SpriteFrameState *visual) {
     s32 pos_x;
     s32 pos_y;
     s32 velocity_x;
     s32 velocity_y;
     s32 scale_step;
-    u16 angle;
     u16 scale;
-    s16 elapsed;
-    s16 duration;
-    ApproachingImpactSpellBody *owner;
 
-    owner = state->owner;
-    owner->child_updates++;
-    state->elapsed =
-        (u16) (state->elapsed + 1);
+    body->owner->child_updates++;
+    body->elapsed++;
     pos_x = motion->x.v;
     velocity_x = motion->velocity_x.v;
     pos_y = motion->y.v;
     velocity_y = motion->velocity_y.v;
     motion->x.v = pos_x + velocity_x;
     motion->y.v = pos_y + velocity_y;
-    state->initial_z =
-        state->initial_z + motion->velocity_z.v;
+    body->initial_z =
+        body->initial_z + motion->velocity_z.v;
     motion->z.v =
-        state->initial_z -
-        ((rsin((0x800 / state->duration) *
-                        state->elapsed) >> 4) << 0xE);
-    scale_step = 0x200 / state->duration;
-    angle = visual->angle_z;
-    scale = visual->scale_y;
-    visual->angle_z = angle + 0x300;
-    scale = scale - scale_step;
-    visual->scale_y = scale;
-    visual->scale_x = scale;
-    elapsed = state->elapsed;
-    duration = state->duration;
-    if (elapsed > duration) {
-        NODE_MARK_REMOVE(state);
+        body->initial_z -
+        ((rsin((0x800 / body->duration) *
+                        body->elapsed) >> 4) << 0xE);
+    scale_step = 0x200 / body->duration;
+    scale = visual->scale_y; visual->angle_z += 0x300;
+    scale -= scale_step;
+    visual->scale_x = visual->scale_y = scale;
+    if (body->elapsed > body->duration) {
+        NODE_MARK_REMOVE(body);
     }
 }
 
@@ -77,9 +67,7 @@ void * create_shrinking_arc_effect(ApproachingImpactSpellBody *owner, ObjectPosi
         effect_state->elapsed = 0;
         effect_state->duration = owner->travel_frames;
         sprite = effect->sprite;
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
         sprite->source = shrinking_arc_sprite_source;
         sprite->clut = 0x7E00;
         sprite->flags |= SPRITE_OWN_CLUT;
@@ -89,8 +77,7 @@ void * create_shrinking_arc_effect(ApproachingImpactSpellBody *owner, ObjectPosi
             rounded_random = random_value + 0xFFF;
         }
         sprite->angle_z = (random_value % 4096);
-        sprite->scale_y = 0x400;
-        sprite->scale_x = 0x400;
+        sprite->scale_x = sprite->scale_y = 0x400;
         register_node(effect, project_sprite_chain);
         position = effect->position;
         *position = *source_position;
@@ -105,126 +92,56 @@ void * create_shrinking_arc_effect(ApproachingImpactSpellBody *owner, ObjectPosi
    average depth. */
 void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *origin, s16 step_index, s16 scale_factor)
 {
-    s32 scale;
-    register s32 step;
-    u32 addr_mask;
-    s32 angle;
-    ProjectedQuadScratch *projection;
-    GameWork *render_global;
-    GpuContext *initial_context;
-    LINE_G2 *line_packet;
-    SVECTOR *start_vertex;
-    s32 *start_screen;
-    SVECTOR *end_vertex;
-    s32 *end_screen;
-    DR_MODE *draw_mode_packet;
-    s32 radial_x;
-    s32 radial_y;
-    s32 ray_index = 0;
-    s32 prev_step;
-    render_global = &g_game_work;
-    scale = (s16) scale_factor;
-    step = (s16) step_index;
-    prev_step = step - 1;
-    addr_mask = 0x00FFFFFF;
-    angle = 0;
-    projection = PROJECTED_QUAD_SCRATCH;
-    initial_context = g_game_work.draw_buffer;
-    projection->ordering_table = &initial_context->orderTag[GPU_ORDER_DEPTH_BASE];
-    do {
-        /* The frame pointer shares a register with the projection depth output. */
-        void *render_ptr = render_global;
-        GpuContext *render_ctx = ((GameWork *)render_ptr)->draw_buffer;
-        s32 start_step_offset;
-        s32 end_step_offset;
-        s32 z_delta;
-        s32 z_step;
-        s32 avg_depth;
-        void *origin_ptr;
-        u16 origin_coord;
-        line_packet = render_ctx->packetCursor;
-        render_ctx->packetCursor = line_packet + 1;
-        setlen(line_packet, 4);
-        line_packet->code = 0x52;
-        line_packet->r0 = effect_data->red;
-        line_packet->g0 = effect_data->green;
-        line_packet->b0 = effect_data->blue;
-        line_packet->r1 = effect_data->red;
-        line_packet->g1 = effect_data->green;
-        line_packet->b1 = effect_data->blue;
-        origin_coord = (u16)origin->x.w.i;
-        projection->vertices[1].vx = origin_coord;
-        projection->vertices[0].vx = origin_coord;
-        radial_x = ((rsin(angle + effect_data->angle)
-            >> 4) * effect_data->scale) << 8;
-        start_step_offset = radial_x / scale;
-        projection->step_x.v = radial_x;
-        projection->vertices[0].vx += (start_step_offset * prev_step) >> 16;
-        end_step_offset = projection->step_x.v / scale;
-        projection->vertices[1].vx += (end_step_offset * step) >> 16;
-        origin_coord = (u16)origin->y.w.i;
-        projection->vertices[1].vy = origin_coord;
-        projection->vertices[0].vy = origin_coord;
-        start_vertex = &projection->vertices[0];
-        start_screen = &projection->screen[0].word;
-        end_vertex = &projection->vertices[1];
-        end_screen = &projection->screen[1].word;
-        radial_y = ((rcos(angle + effect_data->angle)
-            >> 4) * effect_data->scale) << 8;
-        start_step_offset = radial_y / scale;
-        projection->step_y.v = radial_y;
-        projection->vertices[0].vy += (start_step_offset * prev_step) >> 16;
-        end_step_offset = projection->step_y.v / scale;
-        render_ptr = &projection->depth_cue;
-        projection->vertices[1].vy += (end_step_offset * step) >> 16;
-        /* BYTES: the origin pointer is stored before each component read. */
-        origin_ptr = origin;
-        origin_coord = (u16)origin->z.w.i;
-        projection->vertices[1].vz = origin_coord;
-        projection->vertices[0].vz = origin_coord;
-        z_delta = (((s32) effect_data->ground_height) << 16) - origin->z.v;
-        projection->step_z = z_delta;
-        z_step = z_delta >> scale;
-        projection->vertices[0].vz += (z_step << prev_step) >> 16;
-        projection->vertices[1].vz += ((projection->step_z >> scale) << step) >> 16;
-        origin_ptr = &projection->gte_flag;
-        projection->start_depth = RotTransPers(start_vertex, start_screen, render_ptr, origin_ptr);
-        projection->end_depth = RotTransPers(end_vertex, end_screen, render_ptr,
-            origin_ptr);
-        line_packet->x0 = projection->screen[0].parts.x;
-        line_packet->y0 = projection->screen[0].parts.y;
-        line_packet->x1 = projection->screen[1].parts.x;
-        line_packet->y1 = projection->screen[1].parts.y;
-        avg_depth = ((projection->start_depth) + (projection->end_depth)) / 2;
-        projection->ot_index = avg_depth;
-        if (((u32) avg_depth) < 0x1E0U) {
-            OT_SETADDR(line_packet, OT_GETADDR(projection->ordering_table + avg_depth, addr_mask),
-                0xFF000000, addr_mask);
-            projection->ordering_table[projection->ot_index] =
-                (projection->ordering_table[projection->ot_index] & 0xFF000000) |
-                (((u32) line_packet) & addr_mask);
-            render_ptr = render_global;
-            render_ctx = ((GameWork *)render_ptr)->draw_buffer;
-            draw_mode_packet = render_ctx->packetCursor;
-            render_ctx->packetCursor = draw_mode_packet + 1;
-            SetDrawMode(draw_mode_packet, 0, 0, GetTPage(0, effect_data->blend_mode, 0,
-                0) & 0xFFFF, 0);
-            OT_SETADDR(draw_mode_packet, OT_GETADDR(projection->ordering_table
-                + projection->ot_index, addr_mask), 0xFF000000, addr_mask);
-            projection->ordering_table[projection->ot_index] =
-                (projection->ordering_table[projection->ot_index] & 0xFF000000) |
-                (((u32) draw_mode_packet) & addr_mask);
-        }
-        angle += 0x333;
-        ray_index++;
-    }
-    while (ray_index < 5);
-}
+    ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
+    LINE_G2 *line;
+    DR_MODE *mode;
+    GameWork *work = &g_game_work;
+    s32 i;
 
+    scratch->ordering_table = &g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
+    for (i = 0; i < 5; i++) {
+        line = work->draw_buffer->packetCursor;
+        work->draw_buffer->packetCursor = line + 1;
+        setlen(line, 4);
+        line->code = 0x52;
+        line->r0 = effect_data->red;
+        line->g0 = effect_data->green;
+        line->b0 = effect_data->blue;
+        line->r1 = effect_data->red;
+        line->g1 = effect_data->green;
+        line->b1 = effect_data->blue;
+        scratch->vertices[0].vx = scratch->vertices[1].vx = origin->x.w.i;
+        scratch->step_x.v = ((rsin(i * 0x333 + effect_data->angle) >> 4) * effect_data->scale) << 8;
+        scratch->vertices[0].vx += (scratch->step_x.v / scale_factor * (step_index - 1)) >> 16;
+        scratch->vertices[1].vx += (scratch->step_x.v / scale_factor * step_index) >> 16;
+        scratch->vertices[0].vy = scratch->vertices[1].vy = origin->y.w.i;
+        scratch->step_y.v = ((rcos(i * 0x333 + effect_data->angle) >> 4) * effect_data->scale) << 8;
+        scratch->vertices[0].vy += (scratch->step_y.v / scale_factor * (step_index - 1)) >> 16;
+        scratch->vertices[1].vy += (scratch->step_y.v / scale_factor * step_index) >> 16;
+        scratch->vertices[0].vz = scratch->vertices[1].vz = origin->z.w.i;
+        scratch->step_z = (effect_data->ground_height << 16) - origin->z.v;
+        scratch->vertices[0].vz += ((scratch->step_z >> scale_factor) << (step_index - 1)) >> 16;
+        scratch->vertices[1].vz += ((scratch->step_z >> scale_factor) << step_index) >> 16;
+        scratch->start_depth = RotTransPers(&scratch->vertices[0], &scratch->screen[0].word, &scratch->depth_cue,
+                                            &scratch->gte_flag);
+        scratch->end_depth = RotTransPers(&scratch->vertices[1], &scratch->screen[1].word, &scratch->depth_cue,
+                                          &scratch->gte_flag);
+        line->x0 = scratch->screen[0].parts.x;
+        line->y0 = scratch->screen[0].parts.y;
+        line->x1 = scratch->screen[1].parts.x;
+        line->y1 = scratch->screen[1].parts.y;
+        scratch->ot_index = (scratch->start_depth + scratch->end_depth) / 2;
+        if ((u32)scratch->ot_index < 0x1E0) {
+            addPrim(&scratch->ordering_table[scratch->ot_index], line);
+            mode = work->draw_buffer->packetCursor;
+            work->draw_buffer->packetCursor = mode + 1;
+            SetDrawMode(mode, 0, 0, GetTPage(0, effect_data->blend_mode, 0, 0) & 0xFFFF, 0);
+            addPrim(&scratch->ordering_table[scratch->ot_index], mode);
+        }
+    }
+}
 /* Builds five translucent quads between the effect's interpolated points and queues their draw modes
    by depth. */
-#include "sdk/libgpu_types.h"
-#include "sdk/libgpu_packets.h"
 
 void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePointOrbitBody *shape, ObjectPosition *position, s16 scale_num, s16 scale_den)
 {
@@ -266,8 +183,7 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePo
 
         start_x = (u16)shape->x[edge].w.i;
 
-        scratch->vertices[2].vx = start_x;
-        scratch->vertices[0].vx = start_x;
+        scratch->vertices[0].vx = scratch->vertices[2].vx = start_x;
 
         coord_delta = shape->x[(edge + 2) % 5].v - shape->x[edge].v;
         scratch->step_x.v = coord_delta;
@@ -276,12 +192,10 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePo
         }
 
         coord = (u16)shape->x[edge].w.i + scratch->step_x.w.i;
-        scratch->vertices[3].vx = coord;
-        scratch->vertices[1].vx = coord;
+        scratch->vertices[1].vx = scratch->vertices[3].vx = coord;
 
         vertex_y = (u16)shape->y[edge].w.i;
-        scratch->vertices[2].vy = vertex_y;
-        scratch->vertices[0].vy = vertex_y;
+        scratch->vertices[0].vy = scratch->vertices[2].vy = vertex_y;
 
         coord_delta = shape->y[(edge + 2) % 5].v - shape->y[edge].v;
         scratch->step_y.v = coord_delta;
@@ -290,12 +204,10 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePo
         }
 
         vertex_y = (u16)shape->y[edge].w.i + scratch->step_y.w.i;
-        scratch->vertices[3].vy = vertex_y;
-        scratch->vertices[1].vy = vertex_y;
+        scratch->vertices[1].vy = scratch->vertices[3].vy = vertex_y;
 
         coord = (u16)position->z.w.i - shape->quad_height;
-        scratch->vertices[1].vz = coord;
-        scratch->vertices[0].vz = coord;
+        scratch->vertices[0].vz = scratch->vertices[1].vz = coord;
 
         coord = (u16)position->z.w.i;
         scratch->vertices[2].vz = coord;
@@ -347,15 +259,14 @@ static __inline__ s32 radial_coordinate(s32 center, s32 trig, s16 radius)
  * edges from adjacent saved X/Y points over the supplied duration. Projects and queues each quad
  * with its draw mode only for depths below 0x1E0.
  */
-void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPosition *origin, s16 step_in, s16 duration_in)
+void queue_perimeter_vertical_quads(FivePointOrbitBody *effect, ObjectPosition *origin, s16 step_in, s16 duration_in)
 {
-    FivePointOrbitBody *effect = effect_in;
     s32 step = step_in;
     s32 duration = duration_in;
 
     POLY_G4 *quad;
     DR_MODE *mode;
-    s32 angle_x_or_mask;
+    s32 link_mask;
     s32 angle_x_or_mask_2;
     s32 target_x;
     s32 target_y;
@@ -363,29 +274,16 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
     s32 interpolate;
     SVECTOR *vertex_base;
     s16 next_end_y;
-    s16 end_y;
-    s16 bottom_z;
-    s16 end_x;
-    s16 next_end_x;
     u32 *link;
-    s32 radial_x;
     s32 next_delta_y;
-    s32 delta_y;
     s32 next_delta_x;
-    s32 delta_x;
     s32 point_index;
-    s32 twice_index;
     s32 next_index;
-    u16 y_step;
-    u16 next_start_y;
-    u16 start_x;
-    u16 start_y;
     u16 top_z;
-    u16 next_start_x;
     s32 row_off;
     s32 modulo_result;
-    s32 ot_slot;
-    s32 ot_slot2;
+    s32 first_ot_slot;
+    s32 second_ot_slot;
     ProjectedQuadScratch *scratch;
     GameWork *context_slot;
     SVECTOR *v1;
@@ -406,10 +304,8 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
     vertex_base = &scratch->vertices[0];
     scratch->ordering_table = &render_context->orderTag[GPU_ORDER_DEPTH_BASE];
     for (; point_index < 5; point_index = next_index) {
-        twice_index = point_index * 2;
-        angle_x_or_mask_2 = (twice_index + 1) * 0x199;
-        radial_x = rsin(angle_x_or_mask_2 + effect->angle);
-        target_x = radial_coordinate(origin->x.v, radial_x, effect->scale);
+        angle_x_or_mask_2 = (point_index * 2 + 1) * 0x199;
+        target_x = radial_coordinate(origin->x.v, rsin(angle_x_or_mask_2 + effect->angle), effect->scale);
         row_off = rcos(angle_x_or_mask_2 + effect->angle);
         row_off >>= 4;
         radial_y = origin->y.v +
@@ -431,34 +327,22 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
         quad->red3 = effect->red;
         quad->green3 = effect->green;
         quad->blue3 = effect->blue;
-        start_x = effect->x[point_index].w.i;
-        scratch->vertices[2].vx = start_x;
-        scratch->vertices[0].vx = start_x;
-        delta_x = target_x - effect->x[point_index].v;
-        scratch->step_x.v = delta_x;
+        scratch->vertices[0].vx = scratch->vertices[2].vx = effect->x[point_index].w.i;
+        scratch->step_x.v = target_x - effect->x[point_index].v;
         if (interpolate != 0) {
-            scratch->step_x.v = (delta_x / duration) * step;
+            scratch->step_x.v = (scratch->step_x.v / duration) * step;
         }
         /* BYTES: Shifting the step changes the width of the load used for the quad setup. */
-        end_x = effect->x[point_index].w.i + scratch->step_x.w.i;
-        scratch->vertices[3].vx = end_x;
-        scratch->vertices[1].vx = end_x;
-        start_y = effect->y[point_index].w.i;
-        scratch->vertices[2].vy = start_y;
-        scratch->vertices[0].vy = start_y;
-        delta_y = radial_y - effect->y[point_index].v;
-        scratch->step_y.v = delta_y;
+        scratch->vertices[1].vx = scratch->vertices[3].vx = effect->x[point_index].w.i + scratch->step_x.w.i;
+        scratch->vertices[0].vy = scratch->vertices[2].vy = effect->y[point_index].w.i;
+        scratch->step_y.v = target_y - effect->y[point_index].v;
         if (interpolate != 0) {
-            scratch->step_y.v = (delta_y / duration) * step;
+            scratch->step_y.v = (scratch->step_y.v / duration) * step;
         }
         /* BYTES: Shifting the step changes the width of the load used for the quad setup. */
-        end_y = effect->y[point_index].w.i + scratch->step_y.w.i;
-        scratch->vertices[3].vy = end_y;
-        scratch->vertices[1].vy = end_y;
-        bottom_z = (u16)origin->z.w.i - effect->quad_height;
-        scratch->vertices[1].vz = bottom_z;
-        scratch->vertices[0].vz = bottom_z;
-        top_z = (u16)origin->z.w.i;
+        scratch->vertices[1].vy = scratch->vertices[3].vy = effect->y[point_index].w.i + scratch->step_y.w.i;
+        scratch->vertices[0].vz = scratch->vertices[1].vz = origin->z.w.i - effect->quad_height;
+        top_z = origin->z.w.i;
         v1 = &scratch->vertices[1];
         v2 = &scratch->vertices[2];
         v3 = &scratch->vertices[3];
@@ -482,28 +366,24 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
         quad->x3 = scratch->screen[3].parts.x;
         quad->y3 = scratch->screen[3].parts.y;
         link = (u32 *)scratch->ot_index;
-        if ((u32)link < 0x1E0U) {
+        if ((u32)link < 0x1E0) {
             GpuContext *ctx;
 
-            ot_slot = (u32)link << 2;
-            angle_x_or_mask = (s32)0xFF000000;
-            ot_slot += (unsigned long)scratch->ordering_table;
-            setaddr(quad, getaddr((u32 *)ot_slot));
+            first_ot_slot = (u32)link << 2;
+            link_mask = 0xFF000000;
+            first_ot_slot += (unsigned long)scratch->ordering_table;
+            setaddr(quad, getaddr((u32 *)first_ot_slot));
             link = (u32 *)scratch->ot_index;
             link = (u32 *)((u32)link << 2);
             link = (u32 *)((u8 *)link + (unsigned long)scratch->ordering_table);
-            *link = (*link & (u32)angle_x_or_mask) | ((u32)quad & 0xFFFFFF);
+            *link = (*link & link_mask) | ((u32)quad & 0xFFFFFF);
             ctx = context_slot->draw_buffer;
             mode = ctx->packetCursor;
             ctx->packetCursor = mode + 1;
             SetDrawMode(mode, 0, 0,
-                          GetTPage(0, effect->blend_mode, 0, 0) & 0xFFFF,
+                          GetTPage(0, effect->blend_mode, 0, 0),
                           0);
-            setaddr(mode, getaddr(&scratch->ordering_table[scratch->ot_index]));
-            link = (u32 *)scratch->ot_index;
-            link = (u32 *)((u32)link << 2);
-            link = (u32 *)((u8 *)link + (unsigned long)scratch->ordering_table);
-            *link = (*link & (u32)angle_x_or_mask) | ((u32)mode & 0xFFFFFF);
+            addPrim(&scratch->ordering_table[scratch->ot_index], mode);
         }
         quad = context_slot->draw_buffer->packetCursor;
         context_slot->draw_buffer->packetCursor = quad + 1;
@@ -525,30 +405,23 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
         quad->blue3 = row_off;
         modulo_result = next_index % 5;
         row_off = modulo_result;
-        next_start_x = effect->x[row_off].w.i;
-        scratch->vertices[2].vx = next_start_x;
-        scratch->vertices[0].vx = next_start_x;
+        scratch->vertices[0].vx = scratch->vertices[2].vx = effect->x[row_off].w.i;
         next_delta_x = target_x - effect->x[row_off].v;
         scratch->step_x.v = next_delta_x;
         if (interpolate != 0) {
             scratch->step_x.v = (next_delta_x / duration) * step;
         }
-        next_end_x = effect->x[row_off].w.i + scratch->step_x.w.i;
-        scratch->vertices[3].vx = next_end_x;
-        scratch->vertices[1].vx = next_end_x;
-        next_start_y = effect->y[row_off].w.i;
-        scratch->vertices[2].vy = next_start_y;
-        scratch->vertices[0].vy = next_start_y;
+        scratch->vertices[1].vx = scratch->vertices[3].vx = effect->x[row_off].w.i + scratch->step_x.w.i;
+        scratch->vertices[0].vy = scratch->vertices[2].vy = effect->y[row_off].w.i;
         next_delta_y = target_y - effect->y[row_off].v;
         scratch->step_y.v = next_delta_y;
         if (interpolate != 0) {
             scratch->step_y.v = (next_delta_y / duration) * step;
         }
         next_end_y = effect->y[row_off].w.i;
-        y_step = scratch->step_y.w.i;
         scratch->ot_index = RotAverage4(vertex_base, v1, v2, v3,
                                    sxy0, sxy1, sxy2, sxy3,
-                                   depth, (next_end_y += y_step,
+                                   depth, (next_end_y += scratch->step_y.w.i,
                                     scratch->vertices[3].vy = next_end_y,
                                     scratch->vertices[1].vy = next_end_y,
                                     flag));
@@ -561,38 +434,33 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
         quad->x3 = scratch->screen[3].parts.x;
         quad->y3 = scratch->screen[3].parts.y;
         link = (u32 *)scratch->ot_index;
-        if ((u32)link < 0x1E0U) {
+        if ((u32)link < 0x1E0) {
             GpuContext *ctx;
 
-            ot_slot2 = (u32)link << 2;
-            angle_x_or_mask = (s32)0xFF000000;
-            ot_slot2 += (unsigned long)scratch->ordering_table;
-            setaddr(quad, getaddr((u32 *)ot_slot2));
+            second_ot_slot = (u32)link << 2;
+            link_mask = 0xFF000000;
+            second_ot_slot += (unsigned long)scratch->ordering_table;
+            setaddr(quad, getaddr((u32 *)second_ot_slot));
             link = (u32 *)scratch->ot_index;
             link = (u32 *)((u32)link << 2);
             link = (u32 *)((u8 *)link + (unsigned long)scratch->ordering_table);
-            *link = (*link & (u32)angle_x_or_mask) | ((u32)quad & 0xFFFFFF);
+            *link = (*link & link_mask) | ((u32)quad & 0xFFFFFF);
             ctx = context_slot->draw_buffer;
             mode = ctx->packetCursor;
             ctx->packetCursor = mode + 1;
             SetDrawMode(mode, 0, 0,
-                          GetTPage(0, effect->blend_mode, 0, 0) & 0xFFFF,
+                          GetTPage(0, effect->blend_mode, 0, 0),
                           0);
-            setaddr(mode, getaddr(&scratch->ordering_table[scratch->ot_index]));
-            link = (u32 *)scratch->ot_index;
-            link = (u32 *)((u32)link << 2);
-            link = (u32 *)((u8 *)link + (unsigned long)scratch->ordering_table);
-            *link = (*link & (u32)angle_x_or_mask) | ((u32)mode & 0xFFFFFF);
+            addPrim(&scratch->ordering_table[scratch->ot_index], mode);
         }
     }
 }
 
 /* Queues a translucent full-screen overlay with countdown-dependent color and removes the effect when
    the count ends. */
-void draw_screen_overlay_fade(ScreenOverlayFadeBody *effect, ObjectPosition *unused, SpriteFrameState *fade_state) {
+void draw_screen_overlay_fade(ScreenOverlayFadeBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
 
     s8 green_blue;
-    s8 frames_left;
     TILE *overlay;
 
     effect->owner->child_updates++;
@@ -603,15 +471,13 @@ void draw_screen_overlay_fade(ScreenOverlayFadeBody *effect, ObjectPosition *unu
     overlay->x0 = 0;
     overlay->y0 = 0;
     overlay->r0 = 0xC0;
-    green_blue = -0x40 - ((s8)fade_state->frame_ticks * 0xC);
-    overlay->b0 = green_blue;
-    overlay->g0 = green_blue;
+    green_blue = -0x40 - ((s8)sprite->frame_ticks * 0xC);
+    overlay->g0 = overlay->b0 = green_blue;
     SetTile(overlay);
-    overlay->code = (u8) (overlay->code | 2);
+    overlay->code |= 2;
     AddPrim(&g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], overlay);
-    frames_left = (u8) fade_state->frame_ticks - 1;
-    fade_state->frame_ticks = frames_left;
-    if ((frames_left << 0x18) == 0) {
+    sprite->frame_ticks--;
+    if ((s8)((s8)sprite->frame_ticks) == 0) {
         NODE_MARK_REMOVE(effect);
     }
 }
@@ -711,11 +577,10 @@ void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *
         signed_angle = (s16)angle_sum;
         angle_dividend = signed_angle;
         brightness += 0x0C;
-        effect->blue = brightness;
-        effect->green = brightness;
+        effect->green = effect->blue = brightness;
         effect->angle_step = angle_step;
         effect->angle = angle_sum;
-        effect->scale = (u16)effect->scale - 4;
+        effect->scale -= 4;
         if (angle_dividend < 0) {
             angle_dividend += 0xFFF;
         }
@@ -740,12 +605,10 @@ void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *
         signed_angle = (s16)angle_sum;
         angle_dividend = signed_angle;
         fade -= 6;
-        effect->blue = fade;
-        effect->green = fade;
-        effect->red = fade;
+        effect->red = effect->green = effect->blue = fade;
         effect->angle_step = angle_step;
         effect->angle = angle_sum;
-        effect->scale = (u16)effect->scale + 0x0C;
+        effect->scale += 0x0C;
         if (angle_dividend < 0) {
             angle_dividend += 0xFFF;
         }
@@ -759,7 +622,7 @@ void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *
         }
 
         queue_perimeter_vertical_quads(effect, position, 0, 0);
-        effect->scale = ((s32)(u16)effect->scale << 16) >> 17;
+        effect->scale = (s16)((u16)effect->scale) >> 1;
         if (effect->timer < effect->duration) {
             return;
         }
@@ -776,7 +639,7 @@ void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *
 
 /* Creates a controller for five orbiting points with copied motion, initial counters, and the supplied
    setting. */
-void *create_five_point_orbit_effect(ApproachingImpactSpellBody *owner, ObjectPosition *source_data, s16 ground_height) {
+void *create_five_point_orbit_effect(ApproachingImpactSpellBody *owner, ObjectPosition *origin, s16 ground_height) {
     ObjectNodeHeader *obj;
     FivePointOrbitBody *fields;
     ObjectPosition *object_data;
@@ -795,11 +658,10 @@ void *create_five_point_orbit_effect(ApproachingImpactSpellBody *owner, ObjectPo
         fields->angle = 0;
         fields->angle_step = 0;
         fields->red = 0xC0;
-        fields->blue = 0;
-        fields->green = 0;
+        fields->green = fields->blue = 0;
         fields->ground_height = ground_height;
         object_data = obj->position;
-        *object_data = *source_data;
+        *object_data = *origin;
         return obj;
     }
     return 0;
@@ -807,29 +669,25 @@ void *create_five_point_orbit_effect(ApproachingImpactSpellBody *owner, ObjectPo
 
 /* Moves an effect toward an actor or terrain endpoint, starts its impact visuals, and applies a
    delayed attack. */
-void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectPosition *motion, SpriteFrameState *appearance) {
+void update_approaching_impact_effect(ApproachingImpactSpellBody *body, ObjectPosition *motion, SpriteFrameState *sprite) {
     ObjectPosition fallback;
     GteOffset offset;
     s16 floor_height;
     s32 phase;
     s32 x_distance;
-    s32 y_distance;
     s32 z_distance;
-    s32 z_base;
-    s32 z_base2;
-    s32 z_table;
-    s32 z_table2;
+    s32 distance_base_z;
+    s32 velocity_base_z;
+    s32 distance_height_offset;
+    s32 velocity_height_offset;
     s32 z_velocity;
     s32 next_state;
     s32 travel_frames;
     s32 direction;
     s32 step_direction;
     s32 step_count;
-    u32 origin_z;
-    s16 motion_value;
     s32 x_delta;
     s32 x_scaled;
-    s32 y_velocity;
     s16 end_tile_x;
     s16 tile_x;
     s16 tile_y;
@@ -843,21 +701,20 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
     ActorRecord *entity;
     SpriteFrameState *grid_source;
     s16 *y_lookup_first;
-    s16 source_coord;
     s16 *step_table;
     s16 *table_origin;
     s32 height;
     u16 end_tile_y;
 
-    phase = state->spell.phase;
-    owner = state->spell.caster;
-    state->timer = (u16) (state->timer + 1);
+    phase = body->spell.phase;
+    owner = body->spell.caster;
+    body->timer++;
     switch ((u32)phase) {
     case 0:
-        state->timer = 0U;
-        state->spell.phase++;
-        state->direction = (u16) (((u16) owner->facing >> 9) & 7);
-        appearance->color.word = 0x808080;
+        body->timer = 0;
+        body->spell.phase++;
+        body->direction = ((u16)owner->facing >> 9) & 7;
+        sprite->color.word = 0x808080;
     /* fallthrough */
     case 1:
         owner_links = NODE_HEADER(owner);
@@ -869,61 +726,50 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
         origin = owner_links->position;
         motion->x.w.i = origin->x.w.i;
         motion->y.w.i = origin->y.w.i;
-        origin_z = (u16)origin->z.w.i;
-        motion->z.w.i = origin_z;
+        motion->z.w.i = origin->z.w.i;
         if (!(owner_links->sprite->flags & SPRITE_OFFSCREEN)) {
-            motion->x.w.i = (u16) (motion->x.w.i
-                + offset.distance[0]);
-            motion->y.w.i = (u16) (motion->y.w.i
-                + offset.distance[1]);
-            motion->z.w.i = (u16) (motion->z.w.i
-                + offset.distance[2]);
+            motion->x.w.i += offset.orientation.vx;
+            motion->y.w.i += offset.orientation.vy;
+            motion->z.w.i += offset.orientation.vz;
         } else {
-            motion->z.w.i = origin_z - 0x40;
+            motion->z.w.i -= 0x40;
         }
-        if (!(*state->spell.context & 0x80)) {
+        if (!(*body->spell.context & 0x80)) {
             break;
         }
         target = owner->target;
         if (target != NULL) {
-            step_count = 1;
             destination = NODE_HEADER(target)->position;
-            x_distance = destination->x.w.i - motion->x.w.i;
-            x_distance = abs(x_distance);
+            x_distance = abs(destination->x.w.i - motion->x.w.i);
             offset.distance[0] = x_distance;
-            y_distance = destination->y.w.i - motion->y.w.i;
-            y_distance = abs(y_distance);
-            offset.distance[1] = y_distance;
+            offset.distance[1] = abs(destination->y.w.i - motion->y.w.i);
             entity = owner->target;
-            z_table = entity_height_offsets[entity->species] << 0x10;
-            z_distance = destination->z.w.i - z_table;
-            z_base = motion->z.w.i + 0x300000;
-            z_distance -= z_base;
+            distance_height_offset = entity_height_offsets[entity->species] << 0x10;
+            z_distance = destination->z.w.i - distance_height_offset;
+            distance_base_z = motion->z.w.i + 0x300000;
+            z_distance -= distance_base_z;
             offset.distance[2] = abs(z_distance);
-            state->travel_frames = x_distance;
-            do {
-                if ((s16) offset.distance[step_count] > state->travel_frames) {
-                    state->travel_frames = offset.distance[step_count];
+            body->travel_frames = x_distance;
+            for (step_count = 1; step_count < 3; step_count++) {
+                if ((s16) offset.distance[step_count] > body->travel_frames) {
+                    body->travel_frames = offset.distance[step_count];
                 }
-                step_count += 1;
-            } while (step_count < 3);
-            travel_frames = (s32) ((u16) state->travel_frames << 0x10) >> 0x14;
-            state->travel_frames = travel_frames;
-            if (travel_frames == 0) {
-                state->travel_frames = 1;
+            }
+            body->travel_frames >>= 4;
+            if (body->travel_frames == 0) {
+                body->travel_frames = 1;
             }
             motion->velocity_x.v = (destination->x.v
-                - motion->x.v) / state->travel_frames;
+                - motion->x.v) / body->travel_frames;
             motion->velocity_y.v = (destination->y.v
-                - motion->y.v) / state->travel_frames;
-            entity = owner->target;
-            z_table2 = entity_height_offsets[entity->species] << 0x10;
-            z_velocity = destination->z.v - z_table2;
-            z_base2 = motion->z.v + 0x300000;
-            z_velocity -= z_base2;
-            motion->velocity_z.v = z_velocity / state->travel_frames;
-            create_shrinking_arc_effect(state, motion);
-            next_state = (u16) state->spell.phase + 1;
+                - motion->y.v) / body->travel_frames;
+            velocity_height_offset = entity_height_offsets[owner->target->species] << 0x10;
+            z_velocity = destination->z.v - velocity_height_offset;
+            velocity_base_z = motion->z.v + 0x300000;
+            z_velocity -= velocity_base_z;
+            motion->velocity_z.v = z_velocity / body->travel_frames;
+            create_shrinking_arc_effect(body, motion);
+            next_state = (u16) body->spell.phase + 1;
         } else {
             table_origin = dir_step_x;
             step_count = 0;
@@ -933,32 +779,30 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
             end_tile_x = tile_x;
             end_tile_y = tile_y;
             do {
-                if (check_layer_offset_height(((s16) tile_x << 6) & 0xFFC0, ((s16) tile_y << 6) & 0xFFC0,
-                    owner->ground_height, (s16) (state->direction << 9))
+                if (check_layer_offset_height(tile_origin(tile_x), tile_origin(tile_y),
+                    owner->ground_height, body->direction << 9)
                     != 0) {
                     goto grid_hit;
                 }
-                direction = (s16) state->direction;
+                direction = (s16) body->direction;
                 height = (u16) owner->ground_height;
                 entity = (void *)&dir_step_x[direction];
-                height = (s16) (height - 0x20);
+                height -= 0x20;
                 y_lookup_first = &dir_step_y[direction];
-                floor_height = sample_terrain_surface_height(((((s16) tile_x + *((s16 *)entity)) << 6) + 0x20) & 0xFFE0,
-                    ((((s16) tile_y + *y_lookup_first) << 6) + 0x20) & 0xFFE0, height);
+                floor_height = sample_terrain_surface_height(tile_center((s16) tile_x + *((s16 *)entity)),
+                    tile_center((s16) tile_y + *y_lookup_first), height);
                 if (floor_height >= 0x201) {
                     break;
                 }
                 if ((s16) (floor_height - owner->ground_height) < -0x3F) {
                     break;
                 }
-                step_direction = (s16) state->direction;
-                step_count += 1;
-                source_coord = tile_x + dir_step_x[step_direction];
-                tile_x = source_coord;
-                motion_value = tile_y + dir_step_y[step_direction];
-                tile_y = motion_value;
-                end_tile_y = motion_value;
-                end_tile_x = source_coord;
+                step_direction = (s16) body->direction;
+                step_count++;
+                tile_x += dir_step_x[step_direction];
+                tile_y += dir_step_y[step_direction];
+                end_tile_y = tile_y;
+                end_tile_x = tile_x;
             } while (step_count < 8);
             destination = &fallback;
             x_scaled = (u32) end_tile_x << 0x10;
@@ -972,11 +816,11 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
             x_scaled >>= 0xA;
         grid_coords:
             x_delta = x_scaled;
-            direction = (step_table[(s16) state->direction] + 1) << 5;
+            direction = (step_table[(s16) body->direction] + 1) << 5;
             x_delta += direction;
             destination->x.w.i = x_delta;
             x_delta = (u32) x_delta << 0x10;
-            y_delta = ((s16) end_tile_y << 6) + ((dir_step_y[(s16) state->direction] + 1) << 5);
+            y_delta = ((s16) end_tile_y << 6) + ((dir_step_y[(s16) body->direction] + 1) << 5);
             destination->y.w.i = y_delta;
             x_delta >>= 0x10;
             destination->z.w.i = motion->z.w.i;
@@ -988,79 +832,68 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
             y_delta -= motion->y.w.i;
             y_delta = __builtin_abs(y_delta);
             offset.distance[1] = y_delta;
-            state->travel_frames = x_delta;
+            body->travel_frames = x_delta;
             if ((s16) offset.distance[1] > (s16) x_delta) {
-                state->travel_frames = offset.distance[1];
+                body->travel_frames = offset.distance[1];
             }
-            travel_frames = (s32) ((u16) state->travel_frames << 0x10) >> 0x14;
-            state->travel_frames = travel_frames;
-            if (travel_frames == 0) {
-                state->travel_frames = 1;
+            body->travel_frames >>= 4;
+            if (body->travel_frames == 0) {
+                body->travel_frames = 1;
             }
             motion->velocity_x.v = (fallback.x.v
-                - motion->x.v) / state->travel_frames;
-            y_velocity = (destination->y.v
-                - motion->y.v) / state->travel_frames;
+                - motion->x.v) / body->travel_frames;
+            motion->velocity_y.v = (destination->y.v - motion->y.v) / body->travel_frames;
             motion->velocity_z.v = 0;
-            motion->velocity_y.v = y_velocity;
-            create_shrinking_arc_effect(state, motion);
+            create_shrinking_arc_effect(body, motion);
             next_state = 6;
         }
         goto set_state;
     case 2:
-        motion->x.v = (s32) (motion->x.v
-            + motion->velocity_x.v);
-        motion->y.v = (s32) (motion->y.v
-            + motion->velocity_y.v);
-        motion->z.v = (s32) (motion->z.v
-            + motion->velocity_z.v);
-        if ((s16) state->timer < state->travel_frames) {
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
+        if ((s16) body->timer < body->travel_frames) {
             break;
         }
-        create_five_point_orbit_effect(state, motion, owner->target->ground_height);
+        create_five_point_orbit_effect(body, motion, owner->target->ground_height);
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-        state->timer = 0U;
-        state->spell.phase++;
+        body->timer = 0;
+        body->spell.phase++;
         break;
     case 3:
-        if ((s16) state->timer >= 8) {
-            state->timer = 0U;
-            state->spell.phase++;
+        if ((s16) body->timer >= 8) {
+            body->timer = 0;
+            body->spell.phase++;
             break;
         }
-        state->child_updates = 0;
+        body->child_updates = 0;
         return;
     case 4:
-        if ((s16) state->timer < 0x44) {
+        if ((s16) body->timer < 0x44) {
             break;
         }
-        apply_attack_power_and_element_effects(owner->target, 0x18, state->spell.variant, 1,
-            (s32) (s16) (state->direction << 9), owner, 1);
-        state->timer = 0U;
-        state->spell.phase++;
+        apply_attack_power_and_element_effects(owner->target, 0x18, body->spell.variant, 1,
+            (s16)(body->direction << 9), owner, 1);
+        body->timer = 0;
+        body->spell.phase++;
         break;
     case 5:
-        if (state->child_updates == 0) {
+        if (body->child_updates == 0) {
             g_dungeon_status.active_actor = 0;
-            NODE_HEADER(state)->flags |= NODE_REMOVE;
-            (*&object_flag_block.flags) = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+            NODE_MARK_REMOVE(body);
         }
         break;
     case 6:
-        motion->x.v = (s32) (motion->x.v
-            + motion->velocity_x.v);
-        motion->y.v = (s32) (motion->y.v
-            + motion->velocity_y.v);
-        motion->z.v = (s32) (motion->z.v
-            + motion->velocity_z.v);
-        if ((s16) state->timer < state->travel_frames) {
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
+        if ((s16) body->timer < body->travel_frames) {
             break;
         }
         next_state = 5;
     set_state:
-        state->spell.phase = next_state;
-        state->timer = 0U;
+        body->spell.phase = next_state;
+        body->timer = 0;
     }
-    state->child_updates = 0;
-    return;
+    body->child_updates = 0;
 }

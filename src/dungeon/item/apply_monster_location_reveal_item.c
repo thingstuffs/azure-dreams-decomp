@@ -25,15 +25,15 @@ struct DroppedObjectMotionBody;
 
 /* Apply an item to its target and handle action completion. */
 s32 apply_monster_location_reveal_item(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
-    struct DroppedObjectMotionBody *source)
+    struct DroppedObjectMotionBody *thrown)
 {
     if (action_type == 13) {
-        return resolve_item_attack(item, source);
+        return resolve_item_attack(item, thrown);
     }
 
     if (target == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)target)->pending_item_action = item;
-        begin_mode_selected_item_action(target, ((&view_reference_entity)), ((&reference_tile_object)), target);
+        begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
 

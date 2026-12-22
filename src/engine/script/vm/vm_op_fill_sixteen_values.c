@@ -10,9 +10,7 @@ void script_fill_variables(MessageWindow *window) {
 
     cursor++;
     window->cursor = cursor;
-    entry_index = 15;
-    do {
+    for (entry_index = 15; entry_index >= 0; entry_index--) {
         controller->variables[entry_index] = fill_value;
-        entry_index--;
-    } while (entry_index >= 0);
+    }
 }

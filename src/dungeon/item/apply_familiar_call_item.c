@@ -29,16 +29,14 @@ s32 apply_familiar_call_item(ActorRecord *target, DungeonItemEntry *action, s16 
     void *message_end;
     void *message_start;
     ActorRecord *slot_entry;
-    DungeonActorPage *global_page;
 
     if (action_type == 0xD) {
         return resolve_item_attack(action, action_arg);
     }
 
-    global_page = (DungeonActorPage *)0x800E0000;
-    if (target == &global_page->player->actor) {
+    if (target == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)target)->pending_item_action = action;
-        begin_mode_selected_item_action(target, ((&view_reference_entity)), ((&reference_tile_object)), target);
+        begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
 
@@ -51,19 +49,17 @@ s32 apply_familiar_call_item(ActorRecord *target, DungeonItemEntry *action, s16 
     } else {
         message_start = get_unused_text_buffer();
         message_end = message_start;
-        if ((global_page->player->actor.tail.player.familiars[0] != 0) ||
-            (global_page->player->actor.tail.player.familiars[1] != 0)) {
+        if ((dungeon_actor_ring_anchor->tail.player.familiars[0] != 0) ||
+            (dungeon_actor_ring_anchor->tail.player.familiars[1] != 0)) {
             if (has_enough_available_nodes(4) == 0) {
                 return 0;
             }
-            slot = 0;
-            do {
-                slot_entry = global_page->player->actor.tail.player.familiars[slot];
+            for (slot = 0; slot < 2; slot++) {
+                slot_entry = dungeon_actor_ring_anchor->tail.player.familiars[slot];
                 if (slot_entry != 0) {
                     teleport_familiar_near_player(slot_entry, (s16)slot);
                 }
-                slot += 1;
-            } while (slot < 2);
+            }
             message_end = expand_text_control_codes(familiar_call_text, message_end);
             play_sound_if_enabled(0x501);
         } else {

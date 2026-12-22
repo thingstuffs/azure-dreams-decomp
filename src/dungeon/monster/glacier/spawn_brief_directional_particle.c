@@ -14,7 +14,7 @@
 
 
 /* Spawn an effect with randomized position and velocity based on the source direction. */
-void spawn_brief_directional_particle(GlacierPushEffectBody *source, ObjectPosition *origin, SpriteFrameState *unused)
+void spawn_brief_directional_particle(GlacierPushEffectBody *push, ObjectPosition *origin, SpriteFrameState *unused_sprite)
 {
     ObjectNodeHeader *effect;
     DirectionalEffectBody *motion;
@@ -43,22 +43,19 @@ void spawn_brief_directional_particle(GlacierPushEffectBody *source, ObjectPosit
         position->y.w.i = ({ (u16)position->y.w.i - 0x20; }) + (rand() & 0x3F);
         position->z.w.i = ({ (u16)position->z.w.i - 0x40; }) + (rand() & 0x3F);
 
-        motion->velocity_z = 0xFFFA0000;
+        motion->velocity_z = -0x60000;
         motion->acceleration_z = 0x20000;
-        motion->velocity_x = glacier_direction_offsets[source->direction].x << 18;
-        motion->velocity_y = glacier_direction_offsets[source->direction].y << 18;
+        motion->velocity_x = glacier_direction_offsets[push->direction].x << 18;
+        motion->velocity_y = glacier_direction_offsets[push->direction].y << 18;
 
-        velocity_bias = 0xFFF80000;
+        velocity_bias = -0x80000;
         motion->velocity_x = (motion->velocity_x + velocity_bias) + ((rand() & 0x3FFF) << 6);
         motion->velocity_y = (motion->velocity_y + velocity_bias) + ((rand() & 0x3FFF) << 6);
         motion->velocity_z = (motion->velocity_z + velocity_bias) + ((rand() & 0x3FFF) << 6);
 
         sprite = effect->sprite;
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
+        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
         sprite->flags |= SPRITE_OWN_CLUT;
         sprite->clut = 0x7DCE;
         select_record_entry_and_value(sprite, fading_sprite_entries, 0);

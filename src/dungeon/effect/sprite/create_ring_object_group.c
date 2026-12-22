@@ -11,10 +11,7 @@
 
 /* Create sixteen objects in a ring around the given center with a scaled radius. */
 void *create_ring_object_group(s16 center_x, s16 center_y, s16 center_z, s16 radius_scale) {
-    s32 call_pad_4;
     s32 call_pad_6;
-    s32 call_pad_8;
-    s32 div6_magic;
     s32 object_flags;
     s16 pos_y;
     s16 pos_x;
@@ -31,9 +28,7 @@ void *create_ring_object_group(s16 center_x, s16 center_y, s16 center_z, s16 rad
     SpriteFrameState *transform;
     ObjectNodeHeader *object;
 
-    ring_index = 0;
-    div6_magic = 0x2AAAAAAB;
-    do {
+    for (ring_index = 0; ring_index < 0x10; ring_index++) {
         object_flags = 0x12;
         if (radius_scale != 0) {
             object_flags = 0x212;
@@ -60,19 +55,18 @@ void *create_ring_object_group(s16 center_x, s16 center_y, s16 center_z, s16 rad
             transform = object->sprite;
             transform->source = &ring_effect_work;
             transform->scale_x = 0x1000;
-            transform->angle_z = (u16) (angle + 0x400);
+            transform->angle_z = angle + 0x400;
             neg_y_fixed = 0 - (rsin(angle) << 0xC);
-            transform->angle_x = (s16) ((neg_y_fixed / 6) >> 0xC);
+            transform->angle_x = (neg_y_fixed / 6) >> 0xC;
             x_fixed = rcos(angle) << 0xC;
-            transform->angle_y = (s16) ((x_fixed / 6) >> 0xC);
+            transform->angle_y = (x_fixed / 6) >> 0xC;
             state->target_x = pos_x;
             state->target_y = pos_y;
             state->target_z = center_z;
             state->ring_index = ring_index;
-            state->stage_ticks = (s16) (radius_scale + 4);
+            state->stage_ticks = radius_scale + 4;
             state->radius_scale = radius_scale;
         }
-        ring_index += 1;
-    } while (ring_index < 0x10);
+    }
     return object;
 }

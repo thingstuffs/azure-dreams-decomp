@@ -8,15 +8,13 @@ s32 test_object_bitmap_bit(s32 flagIndex)
     s32 wordIndex;
     s32 result;
     TownResourceContext *flagState;
-    u32 *flagWords;
     s32 flagWord;
 
     if (flagIndex != 0) {
         if (flagIndex != 1) {
             flagState = town_scene_root;
             wordIndex = flagIndex / 32;
-            flagWords = flagState->event_flags;
-            flagWord = flagWords[wordIndex];
+            flagWord = flagState->event_flags[wordIndex];
             result = 1 << (flagIndex - wordIndex * 32);
             result &= flagWord;
             return result;

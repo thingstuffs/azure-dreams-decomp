@@ -27,7 +27,7 @@ void relocate_multi_form_actor(s32 offset_index, s32 unused_1, s32 unused_2, s32
     sprite = object->sprite;
     motion = object->position;
 
-    sprite->flags &= 0xFF7F;
+    sprite->flags &= ~SPRITE_HIDDEN;
 
     update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
                   (state->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);

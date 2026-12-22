@@ -10,7 +10,7 @@
 
 
 /* Update the record for its current direction and set its direction flag. */
-void update_directional_record(KeimaPathActor *orientation, KeimaPathActor *state_ptr, SpriteFrameState *record) {
+void update_directional_record(KeimaPathActor *orientation, KeimaPathActor *state_ptr, SpriteFrameState *sprite) {
     s32 direction;
     u8 *direction_data;
     s32 angle_sector;
@@ -22,24 +22,24 @@ void update_directional_record(KeimaPathActor *orientation, KeimaPathActor *stat
     orientation->facing = angle;
     angle_sector = (s32)(g_game_work.view.camera_rotation.parts.viewAngle + angle + 0x100) >> 9;
     direction = angle_sector & 7;
-    if (record->flags & SPRITE_ANIM_DONE) {
-        frames = record->frameTable;
-        select_sprite_entry(record, frames[direction], 0);
+    if (sprite->flags & SPRITE_ANIM_DONE) {
+        frames = sprite->frameTable;
+        select_sprite_entry(sprite, frames[direction], 0);
     }
     if (state_ptr->sprite_direction == direction) {
         /* Keep the current frame and still update the direction flag below. */
     } else {
-        direction_data = record->frameTable;
+        direction_data = sprite->frameTable;
         if (direction_data != 0) {
-            select_indirect_table_entry(record, direction_data[direction], record->frame_index);
+            select_indirect_table_entry(sprite, direction_data[direction], sprite->frame_index);
         }
         state_ptr->sprite_direction = direction;
     }
     direction_data = dir_sprite_flag + direction;
     if (direction_data[0] != 0) {
-        flags = record->flags | SPRITE_FLIP_X;
+        flags = sprite->flags | SPRITE_FLIP_X;
     } else {
-        flags = record->flags & ~SPRITE_FLIP_X;
+        flags = sprite->flags & ~SPRITE_FLIP_X;
     }
-    record->flags = flags;
+    sprite->flags = flags;
 }

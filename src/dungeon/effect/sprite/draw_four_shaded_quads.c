@@ -29,7 +29,6 @@ s32 draw_four_shaded_quads(OffsetColorEffectBody *effect, ObjectPosition *positi
     GameWork *render_state;
     s32 page_depth;
     s32 page_blend;
-    s32 page_x;
     u32 y_extent;
     u32 x_extent;
     u32 depth;
@@ -69,9 +68,9 @@ s32 draw_four_shaded_quads(OffsetColorEffectBody *effect, ObjectPosition *positi
         packet->tpage = GetTPage(0, 1, 0x280, 0x100);
         packet->clut = effect->clut;
         packet->u0 = 0;
-        packet->v0 = (u8)texture_v;
+        packet->v0 = texture_v;
         packet->u1 = 0x3F;
-        packet->v1 = (u8)texture_v;
+        packet->v1 = texture_v;
         packet->u2 = 0x3F;
         packet->v2 = texture_v + 0x3F;
         packet->v3 = texture_v + 0x3F;
@@ -93,88 +92,64 @@ s32 draw_four_shaded_quads(OffsetColorEffectBody *effect, ObjectPosition *positi
         switch (quad_index) {
         case 0:
             coord = position->x.w.i;
-            scratch->vertices[2].vx = coord;
-            scratch->vertices[0].vx = coord;
+            scratch->vertices[0].vx = scratch->vertices[2].vx = coord;
             coord = position->x.w.i + x_extent;
-            scratch->vertices[3].vx = coord;
-            scratch->vertices[1].vx = coord;
+            scratch->vertices[1].vx = scratch->vertices[3].vx = coord;
             coord = position->y.w.i;
-            scratch->vertices[2].vy = coord;
-            scratch->vertices[0].vy = coord;
+            scratch->vertices[0].vy = scratch->vertices[2].vy = coord;
             coord = position->y.w.i - y_extent;
-            scratch->vertices[3].vy = coord;
-            scratch->vertices[1].vy = coord;
+            scratch->vertices[1].vy = scratch->vertices[3].vy = coord;
             coord = position->z.w.i;
-            scratch->vertices[1].vz = coord;
-            scratch->vertices[0].vz = coord;
+            scratch->vertices[0].vz = scratch->vertices[1].vz = coord;
             far_z = (u16)position->z.w.i;
             z_extent = effect->extent;
-            far_z = far_z + z_extent;
-            scratch->vertices[3].vz = far_z;
-            scratch->vertices[2].vz = far_z;
+            far_z += z_extent;
+            scratch->vertices[2].vz = scratch->vertices[3].vz = far_z;
             break;
         case 1:
             coord = position->x.w.i;
-            scratch->vertices[2].vx = coord;
-            scratch->vertices[0].vx = coord;
+            scratch->vertices[0].vx = scratch->vertices[2].vx = coord;
             coord = position->x.w.i - x_extent;
-            scratch->vertices[3].vx = coord;
-            scratch->vertices[1].vx = coord;
+            scratch->vertices[1].vx = scratch->vertices[3].vx = coord;
             coord = position->y.w.i;
-            scratch->vertices[2].vy = coord;
-            scratch->vertices[0].vy = coord;
+            scratch->vertices[0].vy = scratch->vertices[2].vy = coord;
             coord = position->y.w.i + y_extent;
-            scratch->vertices[3].vy = coord;
-            scratch->vertices[1].vy = coord;
+            scratch->vertices[1].vy = scratch->vertices[3].vy = coord;
             coord = position->z.w.i;
-            scratch->vertices[1].vz = coord;
-            scratch->vertices[0].vz = coord;
+            scratch->vertices[0].vz = scratch->vertices[1].vz = coord;
             far_z = (u16)position->z.w.i;
             far_z = far_z + effect->extent;
-            scratch->vertices[3].vz = far_z;
-            scratch->vertices[2].vz = far_z;
+            scratch->vertices[2].vz = scratch->vertices[3].vz = far_z;
             break;
         case 2:
             coord = position->x.w.i;
-            scratch->vertices[2].vx = coord;
-            scratch->vertices[0].vx = coord;
+            scratch->vertices[0].vx = scratch->vertices[2].vx = coord;
             coord = position->x.w.i + x_extent;
-            scratch->vertices[3].vx = coord;
-            scratch->vertices[1].vx = coord;
+            scratch->vertices[1].vx = scratch->vertices[3].vx = coord;
             coord = position->y.w.i;
-            scratch->vertices[2].vy = coord;
-            scratch->vertices[0].vy = coord;
+            scratch->vertices[0].vy = scratch->vertices[2].vy = coord;
             far_y = (u16)position->y.w.i - y_extent;
-            scratch->vertices[3].vy = far_y;
-            scratch->vertices[1].vy = far_y;
+            scratch->vertices[1].vy = scratch->vertices[3].vy = far_y;
             coord = position->z.w.i;
-            scratch->vertices[1].vz = coord;
-            scratch->vertices[0].vz = coord;
+            scratch->vertices[0].vz = scratch->vertices[1].vz = coord;
             far_z = (u16)position->z.w.i;
             far_z -= effect->extent;
-            scratch->vertices[3].vz = far_z;
-            scratch->vertices[2].vz = far_z;
+            scratch->vertices[2].vz = scratch->vertices[3].vz = far_z;
             break;
         case 3:
             coord = position->x.w.i;
-            scratch->vertices[2].vx = coord;
-            scratch->vertices[0].vx = coord;
+            scratch->vertices[0].vx = scratch->vertices[2].vx = coord;
             coord = position->x.w.i - x_extent;
-            scratch->vertices[3].vx = coord;
-            scratch->vertices[1].vx = coord;
+            scratch->vertices[1].vx = scratch->vertices[3].vx = coord;
             coord = position->y.w.i;
-            scratch->vertices[2].vy = coord;
-            scratch->vertices[0].vy = coord;
+            scratch->vertices[0].vy = scratch->vertices[2].vy = coord;
             far_y = (u16)position->y.w.i + y_extent;
-            scratch->vertices[3].vy = far_y;
-            scratch->vertices[1].vy = far_y;
+            scratch->vertices[1].vy = scratch->vertices[3].vy = far_y;
             coord = position->z.w.i;
-            scratch->vertices[1].vz = coord;
-            scratch->vertices[0].vz = coord;
+            scratch->vertices[0].vz = scratch->vertices[1].vz = coord;
             far_z = (u16)position->z.w.i;
             far_z -= effect->extent;
-            scratch->vertices[3].vz = far_z;
-            scratch->vertices[2].vz = far_z;
+            scratch->vertices[2].vz = scratch->vertices[3].vz = far_z;
             break;
         }
 
@@ -198,8 +173,7 @@ s32 draw_four_shaded_quads(OffsetColorEffectBody *effect, ObjectPosition *positi
         packet->y3 = scratch->screen[3].parts.y;
 
         if (scratch->ot_index < 0x1E0U) {
-            full_window.y = 0;
-            full_window.x = 0;
+            full_window.x = full_window.y = 0;
             full_ctx = render_state->draw_buffer;
             full_window.h = 0xFF;
             full_window.w = 0xFF;
@@ -209,7 +183,6 @@ s32 draw_four_shaded_quads(OffsetColorEffectBody *effect, ObjectPosition *positi
             page_depth = 0;
 
             page_blend = 1;
-            page_x = 0x280;
 
             addPrim(projected_ordering_entry(scratch), draw_mode);
             addPrim(projected_ordering_entry(scratch), packet);
@@ -221,7 +194,7 @@ s32 draw_four_shaded_quads(OffsetColorEffectBody *effect, ObjectPosition *positi
             tile_window.w = 0x40;
             draw_mode_2 = tile_ctx->packetCursor;
             tile_ctx->packetCursor = draw_mode_2 + 1;
-            SetDrawMode(draw_mode_2, 0, 0, GetTPage(page_depth, page_blend, page_x, 0x100), &tile_window);
+            SetDrawMode(draw_mode_2, 0, 0, GetTPage(page_depth, page_blend, 0x280, 0x100), &tile_window);
 
             addPrim(projected_ordering_entry(scratch), draw_mode_2);
         }

@@ -24,7 +24,7 @@ extern s32 create_random_spin_effect(s16, s16, s16, s16);
 #include "dungeon/player/actor_sprite_sources.h"
 
 /* Per-frame update for a following color effect: blend its position and shade toward a target node or a palette color, then fade it out over its lifetime. */
-void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosition *pos, SpriteFrameState *tint) {
+void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosition *pos, SpriteFrameState *sprite) {
     SVECTOR offset;
     VECTOR delta;
     Vec3s color;
@@ -52,15 +52,13 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
         if (node == 0) {
             phase = state->chase_phase;
             if (phase == 0) {
-                u16 value;
-                u16 value_6;
-                u16 value_5;
+                u16 first_angle;
+                u16 second_angle;
                 u16 value_4;
                 u16 value_3;
                 u16 value_2;
                 s32 currentValue;
-                s32 isClose;
-                s32 currentValue_2;
+                s32 is_close;
                 s32 isClose_3;
                 s32 rawValue;
                 s32 newValue;
@@ -76,14 +74,13 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
                     &color.x);
 
                 raw = state->angles[0];
-                value = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
-                state->angles[0] = value;
+                first_angle = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
+                state->angles[0] = first_angle;
                 raw = state->angles[1];
-                value_6 = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
-                state->angles[1] = value_6;
+                second_angle = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
+                state->angles[1] = second_angle;
                 raw = state->angles[2];
-                value_5 = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
-                state->angles[2] = value_5;
+                state->angles[2] = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
                 raw = (u16)color.x;
                 value_4 = (raw & 0x800) ? (raw | 0xF800) : (raw & 0x7FF);
                 color.x = value_4;
@@ -96,22 +93,22 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
 
                 diff = color.x;
                 currentValue = (s16)state->angles[0];
-                diff = diff - currentValue;
+                diff -= currentValue;
                 diff = abs(diff);
-                isClose = diff < 0x801;
+                is_close = diff < 0x801;
                 currentValue = (u16)color.x;
-                if (!isClose) {
+                if (!is_close) {
                     color.x = (state->angles[0] & 0xF000) | (currentValue & 0xFFF);
                 }
 
                 diff = color.y;
-                currentValue_2 = (s16)state->angles[1];
-                diff = diff - currentValue_2;
+                currentValue = (s16)state->angles[1];
+                diff -= currentValue;
                 diff = abs(diff);
                 isClose_3 = diff < 0x801;
-                currentValue_2 = (u16)color.y;
+                currentValue = (u16)color.y;
                 if (!isClose_3) {
-                    color.y = (state->angles[1] & 0xF000) | (currentValue_2 & 0xFFF);
+                    color.y = (state->angles[1] & 0xF000) | (currentValue & 0xFFF);
                 }
 
                 diff = color.z - (s16)state->angles[2];
@@ -138,14 +135,11 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
                 state->steps--;
                 if (state->steps <= 0) {
                     ObjectPosition *base = &view_reference_entity;
-                    s32 direction;
                     color.x = ((u16)(base->x.w.i));
                     color.y = ((u16)(base->y.w.i));
                     color.z = dungeon_actor_ring_anchor->ground_height - 0x50;
-                    direction =
-                        VIEW_DIRECTION(dungeon_actor_ring_anchor->facing);
                     resolve_record_orientation_or_fallback(
-                        actor_direction_sprites[direction],
+                        actor_direction_sprites[VIEW_DIRECTION(dungeon_actor_ring_anchor->facing)],
                         &reference_tile_object,
                         &offset,
                         0);
@@ -158,8 +152,8 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
                     state->chase_phase = 1;
                     state->steps = 8;
                 }
-                if (tint->color.c.r < 0x80) {
-                    tint->color.word += 0x00080808;
+                if (sprite->color.c.r < 0x80) {
+                    sprite->color.word += 0x00080808;
                 }
             } else if (phase == 1) {
                 steps = state->steps;
@@ -171,23 +165,21 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
                 state->steps--;
                 if (state->steps <= 0) {
                     state->steps = 0;
-                    pos->x.w.i = (u16)state->target_x;
-                    pos->y.w.i = (u16)state->target_y;
-                    pos->z.w.i = (u16)state->target_z;
+                    pos->x.w.i = state->target_x;
+                    pos->y.w.i = state->target_y;
+                    pos->z.w.i = state->target_z;
                     if (create_random_spin_effect(
                             state->target_x,
                             state->target_y,
                             (s16)((u16)state->target_z + 0x10),
                             0)) {
-                        iter = 3;
-                        do {
+                        for (iter = 3; iter >= 2; iter--) {
                             create_random_spin_effect(
                                 state->target_x,
                                 state->target_y,
                                 (s16)((u16)state->target_z + 0x10),
                                 (s16)iter);
-                            iter--;
-                        } while (iter >= 2);
+                        }
                         state->steps = 8;
                         state->phase++;
                     }
@@ -218,17 +210,17 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
 
         node = state->node;
         child = node->sprite;
-        if (child->color.c.r < tint->color.c.r) {
-            tint->color.c.r = child->color.c.r;
+        if (child->color.c.r < sprite->color.c.r) {
+            sprite->color.c.r = child->color.c.r;
         }
-        if (child->color.c.g < tint->color.c.g) {
-            tint->color.c.g = child->color.c.g;
+        if (child->color.c.g < sprite->color.c.g) {
+            sprite->color.c.g = child->color.c.g;
         }
-        if (child->color.c.b < tint->color.c.b) {
-            tint->color.c.b = child->color.c.b;
+        if (child->color.c.b < sprite->color.c.b) {
+            sprite->color.c.b = child->color.c.b;
         }
-        if ((s32)tint->color.c.r < 0x80 - (state->brightness_bias * 8)) {
-            tint->color.word += 0x00080808;
+        if ((s32)sprite->color.c.r < 0x80 - (state->brightness_bias * 8)) {
+            sprite->color.word += 0x00080808;
         }
         return;
     case 2:
@@ -237,11 +229,11 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
             pos->velocity_y.v += (pos->y.v - pos->velocity_y.v) >> 2;
             pos->velocity_z.v += (pos->z.v - pos->velocity_z.v) >> 2;
         }
-        fade = tint->color.c.r;
+        fade = sprite->color.c.r;
         fade -= fade / state->steps;
-        tint->color.c.r = fade;
-        tint->color.c.g = fade;
-        tint->color.c.b = fade;
+        sprite->color.c.r = fade;
+        sprite->color.c.g = fade;
+        sprite->color.c.b = fade;
         state->steps--;
         if (state->steps <= 0) {
             NODE_MARK_REMOVE(state);

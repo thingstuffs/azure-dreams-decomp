@@ -74,12 +74,12 @@ void load_scene_resource_group(s16 entry_index)
     }
     if (resource_type == 2) {
         buffer_size = 0x18800;
-        buffer_address = (&shared_decode_staging_buffer);
+        buffer_address = &shared_decode_staging_buffer;
         gpu_scratch_buffer_base = buffer_address;
     }
     else {
         buffer_size = 0x38000;
-        buffer_address = (&gpu_scratch_ring_buffer);
+        buffer_address = &gpu_scratch_ring_buffer;
         gpu_scratch_buffer_base = buffer_address;
     }
     gpu_scratch_ring_size = buffer_size;

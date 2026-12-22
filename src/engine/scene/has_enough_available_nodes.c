@@ -1,6 +1,7 @@
 #include "common.h"
 #include "shared/object_node.h"
 #include "engine/scene.h"
+#include "shared/object_node_flags.h"
 
 extern ObjectNodeHeader *free_node_list_head;
 extern ObjectNodeHeader *active_node_list_head;
@@ -23,7 +24,7 @@ s32 has_enough_available_nodes(s32 limit) {
     node = active_node_list_head;
     if (node != 0) {
         do {
-            if (node->flags & 0x200) {
+            if (node->flags & NODE_EVICTABLE) {
                 count++;
                 if (!(count < limit)) {
                     return 1;

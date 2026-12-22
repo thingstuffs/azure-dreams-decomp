@@ -10,17 +10,17 @@
 
 #include "dungeon/actor/spend_actor_mp_api.h"
                 /* Updates the target and resets state after a successful check or a reset flag. */
-void update_actor_target_after_check(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *target) {
-    if (update_actor_movement_to_tile(state, motion, sprite, target) != 0) {
-        spend_actor_mp(target, 4);
-        advance_status_timers(target);
-        if (check_actor_floor_trap(sprite, target) <= 0) {
+void update_actor_target_after_check(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (update_actor_movement_to_tile(body, motion, sprite, actor) != 0) {
+        spend_actor_mp(actor, 4);
+        advance_status_timers(actor);
+        if (check_actor_floor_trap(sprite, actor) <= 0) {
             return;
         }
-        state->unk_8C.handler = &update_actor_facing_animation;
-        state->height_offset.value = 0;
+        body->action_callback.handler = &update_actor_facing_animation;
+        body->height_offset.value = 0;
     }
     if (g_dungeon_status.flags & 0x80) {
-        state->height_offset.parts.high = 0;
+        body->height_offset.parts.high = 0;
     }
 }

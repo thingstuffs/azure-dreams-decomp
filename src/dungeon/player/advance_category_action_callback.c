@@ -6,26 +6,23 @@
 #include "dungeon/player/category_action_handlers_data.h"
 
 /* Runs a banked callback and advances the object state when it completes. */
-void advance_category_action_callback(ActorRecord *object, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *context) {
-    PlayerRecord *player = (PlayerRecord *)object;
+void advance_category_action_callback(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
     DungeonItemEntry *callback_data;
     u8 state;
     u32 **callback_table;
-    u32 *callback_row;
     u32 row_index;
     u32 entry_index;
     u32 callback_entry;
     u32 bank;
     s32 (*callback)(ActorRecord *, DungeonItemEntry *, s16, struct DroppedObjectMotionBody *);
 
-    state = object->action_phase;
+    state = player->actor.action_phase;
     if (state == 0 || state == 16) {
         callback_data = player->pending_item_action;
         row_index = callback_data->kind - 1;
         entry_index = callback_data->subtype - 1;
         callback_table = dungeon_category_action_handlers;
-        callback_row = callback_table[row_index];
-        callback_entry = callback_row[entry_index];
+        callback_entry = callback_table[row_index][entry_index];
         bank = callback_entry >> 0x18;
         callback = (s32 (*)(ActorRecord *, DungeonItemEntry *, s16, struct DroppedObjectMotionBody *))
             ((callback_entry & 0xFFFFFF) | 0x80000000);
@@ -34,17 +31,17 @@ void advance_category_action_callback(ActorRecord *object, ObjectPosition *unuse
         }
         /* The handler is re-entered with the KSEG1 alias of the actor, so its
          * `target == dungeon_actor_ring_anchor` deferral test fails this time. */
-        if (callback((ActorRecord *)((unsigned long)context | 0xA0000000), callback_data, 0, 0) != 0) {
+        if (callback((ActorRecord *)((unsigned long)actor | 0xA0000000), callback_data, 0, 0) != 0) {
             player->pending_item_action = 0;
-            object->action_phase += 1;
+            player->actor.action_phase += 1;
             return;
         }
         return;
     }
     if (state == 1) {
-        process_unflagged_linked_entries_alt(context->next_actor_header);
-        process_unflagged_linked_entries(context->next_actor_header);
+        process_unflagged_linked_entries_alt(actor->next_actor_header);
+        process_unflagged_linked_entries(actor->next_actor_header);
         g_dungeon_status.flags |= 0x812;
-        restore_player_control_callback(object, context);
+        restore_player_control_callback(&player->actor, actor);
     }
 }

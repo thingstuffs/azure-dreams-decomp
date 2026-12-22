@@ -13,59 +13,54 @@
 #include "dungeon/data.h"
 
 /* Advance the actor's directional animation state and delayed transition. */
-void advance_direction_gated_actor_action(PlayerRecord *controller, ObjectPosition *context, SpriteFrameState *actor, ActorRecord *facing) {
-    s32 state;
+void advance_direction_gated_actor_action(PlayerRecord *controller, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     SVECTOR query_result;
     s32 direction;
 
-    state = controller->actor.action_phase;
-    switch (state) {
+    switch (controller->actor.action_phase) {
     case 0:
-        if (((((s32)g_game_work.view.camera_rotation.parts.viewAngle + facing->facing + 0x100) >> 9) & 7) == 2) {
+        if (((((s32)g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) == 2) {
             u8 *animation_table;
 
             animation_table = controller->action_frames;
-            actor->frameTable = animation_table;
-            direction = (((s32)g_game_work.view.camera_rotation.parts.viewAngle + facing->facing + 0x100) >> 9) & 7;
-            set_sprite_animation_frame(actor, animation_table[direction], controller->action_frame_index, 1);
+            sprite->frameTable = animation_table;
+            direction = (((s32)g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+            set_sprite_animation_frame(sprite, animation_table[direction], controller->action_frame_index, 1);
             controller->actor.action_phase++;
         } else {
-            facing->facing = facing->facing + 0x200;
+            actor->facing += 0x200;
         }
         break;
     case 1:
         if (GAME_STATE->log.head.flags & 8) {
-            if (actor->flags & SPRITE_ANIM_DONE) {
-                if (actor->frameTable == player_facing_camera_direction_frames) {
+            if (sprite->flags & SPRITE_ANIM_DONE) {
+                if (sprite->frameTable == player_facing_camera_direction_frames) {
                     controller->actor.action_phase = 0x10;
                 } else {
-                    controller->actor.unk_8C.handler =handle_player_input;
+                    controller->actor.action_callback.player_handler = handle_player_input;
                 }
             }
-        } else if ((resolve_record_orientation_or_fallback(actor->source, actor, &query_result, 0) != 0) || (actor->flags & SPRITE_OFFSCREEN)) {
+        } else if ((resolve_record_orientation_or_fallback(sprite->source, sprite, &query_result, 0) != 0) || (sprite->flags & SPRITE_OFFSCREEN)) {
             create_radial_effect_controller(controller->upgrade_effect_color);
             controller->actor.action_phase++;
         }
         break;
     case 2:
-        if ((actor->flags & SPRITE_OFFSCREEN) || ((s16)g_dungeon_status.activity_counts.parts.pending_action_count < 2)) {
+        if ((sprite->flags & SPRITE_OFFSCREEN) || ((s16)g_dungeon_status.activity_counts.parts.pending_action_count < 2)) {
             if (controller->pending_item_action != 0) {
-                begin_deferred_player_item_effect(controller, context, actor, facing);
+                begin_deferred_player_item_effect(controller, position, sprite, actor);
                 return;
             }
-            actor->frameTable = player_facing_camera_end_direction_frames;
-            set_sprite_animation_frame(actor, player_facing_camera_end_direction_frames[(((s32)g_game_work.view.camera_rotation.parts.viewAngle + facing->facing + 0x100) >> 9) & 7], 2, 1);
-            controller->actor.unk_8C.handler =handle_player_input;
+            sprite->frameTable = player_facing_camera_end_direction_frames;
+            set_sprite_animation_frame(sprite, player_facing_camera_end_direction_frames[(((s32)g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 2, 1);
+            controller->actor.action_callback.player_handler = handle_player_input;
         }
         break;
     case 0x10:
     {
-        u16 countdown;
-
-        countdown = controller->actor.action_timer - 1;
-        controller->actor.action_timer = countdown;
-        if ((s32)(countdown << 16) <= 0) {
-            begin_parameterized_actor_action(controller, context, actor, player_facing_camera_end_direction_frames, 0);
+        controller->actor.action_timer--;
+        if ((s16)controller->actor.action_timer <= 0) {
+            begin_parameterized_actor_action(controller, position, sprite, player_facing_camera_end_direction_frames, 0);
         }
         break;
     }

@@ -1,15 +1,12 @@
 #include "common.h"
 #include "town/person.h"
-
-typedef struct S_800C830C_0 {
-    u8 pad_00[0x74];
-    s32 unk_74;
-} S_800C830C_0;
-
-
-extern S_800C830C_0 *D_80082674;
+#include "shared/object_index_slots.h"
+#include "shared/object_node.h"
+#include "shared/town_object.h"
 
 /* mascot_anime_chg: set the mascot animation from the indexed script value. */
 void mascot_anime_chg(s32 value_index) {
-    D_80082674->unk_74 = D_800D61F8[value_index];
+    TownObjectRecord *mascot = NODE_BODY(object_index_slots[2].object);
+
+    mascot->handler = D_800D61F8[value_index];
 }

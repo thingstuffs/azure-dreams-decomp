@@ -5,7 +5,7 @@
 
 
 /* Process the embedded records at offsets 4 and 0x10. */
-void advance_card_boot_stream_pair(CardChoiceOwner *state) {
-    advance_timed_tagged_stream(&state->choice_cursors[0]);
-    advance_timed_tagged_stream(&state->choice_cursors[1]);
+void advance_card_boot_stream_pair(CardChoiceOwner *choice) {
+    advance_timed_tagged_stream(&choice->choice_cursors[0]);
+    advance_timed_tagged_stream(&choice->choice_cursors[1]);
 }

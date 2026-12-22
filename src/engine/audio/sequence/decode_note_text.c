@@ -67,7 +67,7 @@ void *decode_fullwidth_text(SpritePartTexture *entries, const char *text, s32 in
     }
 
     if (entry != first_entry) {
-        entry[-1].flags = entry[-1].flags | 0x80;
+        entry[-1].flags |= 0x80;
     } else {
         first_entry = 0;
     }

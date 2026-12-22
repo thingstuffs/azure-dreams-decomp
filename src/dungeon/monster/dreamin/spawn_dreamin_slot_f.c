@@ -18,12 +18,12 @@
 
 
 #include "dungeon/monster/dreamin.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Allocates an object and initializes its state, placement, and mode. */
 /* Creates Dreamin with default frames at D_8016D86C, applies spawn flags, and attempts valid tile
  * placement. */
 void *spawn_dreamin_in_slot_f(s16 init_flags, s16 x, s16 y, s16 initial_value) {
-    s32 unused_slot;
     s32 mode;
     SpriteFrameState *placement;
     ObjectPosition *object_data;
@@ -33,12 +33,10 @@ void *spawn_dreamin_in_slot_f(s16 init_flags, s16 x, s16 y, s16 initial_value) {
     void *body;
     s8 saved_x;
     s8 saved_y;
-    s16 saved_value;
     s32 state_flags;
     s32 pending_flags;
 
     saved_x = x;
-    saved_value = initial_value;
     saved_y = y;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != 0) {
@@ -48,7 +46,7 @@ void *spawn_dreamin_in_slot_f(s16 init_flags, s16 x, s16 y, s16 initial_value) {
         state->species = MONSTER_DREAMIN;
         register_node(object, project_sprite_chain);
         object_data = object->position;
-        object_data->z.w.i = saved_value;
+        object_data->z.w.i = initial_value;
         placement = object->sprite;
         mode = init_flags & 3;
         placement->tile_y = saved_y;
@@ -61,24 +59,22 @@ void *spawn_dreamin_in_slot_f(s16 init_flags, s16 x, s16 y, s16 initial_value) {
             state->flags14 = state_flags;
             state->flags1C = pending_flags;
         } else if (mode >= 2) {
-            state_flags = state->flags14 | ACTOR_CLASS_ENABLED;
-            pending_flags = state->flags1C | ACTOR_PLAYER_SIDE;
-            state->flags14 = state_flags;
-            state->flags1C = pending_flags;
+            state->flags14 |= ACTOR_CLASS_ENABLED;
+            state->flags1C |= ACTOR_PLAYER_SIDE;
         } else {
-            if (((init_flags & ~3) << 0x10) == 0) {
+            if ((s16)(init_flags & ~3) == 0) {
                 if (!(state->flags14 & ACTOR_RESIST_SLEEP)) {
                     if (generate_random_value() & 1) {
-                        state->flags1C = (state->flags1C | ACTOR_ASLEEP);
+                        state->flags1C |= ACTOR_ASLEEP;
                         set_or_clear_actor_status_slot(state, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
                     }
                 }
             }
         }
         initialize_actor_sprite_and_animation(object, object_data, placement, init_flags);
-        extended_state->action_id = 0xFF;
+        extended_state->action_id = ACTOR_STATE_NONE;
         extended_state->route_room = -1;
-        extended_state->unk_8C.address = &dreamin_slot_f_action_callback;
+        extended_state->action_callback.address = &dreamin_slot_f_action_callback;
         try_move_actor_to_valid_position(extended_state, object_data, placement, state);
     }
     return state;

@@ -9,21 +9,19 @@
 #include "engine/graphics.h"
 
 /* Moves a sprite with a shaded line, copies sixteen VRAM rows, then returns and hides the sprite. */
-void update_shaded_line_effect(ShadedLineEffectBody *line, ObjectPosition *position, SpriteFrameState *entity)
+void update_shaded_line_effect(ShadedLineEffectBody *line, ObjectPosition *position, SpriteFrameState *sprite)
 {
     RECT source_rect;
     s16 row_offset;
-    s32 state_index;
 
     line->timer++;
-    state_index = line->state;
-    switch (state_index) {
+    switch (line->state) {
     case 0:
         if (line->activation_state == 1) {
             line->timer = 0;
             line->activation_state = 2;
             line->state++;
-            entity->flags &= 0xFF7F;
+            sprite->flags &= ~SPRITE_HIDDEN;
             position->x.v = line->x << 16;
             position->y.v = line->y << 16;
             draw_shaded_horizontal_line(line->line_x, line->y + 15, line->line_width, 0);
@@ -94,7 +92,7 @@ void update_shaded_line_effect(ShadedLineEffectBody *line, ObjectPosition *posit
         position->x.v = line->x << 16;
         break;
     case 7:
-        entity->flags |= 0x80;
+        sprite->flags |= SPRITE_HIDDEN;
         line->state = 0;
         line->timer = 0;
         line->rows_moved = 0;

@@ -10,11 +10,9 @@
 /* Checks whether the selected entry is 8 or 9 and query_priority_event_state returns zero. */
 s32 check_selected_entry_8(DungeonItemEntry *item) {
     s32 entry_value;
-    ItemCategory *categories;
     ItemRecord *records;
 
-    categories = town_scene_root->links->item_categories;
-    records = categories[item->kind].records;
+    records = town_scene_root->links->item_categories[item->kind].records.full;
     entry_value = (s16)records[item->subtype].flags;
     if (query_priority_event_state() == 0) {
         if ((u32)(entry_value - 8) < 2U) {
@@ -34,7 +32,7 @@ DungeonItemEntry *build_town_event_records(DungeonItemEntry *unused)
     s32 checked_tag;
     u32 plain_tag;
     DungeonItemEntry *last_record;
-    register DungeonItemEntry *records;
+    DungeonItemEntry *records;
     DungeonItemEntry *optional_record;
     DungeonItemEntry *checked_base;
     DungeonItemEntry *checked_record;
@@ -58,7 +56,7 @@ DungeonItemEntry *build_town_event_records(DungeonItemEntry *unused)
     record_id = 1;
     checked_base = records;
     checked_tag = 0x18;
-    do {
+    while (record_id < 0x20) {
         checked_count = record_count + record_id;
         checked_record = (DungeonItemEntry *)((u32)((checked_count - 1) * 4) + (unsigned long)checked_base);
         checked_record->kind = checked_tag;
@@ -67,19 +65,19 @@ DungeonItemEntry *build_town_event_records(DungeonItemEntry *unused)
             checked_record->flags |= 0x80;
         }
         record_id++;
-    } while (record_id < 0x20);
+    }
 
     record_count = checked_count;
     record_id = 1;
     plain_base = town_event_records;
     plain_tag = 0xB;
-    do {
+    while (record_id < 6) {
         plain_count = record_count + record_id;
         plain_record = (DungeonItemEntry *)((u32)((plain_count - 1) * 4) + (unsigned long)plain_base);
         plain_record->subtype = record_id;
         record_id++;
         plain_record->kind = plain_tag;
-    } while (record_id < 6);
+    }
 
     record_count = plain_count;
     last_record = plain_count + town_event_records;

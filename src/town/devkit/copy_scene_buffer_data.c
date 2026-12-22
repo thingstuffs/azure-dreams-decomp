@@ -2,11 +2,11 @@
 #include "town/devkit/scene_copy.h"
 #include "town/devkit.h"
 
-extern u8 devkit_globals_page[];
+extern CopyBlock devkit_scene_copy_buffer[];
 
-/* Copy 52 bytes from the source to the global buffer at offset 0xE34. */
+/* Copy 52 bytes from the source to the scene copy buffer. */
 void copy_scene_buffer_data(CopyBlock *source) {
-    CopyBlock *dst = (CopyBlock *)(devkit_globals_page + 0xE34);
+    CopyBlock *dst = devkit_scene_copy_buffer;
     CopyBlock *src = source;
     CopyBlock *end = src + 3;
 

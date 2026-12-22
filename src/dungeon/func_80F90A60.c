@@ -24,8 +24,7 @@
 extern u8 D_8016E688[];
 
 /* Updates a timed effect sequence and restores the actor animation when it finishes. */
-void update_actor_timed_visual(ActorRecord *state_input, ObjectPosition *motion_input, SpriteFrameState *animation_input, ActorRecord *actor_input) {
-    ObjectPosition *motion = motion_input;
+void update_actor_timed_visual(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     GteOffset spawn_offset;
     Record10 effect_values_1c = zu_slot_f_timed_effect_scale_x_steps.values;
     Record10 effect_values_1e = zu_slot_f_timed_effect_scale_y_steps.values;
@@ -36,21 +35,20 @@ void update_actor_timed_visual(ActorRecord *state_input, ObjectPosition *motion_
     ObjectNodeHeader *effect_object;
     CylindricalEffectWork *spawned_data;
     ActorRecord *effect_data;
-    s32 next_state;
 
-    state_input->unk_A0.parts.low--;
-    state = state_input->action_phase;
+    body->action_work.parts.ticks--;
+    state = body->action_phase;
 
     switch (state) {
     case 0:
-        animation_flags = animation_input->flags;
+        animation_flags = sprite->flags;
         if (animation_flags & SPRITE_OFFSCREEN) {
-            effect_data = actor_input->target;
+            effect_data = actor->target;
             if (effect_data != 0) {
                 advance_eligible_actor_or_perform_action(effect_data, 0x10, 0x10);
-                state_input->action_phase = 2;
+                body->action_phase = 2;
             } else {
-                state_input->action_phase = 2;
+                body->action_phase = 2;
             }
             return;
         }
@@ -59,10 +57,8 @@ void update_actor_timed_visual(ActorRecord *state_input, ObjectPosition *motion_
             return;
         }
 
-        if (resolve_record_orientation_or_fallback(animation_input->source, animation_input, &spawn_offset.orientation, 0) == 0) {
-            spawn_offset.distance[2] = 0;
-            spawn_offset.distance[1] = 0;
-            spawn_offset.distance[0] = 0;
+        if (resolve_record_orientation_or_fallback(sprite->source, sprite, &spawn_offset.orientation, 0) == 0) {
+            spawn_offset.distance[0] = spawn_offset.distance[1] = spawn_offset.distance[2] = 0;
         }
 
         effect_object = func_8003FD64(0x201, &scene_object_list_anchor.next);
@@ -78,60 +74,55 @@ void update_actor_timed_visual(ActorRecord *state_input, ObjectPosition *motion_
         }
         play_sound_if_enabled(0x815);
 
-        next_state = state_input->action_phase;
         state = 0x1E;
-        state_input->action_timer = state;
-        state_input->action_phase = next_state + 1;
+        body->action_timer = state; body->action_phase++;
         return;
     case 1:
-        effect_data = actor_input->target;
+        effect_data = actor->target;
         if (effect_data != 0) {
-            timer = (state_input->action_timer);
+            timer = body->action_timer;
             if (timer >= 0x12) {
                 effect_object = NODE_HEADER(effect_data);
                 if (timer < 0x17) {
                     effect_object->sprite->scale_x = effect_values_1c.value[timer - 0x12];
-                    effect_object->sprite->scale_y = effect_values_1e.value[(state_input->action_timer)
+                    effect_object->sprite->scale_y = effect_values_1e.value[body->action_timer
                         - 0x12];
                 }
             }
         }
 
-        if ((state_input->action_timer) == 0x14) {
-            effect_data = actor_input->target;
+        if (body->action_timer == 0x14) {
+            effect_data = actor->target;
             if (effect_data != 0) {
                 advance_eligible_actor_or_perform_action(effect_data, 0x10, 0x10);
             }
         }
 
-        timer = state_input->action_timer - 1;
-        state_input->action_timer = timer;
-        if (timer > 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
 
-        animation_input->frameTable = timed_visual_slot_f_wait_frames;
-        select_sprite_entry(animation_input,
-            timed_visual_slot_f_wait_frames[VIEW_DIRECTION(actor_input->facing)],
+        sprite->frameTable = timed_visual_slot_f_wait_frames;
+        select_sprite_entry(sprite,
+            timed_visual_slot_f_wait_frames[VIEW_DIRECTION(actor->facing)],
             0);
-        next_state = state_input->action_phase;
-        state_input->action_phase = next_state + 1;
+        body->action_phase++;
         return;
     case 2:
-        if (animation_input->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
 
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            spend_actor_mp(actor_input, 0x800);
-            animation_input->frameTable = timed_visual_slot_f_return_frames;
-            select_sprite_entry(animation_input,
-                timed_visual_slot_f_return_frames[VIEW_DIRECTION(actor_input->facing)],
+            motion->velocity_x.v = motion->velocity_y.v = 0;
+            spend_actor_mp(actor, 0x800);
+            sprite->frameTable = timed_visual_slot_f_return_frames;
+            select_sprite_entry(sprite,
+                timed_visual_slot_f_return_frames[VIEW_DIRECTION(actor->facing)],
                 0);
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            advance_status_timers(actor_input);
-            actor_input->pending_turn_updates = 0;
-            actor_input->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-            state_input->unk_8C.address = func_8016B138;
+            advance_status_timers(actor);
+            actor->pending_turn_updates = 0;
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            body->action_callback.address = func_8016B138;
         }
         break;
     }

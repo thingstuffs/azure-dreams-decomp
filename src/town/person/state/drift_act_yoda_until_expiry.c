@@ -9,14 +9,11 @@
 #include "town/scene/object/unlink_scene_list_node_api.h"
 
 /* Adjust the two state values and run completion actions when the countdown expires. */
-void drift_act_jorda_until_expiry(TownObjectRecord *object, ObjectPosition *state) {
-    u16 ticks_left;
-
-    state->x.v = (s32) (state->x.v + 0xFFFEAAAB);
-    state->y.v = (s32) (state->y.v + 0x40000);
-    ticks_left = object->timer - 1;
-    object->timer = ticks_left;
-    if ((ticks_left << 0x10) <= 0) {
+void drift_act_jorda_until_expiry(TownObjectRecord *object, ObjectPosition *position) {
+    position->x.v += -0x15555;
+    position->y.v += 0x40000;
+    object->timer--;
+    if ((s16)object->timer <= 0) {
         set_resident_bitmap_bit(F_act_yoda);
         unlink_scene_list_node(object);
         clear_object_slot_and_mark_removed(object);

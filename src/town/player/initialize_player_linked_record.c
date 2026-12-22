@@ -12,7 +12,7 @@
 
 
 /* Set up the object using its linked record and assign its next handler. */
-void initialize_player_linked_record(TownPlayerRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(object->handler_entries[8], object, sprite);
-    object->sub_callback = &advance_player_position;
+void initialize_player_linked_record(TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
+    dispatch_selected_entry_if_nonzero(player->handler_entries[8], player, sprite);
+    player->sub_callback = &advance_player_position;
 }

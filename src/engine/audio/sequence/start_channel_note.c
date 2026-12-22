@@ -19,7 +19,6 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
     s32 stack_pad[6];
     u16 tone_idx;
     s32 program_count;
-    s32 program_limit;
     u16 program_id;
     SoundBankData *song_data;
     SoundBankData *song;
@@ -30,7 +29,6 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
     AudioChannelControl *channel;
     VagAtr *tone;
     SoundVoiceRecord *voice;
-    u8 *program_data;
     u16 *sample_sizes;
     u8 *bank_bytes;
     s16 start_note;
@@ -52,17 +50,10 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
     song = audio_bank_slots[audio_current_bank_slot].source;
     program_id = channel->f00;
     song_data = song;
-    if ((s32)program_id != 0) {
-        program_limit = program_id;
-        /* Count populated programs by the leading tone count after the header. */
-        program_data = (u8 *)song_data;
-        do {
-            if (program_data[sizeof(VabHdr)] != 0) {
-                program_count++;
-            }
-            program_data += sizeof(ProgAtr);
-            entry_idx++;
-        } while (entry_idx < program_limit);
+    for (entry_idx = 0; entry_idx < (s32)program_id; entry_idx++) {
+        if (song_data->programs[entry_idx].tones != 0) {
+            program_count++;
+        }
     }
     program = &song_data->programs[program_id];
     start_note = (u8) note;
@@ -310,7 +301,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                     s32 semitone;
                     s16 pitch = voice->vibrato_offset + ((u16)channel->vibrato_offset + channel->portamento_offset);
                     pitch = pitch + ((voice->base_note << 7) + audio_compute_pitch_bend_offset(voice, channel->f1C));
-                    semitone = ((s32)(pitch << 16)) >> 23;
+                    semitone = (s16)pitch >> 7;
                     pitch = (pitch & 0x7F) + (semitone << 8);
                     audio_voice_request.note = pitch;
                 } else {

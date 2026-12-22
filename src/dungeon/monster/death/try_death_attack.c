@@ -10,19 +10,19 @@
 #include "records/Rec_D_80082E80.h"
 #include "dungeon/effect.h"
 #include "dungeon/monster/death.h"
+#include "dungeon/effect/screen.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
 
 
-
-extern ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
 
 /*
  * Starts Death's attack against a compatible neighbor within 64 height units; returns 1, 0 if
  * unsuitable, or -1 if busy.
  */
-s32 try_death_attack(ActorRecord *action_state, ObjectPosition *effect_arg, SpriteFrameState *target, ActorRecord *actor) {
+s32 try_death_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 unused[2]; /* never accessed: retail's frame reserves 8 bytes for this unused local */
     ActorRecord *neighbor;
     u16 relative_height;
@@ -35,8 +35,8 @@ s32 try_death_attack(ActorRecord *action_state, ObjectPosition *effect_arg, Spri
 
     neighbor = probe_directional_neighbor(
         actor,
-        target->tile_x,
-        target->tile_y,
+        sprite->tile_x,
+        sprite->tile_y,
         actor->facing);
 
     if (check_entity_interaction_compatibility(actor, neighbor) == 0) {
@@ -57,21 +57,21 @@ s32 try_death_attack(ActorRecord *action_state, ObjectPosition *effect_arg, Spri
         return 0;
     }
 
-    if ((try_claim_dungeon_action_slot(actor) << 16) != 0) {
+    if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;
     }
 
-    apply_camera_offset_and_select_target(NODE_HEADER(actor), effect_arg, 8, 0x300);
+    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
 
-    if ((try_claim_dungeon_action_slot(actor) << 16) == 0) {
-        action_state->action_id = 0x11;
-        action_state->action_phase = 0;
-        action_state->unk_8C.handler = 0;
+    if (try_claim_dungeon_action_slot(actor) == 0) {
+        body->action_id = ACTOR_STATE_ATTACK;
+        body->action_phase = 0;
+        body->action_callback.handler = 0;
         actor->accuracy = 0x7C;
         actor->attack_bonus = 4;
         actor->pending_turn_updates--;
 
-        prepare_directional_attack(actor, target, actor->facing, 1, 0);
+        prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
         return 1;
     }
 

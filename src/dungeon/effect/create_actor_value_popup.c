@@ -23,7 +23,6 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
     s32 number;
     s16 space;
     s32 format;
-    s16 number_style;
     s16 text_style;
     u16 saved_flags;
     s16 saved_value;
@@ -65,7 +64,6 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
         text_style = flags & 0xF;
         state->fade.anchor_y = anchor_y;
         anchor_z = state->fade.anchor_position->z.w.i;
-        number_style = text_style;
         position->z.w.i = anchor_z;
         state->fade.anchor_z = anchor_z;
         text_link->source = state->glyphs;
@@ -117,7 +115,7 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
                 break;
             case 0x80:
                 uint_to_dec_str(number, text_cursor);
-                text_cursor = text_cursor + strlen(text_cursor);
+                text_cursor += strlen(text_cursor);
                 *text_cursor++ = 0x45;
                 *text_cursor++ = 0x58;
                 *text_cursor++ = flags;
@@ -146,7 +144,7 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
             }
             if ((saved_flags & 0xF0) < 0x80U) {
                 format_int_space_padded(saved_value, 3, text_cursor);
-                build_positioned_text_glyphs(text, text_buffer, number_style);
+                build_positioned_text_glyphs(text, text_buffer, text_style);
             }
         } else {
             glyph_or_index = ~value;

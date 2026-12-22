@@ -8,11 +8,11 @@
 #include "records/Rec_func_8008ACDC_arg0.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
-void begin_throw_carried_object(ActorRecord *object, ObjectPosition *unused_context, SpriteFrameState *unused_sprite, ActorRecord *actor);
+void begin_throw_carried_object(ActorRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 void clear_counted_action(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
 s32 find_free_familiar_record_slot(void);
-void *register_item_object_in_free_slot(void *target, const u8 *ptr1, const u8 *ptr2, s16 flag);
-void try_begin_put_down_carried_object(ActorRecord *state, ObjectPosition *target, SpriteFrameState *sprite, ActorRecord *actor);
+struct DungeonItemEntry *register_item_object_in_free_slot(struct DungeonItemEntry *item_record, const u8 *ptr1, const u8 *ptr2, s16 flag);
+void try_begin_put_down_carried_object(ActorRecord *state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 
@@ -28,16 +28,16 @@ s16 check_entity_interaction_compatibility(ActorRecord *entity, ActorRecord *oth
 
 void mark_owned_linked_actor_actions(struct ActorRecord *owner_entity);
 
-void * detach_record_and_update_slot_state(ActorRecord *record);
+void * detach_record_and_update_slot_state(ActorRecord *actor);
 
 
 void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, SpriteFrameState *animation, PlayerRecord *owner);
-s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused, SpriteFrameState *position, ActorRecord *actor);
+s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
 extern u8 dungeon_item_registered_into_bag_tail_message[];
 extern u8 dungeon_lift_floor_forbidden_tail_message[];
 extern u8 dungeon_lift_object_dislike_tail_message[];
 extern u8 dungeon_lift_object_too_heavy_tail_message[];
-s32 distribute_experience_awards(ActorRecord *source);
+s32 distribute_experience_awards(ActorRecord *defeated_actor);
 
 #endif

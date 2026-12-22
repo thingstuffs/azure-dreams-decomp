@@ -7,10 +7,11 @@
 #include "shared/sprite_source.h"
 #include "town/person/falling_effect_data.h"
 #include "town/data.h"
-void initialize_falling_object_sprite(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *sprite) {
+#include "shared/item_ids.h"
+void initialize_falling_object_sprite(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     select_record_entry_and_value(sprite, falling_object_sprite_sources, 0);
-    init_scene_list_node(&object->collider.head, context, &common_object_bounds);
-    initialize_optional_object_state(object, context, sprite, common_object_state_handlers);
-    object->item.kind = 13;
+    init_scene_list_node(&object->collider.head, position, &common_object_bounds);
+    initialize_optional_object_state(object, position, sprite, common_object_state_handlers);
+    object->item.kind = ITEM_KIND_TOWN_ITEM;
     object->item.subtype = 5;
 }

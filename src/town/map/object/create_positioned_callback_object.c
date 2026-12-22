@@ -25,8 +25,7 @@ void create_positioned_callback_object(SignedPair16 *position, void *callback, v
         neutral_color = 0x808080;
         body->timer = 0x1E;
         field_base = object->sprite;
-        field_base->scale_y = 0x1000;
-        field_base->scale_x = 0x1000;
+        field_base->scale_x = field_base->scale_y = 0x1000;
         field_base->source = source;
         field_base->color.word = neutral_color;
         field_base->tpage_abr = 0x60;

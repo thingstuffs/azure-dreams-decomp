@@ -20,6 +20,6 @@
 
 
 
-void troll_jump_arc_to_tile_and_end_turn(ActorRecord *animation, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *actor);
+void troll_jump_arc_to_tile_and_end_turn(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 #include "dungeon/monster/troll.h"
 #endif

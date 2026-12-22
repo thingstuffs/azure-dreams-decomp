@@ -4,26 +4,24 @@
 #include "town/person/object.h"
 
 /* Prepare the context and forward the arguments to the next handler. */
-void create_object_and_brighten(TownObjectRecord *object, struct ObjectPosition *position, SpriteFrameState *callback_arg) {
+void create_object_and_brighten(TownObjectRecord *object, struct ObjectPosition *position, SpriteFrameState *sprite) {
     create_burst_particle_spawner(position);
-    reset_object_entry_and_brighten(object, position, callback_arg);
+    reset_object_entry_and_brighten(object, position, sprite);
 }
 
 /* Reset the object's table entry and brighten the packet to a clamped grayscale intensity. */
-void reset_object_entry_and_brighten(TownObjectRecord *object, struct ObjectPosition *position, SpriteFrameState *packet) {
+void reset_object_entry_and_brighten(TownObjectRecord *object, struct ObjectPosition *position, SpriteFrameState *sprite) {
     u32 intensity;
 
-    initialize_object_entries(object, packet, brighten_object_heading_entries);
+    initialize_object_entries(object, sprite, brighten_object_heading_entries);
     object_index_slots[object->slot].motion_id = 0;
 
-    intensity = packet->color.c.r;
+    intensity = sprite->color.c.r;
     intensity += 0x20;
     if (intensity >= 0x100) {
         intensity = 0xFF;
     }
 
-    packet->color.c.b = intensity;
-    packet->color.c.g = intensity;
-    packet->color.c.r = intensity;
-    apply_object_setup_and_update(object, position, packet);
+    sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;
+    apply_object_setup_and_update(object, position, sprite);
 }

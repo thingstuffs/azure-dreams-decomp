@@ -4,8 +4,8 @@
 #include "town/map.h"
 
 /* Switch to the target selector when the script controller is active. */
-void enable_camera_target_selection(TownCameraState *object) {
+void enable_camera_target_selection(TownCameraState *camera) {
     if (service_script_controller() != 0) {
-        object->select_target = select_camera_target;
+        camera->select_target = select_camera_target;
     }
 }

@@ -13,7 +13,6 @@
 void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition *output_transform, SpriteFrameState *target_part)
 {
     SVECTOR offset;
-    SpriteFrameState *render_part = target_part;
     ObjectNodeHeader *owner;
     SpriteFrameState *owner_part;
     SpritePartCommand *command;
@@ -25,8 +24,8 @@ void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosi
     owner_part = owner->sprite;
     owner_position = owner->position;
 
-    if (!(owner_part->flags & 0x80)) {
-        render_part->flags &= 0xFF7F;
+    if (!(owner_part->flags & SPRITE_HIDDEN)) {
+        target_part->flags &= ~SPRITE_HIDDEN;
     }
 
     output_transform->x.w.i = owner_position->x.w.i;
@@ -47,10 +46,10 @@ void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosi
         root->previous_offset_z = offset.vz;
     }
 
-    command = render_part->source;
-    render_part->scale_x = owner_part->scale_x;
-    render_part->scale_y = owner_part->scale_y;
-    render_part->flags = owner_part->flags;
+    command = target_part->source;
+    target_part->scale_x = owner_part->scale_x;
+    target_part->scale_y = owner_part->scale_y;
+    target_part->flags = owner_part->flags;
     command->code &= 0xFE;
 
     if (root->offset_id == 1) {
@@ -59,16 +58,12 @@ void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosi
             s32 brightness =
                 (phase * 14) + 0x20;
 
-            render_part->color.c.b = brightness;
-            render_part->color.c.g = brightness;
-            render_part->color.c.r = brightness;
+            target_part->color.c.r = target_part->color.c.g = target_part->color.c.b = brightness;
         } else {
             s32 brightness =
                 ((15 - phase) * 14) + 0x20;
 
-            render_part->color.c.b = brightness;
-            render_part->color.c.g = brightness;
-            render_part->color.c.r = brightness;
+            target_part->color.c.r = target_part->color.c.g = target_part->color.c.b = brightness;
         }
         if (!(owner_part->flags & SPRITE_OFFSCREEN) &&
             owner_part->frame_index == 0xC && owner_part->frame_ticks == 1) {
@@ -82,16 +77,12 @@ void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosi
             s32 brightness =
                 ((7 - phase) * 14) + 0x20;
 
-            render_part->color.c.b = brightness;
-            render_part->color.c.g = brightness;
-            render_part->color.c.r = brightness;
+            target_part->color.c.r = target_part->color.c.g = target_part->color.c.b = brightness;
         } else {
             s32 brightness =
                 ((phase - 8) * 14) + 0x20;
 
-            render_part->color.c.b = brightness;
-            render_part->color.c.g = brightness;
-            render_part->color.c.r = brightness;
+            target_part->color.c.r = target_part->color.c.g = target_part->color.c.b = brightness;
         }
         if (!(owner_part->flags & SPRITE_OFFSCREEN) &&
             owner_part->frame_index == 0x4 && owner_part->frame_ticks == 1) {
@@ -99,7 +90,7 @@ void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosi
         }
     }
 
-    func_80047454(render_part);
+    func_80047454(target_part);
     if (owner->flags & NODE_REMOVE) {
         NODE_HEADER(root)->flags |= NODE_REMOVE;
         beldo_old_transition_flags[0] |= 0x8000;

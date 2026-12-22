@@ -13,7 +13,7 @@
 #include "modules/dungeon_ovl_7f43f800_p01.h"
 
 /* Updates relative depth with a direction offset and flags expiration when the countdown ends. */
-void update_relative_depth_and_expire(SelectedItemActionEffectBody *state, ObjectPosition *position, SpriteFrameState *entity) {
+void update_relative_depth_and_expire(SelectedItemActionEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR coords;
     s32 transform_result[2];
     s32 transform_aux;
@@ -21,25 +21,23 @@ void update_relative_depth_and_expire(SelectedItemActionEffectBody *state, Objec
     s32 position_depth;
     s32 reference_depth;
     s8 *direction_offset;
-    u16 ticks_left;
     ObjectPosition *reference_pos;
 
     coords.vx = position->x.w.i;
     coords.vy = position->y.w.i;
     coords.vz = position->z.w.i;
     position_depth = RotTransPers(&coords, transform_result, &transform_aux, &transform_flags);
-    reference_pos = state->reference_position;
+    reference_pos = body->reference_position;
     coords.vx = reference_pos->x.w.i;
     coords.vy = reference_pos->y.w.i;
     coords.vz = reference_pos->z.w.i;
     reference_depth = RotTransPers(&coords, transform_result, &transform_aux, &transform_flags);
-    direction_offset = &view_direction_depth_biases[VIEW_DIRECTION(state->facing)];
-    entity->depth_bias = (s16) ((position_depth - reference_depth) - (*direction_offset * 2));
-    advance_sprite_animation_and_textures(entity);
-    ticks_left = state->ticks_remaining - 1;
-    state->ticks_remaining = ticks_left;
-    if ((ticks_left << 0x10) <= 0) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+    direction_offset = &view_direction_depth_biases[VIEW_DIRECTION(body->facing)];
+    sprite->depth_bias = (position_depth - reference_depth) - (*direction_offset * 2);
+    advance_sprite_animation_and_textures(sprite);
+    body->ticks_remaining--;
+    if ((s16)body->ticks_remaining <= 0) {
+        NODE_HEADER(body)->flags |= NODE_REMOVE;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

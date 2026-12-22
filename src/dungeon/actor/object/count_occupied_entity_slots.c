@@ -15,7 +15,6 @@ s32 count_occupied_entity_slots(ActorRecord *entity) {
     active_count = 0;
     if (entity == dungeon_actor_ring_anchor) {
         slot_index = 1;
-        player = entity;
         do {
             /*
              * BUG: this counts familiar slots but tests Koh's talent flags. Test each familiar instead; their
@@ -23,7 +22,7 @@ s32 count_occupied_entity_slots(ActorRecord *entity) {
              * Found and documented by the Azure Dreams community
              * (adrando.com/guide/bugs.html).
              */
-            if ((player->tail.player.familiars[slot_index] != 0) && (dungeon_actor_ring_anchor->status_flags & 8)) {
+            if ((entity->tail.player.familiars[slot_index] != 0) && (dungeon_actor_ring_anchor->status_flags & 8)) {
                 active_count += 1;
             }
             slot_index -= 1;

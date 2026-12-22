@@ -12,19 +12,17 @@
 
 
 /* Updates motion toward the target and handles countdown expiration. */
-void follow_target_until_timeout(TownObjectRecord *entity, struct MovingCollider *context, ObjectPosition *motion, struct SpriteFrameState *completion_data) {
+void follow_target_until_timeout(TownObjectRecord *entity, struct MovingCollider *collider, ObjectPosition *motion, struct SpriteFrameState *sprite) {
     ObjectPosition *target_pos;
-    u16 remaining_ticks;
 
     target_pos = &view_reference_entity;
     motion->velocity_x.v = ((s32) (target_pos->x.v - motion->x.v) / 2);
     motion->velocity_y.v = ((s32) (target_pos->y.v - motion->y.v) / 2);
     add_motion_deltas_to_position(motion);
-    apply_bound_adjustments(context, motion);
-    resolve_collider_overlaps(context, motion);
-    remaining_ticks = entity->timer - 1;
-    entity->timer = remaining_ticks;
-    if ((remaining_ticks << 0x10) <= 0) {
-        initialize_object_and_maybe_play_sound(entity, context, motion, completion_data);
+    apply_bound_adjustments(collider, motion);
+    resolve_collider_overlaps(collider, motion);
+    entity->timer--;
+    if ((s16)entity->timer <= 0) {
+        initialize_object_and_maybe_play_sound(entity, collider, motion, sprite);
     }
 }

@@ -13,7 +13,9 @@
 #include "dungeon/menu/state.h"
 #include "engine/scene.h"
 #include "engine/scene/cd_read_request.h"
+#include "dungeon/actor/state_ids.h"
 #include "modules/dungeon_dungeon_setup.h"
+#include "dungeon/player/familiar_record.h"
 #include "dungeon/item.h"
 #include "dungeon/level.h"
 #include "shared/entity.h"
@@ -92,7 +94,6 @@ void initialize_floor_generation_state(void) {
     MapGrid *map = &state->map;
     u16 block_extent = 0x3F;
     u32 block_offset;
-    u8 *flag_page;
 
     map->shiftX = 6;
     map->maskX = block_extent;
@@ -104,8 +105,7 @@ void initialize_floor_generation_state(void) {
     state->view.tint.word = color_command;
     map->cells = generation_cells;
     build_dungeon_floor();
-    flag_page = D_80080AA0 - 0xAA0;
-    flag_page[0xAA0] = 0;
+    D_80080AA0[0] = 0;
     camera_transition_timer = 0;
     set_continuation_value((u8 *)generation_cells - 0x9C14);
 }
@@ -230,8 +230,8 @@ void initialize_dungeon_actor(void) {
     u8 setup_x;
     u8 setup_y;
     s32 clear_flag_mask;
-    u32 tile_y_2;
-    s32 tile_x_2;
+    u32 tile_y;
+    s32 tile_x;
     s16 *display_table;
     u8 pos_x;
     u8 pos_y;
@@ -255,7 +255,7 @@ void initialize_dungeon_actor(void) {
     s32 offset_index;
     s32 sample_x;
     s32 sample_y;
-    s32 state_config;
+    struct SpriteBundle **state_config;
     GameWork *table_base;
     u8 tile;
     u8 actor_x;
@@ -263,19 +263,15 @@ void initialize_dungeon_actor(void) {
     u16 display_setting;
     s32 lift_height;
     DungeonCameraTargets *display_state;
-    s32 bind_count;
     DungeonGlobalStatus *bind_state;
     s16 *bind_angle;
     u16 init_flags;
-    s32 neutral_color;
     s32 object_color;
-    s32 entity_mask;
-    s32 copy_tail;
     u16 final_flags;
 
     table_base = &g_game_work;
     random_pickup_enabled = 1;
-    allocation = initialize_scene_object_in_buffer(0, ((&scene_object_list_anchor)), 0x53);
+    allocation = initialize_scene_object_in_buffer(0, &scene_object_list_anchor, 0x53);
     allocation->update_callback = D_80089AA0;
     register_node(allocation, project_sprite_chain);
     actor_storage = &view_reference_entity;
@@ -305,12 +301,10 @@ retry_position:
                 break;
             }
             bind_state = (DungeonGlobalStatus *)(-0x400);
-            first_height = sample_terrain_surface_height((pos_x << 6) | 0x20,
-                                         (pos_y << 6) | 0x20, (s32)bind_state);
-            entry_index = -1;
+            first_height = sample_terrain_surface_height(tile_center(pos_x), tile_center(pos_y), (s32)bind_state);
             delta_x = dir_step_x;
             delta_y = dir_step_y;
-            do {
+            for (entry_index = -1; entry_index < 2; entry_index++) {
             u8 sample_tile_y;
             s32 sample_y_sum;
 
@@ -333,11 +327,10 @@ retry_position:
             if (height_diff < 0) {
                 height_diff = -height_diff;
             }
-            entry_index++;
             if (height_diff >= 0x21) {
                 goto retry_position;
             }
-            } while (entry_index < 2);
+            }
         } else {
             pos_x = room->spawn_x;
             pos_y = room->spawn_y;
@@ -359,20 +352,18 @@ retry_position:
     actor->z.w.i = height;
     entity->ground_height = height;
     /* Store through the halfword address to keep the two tile argument loads in place. */
-    *(s16 *)&entity->unk_8A = height;
-    action_bits = player->actor.unk_A0.parts.high;
+    *(s16 *)&entity->action_param = height;
+    action_bits = player->actor.action_work.player.input_flags;
     state->color.word = 0x2C808080;
-    player->actor.unk_A0.parts.high = action_bits | 0x10;
+    player->actor.action_work.player.input_flags = action_bits | 0x10;
     state_config = loaded_sprite_bundle_attributes;
     entity->next_actor_header = allocation;
     entity->previous_actor_header = allocation;
-    state->scale_y = 0x1000;
-    state->scale_x = 0x1000;
+    state->scale_x = state->scale_y = 0x1000;
     state->animation_resource = state_config;
     restore_inventory_and_familiars(player, entity, actor_x, actor_y);
 
-    entity_mask = 0xFFEFFFFF;
-    entity->flags14 &= entity_mask;
+    entity->flags14 &= 0xFFEFFFFF;
     do {
         texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(state, player_attack_frame_groups[entry_index], 0, 0);
         equipped_actor_sprite_sources[entry_index] = state->source;
@@ -384,7 +375,7 @@ retry_position:
     } while (entry_index >= 0);
     actor_direction_sprites = unequipped_actor_sprite_sources;
 
-    if ((get_entity_effect_value(entity, STATUS_FROG) << 16) != 0) {
+    if ((s16)get_entity_effect_value(entity, STATUS_FROG) != 0) {
         state->frameTable = actor_default_frames;
         select_record_entry_and_value(state,
             actor_default_frames[VIEW_DIRECTION(entity->facing)],
@@ -393,15 +384,14 @@ retry_position:
         texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(state, 0xB0, 0, 1);
         state->frameTable = player_wait_frames;
     }
-    bind_count = 1;
     bind_angle = &player->actor.facing;
     player->actor.sprite_direction = -1;
     player->floor_turns = 0;
     entity->facing = 0x400 - (((u16)g_game_work.view.camera_rotation.parts.viewAngle + 0x100) & 0xE00);
-    create_tracked_effect(&scene_object_list_anchor, bind_count, &state->frameTable, bind_angle);
+    create_tracked_effect(&scene_object_list_anchor, 1, &state->frameTable, bind_angle);
 
     clear_flag_mask = 0xFFEFFFFF;
-    player->actor.action_id = 0xFF;
+    player->actor.action_id = ACTOR_STATE_NONE;
     entity->flags1C &= clear_flag_mask;
     restore_player_control_callback(player, entity);
     state->flags |= SPRITE_OFFSCREEN;
@@ -415,17 +405,17 @@ retry_position:
 
     object_color = 0x2C808080;
     game = GAME_STATE;
-    player->actor.unk_A0.parts.high |= 0x10;
+    player->actor.action_work.player.input_flags |= 0x10;
     entity->flags14 |= ACTOR_PARTY_MEMBER;
-    *(dungeon_setup_802835B8_Copy13 *)entity->name = *(dungeon_setup_802835B8_Copy13 *)game->player_name;
+    __builtin_memcpy(entity->name, GAME_STATE->player_name, sizeof(entity->name));
     entity->pending_experience_low = 0;
     entity->pending_experience_high = 0;
     *(s32 *)&player->pad_DC[0] = object_color;
     *(s32 *)&player->pad_DC[4] = object_color;
 
     display_table = camera_pitch_presets;
-    tile_x_2 = state->tile_x;
-    tile_y_2 = state->tile_y;
+    tile_x = state->tile_x;
+    tile_y = state->tile_y;
     display_setting = (u16)display_table[(s16)game->camera_pitch_index];
     bind_state = &g_dungeon_status;
     table_base->view.camera_rotation.parts.camera_rotation_x = display_setting;
@@ -442,7 +432,7 @@ retry_position:
     bind_state->flags = final_flags;
     display_state->depth = lift_height;
     state->room_index =
-        find_active_rect_containing_point(tile_x_2, tile_y_2, bind_state, lift_height);
+        find_active_rect_containing_point(tile_x, tile_y, bind_state, lift_height);
     player->actor.route_room = -2;
     process_global_buffer_and_submit();
 
@@ -485,7 +475,7 @@ void apply_tile_flags_to_rectangle(s16 start_x, s16 start_y, s16 width, s16 heig
         row = 0;
         tiles_base = state->map.cells;
         tile_flags = flag_table;
-        if ((height << 0x10) > 0) {
+        if ((s16)height > 0) {
             do {
                 col = 0;
                 if (width > 0) {
@@ -496,25 +486,24 @@ void apply_tile_flags_to_rectangle(s16 start_x, s16 start_y, s16 width, s16 heig
                         tile_id = tile->kind;
                         flags = tile_flags + tile_id;
                         if (*flags & 1) {
-                            tile->flags = (u16)(tile->flags | 1);
+                            tile->flags |= 1;
                         }
                         if (*flags & 4) {
-                            tile->flags = (u16)(tile->flags | 4);
+                            tile->flags |= 4;
                         }
                         if (*flags & 8) {
-                            tile->flags = (u16)(tile->flags | 8);
+                            tile->flags |= 8;
                         }
                         if (*flags & 0x20) {
-                            tile->flags = (u16)(tile->flags | 0x400);
+                            tile->flags |= 0x400;
                         }
                         tile_x = col + start_x;
                         if (*flags & 2) {
                             if (tile_x > 0) {
-                                tile[-1].flags =
-                                    (u16)(tile[-1].flags | 1);
+                                tile[-1].flags |= 1;
                             }
                             if (tile_x < ((1 << map->shiftX) - 1)) {
-                                tile[1].flags = (u16)(tile[1].flags | 1);
+                                tile[1].flags |= 1;
                             }
                             if (tile_y > 0) {
                                 /* BYTES: The cell above is addressed by a negative row stride in bytes; the typed pointer subtraction changes the generated code. */
@@ -523,15 +512,15 @@ void apply_tile_flags_to_rectangle(s16 start_x, s16 start_y, s16 width, s16 heig
                             }
                             if (tile_y < ((1 << map->shiftY) - 1)) {
                                 tile_below = tile + (1 << map->shiftX);
-                                tile_below->flags = (u16)(tile_below->flags | 1);
+                                tile_below->flags |= 1;
                             }
                         }
                         extra_flags = tile_flags + tile_id;
                         if (*extra_flags & 0x80) {
-                            tile->flags = (u16)(tile->flags | 0x8000);
+                            tile->flags |= 0x8000;
                         }
                         if (*extra_flags & 0x40) {
-                            tile->flags = (u16)(tile->flags | 0x40);
+                            tile->flags |= 0x40;
                         }
                         col += 1;
                     } while (col < row_width);
@@ -645,17 +634,12 @@ void initialize_dungeon_region_records(void) {
     record->factory = 0;
 }
 
-/* Clears monster_resource_cache_ids[0..6], the cached sprite id of each monster resource slot; the anchor plus
- * 0x24 is that table's address. */
+/* Clears monster_resource_cache_ids[0..6], the cached sprite id of each monster resource slot. */
 void clear_dungeon_state_bytes(void) {
     s32 byte_index;
-    long clear_base;
-    byte_index = 6;
-    clear_base = (long)((u8 *)&dungeon_actor_ring_anchor + 0x24);
-    do {
-        *(u8*)(byte_index + clear_base) = 0;
-        byte_index -= 1;
-    } while (byte_index >= 0);
+    for (byte_index = 6; byte_index >= 0; byte_index--) {
+        monster_resource_cache_ids[byte_index] = 0;
+    }
 }
 
 /* Clear x and y together and z separately, leaving each vector's pad intact. */
@@ -682,9 +666,7 @@ void init_koh_properties_and_entry_tables(void)
     s32 slot_index;
     volatile u8 *clear_ptr;
     ActorRecord *init_entry;
-    ActorRecord **table_slot;
     int entry_page_offset;
-    u8 *table_base;
     u8 *entries_base;
     slot_index = 3;
     clear_ptr = (u8 *) 0x80010006;
@@ -720,17 +702,16 @@ void init_koh_properties_and_entry_tables(void)
     state->carry.player.f50 = 0;
     do {
     /* A saved familiar entry is the first 0x8C bytes of its actor; it is restored in place as an actor. */
-    init_entry = (ActorRecord *)&familiar_record_storage[slot_index * sizeof(D_800E3E48_Entry)];
-    table_slot = &((ActorRecord **)familiar_record_slots)[slot_index];
+    init_entry = (ActorRecord *)&familiar_record_storage[slot_index];
     restore_actor_stats_from_snapshot(init_entry, &GAME_STATE->item_monsters[slot_index]);
 
-    *table_slot = init_entry;
+    familiar_record_slots[slot_index] = init_entry;
     } while ((--slot_index) >= 0);
     slot_index = 19;
     {
         volatile u8 *index_ptr = (u8 *) 0x80010013;
-        D_800E3E48_Entry **copy_table_base = (D_800E3E48_Entry **)familiar_record_slots;
-        D_800E3E48_Entry **copy_table_slot = &copy_table_base[19];
+        void **copy_table_base = familiar_record_slots;
+        void **copy_table_slot = &copy_table_base[19];
         u8 *ram_page = (u8 *) 0x800E0000;
         D_800E3E48_Entry *copy_entries_base = (D_800E3E48_Entry *)(ram_page + entry_page_offset);
         D_800E3E48_Entry *copy_entry = &copy_entries_base[19];
@@ -764,7 +745,7 @@ void clear_dungeon_progress_state(void) {
 }
 
 /* Starts a camera approach from a random offset around the player unless updates are disabled. */
-void initialize_random_effect_position(ObjectPosition *source, s16 base_offset) {
+void initialize_random_effect_position(ObjectPosition *target_position, s16 base_offset) {
     s16 state_offset;
     s16 position_x;
     s16 position_y;
@@ -780,21 +761,21 @@ void initialize_random_effect_position(ObjectPosition *source, s16 base_offset) 
     effect = (DungeonOpeningCameraWork *)&state->slot[0].unk_04;
     random_angle = (rand() & 0x1FFF) - 0x1000;
     if (!(system_update_flags & 2)) {
-        position_x = ((u16)(source->x.w.i)) + (rcos(random_angle) * 2);
+        position_x = ((u16)(target_position->x.w.i)) + (rcos(random_angle) * 2);
         state->camera_position.camera_position_x = position_x;
         if (position_x < 0) {
             state->camera_position.camera_position_x = 0;
         } else if (position_x >= bounds->spanX) {
-            state->camera_position.camera_position_x = (s16) ((u16) bounds->spanX - 1);
+            state->camera_position.camera_position_x = (u16) bounds->spanX - 1;
         }
-        position_y = ((u16)(source->y.w.i)) + (rsin(random_angle) * 2);
+        position_y = ((u16)(target_position->y.w.i)) + (rsin(random_angle) * 2);
         state->camera_position.camera_position_y = position_y;
         if (position_y < 0) {
             state->camera_position.camera_position_y = 0;
         } else if (position_y >= bounds->spanY) {
-            state->camera_position.camera_position_y = (s16) ((u16) bounds->spanY - 1);
+            state->camera_position.camera_position_y = (u16) bounds->spanY - 1;
         }
-        state_offset = (s16) (((u16)(source->z.w.i)) - 0x400);
+        state_offset = (s16) (((u16)(target_position->z.w.i)) - 0x400);
         state->camera_rotation.parts.camera_rotation_x = 0;
         state->camera_position.camera_position_z = state_offset;
         random_bits = rand();
@@ -806,14 +787,14 @@ void initialize_random_effect_position(ObjectPosition *source, s16 base_offset) 
         effect->unk_00 = ((u8 *)effect + 4);
         effect->unk_14 = 1;
         effect->remaining_ticks = 0x40;
-        effect->target_position = source;
+        effect->target_position = target_position;
         effect->phase = 0;
         effect->target_depth = base_offset;
         state->slot[0].callback = &D_800C7B38;
         state_offset = base_offset + ((effect->remaining_ticks + 1) * 0x30);
         state->view_offset.parts.view_offset_z = state_offset;
         effect->depth_offset = (s32) state_offset;
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count + 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
 }
 /* Warning: struct S_80083178 is not defined (only forward-declared) */

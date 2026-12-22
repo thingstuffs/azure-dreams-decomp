@@ -19,21 +19,21 @@ void create_colored_scaled_effect(IntVector3 *position);
 #include "town/player/effect/random_spawns.h"
 
 /* fade_and_grow_effect.c */
-void fade_and_grow_effect(TownObjectRecord *record, s32 unused, struct SpriteFrameState *effect);
+void fade_and_grow_effect(TownObjectRecord *object, s32 unused, struct SpriteFrameState *sprite);
 
 /* initialize_effect_and_adjust_value_g01140.c */
-void initialize_effect_and_adjust_value(struct TownPlayerRecord *object, ObjectPosition *record, struct SpriteFrameState *sprite);
-s32 compute_height_based_offset(ObjectPosition *state);
+void initialize_effect_and_adjust_value(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
+s32 compute_height_based_offset(ObjectPosition *position);
 extern void D_800A5638(TownPlayerRecord *, ObjectPosition *, struct SpriteFrameState *);
 extern void D_800A5A98(TownPlayerRecord *, ObjectPosition *);
-void update_object_view_transition(struct TownPlayerRecord *state_arg, ObjectPosition *object);
-void update_actor_effect_transition(struct TownPlayerRecord *state, ObjectPosition *actor, struct SpriteFrameState *sprite);
-void update_town_movement_and_actions(TownPlayerRecord *state, ObjectPosition *table, struct SpriteFrameState *sprite);
+void update_object_view_transition(struct TownPlayerRecord *state_arg, ObjectPosition *motion);
+void update_actor_effect_transition(struct TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void update_town_movement_and_actions(TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 #include "shared/sprite_frame_state.h"
 void turn_entity_toward_target(struct TownPlayerRecord *entity, struct ObjectPosition *transform, SpriteFrameState *sprite);
 
-void update_effect_record_and_dispatch(TownPlayerRecord *handler, ObjectPosition *record, struct SpriteFrameState *sprite);
+void update_effect_record_and_dispatch(TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 typedef struct RadialSpreadPair {
     IntVector3 first;

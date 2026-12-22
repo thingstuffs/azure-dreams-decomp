@@ -4,6 +4,7 @@
 #include "shared/object_node.h"
 #include "dungeon/effect/shade/update_directional_actor_effect.h"
 #include "shared/object_flags.h"
+#include "shared/actor_status_flags.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/item.h"
 #include "dungeon/effect/shade.h"
@@ -44,40 +45,34 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
     SVECTOR offset;
     s32 state;
     SpriteFrameState *source;
-    u16 scale;
-    ObjectPosition *position_2;
-    u16 frames_left;
+    ObjectPosition *target_position;
     u16 scale_2;
     u8 brightness;
-    u16 frames_left_2;
 
     state = (s16)effect->phase;
     switch (state) {
     case 0:
         register_node(NODE_HEADER(effect), project_sprite_chain);
-        effect->phase = effect->phase + 1;
+        effect->phase++;
                         /* fall through */
 
     case 1:
         source = effect->source_node->sprite;
         if ((source->flags & SPRITE_OFFSCREEN) ||
             resolve_record_orientation_or_fallback(source->source, source, &offset, 0) != 0) {
-            ObjectPosition *position;
+            ObjectPosition *source_position;
             u16 source_z;
 
-            position = effect->source_node->position;
-            motion->x.w.i = position->x.w.i;
-            motion->y.w.i = position->y.w.i;
-            source_z = position->z.w.i;
+            source_position = effect->source_node->position;
+            motion->x.w.i = source_position->x.w.i;
+            motion->y.w.i = source_position->y.w.i;
+            source_z = source_position->z.w.i;
             motion->z.w.i = source_z;
 
             if (!(source->flags & SPRITE_OFFSCREEN)) {
-                u16 offset_z;
-
                 motion->x.w.i += offset.vx;
                 motion->y.w.i += offset.vy;
-                offset_z = motion->z.w.i + offset.vz;
-                motion->z.w.i = offset_z;
+                motion->z.w.i += offset.vz;
             } else {
                 motion->z.w.i = source_z - 0x20;
             }
@@ -93,16 +88,14 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
         break;
 
     case 2:
-        scale = sprite->scale_y + 0x200;
-        sprite->scale_y = scale;
-        sprite->scale_x = scale;
-        position_2 = effect->target_node->position;
-        motion->velocity_x.v = position_2->x.v;
-        motion->velocity_y.v = position_2->y.v;
+        sprite->scale_x = sprite->scale_y = (sprite->scale_y + 0x200);
+        target_position = effect->target_node->position;
+        motion->velocity_x.v = target_position->x.v;
+        motion->velocity_y.v = target_position->y.v;
         motion->velocity_z.v = (primary_actor_record->ground_height - 0x50) << 16;
 
         if (resolve_record_orientation_or_fallback(actor_direction_sprites[VIEW_DIRECTION(primary_actor_record->facing)],
-                          ((&reference_tile_object)), &offset, 0) != 0) {
+                          &reference_tile_object, &offset, 0) != 0) {
             motion->velocity_x.v += offset.vx << 16;
             motion->velocity_y.v += offset.vy << 16;
             motion->velocity_z.v += offset.vz << 16;
@@ -118,9 +111,8 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
             (motion->velocity_z.v - motion->z.v) /
                 (s16)effect->unk_10 -
             (rsin((s16)effect->unk_10 * 0xAA) << 7);
-        frames_left = effect->unk_10 - 1;
-        effect->unk_10 = frames_left;
-        if ((s16)frames_left > 0) {
+        effect->unk_10--;
+        if ((s16)effect->unk_10 > 0) {
             break;
         }
 
@@ -134,14 +126,10 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
     case 3:
         scale_2 = sprite->scale_y + 0x200;
         brightness = sprite->color.c.b + 8;
-        sprite->scale_y = scale_2;
-        sprite->scale_x = scale_2;
-        sprite->color.c.b = brightness;
-        sprite->color.c.g = brightness;
-        sprite->color.c.r = brightness;
-        frames_left_2 = effect->unk_10 - 1;
-        effect->unk_10 = frames_left_2;
-        if ((s16)frames_left_2 > 0) {
+        sprite->scale_x = sprite->scale_y = scale_2;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
+        effect->unk_10--;
+        if ((s16)effect->unk_10 > 0) {
             break;
         }
 
@@ -149,7 +137,7 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
         return;
     }
 
-    effect->unk_12 = effect->unk_12 + 1;
+    effect->unk_12++;
 }
 
 /* Creates a gray sprite with the supplied image and installs the callback that follows its source and
@@ -171,15 +159,12 @@ void allocate_effect_and_initialize_sprite(ObjectNodeHeader *effect_data, u16 *e
         state->target_node = &scene_object_list_anchor;
         state->spell_context = effect_param;
         sprite = effect->sprite;
-        sprite->color.c.b = color;
-        sprite->color.c.g = color;
-        sprite->color.c.r = color;
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = color;
+        sprite->scale_x = sprite->scale_y = 0x1000;
         sprite->clut = 0x7E00;
         sprite->source = render_param;
-        sprite->tpage_abr = (u16) (sprite->tpage_abr | 0x20);
-        sprite->flags = (u16) (sprite->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT));
+        sprite->tpage_abr |= 0x20;
+        sprite->flags = sprite->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT);
     }
 }
 
@@ -194,29 +179,27 @@ void update_circling_offset_effect(TexturedOffsetObjectBody *effect, ObjectPosit
     ThreeWayTargetSpellBody *counter_state;
 
     counter_state = effect->owner;
-    counter_state->active_children = (u16) (counter_state->active_children + 1);
-    effect->angle = effect->angle + 0x100;
+    counter_state->active_children++;
+    effect->angle += 0x100;
     position->x.v = (s32) position->velocity_x.v;
     position->y.v = (s32) position->velocity_y.v;
     position->z.v = (s32) position->velocity_z.v;
-    local_offset.vx = (s16) ((s32) ((rsin(effect->angle)
+    local_offset.vx = ((s32) ((rsin(effect->angle)
         >> 4) * effect->radius) >> 8);
     y_product = (rcos(effect->angle) >> 4) * effect->radius;
     local_offset.vz = 0;
-    local_offset.vy = (s16) (y_product >> 8);
+    local_offset.vy = y_product >> 8;
     PushMatrix();
     ApplyMatrixSV(&effect->transform, &local_offset, &rotated_offset);
     PopMatrix();
-    position->x.w.i = (u16) (position->x.w.i + rotated_offset.vx);
-    position->y.w.i = (u16) (position->y.w.i + rotated_offset.vy);
-    position->z.w.i = (u16) (position->z.w.i + rotated_offset.vz);
+    position->x.w.i += rotated_offset.vx;
+    position->y.w.i += rotated_offset.vy;
+    position->z.w.i += rotated_offset.vz;
     if (effect->unk_30 != 0) {
-        effect->unk_30 = 0U;
+        effect->unk_30 = 0;
     }
     brightness = sprite->color.c.b - 8;
-    sprite->color.c.b = brightness;
-    sprite->color.c.g = brightness;
-    sprite->color.c.r = brightness;
+    sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
     if (!(brightness & 0xFF) || (scale = sprite->scale_y - 0x100,
         sprite->scale_y = scale, sprite->scale_x = scale,
         sprite->angle_z = effect->angle, advance_sprite_animation_and_textures(sprite),
@@ -232,64 +215,58 @@ void create_textured_offset_object(EffectWithEndpointsBody *source_object)
     SVECTOR local_offset;
     SVECTOR world_offset;
     s16 scale_component;
-    s32 value;
     s32 word_x;
     s32 word_y;
     s32 word_z;
     u16 offset_length;
     u16 offset_angle;
     void (*link)();
-    EffectWithEndpointsBody *source = source_object;
     ObjectNodeHeader *object;
     TexturedOffsetObjectBody *data;
-    SpriteFrameState *primitive;
-    ObjectPosition *primitive_2;
+    SpriteFrameState *sprite_state;
+    ObjectPosition *position;
     s32 angle_or_zero;
 
     object = allocate_flagged_object_node(0x212);
     if (object != NULL) {
         link = D_8002455C;
-        (object->update_callback) = link;
+        object->update_callback = link;
         data = NODE_BODY(object);
-        data->owner = source->owner;
-        data->transform = source->transform;
+        data->owner = source_object->owner;
+        data->transform = source_object->transform;
 
-        offset_length = (u16)source->angle;
+        offset_length = (u16)source_object->angle;
         angle_or_zero = 0;
         data->radius = offset_length;
-        offset_angle = (u16)source->phase;
+        offset_angle = (u16)source_object->phase;
         data->unk_30 = 1;
         data->angle = offset_angle;
 
-        primitive = object->sprite;
-        primitive->color.c.b = 0x40;
-        primitive->color.c.g = 0x40;
-        primitive->color.c.r = 0x40;
-        select_record_entry_and_value(primitive, spark_sprite_entries, angle_or_zero);
+        sprite_state = object->sprite;
+        sprite_state->color.c.r = sprite_state->color.c.g = sprite_state->color.c.b = 0x40;
+        select_record_entry_and_value(sprite_state, spark_sprite_entries, angle_or_zero);
 
-        value = 0x2000;
-        primitive->scale_y = value;
-        primitive->scale_x = value;
+        sprite_state->scale_x = sprite_state->scale_y = 0x2000;
         scale_component = data->unk_24;
-        primitive->angle_x = scale_component >> 12;
+        sprite_state->angle_x = scale_component >> 12;
         scale_component = data->unk_26;
-        primitive->angle_y = scale_component >> 12;
+        sprite_state->angle_y = scale_component >> 12;
         angle_or_zero = (u16)data->angle;
-        primitive->tpage_abr |= 0x20;
-        primitive->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        primitive->angle_z = angle_or_zero;
+        sprite_state->tpage_abr |= 0x20;
+        sprite_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+        sprite_state->angle_z = angle_or_zero;
         register_node(object, project_sprite_chain);
 
-        primitive_2 = object->position;
-        word_x = source->pos_x;
-        primitive_2->velocity_x.v = word_x;
-        primitive_2->x.v = word_x;
-        word_y = source->pos_y;
-        primitive_2->velocity_y.v = word_y;
-        primitive_2->y.v = word_y;
-        word_z = source->pos_z;
-        primitive_2->velocity_z.v = word_z;
-        primitive_2->z.v = word_z;
+        position = object->position;
+        word_x = source_object->pos_x;
+        position->velocity_x.v = word_x;
+        position->x.v = word_x;
+        word_y = source_object->pos_y;
+        position->velocity_y.v = word_y;
+        position->y.v = word_y;
+        word_z = source_object->pos_z;
+        position->velocity_z.v = word_z;
+        position->z.v = word_z;
 
         local_offset.vx = ((rsin(data->angle) >> 4) *
             data->radius) >> 8;
@@ -300,35 +277,31 @@ void create_textured_offset_object(EffectWithEndpointsBody *source_object)
         ApplyMatrixSV(&data->transform, &local_offset, &world_offset);
         PopMatrix();
 
-        primitive_2->x.w.i = (u16)((u16)(primitive_2->x.w.i) + (world_offset.vx));
-        primitive_2->y.w.i = (u16)((u16)(primitive_2->y.w.i) + (world_offset.vy));
-        primitive_2->z.w.i = (u16)((u16)(primitive_2->z.w.i) + (world_offset.vz));
+        position->x.w.i += world_offset.vx;
+        position->y.w.i += world_offset.vy;
+        position->z.w.i += world_offset.vz;
     }
 }
 
 /* Advances an effect along its saved travel steps and emits textured orbiting sprites until its step
    counter reaches nine. */
-void update_textured_offset_effect(EffectWithEndpointsBody *object) {
-    s16 next_tick;
+void update_textured_offset_effect(EffectWithEndpointsBody *body) {
     s32 velocity_y;
     s32 velocity_z;
     s32 position_y;
-    ThreeWayTargetSpellBody *state;
 
-    state = object->owner;
-    state->active_children = state->active_children + 1;
-    object->angle = ((u32)rsin(object->ticks << 8)) >> 6;
-    velocity_y = object->step_y;
-    object->pos_x += object->step_x;
-    position_y = object->pos_y;
-    velocity_z = object->step_z;
-    object->pos_y = position_y + velocity_y;
-    object->pos_z += velocity_z;
-    create_textured_offset_object(object);
-    next_tick = (s16)object->ticks + 1;
-    object->ticks = next_tick;
-    if (next_tick >= 9) {
-        (NODE_HEADER(object)->flags) |= NODE_REMOVE;
+    body->owner->active_children++;
+    body->angle = ((u32)rsin(body->ticks << 8)) >> 6;
+    velocity_y = body->step_y;
+    body->pos_x += body->step_x;
+    position_y = body->pos_y;
+    velocity_z = body->step_z;
+    body->pos_y = position_y + velocity_y;
+    body->pos_z += velocity_z;
+    create_textured_offset_object(body);
+    body->ticks++;
+    if ((s16)body->ticks >= 9) {
+        (NODE_HEADER(body)->flags) |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -346,7 +319,7 @@ void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *object_value, Objec
     object = allocate_flagged_object_node(0x212);
     if (object != 0) {
         state = NODE_BODY(object);
-        (object->update_callback) = &D_80024918;
+        object->update_callback = &D_80024918;
         state->owner = object_value;
         state->ticks = 0;
         state->phase = setting;
@@ -382,7 +355,6 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
     ObjectPosition *target_pos;
     SpriteFrameState *reference_sprite;
     DungeonGlobalStatus *effect_pool;
-    u8 *effect_pool_page;
     ObjectPosition *origin;
 
     s16 phase;
@@ -395,42 +367,38 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
     s32 origin_x, shifted_height, view_heading;
     s32 clear_tint_mask;
     s32 neutral_color;
-    u16 start_delay;
     u16 ground_height;
     u16 near_height;
-    u16 tint_delay;
-    u16 next_state_c1;
-    u16 next_state_c2;
+    u16 launch_facing;
     u16 next_state_c3;
     s32 forward_dx;
     s32 forward_dy;
     s32 backtrack_dx;
     s32 backtrack_dy;
-    u8 tile_y;
     ActorRecord *actor;
     SpriteFrameState *effect_data;
     s32 offset_mode;
     ActorRecord *target;
     ActorRecord *actor_value;
-    ActorRecord *actor_value_2;
+    ActorRecord *target_actor;
 
     state_or_heading = effect_arg->spell.phase;
-    effect_arg->elapsed_ticks = (u16)(effect_arg->elapsed_ticks + 1);
+    effect_arg->elapsed_ticks++;
     switch ((u32)state_or_heading) {
     case 0:
-        effect_arg->elapsed_ticks = 0U;
+        effect_arg->elapsed_ticks = 0;
         effect_arg->spell.phase++;
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
         allocate_effect_and_initialize_sprite(NODE_HEADER(effect_arg->spell.caster), effect_arg->spell.context, &three_way_target_effect_sprite_source);
     /* fallthrough */
     case 1:
         if (*effect_arg->spell.context & 0x80) {
-            effect_arg->ticks_left = 0xAU;
-            primary_actor_record->unk_A4.halves.high--;
+            effect_arg->ticks_left = 0xA;
+            primary_actor_record->action_data.halves.high--;
             primary_actor_record->tail.player.attack_spell_id = effect_arg->spell.spell_id;
-            next_state_c1 = primary_actor_record->facing;
+            launch_facing = primary_actor_record->facing;
             effect_arg->spell.phase++;
-            effect_arg->launch_facing = next_state_c1;
+            effect_arg->launch_facing = launch_facing;
             if (read_sound_mode_blocking_status(4) != 2) {
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 effect_arg->active_children = 0;
@@ -442,9 +410,8 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
         }
         break;
     case 2:
-        start_delay = effect_arg->ticks_left - 1;
-        effect_arg->ticks_left = start_delay;
-        if ((start_delay << 0x10) > 0) {
+        effect_arg->ticks_left--;
+        if ((s16)effect_arg->ticks_left > 0) {
             break;
         }
         phase_random = rand();
@@ -459,7 +426,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
         position->y.v = origin->y.v;
         actor_value = primary_actor_record;
         reference_sprite = &reference_tile_object;
-        shifted_height = ((actor_value->ground_height) - 0x50) << 0x10;
+        shifted_height = (actor_value->ground_height - 0x50) << 0x10;
         position->z.v = shifted_height;
         view_heading = g_game_work.view.camera_rotation.parts.viewAngle;
         state_or_heading = actor_value->facing;
@@ -481,26 +448,24 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
             target_pos = NODE_HEADER(target)->position;
         } else {
             target_pos = &fallback_pos;
-            step_count = 0;
             target_pos->x.w.i = (reference_sprite->tile_x << 6) + 0x20;
-            tile_y = reference_sprite->tile_y;
-            target_pos->y.w.i = (tile_y << 6) + 0x20;
-            do {
+            target_pos->y.w.i = (reference_sprite->tile_y << 6) + 0x20;
+            for (step_count = 0; step_count < 8; step_count++) {
                 actor = primary_actor_record;
                 forward_dx = dir_step_x[(actor->facing >> 9) & 7];
                 target_pos->x.w.i = (u16)target_pos->x.w.i + (forward_dx << 6);
                 forward_dy = dir_step_y[(actor->facing >> 9) & 7];
                 target_pos->y.w.i = (u16)target_pos->y.w.i + (forward_dy << 6);
-                target_pos->z.w.i = (u16)actor->ground_height;
+                target_pos->z.w.i = actor->ground_height;
                 ground_height = get_surface_height_at_record(target_pos);
                 target_pos->z.w.i = ground_height;
                 if ((s16)ground_height > 0x200) {
                     target_pos->z.w.i =
                         primary_actor_record->ground_height;
                 }
-                position_valid = check_left_tile_and_center_height((u16)target_pos->x.w.i,
-                    (u16)target_pos->y.w.i, (u16)target_pos->z.w.i);
-                if ((position_valid << 0x10) != 0) {
+                position_valid = check_left_tile_and_center_height(target_pos->x.w.i, target_pos->y.w.i,
+                    target_pos->z.w.i);
+                if ((s16)position_valid != 0) {
                     actor = primary_actor_record;
                     backtrack_dx = dir_step_x[(actor->facing >> 9) & 7];
                     target_pos->x.w.i = ((u16)target_pos->x.w.i - (backtrack_dx
@@ -508,7 +473,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
                     backtrack_dy = dir_step_y[(actor->facing >> 9) & 7];
                     target_pos->y.w.i = ((u16)target_pos->y.w.i - (backtrack_dy
                         << 5));
-                    target_pos->z.w.i = (u16)actor->ground_height;
+                    target_pos->z.w.i = actor->ground_height;
                     near_height = get_surface_height_at_record(target_pos);
                     target_pos->z.w.i = near_height;
                     if ((s16)near_height > 0x200) {
@@ -517,8 +482,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
                     }
                     break;
                 }
-                step_count += 1;
-            } while (step_count < 8);
+            }
         }
         compute_direction_angles_between_points(position->x.w.i, position->y.w.i,
             position->z.w.i, (u16)target_pos->x.w.i,
@@ -527,49 +491,46 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
         allocate_effect_with_endpoints(effect_arg, position, target_pos, phase, transform, direction);
         allocate_effect_with_endpoints(effect_arg, position, target_pos, (s16)(phase + 0x555), transform, direction);
         allocate_effect_with_endpoints(effect_arg, position, target_pos, (s16)(phase + 0xAAA), transform, direction);
-        next_state_c2 = effect_arg->spell.phase;
-        effect_arg->ticks_left = 0x18U;
-        effect_arg->spell.phase = next_state_c2 + 1;
+        effect_arg->ticks_left = 0x18; effect_arg->spell.phase++;
         break;
     case 3:
         actor = effect_arg->target;
         if (actor != NULL) {
-            actor->flags1C = actor->flags1C | 0x10000000;
+            actor->flags1C |= ACTOR_NO_STATUS_TINT;
             effect_data = NODE_HEADER(effect_arg->target)->sprite;
             if ((s16)effect_arg->ticks_left >= 0xC) {
-                effect_data->color.c.r = (u8)(effect_data->color.c.r + 8);
-                effect_data->color.c.g = (u8)(effect_data->color.c.g - 8);
-                effect_data->color.c.b = (u8)(effect_data->color.c.b - 8);
+                effect_data->color.c.r += 8;
+                effect_data->color.c.g -= 8;
+                effect_data->color.c.b -= 8;
                 if ((u8)effect_data->color.c.r >= 0xE1U) {
-                    effect_data->color.c.r = 0xE0U;
+                    effect_data->color.c.r = 0xE0;
                 }
                 if ((u8)effect_data->color.c.g < 0x20U) {
-                    effect_data->color.c.g = 0x20U;
+                    effect_data->color.c.g = 0x20;
                 }
                 if ((u8)effect_data->color.c.b < 0x20U) {
-                    effect_data->color.c.b = 0x20U;
+                    effect_data->color.c.b = 0x20;
                 }
             } else {
-                effect_data->color.c.r = (u8)(effect_data->color.c.r - 8);
-                effect_data->color.c.g = (u8)(effect_data->color.c.g + 8);
-                effect_data->color.c.b = (u8)(effect_data->color.c.b + 8);
+                effect_data->color.c.r -= 8;
+                effect_data->color.c.g += 8;
+                effect_data->color.c.b += 8;
                 if ((u8)effect_data->color.c.r < 0x80U) {
-                    effect_data->color.c.r = 0x80U;
+                    effect_data->color.c.r = 0x80;
                 }
                 if ((u8)effect_data->color.c.g >= 0x81U) {
-                    effect_data->color.c.g = 0x80U;
+                    effect_data->color.c.g = 0x80;
                 }
                 blue_component = effect_data->color.c.b;
                 if (blue_component >= 0x81U) {
-                    effect_data->color.c.b = 0x80U;
+                    effect_data->color.c.b = 0x80;
                 }
             }
         } else {
         }
         if (!(reference_tile_object.flags & SPRITE_OFFSCREEN)) {
-            tint_delay = effect_arg->ticks_left - 1;
-            effect_arg->ticks_left = tint_delay;
-            if ((s16)tint_delay >= 0) {
+            effect_arg->ticks_left--;
+            if ((s16)effect_arg->ticks_left >= 0) {
                 break;
             }
         }
@@ -578,13 +539,12 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
                 (s32)(s16)((effect_arg->launch_facing << 9) + 0x800), effect_arg->spell.caster, 1);
             clear_tint_mask = 0xEFFFFFFF;
             neutral_color = 0x00808080;
-            actor_value_2 = effect_arg->target;
-            actor_value_2->flags1C = actor_value_2->flags1C & clear_tint_mask;
-            effect_data = NODE_HEADER(actor_value_2)->sprite;
+            target_actor = effect_arg->target;
+            target_actor->flags1C &= clear_tint_mask;
+            effect_data = NODE_HEADER(target_actor)->sprite;
             effect_data->color.word = neutral_color;
         }
         /* BYTES: The status block is reached through the page base; naming it as g_dungeon_status changes the compiled unit. */
-        effect_pool_page = (u8 *)0x80080000;
         if (effect_arg->active_children != 0) {
             next_state_c3 = effect_arg->spell.phase;
             effect_arg->spell.phase = next_state_c3 + 1;
@@ -593,19 +553,17 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
     /* fallthrough */
     case 4:
         /* BYTES: The status block is reached through the page base; naming it as g_dungeon_status changes the compiled unit. */
-        effect_pool_page = (u8 *)0x80080000;
         if (effect_arg->active_children != 0) {
             break;
         }
-        effect_pool = (DungeonGlobalStatus *)(effect_pool_page + 0x3460);
+        effect_pool = &g_dungeon_status;
         effect_pool->active_actor = NULL;
-        effect_pool->activity_counts.parts.pending_action_count = effect_pool->activity_counts.parts.pending_action_count - 1;
+        effect_pool->activity_counts.parts.pending_action_count--;
         NODE_HEADER(effect_arg)->flags |= NODE_REMOVE;
-        object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     default:
         break;
     }
     effect_arg->active_children = 0;
-    return;
 }

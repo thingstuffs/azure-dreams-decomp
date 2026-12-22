@@ -14,32 +14,30 @@
 #include "shared/actor_status_flags.h"
 
 /* Advance the action phase and process the actor when the tile flags are set. */
-void remove_defeated_battnel(ActorRecord *action, ObjectPosition *unused, SpriteFrameState *tile, ActorRecord *actor) {
+void remove_defeated_battnel(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 status_flags;
     s32 actor_flags;
     s32 strength;
     s32 x;
     s32 y;
-    u8 phase;
 
-    phase = action->action_phase;
-    switch (phase) {
+    switch (body->action_phase) {
     case 0:
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
         status_flags = actor->flags14;
         if (status_flags & ACTOR_PARTY_MEMBER) {
-            if (!(status_flags & 0x20000000)) {
+            if (!(status_flags & ACTOR_STAND_IN)) {
                 announce_familiar_defeat(actor);
             }
         }
 
-        action->action_phase++;
+        body->action_phase++;
         play_sound_if_enabled(0x805);
         /* fall through */
     case 1:
-        if (tile->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
                 *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7FFFFFFF;
             }
@@ -48,8 +46,8 @@ void remove_defeated_battnel(ActorRecord *action, ObjectPosition *unused, Sprite
             detach_record_and_update_slot_state(actor);
 
             actor_flags = actor->flags1C;
-            x = tile->tile_x;
-            y = tile->tile_y;
+            x = sprite->tile_x;
+            y = sprite->tile_y;
             strength = 0x3000;
             if (actor_flags & ACTOR_PLAYER_SIDE) {
                 strength = 0x300;

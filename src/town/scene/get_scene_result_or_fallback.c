@@ -9,9 +9,9 @@
 #include "town/scene/library_scene_data.h"
 
 /* Returns the entry's generated result or a fallback selected by condition 0x50F. */
-void *get_scene_result_or_fallback(TownObjectSet *entry, s32 unused, s32 result_arg) {
-    if (get_script_flag_mask(entry->entry_flag) == 0) {
-        return apply_entry_position(library_entry_fallback_response_entries, &library_lookup_context, entry, result_arg);
+void *get_scene_result_or_fallback(TownObjectSet *set, s32 unused, s32 result_arg) {
+    if (get_script_flag_mask(set->entry_flag) == 0) {
+        return apply_entry_position(library_entry_fallback_response_entries, &library_lookup_context, set, result_arg);
     }
 
     if (get_script_flag_mask(F_sbs07_pad24) != 0) {

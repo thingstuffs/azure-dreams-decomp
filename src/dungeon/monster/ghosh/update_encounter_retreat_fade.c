@@ -41,7 +41,7 @@ void update_encounter_retreat_fade(void) {
         elapsed = effect->action_timer++;
         if ((s16)elapsed >= 0x24) {
             effect->action_timer = 0x14;
-            effect->unk_9E = 0x14;
+            effect->action_count = 0x14;
             effect->action_id++;
             initialize_timed_motion_step(6, 12);
             create_fixed_offset_effect_sprite(effect, position, sprite);
@@ -58,12 +58,10 @@ void update_encounter_retreat_fade(void) {
     case 2:
         position->x.v += position->velocity_x.v;
         position->velocity_x.v /= 2;
-        duration = effect->unk_9E;
+        duration = effect->action_count;
         intensity = ((s32)(s16)(effect->action_timer - 1) << 7) / duration;
         effect->action_timer--;
-        sprite->color.c.b = (s8)intensity;
-        sprite->color.c.g = (s8)intensity;
-        sprite->color.c.r = (s8)intensity;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;
         if ((s16)effect->action_timer <= 0) {
             func_80170CE0();
         }

@@ -11,17 +11,14 @@
 /* Advance the countdown, update every other tick, and flag completion when it expires. */
 #include "dungeon/monster/ghosh.h"
 
-void update_rising_trail_emitter(GhoshTrailEmitterBody *body, ObjectPosition *state) {
-    u16 ticks_left;
-
-    state->z.w.i = (u16) (state->z.w.i - 4);
+void update_rising_trail_emitter(GhoshTrailEmitterBody *body, ObjectPosition *position) {
+    position->z.w.i -= 4;
     if (!(body->remaining_ticks & 1)) {
         spawn_jittered_trail_particle(NODE_HEADER(body), 0x8080, 8, 0);
     }
-    ticks_left = body->remaining_ticks - 1;
-    body->remaining_ticks = ticks_left;
-    if ((ticks_left << 0x10) <= 0) {
+    body->remaining_ticks--;
+    if ((s16)body->remaining_ticks <= 0) {
         NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

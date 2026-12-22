@@ -41,7 +41,7 @@ void draw_cached_actor_stats(ActorRecord *actor, ItemMenuPart **panels);
 
 struct ShopFirstCallbackObject;
 
-void forward_display_entry_update(ActorRecord *object, ItemMenuPart **value);
+void forward_display_entry_update(ActorRecord *actor, ItemMenuPart **value);
 ItemMenuPart *link_cached_monster_display_entries(ItemMenuPart **parts);
 void initialize_actor_status_display(ActorRecord *actor, ItemMenuPart **parts, SpritePartCommand *content);
 

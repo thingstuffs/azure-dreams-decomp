@@ -24,25 +24,24 @@ extern s32 get_tile_chebyshev_distance(void *, void *);
 
 #include "dungeon/actor/state.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
 /* Advances the actor action state, updating its directional animation and callback. */
-void update_sleeping_kewne(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *render_record, ActorRecord *actor_state) {
+void update_sleeping_kewne(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_state) {
     s32 actor_flags;
     u16 value;
     u16 value_offset;
     DungeonGlobalStatus *global_base;
-    s32 state;
 
-    state = actor->action_phase;
-    switch (state) {
-    case 0:
-        if (!(render_record->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+    switch (actor->action_phase) {
+    case ACTOR_REST_BEGIN:
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        render_record->frameTable = kewne_frame_set_1;
-        select_sprite_entry(render_record,
+        sprite->frameTable = kewne_frame_set_1;
+        select_sprite_entry(sprite,
             kewne_frame_set_1[VIEW_DIRECTION(actor_state->facing)],
             0);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -52,14 +51,14 @@ void update_sleeping_kewne(ActorRecord *actor, ObjectPosition *context, SpriteFr
         } while (0);
         return;
 
-    case 1:
-        if ((get_entity_effect_value(actor_state, STATUS_SLEEP) << 16) != 0) {
+    case ACTOR_REST_WAIT:
+        if ((s16)get_entity_effect_value(actor_state, STATUS_SLEEP) != 0) {
             global_base = &g_dungeon_status;
             if (global_base->flags & 0x1000) {
                 return;
             }
             if (actor_state->hp_delta != 0) {
-                if (begin_ready_actor_directional_action(actor, context, render_record, 0) != 0) {
+                if (begin_ready_actor_directional_action(actor, position, sprite, 0) != 0) {
                     return;
                 }
             }
@@ -67,81 +66,79 @@ void update_sleeping_kewne(ActorRecord *actor, ObjectPosition *context, SpriteFr
                 if (global_base->flags & 0x2008) {
                     return;
                 }
-                advance_actor_pending_action(actor, context, render_record, actor_state);
+                advance_actor_pending_action(actor, position, sprite, actor_state);
                 return;
             }
-            if ((has_pending_actor_or_turn_action(actor_state) << 16) != 0) {
+            if (has_pending_actor_or_turn_action(actor_state) != 0) {
                 return;
             }
             actor_flags = actor_state->flags1C;
             if (actor_flags & ACTOR_PUSH_PENDING) {
-                begin_pushed_actor_move(actor, context, render_record, actor_state);
+                begin_pushed_actor_move(actor, position, sprite, actor_state);
                 return;
             }
             if (actor_flags & ACTOR_LIFTED) {
-                begin_actor_move_to_target_facing(actor, context, render_record, actor_state);
+                begin_actor_move_to_target_facing(actor, position, sprite, actor_state);
                 value = actor->height_offset.parts.high;
-                value_offset = actor->unk_A0.parts.high;
-                actor->unk_A0.parts.high = 0;
-                actor->unk_9E = 0;
+                value_offset = actor->action_work.parts.high;
+                actor->action_work.parts.high = 0;
+                actor->action_count = 0;
                 actor->height_offset.parts.high = value - value_offset;
-                update_kewne_parent_motion(actor, context, render_record, actor_state);
+                update_kewne_parent_motion(actor, position, sprite, actor_state);
                 return;
             }
             if (actor_state->pending_turn_updates == 0) {
                 return;
             }
-            if ((has_pending_actor_or_turn_action(actor_state) << 16) != 0) {
+            if (has_pending_actor_or_turn_action(actor_state) != 0) {
                 ObjectNodeHeader *previous_node;
-                void *previous_body;
                 ActorRecord *previous_actor;
                 ActorRecord *owner = primary_actor_record;
 
                 previous_node = owner->previous_actor_header;
-                previous_body = NODE_BODY(previous_node);
-                previous_actor = previous_body;
-                if ((check_entity_relation(actor_state,
-                        previous_actor) << 16) != 0) {
+                previous_actor = NODE_BODY(previous_node);
+                if (check_entity_relation(actor_state,
+                        previous_actor) != 0) {
                     return;
                 }
             }
             update_actor_status_and_mp(actor_state);
             on_actor_status_updated(actor_state);
-            if ((get_entity_effect_value(actor_state, STATUS_SLEEP) << 16) != 0) {
+            if ((s16)get_entity_effect_value(actor_state, STATUS_SLEEP) != 0) {
                 SpriteFrameState *origin = &reference_tile_object;
-                s8 tile = ((render_record->room_index));
+                s8 tile = sprite->room_index;
 
                 if (((tile == origin->room_index) && (tile >= 0)) ||
-                    ((s16)get_tile_chebyshev_distance(origin, render_record) < 2)) {
+                    ((s16)get_tile_chebyshev_distance(origin, sprite) < 2)) {
                     if (!(generate_random_value() & 7)) {
                         clear_slots_of_type(actor_state, STATUS_SLEEP);
                     }
                 }
             }
-            if ((get_entity_effect_value(actor_state, STATUS_SLEEP) << 16) != 0) {
+            if ((s16)get_entity_effect_value(actor_state, STATUS_SLEEP) != 0) {
                 return;
             }
         }
-        render_record->frameTable = kewne_frame_set_2;
-        select_sprite_entry(render_record,
+        sprite->frameTable = kewne_frame_set_2;
+        select_sprite_entry(sprite,
             kewne_frame_set_2[VIEW_DIRECTION(actor_state->facing)],
             0);
-        actor_state->flags1C = ((actor_state->flags1C) | (0x40000));
-        if (render_record->flags & SPRITE_OFFSCREEN) {
-            actor->unk_8C.handler = kewne_action_resume_address;
+        actor_state->flags1C |= ACTOR_HOVERING;
+        if (sprite->flags & SPRITE_OFFSCREEN) {
+            actor->action_callback.handler = kewne_action_resume_address;
             return;
         }
         actor->action_phase++;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         return;
 
-    case 2:
-        if (!(render_record->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+    case ACTOR_REST_END:
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
 
-        actor->unk_8C.handler = kewne_action_resume_address;
+        actor->action_callback.handler = kewne_action_resume_address;
         return;
     }
 }

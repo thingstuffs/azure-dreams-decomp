@@ -7,6 +7,6 @@
 
 extern ObjectNodeHeader *allocate_list_node(s32, ObjectNodeHeader **);
 
-void *create_scattered_motion_object(ObjectPosition *source_data, s32 initial_value);
+void *create_scattered_motion_object(ObjectPosition *origin, s32 initial_value);
 
 #endif

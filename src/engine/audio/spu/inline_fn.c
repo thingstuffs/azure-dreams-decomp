@@ -70,12 +70,9 @@ s32 SpuSetReverbModeParam(SpuReverbAttr *attributes)
         spu_reverb_start_address = spu_reverb_start_addresses[spu_reverb_mode[0]];
         mode_src = inline_fn_8005DA88(&spu_reverb_parameter_tables[spu_reverb_mode[0]]);
         mode_dst = inline_fn_8005DA88(&reverb_params);
-        mode_bytes = 0x43;
-        do {
+        for (mode_bytes = 0x43; mode_bytes != (-1); mode_bytes--) {
             *(mode_dst++) = *(mode_src++);
-            mode_bytes--;
         }
-        while (mode_bytes != (-1));
         switch (spu_reverb_mode[0]) {
         case 7:
             spu_reverb_feedback[0] = 0x7F;
@@ -102,23 +99,20 @@ s32 SpuSetReverbModeParam(SpuReverbAttr *attributes)
                 if (!mode_changed) {
                     delay_src = inline_fn_8005DA88(&spu_reverb_parameter_tables[spu_reverb_mode[0]]);
                     delay_dst = inline_fn_8005DA88(&reverb_params);
-                    delay_bytes = 0x43;
-                    do {
+                    for (delay_bytes = 0x43; delay_bytes != (-1); delay_bytes--) {
                         *(delay_dst++) = *(delay_src++);
-                        delay_bytes--;
                     }
-                    while (delay_bytes != (-1));
                     reverb_params.mask = 0x0C011C00;
                 }
                 delay = attributes->delay;
                 spu_reverb_delay[0] = delay;
                 delay_offset = (delay << 12) / 127;
-                reverb_params.p18 = (s16) (((delay << 13) / 127) - reverb_params.p04);
-                reverb_params.p1A = (s16) (delay_offset - reverb_params.p06);
-                reverb_params.p1C = (s16) (reverb_params.p1E + delay_offset);
-                reverb_params.p24 = (s16) (reverb_params.p26 + delay_offset);
-                reverb_params.p38 = (s16) (reverb_params.p3C + delay_offset);
-                reverb_params.p3A = (s16) (reverb_params.p3E + delay_offset);
+                reverb_params.p18 = ((delay << 13) / 127) - reverb_params.p04;
+                reverb_params.p1A = delay_offset - reverb_params.p06;
+                reverb_params.p1C = reverb_params.p1E + delay_offset;
+                reverb_params.p24 = reverb_params.p26 + delay_offset;
+                reverb_params.p38 = reverb_params.p3C + delay_offset;
+                reverb_params.p3A = reverb_params.p3E + delay_offset;
             }
         }
     }
@@ -130,12 +124,9 @@ s32 SpuSetReverbModeParam(SpuReverbAttr *attributes)
                     if (!delay_changed) {
                         feedback_src = inline_fn_8005DA88(&spu_reverb_parameter_tables[spu_reverb_mode[0]]);
                         feedback_dst = inline_fn_8005DA88(&reverb_params);
-                        feedback_bytes = 0x43;
-                        do {
+                        for (feedback_bytes = 0x43; feedback_bytes != (-1); feedback_bytes--) {
                             *(feedback_dst++) = *(feedback_src++);
-                            feedback_bytes--;
                         }
-                        while (feedback_bytes != (-1));
                         reverb_params.mask = 0x80;
                     }
                     else {
@@ -144,7 +135,7 @@ s32 SpuSetReverbModeParam(SpuReverbAttr *attributes)
                 }
                 feedback = attributes->feedback;
                 spu_reverb_feedback[0] = feedback;
-                reverb_params.p12 = (s16) ((feedback * 0x8100) / 127);
+                reverb_params.p12 = (feedback * 0x8100) / 127;
             }
         }
     }

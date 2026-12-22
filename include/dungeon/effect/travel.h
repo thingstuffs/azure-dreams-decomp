@@ -91,7 +91,7 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
 
 void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteFrameState *part);
 
-void advance_rising_fading_emitter(RisingFadingEmitterBody *effect, ObjectPosition *motion, SpriteFrameState *primitive);
+void advance_rising_fading_emitter(RisingFadingEmitterBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 /* Functions and data declared for other files. */
 #include "shared/dungeon_moving_views.h"
@@ -139,7 +139,7 @@ typedef struct WarpTrailSpriteBody {
 } WarpTrailSpriteBody;
 
 void copy_anim_entry_and_widen_fields(AnimFrame *dst, AnimEntry *src);
-void fade_warp_color_by_quarter(WarpTrailSpriteBody *record, ObjectPosition *unused, SpriteFrameState *color);
+void fade_warp_color_by_quarter(WarpTrailSpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* Work initialized by create_tinted_travel_sprite for its motion and fade callback. */
 typedef struct TravelSpriteEffectBody {

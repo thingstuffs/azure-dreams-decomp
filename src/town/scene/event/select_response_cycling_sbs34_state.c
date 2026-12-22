@@ -12,7 +12,7 @@
 #include "town/data.h"
 
 /* Selects a response and advances the four-state counter for event 11. */
-void *select_response_cycling_sbs34_state(TownObjectSet *context, s32 unused, s32 event_id)
+void *select_response_cycling_sbs34_state(TownObjectSet *set, s32 unused, s32 event_id)
 {
     ScenePositionEntry *event_table;
     void *result;
@@ -28,7 +28,7 @@ void *select_response_cycling_sbs34_state(TownObjectSet *context, s32 unused, s3
     }
 
     event_table = nico_house_gated_cycle_response_entries;
-    result = apply_entry_position(event_table, scene_event_lookup_context, context, event_id);
+    result = apply_entry_position(event_table, scene_event_lookup_context, set, event_id);
     state_index = read_script_flag_range(F_sbs34_pad16, 2);
 
     if (event_id != 0xB) {
@@ -36,7 +36,7 @@ void *select_response_cycling_sbs34_state(TownObjectSet *context, s32 unused, s3
     }
 
     set_script_flag_bit(F_sbs34_pad24);
-    if (query_referenced_flag_for_table_entry(event_table, context, 0xB) == 0) {
+    if (query_referenced_flag_for_table_entry(event_table, set, 0xB) == 0) {
         if (get_script_flag_mask(F_sbs34_pad23) == 0) {
             state_index++;
             if (state_index == 4) {
@@ -46,7 +46,7 @@ void *select_response_cycling_sbs34_state(TownObjectSet *context, s32 unused, s3
         }
     }
 
-    if (resolve_entry_flag(nico_house_gated_cycle_response_entries, context, event_id) == 0) {
+    if (resolve_entry_flag(nico_house_gated_cycle_response_entries, set, event_id) == 0) {
         return result;
     }
     return nico_house_gated_cycle_override_response;

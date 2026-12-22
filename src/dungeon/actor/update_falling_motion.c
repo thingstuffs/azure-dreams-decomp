@@ -27,7 +27,7 @@ void update_falling_motion(TownObjectRecord *owner, MovingCollider *actor, Objec
         motion->velocity_z.v = 0x200000;
     }
     add_motion_deltas_to_position(motion);
-    ground_height = get_min_surface_probe_capped(motion, (&position_query_scratch));
+    ground_height = get_min_surface_probe_capped(motion, &position_query_scratch);
     apply_bound_adjustments(actor, motion);
     resolve_collider_overlaps(actor, motion);
     ground_height_s32 = ground_height;

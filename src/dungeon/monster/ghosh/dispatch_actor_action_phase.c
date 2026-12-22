@@ -9,6 +9,7 @@
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor/state.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Dispatches the actor's action state and updates its activity flags. */
 s32 dispatch_actor_action_phase(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_action)
@@ -23,7 +24,7 @@ s32 dispatch_actor_action_phase(ActorRecord *actor, ObjectPosition *position, Sp
         if ((s16)action_state < 0) {
             return 0;
         }
-        if ((force_action << 16) != 0) {
+        if ((s16)force_action != 0) {
             advance_actor_path(base, position, sprite, base);
             return 0;
         }
@@ -32,19 +33,19 @@ s32 dispatch_actor_action_phase(ActorRecord *actor, ObjectPosition *position, Sp
     }
 
     switch (action_state) {
-    case 0:
-        result = 0xE;
+    case TURN_CHOICE_WAIT:
+        result = ACTOR_STATE_NO_OP;
         actor->action_id = result;
         update_actor_status_and_mp(base);
         return 0;
 
-    case 2:
+    case TURN_CHOICE_MOVE:
         advance_actor_path(actor, position, sprite, base);
         return 0;
 
-    case 1:
+    case TURN_CHOICE_ACT:
         base->movement_queue_state &= 0x7F;
-        if ((has_pending_dungeon_activity(base) << 16) != 0) {
+        if (has_pending_dungeon_activity(base) != 0) {
             result = 0;
             base->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return result;

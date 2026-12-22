@@ -4,19 +4,19 @@
 #include "town/menu/catalog_scroll_data.h"
 
 /* Update entry flags from the global value and the entry's table threshold. */
-void update_catalog_scroll_availability(CatalogDisplay *entry)
+void update_catalog_scroll_availability(CatalogDisplay *display)
 {
     unsigned char flags;
 
     if (catalog_scroll_offset != 0) {
-        entry->scroll_direction_mask |= 1;
+        display->scroll_direction_mask |= 1;
     } else {
-        entry->scroll_direction_mask &= 0xFE;
+        display->scroll_direction_mask &= 0xFE;
     }
-    if (catalog_scroll_offset < ((catalog_detail_images[entry->selected_entry].count - 3) << 4)) {
-        flags = entry->scroll_direction_mask | 2;
+    if (catalog_scroll_offset < ((catalog_detail_images[display->selected_entry].count - 3) << 4)) {
+        flags = display->scroll_direction_mask | 2;
     } else {
-        flags = entry->scroll_direction_mask & 0xFD;
+        flags = display->scroll_direction_mask & 0xFD;
     }
-    entry->scroll_direction_mask = flags;
+    display->scroll_direction_mask = flags;
 }

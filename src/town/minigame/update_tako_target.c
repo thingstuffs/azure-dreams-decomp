@@ -14,7 +14,6 @@
 void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
     TakoMinigameState *cell = entity->parent;
     s32 cell_flags;
-    s32 state;
     s32 particles_left;
     s32 random_value;
     s32 particle_x;
@@ -41,8 +40,7 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
         select_record_entry_and_value(sprite, tako_minigame_sprites, 0);
     }
 
-    state = entity->state;
-    switch (state) {
+    switch (entity->state) {
 
     case 0:
         if (motion->z.v > 0) {
@@ -79,8 +77,7 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
 
     case 2:
     {
-        s32 timer_left = entity->timer - 1;
-        entity->timer = timer_left;
+        s32 timer_left = --entity->timer;
         if ((s16)timer_left <= 0) {
             if (entity->column_index == 0) {
                 create_timed_sound(90);
@@ -114,8 +111,7 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
 
     case 4:
     {
-        s32 timer_left = entity->timer - 1;
-        entity->timer = timer_left;
+        s32 timer_left = --entity->timer;
         if ((s16)timer_left <= 0) {
             unlink_scene_list_node(&entity->scene);
             (NODE_HEADER(entity))->flags |= NODE_REMOVE;

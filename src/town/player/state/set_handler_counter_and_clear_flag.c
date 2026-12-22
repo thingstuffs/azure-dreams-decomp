@@ -7,9 +7,9 @@
 
 
 /* Assign the state table, clear the global flag, set the counter to 12, and initialize the target. */
-void set_handler_counter_and_clear_flag(TownPlayerRecord *state, ObjectPosition *target) {
-    state->sub_callback = &D_80098104;
+void set_handler_counter_and_clear_flag(TownPlayerRecord *player, ObjectPosition *position) {
+    player->sub_callback = &D_80098104;
     town_action_reset_byte[0] = 0;
-    state->timer = 0xC;
-    clear_object_velocity((target));
+    player->timer = 0xC;
+    clear_object_velocity((position));
 }

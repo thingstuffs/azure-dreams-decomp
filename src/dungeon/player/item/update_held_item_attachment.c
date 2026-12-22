@@ -19,9 +19,9 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
     s32 current_x;
     s32 current_y;
     s32 current_z;
-    register s16 update_result;
+    s16 update_result;
     ObjectNodeHeader *spawn_handle;
-    register s32 position_updated;
+    s32 position_updated;
     s16 steps_left;
     u8 intensity;
     PlayerRecord *target;
@@ -33,15 +33,14 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
     switch (state) {
     case 0:
         effect->approach_ticks = 6;
-        effect->phase = effect->phase + 1;
+        effect->phase++;
     /* fallthrough */
     case 1:
         /* The orientation helper reads the resident tile sprite's display prefix. */
         source_sprite = effect->source_sprite;
         if (resolve_record_orientation_or_fallback(source_sprite->source, source_sprite, &offsets, 0) != 0 &&((PlayerRecord *)dungeon_actor_ring_anchor)->unk_124 != 0) {
             visual->scale_x = 0x1000;
-            steps_left = effect->approach_ticks - 1;
-            effect->approach_ticks = steps_left;
+            steps_left = --effect->approach_ticks;
             if (steps_left > 0) {
                 current_x = position->x.v;
                 position->x.v = current_x +

@@ -4,13 +4,14 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/monster/beldo.h"
+#include "shared/pad_state.h"
 
 
 /* Runs the global handler and clears both record flags when bit 21 is set. */
-void cancel_beldo_effect_on_button(ActorRecord *primary_record, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *secondary_record) {
-    if ((g_game_work.pressed_buttons) & 0x200000) {
+void cancel_beldo_effect_on_button(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
+    if (g_game_work.pressed_buttons & PAD_SECOND(PAD_CIRCLE)) {
         queue_pool_service_script(beldo_effect_pool_script);
-        secondary_record->pending_turn_updates = 0;
-        primary_record->action_phase = 0;
+        actor->pending_turn_updates = 0;
+        body->action_phase = 0;
     }
 }

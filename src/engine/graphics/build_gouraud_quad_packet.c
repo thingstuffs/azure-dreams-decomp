@@ -49,26 +49,24 @@ void *build_gouraud_quad_packet(SpriteColor *tint_a, SpriteColor *tint_b, POLY_G
     multiply_rgb_tint_saturated(color_0, tint_a);
     multiply_rgb_tint_saturated(color_0, tint_b);
     setlen(packet, 0xC);
-    packet->code = (u8) command->code;
-    packet->u0 = (u8) command->u0;
-    packet->clut = (u16) command->clut;
-    packet->v0 = (u8) command->v0;
+    packet->code = command->code;
+    packet->u0 = command->u0;
+    packet->clut = command->clut;
+    packet->v0 = command->v0;
     if (((s16)packet->x1 < (s16)packet->x0) ||
         ((s16)packet->x0 != (s16)packet->x2)) {
-        command->width = (u8) (command->width - 1);
+        command->width--;
     }
     u_end = command->u0 + command->width;
-    packet->u3 = u_end;
-    packet->u1 = u_end;
-    packet->v1 = (u8) command->v0;
-    packet->tpage = (u16) command->tpage;
-    packet->u2 = (u8) command->u0;
+    packet->u1 = packet->u3 = u_end;
+    packet->v1 = command->v0;
+    packet->tpage = command->tpage;
+    packet->u2 = command->u0;
     if (((s16)packet->y2 < (s16)packet->y0) ||
         ((s16)packet->y0 != (s16)packet->y1)) {
-        command->height = (u8) (command->height - 1);
+        command->height--;
     }
     v_end = command->v0 + command->height;
-    packet->v3 = v_end;
-    packet->v2 = v_end;
+    packet->v2 = packet->v3 = v_end;
     return color_record;
 }

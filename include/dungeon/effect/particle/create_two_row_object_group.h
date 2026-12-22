@@ -25,6 +25,6 @@ typedef struct ScatteredTimedEffectBody {
 /* Shared packed-vertex projection record. */
 
 struct SpriteFrameState;
-void create_two_effect_groups(ObjectPosition *position, struct SpriteFrameState *source_visual, ActorRecord *source_arg, s16 effect_param);
+void create_two_effect_groups(ObjectPosition *position, struct SpriteFrameState *source_visual, ActorRecord *actor, s16 effect_param);
 
 #endif

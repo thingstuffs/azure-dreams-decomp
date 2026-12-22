@@ -50,7 +50,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
     caster_node = NODE_HEADER(caster);
     caster_position = caster_node->position;
     switch (spell->effect.phase) {
-    case 0:
+    case PULSING_SPELL_BEGIN:
         sprite->color.word = 0x808080;
         spell->part = pulsing_orb_sprite_part;
         sprite->source = &spell->part;
@@ -67,7 +67,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
         rectangle_effect_updated = 1;
         spell->effect.phase++;
     /* fallthrough */
-    case 1:
+    case PULSING_SPELL_AIM:
         if (!get_sprite_attachment_vector(caster_node->sprite->source, caster_node->sprite, &offset, 0) &&
             !(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
@@ -120,12 +120,12 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
         spell->initial_ticks = spell->flight_ticks;
         spell->ticks_squared = spell->flight_ticks * spell->flight_ticks;
         break;
-    case 2:
+    case PULSING_SPELL_TRAVEL:
         for (i = 0; i < 4; i++) {
             spawn_linked_effect_particle(NODE_HEADER(spell), spell->direction, 0xE02020, (rand() & 0xFF) | 0x80, 0, 0, 0);
         }
         if (check_adjacent_tile_height_clearance(position->x.w.i, position->y.w.i, position->z.w.i, caster->target)) {
-            spell->effect.phase = 8;
+            spell->effect.phase = PULSING_SPELL_END;
             spell->timer = 0;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
             break;
@@ -150,7 +150,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
         } while (0);
         if (--spell->flight_ticks <= 0) {
             if (caster->target) {
-                spell->effect.phase = 3;
+                spell->effect.phase = PULSING_SPELL_IMPACT_DELAY;
                 spell->timer = 0;
                 target_position = NODE_HEADER(caster->target)->position;
                 position->x.w.i = target_position->x.w.i;
@@ -158,7 +158,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
                 position->z.w.i = spell->target_height;
                 play_sound_if_enabled(0x300);
             } else {
-                spell->effect.phase = 8;
+                spell->effect.phase = PULSING_SPELL_END;
                 spell->timer = 0;
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
             }
@@ -168,7 +168,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
         position->y.v += position->velocity_y.v;
         position->z.v += position->velocity_z.v;
         break;
-    case 3:
+    case PULSING_SPELL_IMPACT_DELAY:
         sprite->angle_z += 400;
         if (sprite->angle_z > 0x1000) {
             sprite->angle_z -= 0x1000;
@@ -180,7 +180,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
             sprite->scale_x -= spell->pulse_step;
             sprite->scale_y -= spell->pulse_step;
         }
-        /* BYTES: runs once; see phase 2. */
+        /* BYTES: runs once; see PULSING_SPELL_TRAVEL. */
         do {
             if (++spell->pulse_ticks >= spell->pulse_period) {
                 spell->pulse_ticks = 0;
@@ -202,7 +202,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
                 child_sprite->flags &= ~12;
                 child_sprite->tpage_abr = 0x20;
                 child_sprite->depth_bias = 0;
-                child_sprite->flags |= 0x80;
+                child_sprite->flags |= SPRITE_HIDDEN;
                 child_position = ramp_node->position;
                 child->interval = 0;
                 child->count = 0;
@@ -231,7 +231,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
                 child_sprite->tpage_abr = 0x20;
                 child_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 child_sprite->depth_bias = 6;
-                child_sprite->flags |= 0x80;
+                child_sprite->flags |= SPRITE_HIDDEN;
                 child_position = node->position;
                 child->interval = 0;
                 child->count = 0;
@@ -246,13 +246,13 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
                 child_sprite->source = child->parts;
             }
             if (spell->timer == 4) {
-                spell->effect.phase = 4;
+                spell->effect.phase = PULSING_SPELL_APPLY;
                 spell->timer = 0;
                 spell->flash_done = 0;
             }
         }
         break;
-    case 4:
+    case PULSING_SPELL_APPLY:
         spell->timer++;
         for (i = 0; i < 5; i++) {
         }
@@ -267,7 +267,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
             sprite->scale_x -= spell->pulse_step;
             sprite->scale_y -= spell->pulse_step;
         }
-        /* BYTES: runs once; see phase 2. */
+        /* BYTES: runs once; see PULSING_SPELL_TRAVEL. */
         do {
             if (++spell->pulse_ticks >= spell->pulse_period) {
                 spell->pulse_ticks = 0;
@@ -280,7 +280,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
             sprite->color.c.b = ((30 - spell->timer) << 7) / 20;
         }
         if (spell->timer >= 40) {
-            sprite->flags |= 0x80;
+            sprite->flags |= SPRITE_HIDDEN;
         }
         if (!(spell->timer & 3) && spell->timer < 80) {
             node = allocate_flagged_object_node(0x212);
@@ -321,19 +321,19 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
             spell->effect.phase++;
         }
         break;
-    case 5:
+    case PULSING_SPELL_WAIT_BURST:
         if (spell->flash_done) {
             spell->timer = 0;
             spell->effect.phase++;
         }
         break;
-    case 6:
+    case PULSING_SPELL_DELAY:
         if (++spell->timer > 10) {
-            spell->effect.phase = 8;
+            spell->effect.phase = PULSING_SPELL_END;
             spell->timer = 30;
         }
         break;
-    case 8:
+    case PULSING_SPELL_END:
         if (++spell->timer > 30) {
             spell->timer--;
             if (!rectangle_effect_updated) {

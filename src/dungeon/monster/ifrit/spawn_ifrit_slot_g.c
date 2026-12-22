@@ -20,8 +20,8 @@
 
 #include "dungeon/monster/ifrit.h"
 #include "dungeon/monster/ifrit_frames.h"
+#include "dungeon/actor/state_ids.h"
 
-extern void *build_projected_tile_packets(s16, s16, s16, s16);
 /* Creates a Ifrit actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
 void *build_projected_tile_packets(s16 mask, s16 value_24_input, s16 value_25_input, s16 value_0A_input)
@@ -34,14 +34,14 @@ void *build_projected_tile_packets(s16 mask, s16 value_24_input, s16 value_25_in
     ActorRecord *actor;
     s32 value_14;
     s32 value_1C;
-    s8 value_24;
+    s8 tile_x;
     s16 value_0A;
-    s8 value_25;
+    s8 tile_y;
 
     work = 0;
-    value_24 = value_24_input;
+    tile_x = value_24_input;
     value_0A = value_0A_input;
-    value_25 = value_25_input;
+    tile_y = value_25_input;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != 0) {
         work = NODE_BODY(object);
@@ -53,10 +53,10 @@ void *build_projected_tile_packets(s16 mask, s16 value_24_input, s16 value_25_in
         part_a->z.w.i = value_0A;
         part_b = object->sprite;
         kind = mask & 3;
-        part_b->tile_y = value_25;
+        part_b->tile_y = tile_y;
         actor = work;
         part_b->frameTable = ifrit_direction_frames;
-        part_b->tile_x = value_24;
+        part_b->tile_x = tile_x;
 
         if (kind == 1) {
             value_14 = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -68,7 +68,7 @@ void *build_projected_tile_packets(s16 mask, s16 value_24_input, s16 value_25_in
             value_1C = work->flags1C | ACTOR_PLAYER_SIDE;
             work->flags14 = value_14;
             work->flags1C = value_1C;
-        } else if (((mask & ~3) << 16) == 0) {
+        } else if ((s16)(mask & ~3) == 0) {
             if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                 value_14 = generate_random_value();
                 if (value_14 & 1) {
@@ -80,9 +80,9 @@ void *build_projected_tile_packets(s16 mask, s16 value_24_input, s16 value_25_in
             }
         }
         initialize_actor_sprite_and_animation(((object)), part_a, part_b, mask);
-        actor->action_id = 0xFF;
+        actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->unk_8C.address = ifrit_action_resume_address;
+        actor->action_callback.address = ifrit_action_resume_address;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

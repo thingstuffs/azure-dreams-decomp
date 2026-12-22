@@ -14,21 +14,15 @@
 
 /* Update an attached effect with damped vertical motion, fading, shrinking, and flashing. */
 void update_attached_fading_effect(ActorValuePopupBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
-    s32 phase;
-    s16 next_phase;
     s32 rebound_speed;
     s32 velocity;
     s32 rebound_velocity;
     s32 damped_speed;
     s32 update_value;
     u16 fade_frames;
-    u16 hold_frames;
     u16 shrink_frames;
-    u16 frame;
     u16 scale;
-    u16 next_scale;
     u8 brightness;
-    u8 next_brightness;
     ObjectNodeHeader *parent;
     ObjectPosition *parent_pos;
 
@@ -40,67 +34,55 @@ void update_attached_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
         }
     }
     if (effect->start_delay != 0) {
-        effect->start_delay = (s16) ((u16) effect->start_delay - 1);
+        effect->start_delay--;
         return;
     }
     parent_pos = effect->anchor_position;
     if (parent_pos != NULL) {
         motion->x.w.i = ((u16)motion->x.w.i - (effect->anchor_x - parent_pos->x.w.i));
-        effect->anchor_x = (u16) effect->anchor_position->x.w.i;
+        effect->anchor_x = effect->anchor_position->x.w.i;
         motion->y.w.i = ((u16)motion->y.w.i - (effect->anchor_y
             - effect->anchor_position->y.w.i));
-        effect->anchor_y = (u16) effect->anchor_position->y.w.i;
+        effect->anchor_y = effect->anchor_position->y.w.i;
         motion->z.w.i = ((u16)motion->z.w.i - (effect->anchor_z
             - effect->anchor_position->z.w.i));
-        effect->anchor_z = (u16) effect->anchor_position->z.w.i;
+        effect->anchor_z = effect->anchor_position->z.w.i;
     }
-    phase = effect->phase;
-    switch (phase) {
+    switch (effect->phase) {
     case 0:
         motion->velocity_z.v = 0x200000;
-        motion->z.w.i = ((u16)motion->z.w.i - 0x80);
+        motion->z.w.i -= 0x80;
         effect->bounce_velocity.at00.v = 0x200000;
-        sprite->scale_y = 0x1000U;
-        sprite->scale_x = 0x1000U;
+        sprite->scale_x = sprite->scale_y = 0x1000;
         register_node(NODE_HEADER(effect), attached_fade_draw_address);
-        effect->phase_ticks = 0x10U;
-        effect->phase = (s16) ((u16) effect->phase + 1);
+        effect->phase_ticks = 0x10;
+        effect->phase++;
     /* fallthrough */
     case 1:
-        fade_frames = effect->phase_ticks - 1;
-        effect->phase_ticks = fade_frames;
+        fade_frames = --effect->phase_ticks;
         if ((s16) fade_frames > 0) {
             brightness = sprite->color.c.b;
-            next_brightness = brightness + ((s32) (0x80 - brightness) / (s16) fade_frames);
-            sprite->color.c.b = next_brightness;
-            sprite->color.c.g = next_brightness;
-            sprite->color.c.r = next_brightness;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = (brightness + ((s32) (0x80 - brightness) / (s16) fade_frames));
         } else {
-            next_phase = (u16) effect->phase + 1;
-            effect->phase = next_phase;
+            effect->phase++;
         }
         break;
     case 3:
-        hold_frames = effect->phase_ticks - 1;
-        effect->phase_ticks = hold_frames;
-        if ((hold_frames << 0x10) <= 0) {
+        effect->phase_ticks--;
+        if ((s16)effect->phase_ticks <= 0) {
             update_value = 8;
             effect->phase_ticks = update_value;
-            next_phase = (u16) effect->phase + 1;
-            effect->phase = next_phase;
+            effect->phase++;
         }
         break;
     case 4:
-        shrink_frames = effect->phase_ticks - 1;
-        effect->phase_ticks = shrink_frames;
+        shrink_frames = --effect->phase_ticks;
         if ((s16) shrink_frames > 0) {
             scale = sprite->scale_y;
-            next_scale = scale + ((s32) (0 - scale) / (s16) shrink_frames);
-            sprite->scale_y = next_scale;
-            sprite->scale_x = next_scale;
-            motion->z.w.i = ((u16)motion->z.w.i + 6);
+            sprite->scale_x = sprite->scale_y = (scale + ((s32) (0 - scale) / (s16) shrink_frames));
+            motion->z.w.i += 6;
         } else {
-            NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | NODE_REMOVE);
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
         break;
@@ -109,9 +91,8 @@ void update_attached_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
         break;
     }
     motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
-    frame = effect->frame_count + 1;
-    effect->frame_count = frame;
-    if (frame & 1) {
+    effect->frame_count++;
+    if ((s16)effect->frame_count & 1) {
         velocity = motion->velocity_z.v;
         update_value = velocity >> 1;
         damped_speed = velocity >> 0x11;
@@ -130,7 +111,7 @@ void update_attached_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
             if (rebound_speed < 2) {
                 if (effect->phase < 3) {
                     effect->phase = 3;
-                    effect->phase_ticks = 8U;
+                    effect->phase_ticks = 8;
                 }
             }
         }

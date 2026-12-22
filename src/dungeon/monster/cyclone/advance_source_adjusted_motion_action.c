@@ -9,29 +9,28 @@
 #include "dungeon/system.h"
 #include "dungeon/monster/cyclone_frames.h"
 #include "shared/actor_action_flags.h"
+#include "shared/actor_property_flags.h"
 
 struct SpriteFrameState;
 
 /* Advance the timed object state sequence and update its direction from flags. */
-void advance_source_adjusted_motion_action(ActorRecord *controller, ObjectPosition *context, SpriteFrameState *object, ActorRecord *actor) {
+void advance_source_adjusted_motion_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 state;
-    s32 old_state;
-    u16 ticks_left;
     u16 delay;
     u16 object_flags;
     s32 actor_selector;
 
-    state = controller->action_phase;
+    state = body->action_phase;
     actor_selector = 1;
     switch (state) {
     case 0:
-        object_flags = object->flags;
+        object_flags = sprite->flags;
         if (object_flags & SPRITE_OFFSCREEN) {
-            object->flags = (u16) (object_flags | SPRITE_ANIM_DONE);
-            controller->action_phase = 2;
+            sprite->flags = object_flags | SPRITE_ANIM_DONE;
+            body->action_phase = 2;
             return;
         }
-        if (object->frame_index != actor_selector) {
+        if (sprite->frame_index != actor_selector) {
             if ((object_flags & SPRITE_ANIM_DONE) == 0) {
                 break;
             }
@@ -40,50 +39,43 @@ void advance_source_adjusted_motion_action(ActorRecord *controller, ObjectPositi
                 break;
             }
         }
-        create_source_adjusted_motion_object(controller, context, object);
+        create_source_adjusted_motion_object(body, position, sprite);
         actor_selector = 1;
-        if ((actor->flags14 & 0x4000) || (actor_selector = 0, (actor->target->flags14 & 0x4000) != 0)) {
+        if ((actor->flags14 & ACTOR_PARTY_MEMBER) || (actor_selector = 0, (actor->target->flags14 & 0x4000) != 0)) {
             show_entity_message(actor_selector, actor);
         }
         play_sound_if_enabled(0x80D);
-        old_state = controller->action_phase;
         delay = 0x20;
-        controller->action_timer = delay;
-        controller->action_phase = old_state + 1;
+        body->action_timer = delay; body->action_phase++;
         break;
     case 1:
-        ticks_left = controller->action_timer - 1;
-        controller->action_timer = ticks_left;
-        if ((ticks_left << 0x10) != 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer != 0) {
             /* BUG: `|` where `&` was meant, so the test is always false and the flag is never
              * consulted. Retail compiles it as written. */
-            if ((object->flags | SPRITE_OFFSCREEN) == 0) {
+            if ((sprite->flags | SPRITE_OFFSCREEN) == 0) {
                 break;
             }
         }
-        old_state = controller->action_phase;
         delay = 4;
-        controller->action_timer = delay;
-        controller->action_phase = old_state + 1;
+        body->action_timer = delay; body->action_phase++;
         break;
     case 2:
-        ticks_left = controller->action_timer - 1;
-        controller->action_timer = ticks_left;
-        if ((ticks_left << 0x10) != 0 && (object->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer != 0 && (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
         spend_actor_mp(actor, 0x400);
-        set_record_integer_tile_center(context, object->tile_x, object->tile_y);
-        controller->unk_8C.handler = dispatch_cyclone_actions;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+        body->action_callback.handler = dispatch_cyclone_actions;
         g_dungeon_status.active_actor = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     }
 
-    if (object->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-        object->frameTable = cyclone_move_direction_frames;
-        select_sprite_entry(object, cyclone_move_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
-        controller->action_state_flags &= 0xFFF7;
+    if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
+        sprite->frameTable = cyclone_move_direction_frames;
+        select_sprite_entry(sprite, cyclone_move_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+        body->action_state_flags &= 0xFFF7;
     }
 
-    return;
 }

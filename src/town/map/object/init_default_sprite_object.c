@@ -16,17 +16,17 @@
 
 
 /* Initializes the object with default data and updates its associated state. */
-void init_default_sprite_object(TownPropAnimationActor *object, ObjectPosition *init_arg, SpriteFrameState *state)
+void init_default_sprite_object(TownPropAnimationActor *actor, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    state->flags |= 0x1C;
-    NODE_HEADER(object)->update_callback = cycle_prop_animation_until_done;
-    object->unk_50 = 0;
-    object->interaction_script = default_prop_interaction_script;
-    register_node(NODE_HEADER(object), project_sprite_chain);
+    sprite->flags |= 0x1C;
+    NODE_HEADER(actor)->update_callback = cycle_prop_animation_until_done;
+    actor->unk_50 = 0;
+    actor->interaction_script = default_prop_interaction_script;
+    register_node(NODE_HEADER(actor), project_sprite_chain);
 
-    object->sources[0] = town_object_defaults[0];
-    object->sources[1] = town_object_defaults[1];
-    object->sources[2] = town_object_defaults[2];
-    init_scene_node_mode_3(&object->scene, init_arg, default_prop_scene_bounds);
-    select_record_entry_and_value(state, town_object_defaults[2], 0);
+    actor->sources[0] = town_object_defaults[0];
+    actor->sources[1] = town_object_defaults[1];
+    actor->sources[2] = town_object_defaults[2];
+    init_scene_node_mode_3(&actor->scene, position, default_prop_scene_bounds);
+    select_record_entry_and_value(sprite, town_object_defaults[2], 0);
 }

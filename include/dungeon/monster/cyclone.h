@@ -29,44 +29,44 @@ typedef struct DirectionalRenderObjectBody {
 struct DirectionalClutEffectBody;
 void advance_cyclone_frame_effect(struct DirectionalClutEffectBody *anim_state, ObjectPosition *motion, SpriteFrameState *sprite);
 
-void advance_cyclone_lunge_attack(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor);
+void advance_cyclone_lunge_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor);
 
-void attempt_actor_directional_action(ActorRecord *action_state, ObjectPosition *action_ctx, SpriteFrameState *sprite, ActorRecord *actor);
+void attempt_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 
-void *create_directional_target_object(ActorRecord *emitter, ObjectPosition *position, SpriteFrameState *sprite);
-ObjectNodeHeader *create_directional_effect(ActorRecord *body, ObjectPosition *initial_motion, SpriteFrameState *render_source);
-ObjectNodeHeader *create_offset_directional_effect(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_context);
-ObjectNodeHeader *create_directional_render_object(ActorRecord *direction_src, ObjectPosition *initial_data, SpriteFrameState *render_ref);
-ObjectNodeHeader *create_source_adjusted_motion_object(ActorRecord *actor, ObjectPosition *start_pos, SpriteFrameState *source);
+void *create_directional_target_object(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
+ObjectNodeHeader *create_directional_effect(ActorRecord *body, ObjectPosition *initial_motion, SpriteFrameState *source_sprite);
+ObjectNodeHeader *create_offset_directional_effect(ActorRecord *body, ObjectPosition *position, SpriteFrameState *source_sprite);
+ObjectNodeHeader *create_directional_render_object(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *source_sprite);
+ObjectNodeHeader *create_source_adjusted_motion_object(ActorRecord *actor, ObjectPosition *start_pos, SpriteFrameState *source_sprite);
 ObjectNodeHeader *create_source_to_owner_sprite(ActorRecord *owner, ObjectPosition *position, SpriteFrameState *sprite);
-void advance_target_interaction(ActorRecord *action, ObjectPosition *scene, SpriteFrameState *sprite, ActorRecord *actor);
-void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *action_ctx, SpriteFrameState *anim, ActorRecord *entity);
+void advance_target_interaction(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *anim, ActorRecord *entity);
 
-void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_arg, SpriteFrameState *sprite_arg, ActorRecord *stats_arg);
+void dispatch_cyclone_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Callback entry points. */
 void advance_eight_tick_animation(struct DirectionalClutEffectBody *anim, ObjectPosition *motion, SpriteFrameState *sprite);
 s32 request_random_slot_effect(ActorRecord *actor);
-void *create_randomized_motion_object(ActorRecord *owner, ObjectPosition *initial_state);
+void *create_randomized_motion_object(ActorRecord *owner, ObjectPosition *origin);
 
 /* Functions and data declared for other files. */
 void advance_path_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_radial_motion_or_complete(RandomizedMotionObjectBody *motion, ObjectPosition *position, SpriteFrameState *object);
-void grow_object_after_delay(DirectionalRenderObjectBody *animation, ObjectPosition *unused_position, SpriteFrameState *object);
+void update_radial_motion_or_complete(RandomizedMotionObjectBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
+void grow_object_after_delay(DirectionalRenderObjectBody *animation, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
-void clear_actor_action_flag_and_animate(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *animation, ActorRecord *actor);
-void begin_cyclone_attack(ActorRecord *action_state, ObjectPosition *action_ctx, SpriteFrameState *sprite, ActorRecord *actor);
-s32 search_ahead_and_start_action(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor);
-void update_action_state_direction_specific(ActorRecord *action_state, ObjectPosition *action_param, SpriteFrameState *sprite, ActorRecord *actor);
+void clear_actor_action_flag_and_animate(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor);
+void begin_cyclone_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+s32 search_ahead_and_start_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_action_state_direction_specific(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 struct Actor;
-void update_cyclone_actor(struct ActorRecord *input_actor, ObjectPosition *input_motion, SpriteFrameState *input_entity);
+void update_cyclone_actor(struct ActorRecord *input_actor, ObjectPosition *input_motion, SpriteFrameState *sprite);
 
-s32 clear_anorexia_if_present(ActorRecord *object);
-void show_entity_message_with_prefix(s32 dispatch_mode, ActorRecord *input);
+s32 clear_anorexia_if_present(ActorRecord *actor);
+void show_entity_message_with_prefix(s32 dispatch_mode, ActorRecord *actor);
 
 /* Body of the directional effect nodes the cyclone creators make: an update step, the facing direction
  * (0-7) and the clut base the handlers offset by direction and step. */

@@ -14,7 +14,7 @@
 #include "shared/actor_status_flags.h"
 
 /* Updates entity appearance, position, and facing from its owner and effect state. */
-void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPosition *position_data, SpriteFrameState *entity)
+void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPosition *position_data, SpriteFrameState *sprite)
 {
     u8 sector_check;
     ObjectNodeHeader *record;
@@ -36,25 +36,25 @@ void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPositio
     appearance = record->sprite;
     coords = record->position;
 
-    apply_monster_koyaw_data(effect->flags1C, &entity->color.c.r);
+    apply_monster_koyaw_data(effect->flags1C, &sprite->color.c.r);
 
     saved_actor = effect;
     if ((effect->flags1C & ACTOR_PARALYZED) == 0) {
-        advance_sprite_animation_and_textures(entity);
+        advance_sprite_animation_and_textures(sprite);
     }
 
     if (appearance->frameTable == u_boat_frame_set_1) {
-        advance_sprite_animation_and_textures(entity);
-        advance_sprite_animation_and_textures(entity);
+        advance_sprite_animation_and_textures(sprite);
+        advance_sprite_animation_and_textures(sprite);
     }
 
     facing_check = (u16)effect->facing;
     effect_angle = effect->facing;
     if (owner_data->facing != effect_angle) {
         owner_data->facing = facing_check;
-        frames = entity->frameTable;
+        frames = sprite->frameTable;
         select_sprite_entry(
-            entity,
+            sprite,
             frames[(g_game_work.view.camera_rotation.parts.viewAngle + effect_angle + 0x100) >> 9 & 7],
             0);
     }
@@ -67,23 +67,23 @@ void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPositio
 
     angle_sector = owner_data->view_sector;
     if (angle_sector != sector_check) {
-        u8 *frame_table = entity->frameTable;
+        u8 *frame_table = sprite->frameTable;
 
-        select_sprite_entry(entity, frame_table[sector_check], 0);
+        select_sprite_entry(sprite, frame_table[sector_check], 0);
         owner_data->view_sector = direction_index;
     }
 
-    entity->flags = appearance->flags;
+    sprite->flags = appearance->flags;
     position_data->x.w.i = coords->x.w.i;
     position_data->y.w.i = coords->y.w.i;
     position_data->z.w.i = coords->z.w.i;
 
     direction_index =
         (angle_table->view.camera_rotation.parts.viewAngle + owner_data->facing + 0x100) >> 9 & 7;
-    entity->depth_bias = (s32)view_direction_depth_biases[(u8)direction_index] * 4;
-    entity->scale_x = appearance->scale_x;
-    entity->scale_y = appearance->scale_y;
-    entity->clut = appearance->clut;
+    sprite->depth_bias = (s32)view_direction_depth_biases[(u8)direction_index] * 4;
+    sprite->scale_x = appearance->scale_x;
+    sprite->scale_y = appearance->scale_y;
+    sprite->clut = appearance->clut;
 
     if ((record->flags & NODE_REMOVE) == 0) {
         appearance_type = appearance->frameTable;
@@ -100,7 +100,7 @@ void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPositio
             saved_actor->tail.scratch.u_boat.state--;
             return;
         }
-        if ((get_entity_effect_value(effect, STATUS_FROG) << 16) == 0) {
+        if ((s16)get_entity_effect_value(effect, STATUS_FROG) == 0) {
             return;
         }
     }

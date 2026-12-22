@@ -48,11 +48,8 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
     s32 tile_coord;
 
     actor = effect_state->spell.caster;
-    timer = effect_state->ticks_left;
-    timer -= 1;
     phase = effect_state->spell.phase;
-    actor_data = NODE_HEADER(actor)->sprite;
-    effect_state->ticks_left = timer;
+    actor_data = NODE_HEADER(actor)->sprite; effect_state->ticks_left--;
 
     actor_header = NODE_HEADER(actor);
     switch (phase) {
@@ -90,8 +87,7 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
         (tile_coord << 6) - ((u16)motion->y.w.i - 0x20);
     motion->velocity_y.v = motion->velocity_y.v /
         effect_state->ticks_left;
-    motion->velocity_z.w.i = sample_terrain_surface_height(
-        (u16)motion->x.w.i, (u16)motion->y.w.i,
+    motion->velocity_z.w.i = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
         actor_header->position->z.w.i - 0x30) - motion->z.w.i;
     motion->velocity_z.v = motion->velocity_z.v /
         effect_state->ticks_left;
@@ -109,7 +105,7 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
     actor_or_corner = 3;
     update = advance_target_growth_and_fade;
     resource_base = ribbon_sprite_entries;
-    do {
+    while (actor_or_corner >= 0) {
         ObjectNodeHeader *burst_obj;
         SpriteSourceEntry *entry;
         s32 center_coord;
@@ -140,7 +136,6 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
                 prim_color = 0xC00000;
             } else {
                 burst_position->y.w.i = center_coord - 16;
-                prim_color = 0xC00000;
             }
             burst_obj->position->z.v =
                 motion->z.v - 0x100000;
@@ -148,7 +143,7 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
             prim->tpage_abr = 0x60;
 
             prim_flags = prim->flags;
-            prim_color |= 0xC000;
+            prim_color = 0x00C0C000;
             prim_color |= 0xC0;
             prim->frame_entry = resource_base;
             prim->scale_x = 0;
@@ -166,7 +161,7 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
             child_state->state = 0;
         }
         actor_or_corner--;
-    } while (actor_or_corner >= 0);
+    }
     if (actor->target != 0) {
         ObjectNodeHeader *impact_obj;
         impact_obj = allocate_list_node(0x201, &scene_object_list_anchor.next);
@@ -246,44 +241,37 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
 }
 
 /* Advance the target's growth animation, then fade its color and mark completion. */
-void advance_target_growth_and_fade(GrowingTargetBurstBody *owner, ObjectPosition *unused,
-                   SpriteFrameState *target) {
-    s16 state;
-    u16 next_scale;
-    u16 *owner_flags;
-
-    owner_flags = &owner->parent_effect->child_flags;
-    *owner_flags |= 0x8000;
+void advance_target_growth_and_fade(GrowingTargetBurstBody *owner, ObjectPosition *unused_position,
+                   SpriteFrameState *sprite) {
+    *&owner->parent_effect->child_flags |= 0x8000;
     owner->timer--;
-    advance_sprite_animation_and_textures(target);
+    advance_sprite_animation_and_textures(sprite);
 
-    if (target->flags & SPRITE_ANIM_DONE) {
-        target->frame_index = 0;
-        target->frame_ticks = 0;
+    if (sprite->flags & SPRITE_ANIM_DONE) {
+        sprite->frame_index = 0;
+        sprite->frame_ticks = 0;
     }
 
-    state = owner->state;
-    switch (state) {
+    switch ((s16)owner->state) {
     case 0:
-        target->scale_x += 0x200;
-        next_scale = target->scale_y + 0x200;
-        target->scale_y = next_scale;
-        if (next_scale >= 0x1C00) {
-            target->scale_x = 0xC00;
-            target->scale_y = 0x1800;
+        sprite->scale_x += 0x200;
+        sprite->scale_y += 0x200;
+        if (sprite->scale_y >= 0x1C00) {
+            sprite->scale_x = 0xC00;
+            sprite->scale_y = 0x1800;
             owner->scale_reset_state = 0;
-            target->color.word = 0x808080;
+            sprite->color.word = 0x808080;
         }
         if ((s16)owner->timer <= 0) {
             owner->state++;
         }
         break;
     case 1:
-        if ((u8)((u32)(target->color.word)) < 9) {
-            target->color.word = 0;
+        if ((u8)((u32)(sprite->color.word)) < 9) {
+            sprite->color.word = 0;
             NODE_MARK_REMOVE(owner);
         } else {
-            target->color.word = (u32)((u32)(target->color.word) + (0xFFEFEFF0));
+            sprite->color.word += 0xFFEFEFF0;
         }
         break;
     }
@@ -291,30 +279,28 @@ void advance_target_growth_and_fade(GrowingTargetBurstBody *owner, ObjectPositio
 
 
 /* Updates progress from a countdown and sets completion flags when it expires. */
-void ramp_progress_value_over_countdown(GrowingTargetRipple *state) {
+void ramp_progress_value_over_countdown(GrowingTargetRipple *ripple) {
     s32 remaining;
-    s16 next_remaining;
     s32 progress;
     GrowingTargetSpellBody *linked_object;
 
-    linked_object = state->spell;
-    linked_object->child_flags = (u16)(linked_object->child_flags | 0x8000);
+    linked_object = ripple->spell;
+    linked_object->child_flags |= 0x8000;
 
-    progress = state->brightness;
+    progress = ripple->brightness;
     if (progress < 0x50) {
         progress += 8;
     }
 
-    remaining = state->ticks_left;
-    state->brightness = progress;
+    remaining = ripple->ticks_left;
+    ripple->brightness = progress;
     if (remaining < 9) {
-        state->brightness = remaining * 8;
+        ripple->brightness = remaining * 8;
     }
 
-    next_remaining = (u16)state->ticks_left - 1;
-    state->ticks_left = next_remaining;
-    if ((next_remaining << 16) <= 0) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+    ripple->ticks_left--;
+    if ((s16)ripple->ticks_left <= 0) {
+        NODE_HEADER(ripple)->flags |= NODE_REMOVE;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

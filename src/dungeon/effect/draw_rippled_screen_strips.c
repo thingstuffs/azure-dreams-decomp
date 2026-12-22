@@ -22,7 +22,7 @@ typedef struct ScreenCorner {
 /* Draw callback of the patch chain. For every patch it projects a 96-wide quad standing at the patch position,
  * takes the screen box of the four points, has the GPU copy that box to the work page and draws it back over
  * itself as four layers of two-line strips, each shifted sideways by a sine of its row. */
-s32 draw_rippled_screen_strips(GrowingTargetRipple *arg) {
+s32 draw_rippled_screen_strips(GrowingTargetRipple *ripple) {
     RECT area;
     SVECTOR buffer[4];
     VertexTransformRequest request;
@@ -45,7 +45,7 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *arg) {
         int page_y = 0x100;
 
         n = 48;
-        body = arg;
+        body = ripple;
         for (i = 3; i >= 0; i--) {
             vertices[i].vx = n;
             if (i < 2) {
@@ -72,14 +72,14 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *arg) {
         for (i = 3; i >= 0; i--) {
             depth += RotTransPers(&vertices[i], &screen, &n, &n) - 8;
             if (high.x < (s16)screen) {
-                high.x = (s16)screen;
+                high.x = screen;
             } else if ((s16)screen < low.x) {
-                low.x = (s16)screen;
+                low.x = screen;
             }
             if (high.y < (s16)((u32)screen >> 16)) {
-                high.y = (s16)((u32)screen >> 16);
+                high.y = (u32)screen >> 16;
             } else if ((s16)((u32)screen >> 16) < low.y) {
-                low.y = (s16)((u32)screen >> 16);
+                low.y = (u32)screen >> 16;
             }
         }
         y = low.y;
@@ -203,10 +203,10 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *arg) {
             SetDrawMove(move, &area, page_x, page_y);
             addPrim(&game->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, move);
         }
-        if (!NODE_HEADER(arg)->chain_next) {
+        if (!NODE_HEADER(ripple)->chain_next) {
             break;
         }
-        arg = NODE_BODY(NODE_HEADER(arg)->chain_next);
+        ripple = NODE_BODY(NODE_HEADER(ripple)->chain_next);
     }
     return 0;
 }

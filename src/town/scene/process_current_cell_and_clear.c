@@ -12,12 +12,12 @@
 #include "town/scene/state_data.h"
 
 /* Process the current cell value and clear it when the handler returns nonzero. */
-s32 process_current_cell_and_clear(TownObjectSet *object, s32 entry_index) {
+s32 process_current_cell_and_clear(TownObjectSet *set, s32 entry_index) {
     u8 fallback_args[2] = { 2, 0xFF };
     s32 result;
 
     scene_cell_dispatch_code = town_scene_root->event_data[town_scene_root->entry_index].state;
-    result = apply_selected_entry_values(object, entry_index);
+    result = apply_selected_entry_values(set, entry_index);
 
     if (result != 0) {
         if (get_script_flag_mask(F_sbs14_pad14) == 0) {

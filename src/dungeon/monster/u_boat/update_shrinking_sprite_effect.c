@@ -4,7 +4,7 @@
 #include "shared/object_node.h"
 
 /* Updates effect rotation and fading, then copies three source words to the output. */
-void update_u_boat_aura_effect(UBoatAuraEffectBody *effect, ObjectPosition *position, SpriteFrameState *render_data)
+void update_u_boat_aura_effect(UBoatAuraEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
     ActorRecord *owner_data;
     ObjectPosition *source_position;
@@ -12,7 +12,6 @@ void update_u_boat_aura_effect(UBoatAuraEffectBody *effect, ObjectPosition *posi
     u16 angle;
     u16 next_phase;
     u16 reset_ticks;
-    s32 phase_index;
     u16 ticks_6;
     s16 duration_5;
     s32 intensity;
@@ -31,15 +30,14 @@ void update_u_boat_aura_effect(UBoatAuraEffectBody *effect, ObjectPosition *posi
     source_position = effect->source;
     header_value = NODE_HEADER(owner_data)->sprite->depth_bias;
 
-    angle = render_data->angle_z + 400;
-    render_data->angle_z = angle;
-    render_data->depth_bias = header_value;
+    angle = sprite->angle_z + 400;
+    sprite->angle_z = angle;
+    sprite->depth_bias = header_value;
     if (angle >= 4097) {
-        render_data->angle_z = angle - 4096;
+        sprite->angle_z = angle - 4096;
     }
 
-    phase_index = effect->phase;
-    switch (phase_index) {
+    switch (effect->phase) {
 
     case 0:
         ticks_6 = effect->ticks;
@@ -48,15 +46,13 @@ void update_u_boat_aura_effect(UBoatAuraEffectBody *effect, ObjectPosition *posi
         ticks_6++;
         intensity = ((ticks_6 << 16) >> 9) / duration_5;
         effect->ticks = ticks_6;
-        render_data->color.c.r = intensity;
-        render_data->color.c.g = intensity;
-        render_data->color.c.b = intensity;
+        sprite->color.c.r = intensity;
+        sprite->color.c.g = intensity;
+        sprite->color.c.b = intensity;
         if (effect->ticks < 5) {
             break;
         }
-        next_phase = effect->phase;
-        next_phase++;
-        effect->phase = next_phase;
+        effect->phase++;
         break;
 
     case 1:
@@ -83,9 +79,9 @@ void update_u_boat_aura_effect(UBoatAuraEffectBody *effect, ObjectPosition *posi
         ticks_5++;
         intensity_4 = ((ticks_5 << 16) >> 9) / duration_4;
         effect->ticks = ticks_5;
-        render_data->color.c.r = intensity_4;
-        render_data->color.c.g = intensity_4;
-        render_data->color.c.b = intensity_4;
+        sprite->color.c.r = intensity_4;
+        sprite->color.c.g = intensity_4;
+        sprite->color.c.b = intensity_4;
         if (effect->ticks < effect->duration) {
             break;
         }
@@ -104,9 +100,9 @@ void update_u_boat_aura_effect(UBoatAuraEffectBody *effect, ObjectPosition *posi
         ticks_4--;
         intensity_3 = ((ticks_4 << 16) >> 9) / duration_3;
         effect->ticks = ticks_4;
-        render_data->color.c.r = intensity_3;
-        render_data->color.c.g = intensity_3;
-        render_data->color.c.b = intensity_3;
+        sprite->color.c.r = intensity_3;
+        sprite->color.c.g = intensity_3;
+        sprite->color.c.b = intensity_3;
         if (effect->ticks > 0) {
             break;
         }
@@ -120,25 +116,20 @@ void update_u_boat_aura_effect(UBoatAuraEffectBody *effect, ObjectPosition *posi
         ticks_3--;
         intensity_2 = ((ticks_3 << 16) >> 9) / duration_2;
         effect->ticks = ticks_3;
-        render_data->color.c.r = intensity_2;
-        render_data->color.c.g = intensity_2;
-        render_data->color.c.b = intensity_2;
+        sprite->color.c.r = intensity_2;
+        sprite->color.c.g = intensity_2;
+        sprite->color.c.b = intensity_2;
         if (effect->ticks > 0) {
             break;
         }
-        next_phase = effect->phase;
         reset_ticks = 20;
 
-        effect->ticks = reset_ticks;
-        next_phase++;
-        effect->phase = next_phase;
+        effect->ticks = reset_ticks; effect->phase++;
         break;
 
     case 5:
-        ticks_2 = effect->ticks;
-
-        effect->ticks = ticks_2 - 1;
-        if ((ticks_2 << 16) > 0) {
+        ticks_2 = effect->ticks--;
+        if ((s16)ticks_2 > 0) {
             break;
         }
         effect->phase = 2;

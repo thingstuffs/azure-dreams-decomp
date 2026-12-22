@@ -14,7 +14,7 @@ s32 handle_devkit_page_2_value(s32 carry_value) {
         result = carry_value;
     } else {
         shift_index_and_add_offset(2);
-        devkit_state_slots[0]->stage_flags |= 0x10;
+        devkit_flag_state->stage_flags |= 0x10;
         result = call_indexed_callback_failed_test();
     }
     return result;

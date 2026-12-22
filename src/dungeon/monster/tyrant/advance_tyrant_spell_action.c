@@ -19,10 +19,11 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/particle.h"
 #include "sdk/libc.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Advance the actor animation state and reset movement when it finishes. */
-void advance_tyrant_spell_action(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void advance_tyrant_spell_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 position[3];
     u8 *animation;
     s16 reuse_target;
@@ -32,37 +33,34 @@ void advance_tyrant_spell_action(ActorRecord *action, ObjectPosition *motion, Sp
     ActorRecord *target_root;
     SpriteFrameState *target_source;
     void *new_target;
-    s32 target_x;
     s32 abs_x;
     s32 abs_y;
-    s32 target_y;
-
-    state = action->action_phase;
+    state = body->action_phase;
     reuse_target = 0;
     switch (state) {
-    case 0:
+    case ACTOR_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             anim_kind = (actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
             switch (anim_kind) {
-            case 6:
+            case TURN_ACTION_COMBINED_3 - 1:
                 reuse_target = 1;
                 /* fall through */
-            case 2:
+            case TURN_ACTION_ABILITY_3 - 1:
                 animation = &actor->abilities[2].id;
                 break;
-            case 5:
+            case TURN_ACTION_COMBINED_2 - 1:
                 reuse_target = 1;
                 /* fall through */
-            case 1:
+            case TURN_ACTION_ABILITY_2 - 1:
                 animation = &actor->abilities[1].id;
                 break;
-            case 4:
+            case TURN_ACTION_COMBINED_1 - 1:
                 reuse_target = 1;
                 /* fall through */
-            case 0:
+            case TURN_ACTION_ABILITY_1 - 1:
                 animation = &actor->abilities[0].id;
                 break;
-            case 3:
+            case TURN_ACTION_UNUSED - 1:
             default:
                 animation = 0;
                 break;
@@ -70,13 +68,13 @@ void advance_tyrant_spell_action(ActorRecord *action, ObjectPosition *motion, Sp
         } else {
             anim_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (anim_kind) {
-            case 3:
+            case TURN_ACTION_ABILITY_3:
                 animation = &actor->abilities[2].id;
                 break;
-            case 2:
+            case TURN_ACTION_ABILITY_2:
                 animation = &actor->abilities[1].id;
                 break;
-            case 1:
+            case TURN_ACTION_ABILITY_1:
                 animation = &actor->abilities[0].id;
                 break;
             default:
@@ -86,7 +84,7 @@ void advance_tyrant_spell_action(ActorRecord *action, ObjectPosition *motion, Sp
         }
 
         if (*animation != 0) {
-            action->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= 0xFF7F;
             reuse_test = reuse_target;
             if (reuse_test != 0) {
                 target_root = primary_actor_record;
@@ -107,73 +105,67 @@ void advance_tyrant_spell_action(ActorRecord *action, ObjectPosition *motion, Sp
             position[0] = ((u16)motion->x.w.i);
             position[1] = ((u16)motion->y.w.i);
             position[2] = ((u16)motion->z.w.i);
-            if (create_actor_spell_effect(actor, animation, reuse_target, &action->action_state_flags) != 0) {
+            if (create_actor_spell_effect(actor, animation, reuse_target, &body->action_state_flags) != 0) {
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
                 play_sound_if_enabled(0x703);
                 create_two_row_object_group(position, (s16)((*animation - 1) % 3));
-                action->action_phase++;
+                body->action_phase++;
                 return;
             }
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
-        primary_actor_record->unk_A4.halves.high--;
+        primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
         actor->pending_turn_updates--;
-        action->unk_8C.handler = tyrant_action_resume_address;
-        actor->target_tile_y = 0;
-        actor->target_tile_x = 0;
+        body->action_callback.handler = tyrant_action_resume_address;
+        actor->target_tile_x = actor->target_tile_y = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
-    case 1:
+    case ACTOR_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth() != 0) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        action->action_phase++;
+        body->action_phase++;
 
         /* fall through */
-    case 2:
+    case ACTOR_SPELL_FINISH:
         if ((sprite->frame_index == 8 &&
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
-            action->action_timer = 3;
-            action->action_state_flags |= 0x80;
+            body->action_timer = 3;
+            body->action_state_flags |= 0x80;
         }
-        action->action_timer--;
-        if (action->action_timer <= 0) {
-            action->action_timer = 0;
+        body->action_timer--;
+        if (body->action_timer <= 0) {
+            body->action_timer = 0;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             if (sprite->frameTable != tyrant_direction_frames) {
-                (sprite->frameTable) = tyrant_direction_frames;
+                sprite->frameTable = tyrant_direction_frames;
                 select_sprite_entry(
                     sprite,
                     tyrant_direction_frames[VIEW_DIRECTION(actor->facing)],
                     0);
             }
-            if ((g_dungeon_status.active_actor) == 0) {
+            if (g_dungeon_status.active_actor == 0) {
                 g_dungeon_status.activity_counts.parts.pending_action_count--;
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
-                action->unk_8C.handler = tyrant_action_resume_address;
+                body->action_callback.handler = tyrant_action_resume_address;
                 advance_status_timers(actor);
                 if (actor->pending_turn_updates > 0) {
                     actor->pending_turn_updates--;
                 }
-                actor->target_tile_y = 0;
-                actor->target_tile_x = 0;
+                actor->target_tile_x = actor->target_tile_y = 0;
                 actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
                 play_sound_if_enabled(AUDIO_FADE_CD_FAST);
             }

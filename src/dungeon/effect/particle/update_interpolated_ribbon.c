@@ -10,25 +10,18 @@
 
 
 
-typedef struct S_func_81331914_0 {
+typedef struct InterpolatedRibbonBody {
     u8 pad_00[0x12];
-    s16 unk_12;
+    s16 started;
     u8 pad_14[4];
-    s16 unk_18;
+    s16 ticks_left;
     u8 pad_1A[2];
-    s16 unk_1C;
-} S_func_81331914_0;
-
-typedef struct S_func_81331914_4 {
-    u8 pad_00[0xC];
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-} S_func_81331914_4;
+    s16 ribbon_index;
+} InterpolatedRibbonBody;
 
 
 /* Spawn seven colored segments from interpolated vertices and advance the effect lifetime. */
-void update_interpolated_ribbon(S_func_81331914_0 *state, s32 *position, S_func_81331914_4 *colors)
+void update_interpolated_ribbon(InterpolatedRibbonBody *state, ObjectPosition *position, SpriteFrameState *source_sprite)
 {
     s32 step;
     s32 vertex_index;
@@ -41,31 +34,26 @@ void update_interpolated_ribbon(S_func_81331914_0 *state, s32 *position, S_func_
     SpriteColor *vertex_color;
     u16 ticks_left;
 
-    if ((state->unk_12 == 0) &&
-        (state->unk_18 < 12)) {
-        state->unk_12++;
+    if ((state->started == 0) &&
+        (state->ticks_left < 12)) {
+        state->started++;
     }
 
-    step = 1;
-    do {
-        vertex_index = 0;
-        do {
+    for (step = 1; step < 7; step++) {
+        for (vertex_index = 0; vertex_index < 2; vertex_index++) {
             axis = 0;
             do {
-                ribbon_vertices[state->unk_1C][step][vertex_index][axis] =
-                    ribbon_vertices[state->unk_1C][0][vertex_index][axis] +
-                    (ribbon_vertices[state->unk_1C][7][vertex_index][axis] -
-                     ribbon_vertices[state->unk_1C][0][vertex_index][axis]) *
+                ribbon_vertices[state->ribbon_index][step][vertex_index][axis] =
+                    ribbon_vertices[state->ribbon_index][0][vertex_index][axis] +
+                    (ribbon_vertices[state->ribbon_index][7][vertex_index][axis] -
+                     ribbon_vertices[state->ribbon_index][0][vertex_index][axis]) *
                     step / 7;
                 axis++;
             } while (axis < 3);
-            vertex_index++;
-        } while (vertex_index < 2);
-        step++;
-    } while (step < 7);
+        }
+    }
 
-    segment_index = 0;
-    do {
+    for (segment_index = 0; segment_index < 7; segment_index++) {
         object = allocate_flagged_object_node(0x212);
         if (object != 0) {
             payload = NODE_BODY(object);
@@ -79,19 +67,19 @@ void update_interpolated_ribbon(S_func_81331914_0 *state, s32 *position, S_func_
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
             object_position = object->position;
-            object_position->x.v = position[0];
-            object_position->y.v = position[1];
+            object_position->x.v = position->x.v;
+            object_position->y.v = position->y.v;
             vertex_color = payload->colors;
-            object_position->z.v = position[2];
+            object_position->z.v = position->z.v;
 
             sprite = object->sprite;
             sprite->scale_x = sprite->scale_y = 0x1000;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
 
             for (step = 0; step < 4; step++) {
-                vertex_color[step].c.r = colors->unk_0C;
-                vertex_color[step].c.g = colors->unk_0D;
-                vertex_color[step].c.b = colors->unk_0E;
+                vertex_color[step].c.r = source_sprite->color.c.r;
+                vertex_color[step].c.g = source_sprite->color.c.g;
+                vertex_color[step].c.b = source_sprite->color.c.b;
             }
 
             if (segment_index == 0) {
@@ -106,25 +94,21 @@ void update_interpolated_ribbon(S_func_81331914_0 *state, s32 *position, S_func_
             sprite->depth_bias = 0;
             select_record_entry_and_value(sprite, ribbon_sprite_entries, 0);
 
-            vertex_index = 0;
-            do {
+            for (vertex_index = 0; vertex_index < 2; vertex_index++) {
                 axis = 0;
                 do {
                     payload->start[vertex_index][axis] =
-                        ribbon_vertices[state->unk_1C][segment_index][vertex_index][axis];
+                        ribbon_vertices[state->ribbon_index][segment_index][vertex_index][axis];
                     payload->end[vertex_index][axis] =
-                        ribbon_vertices[state->unk_1C][segment_index + 1][vertex_index][axis];
+                        ribbon_vertices[state->ribbon_index][segment_index + 1][vertex_index][axis];
                     axis++;
                 } while (axis < 3);
-                vertex_index++;
-            } while (vertex_index < 2);
+            }
         }
-        segment_index++;
-    } while (segment_index < 7);
+    }
 
-    ticks_left = state->unk_18 - 1;
-    state->unk_18 = ticks_left;
-    if ((s16)ticks_left <= 0) {
+    state->ticks_left--;
+    if ((s16)state->ticks_left <= 0) {
         NODE_MARK_REMOVE(state);
     }
 }

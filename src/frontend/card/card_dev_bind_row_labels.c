@@ -12,9 +12,9 @@ void card_dev_bind_row_labels(CardDevCommandPanel *panel) {
 
     entry_index = 0;
     labels = &card_dev_command_panel_row_label_pointers;
-    do {
+    while (entry_index < 4) {
         func_80051B50(panel->labels[entry_index], *labels, 1);
         labels++;
         entry_index++;
-    } while (entry_index < 4);
+    }
 }

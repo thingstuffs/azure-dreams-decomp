@@ -19,40 +19,39 @@ struct TownVec;
 
 
 /* Update the object and dispatch actions based on its value, timer, and state flags. */
-void update_object_and_dispatch_actions(TownPlayerRecord *timer_obj, ObjectPosition *object, SpriteFrameState *sprite) {
+void update_object_and_dispatch_actions(TownPlayerRecord *timer_obj, ObjectPosition *position, SpriteFrameState *sprite) {
     GameWork *state = &g_game_work;
     s16 next_value;
     u16 timer;
 
-    resolve_collision_axis_order(object);
-    apply_velocity_friction(object);
-    next_value = query_capped_surface_height(object, &position_query_scratch);
+    resolve_collision_axis_order(position);
+    apply_velocity_friction(position);
+    next_value = query_capped_surface_height(position, &position_query_scratch);
 
-    if ((next_value - object->z.w.i) >= 4) {
+    if ((next_value - position->z.w.i) >= 4) {
         if (town_actor_control.collider.pending_flags[1] == 0) {
-            initialize_action_object(timer_obj, object, sprite);
+            initialize_action_object(timer_obj, position, sprite);
             return;
         }
     } else if (town_actor_control.collider.pending_flags[1] == 0) {
-        set_height_and_slope_velocity(object, next_value, &position_query_scratch);
+        set_height_and_slope_velocity(position, next_value, &position_query_scratch);
     }
 
-    timer = timer_obj->timer - 1;
-    timer_obj->timer = timer;
-    if ((s16)timer < 0) {
-        initialize_scene_action_record(timer_obj, object, sprite);
+    timer_obj->timer--;
+    if ((s16)timer_obj->timer < 0) {
+        initialize_scene_action_record(timer_obj, position, sprite);
         return;
     }
 
     if (((u32)state->buttons) & PAD_DIRECTIONS) {
-        initialize_motion_action(timer_obj, object, sprite);
+        initialize_motion_action(timer_obj, position, sprite);
         return;
     }
 
     if (((u32)state->pressed_buttons) & PAD_TRIANGLE) {
-        initialize_actor_action_state(timer_obj, object, sprite);
+        initialize_actor_action_state(timer_obj, position, sprite);
         return;
     }
 
-    update_positions_from_origin(object);
+    update_positions_from_origin(position);
 }

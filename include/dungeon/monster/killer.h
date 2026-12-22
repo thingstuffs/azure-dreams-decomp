@@ -11,11 +11,11 @@ extern u8 killer_direction_frames[];
 
 
 
-void advance_killer_attack_animation(ActorRecord *action_state, ObjectPosition *actor_id, SpriteFrameState *animation, ActorRecord *actor);
+void advance_killer_attack_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor);
 
 
 
-void advance_killer_jump_attack(ActorRecord *action_record, ObjectPosition *motion_data, SpriteFrameState *status_record, ActorRecord *entity_data);
+void advance_killer_jump_attack(ActorRecord *body, ObjectPosition *motion_data, SpriteFrameState *sprite, ActorRecord *entity_data);
 
 /* Functions and data declared for other files. */
 void *spawn_killer(s16 flags, s32 kind_id, s32 variant, s32 spawn_value);
@@ -24,9 +24,9 @@ void *spawn_killer_slot_c(s16 init_flags, s32 pos_x, s32 pos_y, s16 init_value);
 void *spawn_killer_slot_d(s16 setup_bits, s32 grid_x, s32 grid_y, s16 placement_value);
 void *spawn_killer_slot_f(s16 kind_flags, s32 part_value_24, s32 part_value_25, s16 part_value_0a);
 void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void begin_killer_attack_action(ActorRecord *action_state, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor);
-void update_killer_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
-s32 validate_direction_and_initialize_action(ActorRecord *action_state, ObjectPosition *action_id, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_killer_attack_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_killer_behavior(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
+s32 validate_direction_and_initialize_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void D_80152A7C(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 void D_8015EA7C(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
@@ -51,5 +51,10 @@ void *spawn_killer_slot_a(s16 flags, s32 kind_id, s32 variant, s32 spawn_value);
 void *spawn_killer_slot_e(s16 flags, s32 kind_id, s32 variant, s32 spawn_value);
 
 void update_the_entity_action_facing_direction_animation_dungeon_state(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
+
+/* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
+enum KillerState {
+    KILLER_STATE_JUMP_ATTACK = 0x17, /* jump attack */
+};
 
 #endif

@@ -15,14 +15,12 @@ s32 service_script_controller(s32, s32 *, s32, s32); /* Unprototyped: retail cal
 
 /* Advance the actor state on nearby activation or release, playing the activation sound. */
 void advance_actor_state_nearby_activation(TownObjectRecord *actor, s32 *position, s32 check_param, s32 check_mode) {
-    s16 state;
     s32 check_value;
     s32 next_state;
 
     check_value = (s32)actor;
-    state = actor->phase;
 
-    switch (state) {
+    switch (actor->phase) {
     case 0:
     case 2:
         {
@@ -61,5 +59,4 @@ void advance_actor_state_nearby_activation(TownObjectRecord *actor, s32 *positio
     }
 
     actor->phase = next_state;
-    return;
 }

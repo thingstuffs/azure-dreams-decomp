@@ -7,7 +7,7 @@ struct CollisionBounds;
 struct SpriteFrameState;
 
 
-void initialize_object_resources_and_state(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *state);
+void initialize_object_resources_and_state(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 #include "town/event/object.h"
 
 extern s32 town_resource_animation_tables[];

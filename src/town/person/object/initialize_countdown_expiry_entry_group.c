@@ -5,9 +5,9 @@
 #include "shared/object_index_slots.h"
 #include "town/scene.h"
 
-void initialize_countdown_expiry_entry_group(TownObjectRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *output)
+void initialize_countdown_expiry_entry_group(TownObjectRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite)
 {
-    initialize_object_entries(object, output, countdown_expiry_entry_group);
+    initialize_object_entries(object, sprite, countdown_expiry_entry_group);
     object_index_slots[object->slot].motion_id = 0;
     object->handler = run_record_countdown_expiry;
     object->timer = 5;

@@ -32,8 +32,8 @@ void begin_multi_form_ring_script(void) {
     page_8001->log.head.length = 0;
     g_dungeon_status.active_actor = 0;
     beldo_script_timer = 0;
-    dungeon_floor_flags = (s32) (dungeon_floor_flags | 0x08000000);
-    GAME_STATE->log.head.flags = (u16) ((GAME_STATE->log.head.flags | 9) & 0xFFEF);
+    dungeon_floor_flags |= 0x08000000;
+    GAME_STATE->log.head.flags = (GAME_STATE->log.head.flags | 9) & 0xFFEF;
     GAME_STATE->log.data = beldo_directional_log_scripts_entry_2_alias[0];
     encounter_script_cursor = multi_form_action_scripts[0];
     active_data->tail.scratch.beldo_large.script_index = 0;

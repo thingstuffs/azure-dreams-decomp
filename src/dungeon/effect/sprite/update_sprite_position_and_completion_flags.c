@@ -7,10 +7,10 @@
 #include "slus.h"
 
 /* Adjust the position, update the object, and propagate its status to the node and global flags. */
-void lower_sprite_until_animation_finishes(void *body, ObjectPosition *position, SpriteFrameState *object) {
-    position->z.v += 0xFFFE8000;
-    advance_sprite_animation_and_textures(object);
-    if (object->flags & SPRITE_ANIM_DONE) {
+void lower_sprite_until_animation_finishes(void *body, ObjectPosition *position, SpriteFrameState *sprite) {
+    position->z.v += -0x18000;
+    advance_sprite_animation_and_textures(sprite);
+    if (sprite->flags & SPRITE_ANIM_DONE) {
         NODE_MARK_REMOVE(body);
     }
 }

@@ -8,16 +8,16 @@
 
 
 /* Initializes the target parameters and updates the owner's state. */
-void initialize_target_motion(TownObjectRecord *owner, struct MovingCollider *target, ObjectPosition *parameters, SpriteFrameState *sprite) {
+void initialize_target_motion(TownObjectRecord *owner, struct MovingCollider *collider, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 combinedValue;
 
-    target->head.active = 0;
+    collider->head.active = 0;
     combinedValue = view_reference_entity.z.v + town_target_height_offset;
-    parameters->velocity_x.v = 0;
-    parameters->velocity_y.v = 0;
-    parameters->velocity_z.v = 0;
-    parameters->z.v = combinedValue;
-    resolve_collider_overlaps(target, parameters);
+    motion->velocity_x.v = 0;
+    motion->velocity_y.v = 0;
+    motion->velocity_z.v = 0;
+    motion->z.v = combinedValue;
+    resolve_collider_overlaps(collider, motion);
     owner->state_callback = update_motion_toward_town_target;
     owner->timer = 4;
 }

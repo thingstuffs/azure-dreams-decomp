@@ -10,15 +10,13 @@
  */
 s32 select_adjacent_source_entry(TownPlayerRecord *destination, MovingCollider *candidates)
 {
-    TownPlayerRecord *result;
     s32 selection;
     s32 offset;
     s32 initial_angle;
     SceneCollider *entry;
     SceneCollider *selected;
 
-    result = destination;
-    initial_angle = result->facing;
+    initial_angle = destination->facing;
     selection = initial_angle + 0x100;
     if (selection >= 0) {
         selection >>= 7;
@@ -41,12 +39,12 @@ s32 select_adjacent_source_entry(TownPlayerRecord *destination, MovingCollider *
             entry = candidates->head.selected;
             offset = selected->mode;
             if ((offset == 1) || (offset == 3)) {
-                result->carried_object = 0;
+                destination->carried_object = 0;
                 selection = 0;
                 return selection;
             }
             selection = 2;
-            result->carried_object = entry;
+            destination->carried_object = entry;
             return selection;
         }
 
@@ -58,12 +56,12 @@ s32 select_adjacent_source_entry(TownPlayerRecord *destination, MovingCollider *
             offset = entry->mode;
             if ((offset != 1) && (offset != 3)) {
                 selection = 1;
-                result->carried_object = entry;
+                destination->carried_object = entry;
                 return selection;
             }
         }
     }
-    result->carried_object = 0;
+    destination->carried_object = 0;
     selection = 0;
     return selection;
 }

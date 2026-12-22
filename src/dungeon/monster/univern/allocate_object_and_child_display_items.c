@@ -6,6 +6,7 @@
 #include "dungeon/monster/univern/allocate_object_and_child_display_items.h"
 #include "shared/monster_ids.h"
 #include "shared/object_node.h"
+#include "dungeon/actor/state_ids.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor.h"
 #include "slus/data.h"
@@ -20,7 +21,7 @@ void *allocate_object_and_child_display_items(s32 kind, s32 part_x, s32 part_y, 
     s32 saved_kind;
     s32 height_or_entry;
     s16 saved_part_y;
-    u16 saved_part_byte_24;
+    u16 tile_x;
     ActorRecord *object;
     ActorRecord *stable_object;
     s32 kind_copy;
@@ -32,7 +33,7 @@ void *allocate_object_and_child_display_items(s32 kind, s32 part_x, s32 part_y, 
     saved_kind = kind;
     object = 0;
     allocation_size = 0x112;
-    saved_part_byte_24 = part_x;
+    tile_x = part_x;
     list_head = &scene_object_list_anchor.next;
     height_or_entry = copy_value;
     saved_part_y = part_y;
@@ -59,7 +60,7 @@ void *allocate_object_and_child_display_items(s32 kind, s32 part_x, s32 part_y, 
         stable_object = object;
         part = root->sprite;
         part->frameTable = part_callback;
-        part->tile_x = saved_part_byte_24;
+        part->tile_x = tile_x;
         part->tile_y = saved_part_y;
 
         if ((saved_kind & 3) == 1) {
@@ -89,19 +90,19 @@ void *allocate_object_and_child_display_items(s32 kind, s32 part_x, s32 part_y, 
         initialize_actor_sprite_and_animation(root, copy, part, (s16)kind_copy);
 
         outer_index = 0;
-        stable_object->action_id = 0xFF;
+        stable_object->action_id = ACTOR_STATE_NONE;
         stable_object->route_room = -1;
-        stable_object->unk_8C.handler = D_8016B3A8;
-        object->flags1C |= 0x40000;
+        stable_object->action_callback.handler = D_8016B3A8;
+        object->flags1C |= ACTOR_HOVERING;
         stable_object->height_offset.parts.high = -48;
         stable_object->tail.scratch.univern.bob_frame = 0;
-        stable_object->unk_9E = 1;
+        stable_object->action_count = 1;
         stable_object->action_state_flags |= 0x4000;
 
         do {
 
             allocated = allocate_list_node(0x112, &scene_object_list_anchor.next);
-            stable_object->unk_A4.child_nodes[outer_index] = allocated;
+            stable_object->action_data.child_nodes[outer_index] = allocated;
             if (allocated != 0) {
                 s32 item_index;
                 s32 more_items;
@@ -114,7 +115,7 @@ void *allocate_object_and_child_display_items(s32 kind, s32 part_x, s32 part_y, 
                     SpriteFrameState *item;
                     void **frame_slot;
                     s32 direction_index;
-                    s32 part_value;
+                    struct SpriteBundle **part_value;
                     ObjectNodeHeader *outer_child;
 
                     block = (BlockSpriteBody *)saved_kind;
@@ -124,7 +125,7 @@ void *allocate_object_and_child_display_items(s32 kind, s32 part_x, s32 part_y, 
                     item->tpage_abr = 0x20;
                     item->color.word = 0x00808080;
                     item->animation_resource = part_value;
-                    outer_child = stable_object->unk_A4.child_nodes[outer_index];
+                    outer_child = stable_object->action_data.child_nodes[outer_index];
                     height_or_entry = 0;
                     outer_child->update_callback = child_object_update_address;
                     frame_slot = &item->frameTable;
@@ -142,7 +143,7 @@ void *allocate_object_and_child_display_items(s32 kind, s32 part_x, s32 part_y, 
             }
 
             outer_index++;
-            if (outer_index >= stable_object->unk_9E) {
+            if (outer_index >= stable_object->action_count) {
                 break;
             }
         } while (1);

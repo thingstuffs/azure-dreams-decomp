@@ -56,12 +56,20 @@ typedef struct PackedShadedQuadScratch {
     /* 0x018 */ void *packet_cursor;
     /* 0x01C */ u8 pad_01C[4];
     /* 0x020 */ u32 *ordering_table;
-    /* 0x024 */ u8 pad_024[0x4C];
+    /* 0x024 */ u8 pad_024[4];
+    /* 0x028 */ SVECTOR rotation; /* RotMatrix angles of the unscaled quad */
+    /* 0x030 */ VECTOR scale; /* ScaleMatrix scale */
+    /* 0x040 */ u8 pad_040[0x10];
+    /* 0x050 */ MATRIX composed_matrix; /* matrix set into the GTE */
     /* 0x070 */ PackedQuadVertex vertices[4];
     /* 0x090 */ s32 depth_cue;
     /* 0x094 */ s32 gte_flag;
     /* 0x098 */ u8 pad_098[0x28];
     /* 0x0C0 */ u32 ot_index;
+    /* 0x0C4 */ u8 pad_0C4[0xC];
+    /* 0x0D0 */ MATRIX object_matrix; /* RotMatrix of angles; its translation is the quad position */
+    /* 0x0F0 */ u8 pad_0F0[0x10];
+    /* 0x100 */ SVECTOR angles;
 } PackedShadedQuadScratch;
 #define PACKED_SHADED_QUAD_SCRATCH ((PackedShadedQuadScratch *)0x1F800000)
 

@@ -9,14 +9,13 @@
  *
  * Only the last two bytes are written, even in the default case,
  * which clears both fields. */
-void randomize_person_entry_values(DungeonItemEntry *record) {
+void randomize_person_entry_values(DungeonItemEntry *item) {
     s16 amount;
     s32 flags;
-    register DungeonItemEntry *entry = record;
     s32 roll;
 
     amount = flags = 0;
-    switch (entry->kind) {
+    switch (item->kind) {
     case 4:
         amount = (rand() & 7) | 4;
         break;
@@ -42,6 +41,6 @@ void randomize_person_entry_values(DungeonItemEntry *record) {
         flags = 0;
         break;
     }
-    entry->amount = amount;
-    entry->flags = flags;
+    item->amount = amount;
+    item->flags = flags;
 }

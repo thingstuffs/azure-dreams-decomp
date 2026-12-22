@@ -41,11 +41,8 @@ void create_attached_effect(ResolvedItemProjectile *owner, ObjectPosition *unuse
         position->y.w.i = source_position->y.w.i;
         position->z.w.i = source_position->z.w.i - 0x32;
         render_data = effect->sprite;
-        render_data->color.c.b = 0x80;
-        render_data->color.c.g = 0x80;
-        render_data->color.c.r = 0x80;
-        render_data->scale_y = 0;
-        render_data->scale_x = 0;
+        render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = 0x80;
+        render_data->scale_x = render_data->scale_y = 0;
         effect_state->part = attached_effect_sprite_source;
         render_data->source = &effect_state->part;
     }

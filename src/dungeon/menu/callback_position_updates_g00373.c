@@ -43,7 +43,7 @@ void move_value_toward_target(DungeonMenuSetupBody *menu, s32 unused_coord, s32 
         mode = menu->unk_50;
         handle = menu->tables.nodes;
         mode = mode >> 1;
-        mode = mode ^ 1;
+        mode ^= 1;
         mode = mode % 2;
     }
     result = link_indexed_entry_chain(handle, mode);
@@ -56,7 +56,7 @@ void move_value_toward_target(DungeonMenuSetupBody *menu, s32 unused_coord, s32 
 }
 
 /* Move toward the indexed position, then apply the pending index once settled. */
-void slide_menu_cursor_to_index(DungeonMenuSetupBody *state)
+void slide_menu_cursor_to_index(DungeonMenuSetupBody *menu)
 {
     s32 coord;
     s32 next_index;
@@ -74,67 +74,67 @@ void slide_menu_cursor_to_index(DungeonMenuSetupBody *state)
     UnsignedPair16 *target;
 
     positions = menu_cursor_target_positions;
-    index = state->unk_50;
-    holder = state->tables.nodes;
+    index = menu->unk_50;
+    holder = menu->tables.nodes;
     target = (index * 4) + positions;
     target_x = target->x;
     target_y = target->y;
     position = holder->block;
-    state->unk_58 = 0;
+    menu->unk_58 = 0;
     delta_x = (s16)target_x - position->fields.x;
     if (delta_x != 0) {
-        state->unk_58 = 1;
+        menu->unk_58 = 1;
         coord = position->fields.x;
         biased_dx = delta_x > 0 ? delta_x + 3 : delta_x - 3;
         position->fields.x = coord + (biased_dx >> 2);
     }
     delta_y = (s16)target_y - position->fields.y;
     if (delta_y != 0) {
-        state->unk_58 = 1;
+        menu->unk_58 = 1;
         coord = position->fields.y;
         biased_dy = delta_y > 0 ? delta_y + 3 : delta_y - 3;
         position->fields.y = coord + (biased_dy >> 2);
     }
-    move_value_toward_target(state, coord, target_y);
-    if (state->unk_58 != 0) {
+    move_value_toward_target(menu, coord, target_y);
+    if (menu->unk_58 != 0) {
         return;
     }
-    current_index = state->unk_50;
-    next_index = state->unk_54;
+    current_index = menu->unk_50;
+    next_index = menu->unk_54;
     if (current_index == next_index) {
         return;
     }
     if ((next_index ^ current_index) & 2) {
         SD_Call(AUDIO_CURSOR_SLIDE);
     }
-    state->unk_50 = state->unk_54;
+    menu->unk_50 = menu->unk_54;
 }
 
 /* Updates the low flag bits and activity field from the referenced state. */
-void update_state_activity_flags(DungeonMenuSetupBody *record) {
+void update_state_activity_flags(DungeonMenuSetupBody *menu) {
     s32 state_or_flags;
     s32 flag_value;
 
-    record->unk_5C = 0;
-    state_or_flags = *record->cycle_index_ptr;
+    menu->unk_5C = 0;
+    state_or_flags = *menu->cycle_index_ptr;
     flag_value = 1;
     if (state_or_flags == 0) {
-        state_or_flags = record->unk_54;
+        state_or_flags = menu->unk_54;
         state_or_flags |= 3;
     } else if (state_or_flags == flag_value) {
-        state_or_flags = record->unk_54;
+        state_or_flags = menu->unk_54;
         flag_value = -3;
         state_or_flags |= 1;
         state_or_flags &= flag_value;
     } else {
-        state_or_flags = record->unk_54;
-        record->unk_5C = flag_value;
+        state_or_flags = menu->unk_54;
+        menu->unk_5C = flag_value;
         flag_value = -2;
         state_or_flags &= flag_value;
         flag_value = -3;
         state_or_flags &= flag_value;
     }
-    record->unk_54 = state_or_flags;
+    menu->unk_54 = state_or_flags;
 }
 
 /* Advances the menu's referenced cycle index modulo three and updates its activity flags. */

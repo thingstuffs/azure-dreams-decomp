@@ -12,11 +12,9 @@
 void apply_tone_parameter_command(AudioChannelControl *command) {
     VagAtr *cell;
     SpuReverbAttr attributes;
-    u32 operation;
 
     cell = audio_get_current_bank_tone_record(command, command->tone_parameter & 0xF);
-    operation = command->tone_operation;
-    switch (operation) {
+    switch (command->tone_operation) {
     case 1:
         cell->mode = command->tone_value;
         break;

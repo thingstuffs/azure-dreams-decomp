@@ -13,18 +13,18 @@
 #include "modules/dungeon_native_abi.h"
 #include "common.h"
 #include "shared/object_node.h"
-#include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
-
 #include "shared/dungeon_moving_views.h"
 #include "shared/dungeon_effect_views.h"
-#include "sdk/libgpu.h"
 #include "sdk/libgpu_packets.h"
 #include "engine/scene.h"
 #include "sdk/libgte.h"
 #include "dungeon/system.h"
 #include "dungeon/effect/sprite/moving_entries.h"
 #include "dungeon/effect/sprite/rotating_entries.h"
+#include "dungeon/effect/sprite/shared_entries.h"
+#include "shared/slus_callbacks.h"
+
 
 
 
@@ -76,24 +76,6 @@ typedef struct S_func_81856800_11 {
     u16 unk_08;
 } S_func_81856800_11;
 
-/* UNION: run_fading_sprite_projectile stores each multiplication in local product.value and reads
- * product.words.hi for the quotient. */
-typedef union SignedProduct {
-    long long value;
-    struct {
-/* In the original a 64-bit value has its high word first; in the native i686 port the low word comes first. */
-#ifdef __mips__
-        s32 hi;
-        u32 lo;
-#else
-        u32 lo;
-        s32 hi;
-#endif
-    } words;
-} SignedProduct;
-
-
-#include "dungeon/effect/sprite/shared_entries.h"
 
 /* The module's entry pointer, the first word of its read-only data. The state table of the switch below
  * follows it, and then the code. */
@@ -102,7 +84,6 @@ void (*const dungeon_1876800_entry)(FadingProjectileSpellBody *, ObjectPosition 
 /* Updates a staged movement effect, spawning particles and applying its final action. */
 void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosition *motion_arg)
 {
-    ObjectPosition *motion;
     ActorRecord *object;
     SpriteFrameState *owner;
     ObjectNodeHeader *object_base;
@@ -114,27 +95,19 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
     SVECTOR coord_offset;
     s32 state;
     s32 index;
-    s32 target_height;
+    s16 target_height;
     s32 height_limit;
     s32 timer;
-    s32 next_state;
     s32 next_timer;
-    s32 page_or_magic;
-    s32 t1_reserve;
     s32 t2_reserve;
-    s32 t3_reserve;
     s32 t4_reserve;
-    s32 t5_reserve;
     s32 t6_reserve;
-    s32 t7_reserve;
     s32 t8_reserve;
-    s32 t9_reserve;
     s32 velocity;
-    s32 position_3;
+    s32 x_position;
     s32 quotient;
     s32 velocity_2;
-    s16 position_2;
-    s32 quotient_2;
+    s16 y_position;
     s32 point_offset;
     S_func_81856800_11 *dst_point;
     object = action->spell.caster;
@@ -146,8 +119,7 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
         s32 frame_index;
         u16 flags;
 
-        index = 7;
-        do {
+        for (index = 7; index >= 0; index--) {
             effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
             if (effect != 0) {
                 void *effect_type;
@@ -182,12 +154,10 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
                     part->unk_00 = texture;
                     particle_data->fade_step = 16;
                 } else {
-                    s32 size;
                     void *texture;
 
 
-                    size = 96;
-                    part->unk_10 = size;
+                    part->unk_10 = 96;
 
                     texture = rotating_particle_sprite_entries;
                     part->unk_00 = texture;
@@ -205,8 +175,7 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
                 particle_data->timer = frame_index;
                 particle_data->state = 0;
             }
-            index--;
-        } while (index >= 0);
+        }
         state = action->spell.phase;
     }
     switch (state) {
@@ -225,9 +194,7 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
         }
         model = object_base->sprite;
         if (resolve_record_orientation_or_fallback(model->source, model, &coord_offset, 0) == 0) {
-            coord_offset.vz = 0;
-            coord_offset.vy = 0;
-            coord_offset.vx = 0;
+            coord_offset.vx = coord_offset.vy = coord_offset.vz = 0;
         }
         motion_arg->x.w.i = object_base->position->x.w.i
             + coord_offset.vx;
@@ -239,9 +206,9 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
 
         velocity = object->target_tile_x;
         velocity <<= 6;
-        position_3 = (u16)motion_arg->x.w.i;
-        position_3 -= 32;
-        velocity -= position_3;
+        x_position = (u16)motion_arg->x.w.i;
+        x_position -= 32;
+        velocity -= x_position;
         motion_arg->velocity_x.w.i = velocity;
 
         quotient = motion_arg->velocity_x.v / (s16)action->wait_ticks;
@@ -249,20 +216,18 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
 
         velocity_2 = object->target_tile_y;
         velocity_2 <<= 6;
-        position_2 = motion_arg->y.w.i;
-        position_2 -= 32;
-        motion_arg->velocity_y.w.i = (s16)velocity_2 - position_2;
+        y_position = motion_arg->y.w.i;
+        y_position -= 32;
+        motion_arg->velocity_y.w.i = (s16)velocity_2 - y_position;
 
-        quotient_2 = motion_arg->velocity_y.v / (s16)action->wait_ticks;
-        motion_arg->velocity_y.v = quotient_2;
+        quotient = motion_arg->velocity_y.v / (s16)action->wait_ticks;
+        motion_arg->velocity_y.v = quotient;
         height_limit = (s16)(object_base->position->z.w.i - 48);
-        target_height = sample_terrain_surface_height((u16)motion_arg->x.w.i, (u16)motion_arg->y.w.i, height_limit);
+        target_height = sample_terrain_surface_height(motion_arg->x.w.i, motion_arg->y.w.i, height_limit);
         motion_arg->velocity_z.w.i = target_height - motion_arg->z.w.i;
         motion_arg->velocity_z.v /= (s16)action->wait_ticks;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-        next_state = (u16)action->spell.phase;
-        next_state++;
-        action->spell.phase = next_state;
+        action->spell.phase++;
         return;
 
     case 1:
@@ -270,59 +235,42 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
         motion_arg->x.v += motion_arg->velocity_x.v;
         motion_arg->y.v += motion_arg->velocity_y.v;
         motion_arg->z.v += motion_arg->velocity_z.v;
-        timer = action->wait_ticks - 1;
-        action->wait_ticks = timer;
+        timer = --action->wait_ticks;
         next_timer = 10;
         if ((s16)timer > 0) {
             return;
         }
-        next_state = (u16)action->spell.phase;
-        action->wait_ticks = next_timer;
-        next_state++;
-        action->spell.phase = next_state;
+        action->wait_ticks = next_timer; action->spell.phase++;
         return;
     }
 
     case 2:
     {
-        void *spawn_type;
-        u8 *spawn_page;
-        timer = action->wait_ticks - 1;
-        action->wait_ticks = timer;
-        if ((s16)timer > 0) {
+        action->wait_ticks--;
+        if ((s16)action->wait_ticks > 0) {
             return;
         }
         if (object->target == 0) {
             action->spell.phase = 5;
             return;
         }
-        index = 8;
-        /* BYTES: The scene object list anchor is reached through the page base; naming it changes the compiled unit. */
-        page_or_magic = (s32)0x80080000;
-        spawn_type = animate_jittering_five_point_effect;
 
-case2_spawn_loop:
-        effect = allocate_list_node(0x201, (void *)(page_or_magic + 0x3498));
-        if (effect != 0) {
-            part = NODE_BODY(effect);
-            effect->update_callback = spawn_type;
-            part->unk_48 = index;
-            part->unk_04.u16_04 = motion_arg->x.w.i;
-            part->unk_06 = motion_arg->y.w.i;
-            part->unk_08.u16_08 = motion_arg->z.w.i;
-            part->unk_46 = 3;
-            ((JitteringFivePointEffect *)NODE_BODY(effect))->owner = action;
-            part->unk_4A = 0;
+        for (index = 8; index >= 0; index -= 4) {
+            effect = allocate_list_node(0x201, &scene_object_list_anchor.next);
+            if (effect != 0) {
+                part = NODE_BODY(effect);
+                effect->update_callback = animate_jittering_five_point_effect;
+                part->unk_48 = index;
+                part->unk_04.u16_04 = motion_arg->x.w.i;
+                part->unk_06 = motion_arg->y.w.i;
+                part->unk_08.u16_08 = motion_arg->z.w.i;
+                part->unk_46 = 3;
+                ((JitteringFivePointEffect *)NODE_BODY(effect))->owner = action;
+                part->unk_4A = 0;
+            }
         }
-        index -= 4;
-        if (index >= 0) {
-            goto case2_spawn_loop;
-        }
-        next_state = (u16)action->spell.phase;
         next_timer = 8;
-        action->wait_ticks = next_timer;
-        next_state++;
-        action->spell.phase = next_state;
+        action->wait_ticks = next_timer; action->spell.phase++;
         return;
     }
 
@@ -351,55 +299,24 @@ case2_spawn_loop:
                 part->unk_3E = 0x1F;
                 part->unk_42 = GetClut(0xA0, 0x1F7);
                 part->unk_46 = 6;
-                index = 1;
-                page_or_magic = 0x19C2D14F;
                 point_offset = 0;
-                do {
-                    SignedProduct product;
-                    s32 mod_value;
-                    s32 mod_sign;
-                    s32 mod_quotient;
-                    SignedProduct product_2;
-                    s32 mod_value_2;
-                    s32 mod_sign_2;
-                    s32 mod_quotient_2;
+                for (index = 1; index < 5; index++) {
 
                     dst_point = (S_func_81856800_11 *)((u8 *)part + index * 8);
                     src_point = (S_func_81856800_11 *)((u8 *)part + (index - 1) * 8);
 
-                    mod_value = rand();
-                    product.value = (long long)mod_value * page_or_magic;
-                    mod_quotient = (product.words.hi >> 4) - ((s32)(mod_value >> 31));
-                    mod_sign = (mod_quotient << 2) + mod_quotient;
-                    mod_sign = (mod_sign << 5) - mod_quotient;
-                    mod_quotient = src_point->unk_04;
-                    mod_value -= mod_sign;
-                    mod_quotient += mod_value;
-                    mod_quotient -= 80;
-                    dst_point->unk_04 = mod_quotient;
+                    dst_point->unk_04 = src_point->unk_04 + rand() % 159 - 80;
 
-                    mod_value_2 = rand();
-                    product_2.value = (long long)mod_value_2 * page_or_magic;
-
-                    mod_quotient_2 = (product_2.words.hi >> 4) - ((s32)(mod_value_2 >> 31));
-                    mod_sign_2 = (mod_quotient_2 << 2) + mod_quotient_2;
-                    mod_sign_2 = (mod_sign_2 << 5) - mod_quotient_2;
-                    mod_quotient_2 = src_point->unk_06;
-                    mod_value_2 -= mod_sign_2;
-                    mod_quotient_2 += mod_value_2;
-                    mod_quotient_2 -= 80;
-                    dst_point->unk_06 = mod_quotient_2;
+                    dst_point->unk_06 = src_point->unk_06 + rand() % 159 - 80;
                     dst_point->unk_08 =
                         src_point->unk_08 - ((rand() & 0x1F) + 20);
-                    index++;
-                } while (index < 5);
+                }
                 part->unk_00 = action;
                 part->unk_4A = 0;
             }
         }
-        timer = action->wait_ticks - 1;
-        action->wait_ticks = timer;
-        if ((s16)timer > 0) {
+        action->wait_ticks--;
+        if ((s16)action->wait_ticks > 0) {
             return;
         }
         if (object->target != 0) {
@@ -407,11 +324,8 @@ case2_spawn_loop:
                           action->spell.variant, 4,
                           object->facing, object, 2);
         }
-        next_state = (u16)action->spell.phase;
         next_timer = 10;
-        action->wait_ticks = next_timer;
-        next_state++;
-        action->spell.phase = next_state;
+        action->wait_ticks = next_timer; action->spell.phase++;
         return;
 
     case 4:
@@ -449,14 +363,11 @@ case2_spawn_loop:
             particle_data->timer = rand() & 3;
             particle_data->state = 0;
         }
-        timer = action->wait_ticks - 1;
-        action->wait_ticks = timer;
-        if ((s16)timer > 0) {
+        action->wait_ticks--;
+        if ((s16)action->wait_ticks > 0) {
             return;
         }
-        next_state = (u16)action->spell.phase;
-        next_state++;
-        action->spell.phase = next_state;
+        action->spell.phase++;
         return;
     }
 
@@ -474,14 +385,12 @@ case2_spawn_loop:
     }
     }
 }
-#include "shared/slus_callbacks.h"
 
 /* Updates the effect's motion, waits for its timer, then fades its sprite to
  * black and marks the effect (header and global flags) finished. */
 void advance_motion_and_fade_sprite(EffectRecord *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     FadingProjectileSpellBody *owner = effect->owner;
     s32 z_velocity;
-    s16 state;
     u16 timer;
     u8 brightness;
 
@@ -496,12 +405,10 @@ void advance_motion_and_fade_sprite(EffectRecord *effect, ObjectPosition *motion
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;
 
-    state = effect->state;
-    switch (state) {
+    switch (effect->state) {
     case 0:
-        timer = effect->timer - 1;
-        effect->timer = timer;
-        if ((s16)timer <= 0) {
+        effect->timer--;
+        if ((s16)effect->timer <= 0) {
             register_node(NODE_HEADER(effect), project_sprite_chain);
             effect->state += 1;
         }
@@ -519,9 +426,7 @@ void advance_motion_and_fade_sprite(EffectRecord *effect, ObjectPosition *motion
             return;
         }
         brightness = sprite->color.c.b - effect->fade_step;
-        sprite->color.c.b = brightness;
-        sprite->color.c.g = brightness;
-        sprite->color.c.r = brightness;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
         break;
     }
 }
@@ -538,9 +443,7 @@ s32 project_linked_shape_quads(void *shape_data)
     s32 y_span;
     s32 width_divisor;
     s32 point_index;
-    s32 scaled_depth;
-    SignedProduct depth_product;
-    s32 depth_sign;
+    ObjectNodeHeader *next;
 
     do {
         shape = shape_data;
@@ -557,14 +460,11 @@ s32 project_linked_shape_quads(void *shape_data)
         }
 
         y_span = (s16)points[0][1];
-        y_span = y_span - (s16)points[4][1];
+        y_span -= (s16)points[4][1];
         width_divisor = shape->width_divisor;
         y_span = abs(y_span);
         y_span = y_span / (width_divisor + 2);
-        depth_product.value = (signed long long)depth_or_tag_mask * 0x66666667;
-        depth_sign = depth_or_tag_mask >> 31;
-        scaled_depth = depth_product.words.hi >> 1;
-        depth_or_tag_mask = scaled_depth - depth_sign;
+        depth_or_tag_mask /= 5;
         half_width = y_span;
 
         if ((u32)depth_or_tag_mask < 0x1E0) {
@@ -574,15 +474,14 @@ s32 project_linked_shape_quads(void *shape_data)
                 POLY_FT4 *primitive = draw_state->packetCursor;
                 s32 next_index;
                 u16 *current_point;
-                register u16 *next_point;
+                u16 *next_point;
                 u16 texture_attr;
                 u16 start_x;
                 u16 width_u16;
                 u16 start_y;
                 u16 end_y;
                 u8 tex_coord;
-                u8 tex_coord2;
-                u8 tex_coord3;
+                u8 right_u_or_top_v;
                 u8 tex_span;
 
                 draw_state->packetCursor = primitive + 1;
@@ -607,38 +506,31 @@ s32 project_linked_shape_quads(void *shape_data)
                 primitive->x3 = next_point[0] + width_u16;
 
                 start_y = current_point[1];
-                primitive->y2 = start_y;
-                primitive->y0 = start_y;
+                primitive->y0 = primitive->y2 = start_y;
                 end_y = next_point[1];
-                primitive->y3 = end_y;
-                primitive->y1 = end_y;
+                primitive->y1 = primitive->y3 = end_y;
 
                 tex_coord = shape->u0;
-                primitive->u2 = tex_coord;
-                primitive->u0 = tex_coord;
+                primitive->u0 = primitive->u2 = tex_coord;
                 tex_span = shape->u_span;
-                tex_coord2 = tex_coord + tex_span;
-                primitive->u3 = tex_coord2;
-                primitive->u1 = tex_coord2;
+                right_u_or_top_v = tex_coord + tex_span;
+                primitive->u1 = primitive->u3 = right_u_or_top_v;
 
-                tex_coord2 = shape->v0;
-                primitive->v3 = tex_coord2;
-                primitive->v2 = tex_coord2;
+                right_u_or_top_v = shape->v0;
+                primitive->v2 = primitive->v3 = right_u_or_top_v;
                 tex_span = shape->v_span;
-                tex_coord3 = tex_coord2 + tex_span;
-                primitive->v1 = tex_coord3;
-                primitive->v0 = tex_coord3;
+                primitive->v0 = primitive->v1 = (right_u_or_top_v + tex_span);
 
                 addPrim(&draw_state_p->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth_or_tag_mask], primitive);
 
                 point_index = next_index;
             } while (point_index < 4);
         }
-        scaled_depth = *(s32 *)((u8 *)shape_data - 8);
-        if (scaled_depth == 0) {
+        next = NODE_HEADER(shape_data)->chain_next;
+        if (next == 0) {
             break;
         }
-        shape_data = (u8 *)scaled_depth + 0x20;
+        shape_data = NODE_BODY(next);
     } while (1);
     return 0;
 }
@@ -649,15 +541,13 @@ s32 project_linked_shape_quads(void *shape_data)
 void animate_jittering_five_point_effect(JitteringFivePointEffect *effect)
 {
     s32 point_index;
-    s16 state;
     s32 jitter_coord;
     s16 random_value;
     ObjectNodeHeader *entity_base;
     s32 update_value;
 
     effect->owner->flags |= 0x8000;
-    state = effect->state4A;
-    switch (state) {
+    switch (effect->state4A) {
     case 0:
         effect->timer48--;
         if ((s16)effect->timer48 > 0) {
@@ -670,8 +560,7 @@ void animate_jittering_five_point_effect(JitteringFivePointEffect *effect)
         random_value = GetClut(0xA0, 0x1F7);
         point_index = 1;
         effect->clut = random_value;
-        effect->tex_height = 0x1F;
-        effect->tex_width = 0x1F;
+        effect->tex_width = effect->tex_height = 0x1F;
         effect->tex_u = 0x80;
         effect->timer48 = 0;
         effect->tex_v = 0;
@@ -682,8 +571,7 @@ void animate_jittering_five_point_effect(JitteringFivePointEffect *effect)
             effect->points[point_index].z = effect->points[0].z + effect->delta44 * point_index;
             point_index++;
         } while (point_index < 5);
-        state = (u16)effect->state4A + 1;
-        effect->state4A = state;
+        effect->state4A++;
         return;
     case 1:
         point_index = 1;
@@ -701,11 +589,9 @@ void animate_jittering_five_point_effect(JitteringFivePointEffect *effect)
                 point_index++;
             }
         }
-        point_index = 1;
-        do {
+        for (point_index = 1; point_index < 5; point_index++) {
             effect->points[point_index].z = effect->points[0].z + effect->delta44 * point_index;
-            point_index++;
-        } while (point_index < 5);
+        }
         jitter_coord = effect->timer48;
         update_value = (u16)effect->delta44;
         jitter_coord++;
@@ -717,11 +603,10 @@ void animate_jittering_five_point_effect(JitteringFivePointEffect *effect)
         effect->tex_v = ((s16)effect->timer48 >> 2) << 5;
         if ((s16)effect->timer48 >= 8) {
             effect->value34 = 0;
-            state = (u16)effect->state4A + 1;
-            effect->state4A = state;
+            effect->state4A++;
             return;
         }
-        update_value = 0xFFEFEFF0;
+        update_value = -0x101010;
         effect->value34 += update_value;
         return;
     case 2:
@@ -739,8 +624,7 @@ void fade_packed_object_color_to_zero(JitteringFivePointEffect *object) {
     FadingProjectileSpellBody *linked_object;
 
     linked_object = object->owner;
-    linked_object->flags =
-        (u16)(linked_object->flags | 0x8000);
+    linked_object->flags |= 0x8000;
     object->clut =
         GetClut((rand() & 0xF) * 0x10, 0x1F8);
     fade_state = object->state4A;
@@ -751,7 +635,7 @@ void fade_packed_object_color_to_zero(JitteringFivePointEffect *object) {
             object->state4A++;
             return;
         }
-        object->value34 = object->value34 - 0x303030;
+        object->value34 -= 0x303030;
         break;
     case 1:
         NODE_MARK_REMOVE(object);

@@ -15,6 +15,7 @@
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 #include "dungeon/monster/battnel.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Allocates a dungeon object and initializes its flags, parts, and actor state. */
 /* Creates Battnel with default frames at battnel_slot_c_direction_frames, applies spawn flags, and attempts valid tile
@@ -30,14 +31,12 @@ void *create_battnel_actor(s16 spawn_flags, s16 part_byte_24, s16 part_byte_25, 
     ActorRecord *actor;
     s32 flags_or_roll;
     s32 secondary_flags;
-    s8 saved_byte_24;
-    s16 saved_part_value;
-    s8 saved_byte_25;
+    s8 tile_x;
+    s8 tile_y;
     void *part_arg;
 
-    saved_byte_24 = part_byte_24;
-    saved_part_value = part_value;
-    saved_byte_25 = part_byte_25;
+    tile_x = part_byte_24;
+    tile_y = part_byte_25;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
         body = obj + 1;
@@ -47,13 +46,13 @@ void *create_battnel_actor(s16 spawn_flags, s16 part_byte_24, s16 part_byte_25, 
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
-        part_a->z.w.i = saved_part_value;
+        part_a->z.w.i = part_value;
         part_b = obj->sprite;
         kind = spawn_flags & 3;
-        part_b->tile_y = saved_byte_25;
+        part_b->tile_y = tile_y;
         actor = body;
         part_b->frameTable = battnel_slot_c_direction_frames;
-        part_b->tile_x = saved_byte_24;
+        part_b->tile_x = tile_x;
         do {
 
             if (kind == 1) {
@@ -68,7 +67,7 @@ void *create_battnel_actor(s16 spawn_flags, s16 part_byte_24, s16 part_byte_25, 
                 work->flags1C = secondary_flags;
             } else {
                 part_arg = obj;
-                if (((spawn_flags & ~3) << 16) == 0) {
+                if ((s16)(spawn_flags & ~3) == 0) {
                     if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                         part_arg = part_a;
                         flags_or_roll = generate_random_value();
@@ -87,10 +86,10 @@ void *create_battnel_actor(s16 spawn_flags, s16 part_byte_24, s16 part_byte_25, 
 
         } while (0);
         initialize_actor_sprite_and_animation(part_arg, part_a, part_b, spawn_flags);
-        actor->action_id = 0xFF;
+        actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->unk_8C.handler = D_80158E5C;
-        actor->unk_A4.halves.low = -1;
+        actor->action_callback.handler = D_80158E5C;
+        actor->action_data.halves.low = -1;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

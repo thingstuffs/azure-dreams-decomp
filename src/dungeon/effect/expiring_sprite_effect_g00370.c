@@ -26,28 +26,24 @@ void create_offset_sprite_effect(ObjectNodeHeader *parent, s32 state_value, s16 
     object = allocate_list_node(0x211, &parent->next);
     if (object != 0) {
         object->update_callback = advance_decaying_effect_state;
-        (object->position)->x.w.i =
-            (u16)parent->position->x.w.i;
-        (object->position)->y.w.i =
-            (u16)parent->position->y.w.i;
-        (object->position)->z.w.i =
-            (u16)parent->position->z.w.i;
+        object->position->x.w.i =
+            parent->position->x.w.i;
+        object->position->y.w.i =
+            parent->position->y.w.i;
+        object->position->z.w.i =
+            parent->position->z.w.i;
         x_position = object->position;
-        x_position->x.w.i =
-            (u16)((u16)x_position->x.w.i + x_offset);
+        x_position->x.w.i += x_offset;
         y_position = object->position;
-        y_position->y.w.i =
-            (u16)((u16)y_position->y.w.i + y_offset);
+        y_position->y.w.i += y_offset;
         z_position = object->position;
         scaled_motion = saved_motion_scale << 0x12;
-        z_position->z.w.i =
-            (u16)((u16)z_position->z.w.i + saved_z_offset);
+        z_position->z.w.i += saved_z_offset;
         motion = object->position;
         object_state = NODE_BODY(object);
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        (object->position)->velocity_z.v =
-            (0xFFFA0000 - scaled_motion);
+        motion->velocity_x.v = motion->velocity_y.v = 0;
+        object->position->velocity_z.v =
+            (-0x60000 - scaled_motion);
         object_state->life = 0x14;
         object_state->initial_life = 0x14;
         register_node(object, queue_projected_mesh_points_and_texture_packets);
@@ -57,9 +53,8 @@ void create_offset_sprite_effect(ObjectNodeHeader *parent, s32 state_value, s16 
 }
 
 /* Updates effect size and offsets, emits a sequence, and flags expiration. */
-void update_expiring_sprite_effect(RadialEffectSegmentBody *effect, ObjectPosition *size_state) {
+void update_expiring_sprite_effect(RadialEffectSegmentBody *effect, ObjectPosition *position) {
     s16 display_size;
-    s16 ticks_left;
     s32 index;
     s32 emit_offset;
     u32 size_step;
@@ -68,28 +63,25 @@ void update_expiring_sprite_effect(RadialEffectSegmentBody *effect, ObjectPositi
     size_source = effect->origin_position;
     if (effect->ticks_remaining >= 0xF) {
         size_step = size_source->velocity_z.v;
-        size_state->velocity_z.v = (s32) (size_state->velocity_z.v + ((s32) (size_step + (size_step >> 0x1F)) >> 1));
+        position->velocity_z.v = (s32) (position->velocity_z.v + ((s32) (size_step + (size_step >> 0x1F)) >> 1));
     }
-    display_size = size_state->velocity_z.w.i + 0x10;
-    effect->unk_56 = display_size;
-    effect->unk_54 = display_size;
+    display_size = position->velocity_z.w.i + 0x10;
+    effect->unk_54 = effect->unk_56 = display_size;
     if ((effect->ticks_remaining < 0x13) && !((u16) effect->ticks_remaining & 1)) {
-        index = 0;
-        do {
+        for (index = 0; index < 4; index++) {
             if (effect->x[index] < 0) {
-                effect->x[index] = (s16) ((u16) effect->x[index] + 1);
+                effect->x[index]++;
             }
             if (effect->x[index] > 0) {
-                effect->x[index] = (s16) ((u16) effect->x[index] - 1);
+                effect->x[index]--;
             }
             if (effect->y[index] < 0) {
-                effect->y[index] = (s16) ((u16) effect->y[index] + 1);
+                effect->y[index]++;
             }
             if (effect->y[index] > 0) {
-                effect->y[index] = (s16) ((u16) effect->y[index] - 1);
+                effect->y[index]--;
             }
-            index += 1;
-        } while (index < 4);
+        }
     }
     if ((effect->ticks_remaining == 0xF) && (effect->segment_index == 0)) {
         index = 0;
@@ -105,9 +97,8 @@ void update_expiring_sprite_effect(RadialEffectSegmentBody *effect, ObjectPositi
             index += 1;
         } while (index < 0x51);
     }
-    ticks_left = (u16) effect->ticks_remaining - 1;
-    effect->ticks_remaining = ticks_left;
-    if ((ticks_left << 0x10) <= 0) {
+    effect->ticks_remaining--;
+    if ((s16)effect->ticks_remaining <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

@@ -6,7 +6,7 @@ struct LitMeshSprite;
 #include "common.h"
 
 /* Functions and data declared for other files. */
-void initialize_lit_mesh_object_with_phase(DoorDisplayBody *object, ObjectPosition *position, struct LitMeshSprite *state);
+void initialize_lit_mesh_object_with_phase(DoorDisplayBody *door, ObjectPosition *position, struct LitMeshSprite *mesh_sprite);
 
 struct TownObjectRecord;
 void follow_linked_position_or_retire(struct TownObjectRecord *object, ObjectPosition *position);

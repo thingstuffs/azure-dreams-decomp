@@ -24,6 +24,6 @@ extern void actor_output_update_address(TownObjectRecord *state_owner, MovingCol
 
 
 /* Functions defined in this file. */
-s32 dispatch_active_town_object_script(TownObjectRecord *object, MovingCollider *owner, ObjectPosition *context, struct SpriteFrameState *extra_ptr);
+s32 dispatch_active_town_object_script(TownObjectRecord *object, MovingCollider *owner, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #endif

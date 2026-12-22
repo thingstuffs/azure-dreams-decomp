@@ -8,15 +8,9 @@
 #include "dungeon/monster/ghosh.h"
 #include "dungeon/monster/ghosh_frames.h"
 
-typedef struct S_80172874_4 {
-    u8 pad_00[0x4CE0];
-    s32 unk_4CE0;
-} S_80172874_4;
-
 /* Brighten and rotate the sprite, track its source position, then fade it out. */
-void update_boss_effect_growth(GhoshTrackedFadeBody *effect, ObjectPosition *position, SpriteFrameState *transform)
+void update_boss_effect_growth(GhoshTrackedFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    GhoshTrackedFadeBody *base = effect;
     ObjectPosition *source;
     SpriteFrameState *owner;
     s16 duration;
@@ -31,47 +25,45 @@ void update_boss_effect_growth(GhoshTrackedFadeBody *effect, ObjectPosition *pos
     u16 owner_value;
     ObjectNodeHeader *parent;
 
-    parent = NODE_HEADER(base->owner);
-    source = base->source_position;
+    parent = NODE_HEADER(effect->owner);
+    source = effect->source_position;
     owner = parent->sprite;
-    angle = transform->angle_z;
+    angle = sprite->angle_z;
     owner_value = owner->depth_bias;
     next_angle = angle + 0x190;
-    transform->angle_z = next_angle;
-    transform->depth_bias = owner_value;
+    sprite->angle_z = next_angle;
+    sprite->depth_bias = owner_value;
     if ((u16)next_angle >= 0x1001U) {
-        transform->angle_z = angle - 0xE70;
+        sprite->angle_z = angle - 0xE70;
     }
 
-    mode = (s16)base->phase;
-    current_mode = base->phase;
+    mode = (s16)effect->phase;
+    current_mode = effect->phase;
     switch (mode) {
     case 0:
-        grow_step = base->phase_ticks + 1;
-        duration = base->phase_duration;
+        grow_step = effect->phase_ticks + 1;
+        duration = effect->phase_duration;
         grow_scale = ((s32)(grow_step << 16) >> 9) / duration;
-        base->phase_ticks = grow_step;
-        transform->color.c.r = grow_scale;
-        transform->color.c.g = grow_scale;
-        transform->color.c.b = grow_scale;
-        if ((s16)base->phase_ticks >= 5) {
-            base->phase = base->phase + 1;
+        effect->phase_ticks = grow_step;
+        sprite->color.c.r = grow_scale;
+        sprite->color.c.g = grow_scale;
+        sprite->color.c.b = grow_scale;
+        if ((s16)effect->phase_ticks >= 5) {
+            effect->phase++;
             return;
         }
         return;
     case 1:
     {
-        u32 flag_base;
-        flag_base = 0x80170000;
-        if (((S_80172874_4 *)flag_base)->unk_4CE0 == 0) {
-            base->phase = current_mode + 1;
-            base->phase_duration = 0x14;
-            base->phase_ticks = 0x14;
+        if (ghosh_scripted_actor == 0) {
+            effect->phase = current_mode + 1;
+            effect->phase_duration = 0x14;
+            effect->phase_ticks = 0x14;
         }
         if (owner->frameTable == ghosh_frame_set_5) {
-            base->phase_duration = 0x14;
-            base->phase_ticks = 0x14;
-            base->phase = base->phase + 1;
+            effect->phase_duration = 0x14;
+            effect->phase_ticks = 0x14;
+            effect->phase++;
         }
         position->x.v = source->x.v;
         position->y.v = source->y.v;
@@ -79,14 +71,14 @@ void update_boss_effect_growth(GhoshTrackedFadeBody *effect, ObjectPosition *pos
         return;
     }
     case 2:
-        shrink_step = base->phase_ticks - 1;
-        shrink_scale = ((s32)(shrink_step << 16) >> 9) / base->phase_duration;
-        base->phase_ticks = shrink_step;
-        transform->color.c.r = shrink_scale;
-        transform->color.c.g = shrink_scale;
-        transform->color.c.b = shrink_scale;
-        if ((s16)base->phase_ticks <= 0) {
-            NODE_MARK_REMOVE(base);
+        shrink_step = effect->phase_ticks - 1;
+        shrink_scale = ((s32)(shrink_step << 16) >> 9) / effect->phase_duration;
+        effect->phase_ticks = shrink_step;
+        sprite->color.c.r = shrink_scale;
+        sprite->color.c.g = shrink_scale;
+        sprite->color.c.b = shrink_scale;
+        if ((s16)effect->phase_ticks <= 0) {
+            NODE_MARK_REMOVE(effect);
         }
 
         return;

@@ -14,123 +14,111 @@ struct ObjectPosition;
 #include "dungeon/actor.h"
 #include "dungeon/monster/manoeva.h"
 #include "dungeon/data.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
 
 /* Three-stage knockback script driven by the 0x9B step byte: stage 0 seeds the velocity from the facing table and picks the timer, stage 1 decays that velocity a quarter per frame, stage 2 steers back to the tile centre and ends by clearing the motion record. */
-void update_actor_knockback(ActorRecord *script, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *actor) {
+void update_actor_knockback(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 timer;
     s32 value;
-    s32 state;
     s32 random;
-    s32 one;
 
-    state = script->action_phase;
-    one = 1;
-    switch (state) {
-    case 0:
-        spawn_manoeva_particle_burst(motion, tile);
+    switch (body->action_phase) {
+    case ACTOR_RECOIL_HIT:
+        spawn_manoeva_particle_burst(motion, sprite);
         apply_clamped_actor_value_delta(actor);
         motion->velocity_x.v =
             -dir_step_x[(actor->movement_facing >> 9) & 7] << 15;
         motion->velocity_y.v =
             -dir_step_y[(actor->movement_facing >> 9) & 7] << 15;
-        script->action_phase++;
+        body->action_phase++;
 
         if (actor->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            begin_actor_display_action(script, motion, tile, manoeva_frame_set);
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            begin_actor_display_action(body, motion, sprite, manoeva_frame_set);
             return;
         }
         random = generate_random_value() & 3;
-        if (tile->flags & SPRITE_OFFSCREEN) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             if (random == 0) {
-                create_knockback_travel_object(script, motion, tile, actor);
+                create_knockback_travel_object(body, motion, sprite, actor);
             }
-            script->tail.scratch.manoeva.timer = -1;
-            script->action_timer = 0;
-            script->action_phase = 2;
+            body->tail.scratch.manoeva.timer = -1;
+            body->action_timer = 0;
+            body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
         timer = -1;
         if (actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             timer = 8;
         }
-        script->action_timer = timer;
+        body->action_timer = timer;
         if (random != 0) {
-            script->tail.scratch.manoeva.timer = -1;
+            body->tail.scratch.manoeva.timer = -1;
         } else {
-            script->tail.scratch.manoeva.timer = one;
+            body->tail.scratch.manoeva.timer = 1;
         }
                         /* fall through */
-    case 1:
+    case ACTOR_RECOIL_SLIDE:
         motion->velocity_x.v -= motion->velocity_x.v / 4;
         motion->velocity_y.v -= motion->velocity_y.v / 4;
 
-        timer = script->tail.scratch.manoeva.timer - 1;
-        script->tail.scratch.manoeva.timer = timer;
-        if ((timer << 16) == 0) {
-            create_knockback_travel_object(script, motion, tile, actor);
+        body->tail.scratch.manoeva.timer--;
+        if ((s16)body->tail.scratch.manoeva.timer == 0) {
+            create_knockback_travel_object(body, motion, sprite, actor);
         }
 
-        if (script->action_timer > 0) {
-            script->action_timer = script->action_timer - 1;
-        } else if (tile->flags & SPRITE_ANIM_DONE) {
-            script->action_timer = 0;
+        if (body->action_timer > 0) {
+            body->action_timer--;
+        } else if (sprite->flags & SPRITE_ANIM_DONE) {
+            body->action_timer = 0;
         }
 
-        if (script->action_timer != 0) {
+        if (body->action_timer != 0) {
             return;
         }
         if (actor->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            begin_actor_display_action(script, motion, tile, manoeva_frame_set);
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            begin_actor_display_action(body, motion, sprite, manoeva_frame_set);
         } else {
-            script->action_timer = 8;
-            script->action_phase++;
+            body->action_timer = 8;
+            body->action_phase++;
         }
         return;
-    case 2:
-        timer = (script->action_timer);
+    case ACTOR_RECOIL_SETTLE:
+        timer = body->action_timer;
         if (timer != 0) {
             s32 sub, m;
-            m = tile->tile_x;
+            m = sprite->tile_x;
             m <<= 6;
             sub = motion->x.w.i - 0x20;
             motion->velocity_x.v = ((m - sub) << 15) / timer;
             sub = motion->y.w.i - 0x20;
             motion->velocity_y.v =
-                (((tile->tile_y << 6) - sub) << 15) /
-                script->action_timer;
+                (((sprite->tile_y << 6) - sub) << 15) /
+                body->action_timer;
         }
 
-        timer = script->tail.scratch.manoeva.timer - 1;
-        script->tail.scratch.manoeva.timer = timer;
-        if ((timer << 16) == 0) {
-            create_knockback_travel_object(script, motion, tile, actor);
+        body->tail.scratch.manoeva.timer--;
+        if ((s16)body->tail.scratch.manoeva.timer == 0) {
+            create_knockback_travel_object(body, motion, sprite, actor);
         }
 
-        timer = script->action_timer - 1;
-        script->action_timer = timer;
-        if ((timer << 16) > 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
 
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        set_record_integer_tile_center(motion, tile->tile_x,
-            tile->tile_y);
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        set_record_integer_tile_center(motion, sprite->tile_x,
+            sprite->tile_y);
 
         value = ((s32)g_dungeon_status.pending_display_owner);
         if (value == (s32)NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = value & 0x7FFFFFFF;
         }
-        script->unk_8C.handler = manoeva_action_resume_address;
+        body->action_callback.handler = manoeva_action_resume_address;
     }
 }

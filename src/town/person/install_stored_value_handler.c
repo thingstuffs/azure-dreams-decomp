@@ -7,7 +7,7 @@
 
 
 /* Updates the object using its stored value and installs its next handler. */
-void install_stored_value_handler(TownObjectRecord *object, ObjectPosition *unused, SpriteFrameState *update_arg) {
-    initialize_object_entries(object, update_arg, *object->animation_tables.as_pps32);
+void install_stored_value_handler(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+    initialize_object_entries(object, sprite, *object->animation_tables.as_pps32);
     object->state_callback = forward_to_select_setup_path;
 }

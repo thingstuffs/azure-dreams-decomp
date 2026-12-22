@@ -16,11 +16,13 @@
 
 typedef struct Ent Ent;
 
-ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *, u32, s32, ActorRecord *);
 #include "dungeon/item/get_actor_height_difference_api.h"
+#include "shared/actor_status_flags.h"
+#include "dungeon/effect/screen.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Checks action readiness and initializes the actor state and directional animation. */
-s32 try_baloon_attack(ActorRecord *action_state, ObjectPosition *action_param, SpriteFrameState *sprite, ActorRecord *actor) {
+s32 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 result;
     s32 action_ready;
     ActorRecord *neighbor;
@@ -62,24 +64,24 @@ s32 try_baloon_attack(ActorRecord *action_state, ObjectPosition *action_param, S
             return -1;
         }
     }
-    if ((try_claim_dungeon_action_slot(actor) << 16) != 0) {
+    if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;
     }
 
-    apply_camera_offset_and_select_target(NODE_HEADER(actor), action_param, 8, 0x300);
-    if ((try_claim_dungeon_action_slot(actor) << 16) != 0) {
+    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+    if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;
     }
 
     result = action_ready;
-    action_state->action_phase = 0;
+    body->action_phase = 0;
     if (result != 0) {
-        action_state->action_id = 0x11;
-        action_state->unk_8C.handler = 0;
+        body->action_id = ACTOR_STATE_ATTACK;
+        body->action_callback.handler = 0;
         actor->accuracy = 0x7C;
         actor->attack_bonus = 0;
-        action_state->action_state_flags &= 0xFFF7;
-        actor->flags1C &= 0xFFFBFFFF;
+        body->action_state_flags &= 0xFFF7;
+        actor->flags1C &= ~ACTOR_HOVERING;
         anim_table = baloon_attack_frames;
         sprite->frameTable = anim_table;
         select_sprite_entry(sprite,

@@ -16,7 +16,6 @@ void jitter_effect_position_and_fade(JitterEffectBody *effect, ObjectPosition *p
     s32 jitter;
     s32 fade;
     u16 base_value;
-    u16 next_scale;
     SpritePartCommand *next_command;
     SpritePartCommand *table_end;
     u8 brightness;
@@ -32,15 +31,13 @@ void jitter_effect_position_and_fade(JitterEffectBody *effect, ObjectPosition *p
     }
     motion_axis = &position->x;
     base_coord = effect->base_position;
-    axes_left = 3;
-    do {
-        axes_left--;
+    for (axes_left = 3; axes_left > 0; axes_left--) {
         jitter = (rand() & 0xF) - 8;
         base_value = *base_coord;
         base_coord++;
         motion_axis->w.i = base_value + jitter * jitter_phase_amplitudes[effect->phase];
         motion_axis++;
-    } while (axes_left > 0);
+    }
     next_command = sprite->source;
     next_command++;
     sprite->source = next_command;
@@ -49,16 +46,12 @@ void jitter_effect_position_and_fade(JitterEffectBody *effect, ObjectPosition *p
     if (next_command >= table_end) {
         sprite->source = table_end - 7;
     }
-    next_scale = sprite->scale_y - sprite->scale_y / 24;
-    sprite->scale_y = next_scale;
-    sprite->scale_x = next_scale;
+    sprite->scale_x = sprite->scale_y = (sprite->scale_y - sprite->scale_y / 24);
     fade = (u16)effect->fade;
     fade -= 8;
     effect->fade = fade + effect->phase / 2;
     brightness = effect->fade;
-    sprite->color.c.b = brightness;
-    sprite->color.c.g = brightness;
-    sprite->color.c.r = brightness;
+    sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
     if (effect->fade <= 0) {
         NODE_MARK_REMOVE(effect);
     }

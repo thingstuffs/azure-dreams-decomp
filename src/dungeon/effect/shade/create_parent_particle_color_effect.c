@@ -28,9 +28,7 @@ void create_parent_particle_color_effect(ColorEffectSource *source, u32 color)
         position->z.w.i = source->position->z.w.i;
 
         render = effect->render;
-        render->color.c.b = 128;
-        render->color.c.g = 128;
-        render->color.c.r = 128;
+        render->color.c.r = render->color.c.g = render->color.c.b = 128;
         /* BYTES: Reading the color directly changes how it is retained across allocation. */
         packed_color = *&color;
         render->scale_y = 4096;

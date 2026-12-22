@@ -5,7 +5,7 @@
 #include "dungeon/player/motion.h"
 
 /* Store the value scaled by 512 in the indexed object's field. */
-void set_linked_actor_octant_facing(s32 index, s32 value) {
+void set_linked_actor_octant_facing(s32 index, s32 octant) {
 
-    dungeon_actor_ring_anchor->tail.player.familiars[(s16)index]->facing = (value << 9);
+    dungeon_actor_ring_anchor->tail.player.familiars[(s16)index]->facing = (octant << 9);
 }

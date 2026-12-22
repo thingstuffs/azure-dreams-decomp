@@ -7,7 +7,6 @@
 void fade_effect_color_until_done(RisingScoreFade *effect) {
     TownScoreCounterBody *controller;
     s32 state;
-    s32 value;
 
     state = effect->state;
     controller = effect->controller;
@@ -18,9 +17,8 @@ void fade_effect_color_until_done(RisingScoreFade *effect) {
         }
         break;
     case 1:
-        value = effect->color - 0x80808;
-        effect->color = value;
-        if (value <= 0x80808) {
+        effect->color -= 0x80808;
+        if (effect->color <= 0x80808) {
             u16 *flags = &NODE_HEADER(effect)->flags;
             *flags |= 0x8000;
             scene_object_flags |= 0x8000;

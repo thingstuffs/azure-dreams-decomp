@@ -7,13 +7,14 @@
 #include "shared/object_node.h"
 #include "dungeon/monster/kraken/spawn_mode_dependent_object_variant.h"
 #include "shared/monster_ids.h"
+#include "dungeon/actor/state_ids.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect/sprite.h"
 #include "dungeon/monster/kraken.h"
 #include "dungeon/monster/kraken/spawn_configured_overlay_effect.h"
 #include "modules/dungeon_ovl_edb06c.h"
 
-/* Spawn this overlay's 0x112 object: fill its two sub-parts from kind_id/variant/spawn_value, apply the 0x6000 or 0x2000 flag pair the low two bits of spawn_flags select (or the random 0x20-mask variant), and run the two setup calls. */
+/* Spawn this overlay's 0x112 object: put it at the given tile and height, apply the 0x6000 or 0x2000 flag pair the low two bits of spawn_flags select (or, with all flags clear, put it to sleep half of the time unless it resists sleep), and run the two setup calls. */
 /* Creates Kraken with frames at kraken_slot_c_direction_frames and a gray child display using frame 39 and an adjusted
  * palette. */
 void *spawn_kraken(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
@@ -28,20 +29,18 @@ void *spawn_kraken(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
     ActorRecord *actor;
     s32 left;
     s32 right;
-    s16 held_flags;
     ObjectNodeHeader *child_obj;
     SpriteFrameState *elem;
     s32 count;
-    register s32 i;
+    s32 i;
 
-    s32 child_arg;
+    struct SpriteBundle **child_arg;
     u16 flags;
     u16 child_flags;
     u16 elem_flags;
 
     work = 0;
     held_b = attr_b;
-    held_flags = spawn_flags;
     obj = allocate_list_node(0x112, (held_a = attr_a, &scene_object_list_anchor.next));
     if (obj != 0) {
         work = NODE_BODY(obj);
@@ -64,12 +63,10 @@ void *spawn_kraken(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
             work->flags14 = left;
             work->flags1C = right;
         } else if (kind >= 2) {
-            left = work->flags14 | ACTOR_CLASS_ENABLED;
-            right = work->flags1C | ACTOR_PLAYER_SIDE;
-            work->flags14 = left;
-            work->flags1C = right;
+            work->flags14 |= ACTOR_CLASS_ENABLED;
+            work->flags1C |= ACTOR_PLAYER_SIDE;
         } else {
-            if (((spawn_flags & ~3) << 16) == 0) {
+            if ((s16)(spawn_flags & ~3) == 0) {
                 if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                     left = generate_random_value();
                     if (left & 1) {
@@ -82,22 +79,22 @@ void *spawn_kraken(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
             }
         }
 
-        initialize_actor_sprite_and_animation(obj, part_a, part_b, held_flags);
+        initialize_actor_sprite_and_animation(obj, part_a, part_b, spawn_flags);
 
-        actor->action_id = 0xFF;
+        actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->unk_8C.handler = func_8016B1A4;
-        work->flags1C |= 0x00040000;
+        actor->action_callback.handler = func_8016B1A4;
+        work->flags1C |= ACTOR_HOVERING;
         actor->height_offset.parts.high = -16;
         flags = actor->action_state_flags;
         actor->tail.scratch.kraken.unk_A8 = 0;
-        actor->unk_9E = 1;
+        actor->action_count = 1;
         actor->action_state_flags = flags | 0x4000;
 
         count = 0;
         do {
             child_obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
-            actor->unk_A4.child_nodes[count] = child_obj;
+            actor->action_data.child_nodes[count] = child_obj;
             if (child_obj != 0) {
                 BlockSpriteBody *child;
 
@@ -118,7 +115,7 @@ void *spawn_kraken(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
 
                     elem->clut = ((s16)(part_b->clut)) - 128;
                     elem->color.word = ((u32)(0x00C0C0C0));
-                    actor->unk_A4.child_nodes[count]->update_callback = advance_block_sprite_entries;
+                    actor->action_data.child_nodes[count]->update_callback = advance_block_sprite_entries;
 
                     select_sprite_entry(elem, 39, 0);
 
@@ -129,7 +126,7 @@ void *spawn_kraken(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
                 }
             }
             count++;
-        } while (count < actor->unk_9E);
+        } while (count < actor->action_count);
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

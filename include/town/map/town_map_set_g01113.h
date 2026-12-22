@@ -21,14 +21,12 @@ struct WindowModel;
 #include "engine/node.h"
 #include "town/map/state_data.h"
 
-extern s32 D_8008BA00;
 
 /* Shared import declarations; data casts preserve each measured view. */
 
 /* Functions defined in this file. */
 s32 town_map_set(u8 *entries, s32 entry_count);
-s32 town_map_del(void);
-s32 clear_town_map_status(void);
-void initialize_town_map_object_state(s32 type_id, TownMapBody *parent, struct ObjectNodeHeader *object, struct WindowModel *context);
+#include "town/map/town_map_calls.h"
+void initialize_town_map_object_state(s32 type_id, TownMapBody *parent, struct ObjectNodeHeader *object, struct WindowModel *model);
 
 #endif

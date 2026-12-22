@@ -20,7 +20,7 @@ s32 card_dev_advance_boot_step(void) {
             result = 5;
         } else {
             card_ui_event_mode = 0;
-            card_ui_operation_state = card_ui_operation_state + 1;
+            card_ui_operation_state++;
         }
     }
     return result;

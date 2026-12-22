@@ -36,9 +36,11 @@ extern u8 active_actor_command_code;
 #include "dungeon/player/button_latch_data.h"
 #include "shared/actor_status_flags.h"
 #include "shared/pad_state.h"
+#include "dungeon/actor/state_ids.h"
+#include "dungeon/player/action_handlers_data.h"
 
 /* Handles actor commands, movement, and facing updates. */
-void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register SpriteFrameState *sprite, ActorRecord *stats) {
+void handle_player_input(PlayerRecord *player, ObjectPosition *motion, register SpriteFrameState *sprite, ActorRecord *actor) {
 
     s16 input_angle;
     s16 status_count;
@@ -51,7 +53,6 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
     u32 angle_raw;
     s32 angle_delta;
     u16 old_angle;
-    u16 idle_ticks;
     u16 action_flags;
     u16 move_flags;
     u16 button_flags;
@@ -66,104 +67,106 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
     u8 action_state;
     ActionLogEntry *command;
     DungeonItemEntry *target;
-    void *action_actor;
-    ActorRecord *call_actor;
+    PlayerRecord *action_actor;
+    PlayerRecord *call_actor;
     ObjectPosition *call_motion;
     SpriteFrameState *call_sprite;
     u32 button_bits;
     GameWork *input;
-    ActorRecord *player_actor = actor;
-    ObjectPosition *position = motion;
+    ActorRecord *player_actor = &player->actor;
     u8 target_cmd;
     s32 target_slot_addr;
     s32 action_kind;
 
     input = &g_game_work;
-    action_state = actor->action_id;
-    if (action_state != 0xE) {
-        if (action_state != 0x17) {
-            if (actor->unk_A0.parts.high & 0x100) {
-                begin_wake_nearby_monsters(actor, motion, sprite, stats);
+    action_state = player->actor.action_id;
+    if (action_state != ACTOR_STATE_NO_OP) {
+        if (action_state != PLAYER_STATE_IDLE_POSE) {
+            if (player->actor.action_work.player.input_flags & 0x100) {
+                begin_wake_nearby_monsters(&player->actor, motion, sprite, actor);
                 return;
             }
-            actor->action_id = 0xEU;
-            actor->unk_A0.parts.high = actor->unk_A0.parts.high & 0xFEFF;
-            sprite->flags = (u16) (sprite->flags & ~SPRITE_ANIM_PAUSED);
+            player->actor.action_id = ACTOR_STATE_NO_OP;
+            player->actor.action_work.player.input_flags &= 0xFEFF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
             player_actor->action_phase = 0;
-            actor->unk_A4.halves.low = 0U;
-            position->velocity_y.v = 0;
-            position->velocity_x.v = 0;
+            player->actor.action_data.halves.low = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         }
-        actor->action_timer = 0;
-        select_position_data_and_update_owner(sprite, stats);
+        player->actor.action_timer = 0;
+        select_position_data_and_update_owner(sprite, actor);
     }
-    g_dungeon_status.flags = (u16) (g_dungeon_status.flags & 0xFF7F);
-    status_count = stats->hp_delta;
-    if ((status_count < 0) || (((PlayerRecord *)actor)->damage_reaction_flags & 1)) {
-        begin_player_damage_reaction(actor, motion, sprite, stats);
+    g_dungeon_status.flags &= 0xFF7F;
+    status_count = actor->hp_delta;
+    if ((status_count < 0) || (player->damage_reaction_flags & 1)) {
+        begin_player_damage_reaction(&player->actor, motion, sprite, actor);
         return;
     }
     if (status_count > 0) {
-        apply_pending_byte_increase(actor, motion, sprite, stats);
+        apply_pending_byte_increase(&player->actor, motion, sprite, actor);
     }
-    if (stats->flags14 & 0x20000) {
-        begin_actor_turn_toward_target((PlayerRecord *)actor, motion, sprite, stats);
+    if (actor->flags14 & ACTOR_ATTACK_DODGED) {
+        begin_actor_turn_toward_target(player, motion, sprite, actor);
         return;
     }
-    if (!(actor->unk_A0.parts.high & 0x10)) {
-        select_player_motion_animation(actor, motion, sprite, stats);
+    if (!(player->actor.action_work.player.input_flags & 0x10)) {
+        select_player_motion_animation(&player->actor, motion, sprite, actor);
         return;
     }
-    if (stats->flags1C & ACTOR_ASLEEP) {
-        begin_player_sleep_action(actor, motion, sprite, stats);
+    if (actor->flags1C & ACTOR_ASLEEP) {
+        begin_player_sleep_action(&player->actor, motion, sprite, actor);
         return;
     }
-    if (((can_entity_gain_level(stats) << 0x10) == 0) || (begin_selected_target_level_up(actor, motion, sprite, stats) == 0)) {
-        action_flags = actor->unk_A0.parts.high;
+    if ((can_entity_gain_level(actor) == 0) || (begin_selected_target_level_up(&player->actor, motion, sprite, actor) == 0)) {
+        action_flags = player->actor.action_work.player.input_flags;
         if (action_flags & 0x80) {
-            begin_player_pickup_animation(actor, motion, sprite, stats);
+            begin_player_pickup_animation(player, motion, sprite, actor);
             return;
         }
         switch (g_dungeon_status.flags & 4) {
         case 0:
-            if (stats->flags1C & ACTOR_PARALYZED) {
-                if (!((GAME_STATE->log.head.flags) & 1) && (((u32)input->buttons) & PAD_SQUARE)) {
-                    stats->unk_8A = 2;
+            if (actor->flags1C & ACTOR_PARALYZED) {
+                if (!(GAME_STATE->log.head.flags & 1) && (((u32)input->buttons) & PAD_SQUARE)) {
+                    actor->action_param = 2;
                     dungeon_menu_action_state.argument = 2;
-                    begin_player_menu_action(actor, motion, sprite, &D_8004F5F4);
+                    begin_player_menu_action(&player->actor, motion, sprite, &D_8004F5F4);
                     selected_item_record_alias.item = NULL;
-                    ((PlayerRecord *)actor)->wait_object = 0;
-                    ((PlayerRecord *)actor)->selected_familiar = NULL;
+                    {
+
+                        player->wait_object = 0;
+                        player->selected_familiar = NULL;
+                    }
                     return;
                 }
-                begin_player_wait_turn(actor, motion, sprite, stats);
+                begin_player_wait_turn(&player->actor, motion, sprite, actor);
                 return;
             }
             input_flags = GAME_STATE->log.head.flags;
             if (input_flags & 1) {
-                actor->unk_A0.parts.high = action_flags & 0xFFFE;
+                player->actor.action_work.player.input_flags = action_flags & 0xFFFE;
                 if (action_flags & 0x200) {
-                    actor->unk_A0.parts.high = action_flags & 0xFDFE;
+                    player->actor.action_work.player.input_flags = action_flags & 0xFDFE;
                     command = advance_monster_timed_sequence();
                     if (command == NULL) {
                         return;
                     }
                     normalized = command->action & 7;
-                    old_angle = (stats->facing);
+                    old_angle = actor->facing;
                 } else {
                     command = advance_monster_timed_sequence();
                     if (command == NULL) {
                         return;
                     }
                     normalized = command->action & 7;
-                    old_angle = (stats->facing);
+                    old_angle = actor->facing;
                 }
                 normalized &= 0xFF;
                 target_angle = normalized << 9;
                 angle_bits = old_angle & 0xFFF;
                 requested_angle = ((u32)normalized << 10) >> 1;
-                stats->facing = angle_bits;
+                actor->facing = angle_bits;
                 if (angle_bits != requested_angle) {
                     normalized = old_angle & 0x800;
                     if (!normalized) {
@@ -171,7 +174,7 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
                     } else {
                         normalized = angle_bits | 0xF800;
                     }
-                    stats->facing = normalized;
+                    actor->facing = normalized;
                     normalized = target_angle & 0x800;
                     if (!normalized) {
                         normalized = target_angle & 0x7FF;
@@ -181,24 +184,24 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
                     target_angle = normalized;
                     angle_raw = target_angle << 16;
                     signed_target = (s32)angle_raw >> 16;
-                    angle_or_flags = stats->facing;
-                    angle_raw = ((u16)stats->facing);
+                    angle_or_flags = actor->facing;
+                    angle_raw = ((u16)actor->facing);
                     angle_delta = angle_or_flags - signed_target;
                     if (angle_delta < 0) {
                         angle_delta = 0 - angle_delta;
                     }
                     if (angle_delta >= 0x801) {
-                        stats->facing = ((target_angle & ~0xFFF) | (angle_raw & 0xFFF));
+                        actor->facing = ((target_angle & ~0xFFF) | (angle_raw & 0xFFF));
                     }
-                    angle_or_flags = stats->facing;
-                    angle_raw = ((u16)stats->facing);
+                    angle_or_flags = actor->facing;
+                    angle_raw = ((u16)actor->facing);
                     next_angle = signed_target < angle_or_flags;
                     if (!next_angle) {
                         next_angle = angle_raw + 0x200;
                     } else {
                         next_angle = angle_raw - 0x200;
                     }
-                    stats->facing = next_angle;
+                    actor->facing = next_angle;
                     read_monster_script_entry();
                 } else {
                     active_actor_command_code = (u8) (command->action & 0xF8);
@@ -210,23 +213,23 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
                     case 0xE8:
                     case 0xF0:
                     case 0xF8:
-                        action_actor = actor;
-                        try_move_player(action_actor, motion, sprite, stats);
+                        action_actor = player;
+                        try_move_player(action_actor, motion, sprite, actor);
                         return;
                     case 0x10:
-                        begin_player_wait_turn(actor, motion, sprite, stats);
+                        begin_player_wait_turn(&player->actor, motion, sprite, actor);
                         return;
                     case 0x18:
-                        begin_front_tile_attack(actor, motion, sprite, stats);
+                        begin_front_tile_attack(player, motion, sprite, actor);
                         return;
                     case 0x20:
-                        try_begin_lift_object((PlayerRecord *)actor, motion, sprite, stats);
+                        try_begin_lift_object(player, motion, sprite, actor);
                         return;
                     case 0x30:
-                        begin_player_jump(actor, motion, sprite, stats);
+                        begin_player_jump(&player->actor, motion, sprite, actor);
                         return;
                     case 0x48:
-                        if ((s16) dispatch_selected_item_use((PlayerRecord *)actor, command->payload & 0x1F,
+                        if ((s16) dispatch_selected_item_use(player, command->payload & 0x1F,
                             command[1].payload & 0x1F) < 0) {
                             read_monster_script_entry();
                             return;
@@ -240,18 +243,18 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
 
                         action_kind = 0x15;
 
-                        if (dispatch_dungeon_category_action(actor->tail.player.familiars[(s32)command],
+                        if (dispatch_dungeon_category_action(player->actor.tail.player.familiars[(s32)command],
                             select_item_record_pointer(target_cmd & 0x1F), action_kind, 0) >= 0) {
                             return;
                         }
                         read_monster_script_entry();
                         return;
                     case 0x58:
-                        begin_holding_item(actor, motion, sprite, select_item_record_pointer(command->payload & 0x1F));
+                        begin_holding_item(&player->actor, motion, sprite, select_item_record_pointer(command->payload & 0x1F));
                         return;
                     case 0x68:
                         selected_target = select_item_record_pointer(command->payload & 0x1F);
-                        call_actor = actor;
+                        call_actor = player;
                         call_motion = motion;
                         call_sprite = sprite;
                         angle_bits = (s32)(command->payload);
@@ -261,12 +264,12 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
                         request_familiar_deployment_change(call_actor, call_motion, call_sprite, target, (u32)angle_bits);
                         return;
                     case 0x88:
-                        call_actor = actor;
+                        call_actor = player;
                         angle_bits = command->payload;
                         angle_bits &= 0x60;
                         angle_bits = (u32)angle_bits >> 5;
                         call_motion = motion;
-                        target = ((PlayerRecord *)call_actor)->familiar_items[angle_bits];
+                        target = call_actor->familiar_items[angle_bits];
                         call_sprite = sprite;
                         request_familiar_deployment_change(call_actor, call_motion, call_sprite, target, (u32)angle_bits);
                         return;
@@ -289,18 +292,18 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
                     case 0x98:
                         target = select_item_record_pointer(command->payload & 0x1F, old_angle);
                         if (target->flags & 0x20) {
-                            resolve_familiar_deployment_request(actor, motion, sprite, target);
+                            resolve_familiar_deployment_request(&player->actor, motion, sprite, target);
                         } else {
-                            begin_familiar_summoning(actor, motion, sprite, target);
+                            begin_familiar_summoning(player, motion, sprite, target);
                         }
                         return;
                     case 0xA0:
-                        begin_targeted_player_action(actor, motion, sprite, stats);
+                        begin_targeted_player_action(&player->actor, motion, sprite, actor);
                         return;
                     case 0xC8:
-                        actor->action_timer =
+                        player->actor.action_timer =
                             command->payload & 0x7F;
-                        begin_parameterized_actor_action(actor, motion, sprite, player_facing_camera_direction_frames, 2);
+                        begin_parameterized_actor_action(&player->actor, motion, sprite, player_facing_camera_direction_frames, 2);
                         return;
                     case 0xD8:
                         actor_command_handlers[command->payload & 0x7F]();
@@ -318,86 +321,83 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
                     return;
                 } else {
                     if (has_action_input_without_modifier() != 0) {
-                        actor->unk_A4.halves.low = 0U;
+                        player->actor.action_data.halves.low = 0;
                     }
-                    if ((actor->unk_A0.parts.high & 0x200) && ((has_pending_actor_or_turn_action(stats) << 0x10) == 0)
+                    if ((player->actor.action_work.player.input_flags & 0x200) && (has_pending_actor_or_turn_action(actor) == 0)
                         && !(g_dungeon_status.flags & 4)) {
-                        actor->unk_A0.parts.high =
-                            actor->unk_A0.parts.high & 0xFDFF;
+                        player->actor.action_work.player.input_flags &= 0xFDFF;
                         if (lookup_definition_pair_value(sprite->tile_x, sprite->tile_y)
                             != 0) {
-                            begin_player_menu_action(actor, motion, sprite, &player_menu_action_data);
+                            begin_player_menu_action(&player->actor, motion, sprite, &player_menu_action_data);
                             return;
                         }
                     }
                     if (((u32)input->buttons) & PAD_SQUARE) {
-                        begin_player_menu_action(actor, motion, sprite, &submit_enabled_saved_display_value);
+                        begin_player_menu_action(&player->actor, motion, sprite, &submit_enabled_saved_display_value);
                         return;
                     }
                     if ((((u32)input->buttons) & PAD_TRIANGLE) || !(((u32)input->buttons) & (PAD_L2 | PAD_R2))
-                        || (begin_familiar_command_selection((PlayerRecord *)actor, motion, sprite, (((u32) ((u32)input->buttons) >> 1) ^ 1) & 1, 0)
+                        || (begin_familiar_command_selection(player, motion, sprite, (((u32) ((u32)input->buttons) >> 1) ^ 1) & 1, 0)
                         == 0)) {
-                        input_angle = resolve_player_input_facing((actor->unk_9E), &actor->unk_A0.parts.high,
-                            &stats->facing);
+                        input_angle = resolve_player_input_facing(player->actor.action_count, &player->actor.action_work.player.input_flags,
+                            &actor->facing);
                         if (input_angle != 0xFFF) {
-                            stats->facing = input_angle;
+                            actor->facing = input_angle;
                             if (!(((u32)input->buttons) & PAD_TRIANGLE)) {
-                                move_flags = actor->unk_A0.parts.high;
+                                move_flags = player->actor.action_work.player.input_flags;
                                 if (!(move_flags & 0x400)) {
-                                    actor->unk_A0.parts.high = move_flags & 0xFFFE;
-                                    if (stats->flags1C & ACTOR_CONFUSED) {
-                                        stats->facing =
-                                            ((stats->facing) + (generate_random_value() & 0xE00));
+                                    player->actor.action_work.player.input_flags = move_flags & 0xFFFE;
+                                    if (actor->flags1C & ACTOR_CONFUSED) {
+                                        actor->facing =
+                                            (actor->facing + (generate_random_value() & 0xE00));
                                     }
-                                    try_move_player(actor, motion, sprite, stats);
-                                    if (actor->action_id != 0xE) {
+                                    try_move_player(player, motion, sprite, actor);
+                                    if (player->actor.action_id != ACTOR_STATE_NO_OP) {
                                         return;
                                     }
                                 } else {
-                                    actor->action_timer = 0;
+                                    player->actor.action_timer = 0;
                                 }
                             } else {
-                                actor->action_timer = 0;
+                                player->actor.action_timer = 0;
                             }
                         }
                         button_bits = ((u32)input->buttons);
                         if ((button_bits & (PAD_TRIANGLE | PAD_CIRCLE)) == 0x30) {
-                            actor->unk_A0.parts.high =
-                                actor->unk_A0.parts.high & 0xFFFE;
-                            begin_player_wait_turn(actor, motion, sprite, stats);
+                            player->actor.action_work.player.input_flags &= 0xFFFE;
+                            begin_player_wait_turn(&player->actor, motion, sprite, actor);
                             return;
                         }
-                        button_flags = actor->unk_A0.parts.high;
+                        button_flags = player->actor.action_work.player.input_flags;
                         angle_or_flags = button_flags & 0x40;
                         if (angle_or_flags != 0) {
                             angle_or_flags = button_bits & PAD_CROSS;
                             if (angle_or_flags == 0) {
-                                actor->unk_A0.parts.high = button_flags & 0xFFBF;
+                                player->actor.action_work.player.input_flags = button_flags & 0xFFBF;
                             }
                         } else {
                             angle_or_flags = button_bits & PAD_CROSS;
                             if (angle_or_flags != 0) {
-                                actor->unk_A0.parts.high = button_flags & 0xFFFE;
+                                player->actor.action_work.player.input_flags = button_flags & 0xFFFE;
                                 if (!(((u32)input->buttons) & PAD_CIRCLE)) {
-                                    if ((begin_front_tile_attack(actor, motion, sprite, stats) << 0x10) != 0) {
+                                    if ((s16)begin_front_tile_attack(player, motion, sprite, actor) != 0) {
                                         break;
                                     }
                                     return;
                                 }
-                                if (try_begin_lift_object((PlayerRecord *)actor, motion, sprite, stats) != 0) {
+                                if (try_begin_lift_object(player, motion, sprite, actor) != 0) {
                                     return;
                                 }
                             }
                         }
-                        if ((GAME_STATE->log.head.flags) & 9) {
-                            actor->unk_A4.halves.low = 0U;
+                        if (GAME_STATE->log.head.flags & 9) {
+                            player->actor.action_data.halves.low = 0;
                         }
-                        if (actor->action_id == 0xE) {
-                            idle_ticks = actor->unk_A4.halves.low + 1;
-                            actor->unk_A4.halves.low = idle_ticks;
-                            if ((s16) idle_ticks >= 0x3D) {
-                                actor->unk_A4.halves.low = 0x3CU;
-                                enter_idle_timeout_pose(actor, motion, sprite, stats);
+                        if (player->actor.action_id == ACTOR_STATE_NO_OP) {
+                            player->actor.action_data.halves.low++;
+                            if ((s16) player->actor.action_data.halves.low >= 0x3D) {
+                                player->actor.action_data.halves.low = 0x3C;
+                                enter_idle_timeout_pose(&player->actor, motion, sprite, actor);
                                 return;
                             }
                         }
@@ -408,17 +408,16 @@ void handle_player_input(ActorRecord *actor, ObjectPosition *motion, register Sp
             }
         /* fallthrough */
         default:
-            turn_flags = actor->unk_A0.parts.high;
+            turn_flags = player->actor.action_work.player.input_flags;
             if (turn_flags & 1) {
-                actor->unk_A0.parts.high = turn_flags & 0xFFFE;
+                player->actor.action_work.player.input_flags = turn_flags & 0xFFFE;
                 sprite->frameTable = player_landing_frame_set;
-                set_sprite_animation_frame(sprite, player_landing_frame_set[VIEW_DIRECTION(stats->facing)], 0, 1);
+                set_sprite_animation_frame(sprite, player_landing_frame_set[VIEW_DIRECTION(actor->facing)], 0, 1);
             }
         }
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             sprite->frameTable = player_wait_frames;
-            set_sprite_animation_frame(sprite, player_wait_frames[VIEW_DIRECTION(stats->facing)], 0, 1);
+            set_sprite_animation_frame(sprite, player_wait_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
         }
     }
-    return;
 }

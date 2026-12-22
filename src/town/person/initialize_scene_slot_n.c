@@ -10,8 +10,8 @@
 #include "town/person/object_slots.h"
 #include "town/person/object.h"
 
-void initialize_scene_slot_48(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)
+void initialize_scene_slot_48(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite)
 {
     register_object_slot_with_tables(object, 48, town_slot_48_state_handlers, town_slot_48_indexed_handlers, town_slot_48_animation_tables, town_slot_48_descriptor);
-    context->clut = 0x40;
+    sprite->clut = 0x40;
 }

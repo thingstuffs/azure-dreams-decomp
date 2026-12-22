@@ -29,6 +29,7 @@ s32 try_apply_action_by_chance(void *actor, s32 chance, s32 action);
 /* Set by the spell and by its child callbacks while they run; the spell retires once it stays clear. */
 #include "dungeon/effect.h"
 #include "dungeon/data.h"
+#include "shared/actor_property_flags.h"
 
 void (*const dungeon_1912800_entry)(TravelingSpellBody *, ObjectPosition *, SpriteFrameState *) =
     update_pulsing_bolt_spell;
@@ -52,7 +53,7 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
     caster_node = NODE_HEADER(caster);
     caster_position = caster_node->position;
     switch (spell->effect.phase) {
-    case 0:
+    case PULSING_SPELL_BEGIN:
         sprite->color.word = 0x808080;
         spell->part = pulsing_bolt_spell_part_texture;
         sprite->source = &spell->part;
@@ -69,7 +70,7 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
         pulsing_bolt_effect_updated = 1;
         spell->effect.phase++;
     /* fallthrough */
-    case 1:
+    case PULSING_SPELL_AIM:
         if (!get_sprite_attachment_vector(caster_node->sprite->source, caster_node->sprite, &offset, 0) &&
             !(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
@@ -123,14 +124,14 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
         spell->initial_ticks = spell->flight_ticks;
         spell->ticks_squared = spell->flight_ticks * spell->flight_ticks;
         break;
-    case 2:
+    case PULSING_SPELL_TRAVEL:
         for (i = 0; i < 16; i++) {
             /* Each particle starts at the spell's node with the spell's direction, a fixed colour word and a
    random value. */
             create_jittered_countdown_effect(NODE_HEADER(spell), spell->direction, 0xFF4040, (rand() & 63) | 64, 0, 0, 0);
         }
         if (check_adjacent_tile_height_clearance(position->x.w.i, position->y.w.i, position->z.w.i, caster->target)) {
-            spell->effect.phase = 8;
+            spell->effect.phase = PULSING_SPELL_END;
             spell->timer = 0;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
             break;
@@ -152,23 +153,16 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
         }
         if (--spell->flight_ticks <= 0) {
             if (caster->target) {
-                ActorRecord *target_5;
-                ActorRecord *target_4;
-
-                spell->effect.phase = 3;
+                spell->effect.phase = PULSING_SPELL_IMPACT_DELAY;
                 spell->timer = 0;
-                target_5 = caster->target;
-                target_5->flags14 |= 0x100000;
+                caster->target->flags14 |= ACTOR_MOTION_HELD;
                 play_sound_if_enabled(0x300);
                 target_position = NODE_HEADER(caster->target)->position;
                 position->x.w.i = target_position->x.w.i;
                 position->y.w.i = target_position->y.w.i;
-                target_4 = caster->target;
-                position->z.w.i = target_position->z.w.i - entity_height_offsets[target_4->species];
+                position->z.w.i = target_position->z.w.i - entity_height_offsets[caster->target->species];
                 node = allocate_flagged_object_node(0x212);
                 if (node) {
-                    ActorRecord *target_3;
-
                     burst = NODE_BODY(node);
                     burst->ticks_left = 120;
                     burst->caster = caster;
@@ -185,8 +179,7 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
                     burst_position->x.v = target_position->x.v;
                     burst_position->y.v = target_position->y.v;
                     burst_position->z.v = target_position->z.v - (20 << 16);
-                    target_3 = caster->target;
-                    burst_position->z.v = -((entity_height_offsets[target_3->species] >> 1) << 16);
+                    burst_position->z.v = -((entity_height_offsets[caster->target->species] >> 1) << 16);
                     if (burst_position->z.v > -(20 << 16)) {
                         burst_position->z.v = -(20 << 16);
                     }
@@ -199,7 +192,7 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
                     burst_sprite->source = &burst->part;
                 }
             } else {
-                spell->effect.phase = 8;
+                spell->effect.phase = PULSING_SPELL_END;
                 spell->timer = 0;
             }
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
@@ -210,17 +203,15 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
         position->y.v += position->velocity_y.v;
         position->z.v += position->velocity_z.v;
         break;
-    case 3:
+    case PULSING_SPELL_IMPACT_DELAY:
         if ((s16)++spell->timer == 4) {
-            spell->effect.phase = 4;
+            spell->effect.phase = PULSING_SPELL_APPLY;
             spell->timer = 0;
             spell->burst_done = 0;
         }
         break;
-    case 4:
+    case PULSING_SPELL_APPLY:
         if ((s16)++spell->timer == 100) {
-            ActorRecord *target_2;
-
             if (!try_trigger_target_record_effect(caster->target, 2, caster)) {
                 int amount = (spell->effect.variant >> 2) + 2 + (generate_random_value() & 3);
                 int chance = 16;
@@ -231,15 +222,14 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
                 }
                 try_apply_action_by_chance(caster->target, chance, amount);
             }
-            target_2 = caster->target;
-            target_2->flags14 &= ~0x100000;
+            caster->target->flags14 &= ~0x100000;
         }
         if ((s16)spell->timer >= 120) {
             spell->timer = 0;
             spell->effect.phase++;
         }
         break;
-    case 5:
+    case PULSING_SPELL_WAIT_BURST:
         if (spell->burst_done) {
             ActorRecord *target = caster->target;
 
@@ -248,13 +238,13 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
             spell->effect.phase++;
         }
         break;
-    case 6:
+    case PULSING_SPELL_DELAY:
         if ((s16)++spell->timer > 10) {
-            spell->effect.phase = 8;
+            spell->effect.phase = PULSING_SPELL_END;
             spell->timer = 30;
         }
         break;
-    case 8:
+    case PULSING_SPELL_END:
         if ((s16)++spell->timer > 30) {
             spell->timer--;
             if (!pulsing_bolt_effect_updated) {

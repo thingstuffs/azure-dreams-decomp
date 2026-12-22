@@ -28,7 +28,7 @@
 #include "town/map.h"
 
 /* Adjusts the position and dispatches the current state handler for the owner. */
-void track_player_and_dispatch_handler(TownObjectRecord *context, MovingCollider *owner, ObjectPosition *adjusted_pos, s32 dispatch_param)
+void track_player_and_dispatch_handler(TownObjectRecord *object, MovingCollider *owner, ObjectPosition *adjusted_pos, s32 dispatch_param)
 {
     TownObjectRecord *dispatch_context;
     MovingCollider *dispatch_owner;
@@ -46,7 +46,7 @@ void track_player_and_dispatch_handler(TownObjectRecord *context, MovingCollider
     adjusted_pos->y.v = view_reference_entity.y.v;
     adjusted_pos->z.v = view_reference_entity.z.v + offset->offset_z;
 
-    get_min_surface_probe_capped(adjusted_pos, (&position_query_scratch));
+    get_min_surface_probe_capped(adjusted_pos, &position_query_scratch);
     apply_bound_adjustments(owner, adjusted_pos);
     resolve_collider_overlaps(owner, adjusted_pos);
 
@@ -60,43 +60,43 @@ void track_player_and_dispatch_handler(TownObjectRecord *context, MovingCollider
     dispatched = 1;
 
     if (current == update_actor_interaction_actions || current == update_airborne_object_until_ground) {
-        dispatch_context = context;
+        dispatch_context = object;
         dispatch_owner = owner;
-        handlers = context->state_handlers;
+        handlers = object->state_handlers;
         handler = handlers[MOVABLE_INTERACTION];
         dispatch_pos = adjusted_pos;
         handler(dispatch_context, dispatch_owner, dispatch_pos, dispatch_param);
     } else if (current == update_input_motion_and_action) {
-        dispatch_context = context;
+        dispatch_context = object;
         dispatch_owner = owner;
-        handlers = context->state_handlers;
+        handlers = object->state_handlers;
         handler = handlers[MOVABLE_INPUT_MOTION];
         dispatch_pos = adjusted_pos;
         handler(dispatch_context, dispatch_owner, dispatch_pos, dispatch_param);
     } else if (current == update_entity_and_dispatch_timed_state) {
-        dispatch_context = context;
+        dispatch_context = object;
         dispatch_owner = owner;
-        handlers = context->state_handlers;
+        handlers = object->state_handlers;
         handler = handlers[MOVABLE_TIMED_STATE];
         dispatch_pos = adjusted_pos;
         handler(dispatch_context, dispatch_owner, dispatch_pos, dispatch_param);
     } else if (current == dispatch_fallback_request) {
-        unlink_and_remove_scene_object(context, owner, adjusted_pos, dispatch_param);
+        unlink_and_remove_scene_object(object, owner, adjusted_pos, dispatch_param);
     } else if (!(current == update_actor_with_interaction_state || current == update_actor_movement_and_interaction ||
         current == update_actor_position_and_interaction || current == update_ground_countdown_unless_busy ||
         current == update_town_object_from_input || current == update_threshold_object_with_interaction ||
         current == update_actor_movement_with_radial_effects || current == dispatch_deferred_callback ||
         current == no_op_scene_callback_b || service_script_controller() != 0) || previous_owner != owner) {
-        dispatch_context = context;
+        dispatch_context = object;
         dispatch_owner = owner;
-        handlers = context->state_handlers;
+        handlers = object->state_handlers;
         handler = handlers[MOVABLE_OTHER_ACTION];
         dispatch_pos = adjusted_pos;
         handler(dispatch_context, dispatch_owner, dispatch_pos, dispatch_param);
     } else {
         dispatched = 0;
     }
-    if (dispatched != 0 && check_object_type_and_data_tag(&context->item) != 0) {
+    if (dispatched != 0 && check_object_type_and_data_tag(&object->item) != 0) {
         retry_sound_sequence_when_ready();
     }
 }

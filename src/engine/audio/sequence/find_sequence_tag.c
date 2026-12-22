@@ -18,7 +18,7 @@ s32 find_sequence_tag(s32 start_index)
         if (compare_byte_span(audio_sequence_track_tag, audio_sequence_data_base + byte_index, 4) == 0) {
             return byte_index + 4;
         }
-        byte_index = byte_index + 1;
+        byte_index++;
     } while ((u32)audio_sequence_stream_limit >= (u32)byte_index);
 
     return -1;

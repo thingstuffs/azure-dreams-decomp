@@ -14,7 +14,7 @@ typedef struct {
 
 
 /* Per-frame camera/approach step: measure the distance to the target, then run the six-state approach machine. */
-void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectPosition *setup, SpriteFrameState *view)
+void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectPosition *position, SpriteFrameState *sprite)
 {
     LocalRecord local;
     BettingGame *work;
@@ -25,36 +25,33 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
     s32 distance;
     s32 step;
     s16 step_copy;
-    s32 case_value;
-    s32 case_value_2;
-    s32 case_value_3;
+    s32 phase_step;
+    s32 angle;
     s32 case_x;
     s32 case_delta;
     s32 value;
     s32 limit;
     s32 x;
-    s32 state;
     s32 old_angle;
     s32 copied;
     s32 *coordinate;
     s32 early_far;
     s32 case5_old;
-    s32 case5_next;
 
     dx = (town_motion_state.x.v - 0x03600000) >> 16;
     dy = (collection_target_y - 0x03600000) >> 16;
     work = ctrl->work;
-    old_angle = view->angle_z;
+    old_angle = sprite->angle_z;
     local.rect = collection_center_vram_rect_template;
     dx_square = dx * dx;
     dy_square = dy * dy;
     distance = func_8006AB90(dx_square + dy_square);
-    copied = setup->z.v;
+    copied = position->z.v;
     coordinate = &ctrl->saved_position.z.v;
     *coordinate = copied;
 
     if (distance < (collection_target_y > 0x035FFFFF ? 0xB9 : 0xC1)) {
-        if (town_motion_state.z.w.i >= setup->z.w.i) {
+        if (town_motion_state.z.w.i >= position->z.w.i) {
             town_motion_state.x.v = ctrl->previous_x;
             collection_target_y = ctrl->previous_y;
         }
@@ -71,7 +68,7 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
             s32 dx_abs;
             s32 dy_abs;
 
-            if (town_motion_state.z.w.i >= setup->z.w.i) {
+            if (town_motion_state.z.w.i >= position->z.w.i) {
                 town_motion_state.x.v = ctrl->previous_x;
                 collection_target_y = ctrl->previous_y;
             }
@@ -111,34 +108,33 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
     case_x = value + 0x40;
     step = case_delta + case_x;
 
-    state = ctrl->phase;
-    switch (state) {
+    switch (ctrl->phase) {
 
     case 0:
-        case_x = view->color.c.b;
+        case_x = sprite->color.c.b;
         case_delta = 0x80 - case_x;
-        case_x = *(volatile u8 *)&view->color.c.b + (case_delta >> 1);
-        view->color.c.b = case_x;
-        view->color.c.g = case_x;
-        view->color.c.r = case_x;
+        case_x = *(volatile u8 *)&sprite->color.c.b + (case_delta >> 1);
+        sprite->color.c.b = case_x;
+        sprite->color.c.g = case_x;
+        sprite->color.c.r = case_x;
         ctrl->saved_position.velocity_z.v = 0x00080000;
         break;
 
     case 1:
-        case_value = (s16)ctrl->phase_value;
-        case_value += (case_value + 0x10) >> 4;
-        ctrl->phase_value = case_value;
-        if (step < (s16)case_value) {
+        phase_step = (s16)ctrl->phase_value;
+        phase_step += (phase_step + 0x10) >> 4;
+        ctrl->phase_value = phase_step;
+        if (step < (s16)phase_step) {
             ctrl->phase_value = step;
             ctrl->phase = 2;
         }
-        view->angle_z += ctrl->phase_value;
+        sprite->angle_z += ctrl->phase_value;
         break;
 
     case 2:
-        case_value_2 = view->angle_z;
-        case_value_2 += step;
-        view->angle_z = case_value_2;
+        angle = sprite->angle_z;
+        angle += step;
+        sprite->angle_z = angle;
         step_copy = step;
         if (distance >= 0xA1 && collection_target_y > 0x03600000 &&
             work->state == 5) {
@@ -149,7 +145,7 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
         break;
 
     case 3:
-        dx = view->angle_z & 0x7FF;
+        dx = sprite->angle_z & 0x7FF;
         dy = 0x155;
         if (dx >= 0x6AB) {
             work->result = 0;
@@ -175,7 +171,7 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
         value = (s16)ctrl->phase_value;
         value -= value >> dx;
         ctrl->phase_value = value;
-        view->angle_z += value;
+        sprite->angle_z += value;
         work->timer += ctrl->phase_value;
         if ((s16)ctrl->phase_value < (1 << dx)) {
             ctrl->stop_ticks = 0;
@@ -185,12 +181,11 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
         break;
 
     case 5:
-        view->angle_z += ctrl->phase_value;
+        sprite->angle_z += ctrl->phase_value;
         work->timer += ctrl->phase_value;
-        case_value_3 = ctrl->stop_ticks + 1;
-        ctrl->stop_ticks = case_value_3;
-        if ((case_value_3 & 3) == 0) {
-            ctrl->phase_value = (u16)(ctrl->phase_value - 2);
+        ctrl->stop_ticks++;
+        if ((ctrl->stop_ticks & 3) == 0) {
+            ctrl->phase_value -= 2;
         }
         if ((s16)ctrl->phase_value < 4) {
             ctrl->phase = 0;
@@ -217,16 +212,15 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
             }
         } while (1);
         case5_old = ctrl->phase_value;
-        case5_next = case5_old + 1;
-        ctrl->phase_value = (u16)case5_next;
+        ctrl->phase_value = case5_old + 1;
         if ((s16)case5_old >= 0xC6) {
             ctrl->phase = 0;
         }
     }
 
-    view->angle_z &= 0xFFF;
+    sprite->angle_z &= 0xFFF;
     if ((old_angle >> 8) !=
-        (view->angle_z >> 8)) {
+        (sprite->angle_z >> 8)) {
         func_80058F88(0x701);
     }
 }

@@ -21,7 +21,7 @@
 /* Creates an object from a template, selects its direction, and positions it at the anchor. */
 /* Copies a sprite template into a timed Baloon effect, selects anchored directional frames, and links it
  * to the origin. */
-void create_anchored_directional_object(ActorRecord *unused, ObjectPosition *anchor, SpriteFrameState *object_template,
+void create_anchored_directional_object(ActorRecord *unused_actor, ObjectPosition *source_motion, SpriteFrameState *source_sprite,
                    ActorRecord *facing_source, s32 initial_value)
 {
     ObjectNodeHeader *object;
@@ -29,7 +29,7 @@ void create_anchored_directional_object(ActorRecord *unused, ObjectPosition *anc
     ObjectPosition *position;
     AnchoredDirectionalObjectBody *object_work;
 
-    (void)unused;
+    (void)unused_actor;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != NULL) {
         u8 *direction_table;
@@ -38,15 +38,12 @@ void create_anchored_directional_object(ActorRecord *unused, ObjectPosition *anc
         object_work->remaining = initial_value;
         object_work->duration = initial_value;
         object->update_callback = D_800D6FEC;
-        object_work->source_position = anchor;
+        object_work->source_position = source_motion;
         object_data = object->sprite;
-        *object_data = *object_template;
+        *object_data = *source_sprite;
 
-        object_data->scale_y = 0x1000;
-        object_data->scale_x = 0x1000;
-        object_data->color.c.b = 0x80;
-        object_data->color.c.g = 0x80;
-        object_data->color.c.r = 0x80;
+        object_data->scale_x = object_data->scale_y = 0x1000;
+        object_data->color.c.r = object_data->color.c.g = object_data->color.c.b = 0x80;
         object_data->tpage_abr = 0x20;
         object_data->clut = 0xFF80;
         object_data->depth_bias = -6;
@@ -61,9 +58,9 @@ void create_anchored_directional_object(ActorRecord *unused, ObjectPosition *anc
             0);
 
         position = object->position;
-        position->x.w.i = anchor->x.w.i;
-        position->y.w.i = anchor->y.w.i;
+        position->x.w.i = source_motion->x.w.i;
+        position->y.w.i = source_motion->y.w.i;
         position->z.w.i =
-            anchor->z.w.i + anchor->velocity_z.w.i;
+            source_motion->z.w.i + source_motion->velocity_z.w.i;
     }
 }

@@ -18,7 +18,7 @@
 
 /* Moves to a directional target, emits spiraling particles, and attempts a timed target effect before
    cleanup. */
-void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition *motion_arg, SpriteFrameState *effect_sprite)
+void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition *motion, SpriteFrameState *effect_sprite)
 {
     ActorRecord *actor;
     ObjectNodeHeader *actor_base;
@@ -26,13 +26,12 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
     void *target;
     SpriteFrameState *render_state;
     SpiralingSpriteEffectBody *particle;
-    register SpriteSourceEntry *sprite_set;
+    SpriteSourceEntry *sprite_set;
     s32 particles_left;
-    register SpriteFrameState *actor_data;
-    register s32 timer;
+    SpriteFrameState *actor_data;
     s32 initial_state;
     s32 dispatch_state;
-    s32 ground_z;
+    s16 ground_z;
     ActorRecord *found_target;
     s32 hit_effect;
     s32 delta_x;
@@ -41,32 +40,29 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
     s32 origin_y;
 
     actor = effect_arg->effect.caster;
-    timer = effect_arg->ticks_left;
     actor_data = NODE_HEADER(actor)->sprite;
-    timer -= 1;
-    initial_state = effect_arg->effect.phase;
-    effect_arg->ticks_left = timer;
+    initial_state = effect_arg->effect.phase; effect_arg->ticks_left--;
     actor_base = NODE_HEADER(actor);
 
     if (initial_state == 2) {
         target = actor->target;
         if (target == 0) {
-            motion_arg->x.v =
+            motion->x.v =
                 actor_base->position->x.v;
-            motion_arg->y.v =
+            motion->y.v =
                 actor_base->position->y.v;
-            motion_arg->z.v =
+            motion->z.v =
                 actor_base->position->z.v;
         } else {
             entity = NODE_HEADER(target);
-            motion_arg->x.v = (entity->position)->x.v;
-            motion_arg->y.v = (entity->position)->y.v;
-            motion_arg->z.v = (entity->position)->z.v;
+            motion->x.v = entity->position->x.v;
+            motion->y.v = entity->position->y.v;
+            motion->z.v = entity->position->z.v;
         }
 
         particles_left = 5;
         sprite_set = directional_effect_entries;
-        do {
+        while (particles_left >= 0) {
             entity = allocate_list_node(0x312, &scene_object_list_anchor.next);
             if (entity != 0) {
                 s32 particle_z;
@@ -75,17 +71,16 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
                 render_state = entity->sprite;
                 entity->update_callback = shrink_spiraling_sprite_effect;
                 particle = NODE_BODY(entity);
-                particle->origin.vx = motion_arg->x.w.i;
-                particle->origin.vy = motion_arg->y.w.i;
-                particle_z = (u16)motion_arg->z.w.i;
+                particle->origin.vx = motion->x.w.i;
+                particle->origin.vy = motion->y.w.i;
+                particle_z = (u16)motion->z.w.i;
                 particle->ticks = 0;
                 particle->angles.vy = 0;
                 particle->angles.vx = 0;
                 particle_z += 0x10;
                 particle->origin.vz = particle_z;
                 particle->angles.vz = rand();
-                render_state->scale_y = 0x1000;
-                render_state->scale_x = 0x1000;
+                render_state->scale_x = render_state->scale_y = 0x1000;
                 render_state->tpage_abr = 0x60;
                 render_state->frame_entry = sprite_set;
                 render_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -96,7 +91,7 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
                 particle->initial_state = 0;
             }
             particles_left -= 1;
-        } while (particles_left >= 0);
+        }
     }
 
     dispatch_state = effect_arg->effect.phase;
@@ -124,41 +119,40 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
             actor->target_tile_x = render_state->tile_x;
             actor->target_tile_y = render_state->tile_y;
         }
-        motion_arg->x.w.i =
+        motion->x.w.i =
             actor_base->position->x.w.i;
-        motion_arg->y.w.i =
+        motion->y.w.i =
             actor_base->position->y.w.i;
-        motion_arg->z.w.i =
+        motion->z.w.i =
             actor_base->position->z.w.i;
         effect_arg->ticks_left = 8;
 
         delta_x = actor->target_tile_x;
-        origin_x = (u16)motion_arg->x.w.i;
+        origin_x = (u16)motion->x.w.i;
         delta_x <<= 6;
         origin_x -= 0x20;
         delta_x -= origin_x;
-        motion_arg->velocity_x.w.i = delta_x;
-        motion_arg->velocity_x.v /= ((s16)effect_arg->ticks_left);
+        motion->velocity_x.w.i = delta_x;
+        motion->velocity_x.v /= ((s16)effect_arg->ticks_left);
         delta_y = actor->target_tile_y;
-        origin_y = (u16)motion_arg->y.w.i - 0x20;
+        origin_y = (u16)motion->y.w.i - 0x20;
         delta_y <<= 6;
         delta_y -= origin_y;
-        motion_arg->velocity_y.w.i = delta_y;
-        motion_arg->velocity_y.v /= ((s16)effect_arg->ticks_left);
+        motion->velocity_y.w.i = delta_y;
+        motion->velocity_y.v /= ((s16)effect_arg->ticks_left);
         ground_z = (s16)(actor_base->position->z.w.i - 0x30);
-        ground_z = sample_terrain_surface_height((u16)motion_arg->x.w.i,
-            (u16)motion_arg->y.w.i, ground_z);
-        motion_arg->velocity_z.w.i = ground_z - motion_arg->z.w.i;
-        motion_arg->velocity_z.v /= ((s16)effect_arg->ticks_left);
+        ground_z = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i, ground_z);
+        motion->velocity_z.w.i = ground_z - motion->z.w.i;
+        motion->velocity_z.v /= ((s16)effect_arg->ticks_left);
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-        effect_arg->effect.phase = (u16)((u16)(effect_arg->effect.phase) + (1));
+        effect_arg->effect.phase += 1;
         return;
     case 1:
     {
         s32 next_timer;
-        motion_arg->x.v += motion_arg->velocity_x.v;
-        motion_arg->y.v += motion_arg->velocity_y.v;
-        motion_arg->z.v += motion_arg->velocity_z.v;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
         if (((s16)effect_arg->ticks_left) > 0) {
             return;
         }
@@ -168,7 +162,7 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
             next_timer = 10;
         }
         effect_arg->ticks_left = next_timer;
-        effect_arg->effect.phase = (u16)((u16)(effect_arg->effect.phase) + (1));
+        effect_arg->effect.phase += 1;
         return;
     }
     case 2:
@@ -231,17 +225,14 @@ void shrink_spiraling_sprite_effect(SpiralingSpriteEffectBody *effect, ObjectPos
     s32 neg_tick;
     VertexTransformRequest transform;
     SVECTOR offset;
-    TimedSpellBody *effect_state;
     u16 size;
     s8 shade;
 
-    effect_state = effect->parent;
-    effect_state->particle_flags |= 0x8000;
+    effect->parent->particle_flags |= 0x8000;
     effect->ticks++;
 
     size = sprite->scale_y - 0x50;
-    sprite->scale_y = size;
-    sprite->scale_x = size;
+    sprite->scale_x = sprite->scale_y = size;
 
     height_jitter = rand() & 0x3F;
     phase = effect->ticks * 0x32;
@@ -258,8 +249,7 @@ void shrink_spiraling_sprite_effect(SpiralingSpriteEffectBody *effect, ObjectPos
     offset.vz = (neg_tick * 4) + z_jitter - 1;
 
     shade = ((u16)offset.vx + 0x28) - effect->ticks;
-    sprite->color.c.g = shade;
-    sprite->color.c.r = shade;
+    sprite->color.c.r = sprite->color.c.g = shade;
     shade = ((u16)offset.vx + 0x60) - effect->ticks;
     sprite->color.c.b = shade;
 

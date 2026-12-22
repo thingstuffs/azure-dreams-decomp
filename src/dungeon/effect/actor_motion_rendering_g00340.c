@@ -6,7 +6,7 @@
 #include "dungeon/item.h"
 
 /* Updates actor state from pending entity flags when entity processing is allowed. */
-void update_pending_entity_action(ActorRecord *actor, ObjectPosition *update_arg1, SpriteFrameState *update_arg2, ActorRecord *entity) {
+void update_pending_entity_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     void *active_entity;
     s32 entity_flags;
     s32 next_state;
@@ -15,13 +15,13 @@ void update_pending_entity_action(ActorRecord *actor, ObjectPosition *update_arg
         if ((u32)(actor->action_id - 0x13) >= 2U) {
             if (entity->pending_turn_updates == 0) {
                 if (pending_marked_actor_count == 0) {
-                    if ((has_pending_dungeon_activity(entity) << 0x10) != 0) {
+                    if (has_pending_dungeon_activity(entity) != 0) {
                         return;
                     }
                 } else {
                     active_entity = g_dungeon_status.active_actor;
                     if (active_entity != entity) {
-                        if (!(((g_dungeon_status.pending_display_owner) == 0) && (active_entity == 0) &&
+                        if (!((g_dungeon_status.pending_display_owner == 0) && (active_entity == 0) &&
                               (g_dungeon_status.activity_counts.parts.pending_movement_count == 0) &&
                               !(g_dungeon_status.flags & 0x2008) &&
                               (entity->town_monster_slot == 0xFD))) {
@@ -33,17 +33,17 @@ void update_pending_entity_action(ActorRecord *actor, ObjectPosition *update_arg
                         return;
                     }
                 }
-                if (entity->flags1C & 0x400000) {
-                    actor->unk_8C.handler = 0;
+                if (entity->flags1C & ACTOR_LEAVE_PENDING) {
+                    actor->action_callback.handler = 0;
                     entity_flags = entity->flags14;
-                    entity->flags1C &= 0xFFBFFFFF;
-                    if (entity_flags & 0x20000000) {
-                        entity->flags14 = entity_flags | 0x400000;
+                    entity->flags1C &= ~ACTOR_LEAVE_PENDING;
+                    if (entity_flags & ACTOR_STAND_IN) {
+                        entity->flags14 = entity_flags | ACTOR_LEAVE_AFTER_FADE;
                         actor->tail.scratch.common.unk_AC.parts.action_marker = 0;
-                        begin_actor_flagged_action(actor, update_arg1, update_arg2, entity);
+                        begin_actor_flagged_action(actor, position, sprite, entity);
                         return;
                     }
-                    entity->flags14 = entity_flags & 0xFFBFFFFF;
+                    entity->flags14 = entity_flags & ~ACTOR_LEAVE_AFTER_FADE;
                     next_state = entity_flags & ACTOR_PARTY_MEMBER;
                     if (!next_state) {
                         next_state = 2;
@@ -52,12 +52,12 @@ void update_pending_entity_action(ActorRecord *actor, ObjectPosition *update_arg
                     }
                     actor->action_id = next_state;
                     actor->action_phase = 0;
-                } else if (entity->flags1C & 0x02000000) {
-                    actor->unk_8C.handler = 0;
+                } else if (entity->flags1C & ACTOR_ARRIVE_PENDING) {
+                    actor->action_callback.handler = 0;
                     entity->movement_queue_state = 0;
-                    entity->flags1C &= 0xFDFFFFFF;
-                    if (entity->flags14 & 0x20000000) {
-                        begin_actor_fade_draw(actor, update_arg1, update_arg2, entity);
+                    entity->flags1C &= ~ACTOR_ARRIVE_PENDING;
+                    if (entity->flags14 & ACTOR_STAND_IN) {
+                        begin_actor_fade_draw(actor, position, sprite, entity);
                         return;
                     }
                     actor->action_id = 0;
@@ -69,7 +69,7 @@ void update_pending_entity_action(ActorRecord *actor, ObjectPosition *update_arg
 }
 
 /* Runs actor callbacks, advances motion, and updates ground contact and rendering. */
-void update_actor_motion_and_rendering(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *render) {
+void update_actor_motion_and_rendering(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
     u16 global_flags = g_dungeon_status.flags;
     ActorRecord *actor_alias = actor;
     s16 old_state;
@@ -85,27 +85,27 @@ void update_actor_motion_and_rendering(ActorRecord *actor, ObjectPosition *motio
     old_state = actor->pending_turn_updates;
     actor->action_state_flags &= 0xFBFF;
 
-    if (actor->flags14 & 0x00100000) {
+    if (actor->flags14 & ACTOR_MOTION_HELD) {
         return;
     }
 
-    update_pending_entity_action(actor, motion, render, actor);
+    update_pending_entity_action(actor, motion, sprite, actor);
 
-    callback = actor->unk_8C.handler;
+    callback = actor->action_callback.handler;
     if (callback != 0) {
-        callback(actor, motion, render, actor);
+        callback(actor, motion, sprite, actor);
     }
 
-    actor_render_callbacks[actor->action_id](actor, motion, render, actor);
+    actor_render_callbacks[actor->action_id](actor, motion, sprite, actor);
 
     if ((s16)old_state != actor->pending_turn_updates) {
-        try_move_actor_to_valid_position(actor, motion, render, actor);
+        try_move_actor_to_valid_position(actor, motion, sprite, actor);
     }
 
-    if (!(render->flags & SPRITE_OFFSCREEN)) {
-        apply_monster_koyaw_data(actor->flags1C, &render->color.c.r);
+    if (!(sprite->flags & SPRITE_OFFSCREEN)) {
+        apply_monster_koyaw_data(actor->flags1C, &sprite->color.c.r);
     }
-    render->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
+    sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
 
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
@@ -120,10 +120,8 @@ void update_actor_motion_and_rendering(ActorRecord *actor, ObjectPosition *motio
     actor->height_offset.value += motion->velocity_z.v;
 
     if (!(actor->action_state_flags & 4) &&
-        (ground_height = sample_terrain_surface_height(
-             (u16)motion->x.w.i,
-             (u16)motion->y.w.i,
-             (s16)((u16)actor_alias->ground_height - 0x20))) < 0x200) {
+        (ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+             (u16)actor_alias->ground_height - 0x20)) < 0x200) {
         old_height = actor_alias->ground_height;
         if ((actor->height_offset.parts.high + actor_alias->ground_height) < (s16)ground_height) {
             actor_alias->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
@@ -139,10 +137,8 @@ void update_actor_motion_and_rendering(ActorRecord *actor, ObjectPosition *motio
         }
         if (actor_alias->flags1C & ACTOR_REFRESH_GROUND) {
             actor_alias->flags1C &= ACTOR_REFRESH_GROUND_CLEAR_MASK;
-            ground_height = sample_terrain_surface_height(
-                (render->tile_x << 6) | 0x20,
-                (render->tile_y << 6) | 0x20,
-                (s16)((u16)actor_alias->ground_height - 0x20));
+            ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
+                (u16)actor_alias->ground_height - 0x20);
             actor->height_offset.parts.high += (u16)actor_alias->ground_height - (s16)ground_height;
             actor_alias->ground_height = ground_height;
         }
@@ -151,5 +147,5 @@ void update_actor_motion_and_rendering(ActorRecord *actor, ObjectPosition *motio
     }
 
     motion->z.w.i = (u16)actor_alias->ground_height + (u16)actor->height_offset.parts.high;
-    render->flags |= 0x40;
+    sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

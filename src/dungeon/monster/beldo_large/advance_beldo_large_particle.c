@@ -23,7 +23,6 @@ void advance_beldo_large_particle(TimedOffsetMotionBody *obj, ObjectPosition *po
     s32 accel_x;
     s32 accel_y;
     s32 accel_z;
-    u16 remaining_time;
 
     pos->x.v += obj->velocity_x;
     pos->y.v += obj->velocity_y;
@@ -39,8 +38,8 @@ void advance_beldo_large_particle(TimedOffsetMotionBody *obj, ObjectPosition *po
     } while (0);
     velocity_y = obj->velocity_y;
     velocity_z = obj->velocity_z;
-    *&obj->velocity_y = velocity_y + accel_y;
-    *&obj->velocity_z = velocity_z + accel_z;
+    obj->velocity_y = velocity_y + accel_y;
+    obj->velocity_z = velocity_z + accel_z;
 
     distance = obj->target_x - (pos_coord = pos->x.w.i);
     if (distance < 0) {
@@ -62,22 +61,19 @@ void advance_beldo_large_particle(TimedOffsetMotionBody *obj, ObjectPosition *po
             }
             if (distance < 0x10) {
                 NODE_HEADER(obj)->flags |= NODE_REMOVE;
-                D_800814A0.value = D_800814A0.value | OBJECT_REMOVE_PENDING;
+                D_800814A0.value |= OBJECT_REMOVE_PENDING;
             }
         }
     }
 
     if (sprite->color.c.r < 0x80) {
         channel_value = sprite->color.c.b + 8;
-        sprite->color.c.b = channel_value;
-        sprite->color.c.g = channel_value;
-        sprite->color.c.r = channel_value;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = channel_value;
     }
 
-    remaining_time = obj->timer - 8;
-    obj->timer = remaining_time;
-    if ((remaining_time << 0x10) <= 0) {
+    obj->timer -= 8;
+    if ((s16)obj->timer <= 0) {
         NODE_HEADER(obj)->flags |= NODE_REMOVE;
-        D_800814A0.value = D_800814A0.value | OBJECT_REMOVE_PENDING;
+        D_800814A0.value |= OBJECT_REMOVE_PENDING;
     }
 }

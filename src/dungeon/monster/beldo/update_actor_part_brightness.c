@@ -13,7 +13,6 @@
 void update_actor_part_brightness(AttachedSpriteWithOffsetBody *root_data, ObjectPosition *position_out, SpriteFrameState *part_out)
 {
     SVECTOR offset;
-    SpriteFrameState *output_part= part_out;
     SpriteFrameState *source_part;
     ObjectNodeHeader *owner;
     SpritePartCommand *command;
@@ -25,8 +24,8 @@ void update_actor_part_brightness(AttachedSpriteWithOffsetBody *root_data, Objec
     source_part = owner->sprite;
     owner_position = owner->position;
 
-    if (!(source_part->flags & 0x80)) {
-        output_part->flags &= 0xFF7F;
+    if (!(source_part->flags & SPRITE_HIDDEN)) {
+        part_out->flags &= ~SPRITE_HIDDEN;
     }
 
     position_out->x.w.i = owner_position->x.w.i;
@@ -47,10 +46,10 @@ void update_actor_part_brightness(AttachedSpriteWithOffsetBody *root_data, Objec
         root_data->previous_offset_z = offset.vz;
     }
 
-    command = output_part->source;
-    output_part->scale_x = source_part->scale_x;
-    output_part->scale_y = source_part->scale_y;
-    output_part->flags = source_part->flags;
+    command = part_out->source;
+    part_out->scale_x = source_part->scale_x;
+    part_out->scale_y = source_part->scale_y;
+    part_out->flags = source_part->flags;
     command->code &= 0xFE;
 
     if (root_data->offset_id == 1) {
@@ -58,15 +57,11 @@ void update_actor_part_brightness(AttachedSpriteWithOffsetBody *root_data, Objec
         if (phase < 8) {
             s32 brightness = (phase * 14) + 0x20;
 
-            output_part->color.c.b = brightness;
-            output_part->color.c.g = brightness;
-            output_part->color.c.r = brightness;
+            part_out->color.c.r = part_out->color.c.g = part_out->color.c.b = brightness;
         } else {
             s32 brightness = ((15 - phase) * 14) + 0x20;
 
-            output_part->color.c.b = brightness;
-            output_part->color.c.g = brightness;
-            output_part->color.c.r = brightness;
+            part_out->color.c.r = part_out->color.c.g = part_out->color.c.b = brightness;
         }
         if (!(source_part->flags & SPRITE_OFFSCREEN) &&
             source_part->frame_index == 0xC && source_part->frame_ticks == 1) {
@@ -79,15 +74,11 @@ void update_actor_part_brightness(AttachedSpriteWithOffsetBody *root_data, Objec
         if (phase < 8) {
             s32 brightness = ((7 - phase) * 14) + 0x20;
 
-            output_part->color.c.b = brightness;
-            output_part->color.c.g = brightness;
-            output_part->color.c.r = brightness;
+            part_out->color.c.r = part_out->color.c.g = part_out->color.c.b = brightness;
         } else {
             s32 brightness = ((phase - 8) * 14) + 0x20;
 
-            output_part->color.c.b = brightness;
-            output_part->color.c.g = brightness;
-            output_part->color.c.r = brightness;
+            part_out->color.c.r = part_out->color.c.g = part_out->color.c.b = brightness;
         }
         if (!(source_part->flags & SPRITE_OFFSCREEN) &&
             source_part->frame_index == 0x4 && source_part->frame_ticks == 1) {
@@ -95,7 +86,7 @@ void update_actor_part_brightness(AttachedSpriteWithOffsetBody *root_data, Objec
         }
     }
 
-    advance_sprite_animation_and_textures(output_part);
+    advance_sprite_animation_and_textures(part_out);
     if (owner->flags & NODE_REMOVE) {
         NODE_MARK_REMOVE(root_data);
     }

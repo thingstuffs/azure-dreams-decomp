@@ -54,9 +54,10 @@
       "foff": "0x843a3c",
       "vma": "0x80007a3c",
       "size": 72,
-      "evidence": "Placed copy of copy_scene_buffer_data. The copy addresses the buffer page at 0x6C50, outside every link view and data record.",
+      "evidence": "Placed copy of copy_scene_buffer_data. The copy addresses the scene copy buffer at 0x7A84, the address right behind its own code; the page base it is counted from is 0x6C50, outside every link view and data record.",
       "bindings": {
-        "0x80700000": "0x00006C50"
+        "0x80700000": "0x00006C50",
+        "0x80700E34": "0x00007A84"
       }
     }
   ]

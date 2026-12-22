@@ -15,13 +15,11 @@
  * Copies Barong's turn counts into shared state and starts a directional action when the scaled
  * count and dungeon flags allow.
  */
-void wait_for_barong_activity(ActorRecord *body, ObjectPosition *unused, SpriteFrameState *animation, ActorRecord *actor)
+void wait_for_barong_activity(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *actor)
 {
     ActorRecord *state_data;
-    register s32 data_page;
+    s32 data_page;
     u8 *direction_table;
-    s32 direction_index;
-
     state_data = &barong_turn_probe_actor;
     /* turn_fraction..pending_turn_updates is one 8.8 halfword (see ActorRecord): copied as its two bytes */
     __builtin_memcpy(&state_data->turn_fraction, &actor->turn_fraction, 2);
@@ -34,8 +32,8 @@ void wait_for_barong_activity(ActorRecord *body, ObjectPosition *unused, SpriteF
         action_data = &g_dungeon_status;
         if (!(action_data->flags & 0x2000)) {
             direction_table = barong_action_23_direction_frames;
-            body->action_id = 0x17;
-            body->unk_8C.handler = 0;
+            body->action_id = BARONG_STATE_REPLACE_ITEM;
+            body->action_callback.handler = 0;
             body->action_phase = 0;
             body->action_timer = 0;
 
@@ -43,7 +41,7 @@ void wait_for_barong_activity(ActorRecord *body, ObjectPosition *unused, SpriteF
             data_page = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
             select_sprite_entry(animation, direction_table[data_page & 7], 0);
             advance_status_timers(actor);
-            actor->pending_turn_updates = actor->pending_turn_updates - (1);
+            actor->pending_turn_updates -= 1;
             action_data->activity_counts.parts.pending_action_count += 1;
         }
     }

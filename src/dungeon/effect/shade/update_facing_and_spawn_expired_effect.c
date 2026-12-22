@@ -19,55 +19,50 @@
 
 
 /* Update sprite facing and animation, then spawn an effect when the countdown expires. */
-void update_facing_and_spawn_expired_effect(ActorItemActionEffectBody *state, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_facing_and_spawn_expired_effect(ActorItemActionEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR delta;
     s16 facing;
     u8 *direction_frames;
-    u16 ticks_left;
     SpriteFrameState *effect_render;
     SpriteFrameState *owner;
     ObjectPosition *effect_pos;
     ObjectNodeHeader *effect;
 
-    facing = VIEW_DIRECTION(state->facing_angle);
-    if (state->direction_index != facing) {
+    facing = VIEW_DIRECTION(body->facing_angle);
+    if (body->direction_index != facing) {
         direction_frames = sprite->frameTable;
         if (direction_frames != 0) {
             select_indirect_table_entry(sprite, direction_frames[facing], sprite->frame_index);
         }
-        state->direction_index = facing;
+        body->direction_index = facing;
     }
     advance_sprite_animation_and_textures(sprite);
-    ticks_left = state->ticks_remaining - 1;
-    state->ticks_remaining = ticks_left;
-    if ((ticks_left << 0x10) <= 0) {
+    body->ticks_remaining--;
+    if ((s16)body->ticks_remaining <= 0) {
         effect = allocate_flagged_object_node(0x12);
         if (effect != NULL) {
             register_node(effect, project_sprite_chain);
             effect_render = effect->sprite;
             effect_render->tpage_abr = 0x20;
-            effect_render->flags = (u16) (effect_render->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+            effect_render->flags = effect_render->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
             effect_pos = effect->position;
-            effect_pos->x.w.i = (u16) position->x.w.i;
-            effect_pos->y.w.i = (u16) position->y.w.i;
-            effect_pos->z.w.i = (u16) position->z.w.i;
+            effect_pos->x.w.i = position->x.w.i;
+            effect_pos->y.w.i = position->y.w.i;
+            effect_pos->z.w.i = position->z.w.i;
             effect_render = effect->sprite;
-            effect_render->scale_y = 0x1800;
-            effect_render->scale_x = 0x1800;
-            effect_render->color.c.b = 0x80;
-            effect_render->color.c.g = 0x80;
-            effect_render->color.c.r = 0x80;
-            effect_render->depth_bias = (u16) ((u16)(sprite->depth_bias));
+            effect_render->scale_x = effect_render->scale_y = 0x1800;
+            effect_render->color.c.r = effect_render->color.c.g = effect_render->color.c.b = 0x80;
+            effect_render->depth_bias = sprite->depth_bias;
             effect->update_callback = update_effect_until_animation_ends;
-            owner = NODE_HEADER(state)->sprite;
+            owner = NODE_HEADER(body)->sprite;
             if (resolve_record_orientation_or_fallback(owner->source, owner, &delta, 0) != 0) {
-                effect_pos->x.w.i = (u16) ((u16)effect_pos->x.w.i + delta.vx);
-                effect_pos->y.w.i = (u16) ((u16)effect_pos->y.w.i + delta.vy);
-                effect_pos->z.w.i = (u16) ((u16)effect_pos->z.w.i + delta.vz);
+                effect_pos->x.w.i += delta.vx;
+                effect_pos->y.w.i += delta.vy;
+                effect_pos->z.w.i += delta.vz;
             }
             select_record_entry_and_value(effect->sprite, effect_sprite_sources, 0);
         }
-        NODE_HEADER(state)->flags = (u16) (NODE_HEADER(state)->flags | NODE_REMOVE);
+        NODE_HEADER(body)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

@@ -8,11 +8,8 @@
 #include "town/system.h"
 
 
-void restart_person_countdown_update(TownObjectRecord *object, struct ObjectPosition *unused_position, SpriteFrameState *updateValue) {
-    PersonDescriptor *descriptor;
-
-    descriptor = object->descriptor;
-    initialize_object_entries(object, updateValue, descriptor->entries[4]);
+void restart_person_countdown_update(TownObjectRecord *object, struct ObjectPosition *unused_position, SpriteFrameState *sprite) {
+    initialize_object_entries(object, sprite, object->descriptor->entries[4]);
     object_index_slots[object->slot].motion_id = 0;
     object->handler = run_setup_on_timer_expiry;
     object->timer = 0x15;

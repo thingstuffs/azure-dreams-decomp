@@ -106,15 +106,12 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
     POLY_FT4 *packet;
     u8 *sprite_uv;
     POLY_FT4 *quad;
-    s32 *transform_flags;
     u8 *sprite_base;
     s32 sprite_index;
     u8 sprite_key[2];
     GpuContext **render_state;
     s32 uv_start;
     s32 uv_size;
-    s32 width;
-    s32 height;
     s32 path_index;
     s32 shade;
     s32 colour;
@@ -132,14 +129,13 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
         sprite_ids = scene_sprite_glyph_ids;
         origin_offset = -4;
         sprite_slot = scene_sprite_object_storage;
-        scene_sprite_list_initialized = scene_sprite_list_initialized + 1;
+        scene_sprite_list_initialized++;
         sprite_key[1] = 0;
         do {
             sprite_key[0] = *(u8 *)(sprite_index + (unsigned long)sprite_ids);
             glyph_address = (long)build_positioned_text_glyphs(sprite_slot, sprite_key, 0);
             glyph = (SpritePartTexture *)glyph_address;
-            glyph->offset_y = origin_offset;
-            glyph->offset_x = origin_offset;
+            glyph->offset_x = glyph->offset_y = origin_offset;
             if (sprite_index == 0) {
                 scene_sprite_list_base = glyph;
             }
@@ -149,40 +145,25 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
     }
 
     quad = render_state[0]->packetCursor;
-    sprite_index = 0;
-    transform_flags = &scratch->gte_flag;
     scratch->translation.vz = 0;
     scratch->vertices[3].vz = 0;
-    scratch->vertices[2].vz = 0;
-    scratch->vertices[1].vz = 0;
-    scratch->vertices[0].vz = 0;
+    scratch->vertices[0].vz = scratch->vertices[1].vz = scratch->vertices[2].vz = 0;
     PushMatrix();
     glyph_address = (long)scene_sprite_list_base;
     sprite_base = ((u8 *)glyph_address) + 4;
-    scratch->rotation.vx = 0;
-    scratch->rotation.vy = 0;
-    scratch->rotation.vz = 0;
+    scratch->rotation.vz = scratch->rotation.vy = scratch->rotation.vx = 0;
     packet = quad;
 
-    do {
-        s32 start_x;
-        s32 end_x;
-        s32 start_y;
-        s32 end_y;
+    for (sprite_index = 0; sprite_index < 0xE; sprite_index++) {
         s16 edge_x;
         s16 edge_y;
-        s32 pulse;
-        s32 fade_shift;
-        POLY_FT4 *draw_quad;
 
         sprite_uv = sprite_base + sprite_index * 12;
         path_index = sprite_index * 2;
-        start_x = scene_sprite_x_history[path_index];
-        end_x = scene_sprite_x_history[path_index + 2];
-        scratch->translation.vx = start_x + ((end_x - start_x) * blend_step) / 8;
-        start_y = scene_sprite_y_history[path_index];
-        end_y = scene_sprite_y_history[path_index + 2];
-        scratch->translation.vy = start_y + ((end_y - start_y) * blend_step) / 8;
+        scratch->translation.vx = scene_sprite_x_history[path_index] +
+            (scene_sprite_x_history[path_index + 2] - scene_sprite_x_history[path_index]) * blend_step / 8;
+        scratch->translation.vy = scene_sprite_y_history[path_index] +
+            (scene_sprite_y_history[path_index + 2] - scene_sprite_y_history[path_index]) * blend_step / 8;
         TransMatrix(&scratch->matrix_50, &scratch->translation);
         RotMatrix(&scratch->rotation, &scratch->matrix_50);
         SetRotMatrix(&scratch->matrix_50);
@@ -204,24 +185,18 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
         }
 
         edge_x = (s8)sprite_uv[-2];
-        width = (u16)scratch->uv_u_extent;
-        scratch->vertices[2].vx = edge_x;
-        scratch->vertices[0].vx = edge_x;
-        edge_x = edge_x + width;
-        scratch->vertices[3].vx = edge_x;
-        scratch->vertices[1].vx = edge_x;
+        scratch->vertices[0].vx = scratch->vertices[2].vx = edge_x;
+        edge_x += scratch->uv_u_extent;
+        scratch->vertices[1].vx = scratch->vertices[3].vx = edge_x;
         edge_y = (s8)sprite_uv[-1];
-        height = (u16)scratch->uv_v_extent;
-        scratch->vertices[1].vy = edge_y;
-        scratch->vertices[0].vy = edge_y;
-        edge_y = edge_y + height;
-        scratch->vertices[3].vy = edge_y;
-        scratch->vertices[2].vy = edge_y;
+        scratch->vertices[0].vy = scratch->vertices[1].vy = edge_y;
+        edge_y += scratch->uv_v_extent;
+        scratch->vertices[2].vy = scratch->vertices[3].vy = edge_y;
 
-        RotTransSV(&scratch->vertices[0], (SVECTOR *)&quad->x0, transform_flags);
-        RotTransSV(&scratch->vertices[1], (SVECTOR *)&quad->x1, transform_flags);
-        RotTransSV(&scratch->vertices[2], (SVECTOR *)&quad->x2, transform_flags);
-        RotTransSV(&scratch->vertices[3], (SVECTOR *)&quad->x3, transform_flags);
+        RotTransSV(&scratch->vertices[0], (SVECTOR *)&quad->x0, &scratch->gte_flag);
+        RotTransSV(&scratch->vertices[1], (SVECTOR *)&quad->x1, &scratch->gte_flag);
+        RotTransSV(&scratch->vertices[2], (SVECTOR *)&quad->x2, &scratch->gte_flag);
+        RotTransSV(&scratch->vertices[3], (SVECTOR *)&quad->x3, &scratch->gte_flag);
 
         scratch->uv_u_extent += scratch->uv_u_start;
         scratch->uv_v_extent += scratch->uv_v_start;
@@ -231,15 +206,15 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
         /* BYTES: shifted +4 sprite_uv cursor preserves loop address calculation. */
         packet->clut = *(u16 *)(sprite_uv + 2);
         /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-        *(u16 *)&packet->u0 = (u16)scratch->uv_v_start + (u16)scratch->uv_u_start;
+        *(u16 *)&packet->u0 = scratch->uv_v_start + scratch->uv_u_start;
         /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-        *(u16 *)&packet->u1 = (u16)scratch->uv_v_start + (u16)scratch->uv_u_extent;
+        *(u16 *)&packet->u1 = scratch->uv_v_start + scratch->uv_u_extent;
         /* BYTES: shifted +4 sprite_uv cursor preserves loop address calculation. */
         packet->tpage = *(u16 *)sprite_uv;
         /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-        *(u16 *)&packet->u2 = (u16)scratch->uv_v_extent + (u16)scratch->uv_u_start;
+        *(u16 *)&packet->u2 = scratch->uv_v_extent + scratch->uv_u_start;
         /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-        *(u16 *)&packet->u3 = (u16)scratch->uv_v_extent + (u16)scratch->uv_u_extent;
+        *(u16 *)&packet->u3 = scratch->uv_v_extent + scratch->uv_u_extent;
 
         if (packet->x0 > packet->x3) {
             u8 right_u = packet->u3;
@@ -247,30 +222,23 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
             packet->u1 = right_u;
         }
         if (packet->y0 > packet->y3) {
-            u8 bottom_v = packet->v3;
-            packet->v3 = bottom_v + 0xFF;
+            u8 bottom_v = packet->v3; packet->v3 += 0xFF;
             packet->v2 = bottom_v;
         }
         setlen(packet, 9);
         packet->code = 0x2C;
 
-        pulse = (rsin((scene_sprite_wave_tick << 8) + (sprite_index << 6)) >> 6) + 0x80;
-        fade_shift = blend_step / 2;
-        shade = pulse >> fade_shift;
+        shade = ((rsin((scene_sprite_wave_tick << 8) + (sprite_index << 6)) >> 6) + 0x80) >> (blend_step / 2);
         packet->r0 = shade;
         colour = 0;
         if (scene_sprite_fade_ticks == 0) {
             colour = shade;
         }
-        draw_quad = quad;
-        quad++;
-        packet->b0 = colour;
-        packet->g0 = colour;
+        packet->g0 = packet->b0 = colour;
         packet->code |= 2;
-        DrawPrim(draw_quad);
+        DrawPrim(quad++);
         packet++;
-        sprite_index++;
-    } while (sprite_index < 0xE);
+    }
 
     PopMatrix();
     render_state[0]->packetCursor = quad;

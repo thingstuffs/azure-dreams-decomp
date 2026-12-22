@@ -56,8 +56,7 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
         parent_core->unk_66 = quotient;
     } while (0);
     parent_core->work_97 = 0;
-    child_index = 0;
-    do {
+    for (child_index = 0; child_index < 4; child_index++) {
         child_obj = allocate_list_node(0x136, &NODE_HEADER(parent_core)->next);
         if (child_obj != NULL) {
             child_obj->update_callback = retire_record_when_status_clear;
@@ -84,11 +83,9 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
             child_pos->y.v = particle_y;
             init_scene_node_mode_3(&child_core->collider.head, child_pos, map_particle_part_parameters[child_index]);
         }
-        child_index += 1;
-    } while (child_index < 4);
+    }
 
-    child_index = 0;
-    do {
+    for (child_index = 0; child_index < 4; child_index++) {
         child_obj = allocate_list_node(0x36, &NODE_HEADER(parent_core)->next);
         if (child_obj != NULL) {
             child_obj->update_callback = spin_object_until_flag_clears;
@@ -100,23 +97,19 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
             child_core->spawn_entry = spawn_entry;
             texture_prim = child_obj->sprite;
             texture_prim->source = map_particle_first_sprite_entries;
-            texture_prim->color.c.b = 0x80;
-            texture_prim->color.c.g = 0x80;
-            texture_prim->color.c.r = 0x80;
+            texture_prim->color.c.r = texture_prim->color.c.g = texture_prim->color.c.b = 0x80;
             texture_prim->angle_x = 0x370;
             texture_prim->angle_y = 0;
             texture_prim->angle_z = parent_core->unk_66 + (child_index << 10);
-            texture_prim->scale_y = 0x1000;
-            texture_prim->scale_x = 0x1000;
+            texture_prim->scale_x = texture_prim->scale_y = 0x1000;
             child_pos = child_obj->position;
             child_pos->x.v = origin->x.v;
             sprite_y = origin->y.v;
-            child_pos->z.v = 0xFF2C0000;
+            child_pos->z.v = -0xD40000;
             sprite_y += 0x200000;
             child_pos->y.v = sprite_y;
         }
-        child_index += 1;
-    } while (child_index < 4);
+    }
 
     child_list = &NODE_HEADER(parent_core)->next;
     child_obj = allocate_list_node(0x36, child_list);
@@ -129,18 +122,15 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
         child_core->spawn_entry = spawn_entry;
         texture_prim = child_obj->sprite;
         texture_prim->source = map_particle_second_sprite_entries;
-        texture_prim->color.c.b = 0x80;
-        texture_prim->color.c.g = 0x80;
-        texture_prim->color.c.r = 0x80;
+        texture_prim->color.c.r = texture_prim->color.c.g = texture_prim->color.c.b = 0x80;
         texture_prim->angle_x = 0x370;
         texture_prim->angle_y = 0;
         texture_prim->angle_z = parent_core->unk_66;
-        texture_prim->scale_y = 0x1000;
-        texture_prim->scale_x = 0x1000;
+        texture_prim->scale_x = texture_prim->scale_y = 0x1000;
         child_pos = child_obj->position;
         child_pos->x.v = origin->x.v;
         center_sprite_y = origin->y.v;
-        child_pos->z.v = 0xFF2C0000;
+        child_pos->z.v = -0xD40000;
         center_sprite_y += 0x200000;
         child_pos->y.v = center_sprite_y;
     }

@@ -35,7 +35,6 @@ struct DroppedObjectMotionBody;
 s32 apply_room_holy_beam_item(ActorRecord *target, DungeonItemEntry *item, s16 action,
     struct DroppedObjectMotionBody *action_param)
 {
-    DungeonRecord *record;
     SpriteFrameState *record_obj;
     void *random_value;
     void *event_value;
@@ -47,7 +46,7 @@ s32 apply_room_holy_beam_item(ActorRecord *target, DungeonItemEntry *item, s16 a
 
     if (target == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)target)->pending_item_action = item;
-        begin_mode_selected_item_action(target, ((&view_reference_entity)), ((&reference_tile_object)), target);
+        begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
 
@@ -70,8 +69,7 @@ s32 apply_room_holy_beam_item(ActorRecord *target, DungeonItemEntry *item, s16 a
                 return 0;
             }
 
-            record = &dungeon_rooms[record_obj->room_index];
-            record->flags |= ROOM_HOLY_BEAM;
+            (&dungeon_rooms[record_obj->room_index])->flags |= ROOM_HOLY_BEAM;
             create_view_color_flash(0x20C0C0, 1);
             random_value = get_unused_text_buffer();
             event_value = random_value;

@@ -31,8 +31,6 @@ s32 convert_ground_items_to_gold(ActorRecord *target, DungeonItemEntry *action, 
     s32 slot_index;
     DungeonItemPosition *slot_data;
     DungeonItemEntry *slot_state;
-    u8 *table_base;
-    DungeonGlobalStatus *status;
     s32 mode;
     u8 *cursor;
     u8 *buffer;
@@ -65,8 +63,6 @@ s32 convert_ground_items_to_gold(ActorRecord *target, DungeonItemEntry *action, 
             place_actor_item(target, action);
             return 1;
         }
-        /* BYTES: The status block is reached through the page base; naming it as g_dungeon_status changes the compiled unit. */
-        table_base = (u8 *)0x80080000;
     } else {
         create_fullscreen_fade(1, 8);
         play_sound_if_enabled(0x80F);
@@ -83,11 +79,8 @@ s32 convert_ground_items_to_gold(ActorRecord *target, DungeonItemEntry *action, 
             }
             slot_data++;
         }
-        /* BYTES: The status block is reached through the page base; naming it as g_dungeon_status changes the compiled unit. */
-        table_base = (u8 *)0x80080000;
     }
-    status = (DungeonGlobalStatus *)(table_base + 0x3460);
-    status->activity_counts.parts.pending_action_count--;
+    (&g_dungeon_status)->activity_counts.parts.pending_action_count--;
     clear_item_slot(action);
     return 1;
 

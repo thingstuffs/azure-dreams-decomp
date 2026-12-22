@@ -9,7 +9,6 @@ void card_animate_selection_marker_rows(CardDevCommandPanel *panel)
     s32 step;
     s32 start;
     s32 delta;
-    s32 num;
     u8 *slot;
     u8 offset;
     u8 next;
@@ -17,8 +16,7 @@ void card_animate_selection_marker_rows(CardDevCommandPanel *panel)
 
     start = panel->start_row;
     delta = panel->target_row - start;
-    num = delta * (panel->frame << 4);
-    step = num / panel->frames;
+    step = (delta * (panel->frame << 4)) / panel->frames;
     step += 10;
     panel->entries[CARD_OPTION_RESOURCE]->block->fields.y = start * 16 + step;
 

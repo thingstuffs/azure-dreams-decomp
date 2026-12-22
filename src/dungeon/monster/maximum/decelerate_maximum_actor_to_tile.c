@@ -8,10 +8,11 @@
 
 #include "dungeon/monster/maximum.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates directional movement, then returns the actor to its tile position. */
-void decelerate_maximum_actor_to_tile(ActorRecord *animation, ObjectPosition *motion,
-                   SpriteFrameState *tile, ActorRecord *actor) {
+void decelerate_maximum_actor_to_tile(ActorRecord *body, ObjectPosition *motion,
+                   SpriteFrameState *sprite, ActorRecord *actor) {
     s32 timer;
     s32 direction;
     s32 state;
@@ -19,31 +20,31 @@ void decelerate_maximum_actor_to_tile(ActorRecord *animation, ObjectPosition *mo
     s32 velocity_x;
     s32 velocity_y;
 
-    timer = (u16)animation->action_timer - 1;
+    timer = (u16)body->action_timer - 1;
     direction = ((u16)actor->movement_facing >> 9) & 7;
-    state = animation->action_phase;
-    animation->action_timer = timer;
+    state = body->action_phase;
+    body->action_timer = timer;
 
     switch (state) {
-    case 0:
+    case ACTOR_RECOIL_DELAY_HIT:
         apply_clamped_actor_value_delta(actor);
-        animation->action_timer = 2;
-        animation->action_phase = animation->action_phase + 1;
+        body->action_timer = 2;
+        body->action_phase++;
         if (actor->hp == 0) {
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            animation->action_timer = 0;
-            begin_actor_display_action(animation, motion, tile, maximum_frame_set_3);
+            body->action_timer = 0;
+            begin_actor_display_action(body, motion, sprite, maximum_frame_set_3);
             return;
         }
-        if ((tile->flags & SPRITE_OFFSCREEN) != 0) {
-            animation->action_phase = 3;
+        if ((sprite->flags & SPRITE_OFFSCREEN) != 0) {
+            body->action_phase = ACTOR_RECOIL_DELAY_SETTLE;
             return;
         }
                         /* fall through */
-    case 1:
-        if (animation->action_timer > 0) {
+    case ACTOR_RECOIL_DELAY_WAIT:
+        if (body->action_timer > 0) {
             return;
         }
         motion->velocity_x.v = dir_step_x[direction] << 18;
@@ -52,52 +53,48 @@ void decelerate_maximum_actor_to_tile(ActorRecord *animation, ObjectPosition *mo
         if ((actor->flags1C & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY)) != 0) {
             move_ticks = 8;
         }
-        animation->action_timer = move_ticks;
+        body->action_timer = move_ticks;
         motion->velocity_x.v -= motion->velocity_x.v / 4;
         motion->velocity_y.v -= motion->velocity_y.v / 4;
-        animation->action_phase = animation->action_phase + 1;
+        body->action_phase++;
         break;
-    case 2:
+    case ACTOR_RECOIL_DELAY_SLIDE:
         motion->velocity_x.v = motion->velocity_x.v - (dir_step_x[direction] << 15);
         motion->velocity_y.v = motion->velocity_y.v - (dir_step_y[direction] << 15);
-        if (animation->action_timer != 0) {
+        if (body->action_timer != 0) {
             return;
         }
         if (actor->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            begin_actor_display_action(animation, motion, tile, maximum_frame_set_3);
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            begin_actor_display_action(body, motion, sprite, maximum_frame_set_3);
             return;
         }
-        animation->action_timer = 4;
-        animation->action_phase = animation->action_phase + 1;
+        body->action_timer = 4;
+        body->action_phase++;
         break;
-    case 3:
-        if ((timer << 16) != 0) {
+    case ACTOR_RECOIL_DELAY_SETTLE:
+        if ((s16)timer != 0) {
             s32 tile_x;
             s32 origin_x;
             s32 tile_y;
             s32 origin_y;
 
-            tile_x = tile->tile_x << 6;
+            tile_x = sprite->tile_x << 6;
             origin_x = motion->x.w.i - 0x20;
             motion->velocity_x.v = (tile_x - origin_x) << 15;
-            tile_y = tile->tile_y << 6;
+            tile_y = sprite->tile_y << 6;
             origin_y = motion->y.w.i - 0x20;
             motion->velocity_y.v = (tile_y - origin_y) << 15;
-            if (animation->action_timer > 0) {
+            if (body->action_timer > 0) {
                 return;
             }
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        set_record_integer_tile_center(motion, tile->tile_x, tile->tile_y);
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = ((s32)g_dungeon_status.pending_display_owner) & 0x7fffffff;
         }
-        animation->unk_8C.address = maximum_action_continuation_address;
+        body->action_callback.address = maximum_action_continuation_address;
         break;
     }
 }

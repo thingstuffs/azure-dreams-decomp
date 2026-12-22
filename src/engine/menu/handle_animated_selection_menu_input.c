@@ -18,11 +18,11 @@ void handle_animated_selection_menu_input(AnimatedSelectionMenuBody *menu) {
     index_delta = 0;
     if ((input->buttons != 0) && (menu->count >= 2)) {
         if (input->buttons & (PAD_RIGHT | PAD_LEFT)) {
-            if ((input->pressed_buttons) & PAD_RIGHT) {
+            if (input->pressed_buttons & PAD_RIGHT) {
                 index_delta = 1;
                 menu->repeat_ticks = 0;
                 menu->transition_frames = 4;
-            } else if ((input->pressed_buttons) & PAD_LEFT) {
+            } else if (input->pressed_buttons & PAD_LEFT) {
                 index_delta = -1;
                 menu->repeat_ticks = 0;
                 menu->transition_frames = 4;
@@ -44,13 +44,13 @@ void handle_animated_selection_menu_input(AnimatedSelectionMenuBody *menu) {
             }
         }
         if (index_delta == 0) {
-            if ((input->pressed_buttons) & PAD_L2) {
+            if (input->pressed_buttons & PAD_L2) {
                 if (primary_actor_record->tail.player.familiars[1] != 0) {
                     next_index = find_resolved_selection_menu_index(menu, 1);
                     menu->transition_frames = 4;
                     index_delta = next_index - menu->selected_index;
                 }
-            } else if ((input->pressed_buttons) & PAD_R2) {
+            } else if (input->pressed_buttons & PAD_R2) {
                 if (primary_actor_record->tail.player.familiars[0] != 0) {
                     next_index = find_resolved_selection_menu_index(menu, 0);
                     menu->transition_frames = 4;

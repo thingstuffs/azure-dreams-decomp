@@ -18,6 +18,7 @@
 
 #include "dungeon/monster/viper.h"
 #include "dungeon/data.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Allocate an actor and initialize its parts and behavior from the spawn flags. */
 /* Creates Viper with default frames at D_80162A7C, applies spawn flags, and attempts valid tile placement. */
@@ -26,18 +27,16 @@ void *spawn_viper_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 part_value
     ActorRecord *work = 0;
     ObjectNodeHeader *obj;
     ObjectPosition *part_a;
-    register SpriteFrameState *part_b;
+    SpriteFrameState *part_b;
     ActorRecord *actor;
-    register s32 kind;
+    s32 kind;
     s32 random_bits;
     s8 saved_x;
-    s16 saved_part_value;
     s8 saved_y;
     void *obj_arg;
     void *part_arg;
 
     saved_x = tile_x;
-    saved_part_value = part_value;
     saved_y = tile_y;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
@@ -47,7 +46,7 @@ void *spawn_viper_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 part_value
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
-        part_a->z.w.i = saved_part_value;
+        part_a->z.w.i = part_value;
         part_b = obj->sprite;
         kind = spawn_flags & 3;
         part_b->tile_y = saved_y;
@@ -63,7 +62,7 @@ void *spawn_viper_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 part_value
             work->flags1C |= ACTOR_PLAYER_SIDE;
         } else {
             obj_arg = obj;
-            if (((spawn_flags & ~3) << 16) == 0) {
+            if ((s16)(spawn_flags & ~3) == 0) {
                 if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                     part_arg = part_a;
                     random_bits = generate_random_value();
@@ -79,9 +78,9 @@ void *spawn_viper_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 part_value
         }
 
         initialize_actor_sprite_and_animation(obj, part_a, part_b, spawn_flags);
-        actor->action_id = 0xFF;
+        actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->unk_8C.handler = D_8015EE94;
+        actor->action_callback.handler = D_8015EE94;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

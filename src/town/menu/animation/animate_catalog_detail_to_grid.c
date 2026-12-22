@@ -6,51 +6,40 @@
 #include "town/menu/catalog_grid_data.h"
 
 /* Updates town object data according to the current state. */
-void animate_catalog_detail_to_grid(CatalogDisplay *state)
+void animate_catalog_detail_to_grid(CatalogDisplay *display)
 {
-    s32 state_index;
     s32 object_index;
     ItemMenuPart *object;
     ItemMenuDisplayPosition *vector;
     void *initial_data;
-    u16 data_value;
 
-    state_index = (s16)(state->transition_frame - 8);
-    switch (state_index) {
+    switch ((s16)(display->transition_frame - 8)) {
     case 0:
-        object_index = 0x1C;
-        do {
+        for (object_index = 0x1C; object_index < 0x1E; object_index++) {
             object = catalog_display_node_slots[object_index];
             initial_data = catalog_grid_layout[object_index - 0x1C].data;
-            object_index += 1;
             object->handler = initial_data;
-        } while (object_index < 0x1E);
+        }
     /* fallthrough */
     case 1:
     case 2:
     case 3:
-        object_index = 0x1C;
-        do {
+        for (object_index = 0x1C; object_index < 0x62; object_index++) {
             vector = catalog_display_node_slots[object_index]->vector;
-            data_value = vector->position.rotation_y;
-            object_index += 1;
-            vector->position.rotation_y = (u16)(data_value - 0x100);
-        } while (object_index < 0x62);
+             vector->position.rotation_y -= 0x100;
+        }
         break;
     case 4:
         layout_catalog_entry_grid();
-        refresh_catalog_entry_grid(state);
+        refresh_catalog_entry_grid(display);
     /* fallthrough */
     case 5:
     case 6:
     case 7:
-        object_index = 0x1C;
-        do {
+        for (object_index = 0x1C; object_index < 0x62; object_index++) {
             vector = catalog_display_node_slots[object_index]->vector;
-            data_value = vector->position.rotation_y;
-            object_index += 1;
-            vector->position.rotation_y = (u16)(data_value - 0x100);
-        } while (object_index < 0x62);
+             vector->position.rotation_y -= 0x100;
+        }
     /* fallthrough */
     case 12:
     default:

@@ -9,7 +9,7 @@ u8 *clear_bytes(void *data, s32 length) {
     index = 0;
     if (length > 0) {
         do {
-            *(buffer + index) = 0;
+            buffer[index] = 0;
             index += 1;
         } while (index < length);
     }

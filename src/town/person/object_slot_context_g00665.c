@@ -5,7 +5,7 @@
 #include "town/person/object.h"
 
 /* Registers the object in scene slot 47 using the four local setup tables. */
-void initialize_scene_slot_47_context(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)
+void initialize_scene_slot_47_context(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
 {
     register_object_slot_with_tables(object, 47, librarian_shared_state_handlers, librarian_shared_indexed_handlers, librarian_shared_animation_tables, librarian_shared_descriptor);
 }
@@ -14,9 +14,9 @@ void initialize_scene_slot_47_context(TownObjectRecord *object, ObjectPosition *
  * Registers scene slot 0x17 using the four local tables, sets render halfword 9 to 0x280, and
  * clears flag 0x100 in halfword 10.
  */
-void init_librarian_person(TownObjectRecord *context, ObjectPosition *unused, struct SpriteFrameState *stateWords) {
-    register_object_slot_with_tables(context, 0x17, librarian_shared_state_handlers, librarian_shared_indexed_handlers, librarian_shared_animation_tables,
+void init_librarian_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
+    register_object_slot_with_tables(object, 0x17, librarian_shared_state_handlers, librarian_shared_indexed_handlers, librarian_shared_animation_tables,
                   librarian_shared_descriptor);
-    stateWords->clut = 0x280;
-    stateWords->flags &= ~0x100;
+    sprite->clut = 0x280;
+    sprite->flags &= ~0x100;
 }

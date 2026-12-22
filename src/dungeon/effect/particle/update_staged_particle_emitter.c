@@ -15,10 +15,8 @@ extern void create_short_lived_red_spark(void *, s32, s32, s32, s32, s32, s32);
 void update_staged_particle_emitter(PlayerCenteredSequenceEffectBody *effect)
 {
     s32 particle_index;
-    s32 state;
 
-    state = effect->phase;
-    switch (state) {
+    switch (effect->phase) {
     case 0:
         effect->phase += 1;
         effect->launch_velocity = (s32)0xFFE80000;
@@ -26,8 +24,8 @@ void update_staged_particle_emitter(PlayerCenteredSequenceEffectBody *effect)
     /* fallthrough */
     case 1:
     {
-        s32 jitter_x_2;
-        s32 jitter_y_2;
+        s32 ballistic_jitter_x;
+        s32 ballistic_jitter_y;
         u16 frame;
         s32 next_frame;
         s32 within_duration;
@@ -63,9 +61,9 @@ void update_staged_particle_emitter(PlayerCenteredSequenceEffectBody *effect)
         }
 
         effect->launch_velocity += 0xA000;
-        jitter_x_2 = (s16)((rand() & 0xF) - 8);
-        jitter_y_2 = (s16)((rand() & 0xF) - 8);
-        create_ballistic_landing_particle(NODE_HEADER(effect), 0, 0x2020F0, jitter_x_2, jitter_y_2,
+        ballistic_jitter_x = (s16)((rand() & 0xF) - 8);
+        ballistic_jitter_y = (s16)((rand() & 0xF) - 8);
+        create_ballistic_landing_particle(NODE_HEADER(effect), 0, 0x2020F0, ballistic_jitter_x, ballistic_jitter_y,
                       ~((~(rand() & 0xF)) & 0x3F),
                       effect->launch_velocity);
 

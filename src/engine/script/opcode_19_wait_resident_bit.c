@@ -11,5 +11,5 @@ void script_wait_flag_set(MessageWindow *window) {
     addr_or_high = *(u8 *)(addr_or_high + 1);
     window->cursor = cursor + 2;
     window->message_handler = wait_message_resident_bit;
-    window->wait_flag = (u16)(low_byte + (addr_or_high << 8));
+    window->wait_flag = low_byte + (addr_or_high << 8);
 }

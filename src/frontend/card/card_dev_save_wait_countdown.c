@@ -6,11 +6,8 @@
 
 /* Decrement the record's counter and replace its pointer when the counter becomes negative. */
 void card_dev_save_wait_countdown(CardSaveOperationBody *menu) {
-    s32 counter;
-
-    counter = menu->countdown - 1;
-    menu->countdown = counter;
-    if (counter < 0) {
+    menu->countdown--;
+    if (menu->countdown < 0) {
         NODE_HEADER(menu)->update_callback = &D_80405CB8;
     }
 }

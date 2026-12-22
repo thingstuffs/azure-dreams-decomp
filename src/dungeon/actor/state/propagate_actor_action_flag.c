@@ -9,7 +9,7 @@ s32 propagate_actor_action_flag(ActorRecord *body, ObjectPosition *position, Spr
     s32 flags = actor->flags1C;
 
     if (flags & ACTOR_GROUNDED) {
-        if (actor->flags14 & 0x40000) {
+        if (actor->flags14 & ACTOR_CAN_HOVER) {
             actor->flags1C = flags | 0x40000;
         }
         return 1;

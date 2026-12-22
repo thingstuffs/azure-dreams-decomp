@@ -4,17 +4,16 @@
 #include "slus.h"
 #include "dungeon/system.h"
 
-#include "dungeon/menu/state.h"
+#include "shared/dungeon_item_entries.h"
 
-/* Sends a packet containing the entry byte and command code 0x13 to the target; returns the item view it opens. */
+/* Builds an item entry of kind 0x13 from the entry byte; returns the item view it opens. */
 void *create_item_view_for_entry(int target, void *record_addr, int entry_value)
 {
-    ItemViewDescriptor local_packet;
-    int zero = 0;
+    DungeonItemEntry item;
 
     load_bin_nametwin();
-    local_packet.index = (u8)entry_value;
-    local_packet.category = 0x13;
+    item.subtype = entry_value;
+    item.kind = 0x13;
     drain_cd_command_queue();
-    return create_item_view(target, zero, zero, &local_packet, record_addr);
+    return create_item_view(target, 0, 0, &item, record_addr);
 }

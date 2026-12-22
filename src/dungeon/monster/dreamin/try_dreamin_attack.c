@@ -8,15 +8,16 @@
 #include "records/Rec_D_80082E80.h"
 #include "records/Rec_func_800A9E70_arg0.h"
 
-extern ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *, u32, s32, ActorRecord *);
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/monster/dreamin.h"
 #include "engine/graphics.h"
 #include "dungeon/item.h"
 #include "dungeon/effect.h"
+#include "dungeon/effect/screen.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Attempt an actor transition and update its state and sprite on success. */
-s32 try_dreamin_attack(ActorRecord *state, ObjectPosition *action_id, SpriteFrameState *sprite, ActorRecord *actor) {
+s32 try_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 status_flags;
     DungeonGlobalStatus *status;
     s32 transitioned;
@@ -46,22 +47,22 @@ s32 try_dreamin_attack(ActorRecord *state, ObjectPosition *action_id, SpriteFram
     }
 
     transitioned = 1;
-    if ((try_claim_dungeon_action_slot(actor) << 16) != 0) {
+    if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;
     }
-    apply_camera_offset_and_select_target(NODE_HEADER(actor), action_id, 8, 0x300);
-    if ((try_claim_dungeon_action_slot(actor) << 16) != 0) {
+    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+    if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;
     }
 
-    state->action_phase = 0;
-    state->unk_8C.handler = 0;
-    if (state->action_state_flags & 0x8000) {
-        state->action_id = 0x17;
+    body->action_phase = 0;
+    body->action_callback.handler = 0;
+    if (body->action_state_flags & 0x8000) {
+        body->action_id = DREAMIN_STATE_HYPNOSIS;
         actor->accuracy = 0x10;
         actor->attack_bonus = 0x10;
     } else {
-        state->action_id = 0x11;
+        body->action_id = ACTOR_STATE_ATTACK;
         actor->accuracy = 0x7C;
         actor->attack_bonus = 0;
     }
@@ -71,7 +72,7 @@ s32 try_dreamin_attack(ActorRecord *state, ObjectPosition *action_id, SpriteFram
                   dreamin_direction_frames[VIEW_DIRECTION(actor->facing)],
                   0);
     actor->pending_turn_updates--;
-    if (state->action_id != 0x11) {
+    if (body->action_id != ACTOR_STATE_ATTACK) {
         return transitioned;
     }
     prepare_directional_attack(actor, sprite, actor->facing, 1, 0);

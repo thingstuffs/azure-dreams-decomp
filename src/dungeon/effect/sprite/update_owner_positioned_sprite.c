@@ -6,7 +6,7 @@
 
 /* Copies a linked object's coordinates and color, or removes the effect when the linked object is
    marked for deletion. */
-void update_owner_positioned_sprite(OwnerPositionedSpriteBody *body, ObjectPosition *fields_target, SpriteFrameState *field_c_target)
+void update_owner_positioned_sprite(OwnerPositionedSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
     ObjectNodeHeader *outer;
     ObjectPosition *inner;
@@ -19,9 +19,9 @@ void update_owner_positioned_sprite(OwnerPositionedSpriteBody *body, ObjectPosit
         NODE_MARK_REMOVE(body);
         return;
     }
-    field_c_target->color.word = outer->sprite->color.word;
+    sprite->color.word = outer->sprite->color.word;
     inner = body->owner->position;
-    fields_target->x.w.i = inner->x.w.i;
-    fields_target->y.w.i = inner->y.w.i;
-    fields_target->z.w.i = inner->z.w.i;
+    position->x.w.i = inner->x.w.i;
+    position->y.w.i = inner->y.w.i;
+    position->z.w.i = inner->z.w.i;
 }

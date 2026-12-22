@@ -35,8 +35,8 @@ void create_person_object(void) {
         state->unk_90 = 0;
         state->state_callback = person_approach_state_address;
         state->sequence_step = 0;
-        position->x.w.i = (u16) ((u16)view_reference_entity.x.w.i);
-        position->y.w.i = (u16) ((u16)view_reference_entity.y.w.i);
-        position->z.w.i = (s16) (((u16)view_reference_entity.z.w.i) - get_map_cell_step_size(position));
+        position->x.w.i = view_reference_entity.x.w.i;
+        position->y.w.i = view_reference_entity.y.w.i;
+        position->z.w.i = ((u16)view_reference_entity.z.w.i) - get_map_cell_step_size(position);
     }
 }

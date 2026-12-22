@@ -16,7 +16,7 @@ struct TownPlayerRecord;
 
 #include "town/map.h"
 #include "town/player/action_initializers.h"
-void initialize_action_object(struct TownPlayerRecord *record, struct ObjectPosition *ptr, struct SpriteFrameState *sprite);
+#include "town/player/action_object.h"
 #include "town/player.h"
 extern IntVector3 periodic_radial_effect_spread;
 extern ObjectPosition periodic_effect_position;

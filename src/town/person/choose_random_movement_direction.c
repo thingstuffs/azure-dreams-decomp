@@ -5,38 +5,38 @@
 #include "engine/window.h"
 
 /* Chooses a random movement direction and advances the entity state. */
-void choose_random_movement_direction(TownObjectRecord *entity, ObjectPosition *movement, SpriteFrameState *context) {
+void choose_random_movement_direction(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 attempt;
     s32 direction;
     s32 *entries;
 
-    movement->velocity_x.v = 0;
-    movement->velocity_y.v = 0;
+    motion->velocity_x.v = 0;
+    motion->velocity_y.v = 0;
 
     for (attempt = 0; attempt < 16; attempt++) {
         direction = scale_random_by_limit(4) & 0xFFFF;
 
         if (direction == 0) {
-            if (movement->x.w.i <
+            if (motion->x.w.i <
                 entity->origin_x + entity->roam_range_x) {
                 entity->heading = 0x400;
                 break;
             }
         } else if (direction == 1) {
-            if (movement->y.w.i <
-                (entity->origin_y) + entity->roam_range_y) {
+            if (motion->y.w.i <
+                entity->origin_y + entity->roam_range_y) {
                 entity->heading = 0;
                 break;
             }
         } else if (direction == 2) {
             if (entity->origin_x - entity->roam_range_x <
-                movement->x.w.i) {
+                motion->x.w.i) {
                 entity->heading = 0xC00;
                 break;
             }
         } else {
-            if ((entity->origin_y) - entity->roam_range_y <
-                movement->y.w.i) {
+            if (entity->origin_y - entity->roam_range_y <
+                motion->y.w.i) {
                 entity->heading = 0x800;
                 break;
             }
@@ -44,6 +44,6 @@ void choose_random_movement_direction(TownObjectRecord *entity, ObjectPosition *
     }
 
     entries = entity->animation_tables.as_pps32[1];
-    initialize_object_entries(entity, context, entries);
+    initialize_object_entries(entity, sprite, entries);
     entity->state_callback = D_800C355C;
 }

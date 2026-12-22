@@ -6,21 +6,19 @@
 
 
 /* Advance the animation tick and upload the selected texture and palette frames. */
-void advance_building_texture_frame(BuildingSelectionHandlerBody *state)
+void advance_building_texture_frame(BuildingSelectionHandlerBody *body)
 {
     RECT *rect;
     void *upload_data;
     s32 palette_phase;
-    s32 next_tick;
     s32 texture_phase;
 
-    next_tick = (u16)state->animation_tick + 1;
-    state->animation_tick = next_tick;
-    if ((s16)next_tick >= 24) {
-        state->animation_tick = 0;
+    body->animation_tick++;
+    if ((s16)body->animation_tick >= 24) {
+        body->animation_tick = 0;
     }
 
-    texture_phase = state->animation_tick % 24;
+    texture_phase = body->animation_tick % 24;
     switch (texture_phase) {
     case 0:
         rect = &building_upload_rect;
@@ -61,7 +59,7 @@ void advance_building_texture_frame(BuildingSelectionHandlerBody *state)
         LoadImage(rect, upload_data);
     }
 
-    palette_phase = state->animation_tick % 6;
+    palette_phase = body->animation_tick % 6;
     switch (palette_phase) {
     case 0:
         rect = &building_upload_rect;

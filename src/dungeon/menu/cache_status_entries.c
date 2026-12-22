@@ -39,22 +39,17 @@ void build_status_display(ShopFirstCallbackObject *state)
 /* Clear the two upper slots and reset the lower panel height. */
 void reset_status_parts(ShopFirstCallbackObject *state)
 {
-    ItemMenuPart *part;
     s32 slot;
 
-    slot = 21;
-    do {
-        part = state->parts[slot];
-        slot += 1;
-        part->handler = 0;
-    } while (slot < 23);
+    for (slot = 21; slot < 23; slot++) {
+        state->parts[slot]->handler = 0;
+    }
     state->parts[24]->handler = state->pad_18;
     set_monster_status_panel_height(state->parts[24]->handler, 0);
 }
 
 /* Lay out both icons during the five-step opening sequence. */
 void layout_cached_opening_icons(ItemMenuPart **parts, s32 display_mode) {
-    s32 mode;
     s32 total_width;
     s32 entry_index;
     const u8 *lookup;
@@ -69,11 +64,10 @@ void layout_cached_opening_icons(ItemMenuPart **parts, s32 display_mode) {
     lookup = menu_opening_icon_order;
     entry_slot = parts;
     do {
-        mode = display_mode;
         entry = entry_slot[21];
         /* The indexed offset is the first operand of the address addition. */
-        entry_id = select_display_spacing_table_entry(mode, *(const u8 *)(entry_index + (unsigned long)lookup));
-        if ((entry_index == 0) && (mode == 4)) {
+        entry_id = select_display_spacing_table_entry(display_mode, *(const u8 *)(entry_index + (unsigned long)lookup));
+        if ((entry_index == 0) && (display_mode == 4)) {
             entry_id -= 1;
         }
         entry->handler = read_display_spacing_word(entry_id);
@@ -103,7 +97,7 @@ void advance_status_opening(ShopFirstCallbackObject *state)
 
     if (step < 5) {
         layout_cached_opening_icons(state->parts, step);
-        state->opening_step = state->opening_step + 1;
+        state->opening_step++;
         return;
     }
     state->display.next = join_status_display_entries(state->parts, state);

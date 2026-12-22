@@ -58,14 +58,12 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
         particles_left = 3;
         particle_callback = tick_object_motion_and_expire;
         body->tail.scratch.ifrit.scatter_radius += 0x12;
-        do {
+        while (particles_left >= 0) {
             spawned_object = allocate_list_node(0x112, &scene_object_list_anchor.next);
             if (spawned_object != 0) {
-                u32 owner;
+                struct SpriteBundle **owner;
                 u16 source_z;
                 s32 draw_command;
-                s32 draw_zero;
-                u32 particle_color;
                 s32 draw_param;
 
                 register_node(spawned_object, project_sprite_chain);
@@ -83,9 +81,7 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
 
                 random_offset %= body->tail.scratch.ifrit.scatter_radius + 0x60;
                 particle_render = 0x00040404;
-                particle_color = 0x00500000;
                 source_z = position->z.w.i;
-                particle_color |= 0x5050;
                 spawned_object->position->z.w.i =
                     source_z - random_offset - 0x10;
 
@@ -97,19 +93,17 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
                 owner = sprite->animation_resource;
                 draw_command = 0x2E;
                 particle_render->animation_resource = owner;
-                particle_render->scale_y = 0x1000;
-                particle_render->scale_x = 0x1000;
-                draw_zero = 0;
+                particle_render->scale_x = particle_render->scale_y = 0x1000;
                 particle_render->flags = sprite->flags;
                 draw_param = sprite->clut;
                 particle_render->tpage_abr = 0x20;
-                particle_render->color.word = particle_color;
+                particle_render->color.word = 0x00505050;
                 particle_render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 particle_render->clut = draw_param;
-                select_sprite_entry(particle_render, draw_command, draw_zero);
+                select_sprite_entry(particle_render, draw_command, 0);
             }
             particles_left--;
-        } while (particles_left >= 0);
+        }
     }
 
     switch (body->action_phase) {
@@ -118,7 +112,7 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
             break;
         }
         if (entity->flags14 & ACTOR_PARTY_MEMBER) {
-            if (!(entity->flags14 & 0x20000000)) {
+            if (!(entity->flags14 & ACTOR_STAND_IN)) {
                 announce_familiar_defeat(entity);
             }
         }
@@ -138,7 +132,7 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
         center.y = center_y;
         draw_transformed_sprite_with_clip_rect(center_object, rect_ptr, center_ptr, 1, 0);
 
-        entity->flags1C |= 0x10000000;
+        entity->flags1C |= ACTOR_NO_STATUS_TINT;
         sprite->tpage_abr = 0x60;
         sprite->color.word = 0x00C0C0C0;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -158,16 +152,16 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
         projectile_y = position->y.w.i;
         projectile_state->origin.vy = projectile_y;
         projectile_z = position->z.w.i;
-        projectile_state->profile_velocity = 0xFFFC0000;
+        projectile_state->profile_velocity = -0x40000;
         projectile_state->profile_peak.v = 0;
-        projectile_state->profile_accel = 0xFFFE8000;
+        projectile_state->profile_accel = -0x18000;
         projectile_state->remaining_ticks = 0x14;
         projectile_state->pinch_offset.v = 0;
         projectile_state->origin.vz = projectile_z;
         break;
 
     case 2:
-        entity->flags1C |= 0x10000000;
+        entity->flags1C |= ACTOR_NO_STATUS_TINT;
         sprite->color.word += 0xFFEFEFF0;
         if (sprite->color.c.r < 0x11) {
             body->action_timer = 10;

@@ -17,12 +17,10 @@
 
 
 /* Advance the actor action state, updating its animation and the dungeon action count. */
-void advance_actor_action_count(ActorRecord *controller, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor) {
+void advance_actor_action_count(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 actor_flags;
-    s32 state;
 
-    state = controller->action_phase;
-    switch (state) {
+    switch (body->action_phase) {
     case 0:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
@@ -32,36 +30,36 @@ void advance_actor_action_count(ActorRecord *controller, ObjectPosition *context
         select_record_entry_and_value(sprite,
             actor_action_frames[VIEW_DIRECTION(actor->facing)],
             0);
-        controller->action_phase++;
+        body->action_phase++;
         return;
     case 1:
         if (g_dungeon_status.flags & 0x1000) {
             return;
         }
         if (actor->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(controller, context, sprite, 0) != 0) {
+            if (begin_ready_actor_directional_action(body, position, sprite, 0) != 0) {
                 return;
             }
         }
-        if ((has_pending_actor_or_turn_action(actor) << 0x10) != 0) {
+        if (has_pending_actor_or_turn_action(actor) != 0) {
             return;
         }
         actor_flags = actor->flags1C;
         if (actor_flags & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(controller, context, sprite, actor);
+            begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
         if (actor_flags & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(controller, context, sprite, actor);
-            finish_actor_parent_motion(controller, context, sprite, actor);
+            begin_actor_move_to_target_facing(body, position, sprite, actor);
+            finish_actor_parent_motion(body, position, sprite, actor);
             return;
         }
         if (actor->pending_turn_updates == 0) {
             return;
         }
-        if ((has_pending_actor_or_turn_action(actor) << 0x10) != 0) {
-            if ((check_entity_relation(actor,
-                    NODE_BODY(primary_actor_record->previous_actor_header)) << 0x10) != 0) {
+        if (has_pending_actor_or_turn_action(actor) != 0) {
+            if (check_entity_relation(actor,
+                    NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                 return;
             }
         }
@@ -74,9 +72,9 @@ void advance_actor_action_count(ActorRecord *controller, ObjectPosition *context
         select_record_entry_and_value(sprite,
             actor_action_frames[VIEW_DIRECTION(actor->facing)],
             0);
-        actor->flags1C |= 0x40000;
+        actor->flags1C |= ACTOR_HOVERING;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
-        controller->action_phase++;
+        body->action_phase++;
         return;
     case 2:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -84,7 +82,7 @@ void advance_actor_action_count(ActorRecord *controller, ObjectPosition *context
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->flags1C &= ~0x208;
-        controller->unk_8C.handler = update_actor_facing_animation;
+        body->action_callback.handler = update_actor_facing_animation;
         return;
     default:
         return;

@@ -7,15 +7,14 @@
 #include "shared/object_node.h"
 
 /* Update the effect countdown and motion, fade its color, and flag expiration. */
-void update_fading_motion_effect(BlumeFadingMotionBody *effect, ObjectPosition *transform, SpriteFrameState *color) {
+void update_fading_motion_effect(BlumeFadingMotionBody *effect, ObjectPosition *transform, SpriteFrameState *sprite) {
     u16 next_value;
     u16 next_total;
     s16 ticks_left;
 
-    next_value = effect->ticks_left - 1;
-    effect->ticks_left = next_value;
-    if ((s16)next_value < 8) {
-        effect->width = effect->width - 1;
+    effect->ticks_left--;
+    if ((s16)effect->ticks_left < 8) {
+        effect->width--;
     }
 
     if (effect->width < 2) {
@@ -28,20 +27,20 @@ void update_fading_motion_effect(BlumeFadingMotionBody *effect, ObjectPosition *
         effect->late_step = next_value;
         effect->height = next_total;
     } else {
-        effect->height = effect->height + 1;
+        effect->height++;
     }
 
     if ((s16)effect->ticks_left < 11) {
         next_value = effect->vertical_drop_step + 2;
         effect->vertical_drop_step = next_value;
-        transform->z.w.i = transform->z.w.i - next_value;
+        transform->z.w.i -= next_value;
     }
 
     ticks_left = ((s16)effect->ticks_left);
     if (ticks_left < 5) {
-        color->color.c.r = (effect->initial_red * ticks_left) / 5;
-        color->color.c.g = (effect->initial_green * ((s16)effect->ticks_left)) / 5;
-        color->color.c.b = (effect->initial_blue * ((s16)effect->ticks_left)) / 5;
+        sprite->color.c.r = (effect->initial_red * ticks_left) / 5;
+        sprite->color.c.g = (effect->initial_green * ((s16)effect->ticks_left)) / 5;
+        sprite->color.c.b = (effect->initial_blue * ((s16)effect->ticks_left)) / 5;
     }
 
     if (((s16)effect->ticks_left) <= 0) {

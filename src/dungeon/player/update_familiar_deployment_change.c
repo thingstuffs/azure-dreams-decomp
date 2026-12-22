@@ -31,14 +31,16 @@
 #include "dungeon/level.h"
 #include "slus.h"
 #include "dungeon/system.h"
+#include "dungeon/player/familiar_record.h"
+#include "shared/actor_status_flags.h"
+#include "dungeon/player/action_handlers_data.h"
 
 struct Entity;
 
-extern void *familiar_record_slots[];
 
 
 /* Advances the object replacement sequence, including animation, messages, and cleanup. */
-void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, SpriteFrameState *entity, ActorRecord *context) {
+void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
 
     u8 *remove_text;
     u8 *create_text;
@@ -49,12 +51,10 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
     s32 cleanup_slot;
     u8 *create_message;
     u16 start_ticks;
-    u16 end_ticks;
     u16 entity_flags;
     s16 selected_slot;
     s32 object_slot;
     ActorRecord **familiar_slot;
-    u8 state;
     u8 next_state;
     ActorRecord *new_object;
     ActorRecord *selected_object;
@@ -65,41 +65,39 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
     void *message_text;
     DungeonItemEntry **selected_item;
 
-    state = actor->action_phase;
-    switch (state) {
-    case 0:
-        if (!(entity->flags & SPRITE_ANIM_DONE)) {
+    switch (player->actor.action_phase) {
+    case FAMILIAR_CHANGE_BEGIN:
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
-        entity->frameTable = familiar_save_restore_frames;
-        set_sprite_animation_frame(entity, familiar_save_restore_frames[VIEW_DIRECTION(context->facing)], 0, 1);
-        create_familiar_deployment_effect_with_owner_state(actor, map, entity);
-        create_familiar_deployment_overlay(actor, map, entity);
-        entity_flags = entity->flags;
+        sprite->frameTable = familiar_save_restore_frames;
+        set_sprite_animation_frame(sprite, familiar_save_restore_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
+        create_familiar_deployment_effect_with_owner_state(&player->actor, position, sprite);
+        create_familiar_deployment_overlay(&player->actor, position, sprite);
+        entity_flags = sprite->flags;
         familiar_removed_during_change = 0;
-        entity->flags = (u16) (entity_flags | 0x200);
-        actor->action_timer = 0x10U;
-        selected_slot = context->unk_8A;
-        selected_object = actor->tail.player.familiars[selected_slot];
+        sprite->flags = entity_flags | SPRITE_UPLOAD_ALWAYS;
+        player->actor.action_timer = 0x10;
+        selected_slot = actor->action_param;
+        selected_object = player->actor.tail.player.familiars[selected_slot];
         familiar_deployment_slots = selected_slot;
-        context->target = selected_object;
-        actor->action_phase++;
+        actor->target = selected_object;
+        player->actor.action_phase++;
         return;
-    case 1:
-        start_ticks = actor->action_timer - 1;
-        actor->action_timer = start_ticks;
+    case FAMILIAR_CHANGE_RECALL:
+        start_ticks = --player->actor.action_timer;
         if ((start_ticks << 0x10) > 0) {
             return;
         }
-        if (context->target != NULL) {
-            store_recalled_familiar((PlayerRecord *)actor, map, entity, context);
-            actor->action_phase++;
+        if (actor->target != NULL) {
+            store_recalled_familiar(player, position, sprite, actor);
+            player->actor.action_phase++;
             return;
         }
-        next_state = actor->action_phase + 2;
+        next_state = player->actor.action_phase + 2;
         break;
-    case 2:
-        if (!(context->target->flags1C & 0x800000)) {
+    case FAMILIAR_CHANGE_MESSAGE:
+        if (!(actor->target->flags1C & 0x800000)) {
             return;
         }
         message_text = get_unused_text_buffer();
@@ -109,28 +107,27 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
         } else {
             remove_text = dungeon_familiar_red_collar_label_message;
         }
-        clear_byte_and_advance(expand_text_control_codes(dungeon_familiar_returned_to_bag_tail_message, append_entity_display_text(context->target,
+        clear_byte_and_advance(expand_text_control_codes(dungeon_familiar_returned_to_bag_tail_message, append_entity_display_text(actor->target,
             expand_text_control_codes(remove_text, remove_message))));
         display_text_with_fullwidth_adjustment(message_text);
-        old_object = context->target;
+        old_object = actor->target;
         familiar_removed_during_change = 1;
         mark_owned_linked_actor_actions(old_object);
-        actor->tail.player.familiars[familiar_deployment_slots] = 0;
-        decrement_monster_entry_count(context->target->species, 3);
-        unlink_entity_node(context->target);
-        removed_object = context->target;
-        NODE_HEADER(removed_object)->flags = (u16) (NODE_HEADER(removed_object)->flags
-            | NODE_REMOVE);
-        (*&object_flag_block.flags) = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+        player->actor.tail.player.familiars[familiar_deployment_slots] = 0;
+        decrement_monster_entry_count(actor->target->species, 3);
+        unlink_entity_node(actor->target);
+        removed_object = actor->target;
+        NODE_HEADER(removed_object)->flags |= NODE_REMOVE;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         if (selected_item_record_alias.item == NULL) {
-            actor->action_timer = 0U;
-            next_state = actor->action_phase + 4;
+            player->actor.action_timer = 0;
+            next_state = player->actor.action_phase + 4;
             break;
         }
-        actor->action_phase++;
+        player->actor.action_phase++;
         return;
-    case 3:
-        if ((has_pending_dungeon_activity(0) << 0x10) != 0) {
+    case FAMILIAR_CHANGE_LOAD:
+        if (has_pending_dungeon_activity(0) != 0) {
             return;
         }
         selected_item = &selected_item_record_alias.item;
@@ -141,43 +138,42 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
             entity_resource_read_complete = 0;
             Control_CD(0xFF, set_byte_one, &entity_resource_read_complete);
         }
-        actor->action_phase++;
+        player->actor.action_phase++;
         return;
-    case 4:
+    case FAMILIAR_CHANGE_UPLOAD:
         if (entity_resource_read_complete == 0) {
             return;
         }
         if (loaded_entity_sprite_resource != 0) {
             register_and_upload_sprite_resource(selected_item_record_alias.item->subtype, loaded_entity_sprite_resource);
         }
-        actor->action_phase++;
+        player->actor.action_phase++;
         return;
-    case 5:
+    case FAMILIAR_CHANGE_CREATE:
         selected_item = &selected_item_record_alias.item;
         create_id = find_or_retain_sprite_resource_slot((*selected_item)->subtype, 3);
         if (create_id != 0) {
             map_familiar_spawn_variant_code(*selected_item);
             new_object = load_monster_code_module((*selected_item)->subtype, create_id, 1)(1,
-                context->target_tile_x, context->target_tile_y,
-                (s16) (context->ground_height - 0x20));
+                actor->target_tile_x, actor->target_tile_y,
+                (s16) (actor->ground_height - 0x20));
             if (new_object != NULL) {
-                familiar_slot = &actor->tail.player.familiars[familiar_deployment_slots];
+                familiar_slot = &player->actor.tail.player.familiars[familiar_deployment_slots];
                 *familiar_slot = new_object;
                 familiar_record_slots[(*selected_item)->flags & 0x1F] = new_object;
                 object_scale = NODE_HEADER(new_object)->sprite;
-                object_scale->scale_y = 0x800;
-                object_scale->scale_x = 0x800;
+                object_scale->scale_x = object_scale->scale_y = 0x800;
                 object_position = NODE_HEADER(new_object)->position;
-                object_position->x.w.i = (u16) map->x.w.i;
-                object_position->y.w.i = (u16) map->y.w.i;
-                object_position->z.w.i = (s16) (map->z.w.i - 0x10);
+                object_position->x.w.i = position->x.w.i;
+                object_position->y.w.i = position->y.w.i;
+                object_position->z.w.i = position->z.w.i - 0x10;
                 func_80042640(new_object, new_object->species);
                 apply_actor_template_and_class(new_object, new_object->species, *selected_item);
                 object_flags = new_object->flags1C;
                 object_slot = familiar_deployment_slots;
-                new_object->flags1C = object_flags | 0x02000000;
-                ((PlayerRecord *)actor)->familiar_items[object_slot] = selected_item_record_alias.item;
-                selected_item_record_alias.item->flags = (u8) (selected_item_record_alias.item->flags | 0x20);
+                new_object->flags1C = object_flags | ACTOR_ARRIVE_PENDING;
+                player->familiar_items[object_slot] = selected_item_record_alias.item;
+                selected_item_record_alias.item->flags |= 0x20;
                 message_text = get_unused_text_buffer();
                 create_message = message_text;
                 if (familiar_removed_during_change == 0) {
@@ -198,37 +194,36 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
                 play_sound_if_enabled(0x704);
             }
         }
-        next_state = actor->action_phase;
-        start_ticks = 0x10U;
-        actor->action_timer = start_ticks;
-        next_state = next_state + 1;
+        next_state = player->actor.action_phase;
+        start_ticks = 0x10;
+        player->actor.action_timer = start_ticks;
+        next_state++;
         break;
-    case 7:
-        end_ticks = actor->action_timer - 1;
-        actor->action_timer = end_ticks;
-        if ((end_ticks << 0x10) > 0) {
+    case FAMILIAR_CHANGE_HOLD:
+        player->actor.action_timer--;
+        if ((s16)player->actor.action_timer > 0) {
             return;
         }
-        entity->frameTable = familiar_save_frames;
-        set_sprite_animation_frame(entity, familiar_save_frames[VIEW_DIRECTION(context->facing)], 0, 1);
-        actor->action_phase++;
+        sprite->frameTable = familiar_save_frames;
+        set_sprite_animation_frame(sprite, familiar_save_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
+        player->actor.action_phase++;
         return;
-    case 8:
-        if (!(entity->flags & SPRITE_ANIM_DONE)) {
+    case FAMILIAR_CHANGE_FINISH:
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
-        actor->unk_8C.handler = handle_player_input;
-        process_unflagged_linked_entries_alt(context->next_actor_header);
-        process_unflagged_linked_entries(context->next_actor_header);
-        g_dungeon_status.flags = (u16) (g_dungeon_status.flags | 0x812);
-        entity->flags = (u16) (entity->flags & 0xFDFF);
+        player->actor.action_callback.player_handler = handle_player_input;
+        process_unflagged_linked_entries_alt(actor->next_actor_header);
+        process_unflagged_linked_entries(actor->next_actor_header);
+        g_dungeon_status.flags |= 0x812;
+        sprite->flags &= ~SPRITE_UPLOAD_ALWAYS;
     /* fallthrough */
-    case 6:
-        actor->action_phase++;
+    case FAMILIAR_CHANGE_STEP:
+        player->actor.action_phase++;
         return;
-    case 9:
+    case FAMILIAR_CHANGE_DONE:
     default:
         return;
     }
-    actor->action_phase = next_state;
+    player->actor.action_phase = next_state;
 }

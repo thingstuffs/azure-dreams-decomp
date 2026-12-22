@@ -6,16 +6,13 @@
 s32 has_tile_coordinate_pair(s32 first_value, s32 second_value) {
     u16 first_key = (u16)first_value;
     u16 second_key = (u16)second_value;
-    S_80081508 *record = tile_coordinate_records;
+    TileCoordinateRecord *record = tile_coordinate_records;
 
-    if (record->a != 0) {
-        do {
-            if (record->a == first_key && record->b == second_key) {
-                return 1;
-            }
-            record += 1;
-        } while (record->a != 0);
+    for (; record->tile_x != 0; record++) {
+        if (record->tile_x == first_key && record->tile_y == second_key) {
+            return 1;
+        }
     }
     return 0;
 }
-S_80081508 * tile_coordinate_records = 0;
+TileCoordinateRecord * tile_coordinate_records = 0;

@@ -6,19 +6,17 @@
 #include "engine/window/cursor_init.h"
 
 /* Initializes the object from its linked message window and sets the next callback. */
-void init_menu_choice_object(WindowOverlayBody *object) {
+void init_menu_choice_object(WindowOverlayBody *overlay) {
     MessageWindow *message;
     u8 selection;
-    u8 choice_count;
     s16 index_offset;
 
-    message = object->message;
+    message = overlay->message;
     selection = message->choice_selection;
-    choice_count = message->choice_count;
-    index_offset = message->row - (choice_count - 1);
-    object->cursor_state[WINDOW_CHOICE_CURSOR] = selection;
+    index_offset = message->row - (message->choice_count - 1);
+    overlay->cursor_state[WINDOW_CHOICE_CURSOR] = selection;
 
-    init_cursor_display_object(&menu_choice_cursor_storage, &menu_choice_display_data, object, WINDOW_CHOICE_CURSOR, index_offset,
-                  object->message->controller);
-    object->handler = handle_wrapping_menu_cursor_input;
+    init_cursor_display_object(&menu_choice_cursor_storage, &menu_choice_display_data, overlay, WINDOW_CHOICE_CURSOR, index_offset,
+                  overlay->message->controller);
+    overlay->handler = handle_wrapping_menu_cursor_input;
 }

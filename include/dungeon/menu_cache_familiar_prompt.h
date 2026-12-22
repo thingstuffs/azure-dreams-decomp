@@ -105,7 +105,7 @@ void run_familiar_prompt_input(CachedFamiliarPrompt *prompt);
 void advance_familiar_prompt_opening(CachedFamiliarPrompt *prompt);
 void poll_familiar_prompt_input(CachedFamiliarPrompt *prompt);
 void set_item_panel_height(void *packet, s32 height);
-extern u8 cached_familiar_empty_description[];
+extern char cached_familiar_empty_description[];
 
 void shade_familiar_slot(ItemMenuPart *part, s32 highlight);
 void shade_familiar_assignment_slots(ItemMenuPart **parts, s32 slot);

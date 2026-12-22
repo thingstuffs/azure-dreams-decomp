@@ -13,7 +13,7 @@ struct ObjectNodeHeader;
 
 /* Resets the Ghosh actor action and animation, updates system flags, and relinks up to two attached
  * objects. */
-void reset_ghosh_actor_and_release_links(s32 unused0, s32 unused1, s32 unused2, s32 unused3)
+void reset_ghosh_actor_and_release_links(ActorRecord *unused_body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *unused_actor)
 {
     s32 i;
     void *object;
@@ -36,12 +36,10 @@ void reset_ghosh_actor_and_release_links(s32 unused0, s32 unused1, s32 unused2, 
             0);
     }
 
-    i = 0;
-    do {
+    for (i = 0; i < 2; i++) {
         object = dungeon_actor_ring_anchor->tail.player.familiars[i];
         if (object != 0) {
             insert_node_before_primary_actor(NODE_HEADER(object));
         }
-        i++;
-    } while (i < 2);
+    }
 }

@@ -21,14 +21,13 @@ void advance_damped_motion(RingSparkBody *spark, ObjectPosition *motion) {
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
     x_velocity = motion->velocity_x.v;
-    y_velocity = *&motion->velocity_y.v;
+    y_velocity = motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;
     motion->velocity_x.v = x_velocity - ((x_velocity >> 3) + (x_velocity >> 4));
     motion->velocity_y.v = y_velocity - ((y_velocity >> 3) + (y_velocity >> 4));
 
-    timer = spark->ticks_left - 1;
     counter = sprite_effect_update_count + 1;
-    spark->ticks_left = timer;
+    timer = --spark->ticks_left;
     sprite_effect_update_count = counter;
 
     if ((s16)timer > 0) {

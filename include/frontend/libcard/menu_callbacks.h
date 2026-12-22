@@ -6,7 +6,7 @@
 struct CardSlotMenuState;
 
 /* Memory-card menu action receiving the selected menu object; no return value. */
-typedef void (*card_boot_menu_action_fn)(struct CardSlotMenuState *state);
+typedef void (*card_boot_menu_action_fn)(struct CardSlotMenuState *menu);
 
 /* Four-action memory-card menu table supplied by static data.
  * card_boot_dispatch_selected_menu_action copies it and indexes it with the selected command. */

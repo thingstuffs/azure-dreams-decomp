@@ -9,7 +9,7 @@ typedef struct {
 /* Initialize the part's position block and display vector from their templates, link them to the part, then set
  * the position. The position block is written as the template's four words. */
 void init_display_blocks_at_position(ItemMenuPart *part, ItemMenuPartPosition *position,
-                   ItemMenuDisplayPosition *data, s32 x, S_800B4200_arg4 y_arg) {
+                   ItemMenuDisplayPosition *display_position, s32 x, S_800B4200_arg4 y_arg) {
     s32 y = y_arg.value;
     MenuDisplayBlock *params = (MenuDisplayBlock *)position;
     MenuDisplayBlock *params_template = &display_block_defaults;
@@ -22,13 +22,13 @@ void init_display_blocks_at_position(ItemMenuPart *part, ItemMenuPartPosition *p
     params->words[2] = params_template->words[2];
     params->words[3] = params_template->words[3];
 
-    data->words.unk0 = *first_word;
-    data->words.unk4 = data_template->unk4;
-    data->words.unk8 = data_template->unk8;
+    display_position->words.unk0 = *first_word;
+    display_position->words.unk4 = data_template->unk4;
+    display_position->words.unk8 = data_template->unk8;
 
 
     part->position = position;
-    part->vector = data;
+    part->vector = display_position;
     part->handler = 0;
 
     part->position->mode = 4;

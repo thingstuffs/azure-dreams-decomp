@@ -16,7 +16,7 @@ void copy_and_scale_screen_outline_points(void)
     const s16 *src_third = &state->view.outline[0].vz;
     s32 z_index = 2;
 
-    do {
+    while (record_count < 6) {
         u16 field_value = src_first->vx;
         src_first++;
         record_count++;
@@ -28,7 +28,7 @@ void copy_and_scale_screen_outline_points(void)
         src_third += sizeof(SVECTOR) / sizeof(s16);
         dst_base[z_index] = field_value;
         z_index += 4;
-    } while (record_count < 6);
+    }
 
     scale_quad_points_about_center(scaled_window_quad_points, 6, 4);
 }

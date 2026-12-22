@@ -39,7 +39,7 @@ ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head)
             node->next->pprev = &node->next;
         }
 
-        node->flags = (u16)(flags | NODE_ACTIVE);
+        node->flags = flags | NODE_ACTIVE;
 
         slot = (SceneNodeSlot *)node;
         payload_end = slot->payload + sizeof(slot->payload);

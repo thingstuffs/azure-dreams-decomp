@@ -5,7 +5,7 @@
 #include "town/event/state.h"
 #include "town/event/motion.h"
 /* Set the state flag and assign the object's data pointer. */
-void set_actor_drop_state(TownObjectRecord *object, struct MovingCollider *state, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
-    state->head.active = 1;
+void set_actor_drop_state(TownObjectRecord *object, struct MovingCollider *collider, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
+    collider->head.active = 1;
     object->state_callback = &update_motion_and_handle_terrain_contact;
 }

@@ -11,22 +11,20 @@
 /* Update position, reduce movement speed, and flag completion when speed runs out. */
 void update_speed_damped_effect(MotionRecord *motion, ObjectPosition *position)
 {
-    s16 next_speed;
     u16 update_count = sprite_effect_update_count;
     u16 z = position->z.w.i;
     u16 x = position->x.w.i;
     u16 y = position->y.w.i;
 
     sprite_effect_update_count = update_count + 1;
-    if (position->z.w.i < (s16)sample_terrain_surface_height(x, y, z + 2)) {
+    if (position->z.w.i < sample_terrain_surface_height(x, y, z + 2)) {
         position->x.v -= (dir_step_x[motion->direction] * motion->speed) << 11;
         position->y.v -= (dir_step_y[motion->direction] * motion->speed) << 11;
         position->z.v += (0xC0 - motion->speed) << 10;
     }
 
-    next_speed = (u16)motion->speed - 8;
-    motion->speed = next_speed;
-    if ((next_speed << 16) <= 0) {
+    motion->speed -= 8;
+    if ((s16)motion->speed <= 0) {
         NODE_MARK_REMOVE(motion);
     }
 }

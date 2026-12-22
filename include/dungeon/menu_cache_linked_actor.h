@@ -49,7 +49,7 @@ typedef struct CachedActorActionText {
     const char *label;
 } CachedActorActionText;
 
-extern u8 cached_no_linked_actor_notice[];
+extern char cached_no_linked_actor_notice[];
 extern const char cached_linked_actor_strings[];
 extern CachedActorActionText cached_linked_actor_action_text[28];
 

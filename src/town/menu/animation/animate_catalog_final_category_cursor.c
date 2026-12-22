@@ -25,7 +25,7 @@ void animate_catalog_final_category_cursor(CatalogDisplay *obj)
         side_offset = side_stride16 + side_stride8;
         slot_index = side_offset + 33;
         index_base = obj->page_index << 4;
-        index_base = index_base + 1;
+        index_base++;
         entry_index = index_base - obj->column_index;
 
         if (is_catalog_entry_available((u8)entry_index) != 0) {
@@ -42,8 +42,7 @@ void animate_catalog_final_category_cursor(CatalogDisplay *obj)
     case CATALOG_CURSOR_HIDE:
     {
         CatalogCursorPosition *first_pair = obj->parts->cursor->position;
-        first_pair->scale_y = 0;
-        first_pair->scale_x = 0;
+        first_pair->scale_x = first_pair->scale_y = 0;
         return;
     }
 
@@ -63,6 +62,5 @@ void animate_catalog_final_category_cursor(CatalogDisplay *obj)
     secondary = obj->parts->cursor->vector;
     secondary->position.offset_y = primary->y;
     primary = obj->parts->cursor->position;
-    primary->scale_y = 0x800;
-    primary->scale_x = 0x800;
+    primary->scale_x = primary->scale_y = 0x800;
 }

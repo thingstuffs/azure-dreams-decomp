@@ -4,6 +4,6 @@
 #include "engine/resource.h"
 
 /* Clears the fade manager's has_source flag when its fade ends. */
-void clear_fade_has_source(FadeManagerBody *state, SpriteFrameState *unused_sprite) {
-    state->has_source = 0;
+void clear_fade_has_source(FadeManagerBody *fade, SpriteFrameState *unused_sprite) {
+    fade->has_source = 0;
 }

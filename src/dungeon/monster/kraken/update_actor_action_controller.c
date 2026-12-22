@@ -20,6 +20,7 @@
 #include "dungeon/data.h"
 #include "dungeon/monster/kraken_frames.h"
 #include "dungeon/actor/animation.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
@@ -31,29 +32,27 @@ void *update_actor_action_controller(s16 mode, s16 value_24, s16 value_25, s16 v
 {
     s32 kind;
     ActorRecord *work;
-    s8 saved_value_24;
-    s8 saved_value_25;
+    s8 tile_x;
+    s8 tile_y;
     ObjectNodeHeader *obj;
     ObjectPosition *part_a;
     SpriteFrameState *part_b;
     ActorRecord *actor;
     s32 left;
     s32 right;
-    s16 saved_mode;
     ObjectNodeHeader *child_obj;
     SpriteFrameState *elem;
     s32 count;
-    register s32 i;
+    s32 i;
 
-    s32 child_arg;
+    struct SpriteBundle **child_arg;
     u16 flags;
     u16 child_flags;
     u16 elem_flags;
 
     work = 0;
-    saved_value_25 = value_25;
-    saved_mode = mode;
-    obj = allocate_list_node(0x112, (saved_value_24 = value_24, &scene_object_list_anchor.next));
+    tile_y = value_25;
+    obj = allocate_list_node(0x112, (tile_x = value_24, &scene_object_list_anchor.next));
     if (obj != 0) {
         work = NODE_BODY(obj);
         obj->update_callback = update_actor_callbacks_movement_and_terrain;
@@ -66,8 +65,8 @@ void *update_actor_action_controller(s16 mode, s16 value_24, s16 value_25, s16 v
         part_b = obj->sprite;
         kind = mode & 3;
         part_b->frameTable = kraken_frame_set_1;
-        part_b->tile_x = saved_value_24;
-        part_b->tile_y = saved_value_25;
+        part_b->tile_x = tile_x;
+        part_b->tile_y = tile_y;
 
         if (kind == 1) {
             left = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -75,12 +74,10 @@ void *update_actor_action_controller(s16 mode, s16 value_24, s16 value_25, s16 v
             work->flags14 = left;
             work->flags1C = right;
         } else if (kind >= 2) {
-            left = work->flags14 | ACTOR_CLASS_ENABLED;
-            right = work->flags1C | ACTOR_PLAYER_SIDE;
-            work->flags14 = left;
-            work->flags1C = right;
+            work->flags14 |= ACTOR_CLASS_ENABLED;
+            work->flags1C |= ACTOR_PLAYER_SIDE;
         } else {
-            if (((mode & ~3) << 16) == 0) {
+            if ((s16)(mode & ~3) == 0) {
                 if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                     left = generate_random_value();
                     if (left & 1) {
@@ -93,22 +90,22 @@ void *update_actor_action_controller(s16 mode, s16 value_24, s16 value_25, s16 v
             }
         }
 
-        initialize_actor_sprite_and_animation(obj, part_a, part_b, saved_mode);
+        initialize_actor_sprite_and_animation(obj, part_a, part_b, mode);
 
-        actor->action_id = 0xFF;
+        actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->unk_8C.address = kraken_action_resume_address;
-        work->flags1C |= 0x00040000;
+        actor->action_callback.address = kraken_action_resume_address;
+        work->flags1C |= ACTOR_HOVERING;
         actor->height_offset.parts.high = -16;
         flags = actor->action_state_flags;
         actor->tail.scratch.kraken.unk_A8 = 0;
-        actor->unk_9E = 1;
+        actor->action_count = 1;
         actor->action_state_flags = flags | 0x4000;
 
         count = 0;
         do {
             child_obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
-            actor->unk_A4.child_nodes[count] = child_obj;
+            actor->action_data.child_nodes[count] = child_obj;
             if (child_obj != 0) {
                 BlockSpriteBody *child;
 
@@ -129,7 +126,7 @@ void *update_actor_action_controller(s16 mode, s16 value_24, s16 value_25, s16 v
 
                     elem->clut = part_b->clut - 128;
                     elem->color.word = ((u32)(0x00C0C0C0));
-                    actor->unk_A4.child_nodes[count]->update_callback = child_object_update_address;
+                    actor->action_data.child_nodes[count]->update_callback = child_object_update_address;
 
                     select_sprite_entry(elem, 39, 0);
 
@@ -140,7 +137,7 @@ void *update_actor_action_controller(s16 mode, s16 value_24, s16 value_25, s16 v
                 }
             }
             count++;
-        } while (count < actor->unk_9E);
+        } while (count < actor->action_count);
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

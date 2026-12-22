@@ -3,12 +3,10 @@
 #include "slus.h"
 
 /* Release the text of the dialog's first five display entries. */
-void card_boot_release_five_message_entries(CardMessageDialogBody *record) {
+void card_boot_release_five_message_entries(CardMessageDialogBody *dialog) {
     s32 entry_index;
 
-    entry_index = 0;
-    do {
-        noop_release_notification(record->entries[entry_index]->payload.data);
-        entry_index += 1;
-    } while (entry_index < 5);
+    for (entry_index = 0; entry_index < 5; entry_index++) {
+        noop_release_notification(dialog->entries[entry_index]->payload.data);
+    }
 }

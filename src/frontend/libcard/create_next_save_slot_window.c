@@ -18,7 +18,7 @@ void create_next_save_slot_window(CardSaveMenuBody *menu) {
     if (slot < 5) {
         if (card_boot_load_slot_metadata(slot) != 0) {
             menu->slots[slot] = card_boot_create_slot_window(NODE_HEADER(menu), slot);
-            menu->state = menu->state + 1;
+            menu->state++;
         } else {
             menu->saved_callback = card_boot_return_from_save_menu;
             card_boot_show_load_failure_notice(NODE_HEADER(menu));

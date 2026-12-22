@@ -15,7 +15,6 @@
 /* Spawns particles around the origin, emits a burst, then marks the effect finished. */
 void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, ObjectPosition *origin)
 {
-    register u16 next_state;
     s32 state;
     u16 timer;
     s32 spawn_count;
@@ -36,7 +35,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
         spawn_count = 7;
     object_type_2 = update_effect_motion_size_and_brightness;
     sprite_type_2 = town_burst_particle_sprite_sources;
-    do {
+    while (spawn_count >= 0) {
         object = allocate_list_node(0x312, &scene_object_list_anchor.next);
         if (object != 0) {
             object->update_callback = object_type_2;
@@ -57,8 +56,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
             motion->target_x = origin->x.w.i;
             motion->target_y = origin->y.w.i;
             motion->target_z = origin->z.w.i;
-            sprite->scale_y = 0x100;
-            sprite->scale_x = 0x100;
+            sprite->scale_x = sprite->scale_y = 0x100;
             sprite->tpage_abr = 0x20;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             motion->ticks_left = 6;
@@ -69,10 +67,9 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
             sprite->color.word = 0x101010;
         }
         spawn_count--;
-    } while (spawn_count >= 0);
+    }
     if (test_resident_bit(0x97) != 0) {
-        next_state = self->state + 1;
-        self->state = next_state;
+        self->state++;
         return;
     }
     return;
@@ -84,7 +81,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
         spawn_count = 0x64;
         object_type = update_effect_motion_size_and_brightness;
         sprite_type = town_burst_particle_sprite_sources;
-        do {
+        while (spawn_count >= 0) {
             object = allocate_list_node(0x312, &scene_object_list_anchor.next);
             motion = NODE_BODY(object);
             if (object != 0) {
@@ -111,8 +108,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
                 velocity = object->position;
                 velocity->velocity_z.v = ((rand_value & 0x1FF) - 0x100) << 12;
 
-                sprite->scale_y = 0x200;
-                sprite->scale_x = 0x200;
+                sprite->scale_x = sprite->scale_y = 0x200;
                 sprite->tpage_abr = 0x20;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 motion->ticks_left = 0xF;
@@ -124,10 +120,8 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
                 sprite->color.word = 0x808080;
             }
             spawn_count--;
-        } while (spawn_count >= 0);
-        next_state = self->state + 1;
-        self->timer = 0x10;
-        self->state = next_state;
+        }
+        self->timer = 0x10; self->state++;
         return;
 
     }

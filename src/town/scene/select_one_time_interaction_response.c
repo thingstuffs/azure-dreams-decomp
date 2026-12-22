@@ -5,7 +5,7 @@
 #include "town/scene/flags.h"
 
 /* Selects an interaction response from a table, a progress flag, and a one-time response latch. */
-void *select_one_time_interaction_response(TownObjectSet *object, s32 check_value, s32 selection)
+void *select_one_time_interaction_response(TownObjectSet *set, s32 check_value, s32 selection)
 {
     void *response_table;
     void *default_response;
@@ -17,10 +17,10 @@ void *select_one_time_interaction_response(TownObjectSet *object, s32 check_valu
     }
 
     response_table = &fur_shop_latched_interaction_response_entries;
-    default_response = apply_entry_position(response_table, &scene_override_context, object, selection);
+    default_response = apply_entry_position(response_table, &scene_override_context, set, selection);
     response = default_response;
-    if (resolve_entry_flag(response_table, object, selection) != 0) {
-        if (get_script_flag_mask(object->entry_flag) != 0) {
+    if (resolve_entry_flag(response_table, set, selection) != 0) {
+        if (get_script_flag_mask(set->entry_flag) != 0) {
 
             response = &fur_shop_latched_entry_flag_set_response;
         } else {

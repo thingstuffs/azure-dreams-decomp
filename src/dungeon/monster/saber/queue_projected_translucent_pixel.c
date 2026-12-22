@@ -75,7 +75,6 @@ s32 queue_projected_translucent_pixel(u8 *node_data, ObjectPosition *position)
         scratch->ot_index = depth_index;
 
         if ((u32)depth_index < 480U) {
-            u16 tpage;
             u8 r;
             u8 g;
             u8 b;
@@ -95,8 +94,7 @@ s32 queue_projected_translucent_pixel(u8 *node_data, ObjectPosition *position)
 
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
-            tpage = (u16)GetTPage(0, 1, 0, 0);
-            SetDrawMode(mode_packet, 0, 0, tpage, 0);
+            SetDrawMode(mode_packet, 0, 0, (u16)GetTPage(0, 1, 0, 0), 0);
 
             addPrim(&scratch->ordering_table[scratch->ot_index], mode_packet);
         }

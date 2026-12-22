@@ -16,13 +16,11 @@ void create_encounter_view_darkener(void)
 
     object = allocate_flagged_object_node(0x12);
     if (object != 0) {
-        (object->update_callback) = darken_encounter_view_color;
+        object->update_callback = darken_encounter_view_color;
         register_node(object, draw_linked_sprites);
 
         axis_state = object->position;
-        axis_state->z.w.i = 0;
-        axis_state->y.w.i = 0;
-        axis_state->x.w.i = 0;
+        axis_state->x.w.i = axis_state->y.w.i = axis_state->z.w.i = 0;
 
         data_state = object->sprite;
         data_state->scale_y = 0;

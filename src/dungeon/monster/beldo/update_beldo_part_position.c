@@ -13,10 +13,10 @@
 #include "dungeon/system.h"
 
 /* Updates part position, brightness, and flags from the owner and motion state. */
-void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectPosition *position_data, SpriteFrameState *render_data)
+void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectPosition *position_data, SpriteFrameState *sprite)
 {
     SVECTOR motion_offset;
-    SpriteFrameState *render_part= render_data;
+    SpriteFrameState *render_part= sprite;
     SpriteFrameState *source_pos;
     ObjectNodeHeader *owner;
     SpritePartCommand *command;
@@ -28,8 +28,8 @@ void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectP
     source_pos = owner->sprite;
     owner_position = owner->position;
 
-    if (!(source_pos->flags & 0x80)) {
-        render_part->flags &= 0xFF7F;
+    if (!(source_pos->flags & SPRITE_HIDDEN)) {
+        render_part->flags &= ~SPRITE_HIDDEN;
     }
 
     position_data->x.w.i = owner_position->x.w.i;

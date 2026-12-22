@@ -8,7 +8,7 @@
 #include "shared/sprite_part_command.h"
 #include "dungeon/monster/block/expand_shrink_effect.h"
 
-void expand_then_shrink_effect(ExpandShrinkEffectBody *effect, ObjectPosition *unused, SpriteFrameState *visual);
+void expand_then_shrink_effect(ExpandShrinkEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *visual);
 
 /* Color and lifetime of the rotating primitive created by the Block burst: create_randomized_rotated_effect (and
  * each module's create_gray_fading_sprite_slot_* copy) sets a 0x30 gray and a five-update lifetime;
@@ -53,13 +53,20 @@ typedef struct RadialBandSegment {
 
 
 
-void update_block_attack_slot_c(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_block_attack_slot_d(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_block_attack_slot_f(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_block_attack_slot_c(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_block_attack_slot_d(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_block_attack_slot_f(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Functions and data declared for other files. */
 #include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/tile_object.h"
-void choose_block_move_slot_a(ActorRecord *move_data, ObjectPosition *context, SpriteFrameState *position_data, ActorRecord *actor_data);
+void choose_block_move_slot_a(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
+
+/* RadialBandSegment.phase. */
+enum RadialBandPhase {
+    RADIAL_BAND_FADE_IN = 0, /* fade in */
+    RADIAL_BAND_HOLD = 1, /* hold and start the burst */
+    RADIAL_BAND_FADE_OUT = 2, /* drift and fade out */
+};
 
 #endif

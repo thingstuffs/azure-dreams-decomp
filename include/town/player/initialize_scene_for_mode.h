@@ -33,7 +33,7 @@ void plt_init_sleep_set(void);
 void initialize_scene_render_state(void);
 void initialize_scene_render_object(void);
 s32 to_camera_zero_00(void);
-void clear_record_state_or_update(struct ObjectPosition *record);
+void clear_record_state_or_update(struct ObjectPosition *position);
 #include "town/player.h"
 
 #include "engine/object.h"

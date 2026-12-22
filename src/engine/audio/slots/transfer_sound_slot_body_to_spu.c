@@ -2,9 +2,8 @@
 
 #include "engine/audio/slots.h"
 #include "engine/audio/spu.h"
-#include "engine/audio/bank_slot.h"
+#include "engine/audio/bank_table.h"
 
-extern SoundBankSlot audio_bank_slots[];
 
 /* Upload a sound slot's body to sound RAM and record its owner when the marker matches and the whole body transfers. */
 s16 transfer_sound_slot_body_to_spu(void *body, s16 entry_id)

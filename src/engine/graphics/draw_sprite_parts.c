@@ -36,7 +36,6 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
     u8 uv_size;
     s32 page_or_flags;
 
-    (void)unused;
     context = g_game_work.draw_buffer;
     scratch = SPRITE_SCRATCH;
     depth = ot_depth;
@@ -73,7 +72,6 @@ next_part:
     if (!(parts->flags & 0x20)) {
         u16 tpage;
         u8 prim_code;
-        POLY_FT4 *draw_prim;
         s32 ot_index;
         s16 flipped_offset;
         uv_start = part[7];
@@ -93,48 +91,32 @@ next_part:
         }
 
         if ((parts->flags ^ scratch->sprite_flags) & 1) {
-            if (sprite->flags & 0x400) {
-                flipped_offset = -((s8)part[1] << 1);
-            } else {
-                flipped_offset = -(s8)part[1];
-            }
-            scratch->vertices[2].vx = flipped_offset;
-            scratch->vertices[0].vx = flipped_offset;
-            corner_x = flipped_offset - (u16)scratch->uv_u_extent;
+            flipped_offset = sprite->flags & SPRITE_DOUBLE_OFFSETS ? -((s8)part[1] << 1) : -(s8)part[1];
+            scratch->vertices[0].vx = scratch->vertices[2].vx = flipped_offset;
+            corner_x = flipped_offset - scratch->uv_u_extent;
         } else {
             s16 offset = (s8)part[1];
-            if (sprite->flags & 0x400) {
+            if (sprite->flags & SPRITE_DOUBLE_OFFSETS) {
                 offset <<= 1;
             }
-            scratch->vertices[2].vx = offset;
-            scratch->vertices[0].vx = offset;
-            offset += (u16)scratch->uv_u_extent;
-            corner_x = offset;
+            scratch->vertices[0].vx = scratch->vertices[2].vx = offset;
+            corner_x = offset + scratch->uv_u_extent;
         }
-        scratch->vertices[3].vx = corner_x;
-        scratch->vertices[1].vx = corner_x;
+        scratch->vertices[1].vx = scratch->vertices[3].vx = corner_x;
 
         if ((parts->flags ^ scratch->sprite_flags) & 2) {
-            if (sprite->flags & 0x400) {
-                flipped_offset = -((s8)part[2] << 1);
-            } else {
-                flipped_offset = -(s8)part[2];
-            }
-            scratch->vertices[1].vy = flipped_offset;
-            scratch->vertices[0].vy = flipped_offset;
-            corner_y = flipped_offset - (u16)scratch->uv_v_extent;
+            flipped_offset = sprite->flags & SPRITE_DOUBLE_OFFSETS ? -((s8)part[2] << 1) : -(s8)part[2];
+            scratch->vertices[0].vy = scratch->vertices[1].vy = flipped_offset;
+            corner_y = flipped_offset - scratch->uv_v_extent;
         } else {
             s16 offset = (s8)part[2];
-            if (sprite->flags & 0x400) {
+            if (sprite->flags & SPRITE_DOUBLE_OFFSETS) {
                 offset <<= 1;
             }
-            scratch->vertices[1].vy = offset;
-            scratch->vertices[0].vy = offset;
-            offset += (u16)scratch->uv_v_extent;
-            corner_y = offset;
+            scratch->vertices[0].vy = scratch->vertices[1].vy = offset;
+            corner_y = offset + scratch->uv_v_extent;
         }
-        scratch->vertices[3].vy = corner_y;
-        scratch->vertices[2].vy = corner_y;
+        scratch->vertices[2].vy = scratch->vertices[3].vy = corner_y;
 
         gte_ldv0(&scratch->vertices[0]);
         gte_rtv0tr();
@@ -222,13 +204,11 @@ next_part:
             sprite->color.c.code = blend_code;
         }
 
-        draw_prim = prim;
-        prim++;
         ot_index = (s16)depth;
         /* BYTES: packed RGB+code word store via shifted +4 packet cursor. */
         *(u32 *)packet = sprite->color.unsigned_word;
         packet += 0x28;
-        AddPrim(scratch->ordering_table + ot_index, draw_prim);
+        AddPrim(scratch->ordering_table + ot_index, prim++);
     }
 
     part += 0xC;

@@ -31,7 +31,7 @@ void select_title_object_handler(MapSecondaryCallbackState *obj)
                        town_position_reference_state.velocity_y.v) > 0xDFFFF) &&
         (map_runtime_state.scene_selector != 0xC)) {
         obj->current_z = 0x448;
-        obj->select_title = (MapSecondaryCallback)&D_800A549C;
+        obj->select_title = D_800A549C;
         return;
     }
 
@@ -41,6 +41,6 @@ void select_title_object_handler(MapSecondaryCallbackState *obj)
         } else {
             obj->current_z = 0x380;
         }
-        obj->select_title = (MapSecondaryCallback)&D_800A54FC;
+        obj->select_title = D_800A54FC;
     }
 }

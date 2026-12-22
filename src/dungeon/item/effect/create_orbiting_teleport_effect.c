@@ -8,6 +8,7 @@
 #include "engine/node.h"
 #include "sdk/libc.h"
 #include "dungeon/effect/mesh_callbacks_api.h"
+#include "shared/actor_property_flags.h"
 
 
 /*
@@ -21,13 +22,11 @@ void *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 direction
     ObjectPosition *source;
     ObjectPosition *target;
     OrbitingTeleportEffectBody *record;
-    s16 saved_mode;
     s16 initial_state;
     s32 direction_fixed;
     SpriteFrameState *parent;
 
     object = allocate_flagged_object_node(0x12);
-    saved_mode = effect_mode;
     if (object != NULL) {
         object->update_callback = update_orbiting_teleport_effect;
         register_node(object, draw_linked_mesh_chain);
@@ -48,7 +47,7 @@ void *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 direction
         direction_fixed = direction << 0x10;
         record->owner_position = source;
         parent = NODE_HEADER(owner)->sprite;
-        record->orbit_angle = (s16)(direction_fixed >> 5);
+        record->orbit_angle = direction_fixed >> 5;
         record->owner = owner;
         record->owner_sprite = parent;
         display->offset_x = 0x2000;
@@ -68,8 +67,8 @@ void *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 direction
             record->phase_ticks = initial_state;
         }
 
-        record->exit_mode = saved_mode;
-        owner->flags14 |= 0x100000;
+        record->exit_mode = effect_mode;
+        owner->flags14 |= ACTOR_MOTION_HELD;
     }
     return object;
 }

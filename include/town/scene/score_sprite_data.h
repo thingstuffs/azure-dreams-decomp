@@ -73,14 +73,14 @@ typedef struct RisingScoreFade {
 
 struct ObjectPosition;
 struct SpriteFrameState;
-void advance_shop_item_panel(RisingScorePanel *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void advance_shop_item_panel(RisingScorePanel *panel, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void create_object_position_configures_color(u32 color, s32 x, s32 y, s32 z);
 void create_object_initializes_position_sprite(const RisingEffectObject *init_data, s32 y_position, s32 unused);
 void create_rising_score_sprite(const RisingEffectObject *init_data, s32 y_position);
 
 void run_scheduled_three_actor_display(TownScoreCounterBody *controller);
-void set_record_flags_when_linked(RisingScoreTextDisplay *record);
-void update_number_display_record(RisingScoreTextDisplay *record);
+void set_record_flags_when_linked(RisingScoreTextDisplay *text_display);
+void update_number_display_record(RisingScoreTextDisplay *text_display);
 
 /* Source word of the frame entry selected by the bounce and slot-machine sprites. */
 extern void *score_sprite_initial_value[];

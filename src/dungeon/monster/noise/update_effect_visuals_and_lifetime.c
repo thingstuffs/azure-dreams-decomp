@@ -8,15 +8,12 @@
 #include "dungeon/effect/depth_projection_work.h"
 
 /* Update effect brightness, size and position, then decrement its lifetime. */
-void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *state_arg, ObjectPosition *position, SpriteFrameState *effect_arg)
+void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *state, ObjectPosition *position, SpriteFrameState *sprite)
 {
     SpritePartCommand *effect_params;
-    TimedActorVisualEffectBody *state = state_arg;
     DepthProjectionWork coord_work;
-    ObjectPosition *effect_coords;
     SpriteFrameState *effect;
     s16 ticks_left;
-    s16 next_ticks;
     s32 brightness;
     s32 scaled_offset;
     s32 position_value;
@@ -24,10 +21,8 @@ void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *state_arg, O
     s32 effect_size;
     ObjectPosition *reference_coords;
 
-    effect_coords = position;
-
     ticks_left = state->ticks_remaining;
-    effect = effect_arg;
+    effect = sprite;
     if (ticks_left < 0x15) {
         brightness = (ticks_left << 7) / 20;
         effect->color.c.r = effect->color.c.g =
@@ -37,34 +32,29 @@ void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *state_arg, O
     ticks_left = state->ticks_remaining;
     if (ticks_left >= 0x2B) {
         effect_size = effect->scale_y + 0x2BC;
-        effect->scale_y = effect_size;
-        effect->scale_x = effect_size;
+        effect->scale_x = effect->scale_y = effect_size;
     } else if (ticks_left >= 0x28) {
         effect_size = effect->scale_y + 0x226;
-        effect->scale_y = effect_size;
-        effect->scale_x = effect_size;
+        effect->scale_x = effect->scale_y = effect_size;
     } else if (ticks_left >= 0x26) {
         effect_size = effect->scale_y + 0x190;
-        effect->scale_y = effect_size;
-        effect->scale_x = effect_size;
+        effect->scale_x = effect->scale_y = effect_size;
     } else if (ticks_left >= 0x24) {
         effect_size = effect->scale_y + 0xC8;
-        effect->scale_y = effect_size;
-        effect->scale_x = effect_size;
+        effect->scale_x = effect->scale_y = effect_size;
     } else if (ticks_left >= 0x1A) {
         effect_size = effect->scale_y + 0x64;
-        effect->scale_y = effect_size;
-        effect->scale_x = effect_size;
+        effect->scale_x = effect->scale_y = effect_size;
     }
 
     effect_params = effect->source;
     scaled_offset = ((effect_params->data.texture.height + effect_params->offset_y) * effect->scale_y) / 4096;
-    effect->offset_y = (s16)(((s32)(-scaled_offset)) / 2);
+    effect->offset_y = ((s32)(-scaled_offset)) / 2;
 
     if (state->use_linked_position == 0) {
-        coord_work.position.vx = effect_coords->x.w.i;
-        coord_work.position.vy = effect_coords->y.w.i;
-        coord_work.position.vz = effect_coords->z.w.i;
+        coord_work.position.vx = position->x.w.i;
+        coord_work.position.vy = position->y.w.i;
+        coord_work.position.vz = position->z.w.i;
         position_value = RotTransPers(&coord_work.position, &coord_work.screen_xy, &coord_work.depth_cue, &coord_work.gte_flag);
 
         reference_coords = state->reference_position;
@@ -78,9 +68,8 @@ void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *state_arg, O
         effect->depth_bias = 4;
     }
     advance_sprite_animation_and_textures(effect);
-    next_ticks = state->ticks_remaining - 1;
-    state->ticks_remaining = next_ticks;
-    if ((next_ticks << 16) <= 0) {
+    state->ticks_remaining--;
+    if ((s16)state->ticks_remaining <= 0) {
         NODE_MARK_REMOVE(state);
     }
 }

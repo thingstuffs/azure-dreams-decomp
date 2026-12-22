@@ -10,7 +10,7 @@
 
 /* Monster-owned imports; preserve their registered declaration contracts. */
 /* Eight interleaved particle velocity adjustments selected by facing. */
-extern const u32 blume_slot_g_direction_steps[8];
+extern const SignedPair16 blume_slot_g_direction_steps[8];
 
 extern u8 blume_direction_frames[];
 extern u8 blume_direction_frames_2[];
@@ -49,27 +49,27 @@ typedef struct GrowingCollidingEffectBody {
     s32 acceleration_z;
 } GrowingCollidingEffectBody;
 
-void update_damped_height_effect(DirectionalParticlesAndResetActorBody *state, ObjectPosition *position, SpriteFrameState *object);
+void update_damped_height_effect(DirectionalParticlesAndResetActorBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Callback entry points. */
 struct BlumeFadingMotionBody;
-void update_fading_motion_effect(struct BlumeFadingMotionBody *effect, ObjectPosition *transform, SpriteFrameState *color);
+void update_fading_motion_effect(struct BlumeFadingMotionBody *effect, ObjectPosition *transform, SpriteFrameState *sprite);
 
-void advance_actor_staged_animation(ActorRecord *action_data, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor);
+void advance_actor_staged_animation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor);
 
 void project_sprite_entries_to_quads(struct BlumeFadingMotionBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
 
-void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, SpriteFrameState *action_sprite, ActorRecord *actor_body);
-void begin_actor_directional_target_action(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor);
+void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *action_sprite, ActorRecord *actor_body);
+void begin_actor_directional_target_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void *spawn_blume_actor(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c);
-void dispatch_blume_actions(ActorRecord *actor_in, ObjectPosition *actor_data_in, SpriteFrameState *sprite_in, ActorRecord *status_in);
+void dispatch_blume_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void resume_blume_actions_after_hop(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *context);
+void resume_blume_actions_after_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void resume_blume_actions_after_spinning_fall(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 void resume_blume_actions_after_fade_in(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);
 
-void resume_blume_actions_after_terrain_interpolation(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *height);
+void resume_blume_actions_after_terrain_interpolation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 extern u8 blume_hop_direction_frames[];
@@ -83,5 +83,10 @@ extern u8 blume_wait_direction_frames[];
 
 s32 D_80170FD8(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void D_80171A18(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
+
+/* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
+enum BlumeState {
+    BLUME_STATE_BRAINWASH = 0x17, /* particles that can brainwash the target */
+};
 
 #endif

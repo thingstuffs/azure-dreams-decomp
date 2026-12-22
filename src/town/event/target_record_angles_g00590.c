@@ -3,32 +3,32 @@
 #include "town/event.h"
 
 /* Initialize and apply the two town records to the target. */
-void queue_two_mesh_quad_sets(Fixed1616 target[3], ObjectPosition *setup_data)
+void queue_two_mesh_quad_sets(Fixed1616 target[3], ObjectPosition *position)
 {
-    s32 record_value;
-    s32 record_value2;
+    s32 half_scale;
+    s32 full_scale;
 
-    draw_random_colored_line((s32)setup_data, target);
+    draw_random_colored_line((s32)position, target);
 
-    record_value = (s16)town_mesh_scale / 2;
-    town_event_half_scale_mesh.field10 = record_value;
-    town_event_half_scale_mesh.field14 = record_value;
-    town_event_half_scale_mesh.field18 = record_value;
+    half_scale = (s16)town_mesh_scale / 2;
+    town_event_half_scale_mesh.field10 = half_scale;
+    town_event_half_scale_mesh.field14 = half_scale;
+    town_event_half_scale_mesh.field18 = half_scale;
     town_event_half_scale_mesh.fieldA = -town_motion_x_phase;
     transform_and_queue_mesh_quads(&town_event_half_scale_mesh, target);
 
-    record_value2 = (s16)town_mesh_scale;
-    town_event_full_scale_mesh.field10 = record_value2;
-    town_event_full_scale_mesh.field14 = record_value2;
-    town_event_full_scale_mesh.field18 = record_value2;
+    full_scale = (s16)town_mesh_scale;
+    town_event_full_scale_mesh.field10 = full_scale;
+    town_event_full_scale_mesh.field14 = full_scale;
+    town_event_full_scale_mesh.field18 = full_scale;
     town_event_full_scale_mesh.field8 = town_motion_y_phase;
     transform_and_queue_mesh_quads(&town_event_full_scale_mesh, target);
 }
 
 /* Adds the supplied offset to position X and returns the previously read rotation angle. */
-static inline s32 add_x_and_get_angle(IntVector3 *position, s32 x_offset, PositionRotationPair *rotation)
+static inline s32 add_x_and_get_angle(IntVector3 *position, s32 x_offset, Fixed1616 *rotation)
 {
-    s32 next_angle = rotation->angle;
+    s32 next_angle = rotation->w.i;
     position->x += x_offset;
     return next_angle;
 }
@@ -36,7 +36,7 @@ static inline s32 add_x_and_get_angle(IntVector3 *position, s32 x_offset, Positi
 /* Update global positions using angle-based and fixed offsets from the origin. */
 void update_positions_from_origin(ObjectPosition *origin)
 {
-    PositionRotationPair *rotation;
+    Fixed1616 *rotation;
     s32 angle;
     s32 scale;
     IntVector3 *position = &town_motion_orbit_position;
@@ -45,7 +45,7 @@ void update_positions_from_origin(ObjectPosition *origin)
     town_motion_x_phase += town_motion_x_step;
     rotation = &town_event_motion_pair;
 
-    initial_angle = rotation->angle;
+    initial_angle = rotation->w.i;
     angle = initial_angle;
     position->x = origin->x.v;
     position->y = origin->y.v;

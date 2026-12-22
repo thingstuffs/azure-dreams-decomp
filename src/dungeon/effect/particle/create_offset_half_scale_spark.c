@@ -33,18 +33,15 @@ void create_offset_half_scale_spark(ObjectPosition *source_position, s32 x_offse
         position->y.v = source_position->y.v;
         x = ((u16)(position->x.w.i));
         z_fixed = source_position->z.v;
-        position->x.w.i = (u16)(x + x_offset);
+        position->x.w.i = x + x_offset;
         y = ((u16)(position->y.w.i));
         position->z.v = z_fixed;
         z_fixed = ((u16)(position->z.w.i)) + z_offset;
-        position->y.w.i = (u16)(y + y_offset);
-        position->z.w.i = (u16)z_fixed;
+        position->y.w.i = y + y_offset;
+        position->z.w.i = z_fixed;
         sprite = obj->sprite;
-        sprite->scale_y = 0x800;
-        sprite->scale_x = 0x800;
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
+        sprite->scale_x = sprite->scale_y = 0x800;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
         select_record_entry_and_value(sprite, effect_sprite_sources, 0);
     }
 }

@@ -6,10 +6,10 @@
 
 
 /* Load a table value divided by four and propagate the source flag. */
-void update_volume_slider_entry(MainTitleValueEntry *entry)
+void update_volume_slider_entry(MainTitleValueEntry *value_entry)
 {
-    entry->panel.width = (s16)(volume_slider_levels[entry->index] >> 2);
-    if ((s16)entry->owner->flags & NODE_REMOVE) {
-        NODE_MARK_REMOVE(entry);
+    value_entry->panel.width = volume_slider_levels[value_entry->index] >> 2;
+    if ((s16)value_entry->owner->flags & NODE_REMOVE) {
+        NODE_MARK_REMOVE(value_entry);
     }
 }

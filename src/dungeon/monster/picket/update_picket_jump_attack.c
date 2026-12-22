@@ -28,7 +28,6 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
     s32 direction_offset;
     s32 direction_x;
     s32 direction_y;
-    u16 frames_left;
     s32 target_x;
     s32 current_x;
     s32 target_y;
@@ -61,7 +60,7 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
             play_sound_if_enabled(0x808);
             body->height_offset.value = 0;
             body->action_state_flags |= 8;
-            motion->velocity_z.v = 0xFFF50000;
+            motion->velocity_z.v = -0xB0000;
             body->action_timer = 4;
             motion->velocity_x.v = (direction_x << 23) / 5;
             motion->velocity_y.v = (direction_y << 23) / 5;
@@ -69,9 +68,8 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
         }
         return;
     case 2:
-        frames_left = body->action_timer - 1;
-        body->action_timer = frames_left;
-        if ((s16)frames_left == 3) {
+        body->action_timer--;
+        if ((s16)body->action_timer == 3) {
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
         }
 
@@ -100,11 +98,10 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 0x100);
-        body->unk_8C.handler = update_picket_behavior;
+        body->action_callback.handler = update_picket_behavior;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         if (actor->pending_turn_updates == 0) {

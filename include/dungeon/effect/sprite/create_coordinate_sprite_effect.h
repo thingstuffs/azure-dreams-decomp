@@ -48,13 +48,13 @@ typedef struct RadialRingSpriteBody {
 extern u8 coordinate_effect_sprite_data[];
 #include "shared/sprite_source.h"
 extern SpritePartCommand randomly_rotated_effect_sprite_commands[];
-void apply_small_random_value_gain(ActorRecord *target, s32 effect_param, ActorRecord *record);
-void animate_randomly_rotated_sprite(struct OrbitRingSpell **source_ref, struct ObjectPosition *unused,
-                   SpriteFrameState *target);
+void apply_small_random_value_gain(ActorRecord *target, s32 effect_param, ActorRecord *source);
+void animate_randomly_rotated_sprite(struct OrbitRingSpell **source_ref, struct ObjectPosition *unused_position,
+                   SpriteFrameState *sprite);
 ObjectNodeHeader *create_coordinate_sprite_effect(struct OrbitRingSpell *owner, ObjectPosition *source_coords);
-void advance_counted_sprite_animation(CountedSpriteOwner **owner, ObjectPosition *unused, SpriteFrameState *sprite);
-ObjectNodeHeader *create_black_animated_sprite(CountedSpriteOwner *context, MovingPosition *initial_position);
-void cycle_sprite_height_and_position(RadialRingSpriteBody *ring, ObjectPosition *position, SpriteFrameState *object);
+void advance_counted_sprite_animation(CountedSpriteOwner **owner, ObjectPosition *unused_position, SpriteFrameState *sprite);
+ObjectNodeHeader *create_black_animated_sprite(CountedSpriteOwner *owner, MovingPosition *initial_position);
+void cycle_sprite_height_and_position(RadialRingSpriteBody *ring, ObjectPosition *position, SpriteFrameState *sprite);
 ObjectNodeHeader *create_random_radial_effect(struct OrbitRingSpell *owner, ObjectPosition *origin, s16 effect_param, s16 frame_index);
 ObjectNodeHeader *create_randomly_rotated_effect(struct OrbitRingSpell *owner, ObjectPosition *spawn_position);
 #endif

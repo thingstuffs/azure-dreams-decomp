@@ -19,9 +19,7 @@ void create_colored_scaled_effect(IntVector3 *position) {
         model->offset_x = 0xC00;
         model->scale_y = 0xC00;
         model->scale_x = 0xC00;
-        model->color.c.b = 0xFF;
-        model->color.c.g = 0xFF;
-        model->color.c.r = 0xFF;
-        model->flags = (u16) (model->flags | 0x1C);
+        model->color.c.r = model->color.c.g = model->color.c.b = 0xFF;
+        model->flags |= 0x1C;
     }
 }

@@ -18,7 +18,7 @@ void reset_transition_state(void)
 
     state_words = sprite_resource_pointer_slots;
     for (word_index = 3; word_index >= 0; word_index--) {
-        *(state_words + word_index) = 0;
+        state_words[word_index] = 0;
     }
 
     GAME_STATE->log.head.flags = 0;

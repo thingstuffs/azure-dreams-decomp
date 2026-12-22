@@ -229,11 +229,8 @@ ObjectNodeHeader *refresh_party_choice_preview(ObjectNodeHeader *node)
     CachedPartyMenu *menu = NODE_BODY(node);
 
     if (menu->preview_mode == CACHED_PARTY_PREVIEW_BEHAVIOR) {
-        ActorRecord *actor;
-
         queue_menu_message(menu->behavior_panel);
-        actor = get_party_choice_actor(menu->actor_choice);
-        node = create_familiar_behavior_panel(node, actor);
+        node = create_familiar_behavior_panel(node, get_party_choice_actor(menu->actor_choice));
         menu->behavior_panel = node;
     }
     return node;

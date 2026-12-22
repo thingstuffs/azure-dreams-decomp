@@ -5,7 +5,7 @@
 struct ObjectPosition;
 struct TownObjectRecord;
 struct SpriteFrameState;
-void move_toward_offset_target(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *finish_arg);
+void move_toward_offset_target(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* Countdown handler for advance_object_countdown_and_invoke_handlers. */
 void D_800C84B8(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);

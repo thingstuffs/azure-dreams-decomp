@@ -9,9 +9,10 @@
 #include "dungeon/actor/object.h"
 
 
-extern void *familiar_record_slots[];
 #include "shared/dungeon_floor.h"
+#include "dungeon/player/familiar_record.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
@@ -22,11 +23,10 @@ extern void *familiar_record_slots[];
 
 /* Reports unavailable familiar requests or resets the selected action state and saves the familiar
    selection. */
-void resolve_familiar_deployment_request(void *player_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, struct DungeonItemEntry *selection_ptr)
+void resolve_familiar_deployment_request(void *player_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, struct DungeonItemEntry *selection)
 {
     ActorRecord *st;
     PlayerRecord *player = player_data;
-    DungeonItemEntry *selection = selection_ptr;
 
     ActorRecord *object;
     s32 index;
@@ -69,7 +69,7 @@ void resolve_familiar_deployment_request(void *player_data, ObjectPosition *unus
     index = (s16)find_actor_ring_slot_by_value(object);
     if (index >= 0) {
         object = player->actor.tail.player.familiars[index];
-        if (object->flags14 & 0x20000000) {
+        if (object->flags14 & ACTOR_STAND_IN) {
             object->flags1C |= 0x10000;
             begin_actor_flagged_action(object, NODE_HEADER(object)->position,
                                        NODE_HEADER(object)->sprite, object);
@@ -83,12 +83,12 @@ void resolve_familiar_deployment_request(void *player_data, ObjectPosition *unus
         void *tail_selected;
         tail_selected = player->actor.tail.player.familiars[index];
         st = tail_selected;
-        st->action_id = 2;
+        st->action_id = ACTOR_STATE_REMOVAL;
     } else {
         st = player->actor.target;
-        st->action_id = 2;
+        st->action_id = ACTOR_STATE_REMOVAL;
     }
     st->action_phase = 0;
-    st->unk_8C.handler = 0;
+    st->action_callback.handler = 0;
     player->pending_item_action = selection;
 }

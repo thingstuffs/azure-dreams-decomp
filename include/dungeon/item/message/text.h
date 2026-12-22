@@ -5,14 +5,14 @@
 #include "shared/dungeon_item_entries.h"
 
 u8 *expand_text_control_codes(const u8 *source, u8 *buffer);
-u8 *copy_selected_text_without_terminator(DungeonItemEntry *entry, u8 *dest);
+u8 *copy_selected_text_without_terminator(DungeonItemEntry *item, u8 *dest);
 
 u8 *write_text_byte_and_advance(s8 value, u8 *dest);
 
 void *copy_four_text_bytes(u8 *source, u8 *buffer);
 
 u8 *append_entity_display_text(void *record_arg, u8 *out);
-u8 *append_item_name_with_value(DungeonItemEntry *data, u8 *buffer);
+u8 *append_item_name_with_value(DungeonItemEntry *item, u8 *buffer);
 u8 *clear_byte_and_advance(u8 *byte_ptr);
 
 extern u8 dungeon_trap_stepped_on_lead_message[];

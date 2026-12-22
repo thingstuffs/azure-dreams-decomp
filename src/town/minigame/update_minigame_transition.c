@@ -10,7 +10,6 @@
 #include "town/minigame.h"
 
 void update_minigame_transition(MinigameTransitionObject *digit, ObjectPosition *position, LitMeshSprite *display) {
-    s16 state;
     s16 transition_pending;
     s32 transition;
     u16 flags;
@@ -29,10 +28,9 @@ void update_minigame_transition(MinigameTransitionObject *digit, ObjectPosition 
         }
     }
 
-    state = digit->state;
-    switch (state) {
+    switch (digit->state) {
     case 0:
-        position->z.v += 0xFFF80000;
+        position->z.v += -0x80000;
         if (position->z.v > 0) {
             return;
         }

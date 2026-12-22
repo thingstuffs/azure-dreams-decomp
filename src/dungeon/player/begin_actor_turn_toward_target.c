@@ -7,26 +7,28 @@
 #include "dungeon/item.h"
 #include "engine/graphics.h"
 #include "dungeon/data.h"
+#include "shared/actor_property_flags.h"
+#include "dungeon/player/action_handlers_data.h"
 
 /* Initializes the actor's action and turns it toward the current target. */
-void begin_actor_turn_toward_target(PlayerRecord *player, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *motion) {
+void begin_actor_turn_toward_target(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 distance;
     SpriteFrameState *target;
 
     if (sprite->flags & SPRITE_OFFSCREEN) {
-        motion->flags14 &= 0xFFFDFFFF;
+        actor->flags14 &= ~ACTOR_ATTACK_DODGED;
         return;
     }
-    player->actor.action_id = 0x2A;
+    player->actor.action_id = PLAYER_STATE_TURN_AND_HOP;
     player->actor.action_phase = 0;
-    player->actor.unk_8C.handler = 0;
-    g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count + 1);
+    player->actor.action_callback.handler = 0;
+    g_dungeon_status.activity_counts.parts.pending_action_count++;
     player->actor.action_timer = 0x10;
     sprite->frameTable = actor_attack_frames;
-    set_sprite_animation_frame(sprite, actor_attack_frames[VIEW_DIRECTION(motion->facing)], 0, 1);
+    set_sprite_animation_frame(sprite, actor_attack_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
     target = NODE_HEADER(g_dungeon_status.active_actor)->sprite;
-    player->saved_facing = motion->facing;
-    motion->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
+    player->saved_facing = actor->facing;
+    actor->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
         sprite->tile_y, target->tile_x, target->tile_y,
         &distance);
 }

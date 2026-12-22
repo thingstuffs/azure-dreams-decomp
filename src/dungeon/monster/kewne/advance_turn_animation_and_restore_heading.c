@@ -8,6 +8,8 @@
 #include "engine/graphics.h"
 #include "dungeon/monster/kewne.h"
 #include "dungeon/data.h"
+#include "shared/actor_status_flags.h"
+#include "dungeon/player/action_handlers_data.h"
 
 
 
@@ -15,16 +17,14 @@
 
 
 /* Advances an actor's turn-and-animation sequence and restores its saved heading. */
-void advance_turn_animation_and_restore_heading(ActorRecord *actor, ObjectPosition *unused, SpriteFrameState *animation, ActorRecord *transform_in) {
-    ActorRecord *transform = transform_in;
+void advance_turn_animation_and_restore_heading(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *actor) {
+    ActorRecord *transform = actor;
     s32 heading;
-    u8 phase;
     GameWork *scene_state = &g_game_work;
     u8 *frame_2;
     u8 *animation_table_2;
 
-    phase = actor->action_phase;
-    switch (phase) {
+    switch (body->action_phase) {
     case 0:
         heading = transform->facing & 0xFFF;
         transform->facing = heading;
@@ -32,18 +32,16 @@ void advance_turn_animation_and_restore_heading(ActorRecord *actor, ObjectPositi
             transform->facing = heading + 0x200;
             return;
         }
-        phase = actor->action_phase + 1;
-        actor->action_phase = phase;
+        body->action_phase++;
         return;
     case 1:
-        if (actor->height_offset.parts.high == 0) {
+        if (body->height_offset.parts.high == 0) {
             u8 *frame;
             u8 *animation_table = kewne_frame_set_4;
             animation->frameTable = animation_table;
             frame = ((unsigned long)VIEW_DIRECTION(transform->facing)) + animation_table;
             select_sprite_entry(animation, *frame, 0);
-            phase = actor->action_phase + 1;
-            actor->action_phase = phase;
+            body->action_phase++;
             return;
         }
         if ((animation->flags & SPRITE_OFFSCREEN) == 0) {
@@ -53,8 +51,7 @@ void advance_turn_animation_and_restore_heading(ActorRecord *actor, ObjectPositi
         animation->frameTable = animation_table_2;
         frame_2 = ((unsigned long)VIEW_DIRECTION(transform->facing)) + animation_table_2;
         select_sprite_entry(animation, *frame_2, 0);
-        phase = actor->action_phase + 1;
-        actor->action_phase = phase;
+        body->action_phase++;
         return;
     case 2:
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
@@ -64,8 +61,7 @@ void advance_turn_animation_and_restore_heading(ActorRecord *actor, ObjectPositi
             animation->frameTable = animation_table;
             frame = ((unsigned long)VIEW_DIRECTION(transform->facing)) + animation_table;
             select_sprite_entry(animation, *frame, 0);
-            phase = actor->action_phase + 1;
-            actor->action_phase = phase;
+            body->action_phase++;
             return;
         }
         return;
@@ -76,36 +72,33 @@ void advance_turn_animation_and_restore_heading(ActorRecord *actor, ObjectPositi
             animation->frameTable = animation_table;
             frame = ((unsigned long)VIEW_DIRECTION(transform->facing)) + animation_table;
             select_sprite_entry(animation, *frame, 0);
-            phase = actor->action_phase + 1;
-            actor->action_phase = phase;
+            body->action_phase++;
             return;
         }
-        if (dungeon_actor_ring_anchor->action_id != 0x17) {
+        if (dungeon_actor_ring_anchor->action_id != PLAYER_STATE_IDLE_POSE) {
             u8 *frame;
             u8 *animation_table = kewne_frame_set_4;
             animation->frameTable = animation_table;
             frame = ((unsigned long)VIEW_DIRECTION(transform->facing)) + animation_table;
             select_sprite_entry(animation, *frame, 0);
-            phase = actor->action_phase + 1;
-            actor->action_phase = phase;
+            body->action_phase++;
             return;
         }
         return;
-        phase = actor->action_phase + 1;
-        actor->action_phase = phase;
+        body->action_phase++;
         return;
     case 4:
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             u8 *animation_table;
 
-            transform->flags1C = (transform->flags1C | 0x40000);
+            transform->flags1C |= ACTOR_HOVERING;
             animation_table = kewne_turn_frames;
             animation->frameTable = animation_table;
             select_sprite_entry(animation, animation_table[VIEW_DIRECTION(transform->facing)], 0);
-            actor->unk_8C.handler = kewne_action_resume_address;
-            transform->facing = actor->tail.scratch.kewne.saved_facing;
-            actor->tail.scratch.kewne.charge_ticks = 0;
-            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
+            body->action_callback.handler = kewne_action_resume_address;
+            transform->facing = body->tail.scratch.kewne.saved_facing;
+            body->tail.scratch.kewne.charge_ticks = 0;
+            g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
         return;
     default:

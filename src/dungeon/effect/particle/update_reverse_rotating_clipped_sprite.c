@@ -8,11 +8,10 @@
 #include "dungeon/effect/particle/display_copy_records.h"
 
 /* Updates effect rotation and rectangle, then flags timer expiration. */
-void update_reverse_rotating_clipped_sprite(RotatingClippedSpriteBody *effect, ObjectPosition *unused, SpriteFrameState *rotation)
+void update_reverse_rotating_clipped_sprite(RotatingClippedSpriteBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     Rect rect;
     SignedPair16 center;
-    u16 ticks_left;
     u16 angle;
     u16 next_angle;
     s32 angle_sign;
@@ -21,20 +20,19 @@ void update_reverse_rotating_clipped_sprite(RotatingClippedSpriteBody *effect, O
     center.x = rect.x + ((s16)rect.w >> 1);
     center.y = rect.y + ((s16)rect.h >> 1);
 
-    angle = rotation->angle_z;
+    angle = sprite->angle_z;
     next_angle = angle - 0x28;
     angle_sign = next_angle << 16;
     angle = next_angle;
     if (angle_sign <= 0) {
         angle += 0x1000;
     }
-    rotation->angle_z = angle;
+    sprite->angle_z = angle;
 
     draw_transformed_sprite_with_clip_rect(effect, &rect, &center, 1, 1);
 
-    ticks_left = effect->ticks_remaining - 1;
-    effect->ticks_remaining = ticks_left;
-    if ((s16)ticks_left <= 0) {
+    effect->ticks_remaining--;
+    if ((s16)effect->ticks_remaining <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

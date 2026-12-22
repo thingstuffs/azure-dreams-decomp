@@ -4,7 +4,7 @@
 
 #include "engine/item.h"
 #include "slus.h"
-extern s32 familiar_record_slots[];
+#include "dungeon/player/familiar_record.h"
 extern int func_80021300(ActorRecord *actor);
 extern int card_boot_timeout_operation(int a0);
 /* Resolves an indexed value and converts it unless its code is 2. */
@@ -16,7 +16,7 @@ ActorRecord *resolve_familiar_slot_value(int index)
         value = ((PlayerRecord *)primary_actor_record)->unk_124;
     }
     else {
-        value = (ActorRecord *)familiar_record_slots[index];
+        value = familiar_record_slots[index];
     }
     value_code = func_80021300(value);
     if (value_code != 2) {

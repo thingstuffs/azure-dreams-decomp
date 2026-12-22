@@ -12,8 +12,9 @@
 #include "sdk/libgte.h"
 
 #include "dungeon/level/floor_object_positions.h"
+#include "shared/item_ids.h"
 
-extern s16 get_tile_chebyshev_distance(SpriteFrameState *start_record, SpriteFrameState *end_record);
+extern s16 get_tile_chebyshev_distance(SpriteFrameState *start_sprite, SpriteFrameState *end_sprite);
 
 
 
@@ -32,7 +33,6 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
     DungeonFloorObjectPosition *position;
     s32 brightness;
     SpriteColor *firstColour;
-    void *firstContext;
     s32 distance;
 
     system = &g_game_work;
@@ -64,13 +64,11 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
     if (brightness >= 0x100) {
         brightness = 0xff;
     }
-    firstContext = ordering_table;
     player = &reference_tile_object;
     colour.c.code = 0x68;
     colour.c.b = 0;
-    colour.c.g = brightness;
-    colour.c.r = brightness;
-    append_map_dot_tile(player->tile_x, player->tile_y, firstColour, firstContext);
+    colour.c.r = colour.c.g = brightness;
+    append_map_dot_tile(player->tile_x, player->tile_y, firstColour, ordering_table);
 
     entry = NODE_BODY(head->next_actor_header);
     colour.c.g = 0;
@@ -107,7 +105,7 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
                         kind.value = 1;
                     }
                 } else if ((entryType.value = entry->species) != MONSTER_STEALTH ||
-                           (entry->unk_A4.value >> 16) == 0 ||
+                           entry->action_data.halves.high == 0 ||
                            (dungeon_floor_flags & FLOOR_MONSTERS_VISIBLE)) {
                     kind.value = 1;
                 }
@@ -133,7 +131,7 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
     colour.c.b = brightness;
     colour.c.r = 0;
     do {
-        if (info[playerAndIndex].kind != 0) {
+        if (info[playerAndIndex].kind != ITEM_KIND_NONE) {
             if ((dungeon_floor_flags & FLOOR_ITEMS_VISIBLE) ||
                 get_packed_tile_height(mapEntry[playerAndIndex].x,
                               mapEntry[playerAndIndex].y)) {
@@ -148,7 +146,7 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
     objectEntry = dungeon_floor_marker_entries;
     colour.c.b = 0;
     colour.c.g = brightness;
-    for (; playerAndIndex < 4 && objectEntry[playerAndIndex].kind == 2; playerAndIndex++) {
+    for (; playerAndIndex < 4 && objectEntry[playerAndIndex].kind == FLOOR_MARKER_ELEVATOR; playerAndIndex++) {
         if ((dungeon_floor_flags & FLOOR_ELEVATOR_VISIBLE) ||
             get_packed_tile_height(objectEntry[playerAndIndex].x,
                           objectEntry[playerAndIndex].y)) {
@@ -161,10 +159,9 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
     position = dungeon_floor_object_positions;
     info = floor_objects;
     colour.c.g = 0x20;
-    colour.c.b = brightness;
-    colour.c.r = brightness;
+    colour.c.r = colour.c.b = brightness;
     do {
-        if (info[playerAndIndex].kind != 0 &&
+        if (info[playerAndIndex].kind != ITEM_KIND_NONE &&
             info[playerAndIndex].subtype != 0 &&
             !(info[playerAndIndex].flags & 0x40)) {
             if ((dungeon_floor_flags & FLOOR_TRAPS_VISIBLE) ||

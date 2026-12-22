@@ -3,7 +3,7 @@
 #include "dungeon/effect.h"
 
 
-void advance_actor_removal_callback(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *context)
+void advance_actor_removal_callback(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    advance_actor_removal(actor, motion, sprite, context);
+    advance_actor_removal(body, motion, sprite, actor);
 }

@@ -16,7 +16,7 @@ void update_value_text_entry(TextEntryObject *text_entry) {
             text_entry->text);
         if (text_config->flags & 8) {
             NODE_HEADER(text_entry)->flags |= NODE_REMOVE;
-            object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }
 }

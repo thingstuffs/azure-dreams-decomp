@@ -11,6 +11,7 @@
 
 #include "common.h"
 #include "shared/object_flags.h"
+#include "shared/object_node.h"
 #include "shared/runtime_dispatch.h"
 #include "shared/sys_flags.h"
 #include "town/shop.h"
@@ -18,16 +19,8 @@
 #include "shared/entity.h"
 struct InputRecord;
 
-typedef struct Node {
-    struct Node *next;
-    u8 pad_04[0xC];
-    s32 update_callback;
-    u8 pad_14[0xA];
-    u16 flags;
-} Node;
-
 typedef struct {
-    Node *head;
+    ObjectNodeHeader *head;
     s32 pad[2];
 } ListHead;
 
@@ -40,7 +33,7 @@ void check_door_entry_and_open(TownObjectRecord *entity, TownObjectRecord *colli
 #include "town/menu/object.h"
 #include "town/player/object.h"
 s32 count_used_item_slots(void);
-void set_player_block_value(s32 value);
+void set_player_block_value(s32 heading);
 extern void clear_resident_bit_patterns(void);
 #include "engine/object.h"
 extern void sync_resident_flag_pairs(void);

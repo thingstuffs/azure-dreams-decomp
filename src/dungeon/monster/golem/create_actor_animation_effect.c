@@ -15,7 +15,7 @@
 #include "dungeon/data.h"
 
 /* Creates and initializes an object, copies its data, and applies queried offsets. */
-void * create_actor_animation_effect(ActorRecord *unused, ObjectPosition *position, SpriteFrameState *sprite)
+void * create_actor_animation_effect(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *sprite)
 {
     GteOffset offsets;
     ObjectNodeHeader *object;
@@ -29,11 +29,8 @@ void * create_actor_animation_effect(ActorRecord *unused, ObjectPosition *positi
 
         primitive = object->sprite;
         primitive->animation_resource = sprite->animation_resource;
-        primitive->color.c.b = 0x80;
-        primitive->color.c.g = 0x80;
-        primitive->color.c.r = 0x80;
-        primitive->scale_y = 0x1000;
-        primitive->scale_x = 0x1000;
+        primitive->color.c.r = primitive->color.c.g = primitive->color.c.b = 0x80;
+        primitive->scale_x = primitive->scale_y = 0x1000;
         primitive->depth_bias = 1;
         primitive->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         primitive->tpage_abr |= 0x20;
@@ -42,13 +39,11 @@ void * create_actor_animation_effect(ActorRecord *unused, ObjectPosition *positi
         object_data = object->position;
         *object_data = *position;
 
-        offsets.distance[2] = 0;
-        offsets.distance[1] = 0;
-        offsets.distance[0] = 0;
+        offsets.distance[0] = offsets.distance[1] = offsets.distance[2] = 0;
         if (resolve_record_orientation_or_fallback(sprite->source, sprite, &offsets.orientation, 0) != 0) {
-            object_data->x.w.i = (u16)object_data->x.w.i + (offsets.distance[0]);
-            object_data->y.w.i = (u16)object_data->y.w.i + (offsets.distance[1]);
-            object_data->z.w.i = (u16)object_data->z.w.i + (offsets.distance[2]);
+            object_data->x.w.i += offsets.distance[0];
+            object_data->y.w.i += offsets.distance[1];
+            object_data->z.w.i += offsets.distance[2];
         }
         return object;
     }

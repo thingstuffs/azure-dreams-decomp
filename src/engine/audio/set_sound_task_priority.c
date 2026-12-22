@@ -6,7 +6,6 @@
 
 /* Sets a sound task to state 2 and chooses its priority from the event byte. */
 void set_sound_task_priority(s32 pad_event, SoundTask *task) {
-    u32 event_index;
     s32 priority;
 
     if (task->fade_mode != 2) {
@@ -14,8 +13,7 @@ void set_sound_task_priority(s32 pad_event, SoundTask *task) {
         task->fade_mode = 2;
     }
 
-    event_index = (pad_event & 0xFF) - 0xB1;
-    switch (event_index) {
+    switch ((pad_event & 0xFF) - 0xB1) {
     case 0:
     case 3:
         priority = 0xF;

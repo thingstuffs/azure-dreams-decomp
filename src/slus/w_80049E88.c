@@ -5,25 +5,19 @@
 #include "engine/entity.h"
 
 /* Selects a table value from descending object queries, with an adjustment for query 7. */
-s32 select_mapped_object_status_code(struct ActorRecord *object) {
+s32 select_mapped_object_status_code(struct ActorRecord *actor) {
     s32 query_index;
-    s32 query_base;
     u8 *result_entry;
-    s32 query_table_addr;
     u8 query_id;
 
-    query_index = 0xB;
-    query_table_addr = (s32) status_code_query_effect_ids;
-    query_base = query_table_addr;
-    do {
-        if ((func_80042900(object, *(s8 *) (query_index + query_base)) << 0x10) != 0) {
+    for (query_index = 0xB; query_index > 0; query_index--) {
+        if ((s16)func_80042900(actor, status_code_query_effect_ids[query_index]) != 0) {
             break;
         }
-        query_index--;
-    } while (query_index > 0);
+    }
 
-    query_id = *(u8 *) (query_index + query_base);
-    if ((query_id == 7) && ((func_80042900(object, (s8) query_id) << 0x10) > 0)) {
+    query_id = status_code_query_effect_ids[query_index];
+    if ((query_id == 7) && ((s16)func_80042900(actor, (s8) query_id) > 0)) {
         query_index--;
     }
 

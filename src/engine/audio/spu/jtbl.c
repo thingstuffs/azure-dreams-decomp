@@ -37,10 +37,10 @@ s32 SpuGetKeyStatus(s32 voice_mask)
     work_mask = voice << 4;
     result = (unsigned long)spu_registers;
     voice_index = spu_active_voice_mask;
-    work_mask = work_mask + result;
+    work_mask += result;
     result = 1;
     result = result << voice;
-    voice_index = voice_index & result;
+    voice_index &= result;
     active = *(u16 *)(work_mask + 0xC);
     if (voice_index != 0) {
         if (active != 0) {
@@ -274,9 +274,8 @@ void apply_spu_voice_attributes(SpuVoiceAttr_ *attr)
 void SpuGetVoiceAttr(SpuVoiceAttr_ *voice_attr)
 {
     u32 sign_bias;
-    u32 volume_bits;
-    u32 sign_bias_2;
-    u32 volume_bits_2;
+    u32 left_volume_bits;
+    u32 right_volume_bits;
     u16 adsr_low;
     u16 adsr_high;
     s32 voice_index;
@@ -391,11 +390,11 @@ void SpuGetVoiceAttr(SpuVoiceAttr_ *voice_attr)
         right_volume &= 0xFFF;
     }
     sign_bias = 0x8000;
-    volume_bits = (u16) volume_or_note;
-    voice_attr->volume.left = (volume_bits < 0x4000U) ? volume_or_note : (volume_bits - sign_bias);
-    sign_bias_2 = 0x8000;
-    volume_bits_2 = (u16) right_volume;
-    voice_attr->volume.right = (volume_bits_2 < 0x4000U) ? right_volume : (volume_bits_2 - sign_bias_2);
+    left_volume_bits = (u16) volume_or_note;
+    voice_attr->volume.left = (left_volume_bits < 0x4000U) ? volume_or_note : (left_volume_bits - sign_bias);
+    sign_bias = 0x8000;
+    right_volume_bits = (u16) right_volume;
+    voice_attr->volume.right = (right_volume_bits < 0x4000U) ? right_volume : (right_volume_bits - sign_bias);
     voice_attr->volmode.right = right_mode;
     pitch_regs = (u16 *) spu_registers;
     voice_attr->volmode.left = left_mode;
@@ -406,7 +405,7 @@ void SpuGetVoiceAttr(SpuVoiceAttr_ *voice_attr)
     volume_or_note = spu_voice_sample_notes[voice_index];
     note = _spu_pitch2note(volume_or_note >> 8, volume_or_note & 0xFF, pitch);
     if (note >= 0) {
-        voice_attr->note = (u16) note;
+        voice_attr->note = note;
     }
     else {
         voice_attr->note = 0;
@@ -444,11 +443,11 @@ void SpuGetVoiceAttr(SpuVoiceAttr_ *voice_attr)
     else {
         voice_attr->r_mode = 3;
     }
-    voice_attr->ar = (s16) ((adsr_low >> 8) & 0x3F);
-    voice_attr->dr = (s16) ((adsr_low & 0xF0) >> 4);
-    voice_attr->sr = (s16) ((adsr_high >> 6) & 0x7F);
-    voice_attr->rr = (s16) (adsr_high & 0x1F);
-    voice_attr->sl = (s16) (adsr_low & 0xF);
+    voice_attr->ar = (adsr_low >> 8) & 0x3F;
+    voice_attr->dr = (adsr_low & 0xF0) >> 4;
+    voice_attr->sr = (adsr_high >> 6) & 0x7F;
+    voice_attr->rr = adsr_high & 0x1F;
+    voice_attr->sl = adsr_low & 0xF;
     voice_attr->adsr1 = adsr_low;
     voice_attr->adsr2 = adsr_high;
 }

@@ -5,13 +5,13 @@
 #include "frontend/libcard/message.h"
 
 /* Releases a three-row panel's text and flags its node and the object list for removal, when the panel exists. */
-void card_boot_destroy_command_panel(ObjectNodeHeader *record) {
+void card_boot_destroy_command_panel(ObjectNodeHeader *header) {
     CardCommandPanelBody *panel;
 
-    if (record != 0) {
-        panel = NODE_BODY(record);
+    if (header != 0) {
+        panel = NODE_BODY(header);
         card_boot_release_command_panel_text(panel);
-        NODE_HEADER(panel)->flags = NODE_HEADER(panel)->flags | NODE_REMOVE;
-        object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+        NODE_HEADER(panel)->flags |= NODE_REMOVE;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

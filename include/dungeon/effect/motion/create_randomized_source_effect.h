@@ -78,9 +78,9 @@ void D_80024048(void *body, struct ObjectPosition *position, struct SpriteFrameS
 void D_80024288(ScaledRotatingEffectBody *, ObjectPosition *, SpriteFrameState *);
 extern SpritePartCommand scaled_rotating_effect_commands;
 #include "engine/graphics/lit_mesh_callback_data.h"
-void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectPosition *position, SpriteFrameState *status);
+void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 void *create_randomized_source_effect(TargetLiftSpellBody *parent);
-void advance_scaled_rotating_effect(ScaledRotatingEffectBody *object, ObjectPosition *motion, SpriteFrameState *effect);
+void advance_scaled_rotating_effect(ScaledRotatingEffectBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
 void * create_scaled_rotating_effect(TargetLiftSpellBody *parent, ObjectPosition *parent_position);
-void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *position, SpriteFrameState *render);
+void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 #endif

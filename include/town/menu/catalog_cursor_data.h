@@ -12,5 +12,9 @@ extern void *catalog_normal_digits[];
 extern s8 catalog_cursor_commands[];
 
 extern u8 catalog_entry_flag_indices[];
+extern void *catalog_slot_31_page_commands[];
+extern u8 catalog_slot_28_commands[];
+extern u8 catalog_slot_29_commands[];
+extern u8 catalog_slot_32_commands[];
 
 #endif

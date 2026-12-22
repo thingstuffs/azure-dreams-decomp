@@ -4,18 +4,18 @@
 
 
 /* Advances the accumulator and resets it when clamping the stored value to a nonpositive bound. */
-void fall_to_height_capped_at_zero(void *unused, ObjectPosition *state)
+void fall_to_height_capped_at_zero(void *unused, ObjectPosition *motion)
 {
     s32 upperBound;
 
-    upperBound = func_8025E01C(state);
+    upperBound = func_8025E01C(motion);
     if (upperBound > 0) {
         upperBound = 0;
     }
 
-    state->velocity_z.v += 0x1D000;
-    if (upperBound < state->z.w.i) {
-        state->z.w.i = upperBound;
-        state->velocity_z.v = 0;
+    motion->velocity_z.v += 0x1D000;
+    if (upperBound < motion->z.w.i) {
+        motion->z.w.i = upperBound;
+        motion->velocity_z.v = 0;
     }
 }

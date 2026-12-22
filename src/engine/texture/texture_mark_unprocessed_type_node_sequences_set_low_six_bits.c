@@ -9,18 +9,17 @@
  * value low six bits with 14 through the node carrying terminator flag 0x80.
  */
 void stamp_sprite_part_chain_values(SpritePartList *entries) {
-    u8 *entry_pos;
-    u8 *list = entries->list;
+    SpritePartListEntry *entry_pos;
+    AnimationFrameEntry **list = entries->list;
     SpritePartCommand *node;
     SpritePartListEntry *entry;
     volatile u16 *value_ptr;
-    u16 value;
     u32 masked_value;
     signed char value_mask;
 
-    entry_pos = list + (entries->index << 2);
+    entry_pos = (SpritePartListEntry *)(list + entries->index);
     if (entry_pos < entries->listEnd) {
-        entry = (SpritePartListEntry *)entry_pos;
+        entry = entry_pos;
         value_mask = ~0x3F;
         do {
             if (entry->kind == 2) {
@@ -30,8 +29,7 @@ void stamp_sprite_part_chain_values(SpritePartList *entries) {
                     node->flags = masked_value | 8;
                     value_ptr = &node->tpage;
                     do {
-                        value = *value_ptr;
-                        masked_value = value & value_mask;
+                        masked_value = (*value_ptr) & value_mask;
                         /* BYTES: the loop that runs once makes the add come before the second store, as in the original. */
                         do { *value_ptr = masked_value; } while (0);
                         *value_ptr = masked_value + 0xE;
@@ -40,7 +38,7 @@ void stamp_sprite_part_chain_values(SpritePartList *entries) {
                 }
             }
             entry++;
-            entry_pos += 8;
+            entry_pos++;
         } while (entry_pos < entries->listEnd);
     }
 }

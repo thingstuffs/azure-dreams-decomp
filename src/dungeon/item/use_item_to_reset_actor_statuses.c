@@ -18,18 +18,19 @@
 
 #include "shared/dungeon_floor.h"
 #include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
 /* Defer the item for the player or try feeding it; otherwise show the reset text and restore the actor's attack, defense and status slots. */
 s32 use_item_to_reset_actor_statuses(ActorRecord *actor, DungeonItemEntry *cause, s16 amount)
 {
     void *handle;
     void *msg_value;
-    register u8 *msg;
-    register void *msg_arg;
+    u8 *msg;
+    void *msg_arg;
     DungeonGlobalStatus *counters;
     s32 slot;
     if (actor == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)actor)->pending_item_action = cause;
-        begin_deferred_item_action(actor, ((&view_reference_entity)), ((&reference_tile_object)), actor);
+        begin_deferred_item_action(actor, &view_reference_entity, &reference_tile_object, actor);
         return 0;
     }
     if (((u32) actor) <= 0x9FFFFFFFU) {
@@ -49,21 +50,18 @@ s32 use_item_to_reset_actor_statuses(ActorRecord *actor, DungeonItemEntry *cause
         clear_byte_and_advance(expand_text_control_codes(status_reset_suffix_text, append_entity_display_text(actor, handle)));
         display_text_with_fullwidth_adjustment(msg_value);
     }
-    if (actor->flags1C & 0x04000000) {
-        actor->hp = (s8) ((((u8) actor->max_hp) >> 1) + 1);
+    if (actor->flags1C & ACTOR_OUT_OF_ACTION) {
+        actor->hp = (((u8) actor->max_hp) >> 1) + 1;
     }
-    slot = 1;
-    actor->current_attack = (u8) actor->base_attack;
-    actor->current_defense = (u8) actor->base_defense;
-    do {
+    actor->current_attack = actor->base_attack;
+    actor->current_defense = actor->base_defense;
+    for (slot = 1; slot < 0x21; slot++) {
         clear_slots_of_type(actor, slot);
-        slot += 1;
     }
-    while (slot < 0x21);
-    actor->flags1C = (actor->flags1C & 0xFBFFE10F);
+    actor->flags1C &= ~(ACTOR_OUT_OF_ACTION | ACTOR_STATUS_MASK);
     apply_entity_effects(actor);
     clear_item_slot(cause);
     counters = &g_dungeon_status;
-    counters->activity_counts.parts.pending_action_count = (u16) (((counters->activity_counts.parts.pending_action_count)) - 1);
+    counters->activity_counts.parts.pending_action_count = counters->activity_counts.parts.pending_action_count - 1;
     return 1;
 }

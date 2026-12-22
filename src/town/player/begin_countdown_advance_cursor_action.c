@@ -10,11 +10,11 @@
 #include "town/player/object/entity_record_fields.h"
 
 /* Initializes an object with default state and clears the shared flag. */
-void begin_countdown_advance_cursor_action(TownPlayerRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+void begin_countdown_advance_cursor_action(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     clear_object_velocity((position));
-    dispatch_selected_entry_if_nonzero(approach_action_handler_table, object, sprite);
+    dispatch_selected_entry_if_nonzero(approach_action_handler_table, player, sprite);
     town_action_reset_byte[0] = 0;
-    object->sub_callback = &tick_countdown_or_advance_cursor;
-    object->timer = 0x10;
-    object->facing = 0x400;
+    player->sub_callback = &tick_countdown_or_advance_cursor;
+    player->timer = 0x10;
+    player->facing = 0x400;
 }

@@ -6,8 +6,8 @@
 
 
 /* Store the supplied field values and capture the helper result. */
-void card_boot_init_channel_record(CardChooserBody *record, ObjectNodeHeader *request, s32 value_00) {
-    record->request = request;
-    record->mode = value_00;
-    record->selected_channel = card_boot_has_selected_channel();
+void card_boot_init_channel_record(CardChooserBody *chooser, ObjectNodeHeader *request, s32 value_00) {
+    chooser->request = request;
+    chooser->mode = value_00;
+    chooser->selected_channel = card_boot_has_selected_channel();
 }

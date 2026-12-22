@@ -1,5 +1,5 @@
-/* Installs shared scene state, updates scene flags, and reads the scene's clamped state value. */
 #include "town/data.h"
+/* Installs shared scene state, updates scene flags, and reads the scene's clamped state value. */
 #include "script_symbols.h"
 #include "town/scene/hooks/init_sbs09_scene.h"
 #include "town/player/state.h"
@@ -14,7 +14,7 @@ void init_sbs09_scene(void) {
     town_state = town_scene_root;
     field_base = town_state->town_state;
     field_value = field_base->high_display_best_score;
-    sbs09_active_sets[0] = D_80017478;
+    sbs09_active_sets[0] = sbs09_object_sets;
     if (field_value < 20) {
         field_base->high_display_best_score = 20;
     }

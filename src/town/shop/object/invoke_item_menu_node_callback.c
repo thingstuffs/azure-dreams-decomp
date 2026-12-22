@@ -3,8 +3,8 @@
 #include "town/shop/object.h"
 
 /* Invoke the display payload's selection-delay callback when present. */
-void invoke_item_menu_node_callback(ItemMenuTransition *state) {
-    if (state->callback != 0) {
-        state->callback(state);
+void invoke_item_menu_node_callback(ItemMenuTransition *transition) {
+    if (transition->callback != 0) {
+        transition->callback(transition);
     }
 }

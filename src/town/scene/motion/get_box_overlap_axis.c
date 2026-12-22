@@ -5,25 +5,20 @@
 
 
 /* Returns the smallest signed overlap axis and amount for two intersecting object boxes. */
-CollisionOverlap *get_box_overlap_axis(void *first_box, struct MovingCollider *second_box)
+CollisionOverlap *get_box_overlap_axis(SceneCollider *first_box, MovingCollider *second_box)
 {
-    SceneCollider *box_a = first_box;
-    register s32 *a_bounds = &box_a->bounds->offset_x;
-    register s32 *b_bounds = &second_box->head.bounds->offset_x;
-    register s32 *a_position = &box_a->position->x.v;
-    register s32 *b_position = &second_box->head.position->x.v;
-    s32 *a_offset = a_bounds;
-    s32 *a_coords = a_position;
-    s32 *b_coords = b_position;
-    s32 *b_extents = b_bounds;
-    register s32 a_min_x, b_min_x, a_min_y, b_min_y, a_min_z, b_min_z;
-    register s32 overlap_x, overlap_x_alt, overlap_y, overlap_y_alt, overlap_z, overlap_z_alt, a_max_x;
-    register s32 abs_x, abs_x_alt, abs_y, abs_y_alt, abs_z, abs_z_alt;
-    register s32 depth_x, depth_y, depth_z_for_x, depth_z_for_y, y_shallower_z, x_shallower_z, y_shallower_z_alt;
+    s32 *a_bounds = &first_box->bounds->offset_x;
+    s32 *b_bounds = &second_box->head.bounds->offset_x;
+    s32 *a_position = &first_box->position->x.v;
+    s32 *b_position = &second_box->head.position->x.v;
+    s32 a_min_x, b_min_x, a_min_y, b_min_y, a_min_z, b_min_z;
+    s32 overlap_x, overlap_x_alt, overlap_y, overlap_y_alt, overlap_z, overlap_z_alt, a_max_x;
+    s32 abs_x, abs_x_alt, abs_y, abs_y_alt, abs_z, abs_z_alt;
+    s32 depth_x, depth_y, depth_z_for_x, depth_z_for_y, y_shallower_z, x_shallower_z, y_shallower_z_alt;
 
-    a_min_x = a_coords[0] + a_offset[0];
-    b_min_x = b_coords[0] + b_bounds[0];
-    overlap_x = a_min_x - (b_min_x + b_extents[3]);
+    a_min_x = a_position[0] + a_bounds[0];
+    b_min_x = b_position[0] + b_bounds[0];
+    overlap_x = a_min_x - (b_min_x + b_bounds[3]);
     if (overlap_x > 0)
         return 0;
     a_max_x = a_min_x + a_bounds[3];
@@ -32,9 +27,9 @@ CollisionOverlap *get_box_overlap_axis(void *first_box, struct MovingCollider *s
     if (overlap_x_alt < 0)
         return 0;
 
-    a_min_y = a_coords[1] + a_offset[1];
-    b_min_y = b_coords[1] + b_bounds[1];
-    overlap_y = a_min_y - (b_min_y + b_extents[4]);
+    a_min_y = a_position[1] + a_bounds[1];
+    b_min_y = b_position[1] + b_bounds[1];
+    overlap_y = a_min_y - (b_min_y + b_bounds[4]);
     if (overlap_y > 0)
         return 0;
     overlap_y_alt = (a_min_y + a_bounds[4]) - b_min_y;
@@ -42,9 +37,9 @@ CollisionOverlap *get_box_overlap_axis(void *first_box, struct MovingCollider *s
     if (overlap_y_alt < 0)
         return 0;
 
-    a_min_z = a_coords[2] + a_offset[2];
-    b_min_z = b_coords[2] + b_bounds[2];
-    overlap_z = a_min_z - (b_min_z + b_extents[5]);
+    a_min_z = a_position[2] + a_bounds[2];
+    b_min_z = b_position[2] + b_bounds[2];
+    overlap_z = a_min_z - (b_min_z + b_bounds[5]);
     if (overlap_z > 0)
         return 0;
     overlap_z_alt = (a_min_z + a_bounds[5]) - b_min_z;

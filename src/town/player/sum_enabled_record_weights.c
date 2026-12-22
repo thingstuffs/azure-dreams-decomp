@@ -13,12 +13,10 @@ s32 sum_enabled_record_weights(void) {
     s32 total_weight;
     u8 flags;
     GameState *game;
-    TownBuildingRecord **banks;
     TownBuildingRecord *type_table;
 
     total_weight = 0;
-    banks = town_scene_root->banks;
-    type_table = banks[0];
+    type_table = town_scene_root->banks[0];
     weights = enabled_record_type_weights;
     record_index = total_weight;
     do {

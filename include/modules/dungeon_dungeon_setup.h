@@ -40,9 +40,6 @@ typedef struct {
     s8 green;
     s8 blue;
 } dungeon_setup_80283000_ColorState;
-typedef struct {
-    u8 bytes[13];
-} __attribute__((packed)) dungeon_setup_802835B8_Copy13;
 typedef struct
 {
     u8 pad0000[0x244];
@@ -67,7 +64,6 @@ extern u8 D_80080AA0[16];
 #include "dungeon/level/generation_cell.h"
 extern void set_continuation_value(void *);
 void file_load_com(void *);
-s32 load_dungeon_sprite_bundle(void);
 void *bzero(void *, s32);
 extern s32 deepest_floor_alias;
 extern M2C_UNK dungeon_setup_file_entry_0;
@@ -90,10 +86,10 @@ extern void invalidate_four_sprite_resource_slots(void);
 extern s32 tower_entry_count_alias;
 #include "dungeon/player/button_latch_data.h"
 extern s32 D_800E3D1C;
-extern u8 familiar_record_storage[];
+#include "dungeon/player/familiar_record.h"
 #include "engine/node/registration.h"
-extern void zero_words(void *dst, s32 count);
-extern s16 select_dungeon_spawn_tile(u8 *, u8 *); /* Unprototyped: retail call extends the result to this declared width; no shared prototype keeps it */
+#include "slus/utility_hooks.h"
+s16 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out);
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
 #include "engine/texture.h"
 extern s32 get_entity_effect_value(void *, s32);
@@ -107,7 +103,6 @@ void D_80089AA0(ActorRecord *, ObjectPosition *, void *);
 #include "dungeon/player/attack_frame_data.h"
 #include "dungeon/player/input.h"
 extern u8 monster_resource_cache_slots[];
-extern u8 familiar_record_slots[];
 extern void D_800C7B38();
 struct GameView;
 static __inline__ void set_light_vectors(struct GameView *view_state, s16 x, s16 y);
@@ -123,5 +118,5 @@ void clear_dungeon_state_bytes(void);
 void clear_shared_state_values(void);
 void init_koh_properties_and_entry_tables(void);
 void clear_dungeon_progress_state(void);
-void initialize_random_effect_position(struct ObjectPosition *source, s16 base_offset);
+void initialize_random_effect_position(struct ObjectPosition *target_position, s16 base_offset);
 #endif

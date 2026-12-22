@@ -1,3 +1,4 @@
+#include "dungeon/actor/spend_actor_mp_api.h"
 #include "shared/entity.h"
 #include "shared/record_ptrs.h"
 #ifndef DUNGEON_OVL_7F0F7800_P05_H
@@ -12,8 +13,7 @@
 
 
 struct SpriteFrameState;
-extern void spend_actor_mp(ActorRecord *, s32);
 extern u8 tyrant_attack_direction_frames[];
 extern u8 tyrant_attack_hold_frames[];
-void advance_tyrant_attack_animation(ActorRecord *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor);
+void advance_tyrant_attack_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 #endif

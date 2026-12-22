@@ -16,37 +16,34 @@
 /* Updates object state or selects a source table entry from the target direction. */
 /* Updates Pulunpa's parent-relative motion and floor traps, then restores the idle frames for its normal
  * or alternate form. */
-void update_pulunpa_parent_motion(ActorRecord *object_arg, ObjectPosition *position, SpriteFrameState *source_arg, ActorRecord *actor) {
-    ActorRecord *object = object_arg;
-    SpriteFrameState *source= source_arg;
-    ActorRecord *target = actor;
+void update_pulunpa_parent_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     void *state_table;
 
-    if (update_actor_transform_from_parent(object_arg, position, source_arg, actor) != 0) {
-        if (check_actor_floor_trap(source, target) > 0) {
-            if (((u32)object->unk_A4.value >> 24) != 0) {
-                object->unk_8C.handler = pulunpa_variant_action_address;
+    if (update_actor_transform_from_parent(body, position, sprite, actor) != 0) {
+        if (check_actor_floor_trap(sprite, actor) > 0) {
+            if (body->action_data.bytes[3] != 0) {
+                body->action_callback.handler = pulunpa_variant_action_address;
             } else {
-                object->unk_8C.handler = pulunpa_action_resume_address;
+                body->action_callback.handler = pulunpa_action_resume_address;
             }
         }
         return;
     }
 
-    state_table = source->frameTable;
+    state_table = sprite->frameTable;
     if (state_table == pulunpa_direction_frames) {
-        if (target->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) {
+        if (actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) {
             return;
         }
-        source->frameTable = D_801762C8;
-        select_sprite_entry(source, D_801762C8[VIEW_DIRECTION(target->facing)],
+        sprite->frameTable = D_801762C8;
+        select_sprite_entry(sprite, D_801762C8[VIEW_DIRECTION(actor->facing)],
             0);
     } else if (state_table == pulunpa_frame_set_3) {
-        if (target->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) {
+        if (actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) {
             return;
         }
-        source->frameTable = D_80176328;
-        select_sprite_entry(source, D_80176328[VIEW_DIRECTION(target->facing)],
+        sprite->frameTable = D_80176328;
+        select_sprite_entry(sprite, D_80176328[VIEW_DIRECTION(actor->facing)],
             0);
     } else {
         return;

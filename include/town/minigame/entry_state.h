@@ -25,7 +25,7 @@ typedef struct KeimaState {
     unsigned short result_angle_z;
     unsigned short result_scale;
 } KeimaState;
-void advance_path_waypoint(struct ObjectPosition *bounds_data, struct MinigameProgressPair16 *progress);
+void advance_path_waypoint(struct ObjectPosition *position, struct MinigameProgressPair16 *progress);
 void fill_eligible_negative_slots(KeimaState *record, struct MinigameProgressPair16 *progress, short new_value);
 
 typedef struct WaypointBounds {

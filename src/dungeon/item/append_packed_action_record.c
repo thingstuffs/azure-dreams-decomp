@@ -4,7 +4,7 @@
 #include "dungeon/item.h"
 
 /* Records an object action in the dungeon buffer, combining compatible entries. */
-void append_packed_action_record(ActorRecord *object, s32 action_code, s32 payload, s32 extra_byte) {
+void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payload, s32 extra_byte) {
     ActionLog *state = &GAME_STATE->log;
     u16 saved_action = action_code;
     s32 saved_payload = payload;
@@ -31,8 +31,8 @@ void append_packed_action_record(ActorRecord *object, s32 action_code, s32 paylo
         return;
     }
 
-    entry = (ActionLogEntry *)state->data + state->head.length;
-    compare_kind = ((u16)object->facing >> 9) & 7;
+    entry = state->data + state->head.length;
+    compare_kind = ((u16)actor->facing >> 9) & 7;
     kind_byte = compare_kind;
     kind = kind_byte;
 
@@ -60,7 +60,7 @@ void append_packed_action_record(ActorRecord *object, s32 action_code, s32 paylo
     case 32:
     case 88:
         entry->action = saved_action | kind;
-        entry->payload = entry->payload + 1;
+        entry->payload++;
         break;
     case 40:
     case 56:

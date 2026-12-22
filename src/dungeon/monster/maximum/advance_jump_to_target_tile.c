@@ -13,79 +13,74 @@
 #include "dungeon/monster/maximum.h"
 
 #include "dungeon/actor/spend_actor_mp_api.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
 /* Advances a jump toward the target tile and finishes movement when the timer expires. */
-void advance_jump_to_target_tile(ActorRecord *motion, ObjectPosition *position, SpriteFrameState *target_tile, ActorRecord *entity) {
+void advance_jump_to_target_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     u16 direction_aux;
     s32 jump_state;
     s32 frames_left;
-    s16 next_frames;
     s32 entity_flags;
 
-    jump_state = motion->action_phase;
+    jump_state = body->action_phase;
     switch (jump_state) {
-    case 0:
-        if (motion->action_timer != 8) {
+    case ACTOR_HOP_TAKE_OFF:
+        if (body->action_timer != 8) {
             break;
         }
-        motion->action_state_flags |= 8;
-        position->velocity_z.v = 0xFFEE0000;
+        body->action_state_flags |= 8;
+        position->velocity_z.v = -0x120000;
         entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        motion->unk_A4.value = 0;
-        motion->action_phase++;
+        body->action_data.height = 0;
+        body->action_phase++;
                         /* fall through */
-    case 1:
-        frames_left = motion->action_timer;
-        motion->height_offset.value -= motion->unk_A4.value;
+    case ACTOR_HOP_AIRBORNE:
+        frames_left = body->action_timer;
+        body->height_offset.value -= body->action_data.height;
         if (frames_left != 0) {
-            s32 coord;
-            s32 axis_origin;
-            s32 coord2;
-            s32 axis_origin2;
+            s32 target_x;
+            s32 current_x;
+            s32 target_y;
+            s32 current_y;
 
-            coord = target_tile->tile_x << 6;
-            axis_origin = position->x.w.i - 0x20;
-            position->velocity_x.v = ((coord - axis_origin) << 16) / frames_left;
-            coord2 = target_tile->tile_y << 6;
-            axis_origin2 = position->y.w.i - 0x20;
-            position->velocity_y.v = ((coord2 - axis_origin2) << 16) / motion->action_timer;
-            motion->unk_A4.value += position->velocity_z.v;
+            target_x = sprite->tile_x << 6;
+            current_x = position->x.w.i - 0x20;
+            position->velocity_x.v = ((target_x - current_x) << 16) / frames_left;
+            target_y = sprite->tile_y << 6;
+            current_y = position->y.w.i - 0x20;
+            position->velocity_y.v = ((target_y - current_y) << 16) / body->action_timer;
+            body->action_data.height += position->velocity_z.v;
             position->velocity_z.v += 0x40000;
         }
-        motion->height_offset.value += motion->unk_A4.value;
-        if (motion->action_timer < 3) {
-            motion->height_offset.value = 0;
-            motion->action_state_flags &= 0xFFF7;
+        body->height_offset.value += body->action_data.height;
+        if (body->action_timer < 3) {
+            body->height_offset.value = 0;
+            body->action_state_flags &= 0xFFF7;
             entity->flags1C |= ACTOR_GROUNDED;
-            motion->action_phase++;
+            body->action_phase++;
         }
                         /* fall through */
-    case 2:
+    case ACTOR_HOP_LAND:
         if (entity->flags1C & ACTOR_GROUNDED) {
-            motion->action_state_flags &= 0xFFF7;
-            position->velocity_z.v = 0;
-            position->velocity_y.v = 0;
-            position->velocity_x.v = 0;
-            set_record_integer_tile_center(position, target_tile->tile_x, target_tile->tile_y);
-            motion->action_phase++;
+            body->action_state_flags &= 0xFFF7;
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+            set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+            body->action_phase++;
         }
         break;
     }
 
-    next_frames = motion->action_timer - 1;
-    motion->action_timer = next_frames;
-    if ((next_frames << 16) <= 0) {
-        position->velocity_z.v = 0;
-        position->velocity_y.v = 0;
-        position->velocity_x.v = 0;
-        set_record_integer_tile_center(position, target_tile->tile_x, target_tile->tile_y);
+    body->action_timer--;
+    if ((s16)body->action_timer <= 0) {
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(entity, 5);
         advance_status_timers(entity);
 
         if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
-            g_dungeon_status.activity_counts.parts.pending_movement_count = (u16)g_dungeon_status.activity_counts.parts.pending_movement_count - 1;
+            g_dungeon_status.activity_counts.parts.pending_movement_count--;
         }
 
         entity_flags = entity->flags1C;
@@ -97,13 +92,13 @@ void advance_jump_to_target_tile(ActorRecord *motion, ObjectPosition *position, 
             if (entity_flags & ACTOR_PLAYER_AWARE) {
 
                 entity->facing = get_rounded_facing_and_rounding_flag(
-                    target_tile->tile_x, target_tile->tile_y,
+                    sprite->tile_x, sprite->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_aux);
             }
         }
 
-        if (check_actor_floor_trap(target_tile, entity) > 0) {
-            motion->unk_8C.address = maximum_action_continuation_address;
+        if (check_actor_floor_trap(sprite, entity) > 0) {
+            body->action_callback.address = maximum_action_continuation_address;
             on_actor_status_updated(entity);
         }
     }

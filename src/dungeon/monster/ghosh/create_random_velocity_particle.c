@@ -43,8 +43,8 @@ void create_random_velocity_particle(ObjectPosition *position, s32 x_offset, s32
         z_fixed = position->z.v;
         transform->x.w.i = x_integer + x_offset;
         transform->z.v = z_fixed;
-        (transform->y).w.i += (y_offset);
-        (transform->z).w.i += (z_offset);
+        transform->y.w.i += y_offset;
+        transform->z.w.i += z_offset;
 
         random_value = rand();
         state->velocity_x = random_value - 0x8000;
@@ -54,11 +54,8 @@ void create_random_velocity_particle(ObjectPosition *position, s32 x_offset, s32
         state->velocity_z = random_value - 0x40000;
 
         display = object->sprite;
-        display->scale_y = 0x400;
-        display->scale_x = 0x400;
-        display->color.c.b = 0x16;
-        display->color.c.g = 0x16;
-        display->color.c.r = 0x16;
+        display->scale_x = display->scale_y = 0x400;
+        display->color.c.r = display->color.c.g = display->color.c.b = 0x16;
         display->clut = 0x7DCF;
         display->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(display, effect_sprite_sources, 0);

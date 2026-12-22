@@ -48,8 +48,10 @@ typedef struct RadialColorEffectBody {
 void create_radial_effect_from_source(RadialColorEffectBody *, ObjectPosition *);
 s32 queue_glow_grid_quads(void);
 
-/* Row beginning sixteen points into staged_glow_data. */
-extern PackedQuadVertex staged_glow_lower_row_vertices[];
+/* World points of the glow grid: rows of sixteen. */
+extern RotatingQuadVertex staged_glow_data[];
+/* The row that begins sixteen points into staged_glow_data. */
+extern RotatingQuadVertex staged_glow_lower_row_vertices[];
 
 
 extern u8 dungeon_magic_reflect_gained_tail_message[9];

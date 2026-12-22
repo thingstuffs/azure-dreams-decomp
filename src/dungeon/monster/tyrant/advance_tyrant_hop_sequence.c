@@ -18,23 +18,22 @@
 #include "dungeon/monster/tyrant_frames.h"
 
 /* Run the actor's eight-step sink animation, advancing its state and swapping the sprite each step. */
-void advance_tyrant_hop_sequence(ActorRecord *work, ObjectPosition *part_a, SpriteFrameState *part_b, ActorRecord *actor) {
-    u8 *unused_ptr;
+void advance_tyrant_hop_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *part_b, ActorRecord *actor) {
     s32 value;
     u16 flags;
     s32 state;
     s32 accum;
     s32 timer;
 
-    state = work->action_phase;
-    work->action_timer = work->action_timer - 1;
+    state = body->action_phase;
+    body->action_timer--;
     switch (state) {
     case 0:
     case 4:
         play_sound_if_enabled(0x51C);
         flags = part_b->flags;
         if (flags & SPRITE_OFFSCREEN) {
-            work->action_phase = 7;
+            body->action_phase = 7;
             return;
         }
         if (!(flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -42,47 +41,45 @@ void advance_tyrant_hop_sequence(ActorRecord *work, ObjectPosition *part_a, Spri
         }
         part_b->frameTable = tyrant_hop_start_direction_frames;
         select_sprite_entry(part_b, (tyrant_hop_start_direction_frames)[VIEW_DIRECTION(actor->facing)], 0);
-        work->action_state_flags = (u16) (work->action_state_flags | 8);
-        part_a->velocity_z.v = 0xFFF00000;
-        actor->flags1C = (actor->flags1C & ACTOR_GROUNDED_CLEAR_MASK);
-        work->unk_A0.value = 0;
-        work->action_timer = 10;
-        work->action_phase++;
+        body->action_state_flags |= 8;
+        motion->velocity_z.v = -0x100000;
+        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        body->action_work.height = 0;
+        body->action_timer = 10;
+        body->action_phase++;
         return;
     case 1:
     case 5:
-        accum = work->height_offset.value;
-        value = work->unk_A0.value;
-        timer = work->action_timer;
-        work->height_offset.value = accum - value;
+        accum = body->height_offset.value;
+        value = body->action_work.height;
+        timer = body->action_timer;
+        body->height_offset.value = accum - value;
         if (timer != 0) {
             accum = value;
-            value = part_a->velocity_z.v;
-            work->unk_A0.value = (s32) (accum + value);
-            part_a->velocity_z.v = (part_a->velocity_z.v + 0x30000);
+            value = motion->velocity_z.v;
+            body->action_work.height = (s32) (accum + value);
+            motion->velocity_z.v += 0x30000;
         }
-        accum = work->height_offset.value;
-        value = work->unk_A0.value;
-        timer = work->action_timer;
-        work->height_offset.value = accum + value;
+        accum = body->height_offset.value;
+        value = body->action_work.height;
+        timer = body->action_timer;
+        body->height_offset.value = accum + value;
         if (timer > 0) {
             return;
         }
-        work->height_offset.value = 0;
-        work->action_state_flags = (u16) (work->action_state_flags & 0xFFF7);
-        actor->flags1C = (actor->flags1C | ACTOR_GROUNDED);
-        work->action_phase++;
+        body->height_offset.value = 0;
+        body->action_state_flags &= 0xFFF7;
+        actor->flags1C |= ACTOR_GROUNDED;
+        body->action_phase++;
         return;
     case 2:
     case 6:
-        work->action_state_flags = (u16) (work->action_state_flags & 0xFFF7);
-        part_a->velocity_z.v = 0;
-        part_a->velocity_y.v = 0;
-        part_a->velocity_x.v = 0;
-        set_record_integer_tile_center(part_a, part_b->tile_x, part_b->tile_y);
+        body->action_state_flags &= 0xFFF7;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        set_record_integer_tile_center(motion, part_b->tile_x, part_b->tile_y);
         part_b->frameTable = tyrant_landing_direction_frames;
         select_sprite_entry(part_b, tyrant_landing_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
-        work->action_phase++;
+        body->action_phase++;
         return;
     case 3:
         if (!(part_b->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -90,7 +87,7 @@ void advance_tyrant_hop_sequence(ActorRecord *work, ObjectPosition *part_a, Spri
         }
         part_b->frameTable = tyrant_frame_set_1;
         select_sprite_entry(part_b, tyrant_frame_set_1[VIEW_DIRECTION(actor->facing)], 0);
-        work->action_phase++;
+        body->action_phase++;
         return;
     case 7:
         if (!(part_b->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -98,14 +95,14 @@ void advance_tyrant_hop_sequence(ActorRecord *work, ObjectPosition *part_a, Spri
         }
         part_b->frameTable = tyrant_direction_frames;
         select_sprite_entry(part_b, tyrant_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         advance_status_timers(actor);
         actor->pending_turn_updates = 0;
-        actor->action_flags = (u16) (actor->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK);
-        work->unk_8C.handler = tyrant_action_resume_address;
-        work->action_state_flags = (u16) (work->action_state_flags | 0x8000);
-        work->tail.scratch.tyrant.duration = (s16) ((generate_random_value() & 7) + 8);
-        set_or_clear_actor_status_slot(actor, 0x1A, (s8) work->tail.scratch.tyrant.duration);
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        body->action_callback.handler = tyrant_action_resume_address;
+        body->action_state_flags |= 0x8000;
+        body->tail.scratch.tyrant.duration = (generate_random_value() & 7) + 8;
+        set_or_clear_actor_status_slot(actor, 0x1A, (s8) body->tail.scratch.tyrant.duration);
         return;
     default:
         return;

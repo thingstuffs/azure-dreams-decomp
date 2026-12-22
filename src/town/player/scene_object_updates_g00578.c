@@ -21,7 +21,6 @@ void initialize_enabled_scene_object(void) {
     s32 *default_position;
     s32 coordinate;
     s32 default_z;
-    s32 position_y;
 
     if (test_resident_bitmap_bit(F_get_bike) != 0) {
         if (test_resident_bitmap_bit(F_get_bike_b) != 0) {
@@ -57,9 +56,7 @@ void initialize_enabled_scene_object(void) {
                 position->z.v = default_z;
             }
 
-            position_y = position->y.v;
-            state->unk_A4 = position_y;
-            state->unk_A0 = position_y;
+            state->unk_A0 = state->unk_A4 = position->y.v;
             init_scene_list_node(&state->collider.head, position, &bicycle_collision_bounds);
             initialize_optional_object_state(state, position, object_resource, bicycle_object_state_handlers);
             initialize_object_entries(state, object_resource, bicycle_update_entries_read_alias);
@@ -74,7 +71,6 @@ void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *
 {
     StackRecord effect_pos;
     s32 frame_index;
-    s32 height_or_shade;
 
     entity->state_callback(entity, entity, position, sprite);
     if (!(NODE_HEADER(entity)->flags & NODE_REMOVE)) {
@@ -108,14 +104,12 @@ void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *
             effect_pos.position.z = position->z.v - 0x00280000;
             create_shrinking_white_fade_effect(&effect_pos.position);
         } else {
-            height_or_shade = sprite->color.c.r - 8;
-            sprite->color.c.r = height_or_shade;
-            if ((u32)(height_or_shade & 0xFF) < 0x80U) {
+            sprite->color.c.r -= 8;
+            if ((u32)(sprite->color.c.r & 0xFF) < 0x80U) {
                 sprite->color.c.r = 0x80;
             }
-            height_or_shade = sprite->color.c.g - 0x10;
-            sprite->color.c.g = height_or_shade;
-            if ((u32)(height_or_shade & 0xFF) < 0x80U) {
+            sprite->color.c.g -= 0x10;
+            if ((u32)(sprite->color.c.g & 0xFF) < 0x80U) {
                 sprite->color.c.g = 0x80;
             }
             sprite->color.c.b = sprite->color.c.g;
@@ -141,8 +135,8 @@ void start_bicycle_at_view_reference(TownObjectRecord *object, TownObjectRecord 
     motion->x.v = view_reference_entity.x.v;
     motion->y.v = view_reference_entity.y.v;
     motion->z.v = view_reference_entity.z.v;
-    apply_pending_indexed_value(0xE5, (s32)read_and_clear_stored_value);
-    set_flagged_entry_values(bicycle_flagged_entry_lists, (s32)store_pending_value_and_get_source);
+    apply_pending_indexed_value(0xE5, read_and_clear_stored_value);
+    set_flagged_entry_values(bicycle_flagged_entry_lists, store_pending_value_and_get_source);
     update_bicycle_position_and_heading(object, state, motion, sprite);
 }
 

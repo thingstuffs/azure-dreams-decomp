@@ -30,6 +30,6 @@ typedef struct SpiralingSpriteEffectBody {
 ObjectNodeHeader *allocate_list_node(s32, void *);
 s32 get_spell_range(s16 entry_index);
 #include "dungeon/data.h"
-void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition *motion_arg, SpriteFrameState *effect_sprite);
+void update_directional_actor_effect(TimedSpellBody *body, ObjectPosition *motion_arg, SpriteFrameState *effect_sprite);
 void shrink_spiraling_sprite_effect(SpiralingSpriteEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 #endif

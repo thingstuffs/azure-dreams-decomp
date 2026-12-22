@@ -12,15 +12,15 @@ struct ObjectNodeHeader;
 void card_boot_begin_selected_slot_load(struct CardSlotMenuState *menu);
 
 /* card_boot_finish_slot_load_and_change_scene.c */
-void card_boot_finish_slot_load_and_change_scene(CardSlotMenuState *object);
+void card_boot_finish_slot_load_and_change_scene(CardSlotMenuState *menu);
 
 /* card_boot_highlight_selected_load_slot.c */
 void card_boot_highlight_selected_load_slot(CardSaveMenuBody *state);
 
 /* card_boot_load_selected_slot.c */
-void card_boot_load_selected_slot(CardSlotMenuState *state);
+void card_boot_load_selected_slot(CardSlotMenuState *menu);
 
 /* card_boot_show_load_failure_notice.c */
-void card_boot_show_load_failure_notice(struct ObjectNodeHeader *value);
+void card_boot_show_load_failure_notice(struct ObjectNodeHeader *owner);
 
 #endif

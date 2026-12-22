@@ -8,7 +8,7 @@
 #include "shared/sprite_part_command.h"
 
 /* Build visible textured quads for the matching sprite and link them into the ordering table. */
-void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, SpriteFrameState *render_state_addr, SpritePartCommand *placement, POLY_FT4 *packet_buf)
+void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *render_state_addr, SpritePartCommand *placement, POLY_FT4 *packet_buf)
 {
     s16 sprite_count;
     SpriteQuadScratch *scratch;
@@ -24,16 +24,15 @@ void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, Sprite
     index = 0;
     packet = packet_buf;
     scratch = SPRITE_SCRATCH;
-    sprite_count = *((s16 *) (sprite_list + 0x9E));
+    sprite_count = actor->action_count;
     for (; index < sprite_count; index++) {
-        ObjectNodeHeader *sprite_entry = *((ObjectNodeHeader **)(sprite_list + 0xA4));
+        ObjectNodeHeader *sprite_entry = actor->action_data.child_nodes[index];
         if (sprite_entry != 0) {
             sprite = NODE_BODY(sprite_entry);
             if (placement->clut == sprite->source_id) {
                 break;
             }
         }
-        sprite_list += 4;
     }
     index = 0;
     if (sprite->entry_count > 0) {
@@ -43,10 +42,8 @@ void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, Sprite
             for (;;) {
                 if (!(quad->flags & 0x20)) {
                     s16 x_3;
-                    u8 quad_flags;
                     s16 x_2;
                     s16 y_3;
-                    u8 quad_flags_2;
                     s16 y_2;
                     s32 pair_visible;
                     s32 clip_test;
@@ -58,79 +55,61 @@ void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, Sprite
                     scratch->uv_v_start = quad->data.texture.v0;
                     scratch->uv_u_extent = quad->data.texture.width;
                     scratch->uv_v_extent = quad->data.texture.height;
-                    quad_flags = quad->flags;
-                    if ((quad_flags ^ scratch->sprite_flags) & 1) {
+                    if ((quad->flags ^ scratch->sprite_flags) & 1) {
                         s32 width;
                         x_3 = -quad->offset_x - scratch->extent_x;
                         width = (u16)scratch->uv_u_extent;
-                        scratch->vertices[2].vx = x_3;
-                        scratch->vertices[0].vx = x_3;
+                        scratch->vertices[0].vx = scratch->vertices[2].vx = x_3;
                         x_3 -= width;
-                        scratch->vertices[3].vx = x_3;
-                        scratch->vertices[1].vx = x_3;
+                        scratch->vertices[1].vx = scratch->vertices[3].vx = x_3;
                     }
                     else {
                         s32 width;
                         width = (u16)scratch->uv_u_extent;
                         x_3 = quad->offset_x + scratch->extent_x;
-                        scratch->vertices[2].vx = x_3;
-                        scratch->vertices[0].vx = x_3;
+                        scratch->vertices[0].vx = scratch->vertices[2].vx = x_3;
                         x_3 += width;
-                        scratch->vertices[3].vx = x_3;
-                        scratch->vertices[1].vx = x_3;
+                        scratch->vertices[1].vx = scratch->vertices[3].vx = x_3;
                     }
                     if ((placement->flags ^ render_state_addr->flags) & 1) {
                         x_2 = scratch->vertices[2].vx - placement->offset_x;
-                        scratch->vertices[2].vx = x_2;
-                        scratch->vertices[0].vx = x_2;
+                        scratch->vertices[0].vx = scratch->vertices[2].vx = x_2;
                         x_2 = scratch->vertices[3].vx - placement->offset_x;
-                        scratch->vertices[3].vx = x_2;
-                        scratch->vertices[1].vx = x_2;
+                        scratch->vertices[1].vx = scratch->vertices[3].vx = x_2;
                     }
                     else {
                         x_2 = scratch->vertices[2].vx + placement->offset_x;
-                        scratch->vertices[2].vx = x_2;
-                        scratch->vertices[0].vx = x_2;
+                        scratch->vertices[0].vx = scratch->vertices[2].vx = x_2;
                         x_2 = scratch->vertices[3].vx + placement->offset_x;
-                        scratch->vertices[3].vx = x_2;
-                        scratch->vertices[1].vx = x_2;
+                        scratch->vertices[1].vx = scratch->vertices[3].vx = x_2;
                     }
-                    quad_flags_2 = quad->flags;
-                    if ((quad_flags_2 ^ scratch->sprite_flags) & 2) {
+                    if ((quad->flags ^ scratch->sprite_flags) & 2) {
                         s32 width;
                         y_3 = -quad->offset_y - scratch->extent_y;
                         width = (u16)scratch->uv_v_extent;
-                        scratch->vertices[1].vy = y_3;
-                        scratch->vertices[0].vy = y_3;
+                        scratch->vertices[0].vy = scratch->vertices[1].vy = y_3;
                         y_3 -= width;
-                        scratch->vertices[3].vy = y_3;
-                        scratch->vertices[2].vy = y_3;
+                        scratch->vertices[2].vy = scratch->vertices[3].vy = y_3;
                     }
                     else {
                         s32 width;
                         width = (u16)scratch->uv_v_extent;
                         y_3 = quad->offset_y - scratch->extent_y;
-                        scratch->vertices[1].vy = y_3;
-                        scratch->vertices[0].vy = y_3;
+                        scratch->vertices[0].vy = scratch->vertices[1].vy = y_3;
                         y_3 += width;
-                        scratch->vertices[3].vy = y_3;
-                        scratch->vertices[2].vy = y_3;
+                        scratch->vertices[2].vy = scratch->vertices[3].vy = y_3;
                     }
                     if ((placement->flags ^ render_state_addr->flags) & 2) {
                         y_2 = scratch->vertices[1].vy - placement->offset_y;
-                        scratch->vertices[1].vy = y_2;
-                        scratch->vertices[0].vy = y_2;
+                        scratch->vertices[0].vy = scratch->vertices[1].vy = y_2;
                         y_2 = scratch->vertices[3].vy - placement->offset_y;
-                        scratch->vertices[3].vy = y_2;
-                        scratch->vertices[2].vy = y_2;
+                        scratch->vertices[2].vy = scratch->vertices[3].vy = y_2;
                     }
                     else {
                         y_2 = scratch->vertices[1].vy + placement->offset_y;
-                        scratch->vertices[1].vy = y_2;
-                        scratch->vertices[0].vy = y_2;
+                        scratch->vertices[0].vy = scratch->vertices[1].vy = y_2;
                         y_2 = scratch->vertices[3].vy + placement->offset_y;
-                        scratch->vertices[3].vy = y_2;
-                        scratch->vertices[2].vy = y_2;
+                        scratch->vertices[2].vy = scratch->vertices[3].vy = y_2;
                     }
                     RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
                         (s32 *)&scratch->projected_vertices[0], (s32 *)&scratch->projected_vertices[1], (s32 *)&scratch->projected_vertices[2], (s32 *)&scratch->projected_vertices[3],
@@ -174,8 +153,8 @@ void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, Sprite
                         s32 right_x;
                         s32 count_or_x;
                         u16 part_flags;
-                        u8 flags_3;
-                        u8 flags_2;
+                        u8 quad_code;
+                        u8 new_code;
 
                         setlen(packet, 9);
                         scratch->uv_u_extent += scratch->uv_u_start;
@@ -221,25 +200,25 @@ void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, Sprite
                             packet->v3 -= 1;
                         }
                         part_flags = part->flags;
-                        flags_3 = quad->code;
-                        part->color.c.code = flags_3;
+                        quad_code = quad->code;
+                        part->color.c.code = quad_code;
                         if (part_flags & SPRITE_SET_SEMI_TRANS) {
                             u8 draw_flags;
                             if (part_flags & SPRITE_SEMI_TRANS) {
-                                draw_flags = flags_3 | 2;
+                                draw_flags = quad_code | 2;
                             }
                             else {
-                                draw_flags = flags_3 & 0xFD;
+                                draw_flags = quad_code & 0xFD;
                             }
                             part->color.c.code = draw_flags;
                         }
-                        if ((part->flags) & 0x10) {
-                            flags_2 = (part->color.c.code) | 1;
+                        if (part->flags & 0x10) {
+                            new_code = part->color.c.code | 1;
                         }
                         else {
-                            flags_2 = (part->color.c.code) & 0xFE;
+                            new_code = part->color.c.code & 0xFE;
                         }
-                        part->color.c.code = flags_2;
+                        part->color.c.code = new_code;
                         /* BYTES: Sprite RGB and command are copied with one word load and store. Separate members copy four individual bytes. */
                         *(s32 *)&packet->r0 = part->color.word;
                         if (!(sprite->flags & 0x8000)) {

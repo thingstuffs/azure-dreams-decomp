@@ -7,7 +7,7 @@
 #include "town/shop/position/update_position_displacement_dispatch_active_entity_handler_g01131.h"
 
 /* Allocate an object, copy its initial data, and set its callbacks. */
-ObjectNodeHeader *create_animated_menu_ring(ObjectPosition *source)
+ObjectNodeHeader *create_animated_menu_ring(ObjectPosition *origin)
 {
     ObjectNodeHeader *obj;
     MenuRingAnimationState *state;
@@ -19,9 +19,9 @@ ObjectNodeHeader *create_animated_menu_ring(ObjectPosition *source)
     }
 
     data = obj->position;
-    data->x.v = source->x.v;
-    data->y.v = source->y.v;
-    data->z.v = source->z.v;
+    data->x.v = origin->x.v;
+    data->y.v = origin->y.v;
+    data->z.v = origin->z.v;
     obj->update_callback = invoke_menu_motion_handler;
     state = NODE_BODY(obj);
     state->update = initialize_animated_menu_ring;

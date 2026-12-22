@@ -75,8 +75,7 @@ void swap_catalog_paired_entries(CatalogDisplay *display);
 s32 initialize_catalog_display_nodes(CatalogDisplay *display);
 
 s16 *build_filtered_catalog_glyph(s32 char_code, s16 *destination);
-void draw_cached_catalog_text(u8 *text, s16 x, s16 y);
-void draw_vram_glyph_text(u8 *text, s16 x, s16 y);
+#include "shared/catalog_text.h"
 
 void load_catalog_adjacent_detail_texture(CatalogDisplay *display);
 void load_catalog_detail_texture(CatalogDisplay *display);

@@ -29,7 +29,6 @@ void create_viewport_transition_object(void) {
             ObjectPosition *child;
             s32 color;
             s32 config_word;
-            s32 config_word2;
             s32 flags;
             SpriteFrameState *render_data;
 
@@ -41,8 +40,7 @@ void create_viewport_transition_object(void) {
             render_data = object->sprite;
             render_data->flags = 0xC;
             render_data->source = viewport_transition_sprite_source;
-            render_data->scale_y = 0;
-            render_data->scale_x = 0;
+            render_data->scale_x = render_data->scale_y = 0;
             object_state = NODE_BODY(object);
             object_state->target_scale = GAME_STATE->map_view.scale;
             field_value = GAME_STATE->map_view.center_x;
@@ -64,11 +62,11 @@ void create_viewport_transition_object(void) {
             *(s32 *)&object_state->view_x = config_word;
             /* BYTES: Halfword stores change the viewport setup. */
             *(s32 *)&object_state->target_x = config_word;
-            config_word2 = ((struct ConfigWord *)&GAME_STATE->map_view.rect[2])->value;
+            config_word = ((struct ConfigWord *)&GAME_STATE->map_view.rect[2])->value;
             /* BYTES: Halfword stores change the viewport setup. */
-            *(s32 *)&object_state->view_width = config_word2;
+            *(s32 *)&object_state->view_width = config_word;
             /* BYTES: Halfword stores change the viewport setup. */
-            *(s32 *)&object_state->target_width = config_word2;
+            *(s32 *)&object_state->target_width = config_word;
             flags = dungeon_floor_flags;
             object_state->frames_left = 4;
             object_state->unk_18 = 0;

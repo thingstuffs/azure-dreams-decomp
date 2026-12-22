@@ -17,7 +17,7 @@
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
 /* Advance tile movement, handle object contact, and finalize the stopping position. */
-s32 update_thrown_actor_travel(ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *tile_pos, ActorRecord *actor) {
+s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 resolved_x;
     u16 resolved_y;
     s32 contact_tile_mask;
@@ -31,93 +31,86 @@ s32 update_thrown_actor_travel(ActorRecord *move_state, ObjectPosition *motion, 
     s16 move_ticks;
     s32 target_x;
     s32 axis_pos;
-    s16 ticks_left;
     s16 ground_height;
     void *hit_object;
 
-    move_ticks = move_state->action_timer;
+    move_ticks = body->action_timer;
     if (move_ticks != 0) {
-        target_x = tile_pos->tile_x;
+        target_x = sprite->tile_x;
         axis_pos = motion->x.w.i;
         target_x <<= 6;
         axis_pos -= 0x20;
         motion->velocity_x.v = ((s32) ((target_x - axis_pos) << 0x10) / move_ticks);
         axis_pos = motion->y.w.i - 0x20;
-        motion->velocity_y.v = ((s32) (((tile_pos->tile_y << 6) - axis_pos)
-            << 0x10) / move_state->action_timer);
+        motion->velocity_y.v = ((s32) (((sprite->tile_y << 6) - axis_pos)
+            << 0x10) / body->action_timer);
     }
-    ticks_left = move_state->action_timer - 1;
-    move_state->action_timer = ticks_left;
-    if ((ticks_left << 0x10) <= 0) {
-        hit_object = prepare_directional_attack(actor, tile_pos, (actor->movement_facing), 0, 0);
+    body->action_timer--;
+    if ((s16)body->action_timer <= 0) {
+        hit_object = prepare_directional_attack(actor, sprite, actor->movement_facing, 0, 0);
         if (hit_object != NULL) {
             apply_attack_power_and_element_effects(actor, 4, 1, 8, (s32) (s16) (actor->movement_facing + 0x800), 0, 1);
-            apply_attack_power_and_element_effects(hit_object, 8, 1, 8, (s32) (actor->movement_facing), 0, 1);
-            move_state->action_state_flags =
-                (u16) (move_state->action_state_flags & 0xFFF7);
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            actor->flags1C = (actor->flags1C | ACTOR_REFRESH_GROUND);
-            move_state->route_room = tile_pos->room_index;
-            tile_pos->room_index = find_active_rect_containing_point(tile_pos->tile_x, tile_pos->tile_y);
-            update_actor_proximity_flag(tile_pos, actor, 3, 6, &move_state->route_room);
-            if ((find_valid_nearby_position(actor, tile_pos->tile_x, tile_pos->tile_y, &resolved_x, &resolved_y) << 0x10) == 0) {
-                set_record_integer_tile_center(motion, tile_pos->tile_x, tile_pos->tile_y);
-                begin_actor_random_warp(move_state, motion, tile_pos, actor);
+            apply_attack_power_and_element_effects(hit_object, 8, 1, 8, (s32) actor->movement_facing, 0, 1);
+            body->action_state_flags &= 0xFFF7;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            actor->flags1C |= ACTOR_REFRESH_GROUND;
+            body->route_room = sprite->room_index;
+            sprite->room_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
+            update_actor_proximity_flag(sprite, actor, 3, 6, &body->route_room);
+            if (find_valid_nearby_position(actor, sprite->tile_x, sprite->tile_y, &resolved_x, &resolved_y) == 0) {
+                set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+                begin_actor_random_warp(body, motion, sprite, actor);
                 return 0;
             } else {
-                tile_pos->tile_x = resolved_x;
-                tile_pos->tile_y = resolved_y;
-                set_record_integer_tile_center(motion, tile_pos->tile_x, tile_pos->tile_y);
+                sprite->tile_x = resolved_x;
+                sprite->tile_y = resolved_y;
+                set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
                 contact_flags = actor->flags1C;
-                contact_x = tile_pos->tile_x;
-                contact_y = tile_pos->tile_y;
+                contact_x = sprite->tile_x;
+                contact_y = sprite->tile_y;
                 contact_tile_mask = 0x3000;
                 if (contact_flags & ACTOR_PLAYER_SIDE) {
                     contact_tile_mask = 0x300;
                 }
                 cycle_map_cell_flags(contact_x, contact_y, contact_tile_mask);
-                actor->flags1C = (actor->flags1C & 0xFFDFFFFF);
-                g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
-                move_state->action_timer = 0;
+                actor->flags1C &= ~ACTOR_THROW_ACTIVE;
+                g_dungeon_status.activity_counts.parts.pending_action_count--;
+                body->action_timer = 0;
                 actor->movement_queue_state = 0;
                 return 1;
             }
         }
-        if (check_neighbor_tile_blocking((actor->movement_facing), motion, tile_pos) != 0 && --actor->unk_8A > 0) {
-            tile_pos->tile_x = (u8) (tile_pos->tile_x + dir_step_x[actor->movement_facing >> 9 & 7]);
-            tile_pos->tile_y = (u8) (tile_pos->tile_y + dir_step_y[actor->movement_facing >> 9 & 7]);
-            move_state->action_timer = 2;
+        if (check_neighbor_tile_blocking(actor->movement_facing, motion, sprite) != 0 && --actor->action_param > 0) {
+            sprite->tile_x = sprite->tile_x + dir_step_x[actor->movement_facing >> 9 & 7];
+            sprite->tile_y = sprite->tile_y + dir_step_y[actor->movement_facing >> 9 & 7];
+            body->action_timer = 2;
         } else {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            move_state->action_state_flags =
-                (u16) (move_state->action_state_flags & 0xFFF7);
-            move_state->route_room = tile_pos->room_index;
-            tile_pos->room_index = find_active_rect_containing_point(tile_pos->tile_x, tile_pos->tile_y);
-            update_actor_proximity_flag(tile_pos, actor, 3, 6, &move_state->route_room);
-            ground_height = sample_terrain_surface_height((tile_pos->tile_x << 6) | 0x20, (tile_pos->tile_y << 6) | 0x20,
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            body->action_state_flags &= 0xFFF7;
+            body->route_room = sprite->room_index;
+            sprite->room_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
+            update_actor_proximity_flag(sprite, actor, 3, 6, &body->route_room);
+            ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
+                tile_center(sprite->tile_y),
                 ((u16)motion->z.w.i) - 0x20);
             if (ground_height < 0x200) {
-                move_state->height_offset.parts.high = 0;
+                body->height_offset.parts.high = 0;
                 actor->ground_height = ground_height;
             }
-            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
-            move_state->action_timer = 0;
-            actor->flags1C = ((actor->flags1C | ACTOR_REFRESH_GROUND) & 0xFFDFFFFF);
-            if ((find_valid_nearby_position(actor, tile_pos->tile_x, tile_pos->tile_y, &resolved_x, &resolved_y) << 0x10) == 0) {
-                set_record_integer_tile_center(motion, tile_pos->tile_x, tile_pos->tile_y);
-                begin_actor_random_warp(move_state, motion, tile_pos, actor);
+            g_dungeon_status.activity_counts.parts.pending_action_count--;
+            body->action_timer = 0;
+            actor->flags1C = (actor->flags1C | ACTOR_REFRESH_GROUND) & ~ACTOR_THROW_ACTIVE;
+            if (find_valid_nearby_position(actor, sprite->tile_x, sprite->tile_y, &resolved_x, &resolved_y) == 0) {
+                set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+                begin_actor_random_warp(body, motion, sprite, actor);
                 return 0;
             } else {
-                tile_pos->tile_x = resolved_x;
-                tile_pos->tile_y = resolved_y;
-                set_record_integer_tile_center(motion, tile_pos->tile_x, tile_pos->tile_y);
+                sprite->tile_x = resolved_x;
+                sprite->tile_y = resolved_y;
+                set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
                 stop_flags = actor->flags1C;
-                stop_x = tile_pos->tile_x;
-                stop_y = tile_pos->tile_y;
+                stop_x = sprite->tile_x;
+                stop_y = sprite->tile_y;
                 stop_tile_mask = 0x3000;
                 if (stop_flags & ACTOR_PLAYER_SIDE) {
                     stop_tile_mask = 0x300;

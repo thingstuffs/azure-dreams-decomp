@@ -28,14 +28,13 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/monster/maximum.h"
 
 /* Updates entity state, directional animation, and color fading. */
-void update_entity_animation_and_color_fade(ActorRecord *controller, ObjectPosition *update_mode, SpriteFrameState *sprite, ActorRecord *entity) {
-    s32 state;
+void update_entity_animation_and_color_fade(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     s32 flags;
     s8 floor;
     DungeonGlobalStatus *counter_base;
     SpriteFrameState *floor_base;
 
-    if (controller->action_phase < 2U) {
+    if (body->action_phase < 2U) {
         if (sprite->color.c.r >= 0x33U) {
             sprite->color.word += -0x30303;
         }
@@ -43,10 +42,9 @@ void update_entity_animation_and_color_fade(ActorRecord *controller, ObjectPosit
         sprite->color.word += 0x30303;
     }
 
-    state = controller->action_phase;
-    switch (state) {
+    switch (body->action_phase) {
     case 0:
-        entity->flags1C |= 0x10000000;
+        entity->flags1C |= ACTOR_NO_STATUS_TINT;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -56,13 +54,12 @@ void update_entity_animation_and_color_fade(ActorRecord *controller, ObjectPosit
             maximum_frame_set_2[VIEW_DIRECTION(entity->facing)],
             0);
         counter_base = &g_dungeon_status;
-        counter_base->activity_counts.parts.pending_action_count =
-            counter_base->activity_counts.parts.pending_action_count - 1;
-        controller->action_phase++;
+        counter_base->activity_counts.parts.pending_action_count--;
+        body->action_phase++;
         return;
 
     case 1:
-        if ((get_entity_effect_value(entity, STATUS_SLEEP) << 16) == 0) {
+        if ((s16)get_entity_effect_value(entity, STATUS_SLEEP) == 0) {
             sprite->frameTable = maximum_frame_set_1;
             select_sprite_entry(
                 sprite,
@@ -70,13 +67,13 @@ void update_entity_animation_and_color_fade(ActorRecord *controller, ObjectPosit
                 0);
             if (sprite->flags & SPRITE_OFFSCREEN) {
                 entity->flags1C &= ~ACTOR_ASLEEP;
-                entity->flags1C &= 0xEFFFFFFF;
+                entity->flags1C &= ~ACTOR_NO_STATUS_TINT;
                 sprite->color.word = 0x808080;
-                controller->unk_8C.address = maximum_action_continuation_address;
+                body->action_callback.address = maximum_action_continuation_address;
                 return;
             }
             g_dungeon_status.activity_counts.parts.pending_action_count++;
-            controller->action_phase++;
+            body->action_phase++;
             return;
         }
 
@@ -84,7 +81,7 @@ void update_entity_animation_and_color_fade(ActorRecord *controller, ObjectPosit
             return;
         }
         if (entity->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(controller, update_mode, sprite, 0) != 0) {
+            if (begin_ready_actor_directional_action(body, position, sprite, 0) != 0) {
                 return;
             }
         }
@@ -92,43 +89,38 @@ void update_entity_animation_and_color_fade(ActorRecord *controller, ObjectPosit
             if (g_dungeon_status.flags & 0x2008) {
                 return;
             }
-            advance_actor_pending_action(controller, update_mode, sprite, entity);
+            advance_actor_pending_action(body, position, sprite, entity);
             return;
         }
-        if ((has_pending_actor_or_turn_action(entity) << 16) != 0) {
+        if (has_pending_actor_or_turn_action(entity) != 0) {
             return;
         }
 
         flags = entity->flags1C;
         if (flags & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(controller, update_mode, sprite, entity);
+            begin_pushed_actor_move(body, position, sprite, entity);
             return;
         }
         if (flags & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(controller, update_mode, sprite, entity);
-            advance_actor_state_with_child(controller, update_mode, sprite, entity);
+            begin_actor_move_to_target_facing(body, position, sprite, entity);
+            advance_actor_state_with_child(body, position, sprite, entity);
             return;
         }
         if (entity->pending_turn_updates == 0) {
             return;
         }
-        if ((has_pending_actor_or_turn_action(entity) << 16) != 0) {
-            void *previous_body;
-            ActorRecord *previous_actor;
-
-            previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
-            previous_actor = previous_body;
-            if ((check_entity_relation(
+        if (has_pending_actor_or_turn_action(entity) != 0) {
+            if (check_entity_relation(
                      entity,
-                     previous_actor) << 16) != 0) {
+                     NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                 return;
             }
         }
         update_actor_status_and_mp(entity);
         on_actor_status_updated(entity);
-        if ((get_entity_effect_value(entity, STATUS_SLEEP) << 16) != 0) {
+        if ((s16)get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
             floor_base = &reference_tile_object;
-            floor = ((sprite->room_index));
+            floor = sprite->room_index;
             if (((floor == floor_base->room_index) && (floor >= 0)) ||
                 get_tile_chebyshev_distance(floor_base, sprite) < 2) {
                 if ((generate_random_value() & 7) == 0) {
@@ -137,7 +129,7 @@ void update_entity_animation_and_color_fade(ActorRecord *controller, ObjectPosit
             }
         }
 
-        if ((get_entity_effect_value(entity, STATUS_SLEEP) << 16) != 0) {
+        if ((s16)get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
             return;
         }
         sprite->frameTable = maximum_frame_set_1;
@@ -147,15 +139,15 @@ void update_entity_animation_and_color_fade(ActorRecord *controller, ObjectPosit
             0);
         if (sprite->flags & SPRITE_OFFSCREEN) {
             entity->flags1C &= ~ACTOR_ASLEEP;
-            entity->flags1C &= 0xEFFFFFFF;
+            entity->flags1C &= ~ACTOR_NO_STATUS_TINT;
             sprite->color.word = 0x808080;
-            controller->unk_8C.address = maximum_action_continuation_address;
+            body->action_callback.address = maximum_action_continuation_address;
             return;
         }
 
         g_dungeon_status.activity_counts.parts.pending_action_count++;
 
-        controller->action_phase++;
+        body->action_phase++;
         return;
 
     case 2:
@@ -165,10 +157,10 @@ void update_entity_animation_and_color_fade(ActorRecord *controller, ObjectPosit
             }
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        entity->flags1C &= 0xEFFFFFFF;
+        entity->flags1C &= ~ACTOR_NO_STATUS_TINT;
         sprite->color.word = 0x808080;
         entity->flags1C &= ~ACTOR_ASLEEP;
-        controller->unk_8C.address = maximum_action_continuation_address;
+        body->action_callback.address = maximum_action_continuation_address;
 
         return;
     default:

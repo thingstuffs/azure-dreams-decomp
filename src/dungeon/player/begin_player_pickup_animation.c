@@ -11,53 +11,50 @@
 
 #include "dungeon/data.h"
 #include "dungeon/player/familiar_frames.h"
+#include "dungeon/player/action_handlers_data.h"
+#include "shared/item_ids.h"
 
 /* Create an effect at the target and initialize its state and sound. */
-void begin_player_pickup_animation(ActorRecord *actor, ObjectPosition *target_position, SpriteFrameState *target, ActorRecord *source) {
-    PlayerRecord *player = (PlayerRecord *)actor;
-    u16 flags;
-    s32 direction;
+void begin_player_pickup_animation(PlayerRecord *player, ObjectPosition *target_position, SpriteFrameState *sprite, ActorRecord *actor) {
     ObjectNodeHeader *effect;
     ObjectPosition *transform;
     HeldItemAttachment *effect_state;
     s32 sound_id;
 
-    actor->action_id = 0x23;
-    actor->action_phase = 0;
-    actor->unk_8C.handler = 0;
+    player->actor.action_id = PLAYER_STATE_PICKUP;
+    player->actor.action_phase = 0;
+    player->actor.action_callback.handler = 0;
 
-    flags = actor->unk_A0.parts.high;
-    actor->unk_A0.parts.high = flags & 0xFF7F;
+    player->actor.action_work.player.input_flags &= 0xFF7F;
 
-    target->frameTable = &player_carry_frames[0];
+    sprite->frameTable = &player_carry_frames[0];
 
-    direction = VIEW_DIRECTION(source->facing);
-    set_sprite_animation_frame(target, player_carry_frames[direction], 0, 1);
+    set_sprite_animation_frame(sprite, player_carry_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
 
-    effect = create_item_render_object(NODE_HEADER(actor), player->held_item, 0, 0, 0);
+    effect = create_item_render_object(NODE_HEADER(&player->actor), player->held_item, 0, 0, 0);
     player->unk_124 = effect;
     if (effect != NULL) {
         effect->update_callback = update_held_item_attachment;
         transform = effect->position;
-        transform->x.w.i = (s16)((target->tile_x << 6) + 0x20);
-        transform->y.w.i = (s16)((target->tile_y << 6) + 0x20);
+        transform->x.w.i = (sprite->tile_x << 6) + 0x20;
+        transform->y.w.i = (sprite->tile_y << 6) + 0x20;
         effect_state = NODE_BODY(effect);
-        transform->z.w.i = source->ground_height;
+        transform->z.w.i = actor->ground_height;
         effect_state->visibility = 1;
         effect_state->lifetime = 0x1E;
-        effect_state->source_sprite = target;
+        effect_state->source_sprite = sprite;
         effect_state->target_position = target_position;
         effect_state->item = (DungeonItemEntry *)&effect_state->item_copy;
 
         sound_id = 0x505;
-        if (player->held_item->kind == 0xE) {
+        if (player->held_item->kind == ITEM_KIND_COIN) {
             sound_id = 0x516;
         }
         play_sound_if_enabled(sound_id);
 
-        effect_state->pulse = (s16)(source->action_flags == 1);
-        actor->action_flags = 0;
+        effect_state->pulse = actor->action_flags == 1;
+        player->actor.action_flags = 0;
         return;
     }
-    actor->unk_8C.handler = handle_player_input;
+    player->actor.action_callback.player_handler = handle_player_input;
 }

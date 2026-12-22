@@ -58,7 +58,7 @@ void collect_overlapping_rectangles(SignedPair16 *query_max, SignedPair16 *query
 void rectangle_to_four_corners(TownWindowRectangle *rectangle, SignedPair16 *vertices);
 void process_eligible_entries(TownSpawnEntry *entries, const u16 *bounds, s32 origin_x, s32 origin_y);
 void retire_or_run_record_callback(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
-void invoke_entity_callback_and_follow_up(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *callback_data);
+void invoke_entity_callback_and_follow_up(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite);
 void dispatch_object_or_switch_alternate_state(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 void install_state_dispatch_callback(TownObjectRecord *object, ObjectPosition *position);
 s32 store_target_record_script_state(void);
@@ -70,9 +70,9 @@ s32 kewn_namewin_open(void);
 s32 kewn_namewin_close_check(void);
 s32 t_soukowin_open(void);
 s32 t_soukowin_close_check(void);
-void initialize_town_object_by_mode(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *output);
-void update_object_pulse_brightness(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *primitive);
-void init_pulsing_item_entity(TownObjectRecord *entity, ObjectPosition *placement, struct SpriteFrameState *state);
+void initialize_town_object_by_mode(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
+void update_object_pulse_brightness(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
+void init_pulsing_item_entity(TownObjectRecord *entity, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #include "engine/node/registration.h"
 #include "town/map.h"
@@ -85,7 +85,7 @@ struct MovingCollider;
 #include "town/event/object.h"
 struct ActorRecord;
 struct TownSlotSnapshot; /* TownSlotSnapshot (shared/game_state.h) */
-void restore_actor_stats_from_snapshot(struct ActorRecord *dst, struct TownSlotSnapshot *src);
+#include "engine/scene.h"
 struct ObjectNodeHeader;
 #include "engine/item.h"
 #include "town/shop/resource_entry_initialization_g01156.h"
@@ -94,7 +94,7 @@ struct ObjectNodeHeader;
 extern TownRectangle **town_script_slot_cursor;
 extern s32 entry_builder_controller_buffer;
 extern TownRectangle *town_overlap_slots[];
-typedef void (*TownObjectCallback)(TownObjectRecord *state, ObjectPosition *position, SpriteFrameState *sprite);
+typedef void (*TownObjectCallback)(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 extern TownObjectCallback town_object_callbacks[172];
 /* The building records, then the map variants; reached through the scene root as banks. */
 extern TownBuildingRecord *town_scene_bucket_banks[2];

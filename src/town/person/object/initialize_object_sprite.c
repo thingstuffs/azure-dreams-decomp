@@ -9,13 +9,14 @@
 struct Dst;
 struct Elem;
 #include "town/data.h"
+#include "shared/item_ids.h"
 
 
 /* Initialize the object's sprite and behavior, then set its state bytes. */
-void initialize_object_sprite(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *sprite) {
+void initialize_object_sprite(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     select_record_entry_and_value(sprite, &common_object_sprite_sources, 0);
-    init_scene_list_node(&object->collider.head, context, &common_object_bounds);
-    initialize_optional_object_state(object, context, sprite, common_object_state_handlers);
-    object->item.kind = 0xD;
+    init_scene_list_node(&object->collider.head, position, &common_object_bounds);
+    initialize_optional_object_state(object, position, sprite, common_object_state_handlers);
+    object->item.kind = ITEM_KIND_TOWN_ITEM;
     object->item.subtype = 7;
 }

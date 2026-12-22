@@ -16,6 +16,7 @@
 #include "dungeon/player/held_item_kind_data.h"
 #include "dungeon/player/familiar_frames.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/player/action_handlers_data.h"
 
 
 
@@ -26,17 +27,14 @@ void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFram
     s16 effect_id;
     s32 entity_flags;
     s32 direction;
-    u16 ticks;
-    s32 phase;
     ActorRecord *child;
     SpriteFrameState *anim_sprite;
     u8 *frames;
 
-    phase = action->actor.action_phase;
-    switch (phase) {
-    case 0:
+    switch (action->actor.action_phase) {
+    case PLAYER_JUMP_TAKE_OFF:
         if (sprite->flags & SPRITE_ANIM_DONE) {
-            motion->velocity_z.v = 0xFFEA0000;
+            motion->velocity_z.v = -0x160000;
             if (entity->flags1C & ACTOR_CARRYING) {
                 sprite->frameTable = player_throw_frame_set;
             } else {
@@ -49,17 +47,15 @@ void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFram
             action->actor.action_phase++;
         }
         return;
-    case 1:
-        ticks = action->actor.action_timer + 1;
-        action->actor.action_timer = ticks;
-        if ((action->actor.unk_A0.parts.high & 0x10) && ((s16)ticks >= 4)) {
+    case PLAYER_JUMP_AIRBORNE:
+        action->actor.action_timer++;
+        if ((action->actor.action_work.player.input_flags & 0x10) && ((s16)action->actor.action_timer >= 4)) {
             u8 *animations;
-            s32 heading;
             s32 update_direction;
 
             motion->velocity_z.v = 0;
             if (entity->flags1C & ACTOR_CARRYING) {
-                action->actor.unk_8C.handler = handle_carrying_player_input;
+                action->actor.action_callback.player_handler = handle_carrying_player_input;
             } else {
                 anim_sprite = sprite;
                 animations = player_throw_followup_frames;
@@ -71,16 +67,16 @@ void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFram
             return;
         }
 
-        if ((entity->flags1C & 0x300000) == 0x100000) {
-            if (!((GAME_STATE->log.head.flags) & 1)) {
+        if ((entity->flags1C & (ACTOR_THROW_ACTIVE | ACTOR_CARRYING)) == 0x100000) {
+            if (!(GAME_STATE->log.head.flags & 1)) {
                 effect_id = measure_directional_stopping_distance(entity->facing, motion, sprite, 8);
-                if ((effect_id << 16) != 0) {
+                if ((s16)effect_id != 0) {
                     s32 saved_state;
 
                     child = action->unk_124;
-                    child->flags1C |= 0x200000;
-                    entity->flags1C |= 0x200000;
-                    ((ActorRecord *)action->unk_124)->unk_8A = effect_id;
+                    child->flags1C |= ACTOR_THROW_ACTIVE;
+                    entity->flags1C |= ACTOR_THROW_ACTIVE;
+                    ((ActorRecord *)action->unk_124)->action_param = effect_id;
                     ((ActorRecord *)action->unk_124)->accuracy = 0x78;
                     ((ActorRecord *)action->unk_124)->attack_bonus = 2;
                     append_packed_action_record(entity, 0x30, action->actor.action_timer, 0);
@@ -98,18 +94,18 @@ void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFram
             }
         }
         return;
-    case 2:
+    case PLAYER_JUMP_RECOVER:
         anim_sprite = sprite;
         if ((anim_sprite->flags & SPRITE_ANIM_DONE) &&
             ((s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0)) {
             entity_flags = entity->flags1C;
-            if (entity_flags & 0x200000) {
-                entity->flags1C = entity_flags & 0xFFDFFFFF;
+            if (entity_flags & ACTOR_THROW_ACTIVE) {
+                entity->flags1C = entity_flags & ~ACTOR_THROW_ACTIVE;
                 g_dungeon_status.flags |= 0x412;
                 process_unflagged_linked_entries_alt(entity->next_actor_header);
                 process_unflagged_linked_entries(entity->next_actor_header);
             }
-            action->actor.unk_8C.handler = handle_player_input;
+            action->actor.action_callback.player_handler = handle_player_input;
         }
     }
 }

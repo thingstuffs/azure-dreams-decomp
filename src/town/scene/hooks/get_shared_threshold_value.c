@@ -1,8 +1,8 @@
 #include "common.h"
 #include "town/scene/hooks.h"
+#include "town/scene/money.h"
 
-extern s32 D_80019438;
-/* Returns the current value of D_80019438. */
+/* Return the scene cost total. */
 s32 get_shared_threshold_value(void) {
-    return D_80019438;
+    return scene_shop_price_total;
 }

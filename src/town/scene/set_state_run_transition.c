@@ -1,9 +1,8 @@
 #include "common.h"
-#include "m2c_compat.h"
+#include "town/scene/birth_scene_data.h"
 
-extern M2C_UNK D_80019682;
 
-/* Returns the address of D_80019682. */
-s32 *set_state_4_run_transition(void) {
-    return &D_80019682;
+/* Returns the address of birth_transition_script. */
+u8 *set_state_4_run_transition(void) {
+    return birth_transition_script;
 }

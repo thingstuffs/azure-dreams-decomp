@@ -11,39 +11,32 @@
 
 
 /* Update shared state and the controller callback, then process and mark linked objects. */
-void resume_multi_form_actor_control(ActorRecord *controller, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *active_object)
+void resume_multi_form_actor_control(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor)
 {
     GameState *gs = GAME_STATE;
     s32 object_index;
-    u16 update_count;
-    u16 state_flags;
     ObjectNodeHeader *object_header;
     ActorRecord *object;
     DungeonGlobalStatus *state;
 
     state = &g_dungeon_status;
 
-    state_flags = gs->log.head.flags;
-    update_count = state->activity_counts.parts.pending_action_count;
-    gs->log.head.flags = state_flags | 8;
-    state->activity_counts.parts.pending_action_count = update_count + 1;
-    if ((state->pending_display_owner) == NODE_HEADER(active_object)) {
+    gs->log.head.flags = gs->log.head.flags | 8; state->activity_counts.parts.pending_action_count++;
+    if (state->pending_display_owner == NODE_HEADER(actor)) {
         *(u32 *)&state->pending_display_owner &= 0x7FFFFFFF;
     }
 
     queue_pool_service_script(encounter_transition_pool_script);
-    object_index = 0;
-    active_object->pending_turn_updates = 0;
-    controller->action_phase = 0;
-    controller->unk_8C.handler = update_multi_form_actor_control;
+    actor->pending_turn_updates = 0;
+    body->action_phase = 0;
+    body->action_callback.handler = update_multi_form_actor_control;
 
-    do {
+    for (object_index = 0; object_index < 2; object_index++) {
         object = dungeon_actor_ring_anchor->tail.player.familiars[object_index];
         if (object != 0) {
             func_80164BA4(object);
             object_header = NODE_HEADER(dungeon_actor_ring_anchor->tail.player.familiars[object_index]);
             *(u32 *)&object_header->update_callback |= 0x80000000;
         }
-        object_index++;
-    } while (object_index < 2);
+    }
 }

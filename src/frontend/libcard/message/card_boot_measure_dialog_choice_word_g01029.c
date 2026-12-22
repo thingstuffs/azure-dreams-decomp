@@ -91,44 +91,40 @@ void card_boot_highlight_dialog_text_range(SpritePartTexture *entries, s32 start
 
 /* Returns four times the column minus half the context width plus the 0xA2 screen offset. */
 static __inline__ u32 calculate_x(
-    CardMessageDialogBody *context,
+    CardMessageDialogBody *dialog,
     s32 column
     )
 {
     u32 x;
 
     x = (u32)column * 4U;
-    x -= (u32)(context->width / 2);
+    x -= (u32)(dialog->width / 2);
     return x + 0xA2;
 }
 
 /* Positions the current record and updates the specified row. */
-void card_boot_position_dialog_selection_marker(CardMessageDialogBody *context, s32 column, s32 mode, s32 row, s32 row_value)
+void card_boot_position_dialog_selection_marker(CardMessageDialogBody *dialog, s32 column, s32 mode, s32 row, s32 row_value)
 {
-    CardMessageDialogBody *state = context;
     CardChoiceDisplayNode *record;
     ColorCommand *position;
     u32 x;
-    s32 saved_row_value;
 
-    x = calculate_x(state, column);
-    position = &state->marker_packet;
-    record = state->entries[6];
-    record->block->fields.x = (s16)x;
+    x = calculate_x(dialog, column);
+    position = &dialog->marker_packet;
+    record = dialog->entries[6];
+    record->block->fields.x = x;
     record->block->fields.y =
-        (s16)((row * 0x11) - (state->height / 2) + 0x7A);
-    saved_row_value = *&row_value;
-    card_boot_build_slot_marker_packet(state, position, mode);
+        ((row * 0x11) - (dialog->height / 2) + 0x7A);
+    card_boot_build_slot_marker_packet(dialog, position, mode);
     record->payload.data = position;
     card_boot_highlight_dialog_text_range(
-        state->entries[row]->payload.data,
-        saved_row_value,
+        dialog->entries[row]->payload.data,
+        row_value,
         mode);
 }
 
 /* Processes the last word of an enabled table entry for the supplied object. */
-void card_boot_update_message_choice_highlight(CardMessageDialogBody *object) {
-    CardMessageDialogBody *dialog = object;
+void card_boot_update_message_choice_highlight(CardMessageDialogBody *dialog) {
     s32 result_first;
     s32 result_second;
     s32 result_third;
@@ -143,6 +139,6 @@ void card_boot_update_message_choice_highlight(CardMessageDialogBody *object) {
     last_index = entry->line_count - 1;
     if (entry->choice_count != 0) {
         card_boot_measure_dialog_choice_word(entry->words[last_index], dialog->selected_choice, &result_first, &result_second, &result_third);
-        card_boot_position_dialog_selection_marker(object, result_first, result_second, last_index, result_third);
+        card_boot_position_dialog_selection_marker(dialog, result_first, result_second, last_index, result_third);
     }
 }

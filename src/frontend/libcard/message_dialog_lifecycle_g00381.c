@@ -47,39 +47,36 @@ check:
 }
 
 /* Sets record fields and processes the selected table entry. */
-void card_boot_bind_message_dialog_record(CardMessageDialogBody *record, ObjectNodeHeader *value_14, s32 entry_index, s32 value_0c, s32 *result) {
-    record->owner = value_14;
-    record->result = result;
-    record->entry_index = entry_index;
-    record->mode = value_0c;
+void card_boot_bind_message_dialog_record(CardMessageDialogBody *dialog, ObjectNodeHeader *owner, s32 entry_index, s32 value_0c, s32 *result) {
+    dialog->owner = owner;
+    dialog->result = result;
+    dialog->entry_index = entry_index;
+    dialog->mode = value_0c;
     card_boot_measure_five_line_message(&card_menu_entry_values[entry_index]);
 }
 
 /* Sets record fields, processes its embedded data, and updates the record. */
-void card_boot_initialize_message_dialog_layout(CardMessageDialogBody *record, ObjectNodeHeader *value_14, s32 entry_index, s32 value_0c, s32 *result) {
-    card_boot_bind_message_dialog_record(record, value_14, entry_index, value_0c, result);
-    card_boot_initialize_message_render_templates(record->display_data, &record->frame_block, &record->frame_vector);
-    card_boot_init_dialog_packets(record);
+void card_boot_initialize_message_dialog_layout(CardMessageDialogBody *dialog, ObjectNodeHeader *owner, s32 entry_index, s32 value_0c, s32 *result) {
+    card_boot_bind_message_dialog_record(dialog, owner, entry_index, value_0c, result);
+    card_boot_initialize_message_render_templates(dialog->display_data, &dialog->frame_block, &dialog->frame_vector);
+    card_boot_init_dialog_packets(dialog);
 }
 
 /* Initialize the object from its table entry and select its callback. */
-void card_boot_activate_message_dialog(CardMessageDialogBody *object_arg)
+void card_boot_activate_message_dialog(CardMessageDialogBody *dialog)
 {
-    CardMessageDialogBody *object = object_arg;
     void *callback;
-    s32 entry_index;
 
-    card_boot_build_message_window_packets(object->window_packets, object);
-    card_boot_layout_five_entry_list(object);
-    entry_index = object->entry_index;
-    object->selected_choice = card_menu_entry_values[entry_index].default_choice;
-    card_boot_update_message_choice_highlight(object);
-    if (object->mode == 2) {
+    card_boot_build_message_window_packets(dialog->window_packets, dialog);
+    card_boot_layout_five_entry_list(dialog);
+    dialog->selected_choice = card_menu_entry_values[dialog->entry_index].default_choice;
+    card_boot_update_message_choice_highlight(dialog);
+    if (dialog->mode == 2) {
         callback = card_boot_close_dialog_when_response_clears;
     } else {
         callback = card_boot_handle_message_dialog_input;
     }
-    NODE_HEADER(object)->update_callback = callback;
+    NODE_HEADER(dialog)->update_callback = callback;
 }
 
 static __inline__ void set_handler(ObjectNodeHeader *base) {
@@ -87,7 +84,7 @@ static __inline__ void set_handler(ObjectNodeHeader *base) {
 }
 
 /* Creates or resets the entity, initializes its nodes and record, and installs its handler. */
-ObjectNodeHeader *card_boot_create_or_reset_message_dialog(ObjectNodeHeader *value_14, s32 entry_index, s32 value_0c, s32 *result) {
+ObjectNodeHeader *card_boot_create_or_reset_message_dialog(ObjectNodeHeader *owner, s32 entry_index, s32 value_0c, s32 *result) {
     ObjectNodeHeader *base;
     CardMessageDialogBody *context;
 
@@ -104,7 +101,7 @@ ObjectNodeHeader *card_boot_create_or_reset_message_dialog(ObjectNodeHeader *val
     card_boot_initialize_dialog_draw_nodes(context, 7);
     base->sprite = context->display_data;
     context->chain = card_boot_link_message_display_entries(context->entries);
-    card_boot_initialize_message_dialog_layout(context, value_14, entry_index, value_0c, result);
+    card_boot_initialize_message_dialog_layout(context, owner, entry_index, value_0c, result);
     set_handler(base);
     return base;
 }

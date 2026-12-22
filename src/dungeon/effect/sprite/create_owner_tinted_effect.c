@@ -15,13 +15,10 @@ void D_800254E0(void *body, struct ObjectPosition *position, struct SpriteFrameS
 
 
 /* Creates an object with its owner, rendering parameters, and supplied data. */
-void *create_owner_tinted_effect(FacingTravelSpell *owner, ObjectPosition *initial_data)
+void *create_owner_tinted_effect(FacingTravelSpell *owner, ObjectPosition *origin)
 {
-    s32 copy_word_2;
     s32 copy_word_3;
-    s32 copy_word_0;
     s32 copy_word_1;
-    s32 draw_flags;
     s16 render_flags;
     SpriteFrameState *render;
     ObjectNodeHeader *object;
@@ -31,7 +28,6 @@ void *create_owner_tinted_effect(FacingTravelSpell *owner, ObjectPosition *initi
     object = allocate_flagged_object_node(0x212);
     if (object != NULL) {
         void *call_obj;
-        s32 scale;
 
         state = NODE_BODY(object);
         object->update_callback = D_800254E0;
@@ -39,23 +35,19 @@ void *create_owner_tinted_effect(FacingTravelSpell *owner, ObjectPosition *initi
         state->elapsed_ticks = 0;
         state->lifetime = owner->duration;
         render = object->sprite;
-        render->color.c.b = 0x80;
-        render->color.c.g = 0x80;
-        render->color.c.r = 0x80;
+        render->color.c.r = render->color.c.g = render->color.c.b = 0x80;
         render->clut = 0x7E01;
         render->source = tinted_sprite_entries;
         render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render->tpage_abr |= 0x20;
         render->flags |= SPRITE_OWN_CLUT;
 
-        render->angle_z = (s16)(rand() % 0x1000);
+        render->angle_z = rand() % 0x1000;
         call_obj = object;
-        scale = 0x400;
-        render->scale_y = scale;
-        render->scale_x = scale;
+        render->scale_x = render->scale_y = 0x400;
         register_node(call_obj, project_sprite_chain);
         object_data = object->position;
-        *object_data = *initial_data;
+        *object_data = *origin;
         return object;
     }
     return 0;

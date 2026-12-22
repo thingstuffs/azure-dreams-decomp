@@ -13,13 +13,13 @@
 #include "dungeon/system.h"
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/actor_status_flags.h"
 
 
 /* Fades and reshapes the sprite, then removes the entity when the effect ends. */
 void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity)
 {
     u8 fade_phase;
-    u16 frames_left;
 
     fade_phase = body->action_phase;
     switch (fade_phase) {
@@ -32,7 +32,7 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
         sprite->tpage_abr = 0x20;
         sprite->clut -= 0x80;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        entity->flags1C |= 0x10000000;
+        entity->flags1C |= ACTOR_NO_STATUS_TINT;
         play_sound_if_enabled(0x805);
         sprite->color.word = 0x00808080;
         body->action_timer = 0xC;
@@ -52,15 +52,14 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
     sprite->scale_x *= 3;
     sprite->scale_y *= 3;
 
-    frames_left = body->action_timer - 1;
-    body->action_timer = frames_left;
-    if (((s32)frames_left << 16) > 0) {
+    body->action_timer--;
+    if ((s16)((s32)(s16)body->action_timer) > 0) {
         if ((sprite->flags & SPRITE_OFFSCREEN) == 0) {
             return;
         }
     }
 
-    if ((entity->flags14 & 0x20000000) == 0) {
+    if ((entity->flags14 & ACTOR_STAND_IN) == 0) {
         DungeonGlobalStatus *entity_tracker = &g_dungeon_status;
         if (entity_tracker->pending_display_owner == NODE_HEADER(entity)) {
             (*(u32 *)&entity_tracker->pending_display_owner) &= 0x7FFFFFFF;
@@ -75,7 +74,7 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
             create_item_drop_effect(position->x.w.i, position->y.w.i,
                           entity->ground_height, &entity->carried_item);
         }
-        if ((get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) << 16) == 0) {
+        if ((s16)get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) == 0) {
             s32 entity_flags = entity->flags1C;
             s32 effect_color_0 = sprite->tile_x;
             s32 effect_color_1 = sprite->tile_y;
@@ -90,12 +89,12 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
         return;
     }
 
-    if ((entity->flags14 & 0x20000000) == 0) {
+    if ((entity->flags14 & ACTOR_STAND_IN) == 0) {
         announce_familiar_defeat(entity);
     }
     distribute_experience_and_report_gains(entity);
     detach_record_and_update_slot_state(entity);
-    if ((get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) << 16) == 0) {
+    if ((s16)get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) == 0) {
         s32 entity_flags = entity->flags1C;
         s32 effect_color_0 = sprite->tile_x;
         s32 effect_color_1 = sprite->tile_y;

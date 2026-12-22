@@ -26,10 +26,9 @@ void init_shaded_line_effect(ObjectNodeHeader *node, s16 entry_index) {
     line->slot = entry_index;
     render_state = node->sprite;
     render_state->color.word = 0x808080;
-    render_state->scale_y = 0x1000;
-    render_state->scale_x = 0x1000;
+    render_state->scale_x = render_state->scale_y = 0x1000;
     render_state->source = shaded_line_render_templates + entry_index;
-    render_state->flags |= 0x80;
+    render_state->flags |= SPRITE_HIDDEN;
     register_node(node, draw_linked_sprites);
     position = node->position;
     position->x.v = 0;

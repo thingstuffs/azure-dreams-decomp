@@ -9,11 +9,11 @@
 #include "engine/menu.h"
 
 /* Initialize the record and active flag, then install the object handler. */
-void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *state, ObjectPosition *position, struct SpriteFrameState *unused_render) {
+void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *state, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
     state->collider.head.active = 1;
     position->velocity_x.v = 0;
     position->velocity_y.v = 0;
-    position->velocity_z.v = 0xFFF20000;
+    position->velocity_z.v = -0xE0000;
     add_motion_deltas_to_position(position);
     object->state_callback = &D_8009BC44;
 }
@@ -36,8 +36,7 @@ ObjectNodeHeader *create_item_object_at(DungeonItemEntry *config, ObjectPosition
     coords->y.w.i = position->y.w.i;
     state = NODE_BODY(object);
     coords->z.w.i = position->z.w.i;
-    render->scale_y = 0x1000;
-    render->scale_x = 0x1000;
+    render->scale_x = render->scale_y = 0x1000;
     render->color.word = 0x808080;
     state->creation_argument = 0;
     state->spawn_entry = 0;
@@ -73,7 +72,7 @@ void clear_shop_record_queue(void) {
 }
 
 /* Inserts a record into the first free slot, discarding the first record if full. */
-void enqueue_shop_record(DungeonItemEntry *record) {
+void enqueue_shop_record(DungeonItemEntry *item) {
     QueuedTownItem *dst;
     s32 slot;
 
@@ -93,10 +92,10 @@ void enqueue_shop_record(DungeonItemEntry *record) {
         }
     }
 
-    shop_record_queue[slot].item.subtype = record->subtype;
-    shop_record_queue[slot].item.kind = record->kind;
-    shop_record_queue[slot].item.amount = record->amount;
-    shop_record_queue[slot].item.flags = record->flags;
+    shop_record_queue[slot].item.subtype = item->subtype;
+    shop_record_queue[slot].item.kind = item->kind;
+    shop_record_queue[slot].item.amount = item->amount;
+    shop_record_queue[slot].item.flags = item->flags;
 }
 
 /* Returns the address of shop_record_queue. */

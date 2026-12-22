@@ -52,49 +52,47 @@ s32 create_display_object_series(struct TownObjectRecord *owner, TownSpawnEntry 
 }
 
 /* Set object and global flags when the state is zero, otherwise invoke the callback. */
-void run_callback_until_state_clears(DoorDisplayBody *object, ObjectPosition *position, struct LitMeshSprite *mesh)
+void run_callback_until_state_clears(DoorDisplayBody *door, ObjectPosition *position, struct LitMeshSprite *mesh)
 {
     TownSpawnEntry *spawn_entry;
 
-    spawn_entry = object->spawn_entry;
+    spawn_entry = door->spawn_entry;
     if (spawn_entry != 0 && spawn_entry->active == 0) {
-        NODE_MARK_REMOVE(object);
+        NODE_MARK_REMOVE(door);
         return;
     }
-    object->callback(object, position, mesh);
+    door->callback(door, position, mesh);
 }
 
 /* Initialize object state and placement with a direction-dependent offset. */
-void initialize_directional_object_state(DoorDisplayBody *object, ObjectPosition *placement, LitMeshSprite *state) {
-    state->frame_entry = 0;
-    state->frame_index = 0;
-    state->frame_ticks = 0;
-    register_node(NODE_HEADER(object), lit_mesh_renderer_address);
-    placement->x.v = object->origin->x.v;
-    placement->y.v = object->origin->y.v;
-    placement->z.v = object->origin->z.v;
-    object->callback = &copy_directional_value;
-    if (object->part_index == 0) {
+void initialize_directional_object_state(DoorDisplayBody *door, ObjectPosition *position, LitMeshSprite *mesh_sprite) {
+    mesh_sprite->frame_entry = 0;
+    mesh_sprite->frame_index = 0;
+    mesh_sprite->frame_ticks = 0;
+    register_node(NODE_HEADER(door), lit_mesh_renderer_address);
+    position->x.v = door->origin->x.v;
+    position->y.v = door->origin->y.v;
+    position->z.v = door->origin->z.v;
+    door->callback = &copy_directional_value;
+    if (door->part_index == 0) {
         s32 heading;
         heading = 1;
-        state->mesh_index = heading;
-        heading = (u16) placement->x.w.i;
-        placement->x.w.i = (u16) (heading + 0x90);
+        mesh_sprite->mesh_index = heading;
+        position->x.w.i += 0x90;
     } else {
-        s32 flags = (u16) state->flags;
-        s32 enabled = 1;
-        state->mesh_index = enabled;
-        state->flags = (u16) (flags | 1);
-        placement->x.w.i = (u16) (placement->x.w.i - 0x90);
+        s32 flags = (u16) mesh_sprite->flags;
+        mesh_sprite->mesh_index = 1;
+        mesh_sprite->flags = flags | 1;
+        position->x.w.i -= 0x90;
     }
-    state->rotation[2] = 0;
+    mesh_sprite->rotation[2] = 0;
 }
 
 /* Copy the inner value into the output, negated unless the object's flag is set. */
-void copy_directional_value(DoorDisplayBody *object, ObjectPosition *unused, struct LitMeshSprite *mesh) {
-    TownObjectRecord *owner = object->owner;
+void copy_directional_value(DoorDisplayBody *door, ObjectPosition *unused_position, struct LitMeshSprite *mesh) {
+    TownObjectRecord *owner = door->owner;
 
-    if (object->part_index != 0) {
+    if (door->part_index != 0) {
         mesh->rotation[2] = owner->origin_heading;
         return;
     }

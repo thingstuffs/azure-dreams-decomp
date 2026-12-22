@@ -11,7 +11,7 @@ s32 set_stage_flag_two_if_ready(s32 fallback_result) {
 
     if ((check_devkit_secondary_condition(1) != 0) && (*devkit_stage_value_owner[0]->value >= 2)) {
         shift_index_and_add_offset(1);
-        devkit_state_slots[0]->stage_flags |= 2;
+        devkit_flag_state->stage_flags |= 2;
         return call_devkit_callback_at_first_failure();
     }
     set_devkit_flag_by_index(1);

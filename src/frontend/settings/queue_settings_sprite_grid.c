@@ -15,7 +15,7 @@
 
 
 /* Queue a 2x2 grid of textured sprites for each linked entry. */
-s32 queue_settings_sprite_grid(SettingsMenuBody *entry, ObjectPosition *position)
+s32 queue_settings_sprite_grid(SettingsMenuBody *menu, ObjectPosition *position)
 {
     TexturedSpritePacket *sprite;
     DR_MODE *draw_mode;
@@ -58,11 +58,11 @@ s32 queue_settings_sprite_grid(SettingsMenuBody *entry, ObjectPosition *position
             row++;
         } while (row < 2);
 
-        next_entry = NODE_HEADER(entry)->chain_next;
+        next_entry = NODE_HEADER(menu)->chain_next;
         if (next_entry == 0) {
             return 0;
         }
-        entry = NODE_BODY(next_entry);
+        menu = NODE_BODY(next_entry);
         position = next_entry->position;
     }
 }

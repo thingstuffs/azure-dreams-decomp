@@ -17,7 +17,7 @@ void script_wait_voice_then_advance(MessageWindow *window) {
     if (check_state_or_global_flags(window) != 0) {
         if (status != 0) {
             window->message_handler = 0;
-            window->cursor = window->cursor - 1;
+            window->cursor--;
         }
     } else {
         if (status == 0x100) {

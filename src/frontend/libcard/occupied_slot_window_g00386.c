@@ -36,21 +36,21 @@ void card_boot_format_occupied_slot_window(CardSlotWindow *slot_owner) {
 }
 
 /* Initialize data pointers and layout values for three targets. */
-void card_boot_layout_alternate_slot_window(CardSlotWindow *context) {
+void card_boot_layout_alternate_slot_window(CardSlotWindow *window) {
     CardChoiceDisplayNode *target;
 
-    target = context->pointers[6];
+    target = window->pointers[6];
     target->block->fields.x = 0xFA;
     target->block->fields.y = 0x10;
     target->payload.data = &card_boot_alternate_slot_display_payload;
 
-    target = context->pointers[3];
-    target->payload.data = decode_fullwidth_text(context->alternate_glyphs, card_alternate_slot_label_message, 1);
+    target = window->pointers[3];
+    target->payload.data = decode_fullwidth_text(window->alternate_glyphs, card_alternate_slot_label_message, 1);
     target->block->fields.x = 0x178;
     target->block->fields.y = 0x90;
 
-    target = context->pointers[8];
-    target->payload.data = context->small_panel;
+    target = window->pointers[8];
+    target->payload.data = window->small_panel;
     target->block->fields.x = 0x10C;
     target->block->fields.y = 0x18;
 }

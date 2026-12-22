@@ -31,8 +31,8 @@ s32 place_floor_trap_at_tile(s16 x, s16 y, s16 z, s32 type_id, ObjectNodeHeader 
     entry->flags = 0xC0;
     entry->subtype = entry_type;
     entry->amount = 0;
-    dungeon_floor_object_positions[slot].x = (s8) x;
-    dungeon_floor_object_positions[slot].y = (s8) y;
+    dungeon_floor_object_positions[slot].x = x;
+    dungeon_floor_object_positions[slot].y = y;
     cycle_map_cell_flags(x, y, TILE_HAS_OBJECT);
     dungeon_floor_object_positions[slot].height = z;
     dungeon_floor_object_positions[slot].flags = 0;
@@ -48,28 +48,28 @@ s32 apply_speed_status_to_target(ActorRecord *target) {
 }
 
 /* Handle a nonzero type 2 query result and always return success. */
-s32 clear_confusion_status(ActorRecord *object) {
-    if ((get_entity_effect_value(object, STATUS_CONFUSION) << 16) != 0) {
-        clear_slots_of_type(object, STATUS_CONFUSION);
-        adjust_source_value_and_finalize(object, confusion_cleared_text);
+s32 clear_confusion_status(ActorRecord *actor) {
+    if ((s16)get_entity_effect_value(actor, STATUS_CONFUSION) != 0) {
+        clear_slots_of_type(actor, STATUS_CONFUSION);
+        adjust_source_value_and_finalize(actor, confusion_cleared_text);
         return 1;
     }
     return 1;
 }
 
 /* Calls the selected handler and updates object and slot status on success. */
-s32 call_slot_handler_and_update_status(s32 handler_id, ActorRecord *object, s32 slot_id, s8 update_state) {
+s32 call_slot_handler_and_update_status(s32 handler_id, ActorRecord *actor, s32 slot_id, s8 update_state) {
     s32 result;
     DungeonFloorObjectPosition *status;
     DungeonFloorObjectPosition *slot_base;
     s16 slot_index = slot_id;
 
     trap_request_blocked = update_state;
-    result = floor_trap_effect_handlers[(s16) handler_id](object, slot_index, slot_id << 0x10);
+    result = floor_trap_effect_handlers[(s16) handler_id](actor, slot_index, slot_id << 0x10);
     if (result != 0) {
         if (trap_request_blocked != 0) {
-            process_unflagged_linked_entries_alt(object->next_actor_header);
-            process_unflagged_linked_entries(object->next_actor_header);
+            process_unflagged_linked_entries_alt(actor->next_actor_header);
+            process_unflagged_linked_entries(actor->next_actor_header);
             g_dungeon_status.flags |= 0x812;
         }
         slot_base = dungeon_floor_object_positions;

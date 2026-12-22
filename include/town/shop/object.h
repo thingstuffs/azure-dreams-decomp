@@ -53,7 +53,7 @@ void *create_monster_status_object(struct ActorRecord *actor, s32 slot_index, s3
 ItemMenuObjectNode *create_item_menu_handler_object(ItemMenuStateNode *owner);
 
 /* initialize_storage_menu_slots.c */
-void initialize_storage_menu_slots(struct AlternateStorageOwner *object);
+void initialize_storage_menu_slots(struct AlternateStorageOwner *menu);
 
 /* initialize_item_menu_object_slots.c */
 void initialize_item_menu_object_slots(ItemMenuObject *object);
@@ -66,7 +66,7 @@ struct ItemMenuInputObject;
 void ease_paired_objects_to_presets(struct ItemMenuInputObject *pair_state);
 
 /* invoke_item_menu_node_callback.c */
-void invoke_item_menu_node_callback(struct ItemMenuTransition *state);
+void invoke_item_menu_node_callback(struct ItemMenuTransition *transition);
 
 /* invoke_object_first_callback.c */
 void invoke_object_first_callback(ShopFirstCallbackObject *obj);
@@ -79,7 +79,7 @@ void clear_shop_object_and_link(DungeonItemEntry *object_ref);
 void release_lshop_entry(s32 slotIndex);
 void compact_lshop_entry_list(void);
 DungeonItemEntry *find_unused_item_slot(DungeonItemEntry **slot_list);
-void append_town_item(const DungeonItemEntry *input);
+void append_town_item(const DungeonItemEntry *item);
 
 /* apply_shop_object_slot_colors.c */
 void apply_shop_object_slot_colors(ObjectNodeHeader *node);
@@ -94,7 +94,7 @@ void set_apply_record_values_callback(ObjectNodeHeader *object);
 void set_shop_fade_out_callback(ObjectNodeHeader *object);
 
 /* set_shop_object_ready.c */
-void set_shop_object_ready(struct S_800B1730_0 *object);
+void set_shop_object_ready(ObjectNodeHeader *node);
 
 
 

@@ -10,27 +10,27 @@
 #include "shared/pad_state.h"
 
 /* Updates the town object and dispatches its action based on input and state. */
-void update_town_object_from_input(TownPlayerRecord *player, ObjectPosition *object, SpriteFrameState *sprite)
+void update_town_object_from_input(TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     GameWork *input = &g_game_work;
 
-    resolve_collision_axis_order(object);
+    resolve_collision_axis_order(motion);
     store_input_angle(player);
-    accelerate_toward_input_keep_speed(object);
+    accelerate_toward_input_keep_speed(motion);
 
     if (town_actor_control.collider.pending_flags[0] != 0) {
-        object->velocity_z.v = 0;
-        copy_z_to_collision_motion(object);
+        motion->velocity_z.v = 0;
+        copy_z_to_collision_motion(motion);
     } else {
-        add_vertical_gravity(object);
+        add_vertical_gravity(motion);
     }
 
     if (((u32)input->pressed_buttons) & PAD_CROSS) {
-        init_sound_threshold_action(player, object, sprite);
+        init_sound_threshold_action(player, motion, sprite);
         return;
     }
 
-    if (object->velocity_z.v >= 0) {
-        initialize_threshold_interaction_object(player, object, sprite);
+    if (motion->velocity_z.v >= 0) {
+        initialize_threshold_interaction_object(player, motion, sprite);
     }
 }

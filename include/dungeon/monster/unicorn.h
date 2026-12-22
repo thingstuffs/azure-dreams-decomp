@@ -15,7 +15,7 @@ void *spawn_unicorn(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
  * when it starts the monster asleep. */
 extern u8 unicorn_frame_set[];
 extern u8 unicorn_sleep_direction_frames[];
-/* Action continuation installed in ActorRecord.unk_8C by the spawn and move handlers. */
+/* Action continuation installed in ActorRecord.action_callback by the spawn and move handlers. */
 void unicorn_action_continuation_address(ActorRecord *body, ObjectPosition *position,
                                          SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -27,7 +27,7 @@ extern u8 unicorn_spell_recovery_direction_frames[];
 extern u8 unicorn_spell_cast_direction_frames[];
 extern u32 unicorn_image_commands[];
 extern s32 unicorn_effect_sprite_record_offsets[];
-extern s16 unicorn_sprite_vertex_y_offset[];
+extern s16 unicorn_sprite_vertex_y_offset;
 extern void *unicorn_transition_sprite_source[];
 
 #endif

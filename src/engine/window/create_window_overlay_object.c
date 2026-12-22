@@ -29,7 +29,7 @@ void create_window_overlay_object(ObjectNodeHeader *node_addr, WindowModel *disp
     render_data = node->sprite;
     overlay->parent = parent;
     overlay->active = 1;
-    overlay->index = (s16)option;
+    overlay->index = option;
     ClearImage(&image->rect, 0, 0, 0);
 
     init_unit_scale_record(display, parent->render.model);

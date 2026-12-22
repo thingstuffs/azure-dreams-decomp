@@ -8,13 +8,13 @@
 #include "dungeon/monster/manoeva.h"
 
 /* Copy three object fields and set object and global flags from the processed status. */
-void copy_linked_position_and_check_status(ActionSpriteEffectBody *object, ObjectPosition *dest, SpriteFrameState *status) {
-    dest->x.w.i = object->linked_position->x.w.i;
-    dest->y.w.i = object->linked_position->y.w.i;
-    dest->z.w.i = object->linked_position->z.w.i;
-    advance_sprite_animation_and_textures(status);
-    if (status->flags & SPRITE_ANIM_DONE) {
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+void copy_linked_position_and_check_status(ActionSpriteEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+    position->x.w.i = body->linked_position->x.w.i;
+    position->y.w.i = body->linked_position->y.w.i;
+    position->z.w.i = body->linked_position->z.w.i;
+    advance_sprite_animation_and_textures(sprite);
+    if (sprite->flags & SPRITE_ANIM_DONE) {
+        NODE_HEADER(body)->flags |= NODE_REMOVE;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

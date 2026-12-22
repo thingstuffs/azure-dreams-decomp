@@ -17,66 +17,57 @@
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
 
-   /* the 0x2 bytes before arg3 in update_spinning_actor_fall, addressed as arg3[-1] */
-
-
 /* Advance the object's timed animation and perform its final cleanup. */
-s32 update_spinning_actor_fall(ActorRecord *animation, ObjectPosition *position, SpriteFrameState *tile, ActorRecord *object) {
+s32 update_spinning_actor_fall(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 force;
-    u16 ticks_left;
-    s32 state;
     u8 tile_x;
     u8 tile_y;
     s32 finished;
 
-    state = animation->action_phase;
-    switch (state) {
+    switch (body->action_phase) {
     case 0:
-        object->movement_facing = object->facing & 0xFFF;
-        animation->action_phase++;
+        actor->movement_facing = actor->facing & 0xFFF;
+        body->action_phase++;
                 /* fall through */
     case 1:
-        object->facing += 0x200;
+        actor->facing += 0x200;
         position->velocity_z.v -= 0x10000;
 
-        ticks_left = animation->action_timer - 1;
-        animation->action_timer = ticks_left;
-        if ((s16)ticks_left > 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return 0;
         }
 
         position->velocity_z.v = 0;
-        set_record_integer_tile_center(position, tile->tile_x, tile->tile_y);
-        animation->action_timer = 0x10;
+        set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
+        body->action_timer = 0x10;
 
-        if (!(object->flags14 & ACTOR_PARTY_MEMBER)) {
+        if (!(actor->flags14 & ACTOR_PARTY_MEMBER)) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            detach_record_and_update_slot_state(object);
-            unlink_entity_node(object);
-            NODE_MARK_REMOVE(object);
+            detach_record_and_update_slot_state(actor);
+            unlink_entity_node(actor);
+            NODE_MARK_REMOVE(actor);
         } else {
-            object->ground_height = sample_terrain_surface_height(
-                (tile->tile_x << 6) | 0x20,
-                (tile->tile_y << 6) | 0x20,
+            actor->ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
+                tile_center(sprite->tile_y),
                 -0x400);
-            animation->action_state_flags &= 0xFFF7;
-            object->flags1C &= 0xFFFEFFFF;
-            animation->action_timer = 0x10;
-            animation->action_phase++;
+            body->action_state_flags &= 0xFFF7;
+            actor->flags1C &= 0xFFFEFFFF;
+            body->action_timer = 0x10;
+            body->action_phase++;
         }
         break;
     case 2:
-        object->facing += 0x200;
-        ticks_left = animation->action_timer - 1;
-        animation->action_timer = ticks_left;
-        if ((s16)ticks_left > 0) {
+        actor->facing += 0x200;
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return 0;
         }
 
-        animation->height_offset.value = 0;
-        tile_x = tile->tile_x;
-        tile_y = tile->tile_y;
-        if (object->flags1C & ACTOR_PLAYER_SIDE) {
+        body->height_offset.value = 0;
+        tile_x = sprite->tile_x;
+        tile_y = sprite->tile_y;
+        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             force = 0x300;
         } else {
             force = 0x3000;
@@ -85,7 +76,7 @@ s32 update_spinning_actor_fall(ActorRecord *animation, ObjectPosition *position,
         g_dungeon_status.activity_counts.parts.pending_action_count--;
 
         finished = 1;
-        object->facing = object->movement_facing;
+        actor->facing = actor->movement_facing;
         return finished;
     }
     return 0;

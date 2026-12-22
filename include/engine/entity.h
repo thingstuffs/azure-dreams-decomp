@@ -35,24 +35,24 @@ void build_cubic_cumulative_table(void);
 void clear_scripted_boundary_cells(void);
 
 /* entry_set_or_clear_actor_status_slot.c */
-void replay_actor_status_slots(struct ActorRecord *object);
+void replay_actor_status_slots(struct ActorRecord *actor);
 
 /* apply_actor_template_and_direction.c */
-void apply_actor_template_and_direction(struct ActorRecord *obj, s16 unused, struct DungeonItemEntry *source);
+void apply_actor_template_and_direction(struct ActorRecord *actor, s16 unused, struct DungeonItemEntry *item);
 
 /* init_monster_from_stats.c */
 void func_80042640(void *obj, s16 monsterId);
-void init_monster_from_stats(struct ActorRecord *obj, s16 monsterId);
+void init_monster_from_stats(struct ActorRecord *actor, s16 monsterId);
 
 /* is_frame_packet_arena_overflowed.c */
-short enqueue_audio_command(int value);
+short enqueue_audio_command(int command);
 s32 clamp_sound_value_to_seven_bits(s16 value);
-s32 lookup_level_experience_threshold(struct ActorRecord *entry, s16 index_offset);
+s32 lookup_level_experience_threshold(struct ActorRecord *actor, s16 index_offset);
 s32 lookup_patterned_display_icon(s32 index);
 s32 lookup_unpatterned_display_icon(s32 index);
 void load_primary_optional_resource_descriptor(void);
 s32 is_frame_packet_arena_overflowed(const u8 *cursor);
-void set_audio_channel_program(unsigned char entry_index, unsigned char value);
+void set_audio_channel_program(unsigned char entry_index, unsigned char program);
 void sort_signed_word_array(int count, int *words);
 int read_audio_channel_control(int unused_0, short entry_index, int unused_2);
 

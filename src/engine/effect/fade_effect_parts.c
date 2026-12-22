@@ -10,8 +10,6 @@ extern s32 D_800814A0;
 /* Update and fade the effect parts, then signal completion when the timer expires. */
 void fade_effect_parts(MenuSelectionBody *effect, struct ObjectPosition *position, MenuDisplayNode *gauge)
 {
-    s32 ticks_left;
-    u8 color;
     MenuDisplayBlock *part;
 
     gauge->vector->position.rotation_y -= 0x40;
@@ -20,14 +18,10 @@ void fade_effect_parts(MenuSelectionBody *effect, struct ObjectPosition *positio
     part = gauge->block;
     part->fields.x -= 0x40;
     part = gauge->block;
-    color = part->color.b - 0x20;
-    part->color.b = color;
-    part->color.g = color;
-    part->color.r = color;
+    part->color.r = part->color.g = part->color.b = (part->color.b - 0x20);
 
-    ticks_left = effect->fade_ticks - 1;
-    effect->fade_ticks = ticks_left;
-    if (ticks_left == -1) {
+    effect->fade_ticks--;
+    if (effect->fade_ticks == -1) {
         u16 *flags;
         release_null_terminated_entries(effect->buffers);
         flags = &NODE_HEADER(effect)->flags;

@@ -263,9 +263,9 @@ CachedActorActionText cached_linked_actor_action_text[28] = {
 
 void reset_actor_command_row_positions(CachedLinkedActorPanel *panel)
 {
-    s32 row = 0;
+    s32 row;
 
-    do {
+    for (row = 0; row < 12; row++) {
         panel->parts[row + 26]->position->x = 77;
         panel->parts[row + 26]->position->color.c.r = 104;
         panel->parts[row + 26]->position->color.c.g = 104;
@@ -273,8 +273,7 @@ void reset_actor_command_row_positions(CachedLinkedActorPanel *panel)
         panel->parts[row + 2]->position->x = 9;
         panel->parts[row + 14]->position->x = 145;
         panel->parts[row + 38]->position->x = 143;
-        row++;
-    } while (row < 12);
+    }
 }
 
 s32 is_actor_command_input_disabled(ActorRecord *actor)
@@ -416,17 +415,16 @@ s32 build_actor_command_options(CachedLinkedActorPanel *panel, u8 *actions, Acto
     actions[0] = 11;
     actions[1] = 8;
     if ((s16)get_entity_effect_value(actor, STATUS_MAGIC_BIND) == 0) {
-        s32 ability_slot = 0;
+        s32 ability_slot;
         u8 *next_action = &actions[count];
 
-        do {
+        for (ability_slot = 0; ability_slot < 3; ability_slot++) {
             if (actor->abilities[ability_slot].id != 0) {
                 *next_action++ = ability_slot + 1;
                 *next_action++ = ability_slot + 5;
                 count += 2;
             }
-            ability_slot++;
-        } while (ability_slot < 3);
+        }
     }
     if (panel->has_primary_action != 0) {
         actions[count++] = 9;
@@ -454,7 +452,7 @@ s32 count_actor_command_abilities(ActorRecord *actor)
 
 static inline s32 familiar_command_flag(s32 species, s32 bit)
 {
-    const ItemRecord *records = itemCategoryTable[ITEM_KIND_FAMILIAR].records;
+    const ItemRecord *records = itemCategoryTable[ITEM_KIND_FAMILIAR].records.full;
     u32 flags = records[species].flags;
 
     return (flags >> bit) & 1;
@@ -498,13 +496,12 @@ void configure_actor_command_panel(CachedLinkedActorPanel *panel, ObjectNodeHead
 
 void clear_actor_command_labels(CachedLinkedActorPanel *panel)
 {
-    s32 row = 0;
+    s32 row;
 
-    do {
+    for (row = 0; row < 12; row++) {
         flag_optional_object_for_removal(panel->parts[row + 38]->handler);
         panel->parts[row + 38]->handler = 0;
-        row++;
-    } while (row < 12);
+    }
 }
 
 void release_cached_linked_actor_panel(ObjectNodeHeader *node)
@@ -527,12 +524,11 @@ void release_cached_linked_actor_panel(ObjectNodeHeader *node)
 
 void clear_actor_command_parts(CachedLinkedActorPanel *panel)
 {
-    s32 index = 0;
+    s32 index;
 
-    do {
+    for (index = 0; index < 50; index++) {
         panel->parts[index]->handler = 0;
-        index++;
-    } while (index < 50);
+    }
 }
 
 void restart_actor_command_panel(CachedLinkedActorPanel *panel)
@@ -705,32 +701,30 @@ ObjectNodeHeader *create_cached_linked_actor_panel(ObjectNodeHeader *owner, s32 
 
 void save_cached_linked_actor_action_flags(CachedLinkedActorPanel *panel)
 {
-    s32 slot = 0;
+    s32 slot;
     ActorRecord *player = primary_actor_record;
 
-    do {
+    for (slot = 0; slot < 2; slot++) {
         ActorRecord *actor = player->tail.player.familiars[slot];
 
         if (actor != 0) {
             panel->saved_action_flags[slot] = actor->action_flags;
         }
-        slot++;
-    } while (slot < 2);
+    }
 }
 
 void restore_cached_linked_actor_action_flags(CachedLinkedActorPanel *panel)
 {
-    s32 slot = 0;
+    s32 slot;
     ActorRecord *player = primary_actor_record;
 
-    do {
+    for (slot = 0; slot < 2; slot++) {
         ActorRecord *actor = player->tail.player.familiars[slot];
 
         if (actor != 0) {
             actor->action_flags = panel->saved_action_flags[slot];
         }
-        slot++;
-    } while (slot < 2);
+    }
 }
 
 void apply_actor_command(CachedLinkedActorPanel *panel)
@@ -831,19 +825,18 @@ void poll_actor_command_panel(CachedLinkedActorPanel *panel)
 void bind_actor_command_part_vectors(ItemMenuPart **parts, ItemMenuDisplayPosition **banks,
                                             ItemMenuDisplayPosition *common)
 {
-    s32 index = 0;
+    s32 index;
 
     parts[0]->vector = common;
     parts[1]->vector = common;
-    do {
+    for (index = 0; index < 12; index++) {
         ItemMenuPart **row_parts = &parts[index];
 
         row_parts[26]->vector = &banks[(u32)index / 21][(u32)index % 21];
         row_parts[2]->vector = row_parts[26]->vector;
         row_parts[14]->vector = row_parts[26]->vector;
         row_parts[38]->vector = row_parts[26]->vector;
-        index++;
-    } while (index < 12);
+    }
 }
 
 void schedule_cached_linked_actor_close(ObjectNodeHeader *node)

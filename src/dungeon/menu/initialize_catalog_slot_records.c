@@ -7,7 +7,6 @@
 void initialize_catalog_slot_records(void) {
     ItemMenuPart **slots;
     CatalogFrameEntry *records;
-    ItemMenuPart *current;
     ItemMenuPart **slot_base;
     ItemMenuPart **slot;
     CatalogFrameEntry *record;
@@ -32,8 +31,7 @@ void initialize_catalog_slot_records(void) {
 
     slots = catalog_display_node_slots;
     records = catalog_frame_layout;
-    current = slots[26];
-    current->vector->position.offset_x = records[12].x;
+    slots[26]->vector->position.offset_x = records[12].x;
     slots[26]->vector->position.offset_y = records[12].y;
     slots[27]->vector->position.offset_x = records[13].x;
     slots[27]->vector->position.offset_y = records[13].y;

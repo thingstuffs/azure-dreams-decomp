@@ -20,53 +20,47 @@
 
 
 /* Update death movement and animation, then select the next death state. */
-void update_actor_death_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_actor_death_motion(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 frames_left;
     s32 pos_y;
     s32 pos_x;
-    u16 anim_frames;
-    u16 move_frames;
-    u16 next_timer;
     u32 velocity_x;
     u8 *anim_table;
     u8 *frames;
 
-    if (body->action_phase == 0) {
+    if (player->actor.action_phase == 0) {
         apply_clamped_actor_value_delta(actor);
-        body->action_phase = (u8) (body->action_phase + 1);
-        motion->velocity_x.v = (u32) (rcos((actor->movement_facing)) << 9);
-        motion->velocity_y.v = (rsin((actor->movement_facing)) << 9);
-        body->action_timer = 0xCU;
+        player->actor.action_phase++;
+        motion->velocity_x.v = (u32) (rcos(actor->movement_facing) << 9);
+        motion->velocity_y.v = rsin(actor->movement_facing) << 9;
+        player->actor.action_timer = 0xC;
     }
-    if (((PlayerRecord *)body)->damage_reaction_flags & 1) {
-        begin_player_damage_reaction(body, motion, sprite, actor);
+    if (player->damage_reaction_flags & 1) {
+        begin_player_damage_reaction(&player->actor, motion, sprite, actor);
         return;
     }
     if ((sprite->frameTable == player_damage_frames_2)
         && (sprite->flags & SPRITE_ANIM_DONE)) {
-        anim_frames = body->action_timer - 1;
-        body->action_timer = anim_frames;
-        if ((anim_frames << 0x10) > 0) {
+        player->actor.action_timer--;
+        if ((s16)player->actor.action_timer > 0) {
             frames = sprite->frameTable;
             set_sprite_animation_frame(sprite, frames[VIEW_DIRECTION(actor->facing)], 0, 1);
         }
     }
-    frames_left = body->action_timer;
+    frames_left = player->actor.action_timer;
     if (frames_left > 0) {
         pos_x = motion->x.v;
         pos_y = motion->y.v;
         motion->x.v = (s32) (pos_x + ((s32) ((((sprite->tile_x << 6) + 0x20)
             << 0x10) - pos_x) / frames_left));
         motion->y.v = (s32) (pos_y + ((s32) ((((sprite->tile_y << 6) + 0x20)
-            << 0x10) - pos_y) / body->action_timer));
+            << 0x10) - pos_y) / player->actor.action_timer));
         velocity_x = ((u32)motion->velocity_x.v);
         motion->velocity_x.v = (u32) ((s32) (velocity_x + (velocity_x >> 0x1F)) >> 1);
         motion->velocity_y.v = ((s32) motion->velocity_y.v / 2);
-        move_frames = body->action_timer - 1;
-        body->action_timer = move_frames;
-        if ((move_frames << 0x10) == 0) {
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0U;
+        player->actor.action_timer--;
+        if ((s16)player->actor.action_timer == 0) {
+            motion->velocity_x.v = motion->velocity_y.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         }
     }
@@ -79,16 +73,15 @@ void update_actor_death_motion(ActorRecord *body, ObjectPosition *motion, Sprite
         }
         if (actor->hp == 0) {
             if (dungeon_floor_flags & 0x08000000) {
-                actor->hp = 1U;
+                actor->hp = 1;
             } else {
-                actor->hp = 0U;
-                reset_actor_motion_at_sprite_tile(body, motion, sprite, actor);
+                actor->hp = 0;
+                reset_actor_motion_at_sprite_tile(&player->actor, motion, sprite, actor);
                 return;
             }
         }
-        next_timer = 8U;
-        body->action_timer = next_timer;
-        body->unk_8C.handler = handle_player_input;
+        player->actor.action_timer = 8;
+        player->actor.action_callback.player_handler = handle_player_input;
     }
 }
 

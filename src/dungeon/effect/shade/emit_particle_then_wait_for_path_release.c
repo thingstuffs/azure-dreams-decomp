@@ -11,30 +11,24 @@
 
 /* Advance the effect state, update its ramp and color, and apply its transform. */
 void emit_particle_then_wait_for_path_release(GradientLineParticleBody *effect, ObjectPosition *transform, SpriteFrameState *visual) {
-    s16 state;
     u16 rising_value;
-    u16 ramp_or_red;
-    u16 delay_left;
-    u16 final_ramp;
     u16 decaying_value;
     void *call_transform;
     s32 base_value;
 
     staged_fade_count++;
-    state = effect->phase;
-    switch (state) {
+    switch ((s16)effect->phase) {
     case 0:
-        ramp_or_red = (u16) visual->depth_bias + 0x80;
-        visual->depth_bias = ramp_or_red;
-        if ((s16) ramp_or_red < 0x101) {
+        visual->depth_bias += 0x80;
+        if ((s16) visual->depth_bias < 0x101) {
             break;
         }
-        visual->depth_bias = 0x100U;
+        visual->depth_bias = 0x100;
         if (effect->slot < 0x61) {
             call_transform = transform;
             base_value = effect->angle;
             decaying_value = effect->radius;
-            decaying_value = (u16) (decaying_value - ((s32) (decaying_value << 0x10) >> 0x13));
+            decaying_value = (u16) (decaying_value - ((s16)decaying_value >> 3));
             effect->radius = decaying_value;
             rising_value = effect->height_offset;
             rising_value += 0x80;
@@ -51,22 +45,20 @@ void emit_particle_then_wait_for_path_release(GradientLineParticleBody *effect, 
     case 1:
         if (path_effect_release_flag != 0) {
             visual->depth_bias = -0x100;
-            effect->delay = 0x10U;
+            effect->delay = 0x10;
             effect->phase++;
         }
         break;
     case 2:
-        delay_left = effect->delay - 1;
-        effect->delay = delay_left;
-        if ((delay_left << 0x10) > 0) {
+        effect->delay--;
+        if ((s16)effect->delay > 0) {
             break;
         }
         effect->phase++;
     /* fallthrough */
     case 3:
-        final_ramp = (u16) visual->depth_bias + 0x80;
-        visual->depth_bias = final_ramp;
-        if ((s16) final_ramp >= 0) {
+        visual->depth_bias += 0x80;
+        if ((s16) visual->depth_bias >= 0) {
             NODE_MARK_REMOVE(effect);
         }
         break;

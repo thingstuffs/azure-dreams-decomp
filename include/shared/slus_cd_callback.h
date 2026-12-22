@@ -7,4 +7,6 @@ void set_byte_one(unsigned char *flag);
 
 extern unsigned char resource_completion_callback_address[];
 
+void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
+
 #endif

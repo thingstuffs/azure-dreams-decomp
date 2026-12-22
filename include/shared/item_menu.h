@@ -5,6 +5,7 @@
 #include "shared/gpu_packets.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
+#include "slus/display_commands.h"
 
 struct DungeonItemEntry;
 
@@ -120,7 +121,7 @@ typedef struct ItemMenuObject {
     /* 0x14 */ unsigned int page_flags; /* bit 0: no next page, bit 1: no previous page */
     /* 0x18 */ ItemMenuStateNode *owner; /* owning menu node */
     /* 0x1C */ FrameState cursor; /* selection cursor colour stream */
-    /* 0x28 */ unsigned char panel[0x48]; /* two-colour panel packet (initialize_item_menu_panel_rectangle) */
+    /* 0x28 */ PanelRectangleCommands panel; /* two-colour panel packet (initialize_item_menu_panel_rectangle) */
     /* 0x70 */ ItemMenuDisplayBlock display;
     /* 0x80 */ ItemMenuDisplayPosition display_position;
     /* 0x8C */ ItemMenuDisplayPosition part_vector; /* shared by all parts (ItemMenuPart.vector) */

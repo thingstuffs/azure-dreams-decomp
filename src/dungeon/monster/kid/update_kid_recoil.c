@@ -14,6 +14,7 @@
 
 
 #include "shared/gpu_packets.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates directional hop motion and returns the actor to its tile on landing. */
 void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
@@ -22,24 +23,21 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
     s32 direction;
     s32 velocity_x;
     s32 velocity_y;
-    s16 landing_timer;
 
     direction = (actor->movement_facing >> 9) & 7;
 
     switch (body->action_phase) {
-    case 0:
+    case ACTOR_RECOIL_HIT:
         apply_clamped_actor_value_delta(actor);
         if (actor->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             begin_actor_display_action(body, motion, sprite, kid_defeat_direction_frames);
             return;
         }
 
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0;
-            body->action_phase = 2;
+            body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
 
@@ -48,11 +46,11 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
         motion->velocity_z.v = 0x40000;
         body->action_state_flags |= 8;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        actor->flags1C &= 0xFFFBFFFF;
+        actor->flags1C &= ~ACTOR_HOVERING;
         body->action_phase++;
 
         flight_timer = -1;
-        if ((actor->flags1C) & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             flight_timer = 8;
         }
         body->action_timer = flight_timer;
@@ -61,7 +59,7 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
         motion->velocity_y.v -= motion->velocity_y.v / 4;
         return;
 
-    case 1:
+    case ACTOR_RECOIL_SLIDE:
         motion->velocity_x.v -= dir_step_x[direction] << 14;
         motion->velocity_y.v -= dir_step_y[direction] << 14;
 
@@ -85,8 +83,8 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
         body->action_phase++;
         return;
 
-    case 2:
-        motion->velocity_z.v = 0xFFFE0000;
+    case ACTOR_RECOIL_SETTLE:
+        motion->velocity_z.v = -0x20000;
         if (body->action_timer != 0) {
             s32 tile_delta;
             s32 position;
@@ -107,30 +105,26 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
             motion->velocity_y.v += motion->velocity_y.v >> 1;
         }
 
-        landing_timer = body->action_timer - 1;
-
-        body->action_timer = landing_timer;
-        if (landing_timer > 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
 
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion,(u8)sprite->tile_x,(u8)sprite->tile_y);
 
         body->height_offset.value = 0;
         body->action_state_flags &= 0xFFF7;
         actor->flags1C |= ACTOR_GROUNDED;
-        actor->flags1C |= 0x00040000;
+        actor->flags1C |= ACTOR_HOVERING;
         sprite->frameTable = kid_alt_direction_frames;
         select_sprite_entry(sprite,(u8)(kid_alt_direction_frames[VIEW_DIRECTION(actor->facing)]),
             0);
 
-        if ((g_dungeon_status.pending_display_owner) == NODE_HEADER(actor)) {
+        if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
             (*(u32 *)&g_dungeon_status.pending_display_owner) &= 0x7FFFFFFF;
         }
-        body->unk_8C.handler = update_kid_behavior;
+        body->action_callback.handler = update_kid_behavior;
         return;
 
     default:

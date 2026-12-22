@@ -12,11 +12,12 @@
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/data.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "dungeon/actor/state_ids.h"
 
 extern s32 check_movement_clearance_and_height(u32, void *, void *, s16);
 
 /* Advance the actor along its path and update its animation, facing, and movement timing. */
-void advance_multi_form_turn_path(ActorRecord *actor, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *movement) {
+void advance_multi_form_turn_path(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 path_count;
     s32 move_mode;
     s32 behavior;
@@ -25,45 +26,45 @@ void advance_multi_form_turn_path(ActorRecord *actor, ObjectPosition *unused, Sp
     s32 old_y;
     s16 direction;
 
-    if (((s8)movement->movement_queue_state) <= 0) {
+    if (((s8)actor->movement_queue_state) <= 0) {
         return;
     }
-    path_count = movement->movement_queue_state;
-    if (movement->unk_8A >= path_count) {
+    path_count = actor->movement_queue_state;
+    if (actor->action_param >= path_count) {
         return;
     }
 
-    behavior = actor->tail.scratch.beldo_large.pose;
+    behavior = body->tail.scratch.beldo_large.pose;
     switch (behavior) {
-    case 0:
+    case BELDO_FORM_FIRST:
         if (sprite->frameTable != beldo_large_frame_set_10) {
-            (sprite->frameTable) = beldo_large_frame_set_10;
+            sprite->frameTable = beldo_large_frame_set_10;
             select_sprite_entry(sprite,
-                beldo_large_frame_set_10[VIEW_DIRECTION(movement->facing)],
+                beldo_large_frame_set_10[VIEW_DIRECTION(actor->facing)],
                 0);
         }
         break;
-    case 1:
+    case BELDO_FORM_UNUSED:
         if (sprite->frameTable != beldo_large_frame_set) {
-            (sprite->frameTable) = beldo_large_frame_set;
+            sprite->frameTable = beldo_large_frame_set;
             select_sprite_entry(sprite,
-                beldo_large_frame_set[VIEW_DIRECTION(movement->facing)],
+                beldo_large_frame_set[VIEW_DIRECTION(actor->facing)],
                 0);
         }
         break;
-    case 2:
+    case BELDO_FORM_SECOND:
         if (sprite->frameTable != beldo_large_frame_set_15) {
-            (sprite->frameTable) = beldo_large_frame_set_15;
+            sprite->frameTable = beldo_large_frame_set_15;
             select_sprite_entry(sprite,
-                beldo_large_frame_set_15[VIEW_DIRECTION(movement->facing)],
+                beldo_large_frame_set_15[VIEW_DIRECTION(actor->facing)],
                 0);
         }
         break;
-    case 3:
+    case BELDO_FORM_THIRD:
         if (sprite->frameTable != beldo_large_frame_set_16) {
-            (sprite->frameTable) = beldo_large_frame_set_16;
+            sprite->frameTable = beldo_large_frame_set_16;
             select_sprite_entry(sprite,
-                beldo_large_frame_set_16[VIEW_DIRECTION(movement->facing)],
+                beldo_large_frame_set_16[VIEW_DIRECTION(actor->facing)],
                 0);
         }
         break;
@@ -72,43 +73,43 @@ void advance_multi_form_turn_path(ActorRecord *actor, ObjectPosition *unused, Sp
     move_mode = 0x3000;
     old_x = sprite->tile_x;
     old_y = sprite->tile_y;
-    if (movement->flags1C & ACTOR_PLAYER_SIDE) {
+    if (actor->flags1C & ACTOR_PLAYER_SIDE) {
         move_mode = 0x300;
     }
     update_map_cell_flags_with_item_limit(old_x, old_y, move_mode);
 
     direction = get_rounded_facing_and_rounding_flag(old_x, old_y,
-                              movement->path_x[movement->unk_8A],
-                              movement->path_y[movement->unk_8A], &actor->action_state_flags);
-    check_movement_clearance_and_height(direction, sprite, movement, 0x20);
+                              actor->path_x[actor->action_param],
+                              actor->path_y[actor->action_param], &body->action_state_flags);
+    check_movement_clearance_and_height(direction, sprite, actor, 0x20);
 
     sprite->tile_x =
-        movement->path_x[movement->unk_8A];
+        actor->path_x[actor->action_param];
     sprite->tile_y =
-        movement->path_y[movement->unk_8A];
-    movement->unk_8A++;
+        actor->path_y[actor->action_param];
+    actor->action_param++;
 
     cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
-                  (movement->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+                  (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
-    movement->facing = direction;
-    actor->action_id = 0xF;
-    actor->unk_8C.handler = 0;
-    (movement->flags1C) |= ACTOR_REFRESH_GROUND;
+    actor->facing = direction;
+    body->action_id = ACTOR_STATE_WALK;
+    body->action_callback.handler = 0;
+    actor->flags1C |= ACTOR_REFRESH_GROUND;
 
     if (g_dungeon_status.flags & 0x80) {
-        actor->action_timer = 0;
+        body->action_timer = 0;
         return;
     }
 
-    if (actor->tail.scratch.beldo_large.state != 0) {
-        actor->action_timer = 0x10;
+    if (body->tail.scratch.beldo_large.state != 0) {
+        body->action_timer = 0x10;
     } else {
-        actor->action_timer = 8;
+        body->action_timer = 8;
     }
-    step_count = movement->movement_queue_state;
+    step_count = actor->movement_queue_state;
     if (step_count > 0) {
-        actor->action_timer =
-            actor->action_timer / step_count;
+        body->action_timer =
+            body->action_timer / step_count;
     }
 }

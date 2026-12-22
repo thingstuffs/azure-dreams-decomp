@@ -1,4 +1,5 @@
 #include "dungeon/actor/attachment_frames.h"
+#include "engine/texture/sprite_part_list.h"
 #include "dungeon/actor/actor_page.h"
 #include "dungeon/data.h"
 #include "dungeon/player/saved_held_item_data.h"
@@ -26,6 +27,7 @@ struct ObjectNodeHeader;
 #include "dungeon/actor/effect.h"
 #include "dungeon/actor.h"
 #include "shared/actor_status_flags.h"
+#include "shared/monster_ids.h"
 #include "dungeon/actor/effect/effect.h"
 #include "shared/item_ids.h"
 #include "shared/monster_ids.h"
@@ -36,10 +38,27 @@ struct ObjectNodeHeader;
 #include "dungeon/player.h"
 #include "engine/menu.h"
 #include "engine/runtime.h"
-
-
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "engine/node.h"
+#include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/dungeon_status.h"
+#include "shared/dir_step.h"
+#include "shared/object_flags.h"
+#include "sdk/libgte.h"
+#include "shared/object_node.h"
+#include "modules/dungeon_engine_entity_effects_abi_views.h"
+#include "shared/tile_object.h"
+#include "shared/record_ptrs.h"
+#include "shared/game_work.h"
+#include "sdk/libgpu.h"
+#include "shared/slus_callbacks.h"
+#include "dungeon/effect/tracked_sprite.h"
+#include "dungeon/item/category.h"
+#include "shared/entity.h"
+#include "shared/dungeon_moving_views.h"
+#include "dungeon/system/random.h"
+
+
 
 /* Finds the nearest matching floor item in the sprite's room and writes its coordinates. */
 s16 find_nearest_floor_item_in_room(SpriteFrameState *sprite, s32 filter, s16 *out_x, s16 *out_y) {
@@ -85,8 +104,6 @@ s16 find_nearest_floor_item_in_room(SpriteFrameState *sprite, s32 filter, s16 *o
 }
 
 
-#include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
-
 /* Clear active entries at the target coordinates and update their map tile. */
 void remove_floor_items_at_tile(s16 target_x, s16 target_y) {
     DungeonItemPosition *entry;
@@ -122,10 +139,7 @@ void remove_floor_items_at_tile(s16 target_x, s16 target_y) {
 
 /* Finds an active entry at the given tile within 64 height units if the left tile has flag 0x800. */
 s32 find_floor_item_at_world_position(s32 input_x, s32 input_y, s32 input_z) {
-    s32 held_x;
-    s32 held_z;
     s32 held_y;
-    s32 result;
     s32 entry_index;
     s32 y;
     u16 tile_flags;
@@ -135,16 +149,14 @@ s32 find_floor_item_at_world_position(s32 input_x, s32 input_y, s32 input_z) {
     s32 x;
     s32 z;
 
-    held_x = input_x;
-    held_z = input_z;
-    get_offset_map_cell_value_and_flags((s16)(held_x - 1), (held_y = (s16)input_y), 0, &tile_flags);
+    get_offset_map_cell_value_and_flags((s16)(input_x - 1), held_y = (s16)input_y, 0, &tile_flags);
     entry_index = 0;
     if (!(tile_flags & 0x800)) {
         return -1;
     }
-    x = (s16)held_x;
+    x = (s16)input_x;
     y = held_y;
-    z = (s16)held_z;
+    z = (s16)input_z;
     for (; entry_index < 0x40; entry_index++) {
         active_entry = &dungeon_ground_items[entry_index];
         position = &dungeon_ground_item_positions[entry_index];
@@ -183,19 +195,17 @@ s32 find_first_empty_floor_item_slot(void) {
     } while (entry_index < 0x40);
     return -1;
 }
-#include "shared/dungeon_status.h"
-#include "shared/dir_step.h"
 
 /* Finds a nearby unblocked position with a distance below 0x200. */
 s16 find_valid_floor_item_position(s16 x, s16 y, s16 z, s16 *out_x, s16 *out_y, s16 *out_distance) {
     u16 tile_flags;
-    s32 distance;
+    s16 distance;
     s32 i;
     s16 dir;
 
     if (get_offset_map_cell_value_and_flags(x - 1, y, 0, &tile_flags) != 0 && !(tile_flags & 0x8820)) {
-        distance = sample_terrain_surface_height(((x << 6) + 0x20) & 0xFFE0, ((y << 6) + 0x20) & 0xFFE0, z - 0x20);
-        if ((s16)distance < 0x200) {
+        distance = sample_terrain_surface_height(tile_center(x), tile_center(y), z - 0x20);
+        if (distance < 0x200) {
             *out_x = x;
             *out_y = y;
             *out_distance = distance;
@@ -206,9 +216,9 @@ s16 find_valid_floor_item_position(s16 x, s16 y, s16 z, s16 *out_x, s16 *out_y, 
     dir = g_dungeon_status.turn_counter & 7;
     for (i = 0; i < 8; i++, dir = (dir + 1) & 7) {
         if (get_offset_map_cell_value_and_flags(x, y, dir, &tile_flags) != 0 && !(tile_flags & 0x8820)) {
-            distance = sample_terrain_surface_height((((x + dir_step_x[dir]) << 6) + 0x20) & 0xFFE0,
-                (((y + dir_step_y[dir]) << 6) + 0x20) & 0xFFE0, z - 0x20);
-            if ((s16)distance < 0x200) {
+            distance = sample_terrain_surface_height(tile_center(x + dir_step_x[dir]),
+                tile_center(y + dir_step_y[dir]), z - 0x20);
+            if (distance < 0x200) {
                 *out_x = x + dir_step_x[dir];
                 *out_y = y + dir_step_y[dir];
                 *out_distance = distance;
@@ -220,9 +230,9 @@ s16 find_valid_floor_item_position(s16 x, s16 y, s16 z, s16 *out_x, s16 *out_y, 
     dir = g_dungeon_status.turn_counter & 0xF;
     for (i = 0; i < 0x10; i++, dir = (dir + 1) & 0xF) {
         if (get_offset_map_cell_value_and_flags(x + outer_ring_dx[dir] - 1, y + outer_ring_dy[dir], 0, &tile_flags) != 0 && !(tile_flags & 0x8820)) {
-            distance = sample_terrain_surface_height((((x + (s16)outer_ring_dx[dir]) << 6) + 0x20) & 0xFFE0,
-                (((y + (s16)outer_ring_dy[dir]) << 6) + 0x20) & 0xFFE0, z - 0x20);
-            if ((s16)distance < 0x200) {
+            distance = sample_terrain_surface_height(tile_center(x + (s16)outer_ring_dx[dir]),
+                tile_center(y + (s16)outer_ring_dy[dir]), z - 0x20);
+            if (distance < 0x200) {
                 *out_x = x + outer_ring_dx[dir];
                 *out_y = y + outer_ring_dy[dir];
                 *out_distance = distance;
@@ -232,57 +242,47 @@ s16 find_valid_floor_item_position(s16 x, s16 y, s16 z, s16 *out_x, s16 *out_y, 
     }
     return 0;
 }
-#include "shared/object_flags.h"
-#include "sdk/libgte.h"
 
 /* Updates a two-phase visual effect's size, brightness, and motion. */
 void update_effect_bounce_and_fade(BouncingItemBody *effect, ObjectPosition *motion, SpriteFrameState *visual) {
     s16 phase;
     u16 updated_value;
-    u16 min_counter;
 
     phase = ((s16)effect->state);
-    min_counter = 1;
     switch (phase) {
     case 0:
         effect->remaining = 4;
         effect->counter = 0;
-        effect->state = effect->state + 1;
+        effect->state++;
     /* fallthrough */
     case 1:
-        updated_value = effect->counter + 1;
-        effect->counter = updated_value;
+        updated_value = ++effect->counter;
         visual->scale_x = visual->scale_x + rsin((s32)(updated_value << 16) >> 11);
         visual->scale_y = visual->scale_y - rsin(((s16)effect->counter) << 5);
-        updated_value = effect->remaining - 1;
-        effect->remaining = updated_value;
-        if ((s16)updated_value > 0) {
+        effect->remaining--;
+        if ((s16)effect->remaining > 0) {
             break;
         }
-        effect->state = effect->state + 1;
+        effect->state++;
         break;
     case 2:
-        updated_value = effect->counter - 1;
-        effect->counter = updated_value;
-        if ((s16)updated_value <= 0) {
-            effect->counter = min_counter;
+        effect->counter--;
+        if ((s16)effect->counter <= 0) {
+            effect->counter = 1;
         }
         visual->scale_x = visual->scale_x - (rsin(((s16)effect->counter) << 5) * 2);
         visual->scale_y = visual->scale_y + (rsin(((s16)effect->counter) << 5) * 4);
-        motion->velocity_z.v = motion->velocity_z.v - 0x20000;
+        motion->velocity_z.v -= 0x20000;
         updated_value = visual->color.c.b - 4;
-        visual->color.c.b = updated_value;
-        visual->color.c.g = updated_value;
-        visual->color.c.r = updated_value;
+        visual->color.c.r = visual->color.c.g = visual->color.c.b = updated_value;
         if ((s16)visual->scale_x <= 0) {
             NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
         break;
     }
     motion->z.v = motion->z.v + motion->velocity_z.v;
 }
-#include "shared/object_node.h"
 
 /* Create a dungeon descriptor centered on the given tile at the specified z coordinate. */
 ObjectNodeHeader *create_timed_effect_at_tile(s32 tile_x, s32 tile_y, s32 z, DungeonItemEntry *init_data) {
@@ -290,28 +290,23 @@ ObjectNodeHeader *create_timed_effect_at_tile(s32 tile_x, s32 tile_y, s32 z, Dun
     BouncingItemBody *body;
     ObjectPosition *inner;
 
-    descriptor = create_item_render_object(((&scene_object_list_anchor)), init_data, 0, 0, 0);
+    descriptor = create_item_render_object(&scene_object_list_anchor, init_data, 0, 0, 0);
     if (descriptor == 0) {
         return 0;
     }
     descriptor->update_callback = &update_effect_bounce_and_fade;
     inner = descriptor->position;
-    inner->x.w.i = (s16)((tile_x << 6) + 0x20);
-    inner->y.w.i = (s16)((tile_y << 6) + 0x20);
-    inner->z.w.i = (s16)z;
+    inner->x.w.i = (tile_x << 6) + 0x20;
+    inner->y.w.i = (tile_y << 6) + 0x20;
+    inner->z.w.i = z;
     body = NODE_BODY(descriptor);
     body->item_descriptor = *(s32 *)init_data;
     return descriptor;
 }
-#include "modules/dungeon_engine_entity_effects_abi_views.h"
-#include "shared/tile_object.h"
-#include "shared/record_ptrs.h"
 
 
 /* Ease the thrown object toward its landing tile; on arrival record it in the floor's item table and finish. */
-void update_floor_object_motion(ThrownItemBody *obj, ObjectPosition *pos, SpriteFrameState *target) {
-    s16 steps;
-    u16 remaining;
+void update_floor_object_motion(ThrownItemBody *obj, ObjectPosition *pos, SpriteFrameState *sprite) {
     s32 slot;
     s32 x;
     s32 y;
@@ -329,13 +324,11 @@ void update_floor_object_motion(ThrownItemBody *obj, ObjectPosition *pos, Sprite
         (((((obj->target_tile_y << 6) + 0x20) << 0x10) - y) /
          obj->remaining_steps);
     z = pos->z.v;
-    steps = obj->remaining_steps;
     pos->z.v = z +
-        (((obj->target_height << 0x10) - z) / steps);
+        (((obj->target_height << 0x10) - z) / obj->remaining_steps);
 
-    remaining = (u16)obj->remaining_steps - 1;
-    obj->remaining_steps = remaining;
-    if ((s16)remaining <= 0) {
+    obj->remaining_steps--;
+    if ((s16)obj->remaining_steps <= 0) {
         slot = free_entry_short();
         if (slot >= 0) {
             ((s32 *)dungeon_ground_items)[slot] = obj->item_descriptor;
@@ -346,7 +339,7 @@ void update_floor_object_motion(ThrownItemBody *obj, ObjectPosition *pos, Sprite
             height = obj->target_height;
             entry->height = height;
             entry->ground_height = height;
-            entry->sprite_source_word = target->source;
+            entry->sprite_source_word = sprite->source;
             cycle_map_cell_flags(obj->target_tile_x, obj->target_tile_y, TILE_HAS_ITEM);
             select_position_data_and_update_owner(&reference_tile_object, (dungeon_actor_ring_anchor));
         }
@@ -354,7 +347,7 @@ void update_floor_object_motion(ThrownItemBody *obj, ObjectPosition *pos, Sprite
                 /* flags is in the node header just before obj. A struct that includes the header does not
                  * match, so NODE_HEADER is used. */
         NODE_HEADER(obj)->flags |= NODE_REMOVE;
-        object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
 
@@ -367,38 +360,37 @@ void * create_tile_centered_item_effect(s32 tile_x, s32 tile_y, s32 height, Dung
     ThrownItemBody *fields;
     s32 payload;
 
-    object = create_item_render_object((&scene_object_list_anchor.next), payload_ptr, 0, 0, 0);
+    object = create_item_render_object(&scene_object_list_anchor.next, payload_ptr, 0, 0, 0);
     if (object == 0) {
         return 0;
     }
     object->update_callback = update_floor_object_motion;
     position = object->position;
-    position->x.w.i = (s16)((tile_x << 6) + 0x20);
-    position->y.w.i = (s16)((tile_y << 6) + 0x20);
+    position->x.w.i = (tile_x << 6) + 0x20;
+    position->y.w.i = (tile_y << 6) + 0x20;
     position->z.w.i = height;
 
     fields = NODE_BODY(object);
     payload = *(s32 *)payload_ptr;
     fields->remaining_steps = 4;
-    fields->target_tile_x = (s16)field_aa;
-    fields->target_tile_y = (s16)field_ac;
+    fields->target_tile_x = field_aa;
+    fields->target_tile_y = field_ac;
     fields->item_descriptor = payload;
-    fields->target_height = (s16)field_ae;
+    fields->target_height = field_ae;
     g_dungeon_status.activity_counts.parts.pending_action_count++;
     return object;
 }
 
-/* Resolve the item's description: kind 0x12 uses the fixed table, everything else is looked up. */
+/* Resolve the item's description: ITEM_KIND_EGG uses the fixed table, everything else is looked up. */
 void *get_item_sprite_source(DungeonItemEntry *item_data)
 {
-    const DungeonItemEntry *item = item_data;
     void *result;
 
-    if (item->kind == ITEM_KIND_EGG) {
+    if (item_data->kind == ITEM_KIND_EGG) {
 
         result = item_effect_descriptor;
     } else {
-        result = lookup_item_category_mapped_value(item->kind, item->subtype);
+        result = lookup_item_category_mapped_value(item_data->kind, item_data->subtype);
     }
     return result;
 }
@@ -433,10 +425,10 @@ s32 place_item_at_valid_floor_position(s32 x, s32 y, s32 z, void *sprite_source,
                               tile_x, tile_y, tile_value) == 0) {
                 ((s32 *)dungeon_ground_items)[record_index] = *(s32 *)object_data;
                 record = &dungeon_ground_item_positions[record_index];
-                record->x = (u8)tile_x;
-                record->y = (u8)tile_y;
-                record->ground_height = (u16)tile_value;
-                record->height = (u16)tile_value;
+                record->x = tile_x;
+                record->y = tile_y;
+                record->ground_height = tile_value;
+                record->height = tile_value;
                 record->sprite_source_word = get_item_sprite_source(object_data);
                 cycle_map_cell_flags(tile_x, tile_y, TILE_HAS_ITEM);
                 select_position_data_and_update_owner(&reference_tile_object, dungeon_actor_ring_anchor);
@@ -465,19 +457,13 @@ void create_floor_item_renderer(void) {
         render_data = object->sprite;
         object->update_callback = 0;
         register_node(object, &D_800A7CC4);
-        render_data->color.c.b = 0x80;
-        render_data->color.c.g = 0x80;
-        render_data->color.c.r = 0x80;
-        render_data->scale_y = 0x1000;
-        render_data->scale_x = 0x1000;
+        render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = 0x80;
+        render_data->scale_x = render_data->scale_y = 0x1000;
     }
 }
-#include "shared/game_work.h"
-
-#include "sdk/libgpu.h"
 
 /* Draw visible entity sprite quads and their translucent shadows. */
-s32 render_floor_items(s32 unused0, ObjectPosition *unused1, SpriteFrameState *render_params) {
+s32 render_floor_items(s32 unused0, ObjectPosition *unused_position, SpriteFrameState *render_params) {
     s32 entity_index;
     SpriteQuadScratch *scratch;
     GameWork *render_state;
@@ -508,7 +494,6 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused1, SpriteFrameState *r
     u8 *matrix_page;
     s32 depth_offset, flags_offset;
     void *matrix_or_prim;
-    s32 angle_z;
     s32 angle_y;
 
     scratch = SPRITE_SCRATCH;
@@ -556,11 +541,10 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused1, SpriteFrameState *r
             if ((u32)sort_depth < 0x1E0) {
                 PushMatrix();
                 matrix_or_prim = rotation_matrix;
-                scratch->screen_origin.x = scratch->screen_origin.x - 0xA0;
-                scratch->screen_origin.y = scratch->screen_origin.y - 0x78;
+                scratch->screen_origin.x -= 0xA0;
+                scratch->screen_origin.y -= 0x78;
                 scratch->angles.vx = render_params->angle_x;
-                angle_z = render_params->angle_z - camera_angles.b;
-                scratch->angles.vz = ((u16)(render_state->view.view_rotation_offset.view_rotation_offset_z)) + angle_z;
+                scratch->angles.vz = ((u16)(render_state->view.view_rotation_offset.view_rotation_offset_z)) + (render_params->angle_z - camera_angles.b);
                 angle_y = (camera_angles.c + 0x100) & 0x1FF;
                 angle_y_offset = render_params->angle_y - 0x100;
                 scratch->angles.vy = angle_y + angle_y_offset;
@@ -593,18 +577,14 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused1, SpriteFrameState *r
                         }
                         offset_x_byte = sprite->offset_x;
                         quad_left = (s8)offset_x_byte;
-                        scratch->vertices[2].vx = quad_left;
-                        scratch->vertices[0].vx = quad_left;
+                        scratch->vertices[0].vx = scratch->vertices[2].vx = quad_left;
                         quad_right = quad_left + scratch->uv_u_extent;
-                        scratch->vertices[3].vx = quad_right;
-                        scratch->vertices[1].vx = quad_right;
+                        scratch->vertices[1].vx = scratch->vertices[3].vx = quad_right;
                         offset_y_byte = sprite->offset_y;
                         quad_top = (s8)offset_y_byte;
-                        scratch->vertices[1].vy = quad_top;
-                        scratch->vertices[0].vy = quad_top;
+                        scratch->vertices[0].vy = scratch->vertices[1].vy = quad_top;
                         quad_bottom = quad_top + scratch->uv_v_extent;
-                        scratch->vertices[3].vy = quad_bottom;
-                        scratch->vertices[2].vy = quad_bottom;
+                        scratch->vertices[2].vy = scratch->vertices[3].vy = quad_bottom;
                         RotTransPers4(vertex0, vertex1, vertex2, vertex3,
                             (s32 *)screen0, (s32 *)screen1, (s32 *)screen2, (s32 *)screen3,
                             depth_out, flags_out);
@@ -626,7 +606,7 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused1, SpriteFrameState *r
                             visible1 = (u16)(prim->y1 + 0x20) < 0x121;
                         }
                         visible2 = 0;
-                        visible = visible | visible1;
+                        visible |= visible1;
                         if ((u16)(prim->x2 + 0x20) < 0x181) {
                             visible2 = (u16)(prim->y2 + 0x20) < 0x121;
                         }
@@ -659,12 +639,12 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused1, SpriteFrameState *r
                                 prim->v2 = prim->v3--;
                             }
                             if (prim->x0 > prim->x3) {
-                                prim->u1 = prim->u1 - 1;
-                                prim->u3 = prim->u3 - 1;
+                                prim->u1--;
+                                prim->u3--;
                             }
                             if (prim->y0 > prim->y3) {
-                                prim->v2 = prim->v2 - 1;
-                                prim->v3 = prim->v3 - 1;
+                                prim->v2--;
+                                prim->v3--;
                             }
                             /* BYTES: The sprite color and command are written together. Separate members generate four byte stores. */
                             *(u32 *)&prim->r0 = render_params->color.word;
@@ -688,8 +668,8 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused1, SpriteFrameState *r
                             ScaleMatrix(transform, &shadow_scale);
                             SetTransMatrix(transform);
                             SetRotMatrix(transform);
-                            scratch->vertices[0].vx = scratch->vertices[0].vx + 6;
-                            scratch->vertices[1].vx = scratch->vertices[1].vx + 6;
+                            scratch->vertices[0].vx += 6;
+                            scratch->vertices[1].vx += 6;
                             RotTransPers4(vertex0, vertex1, vertex2, vertex3,
                                 (s32 *)screen0, (s32 *)screen1, (s32 *)screen2, (s32 *)screen3,
                                 depth_out, flags_out);
@@ -714,8 +694,8 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused1, SpriteFrameState *r
                                 prim->u3 = prim->u3 - 1;
                             }
                             if (prim->y0 > prim->y3) {
-                                prim->v2 = prim->v2 - 1;
-                                prim->v3 = prim->v3 - 1;
+                                prim->v2--;
+                                prim->v3--;
                             }
                             /* BYTES: The sprite color and command are written together. Separate members generate four byte stores. */
                             *(u32 *)&prim->r0 = render_params->color.word;
@@ -739,8 +719,6 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused1, SpriteFrameState *r
     render_state->draw_buffer->packetCursor = prim;
     return 0;
 }
-#include "shared/slus_callbacks.h"
-#include "dungeon/effect/tracked_sprite.h"
 
 /* Create a sprite object with the supplied position and default color and scale. */
 ObjectNodeHeader *create_item_render_object(void *parent, DungeonItemEntry *item, s16 x, s32 y, s16 z) {
@@ -756,11 +734,8 @@ ObjectNodeHeader *create_item_render_object(void *parent, DungeonItemEntry *item
         position->y.w.i = y;
         position->z.w.i = z;
         register_node(object, project_sprite_chain);
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        sprite->scale_x = sprite->scale_y = 0x1000;
         sprite->source = get_item_sprite_source(item);
         create_tracked_effect(object, 0, 0, 0);
     }
@@ -780,10 +755,7 @@ void compact_item_entry_table(s32 entry_index) {
 
     state_2->item_list[entry_index] = 0;
 }
-#include "dungeon/item/category.h"
 
-#include "shared/entity.h"
-#include "shared/dungeon_moving_views.h"
 
 
 
@@ -791,13 +763,11 @@ void compact_item_entry_table(s32 entry_index) {
    /* &sp18[2] in update_dropped_object_motion */
 
 /* Updates an object's launch, movement, collisions, and landing. */
-void update_dropped_object_motion(DroppedObjectMotionBody *object, register ObjectPosition *motion, SpriteFrameState *tile) {
+void update_dropped_object_motion(DroppedObjectMotionBody *body, register ObjectPosition *motion, SpriteFrameState *sprite) {
     DroppedObjectMotionBody *object_data;
     GteOffset offset;
     s16 move_ticks;
     s32 travel_steps;
-    s16 ticks_left;
-    s16 state;
     s16 land_height;
     s16 drop_height;
     DungeonItemEntry *payload;
@@ -811,7 +781,7 @@ void update_dropped_object_motion(DroppedObjectMotionBody *object, register Obje
     u16 launch_heading;
     ActorRecord *launch_source;
     SpriteFrameState *source_sprite;
-    DropSpriteFrames **resource;
+    SpriteBundle **resource;
     DropFrameSelection *selection;
     SpriteFrameState *drop_sprite;
     ActorRecord *hit_object;
@@ -824,42 +794,41 @@ void update_dropped_object_motion(DroppedObjectMotionBody *object, register Obje
     s32 dungeon_flags;
     s32 height;
 
-    object_data = object;
+    object_data = body;
     payload = object_data->item;
     if ((payload == &held_item_record) && (held_item_record.kind == 0)) {
         object_data->item = (DungeonItemEntry *)&saved_held_item_word;
     }
-    state = object->state;
-    switch (state) {
+    switch (body->state) {
     case 0:
     {
         if (object_data->state_flags & 0x200000) {
             object_data->facing = object_data->source_actor->facing;
-            source_sprite = object->source_sprite;
-            resource = (DropSpriteFrames **)(unsigned long)(u32)source_sprite->animation_resource;
+            source_sprite = body->source_sprite;
+            resource = source_sprite->animation_resource;
             selection = source_sprite->frameTable;
             if (resolve_record_orientation_or_fallback(
-                    (*resource)->frames[selection->index]->attachments,
+                    (struct SpriteAttachmentEntry *)(*resource)->parts.list[selection->index]->source,
                     source_sprite, &offset.orientation, 0) == 0) {
                 offset.orientation.vz = -0x30;
             }
             motion->z.w.i =
-                (s16) ((u16)object->source_position->z.w.i + offset.distance[2]);
-            tile->tile_x = (u8) object->source_sprite->tile_x;
-            tile->tile_y = (u8) object->source_sprite->tile_y;
-            set_record_integer_tile_center(motion, tile->tile_x, tile->tile_y);
-            object->state = (s16) ((u16) object->state + 1);
+                ((u16)body->source_position->z.w.i + offset.distance[2]);
+            sprite->tile_x = body->source_sprite->tile_x;
+            sprite->tile_y = body->source_sprite->tile_y;
+            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+            body->state++;
             launch_source = object_data->source_actor;
             travel_steps = object_data->travel_steps;
             launch_heading = launch_source->facing;
-            object_data->movement_facing = (s16) launch_heading;
+            object_data->movement_facing = launch_heading;
             direction = (launch_heading >> 9) & 7;
             if (travel_steps != 0) {
                 s16 *x_steps = dir_step_x;
                 s16 *y_steps = dir_step_y;
-                target_height = effect_height_short((((tile->tile_x + (x_steps[direction] * travel_steps)) << 6) + 0x20) & 0xFFE0,
-                    (((tile->tile_y + (y_steps[direction] * travel_steps)) << 6)
-                    + 0x20) & 0xFFE0, motion->z.w.i);
+                target_height = sample_terrain_surface_height(tile_center(sprite->tile_x
+                    + (x_steps[direction] * travel_steps)), tile_center(sprite->tile_y
+                    + (y_steps[direction] * travel_steps)), motion->z.w.i);
                 if (target_height < 0x200) {
                     height_delta = target_height - motion->z.w.i;
                 } else {
@@ -869,24 +838,24 @@ void update_dropped_object_motion(DroppedObjectMotionBody *object, register Obje
                 }
                 motion->velocity_z.v = (s32) (height_delta << 0xF) / object_data->travel_steps;
             }
-            tile->tile_x = (u8)(tile->tile_x + dir_step_x[direction]);
-            tile->tile_y = (u8)(tile->tile_y + dir_step_y[direction]);
-            object->step_ticks = 2;
+            sprite->tile_x += dir_step_x[direction];
+            sprite->tile_y += dir_step_y[direction];
+            body->step_ticks = 2;
             return;
         }
-        source_sprite = object->source_sprite;
+        source_sprite = body->source_sprite;
         if ((resolve_record_orientation_or_fallback(source_sprite->source, source_sprite, &offset.orientation, 0) != 0)
             && (object_data->state_flags & 0x80000)) {
-            object->carried = 1;
+            body->carried = 1;
             motion->x.w.i =
-                (s16) (object->source_position->x.w.i + offset.distance[0]);
+                (body->source_position->x.w.i + offset.distance[0]);
             motion->y.w.i =
-                (s16) (object->source_position->y.w.i + offset.distance[1]);
-            source_height = (u16)object->source_position->z.w.i + offset.distance[2];
+                (body->source_position->y.w.i + offset.distance[1]);
+            source_height = (u16)body->source_position->z.w.i + offset.distance[2];
             height_source = primary_actor_record;
-            motion->z.w.i = (s16) (source_height + 8);
+            motion->z.w.i = source_height + 8;
             object_data->ground_height = height_source->ground_height;
-        } else if (object->carried != 0) {
+        } else if (body->carried != 0) {
             if (object_data->state_flags & 0x80000) {
                 world_page = (DungeonActorPage *)0x800E0000;
                 goto check_completion;
@@ -894,24 +863,24 @@ void update_dropped_object_motion(DroppedObjectMotionBody *object, register Obje
             drop_source = object_data->source_actor;
             drop_heading = drop_source->facing;
             drop_sprite = NODE_HEADER(drop_source)->sprite;
-            object_data->movement_facing = (s16) drop_heading;
+            object_data->movement_facing = drop_heading;
             drop_direction = (drop_heading >> 9) & 7;
-            tile->tile_x = (u8)(drop_sprite->tile_x + dir_step_x[drop_direction]);
-            tile->tile_y = (u8)(drop_sprite->tile_y + dir_step_y[drop_direction]);
-            set_record_integer_tile_center(motion, tile->tile_x, tile->tile_y);
-            drop_height = effect_height_short((tile->tile_x << 6) | 0x20,
-                (tile->tile_y << 6) | 0x20, motion->z.w.i);
+            sprite->tile_x = drop_sprite->tile_x + dir_step_x[drop_direction];
+            sprite->tile_y = drop_sprite->tile_y + dir_step_y[drop_direction];
+            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+            drop_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
+                motion->z.w.i);
             if (drop_height >= 0x201) {
                 drop_height = (s16) (u16) motion->z.w.i;
             }
-            place_item_at_valid_floor_position(tile->tile_x, tile->tile_y, drop_height,
-                tile->source, object->item);
-            NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | NODE_REMOVE);
+            place_item_at_valid_floor_position(sprite->tile_x, sprite->tile_y, drop_height,
+                sprite->source, body->item);
+            NODE_HEADER(body)->flags |= NODE_REMOVE;
             dungeon_flags = object_flag_block.flags;
             height = motion->z.w.i;
             object_flag_block.flags = (s32) (dungeon_flags | OBJECT_REMOVE_PENDING);
-            motion->z.w.i = effect_height_short((tile->tile_x << 6) | 0x20,
-                (tile->tile_y << 6) | 0x20, height);
+            motion->z.w.i = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
+                height);
             emit_scattered_effects_unless_blocked(motion);
             unlink_entity_node((ActorRecord *)object_data);  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */
             return;
@@ -922,7 +891,7 @@ void update_dropped_object_motion(DroppedObjectMotionBody *object, register Obje
 check_completion:
         if (world_page->player->unk_124 == 0) {
             s32 floor_flags;
-            NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | NODE_REMOVE);
+            NODE_HEADER(body)->flags |= NODE_REMOVE;
             floor_flags = object_flag_block.flags;
             floor_flags |= OBJECT_REMOVE_PENDING;
             unlink_entity_node((object_flag_block.flags = floor_flags, (ActorRecord *)object_data));  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */
@@ -931,68 +900,67 @@ check_completion:
         break;
     }
     case 1:
-        move_ticks = object->step_ticks;
+        move_ticks = body->step_ticks;
         if (move_ticks != 0) {
-            axis_target = tile->tile_x;
+            axis_target = sprite->tile_x;
             axis_origin = motion->x.w.i;
             axis_target <<= 6;
             axis_origin -= 0x20;
             motion->velocity_x.v = (((axis_target - axis_origin) << 0x10) / move_ticks);
-            axis_target = tile->tile_y;
+            axis_target = sprite->tile_y;
             axis_origin = motion->y.w.i;
             axis_origin -= 0x20;
             axis_target <<= 6;
             motion->velocity_y.v = (((axis_target - axis_origin)
-                << 0x10) / object->step_ticks);
+                << 0x10) / body->step_ticks);
         }
-        ticks_left = (u16) object->step_ticks - 1;
-        object->step_ticks = ticks_left;
-        if ((ticks_left << 0x10) > 0) {
+        body->step_ticks--;
+        if ((s16)body->step_ticks > 0) {
             break;
         }
-        hit_object = find_eligible_actor_at_tile_and_height((ActorRecord *)object_data, tile->tile_x, tile->tile_y,
+        hit_object = find_eligible_actor_at_tile_and_height((ActorRecord *)object_data, sprite->tile_x, sprite->tile_y,
             object_data->ground_height);
         if (hit_object != NULL) {
             if ((hit_object->species == MONSTER_BARONG) && !(hit_object->flags1C & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY)) && (thrown_item_barong_catch != 0)) {
-                hit_object->flags14 = (s32) (hit_object->flags14 | 0x800000);
-                *(s32 *)&hit_object->carried_item = *(s32 *)object->item;
-                NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | NODE_REMOVE);
-                object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+                hit_object->flags14 |= 0x800000;
+                *(s32 *)&hit_object->carried_item = *(s32 *)body->item;
+                NODE_HEADER(body)->flags |= NODE_REMOVE;
+                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
                 unlink_entity_node((ActorRecord *)object_data);  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */
-                g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
+                g_dungeon_status.activity_counts.parts.pending_action_count--;
                 return;
             }
-            if (dispatch_dungeon_category_action(hit_object, object->item, 0xD, object_data) != 0) {
-                NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | NODE_REMOVE);
-                object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+            if (dispatch_dungeon_category_action(hit_object, body->item, 0xD, object_data) != 0) {
+                NODE_HEADER(body)->flags |= NODE_REMOVE;
+                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
                 unlink_entity_node((ActorRecord *)object_data);  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */
-                g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
+                g_dungeon_status.activity_counts.parts.pending_action_count--;
                 return;
             }
         }
-        if (check_neighbor_tile_blocking(object_data->movement_facing, motion, tile) != 0) {
+        if (check_neighbor_tile_blocking(object_data->movement_facing, motion, sprite) != 0) {
             steps_left = object_data->travel_steps - 1;
             object_data->travel_steps = steps_left;
-            if ((steps_left << 0x10) > 0) {
-                set_record_integer_tile_center(motion, tile->tile_x, tile->tile_y);
+            if ((s16)steps_left > 0) {
+                set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
                 next_direction = ((u16)object_data->movement_facing >> 9) & 7;
-                tile->tile_x = (u8)(tile->tile_x + dir_step_x[next_direction]);
-                tile->tile_y = (u8)(tile->tile_y + dir_step_y[next_direction]);
-                object->step_ticks = 2;
+                sprite->tile_x += dir_step_x[next_direction];
+                sprite->tile_y += dir_step_y[next_direction];
+                body->step_ticks = 2;
                 break;
             }
         }
-        land_height = effect_height_short((tile->tile_x << 6) | 0x20, (tile->tile_y << 6)
-            | 0x20, motion->z.w.i);
+        land_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
+            motion->z.w.i);
         if (land_height >= 0x201) {
             land_height = (s16) (u16) motion->z.w.i;
         }
-        place_item_at_valid_floor_position(tile->tile_x, tile->tile_y, land_height,
-            tile->source, object->item);
-        NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | NODE_REMOVE);
-        object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+        place_item_at_valid_floor_position(sprite->tile_x, sprite->tile_y, land_height,
+            sprite->source, body->item);
+        NODE_HEADER(body)->flags |= NODE_REMOVE;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         unlink_entity_node((ActorRecord *)object_data);  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
     /* fallthrough */
     default:
         break;
@@ -1012,8 +980,8 @@ check_completion:
 
 
 /* Creates a dungeon object at a tile or the supplied coordinates. */
-ObjectNodeHeader *create_dropped_item_object(void *owner, ObjectPosition *source_coords, SpriteFrameState *unused,
-                    ActorRecord *source_data, DungeonItemEntry *init_data, s16 tile_id) {
+ObjectNodeHeader *create_dropped_item_object(void *owner, ObjectPosition *source_coords, SpriteFrameState *unused_sprite,
+                    ActorRecord *actor, DungeonItemEntry *init_data, s16 tile_id) {
     ObjectNodeHeader *object;
     DroppedObjectMotionBody *data;
     ObjectPosition *coords;
@@ -1027,7 +995,7 @@ ObjectNodeHeader *create_dropped_item_object(void *owner, ObjectPosition *source
         object->update_callback = update_dropped_object_motion;
         coords = object->position;
         state = object->sprite;
-        data->source_actor = source_data;
+        data->source_actor = actor;
         if (tile_id >= 0) {
             DungeonItemPosition *tile;
             tiles = dungeon_ground_item_positions;
@@ -1040,18 +1008,15 @@ ObjectNodeHeader *create_dropped_item_object(void *owner, ObjectPosition *source
             coords->x.w.i = source_coords->x.w.i;
             coords->y.w.i = source_coords->y.w.i;
             coords->z.w.i = source_coords->z.w.i;
-            data->ground_height = source_data->ground_height;
+            data->ground_height = actor->ground_height;
         }
         register_node(object, project_sprite_chain);
-        state->color.c.b = 0x80;
-        state->color.c.g = 0x80;
-        state->color.c.r = 0x80;
-        state->scale_y = 0x1000;
-        state->scale_x = 0x1000;
+        state->color.c.r = state->color.c.g = state->color.c.b = 0x80;
+        state->scale_x = state->scale_y = 0x1000;
         state->depth_bias = 2;
         state->source = get_item_sprite_source(init_data);
-        data->source_position = NODE_HEADER(source_data)->position;
-        data->source_sprite = NODE_HEADER(source_data)->sprite;
+        data->source_position = NODE_HEADER(actor)->position;
+        data->source_sprite = NODE_HEADER(actor)->sprite;
         init_value = *(s32 *)init_data;
         data->item = (DungeonItemEntry *)&data->item_copy;
         data->species = 0xFF;
@@ -1064,53 +1029,29 @@ ObjectNodeHeader *create_dropped_item_object(void *owner, ObjectPosition *source
 
 /* Sets flag 0x400 and bitmap bits for items without flag 0x200 in selected item categories. */
 void mark_category_items(s32 group_bit) {
-    ItemCategory *group;
-    s32 item_index;
-    s32 group_index;
-    s32 byte_index_bias;
-    s32 group_bitset_offset;
-    u32 ram_base;
-    s32 bit_mask;
-    s32 bit_index;
-    u16 flags;
-    u8 *bitset_base;
+    s32 group;
+    s32 item;
+    ItemCategory *category;
 
-    group_index = 0;
-    /* BYTES: The item mark bitmap is reached through a local page base; naming it through GAME_STATE->item_mark_bits changes the compiled unit. */
-    ram_base = 0x80010000;
-    bit_mask = 1;
-    do {
-        group = &item_category_groups[group_index];
-        if (((s32)group->flags >> group_bit) & 1) {
-            item_index = 0;
-            if (group->count != 0) {
-                group_bitset_offset = group_index * 8;
-                do {
-                    flags = ((ItemRecord *)group->records)[item_index].flags;
-                    if (!(flags & 0x200)) {
-                        ((ItemRecord *)group->records)[item_index].flags = flags | 0x400;
-                        byte_index_bias = item_index;
-                        bitset_base = (u8 *)(group_bitset_offset + (byte_index_bias / 8) + ram_base);
-                        bit_index = item_index & 7;
-                        bitset_base[0x5720] = (u8) (bitset_base[0x5720] | (bit_mask
-                            << bit_index));
-                    }
-                } while (++item_index < (s32)group->count);
+    for (group = 0; group < 0x13; group++) {
+        category = &item_category_groups[group];
+        if (((s32)category->flags >> group_bit) & 1) {
+            for (item = 0; item < category->count; item++) {
+                if (!(category->records.full[item].flags & 0x200)) {
+                    category->records.full[item].flags |= 0x400;
+                    GAME_STATE->item_mark_bits[0][group * 8 + item / 8] |= 1 << (item & 7);
+                }
             }
         }
-        group_index += 1;
-    } while (group_index < 0x13);
+    }
 }
-
 /* Updates the selected item through item_clear_recorded_category_pair and clears its flag 0x400 in the item category table. */
 void unmark_selected_item(void *selection)
 {
     u8 *key = selection;
-    ItemRecord *records;
 
     item_clear_recorded_category_pair(key[1], key[0]);
-    records = item_category_groups[key[1]].records;
-    records[key[0]].flags &= 0xFBFF;
+    (item_category_groups[key[1]].records.full)[key[0]].flags &= 0xFBFF;
 }
 
 typedef struct S_800A9160_1 {
@@ -1147,7 +1088,7 @@ void snapshot_item_flag_bitmap(u16 unused_saved_setting)
                     clear_index = cell_index;
                     ((u8 *)ram)[group_bits_offset + (clear_index / 8) + 0x5720] = 0;
                 }
-                if (((ItemRecord *)cell_group->records)[cell_index].flags & 0x400) {
+                if (cell_group->records.full[cell_index].flags & 0x400) {
                     set_index = cell_index;
                     bit_byte = group_bits_offset + (set_index / 8) + (s32)ram;
                     bit_index = cell_index & 7;
@@ -1170,24 +1111,20 @@ void snapshot_item_flag_bitmap(u16 unused_saved_setting)
 
 struct Node;
 
-#include "dungeon/system/random.h"
-
 /* Dungeon item pickup: run the one-off 0x11F9 event, then occasionally take one entry from the floor's item table. */
 s32 select_random_eligible_item_entry(ActorRecord *actor)
 {
     s32 result;
-    s32 state;
     s32 index;
     DungeonItemEntry *base;
     DungeonItemEntry *entry;
     u8 kind;
 
     result = 0;
-    if (actor->species == 0x20) {
+    if (actor->species == MONSTER_PICKET) {
         if (pickup_event_latch == 0) {
             pickup_event_latch = 1;
-            state = GAME_STATE->dungeon_mode_state;
-            if (state == 0) {
+            if (GAME_STATE->dungeon_mode_state == 0) {
                 if (current_dungeon_floor == 0x19) {
                     if (test_resident_bit(0x11F9) != 0) {
                         if (test_resident_bit(0x11FC) == 0) {

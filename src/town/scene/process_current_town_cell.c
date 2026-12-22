@@ -10,7 +10,7 @@
 #include "town/scene/event.h"
 
 /* Dispatches the current cell's action and clears its status after completion or a status-1 fallback. */
-s32 process_current_town_cell(TownObjectSet *input_value, s32 input) {
+s32 process_current_town_cell(TownObjectSet *input_value, s32 entry_index) {
     s32 result;
     u8 state;
 
@@ -18,7 +18,7 @@ s32 process_current_town_cell(TownObjectSet *input_value, s32 input) {
     scene_cell_dispatch_code = state;
     result = 0;
     if ((state != 2) && (get_script_flag_mask(F_sbs14_pad21) != 0)) {
-        result = apply_selected_entry_values(input_value, input);
+        result = apply_selected_entry_values(input_value, entry_index);
     }
     if (result != 0) {
         town_scene_root->event_data[town_scene_root->entry_index].state = 0;

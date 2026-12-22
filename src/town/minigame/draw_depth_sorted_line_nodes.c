@@ -9,7 +9,7 @@
 
 
 /* Queue enabled nodes as line primitives with draw modes, sorted by average depth. */
-s32 draw_depth_sorted_line_nodes(PairedIndicators *node)
+s32 draw_depth_sorted_line_nodes(PairedIndicators *indicators)
 {
     s32 coords[2];
     s32 *second_coord;
@@ -20,41 +20,36 @@ s32 draw_depth_sorted_line_nodes(PairedIndicators *node)
     ObjectNodeHeader *next_link;
     s16 first_depth;
     s32 avg_depth;
-    s32 ot_offset;
 
     town_state = &g_game_work;
     second_coord = &coords[1];
     for (;;) {
-        if (!(node->flags & 1)) {
+        if (!(indicators->flags & 1)) {
             render_state = town_state->draw_buffer;
             line_prim = render_state->packetCursor;
             render_state->packetCursor = line_prim + 1;
-            line_prim->color.word = node->blink_color;
+            line_prim->color.word = indicators->blink_color;
             SetLineF2(line_prim);
             SetSemiTrans(line_prim, 1);
-            first_depth = RotTransPers(&node->first_x, &line_prim->first_xy,
+            first_depth = RotTransPers(&indicators->first_x, &line_prim->first_xy,
                                   &coords[0], second_coord);
-            avg_depth = (first_depth + RotTransPers(&node->second_x, &line_prim->second_xy,
+            avg_depth = (first_depth + RotTransPers(&indicators->second_x, &line_prim->second_xy,
                                              &coords[0], second_coord)) >> 1;
             if ((u16)avg_depth < 0x1E0U) {
-                ot_offset = (s16)avg_depth * 4;
-                line_prim->tag.addr = getaddr((u8 *)(ot_offset + (long)town_state->draw_buffer) + 0xB0);
-                setaddr((u8 *)(ot_offset + (long)town_state->draw_buffer) + 0xB0,
-                        (unsigned long)line_prim);
+                addPrim(&town_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + (s16)avg_depth], line_prim);
 
                 render_state = town_state->draw_buffer;
                 draw_mode_prim = render_state->packetCursor;
                 render_state->packetCursor = draw_mode_prim + 1;
                 SetDrawMode(draw_mode_prim, 0, 0,
                     GetTPage(0, 0, 0, 0) & 0xFFFF, 0);
-                addPrim((u8 *)(ot_offset + (long)town_state->draw_buffer) + 0xB0,
-                        draw_mode_prim);
+                addPrim(&town_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + (s16)avg_depth], draw_mode_prim);
             }
         }
 
-        next_link = NODE_HEADER(node)->chain_next;
+        next_link = NODE_HEADER(indicators)->chain_next;
         if (next_link != 0) {
-            node = NODE_BODY(next_link);
+            indicators = NODE_BODY(next_link);
             continue;
         }
         break;

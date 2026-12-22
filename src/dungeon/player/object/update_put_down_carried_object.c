@@ -14,7 +14,7 @@
 #include "shared/actor_status_flags.h"
 
 /* Initializes an actor action and completes it when the action flags are set. */
-void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused_position, SpriteFrameState *action_data, ActorRecord *actor) {
+void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 query_flags;
     s32 event_id;
     s32 state;
@@ -28,7 +28,7 @@ void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused
             return;
         }
         if (state == 0) {
-            if (find_flagged_record_by_id(action_data->source, 0) == 0) {
+            if (find_flagged_record_by_id(sprite->source, 0) == 0) {
                 target = action->unk_124;
                 player_put_down_target = target;
                 /* The carried kind byte is -1 on a dropped-item body: read it signed. */
@@ -36,10 +36,10 @@ void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused
                     player_put_down_target = 0;
                 }
                 target_flags = action->unk_124;
-                target_flags->flags1C = (target_flags->flags1C & ACTOR_LIFTED_CLEAR_MASK);
-                actor->flags1C = (actor->flags1C & ACTOR_CARRYING_CLEAR_MASK);
-                get_offset_map_cell_value_and_flags(action_data->tile_x,
-                    action_data->tile_y, (actor->facing >> 9) & 7, &query_flags);
+                target_flags->flags1C &= ACTOR_LIFTED_CLEAR_MASK;
+                actor->flags1C &= ACTOR_CARRYING_CLEAR_MASK;
+                get_offset_map_cell_value_and_flags(sprite->tile_x,
+                    sprite->tile_y, (actor->facing >> 9) & 7, &query_flags);
                 event_id = 0x50C;
                 if (query_flags & 0x400) {
                     event_id = 0x517;
@@ -52,16 +52,16 @@ void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused
             }
         }
     } else {
-        if (action_data->flags & SPRITE_ANIM_DONE) {
-            action->actor.action_phase = 2U;
-            g_dungeon_status.flags = (u16) (g_dungeon_status.flags | 0x412);
+        if (sprite->flags & SPRITE_ANIM_DONE) {
+            action->actor.action_phase = 2;
+            g_dungeon_status.flags |= 0x412;
             process_unflagged_linked_entries_alt(actor->next_actor_header);
             process_unflagged_linked_entries(actor->next_actor_header);
             if (player_put_down_target != NULL) {
                 player_put_down_target->pending_turn_updates = 0;
             }
-            action->actor.unk_8C.handler = handle_player_input;
-            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
+            action->actor.action_callback.player_handler = handle_player_input;
+            g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
     }
 }

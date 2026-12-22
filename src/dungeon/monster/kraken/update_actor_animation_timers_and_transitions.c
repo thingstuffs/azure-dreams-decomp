@@ -26,6 +26,7 @@ extern s32 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/actor/state.h"
 #include "dungeon/actor/motion.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates the actor's animation state, timers, and action transitions. */
 void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
@@ -38,31 +39,28 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
     DungeonGlobalStatus *animate_counter_base;
     s32 actor_flags;
     s32 state;
-    u16 timer;
-    u16 count;
 
-    body = entity->unk_A4.address;
+    body = entity->action_data.address;
     state = entity->action_phase;
     body_part = NODE_BODY(body);
     part_anim = body_part->entries;
     switch (state) {
-    case 0:
+    case ACTOR_REST_BEGIN:
         entity->height_offset.value += 0x80000;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        (sprite->frameTable) = kraken_frame_set_2;
+        sprite->frameTable = kraken_frame_set_2;
         select_sprite_entry(sprite,
             kraken_frame_set_2[VIEW_DIRECTION(actor->facing)],
             0);
         state_zero_counter_base = &g_dungeon_status;
         entity->action_timer = 0;
-        count = state_zero_counter_base->activity_counts.parts.pending_action_count - 1;
-        state_zero_counter_base->activity_counts.parts.pending_action_count = count;
+        state_zero_counter_base->activity_counts.parts.pending_action_count--;
         entity->action_phase++;
         return;
-    case 1:
-        if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
+    case ACTOR_REST_WAIT:
+        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
             global_base = &g_dungeon_status;
             if (global_base->flags & 0x1000) {
                 return;
@@ -79,7 +77,7 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
                 advance_actor_pending_action(entity, motion, sprite, actor);
                 return;
             }
-            if ((has_pending_actor_or_turn_action(actor) << 16) != 0) {
+            if (has_pending_actor_or_turn_action(actor) != 0) {
                 return;
             }
             actor_flags = actor->flags1C;
@@ -94,9 +92,8 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
                 return;
             }
 
-            timer = entity->action_timer - 1;
-            entity->action_timer = timer;
-            if ((timer << 16) <= 0) {
+            entity->action_timer--;
+            if ((s16)entity->action_timer <= 0) {
                 body_part->flags &= 0x7FFF;
                 select_sprite_entry(part_anim, 0x27, 0);
                 entity->action_timer = (rand() & 0xF) + 0x20;
@@ -107,23 +104,19 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
             if (actor->pending_turn_updates == 0) {
                 return;
             }
-            if ((has_pending_actor_or_turn_action(actor) << 16) != 0) {
-                void *previous_body;
-                ActorRecord *previous_actor;
+            if (has_pending_actor_or_turn_action(actor) != 0) {
                 ActorRecord *owner = primary_actor_record;
 
-                previous_body = NODE_BODY(owner->previous_actor_header);
-                previous_actor = previous_body;
-                if ((check_entity_relation(actor,
-                        previous_actor) << 16) != 0) {
+                if (check_entity_relation(actor,
+                        NODE_BODY(owner->previous_actor_header)) != 0) {
                     return;
                 }
             }
             update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
-            if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
+            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 SpriteFrameState *origin = &reference_tile_object;
-                s8 tile = ((sprite->room_index));
+                s8 tile = sprite->room_index;
 
                 if (((tile == origin->room_index) && (tile >= 0)) ||
                     ((s16)get_tile_chebyshev_distance(origin, sprite) < 2)) {
@@ -132,51 +125,48 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
                     }
                 }
             }
-            if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
+            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 return;
             }
-            (sprite->frameTable) = kraken_frame_set_3;
+            sprite->frameTable = kraken_frame_set_3;
             select_sprite_entry(sprite,
                 kraken_frame_set_3[VIEW_DIRECTION(actor->facing)],
                 0);
-            actor->flags1C |= 0x40000;
+            actor->flags1C |= ACTOR_HOVERING;
             body_part->flags |= 0x8000;
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 animate_counter_base = (u8 *)3;
                 entity->action_timer = (s32)animate_counter_base;
                 entity->action_state_flags &= 0xBFFF;
                 animate_counter_base = &g_dungeon_status;
-                count = (animate_counter_base->activity_counts.parts.pending_action_count) + 1;
-                animate_counter_base->activity_counts.parts.pending_action_count = count;
+                animate_counter_base->activity_counts.parts.pending_action_count++;
                 entity->action_phase++;
                 return;
             }
             break;
         } else {
-            (sprite->frameTable) = kraken_frame_set_3;
+            sprite->frameTable = kraken_frame_set_3;
             select_sprite_entry(sprite,
                 kraken_frame_set_3[VIEW_DIRECTION(actor->facing)],
                 0);
-            actor->flags1C |= 0x40000;
+            actor->flags1C |= ACTOR_HOVERING;
             body_part->flags |= 0x8000;
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 animate_counter_base = (u8 *)3;
                 entity->action_timer = (s32)animate_counter_base;
                 entity->action_state_flags &= 0xBFFF;
                 animate_counter_base = &g_dungeon_status;
-                count = (animate_counter_base->activity_counts.parts.pending_action_count) + 1;
-                animate_counter_base->activity_counts.parts.pending_action_count = count;
+                animate_counter_base->activity_counts.parts.pending_action_count++;
                 entity->action_phase++;
                 return;
             }
             break;
         }
-    case 2:
-        timer = entity->action_timer - 1;
-        entity->action_timer = timer;
-        if ((timer << 16) <= 0) {
+    case ACTOR_REST_END:
+        entity->action_timer--;
+        if ((s16)entity->action_timer <= 0) {
             entity->action_state_flags |= 0x4000;
-            motion->velocity_z.v = 0xFFF80000;
+            motion->velocity_z.v = -0x80000;
         }
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
@@ -189,6 +179,6 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
     default:
         return;
     }
-    actor->flags1C &= -0x201;
-    entity->unk_8C.address = kraken_action_resume_address;
+    actor->flags1C &= ~ACTOR_ASLEEP;
+    entity->action_callback.address = kraken_action_resume_address;
 }

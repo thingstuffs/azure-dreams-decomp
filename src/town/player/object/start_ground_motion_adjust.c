@@ -5,8 +5,8 @@
 #include "town/player/object/entity_record_fields.h"
 
 /* Assign the state table, initialize the record, and set its secondary value to -0x40000. */
-void start_ground_motion_adjust(TownPlayerRecord *state, ObjectPosition *record, struct SpriteFrameState *unused_action_data) {
-    state->sub_callback = &adjust_object_motion_at_threshold;
-    clear_object_velocity(record);
-    record->velocity_z.v = 0xFFFC0000;
+void start_ground_motion_adjust(TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *unused_sprite) {
+    player->sub_callback = &adjust_object_motion_at_threshold;
+    clear_object_velocity(motion);
+    motion->velocity_z.v = -0x40000;
 }

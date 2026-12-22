@@ -7,10 +7,10 @@
 
 
 /* Initialize the town object, clear its slot flags, and apply its coordinates. */
-void initialize_object_slot_and_position(TownPlayerRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(slot_position_action_direction_frames, object, sprite);
+void initialize_object_slot_and_position(TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
+    dispatch_selected_entry_if_nonzero(slot_position_action_direction_frames, player, sprite);
     object_index_slots[1].motion_id = 0;
-    object->sub_callback = forward_state_callback_dispatch;
+    player->sub_callback = forward_state_callback_dispatch;
     object_index_slots[1].active = 0;
-    create_item_category_effect(object->target_x, object->target_y);
+    create_item_category_effect(player->target_x, player->target_y);
 }

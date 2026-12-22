@@ -18,5 +18,5 @@ extern u8 troll_slot_b_ranged_form_dormant_direction_frames[8];
 #include "engine/graphics/select_sprite_entry_api.h"
 
 
-void update_kind_directional_tables(ActorRecord *owner, ObjectPosition *context, SpriteFrameState *display_arg, ActorRecord *state_arg);
+void update_kind_directional_tables(ActorRecord *body, ObjectPosition *position, SpriteFrameState *display_arg, ActorRecord *actor);
 #endif

@@ -4,13 +4,13 @@
 #include "dungeon/monster/pulunpa.h"
 
 /* Selects the body's next action by its flag after both update checks succeed. */
-void finish_pulunpa_linked_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *entity, ActorRecord *actor) {
-    if ((update_linked_actor_motion(body, motion, entity, actor) != 0) &&
-        (check_actor_floor_trap(entity, actor) > 0)) {
-        if (body->unk_A4.bytes[3] != 0) {
-            body->unk_8C.handler = pulunpa_variant_action_address;
+void finish_pulunpa_linked_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+    if ((update_linked_actor_motion(body, motion, sprite, actor) != 0) &&
+        (check_actor_floor_trap(sprite, actor) > 0)) {
+        if (body->action_data.bytes[3] != 0) {
+            body->action_callback.handler = pulunpa_variant_action_address;
         } else {
-            body->unk_8C.handler = pulunpa_action_resume_address;
+            body->action_callback.handler = pulunpa_action_resume_address;
         }
     }
 }

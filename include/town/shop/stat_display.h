@@ -39,6 +39,6 @@ extern char *func_8004E634(u32 value, char *dst);
 extern u8 stat_value_default_prefix_text[];
 
 s32 compare_values_to_display_code(s32 left, s32 right);
-u8 *format_optional_signed_value(DungeonItemEntry *input, u8 *text);
+u8 *format_optional_signed_value(DungeonItemEntry *item, u8 *text);
 
 #endif

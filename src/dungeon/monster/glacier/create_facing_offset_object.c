@@ -29,8 +29,6 @@ void create_facing_offset_object(ActorRecord *owner, ObjectPosition *position, S
 
     allocated = allocate_flagged_object_node(0x212);
     if (allocated != 0) {
-        ActorDirectionStep *direction_offset;
-
         block = NODE_BODY(allocated);
         block->owner = owner;
         block->secondary = 0;
@@ -40,23 +38,20 @@ void create_facing_offset_object(ActorRecord *owner, ObjectPosition *position, S
         child = allocated->sprite;
         child->tpage_abr = 0x20;
         child->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        block->tile_x = (s8)(sprite->tile_x + glacier_direction_offsets[(owner->facing >> 9) & 7].x);
-        direction_offset = glacier_direction_offsets + ((owner->facing >> 9) & 7);
-        block->tile_y = (s8)(sprite->tile_y + direction_offset->y);
+        block->tile_x = sprite->tile_x + glacier_direction_offsets[(owner->facing >> 9) & 7].x;
+        block->tile_y = sprite->tile_y + (glacier_direction_offsets + ((owner->facing >> 9) & 7))->y;
         child->depth_bias = 6;
         payload = allocated->position;
         payload->x.v = (((block->tile_x << 6) + 0x20) << 0x10);
         payload->y.v = (((block->tile_y << 6) + 0x20) << 0x10);
-        payload->z.v = sample_terrain_surface_height((u16)payload->x.w.i, ((u16)(payload->y.w.i)),
+        payload->z.v = sample_terrain_surface_height(payload->x.w.i, payload->y.w.i,
             position->z.w.i - 0x20) << 0x10;
         block->angle_copy = owner->facing;
         block->direction = (owner->facing >> 9) & 7;
         child = allocated->sprite;
         child->scale_x = 0x2400;
         child->scale_y = 0x1c00;
-        child->color.c.b = 0;
-        child->color.c.g = 0;
-        child->color.c.r = 0;
+        child->color.c.r = child->color.c.g = child->color.c.b = 0;
         block->sprite_source = glacier_push_effect_sprite_source;
         child->source = &block->sprite_source;
         secondary = find_eligible_actor_on_tile(owner, (u16)(s8)block->tile_x, (u16)(s8)block->tile_y, payload->z.w.i);
@@ -64,7 +59,7 @@ void create_facing_offset_object(ActorRecord *owner, ObjectPosition *position, S
         if (secondary != 0) {
             secondary_block = NODE_BODY(secondary);
             secondary_child = secondary->sprite;
-            secondary_block->flags14 |= 0x100000;
+            secondary_block->flags14 |= ACTOR_MOTION_HELD;
             secondary_x = secondary_child->tile_x;
             secondary_y = secondary_child->tile_y;
             if (secondary_block->flags1C & ACTOR_PLAYER_SIDE) {

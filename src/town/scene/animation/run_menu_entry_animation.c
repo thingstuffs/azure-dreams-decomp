@@ -15,9 +15,7 @@ void run_menu_entry_animation(FallingSceneController *self) {
     char *result_data;
     s16 level_period;
     s16 spawn_period;
-    s32 state;
     s32 *target_y;
-    s32 value_limit;
     ObjectNodeHeader *obj;
     SpriteFrameState *part;
     FallingTimedSceneObject *actor;
@@ -30,13 +28,11 @@ void run_menu_entry_animation(FallingSceneController *self) {
     if (level_period < 16) {
         spawn_period = 16;
     }
-    value_limit = 0x03200000;
     target_y = &town_motion_state.y.v;
-    if (*target_y > value_limit) {
-        *target_y = value_limit;
+    if (*target_y > 0x03200000) {
+        *target_y = 0x03200000;
     }
-    state = self->state;
-    switch (state) {
+    switch (self->state) {
     case 0:
     case 1:
         if (self->timer % spawn_period == 0) {
@@ -58,8 +54,7 @@ void run_menu_entry_animation(FallingSceneController *self) {
                     obj->position->z.v = (s32)0xFFFC0000;
                     actor->phase = self->phase;
                     actor->owner = self;
-                    part->scale_y = 0x1000;
-                    part->scale_x = 0x1000;
+                    part->scale_x = part->scale_y = 0x1000;
                     part->depth_bias = -0x100;
                     func_80034A1C(part, falling_timed_object_spawn_frames, 0);
                     part->color.word = 0x00808080;

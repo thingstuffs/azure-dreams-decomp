@@ -160,29 +160,28 @@ s32 prepare_item_parts(MenuPanelState *display, s32 count)
 }
 
 /* Initialize the entry render packets and position each group. */
-void initialize_item_parts(MenuPanelState *object)
+void initialize_item_parts(MenuPanelState *panel)
 {
-    MenuPanelState *obj = object;
     s32 slot_index;
 
     for (slot_index = 0; slot_index < 2; slot_index++) {
-        obj->parts[slot_index]->handler = item_menu_slot_handler_address;
-        obj->parts[slot_index]->position->x = slot_index << 7;
+        panel->parts[slot_index]->handler = item_menu_slot_handler_address;
+        panel->parts[slot_index]->position->x = slot_index << 7;
     }
 
-    initialize_item_menu_panel_rectangle(obj->panel);
+    initialize_item_menu_panel_rectangle(&panel->panel);
 
     for (slot_index = 2; slot_index < 4; slot_index++) {
-        obj->parts[slot_index]->handler = obj->panel;
-        obj->parts[slot_index]->position->x = (slot_index - 2) << 7;
+        panel->parts[slot_index]->handler = &panel->panel;
+        panel->parts[slot_index]->position->x = (slot_index - 2) << 7;
     }
 
-    position_item_cursors(obj);
-    layout_item_menu_upper_pair_columns(obj->parts);
-    layout_item_menu_lower_item_columns(obj->parts);
-    position_item_menu_side_indicators(obj->parts);
-    layout_item_menu_lower_pair_columns(obj->parts);
-    redraw_item_selection(obj);
+    position_item_cursors(panel);
+    layout_item_menu_upper_pair_columns(panel->parts);
+    layout_item_menu_lower_item_columns(panel->parts);
+    position_item_menu_side_indicators(panel->parts);
+    layout_item_menu_lower_pair_columns(panel->parts);
+    redraw_item_selection(panel);
 }
 
 /* Start the display in its open state and install its steady-state update. */
@@ -263,21 +262,17 @@ void populate_item_page_text(MenuPanelState *display)
         s32 mode;
         DungeonItemEntry *entry;
         const char *text;
-        void *label;
-        const ItemRecord *records;
 
         if (index >= display->visible_count) {
             break;
         }
         text = select_item_data(display->list->entries[index], &mode);
         entry = display->list->entries[index];
-        records = categories[entry->kind].records;
-        if ((records[entry->subtype].flags & 0x800) && (entry->flags & 0x40)) {
+        if ((categories[entry->kind].records.full[entry->subtype].flags & 0x800) && (entry->flags & 0x40)) {
             mode = 6;
         }
         index++;
-        label = create_label_glyph_entries(text, mode);
-        display->parts[part]->handler = label;
+        display->parts[part]->handler = create_label_glyph_entries(text, mode);
         part++;
     } while (part < 26);
 }
@@ -295,9 +290,8 @@ void populate_item_page_indicators(ItemMenuPart **parts, MenuPanelState *display
 
     parts[36]->handler = 0;
     parts[37]->handler = 0;
-    row = 0;
     index = display->list->page * 10;
-    do {
+    for (row = 0; row < 10; row++) {
         DungeonItemEntry *entry;
         s32 slot;
 
@@ -315,9 +309,8 @@ void populate_item_page_indicators(ItemMenuPart **parts, MenuPanelState *display
                 parts[cached_item_marker_parts[slot]]->position->y = (row % 5) * 16 + 22;
             }
         }
-        row++;
         index++;
-    } while (row < 10);
+    }
 }
 
 CachedMenuRetryResult retry_item_pair_open(MenuPanelState *display)
@@ -332,11 +325,8 @@ void cancel_item_selection(MenuPanelState *display)
     if (list->script_pending == 0) {
         schedule_menu_pair_close(display->owner);
     } else {
-        DungeonItemEntry *selected;
-
         list->script_pending = 0;
-        selected = selected_item_record_alias.item;
-        selected->flags &= ~0x40;
+        selected_item_record_alias.item->flags &= ~0x40;
         selected_item_record_alias.item = 0;
         selected_item_record_alias.request = 0;
         refresh_item_cursor_graphics(display);

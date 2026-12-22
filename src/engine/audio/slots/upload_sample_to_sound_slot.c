@@ -8,26 +8,24 @@
 s32 upload_sample_to_sound_slot(void *samples, s32 sound_addr, s32 size, s16 requested_slot)
 {
     s16 slot_id;
-    s16 selected_slot;
     s32 slot_index;
     SoundSampleSlot *slot;
     s32 reserved_addr;
 
     sound_slot_transfer_cursor = 0;
     slot_id = 0;
-    selected_slot = requested_slot;
-    if (selected_slot == -1) {
+    if (requested_slot == -1) {
         while (1) {
             if (audio_bank_slots[slot_id].marker == -1) {
                 break;
             }
-            slot_id = slot_id + 1;
+            slot_id++;
             if (slot_id >= 16) {
                 return -1;
             }
         }
     } else {
-        slot_id = selected_slot;
+        slot_id = requested_slot;
         if (audio_bank_slots[slot_id].marker != -1) {
             release_sound_ram_block(audio_bank_slots[slot_id].transfer.spu_address);
         }

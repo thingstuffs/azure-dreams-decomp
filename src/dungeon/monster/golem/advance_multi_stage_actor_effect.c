@@ -16,11 +16,11 @@
 #include "shared/actor_action_flags.h"
 
 
-void advance_multi_stage_actor_effect(ActorRecord *body, ObjectPosition *incoming_entity, SpriteFrameState *sprite, ActorRecord *incoming_actor)
+void advance_multi_stage_actor_effect(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *incoming_actor)
 {
         /* state_work is a local copy of body to match the original. */
     ActorRecord *state_work = body;
-    ObjectPosition *entity = incoming_entity;
+    ObjectPosition *entity = motion;
     SpriteFrameState *object = sprite;
     ActorRecord *actor = incoming_actor;
     u8 state;
@@ -106,7 +106,7 @@ void advance_multi_stage_actor_effect(ActorRecord *body, ObjectPosition *incomin
         set_record_integer_tile_center(entity, object->tile_x, object->tile_y);
         spend_actor_mp(actor, 0x800);
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        state_work->unk_8C.handler = update_golem_actor_behavior;
+        state_work->action_callback.handler = update_golem_actor_behavior;
         g_dungeon_status.active_actor = 0;
         break;
 
@@ -126,7 +126,7 @@ void advance_multi_stage_actor_effect(ActorRecord *body, ObjectPosition *incomin
         set_record_integer_tile_center(entity, object->tile_x, object->tile_y);
         spend_actor_mp(actor, 0x800);
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        state_work->unk_8C.handler = update_golem_actor_behavior;
+        state_work->action_callback.handler = update_golem_actor_behavior;
         g_dungeon_status.active_actor = 0;
         break;
     default:

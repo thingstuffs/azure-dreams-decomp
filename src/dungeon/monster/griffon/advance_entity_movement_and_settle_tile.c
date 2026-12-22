@@ -14,67 +14,62 @@
 
 
 #include "shared/gpu_packets.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Advances entity movement through its phases and settles it at the tile center. */
-void advance_entity_movement_and_settle_tile(ActorRecord *controller, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
-    s32 state;
+void advance_entity_movement_and_settle_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     s16 timer;
     s32 tracked_entity;
 
-    state = controller->action_phase;
-    switch (state) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_RECOIL_LONG_HIT:
         apply_clamped_actor_value_delta(entity);
         motion->velocity_x.v =
             -dir_step_x[(entity->movement_facing >> 9) & 7] << 15;
         motion->velocity_y.v =
             -dir_step_y[(entity->movement_facing >> 9) & 7] << 15;
-        controller->action_phase++;
+        body->action_phase++;
 
         if (entity->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            begin_actor_display_action(controller, motion, sprite, griffon_slot_d_defeat_direction_frames);
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            begin_actor_display_action(body, motion, sprite, griffon_slot_d_defeat_direction_frames);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            controller->action_timer = 0;
-            controller->action_phase = 3;
+            body->action_timer = 0;
+            body->action_phase = ACTOR_RECOIL_LONG_SETTLE;
             return;
         }
 
-        if ((entity->flags1C) & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (entity->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             timer = 8;
         } else {
             timer = -1;
         }
-        controller->action_timer = timer;
+        body->action_timer = timer;
 
         motion->velocity_x.v -= motion->velocity_x.v / 4;
         motion->velocity_y.v -= motion->velocity_y.v / 4;
 
     /* fallthrough */
-    case 1:
+    case ACTOR_RECOIL_LONG_SLIDE:
         motion->velocity_x.v +=
             dir_step_x[(entity->movement_facing >> 9) & 7] << 14;
         motion->velocity_y.v +=
             dir_step_y[(entity->movement_facing >> 9) & 7] << 14;
 
-        if (controller->action_timer > 0) {
-            controller->action_timer = controller->action_timer - 1;
+        if (body->action_timer > 0) {
+            body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
-            controller->action_timer = 0;
+            body->action_timer = 0;
         }
 
-        if (controller->action_timer != 0) {
+        if (body->action_timer != 0) {
             return;
         }
         if (entity->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            begin_actor_display_action(controller, motion, sprite, griffon_slot_d_defeat_direction_frames);
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            begin_actor_display_action(body, motion, sprite, griffon_slot_d_defeat_direction_frames);
             return;
         }
         sprite->frameTable = griffon_frame_set_10;
@@ -82,9 +77,9 @@ void advance_entity_movement_and_settle_tile(ActorRecord *controller, ObjectPosi
             sprite,
             griffon_frame_set_10[VIEW_DIRECTION(entity->facing)],
             0);
-        controller->action_phase++;
+        body->action_phase++;
         return;
-    case 2:
+    case ACTOR_RECOIL_LONG_SLIDE_AGAIN:
         motion->velocity_x.v +=
             dir_step_x[(entity->movement_facing >> 9) & 7] << 14;
         motion->velocity_y.v +=
@@ -98,11 +93,11 @@ void advance_entity_movement_and_settle_tile(ActorRecord *controller, ObjectPosi
             sprite,
             griffon_frame_set_10[VIEW_DIRECTION(entity->facing)],
             0);
-        controller->action_timer = 8;
-        controller->action_phase++;
+        body->action_timer = 8;
+        body->action_phase++;
         return;
-    case 3:
-        timer = (controller->action_timer);
+    case ACTOR_RECOIL_LONG_SETTLE:
+        timer = body->action_timer;
         if (timer != 0) {
             s32 tile_x;
             s32 offset_x;
@@ -115,18 +110,15 @@ void advance_entity_movement_and_settle_tile(ActorRecord *controller, ObjectPosi
             tile_y = sprite->tile_y << 6;
             offset_y = motion->y.w.i - 0x20;
             motion->velocity_y.v =
-                ((tile_y - offset_y) << 15) / controller->action_timer;
+                ((tile_y - offset_y) << 15) / body->action_timer;
         }
 
-        timer = controller->action_timer - 1;
-        controller->action_timer = timer;
-        if ((s32)(timer << 16) > 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
 
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         motion->x.v = ((sprite->tile_x << 6) + 0x20) << 16;
         motion->y.v = ((sprite->tile_y << 6) + 0x20) << 16;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
@@ -135,7 +127,7 @@ void advance_entity_movement_and_settle_tile(ActorRecord *controller, ObjectPosi
         if (tracked_entity == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
         }
-        controller->unk_8C.handler = griffon_slot_d_action_callback;
+        body->action_callback.handler = griffon_slot_d_action_callback;
 
         return;
     default:

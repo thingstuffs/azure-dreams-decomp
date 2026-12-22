@@ -28,13 +28,12 @@ struct DungeonItemEntry;
 
 struct DroppedObjectMotionBody;
 /* Applies data to an object, updates its slots, and handles delayed consumption. */
-s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *data, s16 action, struct DroppedObjectMotionBody *context)
+s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *item, s16 action, struct DroppedObjectMotionBody *thrown)
 {
     SpriteFrameState *object_sprite;
     DungeonGlobalStatus *status;
     ActorRecord *current_object;
     DungeonGlobalStatus *tail_status;
-    u8 *status_page;
     ActorRecord *active_object;
     ActorRecord *search_actor;
     void *search_body;
@@ -48,39 +47,37 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *data, s16 action, stru
 
 
     if (action == 13) {
-        return resolve_item_attack(data, context);
+        return resolve_item_attack(item, thrown);
     }
 
     current_object = dungeon_actor_ring_anchor;
     if (object == current_object) {
         callback = &view_reference_entity;
-        data->flags |= 0x20;
+        item->flags |= 0x20;
         active_object = dungeon_actor_ring_anchor;
-        ((PlayerRecord *)active_object)->pending_item_action = data;
-        begin_mode_selected_item_action(active_object, callback, ((&reference_tile_object)), active_object);
+        ((PlayerRecord *)active_object)->pending_item_action = item;
+        begin_mode_selected_item_action(active_object, callback, &reference_tile_object, active_object);
         return 0;
     }
 
     if ((u32)object <= 0x9FFFFFFF) {
-        display_actor_item_status_message(object, data);
+        display_actor_item_status_message(object, item);
 
-        if (data->amount >= 10 && data->subtype < 16) {
-            slot = ((data->subtype - 1) * 3) + 1;
+        if (item->amount >= 10 && item->subtype < 16) {
+            slot = ((item->subtype - 1) * 3) + 1;
             if ((s16)find_slot_by_item_group(object, slot) >= 0) {
-                clear_item_slot(data);
-                /* BYTES: The status block is reached through the page base; naming it as g_dungeon_status changes the compiled unit. */
-                status_page = (u8 *)0x80080000;
+                clear_item_slot(item);
             } else {
                 for (scan_slot = 0; scan_slot < 3; scan_slot++) {
                     if (object->abilities[scan_slot].id == 0) {
                         if (object->flags14 & ACTOR_ELEMENT_FIRE) {
-                            object->abilities[scan_slot].id = ((data->subtype - 1) * 3) + 1;
+                            object->abilities[scan_slot].id = ((item->subtype - 1) * 3) + 1;
                         } else if (object->flags14 & ACTOR_ELEMENT_WATER) {
-                            object->abilities[scan_slot].id = ((data->subtype - 1) * 3) + 2;
+                            object->abilities[scan_slot].id = ((item->subtype - 1) * 3) + 2;
                         } else if (object->flags14 & ACTOR_ELEMENT_WIND) {
-                            object->abilities[scan_slot].id = ((data->subtype - 1) * 3) + 3;
+                            object->abilities[scan_slot].id = ((item->subtype - 1) * 3) + 3;
                         }
-                        object->abilities[scan_slot].effective_level = object->abilities[scan_slot].stored_level = data->amount / 10;
+                        object->abilities[scan_slot].effective_level = object->abilities[scan_slot].stored_level = item->amount / 10;
                         if (object->flags14 & ACTOR_PARTY_MEMBER) {
                             message_start = get_unused_text_buffer();
                             message_end = append_entity_display_text(object, message_start);
@@ -94,9 +91,7 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *data, s16 action, stru
                         break;
                     }
                 }
-                clear_item_slot(data);
-                /* BYTES: The status block is reached through the page base; naming it as g_dungeon_status changes the compiled unit. */
-                status_page = (u8 *)0x80080000;
+                clear_item_slot(item);
             }
         } else {
             ActorRecord *body = object;
@@ -104,27 +99,24 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *data, s16 action, stru
 
             if (feed_actor_restore_mp(actor,
                               entity_action_selectors[actor->species] & 3, 0) == 0) {
-                place_actor_item(object, data);
+                place_actor_item(object, item);
                 return 1;
             }
-            clear_item_slot(data);
-            /* BYTES: The status block is reached through the page base; naming it as g_dungeon_status changes the compiled unit. */
-            status_page = (u8 *)0x80080000;
+            clear_item_slot(item);
         }
-        tail_status = (DungeonGlobalStatus *)(status_page + 0x3460);
-        tail_status->activity_counts.parts.pending_action_count--;
-    } else if (data->amount == 0) {
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
+    } else if (item->amount == 0) {
         display_formatted_context_message(magic_ball_no_charge_message);
         tail_status = &g_dungeon_status;
-        data->flags &= 0xDF;
+        item->flags &= 0xDF;
         tail_status->activity_counts.parts.pending_action_count--;
     } else {
         current_object->action_state_flags &= 0xFF7F;
         object->abilities[0].effective_level = 0xFF;
 
-        slot = (data->subtype - 1) * 3;
+        slot = (item->subtype - 1) * 3;
         object->abilities[0].id = slot + 1;
-        flags = item_category_tables[0][data->subtype].flags;
+        flags = item_category_tables[0][item->subtype].flags;
         if (flags & 2) {
             object->abilities[0].id = slot + 2;
         } else if (flags & 4) {
@@ -141,13 +133,13 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *data, s16 action, stru
         object->target_tile_x = abs(object->target_tile_x);
         object->target_tile_y = abs(object->target_tile_y);
 
-        if (data->flags & 0x20) {
+        if (item->flags & 0x20) {
             if (create_actor_spell_effect(object, &object->abilities[0].id, 0,
                               &dungeon_actor_ring_anchor->action_state_flags) == 0) {
                 return 0;
             }
             magic_ball_delay[0] = 16;
-            data->flags &= 0xDF;
+            item->flags &= 0xDF;
         }
 
         delay_timer = magic_ball_delay[0] - 1;
@@ -164,10 +156,10 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *data, s16 action, stru
         status = &g_dungeon_status;
         status->active_actor = object;
         primary_actor_record->action_state_flags |= 0x80;
-        data->amount--;
+        item->amount--;
 
         message_start = get_unused_text_buffer();
-        message_end = copy_selected_text_without_terminator(data, message_start);
+        message_end = copy_selected_text_without_terminator(item, message_start);
         message_end = expand_text_control_codes(magic_ball_use_message, message_end);
         clear_byte_and_advance(message_end);
         display_text_with_fullwidth_adjustment(message_start);

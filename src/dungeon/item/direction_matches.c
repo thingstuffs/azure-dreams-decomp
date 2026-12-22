@@ -15,17 +15,17 @@
  * Tests the entry halfword against the direction selector: below two for 0, equal to two for 1, or
  * zero for 2; other selectors fail.
  */
-static __inline__ u8 direction_matches(DungeonRoomEntry *entry, u8 direction) {
+static __inline__ u8 direction_matches(DungeonRoomEntry *room, u8 direction) {
     u8 match = 0;
     switch (direction) {
     case 0:
-        match = entry->kind < 2;
+        match = room->kind < 2;
         break;
     case 1:
-        match = entry->kind == 2;
+        match = room->kind == 2;
         break;
     case 2:
-        match = entry->kind == 0;
+        match = room->kind == 0;
         break;
     }
     return match;
@@ -37,7 +37,7 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
     s16 s0;
     s16 i;
     s16 count;
-    s16 c3;
+    s16 entry_count;
     s16 mod;
     u8 type;
     s32 b72, b73;
@@ -68,7 +68,7 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
                 }
                 i = 0;
                 s0 = generate_random_value();
-                if (c3 = dungeon_rooms[sprite->room_index].entry_count, type = sprite->room_index, c3 > 0) {
+                if (entry_count = dungeon_rooms[sprite->room_index].entry_count, type = sprite->room_index, entry_count > 0) {
                     do {
                         mod = s0 % dungeon_rooms[(s8)type].entry_count;
                         s0 = mod;
@@ -82,7 +82,7 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
                         }
                         i++;
                         s0++;
-                    } while (c3 = dungeon_rooms[sprite->room_index].entry_count, type = sprite->room_index, i < c3);
+                    } while (entry_count = dungeon_rooms[sprite->room_index].entry_count, type = sprite->room_index, i < entry_count);
                     return 0;
                 }
             }
@@ -93,7 +93,7 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
             s1 = get_active_room_entries(sprite->room_index);
             if (s1 != 0) {
                 s0 = g_dungeon_status.turn_counter;
-                if (c3 = dungeon_rooms[sprite->room_index].entry_count, type = sprite->room_index, c3 > 0) {
+                if (entry_count = dungeon_rooms[sprite->room_index].entry_count, type = sprite->room_index, entry_count > 0) {
                     i = 0;
                     do {
                         mod = s0 % dungeon_rooms[(s8)type].entry_count;
@@ -108,7 +108,7 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
                         }
                         i++;
                         s0++;
-                    } while (c3 = dungeon_rooms[sprite->room_index].entry_count, type = sprite->room_index, i < c3);
+                    } while (entry_count = dungeon_rooms[sprite->room_index].entry_count, type = sprite->room_index, i < entry_count);
                 }
             }
             return 0;
@@ -135,7 +135,8 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
                 n = d;
             }
             if (bitmap[n] == 0) {
-                if ((s16)sample_terrain_surface_height((u16)(direction_x_offsets[n] + (sprite->tile_x << 6)), (u16)(direction_y_offsets[n] + (sprite->tile_y << 6)), (u16)actor->ground_height - 0x20) < 0x200) {
+                if (sample_terrain_surface_height(direction_x_offsets[n] + tile_origin(sprite->tile_x),
+                    direction_y_offsets[n] + tile_origin(sprite->tile_y), (u16)actor->ground_height - 0x20) < 0x200) {
                     actor->facing = d << 9;
                     return 0;
                 }
@@ -154,7 +155,8 @@ L_BCB8:
 
         sprite->movement_index = 0xFF;
         dir = ((actor->facing - actor_turn_angle_offsets[1]) >> 9) & 7;
-        if ((s16)sample_terrain_surface_height((u16)(direction_x_offsets[dir] + (sprite->tile_x << 6)), (u16)(direction_y_offsets[dir] + (sprite->tile_y << 6)),
+        if (sample_terrain_surface_height(direction_x_offsets[dir] + tile_origin(sprite->tile_x),
+            direction_y_offsets[dir] + tile_origin(sprite->tile_y),
                 (u16)actor->ground_height - 0x20) < 0x200) {
             actor->facing = dir << 9;
         }

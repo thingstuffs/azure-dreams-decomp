@@ -5,8 +5,8 @@
 #include "dungeon/actor/callback.h"
 
 /* Restore the default action when the floor trap check succeeds. */
-void set_default_action_after_floor_trap(ActorRecord *body, ObjectPosition *position, SpriteFrameState *source, ActorRecord *actor) {
-    if (resolve_actor_floor_trap_once(body, position, source, actor) > 0) {
-        body->unk_8C.address = &actor_default_action_address;
+void set_default_action_after_floor_trap(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (resolve_actor_floor_trap_once(body, position, sprite, actor) > 0) {
+        body->action_callback.address = &actor_default_action_address;
     }
 }

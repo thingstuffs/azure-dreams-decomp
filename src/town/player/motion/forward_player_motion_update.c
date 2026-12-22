@@ -5,6 +5,6 @@
 
 
 /* Forward the object and values to initialize_record_with_handler_table. */
-void forward_player_motion_update(TownPlayerRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    initialize_record_with_handler_table(object, position, sprite);
+void forward_player_motion_update(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+    initialize_record_with_handler_table(player, position, sprite);
 }

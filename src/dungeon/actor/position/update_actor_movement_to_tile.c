@@ -15,12 +15,9 @@ typedef struct ObjA3 ObjA3;
 
 
 /* Update motion toward the target tile and finalize movement when the countdown expires. */
-s32 update_actor_movement_to_tile(ActorRecord *move_state_arg, struct ObjectPosition *motion_arg, void *target_tile_arg, ActorRecord *actor) {
+s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition *motion, void *target_tile_arg, ActorRecord *actor) {
     Rec_D_80082E80 *target_tile = target_tile_arg;
-    ObjectPosition *motion = motion_arg;
-    ActorRecord *move_state = move_state_arg;
     s16 frames_left;
-    s16 next_frames;
     u16 new_height;
     s32 tile_x;
     s32 scaled_x;
@@ -30,7 +27,7 @@ s32 update_actor_movement_to_tile(ActorRecord *move_state_arg, struct ObjectPosi
     if (g_dungeon_status.flags & 0x80) {
         move_state->action_timer = 0;
     }
-    frames_left = (move_state->action_timer);
+    frames_left = move_state->action_timer;
     if (frames_left != 0) {
         tile_x = target_tile->unk_24;
         scaled_x = tile_x << 6;
@@ -46,33 +43,27 @@ s32 update_actor_movement_to_tile(ActorRecord *move_state_arg, struct ObjectPosi
                          << 0x10)) /
                   move_state->action_timer);
     }
-    next_frames = move_state->action_timer - 1;
-    move_state->action_timer = next_frames;
-    if ((next_frames << 0x10) <= 0) {
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        set_record_integer_tile_center(motion_arg, target_tile->unk_24,
+    move_state->action_timer--;
+    if ((s16)move_state->action_timer <= 0) {
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        set_record_integer_tile_center(motion, target_tile->unk_24,
                       target_tile->unk_25);
         if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
-            g_dungeon_status.activity_counts.parts.pending_movement_count = (s16)((u16)g_dungeon_status.activity_counts.parts.pending_movement_count - 1);
+            g_dungeon_status.activity_counts.parts.pending_movement_count--;
         }
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            actor->action_flags =
-                (u16)(actor->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK);
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
         if (g_dungeon_status.flags & 0x80) {
-            actor->flags1C =
-                (actor->flags1C & ACTOR_REFRESH_GROUND_CLEAR_MASK);
-            new_height = sample_terrain_surface_height(
-                (target_tile->unk_24 << 6) | 0x20,
-                (target_tile->unk_25 << 6) | 0x20,
+            actor->flags1C &= ACTOR_REFRESH_GROUND_CLEAR_MASK;
+            new_height = sample_terrain_surface_height(tile_center(target_tile->unk_24),
+                tile_center(target_tile->unk_25),
                 actor->ground_height - 0x20);
             move_state->height_offset.parts.high =
                 move_state->height_offset.parts.high +
                       (actor->ground_height - new_height);
             actor->ground_height = new_height;
-            if (!(actor->flags1C & 0x40000)) {
+            if (!(actor->flags1C & ACTOR_HOVERING)) {
                 move_state->height_offset.value = 0;
             }
         }

@@ -15,6 +15,7 @@
 #include "dungeon/actor/status.h"
 #include "engine/node.h"
 #include "dungeon/monster/garuda_frames.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
@@ -33,15 +34,13 @@ void *spawn_garuda_actor(s16 mask, s16 value_24, s16 value_25, s16 value_0A)
     ActorRecord *actor;
     s32 left;
     s32 right;
-    s8 saved_arg1;
-    s16 saved_arg3;
-    s8 saved_arg2;
+    s8 tile_x;
+    s8 tile_y;
     void *call_a1;
 
     work = 0;
-    saved_arg1 = value_24;
-    saved_arg3 = value_0A;
-    saved_arg2 = value_25;
+    tile_x = value_24;
+    tile_y = value_25;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
@@ -50,13 +49,13 @@ void *spawn_garuda_actor(s16 mask, s16 value_24, s16 value_25, s16 value_0A)
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
-        part_a->z.w.i = saved_arg3;
+        part_a->z.w.i = value_0A;
         part_b = obj->sprite;
         kind = mask & 3;
-        part_b->tile_y = saved_arg2;
+        part_b->tile_y = tile_y;
         actor = work;
         part_b->frameTable = garuda_walk_direction_frames;
-        part_b->tile_x = saved_arg1;
+        part_b->tile_x = tile_x;
 
         if (kind == 1) {
             left = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -68,7 +67,7 @@ void *spawn_garuda_actor(s16 mask, s16 value_24, s16 value_25, s16 value_0A)
             right = work->flags1C | ACTOR_PLAYER_SIDE;
             work->flags14 = left;
             work->flags1C = right;
-        } else if (((mask & ~3) << 16) == 0) {
+        } else if ((s16)(mask & ~3) == 0) {
             if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                 call_a1 = part_a;
                 left = generate_random_value();
@@ -81,10 +80,10 @@ void *spawn_garuda_actor(s16 mask, s16 value_24, s16 value_25, s16 value_0A)
             }
         }
         initialize_actor_sprite_and_animation(((obj)), part_a, part_b, mask);
-        actor->action_id = 0xFF;
+        actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->unk_8C.handler = &update_creature_animation_action;
-        work->flags1C |= 0x40000;
+        actor->action_callback.handler = &update_creature_animation_action;
+        work->flags1C |= ACTOR_HOVERING;
         actor->height_offset.parts.high = -0x18;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }

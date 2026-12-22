@@ -12,21 +12,18 @@ s32 set_shop_target_to_entry(s32 entryIndex) {
     u32 rootX;
     u16 rootY;
     u32 entryX;
-    u16 entryY;
-    s32 selectedEntryIndex = entryIndex;
 
-    shop_target_entry_index = selectedEntryIndex;
+    shop_target_entry_index = entryIndex;
     entries = root->entry_list[1];
     rootX = root->origin_x;
     rootY = root->origin_y;
     shop_target_position.x.v = 0;
-    entryX = entries[selectedEntryIndex].x_offset;
+    entryX = entries[entryIndex].x_offset;
     output = &shop_target_position;
     output->y.v = 0;
     entryX += rootX;
     output->x.w.i = entryX;
-    entryY = entries[selectedEntryIndex].y_offset;
-    output->y.w.i = entryY + rootY;
+    output->y.w.i = entries[entryIndex].y_offset + rootY;
     output->z.v = -0x200000;
-    return selectedEntryIndex;
+    return entryIndex;
 }

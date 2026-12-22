@@ -6,7 +6,6 @@
 void update_alternate_menu_page_bounds(AlternateStorageOwner *obj)
 {
     AlternateStorageSource *state;
-    s32 flag_bits;
 
     if (obj->source->page.current > 0) {
         u32 flags;
@@ -21,8 +20,7 @@ void update_alternate_menu_page_bounds(AlternateStorageOwner *obj)
     }
     state = obj->source;
     if (state->page.current < state->page.last) {
-        flag_bits = -2;
-        obj->flags &= flag_bits;
+        obj->flags &= -2;
         obj->parts[39]->handler = card_selection_display_data;
         return;
     }
@@ -32,9 +30,9 @@ void update_alternate_menu_page_bounds(AlternateStorageOwner *obj)
 }
 
 /* Update the linked record components and finalize the data at offset 0x68. */
-void update_paged_menu_record(AlternateStorageOwner *record) {
-    fill_paged_menu_slots(record);
-    update_alternate_menu_page_bounds(record);
-    populate_record_page_entries(record);
-    forward_paged_record_data(&record->parts[26], record);
+void update_paged_menu_record(AlternateStorageOwner *menu) {
+    fill_paged_menu_slots(menu);
+    update_alternate_menu_page_bounds(menu);
+    populate_record_page_entries(menu);
+    forward_paged_record_data(&menu->parts[26], menu);
 }

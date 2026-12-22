@@ -24,44 +24,31 @@
 
 /* Applies an item's effect to an entity and consumes the processed item. */
 s32 use_item_to_cure_poison(ActorRecord *entity, DungeonItemEntry *item, s16 action) {
-    u16 *type_flags;
-    DungeonGlobalStatus *item_counts;
-
     if (entity == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)entity)->pending_item_action = item;
         begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
     if ((u32) entity <= 0x9FFFFFFFU) {
-        void *call_entity;
-        u8 type_id;
-
         display_item_status_message(entity, item, action);
-        call_entity = entity;
-        type_id = entity->species;
-        if (feed_actor_restore_mp(call_entity, (entity_action_selectors[type_id] >> 6) & 3, 0) == 0) {
+        if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> 6) & 3, 0) == 0) {
             place_actor_item(entity, item);
             return 1;
         }
     }
     create_timed_paired_particle_emitter(NODE_HEADER(entity)->position, 0x802080, entity);
     if ((entity->flags14 & ACTOR_PARTY_MEMBER) && !(entity->flags1C & ACTOR_POISONED)) {
-        void *message_text;
-        void *message_pos;
-        void *message_start;
-        void *message_end;
+        void *message;
+        void *end;
 
-        message_end = get_unused_text_buffer();
-        message_text = &poison_cure_text;
-        message_pos = message_end;
-        message_start = message_pos;
-        message_end = expand_text_control_codes(message_text, message_pos);
-        clear_byte_and_advance(message_end);
-        display_text_with_fullwidth_adjustment(message_start);
+        end = get_unused_text_buffer();
+        message = end;
+        end = expand_text_control_codes(poison_cure_text, end);
+        clear_byte_and_advance(end);
+        display_text_with_fullwidth_adjustment(message);
     }
     clear_slots_of_type(entity, STATUS_POISON);
     clear_item_slot(item);
-    item_counts = &g_dungeon_status;
-    item_counts->activity_counts.parts.pending_action_count = (u16) (item_counts->activity_counts.parts.pending_action_count - 1);
+    g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;
 }

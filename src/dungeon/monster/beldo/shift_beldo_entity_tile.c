@@ -26,7 +26,7 @@ void shift_beldo_entity_tile(s32 offset_index)
     entity = object->sprite;
     motion = object->position;
 
-    entity->flags &= 0xFF7F;
+    entity->flags &= ~SPRITE_HIDDEN;
 
     update_map_cell_flags_with_item_limit(entity->tile_x, entity->tile_y,
                   (state->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);

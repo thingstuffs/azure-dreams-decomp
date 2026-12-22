@@ -27,7 +27,7 @@ extern char *strcat(char *dst, const char *src);
 /* Functions defined in this file. */
 #include "town/shop/stat_panel_callbacks_api.h"
 void initialize_three_display_entries(ActorRecord *actor, ItemMenuPart **entries, SpritePartCommand *entry_value);
-char *get_monster_status_label(ActorRecord *entry);
+char *get_monster_status_label(ActorRecord *actor);
 void draw_entity_stats_panel(ActorRecord *entity, ItemMenuPart **panel);
 
 #endif

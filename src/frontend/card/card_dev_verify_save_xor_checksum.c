@@ -11,7 +11,6 @@ s32 card_dev_verify_save_xor_checksum(CardDevSaveWork *save)
     u32 *word;
     u32 checksum;
     s32 count;
-    u32 value;
 
     checksum = 0;
     word = save->words;
@@ -21,8 +20,7 @@ s32 card_dev_verify_save_xor_checksum(CardDevSaveWork *save)
         count = checksum;
     }
     do {
-        value = *word;
-        checksum ^= value;
+        checksum ^= *word;
         word++;
         count++;
     } while (count < 0x1782);

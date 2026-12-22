@@ -6,25 +6,25 @@
 #include "sdk/libc.h"
 
 /* Sets item data from the supplied pointer or a lookup, copying fallback text when needed. */
-void set_item_data_from_lookup(ItemViewBody *result, ItemViewDescriptor *item, char *data)
+void set_item_data_from_lookup(ItemViewBody *result, DungeonItemEntry *descriptor, char *item_text)
 {
     char *item_data;
 
-    if (data != 0) {
-        result->item_text = data;
+    if (item_text != 0) {
+        result->item_text = item_text;
         return;
     }
 
-    if (item->category == 19) {
-        item_data = resolve_item_record_slot_value((DungeonItemEntry *)item)->name;
+    if (descriptor->kind == 19) {
+        item_data = resolve_item_record_slot_value(descriptor)->name;
     } else {
-        ItemDataSlotRecord *slot = get_item_data_record(item->category, item->index);
+        ItemDataSlotRecord *slot = get_item_data_record(descriptor->kind, descriptor->subtype);
 
         item_data = slot != 0 ? slot->bytes : 0;
         if (slot == 0) {
-            ItemRecord *records = itemCategoryTable[item->category].records;
-            result->fallback_text = records[item->index].data;
-            item_data = get_or_create_item_data(item->category, item->index);
+            ItemRecord *records = itemCategoryTable[descriptor->kind].records.full;
+            result->fallback_text = records[descriptor->subtype].data;
+            item_data = get_or_create_item_data(descriptor->kind, descriptor->subtype);
             result->item_text = item_data;
             strncpy(item_data, result->fallback_text, 12);
             return;

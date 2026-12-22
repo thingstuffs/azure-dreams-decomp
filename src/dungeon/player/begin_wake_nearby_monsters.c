@@ -3,25 +3,24 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/player.h"
 #include "engine/graphics.h"
+#include "dungeon/player/action_handlers_data.h"
 
 
-/* Starts action 0x24, clears linked action flags, doubles movement time, and selects its animation. */
-void begin_wake_nearby_monsters(ActorRecord *state_ptr, ObjectPosition *unused_position, SpriteFrameState *target_ptr, ActorRecord *angle_ptr) {
+/* Starts PLAYER_STATE_WAKE_MONSTERS, clears linked action flags, doubles movement time, and selects its animation. */
+void begin_wake_nearby_monsters(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 flags;
-    s32 index;
     u8 *table;
 
-    flags = state_ptr->unk_A0.parts.high;
-    state_ptr->action_id = 0x24;
-    state_ptr->action_phase = 0;
-    state_ptr->unk_8C.handler = NULL;
-    state_ptr->unk_A0.parts.high = flags & 0xFEFF;
+    flags = body->action_work.player.input_flags;
+    body->action_id = PLAYER_STATE_WAKE_MONSTERS;
+    body->action_phase = 0;
+    body->action_callback.handler = NULL;
+    body->action_work.player.input_flags = flags & 0xFEFF;
     clear_player_linked_action_flags();
 
     g_dungeon_status.movement_frames_left = g_dungeon_status.movement_frames_left * 2;
     table = &player_wake_monsters_start_direction_frames[0];
-    target_ptr->frameTable = table;
+    sprite->frameTable = table;
 
-    index = VIEW_DIRECTION(angle_ptr->facing);
-    set_sprite_animation_frame(target_ptr, table[index], 0, 1);
+    set_sprite_animation_frame(sprite, table[VIEW_DIRECTION(actor->facing)], 0, 1);
 }

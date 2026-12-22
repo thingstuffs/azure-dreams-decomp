@@ -13,12 +13,9 @@ s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y) 
     s32 src_value;
     s32 query_x;
     s32 query_y;
-    s32 saved_src_value;
     s32 dst_value;
-    s32 query_dst_x;
-    s32 query_dst_y;
     s32 delta_x;
-    register s32 detail_out;
+    s32 detail_out;
     s32 signed_dst_y;
     s32 signed_src_x;
     s32 signed_src_y;
@@ -45,17 +42,13 @@ s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y) 
                 src_value = find_active_rect_containing_point(query_x, query_y);
                 query_x = dst_x_bits & 0xFFFF;
                 query_y = dst_y_bits & 0xFFFF;
-                saved_src_value = src_value;
                 dst_value = find_active_rect_containing_point(query_x, query_y);
-                if ((saved_src_value << 0x10) == (dst_value << 0x10)) {
+                if ((src_value << 0x10) == (dst_value << 0x10)) {
                     return 1;
                 }
                 query_x = signed_src_x;
                 query_y = signed_src_y;
-                query_dst_x = signed_dst_x;
-                query_dst_y = signed_dst_y;
-                relation_flags = (s32) (get_rounded_facing_and_rounding_flag(query_x, query_y, query_dst_x, query_dst_y, &relation_detail)
-                    << 0x10) >> 0x19;
+                relation_flags = (s16)get_rounded_facing_and_rounding_flag(query_x, query_y, signed_dst_x, signed_dst_y, &relation_detail) >> 9;
                 relation_detail = (s16) relation_flags;
                 allowed = 1;
                 if (!(relation_flags & 1)) {

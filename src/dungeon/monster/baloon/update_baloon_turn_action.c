@@ -25,44 +25,42 @@
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Update actor movement, animation, and action handling for the dungeon turn. */
 void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    ActorRecord *move_data;
     u16 direction_flags;
     s8 room_id;
     u16 action_state;
     u32 initial_flags = g_dungeon_status.flags;
 
-    move_data = actor;
-
     if (initial_flags & 0x1000) {
-        body->action_id = 0xE;
-        advance_baloon_along_path(body, (s32)position, sprite, move_data);
+        body->action_id = ACTOR_STATE_NO_OP;
+        advance_baloon_along_path(body, (s32)position, sprite, actor);
         return;
     }
 
-    if (move_data->mp == 0) {
+    if (actor->mp == 0) {
         u8 *anim_table;
 
-        advance_actor_pending_action(body, position, sprite, move_data);
+        advance_actor_pending_action(body, position, sprite, actor);
         if (sprite->frameTable == baloon_frame_set_1) {
             return;
         }
         anim_table = baloon_reset_direction_frames;
-        (sprite->frameTable) = anim_table;
+        sprite->frameTable = anim_table;
         select_sprite_entry(sprite,
-            anim_table[VIEW_DIRECTION(move_data->facing)],
+            anim_table[VIEW_DIRECTION(actor->facing)],
             0);
         return;
     }
 
-    if ((move_data->flags1C) & ACTOR_ASLEEP) {
+    if (actor->flags1C & ACTOR_ASLEEP) {
         if (sprite->frameTable == baloon_frame_set_1) {
-            body->action_id = 0xD;
-            body->action_phase = 1;
-            body->unk_8C.handler = 0;
-            move_data->flags1C &= 0xFFFBFFFF;
+            body->action_id = ACTOR_STATE_ASLEEP;
+            body->action_phase = ACTOR_REST_WAIT;
+            body->action_callback.handler = 0;
+            actor->flags1C &= ~ACTOR_HOVERING;
             return;
         }
         if (reset_actor_action_state(body, position, sprite, baloon_reset_direction_frames) != 0) {
@@ -76,13 +74,13 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         void *current_anim;
         u8 *anim_table;
 
-        if ((move_data->flags1C) & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(body, position, sprite, move_data);
+        if (actor->flags1C & ACTOR_PUSH_PENDING) {
+            begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
 
         current_state = body->action_id;
-        idle_state = 0xE;
+        idle_state = ACTOR_STATE_NO_OP;
 
         if (current_state != idle_state) {
             body->action_id = idle_state;
@@ -90,103 +88,101 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         current_anim = sprite->frameTable;
         anim_table = baloon_default_frames;
         if (current_anim != anim_table) {
-            (sprite->frameTable) = anim_table;
+            sprite->frameTable = anim_table;
             select_sprite_entry(sprite,
-                anim_table[VIEW_DIRECTION(move_data->facing)],
+                anim_table[VIEW_DIRECTION(actor->facing)],
                 0);
             sprite->frame_ticks = 1;
-            body->unk_A0.parts.high = 0;
-            body->unk_9E = 0;
+            body->action_work.parts.high = 0;
+            body->action_count = 0;
         }
 
-        move_data->flags1C |= 0x40000;
+        actor->flags1C |= ACTOR_HOVERING;
         body->action_state_flags &= 0xFFF7;
 
-        if (move_data->hp_delta != 0) {
+        if (actor->hp_delta != 0) {
             if (begin_ready_actor_directional_action(body, position, sprite, baloon_hurt_direction_frames) != 0) {
                 return;
             }
         }
 
-        if ((move_data->flags1C) & ACTOR_LIFTED) {
+        if (actor->flags1C & ACTOR_LIFTED) {
             s16 base_height;
 
-            begin_actor_move_to_target_facing(body, position, sprite, move_data);
-            base_height = body->height_offset.parts.high - body->unk_A0.parts.high;
-            body->unk_A0.parts.high = 0;
-            body->unk_9E = 0;
+            begin_actor_move_to_target_facing(body, position, sprite, actor);
+            base_height = body->height_offset.parts.high - body->action_work.parts.high;
+            body->action_work.parts.high = 0;
+            body->action_count = 0;
             body->height_offset.parts.high = base_height;
-            func_8017531C(body, position, sprite, move_data);
+            func_8017531C(body, position, sprite, actor);
             return;
         }
 
-        if ((can_entity_gain_level(move_data) << 16) != 0) {
-            process_selected_actor_record(body, position, sprite, move_data);
+        if (can_entity_gain_level(actor) != 0) {
+            process_selected_actor_record(body, position, sprite, actor);
         }
     }
 
     room_id = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
     sprite->room_index = room_id;
 
-    if (move_data->pending_turn_updates > 0) {
-        if ((move_data->flags1C) & ACTOR_PARALYZED) {
-            update_actor_status_and_mp(move_data);
+    if (actor->pending_turn_updates > 0) {
+        if (actor->flags1C & ACTOR_PARALYZED) {
+            update_actor_status_and_mp(actor);
             return;
         }
         if ((sprite->tile_x != reference_tile_object.tile_x || sprite->tile_y != reference_tile_object.tile_y)) {
-            if (!(move_data->action_flags & ACTOR_ACTION_PENDING)) {
+            if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
                 if (g_dungeon_status.flags & 0x2000) {
                     ObjectNodeHeader *previous_node;
-                    void *previous_body;
                     ActorRecord *previous_actor;
 
                     previous_node = primary_actor_record->previous_actor_header;
-                    previous_body = NODE_BODY(previous_node);
-                    previous_actor = previous_body;
-                    if ((check_entity_relation(move_data,
-                            previous_actor) << 16) != 0) {
+                    previous_actor = NODE_BODY(previous_node);
+                    if (check_entity_relation(actor,
+                            previous_actor) != 0) {
                         return;
                     }
                 }
                 if (relink_hikewne_path(body, position, sprite, 0) == 0) {
                     return;
                 }
-                action_state = move_data->action_flags | 0x4000;
-                move_data->action_flags = action_state;
+                action_state = actor->action_flags | ACTOR_ACTION_AUTOMATIC;
+                actor->action_flags = action_state;
                 if (!(action_state & ACTOR_ACTION_PENDING)) {
-                    choose_troll_move(body, position, sprite, move_data);
+                    choose_troll_move(body, position, sprite, actor);
                     return;
                 }
             }
 
-            action_state = move_data->action_flags & ACTOR_ACTION_CODE_MASK;
+            action_state = actor->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (action_state) {
-            case 8:
-                if ((try_baloon_attack(body, position, sprite, move_data) << 16) != 0) {
+            case TURN_ACTION_ATTACK:
+                if ((s16)try_baloon_attack(body, position, sprite, actor) != 0) {
                     return;
                 }
-                begin_baloon_attack(body, position, sprite, move_data);
+                begin_baloon_attack(body, position, sprite, actor);
                 return;
 
-            case 10:
+            case TURN_ACTION_SPECIAL_2:
                 if (scripted_boundary_active != 0) {
-                    update_actor_status_and_mp(move_data);
+                    update_actor_status_and_mp(actor);
                     return;
                 }
-                wait_for_baloon_activity(body, position, sprite, move_data);
+                wait_for_baloon_activity(body, position, sprite, actor);
                 return;
 
-            case 9:
-                if (!((move_data->flags1C) & ACTOR_PLAYER_AWARE)) {
-                    update_actor_status_and_mp(move_data);
+            case TURN_ACTION_SPECIAL:
+                if (!(actor->flags1C & ACTOR_PLAYER_AWARE)) {
+                    update_actor_status_and_mp(actor);
                     return;
                 }
-                begin_baloon_fall(body, position, sprite, move_data);
+                begin_baloon_fall(body, position, sprite, actor);
                 return;
 
-            case 5:
-            case 6:
-            case 7:
+            case TURN_ACTION_COMBINED_1:
+            case TURN_ACTION_COMBINED_2:
+            case TURN_ACTION_COMBINED_3:
             {
                 ActorRecord *player;
                 s16 heading;
@@ -196,43 +192,43 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
                     reference_tile_object.tile_x, reference_tile_object.tile_y,
                     &direction_flags);
                 player = primary_actor_record;
-                move_data->facing = heading;
-                if (player->action_id == 0x11) {
+                actor->facing = heading;
+                if (player->action_id == ACTOR_STATE_ATTACK) {
                     begin_actor_spell_action(body, position, sprite, baloon_attack_frames, update_baloon_turn_action);
                     return;
                 }
             }
                                         /* fallthrough */
-            case 12:
-                update_actor_status_and_mp(move_data);
+            case TURN_ACTION_WAIT:
+                update_actor_status_and_mp(actor);
                 return;
 
-            case 1:
-            case 2:
-            case 3:
+            case TURN_ACTION_ABILITY_1:
+            case TURN_ACTION_ABILITY_2:
+            case TURN_ACTION_ABILITY_3:
                 begin_actor_spell_action(body, position, sprite, baloon_attack_frames, update_baloon_turn_action);
                 return;
 
-            case 4:
-            case 11:
+            case TURN_ACTION_UNUSED:
+            case TURN_ACTION_MOVE:
             default:
                 break;
             }
         }
-        choose_troll_move(body, position, sprite, move_data);
+        choose_troll_move(body, position, sprite, actor);
         return;
     }
 
-    if (!((move_data->flags1C) & ACTOR_PLAYER_SIDE)) {
+    if (!(actor->flags1C & ACTOR_PLAYER_SIDE)) {
         s32 room_index = room_id;
 
         if ((room_index < 0) || !(dungeon_rooms[room_index].flags & 2)) {
-            if (!((move_data->flags1C) & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
+            if (!(actor->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
-                if ((test_neighbor_position_relation(
+                if (test_neighbor_position_relation(
                         sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_x, reference_tile_object.tile_y) << 16) != 0) {
-                    move_data->facing = get_rounded_facing_and_rounding_flag(
+                        reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
+                    actor->facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &direction_flags);

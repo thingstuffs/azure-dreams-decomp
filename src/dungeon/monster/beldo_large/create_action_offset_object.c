@@ -36,18 +36,17 @@ void create_action_offset_object(void) {
         object_state = NODE_BODY(object);
         register_node(object, project_sprite_chain);
         render_flags = object->sprite;
-        render_flags->flags = (u16) ((render_flags->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS))) | 0x80);
+        render_flags->flags = (render_flags->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS))) | SPRITE_HIDDEN;
         object_state->source_data = owner_state;
         object_pos = object->position;
-        object_pos->x.w.i = (u16) owner_pos->x.w.i;
-        object_pos->y.w.i = (u16) owner_pos->y.w.i;
-        object_pos->z.w.i = (u16) owner_pos->z.w.i;
+        object_pos->x.w.i = owner_pos->x.w.i;
+        object_pos->y.w.i = owner_pos->y.w.i;
+        object_pos->z.w.i = owner_pos->z.w.i;
         direction_table = beldo_large_direction_offsets;
-        object_pos->x.w.i = (u16) ((u16)object_pos->x.w.i + (direction_table[(((u16) owner_state->facing >> 9) & 7) * 2] * 6));
-        object_pos->y.w.i = (u16) ((u16)object_pos->y.w.i + (direction_table[(((u16) owner_state->facing >> 9) & 7) * 2 + 1] * 6));
+        object_pos->x.w.i = (u16)object_pos->x.w.i + (direction_table[(((u16) owner_state->facing >> 9) & 7) * 2] * 6);
+        object_pos->y.w.i = (u16)object_pos->y.w.i + (direction_table[(((u16) owner_state->facing >> 9) & 7) * 2 + 1] * 6);
         sprite = object->sprite;
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
+        sprite->scale_x = sprite->scale_y = 0x1000;
         owner_x = (s16) (u16)owner_pos->x.w.i;
         tile_x = owner_x - 0x20;
         if (tile_x < 0) {
@@ -55,23 +54,19 @@ void create_action_offset_object(void) {
         } else {
             tile_x >>= 6;
         }
-        object_state->tile_x = (s8) tile_x;
+        object_state->tile_x = tile_x;
         owner_y = (s16) (u16)owner_pos->y.w.i;
         tile_y = owner_y - 0x20;
         if (tile_y < 0) {
             tile_y = (s32) (owner_y + 0x1F) >> 6;
-            object_state->tile_y = (s8) tile_y;
-            sprite->color.c.b = 0x80;
-            sprite->color.c.g = 0x80;
-            sprite->color.c.r = 0x80;
+            object_state->tile_y = tile_y;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
             sprite->source = beldo_action_offset_sprite_source;
             encounter_offset_object = object;
         } else {
             tile_y >>= 6;
-            object_state->tile_y = (s8) tile_y;
-            sprite->color.c.b = 0x80;
-            sprite->color.c.g = 0x80;
-            sprite->color.c.r = 0x80;
+            object_state->tile_y = tile_y;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
             sprite->source = beldo_action_offset_sprite_source;
             encounter_offset_object = object;
         }

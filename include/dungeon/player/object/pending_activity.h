@@ -4,7 +4,7 @@
 #include "common.h"
 
 struct ActorRecord;
-s32 has_pending_dungeon_activity(struct ActorRecord *unused_actor);
-s32 has_pending_actor_or_turn_action(struct ActorRecord *unused_actor);
+s16 has_pending_dungeon_activity(struct ActorRecord *unused_actor);
+s16 has_pending_actor_or_turn_action(struct ActorRecord *unused_actor);
 
 #endif

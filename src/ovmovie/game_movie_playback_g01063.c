@@ -6,13 +6,11 @@
 
 /* Plays the selected movie and resets both frame buffers afterward. */
 void play_selected_movie_and_restore_display(void) {
-    u8 *active_buffer;
-    GpuContext *active_buffer_2;
+    GpuContext *context;
     GpuContext *next_buffer;
     GpuContext *next_buffer_2;
     GpuContext *frame_buffers;
     s32 movie_flag;
-    s32 saved_movie_flag;
     u8 *resident_globals_hi = (u8 *) 0x80080000;
     u8 *movie_globals_hi;
 
@@ -24,29 +22,26 @@ void play_selected_movie_and_restore_display(void) {
 
     set_cd_ext_reverb_or_mix(0, 0, 1);
     movie_volume = 0x7F;
-    set_spu_cd_or_ext_volume(0, (s16) movie_volume, (s16) movie_volume);
+    set_spu_cd_or_ext_volume(0, (s16)movie_volume, (s16)movie_volume);
 
-    movie_flag = (u32) movie_frame_control >> 31;
+    movie_flag = (u32)movie_frame_control >> 31;
     movie_globals_hi = (u8 *) 0x80180000;
     *(s32 *) (movie_globals_hi - 0x7E1C) = movie_flag;
     clear_movie_display_area(movie_flag);
     SetDispMask(0);
 
     frame_buffers = upper_draw_context;
-    frame_buffers[0].disp.isrgb24 = 1;
-    frame_buffers[1].disp.isrgb24 = 1;
-    saved_movie_flag = *(s32 *) (movie_globals_hi - 0x7E1C);
-    clear_movie_display_area(saved_movie_flag);
+    frame_buffers[1].disp.isrgb24 = frame_buffers[0].disp.isrgb24 = 1;
+    clear_movie_display_area(*(s32 *) (movie_globals_hi - 0x7E1C));
 
     movie_rgb24_mode = 1;
     set_movie_strip_offsets(0, ((movie_frame_control & 0x40000000) == 0) * 0x10);
     play_movie_frames_with_skip_fade(0, movie_frame_control & 0x3FFFFFFF, movie_start_sector, *(s32 *) (movie_globals_hi - 0x7E1C));
     SetDispMask(0);
 
-    active_buffer = *(u8 **) (resident_globals_hi + 0x3160);
-    frame_buffers[0].disp.isrgb24 = 0;
-    frame_buffers[1].disp.isrgb24 = 0;
-    func_800678E0(active_buffer + 0x5C);
+    context = *(GpuContext **) (resident_globals_hi + 0x3160);
+    frame_buffers[1].disp.isrgb24 = frame_buffers[0].disp.isrgb24 = 0;
+    func_800678E0(&context->disp);
     DrawSync(0);
     VSync(2);
     func_80060DE8(0);
@@ -57,11 +52,9 @@ void play_selected_movie_and_restore_display(void) {
     DrawSync(0);
     clear_movie_display_area(*(s32 *) (movie_globals_hi - 0x7E1C));
 
-    active_buffer_2 = *(GpuContext **) (resident_globals_hi + 0x3160);
     next_buffer = frame_buffers;
-    frame_buffers[0].disp.isrgb24 = 0;
-    frame_buffers[1].disp.isrgb24 = 0;
-    if (active_buffer_2 == frame_buffers) {
+    frame_buffers[1].disp.isrgb24 = frame_buffers[0].disp.isrgb24 = 0;
+    if (*(GpuContext **) (resident_globals_hi + 0x3160) == frame_buffers) {
         next_buffer = frame_buffers + 1;
     }
     *(GpuContext **) (resident_globals_hi + 0x3160) = next_buffer;
@@ -261,7 +254,7 @@ void wait_for_movie_strip_completion(MovieBuffer *entity, s32 unused) {
     timeout = 0x800000;
     if (entity->ready == 0) {
         do {
-            timeout = timeout - 1;
+            timeout--;
             if (0 == timeout) {
                 entity->ready = 1;
                 entry_index = entity->screen_index == 0;

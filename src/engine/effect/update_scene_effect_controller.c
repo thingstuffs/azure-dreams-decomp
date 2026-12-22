@@ -14,7 +14,6 @@ void update_scene_effect_controller(Controller *controller)
     s32 zero;
     s32 third_zero;
     Shared83160 *events = &D_80083160;
-    s32 state;
 
     controller->timer++;
 
@@ -51,8 +50,7 @@ void update_scene_effect_controller(Controller *controller)
         controller->state = 4;
     }
 
-    state = controller->state;
-    switch (state) {
+    switch (controller->state) {
     case 0:
         if (read_sound_mode_blocking_status(4) != 1) {
             return;

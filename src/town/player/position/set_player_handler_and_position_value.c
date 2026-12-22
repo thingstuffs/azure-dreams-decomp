@@ -8,12 +8,12 @@
 #include "shared/sprite_frame_state.h"
 
 /* Clears the object slot flag, sets its handler, and updates its position-dependent value. */
-void set_player_handler_and_position_value(TownPlayerRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(object->handler_entries[5], object, sprite);
-    object_index_slots[object->slot].motion_id = 0;
-    object->sub_callback = &forward_player_motion_state;
-    object->facing = clamp_transform_coordinate_deltas(
-        object->target_x,
-        object->target_y,
+void set_player_handler_and_position_value(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+    dispatch_selected_entry_if_nonzero(player->handler_entries[5], player, sprite);
+    object_index_slots[player->slot].motion_id = 0;
+    player->sub_callback = &forward_player_motion_state;
+    player->facing = clamp_transform_coordinate_deltas(
+        player->target_x,
+        player->target_y,
         position);
 }

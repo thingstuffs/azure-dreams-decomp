@@ -5,7 +5,7 @@
 
 
 /* Fade the primitive as the effect countdown expires, then set completion flags. */
-void fade_out_timed_effect(MandaraWavyStripBody *effect, ObjectPosition *unused, SpriteFrameState *primitive)
+void fade_out_timed_effect(MandaraWavyStripBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     s16 ticks_left;
 
@@ -13,15 +13,12 @@ void fade_out_timed_effect(MandaraWavyStripBody *effect, ObjectPosition *unused,
     if (ticks_left < 16) {
         s8 shade = ticks_left * 3;
 
-        primitive->color.c.b = shade;
-        primitive->color.c.g = shade;
-        primitive->color.c.r = shade;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = shade;
     } else {
-        primitive->color.word = 0x808080;
+        sprite->color.word = 0x808080;
     }
-    ticks_left = (u16)effect->ticks_remaining - 1;
-    effect->ticks_remaining = ticks_left;
-    if (ticks_left <= 0) {
+    effect->ticks_remaining--;
+    if ((s16)effect->ticks_remaining <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

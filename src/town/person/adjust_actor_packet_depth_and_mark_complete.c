@@ -7,17 +7,16 @@
 
 extern s32 D_800814A0;
 /* Fades the sprite, optionally enlarges it, and marks it for removal when the red channel reaches zero. */
-void fade_and_scale_sprite(EffectScaleState *actor, struct ObjectPosition *position, SpriteFrameState *packet) {
+void fade_and_scale_sprite(EffectScaleState *actor, struct ObjectPosition *position, SpriteFrameState *sprite) {
     u16 depth;
     u16 *flags;
-    packet->color.word += 0xFFEFEFF0U;
+    sprite->color.word += 0xFFEFEFF0U;
     if (actor->scale_enabled != 0) {
-        depth = (u16)(packet->scale_y + 0x120);
-        depth -= packet->color.c.r >> 3;
-        packet->scale_y = depth;
-        packet->scale_x = depth;
+        depth = (u16)(sprite->scale_y + 0x120);
+        depth -= sprite->color.c.r >> 3;
+        sprite->scale_x = sprite->scale_y = depth;
     }
-    if (packet->color.c.r == 0) {
+    if (sprite->color.c.r == 0) {
         flags = &NODE_HEADER(actor)->flags;
         *flags |= 0x8000;
         D_800814A0 |= OBJECT_REMOVE_PENDING;

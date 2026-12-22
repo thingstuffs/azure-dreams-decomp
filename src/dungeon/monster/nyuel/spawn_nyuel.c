@@ -14,6 +14,7 @@
 #include "engine/node/allocation.h"
 #include "dungeon/actor.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
@@ -27,7 +28,6 @@ void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height)
     s32 kind;
     void *work;
     s16 saved_height;
-    s16 held_flags;
     ObjectNodeHeader *obj;
     s8 saved_tile_y;
     s8 saved_tile_x;
@@ -35,7 +35,6 @@ void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height)
     s32 call_id;
     ObjectNodeHeader **list_head;
 
-    held_flags = spawn_flags;
     work = 0;
     call_id = 0x112;
     saved_tile_x = tile_x;
@@ -44,7 +43,7 @@ void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height)
     saved_tile_y = tile_y;
     obj = allocate_list_node(call_id, list_head);
     if (obj != 0) {
-        register SpriteFrameState *part_b;
+        SpriteFrameState *part_b;
         ActorRecord *actor;
 
         work = obj;
@@ -55,7 +54,7 @@ void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height)
         part_a = obj->position;
         part_a->z.w.i = saved_height;
         part_b = obj->sprite;
-        kind = held_flags & 3;
+        kind = spawn_flags & 3;
         part_b->tile_y = saved_tile_y;
         actor = work;
         part_b->tile_x = saved_tile_x;
@@ -64,27 +63,22 @@ void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height)
             s32 left_one;
             s32 right_one;
 
-            actor->unk_8C.address = update_nyuel_behavior;
+            actor->action_callback.address = update_nyuel_behavior;
             left_one = actor->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-            right_one = actor->flags1C | 0x6000;
+            right_one = actor->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
             actor->flags14 = left_one;
             actor->flags1C = right_one;
             part_b->frameTable = func_80174ED8;
         } else if (kind >= 2) {
-            s32 left_many;
-            s32 right_many;
-
-            actor->unk_8C.address = update_nyuel_behavior;
-            left_many = actor->flags14 | ACTOR_CLASS_ENABLED;
-            right_many = actor->flags1C | ACTOR_PLAYER_SIDE;
-            actor->flags14 = left_many;
-            actor->flags1C = right_many;
+            actor->action_callback.address = update_nyuel_behavior;
+            actor->flags14 |= ACTOR_CLASS_ENABLED;
+            actor->flags1C |= ACTOR_PLAYER_SIDE;
             part_b->frameTable = func_80174ED8;
         } else {
             s32 test;
             u8 *callback_page;
 
-            test = held_flags & ~3;
+            test = spawn_flags & ~3;
             test <<= 16;
             if (test != 0) {
                 /* BYTES: Naming the callback changes the code for the shared stores. */
@@ -103,17 +97,17 @@ void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height)
                     /* BYTES: Naming the callback changes the code for the shared stores. */
                     callback_page = (u8 *)0x80170000;
                 }
-                actor->unk_8C.address = callback_page + 0xE9C;
+                actor->action_callback.address = callback_page + 0xE9C;
                 part_b->frameTable = func_80174ED8;
                 goto callback_done;
             }
-            ((ActorRecord *)work)->unk_8C.address = callback_page + 0xE9C;
+            ((ActorRecord *)work)->action_callback.address = callback_page + 0xE9C;
             part_b->frameTable = func_80174ED8;
         }
 callback_done:
         obj->update_callback = update_monster_facing_and_contact;
-        initialize_actor_sprite_and_animation(obj, part_a, part_b, held_flags);
-        actor->action_id = 0xFF;
+        initialize_actor_sprite_and_animation(obj, part_a, part_b, spawn_flags);
+        actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }

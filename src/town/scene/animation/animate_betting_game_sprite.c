@@ -6,13 +6,10 @@
 
 /* Moves the sprite into place, bobs it, and marks it for removal after it moves out. */
 void animate_betting_game_sprite(BettingScoreSprite *state_data, ObjectPosition *motion_data) {
-    s16 state;
-
     if (state_data->game->state == 2) {
         state_data->state = 3;
     }
-    state = state_data->state;
-    switch (state) {
+    switch (state_data->state) {
     case 0:
     {
         s32 position;
@@ -68,13 +65,11 @@ void animate_betting_game_sprite(BettingScoreSprite *state_data, ObjectPosition 
 
     case 0xF0:
     {
-        s32 result;
         u16 phase;
 
         phase = (state_data->phase + 1) & 0x7F;
         state_data->phase = phase;
-        result = func_8006A3A4(phase << 6);
-        motion_data->z.v = (result << 7) + (s32)0xFF900000;
+        motion_data->z.v = (func_8006A3A4(phase << 6) << 7) + (s32)0xFF900000;
         return;
     }
 
@@ -82,10 +77,8 @@ void animate_betting_game_sprite(BettingScoreSprite *state_data, ObjectPosition 
     {
         s32 position;
 
-        position = motion_data->z.v;
-        position -= 0x100000;
-        motion_data->z.v = position;
-        if (position <= (s32)0xFE000000) {
+        motion_data->z.v -= 0x100000;
+        if (motion_data->z.v <= (s32)0xFE000000) {
             u16 *flags = &NODE_HEADER(state_data)->flags;
 
             *flags |= 0x8000;

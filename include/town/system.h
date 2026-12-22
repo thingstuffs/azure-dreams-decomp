@@ -30,12 +30,12 @@ s32 check_all_flags_set(s16 *flag_ids);
 /* flag_test_pair_actions.c */
 struct ScenePositionEntry;
 struct TownObjectSet;
-void *process_flag_test_record(struct ScenePositionEntry *records, s16 *condition_ids, struct TownObjectSet *context, s32 record_selector);
+void *process_flag_test_record(struct ScenePositionEntry *records, s16 *condition_ids, struct TownObjectSet *set, s32 record_selector);
 void clear_listed_flag_pairs(s16 *value_pairs, s32 pair_count);
 
 /* person_idle_dispatch.c */
-void advance_object_animation_when_idle(TownObjectRecord *object, struct SpriteFrameState *callback_arg, s32 unused_a, s32 unused_b);
-void clear_object_status_and_dispatch_target(TownObjectRecord *object, struct SpriteFrameState *target, int value, s16 flags);
+void advance_object_animation_when_idle(TownObjectRecord *object, struct SpriteFrameState *sprite, s32 unused_a, s32 unused_b);
+void clear_object_status_and_dispatch_target(TownObjectRecord *object, struct SpriteFrameState *sprite, int value, s16 flags);
 
 /* person_timers.c */
 void run_setup_on_timer_expiry(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -49,8 +49,8 @@ void play_overlay_height_sound(void);
 
 /* shop_entry_flags.c */
 struct GridMenuObject;
-void toggle_selected_entry_flag(struct GridMenuObject *state);
-s32 sum_flagged_entry_prices(struct DungeonItemEntry *entry, s32 mode);
+void toggle_selected_entry_flag(struct GridMenuObject *grid);
+s32 sum_flagged_entry_prices(struct DungeonItemEntry *item, s32 mode);
 
 /* shop_value_dispatch.c */
 void buy_flagged_entries(struct DungeonItemEntry *entries);

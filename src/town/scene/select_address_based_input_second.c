@@ -5,7 +5,7 @@
 
 
 /* Return bar_pad06_message when query 0x930 succeeds, otherwise null. */
-char *select_address_based_input(void) {
+char *select_address_based_input(struct TownObjectSet *unused_set, s32 unused_index) {
     char *result;
 
     if (get_script_flag_mask(F_sbs32_pad06) == 0) {

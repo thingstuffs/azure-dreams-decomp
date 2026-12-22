@@ -10,11 +10,11 @@
 #include "town/player/record.h"
 
 /* Initialize the object's data and state, then run the setup callback. */
-void initialize_object_and_reset_value(TownPlayerRecord *object, ObjectPosition *setupArgument, struct SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(reset_countdown_direction_frames, object, sprite);
-    object->sub_callback = &tick_countdown_and_reset_value;
+void initialize_object_and_reset_value(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
+    dispatch_selected_entry_if_nonzero(reset_countdown_direction_frames, player, sprite);
+    player->sub_callback = &tick_countdown_and_reset_value;
     town_action_reset_byte[0] = 0;
-    object->timer = 0x15;
-    clear_object_velocity((setupArgument));
-    object->facing = 0;
+    player->timer = 0x15;
+    clear_object_velocity((position));
+    player->facing = 0;
 }

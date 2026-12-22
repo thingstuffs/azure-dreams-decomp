@@ -20,8 +20,9 @@
 #include "dungeon/monster/glacier.h"
 #include "dungeon/monster/glacier_frames.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
-/* Spawn the overlay's 0x112 object: fill its two sub-parts from kind_id/variant/spawn_value, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or the random 0x20-mask variant), and run the two setup calls. */
+/* Spawn the overlay's 0x112 object: put it at the given tile and height, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or, with all flags clear, put it to sleep half of the time unless it resists sleep), and run the two setup calls. */
 /* Creates Glacier with default frames at glacier_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
 void *spawn_glacier_actor(s16 flags, s16 kind_id, s16 variant, s32 spawn_value)
@@ -59,7 +60,7 @@ void *spawn_glacier_actor(s16 flags, s16 kind_id, s16 variant, s32 spawn_value)
             flags0 = result->flags14;
             flags1 = result->flags1C;
             flags0 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
-            flags1 |= 0x6000;
+            flags1 |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
             result->flags14 = flags0;
             result->flags1C = flags1;
         } else if (kind >= 2) {
@@ -69,7 +70,7 @@ void *spawn_glacier_actor(s16 flags, s16 kind_id, s16 variant, s32 spawn_value)
             flags1 |= ACTOR_PLAYER_SIDE;
             result->flags14 = flags0;
             result->flags1C = flags1;
-        } else if (((flags & -4) << 16) == 0) {
+        } else if ((s16)(flags & -4) == 0) {
             if ((result->flags14 & ACTOR_RESIST_SLEEP) == 0) {
                 if ((generate_random_value() & 1) != 0) {
                     set_or_clear_actor_status_slot(result, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
@@ -79,9 +80,9 @@ void *spawn_glacier_actor(s16 flags, s16 kind_id, s16 variant, s32 spawn_value)
         }
 
         initialize_actor_sprite_and_animation(object, part0, part1, flags);
-        result_copy->action_id = 0xFF;
+        result_copy->action_id = ACTOR_STATE_NONE;
         result_copy->route_room = -1;
-        result_copy->unk_8C.handler = update_glacier_actor_behavior;
+        result_copy->action_callback.handler = update_glacier_actor_behavior;
         try_move_actor_to_valid_position(result_copy, part0, part1, result);
     }
     return result;

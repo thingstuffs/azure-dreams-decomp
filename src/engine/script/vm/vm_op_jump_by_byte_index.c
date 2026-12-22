@@ -2,26 +2,8 @@
 
 #include "engine/script/vm.h"
 
-typedef struct S_80039760_0 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-    u8 pad_20[0x7];
-    u8 unk_27;
-} S_80039760_0;
-
-typedef struct S_80039760_1 {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-    u8 unk_03;
-} S_80039760_1;
-
 
 /* Opcode 0x1A: Jump through the inline table of 32-bit addresses indexed by the choice answer. */
-void script_jump_by_choice(S_80039760_0 *vm) {
-    S_80039760_1 *jump_entry;
-
-    jump_entry = (vm->unk_27 * 4) + vm->unk_1C;
-    vm->unk_1C = (s32) (jump_entry->unk_00 + (jump_entry->unk_01 << 8) + (jump_entry->unk_02 << 0x10)
-        + (jump_entry->unk_03 << 0x18));
+void script_jump_by_choice(MessageWindow *window) {
+    window->cursor = read_script_address(window->cursor + window->choice_selection * 4);
 }

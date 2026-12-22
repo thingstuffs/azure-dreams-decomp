@@ -9,7 +9,7 @@
 #include "slus/data.h"
 
 /* Return the nearest unflagged record's result, or -1 if none is available. */
-s32 find_nearest_unflagged_record_result(s32 record_set, ObjectPosition *target)
+s32 find_nearest_unflagged_record_result(s32 record_set, ObjectPosition *position)
 {
     TownRectangle *rectangle;
     TownSpawnEntry *records;
@@ -43,8 +43,8 @@ s32 find_nearest_unflagged_record_result(s32 record_set, ObjectPosition *target)
         do {
             if (state->town_monster_entries[record_index].kind == 0) {
                 distance = estimate_vector_length(
-                    (((s16)record->x_offset + base_x) - target->x.w.i) << 16,
-                    (((s16)record->y_offset + base_y) - target->y.w.i) << 16);
+                    (((s16)record->x_offset + base_x) - position->x.w.i) << 16,
+                    (((s16)record->y_offset + base_y) - position->y.w.i) << 16);
                 if (distance < best_distance) {
                     best_distance = distance;
                     record_set = record_index;

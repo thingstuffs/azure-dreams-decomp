@@ -29,11 +29,6 @@ typedef struct {
     u8 pad12[2];
 } DungeonEntry;
 
-typedef struct S_800A4A9C_0 {
-    u8 pad_00[0x2C];
-    s8 unk_2C;
-} S_800A4A9C_0;
-
 
 
 #include "engine/item.h"
@@ -42,19 +37,18 @@ typedef struct S_800A4A9C_0 {
 extern s32 generate_random_value(void);
 extern s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern void *familiar_record_slots[];
 /* This data symbol has no shared-catalog address. */
 
 /* Unified external declarations, checked against their definitions and callers. */
-extern s32 get_tile_chebyshev_distance(void *source, void *target);
-extern void end_status_effect_message(struct ActorRecord *actor, s16 effect_id);
+extern s32 get_tile_chebyshev_distance(void *start_sprite, void *end_sprite);
+#include "engine/message.h"
 
 /* Functions defined in this file. */
 s32 get_element_advantage(s32 left_mask, s32 right_mask);
 s32 get_spell_range(s16 entry_index);
 
 
-s32 has_empty_status_slot(s32 record_addr);
+s32 has_empty_status_slot(ActorRecord *actor);
 
 
 #endif

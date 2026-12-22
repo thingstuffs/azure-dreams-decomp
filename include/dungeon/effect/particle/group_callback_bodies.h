@@ -25,7 +25,7 @@ typedef struct JitteredGroupEffectBody {
 
 /* The module names the strike by its own tag. Both groups of particles
  * signal the shared timer record while their animations are active. */
-typedef struct S_func_81832800_1 {
+typedef struct DistortionStrikeSpellBody {
     TimedSpellBody timed;
 } DistortionStrikeSpellBody;
 

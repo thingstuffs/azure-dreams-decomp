@@ -3,107 +3,53 @@
 #include "shared/entity.h"
 
 
-/* UNION: copy_entity_record tests the tag byte (+1) of grp48 and also copies the same four bytes whole;
- * without the u32 member the copy does not match. */
-typedef union
-{
-    u32 raw;
-    struct
-    {
-        u8 b0;
-        u8 tag;
-        u8 b2;
-        u8 b3;
-    }
-    f;
-}
-Grp48_80042710;
-typedef struct
-{
-    u8 f00;
-    u8 f01;
-    u8 f02;
-    u8 f03;
-    u8 f04;
-    u8 f05;
-    u16 f06;
-    ActorAbility abilities[3];
-    u8 f11;
-    u8 f12;
-    u8 f13;
-    u32 f14;
-    u32 f18;
-    u32 f1c;
-    u16 f20;
-    u16 f22;
-    u16 f24;
-    u8 f26;
-    u8 f27;
-    u8 f28;
-    u16 f2a;
-    ActorStatusSlot status[4];
-    u8 name[13];
-    u8 pad41[2];
-    u8 f43;
-    u8 f44;
-    u8 f45;
-    Grp48_80042710 grp48;
-    void *f4c;
-    u32 pad50;
-    u32 f54;
-}
-S_80042710;
 /* Copy record fields, merge flags, update the tagged group, and refresh the destination. */
-void copy_entity_record(S_80042710 *dst_record, S_80042710 *src_record)
+void copy_entity_record(ActorRecord *dst_record, ActorRecord *src_record)
 {
     s32 index;
-    dst_record->f00 = src_record->f00;
-    dst_record->f01 = src_record->f01;
-    dst_record->f02 = src_record->f02;
-    dst_record->f03 = src_record->f03;
-    dst_record->f04 = src_record->f04;
-    dst_record->f05 = src_record->f05;
-    dst_record->f06 = src_record->f06;
+    dst_record->attack = src_record->attack;
+    dst_record->defense = src_record->defense;
+    dst_record->agility = src_record->agility;
+    dst_record->luck = src_record->luck;
+    dst_record->level_max_mp = src_record->level_max_mp;
+    dst_record->level_max_hp = src_record->level_max_hp;
+    dst_record->exp_reward = src_record->exp_reward;
     for (index = 2; index >= 0; index--) {
         dst_record->abilities[index].id = src_record->abilities[index].id;
         dst_record->abilities[index].stored_level = src_record->abilities[index].stored_level;
     }
-    dst_record->f11 = src_record->f11;
-    dst_record->f12 = src_record->f12;
-    dst_record->f13 = src_record->f13;
-    dst_record->f14 = (dst_record->f14 | src_record->f14) & 0xFFEFFFFF;
-    dst_record->f18 = src_record->f18;
-    dst_record->f1c = (dst_record->f1c | src_record->f1c) & 0xEFF6FEFF;
-    dst_record->f20 = src_record->f20;
-    dst_record->f22 = src_record->f22;
-    dst_record->f24 = src_record->f24;
-    dst_record->f26 = src_record->f26;
-    dst_record->f27 = src_record->f27;
-    dst_record->f28 = src_record->f28;
-    dst_record->f2a = src_record->f2a;
-    index = 3;
-    do {
+    dst_record->level = src_record->level;
+    dst_record->ai_mode = src_record->ai_mode;
+    dst_record->species = src_record->species;
+    dst_record->flags14 = (dst_record->flags14 | src_record->flags14) & 0xFFEFFFFF;
+    dst_record->experience = src_record->experience;
+    dst_record->flags1C = (dst_record->flags1C | src_record->flags1C) & 0xEFF6FEFF;
+    dst_record->attack_power = src_record->attack_power;
+    dst_record->defense_power = src_record->defense_power;
+    /* The fraction and whole points of the current MP are copied as one halfword. */
+    __builtin_memcpy(&dst_record->mp_fraction, &src_record->mp_fraction, 2);
+    dst_record->current_attack = src_record->current_attack;
+    dst_record->current_defense = src_record->current_defense;
+    dst_record->hp = src_record->hp;
+    dst_record->facing = src_record->facing;
+    for (index = 3; index >= 0; index--) {
         dst_record->status[index] = src_record->status[index];
-        index--;
-    } while (index >= 0);
-    index = 12;
-    do {
+    }
+    for (index = 12; index >= 0; index--) {
         dst_record->name[index] = src_record->name[index];
-        index--;
     }
-    while (index >= 0);
-    dst_record->f43 = src_record->f43;
-    dst_record->f44 = src_record->f44;
-    if (dst_record->grp48.f.tag == 0) {
-        dst_record->grp48 = src_record->grp48;
+    dst_record->town_monster_slot = src_record->town_monster_slot;
+    dst_record->unk_44 = src_record->unk_44;
+    if (dst_record->carried_item.kind == 0) {
+        __builtin_memcpy(&dst_record->carried_item, &src_record->carried_item, sizeof(DungeonItemEntry));
     }
-    if (src_record->grp48.f.tag == 0xF) {
-        dst_record->grp48 = src_record->grp48;
-        if (src_record->f4c != 0) {
-            dst_record->f4c = &dst_record->grp48;
+    if (src_record->carried_item.kind == 0xF) {
+        __builtin_memcpy(&dst_record->carried_item, &src_record->carried_item, sizeof(DungeonItemEntry));
+        if (src_record->weapon != 0) {
+            dst_record->weapon = &dst_record->carried_item;
         }
     }
-    dst_record->f45 = src_record->f45;
-    dst_record->f54 = src_record->f54;
+    dst_record->approach_direction = src_record->approach_direction;
+    dst_record->status_flags = src_record->status_flags;
     apply_entity_effects(dst_record);
 }

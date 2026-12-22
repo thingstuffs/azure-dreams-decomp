@@ -37,146 +37,124 @@ enum ResolvedEffectPhase {
 /* Creates and follows a directional sprite copy, sets target status slot 29, and displays its
    completion message. */
 void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPosition *motion, SpriteFrameState *sprite) {
-    DirectionOffsetTable directions;
-    s16 phase;
-    s32 done_flag;
-    u16 direction;
-    u16 next_frame;
-    u16 frame;
-    ResolvedItemProjectile *spawn_state;
-    SpriteFrameState *owner_sprite;
-    ObjectPosition *owner_motion;
-    SpriteFrameState *spawn_sprite;
-    ActorRecord *owner;
-    SpriteFrameState *source_sprite;
-    ObjectNodeHeader *owner_header;
-    ObjectNodeHeader *spawned;
-    ObjectPosition *spawn_motion;
-    ObjectPosition *follow_motion;
+    ActorRecord *owner = effect_state->owner;
+    DirectionOffsetTable directions = resolved_item_direction_table;
+    ObjectNodeHeader *owner_header = NODE_HEADER(owner);
+    ObjectPosition *owner_position = owner_header->position;
+    SpriteFrameState *owner_sprite = owner_header->sprite;
+    ObjectNodeHeader *node;
+    ResolvedItemProjectile *projectile;
+    SpriteFrameState *node_sprite;
+    ObjectPosition *node_position;
+    SpriteFrameState *tile_sprite;
+    s8 *message;
+    s8 *cursor;
 
-    owner = effect_state->owner;
-    directions = resolved_item_direction_table;
-    phase = effect_state->phase;
-    owner_header = NODE_HEADER(owner);
-    owner_motion = (owner_header->position);
-    source_sprite = (owner_header->sprite);
-    switch (phase) {
+    switch (effect_state->phase) {
     case RESOLVED_EFFECT_INIT:
-        (sprite->color.word) = 0x808080;
-        (sprite->scale_y) = 0x1000;
-        (sprite->scale_x) = 0x1000;
-        select_record_entry_and_value(sprite, ((u32)directional_sprite_entries), 0);
-        direction = (owner->facing);
+        sprite->color.word = 0x808080;
+        sprite->scale_x = sprite->scale_y = 0x1000;
+        select_record_entry_and_value(sprite, (u32)directional_sprite_entries, 0);
         shaded_effect_update_flag = 1;
-        effect_state->direction = (direction >> 9) & 7;
-        effect_state->phase = (s16) ((u16) effect_state->phase + 1);
+        effect_state->direction = (owner->facing >> 9) & 7;
+        effect_state->phase++;
         /* fallthrough */
     case RESOLVED_EFFECT_FOLLOW_OWNER:
-        motion->x.w.i = owner_motion->x.w.i;
-        motion->y.w.i = owner_motion->y.w.i;
-        motion->z.w.i = owner_motion->z.w.i;
+        motion->x.w.i = owner_position->x.w.i;
+        motion->y.w.i = owner_position->y.w.i;
+        motion->z.w.i = owner_position->z.w.i;
         if (*effect_state->animation_flags & 0x80) {
-            effect_state->frame = 0U;
-            effect_state->phase = (u16) effect_state->phase + 1;
-            return;
+            effect_state->frame = 0;
+            effect_state->phase++;
         }
-    /* fallthrough */
-    default:
-        return;
+        break;
     case RESOLVED_EFFECT_SPAWN_COPY:
-        spawned = allocate_list_node(0x112, &scene_object_list_anchor.next);
-        if (spawned != 0) {
-            spawn_state = NODE_BODY(spawned);
-            (spawn_state->velocity_x) = (s32) (directions.entries[effect_state->direction].x << 0x10);
-            (spawn_state->velocity_y) = (s32) (directions.entries[effect_state->direction].y << 0x10);
-            (spawn_state->phase) = 0;
-            (spawn_state->owner) = owner;
-            (spawn_state->target) = owner->target;
-            (spawn_state->controller) = effect_state;
-            (spawn_state->kind) = effect_state->kind;
-            spawn_state->direction = effect_state->direction;
-            owner_sprite = NODE_HEADER(owner)->sprite;
-            effect_state->tile_x = (s8) ((owner_sprite->tile_x) + dir_step_x[effect_state->direction]);
-            effect_state->tile_y = (s8) ((owner_sprite->tile_y) + dir_step_y[effect_state->direction]);
-            if ((owner->target) != 0) {
-                (spawn_state->target_x) = (s8) (owner->target_tile_x);
-                (spawn_state->target_y) = (s8) (owner->target_tile_y);
-                (spawn_state->origin_x) = (s16) (owner_sprite->tile_x);
-                (spawn_state->origin_y) = (s16) (owner_sprite->tile_y);
-                (spawn_state->has_target) = 1;
-                (spawn_state->phase_timer) = 0;
-                set_or_clear_actor_status_slot((owner->target), STATUS_DAMAGE_GUARD, (s8) ((effect_state->kind >> 2) + 3 + (generate_random_value() & 3)));
+        node = allocate_list_node(0x112, &scene_object_list_anchor.next);
+        if (node != NULL) {
+            projectile = NODE_BODY(node);
+            projectile->velocity_x = directions.entries[effect_state->direction].x << 16;
+            projectile->velocity_y = directions.entries[effect_state->direction].y << 16;
+            projectile->phase = 0;
+            projectile->owner = owner;
+            projectile->target = owner->target;
+            projectile->controller = effect_state;
+            projectile->kind = effect_state->kind;
+            projectile->direction = effect_state->direction;
+            tile_sprite = NODE_HEADER(owner)->sprite;
+            effect_state->tile_x = tile_sprite->tile_x + dir_step_x[effect_state->direction];
+            effect_state->tile_y = tile_sprite->tile_y + dir_step_y[effect_state->direction];
+            if (owner->target != NULL) {
+                projectile->target_x = owner->target_tile_x;
+                projectile->target_y = owner->target_tile_y;
+                projectile->origin_x = tile_sprite->tile_x;
+                projectile->origin_y = tile_sprite->tile_y;
+                projectile->has_target = 1;
+                projectile->phase_timer = 0;
+                set_or_clear_actor_status_slot(owner->target, STATUS_DAMAGE_GUARD,
+                                               (s8)((effect_state->kind >> 2) + 3 + (generate_random_value() & 3)));
             } else {
-                (spawn_state->range) = 0x20;
-                (spawn_state->phase_timer) = 0;
-                (spawn_state->has_target) = 0;
+                projectile->range = 0x20;
+                projectile->phase_timer = 0;
+                projectile->has_target = 0;
             }
             effect_state->complete = 0;
-            spawn_sprite = (spawned->sprite);
-            spawn_sprite->color.c.b = 0x80;
-            spawn_sprite->color.c.g = 0x80;
-            spawn_sprite->color.c.r = 0x80;
-            spawn_sprite->scale_y = 0x1000;
-            spawn_sprite->scale_x = 0x1000;
-            *spawn_sprite = *source_sprite;
-            spawn_sprite->tpage_abr = 0x20;
-            spawn_sprite->flags = (u16) (spawn_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-            (spawned->update_callback) = D_80024E5C;
-            register_node(spawned, project_sprite_chain);
-            spawn_sprite->frameTable = directional_projectile_frame_indices;
-            select_sprite_entry(spawn_sprite, directional_projectile_frame_indices[VIEW_DIRECTION((s16) (owner->facing))], 0);
-            spawn_motion = (spawned->position);
-            spawn_motion->x.v = motion->x.v;
-            spawn_motion->y.v = motion->y.v;
-            spawn_motion->z.v = motion->z.v;
-            effect_state->spawned = spawned;
-            effect_state->motion = spawn_motion;
+            node_sprite = node->sprite;
+            node_sprite->color.c.r = node_sprite->color.c.g = node_sprite->color.c.b = 0x80;
+            node_sprite->scale_x = node_sprite->scale_y = 0x1000;
+            *node_sprite = *owner_sprite;
+            node_sprite->tpage_abr = 0x20;
+            node_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            node->update_callback = D_80024E5C;
+            register_node(node, project_sprite_chain);
+            node_sprite->frameTable = directional_projectile_frame_indices;
+            select_sprite_entry(node_sprite,
+                                directional_projectile_frame_indices[
+                                    VIEW_DIRECTION(owner->facing)], 0);
+            node_position = node->position;
+            node_position->x.v = motion->x.v;
+            node_position->y.v = motion->y.v;
+            node_position->z.v = motion->z.v;
+            effect_state->spawned = node;
+            effect_state->motion = node_position;
             effect_state->value = 0x63;
         }
-        effect_state->phase = (s16) ((u16) effect_state->phase + 1);
-        return;
+        effect_state->phase++;
+        break;
     case RESOLVED_EFFECT_FOLLOW_COPY:
         if (effect_state->value == 0x63) {
-            spawned = effect_state->spawned;
-            follow_motion = effect_state->motion;
-            if ((spawned->flags) & NODE_REMOVE) {
+            node = effect_state->spawned;
+            node_position = effect_state->motion;
+            if (node->flags & NODE_REMOVE) {
                 effect_state->value = 0;
             } else {
-                motion->x.v = follow_motion->x.v;
-                motion->y.v = follow_motion->y.v;
-                motion->z.v = follow_motion->z.v;
+                motion->x.v = node_position->x.v;
+                motion->y.v = node_position->y.v;
+                motion->z.v = node_position->z.v;
             }
         }
         if (effect_state->complete != 0) {
-            effect_state->frame = 0U;
-            effect_state->phase = (s16) ((u16) effect_state->phase + 1);
-            if ((owner->target) != 0) {
-                u8 *message_end;
-                u8 *message_start;
-
-                message_end = get_unused_text_buffer();
-                message_start = message_end;
-                message_end = append_entity_display_text((owner->target), message_end);
-                message_end = expand_text_control_codes(((u32)resolved_item_effect_message), message_end);
-                clear_byte_and_advance(message_end);
-                display_text_with_fullwidth_adjustment((s8 *)message_start);
-                return;
+            effect_state->frame = 0;
+            effect_state->phase++;
+            if (owner->target != NULL) {
+                cursor = get_unused_text_buffer();
+                message = cursor;
+                cursor = append_entity_display_text(owner->target, cursor);
+                cursor = expand_text_control_codes(resolved_item_effect_message, cursor);
+                clear_byte_and_advance(cursor);
+                display_text_with_fullwidth_adjustment(message);
             }
         }
         break;
     case RESOLVED_EFFECT_WAIT_SPRITES:
-        frame = effect_state->frame;
-        next_frame = frame + 1;
-        effect_state->frame = next_frame;
-        if ((s16) next_frame >= 0xB) {
-            done_flag = shaded_effect_update_flag;
-            effect_state->frame = frame;
-            if (done_flag == 0) {
+        effect_state->frame++;
+        if ((s16)effect_state->frame > 10) {
+            effect_state->frame--;
+            if (shaded_effect_update_flag == 0) {
                 g_dungeon_status.active_actor = 0;
                 NODE_MARK_REMOVE(effect_state);
-                return;
+            } else {
+                shaded_effect_update_flag = 0;
             }
-            shaded_effect_update_flag = 0;
         }
         break;
     }

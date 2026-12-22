@@ -19,7 +19,7 @@
 
 
 /* Advances the motion arc and creates a linked object when the arrival effect completes. */
-void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPosition *position, SpriteFrameState *record)
+void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s32 state;
     s32 height_offset;
@@ -27,7 +27,7 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
     ActorRecord *source;
     SpriteFrameState *owner;
     ObjectNodeHeader *parent;
-    register ActorRecord *linked_object;
+    ActorRecord *linked_object;
     s32 spawn_kind;
     u16 *node_flags;
     s32 target_coord;
@@ -37,14 +37,13 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
     s32 target_coord_y;
     s32 current_coord_y;
     s32 delta_y;
-    s32 source_value_28;
+    s32 parent_hp;
     u32 created_flags_14;
     u32 created_flags_1c;
     u32 motion_flags;
     u8 *state_page = 0;
     u16 flags;
     u16 removal_flags;
-    u16 timer;
 
     state = motion->phase;
     switch (state) {
@@ -68,12 +67,11 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
             motion->ticks_left;
 
         if (motion->ticks_left == 6) {
-            select_sprite_entry(record, 0x42, 0);
+            select_sprite_entry(sprite, 0x42, 0);
         }
 
-        timer = motion->ticks_left - 1;
-        motion->ticks_left = timer;
-        if ((s16)timer > 0) {
+        motion->ticks_left--;
+        if ((s16)motion->ticks_left > 0) {
             break;
         }
 
@@ -84,12 +82,12 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
         target_coord = (target_coord << 6) + 0x20;
         position->y.w.i = target_coord;
         position->z.w.i = motion->target_height;
-        select_sprite_entry(record, 0x43, 0);
+        select_sprite_entry(sprite, 0x43, 0);
         motion->phase++;
         break;
 
     case 1:
-        if ((record->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) != 0) {
+        if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) != 0) {
             if (find_or_retain_sprite_resource_slot(0x1E, 1) == 0) {
                 if (find_or_retain_sprite_resource_slot(0x1E, 3) == 0) {
                     return;
@@ -131,24 +129,24 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
                 created->flags1C = created_flags_1c;
 
                 created->level_max_hp =
-                    ((motion->parent_actor)->level_max_hp + 1) >> 1;
+                    (motion->parent_actor->level_max_hp + 1) >> 1;
                 created->max_hp =
-                    ((motion->parent_actor)->max_hp + 1) >> 1;
-                source_value_28 = (motion->parent_actor)->hp;
+                    (motion->parent_actor->max_hp + 1) >> 1;
+                parent_hp = motion->parent_actor->hp;
                 created->town_monster_slot = 0xFD;
-                created->hp = (source_value_28 + 1) >> 1;
+                created->hp = (parent_hp + 1) >> 1;
 
                 source = motion->parent_actor;
                 linked_object = created;
                 if (source->flags14 & ACTOR_PARTY_MEMBER) {
-                    created->unk_A4.address = motion->parent_node;
+                    created->action_data.address = motion->parent_node;
                 } else {
-                    if (source->unk_A4.address != 0) {
-                        created->unk_A4.address = source->unk_A4.address;
+                    if (source->action_data.address != 0) {
+                        created->action_data.address = source->action_data.address;
                     }
                 }
 
-                parent = linked_object->unk_A4.address;
+                parent = linked_object->action_data.address;
                 if (parent != 0) {
                     ((ActorRecord *)NODE_BODY(parent))->tail.scratch.manoeva.unk_AA++;
                 }
@@ -169,6 +167,5 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
         }
         break;
     }
-    advance_sprite_animation_and_textures(record);
-    return;
+    advance_sprite_animation_and_textures(sprite);
 }

@@ -19,11 +19,11 @@
 
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates an actor's hop toward its tile and completes the timed action. */
 void finish_snowman_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    s32 state;
     s32 move_ticks;
     s32 target_x;
     s32 pos_x;
@@ -31,14 +31,12 @@ void finish_snowman_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFr
     s32 arc_offset;
     s32 pos_y;
     s32 next_move_ticks;
-    s32 action_ticks;
     s32 actor_flags;
     u16 direction_aux;
     DungeonGlobalStatus *global_state;
 
-    state = body->action_phase;
-    switch (state) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_HOP_TAKE_OFF:
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
@@ -49,14 +47,14 @@ void finish_snowman_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFr
             0);
         body->action_state_flags |= 8;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        body->unk_9E = 5;
-        body->unk_A4.value = 0;
+        body->action_count = 5;
+        body->action_data.height = 0;
         body->action_phase++;
 
     /* fallthrough */
-    case 1:
-        move_ticks = body->unk_9E;
-        body->height_offset.value -= body->unk_A4.value;
+    case ACTOR_HOP_AIRBORNE:
+        move_ticks = body->action_count;
+        body->height_offset.value -= body->action_data.height;
         if (move_ticks != 0) {
             target_x = sprite->tile_x;
             pos_x = motion->x.w.i;
@@ -69,32 +67,28 @@ void finish_snowman_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFr
             pos_y -= 0x20;
             motion->velocity_y.v =
                 (((sprite->tile_y << 6) - pos_y) << 16) /
-                body->unk_9E;
+                body->action_count;
 
-            body->unk_A4.value =
-                (-rsin(body->unk_9E * 0x199)) << 10;
+            body->action_data.height =
+                (-rsin(body->action_count * 0x199)) << 10;
         }
 
         height = body->height_offset.value;
-        arc_offset = body->unk_A4.value;
-        next_move_ticks = (u16)body->unk_9E;
+        arc_offset = body->action_data.height;
         height += arc_offset;
-        next_move_ticks -= 1;
-        body->unk_9E = next_move_ticks;
+        next_move_ticks = --body->action_count;
         body->height_offset.value = height;
-        if ((next_move_ticks << 16) < 0) {
+        if ((s16)next_move_ticks < 0) {
             body->height_offset.value = 0;
             body->action_state_flags &= 0xFFF7;
             actor->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
         }
     /* fallthrough */
-    case 2:
+    case ACTOR_HOP_LAND:
         if (actor->flags1C & ACTOR_GROUNDED) {
             body->action_state_flags &= 0xFFF7;
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->frameTable = snowman_slot_c_landing_direction_frames;
             select_sprite_entry(
@@ -105,7 +99,7 @@ void finish_snowman_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFr
         }
         break;
 
-    case 3:
+    case ACTOR_HOP_RECOVER:
         if (sprite->frameTable == snowman_frame_set_6) {
             break;
         }
@@ -116,15 +110,12 @@ void finish_snowman_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFr
             0);
     }
 
-    action_ticks = (u16)body->action_timer - 1;
-    body->action_timer = action_ticks;
-    if ((action_ticks << 16) > 0) {
+    body->action_timer--;
+    if ((s16)body->action_timer > 0) {
         return;
     }
 
-    motion->velocity_z.v = 0;
-    motion->velocity_y.v = 0;
-    motion->velocity_x.v = 0;
+    motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
     spend_actor_mp(actor, 4);
     advance_status_timers(actor);
@@ -151,7 +142,7 @@ void finish_snowman_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFr
     }
 
     if (check_actor_floor_trap(sprite, actor) > 0) {
-        body->unk_8C.handler = D_801597F4;
+        body->action_callback.handler = D_801597F4;
         on_actor_status_updated(actor);
     }
 }

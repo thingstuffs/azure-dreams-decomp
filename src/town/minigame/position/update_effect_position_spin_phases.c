@@ -11,7 +11,7 @@
 
 
 /* Update the effect position, spin phases, animated icons, and rotation sound. */
-void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition *target_arg, LitMeshSprite *effect_arg)
+void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition *position, LitMeshSprite *effect_arg)
 {
     s32 scaled_speed;
     s32 base_speed;
@@ -36,10 +36,8 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
     s32 value_accel;
     s32 value_sector;
     s32 value_decel;
-    s32 value_stop;
     s32 value_draw;
     s32 value_wrap;
-    u32 phase;
 
     display = state_arg->owner;
     prev_angle = (u16)effect_arg->rotation[2];
@@ -47,11 +45,11 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
     dx_squared = dx * dx;
     dy_squared = dy * dy;
     distance = SquareRoot0(dx_squared + dy_squared);
-    state_arg->target.z.v = target_arg->z.v;
+    state_arg->target.z.v = position->z.v;
 
     if (world_pos->y.v > 0x035FFFFF ? distance < 185 : distance < 193) {
         close_pos = &view_reference_entity;
-        if (close_pos->z.w.i >= target_arg->z.w.i) {
+        if (close_pos->z.w.i >= position->z.w.i) {
             close_pos->x.v = state_arg->previous_x;
             close_pos->y.v = state_arg->previous_y;
         }
@@ -59,12 +57,12 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
         state_arg->target.y.v = close_pos->y.v;
         if (distance < 128) {
             value_close = (128 - distance) >> 1;
-            state_arg->target.z.w.i = state_arg->target.z.w.i - value_close;
+            state_arg->target.z.w.i -= value_close;
         }
     } else if (distance < 209) {
         ObjectPosition *mid_pos;
         mid_pos = &view_reference_entity;
-        if (mid_pos->z.w.i >= target_arg->z.w.i) {
+        if (mid_pos->z.w.i >= position->z.w.i) {
             mid_pos->x.v = state_arg->previous_x;
             mid_pos->y.v = state_arg->previous_y;
         }
@@ -100,15 +98,12 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
     base_speed = scaled_speed + 0x40;
     speed_limit = ((3 - display->phase) << 5) + base_speed;
 
-    phase = state_arg->phase;
-    switch (phase) {
+    switch (state_arg->phase) {
 
     case 0:
         value_idle = effect_arg->color.c.b;
         value_idle += (128 - value_idle) >> 1;
-        effect_arg->color.c.b = value_idle;
-        effect_arg->color.c.g = value_idle;
-        effect_arg->color.c.r = value_idle;
+        effect_arg->color.c.r = effect_arg->color.c.g = effect_arg->color.c.b = value_idle;
         state_arg->target.velocity_z.v = 0x00080000;
         break;
 
@@ -174,9 +169,8 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
     case 5:
         effect_arg->rotation[2] += state_arg->phase_value;
         display->timer += state_arg->phase_value;
-        value_stop = state_arg->stop_ticks + 1;
-        state_arg->stop_ticks = value_stop;
-        if ((value_stop & 3) == 0) {
+        state_arg->stop_ticks++;
+        if ((state_arg->stop_ticks & 3) == 0) {
             state_arg->phase_value -= 2;
         }
         if (((s16)state_arg->phase_value) < 4) {
@@ -196,8 +190,7 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
             icon_frame = (((s16)state_arg->phase_value) >> 1) + dx;
             LoadImage(&point, spin_phase_icon_pixel_frames[icon_frame % 3]);
         }
-        value_draw = state_arg->phase_value;
-        state_arg->phase_value = value_draw + 1;
+        value_draw = state_arg->phase_value++;
         if ((s16)value_draw >= 198) {
             state_arg->phase = 0;
         }

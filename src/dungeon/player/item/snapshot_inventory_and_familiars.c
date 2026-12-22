@@ -8,19 +8,16 @@
 #include "slus.h"
 #include "dungeon/actor/effect.h"
 
-extern s32 familiar_record_slots[];
 
 /* Snapshot records and state fields, converting stored pointers to table indices. */
 void snapshot_inventory_and_familiars(void *input_state) {
     s32 record_index;
     u8 entry_flags;
     u8 *entry_flags_ptr;
-    s32 *record_table;
+    void **record_table;
     D_800E3E48_Entry *record_buffer;
     D_800E3E48_Entry *copy_src;
     GameState *globals;
-    u8 *saved_source;
-    u8 *index_cursor;
     GameState *state_base;
     u32 field_value;
     u32 saved_setting;
@@ -40,13 +37,14 @@ void snapshot_inventory_and_familiars(void *input_state) {
             entry_flags = entry_flags_ptr[0];
             if ((entry_flags & 0x20) != 0) {
                 record_index = entry_flags & 0x1F;
-                src_cursor = (ActorRecord *)record_table[record_index];
-                if ((get_entity_effect_value(src_cursor, STATUS_FROG) << 0x10) != 0) {
+                src_cursor = record_table[record_index];
+                if ((s16)get_entity_effect_value(src_cursor, STATUS_FROG) != 0) {
                     src_cursor->species = src_cursor->tail.scratch.common.unk_A8;
                 }
                 copy_src = (D_800E3E48_Entry *)src_cursor;
                 record_buffer[record_index] = *copy_src;
-                record_table[record_index] = (s32)((record_index * 0x8C) + (unsigned long)record_buffer);
+                /* BYTES: Indexing the buffer swaps the operands of the address sum and changes the compiled unit. */
+                record_table[record_index] = (void *)(record_index * sizeof(D_800E3E48_Entry) + (unsigned long)record_buffer);
             }
         }
         slot_index -= 1;
@@ -60,20 +58,15 @@ void snapshot_inventory_and_familiars(void *input_state) {
         /* get_bounded_stride_index takes the addresses as integers. */
         globals->carry.item_list[slot_index] = get_bounded_stride_index((unsigned long)globals->item_list[slot_index], (unsigned long)GAME_STATE->items, 4, 0x14);
         ((D_800E3E48_Entry *)globals->carry.familiar_records)[slot_index] = familiar_record_storage[slot_index];
-        globals->carry.familiar_slots[slot_index] = get_bounded_stride_index(familiar_record_slots[slot_index],
+        globals->carry.familiar_slots[slot_index] = get_bounded_stride_index((unsigned long)familiar_record_slots[slot_index],
                                         (unsigned long)familiar_record_storage, 0x8C, 0x14);
         slot_index -= 1;
     } while (slot_index >= 0);
 
     slot_index = 1;
-    /* BYTES: The game state block is reached through a local page base; naming its members through GAME_STATE changes the compiled unit. */
-    index_cursor = (u8 *)0x80010000;
-    saved_source = state;
-    saved_source += 4;
     do {
         /* get_bounded_stride_index takes the addresses as integers. */
-        index_cursor[slot_index + 0x2D52] = get_bounded_stride_index(*(s32 *)(saved_source + 0xD0), (unsigned long)GAME_STATE->items, 4, 0x14);
-        saved_source -= 4;
+        GAME_STATE->carry.familiar_items[slot_index] = get_bounded_stride_index((unsigned long)state->familiar_items[slot_index], (unsigned long)GAME_STATE->items, 4, 0x14);
         slot_index -= 1;
     } while (slot_index >= 0);
 

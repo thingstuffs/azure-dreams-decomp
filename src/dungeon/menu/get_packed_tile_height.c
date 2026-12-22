@@ -10,8 +10,6 @@ s32 get_packed_tile_height(s16 x, s16 y) {
     u8 packed_cells;
     s32 odd_column;
     s32 row_shift;
-    s16 *shift_page;
-
     row_shift = g_game_work.map.shiftX;
     cell_index = (y << row_shift) + x;
     cell_pair = ((s32)((cell_index + (cell_index >> 31)) << 15) >> 16) + packed_tile_heights;

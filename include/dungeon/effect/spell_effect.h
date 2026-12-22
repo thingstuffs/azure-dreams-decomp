@@ -200,6 +200,15 @@ typedef struct PlacedEffectSpellBody {
     s16 line_activity; /* the line effect adds one each tick; the spell clears it each tick */
 } PlacedEffectSpellBody;
 
+/* Body of the spell that lifts and shades a seven-by-seven tile area: it creates the brightening effect at the
+ * caster, waits, plays a sound and retires when the effect and the tile animation have ended. */
+typedef struct SevenBySevenTileSpellBody {
+    SpellEffectHeader spell;
+    void *brightening_effect;
+    u8 pad_10[0xC];
+    s16 delay;
+} SevenBySevenTileSpellBody;
+
 /* Body of the screen transition spell: it uploads the transition image, waits for its ellipse child to reach its
  * second phase, then fades the screen tint back and retires. */
 typedef struct ScreenTransitionSpellBody {
@@ -212,5 +221,28 @@ typedef struct ScreenTransitionSpellBody {
     s16 phase_20;
     s16 timer_22;
 } ScreenTransitionSpellBody;
+
+/* SpellEffectHeader.phase of the shots that can miss. */
+enum BlockableSpellPhase {
+    BLOCKABLE_SPELL_BEGIN = 0, /* begin */
+    BLOCKABLE_SPELL_AIM = 1, /* aim at the target */
+    BLOCKABLE_SPELL_TRAVEL = 2, /* travel */
+    BLOCKABLE_SPELL_IMPACT = 3, /* impact */
+    BLOCKABLE_SPELL_APPLY = 4, /* apply the status */
+    BLOCKABLE_SPELL_MISS = 0x10, /* the way was blocked or the range used up */
+    BLOCKABLE_SPELL_END = 0x11, /* remove */
+};
+
+/* SpellEffectHeader.phase of the pulsing shots. */
+enum PulsingSpellPhase {
+    PULSING_SPELL_BEGIN = 0, /* begin */
+    PULSING_SPELL_AIM = 1, /* aim */
+    PULSING_SPELL_TRAVEL = 2, /* travel */
+    PULSING_SPELL_IMPACT_DELAY = 3, /* count four frames at the target, in one routine then create the effect of the impact */
+    PULSING_SPELL_APPLY = 4, /* apply the status */
+    PULSING_SPELL_WAIT_BURST = 5, /* wait for the end of the burst */
+    PULSING_SPELL_DELAY = 6, /* wait ten frames */
+    PULSING_SPELL_END = 8, /* remove */
+};
 
 #endif

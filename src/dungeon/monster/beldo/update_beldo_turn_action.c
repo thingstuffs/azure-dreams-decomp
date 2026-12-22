@@ -23,12 +23,13 @@
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Updates object animation, dispatches its action, and adjusts its facing. */
 /* Dispatches Beldo's movement and spells, replays stored commands in scripted mode, and maintains idle
  * animation and facing. */
-void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFrameState *part, ActorRecord *state) {
+void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *part, ActorRecord *actor) {
     u32 entry_status = g_dungeon_status.flags;
     s32 state_flags;
     s32 query_result;
@@ -36,95 +37,94 @@ void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFr
     s32 jump_index;
     s32 entry_index;
     DungeonRoom *entry_base;
-    DungeonRoom *entry;
     s16 distance;
     void *callback_state;
 
     if (entry_status & 0x1000) {
-        obj->action_id = 14;
-        advance_queued_movement_step(obj, motion, part, state);
+        body->action_id = ACTOR_STATE_NO_OP;
+        advance_queued_movement_step(body, motion, part, actor);
         return;
     }
 
-    if (state->flags1C & ACTOR_ASLEEP) {
+    if (actor->flags1C & ACTOR_ASLEEP) {
         if (part->frameTable == beldo_sleep_direction_frames) {
-            obj->action_id = 13;
-            obj->action_phase = 1;
-            obj->unk_8C.handler = 0;
-            state->flags1C &= ~0x40000;
+            body->action_id = ACTOR_STATE_ASLEEP;
+            body->action_phase = 1;
+            body->action_callback.handler = 0;
+            actor->flags1C &= ~0x40000;
             return;
         }
-        if (reset_actor_action_state(obj, motion, part, beldo_frame_set_2) != 0) {
+        if (reset_actor_action_state(body, motion, part, beldo_frame_set_2) != 0) {
             return;
         }
     }
 
     if ((g_dungeon_status.flags & 0x2000) == 0) {
-        if (state->flags1C & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(obj, motion, part, state);
+        if (actor->flags1C & ACTOR_PUSH_PENDING) {
+            begin_pushed_actor_move(body, motion, part, actor);
             return;
         }
 
-        if (obj->action_id != 14) {
-            obj->action_id = 14;
+        if (body->action_id != ACTOR_STATE_NO_OP) {
+            body->action_id = ACTOR_STATE_NO_OP;
         }
         if (part->frameTable != beldo_frame_set_1) {
-            (part->frameTable) = beldo_frame_set_1;
+            part->frameTable = beldo_frame_set_1;
             select_sprite_entry(
                 part,
-                beldo_frame_set_1[VIEW_DIRECTION(state->facing)],
+                beldo_frame_set_1[VIEW_DIRECTION(actor->facing)],
                 0);
             part->frame_ticks = 1;
-            obj->unk_A0.parts.high = 0;
-            obj->unk_9E = 0;
+            body->action_work.parts.high = 0;
+            body->action_count = 0;
         }
 
-        state->flags1C |= 0x40000;
-        obj->action_state_flags &= 0xFFF7;
+        actor->flags1C |= ACTOR_HOVERING;
+        body->action_state_flags &= 0xFFF7;
 
-        if (state->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(obj, motion, part, beldo_hurt_direction_frames) != 0) {
+        if (actor->hp_delta != 0) {
+            if (begin_ready_actor_directional_action(body, motion, part, beldo_hurt_direction_frames) != 0) {
                 return;
             }
         }
 
-        if (state->flags1C & ACTOR_LIFTED) {
+        if (actor->flags1C & ACTOR_LIFTED) {
             u16 previous_amount;
             u16 pending_amount;
 
-            begin_actor_move_to_target_facing(obj, motion, part, state);
-            previous_amount = obj->height_offset.parts.high;
-            pending_amount = obj->unk_A0.parts.high;
-            obj->unk_A0.parts.high = 0;
-            obj->unk_9E = 0;
-            obj->height_offset.parts.high = previous_amount - pending_amount;
-            func_801736B8(obj, motion, part, state);
+            begin_actor_move_to_target_facing(body, motion, part, actor);
+            previous_amount = body->height_offset.parts.high;
+            pending_amount = body->action_work.parts.high;
+            body->action_work.parts.high = 0;
+            body->action_count = 0;
+            body->height_offset.parts.high = previous_amount - pending_amount;
+            func_801736B8(body, motion, part, actor);
             return;
         }
 
-        if ((s16)can_entity_gain_level(state) != 0) {
-            process_selected_actor_record(obj, motion, part, state);
+        if ((s16)can_entity_gain_level(actor) != 0) {
+            process_selected_actor_record(body, motion, part, actor);
         }
     }
 
     query_result = find_active_rect_containing_point(part->tile_x, part->tile_y);
     part->room_index = query_result;
 
-    if (state->pending_turn_updates > 0) {
-        if (state->flags1C & ACTOR_PARALYZED) {
-            update_actor_status_and_mp(state);
+    if (actor->pending_turn_updates > 0) {
+        if (actor->flags1C & ACTOR_PARALYZED) {
+            update_actor_status_and_mp(actor);
             return;
         }
 
         if ((part->tile_x == reference_tile_object.tile_x && part->tile_y == reference_tile_object.tile_y)) {
-            func_80171BE0(obj, motion, part, state);
+            func_80171BE0(body, motion, part, actor);
             return;
         }
 
-        if ((state->action_flags & ACTOR_ACTION_PENDING) == 0) {
+        if ((actor->action_flags & ACTOR_ACTION_PENDING) == 0) {
             if (g_dungeon_status.flags & 0x2000) {
                 if ((s16)check_entity_relation(
-                        state, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+                        actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                     return;
                 }
             }
@@ -132,66 +132,65 @@ void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFr
             if (GAME_STATE->log.head.flags & 8) {
                 u8 callback_flags;
 
-                replay_actor_direction_commands(obj, motion, part);
-                callback_flags = state->movement_queue_state;
-                callback_state = state;
+                replay_actor_direction_commands(body, motion, part);
+                callback_flags = actor->movement_queue_state;
+                callback_state = actor;
                 callback_flags &= 0x7F;
-                state->movement_queue_state = callback_flags;
+                actor->movement_queue_state = callback_flags;
                 update_actor_status_and_mp(callback_state);
-                state->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+                actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
                 return;
             }
 
-            if ((s16)relink_hikewne_path(obj, motion, part, 0) == 0) {
+            if ((s16)relink_hikewne_path(body, motion, part, 0) == 0) {
                 return;
             }
-            state->action_flags |= 0x4000;
-            if ((state->action_flags & ACTOR_ACTION_PENDING) == 0) {
-                func_80171BE0(obj, motion, part, state);
+            actor->action_flags |= ACTOR_ACTION_AUTOMATIC;
+            if ((actor->action_flags & ACTOR_ACTION_PENDING) == 0) {
+                func_80171BE0(body, motion, part, actor);
                 return;
             }
         }
 
-        action_kind = state->action_flags & ACTOR_ACTION_CODE_MASK;
+        action_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
         jump_index = action_kind - 1;
         switch (jump_index) {
-        case 11:
-            update_actor_status_and_mp(state);
+        case TURN_ACTION_WAIT - 1:
+            update_actor_status_and_mp(actor);
             return;
 
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-            callback_state = state;
-            obj->unk_8C.handler = update_beldo_turn_action;
+        case TURN_ACTION_COMBINED_1 - 1:
+        case TURN_ACTION_COMBINED_2 - 1:
+        case TURN_ACTION_COMBINED_3 - 1:
+        case TURN_ACTION_ATTACK - 1:
+        case TURN_ACTION_SPECIAL - 1:
+            callback_state = actor;
+            body->action_callback.handler = update_beldo_turn_action;
             update_actor_status_and_mp(callback_state);
-            state->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
 
-        case 0:
-        case 1:
-        case 2:
-            begin_actor_spell_action(obj, motion, part, 0, update_beldo_turn_action);
+        case TURN_ACTION_ABILITY_1 - 1:
+        case TURN_ACTION_ABILITY_2 - 1:
+        case TURN_ACTION_ABILITY_3 - 1:
+            begin_actor_spell_action(body, motion, part, 0, update_beldo_turn_action);
             return;
 
-        case 3:
-        case 9:
-        case 10:
+        case TURN_ACTION_UNUSED - 1:
+        case TURN_ACTION_SPECIAL_2 - 1:
+        case TURN_ACTION_MOVE - 1:
         default:
-            func_80171BE0(obj, motion, part, state);
+            func_80171BE0(body, motion, part, actor);
             return;
         }
     }
 
-    state_flags = state->flags1C;
+    state_flags = actor->flags1C;
     if ((state_flags & ACTOR_PLAYER_SIDE) == 0) {
         entry_index = (s8)query_result;
         if (entry_index >= 0) {
             entry_base = dungeon_rooms;
-            entry = &entry_base[entry_index];
-            if (entry->flags & 2) {
+            if ((&entry_base[entry_index])->flags & 2) {
                 return;
             }
         }
@@ -202,7 +201,7 @@ void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFr
                 query_result = get_rounded_facing_and_rounding_flag(
                     part->tile_x, part->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
-                state->facing = query_result;
+                actor->facing = query_result;
             }
         }
     }

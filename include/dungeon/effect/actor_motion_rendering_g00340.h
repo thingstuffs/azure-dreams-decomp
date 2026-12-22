@@ -2,6 +2,7 @@
 #define DUNGEON_EFFECT_ACTOR_MOTION_RENDERING_G00340_H
 /* Actor motion rendering shared declarations. */
 
+#include "dungeon/level/terrain_surface_height_api.h"
 #include "common.h"
 #include "dungeon/actor/pending_marked_actor_count_data.h"
 #include "dungeon/actor.h"
@@ -16,9 +17,8 @@
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/effect.h"
 extern ActorActionHandler actor_render_callbacks[];
-extern s16 sample_terrain_surface_height(u16, u16, s16);
 
 /* Functions defined in this file. */
-void update_pending_entity_action(ActorRecord *actor, ObjectPosition *update_arg1, SpriteFrameState *update_arg2, ActorRecord *entity);
+void update_pending_entity_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 
 #endif

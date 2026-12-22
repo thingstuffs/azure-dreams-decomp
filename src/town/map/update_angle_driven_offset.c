@@ -10,7 +10,7 @@
 
 
 /* Updates an angle-driven offset and handles inactive objects. */
-void update_angle_driven_offset(TownObjectRecord *object, ObjectPosition *offset_state)
+void update_angle_driven_offset(TownObjectRecord *object, ObjectPosition *position)
 {
     s16 angle;
     s16 decay_angle;
@@ -28,7 +28,7 @@ void update_angle_driven_offset(TownObjectRecord *object, ObjectPosition *offset
     sector = angle / 0x200;
     if ((s8)(sector % 4) == object->work_97) {
         phase_value = rsin((s16)(angle % 0x200) * 2);
-        offset_state->z.v = -((phase_value >> 4) * 0x1E00);
+        position->z.v = -((phase_value >> 4) * 0x1E00);
         object->unk_66 = 30;
         return;
     }
@@ -37,18 +37,18 @@ void update_angle_driven_offset(TownObjectRecord *object, ObjectPosition *offset
         s32 offset;
         s32 amplitude;
 
-        object->unk_66 = object->unk_66 - 3;
+        object->unk_66 -= 3;
         decay_angle = object->parent->unk_66;
         amplitude = ((rcos((s16)(decay_angle % 0x200) * 0x18) >> 4)
                      * object->unk_66) << 8;
         offset = -amplitude;
 
-        offset_state->z.v = offset;
+        position->z.v = offset;
         if (offset > 0) {
-            offset_state->z.v = amplitude;
+            position->z.v = amplitude;
             return;
         }
     } else {
-        offset_state->z.v = 0;
+        position->z.v = 0;
     }
 }

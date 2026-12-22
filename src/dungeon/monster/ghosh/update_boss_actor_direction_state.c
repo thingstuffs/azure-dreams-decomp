@@ -21,7 +21,7 @@ void update_boss_actor_direction_state(ActorRecord *actor_arg, ObjectPosition *p
     SpriteFrameState *sprite;
     ObjectNodeHeader *owner;
     ActorRecord *base;
-    register ActorRecord *saved_base;
+    ActorRecord *saved_base;
     SpriteFrameState *linked;
     ObjectPosition *source;
     s32 facing_index;

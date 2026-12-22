@@ -11,11 +11,9 @@ void process_pair_16_bit_table(void) {
     s32 byte_offset;
     u16 second_entry;
 
-    byte_offset = 4;
-    do {
+    for (byte_offset = 4; byte_offset < 8; byte_offset += 4) {
         func_80700C28(*(u16 *)(D_80700714 + byte_offset));
         second_entry = *(u16 *)(D_80700716 + byte_offset);
-        byte_offset += 4;
         func_80700C28(second_entry);
-    } while (byte_offset < 8);
+    }
 }

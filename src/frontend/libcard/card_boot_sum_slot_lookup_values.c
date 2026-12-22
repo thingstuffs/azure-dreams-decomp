@@ -2,6 +2,7 @@
 #include "frontend/libcard/interfaces.h"
 #include "frontend/libcard.h"
 #include "main/data.h"
+#include "shared/game_state.h"
 
 /*
  * Sums lookup values for 34 indices stored at two-byte intervals.
@@ -11,13 +12,10 @@
  */
 s32 card_boot_sum_slot_lookup_values(void) {
     s32 sum = 0;
-    s32 entry_index = 0;
-    u8 *lookup_table = card_saved_building_lookup_bytes;
-    /* BYTES: Walking the building_slots pairs directly changes the size of the lookup loop. */
-    u8 *page_cursor = (u8 *)0x80010000;
-    for (; entry_index < 0x22; entry_index++) {
-        sum += *(u8 *)((s32)page_cursor[0x33A4] + (unsigned long)lookup_table);
-        page_cursor += 2;
+    s32 i;
+
+    for (i = 0; i < 0x22; i++) {
+        sum += card_saved_building_lookup_bytes[GAME_STATE->building_slots[i][0]];
     }
     return sum;
 }

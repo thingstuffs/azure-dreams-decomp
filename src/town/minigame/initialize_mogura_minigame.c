@@ -24,7 +24,6 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     TownTextSpriteInit *element;
     void *update_callback;
     void *render_data;
-    void *value_ptr;
     s32 column;
     s32 x_first;
     s32 x_second;
@@ -56,7 +55,7 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     column = 2;
     update_callback = &D_80024954;
     x_first = 0xD0;
-    do {
+    while (column >= 0) {
         object = allocate_list_node(1, &scene_object_list_anchor.next);
         element = NODE_BODY(object);
         if (object != NULL) {
@@ -72,12 +71,12 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
         }
         column--;
         x_first -= 0x58;
-    } while (column >= 0);
+    }
 
     column = 2;
     update_callback = &D_800249A0;
     x_second = 0xD8;
-    do {
+    while (column >= 0) {
         object = allocate_list_node(1, &scene_object_list_anchor.next);
         element = NODE_BODY(object);
         if (object != NULL) {
@@ -104,12 +103,12 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
         }
         column--;
         x_second -= 0x58;
-    } while (column >= 0);
+    }
 
     column = 2;
     update_callback = &D_80024A30;
     x_third = 0xCC;
-    do {
+    while (column >= 0) {
         object = allocate_list_node(1, &scene_object_list_anchor.next);
         if (object != NULL) {
             SceneTileObject *third_element;
@@ -130,7 +129,7 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
         }
         column--;
         x_third -= 0x58;
-    } while (column >= 0);
+    }
 
     return 0;
 }

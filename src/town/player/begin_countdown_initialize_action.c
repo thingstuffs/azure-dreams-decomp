@@ -10,10 +10,10 @@
 #include "town/player/object/entity_record_fields.h"
 
 /* Initializes the object with default data and resets its state. */
-void begin_countdown_initialize_action(TownPlayerRecord *object, ObjectPosition *position, SpriteFrameState *initializationValue) {
+void begin_countdown_initialize_action(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     clear_object_velocity((position));
-    dispatch_selected_entry_if_nonzero(player_reset_direction_frames, object, initializationValue);
-    object->sub_callback = &tick_countdown_and_initialize_object;
+    dispatch_selected_entry_if_nonzero(player_reset_direction_frames, player, sprite);
+    player->sub_callback = &tick_countdown_and_initialize_object;
     town_action_reset_byte[0] = 0;
-    object->timer = 0x18;
+    player->timer = 0x18;
 }

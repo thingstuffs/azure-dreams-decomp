@@ -16,7 +16,7 @@
 
 
 /* Creates an object at a source position offset and sets its orientation from the parent. */
-void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin, SpriteFrameState *source_data, s16 position_index) {
+void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin, SpriteFrameState *source_sprite, s16 position_index) {
     void *allocation_head_address;
     ObjectNodeHeader **allocation_head;
     SVECTOR position_offset;
@@ -28,7 +28,7 @@ void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin
     OffsetMotionObjectBody *motion;
     void *body_storage;
 
-    if (resolve_record_orientation_or_fallback(source_data->source, source_data, &position_offset, position_index) != 0) {
+    if (resolve_record_orientation_or_fallback(source_sprite->source, source_sprite, &position_offset, position_index) != 0) {
         allocation_head_address = NODE_HEADER(parent_data);
         allocation_head = allocation_head_address;
         object = allocate_list_node(0x300,allocation_head);
@@ -41,7 +41,7 @@ void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin
               object_data->scale_y = 0x400,
               object_data->scale_x = 0x400,
               object_data->color.word = 0x808080,
-              object_data->animation_resource = source_data->animation_resource,
+              object_data->animation_resource = source_sprite->animation_resource,
               coords->x.w.i = origin->x.w.i + position_offset.vx,
               coords->y.w.i = origin->y.w.i + position_offset.vy,
               coords->z.w.i = origin->z.w.i + position_offset.vz,

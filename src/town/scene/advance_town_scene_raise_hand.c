@@ -9,7 +9,7 @@
 #include "town/player/state.h"
 
 /* Advance the town scene: raise 0x94B, then hand back to the scene callback unless flag 0x943 and the step check both pass. */
-s32 advance_town_scene_raise_hand(TownObjectSet *kind, s32 value) {
+s32 advance_town_scene_raise_hand(TownObjectSet *kind, s32 entry_index) {
     set_script_flag_sbs32_pad34();
     init_okami_give_cape_state();
     set_script_flag_bit(F_sbs32_pad33);
@@ -18,7 +18,7 @@ s32 advance_town_scene_raise_hand(TownObjectSet *kind, s32 value) {
         return 0;
     }
     func_80019988();
-    if (apply_selected_entry_values(kind, value) == 0) {
+    if (apply_selected_entry_values(kind, entry_index) == 0) {
         town_scene_root->services->callback_2F8(0xE, 0x200);
         return 0;
     }

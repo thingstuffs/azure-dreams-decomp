@@ -42,7 +42,7 @@ void fukidasi_set(s32 entry_index, s32 part_index, s32 body_index, s32 body_valu
         part_data = object->sprite;
         part_data->source = fukidasi_sprite_sources[part_index];
         register_node_if_unregistered(body, project_sprite_chain);
-        part->z.w.i = (u16)part->z.w.i - 0x62;
+        part->z.w.i -= 0x62;
         body->unk_90 = 0xA;
         body->timer = body_value;
         body->item_slot = part_index;

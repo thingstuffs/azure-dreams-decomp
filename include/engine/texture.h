@@ -25,7 +25,6 @@ void set_menu_part_vectors(struct ItemMenuPart **entries, union StorageVector *v
 
 struct S_80047738;
 struct S_800485E0_Obj;
-struct S_800489F4_Obj;
 struct SpritePartList;
 
 /* build_reverse_indexed_chain.c */
@@ -44,7 +43,7 @@ s32 find_free_sprite_resource_slot(void);
 s32 find_sprite_resource_slot_by_id(s32 slot_id);
 
 /* set_palette_stp_bits.c */
-void set_palette_stp_bits(u16 *entry, s32 groupCount, s32 contiguousMode);
+void set_palette_stp_bits(u16 *palette, s32 groupCount, s32 contiguousMode);
 
 /* mark_sprite_resource_for_purge.c */
 void mark_sprite_resource_for_purge(s16 lookup_key);
@@ -69,13 +68,13 @@ void queue_sprite_resource_slot_reads(int slot_index, int value);
 /* register_sprite_resource.c */
 
 /* relocate_sprite_metadata_pointers.c */
-s32 relocate_sprite_metadata_pointers(void *object_addr);
+s32 relocate_sprite_metadata_pointers(SpriteBundle *bundle);
 
 /* retain_sprite_resource_in_cache.c */
 s32 retain_sprite_resource_in_cache(s16 slot_id);
 
 /* upload_resource_queue_tiles.c */
-void *load_and_publish_texture_resource_pair(int resource_id);
+SpriteBundle **load_and_publish_texture_resource_pair(int resource_id);
 void upload_resource_queue_tiles(u32 unused_state);
 void prepare_resource_queue_sprites(void);
 void func_80047E30(void);
@@ -91,7 +90,7 @@ void *build_panel_rectangle_packets(void *cursor, const struct RECT *rect);
 void expand_six_bit_runs(u8 *source, u8 *output);
 
 /* texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags.c */
-void texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(struct S_800489F4_Obj *object, s16 animation_index, s16 frame_index, s32 unused_context);
+void texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(SpriteFrameState *sprite, s16 animation_index, s16 frame_index, s32 unused_context);
 
 /* texture_mark_unprocessed_type_node_sequences_set_low_six_bits.c */
 void stamp_sprite_part_chain_values(struct SpritePartList *entries);
@@ -100,9 +99,9 @@ void stamp_sprite_part_chain_values(struct SpritePartList *entries);
 void *init_slot_end_record(struct S_800485E0_Obj *obj, s16 slot_index, s16 base_index, s16 entry_index);
 
 /* texture_set_the_active_entries_matching_id_in_type_table_slots.c */
-void set_animation_child_source(SpriteFrameState *owner, void *value, s32 entry_id);
+void set_animation_child_source(SpriteFrameState *sprite, void *source, s32 entry_id);
 
 /* Data declarations. */
-extern void *runtime_texture_resource_handle;
+extern SpriteBundle *runtime_texture_resource_handle;
 
 #endif

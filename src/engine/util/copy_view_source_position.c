@@ -21,9 +21,9 @@ extern struct {
 /* Copies the nested position into the global state. */
 #include "engine/util.h"
 
-void copy_view_source_position(struct S_Src *object)
+void copy_view_source_position(struct S_Src *source)
 {
-    struct Vec3s *position = object->ptr;
+    struct Vec3s *position = source->ptr;
 
     g_game_work.field_BC = position->x;
     g_game_work.field_BE = position->y;

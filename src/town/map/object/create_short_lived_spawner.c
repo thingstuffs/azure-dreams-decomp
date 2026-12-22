@@ -9,7 +9,7 @@
 
 /* The incoming velocity words hold a radius and a relative angle. Convert
  * them to Cartesian velocity before copying all six position words. */
-s32 create_short_lived_spawner(ObjectPosition *spawn_data, s16 state_48, s16 state_4a) {
+s32 create_short_lived_spawner(ObjectPosition *source_motion, s16 state_48, s16 state_4a) {
     s32 angle;
     s32 radius_fixed;
     s32 radius;
@@ -19,22 +19,22 @@ s32 create_short_lived_spawner(ObjectPosition *spawn_data, s16 state_48, s16 sta
     ShortLivedSpawnerObject *object_state;
     ObjectPosition *object_data;
 
-    angle = spawn_data->velocity_y.v + g_game_work.view.camera_rotation.parts.viewAngle;
-    radius_fixed = spawn_data->velocity_x.v;
+    angle = source_motion->velocity_y.v + g_game_work.view.camera_rotation.parts.viewAngle;
+    radius_fixed = source_motion->velocity_x.v;
     trig_factor = rcos(angle);
     radius = radius_fixed >> 0xC;
     component = radius * trig_factor;
-    spawn_data->velocity_x.v = component;
-    angle = spawn_data->velocity_y.v + g_game_work.view.camera_rotation.parts.viewAngle;
+    source_motion->velocity_x.v = component;
+    angle = source_motion->velocity_y.v + g_game_work.view.camera_rotation.parts.viewAngle;
     trig_factor = rsin(angle);
 
     component = radius * trig_factor;
-    spawn_data->velocity_y.v = component;
+    source_motion->velocity_y.v = component;
     object = allocate_list_node(0x312, &scene_object_list_anchor.next);
     if (object != NULL) {
         object_data = object->position;
         object->update_callback = &spawn_short_lived_objects_around_origin;
-        __builtin_memcpy(object_data, spawn_data, sizeof(*object_data));
+        __builtin_memcpy(object_data, source_motion, sizeof(*object_data));
         object_state = NODE_BODY(object);
         object_state->timer = state_48;
         object_state->count = state_4a;

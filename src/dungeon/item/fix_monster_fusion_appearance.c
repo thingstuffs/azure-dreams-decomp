@@ -25,23 +25,22 @@ struct DungeonItemEntry;
 
 
 /* Applies data to an entity and handles the resulting update or fallback. */
-s32 fix_monster_fusion_appearance(ActorRecord *entity, DungeonItemEntry *data, s16 mode) {
+s32 fix_monster_fusion_appearance(ActorRecord *entity, DungeonItemEntry *item, s16 mode) {
     s16 stored;
     void *call_entity;
     void *context_arg;
     s32 new_context;
     void *text_cursor;
-    void *context;
 
     stored = 0;
     if (entity == dungeon_actor_ring_anchor) {
-        ((PlayerRecord *)entity)->pending_item_action = data;
+        ((PlayerRecord *)entity)->pending_item_action = item;
         begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
 
     if ((u32)entity <= 0x9FFFFFFFU) {
-        display_item_status_message(entity, data, mode);
+        display_item_status_message(entity, item, mode);
         /*
          * BUG: Frog species 0x2E passes this restriction even when the saved species is Hikewne. Ovum can then
          * make that Hikewne survive fusion despite its normal absorption rule.
@@ -54,15 +53,15 @@ s32 fix_monster_fusion_appearance(ActorRecord *entity, DungeonItemEntry *data, s
                     if (feed_actor_restore_mp(entity,
                             (entity_action_selectors[entity->species] >> 6) & 3,
                             0) == 0) {
-                        place_actor_item(entity, data);
+                        place_actor_item(entity, item);
                         return 1;
                     }
                     /* BYTES: Copy the complete carried item as a word before setting its fields. */
-                    *(s32 *)&entity->carried_item = *(s32 *)data;
-                    entity->carried_item.subtype = data->subtype;
-                    entity->carried_item.kind = data->kind;
-                    entity->carried_item.amount = data->amount;
-                    entity->carried_item.flags = data->flags;
+                    *(s32 *)&entity->carried_item = *(s32 *)item;
+                    entity->carried_item.subtype = item->subtype;
+                    entity->carried_item.kind = item->kind;
+                    entity->carried_item.amount = item->amount;
+                    entity->carried_item.flags = item->flags;
                     entity->status_flags |= 0x800000;
                     create_colored_effect_with_event(NODE_HEADER(entity), 0x20A0A0, 0x702);
                     stored = 1;
@@ -82,14 +81,13 @@ s32 fix_monster_fusion_appearance(ActorRecord *entity, DungeonItemEntry *data, s
         text_cursor = get_unused_text_buffer();
         call_entity = entity;
         context_arg = text_cursor;
-        context = context_arg;
         text_cursor = append_entity_display_text(call_entity, context_arg);
-        clear_byte_and_advance(expand_text_control_codes(fusion_appearance_fix_period, append_item_name_with_value(data, expand_text_control_codes(fusion_appearance_fix_lead_text, text_cursor))));
-        display_text_with_fullwidth_adjustment(context);
-        place_actor_item(entity, data);
+        clear_byte_and_advance(expand_text_control_codes(fusion_appearance_fix_period, append_item_name_with_value(item, expand_text_control_codes(fusion_appearance_fix_lead_text, text_cursor))));
+        display_text_with_fullwidth_adjustment(context_arg);
+        place_actor_item(entity, item);
         return 1;
     }
-    clear_item_slot(data);
-    g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(g_dungeon_status.activity_counts.parts.pending_action_count - 1);
+    clear_item_slot(item);
+    g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;
 }

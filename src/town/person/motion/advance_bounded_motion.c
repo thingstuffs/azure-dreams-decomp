@@ -7,12 +7,12 @@
 #include "town/person/state.h"
 #include "town/data.h"
 #include "town/person/object.h"
-extern s16 get_clamped_transform_coordinate(void *object, s32 step_x, s32 step_y);
+extern s16 get_clamped_transform_coordinate(void *position, s32 step_x, s32 step_y);
 
 
 
 /* Advance motion, clamp at the facing boundary, and update directional speed. */
-void advance_bounded_motion(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *context, s32 check_param)
+void advance_bounded_motion(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, s32 check_param)
 {
     s32 pos_x;
     s32 step_y;
@@ -21,7 +21,7 @@ void advance_bounded_motion(TownObjectRecord *entity, ObjectPosition *motion, Sp
     s32 speed;
     s32 max_speed;
 
-    if (select_object_setup_path(entity, motion, context) != 0) {
+    if (select_object_setup_path(entity, motion, sprite) != 0) {
         return;
     }
 
@@ -42,14 +42,14 @@ void advance_bounded_motion(TownObjectRecord *entity, ObjectPosition *motion, Sp
     case 0:
         if (entity->origin_x + entity->roam_range_x < motion->x.w.i) {
             motion->x.w.i = ((u16)entity->origin_x) + entity->roam_range_x;
-            initialize_object_assigns_state_data(entity, motion, context);
+            initialize_object_assigns_state_data(entity, motion, sprite);
             return;
         }
         break;
     case 1:
-        if ((entity->origin_y) + entity->roam_range_y < motion->y.w.i) {
+        if (entity->origin_y + entity->roam_range_y < motion->y.w.i) {
             motion->y.w.i = (u16)entity->origin_y + entity->roam_range_y;
-            initialize_object_assigns_state_data(entity, motion, context);
+            initialize_object_assigns_state_data(entity, motion, sprite);
             return;
         }
         break;
@@ -60,18 +60,18 @@ void advance_bounded_motion(TownObjectRecord *entity, ObjectPosition *motion, Sp
             center = ((u16)entity->origin_x);
             extent = entity->roam_range_x;
             motion->x.w.i = center - extent;
-            initialize_object_assigns_state_data(entity, motion, context);
+            initialize_object_assigns_state_data(entity, motion, sprite);
             return;
         }
         break;
     default:
-        if (motion->y.w.i < (entity->origin_y) - entity->roam_range_y) {
+        if (motion->y.w.i < entity->origin_y - entity->roam_range_y) {
             u16 center;
             u16 extent;
             center = (u16)entity->origin_y;
             extent = entity->roam_range_y;
             motion->y.w.i = center - extent;
-            initialize_object_assigns_state_data(entity, motion, context);
+            initialize_object_assigns_state_data(entity, motion, sprite);
             return;
         }
         break;

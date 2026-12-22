@@ -3,15 +3,15 @@
 #include "dungeon/effect/sprite.h"
 
 /* Build the chain node's matrix from its selected rotation, translation and scale. */
-void initialize_destination_from_vector(MATRIX *dest, LinkedSpriteFrame *source) {
+void initialize_destination_from_vector(MATRIX *dest, LinkedSpriteFrame *frame) {
     VECTOR scale;
 
-    RotMatrix(&source->rotation, dest);
-    scale.vx = source->scale.vx;
-    scale.vy = source->scale.vy;
-    scale.vz = source->scale.vz;
+    RotMatrix(&frame->rotation, dest);
+    scale.vx = frame->scale.vx;
+    scale.vy = frame->scale.vy;
+    scale.vz = frame->scale.vz;
     ScaleMatrix(dest, &scale);
-    dest->t[0] = source->translation.vx;
-    dest->t[1] = source->translation.vy;
-    dest->t[2] = source->translation.vz;
+    dest->t[0] = frame->translation.vx;
+    dest->t[1] = frame->translation.vy;
+    dest->t[2] = frame->translation.vz;
 }

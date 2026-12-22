@@ -33,7 +33,7 @@ void update_oscillating_fading_effect(BoltBurst *effect, ObjectPosition *positio
     CameraPositionWork *view_state;
 
     pulsing_bolt_effect_updated = 1;
-    global_state = (&g_game_work.view);
+    global_state = &g_game_work.view;
     slot_work = &global_state->slot[0].unk_04;
     view_state = slot_work;
     initialized = effect->initialized;
@@ -47,32 +47,29 @@ void update_oscillating_fading_effect(BoltBurst *effect, ObjectPosition *positio
             effect->restore_camera = 9;
         }
     }
-    effect->angle_step = 0x40U;
-    effect->ticks_left = (u16) (effect->ticks_left - 1);
-    effect->angle = (u16) (effect->angle + 0x96);
+    effect->angle_step = 0x40;
+    effect->ticks_left--;
+    effect->angle += 0x96;
     ticks_left = effect->ticks_left;
     if (ticks_left >= 0x51) {
-        effect->amplitude = (u16) (effect->amplitude + 4);
+        effect->amplitude += 4;
     } else if (ticks_left < 0x32) {
-        amplitude = effect->amplitude - 5;
-        effect->amplitude = amplitude;
-        if ((s16) amplitude < 0) {
-            effect->amplitude = 0U;
+        effect->amplitude -= 5;
+        if ((s16) effect->amplitude < 0) {
+            effect->amplitude = 0;
         }
     }
     fade_ticks = effect->ticks_left;
     if (fade_ticks < 0x14) {
         fade_numerator = fade_ticks << 7;
         fade_level = fade_numerator / 20;
-        visual->color.c.b = fade_level;
-        visual->color.c.g = fade_level;
-        visual->color.c.r = fade_level;
+        visual->color.c.r = visual->color.c.g = visual->color.c.b = fade_level;
     }
     scale = visual->scale_x;
-    visual->angle_z = (u16) (visual->angle_z + 0x10);
+    visual->angle_z += 0x10;
     if (scale < 0x1000U) {
-        visual->scale_x = (u16) (scale + 0x100);
-        visual->scale_y = (u16) (visual->scale_y + 0x100);
+        visual->scale_x = scale + 0x100;
+        visual->scale_y += 0x100;
     }
     angle = effect->angle;
     angle_step = effect->angle_step;
@@ -87,7 +84,7 @@ void update_oscillating_fading_effect(BoltBurst *effect, ObjectPosition *positio
     height_offset = wave_height * 2;
     transform->z.v = height_offset;
     transform->z.v = (s32) (height_offset + effect->base_height);
-    height_limit = sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i, position->z.w.i);
+    height_limit = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i);
     if (height_limit < transform->z.w.i) {
         transform->z.w.i = height_limit;
     }
@@ -96,7 +93,7 @@ void update_oscillating_fading_effect(BoltBurst *effect, ObjectPosition *positio
         if (effect->restore_camera == 9) {
             view_state->position_source = &view_reference_entity;
         }
-        NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | NODE_REMOVE);
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

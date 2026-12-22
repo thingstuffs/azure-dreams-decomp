@@ -27,8 +27,6 @@ s32 find_shared_range_group(s32 value) {
 
 /* Checks a masked value against the table selected by the current state. */
 s32 check_masked_value_in_current_range(s32 value) {
-    s32 result;
-
     value &= 0x3FFF;
     if (map_runtime_state.scene_selector != 0xC) {
         return find_containing_range_group(value, default_terrain_height_range_groups);
@@ -42,6 +40,5 @@ s32 check_masked_value_in_current_range(s32 value) {
             return 7;
         }
     }
-    result = 0;
-    return result;
+    return 0;
 }

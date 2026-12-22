@@ -23,7 +23,7 @@ typedef struct S_func_800CDFD8_1 {
     u32 unk_10;
     u32 texture_height;
     u8 pad_18[0x8];
-    u32 unk_20;
+    u32 *ordering_table;
     /* UNION: render_actor_sprite_parts saves the sprite flags at scratchpad +0x24 as a halfword and tests
      * bits 2 and 3 of that same location as a word. */
     union {
@@ -84,13 +84,9 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
     s16 bottom_left_x;
     s32 matrix_xx;
     s32 matrix_yy;
-    s32 *ot_entry;
     s32 *ot_link;
-    u32 address_mask;
     u32 packet_address;
-    u32 packet_tag;
     u32 packet_header;
-    u32 ot_tag;
     s32 color2;
     s32 color3;
     s32 first_two_visible;
@@ -136,7 +132,7 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
     scratch->unk_84 = 0;
     scratch->unk_7C = 0;
     scratch->unk_74 = 0;
-    scratch->unk_20 = (u8 *)render_root + 0xB0;
+    scratch->ordering_table = &render_root->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->unk_00 = position->x;
     scratch->unk_02 = position->y;
     scratch->unk_04 = position->z;
@@ -182,7 +178,7 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
         SetTransMatrix(&scratch->composed_matrix);
         SetRotMatrix(&scratch->composed_matrix);
         part = sprite->source;
-        scratch->unk_24.unk_24_u16 = (u16) sprite->flags;
+        scratch->unk_24.unk_24_u16 = sprite->flags;
         for (;;) {
             if (!(part->flags & 0x20)) {
                 void *projection_data;
@@ -211,7 +207,7 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                     scratch->unk_78 = flipped_left_x;
                     flipped_bottom_x = (0 - (s8) part->offset_x) - scratch->unk_108;
                     scratch->unk_80 = flipped_bottom_x;
-                    scratch->unk_88 = (s16) (flipped_bottom_x - (u16) scratch->unk_10);
+                    scratch->unk_88 = flipped_bottom_x - (u16) scratch->unk_10;
                 } else {
                     left_x = (s8) part->offset_x
                         - scratch->unk_108;
@@ -222,7 +218,7 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                     scratch->unk_78 = left_x;
                     bottom_left_x = (s8) part->offset_x - scratch->unk_108;
                     scratch->unk_80 = bottom_left_x;
-                    scratch->unk_88 = (s16) (bottom_left_x + (u16) scratch->unk_10);
+                    scratch->unk_88 = bottom_left_x + (u16) scratch->unk_10;
                 }
                 if ((part->flags ^ scratch->unk_24.unk_24_u16) & 2) {
                     edge_y = (0 - (s8) part->offset_y)
@@ -247,14 +243,14 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                 RotTransPers4((u8 *)scratch + 0x70, (u8 *)scratch + 0x78, (u8 *)scratch + 0x80, (u8 *)scratch + 0x88,
                     projection + 0xF0 / 4, projection + 0xF4 / 4, projection + 0xF8 / 4, projection + 0xFC / 4,
                     projection + 0x90 / 4, projection + 0x94 / 4);
-                packet->x0 = (u16) (scratch->unk_F0 + scratch->unk_B8);
-                packet->y0 = (u16) (scratch->unk_F2 + scratch->unk_BA);
-                packet->x1 = (u16) (scratch->unk_F4 + scratch->unk_B8);
-                packet->y1 = (u16) (scratch->unk_F6 + scratch->unk_BA);
-                packet->x2 = (u16) (scratch->unk_F8 + scratch->unk_B8);
-                packet->y2 = (u16) (scratch->unk_FA + scratch->unk_BA);
+                packet->x0 = scratch->unk_F0 + scratch->unk_B8;
+                packet->y0 = scratch->unk_F2 + scratch->unk_BA;
+                packet->x1 = scratch->unk_F4 + scratch->unk_B8;
+                packet->y1 = scratch->unk_F6 + scratch->unk_BA;
+                packet->x2 = scratch->unk_F8 + scratch->unk_B8;
+                packet->y2 = scratch->unk_FA + scratch->unk_BA;
                 vertex0_visible = 0;
-                packet->x3 = (u16) (scratch->unk_FC + scratch->unk_B8);
+                packet->x3 = scratch->unk_FC + scratch->unk_B8;
                 screen_y3 = scratch->unk_FE + scratch->unk_BA;
                 packet->y3 = screen_y3;
                 if ((u32) ((packet->x0 + 0x20) & 0xFFFF) < 0x181U) {
@@ -280,16 +276,16 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                 }
                 any_visible = first_three_visible | vertex3_visible;
                 if (any_visible != 0) {
-                    sprite->flags = (u16) (sprite->flags & ~SPRITE_OFFSCREEN);
+                    sprite->flags &= ~SPRITE_OFFSCREEN;
                     scratch->unk_10 += scratch->unk_08;
                     scratch->texture_height += scratch->unk_0C;
                     scratch->texture_height <<= 8;
                     scratch->unk_0C <<= 8;
                     if (scratch->unk_24.unk_24_u16 & 0x100) {
-                        packet->clut = (s16) sprite->clut;
+                        packet->clut = sprite->clut;
                     } else {
                         packet->clut =
-                            (s16) (sprite->clut + part->clut);
+                            (sprite->clut + part->clut);
                     }
                     /* BYTES: A temporary changes the UV store. */
                     *(u16 *)&packet->u0 =
@@ -299,10 +295,10 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                         (s16) ((u16) scratch->unk_0C + (u16) scratch->unk_10);
                     if (sprite->tpage_abr != 0) {
                         packet->tpage =
-                            (u16) (sprite->tpage_abr + (part->tpage & 0xFF9F));
+                            (sprite->tpage_abr + (part->tpage & 0xFF9F));
                     } else {
                         packet->tpage =
-                            (u16) part->tpage;
+                            part->tpage;
                     }
                     /* BYTES: A temporary changes the UV store. */
                     *(u16 *)&packet->u2 =
@@ -312,28 +308,22 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                         (s16) ((u16) scratch->texture_height | (u16) scratch->unk_10);
                     matrix_xx = scratch->composed_matrix.m[0][0];
                     if (matrix_xx >= 0x1800) {
-                        scaled_right_u = packet->u3;
-                        packet->u3 = (u8) (scaled_right_u + 0xFF);
+                        scaled_right_u = packet->u3; packet->u3 += 0xFF;
                         packet->u1 = scaled_right_u;
                     }
                     matrix_yy = scratch->composed_matrix.m[1][1];
                     if (matrix_yy >= 0x1800) {
-                        scaled_bottom_v = packet->v3;
-                        packet->v3 =
-                            (u8) (scaled_bottom_v + 0xFF);
+                        scaled_bottom_v = packet->v3; packet->v3 += 0xFF;
                         packet->v2 = scaled_bottom_v;
                     }
                     if ((s16) packet->x0
                         > (s16) packet->x3) {
-                        flipped_right_u = packet->u3;
-                        packet->u3 = (u8) (flipped_right_u + 0xFF);
+                        flipped_right_u = packet->u3; packet->u3 += 0xFF;
                         packet->u1 = flipped_right_u;
                     }
                     if ((s16) packet->y0
                         > (s16)packet->y3) {
-                        flipped_bottom_v = packet->v3;
-                        packet->v3 =
-                            (u8) (flipped_bottom_v + 0xFF);
+                        flipped_bottom_v = packet->v3; packet->v3 += 0xFF;
                         packet->v2 = flipped_bottom_v;
                     }
                     /* BYTES: Copying zero changes the color clear. */
@@ -351,16 +341,8 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                     if ((scratch->unk_24.unk_24_u32 & 0xC) == 0xC) {
                         packet->code = 0x3E;
                     }
-                    address_mask = 0xFFFFFF;
-                    ot_entry = (scratch->unk_C0 * 4) + scratch->unk_20;
-                    packet_header = packet->tag;
-                    ot_tag = *ot_entry;
-                    packet_tag = (packet_header & 0xFF000000) | (ot_tag & address_mask);
-                    packet_address = (u32) packet & address_mask;
-                    packet->tag = packet_tag;
-                    ot_link = (scratch->unk_C0 * 4) + scratch->unk_20;
+                    addPrim(&scratch->ordering_table[scratch->unk_C0], packet);
                     packet++;
-                    *ot_link = (*ot_link & 0xFF000000) | packet_address;
                 }
             }
             if ((s8) part->flags < 0) {

@@ -19,4 +19,6 @@ enum AudioCommand {
     AUDIO_RESUME_CD = 0x4300, /* 0x300 cue-control group with mode 0x4000; dispatches stream control event 0xF4 */
 };
 
+short SD_Call(int flags);
+
 #endif

@@ -5,16 +5,15 @@
 #include "town/person/state.h"
 
 /* Updates the state from the value and countdown, resetting an expired timer to ten. */
-void update_person_countdown_state(TownObjectRecord *record) {
+void update_person_countdown_state(TownObjectRecord *object) {
     u16 timer;
 
-    if (record->unk_90 < 100) {
-        record->state_callback = move_person_toward_sample;
+    if (object->unk_90 < 100) {
+        object->state_callback = move_person_toward_sample;
     }
-    timer = record->timer - 1;
-    record->timer = timer;
-    if ((s16) timer < 0) {
-        record->state_callback = update_timed_state_transition;
-        record->timer = 10;
+    object->timer--;
+    if ((s16) object->timer < 0) {
+        object->state_callback = update_timed_state_transition;
+        object->timer = 10;
     }
 }

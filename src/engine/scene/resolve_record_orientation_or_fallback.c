@@ -5,25 +5,22 @@
 #include "engine/scene.h"
 
 
-/* actor: entity/actor-like struct; only the status/flag halfword at 0x14 is
- * touched directly here (bits 0x6000), the rest is opaque and forwarded on
- * to transform_sprite_attachment_point. */
+/* sprite: only its flags are read here (SPRITE_ANIM_DONE); the rest goes on to transform_sprite_attachment_point. */
 
-/* Compute orientation from a matching record, or reset it when actor flags require a fallback. */
-SpriteAttachmentEntry *resolve_record_orientation_or_fallback(SpriteAttachmentEntry *records, SpriteFrameState *actor, SVECTOR *out_vec, s16 record_id) {
+/* Compute orientation from a matching record, or reset it when the sprite's animation is done. */
+SpriteAttachmentEntry *resolve_record_orientation_or_fallback(SpriteAttachmentEntry *records, SpriteFrameState *sprite, SVECTOR *out_vec, s16 record_id) {
     SVECTOR orientation;
     SpriteAttachmentEntry *record;
 
     record = find_flagged_record_by_id(records, record_id);
     if (record != NULL) {
-        transform_sprite_attachment_point(actor, record, &orientation);
+        transform_sprite_attachment_point(sprite, record, &orientation);
         out_vec->vx = orientation.vx;
         out_vec->vy = orientation.vy;
         out_vec->vz = orientation.vz;
-    } else if (actor->flags & SPRITE_ANIM_DONE) {
+    } else if (sprite->flags & SPRITE_ANIM_DONE) {
         record = records;
-        out_vec->vy = 0;
-        out_vec->vx = 0;
+        out_vec->vx = out_vec->vy = 0;
         out_vec->vz = (s16)-0x40;
     }
     return record;

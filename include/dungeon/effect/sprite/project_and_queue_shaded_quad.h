@@ -120,12 +120,12 @@ void D_80024C0C(void *body, struct ObjectPosition *position, struct SpriteFrameS
 #include "dungeon/data.h"
 #include "shared/entity.h"
 void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias);
-s32 draw_linked_shaded_quads(RadialSparkBody *state, ObjectPosition *position, SpriteFrameState *appearance);
-void fade_four_colors_to_black(RadialSparkBody *work);
-void create_randomized_radial_effect(ResolvedItemProjectile *source, ObjectPosition *origin, SpriteFrameState *unused_sprite);
+s32 draw_linked_shaded_quads(RadialSparkBody *quad, ObjectPosition *position, SpriteFrameState *sprite);
+void fade_four_colors_to_black(RadialSparkBody *body);
+void create_randomized_radial_effect(ResolvedItemProjectile *projectile, ObjectPosition *origin, SpriteFrameState *unused_sprite);
 void update_effect_values_and_expire(PositionedRenderEffectBody *effect, s32 unused, SpriteFrameState *sprite);
-void create_positioned_render_effect(ResolvedItemProjectile *source, ObjectPosition *position, SpriteFrameState *unused_sprite);
-void grow_sprite_to_double_scale_and_fade(FadingSpriteEffectBody *effect_body, s32 unused, SpriteFrameState *effect_data);
+void create_positioned_render_effect(ResolvedItemProjectile *projectile, ObjectPosition *position, SpriteFrameState *unused_sprite);
+void grow_sprite_to_double_scale_and_fade(FadingSpriteEffectBody *effect_body, s32 unused, SpriteFrameState *sprite);
 void create_random_offset_effect(ResolvedItemProjectile *projectile, ObjectPosition *origin, SpriteFrameState *unused_sprite);
 void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 #endif

@@ -27,50 +27,49 @@ struct TownObjectRecord; struct ObjectPosition;
    /* &D_800CFCEF in update_actor_movement_actions */
 
 /* Update the actor and select an action from the reference value, state flags, and timer. */
-void update_actor_movement_actions(TownPlayerRecord *action, ObjectPosition *actor, struct SpriteFrameState *sprite) {
+void update_actor_movement_actions(TownPlayerRecord *action, ObjectPosition *position, struct SpriteFrameState *sprite) {
     GameWork *state = &g_game_work;
     s16 reference_value;
     s32 action_result;
     u16 ticks_left;
 
-    resolve_collision_axis_order(actor);
+    resolve_collision_axis_order(position);
     store_input_angle(action);
-    apply_velocity_friction(actor);
-    reference_value = query_capped_surface_height(actor, &position_query_scratch);
-    if ((reference_value - actor->z.w.i) >= 4) {
+    apply_velocity_friction(position);
+    reference_value = query_capped_surface_height(position, &position_query_scratch);
+    if ((reference_value - position->z.w.i) >= 4) {
         if (town_actor_control.collider.pending_flags[1] == 0) {
-            initialize_action_object(action, actor, sprite);
+            initialize_action_object(action, position, sprite);
             return;
         }
     } else if (town_actor_control.collider.pending_flags[1] == 0) {
-        set_height_and_slope_velocity((actor), reference_value, &position_query_scratch);
+        set_height_and_slope_velocity((position), reference_value, &position_query_scratch);
     }
-    if ((state->pressed_buttons) & PAD_TRIANGLE) {
-        initialize_actor_action_state(action, (actor), sprite);
+    if (state->pressed_buttons & PAD_TRIANGLE) {
+        initialize_actor_action_state(action, (position), sprite);
         return;
     }
     ticks_left = ((u16)action->timer) - 1;
     action->timer = ticks_left;
     if ((s16) ticks_left < 0) {
-        initialize_action_object_and_play_sound(action, (actor), sprite);
+        initialize_action_object_and_play_sound(action, (position), sprite);
         return;
     }
-    if ((state->pressed_buttons) & PAD_CROSS) {
+    if (state->pressed_buttons & PAD_CROSS) {
         action_result = select_adjacent_source_entry(action, &town_actor_control.collider);
         if (action_result != 0) {
             if (action_result == 2) {
-                initialize_actor_movement_interaction_action(action, actor, sprite);
+                initialize_actor_movement_interaction_action(action, position, sprite);
                 return;
             }
-            initialize_action_object_with_counter(action, actor, sprite);
+            initialize_action_object_with_counter(action, position, sprite);
             return;
         }
         if (test_resident_bitmap_bit(F_t_attack_enable) != 0) {
-            init_threshold_countdown_action(action, actor, sprite);
+            init_threshold_countdown_action(action, position, sprite);
             return;
         }
     } else if (select_entry_by_input_direction(&town_actor_control.collider) <= 0) {
-        initialize_interaction_fallback_action(action, actor, sprite);
+        initialize_interaction_fallback_action(action, position, sprite);
     }
-    return;
 }

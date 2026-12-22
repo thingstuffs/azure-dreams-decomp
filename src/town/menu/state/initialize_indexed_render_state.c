@@ -10,7 +10,7 @@
 #include "town/data.h"
 
 /* Initializes object and render state from indexed parameter tables. */
-void initialize_indexed_render_state(DoorProjectionChild *object, ObjectPosition *unused, SpriteFrameState *render_state)
+void initialize_indexed_render_state(DoorProjectionChild *object, ObjectPosition *unused_position, SpriteFrameState *render_state)
 {
     s16 *angle_entry;
     s32 *property_entry;
@@ -29,7 +29,7 @@ void initialize_indexed_render_state(DoorProjectionChild *object, ObjectPosition
     register_node(NODE_HEADER(object), draw_sprites_with_dimmed_copies);
     angle_table = door_projection_initial_angles;
     render_state->tpage_abr = 0x20;
-    render_state->flags |= 0x1C;
+    render_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS | SPRITE_SHADE_TEXTURE;
     angle_entry = &angle_table[index];
     object->x = rsin(*angle_entry);
     object->y = 0;

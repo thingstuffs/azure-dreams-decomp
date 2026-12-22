@@ -8,10 +8,7 @@
 
 /* Chooses a card-load callback from the selected slot header, table state and nonzero-entry count. */
 void select_load_slot_callback(CardDevLoadSlotScreen *screen) {
-    s32 idx;
-
-    idx = screen->selection;
-    if (card_slot_header_cache[idx].marker != 0) {
+    if (card_slot_header_cache[screen->selection].marker != 0) {
         NODE_HEADER(screen)->update_callback = card_dev_enter_load_overwrite_confirmation;
         return;
     }

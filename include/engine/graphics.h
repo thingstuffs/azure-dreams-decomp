@@ -24,8 +24,8 @@ struct ObjectPosition;
 struct SpriteFrameState;
 struct WindowCursorBody;
 struct TextGlyphBody;
-s32 build_text_glyph_sprites(struct TextGlyphBody *first_text, struct ObjectPosition *unused_1,
-                             struct SpriteFrameState *unused_2);
+s32 build_text_glyph_sprites(struct TextGlyphBody *first_text, struct ObjectPosition *unused_position,
+                             struct SpriteFrameState *unused_sprite);
 struct FrameState;
 struct SVECTOR;
 struct CardDisplayNode;
@@ -42,7 +42,7 @@ struct OutlinedGradientCommands;
 struct CdCueSequenceFrame;
 
 /* advance_timed_tagged_stream.c */
-s32 advance_timed_tagged_stream(struct FrameState *state);
+s32 advance_timed_tagged_stream(struct FrameState *stream);
 
 /* apply_block_template_to_nodes.c */
 void apply_display_block_defaults(void *table, s32 node_count);
@@ -87,7 +87,7 @@ typedef struct DisplayFlatPacket {
 void *apply_command_colors(SpriteColor *tint0, void *tint1, void *packet, void *record, void *command, s32 *count);
 
 /* begin_sprite_resource_load.c */
-void *begin_sprite_resource_load(s32 packed_code, s32 *callback_state);
+struct SpriteBundle *begin_sprite_resource_load(s32 packed_code, s32 *callback_state);
 
 /* build_gouraud_quad_packet.c */
 void *build_gouraud_quad_packet(SpriteColor *tint_a, SpriteColor *tint_b, struct POLY_GT4 *packet,
@@ -123,7 +123,7 @@ void clear_graphics_record(struct ScriptController *controller);
 u8 *convert_hsv_to_rgb(u32 hue, s32 saturation, s32 value, u8 *out);
 
 /* copy_texture_descriptor_with_page_offsets.c */
-void update_blinking_cursor_with_bright_idle(struct WindowCursorBody *input, struct ObjectPosition *unused, struct SpriteFrameState *output);
+void update_blinking_cursor_with_bright_idle(struct WindowCursorBody *cursor, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
 /* copy_processed_vram_tile_backward.c */
 s32 copy_processed_vram_tile_backward(s32 tile_index);
@@ -145,7 +145,7 @@ void draw_glyph_row(s32 x, s32 y, s32 spacing_index, u8 *glyph_codes);
 void draw_shaded_horizontal_line(s16 x, s16 y, s16 width, s16 shade_step);
 
 /* draw_sprite_clipped.c */
-void draw_sprite_clipped(void *context, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
+void draw_sprite_clipped(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
 
 /* draw_sprite_list.c */
 void draw_sprite_list(void);
@@ -162,7 +162,7 @@ int func_8004CAA0(void *forwarded_ptr, int unused_arg, void *second_ptr);
 
 /* emit_gpu_packets.c */
 struct DisplayCommand;
-void *emit_gpu_packets(u32 *ot, SpriteFrameState *source, struct DisplayCommand **anchor, u8 *entry);
+void *emit_gpu_packets(u32 *ot, SpriteFrameState *sprite, struct DisplayCommand **anchor, u8 *packet);
 
 /* fill_primitive_pair.c */
 void *fill_primitive_pair(struct ColorCommand *line, const struct RECT *rect);
@@ -178,7 +178,7 @@ void move_glyph_to_grid_position(u8 *image_code, s16 grid_x, s16 grid_y, s32 spa
 
 /* get_sprite_attachment_vector.c */
 struct SpriteAttachmentEntry *func_8003DF74(struct SpriteAttachmentEntry *table, struct SpriteFrameState *entity, SVECTOR *out_vec, s16 entry_id);
-struct SpriteAttachmentEntry *get_sprite_attachment_vector(struct SpriteAttachmentEntry *table, struct SpriteFrameState *entity, SVECTOR *out_vec, s16 entry_id);
+struct SpriteAttachmentEntry *get_sprite_attachment_vector(struct SpriteAttachmentEntry *table, struct SpriteFrameState *sprite, SVECTOR *out_vec, s16 entry_id);
 
 /* init_frame_buffers.c */
 void init_frame_buffers(void);
@@ -229,8 +229,9 @@ typedef struct ShadedFanTriangle {
     u32 edge_end;
 } ShadedFanTriangle;
 
-void *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tint_b, struct POLY_FT4 *primitives,
-                                    void *color_data, struct EllipseFanCommand *style, s32 *out_count, s32 shaded);
+struct PacketColorWords;
+struct PacketColorWords *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tint_b, struct POLY_FT4 *primitives,
+                                    struct PacketColorWords *color_data, struct EllipseFanCommand *style, s32 *out_count, s32 shaded);
 
 /* read_vram_blocks_to_buffer.c */
 void read_vram_blocks_to_buffer(void);
@@ -239,7 +240,7 @@ void read_vram_blocks_to_buffer(void);
 void refresh_vram_blocks_on_flag(void *sub_obj);
 
 /* register_sprite_slot.c */
-void register_sprite_slot(struct SpriteFrameState *entry, s32 index);
+void register_sprite_slot(struct SpriteFrameState *sprite, s32 index);
 
 /* reset_callbacks_and_clear_vram.c */
 void reset_callbacks_and_clear_vram(void);
@@ -248,12 +249,12 @@ void reset_callbacks_and_clear_vram(void);
 void reset_graphics_state(void);
 
 /* load_indexed_sprite_bundle.c */
-void *load_indexed_sprite_bundle(s32 resource_id);
+struct SpriteBundle **load_indexed_sprite_bundle(s32 resource_id);
 
 /* run_cd_image_commands.c */
 
 /* transform_sprite_attachment_point.c */
-void transform_sprite_attachment_point(struct SpriteFrameState *transform, SpriteAttachmentEntry *point, struct SVECTOR *result);
+void transform_sprite_attachment_point(struct SpriteFrameState *sprite, SpriteAttachmentEntry *point, struct SVECTOR *result);
 
 /* scale_four_points_about_center.c */
 void copy_and_scale_screen_outline_points(void);
@@ -276,10 +277,10 @@ void load_variant_texture_set(void);
 void set_gauge_color_ratio(struct CardDisplayNode *outputs, s32 numerator, s32 denominator);
 
 /* set_color_components_and_scaled_fields_second.c */
-void advance_gauge_ramp_and_decay(struct MenuSelectionBody *state, struct ObjectPosition *position, struct CardDisplayNode *gauge);
+void advance_gauge_ramp_and_decay(struct MenuSelectionBody *menu, struct ObjectPosition *position, struct CardDisplayNode *gauge);
 
 /* sprite_projection.c */
-void project_sprite_commands(void *context, struct ObjectPosition *position, struct SpriteFrameState *entry, s16 depth_bias);
+void project_sprite_commands(void *context, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
 
 /* update_tagged_record_flag.c */
 void update_record_chain_status_bit(u8 *record, s32 set_status_bit);
@@ -321,7 +322,7 @@ extern s32 primitive_pair_secondary_color;
 extern s32 sprite_command_depth_scale;
 
 /* Functions and data declared for other files. */
-void step_actor_animation(SpriteFrameState *entity, s32 slot_index);
+void step_actor_animation(SpriteFrameState *sprite, s32 slot_index);
 
 struct Controller;
 void init_arc_motion_sprite(struct ObjectNodeHeader *object, struct Controller *sub_object);

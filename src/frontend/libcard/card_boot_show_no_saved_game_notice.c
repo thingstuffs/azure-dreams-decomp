@@ -3,8 +3,7 @@
 #include "frontend/libcard/card_boot_create_or_reset_message_dialog_api.h"
 #include "frontend/libcard.h"
 
-/* Passes the value and fixed arguments (7, 0, 0) to card_boot_create_or_reset_message_dialog. */
-void card_boot_show_no_saved_game_notice(ObjectNodeHeader *value) {
-    s32 zero = 0;
-    card_boot_create_or_reset_message_dialog(value, 7, zero, NULL);
+/* Passes the owner and fixed arguments (7, 0, 0) to card_boot_create_or_reset_message_dialog. */
+void card_boot_show_no_saved_game_notice(ObjectNodeHeader *owner) {
+    card_boot_create_or_reset_message_dialog(owner, 7, 0, NULL);
 }

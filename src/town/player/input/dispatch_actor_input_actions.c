@@ -54,7 +54,7 @@ void dispatch_actor_input_actions(TownPlayerRecord *actor, ObjectPosition *posit
         set_height_and_slope_velocity((position), height, &position_query_scratch);
     }
 
-    input_flags = (input_state->pressed_buttons);
+    input_flags = input_state->pressed_buttons;
     if (input_flags & 0x10) {
         initialize_actor_action_state(actor, (position), sprite);
         return;
@@ -113,8 +113,7 @@ void dispatch_actor_input_actions(TownPlayerRecord *actor, ObjectPosition *posit
     }
 
     if (input_flags & 0xF000) {
-        remaining_count = actor->step_sound_timer - 1;
-        actor->step_sound_timer = remaining_count;
+        remaining_count = --actor->step_sound_timer;
         play_periodic_sound(remaining_count, 12);
         store_input_angle(actor);
         accelerate_toward_input_keep_speed(position);

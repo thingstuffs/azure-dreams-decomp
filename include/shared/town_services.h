@@ -17,8 +17,8 @@
  * slot named after a developer symbol is that table entry (+0x04C entry 19, +0x228 entry 138). */
 struct DungeonItemEntry;
 struct InputRecord;
-struct Node;
-struct DungeonItemEntry;
+struct MotionSource;
+struct ObjectNodeHeader;
 
 typedef void (*TownChangeMapCallback)(struct InputRecord *input);
 
@@ -76,7 +76,7 @@ typedef struct TownServiceTable {
     /* 0x264 */ void (*callback_264)(int, int, int, int); /* mia_storker_set */
     /* 0x268 */ int (*callback_268)(int *, int); /* called with the address of the scene handler request word and 1; result unused */
     /* 0x26C */ int (*callback_26C)(unsigned char *, char *);
-    /* 0x270 */ int (*callback_270)(void *); /* event_tori_in */
+    /* 0x270 */ int (*callback_270)(struct MotionSource *); /* event_tori_in */
     /* 0x274 */ unsigned char pad_274[0x4];
     /* 0x278 */ void (*fukidasi_set)(int, int, int, int);
     /* 0x27C */ void (*callback_27C)(int); /* pool_clut_store */
@@ -88,7 +88,7 @@ typedef struct TownServiceTable {
     /* 0x2A4 */ int (*town_movie3_call)(int); /* entry 169, FNO_town_movie3_call; the scene caller passes 0 */
     /* 0x2A8 */ unsigned char pad_2A8[0x18];
     /* 0x2C0 */ void (*callback_2C0)(void); /* start_gym_func */
-    /* 0x2C4 */ struct Node *(*psn_lookable_get)(short);
+    /* 0x2C4 */ struct ObjectNodeHeader *(*psn_lookable_get)(short);
     /* 0x2C8 */ int (*callback_2C8)(int); /* called with zero on slot setup */
     /* 0x2CC */ int (*callback_2CC)(int);
     /* 0x2D0 */ int (*callback_2D0)();

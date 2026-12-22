@@ -43,12 +43,10 @@ s16 get_tile_chebyshev_distance(void *, void *);
 void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor_state) {
     s32 actor_flags;
     s32 action_flags;
-    s32 sprite_data;
+    struct SpriteBundle **sprite_data;
     s8 region_id;
-    u16 count;
     u16 sprite_flags;
     u16 effect_flags;
-    u8 phase;
     SpriteFrameState *effect_sprite;
     void *new_effect;
     SentinelSpriteNode *effect_node;
@@ -56,8 +54,7 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
     SentinelSpriteNode *active_effect;
     SpriteFrameState *player_sprite;
 
-    phase = body->action_phase;
-    switch (phase) {
+    switch (body->action_phase) {
     default:
         return;
     case 0:
@@ -65,44 +62,42 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
             return;
         sprite->frameTable = naplass_frame_set;
         select_sprite_entry(sprite, naplass_frame_set[VIEW_DIRECTION(actor_state->facing)], 0);
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(g_dungeon_status.activity_counts.parts.pending_action_count - 1);
-        body->action_phase = (u8)(body->action_phase + 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
+        body->action_phase++;
         return;
     case 1:
         sprite_flags = sprite->flags;
         if (!(sprite_flags & SPRITE_OFFSCREEN)) {
             if (sprite_flags & SPRITE_ANIM_DONE) {
-                sprite->flags = (u16)(sprite_flags & ~SPRITE_ANIM_DONE);
-                count = body->action_timer + 1;
-                body->action_timer = count;
-                if (count & 1) {
+                sprite->flags = sprite_flags & ~SPRITE_ANIM_DONE;
+                body->action_timer++;
+                if ((s16)body->action_timer & 1) {
                     play_sound_if_enabled(0x51B);
                 }
             }
         }
         if (g_dungeon_status.flags & 0x1000)
             return;
-        if ((get_entity_effect_value(actor_state, STATUS_SLEEP) << 0x10) == 0) {
+        if ((s16)get_entity_effect_value(actor_state, STATUS_SLEEP) == 0) {
             sprite->frameTable = naplass_frame_set_5;
             select_sprite_entry(sprite, naplass_frame_set_5[VIEW_DIRECTION(actor_state->facing)], 0);
             if (sprite->flags & SPRITE_OFFSCREEN) {
                 if (body->action_state_flags & 0x8000) {
-                    count = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
-                    g_dungeon_status.activity_counts.parts.pending_action_count = count;
-                    body->action_phase = (u8)(body->action_phase + 1);
+                    g_dungeon_status.activity_counts.parts.pending_action_count++;
+                    body->action_phase++;
                     return;
                 }
-                actor_state->flags1C = (actor_state->flags1C & ~ACTOR_ASLEEP);
-                body->unk_8C.handler = naplass_action_continuation_address;
+                actor_state->flags1C &= ~ACTOR_ASLEEP;
+                body->action_callback.handler = naplass_action_continuation_address;
                 return;
             }
-            g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(g_dungeon_status.activity_counts.parts.pending_action_count + 1);
-            body->action_phase = (u8)(body->action_phase + 1);
+            g_dungeon_status.activity_counts.parts.pending_action_count++;
+            body->action_phase++;
             return;
         }
         if (actor_state->hp_delta != 0) {
             if (begin_ready_actor_directional_action(body, transform, sprite, 0) != 0) {
-                body->action_state_flags = (u16)(body->action_state_flags | 0x8000);
+                body->action_state_flags |= 0x8000;
                 if (actor_state->mp == 0) {
                     if (g_dungeon_status.flags & 0x2008)
                         return;
@@ -117,10 +112,10 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
         actor_flags = actor_state->flags14;
         if (!(actor_flags & 0x8000)) {
             actor_state->flags14 = (s32)(actor_flags | 0x8000);
-            actor_state->hp_delta = actor_state->hp_delta + 1;
+            actor_state->hp_delta++;
             apply_clamped_actor_value_delta(actor_state);
         }
-        if ((has_pending_actor_or_turn_action(actor_state) << 0x10) != 0)
+        if (has_pending_actor_or_turn_action(actor_state) != 0)
             return;
         action_flags = actor_state->flags1C;
         if (action_flags & ACTOR_PUSH_PENDING) {
@@ -134,15 +129,15 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
         }
         if (actor_state->pending_turn_updates == 0)
             return;
-        if ((has_pending_actor_or_turn_action(actor_state) << 0x10) != 0) {
-            if ((check_entity_relation(actor_state, NODE_BODY(primary_actor_record->previous_actor_header)) << 0x10) != 0)
+        if (has_pending_actor_or_turn_action(actor_state) != 0) {
+            if (check_entity_relation(actor_state, NODE_BODY(primary_actor_record->previous_actor_header)) != 0)
                 return;
         }
         update_actor_status_and_mp(actor_state);
         on_actor_status_updated(actor_state);
-        if ((get_entity_effect_value(actor_state, STATUS_SLEEP) << 0x10) != 0) {
+        if ((s16)get_entity_effect_value(actor_state, STATUS_SLEEP) != 0) {
             player_sprite = &reference_tile_object;
-            region_id = ((sprite->room_index));
+            region_id = sprite->room_index;
             if (region_id == player_sprite->room_index && region_id >= 0) {
                 if (!(generate_random_value() & 7)) {
                     clear_slots_of_type(actor_state, STATUS_SLEEP);
@@ -156,40 +151,38 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
                 clear_slots_of_type(actor_state, STATUS_SLEEP);
             }
         }
-        if ((get_entity_effect_value(actor_state, STATUS_SLEEP) << 0x10) != 0)
+        if ((s16)get_entity_effect_value(actor_state, STATUS_SLEEP) != 0)
             return;
         sprite->frameTable = naplass_frame_set_5;
         select_sprite_entry(sprite, naplass_frame_set_5[VIEW_DIRECTION(actor_state->facing)], 0);
         if (sprite->flags & SPRITE_OFFSCREEN) {
             if (!(body->action_state_flags & 0x8000)) {
-                actor_state->flags1C = (actor_state->flags1C & ~ACTOR_ASLEEP);
-                body->unk_8C.handler = naplass_action_continuation_address;
+                actor_state->flags1C &= ~ACTOR_ASLEEP;
+                body->action_callback.handler = naplass_action_continuation_address;
                 return;
             }
-            actor_flags = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
-            g_dungeon_status.activity_counts.parts.pending_action_count = actor_flags;
-            body->action_phase = (u8)(body->action_phase + 1);
+            g_dungeon_status.activity_counts.parts.pending_action_count++;
+            body->action_phase++;
             return;
         }
-        actor_flags = g_dungeon_status.activity_counts.parts.pending_action_count;
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(actor_flags + 1);
-        body->action_phase = (u8)(body->action_phase + 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count++;
+        body->action_phase++;
         return;
     case 2:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))
             return;
         sprite->frameTable = naplass_wake_mid_direction_frames;
         select_sprite_entry(sprite, naplass_wake_mid_direction_frames[VIEW_DIRECTION(actor_state->facing)], 0);
-        body->action_phase = (u8)(body->action_phase + 1);
+        body->action_phase++;
         return;
     case 3:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))
             return;
         sprite->frameTable = naplass_wake_finish_direction_frames;
         select_sprite_entry(sprite, naplass_wake_finish_direction_frames[VIEW_DIRECTION(actor_state->facing)], 0);
-        body->action_phase = (u8)(body->action_phase + 1);
+        body->action_phase++;
         new_effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
-        body->unk_A0.effect_node = new_effect;
+        body->action_work.effect_node = new_effect;
         /* BYTES: The action register is reused for the effect node after allocation. */
         body = new_effect;
         effect_node = new_effect;
@@ -203,11 +196,10 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
         effect_sprite = effect_node->header.sprite;
         effect_node->body.facing = actor_state->facing;
         sprite_data = sprite->animation_resource;
-        effect_sprite->scale_y = 0x1000;
-        effect_sprite->scale_x = 0x1000;
+        effect_sprite->scale_x = effect_sprite->scale_y = 0x1000;
         effect_sprite->animation_resource = sprite_data;
-        effect_sprite->flags = (u16)sprite->flags;
-        effect_sprite->clut = (u16)sprite->clut;
+        effect_sprite->flags = sprite->flags;
+        effect_sprite->clut = sprite->clut;
         effect_sprite->color.word = (s32)sprite->color.word;
         effect_sprite->frameTable = naplass_wake_effect_direction_frames;
         select_sprite_entry(effect_sprite, naplass_wake_effect_direction_frames[VIEW_DIRECTION(actor_state->facing)], 0);
@@ -215,22 +207,22 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
     case 4:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))
             return;
-        active_effect = body->unk_A0.effect_node;
+        active_effect = body->action_work.effect_node;
         if (active_effect != NULL) {
             active_effect->body.removal_sentinel = 0xFF;
-            body->unk_A0.effect_node = NULL;
+            body->action_work.effect_node = NULL;
         }
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(g_dungeon_status.activity_counts.parts.pending_action_count - 1);
-        actor_state->flags1C = (actor_state->flags1C & ~ACTOR_ASLEEP);
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
+        actor_state->flags1C &= ~ACTOR_ASLEEP;
         effect_flags = body->action_state_flags;
         if (effect_flags & 0x8000) {
-            body->action_state_flags = (u16)(effect_flags & 0x7FFF);
+            body->action_state_flags = effect_flags & 0x7FFF;
             actor_state->facing = body->tail.scratch.naplass.saved_facing;
-            actor_state->pending_turn_updates = actor_state->pending_turn_updates + 1;
-            body->action_phase = (u8)(body->action_phase + 1);
+            actor_state->pending_turn_updates++;
+            body->action_phase++;
             return;
         }
-        body->unk_8C.handler = naplass_action_continuation_address;
+        body->action_callback.handler = naplass_action_continuation_address;
         return;
     case 5:
         begin_dragon_attack(body, transform, sprite, actor_state);

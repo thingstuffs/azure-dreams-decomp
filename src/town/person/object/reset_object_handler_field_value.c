@@ -8,11 +8,8 @@
 #include "town/person/object_setup.h"
 
 
-void reset_person_heading_half_turn(TownObjectRecord *object, struct ObjectPosition *unused_position, SpriteFrameState *updateValue) {
-    PersonDescriptor *descriptor;
-
-    descriptor = object->descriptor;
-    initialize_object_entries(object, updateValue, descriptor->entries[5]);
+void reset_person_heading_half_turn(TownObjectRecord *object, struct ObjectPosition *unused_position, SpriteFrameState *sprite) {
+    initialize_object_entries(object, sprite, object->descriptor->entries[5]);
     object_index_slots[object->slot].motion_id = 0;
     object->handler = apply_object_setup_update;
     object->heading = 0x800;

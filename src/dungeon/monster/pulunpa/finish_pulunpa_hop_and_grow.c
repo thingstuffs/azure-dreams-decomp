@@ -6,16 +6,16 @@
 
 
 /* Selects an action from the variant flag when the condition is met. */
-void finish_pulunpa_hop_and_grow(ActorRecord *object, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *extra)
+void finish_pulunpa_hop_and_grow(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     ActorActionHandler selected_action;
 
-    if (update_actor_hop_and_grow(object, motion, sprite, extra) != 0) {
-        if (object->unk_A4.bytes[3] != 0) {
+    if (update_actor_hop_and_grow(body, motion, sprite, actor) != 0) {
+        if (body->action_data.bytes[3] != 0) {
             selected_action = pulunpa_variant_action_address;
         } else {
             selected_action = pulunpa_action_resume_address;
         }
-        object->unk_8C.handler = selected_action;
+        body->action_callback.handler = selected_action;
     }
 }

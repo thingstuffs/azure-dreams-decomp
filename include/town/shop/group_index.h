@@ -12,6 +12,6 @@ typedef struct TownGroupIndex {
     s32 value;
 } TownGroupIndex;
 
-void get_zero_based_group_index(TownGroupIndex *record);
+void get_zero_based_group_index(TownGroupIndex *group);
 
 #endif

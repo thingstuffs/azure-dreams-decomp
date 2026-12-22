@@ -1,0 +1,39 @@
+#ifndef TOWN_DEVKIT_HOST_SERVICES_H
+#define TOWN_DEVKIT_HOST_SERVICES_H
+
+#include "common.h"
+
+struct SceneEntry;
+
+/* The routines the devkit host hands to the town devkit images. The table exists in two layouts that agree up to
+ * +0x60; the later one has one more slot there, so its trace routines come four bytes later. */
+
+/* The images linked at 0 and in uncached memory. */
+typedef struct DevkitServiceTable {
+    u8 pad_00[0x50];
+    s32 (*lookup)(void *key); /* +0x50: the value for a four-byte key; callers pass a copy of a stored key word */
+    s32 (*request)(s32 code); /* +0x54: request 2 answers the status the selection updaters mirror into bit 30 */
+    u8 pad_58[4];
+    s32 (*query)(s32 code); /* +0x5C: query 11 returns the value looked up in the kind byte lists */
+    void (*invoke)(s32 code); /* +0x60 */
+    void (*print)(char *format, char *name, s32 value); /* +0x64 */
+    u8 pad_68[4];
+    void (*flush)(s32 mode); /* +0x6C */
+    void (*set_mode)(s32 mode); /* +0x70: called with 1 after a failed check is printed */
+} DevkitServiceTable;
+
+/* The images linked at 0x80700000. */
+typedef struct DevkitCachedServiceTable {
+    u8 pad_00[0x50];
+    s32 (*lookup)(void *key); /* +0x50 */
+    s32 (*request)(s32 code); /* +0x54 */
+    u8 pad_58[4];
+    s32 (*query)(s32 code); /* +0x5C */
+    void (*invoke)(s32 code); /* +0x60 */
+    void (*invoke_entry)(s32 code, struct SceneEntry *entry, s32 value); /* +0x64 */
+    void (*print)(char *format, char *name, s32 value); /* +0x68 */
+    u8 pad_6C[8];
+    void (*set_mode)(s32 mode); /* +0x74 */
+} DevkitCachedServiceTable;
+
+#endif

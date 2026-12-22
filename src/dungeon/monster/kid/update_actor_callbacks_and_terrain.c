@@ -22,6 +22,7 @@ struct SpriteFrameState;
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
@@ -29,267 +30,204 @@ struct SpriteFrameState;
 /* Updates actor callbacks, movement, animation, and terrain-relative height. */
 /* Runs Kid's callbacks and directional animation, alternates idle sprite tables, and adjusts bobbing
  * height to the terrain. */
-void update_actor_callbacks_and_terrain(ActorRecord *actor_arg, ObjectPosition *motion_arg, SpriteFrameState *object_arg) {
+void update_actor_callbacks_and_terrain(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
     u16 initial_flags = g_dungeon_status.flags;
     s32 bob_offset = 0;
-    ActorRecord *actor_base = actor_arg;
+    ActorRecord *actor_base = actor;
 
     ActorActionHandler update_callback;
-    ActorActionHandler paused_callback;
     u8 *anim_table;
     u8 *hidden_anim_table;
-    s16 base_height;
-    s16 hidden_base_height;
     s16 height_offset;
     s16 hover_ground_offset;
     s16 ground_height;
     s16 hidden_ground_height;
     s16 hidden_hover_offset;
     s16 tile_height;
-    s32 ground_offset;
     s32 ground_offset_2;
-    s32 ground_offset_3;
     s32 ground_offset_4;
-    s32 height_flags;
-    s32 actor_flags;
-    s32 hidden_actor_flags;
-    s32 display_height;
     u32 frame_index;
-    u8 *frame;
-    u32 facing_flags;
-    u16 motion_flags;
     u16 object_flags;
-    u16 anim_flags;
-    u16 hidden_anim_flags;
     s32 facing;
     s16 state_or_facing;
     if (initial_flags & 0x2000) {
-        paused_callback = actor_arg->unk_8C.handler;
-        if (paused_callback == update_kid_behavior) {
-            paused_callback(actor_arg, motion_arg, object_arg, ({ void *actor_value = (actor_arg);  actor_value; }));
+        if (actor->action_callback.handler == update_kid_behavior) {
+            actor->action_callback.handler(actor, motion, sprite, actor);
             return;
         }
-        actor_arg->movement_queue_state = actor_arg->movement_queue_state & 0x7F;
+        actor->movement_queue_state &= 0x7F;
         return;
     }
-    state_or_facing = actor_arg->pending_turn_updates;
-    if (refresh_actor_facing_and_lifecycle(actor_arg, ((motion_arg)), object_arg, actor_arg) == 0) {
-        update_callback = actor_arg->unk_8C.handler;
+    state_or_facing = actor->pending_turn_updates;
+    if (refresh_actor_facing_and_lifecycle(actor, motion, sprite, actor) == 0) {
+        update_callback = actor->action_callback.handler;
         if (update_callback != NULL) {
-            update_callback(actor_arg, ((motion_arg)), object_arg, actor_arg);
+            update_callback(actor, motion, sprite, actor);
         }
-        ((void (*)(void *, void *, void *, void *))kid_callbacks[actor_arg->action_id])(actor_arg,
-            ((motion_arg)), object_arg, actor_arg);
-        if ((s16) state_or_facing != actor_arg->pending_turn_updates) {
-            try_move_actor_to_valid_position(actor_arg, ((motion_arg)), object_arg, actor_arg);
+        kid_callbacks[actor->action_id](actor, motion, sprite, actor);
+        if ((s16) state_or_facing != actor->pending_turn_updates) {
+            try_move_actor_to_valid_position(actor, motion, sprite, actor);
         }
-        motion_arg->x.v =
-            (s32) (motion_arg->x.v
-            + motion_arg->velocity_x.v);
-        motion_arg->y.v =
-            (s32) (motion_arg->y.v
-            + motion_arg->velocity_y.v);
-        if (!(actor_arg->flags1C & 0x40000) && !(actor_arg->action_state_flags & 8)) {
-            motion_arg->velocity_z.v = (motion_arg->velocity_z.v
-                + ((actor_arg->fall_ticks) * 0x14000));
-            actor_arg->fall_ticks =  (actor_arg->fall_ticks + 1);
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        if (!(actor->flags1C & ACTOR_HOVERING) && !(actor->action_state_flags & 8)) {
+            motion->velocity_z.v += actor->fall_ticks * 0x14000;
+            actor->fall_ticks++;
         } else {
-            actor_arg->fall_ticks = 0;
+            actor->fall_ticks = 0;
         }
-        actor_arg->height_offset.value = (s32) (actor_arg->height_offset.value
-            + motion_arg->velocity_z.v);
-        object_flags = object_arg->flags;
+        actor->height_offset.value += motion->velocity_z.v;
+        object_flags = sprite->flags;
         if (!(object_flags & SPRITE_OFFSCREEN)) {
             facing = VIEW_DIRECTION(actor_base->facing);
-            state_or_facing = (s16) facing;
-            if (actor_arg->sprite_direction != state_or_facing) {
-                u8 *facing_frames = object_arg->frameTable;
-                select_indirect_table_entry(object_arg, facing_frames[state_or_facing],
-                    object_arg->frame_index);
-                actor_arg->sprite_direction = facing;
+            state_or_facing = facing;
+            if (actor->sprite_direction != state_or_facing) {
+                u8 *facing_frames = sprite->frameTable;
+                select_indirect_table_entry(sprite, facing_frames[state_or_facing],
+                    sprite->frame_index);
+                actor->sprite_direction = facing;
             }
             if (dir_sprite_flag[state_or_facing] != 0) {
-                facing_flags = object_arg->flags;
-                facing_flags |= SPRITE_FLIP_X;
+                sprite->flags |= SPRITE_FLIP_X;
             } else {
-                facing_flags = object_arg->flags & ~SPRITE_FLIP_X;
+                sprite->flags &= ~1;
             }
-            object_arg->flags = (u16) facing_flags;
-            if (actor_arg->action_id != 8) {
-                apply_monster_koyaw_data(actor_base->flags1C, &object_arg->color.c.r);
+            if (actor->action_id != ACTOR_STATE_DEFEAT) {
+                apply_monster_koyaw_data(actor_base->flags1C, &sprite->color.c.r);
             }
             if (!(actor_base->flags1C & ACTOR_PARALYZED)) {
-                if (!(object_arg->flags & 0x40)) {
-                    advance_sprite_animation_and_textures(object_arg);
+                if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
+                    advance_sprite_animation_and_textures(sprite);
                 }
             } else {
-                object_arg->flags = (u16) (object_arg->flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
-                actor_base->flags1C = (actor_base->flags1C & 0xFFFBFFFF);
+                sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
+                actor_base->flags1C &= ~ACTOR_HOVERING;
             }
-            actor_flags = actor_base->flags1C & ACTOR_GROUNDED_CLEAR_MASK;
-            actor_base->flags1C = actor_flags;
-            if (actor_flags & 0x40000) {
-                if (!(object_arg->flags & 0x40)) {
-                    anim_flags = actor_arg->action_state_flags;
-                    if (anim_flags & 0x8000) {
-                        actor_arg->action_state_flags = (u16) (anim_flags & 0x7FFF);
-                        anim_table = object_arg->frameTable;
+            actor_base->flags1C &= ~0x08000000;
+            if (actor_base->flags1C & ACTOR_HOVERING) {
+                if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
+                    if (actor->action_state_flags & 0x8000) {
+                        actor->action_state_flags &= 0x7FFF;
+                        anim_table = sprite->frameTable;
                         if (anim_table == kid_alt_direction_frames) {
-                            object_arg->frameTable = kid_direction_frames;
-                            frame_index = (u32) VIEW_DIRECTION(actor_base->facing);
-                            frame = frame_index + kid_direction_frames;
-                            select_sprite_entry(object_arg, *frame, 0);
+                            sprite->frameTable = kid_direction_frames;
+                            select_sprite_entry(sprite, kid_direction_frames[VIEW_DIRECTION(actor_base->facing)], 0);
                         } else if (anim_table == kid_direction_frames) {
-                            object_arg->frameTable = kid_alt_direction_frames;
-                            frame_index = (u32) VIEW_DIRECTION(actor_base->facing);
-                            frame = frame_index + kid_alt_direction_frames;
-                            select_sprite_entry(object_arg, *frame, 0);
+                            sprite->frameTable = kid_alt_direction_frames;
+                            select_sprite_entry(sprite, kid_alt_direction_frames[VIEW_DIRECTION(actor_base->facing)], 0);
                         } else if (anim_table == kid_frame_set_1) {
-                            object_arg->frameTable = kid_frame_set_2;
-                            frame_index = (u32) VIEW_DIRECTION(actor_base->facing);
-                            frame = frame_index + kid_frame_set_2;
-                            select_sprite_entry(object_arg, *frame, 0);
+                            sprite->frameTable = kid_frame_set_2;
+                            select_sprite_entry(sprite, kid_frame_set_2[VIEW_DIRECTION(actor_base->facing)], 0);
                         } else if (anim_table == kid_frame_set_2) {
-                            object_arg->frameTable = kid_frame_set_1;
-                            frame_index = (u32) VIEW_DIRECTION(actor_base->facing);
-                            frame = frame_index + kid_frame_set_1;
-                            select_sprite_entry(object_arg, *frame, 0);
+                            sprite->frameTable = kid_frame_set_1;
+                            select_sprite_entry(sprite, kid_frame_set_1[VIEW_DIRECTION(actor_base->facing)], 0);
                         }
                     }
-                    if (object_arg->flags & SPRITE_ANIM_DONE) {
-                        actor_arg->action_state_flags = (u16) (actor_arg->action_state_flags | 0x8000);
-                        if (object_arg->frameTable == kid_direction_frames) {
-                            actor_arg->tail.scratch.kid.bob_frame = 0;
+                    if (sprite->flags & SPRITE_ANIM_DONE) {
+                        actor->action_state_flags |= 0x8000;
+                        if (sprite->frameTable == kid_direction_frames) {
+                            actor->tail.scratch.kid.bob_frame = 0;
                         }
                     }
-                    bob_offset = rsin((actor_arg->tail.scratch.kid.bob_frame << 0xC) / 20) >> 0xA;
-                    actor_arg->tail.scratch.kid.bob_frame++;
+                    bob_offset = rsin((actor->tail.scratch.kid.bob_frame << 0xC) / 20) >> 0xA;
+                    actor->tail.scratch.kid.bob_frame++;
                 }
-                if (!(actor_arg->action_state_flags & 8)) {
-                    hover_ground_offset = (s16) (sample_terrain_surface_height((u16)motion_arg->x.w.i,
-                        (u16)motion_arg->y.w.i,
-                        actor_base->ground_height - 0x20)
-                        - actor_base->ground_height);
-                    if (actor_arg->height_offset.parts.high > (hover_ground_offset - 0x20)) {
-                        actor_arg->height_offset.parts.high =
-                            (actor_arg->height_offset.parts.high) - 8;
-                    } else if (actor_arg->height_offset.parts.high < (hover_ground_offset - 0x2A)) {
-                        actor_arg->height_offset.parts.high =
-                            (actor_arg->height_offset.parts.high) + 8;
+                if (!(actor->action_state_flags & 8)) {
+                    hover_ground_offset = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+                        actor_base->ground_height - 0x20) - actor_base->ground_height;
+                    if (actor->height_offset.parts.high > (hover_ground_offset - 0x20)) {
+                        actor->height_offset.parts.high -= 8;
+                    } else if (actor->height_offset.parts.high < (hover_ground_offset - 0x2A)) {
+                        actor->height_offset.parts.high += 8;
                     }
                 }
             } else {
-                motion_flags = actor_arg->action_state_flags;
-                actor_arg->tail.scratch.kid.bob_frame = 0;
-                actor_arg->action_state_flags = (u16) (motion_flags & 0x7FFF);
-                if (!(motion_flags & 8)) {
-                    ground_offset = sample_terrain_surface_height((u16)motion_arg->x.w.i,
-                        (u16)motion_arg->y.w.i,
+                actor->tail.scratch.kid.bob_frame = 0;
+                actor->action_state_flags &= 0x7FFF;
+                if (!(actor->action_state_flags & 8)) {
+                    ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                         actor_base->ground_height - 0x20);
-                    ground_height = (s16) ground_offset;
-                    base_height = actor_base->ground_height;
-                    ground_offset_2 = (s32) ground_height - base_height;
-                    if (ground_offset_2 < actor_arg->height_offset.parts.high) {
-                        actor_arg->height_offset.parts.high = ground_offset_2;
-                        actor_arg->fall_ticks = 0;
-                        motion_arg->velocity_z.v = 0;
-                        actor_base->flags1C = actor_base->flags1C | ACTOR_GROUNDED;
+                    ground_offset_2 = ground_height - actor_base->ground_height;
+                    if (ground_offset_2 < actor->height_offset.parts.high) {
+                        actor->height_offset.parts.high = ground_offset_2;
+                        actor->fall_ticks = 0;
+                        motion->velocity_z.v = 0;
+                        actor_base->flags1C |= ACTOR_GROUNDED;
                     }
                 }
             }
         } else {
-            object_arg->flags = (object_flags & SPRITE_ANIM_PAUSED)
+            sprite->flags = (object_flags & SPRITE_ANIM_PAUSED)
                 ? (object_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED))) : (object_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
-            hidden_actor_flags = actor_base->flags1C & ACTOR_GROUNDED_CLEAR_MASK;
-            actor_base->flags1C = hidden_actor_flags;
-            if (!(hidden_actor_flags & 0x40000)) {
-                actor_arg->tail.scratch.kid.bob_frame = 0;
-                actor_arg->height_offset.parts.high = actor_arg->height_offset.parts.high
-                    - bob_offset;
+            actor_base->flags1C &= ~0x08000000;
+            if (!(actor_base->flags1C & ACTOR_HOVERING)) {
+                actor->tail.scratch.kid.bob_frame = 0;
+                actor->height_offset.parts.high -= bob_offset;
                 bob_offset = 0;
-                if (!(actor_arg->action_state_flags & 8)) {
-                    ground_offset_3 = sample_terrain_surface_height((u16)motion_arg->x.w.i,
-                        (u16)motion_arg->y.w.i,
+                if (!(actor->action_state_flags & 8)) {
+                    hidden_ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                         actor_base->ground_height - 0x20);
-                    hidden_ground_height = (s16) ground_offset_3;
-                    hidden_base_height = actor_base->ground_height;
-                    ground_offset_4 = (s32) hidden_ground_height - hidden_base_height;
-                    if (ground_offset_4 < actor_arg->height_offset.parts.high) {
-                        actor_arg->height_offset.parts.high = ground_offset_4;
-                        actor_arg->fall_ticks = 0;
-                        motion_arg->velocity_z.v = 0;
-                        actor_base->flags1C = actor_base->flags1C | ACTOR_GROUNDED;
+                    ground_offset_4 = hidden_ground_height - actor_base->ground_height;
+                    if (ground_offset_4 < actor->height_offset.parts.high) {
+                        actor->height_offset.parts.high = ground_offset_4;
+                        actor->fall_ticks = 0;
+                        motion->velocity_z.v = 0;
+                        actor_base->flags1C |= ACTOR_GROUNDED;
                     }
                 }
             } else {
-                if (!(object_arg->flags & 0x40)) {
-                    hidden_anim_flags = actor_arg->action_state_flags;
-                    if (hidden_anim_flags & 0x8000) {
-                        actor_arg->action_state_flags = (u16) (hidden_anim_flags & 0x7FFF);
-                        hidden_anim_table = object_arg->frameTable;
+                if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
+                    if (actor->action_state_flags & 0x8000) {
+                        actor->action_state_flags &= 0x7FFF;
+                        hidden_anim_table = sprite->frameTable;
                         if (hidden_anim_table == kid_alt_direction_frames) {
-                            object_arg->frameTable = kid_direction_frames;
-                            frame_index = (u32) VIEW_DIRECTION(actor_base->facing);
-                            frame = frame_index + kid_direction_frames;
-                            select_sprite_entry(object_arg, *frame, 0);
+                            sprite->frameTable = kid_direction_frames;
+                            select_sprite_entry(sprite, kid_direction_frames[VIEW_DIRECTION(actor_base->facing)], 0);
                         } else if (hidden_anim_table == kid_direction_frames) {
-                            object_arg->frameTable = kid_alt_direction_frames;
-                            frame_index = (u32) VIEW_DIRECTION(actor_base->facing);
-                            frame = frame_index + kid_alt_direction_frames;
-                            select_sprite_entry(object_arg, *frame, 0);
+                            sprite->frameTable = kid_alt_direction_frames;
+                            select_sprite_entry(sprite, kid_alt_direction_frames[VIEW_DIRECTION(actor_base->facing)], 0);
                         } else if (hidden_anim_table == kid_frame_set_1) {
-                            object_arg->frameTable = kid_frame_set_2;
-                            frame_index = (u32) VIEW_DIRECTION(actor_base->facing);
-                            frame = frame_index + kid_frame_set_2;
-                            select_sprite_entry(object_arg, *frame, 0);
+                            sprite->frameTable = kid_frame_set_2;
+                            select_sprite_entry(sprite, kid_frame_set_2[VIEW_DIRECTION(actor_base->facing)], 0);
                         } else if (hidden_anim_table == kid_frame_set_2) {
-                            object_arg->frameTable = kid_frame_set_1;
-                            frame_index = (u32) VIEW_DIRECTION(actor_base->facing);
-                            frame = frame_index + kid_frame_set_1;
-                            select_sprite_entry(object_arg, *frame, 0);
+                            sprite->frameTable = kid_frame_set_1;
+                            select_sprite_entry(sprite, kid_frame_set_1[VIEW_DIRECTION(actor_base->facing)], 0);
                         }
                     }
-                    if (object_arg->flags & SPRITE_ANIM_DONE) {
-                        actor_arg->action_state_flags = (u16) (actor_arg->action_state_flags | 0x8000);
-                        if (object_arg->frameTable == kid_direction_frames) {
-                            actor_arg->tail.scratch.kid.bob_frame = 0;
+                    if (sprite->flags & SPRITE_ANIM_DONE) {
+                        actor->action_state_flags |= 0x8000;
+                        if (sprite->frameTable == kid_direction_frames) {
+                            actor->tail.scratch.kid.bob_frame = 0;
                         }
                     }
-                    bob_offset = rsin((actor_arg->tail.scratch.kid.bob_frame << 0xC) / 20) >> 0xA;
-                    actor_arg->tail.scratch.kid.bob_frame++;
+                    bob_offset = rsin((actor->tail.scratch.kid.bob_frame << 0xC) / 20) >> 0xA;
+                    actor->tail.scratch.kid.bob_frame++;
                 }
-                if (!(actor_arg->action_state_flags & 8)) {
-                    hidden_hover_offset = sample_terrain_surface_height((u16)motion_arg->x.w.i,
-                        (u16)motion_arg->y.w.i,
+                if (!(actor->action_state_flags & 8)) {
+                    hidden_hover_offset = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                         actor_base->ground_height - 0x20) - actor_base->ground_height;
-                    height_offset = actor_arg->height_offset.parts.high;
+                    height_offset = actor->height_offset.parts.high;
                     if (height_offset > (hidden_hover_offset - 0x20)) {
-                        actor_arg->height_offset.parts.high =
-                            (actor_arg->height_offset.parts.high) - 8;
+                        actor->height_offset.parts.high -= 8;
                     } else if (height_offset < (hidden_hover_offset - 0x2A)) {
-                        actor_arg->height_offset.parts.high =
-                            (actor_arg->height_offset.parts.high) + 8;
+                        actor->height_offset.parts.high += 8;
                     }
                 }
             }
-            actor_arg->tail.scratch.kid.bob_frame = 0;
-            actor_arg->action_state_flags = (u16) (actor_arg->action_state_flags & 0x7FFF);
+            actor->tail.scratch.kid.bob_frame = 0;
+            actor->action_state_flags &= 0x7FFF;
         }
-        height_flags = actor_base->flags1C;
-        if (height_flags & ACTOR_REFRESH_GROUND) {
-            actor_base->flags1C = (height_flags & ACTOR_REFRESH_GROUND_CLEAR_MASK);
-            tile_height = sample_terrain_surface_height((object_arg->tile_x << 6) | 0x20,
-                (object_arg->tile_y << 6) | 0x20,
+        if (actor_base->flags1C & ACTOR_REFRESH_GROUND) {
+            actor_base->flags1C &= ~0x40000000;
+            tile_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
+                tile_center(sprite->tile_y),
                 actor_base->ground_height - 0x20);
             if (tile_height < 0x200) {
-                actor_arg->height_offset.parts.high = actor_arg->height_offset.parts.high
-                    + (actor_base->ground_height - tile_height);
+                actor->height_offset.parts.high += actor_base->ground_height - tile_height;
                 actor_base->ground_height = tile_height;
             }
         }
-        display_height = (s32) (((u16)actor_base->ground_height)
-            + (u16) actor_arg->height_offset.parts.high + bob_offset);
-        motion_arg->z.w.i = (s16) display_height;
-        object_arg->flags = (u16) (object_arg->flags | 0x40);
+        motion->z.w.i = actor_base->ground_height + actor->height_offset.parts.high + bob_offset;
+        sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
     }
 }

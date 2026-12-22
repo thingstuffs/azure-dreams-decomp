@@ -43,7 +43,7 @@ s32 start_event_or_init_selection(s32 fallback_first, s32 fallback_second) {
         second_or_base = 0x80010000;
         page = (void *)second_or_base;
         page->scene_root->services->callback_2EC(
-            (*(s16 *)((indexed_values.value)
+            (*(s16 *)(indexed_values.value
                 + page->scene_root->services->callback_2D4(0) * 2)),
             0x100);
 

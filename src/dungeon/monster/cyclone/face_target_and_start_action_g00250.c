@@ -4,27 +4,26 @@
 #include "dungeon/monster/cyclone/face_target_and_start_action_g00250.h"
 #include "dungeon/monster/cyclone.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/player/object/action_state.h"
 
 #include "shared/dungeon_status.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect.h"
 #include "shared/sprite_frame_state.h"/* Face the target and initialize the actor action when status checks allow it. */
-#include "dungeon/player/object/action_state.h"
-void face_target_and_start_action(ActorRecord *action_state, ObjectPosition *event_context, SpriteFrameState *sprite, ActorRecord *actor) {
+void face_target_and_start_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 distance;
     void *actor_base;
     SpriteFrameState *target;
     u8 *direction_frames;
 
-    actor->movement_queue_state =
-        actor->movement_queue_state & 0x7F;
+    actor->movement_queue_state &= 0x7F;
     if (!(g_dungeon_status.flags & 0x2008)) {
-        if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
+        if (try_claim_dungeon_action_slot(actor) == 0) {
             actor_base = NODE_HEADER(actor);
-            apply_camera_offset_and_select_target(actor_base, event_context, 8, 0x300);
-            if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
-                target = NODE_HEADER((actor->target))->sprite;
+            apply_camera_offset_and_select_target(actor_base, position, 8, 0x300);
+            if (try_claim_dungeon_action_slot(actor) == 0) {
+                target = NODE_HEADER(actor->target)->sprite;
                 actor->facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x,
                     sprite->tile_y,
@@ -32,27 +31,25 @@ void face_target_and_start_action(ActorRecord *action_state, ObjectPosition *eve
                     target->tile_y,
                     &distance);
                 direction_frames = cyclone_frame_set_2;
-                action_state->action_id = 0x17;
-                action_state->action_phase = 0;
-                action_state->unk_8C.handler = 0;
+                body->action_id = 0x17;
+                body->action_phase = 0;
+                body->action_callback.handler = 0;
                 sprite->frameTable = direction_frames;
                 select_sprite_entry(
                     sprite,
                     direction_frames[VIEW_DIRECTION(actor->facing)],
                     0);
                 advance_status_timers(actor);
-                actor->pending_turn_updates =
-                    (actor->pending_turn_updates - 1);
-                action_state->action_state_flags =
-                    (u16)(action_state->action_state_flags | 8);
-                select_nearby_target_and_initialize_slot(actor_base, event_context, 8, 0x300);
+                actor->pending_turn_updates--;
+                body->action_state_flags |= 8;
+                select_nearby_target_and_initialize_slot(actor_base, position, 8, 0x300);
             }
         }
     }
 }
 
 /* Searches up to four tiles ahead for a target and starts the actor's action. */
-s32 search_ahead_and_start_action(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor) {
+s32 search_ahead_and_start_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 attempt;
     s32 tile_x;
     s32 tile_y;
@@ -77,7 +74,7 @@ s32 search_ahead_and_start_action(ActorRecord *action_state, ObjectPosition *act
     tile_x = sprite->tile_x;
     tile_y = sprite->tile_y;
     x_step = dir_step_x + direction;
-    action_state->tail.scratch.cyclone.offset = 0;
+    body->tail.scratch.cyclone.offset = 0;
     call_direction = direction;
 
     do {
@@ -86,11 +83,10 @@ s32 search_ahead_and_start_action(ActorRecord *action_state, ObjectPosition *act
         s32 floor_x;
         s32 floor_y;
 
-        action_state->tail.scratch.cyclone.offset++;
-        if (check_layer_offset_height((try_x << 6) & 0xFFC0,
-                           (try_y << 6) & 0xFFC0,
+        body->tail.scratch.cyclone.offset++;
+        if (check_layer_offset_height(tile_origin(try_x), tile_origin(try_y),
                            actor->ground_height, call_direction << 9) != 0) {
-            action_state->tail.scratch.cyclone.offset--;
+            body->tail.scratch.cyclone.offset--;
             return 2;
         }
 
@@ -98,15 +94,14 @@ s32 search_ahead_and_start_action(ActorRecord *action_state, ObjectPosition *act
         floor_x = (((try_x + *x_step) << 6) + 0x20) & 0xFFE0;
         y_step = (s16 *)(step_offset + (u8 *)floor_y); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
         floor_y = (((try_y + *y_step) << 6) + 0x20) & 0xFFE0;
-        floor_height = sample_terrain_surface_height(floor_x,
-                              floor_y,
+        floor_height = sample_terrain_surface_height(floor_x, floor_y,
                               actor->ground_height - 0x20);
         if (floor_height >= 0x201) {
-            action_state->tail.scratch.cyclone.offset--;
+            body->tail.scratch.cyclone.offset--;
             return 3;
         }
         if ((u16)(floor_height - actor->ground_height + 0x3F) >= 0x7F) {
-            action_state->tail.scratch.cyclone.offset--;
+            body->tail.scratch.cyclone.offset--;
             return 3;
         }
 
@@ -135,19 +130,19 @@ s32 search_ahead_and_start_action(ActorRecord *action_state, ObjectPosition *act
     if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (g_dungeon_status.flags & 8)) {
         return -1;
     }
-    if ((try_claim_dungeon_action_slot(actor) << 16) != 0) {
+    if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;
     }
 
-    apply_camera_offset_and_select_target(NODE_HEADER(actor), action_context, 8, 0x300);
-    if ((try_claim_dungeon_action_slot(actor) << 16) != 0) {
+    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+    if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;
     }
 
-    action_state->action_phase = 0;
-    action_state->unk_8C.handler = 0;
-    action_state->action_id = 0x17;
-    (sprite->frameTable) = cyclone_frame_set_2;
+    body->action_phase = 0;
+    body->action_callback.handler = 0;
+    body->action_id = 0x17;
+    sprite->frameTable = cyclone_frame_set_2;
     select_sprite_entry(sprite,
                   cyclone_frame_set_2[VIEW_DIRECTION(actor->facing)],
                   0);
@@ -157,61 +152,59 @@ s32 search_ahead_and_start_action(ActorRecord *action_state, ObjectPosition *act
 }
 
 /* Update action state and select a direction-specific sprite when the actor is ready. */
-void update_action_state_direction_specific(ActorRecord *action_state, ObjectPosition *action_param, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_action_state_direction_specific(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 *frame_table;
-    s32 direction;
 
-    actor->movement_queue_state = actor->movement_queue_state & 0x7F;
-    if (!(g_dungeon_status.flags & 0x2000) && ((try_claim_dungeon_action_slot(actor) << 0x10) == 0)) {
+    actor->movement_queue_state &= 0x7F;
+    if (!(g_dungeon_status.flags & 0x2000) && (try_claim_dungeon_action_slot(actor) == 0)) {
         void *actor_base = NODE_HEADER(actor);
-        apply_camera_offset_and_select_target(actor_base, action_param, 8, 0x300);
-        if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
-            action_state->action_id = 0x17;
-            action_state->unk_8C.handler = 0;
-            action_state->action_phase = 0;
+        apply_camera_offset_and_select_target(actor_base, position, 8, 0x300);
+        if (try_claim_dungeon_action_slot(actor) == 0) {
+            body->action_id = 0x17;
+            body->action_callback.handler = 0;
+            body->action_phase = 0;
             frame_table = &dungeon_resource_buffer[D_801764A0_OFF];
             sprite->frameTable = frame_table;
-            direction = VIEW_DIRECTION(actor->facing);
-            select_sprite_entry(sprite, frame_table[direction], 0);
+            select_sprite_entry(sprite, frame_table[VIEW_DIRECTION(actor->facing)], 0);
             advance_status_timers(actor);
-            actor->pending_turn_updates = actor->pending_turn_updates - 1;
-            action_state->action_state_flags = (u16)(action_state->action_state_flags | 8);
+            actor->pending_turn_updates--;
+            body->action_state_flags |= 8;
         }
     }
 }
 
 /* Clear the actor flag and, when allowed, start a directional animation and update its action state. */
-void clear_actor_action_flag_and_animate(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *animation, ActorRecord *actor) {
-    actor->movement_queue_state = actor->movement_queue_state & 0x7F;
-    if (!(g_dungeon_status.flags & 0x2000) && ((try_claim_dungeon_action_slot(actor) << 0x10) == 0)) {
-        apply_camera_offset_and_select_target(NODE_HEADER(actor), action_context, 8, 0x300);
-        if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
-            action_state->action_id = 0x18;
-            action_state->unk_8C.handler = 0;
-            action_state->action_phase = 0;
+void clear_actor_action_flag_and_animate(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor) {
+    actor->movement_queue_state &= 0x7F;
+    if (!(g_dungeon_status.flags & 0x2000) && (try_claim_dungeon_action_slot(actor) == 0)) {
+        apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+        if (try_claim_dungeon_action_slot(actor) == 0) {
+            body->action_id = 0x18;
+            body->action_callback.handler = 0;
+            body->action_phase = 0;
             animation->frameTable = cyclone_frame_set_2;
             select_sprite_entry(animation, cyclone_frame_set_2[VIEW_DIRECTION(actor->facing)], 0);
             advance_status_timers(actor);
-            actor->pending_turn_updates = actor->pending_turn_updates - 1;
-            action_state->action_state_flags = (u16) (action_state->action_state_flags | 8);
+            actor->pending_turn_updates--;
+            body->action_state_flags |= 8;
         }
     }
 }
 
 /* Attempt an actor action and initialize its state and directional animation on success. */
-void attempt_actor_directional_action(ActorRecord *action_state, ObjectPosition *action_ctx, SpriteFrameState *sprite, ActorRecord *actor) {
-    actor->movement_queue_state = actor->movement_queue_state & 0x7F;
-    if (!(g_dungeon_status.flags & 0x2000) && ((try_claim_dungeon_action_slot(actor) << 0x10) == 0)) {
-        apply_camera_offset_and_select_target(NODE_HEADER(actor), action_ctx, 8, 0x300);
-        if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
-            action_state->action_id = 0x19;
-            action_state->unk_8C.handler = 0;
-            action_state->action_phase = 0;
+void attempt_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    actor->movement_queue_state &= 0x7F;
+    if (!(g_dungeon_status.flags & 0x2000) && (try_claim_dungeon_action_slot(actor) == 0)) {
+        apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+        if (try_claim_dungeon_action_slot(actor) == 0) {
+            body->action_id = 0x19;
+            body->action_callback.handler = 0;
+            body->action_phase = 0;
             sprite->frameTable = cyclone_frame_set_2;
             select_sprite_entry(sprite, cyclone_frame_set_2[VIEW_DIRECTION(actor->facing)], 0);
             advance_status_timers(actor);
-            actor->pending_turn_updates = actor->pending_turn_updates - 1;
-            action_state->action_state_flags = (u16) (action_state->action_state_flags | 8);
+            actor->pending_turn_updates--;
+            body->action_state_flags |= 8;
         }
     }
 }

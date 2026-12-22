@@ -16,9 +16,7 @@
 /* Creates a linked object and initializes its position and rendering state. */
 void create_linked_object_position(void)
 {
-    s32 object_z;
     u16 source_z;
-    u16 object_y;
     ObjectPosition *source_pos;
     LinkedObjectPositionBody *object_data;
     void *source_data;
@@ -36,30 +34,24 @@ void create_linked_object_position(void)
         register_node(object, project_sprite_chain);
         render_flags = object->sprite;
         render_flags->flags =
-            (u16)(render_flags->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS)));
+            (render_flags->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS)));
         object_data->source_data = source_data;
         object_pos = object->position;
-        object_pos->x.w.i = (u16)source_pos->x.w.i;
-        object_pos->y.w.i = (u16)source_pos->y.w.i;
+        object_pos->x.w.i = source_pos->x.w.i;
+        object_pos->y.w.i = source_pos->y.w.i;
         object_pos->z.w.i =
             source_pos->z.w.i;
         source_z = source_pos->z.w.i;
-        object_y = object_pos->y.w.i;
-        object_z = (u16)object_pos->z.w.i;
-        object_pos->y.w.i = (u16)(object_y - 0x140);
-        object_pos->velocity_z.w.i = source_z;
-        object_pos->z.w.i = (u16)(object_z - 0x20);
+        object_pos->y.w.i -= 0x140;
+        object_pos->velocity_z.w.i = source_z; object_pos->z.w.i -= 0x20;
         render_state = object->sprite;
-        render_state->scale_y = 0x1000;
-        render_state->scale_x = 0x1000;
+        render_state->scale_x = render_state->scale_y = 0x1000;
         render_state->depth_bias = 6;
         object_data->tile_x =
             (source_pos->x.w.i - 0x20) / 0x40;
         object_data->tile_y =
             (source_pos->y.w.i - 0x20) / 0x40;
-        render_state->color.c.b = 0x80;
-        render_state->color.c.g = 0x80;
-        render_state->color.c.r = 0x80;
+        render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = 0x80;
         render_state->source = item_effect_descriptor;
         beldo_linked_item_effect_object = object;
     }

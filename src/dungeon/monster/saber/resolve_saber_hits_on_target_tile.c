@@ -17,10 +17,10 @@ void resolve_saber_hits_on_target_tile(ActorRecord *actor, s32 target_x, s32 tar
 {
     EffectDirectionOffsets offsets = saber_direction_tile_offsets;
     ActorRecord *head = actor;
-    register ActorRecord *owner = head;
+    ActorRecord *owner = head;
     s32 match_x = target_x;
     s32 match_y;
-    register SpriteFrameState *owner_data = NODE_HEADER(head)->sprite;
+    SpriteFrameState *owner_data = NODE_HEADER(head)->sprite;
     ObjectNodeHeader *next_link = head->next_actor_header;
     ObjectPosition *position = NODE_HEADER(head)->position;
     u16 height_arg = target_height;
@@ -31,7 +31,7 @@ void resolve_saber_hits_on_target_tile(ActorRecord *actor, s32 target_x, s32 tar
     match_y = target_y;
 
     if (actor != head) {
-        center_height = (s32)(height_arg << 16) >> 16;
+        center_height = (s16)height_arg;
         low_height = center_height - 0x40;
         do {
             SpriteFrameState *node_data = NODE_HEADER(actor)->sprite;

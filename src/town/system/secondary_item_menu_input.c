@@ -11,11 +11,9 @@
 #include "shared/pad_state.h"
 
 
-static void sort_selected_record_entries(ItemMenuInputObject *record);
-
 /* Sort the currently selected carried or stored item list. */
-static void sort_selected_record_entries(ItemMenuInputObject *record) {
-    sort_entries_by_category(record->lists[record->source_index]);
+static void sort_selected_record_entries(ItemMenuInputObject *menu) {
+    sort_entries_by_category(menu->lists[menu->source_index]);
 }
 
 /* Handles item moves, sorting, page changes, and repeated cursor input, then updates menu transitions. */
@@ -29,7 +27,7 @@ void handle_item_move_menu_input(ItemMenuInputObject *menu) {
     s32 held_directions;
 
     if (held_buttons != 0) {
-        pressed_buttons = (pad_state->pressed_buttons);
+        pressed_buttons = pad_state->pressed_buttons;
         if (pressed_buttons & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             set_apply_record_values_callback(NODE_HEADER(menu));
@@ -54,7 +52,7 @@ void handle_item_move_menu_input(ItemMenuInputObject *menu) {
         } else if ((held_buttons & 0xF000) != 0) {
             if (pressed_buttons & PAD_DIRECTIONS) {
                 menu->input_repeat_ticks = 0;
-                pressed_buttons = (pad_state->pressed_buttons);
+                pressed_buttons = pad_state->pressed_buttons;
                 if (pressed_buttons & PAD_LEFT) {
                     cursor_step = -5;
                 } else if (pressed_buttons & PAD_RIGHT) {

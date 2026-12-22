@@ -95,7 +95,7 @@ void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosit
     s32 state;
 
     state = effect->state;
-    effect->timer = effect->timer - 1;
+    effect->timer--;
     switch (state) {
     case 0:
         steer_effect_toward_target(effect, position, sprite);
@@ -138,9 +138,6 @@ void create_random_color_offset_effect(
     ObjectNodeHeader *parent, s16 initial_14, s32 unused, s16 initial_32,
     s16 offset_x, s16 offset_y, s16 offset_z)
 {
-    s16 held_offset_x = offset_x;
-    s16 held_offset_y = offset_y;
-    s16 held_offset_z = offset_z;
     SVECTOR source_offset;
     s16 step;
     s32 color_high;
@@ -154,11 +151,11 @@ void create_random_color_offset_effect(
         effect->update_callback = D_801712C4;
 
         effect->position->x.w.i =
-            parent->position->x.w.i + held_offset_x;
+            parent->position->x.w.i + offset_x;
         effect->position->y.w.i =
-            parent->position->y.w.i + held_offset_y;
+            parent->position->y.w.i + offset_y;
         effect->position->z.w.i =
-            parent->position->z.w.i + held_offset_z;
+            parent->position->z.w.i + offset_z;
 
         source_data = parent->sprite;
         if (resolve_record_orientation_or_fallback(source_data->source, source_data, &source_offset, 0) != 0) {
@@ -183,11 +180,9 @@ void create_random_color_offset_effect(
         effect_data->origin_y = parent->position->y.w.i;
         effect_data->origin_z = parent->position->z.w.i;
 
-        step = 0;
-        do {
+        for (step = 0; step < 10; step++) {
             steer_effect_toward_target(effect_data, effect->position, effect->sprite);
-            step++;
-        } while (step < 10);
+        }
 
         effect_data->param_14 = initial_14;
         effect_data->timer = initial_32;

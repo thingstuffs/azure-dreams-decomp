@@ -14,27 +14,27 @@ u8 *decompress_lz(u8 *src, u8 *dst) {
     bits_left = 1;
 
     while (1) {
-        bits_left = bits_left - 1;
+        bits_left--;
         if (bits_left != 0) {
 
         } else {
             flags = *src;
-            src = src + 1;
+            src++;
             bits_left = 8;
         }
         if ((flags & 1) == 0) {
             flags = flags >> 1;
             *dst = *src;
-            src = src + 1;
-            dst = dst + 1;
+            src++;
+            dst++;
             continue;
         }
 
-        bits_left = bits_left - 1;
+        bits_left--;
         flags = flags >> 1;
         if (bits_left == 0) {
             flags = *src;
-            src = src + 1;
+            src++;
             bits_left = 8;
         }
         if ((flags & 1) == 0) {
@@ -44,38 +44,38 @@ u8 *decompress_lz(u8 *src, u8 *dst) {
                 break;
             }
             copy_count = (s32)(offset & 0xF);
-            src = src + 2;
+            src += 2;
             if (copy_count != 0) {
-                copy_count = copy_count + 2;
+                copy_count += 2;
             } else {
                 copy_count = (s32)(*src) + 1;
-                src = src + 1;
+                src++;
             }
             offset = offset >> 4;
 
         } else {
-            bits_left = bits_left - 1;
+            bits_left--;
             flags = flags >> 1;
             if (bits_left == 0) {
                 flags = *src;
-                src = src + 1;
+                src++;
                 bits_left = 8;
                 copy_count = (s32)((flags & 1) << 1);
             } else {
                 copy_count = (s32)((flags & 1) << 1);
             }
-            bits_left = bits_left - 1;
+            bits_left--;
             flags = flags >> 1;
             if (bits_left == 0) {
                 flags = *src;
-                src = src + 1;
+                src++;
                 bits_left = 8;
             }
-            copy_count = copy_count + 2;
+            copy_count += 2;
             copy_count = copy_count + (s32)(flags & 1);
             flags = flags >> 1;
             offset = *src;
-            src = src + 1;
+            src++;
             if (offset == 0) {
                 offset = 0x100;
             }
@@ -87,9 +87,9 @@ u8 *decompress_lz(u8 *src, u8 *dst) {
         }
         do {
             *dst = *copy_src;
-            copy_src = copy_src + 1;
-            copy_count = copy_count - 1;
-            dst = dst + 1;
+            copy_src++;
+            copy_count--;
+            dst++;
         } while (copy_count != 0);
     }
     return dst;

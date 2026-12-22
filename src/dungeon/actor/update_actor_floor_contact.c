@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 #include "slus/imports.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_status.h"
@@ -9,14 +10,13 @@
 #include "dungeon/data.h"
 #include "shared/actor_status_flags.h"
 
-extern s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height);
 
 
 
 /* Run entity callbacks, advance movement, and resolve floor contact. */
-void update_actor_floor_contact(ActorRecord *object_arg, ObjectPosition *motion_arg, SpriteFrameState *sprite)
+void update_actor_floor_contact(ActorRecord *actor, ObjectPosition *motion_arg, SpriteFrameState *sprite)
 {
-    ActorRecord *object = object_arg;
+    ActorRecord *object = actor;
     register ObjectPosition *motion = motion_arg;
     SpriteFrameState *entity= sprite;
     ActorRecord *object_base = object;
@@ -30,7 +30,7 @@ void update_actor_floor_contact(ActorRecord *object_arg, ObjectPosition *motion_
         return;
     }
 
-    callback = object_base->unk_8C.handler;
+    callback = object_base->action_callback.handler;
     if (callback != 0) {
         callback(object_base, motion, entity, object_base);
     }
@@ -38,7 +38,7 @@ void update_actor_floor_contact(ActorRecord *object_arg, ObjectPosition *motion_
 
     entity_flags = entity->flags;
     if (!(entity_flags & SPRITE_OFFSCREEN)) {
-        if (!(entity_flags & 0x40)) {
+        if (!(entity_flags & SPRITE_UPDATED_THIS_FRAME)) {
             advance_sprite_animation_and_textures(entity);
         }
     }
@@ -49,14 +49,14 @@ void update_actor_floor_contact(ActorRecord *object_arg, ObjectPosition *motion_
     if (object->action_state_flags & 8) {
         object->fall_ticks = 0;
     } else {
-        motion->velocity_z.v += (object->fall_ticks) * 0x14000;
+        motion->velocity_z.v += object->fall_ticks * 0x14000;
         object->fall_ticks++;
     }
     object->height_offset.value += motion->velocity_z.v;
 
     if (!(object->action_state_flags & 4)) {
         floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                              (s16)((object_base->ground_height) - 0x20));
+                              (object_base->ground_height) - 0x20);
         if (floor_height < 0x200) {
             if (object->height_offset.parts.high + object_base->ground_height < floor_height) {
                 object->action_state_flags &= 0xFFFF;   /* BYTES: this statement changes nothing; it is kept because the original reads action_state_flags here. */
@@ -73,10 +73,8 @@ void update_actor_floor_contact(ActorRecord *object_arg, ObjectPosition *motion_
 
             if ((object_base->flags1C) & ACTOR_REFRESH_GROUND) {
                 object_base->flags1C &= ~0x40000000;
-                floor_height = sample_terrain_surface_height(
-                    (entity->tile_x << 6) | 0x20,
-                    (entity->tile_y << 6) | 0x20,
-                    (s16)((object_base->ground_height) - 0x20));
+                floor_height = sample_terrain_surface_height(tile_center(entity->tile_x), tile_center(entity->tile_y),
+                    (object_base->ground_height) - 0x20);
                 object->height_offset.parts.high += (object_base->ground_height) - floor_height;
                 object_base->ground_height = floor_height;
             }
@@ -89,6 +87,6 @@ void update_actor_floor_contact(ActorRecord *object_arg, ObjectPosition *motion_
 
     motion->z.w.i = (object_base->ground_height)
         + object->height_offset.parts.high;
-    entity->flags |= 0x40;
+    entity->flags |= SPRITE_UPDATED_THIS_FRAME;
     object_base->flags1C |= ACTOR_ASLEEP;
 }

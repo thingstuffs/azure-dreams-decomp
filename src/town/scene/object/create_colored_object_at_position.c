@@ -22,8 +22,7 @@ void create_colored_object_at_position(s32 color, s32 x, s32 y, s32 z) {
         object->position->x.v = x;
         object->position->y.v = y;
         object->position->z.v = z;
-        render_data->scale_y = 0x1000;
-        render_data->scale_x = 0x1000;
+        render_data->scale_x = render_data->scale_y = 0x1000;
         render_data->frame_entry = colored_object_sprite_frames;
         resource_word = colored_object_sprite_frames_source_alias[0];
         render_data->frame_index = 0;
@@ -34,7 +33,7 @@ void create_colored_object_at_position(s32 color, s32 x, s32 y, s32 z) {
             render_data->flags = render_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         } else if (color == 0xF0F0F0) {
             render_data->tpage_abr = 0x60;
-            object->position->velocity_z.v = 0xFFF00000;
+            object->position->velocity_z.v = -0x100000;
             render_data->flags = render_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         }
     }

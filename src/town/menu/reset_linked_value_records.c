@@ -17,7 +17,7 @@ void reset_linked_value_records(void) {
     table_base = catalog_display_node_slots;
     record_slot = table_base + 14;
     initial_values = menu_initial_value_pairs;
-    do {
+    while (record_index < 0xE) {
         record_value = *record_slot;
         initial_value = initial_values->handler;
         initial_values++;
@@ -25,5 +25,5 @@ void reset_linked_value_records(void) {
         record_index += 1;
         (*record_slot)->vector->position.rotation_y = 0;
         record_slot++;
-    } while (record_index < 0xE);
+    }
 }

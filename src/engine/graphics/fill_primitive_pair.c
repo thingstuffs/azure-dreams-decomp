@@ -18,7 +18,7 @@ void *fill_primitive_pair(ColorCommand *line, const RECT *rect)
     line->width = rect->w;
     line->height = rect->h;
 
-    line = line + 1;
+    line++;
     line->color = primitive_pair_secondary_color;
     line->code = 0x48;
     line->x = rect->x;

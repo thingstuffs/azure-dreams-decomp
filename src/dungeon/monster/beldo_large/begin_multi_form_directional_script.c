@@ -27,7 +27,7 @@ void begin_multi_form_directional_script(s32 unused_0, s32 unused_1, s32 unused_
     BeldoScriptControl *control;
     void *entry;
     u32 handler_index;
-    u8 **handler_table;
+    ActionLogEntry **handler_table;
 
     slot = 0;
     work_page = (u8 *)0x800E0000;
@@ -42,7 +42,7 @@ void begin_multi_form_directional_script(s32 unused_0, s32 unused_1, s32 unused_
     sys_work->log.head.flags = (sys_work->log.head.flags | 9) & 0xFFEF;
     handler_index = actor_direction_dispatch_key >> 7;
     handler_table = beldo_directional_log_scripts;
-    sys_work->log.data = *(u8 **)((u8 *)handler_table + (handler_index & 0x1C));
+    sys_work->log.data = *(ActionLogEntry **)((u8 *)handler_table + (handler_index & 0x1C));
     position_data = active_object->sprite;
     dungeon_floor_flags |= 0x200000;
     object_state = NODE_BODY(active_object);

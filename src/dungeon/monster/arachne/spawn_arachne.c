@@ -6,6 +6,7 @@
 #include "shared/slus_callbacks.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/data.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Update callback, action continuation and frame tables (default, then the
  * sleeping set).  They are the shared dragon/arachne code and data at this bank's
@@ -24,13 +25,11 @@ void *spawn_arachne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
     s32 left;
     s32 right;
     s8 saved_tile_x;
-    s16 saved_height;
     s8 saved_tile_y;
     void *body;
 
     work = 0;
     saved_tile_x = tile_x;
-    saved_height = spawn_height;
     saved_tile_y = tile_y;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
@@ -40,7 +39,7 @@ void *spawn_arachne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         work->species = MONSTER_ARACHNE;
         register_node(obj, project_sprite_chain);
         position = obj->position;
-        position->z.w.i = saved_height;
+        position->z.w.i = spawn_height;
         sprite = obj->sprite;
         kind = spawn_flags & 3;
         sprite->tile_y = saved_tile_y;
@@ -58,7 +57,7 @@ void *spawn_arachne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
             work->flags14 = left;
             work->flags1C = right;
         } else {
-            if (((spawn_flags & ~3) << 16) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
+            if ((s16)(spawn_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
                 left = generate_random_value();
                 if (left & 1) {
                     set_or_clear_actor_status_slot(work, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
@@ -67,9 +66,9 @@ void *spawn_arachne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
             }
         }
         initialize_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
-        actor->action_id = 0xFF;
+        actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->unk_8C.handler = D_80164E70;
+        actor->action_callback.handler = D_80164E70;
         try_move_actor_to_valid_position(actor, position, sprite, work);
     }
     return work;

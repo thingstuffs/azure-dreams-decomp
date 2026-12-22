@@ -10,15 +10,15 @@
 #include "dungeon/item.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
    /* The movement queue index selects the next stored X and Y path entries. */
 
 /* Advance the actor along its path and update its facing and movement timing. */
-void advance_actor_path_and_facing(ActorRecord *body, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor)
+void advance_actor_path_and_facing(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 step_count;
-    ActorRecord *path_actor = body;
     u8 *direction_table;
     s32 old_x;
     s32 old_y;
@@ -29,13 +29,13 @@ void advance_actor_path_and_facing(ActorRecord *body, ObjectPosition *unused, Sp
     if (((s8)actor->movement_queue_state) <= 0) {
         return;
     }
-    if (actor->movement_queue_state <= actor->unk_8A) {
+    if (actor->movement_queue_state <= actor->action_param) {
         return;
     }
 
     direction_table = sprite->frameTable;
     if (direction_table != kewne_direction_frames) {
-        (sprite->frameTable) = kewne_direction_frames;
+        sprite->frameTable = kewne_direction_frames;
         select_sprite_entry(
             sprite,
             kewne_direction_frames[VIEW_DIRECTION(actor->facing)],
@@ -51,10 +51,10 @@ void advance_actor_path_and_facing(ActorRecord *body, ObjectPosition *unused, Sp
     update_map_cell_flags_with_item_limit(old_x, old_y, tile_mask);
 
     sprite->tile_x =
-        actor->path_x[actor->unk_8A];
+        actor->path_x[actor->action_param];
     sprite->tile_y =
-        actor->path_y[actor->unk_8A];
-    actor->unk_8A++;
+        actor->path_y[actor->action_param];
+    actor->action_param++;
 
     new_x = sprite->tile_x;
     new_y = sprite->tile_y;
@@ -66,10 +66,10 @@ void advance_actor_path_and_facing(ActorRecord *body, ObjectPosition *unused, Sp
 
     actor->facing = get_rounded_facing_and_rounding_flag(
         old_x, old_y, sprite->tile_x, sprite->tile_y,
-        &path_actor->action_state_flags);
+        &body->action_state_flags);
     actor->flags1C |= ACTOR_REFRESH_GROUND;
-    body->action_id = 0xF;
-    body->unk_8C.handler = 0;
+    body->action_id = ACTOR_STATE_WALK;
+    body->action_callback.handler = 0;
 
     if (g_dungeon_status.flags & 0x80) {
         body->action_timer = 0;

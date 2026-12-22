@@ -16,7 +16,6 @@ void run_scheduled_three_actor_display(TownScoreCounterBody *town_state)
 {
     RisingScorePanelNode *actor;
     s32 i;
-    s32 state;
     s32 value;
     s32 color;
     s32 x;
@@ -27,8 +26,7 @@ void run_scheduled_three_actor_display(TownScoreCounterBody *town_state)
     }
     town_state->counter++;
 
-    state = town_state->state;
-    switch (state) {
+    switch (town_state->state) {
     case 0:
         func_8003F8A8(5);
         D_805305A0 = 0x05600000;
@@ -89,14 +87,12 @@ void run_scheduled_three_actor_display(TownScoreCounterBody *town_state)
         if (town_state->timer > 0) {
             break;
         }
-        i = 2;
         value = 2;
-        do {
+        for (i = 2; i >= 0; i--) {
             actor = town_state->panels[i];
-            i--;
             actor->panel.timer = 0;
             actor->panel.mode = value;
-        } while (i >= 0);
+        }
         func_8024A900();
         func_8024A884();
         town_state->timer = 20;

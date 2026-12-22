@@ -23,6 +23,6 @@ typedef struct {
     s16 unk14;
     s16 vertical_acceleration;
 } PersonRadialEffectSource;
-void spawn_person_offset_effect(PersonRadialEffectSource *source, u32 angle);
+void spawn_person_offset_effect(PersonRadialEffectSource *radial_source, u32 angle);
 
 #endif

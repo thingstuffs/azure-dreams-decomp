@@ -12,7 +12,7 @@
 void *ms_mot_accpt_ow(u8 object_index)
 {
     ObjectNodeHeader *node;
-    void *object_type;
+    void (*object_type)();
     void *body;
 
     node = object_index_slots[object_index].object;

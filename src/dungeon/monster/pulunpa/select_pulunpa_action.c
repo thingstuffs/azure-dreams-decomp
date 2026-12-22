@@ -6,10 +6,11 @@
 
 #include "dungeon/monster/pulunpa.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Checks an object action, dispatches its update, and clears flags as needed. */
-s32 select_pulunpa_action(ActorRecord *object, ObjectPosition *position, SpriteFrameState *sprite, s32 action_override) {
-    ActorRecord *saved_object = object;
+s32 select_pulunpa_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 action_override) {
+    ActorRecord *saved_object = actor;
     s16 action_result;
     s32 override_bits;
 
@@ -21,11 +22,11 @@ s32 select_pulunpa_action(ActorRecord *object, ObjectPosition *position, SpriteF
     override_bits = action_override << 16;
     if (override_bits == 0) {
         switch (action_result) {
-        case 0:
-            saved_object->action_id = 0xE;
+        case TURN_CHOICE_WAIT:
+            saved_object->action_id = ACTOR_STATE_NO_OP;
             update_actor_status_and_mp(saved_object);
             return 0;
-        case 2:
+        case TURN_CHOICE_MOVE:
             choose_heading_and_advance_actor(saved_object, position, sprite, saved_object);
             return 0;
         }

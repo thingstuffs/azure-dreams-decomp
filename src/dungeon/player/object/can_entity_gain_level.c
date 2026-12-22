@@ -1,4 +1,3 @@
-#include "dungeon/actor/entity_copy.h"
 #include "dungeon/actor/actor_page.h"
 #include "dungeon/player/familiar_record.h"
 #include "dungeon/actor/actor_page.h"
@@ -17,8 +16,8 @@
 #include "shared/actor_status_flags.h"
 #include "shared/actor_status_ids.h"
 #include "shared/sprite_frame_state.h"
+#include "dungeon/player/action_handlers_data.h"
 #include "engine/entity/experience_data.h"
-#include "dungeon/player/object/action_state.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "engine/town.h"
@@ -26,18 +25,22 @@
 #include "dungeon/effect.h"
 #include "dungeon/system.h"
 #include "dungeon/item.h"
-#include "dungeon/data.h"
 #include "dungeon/actor/pending_marked_actor_count_data.h"
 #include "engine/entity.h"
+#include "modules/dungeon_engine_experience_fragment_bc5ec.h"
+#include "shared/def_table.h"
+#include "shared/sys_flags.h"
+#include "shared/dungeon_status.h"
+#include "shared/entity.h"
+#include "shared/dungeon_floor.h"
 /* Checks whether an entity can level up with its current experience. */
-s32 can_entity_gain_level(struct ActorRecord *entity) {
+s16 can_entity_gain_level(struct ActorRecord *entity) {
     s16 can_level_up = 0;
     s32 *exp_table;
     s32 *exp_entry;
     u8 level;
-    ActorRecord *actor = entity;
 
-    if ((s8)actor->species < 0) {
+    if ((s8)entity->species < 0) {
         return 0;
     }
     /*
@@ -46,37 +49,33 @@ s32 can_entity_gain_level(struct ActorRecord *entity) {
      * Found and documented by the Azure Dreams community
      * (adrando.com/guide/bugs.html).
      */
-    if (actor->level >= 0x63) {
+    if (entity->level >= 0x63) {
         return 0;
     }
     if ((get_entity_effect_value(entity,  STATUS_FROG) << 16) != 0) {
         return 0;
     }
-    if (actor->flags1C & ACTOR_LIFTED) {
+    if (entity->flags1C & ACTOR_LIFTED) {
         return can_level_up;
     }
-    if (actor->species == 0) {
-        if (dungeon_actor_ring_anchor->action_id == 0x22) {
+    if (entity->species == 0) {
+        if (dungeon_actor_ring_anchor->action_id == PLAYER_STATE_HATCH_EGG) {
             return can_level_up;
         }
     }
-    if (actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+    if (entity->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
         return can_level_up;
     }
          /* The threshold is read through separate locals because the direct index does not match. */
-    level = actor->level;
+    level = entity->level;
     exp_table = entity_level_thresholds;
     exp_entry = &exp_table[level];
          /* The threshold is read through separate locals because the direct index does not match. */
-    if ((u32)*exp_entry <= (u32)actor->experience) {
+    if ((u32)*exp_entry <= (u32)entity->experience) {
         can_level_up++;
     }
     return can_level_up;
 }
-#include "modules/dungeon_engine_experience_fragment_bc5ec.h"
-#include "shared/def_table.h"
-#include "shared/sys_flags.h"
-#include "shared/dungeon_status.h"
 
 
 
@@ -106,23 +105,20 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
         s32 new_base;
         s32 new_stat;
         s32 old_sum;
-        s32 stat;
+        s32 max_hp;
         s32 old_value;
-        s32 base_stat;
-        s32 old_scaled;
+        s32 base_mp;
+        s32 mp_scaled;
         s32 new_scaled;
-        s32 new_stat_4;
-        s32 stat_4;
+        s32 new_mp;
+        s32 max_mp;
         s32 old_value_4;
-        s32 base_stat_3;
-        s32 old_scaled_3;
-        s32 new_stat_3;
+        s32 attack_scaled;
         s32 stat_3;
         s32 old_value_3;
         s32 prev_step;
         s32 base_stat_2;
         s32 old_scaled_2;
-        s32 new_stat_2;
         s32 stat_2;
         s32 old_value_2;
         s16 base_xp;
@@ -165,56 +161,54 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
             new_stat = new_sum + (new_curve >> 0xF);
         }
 
-        stat = actor->level_max_hp;
-        old_value = stat;
-        stat += new_stat - old_stat;
-        if ((u32) stat >= 0x100) {
-            stat = 0xFF;
+        max_hp = actor->level_max_hp;
+        old_value = max_hp;
+        max_hp += new_stat - old_stat;
+        if ((u32) max_hp >= 0x100) {
+            max_hp = 0xFF;
         }
-        stat_gain_m = stat - old_value;
-        actor->level_max_hp = stat;
+        stat_gain_m = max_hp - old_value;
+        actor->level_max_hp = max_hp;
         /*
          * BUG: HP growth is added directly to a byte even when doubled HP is already 255. It wraps instead
          * of saturating; a full-health Naplass can reach zero HP on leveling up.
          */
         actor->hp += stat_gain_m;
 
-        old_scaled = stat_growth[4];
-        base_stat = initial_stats->mp;
-        slot = old_scaled * base_stat;
-        old_scaled = slot * prev_level;
-        if (old_scaled < 0) {
-            old_scaled += 0x3FF;
+        mp_scaled = stat_growth[4];
+        base_mp = initial_stats->mp;
+        slot = mp_scaled * base_mp;
+        mp_scaled = slot * prev_level;
+        if (mp_scaled < 0) {
+            mp_scaled += 0x3FF;
         }
         new_scaled = slot * level;
-        old_stat = initial_stats->mp + (old_scaled >> 0xA);
-        new_stat_4 = initial_stats->mp + (new_scaled / 1024);
-        stat_4 = actor->level_max_mp;
-        old_value_4 = stat_4;
-        stat_4 += new_stat_4 - old_stat;
-        if ((u32) stat_4 >= 0x100) {
-            stat_4 = 0xFF;
+        old_stat = initial_stats->mp + (mp_scaled >> 0xA);
+        new_mp = initial_stats->mp + (new_scaled / 1024);
+        max_mp = actor->level_max_mp;
+        old_value_4 = max_mp;
+        max_mp += new_mp - old_stat;
+        if ((u32) max_mp >= 0x100) {
+            max_mp = 0xFF;
         }
-        stat_gain_m = stat_4 - old_value_4;
-        actor->level_max_mp = stat_4;
+        stat_gain_m = max_mp - old_value_4;
+        actor->level_max_mp = max_mp;
         actor->mp += stat_gain_m;
 
-        old_scaled_3 = stat_growth[0];
-        base_stat_3 = initial_stats->attack;
-        slot = old_scaled_3 * base_stat_3;
-        old_scaled_3 = slot * prev_level;
+        attack_scaled = stat_growth[0];
+        slot = attack_scaled * initial_stats->attack;
+        attack_scaled = slot * prev_level;
         stat_3 = actor->attack;
         old_value_3 = stat_3;
-        if (old_scaled_3 < 0) {
-            old_scaled_3 += 0x3F;
+        if (attack_scaled < 0) {
+            attack_scaled += 0x3F;
         }
         stat_gain_m = slot * level;
-        old_stat = initial_stats->attack + (old_scaled_3 >> 6);
+        old_stat = initial_stats->attack + (attack_scaled >> 6);
         if (stat_gain_m < 0) {
             stat_gain_m += 0x3F;
         }
-        new_stat_3 = initial_stats->attack + (stat_gain_m >> 6);
-        stat_3 += new_stat_3 - old_stat;
+        stat_3 += (initial_stats->attack + (stat_gain_m >> 6)) - old_stat;
         if ((u32) stat_3 >= 0x100) {
             stat_3 = 0xFF;
         }
@@ -243,8 +237,8 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
             stat_gain_m += 0x3F;
         }
         old_scaled_2 = stat_gain_m >> 6;
-        new_stat_2 = base_stat_2 + old_scaled_2;
-        stat_2 += new_stat_2 - old_stat;
+        new_stat = base_stat_2 + old_scaled_2;
+        stat_2 += new_stat - old_stat;
         if ((u32) stat_2 >= 0x100) {
             stat_2 = 0xFF;
         }
@@ -270,8 +264,8 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
             stat_gain_m += 0x3F;
         }
         old_scaled_2 = stat_gain_m >> 6;
-        new_stat_2 = base_stat_2 + old_scaled_2;
-        stat_2 += new_stat_2 - old_stat;
+        new_stat = base_stat_2 + old_scaled_2;
+        stat_2 += new_stat - old_stat;
         if ((u32) stat_2 >= 0x100) {
             stat_2 = 0xFF;
         }
@@ -291,8 +285,8 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
             stat_gain_m += 0x3FF;
         }
         old_scaled_2 = stat_gain_m >> 0xA;
-        new_stat_2 = base_stat_2 + old_scaled_2;
-        stat_2 += new_stat_2 - old_stat;
+        new_stat = base_stat_2 + old_scaled_2;
+        stat_2 += new_stat - old_stat;
         if ((u32) stat_2 >= 0x100) {
             stat_2 = 0xFF;
         }
@@ -341,7 +335,7 @@ loop_0:
                         *gained = gained_flag;
                         ability_value = ability_slot[10];
                         level_bonus = 99;
-                        level_bonus = level_bonus - ability_value;
+                        level_bonus -= ability_value;
                         level_bonus = level_bonus / levels_left;
                         new_level = level_bonus + ability_value;
                         if (new_level >= 100) {
@@ -359,7 +353,7 @@ loop_0:
 
         apply_entity_effects(actor);
 
-        if ((show_message << 0x10) != 0) {
+        if ((s16)show_message != 0) {
             if (!(system_update_flags & 1)) {
                 dungeon_event_pending_flag = 1;
                 g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -384,7 +378,7 @@ loop_0:
                 slot = 0;
                 ability_table = item_action_definitions;
                 ability_slot = (u8 *)actor;
-                do {
+                while (slot < 3) {
                     if (ability_gained[slot] != 0) {
                         text_end = write_text_byte_and_advance(0xA, text_end);
                         text_end = expand_text_control_codes(ability_table[ability_slot[8]].normal_name, text_end);
@@ -393,7 +387,7 @@ loop_0:
                     }
                     slot += 1;
                     ability_slot += 3;
-                } while (slot < 3);
+                }
             }
 
             if (!(system_update_flags & 1)) {
@@ -417,20 +411,16 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     s32 lower_hp_curve;
     s32 upper_hp_growth;
     s32 upper_hp_curve;
-    s32 upper_stat;
+    s32 upper_hp;
     s32 lower_hp_base;
-    s32 stat_value;
-    s32 base_stat;
+    s32 new_max_hp;
     s32 lower_growth;
-    s32 upper_stat_4;
-    s32 stat_value_4;
-    s32 base_stat_3;
-    s32 lower_growth_3;
-    s32 upper_stat_3;
-    s32 stat_value_3;
+    s32 upper_mp;
+    s32 mp_work;
+    s32 upper_attack;
+    s32 new_attack;
     s32 stat_level_offset;
     s32 base_stat_2;
-    s32 lower_growth_2;
     s32 upper_stat_2;
     s32 stat_value_2;
     u8 spell_lowered[3];
@@ -494,64 +484,62 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     }
     upper_hp_curve = stat_growth[5] * hp_curve;
     upper_hp_growth = lower_hp_curve + (upper_hp_growth >> 4);
-    upper_stat = upper_hp_growth + (upper_hp_curve / 32768);
+    upper_hp = upper_hp_growth + (upper_hp_curve / 32768);
 
-    stat_value = body->level_max_hp + (lower_stat - upper_stat);
-    if (stat_value == 0) {
-        stat_value = 1;
+    new_max_hp = body->level_max_hp + (lower_stat - upper_hp);
+    if (new_max_hp == 0) {
+        new_max_hp = 1;
     }
-    body->level_max_hp = stat_value;
+    body->level_max_hp = new_max_hp;
 
     lower_growth = stat_growth[4];
-    base_stat = initial_stats->mp;
-    lower_stat = lower_growth * base_stat;
+    lower_stat = lower_growth * initial_stats->mp;
     lower_growth = lower_stat * level_offset;
     if (lower_growth < 0) {
         lower_growth += 0x3FF;
     }
-    stat_value_4 = lower_stat * level;
+    mp_work = lower_stat * level;
     lower_stat = initial_stats->mp + (lower_growth >> 0xA);
-    if (stat_value_4 < 0) {
-        stat_value_4 += 0x3FF;
+    if (mp_work < 0) {
+        mp_work += 0x3FF;
     }
-    upper_stat_4 = initial_stats->mp + (stat_value_4 >> 0xA);
-    stat_value_4 = body->level_max_mp + (lower_stat - upper_stat_4);
-    if (stat_value_4 == 0) {
-        stat_value_4 = 1;
+    upper_mp = initial_stats->mp + (mp_work >> 0xA);
+    mp_work = body->level_max_mp + (lower_stat - upper_mp);
+    if (mp_work == 0) {
+        mp_work = 1;
     }
-    body->level_max_mp = stat_value_4;
+    body->level_max_mp = mp_work;
 
-    lower_growth_3 = stat_growth[0];
-    base_stat_3 = initial_stats->attack;
-    spell_index = lower_growth_3 * base_stat_3;
-    lower_growth_3 = spell_index * level_offset;
-    stat_value_3 = body->attack;
-    if (lower_growth_3 < 0) {
-        lower_growth_3 += 0x3F;
+    lower_growth = stat_growth[0];
+    spell_index = lower_growth * initial_stats->attack;
+    lower_growth = spell_index * level_offset;
+    new_attack = body->attack;
+    if (lower_growth < 0) {
+        lower_growth += 0x3F;
     }
     temp = spell_index * level;
-    lower_stat = initial_stats->attack + (lower_growth_3 >> 6);
+    lower_stat = initial_stats->attack + (lower_growth >> 6);
     if (temp < 0) {
         temp += 0x3F;
     }
-    upper_stat_3 = initial_stats->attack + (temp >> 6);
-    stat_value_3 += lower_stat - upper_stat_3;
-    if (stat_value_3 == 0) {
-        stat_value_3 = 1;
+    upper_attack = initial_stats->attack + (temp >> 6);
+    new_attack += lower_stat - upper_attack;
+    if (new_attack == 0) {
+        new_attack = 1;
     }
-    body->attack = stat_value_3;
+    body->attack = new_attack;
 
     stat_level_offset = level - 1;
-    lower_growth_2 = stat_growth[1];
+    lower_growth = stat_growth[1];
     base_stat_2 = initial_stats->defense;
-    spell_index = lower_growth_2 * base_stat_2;
-    lower_growth_2 = spell_index * stat_level_offset;
+    spell_index = lower_growth * base_stat_2;
+    lower_growth = spell_index * stat_level_offset;
     stat_value_2 = body->defense;
-    if (lower_growth_2 < 0) {
-        lower_growth_2 += 0x3F;
+    if (lower_growth < 0) {
+        lower_growth += 0x3F;
     }
     temp = spell_index * level;
-    lower_stat = base_stat_2 + (lower_growth_2 >> 6);
+    lower_stat = base_stat_2 + (lower_growth >> 6);
     if (temp < 0) {
         temp += 0x3F;
     }
@@ -562,16 +550,16 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     }
     body->defense = stat_value_2;
 
-    lower_growth_2 = stat_growth[2];
+    lower_growth = stat_growth[2];
     base_stat_2 = initial_stats->agility;
-    spell_index = lower_growth_2 * base_stat_2;
-    lower_growth_2 = spell_index * stat_level_offset;
+    spell_index = lower_growth * base_stat_2;
+    lower_growth = spell_index * stat_level_offset;
     stat_value_2 = body->agility;
-    if (lower_growth_2 < 0) {
-        lower_growth_2 += 0x3F;
+    if (lower_growth < 0) {
+        lower_growth += 0x3F;
     }
     temp = spell_index * level;
-    lower_stat = base_stat_2 + (lower_growth_2 >> 6);
+    lower_stat = base_stat_2 + (lower_growth >> 6);
     if (temp < 0) {
         temp += 0x3F;
     }
@@ -582,16 +570,16 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     }
     body->agility = stat_value_2;
 
-    lower_growth_2 = stat_growth[3];
+    lower_growth = stat_growth[3];
     base_stat_2 = initial_stats->luck;
-    spell_index = lower_growth_2 * base_stat_2;
-    lower_growth_2 = spell_index * stat_level_offset;
+    spell_index = lower_growth * base_stat_2;
+    lower_growth = spell_index * stat_level_offset;
     stat_value_2 = body->luck;
-    if (lower_growth_2 < 0) {
-        lower_growth_2 += 0x3FF;
+    if (lower_growth < 0) {
+        lower_growth += 0x3FF;
     }
     temp = spell_index * level;
-    lower_stat = base_stat_2 + (lower_growth_2 >> 0xA);
+    lower_stat = base_stat_2 + (lower_growth >> 0xA);
     if (temp < 0) {
         temp += 0x3FF;
     }
@@ -625,11 +613,11 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
         spell_flags = spell_lowered;
         spell_table = item_action_definitions;
         lowered_value = 1;
-        do {
+        while (spell_index >= 0) {
             lowered_flag = spell_flags + spell_index;
             *lowered_flag = 0;
             temp = body->abilities[spell_index].id;
-            if (temp != 0 && (((spell_table[temp].element_flags >> 4) & (body->flags14)) != 0)) {
+            if (temp != 0 && (((spell_table[temp].element_flags >> 4) & body->flags14) != 0)) {
                 u8 spell_level = body->abilities[spell_index].stored_level;
                 if (spell_level >= 2U) {
                     body->abilities[spell_index].stored_level = spell_level - 1;
@@ -637,7 +625,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
                 }
             }
             spell_index -= 1;
-        } while (spell_index >= 0);
+        }
     }
 
     apply_entity_effects(body);
@@ -647,7 +635,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     }
     if (body->max_mp < body->mp) {
         body->mp = body->max_mp;
-        body->mp_fraction = (u8)0xFF;
+        body->mp_fraction = 0xFF;
     }
     if (body->base_attack < body->current_attack) {
         body->current_attack = body->base_attack;
@@ -656,7 +644,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
         body->current_defense = body->base_defense;
     }
 
-    if ((show_message << 0x10) == 0) {
+    if ((s16)show_message == 0) {
         return 1;
     }
     if (!(GAME_STATE->log.head.flags & 1)) {
@@ -704,12 +692,11 @@ void clear_counted_action(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3
     dungeon_event_pending_flag = 0;
     g_dungeon_status.activity_counts.parts.pending_action_count--;
 }
-#include "shared/entity.h"
 
 /* Store tile coordinates as centered positions in 64-unit tiles. */
-void set_record_integer_tile_center(ObjectPosition *record, s32 tile_x, s32 tile_y) {
-    record->x.w.i = (s16) (((s32) (tile_x << 0x10) >> 0xA) + 0x20);
-    record->y.w.i = (s16) (((s32) (tile_y << 0x10) >> 0xA) + 0x20);
+void set_record_integer_tile_center(ObjectPosition *position, s32 tile_x, s32 tile_y) {
+    position->x.w.i = ((s32) (tile_x << 0x10) >> 0xA) + 0x20;
+    position->y.w.i = ((s32) (tile_y << 0x10) >> 0xA) + 0x20;
 }
 
 
@@ -745,7 +732,7 @@ s16 try_claim_dungeon_action_slot(ActorRecord *actor) {
 }
 
 /* Return whether any checked global state value or flag is set. */
-s32 has_pending_dungeon_activity(ActorRecord *unused_actor) {
+s16 has_pending_dungeon_activity(ActorRecord *unused_actor) {
     if (g_dungeon_status.active_actor != 0 ||
         g_dungeon_status.pending_display_owner != 0 ||
         ((s32)(g_dungeon_status.activity_counts.word)) != 0 ||
@@ -756,7 +743,7 @@ s32 has_pending_dungeon_activity(ActorRecord *unused_actor) {
 }
 
 /* Returns whether any of the state fields at offsets 0x0A, 0x0C, and 0x10 is nonzero. */
-s32 has_pending_actor_or_turn_action(ActorRecord *unused_actor) {
+s16 has_pending_actor_or_turn_action(ActorRecord *unused_actor) {
 
     if (g_dungeon_status.active_actor != 0 || g_dungeon_status.pending_display_owner != 0 || (s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
         return 1;
@@ -776,8 +763,8 @@ s16 has_active_actor_or_pending_action(ActorRecord *body) {
 }
 
 /* Checks whether the record's byte at offset 0x25 is below 0x40. */
-s16 has_low_actor_mp(ActorRecord *record) {
-    return record->mp < 0x40U;
+s16 has_low_actor_mp(ActorRecord *actor) {
+    return actor->mp < 0x40U;
 }
 
 
@@ -799,25 +786,24 @@ s16 check_entity_interaction_compatibility(ActorRecord *entity, ActorRecord *oth
     }
     if ((other_entity->flags14 & ACTOR_PARTY_MEMBER) &&
         (entity->flags14 & ACTOR_PARTY_MEMBER)) {
-        return ((u16)get_entity_effect_value(entity, STATUS_BRAINWASH) << 16) != 0;
+        return (s16)((u16)get_entity_effect_value(entity, STATUS_BRAINWASH)) != 0;
     }
     side_differs = (entity->flags1C ^ other_entity->flags1C) & ACTOR_PLAYER_SIDE;
     return side_differs;
 }
-#include "shared/dungeon_floor.h"
 
 /* Adds to the big-endian value at offset 0x41, saturates at 0xFFFF, and sets the update flag. */
-void accumulate_experience_award(ActorRecord *record, u16 amount)
+void accumulate_experience_award(ActorRecord *actor, u16 amount)
 {
     u32 value;
 
-    value = ((u8)record->pending_experience_high << 8) | (u8)record->pending_experience_low;
+    value = ((u8)actor->pending_experience_high << 8) | (u8)actor->pending_experience_low;
     value += amount;
     if (value > 0xFFFF) {
         value = 0xFFFF;
     }
-    record->pending_experience_high = value >> 8;
-    record->pending_experience_low = value;
+    actor->pending_experience_high = value >> 8;
+    actor->pending_experience_low = value;
     dungeon_floor_flags |= 0x100000;
 }
 
@@ -829,70 +815,54 @@ void accumulate_experience_award(ActorRecord *record, u16 amount)
 
 
 /* Award experience to the target or its party and display experience popups. */
-s32 distribute_experience_awards(ActorRecord *source)
+s32 distribute_experience_awards(ActorRecord *defeated_actor)
 {
-    ActorRecord *initial_target;
-    ActorRecord *target;
-    ActorRecord *final_target;
     ActorRecord *global_member;
     ActorRecord *member;
-    s32 member_slot;
     DungeonActorPage *global_page;
     s32 recipient_count;
     s32 member_index;
     s32 level_delta;
     s32 award;
-    s32 rounded_exp;
-    s32 popup_code;
     s32 experience;
     s32 bonus_shift;
 
-    initial_target = source->target;
     experience = 0;
-    if (initial_target == NULL) {
+    if (defeated_actor->target == NULL) {
         return experience;
     }
-    if ((s8)initial_target->species >= 0) {
-        experience = source->exp_reward;
-        if (initial_target->status_flags & 0x20) {
+    if ((s8)defeated_actor->target->species >= 0) {
+        experience = defeated_actor->exp_reward;
+        if (defeated_actor->target->status_flags & 0x20) {
             experience *= 2;
         }
 
-        if (source->status_flags & 0x40) {
+        if (defeated_actor->status_flags & 0x40) {
             experience *= 2;
-            recipient_count = 1;
-        } else {
-            recipient_count = 1;
         }
+        recipient_count = 1;
 
-        member_index = recipient_count;
-        member_slot = 1;
-        do {
-            member = dungeon_actor_ring_anchor->tail.player.familiars[member_slot];
-            if ((member != NULL) && (member->hp != 0)) {
+        for (member_index = 1; member_index >= 0; member_index--) {
+            member = dungeon_actor_ring_anchor->tail.player.familiars[member_index];
+            if (member != NULL && member->hp != 0) {
                 recipient_count++;
             }
-            member_index--;
-            member_slot--;
-        } while (member_index >= 0);
+        }
 
-        rounded_exp = experience + recipient_count;
-        target = source->target;
-        experience = (rounded_exp - 1) / recipient_count;
+        experience = (experience + recipient_count - 1) / recipient_count;
 
-        if (target->flags14 & ACTOR_PARTY_MEMBER) {
-            member_index = 1;
-            do {
+        if (defeated_actor->target->flags14 & ACTOR_PARTY_MEMBER) {
+            for (member_index = 1; member_index >= 0; member_index--) {
                 member = dungeon_actor_ring_anchor->tail.player.familiars[member_index];
                 if ((member != NULL) && (member->hp != 0)) {
-                    level_delta = member->level - source->level;
+                    level_delta = member->level - defeated_actor->level;
                     award = experience;
                     if (level_delta < 0) {
                         /*
                          * BUG: Possible original bug: level_delta is already negative, so '< 2' always gives shift zero and
                          * doubles XP. The apparent half-bonus tier for a small level gap is unreachable.
                          */
-                        bonus_shift = (level_delta < 2) ^ 1;
+                        bonus_shift = level_delta < 2 ? 0 : 1;
                         award = experience + (experience >> bonus_shift);
                     }
                     create_actor_value_popup(0x82, member, (s16)award, 1);
@@ -904,22 +874,21 @@ s32 distribute_experience_awards(ActorRecord *source)
                      */
                     accumulate_experience_award(member, award & 0xFFFF);
                 }
-                member_index--;
-            } while (member_index >= 0);
+            }
 
             global_page = (DungeonActorPage *)0x800E0000;
             global_member = &global_page->player->actor;
             if (global_member->hp == 0) {
                 return 0;
             }
-            level_delta = global_member->level - source->level;
+            level_delta = global_member->level - defeated_actor->level;
             award = experience;
             if (level_delta < 0) {
                 /*
                  * BUG: Possible original bug: level_delta is already negative, so '< 2' always gives shift zero and doubles
                  * XP. The apparent half-bonus tier for a small level gap is unreachable.
                  */
-                bonus_shift = (level_delta < 2) ^ 1;
+                bonus_shift = level_delta < 2 ? 0 : 1;
                 award = experience + (experience >> bonus_shift);
             }
             /*
@@ -933,14 +902,9 @@ s32 distribute_experience_awards(ActorRecord *source)
             return award;
         }
 
-        experience = source->exp_reward;
-        accumulate_experience_award(target, experience);
-        final_target = source->target;
-        popup_code = 0x83;
-        if (final_target->flags14 & ACTOR_CLASS_ENABLED) {
-            popup_code = 0x82;
-        }
-        create_actor_value_popup(popup_code, final_target, ((s16)source->exp_reward), 1);
+        experience = defeated_actor->exp_reward;
+        accumulate_experience_award(defeated_actor->target, experience);
+        create_actor_value_popup((defeated_actor->target->flags14 & ACTOR_CLASS_ENABLED) ? 0x82 : 0x83, defeated_actor->target, defeated_actor->exp_reward, 1);
     }
     return experience;
 }
@@ -972,7 +936,7 @@ void distribute_experience_and_report_gains(ActorRecord *entity) {
         result = distribute_experience_awards(entity);
     }
     flags14 = entity->flags14;
-    if (!(flags14 & 0x20000000)) {
+    if (!(flags14 & ACTOR_STAND_IN)) {
         if (!(flags14 & ACTOR_PARTY_MEMBER)) {
             targetState = entity->target;
             if ((targetState != NULL) && ((s8)targetState->species >= 0)) {
@@ -1007,7 +971,7 @@ void distribute_experience_and_report_gains(ActorRecord *entity) {
 }
 
 
-/* Mark owned entities of kind 0x1E and increment the dungeon counters. */
+/* Mark owned entities of kind MONSTER_MANOEVA and increment the dungeon counters. */
 void mark_owned_linked_actor_actions(ActorRecord *owner_entity) {
     ActorRecord *node;
     ActorRecord *sentinel;
@@ -1015,22 +979,22 @@ void mark_owned_linked_actor_actions(ActorRecord *owner_entity) {
     u32 node_status;
     u32 incremented_count;
 
-    if (owner_entity->species == 0x1E) {
+    if (owner_entity->species == MONSTER_MANOEVA) {
         if (owner_entity->flags14 & ACTOR_PARTY_MEMBER) {
             if (owner_entity->tail.scratch.common.unk_AA != 0) {
                 sentinel = dungeon_actor_ring_anchor;
                 node = NODE_BODY(sentinel->next_actor_header);
                 if (node != sentinel) {
                     do {
-                        if ((node->species == 0x1E) &&
-                            (node->unk_A4.address == (void *)NODE_HEADER(owner_entity))) {
+                        if ((node->species == MONSTER_MANOEVA) &&
+                            (node->action_data.address == (void *)NODE_HEADER(owner_entity))) {
                             incremented_count = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
                             g_dungeon_status.activity_counts.parts.pending_action_count = incremented_count;
                             marked_count = pending_marked_actor_count;
                             node_status = node->flags1C;
                             node->turn_speed = 0;
                             incremented_count = marked_count + 1;
-                            node_status |= 0x400000;
+                            node_status |= ACTOR_LEAVE_PENDING;
                             pending_marked_actor_count = incremented_count;
                             node->pending_turn_updates = 0;
                             node->flags1C = node_status;
@@ -1048,101 +1012,65 @@ typedef struct S_800A32A4_1 {
     PlayerRecord *unk_14A8;
 } S_800A32A4_1;
 
-extern void *familiar_record_slots[];
 
 /* Detach a record from its slot, preserve its data, and update its count and state. */
-void * detach_record_and_update_slot_state(ActorRecord *record_arg) {
-    ActorRecord *record = record_arg;
+void * detach_record_and_update_slot_state(ActorRecord *actor) {
     s16 update_mode;
     DungeonGlobalStatus *counter_base;
     s32 record_index;
     s32 state_flags;
-    s32 tail_w0;
-    s32 tail_w4;
-    s32 tail_w8;
-    s32 *tail_src;
     s32 slot_index;
     PlayerRecord *player;
     DungeonItemEntry *entry;
-    EntityCopyBlock *copy_dst;
-    EntityCopyTail *tail_dst;
     D_800E3E48_Entry *saved;
-    void *copy_src;
-    S_800A32A4_1 *page_base;
-    D_800E3E48_Entry *copy_base;
-    void **registry;
-    void *copy_end;
 
     update_mode = 0;
     entry = 0;
-    clear_slots_of_type(record, 0x1A);
-    clear_slots_of_type(record, 0x1C);
-    clear_slots_of_type(record, STATUS_DAMAGE_GUARD);
-    if (!(record->flags14 & 0x20000000)) {
-        mark_owned_linked_actor_actions(record);
-        slot_index = 0;
-        page_base = (S_800A32A4_1 *)0x80080000;
-        copy_src = (void *)~0x4000;
-        registry = familiar_record_slots;
-        copy_base = familiar_record_storage;
-        copy_end = (u8 *)record + 0x80;
-scan_slots:
-        player = page_base->unk_14A8;
-        if (player->actor.tail.player.familiars[slot_index] == record) {
-            record->flags14 = (s32)(record->flags14 & (s32)copy_src);
-            player->actor.tail.player.familiars[slot_index] = 0;
-            state_flags = record->flags1C;
-            state_flags |= 0x04000000;
-            state_flags |= 0x00020000;
-            record->flags1C = state_flags;
-            entry = player->familiar_items[slot_index];
-            entry->flags = (u8)(entry->flags & 0xDF);
-            page_base->unk_14A8->familiar_items[slot_index] = 0;
-            update_mode = 3;
-            copy_src = record;
-            record_index = entry->flags & 0x1F;
-            saved = (void *)((record_index * sizeof(*copy_base)) + (s32)copy_base);
-            registry[record_index] = saved;
-            copy_dst = (EntityCopyBlock *)saved;
-            do {
-                *copy_dst = *(EntityCopyBlock *)copy_src;
-                copy_src += 0x10;
-                copy_dst++;
-            } while (copy_src != copy_end);
-            tail_dst = (EntityCopyTail *)copy_dst;
-            tail_src = copy_src;
-            tail_w0 = tail_src[0];
-            tail_w4 = tail_src[1];
-            tail_w8 = tail_src[2];
-            tail_dst->words[0] = tail_w0;
-            tail_dst->words[1] = tail_w4;
-            tail_dst->words[2] = tail_w8;
-        } else if (++slot_index < 4) {
-            goto scan_slots;
+    clear_slots_of_type(actor, 0x1A);
+    clear_slots_of_type(actor, 0x1C);
+    clear_slots_of_type(actor, STATUS_DAMAGE_GUARD);
+    if (!(actor->flags14 & ACTOR_STAND_IN)) {
+        mark_owned_linked_actor_actions(actor);
+        for (slot_index = 0; slot_index < 4; slot_index++) {
+            player = ((S_800A32A4_1 *)0x80080000)->unk_14A8;
+            if (player->actor.tail.player.familiars[slot_index] == actor) {
+                actor->flags14 &= ~0x4000;
+                player->actor.tail.player.familiars[slot_index] = 0;
+                actor->flags1C |= 0x04000000;
+                actor->flags1C |= ACTOR_PLAYER_AWARE;
+                entry = player->familiar_items[slot_index];
+                entry->flags &= 0xDF;
+                ((S_800A32A4_1 *)0x80080000)->unk_14A8->familiar_items[slot_index] = 0;
+                update_mode = 3;
+                record_index = entry->flags & 0x1F;
+                familiar_record_slots[record_index] = saved = &familiar_record_storage[record_index];
+                __builtin_memcpy(saved, actor, sizeof(*saved));
+                break;
+            }
         }
     }
     if (update_mode == 0) {
-        state_flags = record->flags14;
+        state_flags = actor->flags14;
         update_mode = 3;
-        if (!(state_flags & 0x4000)) {
-            if (state_flags & 0x2000) {
+        if (!(state_flags & ACTOR_PARTY_MEMBER)) {
+            if (state_flags & ACTOR_CLASS_ENABLED) {
                 counter_base = &g_dungeon_status;
                 if (counter_base->monster_count != 0) {
-                    counter_base->monster_count = (s16)(((u16)counter_base->monster_count) - 1);
+                    counter_base->monster_count = ((u16)counter_base->monster_count) - 1;
                 }
                 update_mode = 2;
             } else {
                 DungeonGlobalStatus *end_counter;
                 end_counter = &g_dungeon_status;
                 if (end_counter->monster_count != 0) {
-                    end_counter->monster_count = (s16)(((u16)end_counter->monster_count) - 1);
+                    end_counter->monster_count = ((u16)end_counter->monster_count) - 1;
                 }
                 update_mode = 1;
             }
         }
     }
-    if (!(record->flags14 & 0x20000000)) {
-        decrement_monster_entry_count(record->species, update_mode);
+    if (!(actor->flags14 & ACTOR_STAND_IN)) {
+        decrement_monster_entry_count(actor->species, update_mode);
     }
     return entry;
 }

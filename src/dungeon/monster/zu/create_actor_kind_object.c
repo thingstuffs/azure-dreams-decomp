@@ -21,6 +21,7 @@
 
 #include "dungeon/data.h"
 #include "dungeon/monster/zu_frames.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Creates a Zu actor at the supplied tile and height, then initializes mode flags, status, and callbacks. */
 void *create_actor_kind_object(s16 flags, s16 field24_input, s16 field25_input, s16 field0A_input)
@@ -69,7 +70,7 @@ void *create_actor_kind_object(s16 flags, s16 field24_input, s16 field25_input, 
             work->flags14 = left;
             work->flags1C = right;
         } else {
-            if (((flags & ~3) << 16) == 0) {
+            if ((s16)(flags & ~3) == 0) {
                 if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                     left = generate_random_value();
                     if (left & 1) {
@@ -82,11 +83,11 @@ void *create_actor_kind_object(s16 flags, s16 field24_input, s16 field25_input, 
             }
         }
         initialize_actor_sprite_and_animation(((obj)), part_a, part_b, flags);
-        actor->action_id = 0xFF;
+        actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->unk_8C.handler = update_zu_behavior;
-        work->flags1C |= 0x40000;
-        actor->unk_A0.parts.low = 0;
+        actor->action_callback.handler = update_zu_behavior;
+        work->flags1C |= ACTOR_HOVERING;
+        actor->action_work.parts.ticks = 0;
         actor->height_offset.parts.high = -0x30;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }

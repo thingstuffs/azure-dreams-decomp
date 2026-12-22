@@ -11,6 +11,12 @@ typedef struct CdReadDescriptor {
     u32 location;
 } CdReadDescriptor;
 
+/* The record CD command six reads: start_cd_read packs the sector count above the low 23 address bits. */
+typedef struct CdReadCommand {
+    u32 sectors_and_destination;
+    u32 location;
+} CdReadCommand;
+
 extern s32 cd_read_command_second_word;
 
 /* Builds and submits a command from the source fields and buffer address. */

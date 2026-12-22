@@ -7,6 +7,7 @@
 #include "engine/scene.h"
 #include "slus.h"
 #include "slus/data.h"
+#include "engine/node.h"
 /* Advances the controller state and updates node and global status flags. */
 void update_deferred_resource_transition_task(ScheduleDeferredResourceTransitionBody *controller)
 {

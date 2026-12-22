@@ -5,8 +5,8 @@
 
 
 /* Calls the handler when the referenced record value is zero. */
-void card_boot_close_dialog_when_response_clears(CardMessageDialogBody *record) {
-    if (*record->result == 0) {
+void card_boot_close_dialog_when_response_clears(CardMessageDialogBody *dialog) {
+    if (*dialog->result == 0) {
         card_boot_close_message_dialog(0);
     }
 }

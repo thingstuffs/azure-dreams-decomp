@@ -7,24 +7,20 @@
 
 extern void copy_entity_record(void *dst, void *src);
 /* Copies source template data, updates object direction fields, and sets a flag. */
-void apply_actor_template_and_direction(ActorRecord *obj, s16 unused, DungeonItemEntry *source)
+void apply_actor_template_and_direction(ActorRecord *actor, s16 unused, DungeonItemEntry *item)
 {
-    int next_direction;
     D_800E3E48_Entry *template_entry;
     s32 direction;
     s32 upper_bits_mask;
-    if (source != 0) {
-        ActorRecord *pinned_obj;
-
-        template_entry = &familiar_record_storage[source->flags & 0x1F];
-        copy_entity_record(obj, template_entry);
-        pinned_obj = obj;
+    if (item != 0) {
+        template_entry = &familiar_record_storage[item->flags & 0x1F];
+        copy_entity_record(actor, template_entry);
         upper_bits_mask = -8;
-        obj->flags14 &= upper_bits_mask;
-        obj->flags1C &= upper_bits_mask;
-        obj->flags14 |= template_entry->flags14 & 7;
-        obj->flags1C |= template_entry->flags1C & 7;
-        direction = (s16)find_linked_object_slot_index(pinned_obj);
+        actor->flags14 &= upper_bits_mask;
+        actor->flags1C &= upper_bits_mask;
+        actor->flags14 |= template_entry->flags14 & 7;
+        actor->flags1C |= template_entry->flags1C & 7;
+        direction = (s16)find_linked_object_slot_index(actor);
         if (direction >= 0) {
             u16 *other_direction = &GAME_STATE->familiar_direction[0];
             u16 *slot;
@@ -37,14 +33,13 @@ void apply_actor_template_and_direction(ActorRecord *obj, s16 unused, DungeonIte
             }
             direction = slot[0x2094 / 2];
             if (direction == *other_direction) {
-                next_direction = direction + 1;
-                slot[0x2094 / 2] = next_direction & 7;
-                obj->approach_direction = (u8)slot[0x2094 / 2];
+                slot[0x2094 / 2] = (direction + 1) & 7;
+                actor->approach_direction = slot[0x2094 / 2];
             } else {
-                obj->approach_direction = (u8)slot[0x2094 / 2];
+                actor->approach_direction = slot[0x2094 / 2];
             }
-            obj->ai_mode = (u8)slot[0x2098 / 2];
+            actor->ai_mode = slot[0x2098 / 2];
         }
     }
-    obj->flags1C |= ACTOR_PLAYER_AWARE;
+    actor->flags1C |= ACTOR_PLAYER_AWARE;
 }

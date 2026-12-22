@@ -17,6 +17,7 @@
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 struct SpriteFrameState;
 
@@ -26,12 +27,10 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
 {
     s32 direction_scratch[2];
     s32 direction_index;
-    u8 phase;
     u32 entity_flags;
 
-    phase = body->action_phase;
-    switch (phase) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_HOP_TAKE_OFF:
         if ((sprite->flags & SPRITE_ANIM_DONE) == 0) {
             break;
         }
@@ -40,13 +39,13 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
         select_sprite_entry(sprite, killer_hop_direction_frames[direction_index & 7], 0);
         body->action_state_flags |= 8;
         entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        body->unk_A4.halves.low = 5;
-        body->unk_A0.value = 0;
+        body->action_data.halves.low = 5;
+        body->action_work.height = 0;
         body->action_phase++;
                         /* fallthrough */
-    case 1:
-        body->height_offset.value -= body->unk_A0.value;
-        if (body->unk_A4.halves.low != 0) {
+    case ACTOR_HOP_AIRBORNE:
+        body->height_offset.value -= body->action_work.height;
+        if (body->action_data.halves.low != 0) {
             s32 target_x;
             s32 x_origin;
             s32 x_velocity;
@@ -55,30 +54,28 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
             target_x = sprite->tile_x << 6;
             x_origin = motion->x.w.i - 0x20;
             x_velocity = ((target_x - x_origin) << 16) /
-                         body->unk_A4.halves.low;
+                         body->action_data.halves.low;
             y_origin = motion->y.w.i - 0x20;
             motion->velocity_x.v = x_velocity;
             motion->velocity_y.v = (((sprite->tile_y << 6) - y_origin) << 16) /
-                         body->unk_A4.halves.low;
-            body->unk_A0.value = -rsin(body->unk_A4.halves.low * 0x199) << 10;
+                         body->action_data.halves.low;
+            body->action_work.height = -rsin(body->action_data.halves.low * 0x199) << 10;
         }
-        body->height_offset.value += body->unk_A0.value;
-        body->unk_A4.halves.low--;
-        if (body->unk_A4.halves.low < 0) {
+        body->height_offset.value += body->action_work.height;
+        body->action_data.halves.low--;
+        if (body->action_data.halves.low < 0) {
             body->action_state_flags &= 0xFFF7;
             body->height_offset.value = 0;
             entity->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
         }
                         /* fallthrough */
-    case 2:
+    case ACTOR_HOP_LAND:
         if ((entity->flags1C & ACTOR_GROUNDED) == 0) {
             break;
         }
         body->action_state_flags &= 0xFFF7;
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         sprite->frameTable = killer_landing_direction_frames;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
@@ -94,9 +91,7 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
         return;
     }
 
-    motion->velocity_z.v = 0;
-    motion->velocity_y.v = 0;
-    motion->velocity_x.v = 0;
+    motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
     spend_actor_mp(entity, 4);
     advance_status_timers(entity);
@@ -119,7 +114,7 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
     }
 
     if (check_actor_floor_trap(sprite, entity) > 0) {
-        body->unk_8C.handler = killer_action_resume_address;
+        body->action_callback.handler = killer_action_resume_address;
         on_actor_status_updated(entity);
     }
 }

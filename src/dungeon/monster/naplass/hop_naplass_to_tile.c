@@ -20,76 +20,74 @@ typedef struct S_80047784 S_80047784;
 
 struct SpriteFrameState;
 #include "dungeon/actor/spend_actor_mp_api.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
 /* Updates an actor's jump toward its target tile and completes the landing. */
-void hop_naplass_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameState *map_entity, ActorRecord *actor) {
+void hop_naplass_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 facing_aux;
     s32 jump_ticks;
-    s16 ticks_left;
     s32 actor_flags;
 
-    switch (jump->action_phase) {
-    case 0:
-        if (!(map_entity->flags & SPRITE_ANIM_DONE)) {
+    switch (body->action_phase) {
+    case ACTOR_HOP_TAKE_OFF:
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
-        (map_entity->frameTable) = naplass_frame_set_2;
+        sprite->frameTable = naplass_frame_set_2;
         select_sprite_entry(
-            map_entity,
+            sprite,
             naplass_frame_set_2[VIEW_DIRECTION(actor->facing)],
             0);
-        jump->action_state_flags |= 8;
-        motion->velocity_z.v = 0xFFEE0000;
+        body->action_state_flags |= 8;
+        motion->velocity_z.v = -0x120000;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        jump->unk_A4.value = 0;
-        jump->action_phase++;
+        body->action_data.height = 0;
+        body->action_phase++;
 
     /* fallthrough */
-    case 1:
-        jump_ticks = jump->action_timer;
-        jump->height_offset.value -= jump->unk_A4.value;
+    case ACTOR_HOP_AIRBORNE:
+        jump_ticks = body->action_timer;
+        body->height_offset.value -= body->action_data.height;
         if (jump_ticks != 0) {
             s32 target_x;
             s32 current_x;
             s32 target_y;
             s32 current_y;
 
-            target_x = map_entity->tile_x << 6;
+            target_x = sprite->tile_x << 6;
             current_x = motion->x.w.i - 0x20;
 
             motion->velocity_x.v = ((target_x - current_x) << 16) / jump_ticks;
-            target_y = map_entity->tile_y << 6;
+            target_y = sprite->tile_y << 6;
             current_y = motion->y.w.i - 0x20;
 
             motion->velocity_y.v = ((target_y - current_y) << 16) /
-                jump->action_timer;
-            jump->unk_A4.value += motion->velocity_z.v;
+                body->action_timer;
+            body->action_data.height += motion->velocity_z.v;
             motion->velocity_z.v += 0x40000;
         }
-        jump->height_offset.value += jump->unk_A4.value;
-        if (jump->action_timer < 2) {
-            jump->height_offset.value = 0;
-            jump->action_state_flags &= 0xFFF7;
+        body->height_offset.value += body->action_data.height;
+        if (body->action_timer < 2) {
+            body->height_offset.value = 0;
+            body->action_state_flags &= 0xFFF7;
             actor->flags1C |= ACTOR_GROUNDED;
-            jump->action_phase++;
+            body->action_phase++;
         }
 
     /* fallthrough */
-    case 2:
-        if ((actor->flags1C) & ACTOR_GROUNDED) {
-            jump->action_state_flags &= 0xFFF7;
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            set_record_integer_tile_center(motion, map_entity->tile_x, map_entity->tile_y);
-            (map_entity->frameTable) = naplass_frame_set_3;
+    case ACTOR_HOP_LAND:
+        if (actor->flags1C & ACTOR_GROUNDED) {
+            body->action_state_flags &= 0xFFF7;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+            sprite->frameTable = naplass_frame_set_3;
             select_sprite_entry(
-                map_entity,
+                sprite,
                 naplass_frame_set_3[VIEW_DIRECTION(actor->facing)],
                 0);
-            jump->action_phase++;
+            body->action_phase++;
         }
 
     /* fallthrough */
@@ -97,13 +95,10 @@ void hop_naplass_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
         break;
     }
 
-    ticks_left = jump->action_timer - 1;
-    jump->action_timer = ticks_left;
-    if ((ticks_left << 16) <= 0) {
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        set_record_integer_tile_center(motion, map_entity->tile_x, map_entity->tile_y);
+    body->action_timer--;
+    if ((s16)body->action_timer <= 0) {
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);
 
@@ -111,7 +106,7 @@ void hop_naplass_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
             g_dungeon_status.activity_counts.parts.pending_movement_count--;
         }
 
-        actor_flags = (actor->flags1C);
+        actor_flags = actor->flags1C;
         if (actor_flags & ACTOR_PLAYER_SIDE) {
             if (actor->action_flags & ACTOR_ACTION_PENDING) {
                 actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -120,13 +115,13 @@ void hop_naplass_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
             if (actor_flags & ACTOR_PLAYER_AWARE) {
 
                 actor->facing = get_rounded_facing_and_rounding_flag(
-                    map_entity->tile_x, map_entity->tile_y,
+                    sprite->tile_x, sprite->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_aux);
             }
         }
 
-        if (check_actor_floor_trap(map_entity, actor) > 0) {
-            jump->unk_8C.handler = naplass_action_continuation_address;
+        if (check_actor_floor_trap(sprite, actor) > 0) {
+            body->action_callback.handler = naplass_action_continuation_address;
             on_actor_status_updated(actor);
         }
     }

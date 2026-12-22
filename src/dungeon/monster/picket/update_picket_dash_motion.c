@@ -10,10 +10,11 @@
 #include "dungeon/actor.h"
 #include "dungeon/player/object.h"
 #include "dungeon/monster/picket.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Update directional motion, then settle the entity at its grid position. */
-void update_picket_dash_motion(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *grid_pos, ActorRecord *entity) {
+void update_picket_dash_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     s16 *direction_y;
     s32 velocity_y;
     s32 direction;
@@ -28,30 +29,28 @@ void update_picket_dash_motion(ActorRecord *action, ObjectPosition *motion, Spri
     s32 target_y;
     s32 current_y;
 
-    ticks_left = (u16)action->action_timer - 1;
+    ticks_left = (u16)body->action_timer - 1;
     direction = (entity->movement_facing >> 9) & 7;
-    phase = action->action_phase;
-    action->action_timer = ticks_left;
+    phase = body->action_phase;
+    body->action_timer = ticks_left;
     switch (phase) {
-    case 0:
+    case ACTOR_RECOIL_HIT:
         apply_clamped_actor_value_delta(entity);
         directions_x = dir_step_x;
         motion->velocity_x.v =
             directions_x[direction] << 0x12;
         motion->velocity_y.v =
             dir_step_y[direction] << 0x12;
-        action->action_phase++;
+        body->action_phase++;
 
         if (entity->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            begin_actor_display_action(action, motion, grid_pos, picket_frame_set);
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            begin_actor_display_action(body, motion, sprite, picket_frame_set);
             return;
         }
-        if (grid_pos->flags & SPRITE_OFFSCREEN) {
-            action->action_timer = 0;
-            action->action_phase = 2;
+        if (sprite->flags & SPRITE_OFFSCREEN) {
+            body->action_timer = 0;
+            body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
 
@@ -59,55 +58,51 @@ void update_picket_dash_motion(ActorRecord *action, ObjectPosition *motion, Spri
         if (entity->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             duration = 8;
         }
-        action->action_timer = duration;
+        body->action_timer = duration;
 
         motion->velocity_x.v -= motion->velocity_x.v / 4;
         motion->velocity_y.v -= motion->velocity_y.v / 4;
                         /* fall through */
-    case 1:
+    case ACTOR_RECOIL_SLIDE:
         directions_x = dir_step_x;
         direction_y = dir_step_y + direction;
         motion->velocity_x.v -=
             directions_x[direction] << 0xE;
         motion->velocity_y.v -= *direction_y << 0xE;
 
-        if (action->action_timer != 0) {
+        if (body->action_timer != 0) {
             return;
         }
         if (entity->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            begin_actor_display_action(action, motion, grid_pos, picket_frame_set);
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            begin_actor_display_action(body, motion, sprite, picket_frame_set);
         } else {
-            action->action_timer = 6;
-            action->action_phase++;
+            body->action_timer = 6;
+            body->action_phase++;
         }
         return;
-    case 2:
-        if ((ticks_left << 0x10) != 0) {
-            target_x = grid_pos->tile_x << 6;
+    case ACTOR_RECOIL_SETTLE:
+        if ((s16)ticks_left != 0) {
+            target_x = sprite->tile_x << 6;
             current_x = motion->x.w.i - 0x20;
             motion->velocity_x.v = (target_x - current_x) << 0x10 >> 1;
-            target_y = grid_pos->tile_y << 6;
+            target_y = sprite->tile_y << 6;
             current_y = motion->y.w.i - 0x20;
             motion->velocity_y.v = (target_y - current_y) << 0x10 >> 1;
 
-            if (action->action_timer > 0) {
+            if (body->action_timer > 0) {
                 return;
             }
         }
 
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        set_record_integer_tile_center(motion, grid_pos->tile_x, grid_pos->tile_y);
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         tracked_entity = ((s32)g_dungeon_status.pending_display_owner);
         if (tracked_entity == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
         }
-        action->unk_8C.handler = update_picket_behavior;
+        body->action_callback.handler = update_picket_behavior;
         break;
     default:
         return;

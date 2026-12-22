@@ -21,7 +21,6 @@ void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPositio
     POLY_F4 *packet;
     s32 ot_index;
     s32 abs_depth_span;
-    s32 abs_depth_span_2;
     s32 coord_index;
     u16 depth_edges[4];
     MATRIX matrix;
@@ -34,9 +33,7 @@ void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPositio
 
     PushMatrix();
 
-    scratch->scale.vz = 0x2000;
-    scratch->scale.vy = 0x2000;
-    scratch->scale.vx = 0x2000;
+    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = 0x2000;
     scratch->angles.vx = render_state->angle_x;
     scratch->angles.vz = render_state->angle_z;
     scratch->angles.vy = render_state->angle_y;
@@ -96,8 +93,8 @@ void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPositio
                     addPrim(&scratch->ordering_table[scratch->ot_index], packet);
                 }
             }
-            abs_depth_span_2 = abs(((s16)depth_edges[0]) - ((s16)depth_edges[2]));
-        } while (abs_depth_span_2 >= 0x11);
+            abs_depth_span = abs(((s16)depth_edges[0]) - ((s16)depth_edges[2]));
+        } while (abs_depth_span >= 0x11);
     }
 
     if ((s16)depth_edges[0] != (s16)depth_edges[2]) {

@@ -12,9 +12,8 @@ extern s32 rand();
 #include "dungeon/effect/motion.h"
 
 /* Updates a position with randomized motion, reduces speed, and flags completion. */
-void update_randomized_motion_and_completion(PointRecord *state, ObjectPosition *position, SpriteFrameState *linked_state)
+void update_randomized_motion_and_completion(PointRecord *state, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    s16 speed;
     s32 x_step;
     s32 coord_value;
     s32 z_random;
@@ -28,7 +27,7 @@ void update_randomized_motion_and_completion(PointRecord *state, ObjectPosition 
     y = (u16)position->y.w.i;
     particle_effect_active = 1;
     if (position->z.w.i <
-        (s16)sample_terrain_surface_height(x, y, z + 2)) {
+        sample_terrain_surface_height(x, y, z + 2)) {
         x_step = ((dir_step_x[state->direction] *
                    state->brightness) << 9) +
                   (rand() & 0xFFFF);
@@ -40,14 +39,13 @@ void update_randomized_motion_and_completion(PointRecord *state, ObjectPosition 
         coord_value = position->y.v + z_step;
         position->y.v = coord_value;
         z_random = rand(z_step);
-        z_step = 0xFFFE0000;
+        z_step = -0x20000;
         coord_value = position->z.v + z_step;
         coord_value -= z_random & 0xFFF;
         position->z.v = coord_value;
     }
-    speed = (u16)state->brightness - 8;
-    state->brightness = speed;
-    if (((speed << 16) <= 0) || (linked_state->flags & SPRITE_OFFSCREEN)) {
+    state->brightness -= 8;
+    if (((s16)state->brightness <= 0) || (sprite->flags & SPRITE_OFFSCREEN)) {
         NODE_MARK_REMOVE(state);
     }
 }

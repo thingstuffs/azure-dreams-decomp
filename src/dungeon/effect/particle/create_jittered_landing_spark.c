@@ -27,7 +27,7 @@ void create_jittered_landing_spark(ObjectNodeHeader *source)
 
     effect = allocate_flagged_object_node(0x12);
     if (effect != 0) {
-        (effect->update_callback) = &update_landing_particle_fade;
+        effect->update_callback = &update_landing_particle_fade;
         x_jitter = rand() & 0x3F;
         base_x =
             (u16)source->position->x.w.i - 0x20;
@@ -39,22 +39,19 @@ void create_jittered_landing_spark(ObjectNodeHeader *source)
         effect->position->y.w.i =
             base_y + y_jitter;
         effect->position->z.w.i =
-            (s16)(source->position->z.w.i -
+            (source->position->z.w.i -
                   0x100);
         effect_transform = effect->position;
-        effect_transform->velocity_y.v = 0;
-        effect_transform->velocity_x.v = 0;
+        effect_transform->velocity_x.v = effect_transform->velocity_y.v = 0;
         effect->position->velocity_z.v = 0x200000;
         register_node(effect, &draw_linked_sprites_clipped);
         sprite = effect->sprite;
         sprite->flags =
-            (u16)(sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS)));
+            (sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS)));
         scale = 0x1000 / (s32)(func_80167088(5) + 6);
         sprite->color.c.r = 0xFF;
-        sprite->color.c.b = 0x20;
-        sprite->color.c.g = 0x20;
-        sprite->scale_y = (s16)scale;
-        sprite->scale_x = (s16)scale;
+        sprite->color.c.g = sprite->color.c.b = 0x20;
+        sprite->scale_x = sprite->scale_y = scale;
         effect_state = NODE_BODY(effect);
         effect_state->sprite_template = particle_sprite_template;
         sprite->source = &effect_state->sprite_template;

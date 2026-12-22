@@ -55,21 +55,19 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
 
     grid_index = 2;
     header_screen = &screen;
-    do {
+    while (grid_index >= 0) {
         screen.label.x = (grid_index * 0x28) + 0x48;
         screen.label.text = header_screen->headings.labels[grid_index];
         func_800201C8(betting_ticket_text, &header_screen->label);
         grid_index--;
-    } while (grid_index >= 0);
+    }
 
     screen.label.x = 0x20;
-    grid_index = 2;
-    do {
+    for (grid_index = 2; grid_index >= 0; grid_index--) {
         screen.label.y = (grid_index * 0x10) + 0x24;
         screen.label.text = screen.headings.labels[grid_index + 1];
         func_800201C8(betting_ticket_text, &screen.label);
-        grid_index--;
-    } while (grid_index >= 0);
+    }
 
     screen.box.panel.x = 0x10;
     screen.box.panel.y = 0x10;
@@ -90,12 +88,10 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
     screen.box.panel.color = 0x00808080;
     screen.box.state = 0;
     screen.box.linked = menu;
-    grid_index = 2;
-    do {
+    for (grid_index = 2; grid_index >= 0; grid_index--) {
         screen.box.panel.x = (grid_index * 0x28) + 0x38;
         func_8002025C(D_80020468, &screen.box);
-        grid_index--;
-    } while (grid_index >= 0);
+    }
 
     screen.box.panel.x = 0x12;
     screen.box.panel.width = 0x9C;
@@ -105,12 +101,10 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
     screen.box.panel.color = 0x00808080;
     screen.box.state = 0;
     screen.box.linked = menu;
-    grid_index = 2;
-    do {
+    for (grid_index = 2; grid_index >= 0; grid_index--) {
         screen.box.panel.y = (grid_index * 0x10) + 0x20;
         func_8002025C(D_80020468, &screen.box);
-        grid_index--;
-    } while (grid_index >= 0);
+    }
 
     screen.box.panel.x = 0x8C;
     screen.box.panel.width = 0x20;
@@ -120,12 +114,10 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
     screen.box.panel.color = 0x00C0C0C0;
     screen.box.state = 0;
     screen.box.linked = menu;
-    grid_index = 1;
-    do {
+    for (grid_index = 1; grid_index >= 0; grid_index--) {
         screen.box.panel.y = (grid_index * 0x10) + 0x28;
         func_8002025C(D_80020468, &screen.box);
-        grid_index--;
-    } while (grid_index >= 0);
+    }
 
     screen.box.panel.x -= 0x28;
     func_8002025C(D_80020468, &screen.box);

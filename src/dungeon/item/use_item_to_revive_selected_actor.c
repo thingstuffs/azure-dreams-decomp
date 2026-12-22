@@ -18,21 +18,20 @@
 #include "dungeon/item/message.h"
 
 #include "shared/dungeon_floor.h"
-extern void *familiar_record_slots[];
+#include "dungeon/player/familiar_record.h"
 
 struct DroppedObjectMotionBody;
 /* Processes an entity action and updates the selected target or reports failure. */
 s32 use_item_to_revive_selected_actor(ActorRecord *entity, DungeonItemEntry *action, s16 action_type,
-    struct DroppedObjectMotionBody *context) {
+    struct DroppedObjectMotionBody *thrown) {
     s32 target_index;
-    s32 flags_mask;
     s32 target_updated;
     DungeonItemEntry *selection;
     ActorRecord *target;
 
     target_updated = 0;
     if (action_type == 0xD) {
-        return resolve_item_attack(action, context);
+        return resolve_item_attack(action, thrown);
     }
     if (entity == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)entity)->pending_item_action = action;
@@ -47,7 +46,7 @@ s32 use_item_to_revive_selected_actor(ActorRecord *entity, DungeonItemEntry *act
         }
         clear_item_slot(action);
 
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         return 1;
     }
     selection = selected_item_record_alias.secondary_item;
@@ -55,13 +54,12 @@ s32 use_item_to_revive_selected_actor(ActorRecord *entity, DungeonItemEntry *act
         target_index = selection->flags & 0x1F;
         if (target_index < 0x14) {
             target = familiar_record_slots[target_index];
-            if ((get_entity_effect_value(target, 0xE) << 0x10) != 0) {
+            if ((s16)get_entity_effect_value(target, 0xE) != 0) {
                 void *update_target;
 
-                flags_mask = 0xFBFFFFFF;
                 update_target = target;
-                target->hp = (s8) (((u8) target->max_hp >> 1) + 1);
-                target->flags1C = (target->flags1C & flags_mask);
+                target->hp = ((u8) target->max_hp >> 1) + 1;
+                target->flags1C &= 0xFBFFFFFF;
                 apply_entity_effects(update_target);
                 target_updated = 1;
                 adjust_source_value_and_finalize(target, revive_message);
@@ -73,6 +71,6 @@ s32 use_item_to_revive_selected_actor(ActorRecord *entity, DungeonItemEntry *act
     }
     clear_item_slot(action);
 
-    g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
+    g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;
 }

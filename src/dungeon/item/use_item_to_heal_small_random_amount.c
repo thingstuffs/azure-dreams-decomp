@@ -26,26 +26,25 @@
 
 
 /* Applies a capped random stat gain to the target and displays its effect message. */
-s32 use_item_to_heal_small_random_amount(ActorRecord *target, DungeonItemEntry *source, s16 effect_mode) {
+s32 use_item_to_heal_small_random_amount(ActorRecord *target, DungeonItemEntry *item, s16 effect_mode) {
     s16 stat_gap;
     s16 feed_result;
     s32 stat_gain;
     void *effect_text;
-    void *message_context;
 
     if (target == dungeon_actor_ring_anchor) {
-        ((PlayerRecord *)target)->pending_item_action = source;
+        ((PlayerRecord *)target)->pending_item_action = item;
         begin_deferred_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
 
     if ((u32)target <= 0x9FFFFFFF) {
-        display_item_status_message(target, source, effect_mode);
+        display_item_status_message(target, item, effect_mode);
         feed_result = feed_actor_restore_mp(target,
                           (entity_action_selectors[target->species] >> 6) & 3,
-                          source);
+                          item);
         if (feed_result == 0) {
-            place_actor_item(target, source);
+            place_actor_item(target, item);
             return 1;
         }
     }
@@ -69,17 +68,16 @@ s32 use_item_to_heal_small_random_amount(ActorRecord *target, DungeonItemEntry *
 
         message_target = target;
         context_arg = effect_text;
-        message_context = context_arg;
         effect_text = append_entity_display_text(message_target, context_arg);
         clear_byte_and_advance(expand_text_control_codes(
             small_heal_period,
             format_fullwidth_decimal(target->hp_delta,
                           expand_text_control_codes(small_heal_recovery_lead_text, effect_text))));
-        display_text_with_fullwidth_adjustment(message_context);
+        display_text_with_fullwidth_adjustment(context_arg);
     }
 
     create_timed_paired_particle_emitter(NODE_HEADER(target)->position, 0x20E020, target);
-    clear_item_slot(source);
+    clear_item_slot(item);
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;
 }

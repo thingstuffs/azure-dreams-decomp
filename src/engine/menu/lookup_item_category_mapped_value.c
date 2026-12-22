@@ -7,6 +7,6 @@
 void *lookup_item_category_mapped_value(s32 category_index, s32 record_index)
 {
     return (void *)(unsigned long)item_display_icon_words[(&itemCategoryTable[category_index])->record_format == 0
-        ? ((ItemRecord *)itemCategoryTable[category_index].records)[record_index].icon_index
-        : ((ShortItemRecord *)itemCategoryTable[category_index].records)[record_index].icon_index];
+        ? itemCategoryTable[category_index].records.full[record_index].icon_index
+        : itemCategoryTable[category_index].records.brief[record_index].icon_index];
 }

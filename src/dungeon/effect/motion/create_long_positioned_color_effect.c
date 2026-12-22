@@ -29,12 +29,9 @@ void create_long_positioned_color_effect(ColorEffectSource *source, s32 color)
         position->z.w.i = source->position->z.w.i;
 
         render = effect->render;
-        render->color.c.b = 128;
-        render->color.c.g = 128;
-        render->color.c.r = 128;
+        render->color.c.r = render->color.c.g = render->color.c.b = 128;
         packed_color = *&color;
-        render->scale_y = 4096;
-        render->scale_x = 4096;
+        render->scale_x = render->scale_y = 4096;
         render->color.word = packed_color;
         effect->color = packed_color;
         render->clut = 0x7DCE;

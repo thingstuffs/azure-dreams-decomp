@@ -63,8 +63,7 @@ spawn:
         effect_state->step_z = rsin(sample_angle) << ((group_index >> 1) + 7);
         sprite = effect->sprite;
         data = (void *)0x808080;
-        sprite->scale_y = 0x400;
-        sprite->scale_x = 0x400;
+        sprite->scale_x = sprite->scale_y = 0x400;
         sprite->source = angular_effect_sprite_source;
         sprite->tpage_abr = 0x20;
         sprite->color.word = (s32)data;

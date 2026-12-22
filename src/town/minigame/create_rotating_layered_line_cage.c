@@ -13,12 +13,12 @@ void create_rotating_layered_line_cage(TownCollectionSequence *effect)
     CollectionLineVector edge[2];
     CollectionLineVector corner[4];
     CollectionLineVector center;
-    s32 color[2];
+    SpriteColor color[2];
     s32 index;
     s32 layer;
 
-    color[0] = 0x00808080;
-    color[1] = 0x00FFFFFF;
+    color[0].word = 0x00808080;
+    color[1].word = 0x00FFFFFF;
 
     for (index = 3, origin = &view_reference_entity; index >= 0; index--) {
         s32 angle_offset = index << 10;
@@ -39,8 +39,8 @@ void create_rotating_layered_line_cage(TownCollectionSequence *effect)
         index = 0xFF;
     }
 
-    color[1] = index + (index << 8) + (index << 16);
-    color[0] = 0x00FFFFFF - color[1];
+    color[1].word = index + (index << 8) + (index << 16);
+    color[0].word = 0x00FFFFFF - color[1].word;
 
     for (layer = 2; layer >= 0; layer--) {
         for (index = 3; index >= 0; index--) {

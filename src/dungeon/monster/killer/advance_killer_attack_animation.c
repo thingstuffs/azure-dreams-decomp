@@ -18,38 +18,33 @@
 
 
 /* Advances a timed directional animation and updates the actor when it completes. */
-void advance_killer_attack_animation(ActorRecord *action_state, ObjectPosition *actor_id, SpriteFrameState *animation, ActorRecord *actor) {
-    u16 ticks_left;
-    u8 phase;
-
-    phase = action_state->action_phase;
-    switch (phase) {
+void advance_killer_attack_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor) {
+    switch (body->action_phase) {
     case 0:
         if (animation->flags & SPRITE_OFFSCREEN) {
-            action_state->action_phase = 1;
+            body->action_phase = 1;
             animation->flags |= SPRITE_ANIM_DONE;
-            action_state->action_timer = 1;
+            body->action_timer = 1;
             break;
         }
-        action_state->action_timer = 7;
+        body->action_timer = 7;
         animation->frameTable = killer_attack_direction_frames;
         select_sprite_entry(animation,
                       killer_attack_direction_frames[VIEW_DIRECTION(actor->facing)],
                       0);
-        action_state->action_phase++;
+        body->action_phase++;
         break;
 
     case 1:
-        ticks_left = action_state->action_timer - 1;
-        action_state->action_timer = ticks_left;
-        if (((ticks_left << 16) == 0) || (animation->flags & SPRITE_OFFSCREEN)) {
+        body->action_timer--;
+        if (((s16)body->action_timer == 0) || (animation->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
             play_sound_if_enabled(0x804);
         }
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            set_record_integer_tile_center(actor_id, animation->tile_x, animation->tile_y);
+            set_record_integer_tile_center(position, animation->tile_x, animation->tile_y);
             spend_actor_mp(actor, 0x100);
-            action_state->unk_8C.handler = killer_action_resume_address;
+            body->action_callback.handler = killer_action_resume_address;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
             if (actor->pending_turn_updates == 0) {

@@ -15,12 +15,9 @@
 
 /* Eases a sprite into position and brightness, optionally spawns a ring, then fades and removes the
    sprite. */
-void update_ring_effect(FollowingColorBlendEffectBody *state, ObjectPosition *values, SpriteFrameState *parameters) {
-    s16 value0A;
+void update_ring_effect(FollowingColorBlendEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 value3C;
     s32 byteDistance;
-    s16 timerNextFirst;
-    s16 timerNextSecond;
     s16 stateId;
     u16 value1E;
     s32 byteValue;
@@ -29,68 +26,65 @@ void update_ring_effect(FollowingColorBlendEffectBody *state, ObjectPosition *va
     u8 byteNext;
 
     sprite_effect_update_count++;
-    stateId = state->stage;
+    stateId = body->stage;
     switch (stateId) {
     case 0:
-        value1E = parameters->scale_y;
-        byteValue = parameters->color.c.r;
-        parameters->scale_y = (u16)(value1E + ((s32)(0x1000 - value1E) / state->stage_ticks));
+        value1E = sprite->scale_y;
+        byteValue = sprite->color.c.r;
+        sprite->scale_y = value1E + ((s32)(0x1000 - value1E) / body->stage_ticks);
         byteDistance = 0x80 - byteValue;
-        value3C = state->radius_scale;
-        nextByteValue = byteValue + ((byteDistance - value3C) / state->stage_ticks);
-        parameters->color.c.r = nextByteValue;
-        parameters->color.c.g = nextByteValue;
-        parameters->color.c.b = nextByteValue;
-        values->x.w.i = (s16)((u16)values->x.w.i + ((s32)(state->target_x
-            - values->x.w.i) / state->stage_ticks));
-        values->y.w.i = (s16)((u16)values->y.w.i + ((s32)(state->target_y
-            - values->y.w.i) / state->stage_ticks));
-        value0A = values->z.w.i;
-        values->z.w.i = (values->z.w.i + ((s32)(state->target_z
-            - value0A) / state->stage_ticks));
-        timerNextFirst = (u16)state->stage_ticks - 1;
-        state->stage_ticks = timerNextFirst;
-        if ((timerNextFirst << 0x10) <= 0) {
-            state->stage_ticks = 0x10;
-            parameters->scale_y = 0x1000;
-            parameters->color.word = 0x00808080;
-            if (state->radius_scale != 0) {
-                state->stage = 2;
+        value3C = body->radius_scale;
+        nextByteValue = byteValue + ((byteDistance - value3C) / body->stage_ticks);
+        sprite->color.c.r = nextByteValue;
+        sprite->color.c.g = nextByteValue;
+        sprite->color.c.b = nextByteValue;
+        position->x.w.i = ((u16)position->x.w.i + ((s32)(body->target_x
+            - position->x.w.i) / body->stage_ticks));
+        position->y.w.i = ((u16)position->y.w.i + ((s32)(body->target_y
+            - position->y.w.i) / body->stage_ticks));
+        position->z.w.i = (position->z.w.i + ((s32)(body->target_z
+            - position->z.w.i) / body->stage_ticks));
+        body->stage_ticks--;
+        if ((s16)body->stage_ticks <= 0) {
+            body->stage_ticks = 0x10;
+            sprite->scale_y = 0x1000;
+            sprite->color.word = 0x00808080;
+            if (body->radius_scale != 0) {
+                body->stage = 2;
             } else {
-                state->stage++;
+                body->stage++;
             }
         }
         break;
     case 1:
-        if (state->ring_index == 0) {
-            if (create_linked_object_chain(state->spawn_x, state->spawn_y,
-                state->spawn_z, dungeon_actor_ring_anchor->facing) == 0) {
+        if (body->ring_index == 0) {
+            if (create_linked_object_chain(body->spawn_x, body->spawn_y,
+                body->spawn_z, dungeon_actor_ring_anchor->facing) == 0) {
                 break;
             }
-            spawn_ring_sparks(state->spawn_x, state->spawn_y,
-                state->spawn_z);
+            spawn_ring_sparks(body->spawn_x, body->spawn_y,
+                body->spawn_z);
         }
-        state->stage_ticks = 0x10;
-        state->stage++;
+        body->stage_ticks = 0x10;
+        body->stage++;
         break;
     case 2:
-        byteNext = parameters->color.c.r;
-        byteNext -= (s32)byteNext / state->stage_ticks;
-        parameters->color.c.r = byteNext;
-        parameters->color.c.g = byteNext;
-        parameters->color.c.b = byteNext;
-        timerNextSecond = (u16)state->stage_ticks - 1;
-        state->stage_ticks = timerNextSecond;
-        if ((timerNextSecond << 0x10) <= 0) {
-            NODE_MARK_REMOVE(state);
+        byteNext = sprite->color.c.r;
+        byteNext -= (s32)byteNext / body->stage_ticks;
+        sprite->color.c.r = byteNext;
+        sprite->color.c.g = byteNext;
+        sprite->color.c.b = byteNext;
+        body->stage_ticks--;
+        if ((s16)body->stage_ticks <= 0) {
+            NODE_MARK_REMOVE(body);
         }
         break;
     }
 
-    if (state->ring_index != 0) {
+    if (body->ring_index != 0) {
         return;
     }
-    if (state->radius_scale != 0) {
+    if (body->radius_scale != 0) {
         return;
     }
     tickCountNext = ring_effect_work[9] + 1;

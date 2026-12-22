@@ -1,10 +1,10 @@
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "town/scene.h"
+#include "town/scene/service.h"
 #include "town/shop/object/lshop_g00008.h"
 #include "shared/town_root.h"
 
-extern DungeonItemEntry D_8001BE60;
 
 /* Deducts the computed cost from the available balance if sufficient funds remain. */
 s32 deduct_cost_if_affordable(void) {
@@ -19,7 +19,7 @@ s32 deduct_cost_if_affordable(void) {
     context = town_scene_root;
     costProvider = context->services;
     getCost = costProvider->get_item_buy_money;
-    requiredAmount = (u32) getCost(&D_8001BE60);
+    requiredAmount = (u32) getCost(&square_scene_service_050_record);
 
     updatedContext = town_scene_root;
     balanceOwner = updatedContext->town_state;

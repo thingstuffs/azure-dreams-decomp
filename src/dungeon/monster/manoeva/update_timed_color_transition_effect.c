@@ -12,33 +12,33 @@
 
 
 /* Advances the effect through color fades and animation changes, then marks it complete. */
-void update_timed_color_transition_effect(TimedColorTransitionState *state, s32 unused, SpriteFrameState *render_data) {
+void update_timed_color_transition_effect(TimedColorTransitionState *state, s32 unused, SpriteFrameState *sprite) {
     ObjectNodeHeader *effect;
 
     switch (state->phase) {
     case 0:
-        render_data->color.c.code++;
-        render_data->color.c.r += (0x80 - render_data->color.c.r) / render_data->color.c.code;
-        render_data->color.c.g += (0x80 - render_data->color.c.g) / render_data->color.c.code;
-        render_data->color.c.b += (0x80 - render_data->color.c.b) / render_data->color.c.code;
-        if (render_data->color.c.code < 8) {
+        sprite->color.c.code++;
+        sprite->color.c.r += (0x80 - sprite->color.c.r) / sprite->color.c.code;
+        sprite->color.c.g += (0x80 - sprite->color.c.g) / sprite->color.c.code;
+        sprite->color.c.b += (0x80 - sprite->color.c.b) / sprite->color.c.code;
+        if (sprite->color.c.code < 8) {
             break;
         }
-        render_data->color.word = 0x00808080;
-        state->phase = (s16)((u16)state->phase + 1);
+        sprite->color.word = 0x00808080;
+        state->phase++;
         break;
 
     case 1:
-        render_data->color.c.code--;
-        if (render_data->color.c.code != 0) {
+        sprite->color.c.code--;
+        if (sprite->color.c.code != 0) {
             break;
         }
         effect = NODE_HEADER(state);
         unlink_node(effect);
-        render_data->clut += 0x80;
-        render_data->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+        sprite->clut += 0x80;
+        sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         register_node(effect, project_sprite_chain);
-        state->phase = (s16)((u16)state->phase + 1);
+        state->phase++;
         break;
 
     case 2:
@@ -47,18 +47,18 @@ void update_timed_color_transition_effect(TimedColorTransitionState *state, s32 
         }
         effect = NODE_HEADER(state);
         unlink_node(effect);
-        render_data->clut -= 0x80;
-        render_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+        sprite->clut -= 0x80;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         register_node(effect, actor_fade_draw_address);
-        render_data->color.c.code = 0;
-        state->phase = (s16)((u16)state->phase + 1);
+        sprite->color.c.code = 0;
+        state->phase++;
         break;
 
     case 3:
-        if (render_data->color.c.code < 8) {
-            render_data->color.c.code++;
-            render_data->color.c.r = render_data->color.c.g =
-                render_data->color.c.b += -render_data->color.c.b / render_data->color.c.code;
+        if (sprite->color.c.code < 8) {
+            sprite->color.c.code++;
+            sprite->color.c.r = sprite->color.c.g =
+                sprite->color.c.b += -sprite->color.c.b / sprite->color.c.code;
         } else {
             NODE_MARK_REMOVE(state);
             retire_tracked_effect_by_id(NODE_HEADER(state));
@@ -66,5 +66,5 @@ void update_timed_color_transition_effect(TimedColorTransitionState *state, s32 
         break;
     }
 
-    advance_sprite_animation_and_textures(render_data);
+    advance_sprite_animation_and_textures(sprite);
 }

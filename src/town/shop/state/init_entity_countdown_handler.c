@@ -8,12 +8,12 @@
 #include "town/shop/state.h"
 
 /* Clear the state fields and initialize the record handlers and mode. */
-void init_entity_countdown_handler(TownObjectRecord *record_data, MovingCollider *owner, ObjectPosition *values,
+void init_entity_countdown_handler(TownObjectRecord *record_data, MovingCollider *owner, ObjectPosition *motion,
                                    s32 unused_dispatch_param) {
     owner->head.active = 0;
-    values->velocity_x.v = 0;
-    values->velocity_y.v = 0;
-    values->velocity_z.v = 0;
+    motion->velocity_x.v = 0;
+    motion->velocity_y.v = 0;
+    motion->velocity_z.v = 0;
     record_data->state_callback = &update_entity_until_countdown_ends;
     record_data->timer = 7;
     NODE_HEADER(record_data)->update_callback = &invoke_entity_callback_and_follow_up;

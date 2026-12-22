@@ -13,38 +13,35 @@
 
 
 #include "shared/gpu_packets.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Update directional motion, decelerate, and settle the entity at its tile center. */
 void decelerate_directional_motion_and_center(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
 {
-    s32 state;
     s32 direction;
     s16 timer;
     s32 entity_ref;
 
     direction = (entity->movement_facing >> 9) & 7;
-    state = body->action_phase;
-    switch (state) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_RECOIL_LONG_HIT:
         apply_clamped_actor_value_delta(entity);
         motion->velocity_x.v = dir_step_x[direction] << 18;
         motion->velocity_y.v = dir_step_y[direction] << 18;
         body->action_phase++;
 
         if (entity->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             begin_actor_display_action(body, motion, sprite, grineut_slot_e_defeat_direction_frames);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0;
-            body->action_phase = 3;
+            body->action_phase = ACTOR_RECOIL_LONG_SETTLE;
             return;
         }
 
-        if ((entity->flags1C) & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (entity->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             timer = 8;
         } else {
             timer = -1;
@@ -55,12 +52,12 @@ void decelerate_directional_motion_and_center(ActorRecord *body, ObjectPosition 
         motion->velocity_y.v -= motion->velocity_y.v / 4;
 
     /* fallthrough */
-    case 1:
+    case ACTOR_RECOIL_LONG_SLIDE:
         motion->velocity_x.v -= dir_step_x[direction] << 14;
         motion->velocity_y.v -= dir_step_y[direction] << 14;
 
         if (body->action_timer > 0) {
-            body->action_timer = body->action_timer - 1;
+            body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
             body->action_timer = 0;
         }
@@ -69,9 +66,7 @@ void decelerate_directional_motion_and_center(ActorRecord *body, ObjectPosition 
             return;
         }
         if (entity->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             begin_actor_display_action(body, motion, sprite, grineut_slot_e_defeat_direction_frames);
             return;
 
@@ -85,7 +80,7 @@ void decelerate_directional_motion_and_center(ActorRecord *body, ObjectPosition 
         body->action_phase++;
         return;
 
-    case 2:
+    case ACTOR_RECOIL_LONG_SLIDE_AGAIN:
         motion->velocity_x.v -= dir_step_x[direction] << 14;
         motion->velocity_y.v -= dir_step_y[direction] << 14;
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
@@ -101,8 +96,8 @@ void decelerate_directional_motion_and_center(ActorRecord *body, ObjectPosition 
         body->action_phase++;
         return;
 
-    case 3:
-        timer = (body->action_timer);
+    case ACTOR_RECOIL_LONG_SETTLE:
+        timer = body->action_timer;
         if (timer != 0) {
             s32 target_x;
             s32 current_x;
@@ -118,15 +113,12 @@ void decelerate_directional_motion_and_center(ActorRecord *body, ObjectPosition 
                 ((target_y - current_y) << 15) / body->action_timer;
         }
 
-        timer = body->action_timer - 1;
-        body->action_timer = timer;
-        if ((s32)(timer << 16) > 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
 
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         motion->x.v = ((sprite->tile_x << 6) + 0x20) << 16;
         motion->y.v = ((sprite->tile_y << 6) + 0x20) << 16;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
@@ -135,7 +127,7 @@ void decelerate_directional_motion_and_center(ActorRecord *body, ObjectPosition 
         if (entity_ref == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = entity_ref & 0x7FFFFFFF;
         }
-        body->unk_8C.handler = D_80164E54;
+        body->action_callback.handler = D_80164E54;
         return;
     }
 }

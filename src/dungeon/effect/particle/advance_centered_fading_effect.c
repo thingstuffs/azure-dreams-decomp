@@ -7,7 +7,6 @@
 
 /* Advance the effect around its center, fade its color, and flag it when its lifetime ends. */
 void advance_centered_fading_effect(FadingMotionParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
-    s32 life_left;
     s32 arithmetic;
     s32 product;
     u16 next_angle;
@@ -17,7 +16,7 @@ void advance_centered_fading_effect(FadingMotionParticleBody *effect, ObjectPosi
     next_angle = angle + 0xC8;
     effect->angle = next_angle;
     if ((s16) next_angle >= 0x1001) {
-        effect->angle = (u16) (angle - 0xF38);
+        effect->angle = angle - 0xF38;
     }
     product = effect->radius * func_7006DD28((s16)effect->angle);
     arithmetic = effect->origin_x;
@@ -36,9 +35,8 @@ void advance_centered_fading_effect(FadingMotionParticleBody *effect, ObjectPosi
     product = effect->color.c.b * effect->remaining_ticks;
     arithmetic = effect->initial_ticks;
     sprite->color.c.b = product / arithmetic;
-    life_left = (u16)effect->remaining_ticks - 1;
-    effect->remaining_ticks = life_left;
-    if ((life_left << 0x10) <= 0) {
+    effect->remaining_ticks--;
+    if ((s16)effect->remaining_ticks <= 0) {
         u16 *flag_word = &NODE_HEADER(effect)->flags;
 
         *flag_word |= 0x8000;

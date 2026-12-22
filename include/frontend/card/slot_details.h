@@ -43,7 +43,7 @@ typedef struct { s32 word; s8 byte; } CardSaveCountPrompt;
 
 extern CardSaveCountPrompt card_dev_remaining_saves_lead_message;
 
-void card_dev_clear_slot_words(CardDevSlotDetails *object);
+void card_dev_clear_slot_words(CardDevSlotDetails *details);
 
 extern struct CardSlotScreenEffect card_slot_screen_effect_node;
 

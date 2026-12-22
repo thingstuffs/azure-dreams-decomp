@@ -9,38 +9,34 @@
 #include "dungeon/player/object.h"
 
 /* Move the actor toward the destination tile and finish movement when the timer expires. */
-void move_actor_to_destination_tile(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *destination, void *context) {
-    s16 frames_left;
+void move_actor_to_destination_tile(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, void *context) {
     u16 actor_flags;
-    void *saved_context;
-    saved_context = context;
 
     if (g_dungeon_status.flags & 0x80) {
         g_dungeon_status.movement_frames_left = 0;
     }
     if (g_dungeon_status.movement_frames_left != 0) {
-        motion->velocity_x.v = ((s32) ((((destination->tile_x << 6) + 0x20) << 0x10)
+        motion->velocity_x.v = ((s32) ((((sprite->tile_x << 6) + 0x20) << 0x10)
             - motion->x.v) / (s16) g_dungeon_status.movement_frames_left);
-        motion->velocity_y.v = ((s32) ((((destination->tile_y << 6) + 0x20) << 0x10)
+        motion->velocity_y.v = ((s32) ((((sprite->tile_y << 6) + 0x20) << 0x10)
             - motion->y.v) / (s16) g_dungeon_status.movement_frames_left);
     }
-    actor_flags = player->actor.unk_A0.parts.high;
+    actor_flags = player->actor.action_work.player.input_flags;
     if (!(actor_flags & 0x10)) {
-        player->actor.unk_A0.parts.high = (u16) (actor_flags | 1);
+        player->actor.action_work.player.input_flags = actor_flags | 1;
     }
-    frames_left = (u16) g_dungeon_status.movement_frames_left - 1;
-    g_dungeon_status.movement_frames_left = frames_left;
-    if ((frames_left << 0x10) <= 0) {
+    g_dungeon_status.movement_frames_left--;
+    if ((s16)g_dungeon_status.movement_frames_left <= 0) {
         g_dungeon_status.movement_frames_left = 0;
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
-        set_record_integer_tile_center(motion, destination->tile_x, destination->tile_y);
-        destination->flags = (u16) (destination->flags | SPRITE_ANIM_ENDED);
+        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        sprite->flags |= SPRITE_ANIM_ENDED;
         if (player->trap_index >= 0) {
-            begin_player_trap_trigger(player, motion, destination, saved_context);
+            begin_player_trap_trigger(player, motion, sprite, context);
             return;
         }
-        player->actor.unk_8C.handler = destination_motion_resume_address;
+        player->actor.action_callback.handler = destination_motion_resume_address;
     }
 }

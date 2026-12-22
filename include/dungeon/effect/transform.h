@@ -54,8 +54,8 @@ extern SpritePartCommand transform_effect_sprite_source[];
 void D_80024264(TransformGrowthSpriteBody *, ObjectPosition *, struct SpriteFrameState *);
 s32 transform_effect_tag(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern SpriteSourceEntry ice_wall_sprite_source[];
-ObjectNodeHeader *allocate_display_object_and_copy_state(TransformSpellState *owner, ObjectPosition *input, s16 duration);
-void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, ObjectPosition *unused, struct SpriteFrameState *record);
+ObjectNodeHeader *allocate_display_object_and_copy_state(TransformSpellState *owner, ObjectPosition *origin, s16 duration);
+void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 ObjectNodeHeader *create_randomized_transform_effect(TransformSpellState *owner, ObjectPosition *transform);
 void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, struct SpriteFrameState *sprite);
 #endif

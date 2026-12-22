@@ -12,32 +12,25 @@
  * Sets pulsing_bolt_effect_updated, subtracts twelve from the signed 16-bit counter at offset 0x32, and flags
  * removal at zero or below.
  */
-void decrement_effect_counter_by_twelve(JitteredCountdownParticleBody *object)
+void decrement_effect_counter_by_twelve(JitteredCountdownParticleBody *body)
 {
-    u16 counter;
-
-    counter = object->brightness;
     pulsing_bolt_effect_updated = 1;
-    counter -= 12;
-    object->brightness = counter;
-    if ((counter << 16) <= 0) {
-        NODE_MARK_REMOVE(object);
+    body->brightness -= 12;
+    if ((s16)body->brightness <= 0) {
+        NODE_MARK_REMOVE(body);
     }
 }
 
 /* Creates a shaded particle at a jittered source offset and stores the supplied countdown and
    rendering values. */
 void create_jittered_countdown_effect(
-    ObjectNodeHeader *source, s16 direction, u32 color, s16 brightness,
+    ObjectNodeHeader *parent, s16 direction, u32 color, s16 brightness,
     s16 x_offset, s16 y_offset, s16 z_offset)
 {
-    s16 held_x_offset = x_offset;
-    s16 held_y_offset = y_offset;
-    s16 held_z_offset = z_offset;
     ObjectNodeHeader *object;
     JitteredCountdownParticleBody *state;
 
-    object = allocate_list_node(0x211, &source->next);
+    object = allocate_list_node(0x211, &parent->next);
     if (object != NULL) {
         s32 x_jitter;
         s32 y_jitter;
@@ -52,22 +45,22 @@ void create_jittered_countdown_effect(
         object->update_callback = decrement_effect_counter_by_twelve;
 
         x_jitter = rand() & 0x1F;
-        x_pos = (u16)source->position->x.w.i;
+        x_pos = (u16)parent->position->x.w.i;
         x_dest = object->position;
         x_pos += x_jitter;
-        x_dest->x.w.i = (s16)x_pos + (s16)(held_x_offset - 0x10);
+        x_dest->x.w.i = (s16)x_pos + (s16)(x_offset - 0x10);
         y_jitter = rand() & 0x1F;
-        y_pos = (u16)source->position->y.w.i;
+        y_pos = (u16)parent->position->y.w.i;
         y_dest = object->position;
         y_pos += y_jitter;
-        y_dest->y.w.i = (s16)y_pos + (s16)(held_y_offset - 0x10);
+        y_dest->y.w.i = (s16)y_pos + (s16)(y_offset - 0x10);
 
         state = NODE_BODY(object);
         z_jitter = rand() & 0x1F;
-        z_pos = (u16)source->position->z.w.i;
+        z_pos = (u16)parent->position->z.w.i;
         z_dest = object->position;
         z_pos += z_jitter;
-        z_dest->z.w.i = (s16)z_pos + (s16)(held_z_offset - 0x10);
+        z_dest->z.w.i = (s16)z_pos + (s16)(z_offset - 0x10);
         state->direction = direction;
         state->brightness = brightness;
         register_node(object, draw_linked_shaded_tiles);

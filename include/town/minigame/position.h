@@ -46,19 +46,19 @@ void fade_delayed_scene_tile_on_completion(SceneTileObject *effect);
 void fade_scene_tile_across_terminal_phase(SceneTileObject *effect);
 
 /* fade_scene_tile_after_completion_flag.c */
-void fade_scene_tile_after_completion_flag(struct SceneTileObject *state, s32 unused_lower_color, s32 unused_saved_upper_color, s32 unused_upper_color);
+void fade_scene_tile_after_completion_flag(struct SceneTileObject *tile, s32 unused_lower_color, s32 unused_saved_upper_color, s32 unused_upper_color);
 
 /* fade_scene_tile_after_linked_flag.c */
 void fade_scene_tile_after_linked_flag(SceneTileObject *effect);
 
 /* fade_scene_tile_when_linked_state_clears.c */
-void fade_scene_tile_when_linked_state_clears(SceneTileObject *entry);
+void fade_scene_tile_when_linked_state_clears(SceneTileObject *tile);
 
 /* show_delayed_scene_tile_until_complete.c */
-void show_delayed_scene_tile_until_complete(SceneTileObject *object);
+void show_delayed_scene_tile_until_complete(SceneTileObject *tile);
 
 /* update_effect_position_spin_phases.c */
-void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition *target_arg, LitMeshSprite *effect_arg);
+void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition *position, LitMeshSprite *effect_arg);
 
 extern RECT spin_phase_icon_upload_rect[];
 extern u32 spin_phase_icon_pixel_frames[3][8];

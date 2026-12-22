@@ -1,5 +1,6 @@
 #ifndef DUNGEON_LEVEL_H
 #define DUNGEON_LEVEL_H
+#include "dungeon/level/terrain_surface_height_api.h"
 #include "dungeon/actor/lifecycle.h"
 #include "common.h"
 #include "dungeon/level/tile_flags.h"
@@ -29,26 +30,25 @@ typedef struct TerrainMapCell {
 
 void bank_selector_no_op(s32 selector);
 s32 find_first_free_map_entry(void);
-s16 classify_adjacent_tile_height(u32 direction_bits, ObjectPosition *position, SpriteFrameState *actor,
+s16 classify_adjacent_tile_height(u32 direction_bits, ObjectPosition *position, SpriteFrameState *sprite,
     u32 source_height, s32 height_offset);
-s32 can_push_adjacent_actor(ActorRecord *facing_state, ActorRecord *actor, s16 tile_x, s16 tile_y,
+s32 can_push_adjacent_actor(ActorRecord *pusher, ActorRecord *actor, s16 tile_x, s16 tile_y,
     s16 initial_height);
 s16 find_entry_at_tile_coordinates(s16 x, s16 y, s16 z);
-s32 find_valid_nearby_position(ActorRecord *entry, s16 target_x, s16 target_y, s16 *out_x, s16 *out_y);
+s16 find_valid_nearby_position(ActorRecord *entry, s16 target_x, s16 target_y, s16 *out_x, s16 *out_y);
 s32 is_neighbor_tile_blocked(s16 origin_x, s16 origin_y, s32 direction);
 
 s32 select_floor_item_with_special_overrides(s8 *out_group, s8 *out_index, s32 unused, s32 skip_special);
 void build_dungeon_floor(void);
 struct TrackedSpriteEffect;
-s32 traverse_nodes_and_render_unflagged(struct TrackedSpriteEffect *node);
+s32 traverse_nodes_and_render_unflagged(struct TrackedSpriteEffect *body);
 
 
 void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFrameState *sprite, s16 world_z, s32 depth_bias);
 
-void install_trap_handler_after_floor_trap_check(ActorRecord *owner, ObjectPosition *context, SpriteFrameState *source, ActorRecord *target);
+void install_trap_handler_after_floor_trap_check(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* dungeon/level/terrain_surface_height_g00351.c */
-s32 sample_terrain_surface_height(s32 x, s32 y, s16 min_height);
 
 
 /* Functions and data declared for other files. */
@@ -60,17 +60,17 @@ void process_unflagged_linked_entries_alt(struct ObjectNodeHeader *first_node);
 
 
 struct Source;
-s32 call_slot_handler_and_update_status(s32 handler_id, ActorRecord *object, s32 slot_id, s8 update_state);
-void *get_lift_target_at_tile(ActorRecord *source, s16 target_x, s16 target_y);
-s32 update_object_coordinates_if_valid(SpriteFrameState *object, ActorRecord *context);
+s32 call_slot_handler_and_update_status(s32 handler_id, ActorRecord *actor, s32 slot_id, s8 update_state);
+void *get_lift_target_at_tile(ActorRecord *actor, s16 target_x, s16 target_y);
+s32 update_object_coordinates_if_valid(SpriteFrameState *sprite, ActorRecord *actor);
 
 s16 get_offset_map_cell_value_and_flags(s16 x, s16 y, s16 offset_index, u16 *flags);
 
 void clear_slot_and_detach_entity(s32 slot_index);
-s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unused_1, SpriteFrameState *render_params);
+s32 render_active_sprite_parts_and_shadows(struct ActorRecord *unused_body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 #include "shared/object_node.h"
-void insert_node_before_primary_actor(ObjectNodeHeader *entry);
+void insert_node_before_primary_actor(ObjectNodeHeader *node);
 
 s32 find_directional_entry_and_clear_flag(s32 origin_x, s32 origin_y, u32 direction, s16 search_param);
 void process_active_slots_at_coordinates(s16 x, s16 y);

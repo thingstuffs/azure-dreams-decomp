@@ -48,7 +48,7 @@ s16 increment_bounded_counter(void) {
 /* Decrement the counter if it is nonzero. */
 void decrement_bounded_counter(void) {
     if (bounded_runtime_counter != 0) {
-        bounded_runtime_counter = (u16) bounded_runtime_counter - 1;
+        bounded_runtime_counter--;
     }
 }
 #include "shared/sys_flags.h"
@@ -90,30 +90,27 @@ s32 display_text_with_fullwidth_adjustment(s8 *text) {
 }
 
 /* Return the first of three entries matching the target's group, or -1. */
-s32 find_slot_by_item_group(ActorRecord *entry, s16 target) {
+s32 find_slot_by_item_group(ActorRecord *actor, s16 ability_id) {
     s32 index;
 
-    index = 0;
-    do {
-        u8 value = entry->abilities[index].id;
+    for (index = 0; index < 3; index++) {
+        u8 value = actor->abilities[index].id;
 
-        if (value != 0 && (target - 1) / 3 == (value - 1) / 3) {
+        if (value != 0 && (ability_id - 1) / 3 == (value - 1) / 3) {
             return (s16)index;
         }
-        index++;
-    } while (index < 3);
+    }
     return -1;
 }
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
 
 /* Fades and pulses the effect, restoring the linked primitive when the fade ends. */
-void update_pulsing_effect_brightness(PulsingEffectWork *effect, ObjectPosition *unused, SpriteFrameState *render_state)
+void update_pulsing_effect_brightness(PulsingEffectWork *effect, ObjectPosition *unused_position, SpriteFrameState *render_state)
 {
     s32 fade_step;
     s32 brightness;
     s32 pulse_scale;
-    s16 current_brightness;
     u16 tilt;
     SpriteFrameState *linked_prim;
     GameWork *global_state = &g_game_work;
@@ -122,14 +119,11 @@ void update_pulsing_effect_brightness(PulsingEffectWork *effect, ObjectPosition 
         if (global_state->frame_counter & 1) {
             brightness = (s16)effect->brightness >> 1;
         } else {
-            current_brightness = effect->brightness;
             effect->brightness =
-                effect->brightness + (192 - current_brightness) / effect->timer;
+                effect->brightness + (192 - (s16)effect->brightness) / effect->timer;
             brightness = (u8)effect->brightness;
         }
-        render_state->color.c.b = brightness;
-        render_state->color.c.g = brightness;
-        render_state->color.c.r = brightness;
+        render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = brightness;
 
         effect->timer--;
         if (effect->timer <= 0) {
@@ -143,9 +137,8 @@ void update_pulsing_effect_brightness(PulsingEffectWork *effect, ObjectPosition 
             fade_step = (s16)effect->brightness / effect->timer;
             effect->brightness -= fade_step;
             brightness = (u8)effect->brightness;
-            render_state->color.c.b = brightness;
-            render_state->color.c.g = brightness;
-            render_state->color.c.r = brightness;
+            render_state->color.c.r = render_state->color.c.g = render_state->color.c.b =
+                brightness;
         }
 
         effect->timer--;
@@ -164,7 +157,7 @@ void update_pulsing_effect_brightness(PulsingEffectWork *effect, ObjectPosition 
     render_state->scale_x = pulse_scale;
     render_state->scale_y = pulse_scale;
 
-    tilt = 0xFFC0;
+    tilt = -0x40;
     if (effect->tick & 1) {
         tilt = 64;
     }
@@ -184,7 +177,7 @@ void update_pulsing_effect_brightness(PulsingEffectWork *effect, ObjectPosition 
 #include "dungeon/effect/screen.h"
 
 /* Creates an object and initializes its attached data and resources. */
-void *create_textured_ellipse_effect(ObjectPosition *object_id, void *state_value) {
+void *create_textured_ellipse_effect(ObjectPosition *position, void *state_value) {
     GpuRectBuffer resource_params;
     ObjectNodeHeader *object;
     SpriteFrameState *render_data;
@@ -195,10 +188,9 @@ void *create_textured_ellipse_effect(ObjectPosition *object_id, void *state_valu
         object->update_callback = &update_pulsing_effect_brightness;
         register_node(object, project_sprite_chain);
         render_data = object->sprite;
-        object->position = object_id;
+        object->position = position;
         render_data->source = &pulsing_effect_ellipse_commands;
-        render_data->scale_y = 0x1000;
-        render_data->scale_x = 0x1000;
+        render_data->scale_x = render_data->scale_y = 0x1000;
         state_data = NODE_BODY(object);
         state_data->target = state_value;
         state_data->timer = 4;
@@ -211,60 +203,51 @@ void *create_textured_ellipse_effect(ObjectPosition *object_id, void *state_valu
 }
 
 /* Interpolate effect values, hold briefly, then fade the colors and mark completion. */
-void update_effect_position_and_scale_transition(FloorLabelTransitionBody *transition, ObjectPosition *output, SpriteFrameState *appearance) {
+void update_effect_position_and_scale_transition(FloorLabelTransitionBody *transition, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 divisor;
-    s16 timer;
     s16 state;
     u16 level;
-    u16 next_state; /* Both arms put the new state in next_state to match the original. */
 
     state = transition->phase;
     if (state == 0) {
-        output->x.w.i = (s16)(
-            (u16)output->x.w.i +
-            ((s32)(transition->target_x - output->x.w.i) /
+        position->x.w.i = (s16)(
+            (u16)position->x.w.i +
+            ((s32)(transition->target_x - position->x.w.i) /
              transition->ticks_left));
 
-        level = appearance->scale_x;
+        level = sprite->scale_x;
         divisor = transition->ticks_left;
-        appearance->scale_x =
-            (u16)(level + ((s32)(0x1000 - level) / divisor));
+        sprite->scale_x =
+            (level + ((s32)(0x1000 - level) / divisor));
 
-        timer = transition->ticks_left - 1;
-        transition->ticks_left = timer;
-        if ((timer << 16) <= 0) {
+        transition->ticks_left--;
+        if ((s16)transition->ticks_left <= 0) {
             transition->ticks_left = 0x30;
-            appearance->scale_x = 0x1000;
-            transition->phase = transition->phase + 1;
+            sprite->scale_x = 0x1000;
+            transition->phase++;
         }
     } else if (state == 1) {
-        if ((g_game_work.pressed_buttons) != 0) {
+        if (g_game_work.pressed_buttons != 0) {
             transition->ticks_left = 0;
         }
 
-        timer = transition->ticks_left - 1;
-        transition->ticks_left = timer;
-        if ((timer << 16) <= 0) {
-            next_state = transition->phase;
-
-            transition->ticks_left = 0x20;
-            next_state = next_state + 1;
-            transition->phase = next_state;
+        transition->ticks_left--;
+        if ((s16)transition->ticks_left <= 0) {
+            transition->ticks_left = 0x20; transition->phase++;
         }
     } else {
-        appearance->color.c.b = (u8)(
-            appearance->color.c.b -
-            ((s32)appearance->color.c.b / transition->ticks_left));
-        appearance->color.c.g = (u8)(
-            appearance->color.c.g -
-            ((s32)appearance->color.c.g / transition->ticks_left));
-        appearance->color.c.r = (u8)(
-            appearance->color.c.r -
-            ((s32)appearance->color.c.r / transition->ticks_left));
+        sprite->color.c.b = (
+            sprite->color.c.b -
+            ((s32)sprite->color.c.b / transition->ticks_left));
+        sprite->color.c.g = (
+            sprite->color.c.g -
+            ((s32)sprite->color.c.g / transition->ticks_left));
+        sprite->color.c.r = (
+            sprite->color.c.r -
+            ((s32)sprite->color.c.r / transition->ticks_left));
 
-        timer = transition->ticks_left - 1;
-        transition->ticks_left = timer;
-        if ((timer << 16) <= 0) {
+        transition->ticks_left--;
+        if ((s16)transition->ticks_left <= 0) {
             NODE_MARK_REMOVE(transition);
         }
     }
@@ -299,15 +282,14 @@ s32 check_action_available_without_nearby_actor(void) {
     first_entry = entry;
     do {
         if (!(entry->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP | ACTOR_PLAYER_SIDE))) {
-            s32 axis_distance;
-            s32 abs_axis_distance;
-            s32 abs_axis_distance_2;
+            s32 x_distance;
+            s32 y_distance;
 
             entry_coords = NODE_HEADER(entry)->sprite;
-            abs_axis_distance = abs((origin_coords->tile_x) - (entry_coords->tile_x));
-            if (abs_axis_distance < 5) {
-                abs_axis_distance_2 = abs((origin_coords->tile_y) - (entry_coords->tile_y));
-                if (abs_axis_distance_2 < 5) {
+            x_distance = abs(origin_coords->tile_x - entry_coords->tile_x);
+            if (x_distance < 5) {
+                y_distance = abs(origin_coords->tile_y - entry_coords->tile_y);
+                if (y_distance < 5) {
                     return 0;
                 }
             }
@@ -329,12 +311,11 @@ void store_dungeon_turn_counter(void) {
 void advance_timed_object_and_retire(TimedStatusObjectBody *counter) {
     u16 tick_count;
 
-    tick_count = counter->tick_count + 1;
-    counter->tick_count = tick_count;
-    if ((s16)tick_count >= 0x10) {
+    counter->tick_count++;
+    if ((s16)counter->tick_count >= 0x10) {
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         NODE_HEADER(counter)->flags |= NODE_REMOVE;
-        object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
 
@@ -369,15 +350,15 @@ void apply_poison_damage(ActorRecord *entity, ObjectPosition *effect_pos) {
             damage = current_hp - 1;
         }
         if (damage != 0) {
-            entity->flags1C = (s32) (entity->flags1C & 0xDFFFFFFF);
+            entity->flags1C &= 0xDFFFFFFF;
             if (!(NODE_HEADER(entity)->sprite->flags & SPRITE_OFFSCREEN)) {
                 create_actor_value_popup(3, entity, (s16) damage, 0);
-                entity->hp_delta = entity->hp_delta - damage;
+                entity->hp_delta -= damage;
                 spawn_randomized_particle_burst(effect_pos->x.w.i, effect_pos->y.w.i, (s16) (effect_pos->z.w.i - 8), 0x802080, 0x20,
                     1);
                 return;
             }
-            entity->hp = (u8) (entity->hp - damage);
+            entity->hp -= damage;
         }
     }
 }
@@ -385,24 +366,23 @@ void apply_poison_damage(ActorRecord *entity, ObjectPosition *effect_pos) {
 #include "shared/dungeon_item_entries.h"
 
 /* Processes a target using the linked object's position, then decrements the shared count. */
-void place_actor_item(ActorRecord *actor, struct DungeonItemEntry *target) {
+void place_actor_item(ActorRecord *actor, struct DungeonItemEntry *item) {
     ObjectPosition *object;
 
     object = NODE_HEADER(actor)->position;
     place_item_at_valid_floor_position((u16)object->x.w.i >> 6,
                   (u16)object->y.w.i >> 6,
                   object->z.w.i,
-                  lookup_item_category_mapped_value(target->kind, target->subtype), target);
+                  lookup_item_category_mapped_value(item->kind, item->subtype), item);
     play_sound_if_enabled(0x50C);
-    clear_item_slot(target);
+    clear_item_slot(item);
     g_dungeon_status.activity_counts.parts.pending_action_count--;
 }
 
 
 /* Advance a rectangle's right edge toward 320 and queue it for rendering. */
-s32 draw_expanding_screen_rectangle(ExpandingScreenRectangleBody *state) {
+s32 draw_expanding_screen_rectangle(ExpandingScreenRectangleBody *body) {
     u16 frames_left;
-    u16 right_x;
     POLY_F4 *quad;
     DR_MODE *draw_mode;
     GpuContext *render_ctx;
@@ -414,29 +394,26 @@ s32 draw_expanding_screen_rectangle(ExpandingScreenRectangleBody *state) {
     quad = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = quad + 1;
     render_ctx_ref = &g_game_work.draw_buffer;
-    SetDrawMode(draw_mode, 0, 0, state->tpage, 0);
+    SetDrawMode(draw_mode, 0, 0, body->tpage, 0);
     /* The color and command share a word. SetPolyF4 sets the command byte below. */
-    *(s32 *)&quad->red = state->color;
+    *(s32 *)&quad->red = body->color;
     SetPolyF4(quad);
     SetSemiTrans(quad, 1);
     *(u32 *)&quad->x2 = 0xE00000;
     *(u32 *)&quad->x0 = 0;
     quad->y1 = 0;
     quad->y3 = 0xE0;
-    frames_left = state->frames_left - 1;
-    state->frames_left = frames_left;
+    frames_left = --body->frames_left;
     if ((s16) frames_left > 0) {
-        s32 x_delta = 0x140 - state->right_x;
-        state->right_x = state->right_x + x_delta / (s16) frames_left;
+        s32 x_delta = 0x140 - body->right_x;
+        body->right_x += x_delta / (s16) frames_left;
     } else {
-        state->frames_left = 0U;
-        state->right_x = 0x140;
+        body->frames_left = 0;
+        body->right_x = 0x140;
     }
-    right_x = state->right_x;
-    quad->x3 = right_x;
-    quad->x1 = right_x;
-    AddPrim(&(*render_ctx_ref)->orderTag[state->order_index], quad);
-    AddPrim(&(*render_ctx_ref)->orderTag[state->order_index], draw_mode);
+    quad->x1 = quad->x3 = body->right_x;
+    AddPrim(&(*render_ctx_ref)->orderTag[body->order_index], quad);
+    AddPrim(&(*render_ctx_ref)->orderTag[body->order_index], draw_mode);
     return 0;
 }
 
@@ -475,8 +452,7 @@ void advance_timed_intensity_ramp(GrayscaleRampBody *ramp) {
     u32 initial_flags;
     u32 current_flags;
 
-    ticks_left = ramp->ticks_left - 1;
-    ramp->ticks_left = ticks_left;
+    ticks_left = --ramp->ticks_left;
     if ((s16)ticks_left > 0) {
         ramp->intensity += (0xFF - ramp->intensity) / (s16)ticks_left;
     } else {
@@ -598,18 +574,18 @@ void display_fixed_item_action_message(void) {
 
 
 /* Selects a value from object flags and the highest matching state index. */
-char *select_status_text(ActorRecord *object) {
+char *select_status_text(ActorRecord *actor) {
     s32 state_result;
     s32 state_index;
     s32 special_index;
     char *selected_value;
 
-    if (object->species != 0) {
-        if (object->mp == 0) {
+    if (actor->species != 0) {
+        if (actor->mp == 0) {
             selected_value = empty_mp_actor_status_label;
             return selected_value;
         }
-        if (!(object->flags1C & ACTOR_PLAYER_AWARE)) {
+        if (!(actor->flags1C & ACTOR_PLAYER_AWARE)) {
             selected_value = unaware_actor_status_label;
             return selected_value;
         }
@@ -617,7 +593,7 @@ char *select_status_text(ActorRecord *object) {
     state_index = 14;
     special_index = 7;
     for (; state_index >= 0; state_index--) {
-        state_result = (s16)get_entity_effect_value(object, (s8)state_index);
+        state_result = (s16)get_entity_effect_value(actor, (s8)state_index);
         if (state_result > 0) {
             if (state_index == special_index) {
                 selected_value = positive_status_7_label;
@@ -636,9 +612,9 @@ char *select_status_text(ActorRecord *object) {
 
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "dungeon/player/familiar_record.h"
 
 
-extern void *familiar_record_slots[];
 
 /* Removes the object from its slot, performs flagged cleanup, and releases its handle. */
 s32 release_entity_slot_and_update_flags(DungeonItemEntry *handle, s32 extra_cleanup)
@@ -671,7 +647,7 @@ s32 release_entity_slot_and_update_flags(DungeonItemEntry *handle, s32 extra_cle
             ((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_items[index] = 0;
         }
 
-        if ((get_entity_effect_value(object, STATUS_NO_TILE_OCCUPANCY) << 16) == 0) {
+        if ((s16)get_entity_effect_value(object, STATUS_NO_TILE_OCCUPANCY) == 0) {
             owner = NODE_HEADER(object)->sprite;
             sound_x = owner->tile_x;
             sound_y = owner->tile_y;
@@ -734,19 +710,19 @@ s32 get_random_scaled_value(s16 input_value) {
     if (input_value == 0xFF) {
         adjusted_value = 0x1E;
     }
-    return ((s32) (adjusted_value << 0x10) >> 0x12) + (generate_random_value() & 3);
+    return ((s16)adjusted_value >> 2) + (generate_random_value() & 3);
 }
 
 /* Save and clear bit 4 of the current record flags. */
 void save_and_clear_actor_blind_flag(void) {
     saved_actor_blind_flag = (dungeon_actor_ring_anchor->flags1C >> 4) & 1;
-    dungeon_actor_ring_anchor->flags1C = (u32) (dungeon_actor_ring_anchor->flags1C & ~ACTOR_BLIND);
+    dungeon_actor_ring_anchor->flags1C &= ~ACTOR_BLIND;
 }
 
 /* Restore bit 4 of the current record flags when it was saved as set. */
 void restore_actor_blind_flag(void) {
     if (saved_actor_blind_flag != 0) {
-        dungeon_actor_ring_anchor->flags1C = (s32) (dungeon_actor_ring_anchor->flags1C | ACTOR_BLIND);
+        dungeon_actor_ring_anchor->flags1C |= ACTOR_BLIND;
     }
 }
 
@@ -804,12 +780,10 @@ void spawn_initial_floor_monsters(void) {
     s32 scaled_value;
 
     repeat_count = random_dungeon_range_16(4, 8) & 0xFFFF;
-    call_index = 0;
-    do {
+    for (call_index = 0; call_index < 0x10; call_index++) {
         scaled_value = (call_index + 2) << 0x10;
         spawn_floor_monster_from_table(scaled_value >> 0x10);
-        call_index += 1;
-    } while (call_index < 0x10);
+    }
     call_index = 0;
     if (call_index < repeat_count) {
         do {
@@ -856,11 +830,11 @@ void restore_marked_item_flags(void)
         if (group->count != 0) {
             bitmap_offset = group_index * 8;
             do {
-                ((ItemRecord *)group->records)[item_index].flags = ((ItemRecord *)group->records)[item_index].flags & clear_flag_mask;
+                group->records.full[item_index].flags &= clear_flag_mask;
                 bitmap_byte = item_index / 8;
                 if (((s32)*(u8 *)(bitmap_offset + bitmap_byte + (long)ram_page + 0x5720) >>
                      (item_index & 7)) & 1) {
-                    ((ItemRecord *)group->records)[item_index].flags |= 0x400;
+                    group->records.full[item_index].flags |= 0x400;
                 }
             } while (++item_index < (s32)group->count);
         }
@@ -871,37 +845,34 @@ void restore_marked_item_flags(void)
 
 
 /* Advances the phase and sets all three color channels to the same intensity. */
-void update_sine_pulse_color(SinePulseBody *phase_state, s32 unused, SpriteFrameState *color) {
+void update_sine_pulse_color(SinePulseBody *phase_state, s32 unused, SpriteFrameState *sprite) {
     s32 phase;
     s8 intensity;
 
-    phase = phase_state->phase + 1;
-    phase_state->phase = phase;
+    phase = ++phase_state->phase;
     intensity = (rsin(phase << 6) >> 7) + 0x60;
-    color->color.c.b = intensity;
-    color->color.c.g = intensity;
-    color->color.c.r = intensity;
+    sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;
 }
 
 /* Adds successive multiples of the step to record values through the terminal record. */
-void stagger_record_values_by_step(SpritePartTexture *record, s16 step)
+void stagger_record_values_by_step(SpritePartTexture *command, s16 step)
 {
     s8 *value;
     s32 offset;
     s32 wide_step;
 
     wide_step = step;
-    value = &record->offset_x;
+    value = &command->offset_x;
     offset = 0;
 
     for (;;) {
         *value += offset;
-        if ((s8)record->flags < 0) {
+        if ((s8)command->flags < 0) {
             return;
         }
         offset += wide_step;
-        value += sizeof(*record);
-        record++;
+        value += sizeof(*command);
+        command++;
     }
 }
 
@@ -924,8 +895,7 @@ void *create_pulsing_effect_object(void) {
         position->x.w.i = 0x3C;
         position->y.w.i = 0x40;
         render_state->draw_flags = 1;
-        transform->scale_y = 0x1800;
-        transform->scale_x = 0x1800;
+        transform->scale_x = transform->scale_y = 0x1800;
         object->update_callback = &D_800A6B70;
         register_node(object, &transform_linked_quad_batches);
         sprite = render_state->glyphs;
@@ -978,7 +948,6 @@ extern s32 generate_random_value(void);
 
 /* Return a 16-bit random value within the inclusive bounds. */
 s32 random_dungeon_range_16(u32 bound_a, u32 bound_b) {
-    u32 result;
     u32 range;
     u32 random_value;
     u32 upper;
@@ -993,8 +962,7 @@ s32 random_dungeon_range_16(u32 bound_a, u32 bound_b) {
     }
     random_value = generate_random_value() & 0xFFFF;
     range = (upper - lower) + 1;
-    result = ((random_value % range) + lower) & 0xFFFF;
-    return result;
+    return ((random_value % range) + lower) & 0xFFFF;
 }
 
 

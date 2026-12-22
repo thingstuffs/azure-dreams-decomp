@@ -12,7 +12,7 @@ void refresh_object_value(CardDevAllocatedObject *object)
         *object->body.value = func_800484A4(object->body.index + 6, object->body.value);
         global_flags = card_ui_dirty_flags;
 
-        object->node.flags = object->node.flags | 0x8000;
+        object->node.flags |= 0x8000;
         card_ui_dirty_flags = global_flags | 0x8000;
     }
 }

@@ -8,104 +8,97 @@
 #include "records/Rec_D_80082E80.h"
 #include "dungeon/actor.h"
 #include "dungeon/player/object.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
 /* Slows directional motion, then recenters the entity on its tile. */
-void update_hikewne_recoil(ActorRecord *motion_state, ObjectPosition *motion, SpriteFrameState *tile_state, ActorRecord *entity)
+void update_hikewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
 {
     s16 timer;
     s32 x_speed_or_entity;
     s32 velocity_z;
-    s32 countdown;
 
-    switch (motion_state->action_phase) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_RECOIL_HIT:
         apply_clamped_actor_value_delta(entity);
         motion->velocity_x.v =
             -dir_step_x[(entity->movement_facing >> 9) & 7] << 15;
         motion->velocity_y.v =
             -dir_step_y[(entity->movement_facing >> 9) & 7] << 15;
-        motion_state->action_phase++;
+        body->action_phase++;
 
         if (entity->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            begin_actor_display_action(motion_state, motion, tile_state, hikewne_motion_frame_set);
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            begin_actor_display_action(body, motion, sprite, hikewne_motion_frame_set);
             return;
         }
-        if (tile_state->flags & SPRITE_OFFSCREEN) {
-            motion_state->action_timer = 0;
-            motion_state->action_phase = 2;
+        if (sprite->flags & SPRITE_OFFSCREEN) {
+            body->action_timer = 0;
+            body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
         timer = -1;
         if (entity->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             timer = 8;
         }
-        motion_state->action_timer = timer;
+        body->action_timer = timer;
                         /* fall through */
 
-    case 1:
+    case ACTOR_RECOIL_SLIDE:
         motion->velocity_x.v -= motion->velocity_x.v / 4;
         motion->velocity_y.v -= motion->velocity_y.v / 4;
 
-        if (motion_state->action_timer > 0) {
-            motion_state->action_timer = motion_state->action_timer - 1;
-        } else if (tile_state->flags & SPRITE_ANIM_DONE) {
-            motion_state->action_timer = 0;
+        if (body->action_timer > 0) {
+            body->action_timer--;
+        } else if (sprite->flags & SPRITE_ANIM_DONE) {
+            body->action_timer = 0;
         }
 
-        if (motion_state->action_timer != 0) {
+        if (body->action_timer != 0) {
             return;
         }
         if (entity->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            begin_actor_display_action(motion_state, motion, tile_state, hikewne_motion_frame_set);
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            begin_actor_display_action(body, motion, sprite, hikewne_motion_frame_set);
             return;
         }
-        motion_state->action_timer = 8;
-        motion_state->action_phase++;
+        body->action_timer = 8;
+        body->action_phase++;
         return;
 
-    case 2:
-        timer = (motion_state->action_timer);
+    case ACTOR_RECOIL_SETTLE:
+        timer = body->action_timer;
         if (timer != 0) {
             s32 tile_coord;
             s32 offset_coord;
 
-            tile_coord = tile_state->tile_x << 6;
+            tile_coord = sprite->tile_x << 6;
             offset_coord = motion->x.w.i;
             offset_coord -= 0x20;
             motion->velocity_x.v = ((tile_coord - offset_coord) << 15) / timer;
 
             offset_coord = motion->y.w.i;
             offset_coord -= 0x20;
-            tile_coord = tile_state->tile_y << 6;
+            tile_coord = sprite->tile_y << 6;
             motion->velocity_y.v =
-                ((tile_coord - offset_coord) << 15) / motion_state->action_timer;
+                ((tile_coord - offset_coord) << 15) / body->action_timer;
         }
 
-        countdown = (u16)motion_state->action_timer - 1;
-        motion_state->action_timer = countdown;
-        if ((countdown << 16) > 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
 
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        set_record_integer_tile_center(motion, tile_state->tile_x,
-            tile_state->tile_y);
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        set_record_integer_tile_center(motion, sprite->tile_x,
+            sprite->tile_y);
 
         x_speed_or_entity = ((s32)g_dungeon_status.pending_display_owner);
         if (x_speed_or_entity == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = x_speed_or_entity & 0x7FFFFFFF;
         }
-        motion_state->unk_8C.handler = update_hikewne_actor_behavior;
+        body->action_callback.handler = update_hikewne_actor_behavior;
         return;
 
     default:

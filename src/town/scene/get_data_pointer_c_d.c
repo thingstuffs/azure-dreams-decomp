@@ -1,9 +1,9 @@
 #include "common.h"
 #include "town/scene.h"
+#include "town/scene/paired_scene_data.h"
 
-extern s32 D_8001691C;
 
-/* Returns a pointer to D_8001691C. */
-s32 *get_data_pointer_1691_c(void) {
-    return &D_8001691C;
+/* Returns a pointer to paired_scene_third_object_sets. */
+TownObjectSet *get_data_pointer_1691_c(void) {
+    return paired_scene_third_object_sets;
 }

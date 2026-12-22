@@ -9,7 +9,7 @@ s32 refresh_status_when_gate_passes(s32 entry)
     DevkitPageState *state;
 
     if ((check_devkit_secondary_condition_8070021c(2) != 0) &&
-        (*(*(ValueHolder **)0xA0700F5C)->value > 0)) {
+        (*devkit_overlay_page.selection_work.stage_counter->value > 0)) {
         forward_indexed_table_value(2);
         state = devkit_state_block_pointer;
         state->status = state->status;

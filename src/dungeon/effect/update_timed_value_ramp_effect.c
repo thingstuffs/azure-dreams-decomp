@@ -10,17 +10,14 @@
  */
 void update_timed_value_ramp_effect(OrbChildEffect *effect)
 {
-    u16 remaining_ticks;
     s32 value_index;
 
-    remaining_ticks = effect->ticks;
-    rectangle_effect_updated = 1;
-    effect->ticks = remaining_ticks - 1;
+    rectangle_effect_updated = 1; effect->ticks--;
     effect->ramp_level += 200;
     effect->interval++;
     if (effect->interval >= 2) {
         effect->interval = 0;
-        effect->count = (u16)(effect->count + 1);
+        effect->count++;
     }
     if (effect->count >= 33) {
         effect->count = 32;

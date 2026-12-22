@@ -60,8 +60,7 @@ s32 town_map_set(u8 *entries, s32 entry_count)
 
     object_slot = objects;
     resource_slot = resources;
-    index = 0;
-    do {
+    for (index = 0; index < 11; index++) {
         link_index = town_map_link_slots[index];
         if (link_index == index) {
             linked_data = 0;
@@ -73,8 +72,7 @@ s32 town_map_set(u8 *entries, s32 entry_count)
         object_data->entry_count = entry_count;
         object_data->entries = entries;
         initialize_town_map_object_state(index, linked_data, *object_slot++, *resource_slot++);
-        index++;
-    } while (index < 11);
+    }
     town_map_status = 0;
     return 1;
 }
@@ -92,7 +90,7 @@ s32 clear_town_map_status(void) {
 }
 
 /* Initializes a town object and its state for the selected type. */
-void initialize_town_map_object_state(s32 type_id, TownMapBody *parent, ObjectNodeHeader *object, WindowModel *context)
+void initialize_town_map_object_state(s32 type_id, TownMapBody *parent, ObjectNodeHeader *object, WindowModel *model)
 {
     s32 context_mode;
     const WindowParameters *type_data;
@@ -102,7 +100,6 @@ void initialize_town_map_object_state(s32 type_id, TownMapBody *parent, ObjectNo
     ObjectPosition *transform;
     const WindowParameters **type_table;
     TownMapUpdate *value_table_base;
-    TownMapUpdate *value_table;
     const WindowParameters **type_entry;
     object->update_callback = run_map_object_callback;
     register_node(object, town_map_tag);
@@ -113,11 +110,11 @@ void initialize_town_map_object_state(s32 type_id, TownMapBody *parent, ObjectNo
     if (parent != 0) {
         parent_model = parent->context;
     }
-    init_unit_scale_record(context, parent_model);
+    init_unit_scale_record(model, parent_model);
     context_mode = 2;
     type_table = town_map_window_parameters;
-    state->context = context;
-    context->ordering_depth = context_mode;
+    state->context = model;
+    model->ordering_depth = context_mode;
     state->unk_04 = 0;
     state->type_id = type_id;
     type_entry = type_table - (-type_id);
@@ -148,9 +145,8 @@ void initialize_town_map_object_state(s32 type_id, TownMapBody *parent, ObjectNo
     }
     state->update = advance_town_map_countdown_callback;
     value_table_base = town_map_next_updates;
-    value_table = value_table_base;
-    state->timer = (s16) ((s8) town_map_countdown_ticks[type_id]);
-    state->next_update = value_table[type_id];
+    state->timer = (s8) town_map_countdown_ticks[type_id];
+    state->next_update = value_table_base[type_id];
     if (type_id == 9) {
         unlink_node_if_registered(state);
     }

@@ -11,25 +11,26 @@
 #include "engine/graphics.h"
 #include "dungeon/player/familiar_frames.h"
 #include "shared/pad_state.h"
+#include "dungeon/player/action_handlers_data.h"
 
 
 
 
 
 /* Reset state, update control flags, and select the entity's directional sprite. */
-void begin_player_wait_turn(ActorRecord *state, ObjectPosition *mode, SpriteFrameState *sprite, ActorRecord *entity) {
+void begin_player_wait_turn(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity) {
     u8 *direction_table;
     void *entity_arg;
     GameWork *flags;
     s32 initial_state;
 
-    initial_state = 0x1C;
+    initial_state = PLAYER_STATE_WAIT_TURN;
     state->action_id = initial_state;
     flags = &g_game_work;
     state->action_phase = 0;
-    state->unk_8C.handler = 0;
+    state->action_callback.handler = 0;
     if ((GAME_STATE->log.head.flags & 2) || ((flags->buttons & PAD_CIRCLE) && check_action_available_without_nearby_actor() != 0)) {
-        g_dungeon_status.flags = (u16)(g_dungeon_status.flags | 0x80);
+        g_dungeon_status.flags |= 0x80;
     }
     entity_arg = entity;
     append_packed_action_record(entity_arg, 0x10, 0, 0);

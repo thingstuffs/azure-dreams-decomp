@@ -11,5 +11,5 @@ void advance_multi_form_actor_action(void) {
     state = NODE_BODY(beldo_actor_nodes);
     state->action_phase = 0;
     state->action_timer = 0;
-    state->action_id = (u8) (state->action_id + 1);
+    state->action_id++;
 }

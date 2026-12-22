@@ -9,7 +9,7 @@
 #include "dungeon/data.h"
 
 /* Creates an object with the supplied identifier, data, and visual template. */
-s32 create_dimmed_copy_effect(ColorCyclingBurstEffect *source, ObjectPosition *source_data, SpriteFrameState *visual_template) {
+s32 create_dimmed_copy_effect(ColorCyclingBurstEffect *source, ObjectPosition *origin, SpriteFrameState *visual_template) {
     u16 angle;
     void *init_data;
     SpriteFrameState *visual;
@@ -36,16 +36,15 @@ s32 create_dimmed_copy_effect(ColorCyclingBurstEffect *source, ObjectPosition *s
             visual->color.c.b = 0xC0;
         }
         visual->flags = visual->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-        visual->tpage_abr = visual->tpage_abr | 0x60;
+        visual->tpage_abr |= 0x60;
         select_record_entry_and_value(visual, shaded_quad_frame_set, 0);
         init_data = draw_linked_sprites_clipped;
         angle = visual_template->angle_z;
-        visual->scale_y = 0x1400;
-        visual->scale_x = 0x1400;
+        visual->scale_x = visual->scale_y = 0x1400;
         visual->angle_z = angle;
         register_node(object, init_data);
         object_data = object->position;
-        *object_data = *source_data;
+        *object_data = *origin;
         return (s32)object;
     }
     return 0;

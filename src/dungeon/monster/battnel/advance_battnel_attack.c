@@ -24,7 +24,7 @@
 #include "dungeon/data.h"
 
 /* Advances the actor's movement sequence and resets motion and animation on landing. */
-void advance_battnel_attack(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void advance_battnel_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 direction_offset;
     s32 x_step;
     s32 y_step;
@@ -34,15 +34,15 @@ void advance_battnel_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
 
     direction_offset = (actor->facing >> 8) & 0xE;
     x_step = dir_step_x[direction_offset >> 1];
-    ticks_left = (u16)action->action_timer - 1;
+    ticks_left = (u16)body->action_timer - 1;
     y_step = dir_step_y[direction_offset >> 1];
-    state = action->action_phase;
-    action->action_timer = ticks_left;
+    state = body->action_phase;
+    body->action_timer = ticks_left;
 
     switch (state) {
     case 0:
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            action->action_phase = 0xFF;
+            body->action_phase = 0xFF;
             sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
@@ -57,63 +57,61 @@ void advance_battnel_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
         if (actor->target != 0) {
             ActorRecord *linked = actor->target;
             ObjectPosition *height_entry = NODE_HEADER(linked)->position;
-            action->unk_A4.halves.high = height_entry->z.w.i - 0x34;
+            body->action_data.halves.high = height_entry->z.w.i - 0x34;
         } else {
-            action->unk_A4.halves.high =
-                sample_terrain_surface_height(
-                    ((sprite->tile_x + x_step) << 6) & 0xFFC0,
-                    ((sprite->tile_y + y_step) << 6) & 0xFFC0,
+            body->action_data.halves.high =
+                sample_terrain_surface_height(tile_origin(sprite->tile_x + x_step),
+                    tile_origin(sprite->tile_y + y_step),
                     actor->ground_height - 0xA0) - 0x34;
         }
-        action->action_timer = 2;
-        action->action_phase++;
+        body->action_timer = 2;
+        body->action_phase++;
         return;
 
     case 1:
-        action->height_offset.parts.high +=
-            (action->unk_A4.halves.high - motion->z.w.i) / 3;
-        if (action->action_timer > 0) {
+        body->height_offset.parts.high +=
+            (body->action_data.halves.high - motion->z.w.i) / 3;
+        if (body->action_timer > 0) {
             return;
         }
 
-        action->action_state_flags |= 8;
+        body->action_state_flags |= 8;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        action->height_offset.parts.high = -0x18;
-        action->action_timer = 4;
+        body->height_offset.parts.high = -0x18;
+        body->action_timer = 4;
         motion->velocity_x.v =
-            (x_step << 22) / (action->action_timer);
-        motion->velocity_y.v = (y_step << 22) / action->action_timer;
-        action->action_phase++;
+            (x_step << 22) / body->action_timer;
+        motion->velocity_y.v = (y_step << 22) / body->action_timer;
+        body->action_phase++;
         return;
 
     case 2:
-        action->height_offset.value +=
-            ((action->unk_A4.halves.high - motion->z.w.i) / 3) << 16;
-        if (action->action_timer > 0) {
+        body->height_offset.value +=
+            ((body->action_data.halves.high - motion->z.w.i) / 3) << 16;
+        if (body->action_timer > 0) {
             return;
         }
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        action->action_timer = 10;
-        action->action_phase++;
+        motion->velocity_x.v = motion->velocity_y.v = 0;
+        body->action_timer = 10;
+        body->action_phase++;
         return;
 
     case 3:
         height_delta = ((s32)(ticks_left << 16) >> 4) + 0x2000;
-        action->height_offset.value -= height_delta;
-        if (action->action_timer == 6) {
+        body->height_offset.value -= height_delta;
+        if (body->action_timer == 6) {
             play_sound_if_enabled(0x808);
         }
-        if (action->action_timer == 2) {
+        if (body->action_timer == 2) {
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
         }
-        if (action->action_timer > 0) {
+        if (body->action_timer > 0) {
             return;
         }
         motion->velocity_x.v = (0 - x_step) << 19;
         motion->velocity_y.v = (0 - y_step) << 19;
-        motion->velocity_z.v = 0xFFF80000;
-        action->action_phase = 0xFF;
+        motion->velocity_z.v = -0x80000;
+        body->action_phase = 0xFF;
         return;
 
     case 0xFF:
@@ -121,12 +119,10 @@ void advance_battnel_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        action->action_state_flags &= 0xFFF7;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        body->action_state_flags &= 0xFFF7;
         actor->flags1C |= ACTOR_GROUNDED;
-        action->height_offset.value = 0;
+        body->height_offset.value = 0;
         sprite->frameTable = battnel_attack_recover_direction_frames;
         select_sprite_entry(
             sprite,
@@ -134,7 +130,7 @@ void advance_battnel_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
             0);
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 0x100);
-        action->unk_8C.handler = battnel_action_resume_address;
+        body->action_callback.handler = battnel_action_resume_address;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         if (actor->pending_turn_updates == 0) {

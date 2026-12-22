@@ -10,10 +10,10 @@ void script_set_sound_entry_byte(MessageWindow *parser)
     SpeakerSoundEntry *entry;
 
     entry_key = parser->cursor[0];
-    parser->cursor = parser->cursor + 1;
+    parser->cursor++;
     entry = find_sound_table_entry(entry_key);
     if (entry != 0) {
         entry->current = parser->cursor[0];
     }
-    parser->cursor = parser->cursor + 1;
+    parser->cursor++;
 }

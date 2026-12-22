@@ -25,9 +25,9 @@ s32 apply_equipped_item_upgrade(ActorRecord *target_addr, DungeonItemEntry *item
     struct DroppedObjectMotionBody *effect_value) {
     ActorRecord *actor;
     u8 *text_target;
-    register u8 *text_cursor;
+    u8 *text_cursor;
     DungeonItemEntry *linked_item;
-    register u8 *text_start;
+    u8 *text_start;
 
 
     if (effect_type == 0xD) {
@@ -40,7 +40,7 @@ s32 apply_equipped_item_upgrade(ActorRecord *target_addr, DungeonItemEntry *item
         s32 result;
 
         ((PlayerRecord *)actor)->pending_item_action = item;
-        begin_mode_selected_item_action(actor, ((&view_reference_entity)), ((&reference_tile_object)), actor);
+        begin_mode_selected_item_action(actor, &view_reference_entity, &reference_tile_object, actor);
         item_flags = item->flags;
         result = 0;
         item->flags = item_flags & 0xDF;
@@ -65,10 +65,10 @@ s32 apply_equipped_item_upgrade(ActorRecord *target_addr, DungeonItemEntry *item
 
         if (!(item->flags & 0x20)) {
             u8 item_flags;
-            register s32 result;
+            s32 result;
 
             ((PlayerRecord *)actor)->upgrade_effect_color = 0x802020;
-            begin_parameterized_actor_action(actor, ((&view_reference_entity)), ((&reference_tile_object)), equipment_upgrade_action_sequence, 0);
+            begin_parameterized_actor_action(actor, &view_reference_entity, &reference_tile_object, equipment_upgrade_action_sequence, 0);
             item_flags = item->flags;
             result = 0;
             item->flags = item_flags | 0x20;
@@ -81,7 +81,7 @@ s32 apply_equipped_item_upgrade(ActorRecord *target_addr, DungeonItemEntry *item
             text_start = get_unused_text_buffer();
             text_cursor = append_item_name_with_affixes(linked_item, text_start);
             if (linked_item->amount < 0x63) {
-                linked_item->amount = (u8)linked_item->amount + 1;
+                linked_item->amount++;
             }
             text_cursor = append_value_seven_suffix(expand_text_control_codes(equipment_upgrade_lead_text, text_cursor));
             next_cursor = expand_text_control_codes(equipment_upgrade_space_text, text_cursor);

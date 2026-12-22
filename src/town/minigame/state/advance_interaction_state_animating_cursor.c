@@ -13,19 +13,17 @@
 /* Advances the interaction state, animating the cursor and vertical position. */
 void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self, ObjectPosition *position, LitMeshSprite *cursor_data) {
     InteractionCursorRects entries;
-    s32 state;
-    register s32 x_range_check;
-    register s32 entry_index;
-    register s32 target_x;
-    register s32 counter_value;
-    register s32 current_x;
+    s32 x_range_check;
+    s32 entry_index;
+    s32 target_x;
+    s32 counter_value;
+    s32 current_x;
     s32 x_distance;
     s32 next_state;
 
     entries = interaction_cursor_vram_rects;
-    self->counter = self->counter - 1;
-    state = self->state;
-    switch (state) {
+    self->counter--;
+    switch (self->state) {
     case 0:
         entry_index = 0;
         if (GAME_STATE->storage_items[0].kind != 0) {
@@ -55,7 +53,7 @@ void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self
         }
         SD_Call(0x50B);
         self->counter = 0x20;
-        self->state = (u16)self->state + 1;
+        self->state++;
         return;
 
     case 1:
@@ -63,14 +61,14 @@ void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self
             view_reference_entity.y.v += 0x40000;
         }
         {
-            register s32 cursor = (u16)cursor_data->rotation[2];
+            s32 cursor = (u16)cursor_data->rotation[2];
             cursor -= 0x20;
             cursor_data->rotation[2] = cursor;
         }
         if ((s16)self->counter > 0) {
             return;
         }
-        self->state = (u16)self->state + 1;
+        self->state++;
         break;
 
     case 2:
@@ -89,7 +87,7 @@ void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self
         if ((s16)self->counter > 0) {
             return;
         }
-        self->state = (u16)self->state + 1;
+        self->state++;
         break;
     }
 }

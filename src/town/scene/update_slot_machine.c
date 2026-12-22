@@ -26,7 +26,7 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
 {
     DevkitMinigameWork *input;
     u8 *effect_config;
-    register SlotPayoutBody *payout_body;
+    SlotPayoutBody *payout_body;
     s32 state_or_buttons;
     s32 symbol_index;
     s32 scan_index;
@@ -74,8 +74,7 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
 
     case 2:
         if (input->buttons & 0x5000) {
-            u16 ticks_left = self->ticks;
-            self->ticks = ticks_left - 1;
+            u16 ticks_left = self->ticks--;
             if ((s16)ticks_left < 0) {
                 self->ticks = 0;
             }
@@ -128,8 +127,7 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
 
     case 3:
     {
-        s32 ticks_left = (u16)self->ticks - 1;
-        self->ticks = ticks_left;
+        s32 ticks_left = --self->ticks;
         if ((s16)ticks_left > 0) {
             return;
         }
@@ -141,19 +139,18 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
 
     case 4:
     {
-        s32 ticks_left = (u16)self->ticks - 1;
-        self->ticks = ticks_left;
+        s32 ticks_left = --self->ticks;
         if ((s16)ticks_left > 0) {
             return;
         }
         {
             scan_index = 2;
             symbol_index = 2;
-            do {
+            while (scan_index >= 0) {
                 SlotReelBody *reel = NODE_BODY(self->reels[scan_index]);
                 reel->state = symbol_index;
                 scan_index--;
-            } while (scan_index >= 0);
+            }
         }
         self->state = 5;
         return;
@@ -173,8 +170,7 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
 
     case 6:
     {
-        u16 ticks_left = self->stop_delay;
-        self->stop_delay = ticks_left - 1;
+        u16 ticks_left = self->stop_delay--;
         if ((s16)ticks_left <= 0) {
             self->stop_delay = 0;
         }
@@ -186,7 +182,7 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
             SlotReelBody *reel = NODE_BODY(self->reels[reel_index]);
             reel->state = 4;
             self->stop_delay = 10;
-            self->ticks = self->ticks + 1;
+            self->ticks++;
         }
 
         if (self->ticks != 3) {
@@ -198,10 +194,9 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
             struct MatrixFrame {
                 s32 pad[22];
                 s32 values[9];
-                s32 tailpad[1];
             } matrix_frame;
             unsigned long reel_slot_base;
-            unsigned long strip_base;
+            u8 *strip_base;
             unsigned long matrix_cursor;
             unsigned long reel_slot;
             s16 *payout_table;
@@ -210,7 +205,7 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
             scan_index = 2;
             /* The terminal decrements update integer cursors only. */
             reel_slot_base = (unsigned long)self + 2 * sizeof(self->reels[0]);
-            strip_base = (unsigned long)slot_machine_symbol_strips[2];
+            strip_base = slot_machine_symbol_strips[2];
             matrix_cursor = (unsigned long)&matrix_frame + 24;
             row_or_digit_sum = 2;
 
@@ -220,7 +215,7 @@ matrix_outer:
                 unsigned long symbol_dst;
                 SlotReelBody *reel;
                 row_or_digit_sum = 2;
-                reel_strip = (u8 *)strip_base;
+                reel_strip = strip_base;
                 reel_slot = reel_slot_base;
                 symbol_dst = matrix_cursor + 96;
                 do {
@@ -275,7 +270,7 @@ matrix_outer:
                                 win_flags = self->win_flags;
                                 self->win_flags = win_flags | 4;
                                 {
-                                    register s32 line_payout =
+                                    s32 line_payout =
                                         (s32)self->bet * base_payout;
                                     self->payout =
                                         line_payout + self->payout;
@@ -445,7 +440,6 @@ matrix_outer:
             ObjectPosition *motion;
             SpriteFrameState *sprite;
             s32 tint;
-            s32 sprite_offset;
 
             effect_obj = func_800373DC(0x136);
 
@@ -460,14 +454,12 @@ matrix_outer:
             effect_obj->position->z.v =
                 position->z.v + (s32)0xFFC00000;
             motion = effect_obj->position;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            motion->velocity_x.v = motion->velocity_y.v = 0;
             effect_obj->position->velocity_z.v = 0x40000;
             payout_body = NODE_BODY(effect_obj);
             func_8003BC18(effect_obj, score_sprite_draw_callback_address);
             sprite = effect_obj->sprite;
-            sprite->scale_y = 0x1000;
-            sprite->scale_x = 0x1000;
+            sprite->scale_x = sprite->scale_y = 0x1000;
 
             if (DIGIT2 != 0) {
                 DIGIT2--;
@@ -475,13 +467,11 @@ matrix_outer:
             } else if (DIGIT1 != 0) {
                 DIGIT1--;
                 payout_body->place = 1;
-                sprite_offset = sprite->clut - 5;
-                sprite->clut = sprite_offset;
+                sprite->clut -= 5;
             } else if (DIGIT0 != 0) {
                 DIGIT0--;
                 payout_body->place = 0;
-                sprite_offset = sprite->clut + 5;
-                sprite->clut = sprite_offset;
+                sprite->clut += 5;
             }
 
             tint = 0x00808080;
@@ -496,5 +486,4 @@ matrix_outer:
         }
     }
 
-    return;
 }

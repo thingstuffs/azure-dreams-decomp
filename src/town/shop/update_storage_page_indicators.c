@@ -12,7 +12,7 @@ void update_storage_page_indicators(StorageOwner *control)
         control->edge_flags = control->edge_flags & -3;
     } else {
         control->parts[38]->handler = 0;
-        control->edge_flags = control->edge_flags | 2;
+        control->edge_flags |= 2;
     }
 
     range_state = control->owner;
@@ -20,7 +20,7 @@ void update_storage_page_indicators(StorageOwner *control)
         control->edge_flags = control->edge_flags & -2;
         control->parts[39]->handler = card_selection_display_data;
     } else {
-        control->edge_flags = control->edge_flags | 1;
+        control->edge_flags |= 1;
         control->parts[39]->handler = 0;
     }
 }

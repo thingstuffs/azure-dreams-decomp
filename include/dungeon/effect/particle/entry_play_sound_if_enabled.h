@@ -44,7 +44,7 @@ typedef struct SparkMotionBody {
     s32 accel_z;
 } SparkMotionBody;
 
-void accumulate_effect_motion(SparkMotionBody *state, ObjectPosition *position, SpriteFrameState *sprite);
+void accumulate_effect_motion(SparkMotionBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 struct DirectionalParticleChainBody;
 struct ObjectPosition;

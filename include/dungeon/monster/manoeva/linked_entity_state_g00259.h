@@ -23,6 +23,6 @@ extern u8 manoeva_action_23_direction_frames[16];
 
 /* Functions defined in this file. */
 #include "dungeon/monster/manoeva.h"
-void reset_linked_entity_state(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *flag_record, ActorRecord *record);
+void reset_linked_entity_state(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
 #endif

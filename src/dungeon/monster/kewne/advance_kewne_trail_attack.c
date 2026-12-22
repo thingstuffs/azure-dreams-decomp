@@ -21,33 +21,30 @@
 
 
 /* Updates movement, height, and animation through the action states. */
-void advance_kewne_trail_attack(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
+void advance_kewne_trail_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    s32 direction_x_2;
+    s32 x_direction;
     u32 step_x;
     s32 step_y;
     u8 state;
     s32 direction_offset;
     s32 arc;
-    s16 timer;
     s16 *directions_x;
     s16 *directions_y;
     s16 *direction_x_ptr;
     s16 *direction_y_ptr;
-    s32 arc_2;
-    s32 direction_offset_2;
-    s16 timer_2;
-    s32 velocity_x_2;
-    s32 velocity_y_2;
+    s32 y_direction_or_arc;
+    s32 velocity_x;
+    s32 velocity_y;
 
-    state = action->action_phase;
+    state = body->action_phase;
     if ((u32)state >= 5) {
         return;
     }
     switch (state) {
     case 0:
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            action->action_phase = 4;
+            body->action_phase = 4;
             sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
@@ -57,27 +54,23 @@ void advance_kewne_trail_attack(ActorRecord *action, ObjectPosition *motion, Spr
             dir_step_x[(actor->facing >> 9) & 7] << 14;
         motion->velocity_y.v -=
             dir_step_y[(actor->facing >> 9) & 7] << 14;
-        action->unk_A0.value += 0x60000;
-        if (action->unk_A0.parts.high >= 0x31) {
-            action->unk_A0.parts.high = 0x30;
+        body->action_work.height += 0x60000;
+        if (body->action_work.parts.high >= 0x31) {
+            body->action_work.parts.high = 0x30;
         }
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        if (action->unk_A0.parts.high < 0x30) {
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        if (body->action_work.parts.high < 0x30) {
             return;
         }
         sprite->frameTable = kewne_trail_attack_leap_direction_frames;
         select_sprite_entry(sprite,
             kewne_trail_attack_leap_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
-        create_three_trail_objects(NODE_HEADER(action), &actor->facing);
-        state = action->action_phase;
-        action->action_timer = 0;
-        action->action_phase = state + 1;
+        create_three_trail_objects(NODE_HEADER(body), &actor->facing);
+        body->action_timer = 0; body->action_phase++;
         return;
 
     case 1:
@@ -86,11 +79,10 @@ void advance_kewne_trail_attack(ActorRecord *action, ObjectPosition *motion, Spr
         step_y = dir_step_y[direction_offset >> 1] << 16;
         motion->velocity_x.v += step_x;
         motion->velocity_y.v += step_y;
-        arc = -rsin((action->action_timer) * 170);
-        action->unk_A0.value = ((arc * 5) << 8) + 0x300000;
-        timer = action->action_timer + 1;
-        action->action_timer = timer;
-        if (timer < 9) {
+        arc = -rsin(body->action_timer * 170);
+        body->action_work.height = ((arc * 5) << 8) + 0x300000;
+        body->action_timer++;
+        if ((s16)body->action_timer < 9) {
             return;
         }
         sprite->frameTable = kewne_trail_attack_strike_direction_frames;
@@ -98,30 +90,28 @@ void advance_kewne_trail_attack(ActorRecord *action, ObjectPosition *motion, Spr
             kewne_trail_attack_strike_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         play_sound_if_enabled(0x808);
-        state = action->action_phase;
-        action->action_phase = state + 1;
+        body->action_phase++;
         return;
 
     case 2:
-        if ((action->action_timer) == 10) {
+        if (body->action_timer == 10) {
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
         }
         directions_x = dir_step_x;
-        direction_offset_2 = (actor->facing >> 9) & 7;
-        direction_x_ptr = &directions_x[direction_offset_2];
+        direction_offset = (actor->facing >> 9) & 7;
+        direction_x_ptr = &directions_x[direction_offset];
         directions_y = dir_step_y;
-        direction_y_ptr = &directions_y[direction_offset_2];
-        direction_x_2 = *direction_x_ptr;
-        arc_2 = *direction_y_ptr;
-        step_x = direction_x_2 << 16;
-        step_y = arc_2 << 16;
+        direction_y_ptr = &directions_y[direction_offset];
+        x_direction = *direction_x_ptr;
+        y_direction_or_arc = *direction_y_ptr;
+        step_x = x_direction << 16;
+        step_y = y_direction_or_arc << 16;
         motion->velocity_x.v += step_x;
         motion->velocity_y.v += step_y;
-        arc_2 = -rsin((action->action_timer) * 170);
-        action->unk_A0.value = ((arc_2 * 5) << 8) + 0x300000;
-        timer_2 = action->action_timer + 1;
-        action->action_timer = timer_2;
-        if (timer_2 < 13) {
+        y_direction_or_arc = -rsin(body->action_timer * 170);
+        body->action_work.height = ((y_direction_or_arc * 5) << 8) + 0x300000;
+        body->action_timer++;
+        if ((s16)body->action_timer < 13) {
             return;
         }
         sprite->frameTable = kewne_trail_attack_recover_direction_frames;
@@ -129,41 +119,39 @@ void advance_kewne_trail_attack(ActorRecord *action, ObjectPosition *motion, Spr
             kewne_trail_attack_recover_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
 
-        velocity_x_2 = -directions_x[(actor->facing >> 9) & 7] << 18;
-        velocity_x_2 += velocity_x_2 >> 2;
-        motion->velocity_x.v = velocity_x_2;
+        velocity_x = -directions_x[(actor->facing >> 9) & 7] << 18;
+        velocity_x += velocity_x >> 2;
+        motion->velocity_x.v = velocity_x;
 
-        velocity_y_2 = -directions_y[(actor->facing >> 9) & 7] << 18;
-        velocity_y_2 += velocity_y_2 >> 2;
-        motion->velocity_y.v = velocity_y_2;
-        action->tail.scratch.kewne.velocity_step_x = motion->velocity_x.v / 24;
-        action->tail.scratch.kewne.velocity_step_y = motion->velocity_y.v / 24;
-        action->action_timer = 12;
-        action->action_phase++;
+        velocity_y = -directions_y[(actor->facing >> 9) & 7] << 18;
+        velocity_y += velocity_y >> 2;
+        motion->velocity_y.v = velocity_y;
+        body->tail.scratch.kewne.velocity_step_x = motion->velocity_x.v / 24;
+        body->tail.scratch.kewne.velocity_step_y = motion->velocity_y.v / 24;
+        body->action_timer = 12;
+        body->action_phase++;
         return;
 
     case 3:
-        motion->velocity_x.v -= action->tail.scratch.kewne.velocity_step_x;
-        motion->velocity_y.v -= action->tail.scratch.kewne.velocity_step_y;
-        if (action->unk_A0.parts.high > 0) {
-            action->unk_A0.parts.high -= 0x10;
+        motion->velocity_x.v -= body->tail.scratch.kewne.velocity_step_x;
+        motion->velocity_y.v -= body->tail.scratch.kewne.velocity_step_y;
+        if (body->action_work.parts.high > 0) {
+            body->action_work.parts.high -= 0x10;
         } else {
-            action->unk_A0.parts.high = 0;
+            body->action_work.parts.high = 0;
         }
     /* fallthrough */
     case 4:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 0x100);
-        action->unk_8C.handler = kewne_action_resume_address;
+        body->action_callback.handler = kewne_action_resume_address;
         g_dungeon_status.active_actor = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        action->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= 0xFFF7;
         advance_status_timers(actor);
     }
 }

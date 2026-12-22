@@ -8,47 +8,43 @@
 
 #include "shared/object_node.h"/* Creates an effect at the supplied position with directional motion and initializes its sprite. */
 #include "town/scene.h"
-s32 create_directional_sprite_effect(void *position, s16 angle) {
+s32 create_directional_sprite_effect(const ObjectPosition *position, s16 angle) {
     s32 position_z;
     SpriteFrameState *sprite;
     ObjectNodeHeader *effect;
-    IntVector3 *source_pos = position;
     GameWork *world_state = &g_game_work;
     ObjectPosition *data_ptr;
-    s16 saved_angle;
 
     effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
     if (effect != NULL) {
         s16 angle_short;
-        s32 init_value;
-        s32 init_value_2;
+        s32 start_velocity_x;
+        s32 initial_scale;
         SpriteSourceEntry *sprite_table;
         void *table_word;
 
-        saved_angle = angle;
         effect->update_callback = &D_800BC6CC;
         register_node(effect, project_sprite_chain);
         sprite = effect->sprite;
         data_ptr = effect->position;
-        data_ptr->x.v = (s32) source_pos->x;
+        data_ptr->x.v = position->x.v;
         data_ptr = effect->position;
-        data_ptr->y.v = (s32) source_pos->y;
+        data_ptr->y.v = position->y.v;
         data_ptr = effect->position;
-        position_z = source_pos->z;
+        position_z = position->z.v;
 
-        angle_short = (s16) saved_angle;
+        angle_short = (s16) angle;
         data_ptr->z.v = position_z;
         effect->position->velocity_x.v =
             (rcos(angle_short + world_state->view.camera_rotation.parts.viewAngle) * 0x30);
         effect->position->velocity_y.v =
             (rsin(angle_short + world_state->view.camera_rotation.parts.viewAngle) * 0x30);
 
-        init_value_2 = 0x1000;
-        sprite->scale_y = init_value_2;
-        sprite->scale_x = init_value_2;
-        init_value = effect->position->velocity_x.v;
-        if (init_value > 0) {
-            sprite->flags = (u16) (sprite->flags | SPRITE_FLIP_X);
+        initial_scale = 0x1000;
+        sprite->scale_x = sprite->scale_y = initial_scale;
+        start_velocity_x = effect->position->velocity_x.v;
+        if (start_velocity_x > 0) {
+            sprite->flags |= SPRITE_FLIP_X;
         }
         sprite_table = town_directional_sprite_entries;
         sprite->frame_entry = sprite_table;
@@ -62,31 +58,26 @@ s32 create_directional_sprite_effect(void *position, s16 angle) {
 }
 
 /* Advance the two coordinates and propagate status flags to the object and global state. */
-void move_directional_sprite_effect(void *object_data, ObjectPosition *motion, SpriteFrameState *status) {
-    advance_sprite_animation_and_textures(status);
+void move_directional_sprite_effect(void *object_data, ObjectPosition *motion, SpriteFrameState *sprite) {
+    advance_sprite_animation_and_textures(sprite);
     motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
     motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
-    if (status->flags & SPRITE_ANIM_DONE) {
+    if (sprite->flags & SPRITE_ANIM_DONE) {
         NODE_MARK_REMOVE(object_data);
     }
 }
 
 /* Waits 60 updates, then processes the record until a reset flag is set. */
 void update_directional_sprite_loop(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    s16 state;
-    u16 ticks_left;
-
-    state = object->phase;
-    switch (state) {
+    switch (object->phase) {
     case 0:
-        object->timer = 0x3CU;
-        object->phase = (s16) ((u16) object->phase + 1);
+        object->timer = 0x3C;
+        object->phase++;
     /* fallthrough */
     case 1:
-        ticks_left = object->timer - 1;
-        object->timer = ticks_left;
-        if ((ticks_left << 0x10) <= 0) {
-            object->phase = (s16) ((u16) object->phase + 1);
+        object->timer--;
+        if ((s16)object->timer <= 0) {
+            object->phase++;
             return;
         }
         return;
@@ -101,11 +92,11 @@ void update_directional_sprite_loop(TownObjectRecord *object, ObjectPosition *un
 }
 
 /* Initializes the record and its associated resources. */
-void init_directional_sprite_loop(TownObjectRecord *record, ObjectPosition *init_context, SpriteFrameState *resource_target) {
-    NODE_HEADER(record)->update_callback = &D_800BC764;
-    record->state_callback = 0;
-    register_node(NODE_HEADER(record), project_sprite_chain);
-    record->creation_argument = (s32) directional_sprite_loop_interaction_script_pointer;
-    select_record_entry_and_value(resource_target, &town_directional_sprite_entries, 0);
-    init_scene_node_mode_1(&record->collider.head, init_context, town_map_motion_defaults);
+void init_directional_sprite_loop(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+    NODE_HEADER(object)->update_callback = &D_800BC764;
+    object->state_callback = 0;
+    register_node(NODE_HEADER(object), project_sprite_chain);
+    object->creation_argument = (s32) directional_sprite_loop_interaction_script_pointer;
+    select_record_entry_and_value(sprite, &town_directional_sprite_entries, 0);
+    init_scene_node_mode_1(&object->collider.head, position, town_map_motion_defaults);
 }

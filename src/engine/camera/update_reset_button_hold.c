@@ -21,7 +21,7 @@ int update_reset_button_hold(void)
     if (runtime_dispatch_state.flags0F & 0x80) {
         return 0;
     }
-    trigger_flags = (input_state->pressed_buttons);
+    trigger_flags = input_state->pressed_buttons;
     if (trigger_flags & PAD_SELECT) {
         if (!(input_state->buttons & PAD_START)) {
             camera_shoulder_repeat_latch = 1;

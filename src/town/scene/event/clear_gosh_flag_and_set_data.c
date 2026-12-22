@@ -11,13 +11,9 @@
 /* Run operation 0xFE5 and attach the outing default script to the state object. */
 s32 clear_ghosh_flag_and_set_data(void) {
     TownResourceContext *root;
-    TownPositionState *position;
-    s32 *value;
 
     clear_script_flag_bit(F_gosh0000);
     root = town_scene_root;
-    value = &cherrl_outing_ghosh_default_script;
-    position = root->position;
-    position->default_script = value;
+    root->position->default_script = &cherrl_outing_ghosh_default_script;
     return 0;
 }

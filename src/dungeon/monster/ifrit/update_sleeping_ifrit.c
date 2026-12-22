@@ -24,33 +24,29 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/monster/ifrit_frames.h"
 
 #include "dungeon/actor/state.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Advance the actor action through animation setup, status handling, and completion. */
-void update_sleeping_ifrit(ActorRecord *in_action, ObjectPosition *in_context, SpriteFrameState *in_sprite, ActorRecord *in_actor) {
-    ObjectPosition *context = in_context;
-    ActorRecord *actor = in_actor;
-    s32 state;
-
-    state = in_action->action_phase;
-    switch (state) {
-    case 0:
-        if (in_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            u8 *direction_frames;
+void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    switch (body->action_phase) {
+    case ACTOR_REST_BEGIN:
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
+            u8 *direction_anims;
             DungeonGlobalStatus *system_base;
 
-            direction_frames = ifrit_frame_set;
-            (in_sprite->frameTable) = direction_frames;
-            select_sprite_entry(in_sprite,
-                direction_frames[VIEW_DIRECTION(actor->facing)],
+            direction_anims = ifrit_frame_set;
+            sprite->frameTable = direction_anims;
+            select_sprite_entry(sprite,
+                direction_anims[VIEW_DIRECTION(actor->facing)],
                 0);
             system_base = &g_dungeon_status;
             system_base->activity_counts.parts.pending_action_count--;
-            in_action->action_phase++;
+            body->action_phase++;
         }
         return;
 
-    case 1:
-        if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
+    case ACTOR_REST_WAIT:
+        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
             s32 actor_flags;
             DungeonGlobalStatus *system_base;
 
@@ -60,7 +56,7 @@ void update_sleeping_ifrit(ActorRecord *in_action, ObjectPosition *in_context, S
             }
 
             if ((actor->hp_delta != 0) &&
-                (begin_ready_actor_directional_action(in_action, context, in_sprite, 0) != 0)) {
+                (begin_ready_actor_directional_action(body, position, sprite, 0) != 0)) {
                 return;
             }
 
@@ -68,23 +64,23 @@ void update_sleeping_ifrit(ActorRecord *in_action, ObjectPosition *in_context, S
                 if (system_base->flags & 0x2008) {
                     return;
                 }
-                advance_actor_pending_action(in_action, context, in_sprite, actor);
+                advance_actor_pending_action(body, position, sprite, actor);
                 return;
             }
 
-            if ((has_pending_actor_or_turn_action(actor) << 16) != 0) {
+            if (has_pending_actor_or_turn_action(actor) != 0) {
                 return;
             }
 
             actor_flags = actor->flags1C;
             if (actor_flags & ACTOR_PUSH_PENDING) {
-                begin_pushed_actor_move(in_action, context, in_sprite, actor);
+                begin_pushed_actor_move(body, position, sprite, actor);
                 return;
             }
 
             if (actor_flags & ACTOR_LIFTED) {
-                begin_actor_move_to_target_facing(in_action, context, in_sprite, actor);
-                func_80173F28(in_action, context, in_sprite, actor);
+                begin_actor_move_to_target_facing(body, position, sprite, actor);
+                func_80173F28(body, position, sprite, actor);
                 return;
             }
 
@@ -92,14 +88,9 @@ void update_sleeping_ifrit(ActorRecord *in_action, ObjectPosition *in_context, S
                 return;
             }
 
-            if ((has_pending_actor_or_turn_action(actor) << 16) != 0) {
-                void *previous_body;
-                ActorRecord *previous_actor;
-
-                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
-                previous_actor = previous_body;
-                if ((check_entity_relation(actor,
-                    previous_actor) << 16) != 0) {
+            if (has_pending_actor_or_turn_action(actor) != 0) {
+                if (check_entity_relation(actor,
+                    NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                     return;
                 }
             }
@@ -107,45 +98,49 @@ void update_sleeping_ifrit(ActorRecord *in_action, ObjectPosition *in_context, S
             update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
 
-            if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
+            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 SpriteFrameState *origin;
                 s8 coordinate;
 
                 origin = &reference_tile_object;
-                coordinate = ((in_sprite->room_index));
+                coordinate = sprite->room_index;
                 if ((((coordinate == origin->room_index) &&
                     (coordinate >= 0)) ||
-                    (get_tile_chebyshev_distance(origin, in_sprite) < 2)) &&
+                    (get_tile_chebyshev_distance(origin, sprite) < 2)) &&
                     ((generate_random_value() & 7) == 0)) {
                     clear_slots_of_type(actor, STATUS_SLEEP);
                 }
             }
 
-            if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
+            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 return;
             }
-        }
-
-        if (!(in_sprite->flags & SPRITE_OFFSCREEN)) {
-            DungeonGlobalStatus *system_base = &g_dungeon_status;
-
-            system_base->activity_counts.parts.pending_action_count++;
-            in_action->action_phase++;
+            if (sprite->flags & SPRITE_OFFSCREEN) {
+                actor->flags1C &= ~ACTOR_ASLEEP;
+                body->action_callback.handler = ifrit_action_resume_address;
+                return;
+            }
+            g_dungeon_status.activity_counts.parts.pending_action_count++;
+            body->action_phase++;
             return;
         }
-        break;
 
-    case 2:
-        if (!(in_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
+            actor->flags1C &= ~ACTOR_ASLEEP;
+            body->action_callback.handler = ifrit_action_resume_address;
+            return;
+        }
+        g_dungeon_status.activity_counts.parts.pending_action_count++;
+        body->action_phase++;
+        return;
+
+    case ACTOR_REST_END:
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-
-        break;
-    default:
+        actor->flags1C &= ~ACTOR_ASLEEP;
+        body->action_callback.handler = ifrit_action_resume_address;
         return;
     }
-    actor->flags1C &= ~ACTOR_ASLEEP;
-    in_action = (void *)&in_action->unk_8C.address; /* BYTES: retiring this parameter as the callback-slot cursor preserves the retail save order. */
-    *(void **)in_action = ifrit_action_resume_address;
 }

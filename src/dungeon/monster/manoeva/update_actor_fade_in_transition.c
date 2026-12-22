@@ -24,20 +24,18 @@
 
 
 /* Advances an actor's fade-in sequence and applies its completion updates. */
-void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor_data) {
+void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data) {
     void *actor_base;
     s32 actor_flags;
     s32 entry_index;
     s32 tile_mask;
     u8 brightness;
     u8 fade_delay;
-    u8 state;
     u8 tile_x;
     u8 tile_y;
     s16 fade_ticks;
 
-    state = actor_state->action_phase;
-    switch (state) {
+    switch (actor_state->action_phase) {
     case 0:
         actor_base = NODE_HEADER(actor_state);
         actor_state->action_timer = 0x10;
@@ -46,12 +44,12 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *c
         sprite->tpage_abr = 0x20;
         sprite->clut -= 0x80;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        actor_data->flags1C = ((actor_data->flags1C) | (ACTOR_REFRESH_GROUND));
+        actor_data->flags1C |= ACTOR_REFRESH_GROUND;
         actor_state->action_phase++;
                         /* fall through */
 
     case 1:
-        fade_ticks = (actor_state->action_timer);
+        fade_ticks = actor_state->action_timer;
         if (fade_ticks == 0) {
             actor_state->action_phase++;
             break;
@@ -83,10 +81,10 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *c
         break;
 
     case 3:
-        actor_state->unk_8C.handler = manoeva_action_resume_address;
+        actor_state->action_callback.handler = manoeva_action_resume_address;
         actor_flags = actor_data->flags1C;
-        actor_data->flags1C = actor_flags & 0xEFFFFFFF;
-        if (!(actor_data->flags1C & 0x00400000)) {
+        actor_data->flags1C = actor_flags & ~ACTOR_NO_STATUS_TINT;
+        if (!(actor_data->flags1C & ACTOR_LEAVE_PENDING)) {
             tile_x = sprite->tile_x;
             tile_y = sprite->tile_y;
             tile_mask = 0x3000;
@@ -98,7 +96,7 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *c
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         if (actor_data->hp == 0) {
             g_dungeon_status.pending_display_owner = NODE_HEADER(actor_data);
-            begin_actor_display_action(actor_state, context, sprite, manoeva_frame_set);
+            begin_actor_display_action(actor_state, position, sprite, manoeva_frame_set);
             break;
         }
         if ((actor_data->flags14 & ACTOR_PARTY_MEMBER) &&
@@ -113,7 +111,7 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *c
             actor_data->flags1C &= 0xFFFEFFFF;
             break;
         }
-        if ((get_entity_effect_value(actor_data, STATUS_FROG) << 0x10) != 0) {
+        if ((s16)get_entity_effect_value(actor_data, STATUS_FROG) != 0) {
             set_or_clear_actor_status_slot(actor_data, STATUS_FROG, take_status_slot_value(actor_data, 0xA));
         }
         break;

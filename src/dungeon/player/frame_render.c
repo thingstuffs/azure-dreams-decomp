@@ -23,10 +23,6 @@
 
 
 
-typedef struct S_80089588_2 {
-    s32 unk_00;
-} S_80089588_2;
-
 struct S_8003E2D8;
 
 typedef struct S_8003E2D8 S_8003E2D8;
@@ -83,7 +79,7 @@ void queue_framebuffer_strip_quads(void) {
     u16 strip_y;
     u16 other_strip_y;
     void *packet;
-    S_80089588_2 *context_slot;
+    GameWork *work;
 
     alternate_buffer = g_game_work.draw_buffer != upper_draw_context;
     packet = g_game_work.draw_buffer->packetCursor;
@@ -103,9 +99,8 @@ void queue_framebuffer_strip_quads(void) {
     quad->x2 = cmd_value;
     quad->x0 = cmd_value;
     cmd_value = 0x100;
-    quad->x3 = cmd_value;
-    quad->x1 = cmd_value;
-    context_slot = (S_80089588_2 *)(&g_game_work.draw_buffer);
+    quad->x1 = quad->x3 = cmd_value;
+    work = &g_game_work;
     saved_alternate = alternate_buffer != 0;
     quad_6 = packet;
     if (saved_alternate != 0) {
@@ -119,7 +114,7 @@ void queue_framebuffer_strip_quads(void) {
     quad_5->y0 = strip_y;
     quad_5->y3 = strip_y + 0xE;
     quad_5->y2 = strip_y + 0xE;
-    AddPrim(context_slot->unk_00 + 0x830, packet);
+    AddPrim(&work->draw_buffer->orderTag[496], packet);
     packet += sizeof(POLY_F4);
     quad_4 = packet;
     cmd_value_2 = 0x2A000000;
@@ -128,8 +123,7 @@ void queue_framebuffer_strip_quads(void) {
     quad_4->x2 = cmd_value_2;
     quad_4->x0 = cmd_value_2;
     cmd_value_2 = 0x100;
-    quad_4->x3 = cmd_value_2;
-    quad_4->x1 = cmd_value_2;
+    quad_4->x1 = quad_4->x3 = cmd_value_2;
     quad_3 = packet;
     strip_top = saved_alternate;
     if (strip_top != 0) {
@@ -143,26 +137,26 @@ void queue_framebuffer_strip_quads(void) {
     quad_2->y0 = other_strip_y;
     quad_2->y3 = other_strip_y + 0xE;
     quad_2->y2 = other_strip_y + 0xE;
-    AddPrim(context_slot->unk_00 + 0x7B0, packet);
+    AddPrim(&work->draw_buffer->orderTag[464], packet);
     packet += sizeof(POLY_F4);
     SetPriority(packet, 0, 1);
-    AddPrim(context_slot->unk_00 + 0x830, packet);
+    AddPrim(&work->draw_buffer->orderTag[496], packet);
     packet += 0xC;
     SetDrawMode(packet, 0, 0, 0x20, 0);
-    AddPrim(context_slot->unk_00 + 0x7B0, packet);
+    AddPrim(&work->draw_buffer->orderTag[464], packet);
     packet += 0xC;
     SetDrawMode(packet, 0, 0, 0x20, 0);
-    AddPrim(context_slot->unk_00 + 0x830, packet);
+    AddPrim(&work->draw_buffer->orderTag[496], packet);
     packet += 0xC;
     draw_area[0] = 0x01C00000;
     draw_area[1] = 0x100100;
     SetDrawArea(packet, (RECT *)draw_area);
-    AddPrim(context_slot->unk_00 + 0x7B0, packet);
+    AddPrim(&work->draw_buffer->orderTag[464], packet);
     packet += 0xC;
     SetDrawArea(packet, (RECT *)draw_area);
-    AddPrim(context_slot->unk_00 + 0x830, packet);
+    AddPrim(&work->draw_buffer->orderTag[496], packet);
     packet += 0xC;
-    ((GpuContext *)(context_slot->unk_00))->packetCursor = packet;
+    work->draw_buffer->packetCursor = packet;
 }
 
 /* Dispatch eligible entry_m callbacks according to the current mode. */
@@ -173,11 +167,11 @@ void dispatch_object_renderers(void)
     Callback callback;
     if (dungeon_floor_flags & 0x02000000) {
         Callback *callback_slot;
-        register Callback *callback_base;
-        register Callback *special_start;
+        Callback *callback_base;
+        Callback *special_start;
         Callback *sentinel_scan;
 
-        register ObjectNodeHeader **entry_slot;
+        ObjectNodeHeader **entry_slot;
 
         callback_base = registered_draw_callbacks;
         special_start = filtered_render_draw_callbacks + 9;
@@ -188,8 +182,8 @@ void dispatch_object_renderers(void)
             if (callback != 0) {
                 entry_m = *entry_slot;
                 if (entry_m != 0) {
-                    if (!(entry_m->flags & 0x800)) {
-                        register Callback *special_scan;
+                    if (!(entry_m->flags & NODE_SKIP_DRAW)) {
+                        Callback *special_scan;
 
                         sentinel_scan = (Callback *)(D_800E0000 - 0x3080);
                         special_scan = special_start;
@@ -225,7 +219,7 @@ first_scan:
             if (callback != 0) {
                 entry_m = registered_draw_objects[i];
                 if (entry_m != 0) {
-                    if (!(entry_m->flags & 0x800)) {
+                    if (!(entry_m->flags & NODE_SKIP_DRAW)) {
                         special_scan = special_start + 1;
                         if (*special_start == callback) {
                             entry_m = &scene_object_list_anchor;
@@ -261,7 +255,7 @@ first_scan:
         if (callback != 0) {
             entry_m = registered_draw_objects[slot_index];
             if (entry_m != 0) {
-                if (!(entry_m->flags & 0x800)) {
+                if (!(entry_m->flags & NODE_SKIP_DRAW)) {
                     callback(entry_m + 1, entry_m->position, entry_m->sprite);
                     if (is_frame_packet_arena_overflowed(g_game_work.draw_buffer->packetCursor) != 0) {
                         return;

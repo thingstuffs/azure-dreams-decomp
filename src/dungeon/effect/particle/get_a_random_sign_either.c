@@ -18,14 +18,14 @@ s32 random_sign(void) {
     return sign;
 }
 
-void lift_particle_above_terrain_and_age(PointRecord *work, ObjectPosition *position) {
+void lift_particle_above_terrain_and_age(PointRecord *point, ObjectPosition *position) {
     rectangle_effect_updated = 1;
-    if (position->z.w.i < (s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i, (u16)position->z.w.i + 2)) {
+    if (position->z.w.i < sample_terrain_surface_height(position->x.w.i, position->y.w.i, (u16)position->z.w.i + 2)) {
         position->z.v += 0x20000 + (rand() & 0xFFF);
     }
-    work->brightness = (u16)work->brightness - 8;
-    if (work->brightness <= 0) {
-        NODE_MARK_REMOVE(work);
+    point->brightness -= 8;
+    if (point->brightness <= 0) {
+        NODE_MARK_REMOVE(point);
     }
 }
 

@@ -20,18 +20,17 @@
 
 
 #include "dungeon/monster/pulunpa.h"
+#include "dungeon/actor/state_ids.h"
 
 
-/* Spawn this overlay's 0x112 object: fill its two sub-parts from kind_id/variant/spawn_value, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or the random 0x20-mask variant), and run the two setup calls. */
+/* Spawn this overlay's 0x112 object: put it at the given tile and height, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or, with all flags clear, put it to sleep half of the time unless it resists sleep), and run the two setup calls. */
 /* Creates Pulunpa, selecting its normal or alternate callback and sprite table from the global spawn
  * variant. */
 void *spawn_pulunpa_in_slot_g(s16 flags, s16 unused_kind_id, s16 variant, s16 unused_spawn)
 {
     s8 kind_id;
-    s16 spawn_value;
     s32 kind;
     s32 random;
-    s16 arg0_copy;
     s32 alloc_id;
     ObjectNodeHeader **list_head;
     ObjectNodeHeader *part;
@@ -44,32 +43,30 @@ void *spawn_pulunpa_in_slot_g(s16 flags, s16 unused_kind_id, s16 variant, s16 un
     alloc_id = 0x112;
     kind_id = unused_kind_id;
     list_head = &scene_object_list_anchor.next;
-    spawn_value = unused_spawn;
     part = allocate_list_node(alloc_id, list_head);
-    arg0_copy = flags;
     if (part != 0) {
         work = NODE_BODY(part);
         work->species = MONSTER_PULUNPA;
         register_node(part, project_sprite_chain);
         coord = part->position;
         kind = flags & 3;
-        coord->z.w.i = spawn_value;
+        coord->z.w.i = unused_spawn;
         state = part->sprite;
         state->tile_y = variant;
         actor = work;
         state->tile_x = kind_id;
 
         if (kind == 1) {
-            work->unk_8C.handler = pulunpa_action_resume_address;
+            work->action_callback.handler = pulunpa_action_resume_address;
             work->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
             work->flags1C |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
             state->frameTable = pulunpa_frame_set_1;
         } else if (kind >= 2) {
-            work->unk_8C.handler = pulunpa_action_resume_address;
+            work->action_callback.handler = pulunpa_action_resume_address;
             work->flags14 |= ACTOR_CLASS_ENABLED;
             work->flags1C |= ACTOR_PLAYER_SIDE;
             state->frameTable = pulunpa_frame_set_1;
-        } else if (((flags & -4) << 16) == 0) {
+        } else if ((s16)(flags & -4) == 0) {
             if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                 random = generate_random_value();
                 if (random & 1) {
@@ -79,21 +76,21 @@ void *spawn_pulunpa_in_slot_g(s16 flags, s16 unused_kind_id, s16 variant, s16 un
                 }
             }
             if (entity_spawn_variant_code < 10) {
-                actor->unk_8C.handler = pulunpa_action_resume_address;
+                actor->action_callback.handler = pulunpa_action_resume_address;
                 state->frameTable = pulunpa_frame_set_1;
             } else {
-                actor->unk_A4.bytes[3] = 1;
-                actor->unk_8C.handler = pulunpa_variant_action_address;
+                actor->action_data.bytes[3] = 1;
+                actor->action_callback.handler = pulunpa_variant_action_address;
                 state->frameTable = pulunpa_frame_set_2;
             }
         } else {
-            work->unk_8C.handler = pulunpa_action_resume_address;
+            work->action_callback.handler = pulunpa_action_resume_address;
             state->frameTable = pulunpa_frame_set_1;
         }
 
         part->update_callback = D_80170AE0;
-        initialize_actor_sprite_and_animation(part, coord, state, arg0_copy);
-        actor->action_id = 0xFF;
+        initialize_actor_sprite_and_animation(part, coord, state, flags);
+        actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
         actor->tail.scratch.pulunpa.recalled_slot_plus_one = 0;
         try_move_actor_to_valid_position(actor, coord, state, work);

@@ -13,7 +13,7 @@ void decode_audio_selector(s32 selector) {
     s32 entry_offset;
 
     saved_selector = type_bits;
-    type_bits = type_bits & 0xF00;
+    type_bits &= 0xF00;
     switch (type_bits) {
     case 0x500: /* BYTES: case 0x500 (the dispatcher sends 0x500 to 0x800 here) shares default to match the original; any label below 0x600 would do. */
     default:

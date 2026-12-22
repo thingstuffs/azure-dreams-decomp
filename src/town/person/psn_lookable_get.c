@@ -2,45 +2,32 @@
 #include "common.h"
 #include "engine/object.h"
 #include "town/person.h"
-
-typedef struct Node Node;
-
-struct Node {
-    Node *next;
-    u8 pad_04[0x0C];
-    s32 kind;
-    u8 pad_14[0x0A];
-    u16 flags;
-    u8 data[0x64];
-};
+#include "shared/object_node.h"
+#include "shared/town_object.h"
 
 extern struct {
-    Node *head;
+    ObjectNodeHeader *head;
     s32 pad[2];
 } active_node_list_head;
 
 /* psn_lookable_get: find the first eligible person node with the requested ID. */
-Node *psn_lookable_get(s16 target_id)
+ObjectNodeHeader *psn_lookable_get(s16 target_id)
 {
-    Node *node;
-    Node *next;
-    s32 kind;
-    u8 *data;
-    u8 *kind_a;
-    u8 *kind_b;
+    ObjectNodeHeader *node;
+    ObjectNodeHeader *next;
+    s32 update_address;
+    TownObjectRecord *person;
 
     node = active_node_list_head.head;
     if (node != 0) {
-        kind_a = message_motion_type_a;
-        kind_b = message_motion_type_b;
         do {
-            kind = node->kind;
+            update_address = *(s32 *)&node->update_callback;
             next = node->next;
-            if (kind < 0 && !(node->flags & 0x400)) {
-                data = node->data;
-                if ((kind == (s32)kind_a || kind == (s32)kind_b) &&
-                    *(s32 *)(data + 0x60) == target_id &&
-                    is_node_registered(data) != 0) {
+            if (update_address < 0 && !(node->flags & 0x400)) {
+                person = NODE_BODY(node);
+                if ((node->update_callback == message_motion_type_a || node->update_callback == message_motion_type_b) &&
+                    person->slot == target_id &&
+                    is_node_registered(person) != 0) {
                     return node;
                 }
             }

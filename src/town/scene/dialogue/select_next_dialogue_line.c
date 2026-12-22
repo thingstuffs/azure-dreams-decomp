@@ -61,7 +61,7 @@ s8 *select_next_dialogue_line(void) {
 
         root = town_scene_root;
         if (root->town_state->unk_2D68 >= 20000U) {
-            if ((root->services->callback_2D4)(0) == 0) {
+            if (root->services->callback_2D4(0) == 0) {
                 return D_8001688A;
             }
         }

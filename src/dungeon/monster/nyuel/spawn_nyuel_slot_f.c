@@ -5,6 +5,8 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
+#include "shared/monster_ids.h"
 #include "modules/dungeon_ovl_bbd094.h"
 
 /* Creates a Nyuel actor at the supplied tile and height, then initializes mode flags, status, and
@@ -12,38 +14,35 @@
 ActorRecord *spawn_nyuel_slot_f(s16 flags, s16 tile_x, u16 tile_y, s16 spawn_height)
 {
     u8 saved_tile_x = tile_x;
-    s16 saved_height = spawn_height;
     u8 saved_tile_y = tile_y;
     ActorRecord *result;
     ObjectNodeHeader *allocation;
     ObjectPosition *part_a;
     SpriteFrameState *part_b;
     ActorRecord *secondary;
-    s16 saved_flags;
 
-    saved_flags = flags;
     result = 0;
     allocation = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (allocation != 0) {
         result = NODE_BODY(allocation);
-        result->species = 14;
+        result->species = MONSTER_NYUEL;
         register_node(allocation, project_sprite_chain);
 
         part_a = allocation->position;
-        part_a->z.w.i = saved_height;
+        part_a->z.w.i = spawn_height;
         part_b = allocation->sprite;
         part_b->tile_x = saved_tile_x;
         part_b->tile_y = saved_tile_y;
         secondary = result;
 
         if ((flags & 3) == 1) {
-            result->unk_8C.address = func_8016AE9C;
+            result->action_callback.address = func_8016AE9C;
             result->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
-            result->flags1C |= 0x6000;
+            result->flags1C |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
             part_b->frameTable = func_8016EED8;
         } else {
             if ((flags & 3) >= 2) {
-                result->unk_8C.address = func_8016AE9C;
+                result->action_callback.address = func_8016AE9C;
                 result->flags14 |= ACTOR_CLASS_ENABLED;
                 result->flags1C |= ACTOR_PLAYER_SIDE;
                 part_b->frameTable = func_8016EED8;
@@ -56,18 +55,18 @@ ActorRecord *spawn_nyuel_slot_f(s16 flags, s16 tile_x, u16 tile_y, s16 spawn_hei
                             part_b->frameTable = func_8016EF00;
                         }
                     }
-                    secondary->unk_8C.address = func_8016AE9C;
+                    secondary->action_callback.address = func_8016AE9C;
                     part_b->frameTable = func_8016EED8;
                 } else {
-                    result->unk_8C.address = func_8016AE9C;
+                    result->action_callback.address = func_8016AE9C;
                     part_b->frameTable = func_8016EED8;
                 }
             }
         }
         allocation->update_callback = func_8016AA98;
-        initialize_actor_sprite_and_animation(allocation, part_a, part_b, saved_flags);
+        initialize_actor_sprite_and_animation(allocation, part_a, part_b, flags);
 
-        secondary->action_id = 0xFF;
+        secondary->action_id = ACTOR_STATE_NONE;
         secondary->route_room = -1;
         try_move_actor_to_valid_position(secondary, part_a, part_b, result);
     }

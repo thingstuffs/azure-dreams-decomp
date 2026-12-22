@@ -50,9 +50,16 @@ typedef struct ActionLogHeader {
     u16 cursor;
 } ActionLogHeader;                    /* 0x0C */
 
+/* Recorded actions and timed scripts use pairs of bytes. Some commands
+ * carry an extra payload in the following entry. */
+typedef struct ActionLogEntry {
+    u8 payload;
+    u8 action;
+} ActionLogEntry;
+
 typedef struct ActionLog {
     ActionLogHeader head;
-    u8 *data;      /* log_data, or a boss script's own table */
+    ActionLogEntry *data;      /* log_data, or a boss script's own table */
 } ActionLog;                          /* 0x10 */
 
 typedef struct GameOptions {
@@ -161,7 +168,7 @@ typedef struct GameState {
     u8 goods_history[16][12];     /* 0x3640 last twelve goods of each group, newest first */
     u8 goods_history_heads[16];   /* 0x3700 per-group counter, wrapped at the group's limit */
     ActionLog log;                /* 0x3710 */
-    u8 log_data[0x2000];          /* 0x3720 */
+    ActionLogEntry log_data[0x1000]; /* 0x3720 */
     u8 item_mark_bits[0x13][8];   /* 0x5720 one bit per item of each item category group (item flag 0x400) */
     u8 unk_57B8[8];
     TextRecord text_records[64];  /* 0x57C0 */

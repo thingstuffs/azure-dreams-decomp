@@ -11,27 +11,23 @@
 
 
 /* Flag blocked records or advance their state, damping motion and fading color when enabled. */
-void advance_or_block_fading_record(RadialParticleBurstBody *state, ObjectPosition *motion, SpriteFrameState *record)
+void advance_or_block_fading_record(RadialParticleBurstBody *body, ObjectPosition *motion, SpriteFrameState *sprite)
 {
-    u16 update_count;
     u8 red;
     u8 blue;
     u8 green;
 
-    if (record->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-        NODE_HEADER(state)->flags =
-            (s16)(NODE_HEADER(state)->flags | NODE_REMOVE);
+    if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
+        NODE_HEADER(body)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }
-    update_count = state->tick_count + 1;
-    state->tick_count = update_count;
-    if ((update_count << 0x10) > 0) {
-        record->flags =
-            (u16)(record->flags & 0xFF7F);
-        advance_sprite_animation_and_textures(record);
+    body->tick_count++;
+    if ((s16)body->tick_count > 0) {
+        sprite->flags &= ~SPRITE_HIDDEN;
+        advance_sprite_animation_and_textures(sprite);
     }
-    if (state->radial_mode != 0) {
+    if (body->radial_mode != 0) {
         motion->x.v =
             (s32)(motion->x.v + motion->velocity_x.v);
         motion->y.v =
@@ -44,14 +40,14 @@ void advance_or_block_fading_record(RadialParticleBurstBody *state, ObjectPositi
             (motion->velocity_y.v - (motion->velocity_y.v >> 2));
         motion->velocity_z.v =
             (motion->velocity_z.v - (motion->velocity_z.v >> 2));
-        red = record->color.c.r;
-        green = record->color.c.g;
-        record->color.c.r =
-            (u8)(red - (red >> 1));
-        blue = record->color.c.b;
-        record->color.c.g =
-            (u8)(green - (green >> 1));
-        record->color.c.b =
-            (u8)(blue - (blue >> 1));
+        red = sprite->color.c.r;
+        green = sprite->color.c.g;
+        sprite->color.c.r =
+            (red - (red >> 1));
+        blue = sprite->color.c.b;
+        sprite->color.c.g =
+            (green - (green >> 1));
+        sprite->color.c.b =
+            (blue - (blue >> 1));
     }
 }

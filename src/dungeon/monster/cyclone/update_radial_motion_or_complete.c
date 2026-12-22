@@ -6,13 +6,13 @@
 #include "slus.h"
 
 /* Updates radial position or sets completion flags based on the object state. */
-void update_radial_motion_or_complete(RandomizedMotionObjectBody *motion, ObjectPosition *position, SpriteFrameState *object)
+void update_radial_motion_or_complete(RandomizedMotionObjectBody *motion, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s32 y_offset;
 
     motion->update_count++;
-    advance_sprite_animation_and_textures(object);
-    if (object->flags & SPRITE_ANIM_DONE) {
+    advance_sprite_animation_and_textures(sprite);
+    if (sprite->flags & SPRITE_ANIM_DONE) {
         NODE_MARK_REMOVE(motion);
         return;
     }

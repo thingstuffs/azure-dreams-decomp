@@ -7,20 +7,19 @@
 #include "town/shop/object.h"
 #include "town/system.h"
 #include "town/shop/twin_shop_input_g00597.h"
+#include "shared/item_ids.h"
 
 
 
 /* Handles the selected entry according to its type, flags, and availability. */
-void confirm_selected_entry(GridMenuObject *state) {
-    DungeonItemEntry *selected_entry;
+void confirm_selected_entry(GridMenuObject *grid) {
 
-    selected_entry = (DungeonItemEntry *)(state->selected_index * sizeof(*selected_entry) + (unsigned long)state->entry_base);
-    if (selected_entry->kind != 0x16) {
-        if (!(selected_entry->flags & 0x80)) {
-            if (check_entry_limit_or_combined_value(state) != 0) {
+    if (grid->entry_base[grid->selected_index].kind != ITEM_KIND_SHOP_BUTTON) {
+        if (!(grid->entry_base[grid->selected_index].flags & 0x80)) {
+            if (check_entry_limit_or_combined_value(grid) != 0) {
                 SD_Call(AUDIO_MENU_CONFIRM);
-                toggle_selected_entry_flag(state);
-                apply_shop_object_slot_colors(state->subrecord);
+                toggle_selected_entry_flag(grid);
+                apply_shop_object_slot_colors(grid->subrecord);
                 return;
             }
             SD_Call(0x506);
@@ -28,12 +27,12 @@ void confirm_selected_entry(GridMenuObject *state) {
             return;
         }
         SD_Call(0x506);
-        if (state->price_mode == 1) {
+        if (grid->price_mode == 1) {
             submit_script_with_registered_context(shop_confirm_locked_item_script);
             return;
         }
     } else {
-        close_twin_shop(NODE_HEADER(state));
-        set_status_from_flagged_total(state);
+        close_twin_shop(NODE_HEADER(grid));
+        set_status_from_flagged_total(grid);
     }
 }

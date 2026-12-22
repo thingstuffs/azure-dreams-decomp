@@ -155,6 +155,15 @@
       "evidence": "docs/evidence/dungeon_ovl_7e6b7800.imports.json",
       "declaration": "include/shared/game_work.h"
     },
+    "D_80083460": {
+      "symbol": "D_80083460",
+      "kind": "runtime_data",
+      "vma": 2148021344,
+      "view_bytes": 32,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_ovl_7e6b7800.imports.json",
+      "declaration": "include/shared/dungeon_status.h"
+    },
     "D_80083498": {
       "symbol": "D_80083498",
       "kind": "runtime_data",

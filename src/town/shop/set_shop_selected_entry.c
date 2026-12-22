@@ -7,10 +7,10 @@
 
 
 /* Store a value in the embedded record and process the record. */
-void set_shop_selected_entry(ObjectNodeHeader *node, s32 value) {
+void set_shop_selected_entry(ObjectNodeHeader *node, s32 selected_entry) {
     ShopWindow *record;
 
     record = NODE_BODY(node);
-    record->selected_entry = value;
+    record->selected_entry = selected_entry;
     position_shop_row_widgets(record);
 }

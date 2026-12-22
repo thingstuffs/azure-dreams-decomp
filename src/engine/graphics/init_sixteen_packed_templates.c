@@ -11,7 +11,7 @@ void init_sixteen_packed_templates(void)
 
     record = shaded_line_render_templates;
     record_index = 0;
-    do {
+    while (record_index < 16) {
         record->flags = 0xC0;
         record->code = 0x2C;
         record->offset_x = 0;
@@ -24,5 +24,5 @@ void init_sixteen_packed_templates(void)
         record->data.texture.height = 0x10;
         record_index++;
         record++;
-    } while (record_index < 16);
+    }
 }

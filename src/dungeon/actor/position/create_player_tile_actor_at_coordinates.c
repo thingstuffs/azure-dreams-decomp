@@ -25,9 +25,11 @@ struct ObjectNodeHeader;
 
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
+#include "dungeon/actor/state_ids.h"
+#include "shared/monster_ids.h"
 
 /* Creates an entity at the given tile and height and initializes its sprite state. */
-void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, u16 height) {
+void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, s16 height) {
     u8 saved_tile_x = tile_x;
     u8 saved_tile_z = tile_z;
     ObjectNodeHeader *entity;
@@ -38,9 +40,8 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, u16 height
     void *state_tail;
     s32 direction;
     SpriteSourceEntry **frames;
-    ObjectNodeHeader *result_word4;
     s32 tint;
-    register s32 tint_arg;
+    s32 tint_arg;
 
     state = 0;
     entity = allocate_list_node(0x112, &scene_object_list_anchor.next);
@@ -50,7 +51,7 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, u16 height
 
         state = NODE_BODY(entity);
         entity->update_callback = update_actor_facing_and_lifecycle;
-        state->species = 0x2f;
+        state->species = MONSTER_SALAMAN;
         state_tail = entity->position;
         pos = state_tail;
         pos->z.w.i = height;
@@ -60,15 +61,14 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, u16 height
         sprite->room_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
         set_record_integer_tile_center(pos, sprite->tile_x, sprite->tile_y);
         state->ground_height =
-            sample_terrain_surface_height((u16)pos->x.w.i, (u16)pos->y.w.i, (u16)pos->z.w.i - 0x20);
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
+            sample_terrain_surface_height(pos->x.w.i, pos->y.w.i, (u16)pos->z.w.i - 0x20);
+        sprite->scale_x = sprite->scale_y = 0x1000;
         sprite->color.word = 0x2c808080;
-        state->unk_A4.address = salam_tile_actor_frames;
+        state->action_data.address = salam_tile_actor_frames;
         sprite->frameTable = salam_tile_actor_frames;
         camera = &g_game_work;
         direction = ((camera->view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7;
-        frames = state->unk_A4.address;
+        frames = state->action_data.address;
         select_record_entry_and_value(sprite, frames[direction], 0);
         insert_node_before_primary_actor(entity);
         memcpy(state->name, salam_actor_name, sizeof(salam_actor_name));
@@ -81,17 +81,16 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, u16 height
             sprite->flags &= ~SPRITE_FLIP_X;
         }
         tint = 0x404040;
-        result_word4 = entity;
         tint_arg = 0;
         tail = state_tail;
-        tail->action_id = 0xFF;
+        tail->action_id = ACTOR_STATE_NONE;
         tail->route_room = -1;
-        tail->unk_8C.handler = actor_motion_resume_address;
+        tail->action_callback.handler = actor_motion_resume_address;
         tail->tail.scratch.common.unk_B4.halves.high = 0x10;
-        state->flags1C |= 0x40000;
+        state->flags1C |= ACTOR_HOVERING;
         tail->height_offset.parts.high = -0x20;
         tail->tail.scratch.common.unk_AC.value = tint;
-        create_source_linked_fading_effect(result_word4, tint_arg);
+        create_source_linked_fading_effect(entity, tint_arg);
         register_node(entity, project_sprite_chain);
         set_or_clear_actor_status_slot(state, STATUS_NO_TILE_OCCUPANCY, 0);
     }

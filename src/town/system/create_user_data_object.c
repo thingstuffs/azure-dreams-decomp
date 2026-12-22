@@ -22,7 +22,6 @@ void create_user_data_object(s32 user_data) {
     object = allocate_flagged_object_node(0x15);
     if (object != NULL) {
         object->update_callback = D_80023E64;
-        color = 0x800000;
         instance_data = NODE_BODY(object);
         register_node(object, draw_linked_sprites);
         render_state = object->sprite;
@@ -30,14 +29,13 @@ void create_user_data_object(s32 user_data) {
         object->position->x.w.i = 0xF0;
         object->position->y.w.i = 0xAC;
         object->position->z.w.i = 0;
-        render_state->scale_y = 0x1000;
-        render_state->scale_x = 0x1000;
+        render_state->scale_x = render_state->scale_y = 0x1000;
         render_state->depth_bias = 0x10;
         render_state->source = &user_data_object_sprite_source;
         render_state->frame_index = 0;
         render_state->frame_ticks = 0;
-        color |= 0x8080;
+        color = 0x00808080;
         render_state->color.word = color;
-        render_state->flags = (u16) (render_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+        render_state->flags = render_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
     }
 }

@@ -24,8 +24,7 @@ void * create_owner_following_sprite(TownObjectRecord *linked_object) {
     render_data = object->sprite;
     state->parent = linked_object;
     object->update_callback = place_at_linked_object_offset;
-    render_data->scale_y = 0x1000;
-    render_data->scale_x = 0x1000;
+    render_data->scale_x = render_data->scale_y = 0x1000;
     render_data->color.word = 0x808080;
     render_data->source = lookup_item_category_mapped_value(0xD, 3);
     register_node(object, project_sprite_chain);

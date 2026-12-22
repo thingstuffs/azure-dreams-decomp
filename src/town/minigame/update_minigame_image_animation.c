@@ -84,9 +84,8 @@ void update_minigame_image_animation(MinigameImageAnimationObject *anim)
         break;
     }
 
-    timer = anim->timer - 1;
-    anim->timer = timer;
-    if ((s16)timer <= 0) {
+    anim->timer--;
+    if ((s16)anim->timer <= 0) {
         NODE_MARK_REMOVE(anim);
     }
 }

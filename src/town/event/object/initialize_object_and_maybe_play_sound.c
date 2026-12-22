@@ -6,7 +6,7 @@
 #include "slus.h"
 
 /* Clear object state, assign the context handler, and trigger effects if the check succeeds. */
-void initialize_object_and_maybe_play_sound(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *motion, struct SpriteFrameState *unused)
+void initialize_object_and_maybe_play_sound(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *motion, struct SpriteFrameState *unused_sprite)
 {
     collider->head.active = 0;
     motion->velocity_x.v = 0;

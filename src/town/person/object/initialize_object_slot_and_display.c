@@ -7,9 +7,9 @@
 #include "town/data.h"
 
 /* Initialize object slot 9, set its data pointers, and create its display object. */
-void init_fur_with_follower_sprite(TownObjectRecord *object, ObjectPosition *unused_a, struct SpriteFrameState *unused_b) {
+void init_fur_with_follower_sprite(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
     register_object_slot_with_tables(object, 9, fur_state_handlers, fur_script_action_handlers, fur_animation_lists,
                   fur_descriptor);
-    set_linked_data_pointers_variant_1(object, unused_a, unused_b);
+    set_linked_data_pointers_variant_1(object, position, sprite);
     create_owner_following_sprite(object);
 }

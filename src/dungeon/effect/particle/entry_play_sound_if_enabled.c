@@ -23,7 +23,6 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
     SpriteDirectionSteps points;
     OctantStep *point_base;
     s32 state;
-    u16 spawn_tick;
     u16 angle;
     SpriteDirectionSteps *point_table;
     ObjectPosition *spawn_position;
@@ -43,12 +42,11 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
     state = effect->spell.phase;
     parent_node = NODE_HEADER(parent);
     parent_position = parent_node->position;
-    effect->frame_count = (u16) (effect->frame_count + 1);
+    effect->frame_count++;
     switch (state) {
     case 0:
         sprite->color.word = 0x00808080;
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
+        sprite->scale_x = sprite->scale_y = 0x1000;
         select_record_entry_and_value(sprite, directional_sprite_entries, 0);
         angle = parent->facing;
         particle_effect_active = 1;
@@ -65,16 +63,16 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
             parent_sprite = parent_node->sprite;
             if ((get_sprite_attachment_vector(parent_sprite->source, parent_sprite, &offset, 0) != 0)
                 || (parent_node->sprite->flags & SPRITE_OFFSCREEN)) {
-                s32 coord;
-                s32 coord_2;
+                s32 spawn_z;
+                s32 spawn_y;
 
                 position->x.w.i = parent_position->x.w.i;
                 position->y.w.i = parent_position->y.w.i;
                 position_z = parent_position->z.w.i;
                 position->z.w.i = position_z;
                 if (!(parent_node->sprite->flags & SPRITE_OFFSCREEN)) {
-                    position->x.w.i = (u16) (position->x.w.i + offset.vx);
-                    position->y.w.i = (u16) (position->y.w.i + offset.vy);
+                    position->x.w.i += offset.vx;
+                    position->y.w.i += offset.vy;
                     final_z = position->z.w.i;
                     delta_z = (u16)offset.vz;
                     final_z += delta_z;
@@ -85,12 +83,12 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
                 }
 
                 effect->spawn_x = position->x.v;
-                coord_2 = position->y.v;
-                effect->spawn_y = coord_2;
-                coord = position->z.v;
-                effect->spawn_z = coord;
+                spawn_y = position->y.v;
+                effect->spawn_y = spawn_y;
+                spawn_z = position->z.v;
+                effect->spawn_z = spawn_z;
                 if (*effect->spell.context & 0x80) {
-                    effect->phase_timer = 0U;
+                    effect->phase_timer = 0;
                     effect->spell.phase++;
                     play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 }
@@ -99,14 +97,13 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
         }
 
     case 2:
-        spawn_tick = effect->phase_timer + 1;
-        effect->phase_timer = spawn_tick;
-        if (spawn_tick & 1) {
+        effect->phase_timer++;
+        if ((s16)effect->phase_timer & 1) {
 
             node = allocate_flagged_object_node(0x12);
             if (node != NULL) {
-                OctantStep *entry;
-                OctantStep *entry_2;
+                OctantStep *x_step;
+                OctantStep *y_step;
                 DirectionalParticleChainBody *work;
                 SpriteFrameState *map;
                 s32 index;
@@ -114,12 +111,12 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
                 work = NODE_BODY(node);
 
                 index = effect->direction;
-                entry = &point_base[index];
-                work->velocity_x = (s32)entry->x << 16;
+                x_step = &point_base[index];
+                work->velocity_x = (s32)x_step->x << 16;
 
                 index = effect->direction;
-                entry_2 = &point_base[index];
-                work->velocity_y = (s32)entry_2->y << 16;
+                y_step = &point_base[index];
+                work->velocity_y = (s32)y_step->y << 16;
                 work->caster = parent;
                 work->target = parent->target;
                 work->chain_index =
@@ -187,11 +184,8 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
                 spawn_position->y.v = effect->spawn_y;
                 spawn_position->z.v = effect->spawn_z;
                 spawn_sprite = node->sprite;
-                spawn_sprite->color.c.b = 0x80;
-                spawn_sprite->color.c.g = 0x80;
-                spawn_sprite->color.c.r = 0x80;
-                spawn_sprite->scale_y = 0x1000;
-                spawn_sprite->scale_x = 0x1000;
+                spawn_sprite->color.c.r = spawn_sprite->color.c.g = spawn_sprite->color.c.b = 0x80;
+                spawn_sprite->scale_x = spawn_sprite->scale_y = 0x1000;
                 if (effect->phase_timer == 1) {
                     effect->lead_node = node;
                     effect->lead_position = spawn_position;
@@ -212,12 +206,8 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
             }
         }
         if (effect->phase_timer >= 0xB) {
-            u16 old_state;
 
-            old_state = effect->spell.phase;
-            effect->phase_timer = 0;
-            old_state++;
-            effect->spell.phase = old_state;
+            effect->phase_timer = 0; effect->spell.phase++;
         }
         return;
 

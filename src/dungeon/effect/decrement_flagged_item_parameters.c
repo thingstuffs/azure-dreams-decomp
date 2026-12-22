@@ -52,7 +52,7 @@ void update_caster_sprite_copy_spell(TintedSpriteCopySpell *action, ObjectPositi
 
         shared_data = primary_actor_record;
         action->ticks_left = 10;
-        shared_data->unk_A4.halves.high--;
+        shared_data->action_data.halves.high--;
         shared_data->tail.player.attack_spell_id = action->effect.spell_id;
         effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
         if (effect != 0) {
@@ -62,9 +62,7 @@ void update_caster_sprite_copy_spell(TintedSpriteCopySpell *action, ObjectPositi
 
             offset_part = owner->sprite;
             if (resolve_record_orientation_or_fallback(offset_part->source, offset_part, &offsets, 0) == 0) {
-                offsets.vz = 0;
-                offsets.vy = 0;
-                offsets.vx = 0;
+                offsets.vx = offsets.vy = offsets.vz = 0;
             }
             effect->update_callback = update_attached_sprite_burst;
             effect_work = NODE_BODY(effect);
@@ -79,19 +77,18 @@ void update_caster_sprite_copy_spell(TintedSpriteCopySpell *action, ObjectPositi
             color_index = ((g_game_work.view.camera_rotation.parts.viewAngle + owner_work->facing) + 0x100) >> 9;
             colors += color_index & 7;
             select_sprite_entry(effect_part, *colors, 0);
-            effect_part->scale_y = ONE;
-            effect_part->scale_x = ONE;
+            effect_part->scale_x = effect_part->scale_y = ONE;
             effect_part->color.word = 0x80FF;
             effect_work = NODE_BODY(effect);
             effect_part->tpage_abr = 0x20;
             effect_part->clut -= 0x80;
             effect_part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             position = owner->position;
-            effect_work->x.v = (position->x.v) + (offsets.vx << 16);
+            effect_work->x.v = position->x.v + (offsets.vx << 16);
             position = owner->position;
-            effect_work->y.v = (position->y.v) + (offsets.vy << 16);
+            effect_work->y.v = position->y.v + (offsets.vy << 16);
             position = owner->position;
-            effect_work->z.v = (position->z.v) + (offsets.vz << 16);
+            effect_work->z.v = position->z.v + (offsets.vz << 16);
             owner_position = owner->position;
             effect_position = effect->position;
             coord_integer = ((u16)(owner_position->x.w.i));

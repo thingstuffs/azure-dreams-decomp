@@ -10,30 +10,29 @@
 #include "dungeon/player/object.h"
 #include "dungeon/data.h"
 #include "dungeon/monster/baloon.h"
+#include "shared/actor_status_flags.h"
+#include "dungeon/effect/screen.h"
+#include "dungeon/actor/state_ids.h"
 
 typedef struct Ent Ent;
-
-ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *, u32, s32, ActorRecord *);
 
 /*
  * Claims an action slot for Baloon, selects directional attack frames, consumes a pending turn,
  * and prepares damage.
  */
-void begin_baloon_attack(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *entity) {
-    entity->movement_queue_state = entity->movement_queue_state & 0x7F;
-    if (!(g_dungeon_status.flags & 0x2000) && ((try_claim_dungeon_action_slot(entity) << 0x10) == 0)) {
-        apply_camera_offset_and_select_target(NODE_HEADER(entity), action_context, 8, 0x300);
-        if ((try_claim_dungeon_action_slot(entity) << 0x10) == 0) {
-            action_state->unk_8C.handler = 0;
-            action_state->action_id = 0x11;
-            action_state->action_phase = 0;
-            entity->pending_turn_updates = entity->pending_turn_updates - 1;
-            action_state->action_state_flags =
-                (u16) (action_state->action_state_flags & 0xFFF7);
-            entity->flags1C = (entity->flags1C & 0xFFFBFFFF);
-            (sprite->frameTable) = baloon_attack_frames;
-            select_sprite_entry(sprite, *(VIEW_DIRECTION(entity->facing)
-                + baloon_attack_frames), 0);
+void begin_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
+    entity->movement_queue_state &= 0x7F;
+    if (!(g_dungeon_status.flags & 0x2000) && (try_claim_dungeon_action_slot(entity) == 0)) {
+        apply_camera_offset_and_select_target(NODE_HEADER(entity), position, 8, 0x300);
+        if (try_claim_dungeon_action_slot(entity) == 0) {
+            body->action_callback.handler = 0;
+            body->action_id = ACTOR_STATE_ATTACK;
+            body->action_phase = 0;
+            entity->pending_turn_updates--;
+            body->action_state_flags &= 0xFFF7;
+            entity->flags1C &= ~ACTOR_HOVERING;
+            sprite->frameTable = baloon_attack_frames;
+            select_sprite_entry(sprite, baloon_attack_frames[VIEW_DIRECTION(entity->facing)], 0);
             prepare_directional_attack(entity, sprite, entity->facing, 1, 0);
             entity->accuracy = 0x7C;
             entity->attack_bonus = 0;

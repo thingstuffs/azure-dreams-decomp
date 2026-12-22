@@ -3,13 +3,13 @@
 
 
 
-const u32 ifrit_hop_scale_pairs[8] __attribute__((aligned(4))) = {
-    0x10001000,
-    0x0DAC1194,
-    0x10001000,
-    0x12C00D48,
-    0x11300ED8,
-    0x10001000,
-    0x0D481388,
-    0x0ED81194
-};
+const HopScaleTable ifrit_hop_scale_pairs __attribute__((aligned(4))) = {{
+    {0x1000, 0x1000},
+    {0x1194, 0x0DAC},
+    {0x1000, 0x1000},
+    {0x0D48, 0x12C0},
+    {0x0ED8, 0x1130},
+    {0x1000, 0x1000},
+    {0x1388, 0x0D48},
+    {0x1194, 0x0ED8}
+}};

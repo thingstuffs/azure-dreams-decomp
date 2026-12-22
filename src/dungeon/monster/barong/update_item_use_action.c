@@ -23,6 +23,7 @@
 #include "dungeon/system.h"
 #include "dungeon/monster/barong_frames.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates an item-use action, its animation, and its particle effects. */
 /* Starts a targeted spell, emits randomly colored particles during its animation, then restores movement
@@ -31,38 +32,34 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
 {
     u8 *item_slot;
     s16 is_special;
-    s32 next_state;
-    s32 state;
     ActorRecord *target;
     SpriteFrameState *target_sprite;
-    s16 timer_2;
     s16 particle_count;
     void (*particle_update)(BarongScaleRampBody *, ObjectPosition *, SpriteFrameState *);
     s32 low_color;
     s32 high_color;
 
     is_special = 0;
-    state = body->action_phase;
-    switch (state) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_HELD_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
-            case 7:
+            case TURN_ACTION_COMBINED_3:
                 is_special = 1;
                 /* fallthrough */
-            case 3:
+            case TURN_ACTION_ABILITY_3:
                 item_slot = &actor->abilities[2].id;
                 break;
-            case 6:
+            case TURN_ACTION_COMBINED_2:
                 is_special = 1;
                 /* fallthrough */
-            case 2:
+            case TURN_ACTION_ABILITY_2:
                 item_slot = &actor->abilities[1].id;
                 break;
-            case 5:
+            case TURN_ACTION_COMBINED_1:
                 is_special = 1;
                 /* fallthrough */
-            case 1:
+            case TURN_ACTION_ABILITY_1:
                 item_slot = &actor->abilities[0].id;
                 break;
             default:
@@ -71,13 +68,13 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
             }
         } else {
             switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
-            case 3:
+            case TURN_ACTION_ABILITY_3:
                 item_slot = &actor->abilities[2].id;
                 break;
-            case 2:
+            case TURN_ACTION_ABILITY_2:
                 item_slot = &actor->abilities[1].id;
                 break;
-            case 1:
+            case TURN_ACTION_ABILITY_1:
                 item_slot = &actor->abilities[0].id;
                 break;
             default:
@@ -100,7 +97,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
                 u8 item_id;
 
                 item_id = *item_slot;
-                if (item_action_definitions[item_id].kind == 2) {
+                if (item_action_definitions[item_id].kind == SPELL_AIM_TARGET) {
                     target = actor->target;
                     if (target != 0) {
                         target_sprite = NODE_HEADER(target)->sprite;
@@ -129,27 +126,23 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
             animations = barong_frame_set_3;
             sprite->frameTable = animations;
             select_sprite_entry(sprite, animations[VIEW_DIRECTION(actor->facing)], 0);
-            next_state = body->action_phase + 1;
-            body->action_phase = next_state;
+            body->action_phase++;
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
 
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
-        primary_actor_record->unk_A4.halves.high--;
+        primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
-        actor->pending_turn_updates = actor->pending_turn_updates - 1;
-        body->unk_8C.handler = barong_action_resume_address;
-        actor->target_tile_y = 0;
-        actor->target_tile_x = 0;
+        actor->pending_turn_updates--;
+        body->action_callback.handler = barong_action_resume_address;
+        actor->target_tile_x = actor->target_tile_y = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
-    case 1:
+    case ACTOR_HELD_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth()) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
@@ -158,10 +151,9 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
         play_sound_if_enabled(0x703);
 
     /* fallthrough */
-    case 2:
-        timer_2 = body->action_timer - 1;
-        body->action_timer = timer_2;
-        if (timer_2 <= 0 || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+    case ACTOR_HELD_SPELL_RELEASE:
+        body->action_timer--;
+        if ((s16)body->action_timer <= 0 || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             body->action_state_flags |= 0x80;
             body->action_phase++;
             sprite->flags |= SPRITE_ANIM_PAUSED;
@@ -186,10 +178,10 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
         low_color = 0x20;
         high_color = 0xE0;
         for (; particle_count < 1; particle_count++) {
-            s32 position_roll;
-            s32 position_base;
-            s32 position_roll_2;
-            s32 position_base_2;
+            s32 x_roll;
+            s32 x_base;
+            s32 y_roll;
+            s32 y_base;
             s32 initial_color;
             BarongScaleRampBody *ramp;
             SpriteFrameState *particle_sprite;
@@ -213,26 +205,24 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
 
             particle_position = particle->position;
 
-            position_roll = rand();
-            position_base = ((u16)motion->x.w.i);
-            position_base -= 0x20;
-            particle_position->x.w.i = position_base + (position_roll & 0x3F);
+            x_roll = rand();
+            x_base = ((u16)motion->x.w.i);
+            x_base -= 0x20;
+            particle_position->x.w.i = x_base + (x_roll & 0x3F);
 
-            position_roll_2 = rand();
-            position_base_2 = ((u16)motion->y.w.i);
-            position_base_2 -= 0x20;
-            particle_position->y.w.i = position_base_2 + (position_roll_2 & 0x3F);
+            y_roll = rand();
+            y_base = ((u16)motion->y.w.i);
+            y_base -= 0x20;
+            particle_position->y.w.i = y_base + (y_roll & 0x3F);
             particle_position->z.w.i =
                 ((u16)motion->z.w.i) - (rand() & 0x1F) - 0x30;
 
             particle_sprite = particle->sprite;
 
-            particle_sprite->scale_y = 0x200;
-            particle_sprite->scale_x = 0x200;
+            particle_sprite->scale_x = particle_sprite->scale_y = 0x200;
             initial_color = 0x80;
-            particle_sprite->color.c.b = initial_color;
-            particle_sprite->color.c.g = initial_color;
-            particle_sprite->color.c.r = initial_color;
+            particle_sprite->color.c.r = particle_sprite->color.c.g = particle_sprite->color.c.b =
+                initial_color;
             ramp->sprite_source = barong_item_use_particle_sprite_source;
             particle_sprite->source = &ramp->sprite_source;
 
@@ -246,8 +236,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
             switch (color_choice) {
             case 1:
                 particle_sprite->color.c.r = high_color;
-                particle_sprite->color.c.b = low_color;
-                particle_sprite->color.c.g = low_color;
+                particle_sprite->color.c.g = particle_sprite->color.c.b = low_color;
                 break;
             case 2:
                 particle_sprite->color.c.b = high_color;
@@ -256,32 +245,26 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
                 break;
             case 3:
                 particle_sprite->color.c.g = high_color;
-                particle_sprite->color.c.b = low_color;
-                particle_sprite->color.c.r = low_color;
+                particle_sprite->color.c.r = particle_sprite->color.c.b = low_color;
                 break;
             }
         }
         return;
 
-    case 3:
+    case ACTOR_HELD_SPELL_FINISH:
         {
-            s16 timer;
-
-            if ((g_dungeon_status.active_actor) == 0) {
+            if (g_dungeon_status.active_actor == 0) {
                 body->action_timer = 0;
             }
-            timer = body->action_timer - 1;
-            body->action_timer = timer;
-            if (timer <= 0) {
+            body->action_timer--;
+            if ((s16)body->action_timer <= 0) {
                 body->action_timer = 0;
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
             }
             if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
                 return;
             }
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             if (sprite->frameTable != barong_direction_frames) {
                 u8 *animations;
@@ -293,15 +276,14 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
                 select_sprite_entry(sprite, animations[direction], 0);
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
             }
-            if ((g_dungeon_status.active_actor) != 0) {
+            if (g_dungeon_status.active_actor != 0) {
                 return;
             }
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            body->unk_8C.handler = barong_action_resume_address;
+            body->action_callback.handler = barong_action_resume_address;
             advance_status_timers(actor);
-            actor->target_tile_y = 0;
-            actor->target_tile_x = 0;
-            actor->pending_turn_updates = actor->pending_turn_updates - 1;
+            actor->target_tile_x = actor->target_tile_y = 0;
+            actor->pending_turn_updates--;
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         }

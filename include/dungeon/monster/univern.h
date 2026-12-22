@@ -1,5 +1,7 @@
 #ifndef DUNGEON_RESOURCE17_SLOT0_H
 #define DUNGEON_RESOURCE17_SLOT0_H
+#include "dungeon/level/terrain_surface_height_api.h"
+#include "dungeon/actor/spend_actor_mp_api.h"
 #include "engine/node/registration.h"
 #include "dungeon/effect/particle.h"
 #include "common.h"
@@ -49,30 +51,28 @@ void select_sprite_entry(void *object, s16 table_index, s16 entry_index);
 struct ActorRecord;
 struct ObjectPosition;
 #include "dungeon/actor/lifecycle.h"
-s16 sample_terrain_surface_height();
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
 void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
-s32 update_actor_proximity_flag(struct SpriteFrameState *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
-s16 get_actor_height_difference(ActorRecord *left_record, ActorRecord *right_record);
+s32 update_actor_proximity_flag(struct SpriteFrameState *sprite, ActorRecord *actor, s32 lower_limit, s32 upper_limit, s8 *result);
+s16 get_actor_height_difference(ActorRecord *left_actor, ActorRecord *right_actor);
 s16 check_diagonal_side_height(s32 direction, s16 tile_x, s16 tile_y, s16 height);
 s32 check_directional_move_and_terrain(u32, void *, ActorRecord *, u16);
 ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
 s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
-void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
 #include "engine/cd.h"
 #include "dungeon/effect/sprite.h"
 #include "dungeon/level/unlink_entity_node_api.h"
 
-s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
+s32 get_entity_effect_value(ActorRecord *actor, s32 effect_id);
 s32 func_80042900(ActorRecord *entry, s32 effect_id);
 s32 get_tile_chebyshev_distance(void *, void *);
 
-s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *target_tile, ActorRecord *height_state);
+s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 univern_frame_set[];
 #include "dungeon/data.h"
 void child_object_update_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -92,29 +92,29 @@ extern u8 univern_defeat_direction_frames[];
 extern u8 univern_frame_set_2[];
 void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value);
 void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, struct SpriteFrameState *object);
-void dispatch_univern_actions(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *status);
-void advance_univern_stored_path(ActorRecord *motion, ObjectPosition *unused, SpriteFrameState *entity, ActorRecord *path_state);
-void choose_univern_move(ActorRecord *move_data, ObjectPosition *context, SpriteFrameState *position_data, ActorRecord *actor_data);
-s32 try_univern_attack(ActorRecord *action_state, ObjectPosition *motion_param, SpriteFrameState *sprite_arg, ActorRecord *actor);
-void begin_univern_attack(ActorRecord *action_state, ObjectPosition *context, SpriteFrameState *animation, ActorRecord *entity);
-s16 relink_univern_path(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, s32 force_state_arg);
-void finish_univern_tile_move(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *source, ActorRecord *target);
+void dispatch_univern_actions(ActorRecord *body, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor);
+void advance_univern_stored_path(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *entity, ActorRecord *actor);
+void choose_univern_move(ActorRecord *body, ObjectPosition *context, SpriteFrameState *position_data, ActorRecord *actor_data);
+s32 try_univern_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_arg, ActorRecord *actor);
+void begin_univern_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *entity);
+s16 relink_univern_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
+void finish_univern_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *source, ActorRecord *actor);
 void finish_univern_linked_motion(ActorRecord *state, ObjectPosition *entity, SpriteFrameState *position, ActorRecord *graphic);
 void update_staged_movement_and_direction(struct ActorRecord *action, struct ObjectPosition *motion, struct SpriteFrameState *sprite, struct ActorRecord *actor);
-void advance_univern_spell_action(ActorRecord *state, ObjectPosition *pos, struct SpriteFrameState *actor, ActorRecord *ent);
+void advance_univern_spell_action(ActorRecord *body, ObjectPosition *pos, struct SpriteFrameState *actor, ActorRecord *ent);
 void advance_univern_flight(ActorRecord *body, ObjectPosition *motion, struct SpriteFrameState *sprite, ActorRecord *actor);
 void advance_univern_defeat_removal(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite,
     ActorRecord *entity);
-void shrink_hopping_univern(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
-void advance_univern_removal(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
-void finish_univern_hop_and_grow(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
-void update_sleeping_univern(ActorRecord *actor_arg, ObjectPosition *motion_arg, SpriteFrameState *sprite_arg, ActorRecord *entity_arg);
+void shrink_hopping_univern(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
+void advance_univern_removal(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
+void finish_univern_hop_and_grow(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
+void update_sleeping_univern(ActorRecord *body, ObjectPosition *motion_arg, SpriteFrameState *sprite_arg, ActorRecord *entity_arg);
 void advance_univern_status_action(ActorRecord *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
-void update_univern_parent_motion(ActorRecord *actor, ObjectPosition *action, SpriteFrameState *entity, ActorRecord *map_object);
+void update_univern_parent_motion(ActorRecord *body, ObjectPosition *action, SpriteFrameState *entity, ActorRecord *map_object);
 void finish_univern_thrown_travel(ActorRecord *state, ObjectPosition *entity, SpriteFrameState *position, ActorRecord *graphic);
-void finish_univern_terrain_settle(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
-void finish_univern_spinning_fall(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
-void finish_univern_fade_in(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
-void finish_univern_floor_trap(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
-void finish_univern_action_flag(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
+void finish_univern_terrain_settle(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
+void finish_univern_spinning_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
+void finish_univern_fade_in(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
+void finish_univern_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
+void finish_univern_action_flag(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 #endif

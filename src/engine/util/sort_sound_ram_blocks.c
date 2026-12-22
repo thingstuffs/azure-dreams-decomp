@@ -23,7 +23,7 @@ void sort_sound_ram_blocks(void)
         if (scan_entry->address != 0) {
             entry_count++;
             if (entry_count < 16) {
-                scan_entry = scan_entry + 1;
+                scan_entry++;
                 continue;
             }
         }
@@ -54,7 +54,7 @@ void sort_sound_ram_blocks(void)
                 }
             }
             entry_index++;
-            entry = entry + 1;
+            entry++;
         } while (entry_index < entry_count);
     }
 }

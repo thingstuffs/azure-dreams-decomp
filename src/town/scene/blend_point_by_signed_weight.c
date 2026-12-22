@@ -11,33 +11,23 @@ s32 blend_point_2s_by_signed_weight(SignedPair16 *base_point, SignedPair16 *othe
     s32 other_x;
     s32 other_y;
     s32 abs_other_weight;
-    s32 base_x;
     s32 base_y;
-    SignedPair16 *base;
-    SignedPair16 *other;
-    s32 weight;
     s32 total_weight;
-    SignedPair16 *out;
 
-    base = base_point;
-    other = other_point;
-    weight = blend_weight;
-    out = result_point;
     abs_other_weight = other_weight;
-    total_weight = weight;
+    total_weight = blend_weight;
     total_weight = abs(total_weight);
     abs_other_weight = abs(abs_other_weight);
     total_weight += abs_other_weight;
-    other_x = other->x;
-    base_x = (u16)base->x;
-    out->x =
-        base_x
-    + ((other_x - base->x) * weight) / total_weight;
-    other_y = other->y;
-    base_y = (u16)base->y;
+    other_x = other_point->x;
+    result_point->x =
+        ((u16)base_point->x)
+    + ((other_x - base_point->x) * blend_weight) / total_weight;
+    other_y = other_point->y;
+    base_y = (u16)base_point->y;
     scaled_y_delta =
-        (other_y - base->y) * weight;
-    out->y =
+        (other_y - base_point->y) * blend_weight;
+    result_point->y =
         base_y + scaled_y_delta / total_weight;
     return scaled_y_delta;
 }

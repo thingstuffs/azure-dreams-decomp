@@ -33,25 +33,25 @@ typedef void (*follower_position_update_fn)(FollowerRecord *, ObjectPosition *, 
 
 void run_warp_effect_sequence(struct EventState *event);
 struct WarpPhaseEffectBody;
-void advance_effect_phases(struct WarpPhaseEffectBody *object, ObjectPosition *record, SpriteFrameState *sprite);
+void advance_effect_phases(struct WarpPhaseEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void *create_warp_phase_effect(ObjectPosition *source_pos, ActorRecord *caster);
-void run_warp_cutscene(struct WarpTrailMotion *motion, ObjectPosition *position, SpriteFrameState *color);
-void *spawn_nine_warp_trail_sprites(ObjectPosition *src);
+void run_warp_cutscene(struct WarpTrailMotion *motion, ObjectPosition *position, SpriteFrameState *sprite);
+void *spawn_nine_warp_trail_sprites(ObjectPosition *origin);
 void advance_effect_motion_and_speed(MotionRecord *motion, ObjectPosition *position);
-void update_effect_position_and_color(ObjectNodeHeader *source, s16 effect_param, s32 render_param);
-void copy_follower_owner_position_and_color(FollowerRecord *record, ObjectPosition *position, SpriteFrameState *render);
+void update_effect_position_and_color(ObjectNodeHeader *parent, s16 effect_param, s32 render_param);
+void copy_follower_owner_position_and_color(FollowerRecord *record, ObjectPosition *position, SpriteFrameState *sprite);
 void create_warp_follower_sprite(ObjectNodeHeader *owner, s16 angle);
 void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosition *motion, SpriteFrameState *sprite);
 void *create_linked_sprite_pieces(s16 x, s16 y, s16 z, s16 heading);
 void advance_animation_index_within_bounds(SpriteFrameState *sprite, s16 *index_step, s32 min_index, s32 max_index);
 void set_animation_entry_address(SpriteFrameState *sprite, s16 entry_index);
-void set_effect_gte_matrix(AnimFrame *base_matrix, ObjectPosition *position, SpriteFrameState *rotation);
-void fade_warp_color_by_half(AnimFrame *owner, ObjectPosition *unused, SpriteFrameState *sprite);
+void set_effect_gte_matrix(AnimFrame *base_matrix, ObjectPosition *position, SpriteFrameState *sprite);
+void fade_warp_color_by_half(AnimFrame *owner, ObjectPosition *unused_position, SpriteFrameState *sprite);
 s32 draw_warp_pieces(AnimFrame *frame, ObjectPosition *position, SpriteFrameState *sprite);
-void *create_fading_copy_effect(AnimFrame *source_frame, ObjectPosition *source_position, SpriteFrameState *source_state);
+void *create_fading_copy_effect(AnimFrame *source_frame, ObjectPosition *source_position, SpriteFrameState *source_sprite);
 struct WavingSegmentEffectBody;
 struct SpriteFrameState;
-void animate_waving_point_pair_and_fade(struct WavingSegmentEffectBody *state, ObjectPosition *points, struct SpriteFrameState *appearance);
+void animate_waving_point_pair_and_fade(struct WavingSegmentEffectBody *body, ObjectPosition *points, struct SpriteFrameState *sprite);
 void *create_positioned_linked_mesh_effect(s16 x, s16 y, s16 z, s16 effect_param);
 #include "dungeon/effect/travel.h"
 void *spawn_warp_trail_sprites(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor);

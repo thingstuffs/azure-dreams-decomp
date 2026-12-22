@@ -7,7 +7,7 @@
 /* Advances the phase-driven offset and writes the adjusted output value. */
 /* Updates Beldo's vertical bob from the current sprite table, with different phase speeds and amplitudes
  * by frame. */
-void update_phase_driven_motion_offset(ActorRecord *state, ObjectPosition *output, SpriteFrameState *sprite) {
+void update_phase_driven_motion_offset(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *owner;
     void *command_table;
     s32 phase;
@@ -19,40 +19,39 @@ void update_phase_driven_motion_offset(ActorRecord *state, ObjectPosition *outpu
     command_table = sprite->frameTable;
     if (command_table == &beldo_large_frame_set_8) {
         if (SPRITE_FRAME_PAIR(sprite) == 0x100) {
-            state->unk_9E = 0U;
-            state->unk_A0.value = 0;
+            actor->action_count = 0;
+            actor->action_work.height = 0;
         }
         if ((u32) ((u8) SPRITE_FRAME_PAIR(sprite) - 1) < 4U) {
-            slow_count = state->unk_9E++;
+            slow_count = actor->action_count++;
             signed_count = slow_count;
             phase = signed_count * 0xAA;
-            state->unk_A0.value += rsin(phase) << 5;
+            actor->action_work.height += rsin(phase) << 5;
         } else {
-            slow_count = state->unk_9E++;
+            slow_count = actor->action_count++;
             signed_count = slow_count;
             phase = signed_count * 0xAA;
-            state->unk_A0.value += rsin(phase) << 6;
+            actor->action_work.height += rsin(phase) << 6;
         }
     } else if (command_table == &beldo_large_frame_set_14) {
         if (SPRITE_FRAME_PAIR(sprite) == 0x100) {
-            state->unk_9E = 0U;
-            state->unk_A0.value = 0;
+            actor->action_count = 0;
+            actor->action_work.height = 0;
         }
         if ((u32) ((u8) SPRITE_FRAME_PAIR(sprite) - 1) < 4U) {
-            fast_count = (u16)state->unk_9E;
-            state->unk_9E = fast_count + 1;
+            fast_count = actor->action_count++;
             signed_count = fast_count;
             phase = signed_count * 0x155;
             fast_count++;
-            state->unk_A0.value += rsin(phase) << 5;
+            actor->action_work.height += rsin(phase) << 5;
         } else {
-            fast_wide_count = state->unk_9E;
+            fast_wide_count = actor->action_count;
             signed_count = fast_wide_count++;
             phase = signed_count * 0x155;
-            state->unk_9E = fast_wide_count;
-            state->unk_A0.value += rsin(phase) << 6;
+            actor->action_count = fast_wide_count;
+            actor->action_work.height += rsin(phase) << 6;
         }
     }
     owner = NODE_BODY(beldo_script_node);
-    output->z.w.i = (s16) ((owner->ground_height + state->height_offset.parts.high) - state->unk_A0.parts.high);
+    position->z.w.i = (owner->ground_height + actor->height_offset.parts.high) - actor->action_work.parts.high;
 }

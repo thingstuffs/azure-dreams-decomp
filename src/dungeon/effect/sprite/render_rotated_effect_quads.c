@@ -15,7 +15,7 @@
 void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effect, u32 *ordering_tag, u32 draw_mode)
 {
     POLY_FT4 quad_copies[2]; /* the projected part quad, then the scanline strip being advanced */
-    u16 saved_draw_mode;
+    s16 saved_draw_mode;
     u32 shifted_mode;
     ObjectPosition *callback_arg;
     GameWork *render_state;
@@ -36,7 +36,6 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
     DR_PRIO *priority;
     POLY_FT4 *packet;
     ObjectPosition *draw_callback_arg;
-    s32 wave_value;
     s32 edge_value;
     s32 width_minus_one;
     s32 height_minus_one;
@@ -70,8 +69,8 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
     packet = render_context->packetCursor;
     scratch->ordering_table = ordering_tag;
     scratch->sort_depth = 0;
-    scratch->screen_origin.x = (u16) ((u16)screen_pos->x - 0xA0);
-    scratch->screen_origin.y = (u16) ((u16)screen_pos->y - 0x78);
+    scratch->screen_origin.x = (u16)screen_pos->x - 0xA0;
+    scratch->screen_origin.y = (u16)screen_pos->y - 0x78;
     saved_draw_mode = (u16) draw_mode;
     shifted_mode = draw_mode << 0x10;
     if (shifted_mode != 0) {
@@ -117,64 +116,56 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
         scratch->uv_v_extent = frame->data.texture.height;
         if ((frame->flags ^ scratch->sprite_flags) & 1) {
             mirrored_x = (0 - frame->offset_x) - scratch->extent_x;
-            scratch->vertices[2].vx = mirrored_x;
-            scratch->vertices[0].vx = mirrored_x;
+            scratch->vertices[0].vx = scratch->vertices[2].vx = mirrored_x;
             mirrored_x = mirrored_x - scratch->uv_u_extent;
-            scratch->vertices[3].vx = mirrored_x;
-            scratch->vertices[1].vx = mirrored_x;
+            scratch->vertices[1].vx = scratch->vertices[3].vx = mirrored_x;
         }
         else {
             quad_x = frame->offset_x - scratch->extent_x;
-            scratch->vertices[2].vx = quad_x;
-            scratch->vertices[0].vx = quad_x;
+            scratch->vertices[0].vx = scratch->vertices[2].vx = quad_x;
             quad_x = quad_x + scratch->uv_u_extent;
-            scratch->vertices[3].vx = quad_x;
-            scratch->vertices[1].vx = quad_x;
+            scratch->vertices[1].vx = scratch->vertices[3].vx = quad_x;
         }
         if ((frame->flags ^ scratch->sprite_flags) & 2) {
             mirrored_y = (0 - frame->offset_y) - scratch->extent_y;
-            scratch->vertices[1].vy = mirrored_y;
-            scratch->vertices[0].vy = mirrored_y;
+            scratch->vertices[0].vy = scratch->vertices[1].vy = mirrored_y;
             mirrored_y = mirrored_y - scratch->uv_v_extent;
-            scratch->vertices[3].vy = mirrored_y;
-            scratch->vertices[2].vy = mirrored_y;
+            scratch->vertices[2].vy = scratch->vertices[3].vy = mirrored_y;
         }
         else {
             quad_y = frame->offset_y - scratch->extent_y;
-            scratch->vertices[1].vy = quad_y;
-            scratch->vertices[0].vy = quad_y;
+            scratch->vertices[0].vy = scratch->vertices[1].vy = quad_y;
             quad_y = quad_y + scratch->uv_v_extent;
-            scratch->vertices[3].vy = quad_y;
-            scratch->vertices[2].vy = quad_y;
+            scratch->vertices[2].vy = scratch->vertices[3].vy = quad_y;
         }
         RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
             (s32 *)&scratch->projected_vertices[0], (s32 *)&scratch->projected_vertices[1],
             (s32 *)&scratch->projected_vertices[2], (s32 *)&scratch->projected_vertices[3], &scratch->depth_cue, &scratch->gte_flag);
-        packet->x0 = ((scratch->projected_vertices[0].x) + (scratch->screen_origin.x));
+        packet->x0 = (scratch->projected_vertices[0].x) + scratch->screen_origin.x;
         packet->y0 = ((scratch->projected_vertices[0].y)
-            + (scratch->screen_origin.y));
+            + scratch->screen_origin.y);
         packet->x1 = ((scratch->projected_vertices[1].x)
-            + (scratch->screen_origin.x));
+            + scratch->screen_origin.x);
         packet->y1 = ((scratch->projected_vertices[1].y)
-            + (scratch->screen_origin.y));
+            + scratch->screen_origin.y);
         packet->x2 = ((scratch->projected_vertices[2].x)
-            + (scratch->screen_origin.x));
+            + scratch->screen_origin.x);
         packet->y2 = ((scratch->projected_vertices[2].y)
-            + (scratch->screen_origin.y));
+            + scratch->screen_origin.y);
         packet->x3 = ((scratch->projected_vertices[3].x)
-            + (scratch->screen_origin.x));
+            + scratch->screen_origin.x);
         projected_y = scratch->projected_vertices[3].y;
         screen_y = scratch->screen_origin.y;
         setlen(packet, 9);
         packet->y3 = (projected_y + screen_y);
-        width_minus_one = (scratch->uv_u_extent) - 1;
-        edge_value = width_minus_one + (scratch->uv_u_start);
+        width_minus_one = scratch->uv_u_extent - 1;
+        edge_value = width_minus_one + scratch->uv_u_start;
         scratch->uv_u_extent = edge_value;
         if (edge_value & 0x100) {
             scratch->uv_u_extent = edge_value - 1;
         }
-        height_minus_one = (scratch->uv_v_extent) - 1;
-        bottom_v = height_minus_one + (scratch->uv_v_start);
+        height_minus_one = scratch->uv_v_extent - 1;
+        bottom_v = height_minus_one + scratch->uv_v_start;
         scratch->uv_v_extent = bottom_v;
         if (bottom_v & 0x100) {
             scratch->uv_v_extent = bottom_v - 1;
@@ -183,7 +174,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
         scratch->uv_v_start <<= 8;
         clut_offset = sprite->clut;
         if (clut_offset != 0) {
-            if ((scratch->sprite_flags) & 0x100) {
+            if (scratch->sprite_flags & 0x100) {
                 packet->clut = clut_offset;
             } else {
             texture_word = clut_offset + frame->clut;
@@ -216,8 +207,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
         }
         edge_value = packet->y0;
         if (packet->y3 < edge_value) {
-            draw_flags = packet->v3;
-            packet->v3 = draw_flags + 0xFF;
+            draw_flags = packet->v3; packet->v3 += 0xFF;
             packet->v2 = draw_flags;
         }
         prim_code = frame->code;
@@ -241,12 +231,11 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
 
             setlen(packet, 9);
             *packet = quad_copies[0];
-            wave_value = rsin(wave_phase);
             packet->x0 = (packet->x0
-                + (((s32) (wave_value * effect->values[row_index])) >> 0x10));
+                + (((s32) (rsin(wave_phase) * effect->values[row_index])) >> 0x10));
             packet->x1 = (packet->x1
                 + (((s32) (rsin(wave_phase) * effect->values[row_index])) >> 0x10));
-            wave_phase = wave_phase + (effect->value_8e);
+            wave_phase = wave_phase + effect->value_8e;
             if (wave_phase >= 0x1001) {
                 wave_phase -= 0x1000;
             }
@@ -265,10 +254,9 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
             packet->v3 = (quad_copies[1].v0) + 1;
             addPrim(scratch->ordering_table, packet);
             quad_copies[1] = *packet;
-            next_row_y = quad_copies[1].y0 + 1;
-            quad_copies[1].y0 = next_row_y;
+            next_row_y = ++quad_copies[1].y0;
             quad_copies[1].v0 += 1;
-            wave_phase = wave_phase + (effect->value_8e);
+            wave_phase = wave_phase + effect->value_8e;
             packet++;
             if (wave_phase >= 0x1001) {
                 wave_phase -= 0x1000;
@@ -286,7 +274,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
     if ((s8) frame->flags < 0) break;
     frame++;
     } while (1);
-    if ((saved_draw_mode << 0x10) != 0) {
+    if (saved_draw_mode != 0) {
         priority = (DR_PRIO *)packet;
         SetPriority(priority, 0, 1);
         addPrim(scratch->ordering_table, priority); 
@@ -301,19 +289,16 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
 void draw_effect_and_restore_clip(OrbChildEffect *draw_data, RECT *clip_rect, SignedPair16 *screen_pos, u16 clear_rect, s16 draw_param)
 {
     SignedPair16 draw_pos;
-    u16 clear_enabled;
     s32 draw_y;
     s32 rect_y;
     DR_AREA *clip_packet;
     GameWork *page_ptr;
-    s16 saved_param;
     u32 tag_mask;
     u32 *order_table;
     GpuContext *draw_page;
     GpuContext *packet_page;
     s16 offset_y;
     SignedPair16 *call_pos;
-    OrbChildEffect *call_data;
     u32 *call_order_table;
     s32 call_param;
 
@@ -321,8 +306,6 @@ void draw_effect_and_restore_clip(OrbChildEffect *draw_data, RECT *clip_rect, Si
     clip_packet = draw_page->packetCursor;
     offset_y = draw_page != upper_draw_context;
     draw_page->packetCursor = clip_packet + 1;
-    saved_param = draw_param;
-    clear_enabled = clear_rect;
     page_ptr = &g_game_work;
     SetDrawArea(clip_packet, &g_game_work.draw_buffer->draw.clip);
     tag_mask = 0xFF000000U;
@@ -339,13 +322,12 @@ void draw_effect_and_restore_clip(OrbChildEffect *draw_data, RECT *clip_rect, Si
         draw_y -= 0xE0;
     }
     call_pos = &draw_pos;
-    call_param = (s32)((u32)saved_param << 16) >> 16;
+    call_param = (s16)draw_param;
     call_order_table = order_table;
-    call_data = draw_data;
     draw_pos.y = draw_y;
-    render_rotated_effect_quads(call_pos, call_data, call_order_table, call_param);
+    render_rotated_effect_quads(call_pos, draw_data, call_order_table, call_param);
 
-    if (clear_enabled != 0) {
+    if (clear_rect != 0) {
         SpriteClipFillPacket *fill_packet;
 
         packet_page = g_game_work.draw_buffer;

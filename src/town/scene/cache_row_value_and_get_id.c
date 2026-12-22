@@ -6,6 +6,6 @@
 
 /* Cache the current carpenter row index and return its result. */
 s32 cache_row_value_and_get_id(void) {
-    carpenter_cached_row_index = carpenter_current_row_pointer->index;
-    return carpenter_current_row_pointer->result;
+    carpenter_cached_row_index = carpenter_current_row_pointer->cached_value;
+    return carpenter_current_row_pointer->result_id;
 }

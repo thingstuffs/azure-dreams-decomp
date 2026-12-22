@@ -11,15 +11,15 @@
 
 
 /* Advance the object's position and handle crossing the sampled limit. */
-void advance_player_position(TownPlayerRecord *context, ObjectPosition *object, SpriteFrameState *sprite) {
+void advance_player_position(TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 limit;
 
-    object->z.v = (s32) (object->z.v + object->velocity_z.v);
-    limit = query_capped_surface_height(object, &position_query_scratch);
-    if (limit < object->z.w.i) {
-        set_height_and_slope_velocity((object), limit, &position_query_scratch);
-        initialize_record_with_handler_table(context, (object), sprite);
+    motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
+    limit = query_capped_surface_height(motion, &position_query_scratch);
+    if (limit < motion->z.w.i) {
+        set_height_and_slope_velocity((motion), limit, &position_query_scratch);
+        initialize_record_with_handler_table(player, (motion), sprite);
         return;
     }
-    add_vertical_gravity(object);
+    add_vertical_gravity(motion);
 }

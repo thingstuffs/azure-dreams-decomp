@@ -9,16 +9,16 @@
 
 
 /* Advances a timed sequence, following relative jumps and handling its end. */
-void *advance_monster_timed_sequence(void)
+ActionLogEntry *advance_monster_timed_sequence(void)
 {
     ActionLog *state;
-    u8 *entry;
+    ActionLogEntry *entry;
     u8 opcode;
     u16 elapsed_ticks;
 
     state = &GAME_STATE->log;
-    entry = state->data + state->head.cursor * 2;
-    opcode = entry[1];
+    entry = state->data + state->head.cursor;
+    opcode = entry->action;
 
     if (opcode == 0) {
         if (GAME_STATE->log.head.flags & 8) {
@@ -27,7 +27,7 @@ void *advance_monster_timed_sequence(void)
         }
         state->head.cursor = 0;
         state->head.flags &= 0xC;
-        bind_view_triplet_source(((&view_reference_entity)));
+        bind_view_triplet_source(&view_reference_entity);
         g_game_work.view.slot[2].callback = 0;
         queue_view_slot(1);
         set_camera_targets(0, &dungeon_camera_targets.rotation, 8);
@@ -36,14 +36,14 @@ void *advance_monster_timed_sequence(void)
 
     if (opcode == 0xD0) {
         state->head.repeat = 0;
-        state->head.cursor += (s8)entry[0];
+        state->head.cursor += (s8)entry->payload;
         return advance_monster_timed_sequence();
     }
 
-    if ((s8)entry[0] < 0 ||
+    if ((s8)entry->payload < 0 ||
         (elapsed_ticks = state->head.repeat + 1,
          state->head.repeat = elapsed_ticks,
-         (u16)elapsed_ticks >= entry[0])) {
+         (u16)elapsed_ticks >= entry->payload)) {
         state->head.repeat = 0;
         state->head.cursor++;
     }

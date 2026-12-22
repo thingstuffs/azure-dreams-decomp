@@ -1,6 +1,7 @@
 /* Cache scaled service result. */
 #include "town/scene/service/cache_scaled_service_result_g00738.h"
 #include "town/scene/service.h"
+#include "shared/item_ids.h"
 #include "town/shop/object.h"
 
 /* Call the callback with fixed arguments and cache three quarters of its result. */
@@ -21,7 +22,7 @@ u32 invoke_state_callback(void) {
 void give_herb_item(void) {
     DungeonItemEntry request;
 
-    request.kind = 1;
+    request.kind = ITEM_KIND_HERB;
     request.subtype = 1;
     request.amount = 0;
     request.flags = 0;

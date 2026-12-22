@@ -7,6 +7,7 @@
    /* Advances to the next actor coordinate and updates movement state and timing. */
 #include "dungeon.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 void advance_actor_along_path_points(ActorRecord *body, s32 unused, SpriteFrameState *sprite, ActorRecord *actor)
 {
@@ -17,24 +18,24 @@ void advance_actor_along_path_points(ActorRecord *body, s32 unused, SpriteFrameS
     if (((s8)actor->movement_queue_state) <= 0) {
         return;
     }
-    if (actor->movement_queue_state <= actor->unk_8A) {
+    if (actor->movement_queue_state <= actor->action_param) {
         return;
     }
 
     old_x = sprite->tile_x;
     old_y = sprite->tile_y;
     sprite->tile_x =
-        actor->path_x[actor->unk_8A];
+        actor->path_x[actor->action_param];
     sprite->tile_y =
-        actor->path_y[actor->unk_8A];
-    actor->unk_8A = actor->unk_8A + 1;
+        actor->path_y[actor->action_param];
+    actor->action_param = actor->action_param + 1;
 
     actor->facing =
         get_rounded_facing_and_rounding_flag(old_x, old_y, sprite->tile_x,
                       sprite->tile_y, &body->action_state_flags);
     actor->flags1C |= ACTOR_REFRESH_GROUND;
     body->action_id = 0xF;
-    body->unk_8C.handler = 0;
+    body->action_callback.handler = 0;
 
     if (g_dungeon_status.flags & 0x80) {
         body->action_timer = 0;

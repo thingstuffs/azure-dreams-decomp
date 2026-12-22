@@ -16,9 +16,9 @@ void fade_out_shop_window(ShopWindow *window) {
     decay_state = window->links.display;
     decay_value = decay_state->ramp;
     decay_shifted = decay_value << 0x10;
-    decay_state->ramp = (u16) (decay_value - ((s32) ((decay_shifted >> 0x10) + ((u32) decay_shifted >> 0x1F)) >> 1));
+    decay_state->ramp = decay_value - ((s32) ((decay_shifted >> 0x10) + ((u32) decay_shifted >> 0x1F)) >> 1);
     counter_state = window->links.display;
-    counter_state->scale_x = (u16) (counter_state->scale_x - 0x100);
+    counter_state->scale_x -= 0x100;
     if (window->links.display->ramp < 0x11) {
         release_null_terminated_entries(window->part_buffers);
         reset_five_shop_slots(window);

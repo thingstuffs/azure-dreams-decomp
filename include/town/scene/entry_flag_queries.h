@@ -12,7 +12,7 @@ struct ScriptEntry8;
 s32 has_fixed_town_pair_entry(struct TownObjectSet *unused_0, s32 unused_1);
 s32 read_current_state_value(struct TownObjectSet *unused_0, s32 unused_1);
 
-s32 set_entry_flag_if_viv_theater_ok(struct TownObjectSet *target, s32 value);
+s32 set_entry_flag_if_viv_theater_ok(struct TownObjectSet *set, s32 entry_index);
 s32 set_sbs24_pad04_if_ready(void);
 s32 set_taiin_if_ready(void);
 

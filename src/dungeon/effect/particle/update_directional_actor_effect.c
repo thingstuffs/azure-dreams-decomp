@@ -20,12 +20,6 @@
 #include "dungeon/system.h"
 #include "slus.h"
 
-/* Body of the moving trail child: its callback's target/velocity record, whose first word is the parent
- * effect, and the phase after it (the impact child keeps its phase at the same offset). */
-typedef struct DirectionalTrailBody {
-    TargetEasingEffectBody motion;
-    s16 state;
-} DirectionalTrailBody;
 
 /* Moves a particle effect to a directional target, animates its impact, and attempts the target status
    effect. */
@@ -87,12 +81,12 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                 register_node(particle, project_sprite_chain);
                 render_data = particle->sprite;
                 particle->update_callback = spawn_callback;
-                particle->position->x.w.i = (u16)((u16)motion->x.w.i +
+                particle->position->x.w.i = ((u16)motion->x.w.i +
                                                  (rand() & 0x1ff) - 256);
-                particle->position->y.w.i = (u16)((u16)motion->y.w.i +
+                particle->position->y.w.i = ((u16)motion->y.w.i +
                                                  (rand() & 0x1ff) - 256);
                 particle_data = NODE_BODY(particle);
-                particle->position->z.w.i = (u16)((u16)motion->z.w.i +
+                particle->position->z.w.i = ((u16)motion->z.w.i +
                                                   (rand() & 0xf) - 8);
                 particle_data->motion.target_x = motion->x.v;
                 particle_data->motion.target_y = motion->y.v;
@@ -102,8 +96,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                 particle_data->motion.vel_z = motion->velocity_z.v;
                 particle_data->motion.ticks_left = effect->ticks_left;
 
-                render_data->scale_y = 4096;
-                render_data->scale_x = 4096;
+                render_data->scale_x = render_data->scale_y = 4096;
                 render_data->tpage_abr = 32;
                 flags = render_data->flags;
                 render_data->color.word = 0x101010;
@@ -129,11 +122,9 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
         s32 abs_y;
         if ((*effect->spell.context & 0x80) != 0) {
             s32 velocity_z;
-            s32 travel_frames;
 
             if (resolve_record_orientation_or_fallback(actor_header->sprite->source, actor_header->sprite, &offset, 0) == 0) {
-                offset.vy = 0;
-                offset.vx = 0;
+                offset.vx = offset.vy = 0;
                 offset.vz = (actor_data->flags & SPRITE_OFFSCREEN) ? -48 : 0;
             }
             target = scan_actor_along_heading(actor, actor_data->tile_x, actor_data->tile_y, actor->facing,
@@ -190,11 +181,8 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
             motion->velocity_y.v = velocity_y << 16;
             tile_x = (actor->target_tile_x << 6) & 0xffc0;
             tile_y = (actor->target_tile_y << 6) & 0xffc0;
-            distance = (s16)sample_terrain_surface_height(tile_x, tile_y, actor_header->position->z.w.i - 48) - 192;
-            velocity_z = motion->z.w.i;
-            travel_frames = effect->ticks_left;
-            velocity_z = (distance - velocity_z) / travel_frames;
-            motion->velocity_z.v = velocity_z << 16;
+            distance = sample_terrain_surface_height(tile_x, tile_y, actor_header->position->z.w.i - 48) - 192;
+            motion->velocity_z.v = ((distance - motion->z.w.i) / effect->ticks_left) << 16;
             effect->frame = 0;
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             effect->spell.phase++;
@@ -211,9 +199,8 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
             motion->y.v += motion->velocity_y.v;
             motion->z.v += motion->velocity_z.v;
         }
-        frame_counter = effect->frame + 1;
-        effect->frame = (u16)frame_counter;
-        if (frame_counter >= 8) {
+        effect->frame++;
+        if ((s16)effect->frame >= 8) {
             effect->frame = 4;
         }
         if (effect->ticks_left <= 0 && (s16)effect->frame == 7) {

@@ -18,6 +18,7 @@
 #include "dungeon/monster/mandara.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgpu_types.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
@@ -33,7 +34,6 @@ void *create_mandara_actor_with_parts(s32 spawn_flags, s16 pos_x, s16 pos_y, s16
     s32 object_type;
     ObjectNodeHeader **list_head;
     SpriteFrameState *part_b;
-    void *part_a;
     s16 saved_flags;
     s32 kind;
     s32 primary_flags;
@@ -44,13 +44,11 @@ void *create_mandara_actor_with_parts(s32 spawn_flags, s16 pos_x, s16 pos_y, s16
     s32 twice_index;
     RECT rect;
     SpritePartCommand *entry;
-    s16 saved_part_value;
     ObjectPosition *pin_part_a;
     ActorRecord *pin_actor;
 
     work = 0;
     object_type = 0x112;
-    saved_part_value = part_a_value;
     list_head = &scene_object_list_anchor.next;
     obj = allocate_list_node(object_type, list_head);
     saved_flags = (s16)spawn_flags;
@@ -61,7 +59,7 @@ void *create_mandara_actor_with_parts(s32 spawn_flags, s16 pos_x, s16 pos_y, s16
         register_node(obj, project_sprite_chain);
 
         pin_part_a = obj->position;
-        pin_part_a->z.w.i = saved_part_value;
+        pin_part_a->z.w.i = part_a_value;
         part_b = obj->sprite;
         kind = spawn_flags & 3;
         part_b->tile_y = pos_y;
@@ -75,14 +73,12 @@ void *create_mandara_actor_with_parts(s32 spawn_flags, s16 pos_x, s16 pos_y, s16
             work->flags14 = primary_flags;
             work->flags1C = secondary_flags;
         } else if (kind >= 2) {
-            primary_flags = work->flags14 | ACTOR_CLASS_ENABLED;
-            secondary_flags = work->flags1C | ACTOR_PLAYER_SIDE;
-            work->flags14 = primary_flags;
-            work->flags1C = secondary_flags;
+            work->flags14 |= ACTOR_CLASS_ENABLED;
+            work->flags1C |= ACTOR_PLAYER_SIDE;
         } else {
             s32 non_kind_mask;
             non_kind_mask = -4;
-            if (((spawn_flags = (s16)(spawn_flags & non_kind_mask)) << 16) == 0) {
+            if ((s16)(spawn_flags = (s16)(spawn_flags & non_kind_mask)) == 0) {
                 if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                     if (generate_random_value() & 1) {
                         work->flags1C |= ACTOR_ASLEEP;
@@ -99,9 +95,9 @@ void *create_mandara_actor_with_parts(s32 spawn_flags, s16 pos_x, s16 pos_y, s16
 
         entry_index = 0;
         actor_value = part_b->clut;
-        pin_actor->action_id = 0xFF;
+        pin_actor->action_id = ACTOR_STATE_NONE;
         pin_actor->route_room = -1;
-        pin_actor->unk_8C.address = mandara_slot_f_action_resume_address;
+        pin_actor->action_callback.address = mandara_slot_f_action_resume_address;
         pin_actor->tail.scratch.mandara.palette = actor_value;
 
         entry = part_b->source;

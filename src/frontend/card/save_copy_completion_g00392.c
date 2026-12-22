@@ -9,37 +9,35 @@
 
 
 /* Write the title and icon for the selected slot into the same save image. */
-void initialize_save_description(struct CardSaveImage *save, s32 value)
+void initialize_save_description(struct CardSaveImage *save, s32 record_index)
 {
-    card_boot_build_save_description(save, value);
-    card_boot_store_save_icon_clut_and_frames(save, value);
+    card_boot_build_save_description(save, record_index);
+    card_boot_store_save_icon_clut_and_frames(save, record_index);
 }
 
 /* Process five context entries if checks pass, or schedule the fallback callback. */
-void write_save_and_refresh_slot_windows(CardSlotMenuState *context) {
+void write_save_and_refresh_slot_windows(CardSlotMenuState *menu) {
     ObjectNodeHeader *window;
     s32 entry_count;
 
-    if (card_boot_load_save_and_clear_marker(context->copy_source_slot, 0x80010000, 0) != 0) {
-        initialize_save_description((struct CardSaveImage *)0x80010000, context->selected_slot);
-        if (card_boot_write_save_via_temporary_path(context->selected_slot, 0x80010000) != 0) {
+    if (card_boot_load_save_and_clear_marker(menu->copy_source_slot, 0x80010000, 0) != 0) {
+        initialize_save_description((struct CardSaveImage *)0x80010000, menu->selected_slot);
+        if (card_boot_write_save_via_temporary_path(menu->selected_slot, 0x80010000) != 0) {
             no_op_card_hook(0x80010000);
-            entry_count = 0;
             card_boot_refresh_directory_summary();
-            do {
-                window = context->slots[entry_count];
-                entry_count += 1;
+            for (entry_count = 0; entry_count < 5; entry_count++) {
+                window = menu->slots[entry_count];
                 card_boot_refresh_slot_window(window);
-            } while (entry_count < 5);
-            card_boot_resume_menu_after_slot_refresh(context);
+            }
+            card_boot_resume_menu_after_slot_refresh(menu);
             card_boot_recheck_selected_channel();
-            context->progress_dialog_active = 0;
+            menu->progress_dialog_active = 0;
             return;
         }
     }
-    context->saved_callback = card_boot_resume_menu_after_slot_refresh;
-    card_boot_show_copy_failure_notice(NODE_HEADER(context));
-    NODE_HEADER(context)->update_callback = card_boot_restore_saved_selection_callback;
+    menu->saved_callback = card_boot_resume_menu_after_slot_refresh;
+    card_boot_show_copy_failure_notice(NODE_HEADER(menu));
+    NODE_HEADER(menu)->update_callback = card_boot_restore_saved_selection_callback;
     card_boot_recheck_selected_channel();
-    context->progress_dialog_active = 0;
+    menu->progress_dialog_active = 0;
 }

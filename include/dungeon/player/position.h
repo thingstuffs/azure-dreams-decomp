@@ -5,8 +5,8 @@
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
-s32 begin_front_tile_attack(ActorRecord *body, ObjectPosition *unused, SpriteFrameState *position_arg, ActorRecord *actor_arg);
-void begin_special_tile_transition(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *entity, ActorRecord *actor);
+s32 begin_front_tile_attack(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor_arg);
+void begin_special_tile_transition(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 void reset_actor_motion_at_sprite_tile(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 
@@ -16,9 +16,9 @@ void advance_alternate_tile_center_motion(PlayerRecord *actor, ObjectPosition *m
 void advance_normal_tile_center_motion(PlayerRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *stats_actor);
 
 /* Functions and data declared for other files. */
-s16 check_tile_entry_at_adjusted_height(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *state_data);
+s16 check_tile_entry_at_adjusted_height(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-s16 find_flagged_tile_entry(ActorRecord *body, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *lookup_context);
+s16 find_flagged_tile_entry(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
 extern u8 player_reset_motion_direction_frames[];
 

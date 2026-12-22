@@ -10,18 +10,18 @@
 /* Synchronize changed data, consume the pending value, and run the state callback. */
 void sync_message_window_data(MessageWindow *window)
 {
-    ScriptController *controller_2;
+    ScriptController *window_controller;
     u8 value_byte;
 
     return_zero_variadic(message_window_sync_trace_format);
     return_zero_variadic(message_window_audio_sync_data, read_sound_mode_blocking_status(4));
     return_zero_variadic(message_window_sync_trace_format);
 
-    controller_2 = window->controller;
-    value_byte = controller_2->text_speed;
+    window_controller = window->controller;
+    value_byte = window_controller->text_speed;
 
-    if (controller_2->text_speed != controller_2->previous_text_speed) {
-        controller_2->previous_text_speed = value_byte;
+    if (window_controller->text_speed != window_controller->previous_text_speed) {
+        window_controller->previous_text_speed = value_byte;
         window->text_speed = value_byte;
     }
 

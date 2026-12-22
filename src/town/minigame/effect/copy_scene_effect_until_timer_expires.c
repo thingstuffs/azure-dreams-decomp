@@ -5,18 +5,16 @@
 #include "shared/object_node.h"
 
 /* Copies an entry's record, decrements its count, and flags exhaustion. */
-void copy_scene_effect_until_timer_expires(SceneEffectCopyObject *entry, ObjectPosition *out_record, struct SpriteFrameState *sprite)
+void copy_scene_effect_until_timer_expires(SceneEffectCopyObject *effect, ObjectPosition *position, struct SpriteFrameState *sprite)
 {
     ObjectPosition *source_record;
-    u16 remaining;
 
     advance_sprite_animation_and_textures(sprite);
-    source_record = entry->source;
-    *out_record = *source_record;
+    source_record = effect->source;
+    *position = *source_record;
 
-    remaining = entry->timer - 1;
-    entry->timer = remaining;
-    if ((remaining << 16) <= 0) {
-        NODE_MARK_REMOVE(entry);
+    effect->timer--;
+    if ((s16)effect->timer <= 0) {
+        NODE_MARK_REMOVE(effect);
     }
 }

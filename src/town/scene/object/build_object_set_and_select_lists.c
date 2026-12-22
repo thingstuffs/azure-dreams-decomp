@@ -11,29 +11,26 @@ void build_object_set_and_select_lists(TownObjectSet *records, TownSpawnEntry *o
 {
     TownSpawnEntry *next_object_set;
     TownSpawnEntry *p;
-    register PackedResourceEntry *cd_header_entry;
+    PackedResourceEntry *cd_header_entry;
     TownSpawnEntry **pp;
     TownBuildingRecord **banks;
     s32 bank_bits;
     s32 group_bits;
-    register s32 group_id;
+    s32 group_id;
     s32 updated_flags;
     s32 flag_bits;
     s32 variant_index;
-    register s32 record_flags;
+    s32 record_flags;
     TownSpawnEntry *entry_address;
     s32 group_offset;
-    register s32 previous_group;
+    s32 previous_group;
     s32 cdhd_cnt;
-    register s32 record_index;
-    TownObjectSet *record;
-    TownObjectSet *direct_record;
-    register TownBuildingRecord *group_data;
-    register TownObjectSet *lookup_entry;
-    register void *groups;
-    register TownResidentPage *data_page;
-    register TownResidentPage *list_page;
-    register TownServiceTable *callbacks;
+    s32 record_index;
+    TownBuildingRecord *group_data;
+    void *groups;
+    TownResidentPage *data_page;
+    TownResidentPage *list_page;
+    TownServiceTable *callbacks;
     TownCallback report_count;
     /* Each bank temporary holds the slot address before loading the bank. */
     void *group_bank;
@@ -55,27 +52,24 @@ void build_object_set_and_select_lists(TownObjectSet *records, TownSpawnEntry *o
             group_bank = *(TownBuildingRecord **)group_bank;
             group_entry = (void *)((u32)group_entry + (u32)group_bank);
             if (group_entry->marked != 0 || bank_bits != 0) {
-                record = (TownObjectSet *)((u32)(record_index * 0x1C) + (unsigned long)records);
-                if (record->cd_header != 0) {
+                if (records[record_index].cd_header != 0) {
                     data_page->scene_root->extra_id = record_index;
-                    variant_index = find_eligible_entry(record, group_bits);
-                    updated_flags = (record->flags & ~0xFF) |
+                    variant_index = find_eligible_entry(&records[record_index], group_bits);
+                    updated_flags = (records[record_index].flags & ~0xFF) |
                                (variant_index & 0xFF);
-                    record->flags = updated_flags;
+                    records[record_index].flags = updated_flags;
                     next_object_set = populate_and_dispatch_entry_records(p,
-                          record->choices[variant_index].value,
+                          records[record_index].choices[variant_index].value,
                           updated_flags, record_index);
                     if ((next_object_set - 1) != p) {
-                        find_masked_record_and_initialize(scene_object_image_data, record);
-                        record->object_record = p;
+                        find_masked_record_and_initialize(scene_object_image_data, &records[record_index]);
+                        records[record_index].object_record = p;
                         p = next_object_set;
                     }
                 } else {
-                    direct_record = (TownObjectSet *)((u32)(record_index * 0x1C) +
-                                             (unsigned long)records);
-                    direct_record->object_record = p;
+                                        records[record_index].object_record = p;
                     p = populate_and_dispatch_entry_records(p,
-                        direct_record->choices, 0, record_index);
+                        records[record_index].choices, 0, record_index);
                 }
             }
             record_index += 1;
@@ -108,10 +102,9 @@ void build_object_set_and_select_lists(TownObjectSet *records, TownSpawnEntry *o
                 *pp = 0;
                 previous_group = group_id;
             }
-            lookup_entry = (void *)((u32)(record_index * 0x1C) + (unsigned long)records);
-            entry_address = lookup_entry->object_record;
+            entry_address = records[record_index].object_record;
             if ((entry_address != 0) &&
-                !((lookup_entry->flags >> 0xF) & 1)) {
+                !((records[record_index].flags >> 0xF) & 1)) {
                 *pp = entry_address;
                 pp += 1;
                 *pp = 0;

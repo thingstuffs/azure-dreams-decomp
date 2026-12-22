@@ -20,14 +20,13 @@ void play_timed_animation_sequence(CdCueSequenceBody *sequence)
     int entity_index;
     s32 cleanup_flags;
 
-    elapsed_ticks = sequence->timer + 1;
-    sequence->timer = elapsed_ticks;
+    elapsed_ticks = ++sequence->timer;
     switch (sequence->state) {
     case 0:
         if (sequence->trigger != 0) {
             sequence->trigger = 0;
             sequence->timer = 0;
-            sequence->state = sequence->state + 1;
+            sequence->state++;
         }
         break;
 
@@ -62,7 +61,7 @@ void play_timed_animation_sequence(CdCueSequenceBody *sequence)
     case 2:
         if (((s16) elapsed_ticks) >= 0x190) {
             sequence->owner->group = 0;
-            sequence->owner->finished = sequence->owner->finished + 1;
+            sequence->owner->finished++;
             for (entity_index = 0; entity_index < 0x10; entity_index++) {
                 entity = sequence->children[entity_index];
                 cleanup_flags = object_flag_block_loop_alias | 0x8000;

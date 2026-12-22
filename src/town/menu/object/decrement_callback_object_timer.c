@@ -7,17 +7,14 @@
 #include "engine/node.h"
 
 /* Decrement the counter and handle expiry or invoke the callback. */
-void decrement_callback_object_timer(TownObjectRecord *self, ObjectPosition *expiry_arg)
+void decrement_callback_object_timer(TownObjectRecord *self, ObjectPosition *unused_position)
 {
     TownStateHandler callback;
-    u16 counter;
 
-    counter = self->timer - 1;
-    self->timer = counter;
-    if ((counter << 16) <= 0) {
+    self->timer--;
+    if ((s16)self->timer <= 0) {
         unlink_node_if_registered(self);
-        NODE_HEADER(self)->flags =
-            (u16)(NODE_HEADER(self)->flags | NODE_REMOVE);
+        NODE_HEADER(self)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }

@@ -23,11 +23,11 @@ void *create_moving_fading_particle(ObjectPosition *origin, s16 angle, s16 radiu
     u16 origin_x;
     u16 origin_z;
     u16 origin_y;
-    SVECTOR *position_slot;
-    SVECTOR *position_table;
+    RotatingQuadVertex *position_slot;
+    RotatingQuadVertex *position_table;
     ObjectPosition *positions;
     ObjectNodeHeader *object;
-    SVECTOR *paired_slot;
+    RotatingQuadVertex *paired_slot;
     GradientLineParticleBody *object_data;
 
     object = allocate_list_node(0x202, allocation_head);
@@ -35,9 +35,9 @@ void *create_moving_fading_particle(ObjectPosition *origin, s16 angle, s16 radiu
         object->update_callback = emit_particle_then_wait_for_path_release;
         register_node(object, queue_shaded_line_chain);
         positions = object->position;
-        positions->x.w.i = (s16) (((u16)(origin->x.w.i)) + ((s32) (rcos(angle) * radius) >> 0xF));
-        positions->y.w.i = (s16) (((u16)(origin->y.w.i)) + ((s32) (rsin(angle) * radius) >> 0xF));
-        height = ((u16)(origin->z.w.i)) + ((s32) (height_offset << 0x10) >> 0x13);
+        positions->x.w.i = ((u16)(origin->x.w.i)) + ((s32) (rcos(angle) * radius) >> 0xF);
+        positions->y.w.i = ((u16)(origin->y.w.i)) + ((s32) (rsin(angle) * radius) >> 0xF);
+        height = ((u16)(origin->z.w.i)) + ((s16)height_offset >> 3);
         positions->z.w.i = height;
         limit = particle_target_height->target_height;
         if (limit < height) {
@@ -59,15 +59,15 @@ void *create_moving_fading_particle(ObjectPosition *origin, s16 angle, s16 radiu
             position_slot = &position_table[(s16) slot_index];
             origin_x = positions->velocity_x.w.i;
             paired_slot = &position_table[(u32)((s16)slot_index + 16)];
-            position_slot->vx = origin_x;
-            paired_slot->vx = origin_x;
+            position_slot->xy.parts.x = origin_x;
+            paired_slot->xy.parts.x = origin_x;
             origin_y = positions->velocity_y.w.i;
-            position_slot->vy = origin_y;
-            paired_slot->vy = origin_y;
+            position_slot->xy.parts.y = origin_y;
+            paired_slot->xy.parts.y = origin_y;
             origin_z = positions->velocity_z.w.i;
             particle_quad_count = slot_index + 1;
-            position_slot->vz = origin_z;
-            paired_slot->vz = origin_z;
+            position_slot->z = origin_z;
+            paired_slot->z = origin_z;
         }
     }
     return object;

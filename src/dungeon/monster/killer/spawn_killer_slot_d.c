@@ -15,22 +15,22 @@
 #include "dungeon/monster/killer.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
+#include "shared/monster_ids.h"
 
 /* Allocate and initialize a dungeon node with the supplied setup and placement. */
 /* Creates Killer with default frames at killer_slot_d_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
 void *spawn_killer_slot_d(s16 setup_bits, s32 grid_x, s32 grid_y, s16 placement_value) {
     ActorRecord *state;
-    ActorRecord *body;
+    ActorRecord *init_state;
     ObjectNodeHeader *node;
     u16 saved_placement;
     ObjectPosition *node_data;
     s8 saved_grid_y;
     s8 saved_grid_x;
     s32 mode;
-    s32 flags;
     SpriteFrameState *placement;
-    ActorRecord *init_state;
 
     saved_grid_x = grid_x;
     saved_placement = placement_value;
@@ -40,28 +40,26 @@ void *spawn_killer_slot_d(s16 setup_bits, s32 grid_x, s32 grid_y, s16 placement_
     grid_x = 0x112;
     node = allocate_list_node(grid_x, &scene_object_list_anchor.next);
     if (node != NULL) {
-        body = NODE_BODY(node);
-        state = body;
+        init_state = NODE_BODY(node);
+        state = init_state;
         node->update_callback = &D_8015EA7C;
-        state->species = 0x28;
+        state->species = MONSTER_KILLER;
         register_node(node, project_sprite_chain);
         node_data = node->position;
         node_data->z.w.i = saved_placement;
         placement = node->sprite;
         mode = setup_bits & 3;
         placement->tile_y = saved_grid_y;
-        init_state = body;
         placement->frameTable = killer_slot_d_direction_frames;
         placement->tile_x = saved_grid_x;
         if (mode == 1) {
             state->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
-            state->flags1C |= 0x6000;
+            state->flags1C |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
         } else if (mode >= 2) {
             state->flags14 |= ACTOR_CLASS_ENABLED;
             state->flags1C |= ACTOR_PLAYER_SIDE;
         } else {
-            flags = setup_bits & ~3;
-            if ((flags << 0x10) == 0) {
+            if ((s16)(setup_bits & ~3) == 0) {
                 if (!(state->flags14 & ACTOR_RESIST_SLEEP)) {
                     if (generate_random_value() & 1) {
                         state->flags1C |= ACTOR_ASLEEP;
@@ -72,9 +70,9 @@ void *spawn_killer_slot_d(s16 setup_bits, s32 grid_x, s32 grid_y, s16 placement_
             }
         }
         initialize_actor_sprite_and_animation(node, node_data, placement, (s16)(s32) setup_bits);
-        init_state->action_id = 0xff;
+        init_state->action_id = ACTOR_STATE_NONE;
         init_state->route_room = -1;
-        init_state->unk_8C.handler = killer_slot_d_action_resume_address;
+        init_state->action_callback.handler = killer_slot_d_action_resume_address;
         try_move_actor_to_valid_position(init_state, node_data, placement, state);
     }
     return state;

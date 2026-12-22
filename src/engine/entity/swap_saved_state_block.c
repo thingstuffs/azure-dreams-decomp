@@ -9,24 +9,24 @@ void swap_saved_state_block(void)
 {
     if (runtime_state_restore_requested != 0) {
         u32 state_word;
-        u8 state_byte_4;
-        u8 state_byte_6;
+        u8 draw_mode;
+        u8 toggle_flags;
         state_word = runtime_saved_state_word;
-        state_byte_4 = runtime_saved_state_byte_04_alias;
-        state_byte_6 = runtime_saved_state_byte_06;
+        draw_mode = runtime_saved_state_byte_04_alias;
+        toggle_flags = runtime_saved_state_byte_06;
         runtime_state_restore_requested = 0;
         GAME_STATE->options.option_color = state_word;
-        GAME_STATE->options.draw_mode = state_byte_4;
-        GAME_STATE->options.toggle_flags = state_byte_6;
+        GAME_STATE->options.draw_mode = draw_mode;
+        GAME_STATE->options.toggle_flags = toggle_flags;
     } else {
         u32 state_word;
-        u8 state_byte_4;
-        u8 state_byte_6;
+        u8 draw_mode;
+        u8 toggle_flags;
         state_word = GAME_STATE->options.option_color;
-        state_byte_4 = GAME_STATE->options.draw_mode;
-        state_byte_6 = GAME_STATE->options.toggle_flags;
+        draw_mode = GAME_STATE->options.draw_mode;
+        toggle_flags = GAME_STATE->options.toggle_flags;
         runtime_saved_state_word = state_word;
-        runtime_saved_state_byte_04_alias = state_byte_4;
-        runtime_saved_state_byte_06 = state_byte_6;
+        runtime_saved_state_byte_04_alias = draw_mode;
+        runtime_saved_state_byte_06 = toggle_flags;
     }
 }

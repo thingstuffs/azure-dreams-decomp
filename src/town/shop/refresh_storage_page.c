@@ -13,7 +13,7 @@
 #include "town/shop/object.h"
 #include "town/shop/state.h"
 
-void refresh_storage_page(StorageOwner *object) {
-    func_800B5020(object->parts);
-    populate_paged_entries_with_brightness(&object->parts[16], &object->owner->page, object->owner->entries);
+void refresh_storage_page(StorageOwner *storage) {
+    func_800B5020(storage->parts);
+    populate_paged_entries_with_brightness(&storage->parts[16], &storage->owner->page, storage->owner->entries);
 }

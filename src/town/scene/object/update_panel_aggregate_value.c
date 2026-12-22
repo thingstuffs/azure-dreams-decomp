@@ -7,9 +7,8 @@
 
 
 /* Waits for a delay, passes the eight-entry sum to func_80058588, and handles a linked cleanup flag. */
-void update_panel_aggregate_value(TownCollectionText *entry) {
+void update_panel_aggregate_value(TownCollectionText *text) {
     s16 *value_ptr;
-    s16 current_state;
     s32 remaining;
     s32 total;
     u16 countdown;
@@ -20,31 +19,29 @@ void update_panel_aggregate_value(TownCollectionText *entry) {
     total = 0;
     remaining = 7;
     value_ptr = &D_80530000[0x333];
-    sequence = entry->sequence;
+    sequence = text->sequence;
     do {
         total += *value_ptr;
         value_ptr -= 1;
         remaining -= 1;
     } while (remaining >= 0);
-    current_state = entry->state;
-    switch (current_state) {
+    switch (text->state) {
     case 0:
-        countdown = entry->timer - 1;
-        entry->timer = countdown;
+        countdown = --text->timer;
         if ((countdown << 0x10) > 0) {
             return;
         }
-        next_state = entry->state;
-        flags = entry->flags;
+        next_state = text->state;
+        flags = text->flags;
         next_state += 1;
         flags &= 0xFFFD;
-        entry->flags = flags;
-        entry->state = next_state;
+        text->flags = flags;
+        text->state = next_state;
         return;
     case 1:
-        func_80058588(total, func_80071424(entry->text), entry->text);
+        func_80058588(total, func_80071424(text->text), text->text);
         if (sequence->flags & TOWN_COLLECTION_FINISHED) {
-            u16 *node_flags = &NODE_HEADER(entry)->flags;
+            u16 *node_flags = &NODE_HEADER(text)->flags;
             *node_flags |= 0x8000;
             scene_object_flags |= 0x8000;
         }

@@ -32,6 +32,7 @@
 #include "sdk/memory.h"
 #include "sdk/abs.h"
 #include "sdk/rand.h"
+#include "shared/actor_status_flags.h"
 #include "dungeon/data.h"
 
 void (*const dungeon_188e800_entry)(MovingColorWork *, ObjectPosition *, SpriteFrameState *) = update_moving_effect_particles_and_cleanup;
@@ -52,9 +53,8 @@ const EffectDirectionOffsets transition_direction_offsets = {{
 
 
 /* Applies effect 0x12 to an eligible entity and handles messages for flagged entities. */
-extern s32 draw_linked_brightness_points(PointRecord *, ObjectPosition *);
-extern struct SpriteAttachmentEntry *get_sprite_attachment_vector(struct SpriteAttachmentEntry *, SpriteFrameState *, SVECTOR *, s16);
 #include "dungeon/effect/particle.h"
+#include "engine/graphics.h"
 
 /* Attempts status slot 0x12 with a randomized value and displays the result when the target's message
    flag is set. */
@@ -117,8 +117,8 @@ s32 draw_linked_brightness_points(PointRecord *start_node, ObjectPosition *start
         coord_x = (u16)coords->x.w.i;
         packet = scratch->cursor;
         scratch->x = coord_x;
-        scratch->y = (u16)coords->y.w.i;
-        scratch->z = (u16)coords->z.w.i;
+        scratch->y = coords->y.w.i;
+        scratch->z = coords->z.w.i;
         scratch->cursor = packet + 1;
 
         depth_index = RotTransPers(scratch, &packet->data, &scratch->xy, &scratch->depth);
@@ -164,25 +164,18 @@ s32 draw_linked_brightness_points(PointRecord *start_node, ObjectPosition *start
 
 
 /* Raise the position toward the queried height and set flags when the countdown expires. */
-void lift_attached_particle_above_terrain_and_age(PointRecord *state, ObjectPosition *position)
+void lift_attached_particle_above_terrain_and_age(PointRecord *point, ObjectPosition *position)
 {
-    s16 countdown;
-    u16 x;
-    u16 y;
-
     attached_particles_alive = 1;
-    x = position->x.w.i;
-    y = position->y.w.i;
     if (position->z.w.i <
-        (s16)sample_terrain_surface_height(x, y,
+        sample_terrain_surface_height(position->x.w.i, (u16)position->y.w.i,
                       position->z.w.i + 2)) {
         position->z.v += 0x20000 + (rand() & 0xFFF);
     }
 
-    countdown = state->brightness - 8;
-    state->brightness = countdown;
-    if (countdown <= 0) {
-        NODE_MARK_REMOVE(state);
+    point->brightness -= 8;
+    if ((s16)point->brightness <= 0) {
+        NODE_MARK_REMOVE(point);
     }
 }
 
@@ -191,9 +184,7 @@ void lift_attached_particle_above_terrain_and_age(PointRecord *state, ObjectPosi
  * position plus a random jitter (0..31 per axis) and the given offsets (minus half the jitter range). */
 void spawn_parent_attached_effect(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x,
                    s16 offset_y, s16 offset_z) {
-    ObjectNodeHeader *source_obj = parent;
-    u32 saved_field_28 = field_28;
-    s16 saved_field_52 = field_52;
+    u32 color = field_28;
     ObjectNodeHeader *spawned;
     PointRecord *fields;
     s32 jitter_x;
@@ -210,11 +201,11 @@ void spawn_parent_attached_effect(ObjectNodeHeader *parent, s16 field_34, s32 fi
     ObjectPosition *dest_z;
 
     /* the parent's next slot is the list head the new node links behind */
-    spawned = allocate_list_node(0x211, &source_obj->next);
+    spawned = allocate_list_node(0x211, &parent->next);
     if (spawned != 0) {
         spawned->update_callback = lift_attached_particle_above_terrain_and_age;
         jitter_x = rand() & 0x1F;
-        position_x = source_obj->position->x.w.i;
+        position_x = parent->position->x.w.i;
         dest_x = spawned->position;
         position_x += jitter_x;
         bias_x = offset_x - 0x10;
@@ -222,7 +213,7 @@ void spawn_parent_attached_effect(ObjectNodeHeader *parent, s16 field_34, s32 fi
         dest_x->x.w.i = position_x;
 
         jitter_y = rand() & 0x1F;
-        position_y = source_obj->position->y.w.i;
+        position_y = parent->position->y.w.i;
         dest_y = spawned->position;
         position_y += jitter_y;
         bias_y = offset_y - 0x10;
@@ -231,7 +222,7 @@ void spawn_parent_attached_effect(ObjectNodeHeader *parent, s16 field_34, s32 fi
 
         jitter_z = rand();
         jitter_z &= 0x1F;
-        position_z = source_obj->position->z.w.i;
+        position_z = parent->position->z.w.i;
         fields = NODE_BODY(spawned);
         dest_z = spawned->position;
         position_z += jitter_z;
@@ -239,9 +230,9 @@ void spawn_parent_attached_effect(ObjectNodeHeader *parent, s16 field_34, s32 fi
         position_z += bias_z;
         dest_z->z.w.i = position_z;
         fields->direction = field_34;
-        fields->brightness = saved_field_52;
+        fields->brightness = field_52;
         register_node(spawned, draw_linked_brightness_points);
-        fields->color = saved_field_28;
+        fields->color = color;
     }
 }
 
@@ -258,13 +249,10 @@ void spawn_parent_attached_effect(ObjectNodeHeader *parent, s16 field_34, s32 fi
 
 /* Updates a rotating dungeon effect through delay, contraction, fade, and completion. */
 void advance_rotating_fading_effect(RotatingFadeBody *anim, ObjectPosition *position, SpriteFrameState *sprite) {
-    s16 phase;
     s16 fade_angle;
     s16 shrink_angle;
     s16 radius;
     s32 radius_step;
-    u16 delay_timer;
-    u16 finish_timer;
     u8 fade_level;
     s32 first_angle = anim->angle;
 
@@ -273,23 +261,21 @@ void advance_rotating_fading_effect(RotatingFadeBody *anim, ObjectPosition *posi
         first_angle)) * 0x10));
     position->y.v = (s32) (anim->center_y + (anim->radius * rcos(anim->angle) * 0x10));
     advance_sprite_animation_and_textures(sprite);
-    phase = anim->phase;
-    switch (phase) {
+    switch (anim->phase) {
     case 0:
-        delay_timer = anim->timer - 1;
-        anim->timer = delay_timer;
-        if ((delay_timer << 0x10) <= 0) {
-            anim->phase = (s16) ((u16) anim->phase + 1);
+        anim->timer--;
+        if ((s16)anim->timer <= 0) {
+            anim->phase++;
         }
         break;
     case 1:
         shrink_angle = (u16) anim->angle - anim->angular_step;
         anim->angle = shrink_angle;
         if (shrink_angle < 0) {
-            anim->angle = (s16) (shrink_angle + 0x1000);
+            anim->angle = shrink_angle + 0x1000;
         }
         if ((s16) anim->angular_step < 0x7F8) {
-            anim->angular_step = (u16) (anim->angular_step + 8);
+            anim->angular_step += 8;
         }
         radius = anim->radius;
         if (radius >= 0x41) {
@@ -302,8 +288,7 @@ void advance_rotating_fading_effect(RotatingFadeBody *anim, ObjectPosition *posi
             } else {
                 radius_step = 1;
             }
-            anim->radius = (s16) ((u16) anim->radius
-                - radius_step);
+            anim->radius -= radius_step;
             sprite->scale_x -= 0x46;
             sprite->scale_y -= 0x46;
             sprite->color.c.r += 4;
@@ -311,51 +296,47 @@ void advance_rotating_fading_effect(RotatingFadeBody *anim, ObjectPosition *posi
             sprite->color.c.b += 4;
             break;
         }
-        anim->timer = 0x28U;
-        anim->phase = (s16) ((u16) anim->phase
-            + 1);
+        anim->timer = 0x28;
+        anim->phase++;
         break;
     case 2:
         fade_angle = (u16) anim->angle - anim->angular_step;
         anim->angle = fade_angle;
         if (fade_angle < 0) {
-            anim->angle = (s16) (fade_angle + 0x1000);
+            anim->angle = fade_angle + 0x1000;
         }
         if ((s16) anim->angular_step < 0x100) {
-            anim->angular_step = (u16) (anim->angular_step + 8);
+            anim->angular_step += 8;
         }
         radius = anim->radius;
         if (radius >= 0x1B) {
-            anim->radius = (s16) (radius - 1);
+            anim->radius = radius - 1;
         }
         fade_level = sprite->color.c.r;
         if (fade_level >= 2U) {
-            sprite->color.c.r = (u8) (fade_level - 2);
+            sprite->color.c.r = fade_level - 2;
             sprite->color.c.g -= 2;
             sprite->color.c.b -= 2;
         }
         if (sprite->color.c.r == 0) {
-            anim->timer = 0U;
-            anim->phase = (s16) ((u16) anim->phase + 1);
+            anim->timer = 0;
+            anim->phase++;
         }
         sprite->scale_x -= 0x14;
         sprite->scale_y += 0xC8;
         break;
     case 3:
-        finish_timer = anim->timer - 1;
-        anim->timer = finish_timer;
-        if ((finish_timer << 0x10) <= 0) {
-            NODE_HEADER(anim)->flags = (u16) (NODE_HEADER(anim)->flags
-                | NODE_REMOVE);
+        anim->timer--;
+        if ((s16)anim->timer <= 0) {
+            NODE_HEADER(anim)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
         break;
     }
     if (sprite->flags & SPRITE_OFFSCREEN) {
-        NODE_HEADER(anim)->flags = (u16) (NODE_HEADER(anim)->flags | NODE_REMOVE);
+        NODE_HEADER(anim)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
-    return;
 
 }
 
@@ -364,7 +345,6 @@ void advance_rotating_fading_effect(RotatingFadeBody *anim, ObjectPosition *posi
 void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, ObjectPosition *effect_pos, SpriteFrameState *effect_display) {
     SVECTOR origin_offset;
     EffectDirectionOffsets direction_offsets;
-    SpriteFrameState *display = effect_display;
     ActorRecord *owner;
     ObjectNodeHeader *entity;
     s32 index;
@@ -381,11 +361,10 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
     source_position = entity->position;
     switch (state) {
     case 0:
-        display->color.word = 0x00808080;
-        display->scale_y = 0x1000;
-        display->scale_x = 0x1000;
+        effect_display->color.word = 0x00808080;
+        effect_display->scale_x = effect_display->scale_y = 0x1000;
         memcpy(&effect_data->sprite_data, &moving_effect_sprite_command, sizeof(moving_effect_sprite_command));
-        display->source = &effect_data->sprite_data;
+        effect_display->source = &effect_data->sprite_data;
         owner_bits = (u16)owner->facing;
 
         attached_particles_alive = 1;
@@ -422,26 +401,24 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
 
             if (!(effect_data->flags & 4)) {
                 register_node(task, project_sprite_chain);
-                display->tpage_abr = 0x20;
-                display->color.c.b = 0x14;
-                display->color.c.g = 0x14;
-                display->color.c.r = 0x14;
-                display->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+                effect_display->tpage_abr = 0x20;
+                effect_display->color.c.r = effect_display->color.c.g = effect_display->color.c.b =
+                    0x14;
+                effect_display->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 effect_data->flags |= 4;
             }
         } else {
             ObjectNodeHeader *task;
 
-            effect_pos->z.w.i = (u16)(state - 0x40);
+            effect_pos->z.w.i = state - 0x40;
             task = NODE_HEADER(effect_data);
 
             if (!(effect_data->flags & 4)) {
                 register_node(task, project_sprite_chain);
-                display->tpage_abr = 0x20;
-                display->color.c.b = 0x14;
-                display->color.c.g = 0x14;
-                display->color.c.r = 0x14;
-                display->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+                effect_display->tpage_abr = 0x20;
+                effect_display->color.c.r = effect_display->color.c.g = effect_display->color.c.b =
+                    0x14;
+                effect_display->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 effect_data->flags |= 4;
             }
         }
@@ -530,26 +507,26 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
         timer_4 = effect_data->initial_ticks;
         remaining = effect_data->flight_ticks;
         timer_4 -= remaining;
-        display->color.c.r = (((timer_4 * timer_4) * 7) << 5) /
+        effect_display->color.c.r = (((timer_4 * timer_4) * 7) << 5) /
             effect_data->ticks_squared + 0x14;
         timer_3 = effect_data->initial_ticks;
         remaining_3 = effect_data->flight_ticks;
         timer_3 -= remaining_3;
-        display->color.c.g = ((timer_3 * timer_3) << 7) /
+        effect_display->color.c.g = ((timer_3 * timer_3) << 7) /
             effect_data->ticks_squared + 0x14;
         timer_2 = effect_data->initial_ticks;
         remaining_2 = effect_data->flight_ticks;
         timer_2 -= remaining_2;
-        display->color.c.b = ((timer_2 * timer_2) << 7) /
+        effect_display->color.c.b = ((timer_2 * timer_2) << 7) /
             effect_data->ticks_squared + 0x14;
 
-        if ((check_adjacent_tile_height_clearance(effect_pos->x.w.i, effect_pos->y.w.i,
-                effect_pos->z.w.i, owner->target) << 16) != 0) {
+        if (check_adjacent_tile_height_clearance(effect_pos->x.w.i, effect_pos->y.w.i,
+                effect_pos->z.w.i, owner->target) != 0) {
             effect_data->spell.phase = 8;
             effect_data->timer = 0;
-            display->color.c.b = 0;
-            display->color.c.g = 0;
-            display->color.c.r = 0;
+            effect_display->color.c.b = 0;
+            effect_display->color.c.g = 0;
+            effect_display->color.c.r = 0;
             break;
         }
 
@@ -562,8 +539,8 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
                 effect_data->timer = 0;
                 copy_source = NODE_HEADER(owner->target)->position;
                 target_pos = copy_source;
-                effect_pos->x.w.i = (u16)target_pos->x.w.i;
-                effect_pos->y.w.i = (u16)target_pos->y.w.i;
+                effect_pos->x.w.i = target_pos->x.w.i;
+                effect_pos->y.w.i = target_pos->y.w.i;
                 effect_pos->z.w.i = effect_data->target_height;
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 break;
@@ -571,9 +548,9 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
 
             effect_data->spell.phase = 8;
             effect_data->timer = 0;
-            display->color.c.b = 0;
-            display->color.c.g = 0;
-            display->color.c.r = 0;
+            effect_display->color.c.b = 0;
+            effect_display->color.c.g = 0;
+            effect_display->color.c.r = 0;
             break;
         }
 
@@ -601,7 +578,6 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
             RotatingFadeBody *anim;
             ObjectPosition *target_pos;
             ObjectPosition *spawn_pos;
-            SpriteFrameState *spawn_display_2;
             s32 trig;
 
             anim = NODE_BODY(source);
@@ -631,13 +607,11 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
             spawn_pos->z.v = effect_pos->z.v +
                 (entity_height_offsets[owner->target->species] << 16);
 
-            spawn_display_2 = source->sprite;
-            spawn_display_2->scale_y = 0x1000;
-            spawn_display_2->scale_x = 0x1000;
-            spawn_display_2->color.c.b = 0x14;
-            spawn_display_2->color.c.g = 0x14;
-            spawn_display_2->color.c.r = 0x14;
-            select_record_entry_and_value(spawn_display_2, ribbon_sprite_entries, 0);
+            spawn_display = source->sprite;
+            spawn_display->scale_x = spawn_display->scale_y = 0x1000;
+            spawn_display->color.c.r = spawn_display->color.c.g = spawn_display->color.c.b =
+                0x14;
+            select_record_entry_and_value(spawn_display, ribbon_sprite_entries, 0);
         }
 
         effect_data->timer++;
@@ -656,9 +630,9 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
         effect_data->timer++;
         fade_frame = effect_data->timer;
         if (fade_frame < 20) {
-            display->color.c.r = ((20 - effect_data->timer) * 0xE0) / 20;
-            display->color.c.g = ((20 - effect_data->timer) * 0x80) / 20;
-            display->color.c.b = ((20 - effect_data->timer) * 0x80) / 20;
+            effect_display->color.c.r = ((20 - effect_data->timer) * 0xE0) / 20;
+            effect_display->color.c.g = ((20 - effect_data->timer) * 0x80) / 20;
+            effect_display->color.c.b = ((20 - effect_data->timer) * 0x80) / 20;
 
             if (effect_data->sprite_phase == 0) {
                 effect_data->sprite_phase = 1;
@@ -685,7 +659,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
         if (effect_data->timer >= 50) {
             ActorRecord *target = owner->target;
 
-            target->flags1C |= 0x10000000;
+            target->flags1C |= ACTOR_NO_STATUS_TINT;
             target_display = NODE_HEADER(target)->sprite;
             if (effect_data->timer >= 76) {
                 target_display->color.c.b += 3;
@@ -702,10 +676,9 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
             ActorRecord *target = owner->target;
             target_display = NODE_HEADER(target)->sprite;
 
-            target->flags1C &= 0xEFFFFFFF;
-            target_display->color.c.b = 0x80;
-            target_display->color.c.g = 0x80;
-            target_display->color.c.r = 0x80;
+            target->flags1C &= ~ACTOR_NO_STATUS_TINT;
+            target_display->color.c.r = target_display->color.c.g = target_display->color.c.b =
+                0x80;
             try_apply_fire_protect_status(owner->target, effect_data->spell.variant, owner);
             effect_data->spell.phase = 8;
             effect_data->timer = 0x1E;

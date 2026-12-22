@@ -25,18 +25,17 @@ extern s32 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Advances the entity action through animation, behavior, and callback transitions. */
-void advance_u_boat_action(ActorRecord *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {
+void advance_u_boat_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     s32 entity_flags;
     u16 action_value;
     u16 value_offset;
     DungeonGlobalStatus *global_base;
-    s32 phase;
 
-    phase = action->action_phase;
-    switch (phase) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_REST_BEGIN:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -45,15 +44,15 @@ void advance_u_boat_action(ActorRecord *action, ObjectPosition *context, SpriteF
             uboat_action_frames[VIEW_DIRECTION(entity->facing)],
             0);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        action->action_phase++;
+        body->action_phase++;
         return;
-    case 1:
+    case ACTOR_REST_WAIT:
         global_base = &g_dungeon_status;
         if (global_base->flags & 0x1000) {
             return;
         }
         if (entity->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(action, context, sprite, 0) != 0) {
+            if (begin_ready_actor_directional_action(body, position, sprite, 0) != 0) {
                 return;
             }
         }
@@ -61,47 +60,43 @@ void advance_u_boat_action(ActorRecord *action, ObjectPosition *context, SpriteF
             if (global_base->flags & 0x2008) {
                 return;
             }
-            advance_actor_pending_action(action, context, sprite, entity);
+            advance_actor_pending_action(body, position, sprite, entity);
             return;
         }
-        if ((has_pending_actor_or_turn_action(entity) << 16) != 0) {
+        if (has_pending_actor_or_turn_action(entity) != 0) {
             return;
         }
         entity_flags = entity->flags1C;
         if (entity_flags & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(action, context, sprite, entity);
+            begin_pushed_actor_move(body, position, sprite, entity);
             return;
         }
         if (entity_flags & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(action, context, sprite, entity);
-            action_value = action->height_offset.parts.high;
-            value_offset = action->unk_A0.parts.high;
-            action->unk_A0.parts.high = 0;
-            action->unk_9E = 0;
-            action->height_offset.parts.high = action_value - value_offset;
-            update_actor_action_transition(action, context, sprite, entity);
+            begin_actor_move_to_target_facing(body, position, sprite, entity);
+            action_value = body->height_offset.parts.high;
+            value_offset = body->action_work.parts.high;
+            body->action_work.parts.high = 0;
+            body->action_count = 0;
+            body->height_offset.parts.high = action_value - value_offset;
+            update_actor_action_transition(body, position, sprite, entity);
             return;
         }
         if (entity->pending_turn_updates == 0) {
             return;
         }
-        if ((has_pending_actor_or_turn_action(entity) << 16) != 0) {
-            void *previous_body;
-            ActorRecord *previous_actor;
+        if (has_pending_actor_or_turn_action(entity) != 0) {
             ActorRecord *owner = primary_actor_record;
 
-            previous_body = NODE_BODY(owner->previous_actor_header);
-            previous_actor = previous_body;
-            if ((check_entity_relation(entity,
-                    previous_actor) << 16) != 0) {
+            if (check_entity_relation(entity,
+                    NODE_BODY(owner->previous_actor_header)) != 0) {
                 return;
             }
         }
         update_actor_status_and_mp(entity);
         on_actor_status_updated(entity);
-        if ((get_entity_effect_value(entity, STATUS_SLEEP) << 16) != 0) {
+        if ((s16)get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
             SpriteFrameState *origin = &reference_tile_object;
-            s8 tile = ((sprite->room_index));
+            s8 tile = sprite->room_index;
 
             if (((tile == origin->room_index) && (tile >= 0)) ||
                 ((s16)get_tile_chebyshev_distance(origin, sprite) < 2)) {
@@ -110,27 +105,27 @@ void advance_u_boat_action(ActorRecord *action, ObjectPosition *context, SpriteF
                 }
             }
         }
-        if ((get_entity_effect_value(entity, STATUS_SLEEP) << 16) != 0) {
+        if ((s16)get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
             return;
         }
         sprite->frameTable = u_boat_motion_frames;
         select_sprite_entry(sprite,
             u_boat_motion_frames[VIEW_DIRECTION(entity->facing)],
             0);
-        entity->flags1C = ((entity->flags1C) | (0x40000));
+        entity->flags1C |= ACTOR_HOVERING;
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            action->unk_8C.handler = update_actor_turn_and_action;
+            body->action_callback.handler = update_actor_turn_and_action;
             return;
         }
-        action->action_phase++;
+        body->action_phase++;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         return;
-    case 2:
+    case ACTOR_REST_END:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        action->unk_8C.handler = update_actor_turn_and_action;
+        body->action_callback.handler = update_actor_turn_and_action;
         return;
     default:
         return;

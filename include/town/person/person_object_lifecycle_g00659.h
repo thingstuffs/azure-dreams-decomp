@@ -43,8 +43,8 @@ extern struct CollisionBounds person_fallback_collision_bounds;
 #include "town/person/state_updates.h"
 
 /* Functions defined in this file. */
-void update_object_position_or_cleanup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *motion);
-void update_object_motion_and_flags(TownObjectRecord *obj, ObjectPosition *callback_arg, SpriteFrameState *motion);
-void initialize_person_object(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *animation);
+void update_object_position_or_cleanup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
+void update_object_motion_and_flags(TownObjectRecord *obj, ObjectPosition *position, SpriteFrameState *sprite);
+void initialize_person_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *animation);
 
 #endif

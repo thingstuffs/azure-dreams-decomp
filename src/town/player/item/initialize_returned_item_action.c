@@ -7,13 +7,13 @@
 #include "town/player/position.h"
 
 /* Initialize an object with its handler, two settings, and a state value of 20. */
-void initialize_returned_item_action(TownPlayerRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void initialize_returned_item_action(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
     u16 secondSetting;
 
-    dispatch_selected_entry_if_nonzero(type_three_action_handler_table, object, sprite);
-    object->move_target_x = position->x.w.i;
+    dispatch_selected_entry_if_nonzero(type_three_action_handler_table, player, sprite);
+    player->move_target_x = position->x.w.i;
     secondSetting = position->y.w.i;
-    object->action_callback = approach_linked_position_until_timeout;
-    object->timer = 0x14;
-    object->move_target_y = secondSetting;
+    player->action_callback = approach_linked_position_until_timeout;
+    player->timer = 0x14;
+    player->move_target_y = secondSetting;
 }

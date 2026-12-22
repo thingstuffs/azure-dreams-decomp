@@ -32,4 +32,15 @@ typedef struct BettingPickupFrame {
 
 void create_bouncing_pickup(minigame_pickup_source *, ObjectPosition *);
 
+/* minigame_pickup_source.kind. */
+enum BouncingPickupState {
+    PICKUP_SHOW_COUNT = 0, /* show a digit of the payout */
+    PICKUP_SET_FRAMES = 1, /* set the frames */
+    PICKUP_FALL = 2, /* fall */
+    PICKUP_BOUNCE = 3, /* bounce */
+    PICKUP_REST = 4, /* lie still */
+    PICKUP_BLINK = 5, /* blink before the end */
+    PICKUP_RETIRE = 6, /* remove */
+};
+
 #endif

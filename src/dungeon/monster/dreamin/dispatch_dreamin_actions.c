@@ -29,10 +29,11 @@
 #include "dungeon/modules.h"
 #include "dungeon/level.h"
 #include "dungeon/monster/dreamin_frames.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Dispatch actor behavior and update its facing animation from dungeon state. */
-void dispatch_dreamin_actions(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *state) {
+void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     DungeonGlobalStatus *dungeon_status;
     s32 initial_flags;
     s32 flags;
@@ -43,144 +44,136 @@ void dispatch_dreamin_actions(ActorRecord *actor, ObjectPosition *context, Sprit
     DungeonRoom *entry;
     ActorRecord *player;
     s16 distance;
-    u16 status_flags;
 
     dungeon_status = &g_dungeon_status;
     if (dungeon_status->flags & 0x1000) {
-        actor->action_id = 14;
-        advance_grineut_stored_path(actor, context, sprite, state);
+        body->action_id = ACTOR_STATE_NO_OP;
+        advance_grineut_stored_path(body, position, sprite, actor);
         return;
     }
 
-    if (state->mp == 0) {
-        advance_actor_pending_action(actor, context, sprite, state);
+    if (actor->mp == 0) {
+        advance_actor_pending_action(body, position, sprite, actor);
     } else {
-        initial_flags = (state->flags1C);
-        state->flags1C = initial_flags & -0x201;
+        initial_flags = actor->flags1C;
+        actor->flags1C = initial_flags & ~ACTOR_ASLEEP;
 
-        status_flags = dungeon_status->flags;
-
-        if ((status_flags & 0x2000) == 0) {
+        if ((dungeon_status->flags & 0x2000) == 0) {
             if (initial_flags & ACTOR_PUSH_PENDING) {
-                begin_pushed_actor_move(actor, context, sprite, state);
+                begin_pushed_actor_move(body, position, sprite, actor);
                 return;
             }
 
-            if (actor->action_id != 14) {
+            if (body->action_id != ACTOR_STATE_NO_OP) {
                 if (sprite->frameTable != dreamin_direction_frames) {
                     sprite->frameTable = dreamin_direction_frames;
                     select_sprite_entry(
                         sprite,
-                        dreamin_direction_frames[VIEW_DIRECTION(state->facing)],
+                        dreamin_direction_frames[VIEW_DIRECTION(actor->facing)],
                         0);
                 }
-                actor->action_id = 14;
+                body->action_id = ACTOR_STATE_NO_OP;
             }
 
-            actor->action_state_flags &= 0xFFF3;
+            body->action_state_flags &= 0xFFF3;
 
-            if (state->hp_delta != 0) {
-                if (begin_ready_actor_directional_action(actor, context, sprite, dreamin_frame_set_1) != 0) {
+            if (actor->hp_delta != 0) {
+                if (begin_ready_actor_directional_action(body, position, sprite, dreamin_frame_set_1) != 0) {
                     return;
                 }
             }
 
-            if ((state->flags1C) & ACTOR_LIFTED) {
-                begin_actor_move_to_target_facing(actor, context, sprite, state);
-                func_80173478(actor, context, sprite, state);
+            if (actor->flags1C & ACTOR_LIFTED) {
+                begin_actor_move_to_target_facing(body, position, sprite, actor);
+                func_80173478(body, position, sprite, actor);
                 return;
             }
 
-            if ((s16)can_entity_gain_level(state) != 0) {
-                process_selected_actor_record(actor, context, sprite, state);
+            if ((s16)can_entity_gain_level(actor) != 0) {
+                process_selected_actor_record(body, position, sprite, actor);
             }
         }
 
         result = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
         sprite->room_index = result;
 
-        if (state->pending_turn_updates > 0) {
-            if ((state->flags1C) & ACTOR_PARALYZED) {
-                update_actor_status_and_mp(state);
+        if (actor->pending_turn_updates > 0) {
+            if (actor->flags1C & ACTOR_PARALYZED) {
+                update_actor_status_and_mp(actor);
                 return;
             }
 
             if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
-                choose_block_move_slot_a(actor, context, sprite, state);
+                choose_block_move_slot_a(body, position, sprite, actor);
                 return;
             }
 
-            if ((state->action_flags & ACTOR_ACTION_PENDING) == 0) {
+            if ((actor->action_flags & ACTOR_ACTION_PENDING) == 0) {
                 if (g_dungeon_status.flags & 0x2000) {
-                    void *previous_body;
-                    ActorRecord *previous_actor;
-
-                    previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
-                    previous_actor = previous_body;
-                    if ((s16)check_entity_relation(state, previous_actor) != 0) {
+                    if ((s16)check_entity_relation(actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                         return;
                     }
                 }
 
-                if ((s16)relink_hikewne_path(actor, context, sprite, 0) == 0) {
+                if ((s16)relink_hikewne_path(body, position, sprite, 0) == 0) {
                     return;
                 }
-                state->action_flags |= 0x4000;
-                if ((state->action_flags & ACTOR_ACTION_PENDING) == 0) {
-                    choose_block_move_slot_a(actor, context, sprite, state);
+                actor->action_flags |= ACTOR_ACTION_AUTOMATIC;
+                if ((actor->action_flags & ACTOR_ACTION_PENDING) == 0) {
+                    choose_block_move_slot_a(body, position, sprite, actor);
                     return;
                 }
             }
 
-            action_kind = state->action_flags & ACTOR_ACTION_CODE_MASK;
+            action_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (action_kind) {
-            case 9:
-                actor->action_state_flags |= 0x8000;
+            case TURN_ACTION_SPECIAL:
+                body->action_state_flags |= 0x8000;
                                         /* fallthrough */
-            case 8:
-                if (((state->flags1C) & ACTOR_PLAYER_SIDE) &&
-                    ((state->action_flags & ACTOR_ACTION_CODE_MASK) == 8)) {
-                    actor->action_state_flags &= 0x7FFF;
+            case TURN_ACTION_ATTACK:
+                if ((actor->flags1C & ACTOR_PLAYER_SIDE) &&
+                    ((actor->action_flags & ACTOR_ACTION_CODE_MASK) == TURN_ACTION_ATTACK)) {
+                    body->action_state_flags &= 0x7FFF;
                 }
-                if ((s16)try_dreamin_attack(actor, context, sprite, state) != 0) {
+                if ((s16)try_dreamin_attack(body, position, sprite, actor) != 0) {
                     return;
                 }
-                begin_dreamin_attack(actor, context, sprite, state);
+                begin_dreamin_attack(body, position, sprite, actor);
                 return;
 
-            case 5:
-            case 6:
-            case 7:
+            case TURN_ACTION_COMBINED_1:
+            case TURN_ACTION_COMBINED_2:
+            case TURN_ACTION_COMBINED_3:
                 result = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
                 player = primary_actor_record;
-                state->facing = result;
-                if (player->action_id == 0x11) {
-                    begin_actor_spell_action(actor, context, sprite, dreamin_spell_direction_frames, dreamin_action_continuation_address);
+                actor->facing = result;
+                if (player->action_id == ACTOR_STATE_ATTACK) {
+                    begin_actor_spell_action(body, position, sprite, dreamin_spell_direction_frames, dreamin_action_continuation_address);
                     return;
                 }
                                         /* fallthrough */
-            case 12:
-                update_actor_status_and_mp(state);
+            case TURN_ACTION_WAIT:
+                update_actor_status_and_mp(actor);
                 return;
 
-            case 1:
-            case 2:
-            case 3:
-                begin_actor_spell_action(actor, context, sprite, dreamin_spell_direction_frames, dreamin_action_continuation_address);
+            case TURN_ACTION_ABILITY_1:
+            case TURN_ACTION_ABILITY_2:
+            case TURN_ACTION_ABILITY_3:
+                begin_actor_spell_action(body, position, sprite, dreamin_spell_direction_frames, dreamin_action_continuation_address);
                 return;
 
-            case 4:
-            case 10:
-            case 11:
+            case TURN_ACTION_UNUSED:
+            case TURN_ACTION_SPECIAL_2:
+            case TURN_ACTION_MOVE:
             default:
-                choose_block_move_slot_a(actor, context, sprite, state);
+                choose_block_move_slot_a(body, position, sprite, actor);
                 return;
             }
         }
 
-        flags = (state->flags1C);
+        flags = actor->flags1C;
         if ((flags & ACTOR_PLAYER_SIDE) == 0) {
             entry_index = (s8)result;
             if (entry_index >= 0) {
@@ -196,7 +189,7 @@ void dispatch_dreamin_actions(ActorRecord *actor, ObjectPosition *context, Sprit
                         result = get_rounded_facing_and_rounding_flag(
                             sprite->tile_x, sprite->tile_y,
                             reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
-                        state->facing = result;
+                        actor->facing = result;
                     }
                 }
             }
@@ -205,7 +198,7 @@ void dispatch_dreamin_actions(ActorRecord *actor, ObjectPosition *context, Sprit
         if (g_dungeon_status.flags & 0x2000) {
             return;
         }
-        if (sprite->flags & 0x40) {
+        if (sprite->flags & SPRITE_UPDATED_THIS_FRAME) {
             return;
         }
     }
@@ -213,7 +206,7 @@ void dispatch_dreamin_actions(ActorRecord *actor, ObjectPosition *context, Sprit
         sprite->frameTable = dreamin_direction_frames;
         select_sprite_entry(
             sprite,
-            dreamin_direction_frames[VIEW_DIRECTION(state->facing)],
+            dreamin_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
     }
 }

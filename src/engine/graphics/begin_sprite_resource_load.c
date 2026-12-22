@@ -4,7 +4,7 @@
 #include "slus.h"
 
 /* Gets the code's bundle, refreshing for code 0x38, and initializes callback state on success. */
-void *begin_sprite_resource_load(s32 packed_code, s32 *callback_state)
+SpriteBundle *begin_sprite_resource_load(s32 packed_code, s32 *callback_state)
 {
     s16 code = (s16)packed_code;
     SpriteBundle *bundle;

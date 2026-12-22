@@ -17,8 +17,6 @@ typedef struct IntVector3 {
     int z;
 } IntVector3;
 
-/* Two signed words in the angle record rooted at D_80100D60. */
-typedef struct PositionRotationPair { short angle_fraction; short angle; } PositionRotationPair;
 
 /* Signed two-coordinate value used by interpolation and grid callers. */
 typedef struct SignedPair16 {

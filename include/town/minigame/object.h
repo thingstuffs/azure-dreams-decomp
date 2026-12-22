@@ -147,7 +147,7 @@ void advance_object_bounded_movement_phases(BoundedMovementObject *object, Objec
 void update_spawn_controller(MoleGameController *controller);
 
 /* apply_minigame_object_tint.c */
-void apply_minigame_object_tint(struct IndicatorChild *state, ObjectPosition *position, SpriteFrameState *render_state);
+void apply_minigame_object_tint(struct IndicatorChild *indicator, ObjectPosition *position, SpriteFrameState *render_state);
 
 /* create_gym_mesh_object.c */
 void create_gym_mesh_object(ObjectPosition *position, s32 mesh_index, void *update, struct GymState *parent);
@@ -174,23 +174,23 @@ typedef struct TownTextSpriteInit {
 void create_text_sprite_object(TownCollectionTextUpdate update_callback, TownTextSpriteInit *init_data);
 
 /* create_menu_line_object.c */
-void create_menu_line_object(TownCollectionPanelUpdate update, const struct SceneTileObject *record);
+void create_menu_line_object(TownCollectionPanelUpdate update, const struct SceneTileObject *template_tile);
 
 /* refresh_mogura_counter_text.c */
-void refresh_mogura_counter_text(TownTextSpriteInit *entry);
+void refresh_mogura_counter_text(TownTextSpriteInit *counter_text);
 
 /* fade_linked_object_color.c */
 void fade_linked_object_color(struct SceneTileObject *fade);
 
 /* retire_node_when_value_clears.c */
-void retire_node_when_value_clears(GymSpriteObject *record);
+void retire_node_when_value_clears(GymSpriteObject *sprite_object);
 
 /* update_gym_score_object.c */
 void update_gym_score_object(struct GymScoreObject *obj, ObjectPosition *motion);
 
 /* update_object_movement_proximity_reactions.c */
 struct TakoProjectileBody;
-void update_object_movement_proximity_reactions(struct TakoProjectileBody *state, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_object_movement_proximity_reactions(struct TakoProjectileBody *projectile, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 extern SpritePartCommand proximity_reaction_negative_y_sprite_source[];
 extern SpritePartCommand proximity_reaction_positive_y_sprite_source[];

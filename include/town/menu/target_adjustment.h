@@ -7,6 +7,6 @@ struct SpriteFrameState;
 
 struct DoorProjectionChild;
 struct ObjectPosition;
-void decrement_sprite_angle_y(struct DoorProjectionChild *unused_child, struct ObjectPosition *unused_position, struct SpriteFrameState *target);
+void decrement_sprite_angle_y(struct DoorProjectionChild *unused_child, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
 #endif

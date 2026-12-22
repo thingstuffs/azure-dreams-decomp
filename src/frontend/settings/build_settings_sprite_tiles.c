@@ -9,7 +9,7 @@
 
 
 /* Builds layered sprite tiles and texture-page commands for each linked node. */
-s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *scroll_state)
+s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *position)
 {
     s32 layer_offset;
     s32 tile_row;
@@ -19,7 +19,6 @@ s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *s
     u16 scroll_y;
     s32 screen_y;
     s16 screen_x;
-    s32 clut_x;
     TexturedSpritePacket *sprite;
     DR_MODE *draw_mode;
     ObjectNodeHeader *next_node;
@@ -41,18 +40,17 @@ s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *s
                     sprite->color_code = 0x505050;
                     SetSprt(sprite);
                     SetSemiTrans(sprite, 1);
-                    clut_x = 0;
                     screen_x = tile_col;
                     screen_x <<= 8;
                     screen_x += layer_offset;
                     sprite->x = screen_x;
-                    scroll_y = scroll_state->y.w.i;
+                    scroll_y = position->y.w.i;
                     sprite->width = 0x100;
                     sprite->height = 0x100;
                     *(s16 *)&sprite->texture = 0;
                     screen_y = (tile_y - scroll_y) + layer_offset;
                     sprite->y = screen_y;
-                    sprite->clut = GetClut(clut_x, 0x1F0);
+                    sprite->clut = GetClut(0, 0x1F0);
                     addPrim(&draw_work->draw_buffer->orderTag[495], sprite);
 
                     ctx = draw_work->draw_buffer;
@@ -74,7 +72,7 @@ s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *s
             break;
         }
         node_data = NODE_BODY(next_node);
-        scroll_state = next_node->position;
+        position = next_node->position;
     } while (1);
     return 0;
 }

@@ -4,8 +4,8 @@
 
 /* Blit an image at its origin-adjusted position into a 128-wide buffer, skipping zero pixels. */
 void blit_indexed_tile_block_with_origin(s32 dst_x, s32 dst_y, s32 image_id, u16 *dst) {
-    register s16 col;
-    register s16 row;
+    s16 col;
+    s16 row;
     u16 *src;
     u16 height;
     u16 width;

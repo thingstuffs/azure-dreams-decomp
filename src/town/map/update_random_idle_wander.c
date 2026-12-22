@@ -36,9 +36,8 @@ void update_random_idle_wander(TownWanderBody *actor, ObjectPosition *motion, Sp
         actor->action_flags &= -2;
     }
     advance_sprite_animation_and_textures(sprite);
-    timer = actor->ticks - 1;
     state = actor->state;
-    actor->ticks = timer;
+    timer = --actor->ticks;
 
     switch (state) {
     case 0:

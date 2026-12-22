@@ -8,28 +8,10 @@
  * view, not a proven allocation extent. Every active walk uses audio_voice_count;
  * the captured active domain is 24. Never enumerate it using sizeof. */
 
-/* D_80085014 == &D_80084960[11] (D_80084960[16] is the array declared in
-   src/w_80056A08.c as S_80084960); declared here as a standalone instance of
-   the same struct family with only the touched fields given exact offsets. */
-typedef struct {
-    u8 pad00[0x04];
-    s32 f04;
-    s32 f08;
-    s32 f0c;
-    u8 pad10[0x04];
-    s32 f14;
-    s32 f18;
-    s32 f1c;
-    s32 f20;
-    s32 f24;
-    u8 pad28[0x50 - 0x28];
-    s16 f50;
-    u8 pad52[0x94 - 0x52];
-    s32 f94;
-} S_80056C30_85014;
 /* 24 voices, one per SPU voice: the .bss records fill 0x80085458..0x80085F97 (24 * 0x78) up to
  * audio_update_guard, the masks are 1 << 0 .. 1 << 23, and set_audio_entry_count rejects counts above 24. */
-extern S_80056C30_85014 audio_reset_channel_control_alias;
+/* audio_channel_controls[11], declared alone: indexing the table loads its address first. */
+extern AudioChannelControl audio_reset_channel_control_alias;
 
 /* Resets global state, re-registers active slots, and initializes the shared request with their combined flags. */
 void audio_reset_all_voices(void) {
@@ -52,15 +34,15 @@ void audio_reset_all_voices(void) {
         SpuSetKey(0, slot_flags);
     }
 
-    audio_reset_channel_control_alias.f0c = 0x7F;
-    audio_reset_channel_control_alias.f04 = 0x40;
+    audio_reset_channel_control_alias.unk_0C = 0x7F;
+    audio_reset_channel_control_alias.unk_04 = 0x40;
     audio_reset_channel_control_alias.f18 = 0;
-    audio_reset_channel_control_alias.f1c = 0x40;
-    audio_reset_channel_control_alias.f14 = 0x7F;
+    audio_reset_channel_control_alias.f1C = 0x40;
+    audio_reset_channel_control_alias.unk_14 = 0x7F;
     audio_reset_channel_control_alias.f20 = 0x7F;
     audio_reset_channel_control_alias.f24 = 0x7F;
-    audio_reset_channel_control_alias.f08 = 0;
+    audio_reset_channel_control_alias.vibrato_rate = 0;
     audio_reset_channel_control_alias.f94 = 0;
-    audio_reset_channel_control_alias.f50 = 0;
+    audio_reset_channel_control_alias.portamento_time = 0;
     SpuSetKey(0, all_flags);
 }

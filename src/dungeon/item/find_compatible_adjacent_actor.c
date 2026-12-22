@@ -33,8 +33,8 @@ void *find_compatible_adjacent_actor(ActorRecord *entity, u16 x, u16 y) {
         candidate = find_eligible_actor_at_tile_and_height(entity_ptr, (u16)(origin_x + x_offsets[direction]),
             (u16)(origin_y + y_offsets[direction]), entity_ptr->ground_height);
         if (candidate != 0 && (check_entity_interaction_compatibility(entity_ptr, candidate) != 0)) {
-            if (((check_diagonal_side_height(direction, entity_data->tile_x, entity_data->tile_y,
-                (u16)entity_ptr->ground_height - 0x20) << 16) == 0)) {
+            if ((check_diagonal_side_height(direction, entity_data->tile_x, entity_data->tile_y,
+                (u16)entity_ptr->ground_height - 0x20) == 0)) {
                 continue;
             }
             entity_ptr = entity;

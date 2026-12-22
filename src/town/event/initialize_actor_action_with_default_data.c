@@ -4,6 +4,6 @@
 #include "town/event.h"
 
 /* Initialize the actor's action using town_default_actor_sprite_commands. */
-void initialize_actor_action_with_default_data(TownObjectRecord *actor, ObjectPosition *action_id, struct SpriteFrameState *action_state) {
-    initialize_actor_action_with_defaults(actor, action_id, action_state, town_default_actor_sprite_commands);
+void initialize_actor_action_with_default_data(TownObjectRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite) {
+    initialize_actor_action_with_defaults(actor, position, sprite, town_default_actor_sprite_commands);
 }

@@ -2,6 +2,7 @@
 #define ENGINE_TEXTURE_SPRITE_PART_LIST_H
 
 #include "common.h"
+#include "shared/animation_views.h"
 
 struct SpritePartCommand;
 
@@ -18,9 +19,9 @@ typedef struct SpritePartListEntry {
  * eight-byte entries up to listEnd. It is passed to the chain stamper after its pointers are adjusted to
  * where it was loaded. */
 typedef struct SpritePartList {
-    void *list; /* frame-group pointers followed by the frame entries themselves */
+    AnimationFrameEntry **list; /* frame-group pointers, followed by the frame entries themselves */
     s32 index;
-    u8 *listEnd;
+    SpritePartListEntry *listEnd;
 } SpritePartList;
 
 /* Header of a loaded sprite bundle (the resources of indexed_sprite_bundle_records, the input buffer of the

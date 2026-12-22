@@ -31,12 +31,14 @@ void call_scene_service_2f4_fixed(void);
 struct InputRecord;
 extern struct InputRecord sbs11_pad29_service_record;
 
-extern u8 square_scene_service_050_record[];
+extern struct DungeonItemEntry square_scene_service_050_record;
 
 s32 get_item_buy_money_from_scene_record(void);
 
 void call_service_2cc_with_zero(void);
 
+struct MotionSource;
+extern struct MotionSource vivian_outing_service_270_input;
 extern struct InputRecord town_overlay_map_change_input;
 
 typedef struct SceneCommandWords {

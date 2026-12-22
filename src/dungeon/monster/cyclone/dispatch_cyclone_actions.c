@@ -28,47 +28,47 @@
 #include "dungeon/actor/state.h"
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Updates actor animation, status, and behavior according to dungeon state. */
-void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_arg, SpriteFrameState *sprite_arg, ActorRecord *stats_arg) {
+void dispatch_cyclone_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u32 flags_2;
-    ActorRecord *stats = stats_arg;
     s16 distance;
     s8 tile_id;
     u16 action_flags;
 
     if (g_dungeon_status.flags & 0x1000) {
-        actor_arg->action_id = 14;
-        advance_path_motion(actor_arg, context_arg, sprite_arg, stats);
+        body->action_id = ACTOR_STATE_NO_OP;
+        advance_path_motion(body, position, sprite, actor);
         return;
     }
 
-    if (stats->mp == 0) {
+    if (actor->mp == 0) {
         u8 *animations;
 
-        advance_actor_pending_action(actor_arg, context_arg, sprite_arg, stats);
-        if (sprite_arg->frameTable == cyclone_direction_frames) {
+        advance_actor_pending_action(body, position, sprite, actor);
+        if (sprite->frameTable == cyclone_direction_frames) {
             return;
         }
         animations = cyclone_wait_direction_frames;
-        (sprite_arg->frameTable) = animations;
+        sprite->frameTable = animations;
         select_sprite_entry(
-            sprite_arg,
-            animations[VIEW_DIRECTION(stats->facing)],
+            sprite,
+            animations[VIEW_DIRECTION(actor->facing)],
             0);
         return;
     }
 
-    if (stats->flags1C & ACTOR_ASLEEP) {
-        if (sprite_arg->frameTable == cyclone_direction_frames) {
-            actor_arg->action_id = 13;
-            actor_arg->action_phase = 1;
-            actor_arg->unk_8C.handler = 0;
-            stats->flags1C &= ~0x40000;
+    if (actor->flags1C & ACTOR_ASLEEP) {
+        if (sprite->frameTable == cyclone_direction_frames) {
+            body->action_id = ACTOR_STATE_ASLEEP;
+            body->action_phase = ACTOR_REST_WAIT;
+            body->action_callback.handler = 0;
+            actor->flags1C &= ~0x40000;
             return;
         }
-        if (reset_actor_action_state(actor_arg, context_arg, sprite_arg, cyclone_wait_direction_frames) != 0) {
+        if (reset_actor_action_state(body, position, sprite, cyclone_wait_direction_frames) != 0) {
             return;
         }
     }
@@ -77,156 +77,151 @@ void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_ar
         u32 flags;
         u16 actor_flags;
 
-        if (stats->flags1C & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(actor_arg, context_arg, sprite_arg, stats);
+        if (actor->flags1C & ACTOR_PUSH_PENDING) {
+            begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
 
-        if (actor_arg->action_id != 14) {
-            actor_arg->action_id = 14;
+        if (body->action_id != ACTOR_STATE_NO_OP) {
+            body->action_id = ACTOR_STATE_NO_OP;
         }
 
-        if (sprite_arg->frameTable != cyclone_move_direction_frames) {
+        if (sprite->frameTable != cyclone_move_direction_frames) {
             u8 *animations = cyclone_move_direction_frames;
-            (sprite_arg->frameTable) = animations;
+            sprite->frameTable = animations;
             select_sprite_entry(
-                sprite_arg,
-                animations[VIEW_DIRECTION(stats->facing)],
+                sprite,
+                animations[VIEW_DIRECTION(actor->facing)],
                 0);
-            sprite_arg->frame_ticks = 1;
-            actor_arg->unk_A4.halves.high = 0;
-            actor_arg->tail.scratch.cyclone.correction_count = 0;
+            sprite->frame_ticks = 1;
+            body->action_data.halves.high = 0;
+            body->tail.scratch.cyclone.correction_count = 0;
         }
 
-        flags = stats->flags1C;
+        flags = actor->flags1C;
 
         if (flags & ACTOR_PARALYZED) {
-            stats->flags1C = flags & ~0x40000;
-            actor_flags = actor_arg->action_state_flags | 8;
+            actor->flags1C = flags & ~0x40000;
+            actor_flags = body->action_state_flags | 8;
         } else {
-            stats->flags1C = flags | 0x40000;
-            actor_flags = actor_arg->action_state_flags & 0xFFF7;
+            actor->flags1C = flags | ACTOR_HOVERING;
+            actor_flags = body->action_state_flags & 0xFFF7;
         }
-        actor_arg->action_state_flags = actor_flags;
+        body->action_state_flags = actor_flags;
 
-        if (stats->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor_arg, context_arg, sprite_arg, cyclone_hurt_direction_frames) != 0) {
+        if (actor->hp_delta != 0) {
+            if (begin_ready_actor_directional_action(body, position, sprite, cyclone_hurt_direction_frames) != 0) {
                 return;
             }
         }
 
-        if (stats->flags1C & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(actor_arg, context_arg, sprite_arg, stats);
-            actor_arg->height_offset.parts.high -= actor_arg->unk_A4.halves.high;
-            actor_arg->unk_A4.halves.high = 0;
-            actor_arg->tail.scratch.cyclone.correction_count = 0;
-            func_80174520(actor_arg, context_arg, sprite_arg, stats);
+        if (actor->flags1C & ACTOR_LIFTED) {
+            begin_actor_move_to_target_facing(body, position, sprite, actor);
+            body->height_offset.parts.high -= body->action_data.halves.high;
+            body->action_data.halves.high = 0;
+            body->tail.scratch.cyclone.correction_count = 0;
+            func_80174520(body, position, sprite, actor);
             return;
         }
 
-        if ((s16)can_entity_gain_level(stats) != 0) {
-            process_selected_actor_record(actor_arg, context_arg, sprite_arg, stats);
+        if ((s16)can_entity_gain_level(actor) != 0) {
+            process_selected_actor_record(body, position, sprite, actor);
         }
     }
 
-    tile_id = find_active_rect_containing_point(sprite_arg->tile_x, sprite_arg->tile_y);
-    sprite_arg->room_index = tile_id;
+    tile_id = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
+    sprite->room_index = tile_id;
 
-    if (stats->pending_turn_updates > 0) {
-        if (stats->flags1C & ACTOR_PARALYZED) {
-            update_actor_status_and_mp(stats);
+    if (actor->pending_turn_updates > 0) {
+        if (actor->flags1C & ACTOR_PARALYZED) {
+            update_actor_status_and_mp(actor);
             return;
         }
-        if ((sprite_arg->tile_x == reference_tile_object.tile_x && sprite_arg->tile_y == reference_tile_object.tile_y)) {
-            update_actor_movement_and_tile_position(actor_arg, context_arg, sprite_arg, stats);
+        if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
+            update_actor_movement_and_tile_position(body, position, sprite, actor);
             return;
         }
-        action_flags = stats->action_flags;
+        action_flags = actor->action_flags;
         if ((action_flags & ACTOR_ACTION_PENDING) == 0) {
             if (g_dungeon_status.flags & 0x2000) {
-                void *previous_body;
-                ActorRecord *previous_actor;
-
-                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
-                previous_actor = previous_body;
                 if ((s16)check_entity_relation(
-                        stats, previous_actor) != 0) {
+                        actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                     return;
                 }
             }
-            if ((s16)relink_hikewne_path(actor_arg, context_arg, sprite_arg, 0) == 0) {
+            if ((s16)relink_hikewne_path(body, position, sprite, 0) == 0) {
                 return;
             }
-            action_flags = stats->action_flags | 0x4000;
-            stats->action_flags = action_flags;
+            action_flags = actor->action_flags | ACTOR_ACTION_AUTOMATIC;
+            actor->action_flags = action_flags;
             if ((action_flags & ACTOR_ACTION_PENDING) == 0) {
-                update_actor_movement_and_tile_position(actor_arg, context_arg, sprite_arg, stats);
+                update_actor_movement_and_tile_position(body, position, sprite, actor);
             return;
             }
         }
 
-        switch (stats->action_flags & ACTOR_ACTION_CODE_MASK) {
-        case 8:
-            if ((s16)check_movement_and_initialize_action(actor_arg, context_arg, sprite_arg, stats) != 0) {
+        switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+        case TURN_ACTION_ATTACK:
+            if ((s16)check_movement_and_initialize_action(body, position, sprite, actor) != 0) {
                 return;
             }
-            begin_cyclone_attack(actor_arg, context_arg, sprite_arg, stats);
+            begin_cyclone_attack(body, position, sprite, actor);
             return;
-        case 9:
-            if (stats->flags1C & ACTOR_CONFUSED) {
+        case TURN_ACTION_SPECIAL:
+            if (actor->flags1C & ACTOR_CONFUSED) {
                 s32 behavior_state;
-                behavior_state = stats->flags14;
-                if ((behavior_state & 0x80000000) == 0) {
-                    behavior_state |= 0x80000000;
-                    stats->flags14 = behavior_state;
-                    stats->facing += (generate_random_value() & 7) << 9;
+                behavior_state = actor->flags14;
+                if ((behavior_state & ACTOR_CONFUSION_ROLLED) == 0) {
+                    behavior_state |= ACTOR_CONFUSION_ROLLED;
+                    actor->flags14 = behavior_state;
+                    actor->facing += (generate_random_value() & 7) << 9;
                 }
             }
-            switch ((s16)search_ahead_and_start_action(actor_arg, context_arg, sprite_arg, stats)) {
+            switch ((s16)search_ahead_and_start_action(body, position, sprite, actor)) {
             case -1:
             case 1:
                 break;
             case 0:
-                update_action_state_direction_specific(actor_arg, context_arg, sprite_arg, stats);
+                update_action_state_direction_specific(body, position, sprite, actor);
                 return;
             case 2:
-                clear_actor_action_flag_and_animate(actor_arg, context_arg, sprite_arg, stats);
+                clear_actor_action_flag_and_animate(body, position, sprite, actor);
                 return;
             case 3:
-                attempt_actor_directional_action(actor_arg, context_arg, sprite_arg, stats);
+                attempt_actor_directional_action(body, position, sprite, actor);
                 return;
             }
             return;
-        case 5:
-        case 6:
-        case 7:
+        case TURN_ACTION_COMBINED_1:
+        case TURN_ACTION_COMBINED_2:
+        case TURN_ACTION_COMBINED_3:
             {
                 s16 heading = get_rounded_facing_and_rounding_flag(
-                    sprite_arg->tile_x, sprite_arg->tile_y,
+                    sprite->tile_x, sprite->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
                 ActorRecord *player = primary_actor_record;
-                stats->facing = heading;
-                if (player->action_id == 0x11) {
-                    begin_actor_spell_action(actor_arg, context_arg, sprite_arg, cyclone_move_direction_frames, dispatch_cyclone_actions);
+                actor->facing = heading;
+                if (player->action_id == ACTOR_STATE_ATTACK) {
+                    begin_actor_spell_action(body, position, sprite, cyclone_move_direction_frames, dispatch_cyclone_actions);
                     return;
                 }
             }
             /* fallthrough */
-        case 12:
-            update_actor_status_and_mp(stats);
+        case TURN_ACTION_WAIT:
+            update_actor_status_and_mp(actor);
             return;
-        case 1:
-        case 2:
-        case 3:
-            begin_actor_spell_action(actor_arg, context_arg, sprite_arg, cyclone_move_direction_frames, dispatch_cyclone_actions);
+        case TURN_ACTION_ABILITY_1:
+        case TURN_ACTION_ABILITY_2:
+        case TURN_ACTION_ABILITY_3:
+            begin_actor_spell_action(body, position, sprite, cyclone_move_direction_frames, dispatch_cyclone_actions);
             return;
         default:
-            update_actor_movement_and_tile_position(actor_arg, context_arg, sprite_arg, stats);
+            update_actor_movement_and_tile_position(body, position, sprite, actor);
             return;
         }
     }
 
-    flags_2 = stats->flags1C;
+    flags_2 = actor->flags1C;
 
     if (!(flags_2 & ACTOR_PLAYER_SIDE)) {
         s32 tile_index = (s8)tile_id;
@@ -235,10 +230,10 @@ void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_ar
             !(dungeon_rooms[tile_index].flags & 2)) {
             if (!(flags_2 & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
                 if ((s16)test_neighbor_position_relation(
-                        sprite_arg->tile_x, sprite_arg->tile_y,
+                        sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
-                    stats->facing = get_rounded_facing_and_rounding_flag(
-                        sprite_arg->tile_x, sprite_arg->tile_y,
+                    actor->facing = get_rounded_facing_and_rounding_flag(
+                        sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &distance);
                 }

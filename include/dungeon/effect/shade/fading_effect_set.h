@@ -63,12 +63,12 @@ extern u8 shrinking_gray_sprite_animation_list[];
 typedef struct GrayscaleFadeSpriteBody {
     LinkedPathEffectBody *owner;
 } GrayscaleFadeSpriteBody;
-void advance_fading_effect(GrayscaleFadeSpriteBody *effect, ObjectPosition *position, SpriteFrameState *render_data);
+void advance_fading_effect(GrayscaleFadeSpriteBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void create_randomized_grayscale_effect(LinkedPathEffectBody *owner, ObjectPosition *source_pos, u8 intensity);
 void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectPosition *position);
 void create_coordinate_sprite_object(LinkedPathEffectBody *owner, ObjectPosition *coords);
-void shrink_and_brighten_effect(DelayAndFadeParticleBody *state_ref, ObjectPosition *unused, SpriteFrameState *effect);
-void create_shrinking_brightening_gray_sprite(LinkedPathEffectBody *owner, ObjectPosition *source_data);
-s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFrameState *unused_render_context);
-void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosition *input_motion, SpriteFrameState *render_data);
+void shrink_and_brighten_effect(DelayAndFadeParticleBody *state_ref, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void create_shrinking_brightening_gray_sprite(LinkedPathEffectBody *owner, ObjectPosition *origin);
+s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFrameState *unused_sprite);
+void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosition *input_motion, SpriteFrameState *sprite);
 #endif

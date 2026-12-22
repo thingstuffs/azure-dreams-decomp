@@ -2,6 +2,7 @@
 #define TOWN_SCENE_STATE_DATA_H
 
 #include "common.h"
+#include "town/scene/position_entry.h"
 #include "town/map/variant_data.h"
 
 /* Bank 4CF800 selects the argument to scene service 0x230 with this halfword. */
@@ -35,7 +36,7 @@ extern s32 scene_state_dispatch_context;
 /* Indexed progress entries reached through the town scene root's event_data; the theater event keeps its
  * countdown in the second byte of the current entry. */
 typedef struct TownEntryStatus {
-    u8 pad_00;
+    u8 ready_count; /* Library answers counted for the entry; at two the entry is consumed and cleared. */
     u8 countdown;
     u8 counter; /* Library action sets two and clears its script flag at zero. */
     u8 pad_03;
@@ -57,5 +58,6 @@ extern s16 scene_request_flag_id;
 
 /* Linked copy of copy_indexed_entry_to_state. */
 TownSpawnEntry *func_80017F5C(s32);
+extern ScenePositionEntry scene_state_dispatch_entries[];
 
 #endif

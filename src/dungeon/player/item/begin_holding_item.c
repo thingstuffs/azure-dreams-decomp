@@ -18,6 +18,7 @@
 #include "dungeon/data.h"
 #include "dungeon/player/familiar_frames.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/player/action_handlers_data.h"
 
 /* Check the item, report restrictions, and create an action object for the actor and sprite. */
 ObjectNodeHeader *begin_holding_item(void *actor, ObjectPosition *position, struct SpriteFrameState *sprite, DungeonItemEntry *item)
@@ -25,12 +26,11 @@ ObjectNodeHeader *begin_holding_item(void *actor, ObjectPosition *position, stru
     s32 data_word;
     u8 *sound_table;
     PlayerRecord *player;
-    DungeonItemEntry *item_data;
     void *message;
 
     s32 held_word;
     ActorRecord *actor_state;
-    register ObjectNodeHeader *result;
+    ObjectNodeHeader *result;
     void *message_id;
     ObjectPosition *primitive;
     HeldItemAttachment *state;
@@ -52,13 +52,12 @@ print_message:
         return 0;
     }
 
-    item_data = item;
-    if (item_data->flags & 0x20) {
+    if (item->flags & 0x20) {
         message_id = get_unused_text_buffer();
         text_cursor = write_text_byte_and_advance(8, message_id);
-        if (item_data->flags & 0x40) {
+        if (item->flags & 0x40) {
             play_sound_if_enabled(0x70A);
-            text_cursor = append_item_name_with_value(item_data, text_cursor);
+            text_cursor = append_item_name_with_value(item, text_cursor);
             message = dungeon_item_held_cursed_cannot_remove_tail_message;
             text_cursor = expand_text_control_codes(message, text_cursor);
             clear_byte_and_advance(text_cursor);
@@ -67,14 +66,14 @@ print_message:
             return 0;
         }
 
-        text_cursor = append_item_name_with_value(item_data, text_cursor);
+        text_cursor = append_item_name_with_value(item, text_cursor);
         text_cursor = expand_text_control_codes(dungeon_item_held_taken_off_tail_message, text_cursor);
         clear_byte_and_advance(text_cursor);
         display_text_with_fullwidth_adjustment(message_id);
-        if (item_data->kind == ITEM_KIND_SHIELD) {
-            change_equipped_item_and_notify(actor_state, item_data);
+        if (item->kind == ITEM_KIND_SHIELD) {
+            change_equipped_item_and_notify(actor_state, item);
         } else {
-            equip_item_and_update_status(actor_state, item_data);
+            equip_item_and_update_status(actor_state, item);
         }
     }
 
@@ -87,7 +86,6 @@ print_message:
     primitive = result->position;
     primitive->x.w.i = (sprite->tile_x << 6) + 0x20;
     primitive->y.w.i = (sprite->tile_y << 6) + 0x20;
-    message = sprite;
     primitive->z.w.i = ((u16)actor_state->ground_height) - 0x30;
 
     state = NODE_BODY(result);
@@ -95,23 +93,23 @@ print_message:
     /* BYTES: Copy the packed item in one word, as in the carried slot. */
     data_word = *(s32 *)item;
     state->expiry_mode = 1;
-    state->source_sprite = message;
+    state->source_sprite = sprite;
     state->target_position = position;
     state->lifetime = 6;
     state->item_copy = data_word;
     player->held_item = item;
     held_word = *(s32 *)item;
     state->item = &held_item_record;
-    player->actor.unk_8C.handler = 0;
+    player->actor.action_callback.handler = 0;
     player->unk_124 = NULL;
     *(s32 *)&held_item_record = held_word;
-    player->actor.action_id = 0x1B;
+    player->actor.action_id = PLAYER_STATE_LIFT;
     player->actor.action_phase = 0;
     sound_table = player_carry_frames;
-    (*(void * *)((u8 *)message + 0x2C)) = sound_table;
+    sprite->frameTable = sound_table;
 
     set_sprite_animation_frame(
-        message,
+        sprite,
         sound_table[VIEW_DIRECTION(actor_state->facing)],
         0,
         1);

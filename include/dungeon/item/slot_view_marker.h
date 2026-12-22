@@ -38,7 +38,7 @@ typedef struct {
 extern Packed8 map_boundary_lift_timed_sequence;
 
 struct LinkedParticleEffectBody;
-void advance_linked_particle_effect_state(struct LinkedParticleEffectBody *data);
+void advance_linked_particle_effect_state(struct LinkedParticleEffectBody *body);
 
 /* Linked copy of advance_linked_particle_effect_state. */
 void func_801756D4(struct LinkedParticleEffectBody *);

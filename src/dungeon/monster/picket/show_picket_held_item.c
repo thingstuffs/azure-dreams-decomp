@@ -19,21 +19,19 @@
  * completion. Restores the directional picket frames and handler, charges MP, advances status
  * timers, and clears pending turn and action state.
  */
-void show_picket_held_item(ActorRecord *action, ObjectPosition *context, SpriteFrameState *animation, ActorRecord *entity) {
+void show_picket_held_item(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *entity) {
     u8 *facing_frames;
     void *entity_arg;
     u16 ticks_left;
-    u8 state;
 
-    state = action->action_phase;
-    switch (state) {
+    switch (body->action_phase) {
     case 0:
         play_sound_if_enabled(0x50C);
-        action->action_timer = 10;
-        create_picket_held_item_sprite(context, animation, entity);
+        body->action_timer = 10;
+        create_picket_held_item_sprite(position, animation, entity);
         entity->carried_item.subtype = 0;
         entity->carried_item.kind = 0;
-        action->action_phase++;
+        body->action_phase++;
     /* fallthrough */
     case 1:
         break;
@@ -42,8 +40,7 @@ void show_picket_held_item(ActorRecord *action, ObjectPosition *context, SpriteF
     }
 
     if (!(animation->flags & SPRITE_OFFSCREEN)) {
-        ticks_left = action->action_timer;
-        action->action_timer = ticks_left - 1;
+        ticks_left = body->action_timer--;
         if ((s16)ticks_left > 0) {
             return;
         }
@@ -57,7 +54,7 @@ void show_picket_held_item(ActorRecord *action, ObjectPosition *context, SpriteF
     select_sprite_entry(animation,
         facing_frames[VIEW_DIRECTION(entity->facing)],
         0);
-    action->unk_8C.handler = update_picket_behavior;
+    body->action_callback.handler = update_picket_behavior;
     advance_status_timers(entity);
     entity->pending_turn_updates = 0;
     entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

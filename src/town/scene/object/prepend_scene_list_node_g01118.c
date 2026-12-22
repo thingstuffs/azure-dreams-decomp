@@ -3,16 +3,15 @@
 #include "town/scene/object.h"
 
 /* Insert a nonnull node immediately after the list head. */
-s32 prepend_scene_list_node(SceneCollider *node) {
-    u32 page = 0x800D0000;
+s32 prepend_scene_list_node(SceneCollider *collider) {
 
-    if (node != NULL) {
+    if (collider != NULL) {
         SceneCollider *head;
         head = &town_actor_control.collider.head;
-        node->prev = head;
-        node->next = head->next;
-        head->next->prev = node;
-        head->next = node;
+        collider->prev = head;
+        collider->next = head->next;
+        head->next->prev = collider;
+        head->next = collider;
         return 1;
     }
     return 0;
@@ -39,11 +38,11 @@ s32 append_scene_list_node(TownSceneListNode *node) {
  * On successful scene-list insertion, stores the two supplied values, marks byte 0x15 present, and
  * clears mode byte 0x14.
  */
-void init_scene_list_node(struct SceneCollider *node, struct ObjectPosition *position, struct CollisionBounds *bounds) {
-    if (prepend_scene_list_node(node) != 0) {
-        node->position = position;
-        node->bounds = bounds;
-        node->active = 1;
-        node->mode = 0;
+void init_scene_list_node(struct SceneCollider *collider, struct ObjectPosition *position, struct CollisionBounds *bounds) {
+    if (prepend_scene_list_node(collider) != 0) {
+        collider->position = position;
+        collider->bounds = bounds;
+        collider->active = 1;
+        collider->mode = 0;
     }
 }

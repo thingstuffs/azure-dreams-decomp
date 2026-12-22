@@ -18,51 +18,45 @@ typedef struct {
 #include "dungeon/player/object.h"
 
 /* Animate a staged shrinking and fading effect, then release its object. */
-void advance_pulsing_effect_animation(State *state, ObjectPosition *position, SpriteFrameState *motion, void *object) {
+void advance_pulsing_effect_animation(State *state, ObjectPosition *position, SpriteFrameState *sprite, void *actor) {
     u16 counter;
     u8 shade;
-    s32 one = 1;
 
     switch (state->state_9b) {
     case 0:
-        if (has_active_actor_or_pending_action(object) != 0) {
+        if (has_active_actor_or_pending_action(actor) != 0) {
             return;
         }
-        g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
+        g_dungeon_status.activity_counts.parts.pending_action_count++;
         state->value_b2 = 4;
         state->value_96 = 0;
-        state->state_9b = state->state_9b + 1;
+        state->state_9b++;
     /* fallthrough */
     case 1:
-        counter = state->value_96 + 1;
-        state->value_96 = counter;
-        motion->scale_x = motion->scale_x + rsin((counter << 16) >> 11);
-        motion->scale_y = motion->scale_y - rsin((s16)state->value_96 << 5);
-        counter = state->value_b2 - 1;
-        state->value_b2 = counter;
-        if ((counter << 16) <= 0) {
-            state->state_9b = state->state_9b + 1;
+        counter = ++state->value_96;
+        sprite->scale_x = sprite->scale_x + rsin((counter << 16) >> 11);
+        sprite->scale_y = sprite->scale_y - rsin((s16)state->value_96 << 5);
+        state->value_b2--;
+        if ((s16)state->value_b2 <= 0) {
+            state->state_9b++;
         }
         return;
     case 2:
-        counter = state->value_96 - 1;
-        state->value_96 = counter;
-        if ((counter << 16) <= 0) {
-            state->value_96 = one;
+        state->value_96--;
+        if ((s16)state->value_96 <= 0) {
+            state->value_96 = 1;
         }
-        motion->scale_x = motion->scale_x - rsin((s16)state->value_96 << 5) * 2;
-        motion->scale_y = motion->scale_y + rsin((s16)state->value_96 << 5) * 4;
-        position->velocity_z.v = position->velocity_z.v + (s32)0xfffe0000;
-        shade = motion->color.c.b - 4;
-        motion->color.c.b = shade;
-        motion->color.c.g = shade;
-        motion->color.c.r = shade;
-        if ((s16)motion->scale_x <= 0) {
-            g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
-            detach_record_and_update_slot_state(object);
-            unlink_entity_node(object);
-            NODE_HEADER(object)->flags = NODE_HEADER(object)->flags | NODE_REMOVE;
-            object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+        sprite->scale_x = sprite->scale_x - rsin((s16)state->value_96 << 5) * 2;
+        sprite->scale_y = sprite->scale_y + rsin((s16)state->value_96 << 5) * 4;
+        position->velocity_z.v += (s32)0xfffe0000;
+        shade = sprite->color.c.b - 4;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = shade;
+        if ((s16)sprite->scale_x <= 0) {
+            g_dungeon_status.activity_counts.parts.pending_action_count--;
+            detach_record_and_update_slot_state(actor);
+            unlink_entity_node(actor);
+            NODE_HEADER(actor)->flags |= NODE_REMOVE;
+            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
         return;
     }

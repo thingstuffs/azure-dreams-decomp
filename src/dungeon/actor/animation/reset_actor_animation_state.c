@@ -10,6 +10,7 @@
 #include "sdk/bzero.h"
 #include "slus.h"
 #include "engine/entity.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Reset the entity state and animation, then update its child flags. */
@@ -42,7 +43,7 @@ void *reset_actor_animation_state(ActorRecord *body)
         }
 
         if ((body->species == MONSTER_PULUNPA) &&
-            (body->unk_A4.bytes[3] != 0) &&
+            (body->action_data.bytes[3] != 0) &&
             (body->tail.scratch.pulunpa.recalled_slot_plus_one != 0)) {
             map = *(u8 * *)&dungeon_actor_ring_anchor;
             map_index = body->tail.scratch.pulunpa.recalled_slot_plus_one;
@@ -50,22 +51,22 @@ void *reset_actor_animation_state(ActorRecord *body)
             map[0xF9] = 1;
         }
         object = NODE_BODY(parent);
-        bzero(&object->unk_8C, 0x24);
+        bzero(&object->action_callback, 0x24);
 
         object->tail.scratch.common.unk_AC.address = parent->update_callback;
         parent->update_callback = D_800D8728;
         *(u32 *)&parent->update_callback &= 0x7FFFFFFF;
         object->tail.scratch.common.unk_A8 = body->species;
         body->species = MONSTER_FROG;
-        object->action_id = 0xFF;
+        object->action_id = ACTOR_STATE_NONE;
         object->route_room = -1;
-        object->unk_8C.handler = update_actor_facing_animation;
+        object->action_callback.handler = update_actor_facing_animation;
         child->frameTable = actor_action_frames;
 
         frame_index = (g_game_work.view.camera_rotation.parts.viewAngle + body->facing + 0x100) >> 7;
         select_record_entry_and_value(child,
                       actor_action_frames[(frame_index >> 2) & 7], 0);
-        object->unk_A0.parts.low = 0x14;
+        object->action_work.parts.ticks = 0x14;
         child->flags |= SPRITE_OFFSCREEN;
         child->clut = 0;
         child->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));

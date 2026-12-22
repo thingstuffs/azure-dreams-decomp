@@ -6,7 +6,7 @@
 #include "slus.h"
 
 /* Advances the position and propagates flags from the processed result. */
-void move_particle_until_animation_ends(void *object_data, ObjectPosition *motion, SpriteFrameState *result)
+void move_particle_until_animation_ends(void *object_data, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     s32 delta_y;
     s32 delta_z;
@@ -16,8 +16,8 @@ void move_particle_until_animation_ends(void *object_data, ObjectPosition *motio
     motion->x.v += motion->velocity_x.v;
     motion->y.v += delta_y;
     motion->z.v += delta_z;
-    advance_sprite_animation_and_textures(result);
-    if (result->flags & SPRITE_ANIM_DONE) {
+    advance_sprite_animation_and_textures(sprite);
+    if (sprite->flags & SPRITE_ANIM_DONE) {
         NODE_MARK_REMOVE(object_data);
     }
 }

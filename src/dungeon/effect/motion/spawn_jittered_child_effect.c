@@ -16,8 +16,7 @@ void spawn_jittered_child_effect(
     s16 offset_y,
     s16 offset_z)
 {
-    u32 saved_field_28 = field_28;
-    s16 saved_field_52 = field_52;
+    u32 color = field_28;
     ObjectNodeHeader *object_cursor;
     PointRecord *fields;
     s32 jitter_x;
@@ -43,7 +42,7 @@ void spawn_jittered_child_effect(
         position_x += jitter_x;
         bias_x = offset_x - 0x10;
         position_x += bias_x;
-        dest_x->x.w.i = (s16)position_x;
+        dest_x->x.w.i = position_x;
 
         jitter_y = rand() & 0x1F;
         position_y = source->position->y.w.i;
@@ -51,7 +50,7 @@ void spawn_jittered_child_effect(
         position_y += jitter_y;
         bias_y = offset_y - 0x10;
         position_y += bias_y;
-        dest_y->y.w.i = (s16)position_y;
+        dest_y->y.w.i = position_y;
 
         jitter_z = rand();
         init_data = draw_linked_brightness_points;
@@ -62,10 +61,10 @@ void spawn_jittered_child_effect(
         position_z += jitter_z;
         bias_z = offset_z + 0x10;
         position_z += bias_z;
-        dest_z->z.w.i = (s16)position_z;
+        dest_z->z.w.i = position_z;
         fields->direction = field_34;
-        fields->brightness = saved_field_52;
+        fields->brightness = field_52;
         register_node(object_cursor, init_data);
-        fields->color = saved_field_28;
+        fields->color = color;
     }
 }

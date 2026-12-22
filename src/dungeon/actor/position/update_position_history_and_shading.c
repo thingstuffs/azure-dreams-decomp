@@ -10,7 +10,7 @@
 extern s32 rsin(s32, s32);
 
 /* Updates position history, motion and shading, and flags objects whose positions have settled. */
-void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *coords_out, SpriteFrameState *rgb)
+void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *coords_out, SpriteFrameState *sprite)
 {
     ObjectNodeHeader *linked_obj;
     ActorTrailWork *linked_data;
@@ -24,7 +24,6 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
     s32 raw_shade;
     s16 linked_shade;
     s32 final_coord;
-    u16 final_state;
     u16 final_z;
     s32 previous_z;
     s32 current_z;
@@ -75,9 +74,9 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
                 obj->brightness.u += 0x10;
             }
             shade = obj->brightness.byte;
-            rgb->color.c.g = shade;
-            rgb->color.c.b = shade;
-            rgb->color.c.r = shade;
+            sprite->color.c.g = shade;
+            sprite->color.c.b = shade;
+            sprite->color.c.r = shade;
 
             obj->timer.u--;
             if (obj->timer.s <= 0) {
@@ -85,9 +84,7 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
                 obj->position.x.parts.whole.u = final_coord + 0x20;
                 final_coord = (room->tile_y + *y_adjust) << 6;
                 obj->position.y.parts.whole.u = final_coord + 0x20;
-                final_state = obj->state.u;
-                final_z = (u16)view_reference_entity.z.w.i;
-                obj->state.u = final_state + 1;
+                final_z = (u16)view_reference_entity.z.w.i; obj->state.u++;
                 obj->position.z.parts.whole.u = final_z;
             }
             break;
@@ -116,9 +113,7 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
             if ((s16)raw_shade < 0) {
                 linked_shade = 0;
             }
-            rgb->color.c.b = linked_shade;
-            rgb->color.c.g = linked_shade;
-            rgb->color.c.r = linked_shade;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = linked_shade;
 
             obj->timer.u--;
             if (obj->timer.s <= 0) {
@@ -142,5 +137,4 @@ copy_out:
     coords_out->velocity_z.w.i = obj->position.z.parts.whole.u;
     obj->ticks++;
 
-    return;
 }

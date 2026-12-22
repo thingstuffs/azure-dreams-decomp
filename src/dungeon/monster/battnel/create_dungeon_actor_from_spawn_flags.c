@@ -15,6 +15,7 @@
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 #include "dungeon/monster/battnel.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Creates a dungeon actor and initializes its parts and state from the spawn flags. */
 /* Creates Battnel with default frames at battnel_slot_f_direction_frames, applies spawn flags, and attempts valid tile
@@ -31,13 +32,11 @@ void *create_dungeon_actor_from_spawn_flags(s16 spawn_flags, s16 tile_x, s16 til
     s32 state_bits;
     s32 next_state_bits;
     s8 saved_x;
-    s16 saved_value;
     s8 saved_y;
     void *saved_part;
 
     work = 0;
     saved_x = tile_x;
-    saved_value = part_value;
     saved_y = tile_y;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
@@ -48,7 +47,7 @@ void *create_dungeon_actor_from_spawn_flags(s16 spawn_flags, s16 tile_x, s16 til
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
-        part_a->z.w.i = saved_value;
+        part_a->z.w.i = part_value;
         part_b = obj->sprite;
         kind = spawn_flags & 3;
         part_b->tile_y = saved_y;
@@ -69,7 +68,7 @@ void *create_dungeon_actor_from_spawn_flags(s16 spawn_flags, s16 tile_x, s16 til
                 work->flags1C = next_state_bits;
             } else {
                 saved_part = obj;
-                if (((spawn_flags & ~3) << 16) == 0) {
+                if ((s16)(spawn_flags & ~3) == 0) {
                     if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                         saved_part = part_a;
                         state_bits = generate_random_value();
@@ -88,10 +87,10 @@ void *create_dungeon_actor_from_spawn_flags(s16 spawn_flags, s16 tile_x, s16 til
 
         } while (0);
         initialize_actor_sprite_and_animation(saved_part, part_a, part_b, spawn_flags);
-        actor->action_id = 0xFF;
+        actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->unk_8C.handler = D_8016AE5C;
-        actor->unk_A4.halves.low = -1;
+        actor->action_callback.handler = D_8016AE5C;
+        actor->action_data.halves.low = -1;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

@@ -13,8 +13,7 @@ void stop_flagged_sound_voices(void) {
     s32 code;
 
     __builtin_memcpy(lookup, effect_voice_stop_bank_ids, sizeof(lookup));
-    slot = 0;
-    do {
+    for (slot = 0; slot < 0x30; slot++) {
         entry_index = 0;
         slot_group = (u32)(slot & 0xFF) >> 4;
         region_offset = ((slot & 0xF) << 10) + 0x1C00;
@@ -31,6 +30,5 @@ inner:
         if (entry_index < 3) {
             goto inner;
         }
-        slot++;
-    } while (slot < 0x30);
+    }
 }

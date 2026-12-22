@@ -15,7 +15,7 @@
  */
 s32 request_random_slot_effect(ActorRecord *actor) {
     s32 seed;
-    register s32 divisor;
+    s32 divisor;
     s32 remainder;
     s16 slot;
 

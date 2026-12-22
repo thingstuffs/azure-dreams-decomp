@@ -8,5 +8,5 @@ void advance_secondary_object_state(void) {
 
     state = NODE_BODY(secondary_encounter_object);
     state->frame = 0;
-    state->phase = state->phase + 1;
+    state->phase++;
 }

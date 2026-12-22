@@ -4,9 +4,9 @@
 #include "town/scene/flags.h"
 #include "town/scene/object.h"
 #include "town/scene/hooks.h"
+#include "town/scene/object/active_sets.h"
 
 #include "town/data.h"
-extern u8 D_8001700C[];
 
 /* Initialize shared state and attach its data pointers. */
 void init_runtime_pointers_from_shared_buffer(void) {
@@ -15,5 +15,5 @@ void init_runtime_pointers_from_shared_buffer(void) {
     build_object_set_and_select_lists_rev_b(installed_object_sets, rev_b_object_set_records, rev_b_object_selection_buffer.entries);
     town_scene_root->resources = rev_b_keyed_entry_table;
     town_scene_root->spawn_entries = rev_b_object_set_records;
-    town_scene_root->cache_buffer = D_8001700C;
+    town_scene_root->cache_buffer = town_image_cache_buffer;
 }

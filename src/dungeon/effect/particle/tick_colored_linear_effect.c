@@ -16,10 +16,9 @@ void tick_colored_linear_effect(ColoredLinearParticleBody *effect, ObjectPositio
     effect->current_color.c.r = effect->launch_color.c.r;
     effect->current_color.c.g = effect->launch_color.c.g;
     effect->current_color.c.b = effect->launch_color.c.b;
-    life_left = effect->ticks_remaining - 1;
-    effect->ticks_remaining = life_left;
+    life_left = --effect->ticks_remaining;
     effect->display_color = effect->current_color.word;
-    if ((life_left << 0x10) <= 0) {
+    if ((s16)life_left <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

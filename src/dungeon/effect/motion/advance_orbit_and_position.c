@@ -12,7 +12,7 @@ struct Elem;
 
 
 /* Advance the orbit angle and update the position when the object flags allow it. */
-void advance_orbit_and_position(IndexedColorSpriteBody *orbit, ObjectPosition *position, SpriteFrameState *object) {
+void advance_orbit_and_position(IndexedColorSpriteBody *orbit, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 angle;
     s32 next_angle;
     s32 wrap_angle;
@@ -23,11 +23,11 @@ void advance_orbit_and_position(IndexedColorSpriteBody *orbit, ObjectPosition *p
     if (next_angle < 0) {
         wrap_angle = angle + 0x103F;
     }
-    orbit->orbit_angle = (s16) (next_angle - ((wrap_angle >> 0xC) << 0xC));
-    advance_sprite_animation_and_textures(object);
-    if (object->flags & SPRITE_ANIM_DONE) {
-        select_record_entry_and_value(object, &high_particle_sprite_entries, 0);
-        position->x.w.i = (s16) (orbit->center_x + ((s32) ((rsin(orbit->orbit_angle) >> 4) * 0x1C) >> 8));
-        position->y.w.i = (s16) (orbit->center_y + ((s32) ((rcos(orbit->orbit_angle) >> 4) * 0x1C) >> 8));
+    orbit->orbit_angle = next_angle - ((wrap_angle >> 0xC) << 0xC);
+    advance_sprite_animation_and_textures(sprite);
+    if (sprite->flags & SPRITE_ANIM_DONE) {
+        select_record_entry_and_value(sprite, &high_particle_sprite_entries, 0);
+        position->x.w.i = orbit->center_x + ((s32) ((rsin(orbit->orbit_angle) >> 4) * 0x1C) >> 8);
+        position->y.w.i = orbit->center_y + ((s32) ((rcos(orbit->orbit_angle) >> 4) * 0x1C) >> 8);
     }
 }

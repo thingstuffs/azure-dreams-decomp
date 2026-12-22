@@ -6,7 +6,7 @@
 #include "slus/node_update_data.h"
 
 /* Creates a task with a mode-dependent lookup result and the supplied payload values. */
-ObjectNodeHeader *create_deferred_resource_transition_task(s16 mode, s16 lookup_id, void *(*handler)(void *), void *context)
+ObjectNodeHeader *create_deferred_resource_transition_task(s16 mode, s16 lookup_id, void *(*handler)(void *), void *resource)
 {
     ScheduleDeferredResourceTransitionBody *payload;
     ObjectNodeHeader *task;
@@ -22,7 +22,7 @@ ObjectNodeHeader *create_deferred_resource_transition_task(s16 mode, s16 lookup_
             unflag_all_active_nodes();
             node_update_mode = 0;
         }
-        payload->resource = context;
+        payload->resource = resource;
         payload->state = mode;
         payload->slot_argument = lookup_id;
         payload->load_or_dispatch = handler;

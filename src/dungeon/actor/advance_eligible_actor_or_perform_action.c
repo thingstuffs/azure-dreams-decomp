@@ -22,17 +22,14 @@ u32 advance_eligible_actor_or_perform_action(ActorRecord *actor, s16 action_arg_
     ActorRecord *linked_object;
     s32 state_index;
     s32 state_offset;
-    s32 next_state;
     GameState *table_page;
 
     slot = 1;
     if (actor->flags14 & ACTOR_PARTY_MEMBER) {
-        DungeonActorPage *object_page;
 
-        object_page = (DungeonActorPage *)0x800E0000;
         status_mask = 0x40000;
         do {
-            linked_object = object_page->player->actor.tail.player.familiars[slot];
+            linked_object = dungeon_actor_ring_anchor->tail.player.familiars[slot];
             if ((linked_object != 0) && ((u32)(linked_object->status_flags) & status_mask)) {
                 message_target = actor;
                 message = status_flag_blocked_action_message;
@@ -56,8 +53,7 @@ u32 advance_eligible_actor_or_perform_action(ActorRecord *actor, s16 action_arg_
             if (state_index >= 0) {
                 table_page = GAME_STATE;
                 state_offset = state_index * 2;
-                next_state = actor->ai_mode;
-                table_page->familiar_ai_mode[state_index] = next_state;
+                table_page->familiar_ai_mode[state_index] = actor->ai_mode;
             }
             adjust_source_value_and_finalize(actor, party_stage_advanced_message);
             return 1;

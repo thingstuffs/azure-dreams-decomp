@@ -40,13 +40,6 @@ s32 draw_entry_overlays(void) {
     s16 page_index;
     s32 overlay_height;
     s32 height_index;
-    s32 height_delta;
-    s32 coord_z;
-    s32 coord_x;
-    s32 coord_y;
-    s32 color;
-    s32 page_mask;
-    s32 texture_depth;
     u16 saved_draw_param;
     u32 saved_flags;
     u16 rotation;
@@ -65,7 +58,6 @@ s32 draw_entry_overlays(void) {
     SpriteQuadScratch *scratch_control;
     s16 *scratch_x;
     s16 *scratch_y;
-    u16 rect_width;
     u32 rect_height;
     u32 fill_height;
 
@@ -73,54 +65,44 @@ s32 draw_entry_overlays(void) {
     entry = &reference_tile_object;
     alternate_page = CUR_PAGE != upper_draw_context;
     rotation = entry->depth_bias;
-    page_index = (u16) alternate_page;
-    if (!(entry->flags & 0x80)) {
+    page_index = alternate_page;
+    if (!(entry->flags & SPRITE_HIDDEN)) {
         coord = &view_reference_entity;
         overlay_height_in_range = 0;
-        coord_x = coord->x.w.i;
-        coord_y = coord->y.w.i;
-        height_index = check_masked_value_in_current_range(read_map_cell_at_world_position(coord_x, coord_y) & 0xFFFF);
+        height_index = check_masked_value_in_current_range(read_map_cell_at_world_position(coord->x.w.i,
+            coord->y.w.i) & 0xFFFF);
         if (height_index != 0) {
-            coord_z = coord->z.w.i;
-            height_delta = (s32) (coord_z - terrain_height_limits[height_index]) / 2;
-            overlay_height = height_delta + 6;
-            if ((u32) ((height_delta + 5) & 0xFFFF) < 0x3FU) {
+            overlay_height = (coord->z.w.i - terrain_height_limits[height_index]) / 2 + 6;
+            if ((u16)(overlay_height - 1) < 0x3F) {
                 overlay_height_in_range = 1;
-                scratch_control = SPRITE_SCRATCH;
-                scratch_control->vertex_y_offset = 0;
-                project_sprite_commands(NULL, coord, player_overlay_sprite_frame_state, (s16) (rotation + town_overlay_rotation_offset));
+                SPRITE_SCRATCH->vertex_y_offset = 0;
+                project_sprite_commands(NULL, coord, player_overlay_sprite_frame_state,
+                    (rotation + town_overlay_rotation_offset));
                 scratch_control = (void *)0;
                 scratch_control = SPRITE_SCRATCH;
                 scratch_control->vertex_y_offset = 0;
-                project_sprite_commands(&scene_object_payload_alias, coord, entry, (s16) (rotation + town_overlay_rotation_offset));
-                primitive = CUR_PAGE->packetCursor;
-                CUR_PAGE->packetCursor = (primitive + 0xC);
+                project_sprite_commands(&scene_object_payload_alias, coord, entry,
+                    (rotation + town_overlay_rotation_offset));
+                primitive = CUR_PAGE->packetCursor; CUR_PAGE->packetCursor += 0xC;
                 SetDrawArea(primitive, &CUR_PAGE->draw.clip);
                 AddPrim(&CUR_PAGE->orderTag[496], primitive);
                 textured = CUR_PAGE->packetCursor;
                 CUR_PAGE->packetCursor = textured + 1;
-                color = 0x808080;
                 /* BYTES: The colour and code bytes are stored as one word; four byte stores or setRGB0 change the unit. */
-                *(u32 *)&textured->r0 = color;
+                *(u32 *)&textured->r0 = 0x808080;
                 SetPolyFT4(textured);
-                texture_depth = 2;
-                color = texture_depth;
                 texture_rect = &player_overlay_texture_rect;
-                page_mask = ~0xFF;
-                textured->tpage = GetTPage(texture_depth, color,
-                    (s16) (((u16)player_overlay_texture_rect.x) & page_mask),
-                    (s16) (((u16)texture_rect->y) & page_mask));
+                textured->tpage = GetTPage(2, 2,
+                    player_overlay_texture_rect.x & ~0xFF,
+                    texture_rect->y & ~0xFF);
                 SetSemiTrans(textured, 1);
-                textured->u0 = (s8) (player_overlay_texture_rect.x % 0x100);
-                textured->v0 = (s8) (texture_rect->y % 0x100);
-                textured->u1 = (s8) ((player_overlay_texture_rect.x % 0x100)
-                    + ((u8)texture_rect->width));
-                textured->v1 = (s8) (texture_rect->y % 0x100);
-                textured->u2 = (s8) (player_overlay_texture_rect.x % 0x100);
-                textured->v2 = (s8) ((texture_rect->y % 0x100)
-                    + ((u8)texture_rect->height));
-                textured->u3 = (s8) ((player_overlay_texture_rect.x % 0x100)
-                    + ((u8)texture_rect->width));
+                textured->u0 = player_overlay_texture_rect.x % 0x100;
+                textured->v0 = texture_rect->y % 0x100;
+                textured->u1 = (player_overlay_texture_rect.x % 0x100) + texture_rect->width;
+                textured->v1 = texture_rect->y % 0x100;
+                textured->u2 = player_overlay_texture_rect.x % 0x100;
+                textured->v2 = (texture_rect->y % 0x100) + texture_rect->height;
+                textured->u3 = (player_overlay_texture_rect.x % 0x100) + texture_rect->width;
                 texture_y = texture_rect->y;
                 if (texture_y < 0) {
                     rounded_texture_y = texture_y + 0xFF;
@@ -136,7 +118,7 @@ s32 draw_entry_overlays(void) {
                     RECT *rect;
                     u32 edge_height;
                     rect = (RECT *)D_800D04D8;
-                    quad_x = (u16)rect->x;
+                    quad_x = rect->x;
                     rect_y = rect->y;
                     page_offset = page_index;
                     if (page_offset != 0) {
@@ -144,81 +126,61 @@ s32 draw_entry_overlays(void) {
                     }
                     textured->x0 = quad_x;
                     textured->y0 = rect_y;
-                    rect_width = (u16)rect->w;
-                    textured->x1 = (s16) (quad_x + rect_width);
+                    textured->x1 = quad_x + rect->w;
                     textured->y1 = rect_y;
                     textured->x2 = quad_x;
                     rect_height = (u16)rect->h;
-                    textured->y2 = (s16) (rect_y + rect_height);
-                    rect_width = 0;
-                    rect_width = (u16)rect->w;
-                    textured->x3 = (s16) (quad_x + rect_width);
-                    rect_height = 0;
+                    textured->y2 = rect_y + rect_height;
+                    textured->x3 = quad_x + rect->w;
                     rect_height = (u16)rect->h;
-                    textured->y3 = (s16) (rect_y + rect_height);
+                    textured->y3 = rect_y + rect_height;
                     AddPrim(&CUR_CTX->orderTag[496], textured);
                     flat = CUR_CTX->packetCursor;
                     CUR_CTX->packetCursor = flat + 1;
-                    flat->red = 0x40;
-                    flat->green = 0x40;
+                    flat->green = flat->red = 0x40;
                     flat->blue = 0xC0;
                     SetPolyF4(flat);
                     SetSemiTrans(flat, 0);
                     flat->x0 = quad_x;
                     fill_height = (u16)rect->h;
-                    flat->y0 = (s16) ((rect_y + fill_height) - overlay_height);
-                    rect_width = (u16)rect->w;
-                    flat->x1 = (s16) (quad_x + rect_width);
-                    fill_height = 0;
+                    flat->y0 = rect_y + fill_height - overlay_height;
+                    flat->x1 = quad_x + rect->w;
                     edge_height = (u16)rect->h;
                     flat->x2 = quad_x;
-                    flat->y1 = (s16) ((rect_y + edge_height) - overlay_height);
-                    edge_height = 0;
+                    flat->y1 = rect_y + edge_height - overlay_height;
                     fill_height = (u16)rect->h;
-                    flat->y2 = (s16) (rect_y + fill_height);
-                    rect_width = 0;
-                    rect_width = (u16)rect->w;
-                    flat->x3 = (s16) (quad_x + rect_width);
-                    fill_height = 0;
+                    flat->y2 = rect_y + fill_height;
+                    flat->x3 = quad_x + rect->w;
                     fill_height = (u16)rect->h;
-                    flat->y3 = (s16) (rect_y + fill_height);
+                    flat->y3 = rect_y + fill_height;
                     AddPrim(&CUR_CTX->orderTag[496], flat);
                     flat = CUR_CTX->packetCursor;
                     CUR_CTX->packetCursor = flat + 1;
-                    flat->blue = 0;
-                    flat->green = 0;
-                    flat->red = 0;
+                    flat->red = flat->green = flat->blue = 0;
                     SetPolyF4(flat);
                     SetSemiTrans(flat, 0);
                     flat->x0 = quad_x;
                     flat->y0 = rect_y;
-                    rect_width = (u16)rect->w;
-                    flat->x1 = (s16) (quad_x + rect_width);
+                    flat->x1 = quad_x + rect->w;
                     flat->y1 = rect_y;
                     flat->x2 = quad_x;
                     rect_height = (u16)rect->h;
-                    flat->y2 = (s16) (rect_y + rect_height);
-                    rect_width = 0;
-                    rect_width = (u16)rect->w;
-                    flat->x3 = (s16) (quad_x + rect_width);
-                    rect_height = 0;
+                    flat->y2 = rect_y + rect_height;
+                    flat->x3 = quad_x + rect->w;
                     rect_height = (u16)rect->h;
-                    flat->y3 = (s16) (rect_y + rect_height);
+                    flat->y3 = rect_y + rect_height;
                     AddPrim(&CUR_CTX->orderTag[496], flat);
-                    primitive = CUR_CTX->packetCursor;
-                    CUR_CTX->packetCursor = (primitive + 0xC);
+                    primitive = CUR_CTX->packetCursor; CUR_CTX->packetCursor += 0xC;
                     SetDrawArea(primitive, rect);
                     AddPrim(&CUR_CTX->orderTag[496], primitive);
                 }
                 draw_entry = &reference_tile_object;
-                quad_x = ((u16)texture_rect->x);
+                quad_x = texture_rect->x;
                 texture_top = texture_rect->y;
                 saved_flags = draw_entry->flags;
                 saved_draw_param = draw_entry->tpage_abr;
-                {
-                    if (page_offset != 0) {
-                        texture_top -= 0xE0;
-                    }
+                if (page_offset != 0) {
+                    texture_top -= 0xE0;
                 }
                 draw_x = quad_x + 0x20;
                 draw_y = texture_top + 0x39;
@@ -226,9 +188,9 @@ s32 draw_entry_overlays(void) {
                 scratch_y = &SPRITE_SCRATCH->position.vy;
                 *scratch_x = draw_x;
                 *scratch_y = draw_y;
-                draw_entry->tpage_abr = 0x40U;
+                draw_entry->tpage_abr = 0x40;
                 draw_flags = &draw_entry->flags;
-                draw_entry->flags = (u16) (*draw_flags | 0xC);
+                draw_entry->flags = *draw_flags | 0xC;
                 draw_sprite_parts(0, draw_entry, 0x1F0);
                 scratch_x = (void *)0;
                 scratch_y = (void *)0;
@@ -236,50 +198,44 @@ s32 draw_entry_overlays(void) {
                 scratch_y = &SPRITE_SCRATCH->position.vy;
                 *scratch_x = draw_x;
                 *scratch_y = draw_y;
-                draw_entry->tpage_abr = 0x20U;
+                draw_entry->tpage_abr = 0x20;
                 draw_flags = &draw_entry->flags;
-                draw_entry->flags = (u16) (*draw_flags & 0xFFF3);
+                draw_entry->flags = *draw_flags & 0xFFF3;
                 draw_sprite_parts(0, draw_entry, 0x1F0);
                 draw_ctx = CUR_CTX;
                 draw_entry->flags = saved_flags;
                 draw_entry->tpage_abr = saved_draw_param;
-                primitive = draw_ctx->packetCursor;
-                draw_ctx->packetCursor = (primitive + 0xC);
+                primitive = draw_ctx->packetCursor; draw_ctx->packetCursor += 0xC;
                 SetPriority(primitive, 0, 0);
                 AddPrim(&CUR_CTX->orderTag[496], primitive);
                 flat = CUR_CTX->packetCursor;
                 CUR_CTX->packetCursor = flat + 1;
-                flat->blue = 0xFF;
-                flat->green = 0xFF;
-                flat->red = 0xFF;
+                flat->red = flat->green = flat->blue = 0xFF;
                 SetPolyF4(flat);
                 SetSemiTrans(flat, 0);
                 flat->x0 = quad_x;
                 flat->y0 = texture_top;
-                flat->x1 = (s16) (quad_x + texture_rect->width);
+                flat->x1 = quad_x + texture_rect->width;
                 flat->y1 = texture_top;
                 flat->x2 = quad_x;
                 bottom = texture_top + texture_rect->height;
                 flat->y2 = bottom;
-                flat->x3 = (s16) (quad_x + texture_rect->width);
+                flat->x3 = quad_x + texture_rect->width;
                 bottom = texture_top + texture_rect->height;
                 flat->y3 = bottom;
                 AddPrim(&CUR_CTX->orderTag[496], flat);
-                primitive = CUR_CTX->packetCursor;
-                CUR_CTX->packetCursor = (primitive + 0xC);
+                primitive = CUR_CTX->packetCursor; CUR_CTX->packetCursor += 0xC;
                 SetPriority(primitive, 0, 1);
                 AddPrim(&CUR_CTX->orderTag[496], primitive);
-                primitive = CUR_CTX->packetCursor;
-                CUR_CTX->packetCursor = (primitive + 0xC);
+                primitive = CUR_CTX->packetCursor; CUR_CTX->packetCursor += 0xC;
                 SetDrawArea(primitive, texture_rect);
                 AddPrim(&CUR_CTX->orderTag[496], primitive);
                 return 0;
             }
         }
-        scratch_control = (void *)0;
         scratch_control = SPRITE_SCRATCH;
         scratch_control->vertex_y_offset = 0;
-        project_sprite_commands(&scene_object_payload_alias, coord, entry, (s16) (rotation + town_overlay_rotation_offset));
+        project_sprite_commands(&scene_object_payload_alias, coord, entry, (rotation + town_overlay_rotation_offset));
         return 0;
     }
     return 0;

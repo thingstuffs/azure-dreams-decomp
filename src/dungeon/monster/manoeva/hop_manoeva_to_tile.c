@@ -17,25 +17,22 @@
 #include "dungeon/monster/manoeva/direction_frames.h"
 
 #include "dungeon/monster/manoeva.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Advance movement toward the target tile and finish the action when its timer expires. */
-void hop_manoeva_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
+void hop_manoeva_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     u16 target_distance;
     s16 move_ticks;
-    u16 timer_next;
-    u8 phase;
     s32 actor_flags;
     s32 tile_delta;
     s32 axis_pos;
     DungeonGlobalStatus *action_counter;
 
-    phase = action->action_phase;
-    switch (phase) {
-    case 0:
-        timer_next = action->unk_9E - 1;
-        action->unk_9E = timer_next;
-        if ((s16)timer_next > 0) {
+    switch (body->action_phase) {
+    case ACTOR_HOP_TAKE_OFF:
+        body->action_count--;
+        if ((s16)body->action_count > 0) {
             break;
         }
 
@@ -44,16 +41,16 @@ void hop_manoeva_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
             sprite,
             manoeva_hop_launch_frames[VIEW_DIRECTION(actor->facing)],
             0);
-        action->action_state_flags |= 8;
+        body->action_state_flags |= 8;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        action->unk_9E = 5;
-        action->unk_A0.value = 0;
-        action->action_phase++;
+        body->action_count = 5;
+        body->action_work.height = 0;
+        body->action_phase++;
                         /* fallthrough */
 
-    case 1:
-        action->height_offset.value -= action->unk_A0.value;
-        move_ticks = (action->unk_9E);
+    case ACTOR_HOP_AIRBORNE:
+        body->height_offset.value -= body->action_work.height;
+        move_ticks = body->action_count;
         if (move_ticks != 0) {
             tile_delta = sprite->tile_x << 6;
             axis_pos = motion->x.w.i;
@@ -66,28 +63,25 @@ void hop_manoeva_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
             axis_pos -= 0x20;
             tile_delta -= axis_pos;
             motion->velocity_y.v =
-                (tile_delta << 16) / action->unk_9E;
-            action->unk_A0.value =
-                (-rsin(action->unk_9E * 0x199)) << 9;
+                (tile_delta << 16) / body->action_count;
+            body->action_work.height =
+                (-rsin(body->action_count * 0x199)) << 9;
         }
 
-        action->height_offset.value += action->unk_A0.value;
-        timer_next = action->unk_9E - 1;
-        action->unk_9E = timer_next;
-        if ((s16)timer_next < 0) {
-            action->height_offset.value = 0;
-            action->action_state_flags &= 0xFFF7;
+        body->height_offset.value += body->action_work.height;
+        body->action_count--;
+        if ((s16)body->action_count < 0) {
+            body->height_offset.value = 0;
+            body->action_state_flags &= 0xFFF7;
             actor->flags1C |= ACTOR_GROUNDED;
-            action->action_phase++;
+            body->action_phase++;
         }
                         /* fallthrough */
 
-    case 2:
+    case ACTOR_HOP_LAND:
         if (actor->flags1C & ACTOR_GROUNDED) {
-            action->action_state_flags &= 0xFFF7;
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            body->action_state_flags &= 0xFFF7;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x,
                           sprite->tile_y);
 
@@ -96,17 +90,14 @@ void hop_manoeva_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
                 sprite,
                 manoeva_hop_landing_frames[VIEW_DIRECTION(actor->facing)],
                 0);
-            action->action_phase++;
+            body->action_phase++;
         }
         break;
     }
 
-    timer_next = action->action_timer - 1;
-    action->action_timer = timer_next;
-    if ((s16)timer_next <= 0) {
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+    body->action_timer--;
+    if ((s16)body->action_timer <= 0) {
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x,
                       sprite->tile_y);
         spend_actor_mp(actor, 4);
@@ -132,7 +123,7 @@ void hop_manoeva_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
         }
 
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            action->unk_8C.handler = manoeva_action_resume_address;
+            body->action_callback.handler = manoeva_action_resume_address;
             on_actor_status_updated(actor);
         }
     }

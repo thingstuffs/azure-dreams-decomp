@@ -44,9 +44,9 @@ extern void create_shrinking_white_fade_effect(struct IntVector3 *position);
 #include "town/player/effect_handlers_g00576.h"
 #include "town/player.h"
 
-extern void set_flagged_entry_values(u32 *record_lists, s32 value);
+extern void set_flagged_entry_values(SpritePartCommand **record_lists, SpritePartCallback callback);
 extern s32 bike_saved_position[];
-extern u32 bicycle_flagged_entry_lists[];
+extern SpritePartCommand *bicycle_flagged_entry_lists[];
 extern void *bicycle_update_entries;
 extern void *bicycle_start_entries[1];
 

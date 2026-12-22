@@ -10,8 +10,8 @@
 #include "town/system.h"
 
 /* Initialize the object with its state, resource data, and callback. */
-void initialize_effect_object(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context) {
+void initialize_effect_object(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     NODE_HEADER(object)->update_callback = &finalize_checked_object_or_fallback;
-    clear_object_status_and_dispatch_target(object, context, (int)checked_effect_object_sprite_sources, 0);
+    clear_object_status_and_dispatch_target(object, sprite, (int)checked_effect_object_sprite_sources, 0);
     register_node_if_unregistered(object, project_sprite_chain);
 }

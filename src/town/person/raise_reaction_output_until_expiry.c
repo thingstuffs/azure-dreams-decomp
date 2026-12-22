@@ -7,9 +7,8 @@ void raise_reaction_output_until_expiry(TownObjectRecord *object, ObjectPosition
     u16 timer;
     u16 output_value;
 
-    timer = object->timer - 1;
-    object->timer = timer;
-    if ((timer << 16) <= 0) {
+    object->timer--;
+    if ((s16)object->timer <= 0) {
         initialize_actor_primary_handler(object, position, sprite);
         output_value = object->origin_heading + 0x800;
     } else {

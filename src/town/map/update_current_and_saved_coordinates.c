@@ -4,7 +4,7 @@
 #include "town/data.h"
 
 /* Update current and saved coordinates from the reference, or start a nine-tick transition if they differ. */
-void update_current_and_saved_coordinates(MapSecondaryCallbackState *object)
+void update_current_and_saved_coordinates(MapSecondaryCallbackState *state)
 {
     GameWork *reference;
     s32 position_pair;
@@ -12,25 +12,25 @@ void update_current_and_saved_coordinates(MapSecondaryCallbackState *object)
 
     reference = &g_game_work;
     /* BYTES: The x and y halves are read as one word; an assembled pair or per-member compares change the unit. */
-    position_pair = *(s32 *)&object->current_x;
+    position_pair = *(s32 *)&state->current_x;
     if ((position_pair != reference->view.view_offset.words[0]) ||
-        (object->current_z != reference->view.view_offset.parts.view_offset_z)) {
+        (state->current_z != reference->view.view_offset.parts.view_offset_z)) {
         /* BYTES: The saved pair is compared as one word; an assembled pair or per-member compares change the unit. */
-        if ((position_pair != *(s32 *)&object->saved_x) ||
-            (object->current_z != object->saved_z)) {
-            object->transition_ticks = 9;
-            object->update_coordinates = interpolate_view_components;
+        if ((position_pair != *(s32 *)&state->saved_x) ||
+            (state->current_z != state->saved_z)) {
+            state->transition_ticks = 9;
+            state->update_coordinates = interpolate_view_components;
             return;
         }
 
         coord = reference->view.view_offset.parts.view_offset_x;
-        object->current_x = coord;
-        object->saved_x = coord;
+        state->current_x = coord;
+        state->saved_x = coord;
         coord = reference->view.view_offset.parts.view_offset_y;
-        object->current_y = coord;
-        object->saved_y = coord;
+        state->current_y = coord;
+        state->saved_y = coord;
         coord = reference->view.view_offset.parts.view_offset_z;
-        object->current_z = coord;
-        object->saved_z = coord;
+        state->current_z = coord;
+        state->saved_z = coord;
     }
 }

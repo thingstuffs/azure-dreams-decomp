@@ -3,8 +3,7 @@
 #include "dungeon/level.h"
 
 /* Finds the lowest surface height at (x, y) that meets the minimum height. */
-s32 sample_terrain_surface_height(s32 x, s32 y, s16 min_height) {
-    s32 best_height_2;
+s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height) {
     Work *work = (Work *)0x1F800000;
     MapGrid *tables;
     TerrainMapCell *cells;
@@ -15,7 +14,7 @@ s32 sample_terrain_surface_height(s32 x, s32 y, s16 min_height) {
     Primitive *primitive;
 
     work->query.query_x = x & 0x3F;
-    cell_x = (s32)((u32)(x & 0xFFFF) >> 6);
+    cell_x = x >> 6;
     work->query.query_y = y & 0x3F;
     work->query.limit = min_height;
     work->query.cell_index = cell_x;
@@ -25,14 +24,10 @@ s32 sample_terrain_surface_height(s32 x, s32 y, s16 min_height) {
     normals = tables->surface_planes;
     if (cell_x < 0) {
         work->query.cell_index = 0;
-        cell_y = y & 0xFFFF;
-    } else if (cell_x < 0x40) {
-        cell_y = y & 0xFFFF;
-    } else {
+    } else if (cell_x >= 0x40) {
         work->query.cell_index = 0x3F;
-        cell_y = y & 0xFFFF;
     }
-    cell_y = (s32)((u32)cell_y >> 6);
+    cell_y = y >> 6;
     work->query.best_height = cell_y;
     if (cell_y < 0) {
         work->query.best_height = 0;
@@ -55,9 +50,9 @@ s32 sample_terrain_surface_height(s32 x, s32 y, s16 min_height) {
                 u16 p3_x;
                 u16 p3_y;
 
-                vertex_index = *&primitive->v0;
-                local_x = *&work->query.query_x;
-                local_y = *&work->query.query_y;
+                vertex_index = primitive->v0;
+                local_x = work->query.query_x;
+                local_y = work->query.query_y;
                 work->p0.word = vertices[vertex_index].xy;
                 work->p0.half.x -= local_x;
                 work->p0.half.y -= local_y;
@@ -106,19 +101,17 @@ s32 sample_terrain_surface_height(s32 x, s32 y, s16 min_height) {
         }
     }
 
-    best_height_2 = (s16)work->query.best_height;
-             /* The height is copied to a local and sign-extended before the return to match the original. */
-    return best_height_2;
+    return work->query.best_height;
 }
 
 /* True unless the quad's corner angles are laid out so that one of its successive turns exceeds half a revolution. */
 s32 is_point_in_quad(Work *poly) {
     s32 delta_3;
-    s32 angle_1;
+    s32 p3_angle;
     s32 delta_1;
-    s32 angle_2;
+    s32 p2_angle;
     s32 delta_2;
-    s32 angle_3;
+    s32 p1_angle;
     s32 turn_1;
     s32 turn_2;
     s32 turn_3;
@@ -130,9 +123,9 @@ s32 is_point_in_quad(Work *poly) {
         return 1;
     }
     poly->turn.angles[0] = ratan2((s16)poly->p0.half.y, (s16) poly->p0.word);
-    angle_1 = ratan2((s16)poly->p3.half.y, (s16) poly->p3.word);
-    poly->turn.angles[3] = angle_1;
-    delta_1 = angle_1 - poly->turn.angles[0];
+    p3_angle = ratan2((s16)poly->p3.half.y, (s16) poly->p3.word);
+    poly->turn.angles[3] = p3_angle;
+    delta_1 = p3_angle - poly->turn.angles[0];
     turn_1 = (0x1000 - delta_1) & 0xFFF;
     poly->turn.gaps[2] = turn_1;
     poly->turn.angles[3] = delta_1;
@@ -142,9 +135,9 @@ s32 is_point_in_quad(Work *poly) {
     if (poly->p2.word == 0) {
         return 1;
     }
-    angle_2 = ratan2((s16)poly->p2.half.y, (s16) poly->p2.word);
-    poly->turn.angles[2] = angle_2;
-    delta_2 = angle_2 - poly->turn.angles[0];
+    p2_angle = ratan2((s16)poly->p2.half.y, (s16) poly->p2.word);
+    poly->turn.angles[2] = p2_angle;
+    delta_2 = p2_angle - poly->turn.angles[0];
     turn_2 = (poly->turn.angles[3] - delta_2) & 0xFFF;
     poly->turn.gaps[1] = turn_2;
     poly->turn.angles[2] = delta_2;
@@ -154,9 +147,9 @@ s32 is_point_in_quad(Work *poly) {
     if (poly->p1.word == 0) {
         return 1;
     }
-    angle_3 = ratan2((s16)poly->p1.half.y, (s16) poly->p1.word);
-    poly->turn.angles[1] = angle_3;
-    delta_3 = (angle_3 - poly->turn.angles[0]) & 0xFFF;
+    p1_angle = ratan2((s16)poly->p1.half.y, (s16) poly->p1.word);
+    poly->turn.angles[1] = p1_angle;
+    delta_3 = (p1_angle - poly->turn.angles[0]) & 0xFFF;
     poly->turn.angles[1] = delta_3;
     if (delta_3 >= 0x801) {
         return 0;

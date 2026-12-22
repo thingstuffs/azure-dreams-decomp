@@ -8,12 +8,9 @@ void raise_town_map_record_value(TownMapBody *body, struct ObjectPosition *unuse
                                  struct SpriteFrameState *unused_sprite) {
     WindowModel *record;
     WindowModel *first_record;
-    u16 value;
 
     first_record = body->context;
-    value = first_record->rotation_x;
-    value += 0x200;
-    first_record->rotation_x = value;
+    first_record->rotation_x += 0x200;
     record = body->context;
     if (record->rotation_x > 0x800) {
         record->rotation_x = 0x800;

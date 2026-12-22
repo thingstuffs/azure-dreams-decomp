@@ -16,20 +16,16 @@
 
 
 /* Initialize the entity's action state and directional animation when allowed. */
-s32 initialize_directional_animation_action(ActorRecord *state_ptr, ObjectPosition *action_arg, SpriteFrameState *sprite_ptr, ActorRecord *entity_ptr) {
-    ActorRecord *state = state_ptr;
-    SpriteFrameState *sprite= sprite_ptr;
-    ActorRecord *entity = entity_ptr;
-
+s32 initialize_directional_animation_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     entity->movement_queue_state &= 0x7F;
     if (!(g_dungeon_status.flags & 0x2000)) {
         if ((entity->action_flags & ACTOR_ACTION_PENDING) || !(g_dungeon_status.flags & 8)) {
-            if ((try_claim_dungeon_action_slot(entity) << 16) == 0) {
-                apply_camera_offset_and_select_target(NODE_HEADER(entity), action_arg, 8, 0x300);
-                if ((try_claim_dungeon_action_slot(entity) << 16) == 0) {
-                    state->action_id = 0x18;
-                    state->action_phase = 0;
-                    state->unk_8C.handler = 0;
+            if (try_claim_dungeon_action_slot(entity) == 0) {
+                apply_camera_offset_and_select_target(NODE_HEADER(entity), position, 8, 0x300);
+                if (try_claim_dungeon_action_slot(entity) == 0) {
+                    body->action_id = GOLEM_STATE_CHARGE;
+                    body->action_phase = 0;
+                    body->action_callback.handler = 0;
                     sprite->frameTable = golem_action_24_direction_frames;
                     select_sprite_entry(sprite, golem_action_24_direction_frames[VIEW_DIRECTION(entity->facing)], 0);
                     advance_status_timers(entity);

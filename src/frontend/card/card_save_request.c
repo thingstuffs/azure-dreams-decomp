@@ -7,11 +7,11 @@
 
 /* Stores the supplied value in the object's field at offset 0x20. */
 
-void card_boot_set_save_menu_request(CardSaveMenuBody *object, struct ObjectNodeHeader *request) {
-    object->request = request;
+void card_boot_set_save_menu_request(CardSaveMenuBody *menu, struct ObjectNodeHeader *request) {
+    menu->request = request;
 }
 
 /* Set the object's field at offset 0x20 to the supplied value. */
-void card_boot_initialize_save_menu_request(CardSaveMenuBody *object, struct ObjectNodeHeader *request) {
-    card_boot_set_save_menu_request(object, request);
+void card_boot_initialize_save_menu_request(CardSaveMenuBody *menu, struct ObjectNodeHeader *request) {
+    card_boot_set_save_menu_request(menu, request);
 }

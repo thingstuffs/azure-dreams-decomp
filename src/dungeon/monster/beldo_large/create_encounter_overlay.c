@@ -13,19 +13,17 @@ void create_encounter_overlay(s32 variant)
 {
     ObjectNodeHeader *obj;
     EncounterOverlayBody *part;
-    ObjectNodeHeader *call_obj;
     SpriteFrameState *sprite;
     SpritePartTexture *copy_src;
     ObjectPosition *coords;
 
     obj = allocate_flagged_object_node(0x12);
     if (obj != NULL) {
-        call_obj = obj;
         part = NODE_BODY(obj);
         part->slide_timer = 0;
         part->variant = variant;
-        (obj->update_callback) = D_8016F99C;
-        register_node(call_obj, draw_linked_sprites);
+        obj->update_callback = D_8016F99C;
+        register_node(obj, draw_linked_sprites);
 
         sprite = obj->sprite;
         sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
@@ -36,11 +34,8 @@ void create_encounter_overlay(s32 variant)
         coords->z.w.i = 2;
 
         sprite = obj->sprite;
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
+        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
 
         if (variant == 0) {
 

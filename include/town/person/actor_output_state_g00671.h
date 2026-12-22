@@ -9,6 +9,6 @@
 
 #include "town/person/position.h"
 /* Functions defined in this file. */
-void raise_object_while_counter_runs(TownObjectRecord *state, ObjectPosition *output);
+void raise_object_while_counter_runs(TownObjectRecord *object, ObjectPosition *position);
 
 #endif

@@ -26,8 +26,6 @@ void create_offset_half_scale_sprite(ObjectPosition *base_pos, s32 offset_x, s32
     SpriteFrameState *render_state;
     ObjectNodeHeader *object;
     ObjectPosition *position;
-    s32 base_x;
-    s32 base_y;
     s32 base_z;
 
     object = allocate_flagged_object_node(0x212);
@@ -45,21 +43,16 @@ void create_offset_half_scale_sprite(ObjectPosition *base_pos, s32 offset_x, s32
         flags = set_flag_bits(flags, 2);
         render_state->flags = flags;
         position = object->position;
-        base_x = (s32) base_pos->x.v;
-        position->x.v = base_x;
-        base_y = (s32) base_pos->y.v;
-        position->y.v = base_y;
+        position->x.v = (s32) base_pos->x.v;
+        position->y.v = (s32) base_pos->y.v;
         base_z = (s32) base_pos->z.v;
-        position->x.w.i = (u16) (((u16)(position->x.w.i)) + offset_x);
+        position->x.w.i = ((u16)(position->x.w.i)) + offset_x;
         position->z.v = base_z;
-        position->y.w.i = (u16) (((u16)(position->y.w.i)) + offset_y);
-        position->z.w.i = (u16) (((u16)(position->z.w.i)) + offset_z);
+        position->y.w.i = ((u16)(position->y.w.i)) + offset_y;
+        position->z.w.i = ((u16)(position->z.w.i)) + offset_z;
         render_state = object->sprite;
-        render_state->scale_y = 0x800;
-        render_state->scale_x = 0x800;
-        render_state->color.c.b = 0x80;
-        render_state->color.c.g = 0x80;
-        render_state->color.c.r = 0x80;
+        render_state->scale_x = render_state->scale_y = 0x800;
+        render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = 0x80;
         select_record_entry_and_value(render_state, shared_sprite_entries, 0);
     }
 }

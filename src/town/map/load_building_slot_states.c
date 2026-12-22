@@ -17,10 +17,8 @@ void load_building_slot_states(void)
         GAME_STATE->building_slots[entry_index][1] = source_record[entry_index].second_building_id;
     }
 
-    entry_index = 0;
-    do {
+    for (entry_index = 0; entry_index < 2; entry_index++) {
         GAME_STATE->building_palette[0][entry_index] = 0;
         GAME_STATE->building_palette[1][entry_index] = 0;
-        entry_index++;
-    } while (entry_index < 2);
+    }
 }

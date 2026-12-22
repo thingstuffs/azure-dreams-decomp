@@ -27,43 +27,41 @@
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Process item use, spawn its visual effect, and finish the action when ready. */
 /* Starts a targeted spell, emits randomly colored sprite particles during casting, then restores movement
  * and status. */
-void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, SpriteFrameState *action_sprite, ActorRecord *actor_body)
+void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *action_sprite, ActorRecord *actor_body)
 {
     u8 *item_slot;
     s16 use_player;
-    u8 state;
     ActorRecord *target_actor;
     s16 effect_count;
     s32 dim_channel;
-    s16 timer;
 
     use_player = 0;
-    state = controller->action_phase;
-    switch (state) {
-    case 0:
-        if ((actor_body->flags1C) & ACTOR_PLAYER_SIDE) {
+    switch (body->action_phase) {
+    case ACTOR_HELD_SPELL_CAST:
+        if (actor_body->flags1C & ACTOR_PLAYER_SIDE) {
             switch (actor_body->action_flags & ACTOR_ACTION_CODE_MASK) {
-            case 7:
+            case TURN_ACTION_COMBINED_3:
                 use_player = 1;
                 /* fallthrough */
-            case 3:
+            case TURN_ACTION_ABILITY_3:
                 item_slot = &actor_body->abilities[2].id;
                 break;
-            case 6:
+            case TURN_ACTION_COMBINED_2:
                 use_player = 1;
                 /* fallthrough */
-            case 2:
+            case TURN_ACTION_ABILITY_2:
                 item_slot = &actor_body->abilities[1].id;
                 break;
-            case 5:
+            case TURN_ACTION_COMBINED_1:
                 use_player = 1;
                 /* fallthrough */
-            case 1:
+            case TURN_ACTION_ABILITY_1:
                 item_slot = &actor_body->abilities[0].id;
                 break;
             default:
@@ -72,13 +70,13 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
             }
         } else {
             switch (actor_body->action_flags & ACTOR_ACTION_CODE_MASK) {
-            case 3:
+            case TURN_ACTION_ABILITY_3:
                 item_slot = &actor_body->abilities[2].id;
                 break;
-            case 2:
+            case TURN_ACTION_ABILITY_2:
                 item_slot = &actor_body->abilities[1].id;
                 break;
-            case 1:
+            case TURN_ACTION_ABILITY_1:
                 item_slot = &actor_body->abilities[0].id;
                 break;
             default:
@@ -91,7 +89,7 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
             SpriteFrameState *target_sprite;
             s32 target_player;
 
-            controller->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= 0xFF7F;
 
             target_player = use_player;
             if (target_player != 0) {
@@ -102,11 +100,9 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
                 actor_body->target_tile_y = target_sprite->tile_y;
             } else {
                 u8 item_id;
-                u32 item_kind;
 
                 item_id = *item_slot;
-                item_kind = item_action_definitions[item_id].kind;
-                if (item_kind == 2) {
+                if (item_action_definitions[item_id].kind == 2) {
                     target_actor = actor_body->target;
                     if (target_actor != 0) {
                         target_sprite = NODE_HEADER(target_actor)->sprite;
@@ -127,38 +123,35 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
                 }
             }
 
-            if (create_actor_spell_effect(actor_body, item_slot, use_player, &controller->action_state_flags) == 0) {
+            if (create_actor_spell_effect(actor_body, item_slot, use_player, &body->action_state_flags) == 0) {
                 return;
             }
-            controller->action_phase = controller->action_phase + 1;
+            body->action_phase++;
             return;
         }
 
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, action_sprite->tile_x, action_sprite->tile_y);
         g_dungeon_status.active_actor = 0;
-        primary_actor_record->unk_A4.halves.high--;
+        primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor_body);
         actor_body->pending_turn_updates--;
-        controller->unk_8C.handler = dispatch_blume_actions;
-        actor_body->target_tile_y = 0;
-        actor_body->target_tile_x = 0;
+        body->action_callback.handler = dispatch_blume_actions;
+        actor_body->target_tile_x = actor_body->target_tile_y = 0;
         actor_body->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
-    case 1:
+    case ACTOR_HELD_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth()) {
             action_sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
         action_sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        controller->action_phase++;
+        body->action_phase++;
         play_sound_if_enabled(0x703);
 
     /* fallthrough */
-    case 2:
+    case ACTOR_HELD_SPELL_RELEASE:
         effect_count = 0;
         dim_channel = 0x20;
         for (; effect_count < 1; effect_count++) {
@@ -225,53 +218,47 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
         if ((action_sprite->frame_index == 6 &&
              (action_sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (action_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-            controller->action_state_flags |= 0x80;
+            body->action_state_flags |= 0x80;
         }
         if ((action_sprite->frame_index == 9 &&
              (action_sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (action_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             action_sprite->flags |= SPRITE_ANIM_PAUSED;
-            controller->action_timer = 0x14;
-            controller->action_phase = controller->action_phase + 1;
+            body->action_timer = 0x14;
+            body->action_phase++;
             return;
         }
         return;
 
-    case 3:
-        if ((g_dungeon_status.active_actor) == 0) {
-            controller->action_timer = 0;
+    case ACTOR_HELD_SPELL_FINISH:
+        if (g_dungeon_status.active_actor == 0) {
+            body->action_timer = 0;
         }
-        timer = controller->action_timer - 1;
-        controller->action_timer = timer;
-        if (timer <= 0) {
-            controller->action_timer = 0;
+        body->action_timer--;
+        if ((s16)body->action_timer <= 0) {
+            body->action_timer = 0;
             action_sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         if (!(action_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, action_sprite->tile_x, action_sprite->tile_y);
         if (action_sprite->frameTable != blume_direction_frames) {
             u8 *facing_frames;
-            s32 facing_index;
 
             facing_frames = blume_direction_frames;
             action_sprite->frameTable = facing_frames;
-            facing_index = VIEW_DIRECTION(actor_body->facing);
-            select_sprite_entry(action_sprite, facing_frames[facing_index], 0);
+            select_sprite_entry(action_sprite, facing_frames[VIEW_DIRECTION(actor_body->facing)], 0);
             action_sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
-        if ((g_dungeon_status.active_actor) != 0) {
+        if (g_dungeon_status.active_actor != 0) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        controller->unk_8C.handler = dispatch_blume_actions;
+        body->action_callback.handler = dispatch_blume_actions;
         advance_status_timers(actor_body);
-        actor_body->target_tile_y = 0;
-        actor_body->target_tile_x = 0;
+        actor_body->target_tile_x = actor_body->target_tile_y = 0;
         actor_body->pending_turn_updates--;
         actor_body->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);

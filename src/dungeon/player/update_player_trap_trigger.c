@@ -14,7 +14,7 @@
 #include "shared/dungeon_floor.h"
 
 /* Advance the actor's entry action and clear pending state when it finishes. */
-void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *context_a, struct SpriteFrameState *context_b, ActorRecord *target) {
+void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *target) {
     DungeonItemEntry *entry;
     DungeonItemEntry *tab;
     int state = actor->actor.action_phase;
@@ -58,7 +58,7 @@ void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *context_a, 
             display_text_with_fullwidth_adjustment(buffer_start);
         }
         actor->actor.action_phase++;
-        reveal_triggered_trap(actor, context_a, context_b, target);
+        reveal_triggered_trap(actor, position, sprite, target);
     }
     if (floor_objects[actor->trap_index].subtype == 0) {
         restore_player_control_callback(actor, target);

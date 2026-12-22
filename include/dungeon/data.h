@@ -13,6 +13,7 @@
 /* Data declarations for this image. */
 
 #include "common.h"
+#include "shared/game_state.h"
 #include "m2c_compat.h"
 #include "shared/dungeon_floor.h"
 #include "shared/dungeon_particle_template.h"
@@ -91,7 +92,6 @@ void paired_random_effect_callback(void *body, struct ObjectPosition *position, 
 extern SpriteColor radial_effect_colors; /* the first colour of the radial effect */
 extern u8 radial_effect_frames[];
 extern u8 ring_effect_work[ ];
-extern u8 staged_glow_data[ ];
 
 extern s16 point_cloud_update_flag[ 5 ];
 
@@ -384,8 +384,8 @@ extern SpritePartTexture chasing_star_first_trail_sprite_command;
 extern SpritePartTexture chasing_star_second_sparkle_sprite_commands;
 extern RECT timed_rectangle_effect_rect_init;
 extern const u8 zu_slot_f_roar_suffix_text[20];
-extern u8 *beldo_reset_log_data_pointer;
-extern u8 view_marker_transition_log_script[];
+extern struct ActionLogEntry *beldo_reset_log_data_pointer;
+extern struct ActionLogEntry view_marker_transition_log_script[];
 extern u8 monster_slot_g_module_base[];
 extern u8 mandara_wavy_strip_material[];
 extern u8 manoeva_transform_refused_lead_text[];
@@ -410,8 +410,8 @@ extern u8 barong_slot_f_direction_frames[];
 extern u8 barong_slot_f_jump_landing_frames[];
 extern u8 barong_slot_f_jump_takeoff_frames[];
 extern ActorRecord barong_turn_probe_actor;
-extern u8 *beldo_directional_log_scripts_entry_2_alias[];
-extern u8 *beldo_reset_log_script_pointer;
+extern struct ActionLogEntry *beldo_directional_log_scripts_entry_2_alias[];
+extern struct ActionLogEntry *beldo_reset_log_script_pointer;
 extern u8 dungeon_baloon_ascent_lead_message[];
 extern u8 garuda_paired_move_flight_frames[];
 extern u8 garuda_paired_move_launch_frames[];
@@ -475,8 +475,8 @@ extern SpritePartCommand pulsing_effect_sprite_source[];
 extern SpritePartCommand salam_particle_sprite_source;
 extern SpritePartCommand linked_effect_segment_sprite_commands[];
 extern SpritePartCommand pulsing_effect_ellipse_commands[];
-extern u8 dungeon_familiar_command_direction_prompt_message[];
-extern u8 dungeon_familiar_command_collar_buttons_label_message[];
+extern char dungeon_familiar_command_direction_prompt_message[];
+extern char dungeon_familiar_command_collar_buttons_label_message[];
 extern const u8 no_effect_target_prefix[48];
 extern const u8 no_effect_target_period[4];
 extern u8 beldo_large_recovery_ready_flag;

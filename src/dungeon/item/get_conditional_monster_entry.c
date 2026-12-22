@@ -11,12 +11,10 @@ DungeonRoomEntry *get_active_room_entries(s16 entry_index) {
     if (entry_index >= 0) {
         DungeonRoom *rooms;
         DungeonRoom *room;
-        s32 is_active;
 
         rooms = dungeon_rooms;
         room = &rooms[entry_index];
-        is_active = room->active;
-        if (is_active == 0) {
+        if (room->active == 0) {
             return 0;
         }
         entries = room->entries;

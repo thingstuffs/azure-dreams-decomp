@@ -88,7 +88,7 @@ void create_collection_center_group(void)
 
     child_index = 2;
     unit_scale = 0x1000;
-    do {
+    while (child_index >= 0) {
         object = func_800373DC(0x136);
         game->panels[child_index] = object;
         if (object != 0) {
@@ -127,7 +127,7 @@ void create_collection_center_group(void)
             func_8023FA58(setup_target, object_state, setup_table, render_part);
         }
         child_index--;
-    } while (child_index >= 0);
+    }
 
     upload_rect.x = 0x70;
     upload_rect.y = 0x1C1;

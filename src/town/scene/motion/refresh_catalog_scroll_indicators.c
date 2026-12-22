@@ -6,4 +6,4 @@
  * Refreshes the catalog arrows from the current scroll position with the supplied callback
  * arguments.
  */
-void refresh_catalog_scroll_indicators(CatalogDisplay *object) { update_catalog_scroll_indicators(object); }
+void refresh_catalog_scroll_indicators(CatalogDisplay *display) { update_catalog_scroll_indicators(display); }

@@ -51,7 +51,7 @@ void poll_cached_action_owner_cancel(CachedItemActionMenu *menu);
 void check_action_close_signal(CachedItemActionMenu *menu);
 void schedule_action_menu_close(ObjectNodeHeader *node);
 
-extern u8 item_action_nothing_found_notice[];
+extern char item_action_nothing_found_notice[];
 void show_cached_action_unavailable(void);
 void poll_item_action_confirmation(CachedItemActionMenu *menu);
 void initialize_item_action(CachedItemActionMenu *menu, ObjectNodeHeader *owner);
@@ -97,7 +97,7 @@ struct RECT;
 void initialize_storage_rectangle(CachedStoragePanelPacket *packet, s32 height_index);
 
 ItemMenuPart *link_storage_display_entries(ItemMenuPart **entries);
-void configure_storage_display_blocks(ItemMenuDisplayLinks *state, StorageDisplayBlock *primary,
+void configure_storage_display_blocks(ItemMenuDisplayLinks *links, StorageDisplayBlock *primary,
                                              ItemMenuDisplayPosition *secondary);
 void initialize_storage_request(CachedStoragePanel *panel, ObjectNodeHeader *owner);
 void configure_storage_panel(CachedStoragePanel *panel, ObjectNodeHeader *owner);
@@ -121,7 +121,7 @@ void resume_storage_display(ObjectNodeHeader *node);
 void resume_menu_pair_panel(ObjectNodeHeader *node);
 void resume_menu_pair_for_familiar(ObjectNodeHeader *node);
 s32 is_familiar_item(const DungeonItemEntry *item);
-extern u8 cached_familiar_action_context[];
+extern char cached_familiar_action_context[];
 
 void initialize_menu_pair(CachedItemList *list, s32 position,
                                  ObjectNodeHeader *owner, s32 mode);

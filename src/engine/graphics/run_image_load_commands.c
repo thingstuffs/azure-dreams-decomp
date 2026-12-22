@@ -17,7 +17,6 @@ void run_image_load_commands(s32 data_base, void *scratch)
     u16 *color;
     u16 *src;
     s32 src_offset;
-    void *src_addr;
     s32 flags;
     S_80041344 *command;
 
@@ -94,8 +93,7 @@ call_tile:
                       image_load_data_base + command->u.m.a);
         break;
         case 3:
-        src_addr = (void *)0x80080000;
-        memcpy(((u8 **)src_addr)[0x2A3],
+        memcpy(image_load_data_base,
                (void *)(data_base + command->offset),
                command->u.m.b + command->u.m.a);
         break;
@@ -113,5 +111,4 @@ call_tile:
             return;
         }
     }
-    return;
 }

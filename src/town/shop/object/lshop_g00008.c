@@ -1,6 +1,7 @@
 /* Lshop. */
 #include "town/shop/object/lshop_g00008.h"
 #include "town/shop/object.h"
+#include "shared/item_ids.h"
 #include "town/shop.h"
 
 /* Clear a shop object and its linked state after asserting that the reference matches. */
@@ -30,7 +31,7 @@ void clear_shop_object_and_link(DungeonItemEntry *object_ref)
     state->town_monsters[slot].species = 0;
 }
 
-/* Clears a shop slot, releases the associated actor data for type 0x13, and marks the slot unused with -1. */
+/* Clears a shop slot, releases the associated actor data for kind ITEM_KIND_FAMILIAR, and marks the slot unused with -1. */
 void release_lshop_entry(s32 slotIndex) {
     GameState *objectTableBase;
     DungeonItemEntry **objectSlot;
@@ -40,7 +41,7 @@ void release_lshop_entry(s32 slotIndex) {
     objectSlot = objectTableBase->item_list;
     objectSlot += slotIndex;
     object = *objectSlot;
-    if (object->kind == 0x13) {
+    if (object->kind == ITEM_KIND_FAMILIAR) {
         clear_shop_object_and_link(object);
     }
     *(s32 *)*objectSlot = 0;
@@ -140,7 +141,7 @@ DungeonItemEntry *find_unused_item_slot(DungeonItemEntry **slot_list)
 }
 
 /* Copies a four-byte entry, clears its flag bits, and appends it to the object list. */
-void append_town_item(const DungeonItemEntry *input)
+void append_town_item(const DungeonItemEntry *item)
 {
     DungeonItemEntry **slot;
     DungeonItemEntry *entry;
@@ -151,7 +152,7 @@ void append_town_item(const DungeonItemEntry *input)
         town_scene_root->services->callback_168(lshop_assert_format, lshop_assert_filename, 0x80);
         ((TownFatal1 *)town_scene_root->services->callback_174)(1);
     }
-    *entry = *input;
+    *entry = *item;
     entry->flags &= 0x5F;
     while (*slot != 0)
         slot++;

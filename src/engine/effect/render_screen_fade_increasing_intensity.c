@@ -49,7 +49,7 @@ s16 render_screen_fade_increasing_intensity(TransitionSlot *fade)
         color = color + ((color << 8) + (color << 16));
     }
     if (!done) {
-        fade->elapsed_frames = (fade->elapsed_frames) + 1;
+        fade->elapsed_frames++;
     }
     *(u32 *)&poly->red = color; /* BYTES: Writing the channels separately changes the quad setup. */
     SetPolyF4(poly);

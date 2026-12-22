@@ -28,7 +28,6 @@
 #include "shared/object_flags.h"
 #include "modules/dungeon_ovl_7ce800.h"
 #include "shared/monster_ids.h"
-#include "common.h"
 #include "dungeon/item.h"
 #include "dungeon/item/slot_view_marker.h"
 #include "dungeon/player.h"
@@ -40,13 +39,28 @@
 #include "engine/entity.h"
 #include "slus/data.h"
 #include "dungeon/actor/spell_effect_cache_data.h"
-
-/* Advances sprite animation and textures for the third argument, leaving the first two unused. */
-void animate_view_marker_sprite(ObjectNodeHeader *unused_first, ObjectPosition *unused_second, SpriteFrameState *value) {
-    advance_sprite_animation_and_textures(value);
-}
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
+#include "shared/tile_object.h"
+#include "shared/dungeon_status.h"
+#include "shared/runtime_dispatch.h"
+#include "shared/sys_flags.h"
+#include "dungeon/data.h"
+#include "shared/record_ptrs.h"
+#include "shared/entity_objects.h"
+#include "sdk/libgpu.h"
+#include "sdk/libgte.h"
+#include "dungeon/item/converging_color_particle.h"
+#include "shared/dungeon_moving_views.h"
+#include "dungeon/item/owner_attached_color_effect.h"
+#include "dungeon/effect/screen.h"
+#include "shared/dir_step.h"
+#include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+
+/* Advances sprite animation and textures for the third argument, leaving the first two unused. */
+void animate_view_marker_sprite(ObjectNodeHeader *unused_first, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+    advance_sprite_animation_and_textures(sprite);
+}
 
 
 /* Creates and initializes an object at the given coordinates with adjusted height. */
@@ -62,8 +76,7 @@ void create_positioned_view_marker(s16 x, s16 y) {
         register_node(object, project_sprite_chain);
         render_state = object->sprite;
         render_config = (u32) g_game_work.view.tint.word;
-        render_state->scale_y = 0x1000;
-        render_state->scale_x = 0x1000;
+        render_state->scale_x = render_state->scale_y = 0x1000;
         render_state->color.word = render_config;
         select_record_entry_and_value(render_state, ribbon_sprite_entries, 0);
         render_state->tpage_abr = 0x20;
@@ -71,17 +84,16 @@ void create_positioned_view_marker(s16 x, s16 y) {
         position = object->position;
         position->x.w.i = x;
         position->y.w.i = y;
+        /* BYTES: with x and y passed plain, the masked values take two more saved registers. */
         position->z.w.i = (s16) (sample_terrain_surface_height(x & 0xFFFF, y & 0xFFFF, -0x400) - 8);
     }
 }
-#include "shared/tile_object.h"
-#include "shared/dungeon_status.h"
 
 
 
 
 /* Step the marker's turn state machine with its CD cues and shake its height; when it rests off its rest angle, restart the turn and flag a map cell. */
-void update_view_marker_rotation(SlotViewMarkerBody *state, ObjectPosition *position, LitMeshSprite *target) {
+void update_view_marker_rotation(SlotViewMarkerBody *body, ObjectPosition *position, LitMeshSprite *mesh) {
     s16 steps;
     s32 dispatch_index;
     s16 remaining;
@@ -98,77 +110,76 @@ void update_view_marker_rotation(SlotViewMarkerBody *state, ObjectPosition *posi
     dungeon_data = &g_game_work;
     map_grid = &dungeon_data->map;
     table_base = ((s32)dungeon_data->map.cells);
-    dispatch_index = (s16)(state->state - 1);
+    dispatch_index = (s16)(body->state - 1);
     switch (dispatch_index + 1) {
     case 1:
     case 2:
         if (get_cd_command_queue_depth() != 0) {
             return;
         }
-        if (state->slot == 0) {
+        if (body->slot == 0) {
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         }
-        state->state = 3;
+        body->state = 3;
         break;
     case 17:
-        state->target_angle = 0x400;
-        target->rotation[2] = (s16) (u16) state->target_angle;
-        state->state = 0;
+        body->target_angle = 0x400;
+        mesh->rotation[2] = (s16) (u16) body->target_angle;
+        body->state = 0;
         break;
     case 3:
-        steps = state->turn_steps;
+        steps = body->turn_steps;
         if (steps > 0) {
-            target->rotation[2] = (s16) ((u16) target->rotation[2]
-                + ((s32) (state->target_angle - (s16)target->rotation[2]) / steps));
+            mesh->rotation[2] = ((u16) mesh->rotation[2]
+                + ((s32) (body->target_angle - (s16)mesh->rotation[2]) / steps));
         }
-        remaining = (u16) state->turn_steps - 1;
-        state->turn_steps = remaining;
+        remaining = --body->turn_steps;
         global = GAME_STATE;
         if (global->log.head.cursor < 4U) {
             if (remaining < 0) {
-                state->turn_steps = 0;
+                body->turn_steps = 0;
             }
             break;
         }
         if (global->dungeon_mode_state == 1) {
             g_dungeon_status.activity_counts.parts.pending_action_count = 1;
         }
-        if (state->turn_steps > 0) {
+        if (body->turn_steps > 0) {
             break;
         }
         cd_mode = global->dungeon_mode_state;
         if (cd_mode == 1) {
             if (read_sound_mode_blocking_status(4) != 0) {
-                state->turn_steps = 0;
+                body->turn_steps = 0;
                 break;
             }
             if (global->dungeon_mode_state == cd_mode) {
                 g_dungeon_status.activity_counts.parts.pending_action_count = 0;
             }
         }
-        target->rotation[2] = (s16) (u16) state->target_angle;
-        state->state = 0;
+        mesh->rotation[2] = (s16) (u16) body->target_angle;
+        body->state = 0;
         break;
     case 4:
-        if (state->slot == 0) {
+        if (body->slot == 0) {
             sound_set_cd_cue_parameters(0, cd_cue_base, 0x0600065E, 0x030008B6);
             Control_CD(0x15, read_stream_cue_start_offset(), 0);
         }
-        state->turn_steps = 0x60;
-        state->shake_timer = 0x60;
+        body->turn_steps = 0x60;
+        body->shake_timer = 0x60;
     /* fallthrough */
     case 20:
-        state->state = 2U;
-        state->target_angle = (s16) state->rest_angle;
+        body->state = 2;
+        body->target_angle = body->rest_angle;
         break;
     default:
         break;
     }
-    countdown = state->shake_timer;
-    countdown_u = (u16)state->shake_timer;
+    countdown = body->shake_timer;
+    countdown_u = (u16)body->shake_timer;
     if (countdown != 0) {
         countdown = countdown_u - 1;
-        state->shake_timer = countdown;
+        body->shake_timer = countdown;
         actor_pos = position->z.w.i;
         if (countdown & 1) {
             countdown = actor_pos + 1;
@@ -176,23 +187,22 @@ void update_view_marker_rotation(SlotViewMarkerBody *state, ObjectPosition *posi
             countdown = actor_pos - 1;
         }
         position->z.w.i = countdown;
-        if (state->shake_timer == 0) {
-            position->z.w.i = state->base_z;
+        if (body->shake_timer == 0) {
+            position->z.w.i = body->base_z;
         }
     }
-    if ((s16)state->state != 0) {
+    if ((s16)body->state != 0) {
         return;
     }
     if ((u8) reference_tile_object.tile_y >= 0x3DU) {
         return;
     }
-    if (state->target_angle == (s16) state->rest_angle) {
+    if (body->target_angle == (s16) body->rest_angle) {
         return;
     }
-    state->state = 4U;
+    body->state = 4;
     entry = ((0x3E << map_grid->shiftX) * 6) + table_base + 0xBA;
-    entry->flags = (u16) (entry->flags | 0x8000);
-    return;
+    entry->flags |= 0x8000;
 }
 
 const DirectionOffsets dungeon_7ce800_directions = {1,0,1,1,0,1,-1,1,-1,0,-1,-1,0,-1,1,-1};
@@ -214,15 +224,14 @@ void create_slot_positioned_effect(s16 x, s16 y, s32 slot) {
         register_node(object, draw_linked_lit_meshes);
         render_config = default_textured_quad_color[0];
         model = (LitMeshSprite *)object->sprite;
-        model->scale[2] = 0x1000;
-        model->scale[1] = 0x1000;
-        model->scale[0] = 0x1000;
+        model->scale[0] = model->scale[1] = model->scale[2] = 0x1000;
         model->depth_bias = 4;
         model->color.word = render_config;
         model->mesh_index = 0x70;
         position = object->position;
         position->x.w.i = x;
         position->y.w.i = y;
+        /* BYTES: with x and y passed plain, the masked values take one more saved register. */
         height = sample_terrain_surface_height(x & 0xFFFF, y & 0xFFFF, -0x400) - 0xC0;
         object_data = NODE_BODY(object);
         position->z.w.i = height;
@@ -241,7 +250,6 @@ void create_slot_positioned_effect(s16 x, s16 y, s32 slot) {
 }
 
 /* In create_slot_positioned_effect, slot is an s32 to match the original; a narrower type does not. */
-#include "shared/object_flags.h"
 
 /* Update both state targets and set flags when the mode is 3. */
 void trigger_view_marker_rotation(void *data)
@@ -258,7 +266,7 @@ void trigger_view_marker_rotation(void *data)
         flags = &g_dungeon_status;
         state_table = view_marker_slots;
         state_slot = state_table + 1;
-        do {
+        while (slot_index >= 0) {
             state_ptr = *state_slot;
             if (state_ptr != 0) {
                 state = 4;
@@ -269,7 +277,7 @@ void trigger_view_marker_rotation(void *data)
             }
             slot_index -= 1;
             state_slot -= 1;
-        } while (slot_index >= 0);
+        }
         NODE_MARK_REMOVE(data);
     }
 }
@@ -278,9 +286,6 @@ void trigger_view_marker_rotation(void *data)
  * The flags address is formed in
  * steps around count setup while
  * both pointers advance through their entries. */
-#include "shared/runtime_dispatch.h"
-#include "shared/sys_flags.h"
-#include "dungeon/data.h"
 
 /* Initializes effect state and sets the high flag bit on three adjacent entries. */
 void start_view_marker_transition(void) {
@@ -305,7 +310,7 @@ void start_view_marker_transition(void) {
     effect_state = &runtime_dispatch_state;
     effect_state->spawn_x = 0x1F;
     effect_state->spawn_y = 0x3E;
-    effect_state->flags16 = (u16)(((s16)effect_state->flags16) | 1);
+    effect_state->flags16 = ((s16)effect_state->flags16) | 1;
     do {
         state_value = *state_slot;
         if (state_value != 0) {
@@ -330,13 +335,10 @@ void start_view_marker_transition(void) {
             status->log.head.flags |= 1;
         }
     }
-    index = 0x1E;
-    do {
+    for (index = 0x1E; index < 0x21; index++) {
         cells[index + (0x3E << map_grid->shiftX)].flags |= 0x8000;
-        index += 1;
-    } while (index < 0x21);
+    }
 }
-#include "shared/record_ptrs.h"
 
 
 /* Set flag 0x800000 on type 0x32 entities in the ring and set the global state to 0x1F. */
@@ -348,14 +350,12 @@ void mark_selfi_actors(void) {
     first_entity = entity;
     do {
         if (entity->species == MONSTER_SELFI) {
-            entity->flags14 = (s32) (entity->flags14 | 0x800000);
+            entity->flags14 |= 0x800000;
         }
         entity = NODE_BODY(entity->next_actor_header);
     } while (entity != first_entity);
     reference_tile_object.tile_x = 0x1F;
 }
-
-#include "shared/game_work.h"
 
 /* Lift the scripted boundary: pick the mode from the reference tile position, clear the hidden bit on every listed tile and finish the owner. */
 void lift_scripted_map_boundary(void *owner) {
@@ -383,7 +383,7 @@ void lift_scripted_map_boundary(void *owner) {
     if (!(g_dungeon_status.flags & 2)) {
         return;
     }
-    if (dungeon_actor_ring_anchor->flags14 & 0x100000) {
+    if (dungeon_actor_ring_anchor->flags14 & ACTOR_MOTION_HELD) {
         return;
     }
     if (reference_tile_object.tile_y != 0x24) {
@@ -411,49 +411,39 @@ void lift_scripted_map_boundary(void *owner) {
     tile->flags &= 0x7FFF;
     ((TerrainMapCell *)(((0x23 << state->shiftX) * 6) + base + 0xC0))->flags &= 0x7FFF;
 
-    i = 0x10;
-    do {
+    for (i = 0x10; i < 0x1D; i++) {
         row_tile = (TerrainMapCell *)(((i + (0x11 << state->shiftX)) * 6) + base);
         row_tile->flags &= 0x7FFF;
-        i++;
-    } while (i < 0x1D);
+    }
 
-    i = 0x23;
-    do {
+    for (i = 0x23; i < 0x30; i++) {
         row_tile_b = (TerrainMapCell *)(((i + (0x11 << state->shiftX)) * 6) + base);
         row_tile_b->flags &= 0x7FFF;
-        i++;
-    } while (i < 0x30);
+    }
 
-    i3 = 0x12;
-    do {
+    for (i3 = 0x12; i3 < 0x20; i3++) {
         col_tile = (TerrainMapCell *)(((i3 << state->shiftX) * 6) + base + 0x60);
         col_tile->flags &= 0x7FFF;
         col_tile_b = (TerrainMapCell *)(((i3 << state->shiftX) * 6) + base + 0x11A);
         col_tile_b->flags &= 0x7FFF;
-        i3++;
-    } while (i3 < 0x20);
+    }
 
-    i = 0x10;
-    do {
+    for (i = 0x10; i < 0x30; i++) {
         edge_tile = (TerrainMapCell *)(((i + (0x20 << state->shiftX)) * 6) + base);
         edge_tile->flags &= 0x7FFF;
         edge_tile_b = (TerrainMapCell *)(((i + (0x21 << state->shiftX)) * 6) + base);
         edge_tile_b->flags &= 0x7FFF;
-        i++;
-    } while (i < 0x30);
+    }
 
     clear_scripted_boundary_cells();
-    i = 0;
     NODE_MARK_REMOVE(owner);
     player = primary_actor_record;
-    do {
+    for (i = 0; i < 2; i++) {
         object = player->tail.player.familiars[i];
         if (object != 0) {
             object->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
-        i++;
-    } while (i < 2);
+    }
     scripted_boundary_active = 0;
 }
 
@@ -462,7 +452,6 @@ void create_boundary_lift_updater(void) {
     ObjectNodeHeader *node = allocate_flagged_object_node(0);
     node->update_callback = lift_scripted_map_boundary;
 }
-#include "shared/dungeon_floor.h"
 
 /* Mark fixed dungeon cells and initialize global coordinates and flags. */
 void mark_scripted_map_boundary(void)
@@ -475,31 +464,23 @@ void mark_scripted_map_boundary(void)
     dungeon = &g_game_work.map;
     cells = dungeon->cells;
 
-    coord = 0x10;
-    do {
+    for (coord = 0x10; coord < 0x1D; coord++) {
         cells[coord + (0x11 << dungeon->shiftX)].flags |= 0x8000;
-        coord++;
-    } while (coord < 0x1D);
+    }
 
-    coord = 0x23;
-    do {
+    for (coord = 0x23; coord < 0x30; coord++) {
         cells[coord + (0x11 << dungeon->shiftX)].flags |= 0x8000;
-        coord++;
-    } while (coord < 0x30);
+    }
 
-    coord = 0x12;
-    do {
+    for (coord = 0x12; coord < 0x20; coord++) {
         cells[(coord << dungeon->shiftX) + 0x10].flags |= 0x8000;
         cells[(coord << dungeon->shiftX) + 0x2F].flags |= 0x8000;
-        coord++;
-    } while (coord < 0x20);
+    }
 
-    coord = 0x10;
-    do {
+    for (coord = 0x10; coord < 0x30; coord++) {
         cells[coord + (0x20 << dungeon->shiftX)].flags |= 0x8000;
         cells[coord + (0x21 << dungeon->shiftX)].flags |= 0x8000;
-        coord++;
-    } while (coord < 0x30);
+    }
 
     cells[(0x23 << dungeon->shiftX) + 0x1F].flags |= 0x8000;
     cells[(0x23 << dungeon->shiftX) + 0x20].flags |= 0x8000;
@@ -513,7 +494,6 @@ void mark_scripted_map_boundary(void)
     global_state->flags16 |= 1;
     dungeon_floor_flags |= 0x10000000;
 }
-#include "shared/entity_objects.h"
 
 /* Returns the direction to the target position, or 9 for a coincident position. */
 s32 get_direction_toward_target_position(s16 *target_pos)
@@ -565,12 +545,6 @@ void *find_pulunpa_in_ring(ActorRecord *entity)
     }
     return 0;
 }
-#include "shared/game_work.h"
-#include "shared/gpu_packets.h"
-#include "sdk/libgpu.h"
-#include "sdk/libgte.h"
-
-#include "dungeon/item.h"
 
 typedef struct Scratch Scratch;
 
@@ -594,7 +568,7 @@ extern s16 func_80069EF8(void);
 
 
 /* Advances particle levels and queues colored quads in the dungeon ordering table. */
-s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *object, u16 *origin) {
+s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *body, u16 *origin) {
     GpuContext *dungeon = g_game_work.draw_buffer;
     void *packet_cursor = dungeon->packetCursor;
     POLY_G4 *quad;
@@ -604,7 +578,7 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *object, u16
     s32 *projection_param = &PACKED_SHADED_QUAD_SCRATCH->depth_cue;
     s32 *projection_flags;
 
-    object->drawn_count = 0;
+    body->drawn_count = 0;
     scratch = (Scratch *)0x1F800000;
     scratch->ordering_table = &g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->values[0] = origin[1];
@@ -616,41 +590,41 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *object, u16
         s8 level;
         s32 particle_offset;
 
-        object->levels[(s16)particle_index] += 4;
-        if (object->levels[(s16)particle_index] >= 48) {
-            if (object->hold_levels != 0) {
-                object->levels[(s16)particle_index] = 48;
+        body->levels[(s16)particle_index] += 4;
+        if (body->levels[(s16)particle_index] >= 48) {
+            if (body->hold_levels != 0) {
+                body->levels[(s16)particle_index] = 48;
                 continue;
             }
-            object->levels[(s16)particle_index] = 0;
+            body->levels[(s16)particle_index] = 0;
         }
         particle_offset = particle_index;
         quad = packet_cursor;
         *(u32 *)&quad->red0 = 0;
         *(u32 *)&quad->red1 = 0;
         scratch->x70 = scratch->values[0] +
-            ((rcos((particle_offset + (object->cycle << 6)) << 7) << 4) >> 11);
+            ((rcos((particle_offset + (body->cycle << 6)) << 7) << 4) >> 11);
         scratch->x78 = scratch->x70;
         scratch->y72 = scratch->values[1] +
-            ((rsin((particle_offset + (object->cycle << 6)) << 7) << 4) >> 11);
+            ((rsin((particle_offset + (body->cycle << 6)) << 7) << 4) >> 11);
         scratch->y7A = scratch->y72;
         scratch->z74 = scratch->values[2] -
-            object->levels[particle_offset] * 2;
+            body->levels[particle_offset] * 2;
         scratch->z7C = scratch->z74 + 64;
 
         intensity = func_80069EF8();
-        level = object->levels[particle_offset];
+        level = body->levels[particle_offset];
         if (level >= 33) {
             intensity = intensity / (level - 32);
         } else if (level < 16) {
             intensity = intensity / (16 - level);
         }
         quad = packet_cursor;
-        quad->red2 = (object->owner->flags14 & 1) ? intensity : 0;
+        quad->red2 = (body->owner->flags14 & 1) ? intensity : 0;
         quad->red3 = quad->red2;
-        quad->green2 = (object->owner->flags14 & 4) ? intensity : 0;
+        quad->green2 = (body->owner->flags14 & 4) ? intensity : 0;
         quad->green3 = quad->green2;
-        quad->blue2 = (object->owner->flags14 & 2) ? intensity : 0;
+        quad->blue2 = (body->owner->flags14 & 2) ? intensity : 0;
         quad->blue3 = quad->blue2;
 
         scratch->length = RotTransPers(&scratch->x70, (s32 *)&quad->x0,
@@ -674,56 +648,48 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *object, u16
         AddPrim(scratch->ordering_table + scratch->length,
             packet_cursor);
         packet_cursor += 12;
-        object->drawn_count = object->drawn_count + 1;
+        body->drawn_count++;
     }
     root_slot->draw_buffer->packetCursor = packet_cursor;
     return 0;
 }
-#include "shared/object_flags.h"
-#include "dungeon/item.h"
 
 
 /* Initializes random buffer data and advances the cycle and completion counters. */
-void advance_linked_particle_effect_state(LinkedParticleEffectBody *data)
+void advance_linked_particle_effect_state(LinkedParticleEffectBody *body)
 {
     s16 state;
     s16 buf_index;
-    u16 cycle_count;
-    u8 progress_count;
 
-    state = data->state;
+    state = body->state;
     if (state != 0) {
         if (state != 1) {
             return;
         }
     } else {
-        buf_index = 0;
-        do {
-            data->levels[buf_index] = rand() & 0x1F;
-            buf_index = buf_index + 1;
-        } while (buf_index < 0x40);
-        data->cycle = 0;
-        data->hold_levels = 0;
-        data->levels[0x20] = 0;
-        data->drawn_count = 1;
-        register_node(NODE_HEADER(data), draw_linked_particle_effect_primitives);
-        data->state = (u16) data->state + 1;
+        for (buf_index = 0; buf_index < 0x40; buf_index++) {
+            body->levels[buf_index] = rand() & 0x1F;
+        }
+        body->cycle = 0;
+        body->hold_levels = 0;
+        body->levels[0x20] = 0;
+        body->drawn_count = 1;
+        register_node(NODE_HEADER(body), draw_linked_particle_effect_primitives);
+        body->state++;
     }
-    cycle_count = data->cycle + 1;
-    data->cycle = cycle_count;
-    if ((s16) cycle_count >= 0x11) {
-        data->cycle = 0;
+    body->cycle++;
+    if ((s16) body->cycle >= 0x11) {
+        body->cycle = 0;
     }
 
-    progress_count = data->levels[0x20] + 1;
-    data->levels[0x20] = progress_count;
-    if ((s8) progress_count >= 0x41) {
-        data->levels[0x20] = 0x40;
-        data->hold_levels = 1;
+    body->levels[0x20]++;
+    if ((s8) body->levels[0x20] >= 0x41) {
+        body->levels[0x20] = 0x40;
+        body->hold_levels = 1;
     }
 
-    if (data->drawn_count == 0) {
-        NODE_MARK_REMOVE(data);
+    if (body->drawn_count == 0) {
+        NODE_MARK_REMOVE(body);
     }
 }
 /* Initializes a linked object from the source record and invokes play_sound_if_enabled on success. */
@@ -741,13 +707,11 @@ void create_linked_particle_controller(ActorRecord *source_actor) {
         play_sound_if_enabled(0x703);
     }
 }
-#include "dungeon/item/converging_color_particle.h"
-#include "shared/object_flags.h"
 
 
 
 /* Advances position and selected color channels toward their targets and flags completion. */
-void converge_particle_position_and_color(ConvergingColorParticleBody *transition, ObjectPosition *position, SpriteFrameState *color) {
+void converge_particle_position_and_color(ConvergingColorParticleBody *transition, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 steps_left;
     s32 color_bits;
     u8 next_level;
@@ -761,35 +725,30 @@ void converge_particle_position_and_color(ConvergingColorParticleBody *transitio
     position->z.w.i = (s16) ((u16) position->z.w.i
         + ((s32) (transition->target_position->z.w.i
         - position->z.w.i) / transition->steps_left));
-    color_bits = color->color.c.b | (color->color.c.r | color->color.c.g);
+    color_bits = sprite->color.c.b | (sprite->color.c.r | sprite->color.c.g);
     next_level = color_bits + ((s32) (0xC0 - color_bits) / transition->steps_left);
     if (transition->color_actor->flags14 & 1) {
-        color->color.c.r = next_level;
+        sprite->color.c.r = next_level;
     }
     if (transition->color_actor->flags14 & 2) {
-        color->color.c.b = next_level;
+        sprite->color.c.b = next_level;
     }
     if (transition->color_actor->flags14 & 4) {
-        color->color.c.g = next_level;
+        sprite->color.c.g = next_level;
     }
-    steps_left = (u16) transition->steps_left - 1;
-    transition->steps_left = steps_left;
-    if ((steps_left << 0x10) <= 0) {
-        NODE_HEADER(transition)->flags = (u16) (NODE_HEADER(transition)->flags
-            | NODE_REMOVE);
-        object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+    transition->steps_left--;
+    if ((s16)transition->steps_left <= 0) {
+        NODE_HEADER(transition)->flags |= NODE_REMOVE;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
-#include "dungeon/item/converging_color_particle.h"
-#include "shared/slus_callbacks.h"
-#include "shared/dungeon_moving_views.h"
 
 
 
 
 
 /* Spawns an effect near the origin with color channels selected by the source flags. */
-void create_converging_color_particle(ObjectNodeHeader *spawn_arg, ObjectPosition *origin, ActorRecord *source) {
+void create_converging_color_particle(ObjectNodeHeader *spawn_arg, ObjectPosition *origin, ActorRecord *actor) {
     SpriteFrameState *sprite;
     ObjectPosition *position;
     ObjectNodeHeader *effect;
@@ -800,65 +759,59 @@ void create_converging_color_particle(ObjectNodeHeader *spawn_arg, ObjectPositio
         effect->update_callback = converge_particle_position_and_color;
         register_node(effect, project_sprite_chain);
         position = effect->position;
-        position->x.w.i = (s16) ((origin->x.w.i + (rand() & 0x3F)) - 0x20);
-        position->y.w.i = (s16) ((origin->y.w.i + (rand() & 0x3F)) - 0x20);
-        position->z.w.i = (s16) ((origin->z.w.i + (rand() & 0x3F)) - 0x20);
+        position->x.w.i = (origin->x.w.i + (rand() & 0x3F)) - 0x20;
+        position->y.w.i = (origin->y.w.i + (rand() & 0x3F)) - 0x20;
+        position->z.w.i = (origin->z.w.i + (rand() & 0x3F)) - 0x20;
         sprite = effect->sprite;
         sprite->source = view_marker_sprite_data;
-        if (source->flags14 & ACTOR_ELEMENT_FIRE) {
+        if (actor->flags14 & ACTOR_ELEMENT_FIRE) {
             sprite->color.c.r = 0x20;
         }
-        if (source->flags14 & ACTOR_ELEMENT_WATER) {
+        if (actor->flags14 & ACTOR_ELEMENT_WATER) {
             sprite->color.c.b = 0x20;
         }
-        if (source->flags14 & ACTOR_ELEMENT_WIND) {
+        if (actor->flags14 & ACTOR_ELEMENT_WIND) {
             sprite->color.c.g = 0x20;
         }
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
+        sprite->scale_x = sprite->scale_y = 0x1000;
         sprite->depth_bias = 8;
         effect_state = NODE_BODY(effect);
-        sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         effect_state->steps_left = 0x10;
-        effect_state->color_actor = source;
+        effect_state->color_actor = actor;
         effect_state->target_position = origin;
     }
 }
-#include "dungeon/item/owner_attached_color_effect.h"
-#include "dungeon/item/converging_color_particle.h"
-#include "shared/object_flags.h"
 
 /* Position the effect and fade its selected color channels in, then out. */
-void update_owner_attached_color_effect(OwnerAttachedColorBody *effect, ObjectPosition *position, SpriteFrameState *tint)
+void update_owner_attached_color_effect(OwnerAttachedColorBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
     ObjectNodeHeader *effect_base;
     Vec3s offset;
     ObjectPosition *source_pos;
     s32 intensity;
-    u16 source_x;
 
     offset.x = 0;
     offset.y = 0;
     offset.z = -D_800DDC42 - 8;
 
     source_pos = NODE_HEADER(effect->owner)->position;
-    source_x = source_pos->x.w.i;
-    position->x.w.i = source_x;
+    position->x.w.i = source_pos->x.w.i;
     position->y.w.i = source_pos->y.w.i + offset.y;
     position->z.w.i = source_pos->z.w.i + offset.z;
 
     if (effect->phase == 0) {
-        intensity = tint->color.c.b | (tint->color.c.r | tint->color.c.g);
+        intensity = sprite->color.c.b | (sprite->color.c.r | sprite->color.c.g);
         intensity += (0xC0 - intensity) / effect->ticks_left;
 
         if (effect->owner->flags14 & 1) {
-            tint->color.c.r = intensity;
+            sprite->color.c.r = intensity;
         }
         if (effect->owner->flags14 & 4) {
-            tint->color.c.g = intensity;
+            sprite->color.c.g = intensity;
         }
         if (effect->owner->flags14 & 2) {
-            tint->color.c.b = intensity;
+            sprite->color.c.b = intensity;
         }
 
         effect_base = NODE_HEADER(effect);
@@ -875,17 +828,17 @@ void update_owner_attached_color_effect(OwnerAttachedColorBody *effect, ObjectPo
             return;
         }
     } else {
-        intensity = tint->color.c.b | (tint->color.c.r | tint->color.c.g);
+        intensity = sprite->color.c.b | (sprite->color.c.r | sprite->color.c.g);
         intensity += -intensity / effect->ticks_left;
 
         if (effect->owner->flags14 & 1) {
-            tint->color.c.r = intensity;
+            sprite->color.c.r = intensity;
         }
         if (effect->owner->flags14 & 4) {
-            tint->color.c.g = intensity;
+            sprite->color.c.g = intensity;
         }
         if (effect->owner->flags14 & 2) {
-            tint->color.c.b = intensity;
+            sprite->color.c.b = intensity;
         }
 
         if (--effect->ticks_left <= 0) {
@@ -894,15 +847,12 @@ void update_owner_attached_color_effect(OwnerAttachedColorBody *effect, ObjectPo
     }
 }
 
-#include "dungeon/effect/screen.h"
-
 
 
 /* Creates a child object, initializes its state, and loads its graphics. */
 void create_owner_attached_color_effect(ActorRecord *owner) {
     GpuRectBuffer texture_rect;
     s32 rect_origin;
-    s32 rect_size;
     GpuRect *rect_ptr;
     ObjectNodeHeader *child;
     SpriteFrameState *render_state;
@@ -913,7 +863,6 @@ void create_owner_attached_color_effect(ActorRecord *owner) {
         child->update_callback = update_owner_attached_color_effect;
         register_node(child, project_sprite_chain);
         rect_origin = 0x01000340;
-        rect_size = 0x200020;
         rect_ptr = &texture_rect.rect;
         render_state = child->sprite;
         render_state->source = owner_attached_color_effect_sprite_source;
@@ -923,36 +872,31 @@ void create_owner_attached_color_effect(ActorRecord *owner) {
         child_data->owner = owner;
         child_data->owner_facing = owner->facing;
         child_data->ticks_left = 0x30;
-        texture_rect.words[1] = rect_size;
+        texture_rect.words[1] = 0x200020;
         texture_rect.words[0] = rect_origin;
         draw_textured_ellipse(owner_attached_color_effect_ellipse_parameters, rect_ptr, 1, 0);
     }
 }
-#include "shared/dir_step.h"
 
 /* Updates position using decaying speed and sets completion flags when speed expires. */
 void advance_reverse_direction_particle(ReverseDirectionParticleBody *motion, ObjectPosition *position) {
-    s16 next_speed;
-
-    if (position->z.w.i < (s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i, position->z.w.i + 2)) {
+    if (position->z.w.i < sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i + 2)) {
         position->x.v -= (dir_step_x[motion->direction] * motion->speed) << 11;
         position->y.v -= (dir_step_y[motion->direction] * motion->speed) << 11;
         position->z.v += (0xC0 - motion->speed) << 10;
     }
 
-    next_speed = (u16) motion->speed - 8;
-    motion->speed = next_speed;
-    if ((next_speed << 16) <= 0) {
+    motion->speed -= 8;
+    if ((s16)motion->speed <= 0) {
         NODE_MARK_REMOVE(motion);
     }
 }
-#include "shared/entity.h"
 
 
 
 
 /* Creates an effect at a randomized offset from the source and initializes its state. */
-void create_reverse_direction_particle(EntityRec *source, s16 state_value, s32 render_value) {
+void create_reverse_direction_particle(ObjectNodeHeader *source, s16 state_value, s32 render_value) {
     ReverseDirectionParticleBody *effect_state;
     ObjectNodeHeader *effect;
     SpriteFrameState *render_data;
@@ -961,21 +905,20 @@ void create_reverse_direction_particle(EntityRec *source, s16 state_value, s32 r
     if (effect != NULL) {
         effect->update_callback = advance_reverse_direction_particle;
         register_node(effect, project_sprite_chain);
-        (effect->position)->x.w.i =
-            (s16) ((((MovingPosition *)((*(void **)&source->z)))->x + (rand() & 0x3F)) - 0x20);
-        (effect->position)->y.w.i =
-            (s16) ((((MovingPosition *)((*(void **)&source->z)))->y + (rand() & 0x3F)) - 0x20);
-        (effect->position)->z.w.i =
-            (s16) ((((MovingPosition *)((*(void **)&source->z)))->z + (rand() & 0x3F)) - 0x20);
+        effect->position->x.w.i =
+            source->position->x.w.i + (rand() & 0x3F) - 0x20;
+        effect->position->y.w.i =
+            source->position->y.w.i + (rand() & 0x3F) - 0x20;
+        effect->position->z.w.i =
+            source->position->z.w.i + (rand() & 0x3F) - 0x20;
         render_data = effect->sprite;
         effect_state = NODE_BODY(effect);
         render_data->source = view_marker_sprite_data;
-        render_data->scale_y = 0x1000;
-        render_data->scale_x = 0x1000;
+        render_data->scale_x = render_data->scale_y = 0x1000;
         render_data->color.word = render_value;
         render_data->depth_bias = 8;
         effect_state->direction = state_value;
-        effect_state->speed = (s16) ((rand() & 0xFF) | 0x80);
+        effect_state->speed = (rand() & 0xFF) | 0x80;
     }
 }
 
@@ -1005,8 +948,6 @@ void finish_active_object_action(void) {
     entity->movement_queue_state &= 0x7F;
 }
 
-
-#include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 
 /* Move the entity to a passable tile near the room and update tile occupancy. */
@@ -1055,14 +996,9 @@ s32 move_actor_beside_player(void) {
             room_distance_y -= target_coord;
             room_distance_y = abs(room_distance_y);
             if (room_distance_y < 3) {
-                s32 result;
-                s16 next_state;
-
-                result = 1;
                 entity->action_phase = ((s16)(0x63));
-                next_state = 2;
-                entity->tail.scratch.kewne_uncached.event_state = next_state;
-                return result;
+                entity->tail.scratch.kewne_uncached.event_state = 2;
+                return 1;
             }
         }
 
@@ -1082,9 +1018,8 @@ s32 move_actor_beside_player(void) {
                 direction_offset = (s16 *)&offsets + direction * 2;
                 entity->tail.scratch.common.unk_AA = room->tile_x + (u16)direction_offset[0];
                 entity->tail.scratch.common.unk_AC.halves.high = room->tile_y + (u16)direction_offset[1];
-                if ((s16)check_left_tile_and_center_height(
-                        ((entity->tail.scratch.common.unk_AA << 6) + 0x20) & 0xFFE0,
-                        ((entity->tail.scratch.common.unk_AC.halves.high << 6) + 0x20) & 0xFFE0,
+                if (check_left_tile_and_center_height(tile_center(entity->tail.scratch.common.unk_AA),
+                    tile_center(entity->tail.scratch.common.unk_AC.halves.high),
                         collision->z.w.i) == 0) {
                     break;
                 }
@@ -1131,7 +1066,7 @@ s32 move_actor_beside_player(void) {
         move_ticks = entity->tail.scratch.common.unk_AC.halves.high << 6;
         distance_y = move_ticks + 0x20;
         aligned_x = world_x & 0xFFE0;
-        ground_height = (s16)sample_terrain_surface_height(aligned_x, distance_y & 0xFFE0, -0x400);
+        ground_height = sample_terrain_surface_height(aligned_x, distance_y, -0x400);
         world_x = entity->tail.scratch.common.unk_AA;
         world_x <<= 6;
         world_x += 0x20;
@@ -1183,11 +1118,8 @@ s32 move_actor_beside_player(void) {
         target->tile_y = entity->tail.scratch.common.unk_AC.halves.high;
         motion->x.v = ((target->tile_x << 6) + 0x20) << 16;
         motion->y.v = ((target->tile_y << 6) + 0x20) << 16;
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        entity->ground_height = (s16)sample_terrain_surface_height((u16)motion->x.w.i,
-                                                 (u16)motion->y.w.i, -0x400);
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        entity->ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i, -0x400);
         set_record_integer_tile_center(motion, target->tile_x, target->tile_y);
 
         entity_flags = entity->flags1C;
@@ -1228,15 +1160,12 @@ void create_terrain_particle_emitter(s16 tile_x, s16 tile_y, s16 initial_value) 
         state = NODE_BODY(object);
         state->origin_x = tile_x * 0x40 + 0x20;
         state->origin_y = tile_y * 0x40 + 0x20;
-        state->height = (s16)sample_terrain_surface_height(state->origin_x, state->origin_y, -0x400);
+        state->height = sample_terrain_surface_height(state->origin_x, state->origin_y, -0x400);
         state->facing = initial_value;
         state->tick_count = 0;
     }
 }
-#include "shared/object_node.h"
 
-
-#include "shared/sprite_source.h"
 
    /* &scattered_particle_sprite_source in func_800F81A0 */
 
@@ -1249,9 +1178,8 @@ void emit_scattered_animated_particles(TerrainParticleEmitterBody *emitter) {
     SpriteFrameState *sprite;
     ObjectNodeHeader *particle;
 
-    tick_count = emitter->tick_count + 1;
-    emitter->tick_count = tick_count;
-    if (tick_count & 1) {
+    emitter->tick_count++;
+    if ((s16)emitter->tick_count & 1) {
         particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
         if (particle != NULL) {
             particle->update_callback = move_sprite_until_animation_finishes;
@@ -1261,14 +1189,13 @@ void emit_scattered_animated_particles(TerrainParticleEmitterBody *emitter) {
             particle->position->x.w.i = spawn_x;
             spawn_y = (emitter->origin_y + (rand() % 48)) - 0x18;
             particle->position->y.w.i = spawn_y;
-            particle->position->z.w.i = (u16) (emitter->height - (rand() & 7));
+            particle->position->z.w.i = emitter->height - (rand() & 7);
             particle->position->velocity_x.v = (((rand() & 0xFF) - 0x7F) << 0xA);
             particle->position->velocity_y.v = (((rand() & 0xFF) - 0x7F) << 0xA);
-            sprite->scale_y = 0xC00;
-            sprite->scale_x = 0xC00;
+            sprite->scale_x = sprite->scale_y = 0xC00;
             sprite->tpage_abr = 0x60;
             sprite->frame_entry = &scattered_particle_sprite_source;
-            sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+            sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
             sprite_config = scattered_particle_sprite_source.source;
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
@@ -1280,13 +1207,12 @@ void emit_scattered_animated_particles(TerrainParticleEmitterBody *emitter) {
 
 
 /* Builds and queues textured and shaded quads for an effect and advances to the next object. */
-s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller_a1, SpriteFrameState *caller_a2) {
-    s32 zero_result;
+s32 render_particle_effect_object(TerrainParticleEmitterBody *body, s32 caller_a1, SpriteFrameState *unused_sprite) {
     SVECTOR *scratch;
     SpriteColor *colors;
     s32 *verts;
     TerrainParticleEmitterBody *effect;
-    ParticleProjectionWork stack;
+    s32 projection_flag;
     u32 draw_value;
     s32 vertex_index;
     s32 frame_remainder;
@@ -1301,18 +1227,18 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
     POLY_GT4 *prim;
     POLY_G4 *shaded_prim;
     DR_MODE *draw_prim;
-    u16 component;
-    u16 component_2;
-    u16 component_3;
-    u16 component_4;
-    u16 component_5;
+    u16 first_y;
+    u16 first_x;
+    u16 second_y;
+    u16 second_x;
+    u16 tpage;
     s32 coord;
     GameWork *global_slot;
     u32 *bucket_base;
     s32 coordinate;
     void *work;
-    SVECTOR *vertex_ptr_4;
-    SVECTOR *vertex_ptr_2;
+    SVECTOR *third_vertex;
+    SVECTOR *fourth_vertex;
 
     scratch = (SVECTOR *)0x1F800000;
     /* Four vertices at the scratchpad base, packed colors at +0x40 and screen words at +0x80. */
@@ -1328,8 +1254,8 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
 
         /* D_80083150 + 0x10 is g_game_work. It is written this way to match the original. */
         global_slot = (GameWork *)(D_80083150 + 0x10);
-        effect = object;
-        if ((object->facing >> 10) & 1) {
+        effect = body;
+        if ((body->facing >> 10) & 1) {
             SVECTOR *vertex_pair;
             SVECTOR *vertex_ptr;
             s32 coord_half;
@@ -1338,7 +1264,7 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
                 vertex_pair = &scratch[vertex_index * 2];
                 coordinate = vertex_index * 2;
                 coord_half = effect->origin_x;
-                stack.projection_flag = coordinate;
+                projection_flag = coordinate;
                 vertex_pair[1].vx = coord_half;
                 vertex_pair->vx = coord_half;
                 vertex_ptr = vertex_pair + 1;
@@ -1350,7 +1276,7 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
                     coord_half = coordinate + 0x20;
                     vertex_ptr->vy = coord_half;
                 }
-                pair_addr = stack.projection_flag;
+                pair_addr = projection_flag;
                 coord_half = (u16)vertex_ptr->vy;
                 pair_addr <<= 3;
                 vertex_pair->vy = coord_half;
@@ -1404,7 +1330,7 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
         depth = 0;
 
         for (vertex_index = 0; vertex_index < 4; vertex_index++) {
-            s32 vertex_depth = RotTransPers(&scratch[vertex_index], &verts[vertex_index], &stack.projection_flag, &stack.projection_flag);
+            s32 vertex_depth = RotTransPers(&scratch[vertex_index], &verts[vertex_index], &projection_flag, &projection_flag);
             work = (u8 *)(depth - 8);
             depth = (s32)work + vertex_depth;
         }
@@ -1440,16 +1366,12 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
         tex_coord -= 0x61;
         draw_value >>= 2;
         draw_value <<= 5;
-        prim->u3 = tex_coord;
-        prim->u2 = tex_coord;
+        prim->u2 = prim->u3 = tex_coord;
         tex_coord = draw_value - 0x40;
         draw_value -= 0x21;
-        prim->v3 = tex_coord;
-        prim->v1 = tex_coord;
-        prim->u1 = tex_left;
-        prim->u0 = tex_left;
-        prim->v2 = draw_value;
-        prim->v0 = draw_value;
+        prim->v1 = prim->v3 = tex_coord;
+        prim->u0 = prim->u1 = tex_left;
+        prim->v0 = prim->v2 = draw_value;
 
         if ((u32)depth < 0x1E0U) {
             u32 prim_tag;
@@ -1493,48 +1415,40 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
             }
             vertex_ptr_3->vz = effect->height;
             tex_coord = ((u8)effect->tick_count & 3) * 8;
-            color_ptr->c.b = tex_coord;
-            color_ptr->c.g = tex_coord;
-            color_ptr->c.r = tex_coord;
+            color_ptr->c.r = color_ptr->c.g = color_ptr->c.b = tex_coord;
         }
 
         coord = effect->facing;
         switch (coord) {
         case 0:
-            colors[2].word = 0x808080;
-            colors[0].word = 0x808080;
-            component = effect->origin_y;
+            colors[0].word = colors[2].word = 0x808080;
+            first_y = effect->origin_y;
 
-            vertex_ptr_4 = scratch + 2;
-            vertex_ptr_4->vy = component;
-            scratch[0].vy = component;
+            third_vertex = scratch + 2;
+            third_vertex->vy = first_y;
+            scratch[0].vy = first_y;
             break;
         case 0x400:
-            component_2 = effect->origin_x;
-            colors[3].word = 0x808080;
-            colors[2].word = 0x808080;
-            scratch[3].vx = component_2;
-            scratch[2].vx = component_2;
+            first_x = effect->origin_x;
+            colors[2].word = colors[3].word = 0x808080;
+            scratch[2].vx = scratch[3].vx = first_x;
             break;
         case 0x800:
-            colors[3].word = 0x808080;
-            colors[1].word = 0x808080;
-            component_3 = effect->origin_y;
+            colors[1].word = colors[3].word = 0x808080;
+            second_y = effect->origin_y;
 
-            vertex_ptr_2 = scratch + 3;
-            vertex_ptr_2->vy = component_3;
-            scratch[1].vy = component_3;
+            fourth_vertex = scratch + 3;
+            fourth_vertex->vy = second_y;
+            scratch[1].vy = second_y;
             break;
         case 0xC00:
-            component_4 = effect->origin_x;
-            colors[1].word = 0x808080;
-            colors[0].word = 0x808080;
-            scratch[1].vx = component_4;
-            scratch[0].vx = component_4;
+            second_x = effect->origin_x;
+            colors[0].word = colors[1].word = 0x808080;
+            scratch[0].vx = scratch[1].vx = second_x;
             break;
         }
         for (vertex_index = 3; vertex_index >= 0; vertex_index--) {
-            RotTransPers(&scratch[vertex_index], &verts[vertex_index], &stack.projection_flag, &stack.projection_flag);
+            RotTransPers(&scratch[vertex_index], &verts[vertex_index], &projection_flag, &projection_flag);
         }
 
         if ((u32)depth < 0x1E0U) {
@@ -1543,12 +1457,11 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
             s32 vertex;
             u32 prim_tag;
             u32 bucket_tag;
-            u32 bucket_tag_3;
+            u32 shaded_bucket_tag;
             u32 *bucket;
-            s32 zero;
             void *draw_mode_arg;
-            u32 prim_tag_2;
-            u32 bucket_tag_2;
+            u32 draw_prim_tag;
+            u32 draw_bucket_tag;
             GpuContext *render_state_2;
             s32 blend_mode;
             s32 page_x;
@@ -1587,28 +1500,27 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
             shaded_prim->tag = prim_tag | (bucket_tag & 0xFFFFFFU);
 
             bucket = (u32 *)((u32)bucket_offset + (u32)global_slot->draw_buffer);
-            bucket_tag_3 = bucket[0xB0 / sizeof(u32)] & 0xFF000000U;
-            bucket_tag_3 |= (u32)shaded_prim & 0xFFFFFFU;
+            shaded_bucket_tag = bucket[0xB0 / sizeof(u32)] & 0xFF000000U;
+            shaded_bucket_tag |= (u32)shaded_prim & 0xFFFFFFU;
 
-            (bucket[0xB0 / sizeof(u32)]) = bucket_tag_3;
+            (bucket[0xB0 / sizeof(u32)]) = shaded_bucket_tag;
             work = global_slot->draw_buffer;
             page_x = draw_value;
             draw_prim = ((GpuContext *)work)->packetCursor;
             page_y = draw_value;
             ((GpuContext *)work)->packetCursor = draw_prim + 1;
-            component_5 = GetTPage(draw_value, blend_mode, page_x, page_y);
+            tpage = GetTPage(draw_value, blend_mode, page_x, page_y);
 
             draw_mode_arg = draw_prim;
-            zero = 0;
-            SetDrawMode(draw_mode_arg, zero, zero, component_5, 0);
+            SetDrawMode(draw_mode_arg, 0, 0, tpage, 0);
 
-            prim_tag_2 = draw_prim->tag;
+            draw_prim_tag = draw_prim->tag;
             bucket_base = (u32 *)((u32)bucket_offset + (u32)global_slot->draw_buffer);
-            prim_tag_2 &= 0xFF000000U;
+            draw_prim_tag &= 0xFF000000U;
 
-            bucket_tag_2 = bucket_base[0xB0 / sizeof(u32)];
+            draw_bucket_tag = bucket_base[0xB0 / sizeof(u32)];
 
-            draw_prim->tag = prim_tag_2 | (bucket_tag_2 & 0xFFFFFFU);
+            draw_prim->tag = draw_prim_tag | (draw_bucket_tag & 0xFFFFFFU);
 
             render_state_2 = global_slot->draw_buffer;
 
@@ -1618,26 +1530,25 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *object, s32 caller
                 ((u32)draw_prim & 0xFFFFFFU);
         }
 
-        next_node = NODE_HEADER(object)->chain_next;
+        next_node = NODE_HEADER(body)->chain_next;
 
         if (next_node == NULL) break;
-        object = NODE_BODY(next_node);
+        body = NODE_BODY(next_node);
     } while (1);
-    zero_result = 0;
 
-    return zero_result;
+    return 0;
 }
 
 extern struct { s32 v; s32 pad[2]; } D_800814A0;
 
 
 /* Advance motion and propagate update flags to the object and global state. */
-void move_sprite_until_animation_finishes(u16 *object_data, ObjectPosition *motion, SpriteFrameState *update_state) {
+void move_sprite_until_animation_finishes(u16 *object_data, ObjectPosition *motion, SpriteFrameState *sprite) {
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
-    advance_sprite_animation_and_textures(update_state);
-    if (update_state->flags & SPRITE_ANIM_DONE) {
+    advance_sprite_animation_and_textures(sprite);
+    if (sprite->flags & SPRITE_ANIM_DONE) {
         NODE_HEADER(object_data)->flags |= NODE_REMOVE;
-        D_800814A0.v = D_800814A0.v | OBJECT_REMOVE_PENDING;
+        D_800814A0.v |= OBJECT_REMOVE_PENDING;
     }
 }

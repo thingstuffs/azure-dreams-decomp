@@ -10,7 +10,7 @@
 struct SpriteFrameState;
 struct CatalogDisplay;
 struct LitMeshSprite;
-void copy_negated_menu_phase(DoorDisplayBody *source, ObjectPosition *unused, struct LitMeshSprite *mesh);
+void copy_negated_menu_phase(DoorDisplayBody *door, ObjectPosition *unused_position, struct LitMeshSprite *mesh);
 struct TownObject;
 
 /* initialize_item_menu_state.c */
@@ -32,11 +32,11 @@ typedef struct DoorProjectionChild {
     u32 color_flags; /* Low three bytes select full intensity for red, green and blue. */
 } DoorProjectionChild;
 
-void initialize_indexed_render_state(DoorProjectionChild *object, ObjectPosition *unused, struct SpriteFrameState *render_state);
+void initialize_indexed_render_state(DoorProjectionChild *object, ObjectPosition *unused_position, struct SpriteFrameState *render_state);
 
 /* Functions and data declared for other files. */
 struct CatalogDisplay;
-void initialize_catalog_state(struct CatalogDisplay *state);
+void initialize_catalog_state(struct CatalogDisplay *display);
 
 extern s16 door_projection_initial_angles[];
 extern s32 door_projection_color_flags[];

@@ -4,19 +4,19 @@
 #include "shared/sprite_frame_state.h"
 
 /* Copies the selected source position and updates the output flag and color. */
-void copy_scene_position_and_display_flags(IndicatorChild *control, ObjectPosition *position, SpriteFrameState *output) {
+void copy_scene_position_and_display_flags(IndicatorChild *control, ObjectPosition *position, SpriteFrameState *sprite) {
     PairedIndicators *source = control->source;
 
     if (source->flags & 1) {
-        output->flags |= 0x80;
+        sprite->flags |= SPRITE_HIDDEN;
     } else {
-        output->flags &= ~0x80;
+        sprite->flags &= ~0x80;
     }
 
     if (source->blink_color != 0) {
-        output->color.word = 0xFFFFFF;
+        sprite->color.word = 0xFFFFFF;
     } else {
-        output->color.word = 0x808080;
+        sprite->color.word = 0x808080;
     }
 
     if (control->use_first != 0) {

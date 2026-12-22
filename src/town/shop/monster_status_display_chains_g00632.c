@@ -10,26 +10,26 @@ ItemMenuPart *link_monster_status_main_entries(ItemMenuPart **nodes) {
 }
 
 /* Stores the fetched chain and initializes its terminal link. */
-void join_monster_status_display_chains(ItemMenuPart *owner, ItemMenuPart **source) {
+void join_monster_status_display_chains(ItemMenuPart *owner, ItemMenuPart **parts) {
     ItemMenuPart *tail;
 
-    tail = link_monster_status_main_entries(source);
+    tail = link_monster_status_main_entries(parts);
     owner->next = tail;
     if (tail->next != 0) {
         do {
             tail = tail->next;
         } while (tail->next != 0);
     }
-    tail->next = link_monster_status_display_entries(source);
+    tail->next = link_monster_status_display_entries(parts);
 }
 
 /* Processes the object's embedded data, then selects a handler by its mode flag. */
-void build_monster_status_display(ShopFirstCallbackObject *object) {
-    join_monster_status_display_chains(&object->display, object->parts);
-    if (object->slot_index != 0) {
-        func_800B640C(object->actor, object->parts,
-            object->texture);
+void build_monster_status_display(ShopFirstCallbackObject *status) {
+    join_monster_status_display_chains(&status->display, status->parts);
+    if (status->slot_index != 0) {
+        func_800B640C(status->actor, status->parts,
+            status->texture);
         return;
     }
-    initialize_display_entry(object->actor, object->parts, object->texture);
+    initialize_display_entry(status->actor, status->parts, status->texture);
 }

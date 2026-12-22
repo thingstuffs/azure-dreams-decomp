@@ -12,7 +12,6 @@
 void initialize_ghosh_boss_script(void)
 {
     GameState *state_page;
-    Unaligned32 *destination;
     s32 entry_index;
     ActorRecord *state_data;
     ObjectNodeHeader *entry_header;
@@ -24,15 +23,14 @@ void initialize_ghosh_boss_script(void)
     state_data->tail.scratch.ghosh_boss.script_active = 1;
     state_data->tail.scratch.ghosh_boss.boss_active = 1;
 
-    destination = (Unaligned32 *)GAME_STATE->log_data;
-    *destination = ghosh_boss_script_log_data;
+    __builtin_memcpy(GAME_STATE->log_data, ghosh_boss_script_log_data, sizeof ghosh_boss_script_log_data);
 
     state_page = GAME_STATE;
     dungeon_floor_flags |= 0x08000000;
     state_page->log.head.cursor = 0;
     state_page->log.head.repeat = 0;
     state_page->log.head.length = 0;
-    state_page->log.data = ghosh_boss_script_log_data.bytes;
+    state_page->log.data = ghosh_boss_script_log_data;
     state_page->log.head.flags = (state_page->log.head.flags | 9) & 0xFFEF;
 
     for (entry_index = 0; entry_index < 2; entry_index++) {

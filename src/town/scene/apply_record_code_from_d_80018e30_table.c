@@ -5,7 +5,7 @@
 
 
 /* Looks up the record code response entry for the key and sets its flag. */
-void *apply_record_code_from_d_80018e30_table(TownObjectSet *context, s32 unused, s32 lookup_key)
+void *apply_record_code_from_d_80018e30_table(TownObjectSet *set, s32 unused, s32 lookup_key)
 {
-    return lookup_entry_value_and_set_flag(&theater_record_code_response_entries, context, lookup_key);
+    return lookup_entry_value_and_set_flag(&theater_record_code_response_entries, set, lookup_key);
 }

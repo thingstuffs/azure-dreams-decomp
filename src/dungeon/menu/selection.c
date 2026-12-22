@@ -14,16 +14,16 @@
 
 /* Sets the x offset of part 1's position to index times eight minus 0x18. */
 void position_text_editor_cursor(ItemMenuPart **parts, s32 index) {
-    parts[1]->position->x = (s16) ((index * 8) - 0x18);
+    parts[1]->position->x = (index * 8) - 0x18;
 }
 
 /*
  * Calls advance_index_with_single_wrap with target, input_value,
  * text_editor_pair_limits[lookup_index] and returns its result.
  */
-s32 wrap_text_editor_selection(s32 input_value, s32 target, s32 lookup_index)
+s32 wrap_text_editor_selection(s32 input_value, s32 selection, s32 lookup_index)
 {
-    return advance_index_with_single_wrap(target, input_value, text_editor_pair_limits[lookup_index]);
+    return advance_index_with_single_wrap(selection, input_value, text_editor_pair_limits[lookup_index]);
 }
 
 /*
@@ -43,9 +43,9 @@ void update_menu_selection_from_input(TextEditorChild *menu) {
     s32 selection;
 
     if (g_game_work.buttons != 0) {
-        if ((g_game_work.pressed_buttons) & (PAD_L1 | PAD_R1)) {
+        if (g_game_work.pressed_buttons & (PAD_L1 | PAD_R1)) {
             menu->repeat_ticks = 0;
-            buttons = (g_game_work.pressed_buttons);
+            buttons = g_game_work.pressed_buttons;
             if (buttons & 4) {
                 direction = -1;
             } else if (buttons & 8) {
@@ -342,49 +342,24 @@ u32 has_available_object(ObjectNodeHeader *object) {
 
 /* Checks whether six or nine byte pairs contain text other than the default pair or two spaces. */
 s32 has_text_editor_content(ObjectNodeHeader *object) {
-    s32 byte_count;
-    s32 loop_bound;
-    u8 compare_space;
-    s32 pair_count;
-    s32 byte_offset;
-    s32 has_content;
-    u8 first_byte;
-    u8 default_first;
+    s32 has_content = 0;
     TextEditorChild *editor;
-    const u8 *pair_data;
-    const u8 *pair;
-    u8 *default_pair;
+    s32 pair_count;
+    s32 i;
 
-    has_content = 0;
-    if (object != 0) {
+    if (object != NULL) {
         editor = NODE_BODY(object);
         pair_count = 9;
         if (editor->item_category == 0x13) {
             pair_count = 6;
         }
-        byte_count = pair_count * 2;
-        byte_offset = 0;
-        if (has_content < byte_count) {
-            default_pair = text_editor_empty_pair;
-            compare_space = 0x20;
-            loop_bound = byte_count;
-            pair_data = editor->text;
-            default_first = text_editor_empty_pair[0];
-next_pair:
-            pair = pair_data + byte_offset;
-            first_byte = pair[0];
-            if (first_byte != 0) {
-                if (((first_byte != default_first) ||
-                     (pair[1] !=
-                      default_pair[1])) &&
-                    ((first_byte != compare_space) ||
-                     (pair[1] != first_byte))) {
-                    has_content = 1;
-                }
-                byte_offset += 2;
-                if (byte_offset < loop_bound) {
-                    goto next_pair;
-                }
+        for (i = 0; i < pair_count * 2; i += 2) {
+            if (editor->text[i] == 0) {
+                break;
+            }
+            if ((editor->text[i] != text_editor_empty_pair[0] || editor->text[i + 1] != text_editor_empty_pair[1]) &&
+                (editor->text[i] != ' ' || editor->text[i + 1] != ' ')) {
+                has_content = 1;
             }
         }
     }

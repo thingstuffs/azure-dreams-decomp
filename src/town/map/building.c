@@ -38,15 +38,13 @@ s32 CheckBuildBuildingLandNo(u8 record_key, s8 *slots_out)
         if (records[selected_id].partner_building_id == 0) {
             break;
         }
-        slot = 0;
-        do {
+        for (slot = 0; (u8)slot < 0x21; slot++) {
             if ((GAME_STATE->building_slots[(u8)slot][0] == records[selected_id].partner_building_id) &&
                 (GAME_STATE->building_slots[(u8)slot][1] != selected_id)) {
                 *slots_out++ = slot;
                 slot_count++;
             }
-            slot++;
-        } while ((u8)slot < 0x21);
+        }
         *slots_out = 0;
         return (u8)slot_count;
     }

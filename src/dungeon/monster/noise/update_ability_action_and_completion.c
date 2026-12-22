@@ -20,6 +20,7 @@
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
 #include "dungeon/monster/noise/move_fade_and_accelerate_effect.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Updates an actor's ability action, effects, and completion state. */
@@ -31,8 +32,6 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
     s32 ability_id;
     s32 normal_ability;
     s16 use_player;
-    u16 effect_ticks;
-    u16 finish_ticks;
     u8 *ability;
     s32 phase;
     ActorRecord *target;
@@ -41,26 +40,26 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
     phase = body->action_phase;
     use_player = 0;
     switch (phase) {
-    case 0:
+    case ACTOR_HELD_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             ability_id = actor->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (ability_id) {
-            case 7:
+            case TURN_ACTION_COMBINED_3:
                 use_player = 1;
             /* fallthrough */
-            case 3:
+            case TURN_ACTION_ABILITY_3:
                 ability = &actor->abilities[2].id;
                 break;
-            case 6:
+            case TURN_ACTION_COMBINED_2:
                 use_player = 1;
             /* fallthrough */
-            case 2:
+            case TURN_ACTION_ABILITY_2:
                 ability = &actor->abilities[1].id;
                 break;
-            case 5:
+            case TURN_ACTION_COMBINED_1:
                 use_player = 1;
             /* fallthrough */
-            case 1:
+            case TURN_ACTION_ABILITY_1:
                 ability = &actor->abilities[0].id;
                 break;
             default:
@@ -70,13 +69,13 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
         } else {
             normal_ability = actor->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (normal_ability) {
-            case 3:
+            case TURN_ACTION_ABILITY_3:
                 ability = &actor->abilities[2].id;
                 break;
-            case 2:
+            case TURN_ACTION_ABILITY_2:
                 ability = &actor->abilities[1].id;
                 break;
-            case 1:
+            case TURN_ACTION_ABILITY_1:
                 ability = &actor->abilities[0].id;
                 break;
             default:
@@ -100,7 +99,7 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
                 u8 ability_kind;
 
                 ability_kind = *ability;
-                if (item_action_definitions[ability_kind].kind == 2) {
+                if (item_action_definitions[ability_kind].kind == SPELL_AIM_TARGET) {
                     target = actor->target;
                     if (target != NULL) {
                         target_sprite =
@@ -119,43 +118,37 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
             if (create_actor_spell_effect(actor, ability, use_player, &body->action_state_flags) == 0) {
                 return;
             }
-            body->action_timer = 0x13U;
-            body->action_phase = (u8) (body->action_phase + 1);
+            body->action_timer = 0x13;
+            body->action_phase++;
             return;
         } else {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             g_dungeon_status.active_actor = 0;
-            primary_actor_record->unk_A4.halves.high--;
+            primary_actor_record->action_data.halves.high--;
             advance_status_timers(actor);
-            actor->pending_turn_updates = actor->pending_turn_updates - 1;
-            body->unk_8C.handler = &noise_ability_resume_address;
-            actor->target_tile_y = 0;
-            actor->target_tile_x = 0;
-            actor->action_flags = (u16) (actor->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK);
+            actor->pending_turn_updates--;
+            body->action_callback.handler = &noise_ability_resume_address;
+            actor->target_tile_x = actor->target_tile_y = 0;
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
         }
-    case 1:
+    case ACTOR_HELD_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth() != 0) {
-            sprite->flags = (u16) (sprite->flags
-                | SPRITE_ANIM_PAUSED);
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags = (u16) (sprite->flags & ~SPRITE_ANIM_PAUSED);
-        body->action_phase = (u8) (body->action_phase + 1);
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
+        body->action_phase++;
         play_sound_if_enabled(0x703);
     /* fallthrough */
-    case 2:
-        effect_ticks = body->action_timer - 1;
-        body->action_timer = effect_ticks;
-        if ((effect_ticks << 0x10) <= 0 || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-            body->action_state_flags = (u16) (body->action_state_flags | 0x80);
-            body->action_phase = (u8) (body->action_phase + 1);
-            sprite->flags = (u16) (sprite->flags
-                | SPRITE_ANIM_PAUSED);
-            body->action_timer = 0xFU;
+    case ACTOR_HELD_SPELL_RELEASE:
+        body->action_timer--;
+        if ((s16)body->action_timer <= 0 || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            body->action_state_flags |= 0x80;
+            body->action_phase++;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
+            body->action_timer = 0xF;
         }
         if ((u32) ((u16)body->action_timer - 9) >= 6U) {
             return;
@@ -167,40 +160,34 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
             effect_count = next_effect;
         } while (next_effect < 0xA);
         return;
-    case 3:
-        if ((g_dungeon_status.active_actor) == 0) {
-            body->action_timer = 0U;
+    case ACTOR_HELD_SPELL_FINISH:
+        if (g_dungeon_status.active_actor == 0) {
+            body->action_timer = 0;
         }
-        finish_ticks = body->action_timer - 1;
-        body->action_timer = finish_ticks;
-        if ((finish_ticks << 0x10) <= 0) {
-            body->action_timer = 0U;
-            sprite->flags =
-                (u16) (sprite->flags & ~SPRITE_ANIM_PAUSED);
+        body->action_timer--;
+        if ((s16)body->action_timer <= 0) {
+            body->action_timer = 0;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != noise_direction_frames) {
             sprite->frameTable = noise_direction_frames;
             select_sprite_entry(sprite, noise_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
-            sprite->flags =
-                (u16) (sprite->flags & ~SPRITE_ANIM_PAUSED);
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
-        if ((g_dungeon_status.active_actor) != 0) {
+        if (g_dungeon_status.active_actor != 0) {
             return;
         }
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
-        body->unk_8C.handler = &noise_ability_resume_address;
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
+        body->action_callback.handler = &noise_ability_resume_address;
         advance_status_timers(actor);
-        actor->target_tile_y = 0;
-        actor->target_tile_x = 0;
-        actor->pending_turn_updates = actor->pending_turn_updates - 1;
-        actor->action_flags = (u16) (actor->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK);
+        actor->target_tile_x = actor->target_tile_y = 0;
+        actor->pending_turn_updates--;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         return;
     }

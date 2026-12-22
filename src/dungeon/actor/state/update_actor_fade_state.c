@@ -18,67 +18,65 @@
 
 /* Waits for pending actions, shrinks and darkens the actor sprite, then detaches the actor and clears
    its map occupancy. */
-void update_actor_fade_state(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *data, ActorRecord *entity) {
+void update_actor_fade_state(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity) {
     s32 selectedValue;
     s16 countdown;
-    s16 countdownNext;
     s32 value1C;
     s32 value1E;
     s32 byte1Next;
     s32 statusValue;
-    u8 value24;
-    u8 value25;
+    u8 tile_x;
+    u8 tile_y;
     u8 byte2;
     u8 stateId;
     u8 byte0;
     u8 byte1;
 
-    stateId = state->action_phase;
+    stateId = body->action_phase;
     switch (stateId) {
     case 0:
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             break;
         }
-        entity->flags1C = (entity->flags1C | 0x10000000);
+        entity->flags1C |= ACTOR_NO_STATUS_TINT;
         play_sound_if_enabled(0x805);
-        data->color.word = 0x808080;
-        state->action_timer = 0x10;
-        state->action_phase = (u8) (state->action_phase + 1);
+        sprite->color.word = 0x808080;
+        body->action_timer = 0x10;
+        body->action_phase++;
     /* fallthrough */
     case 1:
-        byte0 = (u8) data->color.word;
-        data->color.c.r = (u8) (byte0 + ((0x20
-            - byte0) / state->action_timer));
-        byte1 = data->color.c.g;
-        countdown = state->action_timer;
+        byte0 = (u8) sprite->color.word;
+        sprite->color.c.r = (byte0 + ((0x20
+            - byte0) / body->action_timer));
+        byte1 = sprite->color.c.g;
+        countdown = body->action_timer;
         byte1Next = byte1 + ((0x20 - byte1) / countdown);
-        byte2 = data->color.c.b;
-        data->color.c.g = (u8) byte1Next;
-        data->color.c.b = (u8) (byte2 + ((0x20
-            - byte2) / state->action_timer));
-        value1C = data->scale_x;
-        data->scale_x = (u16) (value1C - (value1C / state->action_timer));
-        value1E = data->scale_y;
-        data->scale_y = (u16) (value1E - (value1E / state->action_timer));
-        countdownNext = state->action_timer - 1;
-        state->action_timer = countdownNext;
-        if (((countdownNext << 0x10) <= 0) || ((data->flags & SPRITE_OFFSCREEN) != 0)) {
+        byte2 = sprite->color.c.b;
+        sprite->color.c.g = byte1Next;
+        sprite->color.c.b = (byte2 + ((0x20
+            - byte2) / body->action_timer));
+        value1C = sprite->scale_x;
+        sprite->scale_x = value1C - (value1C / body->action_timer);
+        value1E = sprite->scale_y;
+        sprite->scale_y = value1E - (value1E / body->action_timer);
+        body->action_timer--;
+        if (((s16)body->action_timer <= 0) || ((sprite->flags & SPRITE_OFFSCREEN) != 0)) {
             statusValue = ((s32)g_dungeon_status.pending_display_owner);
             if (statusValue == NODE_HEADER(entity)) {
                 g_dungeon_status.pending_display_owner = (s32) (statusValue & 0x7FFFFFFF);
             }
             detach_record_and_update_slot_state(entity);
-            if ((get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) << 0x10) == 0) {
-                value24 = data->tile_x;
-                value25 = data->tile_y;
+            if ((s16)get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) == 0) {
+                tile_x = sprite->tile_x;
+                tile_y = sprite->tile_y;
                 selectedValue = 0x3000;
                 if (entity->flags1C & ACTOR_PLAYER_SIDE) {
                     selectedValue = 0x300;
                 }
-                update_map_cell_flags_with_item_limit(value24, value25, selectedValue);
+                update_map_cell_flags_with_item_limit(tile_x, tile_y, selectedValue);
             }
             unlink_entity_node(entity);
-            NODE_HEADER(entity)->flags = (u16) (NODE_HEADER(entity)->flags | NODE_REMOVE);
+            NODE_HEADER(entity)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             decrement_bounded_counter();
         }

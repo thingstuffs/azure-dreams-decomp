@@ -4,7 +4,7 @@
 
 
 /* Advance and damp motion, fade the primitive, and flag the effect when its timer expires. */
-void advance_damped_fading_effect(DirectionalRandomVelocityEffectBody *effect, ObjectPosition *motion, SpriteFrameState *primitive) {
+void advance_damped_fading_effect(DirectionalRandomVelocityEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 intensity;
 
     motion->x.v += motion->velocity_x.v;
@@ -16,9 +16,7 @@ void advance_damped_fading_effect(DirectionalRandomVelocityEffectBody *effect, O
 
     intensity = (effect->lifetime << 7) /
                effect->lifetime_divisor;
-    primitive->color.c.b = intensity;
-    primitive->color.c.g = intensity;
-    primitive->color.c.r = intensity;
+    sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;
 
     effect->lifetime--;
     if (effect->lifetime <= 0) {

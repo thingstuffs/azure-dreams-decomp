@@ -13,28 +13,27 @@
 #include "dungeon/item.h"
 #include "dungeon/monster/golem.h"
 #include "sdk/libgte.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Advance the actor's hop to its tile and finish the motion when its timer expires. */
 void advance_actor_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     u16 coord_result;
-    s32 phase;
     u32 actor_flags;
 
-    phase = body->action_phase;
-    switch (phase) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_HOP_TAKE_OFF:
         body->action_state_flags |= 8;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        body->unk_A4.halves.low = 7;
-        body->unk_A0.value = 0;
+        body->action_data.halves.low = 7;
+        body->action_work.height = 0;
         body->action_phase++;
 
     /* fallthrough */
-    case 1:
-        body->height_offset.value -= body->unk_A0.value;
-        if (body->unk_A4.halves.low != 0) {
+    case ACTOR_HOP_AIRBORNE:
+        body->height_offset.value -= body->action_work.height;
+        if (body->action_data.halves.low != 0) {
             s32 target_x;
             s32 current_x;
             s32 target_y;
@@ -44,20 +43,20 @@ void advance_actor_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
             current_x = position->x.w.i - 32;
 
             position->velocity_x.v =
-                ((target_x - current_x) << 16) / body->unk_A4.halves.low;
+                ((target_x - current_x) << 16) / body->action_data.halves.low;
             target_y = sprite->tile_y << 6;
             current_y = position->y.w.i - 32;
 
             position->velocity_y.v =
-                ((target_y - current_y) << 16) / body->unk_A4.halves.low;
-            body->unk_A0.value =
-                (-rsin(body->unk_A4.halves.low * 292)) << 9;
+                ((target_y - current_y) << 16) / body->action_data.halves.low;
+            body->action_work.height =
+                (-rsin(body->action_data.halves.low * 292)) << 9;
         }
 
-        body->height_offset.value += body->unk_A0.value;
+        body->height_offset.value += body->action_work.height;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        body->unk_A4.halves.low--;
-        if (body->unk_A4.halves.low < 0) {
+        body->action_data.halves.low--;
+        if (body->action_data.halves.low < 0) {
             body->height_offset.value = 0;
             body->action_state_flags &= 0xFFF7;
             actor->flags1C |= ACTOR_GROUNDED;
@@ -65,12 +64,10 @@ void advance_actor_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
         }
 
     /* fallthrough */
-    case 2:
-        if ((actor->flags1C) & ACTOR_GROUNDED) {
+    case ACTOR_HOP_LAND:
+        if (actor->flags1C & ACTOR_GROUNDED) {
             body->action_state_flags &= 0xFFF7;
-            position->velocity_z.v = 0;
-            position->velocity_y.v = 0;
-            position->velocity_x.v = 0;
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             body->action_phase++;
         }
@@ -85,9 +82,7 @@ void advance_actor_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
         return;
     }
 
-    position->velocity_z.v = 0;
-    position->velocity_y.v = 0;
-    position->velocity_x.v = 0;
+    position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
     set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
     spend_actor_mp(actor, 5);
     advance_status_timers(actor);
@@ -96,7 +91,7 @@ void advance_actor_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
         g_dungeon_status.activity_counts.parts.pending_movement_count--;
     }
 
-    actor_flags = (actor->flags1C);
+    actor_flags = actor->flags1C;
     if (actor_flags & ACTOR_PLAYER_SIDE) {
         if (actor->action_flags & ACTOR_ACTION_PENDING) {
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -112,7 +107,7 @@ void advance_actor_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
     }
 
     if (check_actor_floor_trap(sprite, actor) > 0) {
-        body->unk_8C.handler = golem_action_continuation_address;
+        body->action_callback.handler = golem_action_continuation_address;
         on_actor_status_updated(actor);
     }
 }

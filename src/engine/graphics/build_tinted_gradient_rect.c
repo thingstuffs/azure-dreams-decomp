@@ -8,77 +8,67 @@
  * its base. The callers supply the destination inside their own records. */
 ColorCommand *build_tinted_gradient_rect(ColorCommand *command, const RECT *rect_bytes, const SpriteColor *tint)
 {
-    u8 edge_color[4];
-    SpriteColor center_color;
-    u32 top_edge;
-    u32 bottom_edge;
-    u32 top_center;
-    u32 bottom_center;
+    CVECTOR edge;
+    SpriteColor center;
     ShadedQuadCommand *band;
     ColorCommand *middle;
-    DrawModeCommand *end;
-    ColorCommand *start;
-    const RECT *rect;
+    DrawModeCommand *mode;
+    s32 outer;
+    s32 inner;
+    s32 bottom_inner;
+    s32 bottom_outer;
 
-    memcpy(edge_color, gradient_rectangle_edge_color, 4);
-    memcpy(&center_color, gradient_rectangle_center_color, 4);
+    memcpy(&edge, gradient_rectangle_edge_color, sizeof(edge));
+    memcpy(&center, gradient_rectangle_center_color, sizeof(center));
     bzero(command, 0x14);
-
     if ((tint->word & 0xFFFFFF) != 0x808080) {
-        edge_color[0] = (edge_color[0] * tint->c.r) >> 7;
-        edge_color[1] = (edge_color[1] * tint->c.g) >> 7;
-        edge_color[2] = (edge_color[2] * tint->c.b) >> 7;
-        if ((tint->word & 0xFFFFFF) != 0x808080) {
-            center_color.c.r = (center_color.c.r * tint->c.r) >> 7;
-            center_color.c.g = (center_color.c.g * tint->c.g) >> 7;
-            center_color.c.b = (center_color.c.b * tint->c.b) >> 7;
-        }
+        edge.r = (edge.r * tint->c.r) >> 7;
+        edge.g = (edge.g * tint->c.g) >> 7;
+        edge.b = (edge.b * tint->c.b) >> 7;
     }
-
-    rect = rect_bytes;
+    if ((tint->word & 0xFFFFFF) != 0x808080) {
+        center.c.r = (center.c.r * tint->c.r) >> 7;
+        center.c.g = (center.c.g * tint->c.g) >> 7;
+        center.c.b = (center.c.b * tint->c.b) >> 7;
+    }
     band = (ShadedQuadCommand *)command;
     band->command.code = 0x38;
-    top_edge = *(u32 *)edge_color;
-    top_center = center_color.word;
-    band->command.color = top_edge;
-    band->colors.vertex1_color = top_edge;
-    band->colors.vertex2_color = top_center;
-    band->colors.vertex3_color = top_center;
-    band->command.x = rect->x;
-    band->command.y = rect->y;
-    band->command.width = rect->w;
-    band->command.height = rect->h / 4;
-
+    outer = *(s32 *)&edge;
+    inner = center.word;
+    band->command.color = outer;
+    band->colors.vertex1_color = outer;
+    band->colors.vertex2_color = inner;
+    band->colors.vertex3_color = inner;
+    band->command.x = rect_bytes->x;
+    band->command.y = rect_bytes->y;
+    band->command.width = rect_bytes->w;
+    band->command.height = rect_bytes->h / 4;
     command += 2;
     middle = command;
     middle->code = 0x28;
-    middle->color = center_color.word;
-    middle->x = rect->x;
-    middle->y = rect->y + rect->h / 4;
-    middle->width = rect->w;
-    middle->height = rect->h / 2;
-
+    middle->color = center.word;
+    middle->x = rect_bytes->x;
+    middle->y = rect_bytes->y + rect_bytes->h / 4;
+    middle->width = rect_bytes->w;
+    middle->height = rect_bytes->h / 2;
     command++;
     band = (ShadedQuadCommand *)command;
     band->command.code = 0x38;
-    bottom_center = center_color.word;
-    bottom_edge = *(u32 *)edge_color;
-    band->command.color = bottom_center;
-    band->colors.vertex1_color = bottom_center;
-    band->colors.vertex2_color = bottom_edge;
-    band->colors.vertex3_color = bottom_edge;
-    band->command.x = rect->x;
-    band->command.y = rect->y + rect->h / 4 + rect->h / 2;
-    band->command.width = rect->w;
-    band->command.height = rect->h - rect->h / 4 - rect->h / 2;
-
+    bottom_inner = center.word;
+    bottom_outer = *(s32 *)&edge;
+    band->command.color = bottom_inner;
+    band->colors.vertex1_color = bottom_inner;
+    band->colors.vertex2_color = bottom_outer;
+    band->colors.vertex3_color = bottom_outer;
+    band->command.x = rect_bytes->x;
+    band->command.y = rect_bytes->y + rect_bytes->h / 4 + rect_bytes->h / 2;
+    band->command.width = rect_bytes->w;
+    band->command.height = rect_bytes->h - rect_bytes->h / 4 - rect_bytes->h / 2;
     command += 2;
-    start = command - 5;
-    end = (DrawModeCommand *)command;
-    end->opcode = 0x81;
-    end->tpage = 0x10;
-    end->dither = 1;
-    end->flags |= 0x80;
-
-    return start;
+    mode = (DrawModeCommand *)command;
+    mode->opcode = 0x81;
+    mode->tpage = 0x10;
+    mode->dither = 1;
+    mode->flags |= 0x80;
+    return command - 5;
 }

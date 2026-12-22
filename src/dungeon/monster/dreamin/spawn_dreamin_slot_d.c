@@ -18,6 +18,7 @@
 #include "engine/node.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/monster/dreamin.h"
+#include "dungeon/actor/state_ids.h"
 typedef struct R03_80170A28_S_80170A28_2 R03_80170A28_S_80170A28_2;
 typedef struct ActorActionView ActorActionView;
 typedef struct ActorSpriteView ActorSpriteView;
@@ -27,7 +28,6 @@ typedef struct ActorSpriteView ActorSpriteView;
 /* Creates Dreamin with default frames at dreamin_slot_d_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
 void *move_and_fade_effect_sprite(s16 spawn_flags, s16 spawn_x, s16 spawn_y, s16 initial_value) {
-    s32 unused_slot;
     s32 spawn_mode;
     SpriteFrameState *placement;
     ObjectPosition *base_data;
@@ -37,14 +37,11 @@ void *move_and_fade_effect_sprite(s16 spawn_flags, s16 spawn_x, s16 spawn_y, s16
     void *body;
     s8 saved_x;
     s8 saved_y;
-    s16 saved_value;
-    void *object_arg;
     void *base_arg;
     s32 flags_14;
     s32 flags_1c;
 
     saved_x = spawn_x;
-    saved_value = initial_value;
     saved_y = spawn_y;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != NULL) {
@@ -54,7 +51,7 @@ void *move_and_fade_effect_sprite(s16 spawn_flags, s16 spawn_x, s16 spawn_y, s16
         state->species = MONSTER_DREAMIN;
         register_node(object, project_sprite_chain);
         base_data = object->position;
-        base_data->z.w.i = saved_value;
+        base_data->z.w.i = initial_value;
         placement = object->sprite;
         spawn_mode = spawn_flags & 3;
         placement->tile_y = saved_y;
@@ -67,24 +64,22 @@ void *move_and_fade_effect_sprite(s16 spawn_flags, s16 spawn_x, s16 spawn_y, s16
             state->flags14 = flags_14;
             state->flags1C = flags_1c;
         } else if (spawn_mode >= 2) {
-            flags_14 = state->flags14 | ACTOR_CLASS_ENABLED;
-            flags_1c = state->flags1C | ACTOR_PLAYER_SIDE;
-            state->flags14 = flags_14;
-            state->flags1C = flags_1c;
+            state->flags14 |= ACTOR_CLASS_ENABLED;
+            state->flags1C |= ACTOR_PLAYER_SIDE;
         } else {
-            if (((spawn_flags & ~3) << 0x10) == 0) {
+            if ((s16)(spawn_flags & ~3) == 0) {
                 if (!(state->flags14 & ACTOR_RESIST_SLEEP)) {
                     if (generate_random_value() & 1) {
-                        state->flags1C = (state->flags1C | ACTOR_ASLEEP);
+                        state->flags1C |= ACTOR_ASLEEP;
                         set_or_clear_actor_status_slot(state, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
                     }
                 }
             }
         }
         initialize_actor_sprite_and_animation(object, base_data, placement, spawn_flags);
-        extended_state->action_id = 0xFF;
+        extended_state->action_id = ACTOR_STATE_NONE;
         extended_state->route_room = -1;
-        extended_state->unk_8C.address = &func_8015EE68;
+        extended_state->action_callback.address = &func_8015EE68;
         try_move_actor_to_valid_position(extended_state, base_data, placement, state);
     }
     return state;

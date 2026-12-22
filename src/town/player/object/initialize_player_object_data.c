@@ -14,13 +14,13 @@ void initialize_player_object_data(void) {
     TownPlayerRecord *dataBuffer;
     ObjectNodeHeader *bufferHeader;
     SpriteFrameState *headerValue0C;
-    ObjectPosition *headerValue08;
+    ObjectPosition *position;
 
     dataBuffer = &scene_object_payload_alias;
     bufferHeader = NODE_HEADER(dataBuffer);
-    headerValue08 = bufferHeader->position;
+    position = bufferHeader->position;
     headerValue0C = bufferHeader->sprite;
-    clear_object_velocity(headerValue08);
+    clear_object_velocity(position);
     dispatch_selected_entry_if_nonzero(town_scene_record_handlers, dataBuffer, headerValue0C);
-    initialize_scene_action_record(dataBuffer, headerValue08, headerValue0C);
+    initialize_scene_action_record(dataBuffer, position, headerValue0C);
 }

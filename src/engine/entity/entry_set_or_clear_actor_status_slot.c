@@ -11,7 +11,7 @@
 
 
 /* Remove type 0x1B and replay the remaining slots with global flag bit 1 set. */
-void replay_actor_status_slots(ActorRecord *object)
+void replay_actor_status_slots(ActorRecord *actor)
 {
     ActorStatusSlot saved_slots[4];
     s32 initial_type = 0x1B;
@@ -20,19 +20,19 @@ void replay_actor_status_slots(ActorRecord *object)
 
     saved_flags = GAME_STATE->log.head.flags;
     GAME_STATE->log.head.flags = saved_flags | 2;
-    take_status_slot_value(object, initial_type);
+    take_status_slot_value(actor, initial_type);
     slot_index = 0;
 
     for (; slot_index < 4; slot_index++) {
-        saved_slots[slot_index] = object->status[slot_index];
+        saved_slots[slot_index] = actor->status[slot_index];
         if (saved_slots[slot_index].type != 0) {
-            take_status_slot_value(object, saved_slots[slot_index].type);
+            take_status_slot_value(actor, saved_slots[slot_index].type);
         }
     }
 
     for (slot_index = 0; slot_index < 4; slot_index++) {
         if (saved_slots[slot_index].type != 0) {
-            set_or_clear_actor_status_slot(object, saved_slots[slot_index].type, saved_slots[slot_index].value);
+            set_or_clear_actor_status_slot(actor, saved_slots[slot_index].type, saved_slots[slot_index].value);
         }
     }
 

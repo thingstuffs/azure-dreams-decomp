@@ -9,10 +9,10 @@
 #include "town/data.h"
 
 /* Initialize the object, clear the global flag, and invoke the follow-up routine. */
-void initialize_object_and_run_follow_up(TownPlayerRecord *object, ObjectPosition *followUpArg, struct SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(town_follow_up_action_direction_frames, object, sprite);
+void initialize_object_and_run_follow_up(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
+    dispatch_selected_entry_if_nonzero(town_follow_up_action_direction_frames, player, sprite);
     town_action_reset_byte[0] = 0;
-    object->sub_callback = &tick_countdown_and_initialize_record;
-    object->timer = 0x15;
-    clear_object_velocity((followUpArg));
+    player->sub_callback = &tick_countdown_and_initialize_record;
+    player->timer = 0x15;
+    clear_object_velocity((position));
 }

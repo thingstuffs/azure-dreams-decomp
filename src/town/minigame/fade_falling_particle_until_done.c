@@ -17,9 +17,7 @@ void fade_falling_particle_until_done(u8 *effect, ObjectPosition *motion, Sprite
         motion->velocity_z.v += 0x18000;
 
         shade = visual->color.c.b - 0x20;
-        visual->color.c.b = shade;
-        visual->color.c.g = shade;
-        visual->color.c.r = shade;
+        visual->color.c.r = visual->color.c.g = visual->color.c.b = shade;
     }
 
     advance_sprite_animation_and_textures(visual);

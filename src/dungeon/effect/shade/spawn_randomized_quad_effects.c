@@ -14,10 +14,10 @@
 
 /* Spawn quad effects at cell centers with randomized motion, then clear the pending count. */
 void spawn_randomized_quad_effects(void) {
-    SVECTOR *vertices;
-    SVECTOR *diagonal;
-    SVECTOR *below;
-    SVECTOR *right;
+    RotatingQuadVertex *vertices;
+    RotatingQuadVertex *diagonal;
+    RotatingQuadVertex *below;
+    RotatingQuadVertex *right;
     ObjectNodeHeader *effect;
     ObjectPosition *motion;
     SpriteFrameState *angles;
@@ -42,9 +42,9 @@ void spawn_randomized_quad_effects(void) {
             below = vertices + (u32)(quad_index + 0x10);
 
             motion = effect->position;
-            center_x = (vertices[quad_index].vx + right->vx + below->vx + (diagonal = &vertices[row_start + 0x10 + next_column])->vx) >> 2;
-            center_y = (vertices[quad_index].vy + right->vy + below->vy + diagonal->vy) >> 2;
-            center_z = (vertices[quad_index].vz + right->vz + below->vz + diagonal->vz) >> 2;
+            center_x = ((s16)vertices[quad_index].xy.parts.x + (s16)right->xy.parts.x + (s16)below->xy.parts.x + (s16)(diagonal = &vertices[row_start + 0x10 + next_column])->xy.parts.x) >> 2;
+            center_y = ((s16)vertices[quad_index].xy.parts.y + (s16)right->xy.parts.y + (s16)below->xy.parts.y + (s16)diagonal->xy.parts.y) >> 2;
+            center_z = ((s16)vertices[quad_index].z + (s16)right->z + (s16)below->z + (s16)diagonal->z) >> 2;
             motion->x.w.i = center_x;
             motion->y.w.i = center_y;
             motion->z.w.i = center_z;
@@ -60,14 +60,14 @@ void spawn_randomized_quad_effects(void) {
             quad_data = NODE_BODY(effect);
             quad_data->frames_left = 0x20;
             /* BYTES: Copy the source vector XY as a single word. */
-            quad_data->vertices[0].xy.word = *(s32 *)&vertices[quad_index];
-            quad_data->vertices[0].z = vertices[quad_index].vz;
-            quad_data->vertices[1].xy.word = *(s32 *)right;
-            quad_data->vertices[1].z = right->vz;
-            quad_data->vertices[2].xy.word = *(s32 *)&D_80026648[quad_index];
-            quad_data->vertices[2].z = below->vz;
-            quad_data->vertices[3].xy.word = *(s32 *)&D_80026648[row_start + next_column];
-            quad_data->vertices[3].z = diagonal->vz;
+            quad_data->vertices[0].xy.word = vertices[quad_index].xy.word;
+            quad_data->vertices[0].z = vertices[quad_index].z;
+            quad_data->vertices[1].xy.word = right->xy.word;
+            quad_data->vertices[1].z = right->z;
+            quad_data->vertices[2].xy.word = D_80026648[quad_index].xy.word;
+            quad_data->vertices[2].z = below->z;
+            quad_data->vertices[3].xy.word = D_80026648[row_start + next_column].xy.word;
+            quad_data->vertices[3].z = diagonal->z;
 
             /* BYTES: Using the named color member for both stores changes their setup. */
             if ((quad_index % 32) < 0x10) {

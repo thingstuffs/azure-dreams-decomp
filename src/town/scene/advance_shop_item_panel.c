@@ -10,7 +10,7 @@
 #include "town/devkit/old_minigame_imports.h"
 
 /* Per-frame shop-panel step: advance the panel's mode machine and spawn its sparkle particles. */
-void advance_shop_item_panel(RisingScorePanel *object, ObjectPosition *position, SpriteFrameState *sprite)
+void advance_shop_item_panel(RisingScorePanel *panel, ObjectPosition *position, SpriteFrameState *sprite)
 {
     TownScoreCounterBody *base;
     RisingEffectObject local;
@@ -23,18 +23,16 @@ void advance_shop_item_panel(RisingScorePanel *object, ObjectPosition *position,
     s32 value;
     s32 next_value;
     s32 x;
-    s32 random_low;
     u32 random;
     s32 case_0_height;
     s32 case_3_height;
     s32 position_base;
     s32 height0;
-    s32 height3;
     s32 height_raw;
 
-    base = object->score;
+    base = panel->score;
 
-    if (object->flags & 2) {
+    if (panel->flags & 2) {
         if (sprite->color.c.r != 0) {
             sprite->color.word += 0xFFFEFEFF;
         }
@@ -42,13 +40,13 @@ void advance_shop_item_panel(RisingScorePanel *object, ObjectPosition *position,
 
     bits = base->flags;
     base->flags = bits | 2;
-    if (object->flags & 1) {
+    if (panel->flags & 1) {
         base->flags = bits | 6;
     }
 
     func_8003EA54(sprite);
 
-    if (object->flags & 4) {
+    if (panel->flags & 4) {
         if (sprite->frame_entry == shop_panel_sprite_entries) {
             func_80034A1C(sprite, shop_panel_alternate_sprite_entries, 0);
         }
@@ -58,7 +56,7 @@ void advance_shop_item_panel(RisingScorePanel *object, ObjectPosition *position,
         func_80034A1C(sprite, shop_panel_sprite_entries, 0);
     }
 
-    dispatch = object->mode;
+    dispatch = panel->mode;
     switch (dispatch) {
     case 0:
         value0 = position->z.v;
@@ -66,7 +64,7 @@ void advance_shop_item_panel(RisingScorePanel *object, ObjectPosition *position,
             i = 3;
             position->z.v = value0 + position->velocity_z.v;
             case_0_height = 0x80000;
-            do {
+            while (i >= 0) {
                 i--;
                 x = func_80071494() & 0xFF;
                 x -= 0x80;
@@ -77,12 +75,12 @@ void advance_shop_item_panel(RisingScorePanel *object, ObjectPosition *position,
                 height0 += case_0_height;
                 create_object_position_configures_color(0x00808080, x, height0,
                               (random & 0xF) << 16);
-            } while (i >= 0);
+            }
             break;
         }
         position->z.v = 0;
         position->velocity_z.v = 0;
-        object->mode = 1;
+        panel->mode = 1;
         break;
 
     case 1:
@@ -90,27 +88,26 @@ void advance_shop_item_panel(RisingScorePanel *object, ObjectPosition *position,
             break;
         }
         cell = &town_display_timing_table[base->area][base->index];
-        record = &cell->columns[object->column];
+        record = &cell->columns[panel->column];
         local.timer = record->timer;
         local.velocity_x = record->velocity_x;
         local.accel_x = record->accel_x;
         local.mode = 0;
         local.flags = 0;
-        local.root = object;
+        local.root = panel;
         create_object_initializes_position_sprite(&local, position->y.v, 0);
         break;
 
     case 2:
-        bits = object->timer - 1;
-        object->timer = bits;
-        if ((s16)bits > 0) {
+        panel->timer--;
+        if ((s16)panel->timer > 0) {
             break;
         }
-        if (object->column == 0) {
+        if (panel->column == 0) {
             create_value_object(0x5A);
         }
         position->velocity_z.v = 0x40000;
-        object->mode = 3;
+        panel->mode = 3;
         break;
 
     case 3:
@@ -136,30 +133,28 @@ void advance_shop_item_panel(RisingScorePanel *object, ObjectPosition *position,
                     pos_x = x;
                     spin = (random & 0xF) << 16;
                     height_raw = position->y.v;
-                    height3 = height_raw + case_3_height;
-                    create_object_position_configures_color(colour, pos_x, height3, spin);
+                    create_object_position_configures_color(colour, pos_x, height_raw + case_3_height, spin);
                 }
             }
         } else {
-            object->timer = 2;
-            object->mode = 4;
+            panel->timer = 2;
+            panel->mode = 4;
         }
         break;
 
     case 4:
-        bits = object->timer - 1;
-        object->timer = bits;
-        if ((s16)bits > 0) {
+        panel->timer--;
+        if ((s16)panel->timer > 0) {
             break;
         }
-        func_8023FB18(&object->work[0]);
+        func_8023FB18(&panel->work[0]);
         {
-            u16 *flags = &NODE_HEADER(object)->flags;
+            u16 *flags = &NODE_HEADER(panel)->flags;
             *flags |= 0x8000;
         }
         scene_object_flags |= 0x8000;
     }
 
 cleanup:
-    object->flags &= 0xFFFD;
+    panel->flags &= 0xFFFD;
 }

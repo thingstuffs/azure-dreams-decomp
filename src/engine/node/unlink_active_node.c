@@ -10,7 +10,7 @@ void unlink_active_node(ObjectNodeHeader *node) {
     ObjectNodeHeader **prev = node->pprev;
     ObjectNodeHeader *next;
 
-    node->flags &= 0xBFFF;
+    node->flags &= ~NODE_ACTIVE;
 
     if (prev != 0) {
         next = node->next;

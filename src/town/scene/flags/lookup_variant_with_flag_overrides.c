@@ -8,7 +8,6 @@
 #include "town/scene/motion.h"
 #include "town/scene.h"
 
-extern u8 D_8001ABCC[];
 
 /* Looks up an entry and applies conditional overrides for variants 45 through 47. */
 void *lookup_variant_with_flag_overrides(TownObjectSet *entry_id, s32 unused, s32 variant_id)
@@ -22,7 +21,7 @@ void *lookup_variant_with_flag_overrides(TownObjectSet *entry_id, s32 unused, s3
         return grandpa_variant_45_pad03_clear_response;
     }
     if (variant_id == 46 && resolve_entry_flag(grandpa_house_flag_override_response_entries, entry_id, 46)) {
-        return D_8001ABCC;
+        return grandpa_variant_46_flag_response;
     }
     if (variant_id == 47 && resolve_entry_flag(grandpa_house_flag_override_response_entries, entry_id, 47)) {
         return grandpa_variant_47_flag_response;

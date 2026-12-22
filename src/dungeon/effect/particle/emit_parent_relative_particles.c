@@ -11,7 +11,6 @@ void D_8010B4EC(void *body, struct ObjectPosition *position, struct SpriteFrameS
 
 /* Emit particles at the parent-relative position and retire the emitter when its lifetime expires. */
 void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPosition *position, s32 spawn_context) {
-    EmitterHeightSource *emitter_data;
     s32 spawn_index;
     u16 age;
     u16 lifetime;
@@ -20,17 +19,16 @@ void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPositio
     EmitterParticleNode *particle;
 
     parent = emitter->anchor;
-    position->x.w.i = (s16) ((u16)parent->position->x.w.i
+    position->x.w.i = ((u16)parent->position->x.w.i
         + emitter->offset_x);
-    position->y.w.i = (s16) ((u16)parent->position->y.w.i
+    position->y.w.i = ((u16)parent->position->y.w.i
         + emitter->offset_y);
-    position->z.w.i = (s16) ((u16)parent->position->z.w.i
+    position->z.w.i = ((u16)parent->position->z.w.i
         + emitter->offset_z);
-    age = emitter->age + 1;
-    emitter->age = age;
-    if ((s16) age < 0x14) {
+    emitter->age++;
+    if ((s16) emitter->age < 0x14) {
         spawn_index = 0;
-        do {
+        while (spawn_index < 4) {
             particle = func_7003CF18(0x212);
             spawn_index += 1;
             if (particle != NULL) {
@@ -42,15 +40,13 @@ void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPositio
                 particle_state->velocity_x.v = (s32) (((func_700750E0() & 0x7FFF) - 0x4000) << 7);
                 particle_state->velocity_y.v = (s32) (((func_700750E0() & 0x7FFF) - 0x4000) << 7);
                 particle_state->velocity_z.v = (s32) (((func_700750E0() & 0x7FFF) - 0x4000) << 7);
-                emitter_data = emitter->source;
-                particle_state->z.w.i = (u16) (particle_state->z.w.i
-                    - (emitter_height_offsets[emitter_data->height_index] >> 1));
+                particle_state->z.w.i = (particle_state->z.w.i
+                    - (emitter_height_offsets[emitter->source->height_index] >> 1));
             }
-        } while (spawn_index < 4);
+        }
     }
-    lifetime = emitter->lifetime - 1;
-    emitter->lifetime = lifetime;
-    if ((lifetime << 0x10) <= 0) {
+    emitter->lifetime--;
+    if ((s16)emitter->lifetime <= 0) {
         u16 *active_count = emitted_effect_counter;
         u16 next_active_count;
 

@@ -7,37 +7,37 @@
 #include "town/shop/stat_panel_callbacks_api.h"
 
 /* Initialize an entry with a mode-dependent value offset and a fixed data offset. */
-void fill_cd_read_descriptor(s32 mode, s32 value_base, MonsterStatusCdDescriptor *entry, s32 data_base) {
+void fill_cd_read_descriptor(s32 mode, s32 value_base, MonsterStatusCdDescriptor *descriptor, s32 data_base) {
     s32 entry_value;
 
     entry_value = value_base + 0x42E6;
     if (mode == 0) {
         entry_value = value_base + 0x42DB;
     }
-    entry->sector = entry_value;
-    entry->data_word = (s32) (data_base + 0x80800000);
+    descriptor->sector = entry_value;
+    descriptor->data_word = (s32) (data_base + 0x80800000);
 }
 
 /* Returns a mapped code for the object, or its fallback value when the code is zero. */
-s32 get_monster_status_species_code(ActorRecord *object) {
-    s32 code = object->species;
+s32 get_monster_status_species_code(ActorRecord *actor) {
+    s32 code = actor->species;
 
     if (code != 0) {
-        if ((get_entity_effect_value(object, 10) << 0x10) != 0) {
+        if ((s16)get_entity_effect_value(actor, 10) != 0) {
             code = 47;
         } else {
             code = normalize_monster_status_species_code(code);
         }
         return code;
     }
-    return select_mapped_object_status_code(object);
+    return select_mapped_object_status_code(actor);
 }
 
 /* Set the object data pointer and initialize its coordinate-based data. */
-void set_monster_status_cd_read_target(ShopFirstCallbackObject *object) {
-    object->transfer_data = 0x8002B800;
-    fill_cd_read_descriptor(object->slot_index, object->species_code,
-                  &object->read_descriptor, (s32)0x8002B800);
+void set_monster_status_cd_read_target(ShopFirstCallbackObject *status) {
+    status->transfer_data = 0x8002B800;
+    fill_cd_read_descriptor(status->slot_index, status->species_code,
+                  &status->read_descriptor, (s32)0x8002B800);
 }
 
 /* Clear the texture's rectangle with zeroed image data. */
@@ -61,32 +61,32 @@ void clear_monster_status_texture(SpritePartCommand *texture) {
 }
 
 /* Invalidates changed cached state and starts the corresponding CD operations. */
-s32 queue_monster_status_reload(ShopFirstCallbackObject *state) {
+s32 queue_monster_status_reload(ShopFirstCallbackObject *status) {
     s32 state_code;
     s16 *cache_row;
     s16 *cached_state;
 
-    state->species_code = (s16)get_monster_status_species_code(state->actor);
-    state_code = get_enabled_record_flag_priority(state->actor);
-    state->palette_index = state_code;
+    status->species_code = get_monster_status_species_code(status->actor);
+    state_code = get_enabled_record_flag_priority(status->actor);
+    status->palette_index = state_code;
     if (state_code == 3) {
-        state->palette_index = 0;
+        status->palette_index = 0;
     }
-    if (release_monster_status_request_handles(state) != 0) {
-        *((state->slot_index * 2) + display_resource_cache_keys) = -1;
+    if (release_monster_status_request_handles(status) != 0) {
+        display_resource_cache_keys[status->slot_index * 2] = -1;
     }
-    cached_state = (state->slot_index * 2) + display_resource_cache_keys;
-    if ((cached_state[0] != state->species_code)
-        || (cached_state[1] != state->palette_index)) {
+    cached_state = (status->slot_index * 2) + display_resource_cache_keys;
+    if ((cached_state[0] != status->species_code)
+        || (cached_state[1] != status->palette_index)) {
         cached_state[0] = -1;
-        cache_row = &display_resource_cache_keys[state->slot_index * 2];
+        cache_row = &display_resource_cache_keys[status->slot_index * 2];
         cache_row[1] = -1;
-        clear_monster_status_texture(state->texture);
-        state->read_descriptor.sector = 0;
-        set_monster_status_cd_read_target(state);
-        state->read_handle = Control_CD(6, &state->read_descriptor, NULL);
+        clear_monster_status_texture(status->texture);
+        status->read_descriptor.sector = 0;
+        set_monster_status_cd_read_target(status);
+        status->read_handle = Control_CD(6, &status->read_descriptor, NULL);
         /* The command stores its callback context in a 32-bit payload word. */
-        state->completion_handle = Control_CD(0xFF, complete_display_transfer, state);
+        status->completion_handle = Control_CD(0xFF, complete_display_transfer, status);
         return 1;
     }
     return 0;

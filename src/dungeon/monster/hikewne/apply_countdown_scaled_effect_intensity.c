@@ -9,27 +9,22 @@
 #include "dungeon/monster/hikewne.h"
 
 /* Sets sprite brightness from the remaining lifetime, advances animation, and flags the expired effect. */
-void apply_countdown_scaled_effect_intensity(HikewneCountdownBody *effect, ObjectPosition *unused, SpriteFrameState *color_target) {
-    s16 remaining_ticks;
+void apply_countdown_scaled_effect_intensity(HikewneCountdownBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s32 intensity;
 
     intensity = (effect->ticks_left << 7) / effect->duration;
-    color_target->color.c.b = (s8) intensity;
-    color_target->color.c.g = (s8) intensity;
-    color_target->color.c.r = (s8) intensity;
-    advance_sprite_animation_and_textures(color_target);
-    remaining_ticks = effect->ticks_left - 1;
-    effect->ticks_left = remaining_ticks;
-    if ((remaining_ticks << 0x10) <= 0) {
+    sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;
+    advance_sprite_animation_and_textures(sprite);
+    effect->ticks_left--;
+    if ((s16)effect->ticks_left <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
 
 /* Follows the source position while growing and fading the sprite, then removes it when the timer expires. */
-void grow_and_fade_tracking_sprite(HikewneExpandingFadeBody *effect_arg, ObjectPosition *transform, SpriteFrameState *render_state)
+void grow_and_fade_tracking_sprite(HikewneExpandingFadeBody *effect, ObjectPosition *transform, SpriteFrameState *render_state)
 {
-    HikewneExpandingFadeBody *effect = effect_arg;
     s16 ticks_left;
     s32 brightness;
     u16 render_offset;
@@ -41,25 +36,22 @@ void grow_and_fade_tracking_sprite(HikewneExpandingFadeBody *effect_arg, ObjectP
     transform->z.w.i = source_transform->z.w.i;
 
     render_offset = render_state->scale_y + 0x320;
-    render_state->scale_y = render_offset;
-    render_state->scale_x = render_offset;
+    render_state->scale_x = render_state->scale_y = render_offset;
 
     ticks_left = effect->ticks_left - 1;
     brightness = (s32)(ticks_left * 0x50) / (s16)effect->duration;
     effect->ticks_left = (u16)ticks_left;
-    render_state->color.c.b = (s8)brightness;
-    render_state->color.c.g = (s8)brightness;
-    render_state->color.c.r = (s8)brightness;
+    render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = brightness;
     advance_sprite_animation_and_textures(render_state);
 
     if ((s16)effect->ticks_left <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags = (s32)(object_flag_block.flags | OBJECT_REMOVE_PENDING);
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
 
 /* Copies a sprite template into a gray directional effect linked to the source position. */
-void create_tracking_fade_sprite(ActorRecord *unused, ObjectPosition *source_pos, SpriteFrameState *sprite_template, ActorRecord *facing_source) {
+void create_tracking_fade_sprite(ActorRecord *unused_body, ObjectPosition *source_pos, SpriteFrameState *sprite_template, ActorRecord *actor) {
     SpriteFrameState *sprite;
     ObjectNodeHeader *effect;
     HikewneExpandingFadeBody *effect_state;
@@ -74,19 +66,15 @@ void create_tracking_fade_sprite(ActorRecord *unused, ObjectPosition *source_pos
         effect_state->source_position = source_pos;
         sprite = effect->sprite;
         *sprite = *sprite_template;
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
-        sprite->color.c.b = 0x50;
-        sprite->color.c.g = 0x50;
-        sprite->color.c.r = 0x50;
+        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x50;
         sprite->tpage_abr = 0x20;
         sprite->clut = 0xFF80;
-        sprite->offset_y = 0xFFF1;
-        sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+        sprite->offset_y = -0xF;
+        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         register_node(effect, project_sprite_chain);
         sprite->frameTable = hikewne_tracking_fade_direction_frames;
-        select_sprite_entry(sprite, *(VIEW_DIRECTION(facing_source->facing)
-            + hikewne_tracking_fade_direction_frames), 0);
+        select_sprite_entry(sprite, hikewne_tracking_fade_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
         effect_pos = effect->position;
         effect_pos->x.w.i = source_pos->x.w.i;
         effect_pos->y.w.i = source_pos->y.w.i;

@@ -36,12 +36,12 @@ s32 use_item_to_restore_attack(ActorRecord *target, DungeonItemEntry *item, s16 
         }
     }
     create_timed_paired_particle_emitter(NODE_HEADER(target)->position, 0x2020C0, target);
-    target->current_attack = (u8) target->base_attack;
+    target->current_attack = target->base_attack;
     apply_entity_effects(target);
     if (target->flags14 & ACTOR_PARTY_MEMBER) {
         adjust_source_value_and_finalize(target, attack_restore_message);
     }
     clear_item_slot(item);
-    g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
+    g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;
 }

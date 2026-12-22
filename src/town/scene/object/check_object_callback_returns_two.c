@@ -7,11 +7,8 @@
 
 /* Check whether the object callback returns 2 when the prerequisite value is at least 2. */
 s32 check_object_callback_returns_two(void) {
-    s32 callback_result;
-
     if (count_listed_enabled_records() >= 2) {
-        callback_result = town_scene_root->services->callback_2D4(0);
-        if (callback_result == 2)
+        if ((town_scene_root->services->callback_2D4(0)) == 2)
             return 1;
     }
     return 0;

@@ -25,8 +25,7 @@ void *create_and_invoke_render_object(TownObjectRecord *owner, s32 resource_inde
     render_data = object->sprite;
     state->parent = owner;
     object->update_callback = update_entity_relative_position;
-    render_data->scale_y = 0x1000;
-    render_data->scale_x = 0x1000;
+    render_data->scale_x = render_data->scale_y = 0x1000;
     render_data->color.word = 0x808080;
     state->slot = resource_index;
     render_data->source = variant_object_sprite_sources[resource_index];
@@ -67,14 +66,14 @@ void invoke_object_handler(TownObjectRecord *object, ObjectPosition *position, S
 }
 
 /* Initializes record state using its stored table index and setup routines. */
-void initialize_record_from_table_index(TownObjectRecord *record_data, ObjectPosition *context, SpriteFrameState *state) {
+void initialize_record_from_table_index(TownObjectRecord *record_data, ObjectPosition *position, SpriteFrameState *sprite) {
     u8 table_index;
 
     table_index = record_data->variant;
     record_data->slot = (s32) table_index;
-    state->source = variant_object_sprite_sources[table_index];
-    init_scene_node_mode_3(&record_data->collider.head, context, &flat_object_bounds);
-    initialize_optional_object_state(record_data, context, state, 0);
+    sprite->source = variant_object_sprite_sources[table_index];
+    init_scene_node_mode_3(&record_data->collider.head, position, &flat_object_bounds);
+    initialize_optional_object_state(record_data, position, sprite, 0);
     NODE_HEADER(record_data)->update_callback = &D_800CBAAC;
 }
 
@@ -92,7 +91,7 @@ void allocate_variant_object(s32 variant, s32 x, s32 y) {
         state = NODE_BODY(object);
         position->x.v = (s32)(x << 0x10);
         position->y.v = (s32)(y << 0x10);
-        position->z.v = 0xFF000000;
+        position->z.v = -0x1000000;
         position->z.w.i = query_lowered_transform_position(position);
         state->variant = variant;
         initialize_record_from_table_index(state, position, setup_arg);

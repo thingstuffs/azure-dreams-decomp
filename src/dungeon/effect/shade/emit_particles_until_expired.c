@@ -20,7 +20,6 @@ struct ObjectNodeHeader;
 void emit_particles_until_expired(TimedParticleEmitter *emitter, ObjectPosition *position, s32 init_param) {
     s32 particle_index;
     u16 age;
-    u16 life_left;
     ObjectNodeHeader *parent;
     ObjectPosition *particle_motion;
     ObjectNodeHeader *particle;
@@ -28,19 +27,17 @@ void emit_particles_until_expired(TimedParticleEmitter *emitter, ObjectPosition 
 
     parent = emitter->anchor;
     position->x.w.i =
-        (s16)(parent->position->x.w.i +
+        (parent->position->x.w.i +
               emitter->offset_x);
     position->y.w.i =
-        (s16)(parent->position->y.w.i +
+        (parent->position->y.w.i +
               emitter->offset_y);
     position->z.w.i =
-        (s16)(parent->position->z.w.i +
+        (parent->position->z.w.i +
               emitter->offset_z);
-    age = emitter->age + 1;
-    emitter->age = age;
-    if ((s16)age < 0x14) {
-        particle_index = 0;
-        do {
+    emitter->age++;
+    if ((s16)emitter->age < 0x14) {
+        for (particle_index = 0; particle_index < 4; particle_index++) {
             particle = allocate_flagged_object_node(0x212);
             if (particle != NULL) {
                 init_fading_particle_from_emitter(particle, emitter, position, init_param);
@@ -59,14 +56,12 @@ void emit_particles_until_expired(TimedParticleEmitter *emitter, ObjectPosition 
                     (u16)particle_motion->z.w.i -
                     (entity_height_offsets[emitter->source->height_index] >> 1);
             }
-            particle_index += 1;
-        } while (particle_index < 4);
+        }
     }
-    life_left = emitter->lifetime - 1;
-    emitter->lifetime = life_left;
-    if ((life_left << 0x10) <= 0) {
-        NODE_HEADER(emitter)->flags = NODE_HEADER(emitter)->flags | NODE_REMOVE;
+    emitter->lifetime--;
+    if ((s16)emitter->lifetime <= 0) {
+        NODE_HEADER(emitter)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-        g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
     }
 }

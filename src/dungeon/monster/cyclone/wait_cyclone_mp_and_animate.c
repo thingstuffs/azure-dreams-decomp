@@ -19,15 +19,14 @@
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
 #include "dungeon/monster/cyclone_frames.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Update the actor action state, directional animation, and entity flags. */
-void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *action_ctx, SpriteFrameState *anim, ActorRecord *entity) {
-    s32 action_state;
+void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *anim, ActorRecord *entity) {
     u32 entity_flags;
 
-    action_state = actor->action_phase;
-    switch (action_state) {
-    case 0:
+    switch (actor->action_phase) {
+    case ACTOR_REST_BEGIN:
     {
         u8 *direction_anims;
 
@@ -37,7 +36,7 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *action_ctx,
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         direction_anims = cyclone_direction_frames;
-        (anim->frameTable) = direction_anims;
+        anim->frameTable = direction_anims;
         select_sprite_entry(anim,
             direction_anims[VIEW_DIRECTION(entity->facing)],
             0);
@@ -45,14 +44,14 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *action_ctx,
         return;
     }
 
-    case 1:
+    case ACTOR_REST_WAIT:
         if (entity->mp != 0) {
 
-            (anim->frameTable) = cyclone_frame_set_1;
+            anim->frameTable = cyclone_frame_set_1;
             select_sprite_entry(anim,
                 cyclone_frame_set_1[VIEW_DIRECTION(entity->facing)],
                 0);
-            entity->flags1C |= 0x40000;
+            entity->flags1C |= ACTOR_HOVERING;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
             actor->action_phase++;
             return;
@@ -63,18 +62,18 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *action_ctx,
         }
 
         if (entity->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor, action_ctx, anim, 0) != 0) {
+            if (begin_ready_actor_directional_action(actor, position, anim, 0) != 0) {
                 return;
             }
         }
 
-        if ((has_pending_actor_or_turn_action(entity) << 16) != 0) {
+        if (has_pending_actor_or_turn_action(entity) != 0) {
             return;
         }
 
-        entity_flags = (entity->flags1C);
+        entity_flags = entity->flags1C;
         if (entity_flags & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(actor, action_ctx, anim, entity);
+            begin_pushed_actor_move(actor, position, anim, entity);
             return;
         }
 
@@ -82,27 +81,23 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *action_ctx,
             u16 stat_value;
             u16 stat_delta;
 
-            begin_actor_move_to_target_facing(actor, action_ctx, anim, entity);
+            begin_actor_move_to_target_facing(actor, position, anim, entity);
             stat_value = actor->height_offset.parts.high;
-            stat_delta = actor->unk_A4.halves.high;
-            actor->unk_A4.halves.high = 0;
+            stat_delta = actor->action_data.halves.high;
+            actor->action_data.halves.high = 0;
             actor->tail.scratch.cyclone.correction_count = 0;
             actor->height_offset.parts.high = stat_value - stat_delta;
-            func_80174520(actor, action_ctx, anim, entity);
+            func_80174520(actor, position, anim, entity);
             return;
         }
 
         if (entity->pending_turn_updates == 0) {
             return;
         }
-        if ((has_pending_actor_or_turn_action(entity) << 16) != 0) {
-            void *previous_body;
-            ActorRecord *previous_actor;
+        if (has_pending_actor_or_turn_action(entity) != 0) {
 
-            previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
-            previous_actor = previous_body;
-            if ((check_entity_relation(entity,
-                    previous_actor) << 16) != 0) {
+            if (check_entity_relation(entity,
+                    NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                 return;
             }
         }
@@ -113,21 +108,21 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *action_ctx,
             return;
         }
 
-        (anim->frameTable) = cyclone_frame_set_1;
+        anim->frameTable = cyclone_frame_set_1;
         select_sprite_entry(anim,
             cyclone_frame_set_1[VIEW_DIRECTION(entity->facing)],
             0);
-        entity->flags1C |= 0x40000;
+        entity->flags1C |= ACTOR_HOVERING;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
 
         actor->action_phase++;
         return;
-    case 2:
+    case ACTOR_REST_END:
         if (anim->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
 
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             entity->flags1C &= ~ACTOR_MP_EMPTY;
-            actor->unk_8C.handler = dispatch_cyclone_actions;
+            actor->action_callback.handler = dispatch_cyclone_actions;
         }
 
         return;

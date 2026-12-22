@@ -30,7 +30,6 @@ s32 queue_linked_object_draw_packets(PointRecord *item_data, ObjectPosition *coo
         scratch->ot_index = ot_index;
 
         if ((u32)ot_index < 480U) {
-            u16 tpage;
             DR_MODE *mode_packet;
             u8 r;
             u8 g;
@@ -50,8 +49,7 @@ s32 queue_linked_object_draw_packets(PointRecord *item_data, ObjectPosition *coo
 
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
-            tpage = (u16)GetTPage(0, 1, 0, 0);
-            SetDrawMode(mode_packet, 0, 0, tpage, 0);
+            SetDrawMode(mode_packet, 0, 0, (u16)GetTPage(0, 1, 0, 0), 0);
 
             addPrim(&scratch->ordering_table[scratch->ot_index], mode_packet);
         }

@@ -3,28 +3,27 @@
 #include "engine/audio/spu.h"
 
 /* Optionally aligns a value, shifts it, and stores or returns the result. */
-s32 _spu_FsetRXXa(s32 index, u32 value)
+s32 _spu_FsetRXXa(s32 index, u32 address)
 {
-    s32 store_index = index;
     u32 shifted_value;
 
     if (spu_address_alignment_enabled != 0) {
         s32 alignment = spu_address_alignment;
-        if (value % alignment != 0) {
-            value = value + alignment;
-            value = value & ~spu_address_alignment_mask;
+        if (address % alignment != 0) {
+            address += alignment;
+            address &= ~spu_address_alignment_mask;
         }
     }
 
-    shifted_value = value >> spu_address_unit_shift;
+    shifted_value = address >> spu_address_unit_shift;
 
-    switch (store_index) {
+    switch (index) {
     case -1:
         return (u16)shifted_value;
     case -2:
-        return value;
+        return address;
     default:
-        spu_registers[store_index] = (u16)shifted_value;
-        return value;
+        spu_registers[index] = (u16)shifted_value;
+        return address;
     }
 }

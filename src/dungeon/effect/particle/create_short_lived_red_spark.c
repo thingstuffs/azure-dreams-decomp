@@ -27,15 +27,15 @@ void create_short_lived_red_spark(ObjectNodeHeader *source, s16 direction, s32 u
     if (effect != NULL) {
         effect->update_callback = &D_80165A0C;
         effect->position->x.w.i =
-            (s16) (source->position->x.w.i + offset_x);
+            (source->position->x.w.i + offset_x);
         effect->position->y.w.i =
-            (s16) (source->position->y.w.i + offset_y);
+            (source->position->y.w.i + offset_y);
         effect->position->z.w.i =
-            (s16) (source->position->z.w.i + offset_z);
+            (source->position->z.w.i + offset_z);
         effect_state = NODE_BODY(effect);
-        effect_state->origin_x = (u16) source->position->x.w.i;
-        effect_state->origin_y = (u16) source->position->y.w.i;
-        effect_state->origin_z = (u16) source->position->z.w.i;
+        effect_state->origin_x = source->position->x.w.i;
+        effect_state->origin_y = source->position->y.w.i;
+        effect_state->origin_z = source->position->z.w.i;
         effect->position->velocity_x.v = (((rand() & 0x7FFF) - 0x4000) * 0x10);
         effect->position->velocity_y.v = (((rand() & 0x7FFF) - 0x4000) * 0x10);
         effect->position->velocity_z.v = velocity_z;

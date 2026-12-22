@@ -10,11 +10,11 @@
 #include "shared/object_node.h"
 
 /* Update part position, shading, and flags from its owner. */
-void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition *output_pos, SpriteFrameState *target_data)
+void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition *output_pos, SpriteFrameState *sprite)
 {
     SVECTOR offset;
     SpriteFrameState *position_data;
-    SpriteFrameState *target_part= target_data;
+    SpriteFrameState *target_part= sprite;
     ObjectNodeHeader *owner;
     SpritePartCommand *command;
     ObjectPosition *owner_position;
@@ -27,8 +27,8 @@ void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition
     position_data = owner->sprite;
     owner_position = owner->position;
 
-    if (!(position_data->flags & 0x80)) {
-        target_part->flags &= 0xFF7F;
+    if (!(position_data->flags & SPRITE_HIDDEN)) {
+        target_part->flags &= ~SPRITE_HIDDEN;
     }
 
     output_pos->x.w.i = owner_position->x.w.i;

@@ -22,9 +22,7 @@ void project_and_enqueue_shaded_quad(SVECTOR vertex_0, SVECTOR vertex_1, SVECTOR
     ShadedQuadPacket *quad_packet;
 
     quad_ctx = g_game_work.draw_buffer;
-    packet = quad_ctx->packetCursor;
-    quad_packet = (ShadedQuadPacket *)packet;
-    quad_ctx->packetCursor = packet + 0x24;
+    packet = quad_ctx->packetCursor; quad_ctx->packetCursor += 0x24; quad_packet = (ShadedQuadPacket *)packet;
     quad_packet->blue2 = shade;
     quad_packet->green2 = shade;
     quad_packet->red2 = shade;
@@ -63,8 +61,7 @@ void project_and_enqueue_shaded_quad(SVECTOR vertex_0, SVECTOR vertex_1, SVECTOR
     AddPrim(&g_game_work.draw_buffer->orderTag[26], packet);
 
     draw_ctx = g_game_work.draw_buffer;
-    packet = draw_ctx->packetCursor;
-    draw_ctx->packetCursor = packet + 0xC;
+    packet = draw_ctx->packetCursor; draw_ctx->packetCursor += 0xC;
     depth_or_page = GetTPage(0, 1, 0x140, 0);
     SetDrawMode(packet, 0, 0, (u16)depth_or_page, 0);
 
@@ -93,9 +90,9 @@ void draw_segmented_menu_ring(struct ObjectPosition *center_source, s32 radius_a
     SVECTOR point_b;
     SVECTOR *start_a;
     SVECTOR *start_b;
-    register SVECTOR *point_a_ptr;
+    SVECTOR *point_a_ptr;
     SVECTOR *point_b_ptr;
-    register s32 angle;
+    s32 angle;
     s32 segment_count;
 
     copy_moving_position_to_menu_point(&center, center_source);

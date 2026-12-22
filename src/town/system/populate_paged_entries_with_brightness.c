@@ -4,6 +4,7 @@
 #include "town.h"
 
 #include "town/shop/storage_menu.h"
+#include "shared/item_ids.h"
 
 /* Populate up to ten page entries and set their type-dependent brightness. */
 void populate_paged_entries_with_brightness(ItemMenuPart **entries, StoragePage *page_info, DungeonItemEntry **source_table) {

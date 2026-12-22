@@ -16,11 +16,11 @@
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
 #include "dungeon/data.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Updates movement toward a tile, its animation phases, and action completion. */
-void finish_saber_tile_hop(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
-    s32 phase;
+void finish_saber_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     s32 frames_left;
     s32 target_x;
     s32 pos_x;
@@ -32,9 +32,8 @@ void finish_saber_tile_hop(ActorRecord *action, ObjectPosition *motion, SpriteFr
     s32 entity_flags;
     u16 target_distance;
     DungeonGlobalStatus *shared_state;
-    phase = action->action_phase;
-    switch (phase) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_HOP_TAKE_OFF:
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
@@ -43,15 +42,15 @@ void finish_saber_tile_hop(ActorRecord *action, ObjectPosition *motion, SpriteFr
             sprite,
             saber_slot_c_hop_launch_frames[VIEW_DIRECTION(entity->facing)],
             0);
-        action->action_state_flags |= 8;
+        body->action_state_flags |= 8;
         entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        action->unk_9E = 5;
-        action->unk_A4.value = 0;
-        action->action_phase++;
+        body->action_count = 5;
+        body->action_data.height = 0;
+        body->action_phase++;
     /* fallthrough */
-    case 1:
-        frames_left = action->unk_9E;
-        action->height_offset.value -= action->unk_A4.value;
+    case ACTOR_HOP_AIRBORNE:
+        frames_left = body->action_count;
+        body->height_offset.value -= body->action_data.height;
         if (frames_left != 0) {
             target_x = sprite->tile_x;
             pos_x = motion->x.w.i;
@@ -62,40 +61,36 @@ void finish_saber_tile_hop(ActorRecord *action, ObjectPosition *motion, SpriteFr
             pos_y -= 0x20;
             motion->velocity_y.v =
                 (((sprite->tile_y << 6) - pos_y) << 16) /
-                action->unk_9E;
-            action->unk_A4.value =
-                (-rsin(action->unk_9E * 0x199)) << 10;
+                body->action_count;
+            body->action_data.height =
+                (-rsin(body->action_count * 0x199)) << 10;
         }
-        height = action->height_offset.value;
-        height_offset = action->unk_A4.value;
-        next_frame = (u16)action->unk_9E;
+        height = body->height_offset.value;
+        height_offset = body->action_data.height;
         height += height_offset;
-        next_frame -= 1;
-        action->unk_9E = next_frame;
-        action->height_offset.value = height;
-        if ((next_frame << 16) < 0) {
-            action->height_offset.value = 0;
-            action->action_state_flags &= 0xFFF7;
+        next_frame = --body->action_count;
+        body->height_offset.value = height;
+        if ((s16)next_frame < 0) {
+            body->height_offset.value = 0;
+            body->action_state_flags &= 0xFFF7;
             entity->flags1C |= ACTOR_GROUNDED;
-            action->action_phase++;
+            body->action_phase++;
         }
     /* fallthrough */
-    case 2:
+    case ACTOR_HOP_LAND:
         if (entity->flags1C & ACTOR_GROUNDED) {
-            action->action_state_flags &= 0xFFF7;
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            body->action_state_flags &= 0xFFF7;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->frameTable = saber_slot_c_hop_landing_frames;
             select_sprite_entry(
                 sprite,
                 saber_slot_c_hop_landing_frames[VIEW_DIRECTION(entity->facing)],
                 0);
-            action->action_phase++;
+            body->action_phase++;
         }
         break;
-    case 3:
+    case ACTOR_HOP_RECOVER:
         if (sprite->frameTable == saber_frame_set_5) {
             break;
         }
@@ -105,14 +100,11 @@ void finish_saber_tile_hop(ActorRecord *action, ObjectPosition *motion, SpriteFr
             saber_frame_set_5[VIEW_DIRECTION(entity->facing)],
             0);
     }
-    action_timer = (u16)action->action_timer - 1;
-    action->action_timer = action_timer;
-    if ((action_timer << 16) > 0) {
+    body->action_timer--;
+    if ((s16)body->action_timer > 0) {
         return;
     }
-    motion->velocity_z.v = 0;
-    motion->velocity_y.v = 0;
-    motion->velocity_x.v = 0;
+    motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
     spend_actor_mp(entity, 4);
     advance_status_timers(entity);
@@ -136,7 +128,7 @@ void finish_saber_tile_hop(ActorRecord *action, ObjectPosition *motion, SpriteFr
         }
     }
     if (check_actor_floor_trap(sprite, entity) > 0) {
-        action->unk_8C.handler = D_80159728;
+        body->action_callback.handler = D_80159728;
         on_actor_status_updated(entity);
     }
 }

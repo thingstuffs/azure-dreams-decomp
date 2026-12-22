@@ -9,7 +9,7 @@ void fill_wrapped_tile_pair(s16 start_x, s16 start_y, s16 mode, s32 pair_index) 
     u16 value_pairs[8];
     s32 selected_pair;
     s32 saved_pair;
-    register s32 first_x;
+    s32 first_x;
     s32 height;
     s32 y;
     s32 x;

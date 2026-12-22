@@ -12,6 +12,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/player/object.h"
 #include "dungeon/monster/dreamin_frames.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Updates timed directional movement and settles the entity at its grid position. */
@@ -20,7 +21,6 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
     s16 *direction_y;
     s16 *direction_x_table;
     s16 frames_left;
-    s16 timer_or_state;
     s16 duration;
     s32 velocity_y;
     s32 direction;
@@ -30,33 +30,28 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
     s32 target_y;
     s32 position_y;
     s32 tracked_entity;
-    u8 state;
 
     direction = (entity->movement_facing >> 9) & 7;
-    state = body->action_phase;
 
-    switch (state) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_RECOIL_DELAY_HIT:
         apply_clamped_actor_value_delta(entity);
         if (entity->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             begin_actor_display_action(body, motion, sprite, dreamin_frame_set_1);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0;
-            body->action_phase = 3;
+            body->action_phase = ACTOR_RECOIL_DELAY_SETTLE;
             return;
         }
         body->action_timer = 12;
         body->action_phase++;
     /* fallthrough */
-    case 1:
-        timer_or_state = body->action_timer - 1;
-        body->action_timer = timer_or_state;
-        if ((timer_or_state << 16) != 0) {
+    case ACTOR_RECOIL_DELAY_WAIT:
+        body->action_timer--;
+        if ((s16)body->action_timer != 0) {
             return;
         }
 
@@ -79,10 +74,9 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
 
         motion->velocity_x.v -= motion->velocity_x.v / 4;
         motion->velocity_y.v -= motion->velocity_y.v / 4;
-        timer_or_state = body->action_phase + 1;
-        body->action_phase = timer_or_state;
+        body->action_phase++;
         return;
-    case 2:
+    case ACTOR_RECOIL_DELAY_SLIDE:
         direction_x_table = dir_step_x;
         direction_y = &dir_step_y[direction];
         motion->velocity_x.v -=
@@ -98,19 +92,15 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
             return;
         }
         if (entity->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             begin_actor_display_action(body, motion, sprite, dreamin_frame_set_1);
         } else {
             duration = 8;
-            timer_or_state = body->action_phase + 1;
-            body->action_timer = duration;
-            body->action_phase = timer_or_state;
+            body->action_timer = duration; body->action_phase++;
         }
         return;
-    case 3:
-        frames_left = (body->action_timer);
+    case ACTOR_RECOIL_DELAY_SETTLE:
+        frames_left = body->action_timer;
         if (frames_left != 0) {
             target_x = sprite->tile_x << 6;
             position_x = motion->x.w.i - 0x20;
@@ -122,22 +112,19 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
                 ((target_y - position_y) << 15) / body->action_timer;
         }
 
-        timer_or_state = body->action_timer - 1;
-        body->action_timer = timer_or_state;
-        if ((timer_or_state << 16) > 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
 
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         tracked_entity = ((s32)g_dungeon_status.pending_display_owner);
         if (tracked_entity == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
         }
-        body->unk_8C.handler = dreamin_action_continuation_address;
+        body->action_callback.handler = dreamin_action_continuation_address;
         break;
     default:
         return;

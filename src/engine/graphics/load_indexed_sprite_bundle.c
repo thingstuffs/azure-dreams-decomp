@@ -7,7 +7,7 @@
 #include "slus/data.h"
 
 /* Loads and initializes a resource, registers its payload in two VRAM cache slots, and returns its table slot. */
-void *load_indexed_sprite_bundle(s32 resource_id) {
+SpriteBundle **load_indexed_sprite_bundle(s32 resource_id) {
     void *payload;
     IndexedSpriteBundleEntry *entry;
     SpriteBundle **resource_slot;

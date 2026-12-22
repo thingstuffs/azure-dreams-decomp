@@ -13,7 +13,7 @@
 #include "slus/window_node_list_data.h"
 
 /* Initializes and links a runtime node, then sets its record, state, and display data. */
-void create_blinking_cursor_object(struct ObjectNodeHeader *node_addr, WindowModel *record, WindowOverlayBody *overlay, s16 initial_mode, s32 initial_value,
+void create_blinking_cursor_object(struct ObjectNodeHeader *node_addr, WindowModel *model, WindowOverlayBody *overlay, s16 initial_mode, s32 initial_value,
     struct ScriptController *owner) {
     WindowCursorBody *state;
     SpriteFrameState *display;
@@ -27,9 +27,9 @@ void create_blinking_cursor_object(struct ObjectNodeHeader *node_addr, WindowMod
     state->overlay = overlay;
     state->enabled = 1;
     state->cursor_offset = initial_mode;
-    init_unit_scale_record(record, overlay->draw.render.model);
-    state->render.model = record;
-    record->ordering_depth = 6;
+    init_unit_scale_record(model, overlay->draw.render.model);
+    state->render.model = model;
+    model->ordering_depth = 6;
     state->render.model->offset_x = 0x47;
     state->render.model->offset_y = 2;
     state->render.image = 0;
@@ -43,6 +43,6 @@ void create_blinking_cursor_object(struct ObjectNodeHeader *node_addr, WindowMod
     display->frame_entry = 0;
     display->frame_index = 0;
     display->frame_ticks = 0;
-    display->flags = (u16) (display->flags | 0x1C);
-    state->variant_offset = (s16) initial_value;
+    display->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS | SPRITE_SHADE_TEXTURE;
+    state->variant_offset = initial_value;
 }

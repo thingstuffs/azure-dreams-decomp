@@ -10,26 +10,24 @@
 
 
 /* Decrement the lifetime and ease the position toward the target with a vertical offset. */
-void ease_reaction_position_with_vertical_offset(TownObjectRecord *state, ObjectPosition *position) {
+void ease_reaction_position_with_vertical_offset(TownObjectRecord *object, ObjectPosition *position) {
     s32 z_step;
     ObjectNodeHeader *target_table;
     s32 x_delta;
     s32 y_delta;
-    u16 ticks_left;
 
-    ticks_left = state->timer - 1;
-    state->timer = ticks_left;
-    if ((ticks_left << 0x10) <= 0) {
-        start_reaction_move_toward_target(state);
+    object->timer--;
+    if ((s16)object->timer <= 0) {
+        start_reaction_move_toward_target(object);
         return;
     }
     target_table = &scene_object_list_anchor;
     x_delta = target_table->position->x.w.i
         - position->x.w.i;
-    position->x.w.i = (s16) ((u16) position->x.w.i + (x_delta / 4));
+    position->x.w.i += x_delta / 4;
     y_delta = target_table->position->y.w.i
         - position->y.w.i;
-    position->y.w.i = (s16) ((u16) position->y.w.i + (y_delta / 4));
+    position->y.w.i += y_delta / 4;
 
     z_step = position->z.w.i;
     z_step += 0xD0;

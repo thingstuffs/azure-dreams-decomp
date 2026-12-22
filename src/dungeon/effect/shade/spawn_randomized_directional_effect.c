@@ -17,36 +17,36 @@
 #include "dungeon/data.h"
 
 /* Spawn an effect offset from the source with randomized directional velocity. */
-void spawn_randomized_directional_effect(ObjectNodeHeader *source, short angle, int effect_value, int unused_particle_value)
+void spawn_randomized_directional_effect(ObjectNodeHeader *parent, short angle, int effect_value, int unused_particle_value)
 {
     ObjectPosition *pos_x;
     ObjectPosition *pos_y;
     ObjectPosition *velocity_x;
     ObjectPosition *velocity_y;
     ActorDirectionStep *direction;
-    FadeEffect *effect_state;
+    DampedFadeBody *effect_state;
     ObjectNodeHeader *effect;
 
-    effect = allocate_list_node(0x211, &source->next);
+    effect = allocate_list_node(0x211, &parent->next);
     if (effect != NULL) {
         effect->update_callback = advance_damped_effect_and_expire;
-        (effect->position)->x.w.i =
-            (u16)source->position->x.w.i;
-        (effect->position)->y.w.i =
-            (u16)source->position->y.w.i;
-        (effect->position)->z.w.i =
-            (u16)source->position->z.w.i - 0x14;
+        effect->position->x.w.i =
+            parent->position->x.w.i;
+        effect->position->y.w.i =
+            parent->position->y.w.i;
+        effect->position->z.w.i =
+            (u16)parent->position->z.w.i - 0x14;
         direction = &actor_direction_step_pairs[(angle >> 9) & 7];
         pos_x = effect->position;
         pos_x->x.w.i = (u16)pos_x->x.w.i + (direction->x * 0x10);
         pos_y = effect->position;
         pos_y->y.w.i = (u16)pos_y->y.w.i + (direction->y * 0x10);
         effect->sprite->depth_bias = 6;
-        (effect->position)->velocity_x.v =
+        effect->position->velocity_x.v =
             ((rand() & 0x7FFF) - 0x4000) << 6;
-        (effect->position)->velocity_y.v =
+        effect->position->velocity_y.v =
             ((rand() & 0x7FFF) - 0x4000) << 6;
-        (effect->position)->velocity_z.v =
+        effect->position->velocity_z.v =
             ((rand() & 0x7FFF) - 0x4000) << 5;
         velocity_x = effect->position;
         velocity_x->velocity_x.v += direction->x * 0x160000;

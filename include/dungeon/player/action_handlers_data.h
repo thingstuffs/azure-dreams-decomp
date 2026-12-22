@@ -8,9 +8,119 @@
 extern ActorActionHandler player_action_handlers[];
 
 /* Entries selected by the linked actor's action identifier. */
-void update_player_pickup_pause(ActorRecord *object, ObjectPosition *unused_1,
-                                struct SpriteFrameState *unused_2, ActorRecord *unused_3);
-void update_timed_actor_action(ActorRecord *object, ObjectPosition *unused_1,
-                               struct SpriteFrameState *unused_2, ActorRecord *resource);
+void update_player_pickup_pause(PlayerRecord *player, ObjectPosition *unused_position,
+                                struct SpriteFrameState *unused_sprite, ActorRecord *unused_actor);
+void update_timed_actor_action(ActorRecord *body, ObjectPosition *unused_position,
+                               struct SpriteFrameState *unused_sprite, ActorRecord *actor);
+
+/* ActorRecord.action_phase of PLAYER_STATE_FAMILIAR_CHANGE. */
+enum FamiliarChangePhase {
+    FAMILIAR_CHANGE_BEGIN = 0, /* start */
+    FAMILIAR_CHANGE_RECALL = 1, /* recall */
+    FAMILIAR_CHANGE_MESSAGE = 2, /* message */
+    FAMILIAR_CHANGE_LOAD = 3, /* load */
+    FAMILIAR_CHANGE_UPLOAD = 4, /* upload */
+    FAMILIAR_CHANGE_CREATE = 5, /* create */
+    FAMILIAR_CHANGE_STEP = 6, /* step on */
+    FAMILIAR_CHANGE_HOLD = 7, /* hold */
+    FAMILIAR_CHANGE_FINISH = 8, /* give control back */
+    FAMILIAR_CHANGE_DONE = 9, /* nothing */
+};
+
+/* ActorRecord.action_phase of PLAYER_STATE_SUMMON_FAMILIAR. */
+enum FamiliarSummonPhase {
+    SUMMON_BEGIN = 0, /* start */
+    SUMMON_REQUEST = 1, /* ask for sprite and code */
+    SUMMON_UPLOAD = 2, /* upload */
+    SUMMON_CREATE = 3, /* create the familiar */
+    SUMMON_HOLD = 4, /* hold */
+    SUMMON_END_POSE = 5, /* end the pose */
+    SUMMON_FINISH = 6, /* give control back */
+};
+
+/* ActorRecord.action_phase of PLAYER_STATE_FLOOR_EXIT. */
+enum FloorExitPhase {
+    FLOOR_EXIT_BEGIN = 0, /* start the effect */
+    FLOOR_EXIT_NEXT_FLOOR = 1, /* wait 61 frames, save the state and raise the floor number */
+    FLOOR_EXIT_CLOSE_VIEW = 2, /* cover the view */
+    FLOOR_EXIT_OPEN_MENU = 3, /* open the menu */
+    FLOOR_EXIT_WAIT_MENU = 4, /* wait until the menu is gone, then ask for the scene */
+    FLOOR_EXIT_LEAVE_TOWER = 0x10, /* leave the tower */
+    FLOOR_EXIT_DONE = 0x11, /* nothing */
+};
+
+/* ActorRecord.action_phase of PLAYER_STATE_TURN_AND_HOP. */
+enum HopReturnPhase {
+    HOP_RETURN_WAIT = 0, /* wait */
+    HOP_RETURN_OUT = 1, /* hop out */
+    HOP_RETURN_PAUSE = 2, /* pause */
+    HOP_RETURN_BACK = 3, /* hop back */
+    HOP_RETURN_FINISH = 4, /* give control back */
+};
+
+/* ActorRecord.action_id of the player: entries of player_action_handlers that differ from enum ActorState. */
+enum PlayerActionState {
+    PLAYER_STATE_LEVEL_UP = 9, /* level-up pose */
+    PLAYER_STATE_LANDING = 0x16, /* recover after landing */
+    PLAYER_STATE_IDLE_POSE = 0x17, /* pose after a long time without input */
+    PLAYER_STATE_PUSH = 0x18, /* push the actor ahead */
+    PLAYER_STATE_MENU = 0x19, /* dungeon menu is open */
+    PLAYER_STATE_JUMP = 0x1A, /* jump */
+    PLAYER_STATE_LIFT = 0x1B, /* lift an object or hold up an item */
+    PLAYER_STATE_WAIT_TURN = 0x1C, /* pass a turn */
+    PLAYER_STATE_CARRY_WALK = 0x1D, /* walk while carrying */
+    PLAYER_STATE_CARRY_STEP = 0x1E, /* step to another height while carrying */
+    PLAYER_STATE_PUT_DOWN = 0x1F, /* put the carried object down */
+    PLAYER_STATE_THROW = 0x20, /* throw the carried object */
+    PLAYER_STATE_EAT = 0x21, /* eat an item */
+    PLAYER_STATE_HATCH_EGG = 0x22, /* use up the held egg until its monster hatches */
+    PLAYER_STATE_PICKUP = 0x23, /* pause after picking up */
+    PLAYER_STATE_WAKE_MONSTERS = 0x24, /* wake the monsters nearby */
+    PLAYER_STATE_FLOOR_EXIT = 0x25, /* leave the floor */
+    PLAYER_STATE_FAMILIAR_CHANGE = 0x26, /* call out or recall a familiar */
+    PLAYER_STATE_FAMILIAR_COMMAND = 0x27, /* choose a familiar command */
+    PLAYER_STATE_ITEM_TARGET = 0x29, /* choose the target of an item */
+    PLAYER_STATE_TURN_AND_HOP = 0x2A, /* turn to the target, hop and return */
+    PLAYER_STATE_USE_ITEM = 0x2C, /* show the item, then use it */
+    PLAYER_STATE_DIRECTED_POSE = 0x2E, /* turn to the camera, then play the given frames */
+    PLAYER_STATE_SUMMON_FAMILIAR = 0x31, /* summon a familiar */
+    PLAYER_STATE_FROG_IDLE = 0x32, /* frog form: standing idle */
+    PLAYER_STATE_FROG_LANDING = 0x34, /* frog form: recover after landing */
+    PLAYER_STATE_FROG_WALK = 0x35, /* frog form: walk to the next tile */
+    PLAYER_STATE_FROG_HOP_TO_TILE = 0x36, /* frog form: hop to the next tile */
+    PLAYER_STATE_FROG_ATTACK = 0x37, /* frog form: attack */
+    PLAYER_STATE_FROG_JUMP = 0x38, /* frog form: jump on the spot */
+    PLAYER_STATE_FROG_HIT = 0x39, /* frog form: take a hit */
+    PLAYER_STATE_FROG_ASLEEP = 0x3A, /* frog form: asleep */
+};
+
+/* ActorRecord.action_phase of PLAYER_STATE_EAT. */
+enum PlayerEatPhase {
+    PLAYER_EAT_BEGIN = 0, /* start the animation */
+    PLAYER_EAT_MESSAGE = 1, /* show the message */
+    PLAYER_EAT_FINISH = 2, /* run the effect */
+};
+
+/* ActorRecord.action_phase of PLAYER_STATE_JUMP. */
+enum PlayerJumpPhase {
+    PLAYER_JUMP_TAKE_OFF = 0, /* take off */
+    PLAYER_JUMP_AIRBORNE = 1, /* fly until the ground is reached */
+    PLAYER_JUMP_RECOVER = 2, /* wait for the end of the landing frames */
+};
+
+/* ActorRecord.action_phase of PLAYER_STATE_LANDING. */
+enum PlayerLandingPhase {
+    PLAYER_LANDING_TOUCH_DOWN = 0, /* reach the floor */
+    PLAYER_LANDING_START = 1, /* start the frames */
+    PLAYER_LANDING_RECOVER = 2, /* recover */
+};
+
+/* ActorRecord.action_phase of PLAYER_STATE_THROW. */
+enum PlayerThrowPhase {
+    PLAYER_THROW_JUMP = 0, /* leap */
+    PLAYER_THROW_RELEASE = 1, /* let the object go */
+    PLAYER_THROW_LAND = 2, /* wait until the player lands */
+    PLAYER_THROW_FINISH = 3, /* give control back */
+};
 
 #endif

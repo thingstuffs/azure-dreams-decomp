@@ -9,41 +9,37 @@
 
 
 /* Updates object motion, landing, and fading before marking it finished. */
-void update_landing_particle_fade(ScatterLandingSparksOnGridBody *object, ObjectPosition *motion, SpriteFrameState *sprite)
+void update_landing_particle_fade(ScatterLandingSparksOnGridBody *body, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     s32 height;
-    u32 state;
     s32 counter_check;
     s32 next_tick;
 
-    state = object->phase;
-    switch (state) {
+    switch (body->phase) {
     case 0:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
 
         height = motion->z.w.i;
-        motion->velocity_z.v += object->gravity;
-        if (((s16)sample_terrain_surface_height((u16)motion->x.w.i,
-                           (u16)motion->y.w.i, motion->z.w.i - 4) - 15) < height) {
-            object->unk_54 = 0;
+        motion->velocity_z.v += body->gravity;
+        if ((sample_terrain_surface_height(motion->x.w.i, motion->y.w.i, motion->z.w.i - 4) - 15) < height) {
+            body->unk_54 = 0;
             motion->z.w.i =
-                (s16)sample_terrain_surface_height((u16)motion->x.w.i,
-                              (u16)motion->y.w.i, motion->z.w.i - 4) - 2;
+                sample_terrain_surface_height(motion->x.w.i, motion->y.w.i, motion->z.w.i - 4) - 2;
             motion->z.w.frac = 0;
-            object->ticks = 0;
-            object->phase++;
+            body->ticks = 0;
+            body->phase++;
         }
-        counter_check = object->ticks;
+        counter_check = body->ticks;
         next_tick = counter_check + 1;
         counter_check = (s16)counter_check < 60;
-        object->ticks = next_tick;
+        body->ticks = next_tick;
         if (counter_check) {
             return;
         }
 
-        NODE_MARK_REMOVE(object);
+        NODE_MARK_REMOVE(body);
         return;
 
     case 1:
@@ -51,10 +47,9 @@ void update_landing_particle_fade(ScatterLandingSparksOnGridBody *object, Object
         s32 source_size = sprite->scale_y;
         next_tick = source_size << 1;
         next_tick += source_size;
-        sprite->scale_y = next_tick;
-        sprite->scale_x = next_tick;
-        object->ticks = 0;
-        object->phase++;
+        sprite->scale_x = sprite->scale_y = next_tick;
+        body->ticks = 0;
+        body->phase++;
         return;
     }
 
@@ -62,35 +57,35 @@ void update_landing_particle_fade(ScatterLandingSparksOnGridBody *object, Object
         if (encounter_blink_update_flag == 0) {
             return;
         }
-        object->ticks = 0;
-        object->phase++;
+        body->ticks = 0;
+        body->phase++;
         return;
 
     case 3:
-        if ((s16)object->ticks++ < 20) {
+        if ((s16)body->ticks++ < 20) {
             return;
         }
         sprite->tpage_abr = 0;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
-        object->ticks = 0;
-        object->phase++;
+        body->ticks = 0;
+        body->phase++;
         return;
 
     case 4:
         sprite->color.c.r =
-            ((10 - (s16)object->ticks) * 255) / 10;
+            ((10 - (s16)body->ticks) * 255) / 10;
         sprite->color.c.g = sprite->color.c.b =
-            ((10 - (s16)object->ticks) * 32) / 10;
-        counter_check = object->ticks;
+            ((10 - (s16)body->ticks) * 32) / 10;
+        counter_check = body->ticks;
         next_tick = counter_check + 1;
         counter_check = (s16)counter_check < 10;
-        object->ticks = next_tick;
+        body->ticks = next_tick;
         if (counter_check) {
             return;
         }
 
-        NODE_MARK_REMOVE(object);
+        NODE_MARK_REMOVE(body);
 
         return;
     default:

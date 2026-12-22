@@ -2,6 +2,6 @@
 #include "town.h"
 #include "town/scene.h"
 
-s32 forward_context_request_to_handler_f(TownObjectSet *entry, s32 entry_index) {
-    return apply_selected_entry_values(entry, entry_index);
+s32 forward_context_request_to_handler_f(TownObjectSet *set, s32 entry_index) {
+    return apply_selected_entry_values(set, entry_index);
 }

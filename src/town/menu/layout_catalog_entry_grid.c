@@ -7,7 +7,7 @@
 /* Initialize town object data, grid positions, and display dimensions. */
 void layout_catalog_entry_grid(void)
 {
-    ItemMenuPart **object_base;
+    ItemMenuPart **node_slots;
     ItemMenuPart **object_base_4;
     ItemMenuPart **object_base_3;
     ItemMenuPart **object_base_2;
@@ -34,8 +34,8 @@ void layout_catalog_entry_grid(void)
     object_index = 0x1C;
     initialize_catalog_entry_packets();
     initial_index = 0;
-    object_base = catalog_display_node_slots;
-    initial_slot = &object_base[0x1C];
+    node_slots = catalog_display_node_slots;
+    initial_slot = &node_slots[0x1C];
     initial_pos = catalog_grid_layout;
 initial_loop:
     (*initial_slot)->handler = initial_pos->data;
@@ -56,7 +56,7 @@ initial_loop:
     group_data = catalog_grid_packets;
     object_base_4 = catalog_display_node_slots;
     group_slot = &object_base_4[object_index];
-    do {
+    while (initial_index < 0x10) {
         object = *group_slot;
         column_offset = initial_index >> 3;
         object->handler = group_data;
@@ -78,13 +78,13 @@ initial_loop:
         initial_index += 1;
         (*group_slot)->position->y = detail_y;
         group_slot += 1;
-    } while (initial_index < 0x10);
+    }
 
     initial_index = 0;
     object_base_3 = catalog_display_node_slots;
     entry_slot = &object_base_3[object_index];
     entry_data = catalog_grid_packets;
-    do {
+    while (initial_index < 0x10) {
         column = initial_index >> 3;
         row = initial_index & 7;
         initial_index += 1;
@@ -93,7 +93,7 @@ initial_loop:
         (*entry_slot)->position->x = (column << 7) + 0x54;
         (*entry_slot)->position->y = row * 0x12 + 0x30;
         entry_slot += 1;
-    } while (initial_index < 0x10);
+    }
 
     initial_index = 0;
     final_width = 0x10;

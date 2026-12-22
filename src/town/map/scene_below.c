@@ -23,9 +23,7 @@ void initialize_building_scene_assets(void) {
     s32 special_scene;
     s32 scene_offset;
     s32 single_row;
-    s32 size;
     s32 kind;
-    s32 limit;
     s32 seven;
     u16 *asset_data;
     TownBuildingRecord *scene_table;
@@ -40,21 +38,19 @@ void initialize_building_scene_assets(void) {
     image_data = building_texture_frame_zero;
     state_base = &g_game_work;
     asset_state = &state_base->map;
-    limit = 0x7F;
-    size = 0x2000;
     asset_state->shiftX = 7;
-    asset_state->maskX = limit;
-    asset_state->spanX = size;
+    asset_state->maskX = 0x7F;
+    asset_state->spanX = 0x2000;
     seven = 7;
     asset_state->shiftY = seven;
-    asset_state->maskY = limit;
-    asset_state->spanY = size;
+    asset_state->maskY = 0x7F;
+    asset_state->spanY = 0x2000;
     shared_state = &runtime_dispatch_state;
     building_upload_rect.x = 0x328;
     upload_rect->y = 0x80;
     upload_rect->w = 8;
     upload_rect->h = 0x80;
-    (shared_state->flags16) |= 1;
+    shared_state->flags16 |= 1;
     asset_data = building_map_grid_cells;
     StoreImage(upload_rect, image_data);
 

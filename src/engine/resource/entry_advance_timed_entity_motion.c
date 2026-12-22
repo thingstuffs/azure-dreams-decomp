@@ -9,7 +9,7 @@
 /* Build and install the combined rotation and translation from global transform state. */
 void compose_and_install_camera_transform(void)
 {
-    GameView *transform = (&g_game_work.view);
+    GameView *transform = &g_game_work.view;
     VECTOR rotated_pos;
     MATRIX base_mat;
     MATRIX combined_mat;
@@ -22,8 +22,7 @@ void compose_and_install_camera_transform(void)
     offset_mat.t[0] = 0;
     base_mat.t[2] = 0;
     offset_mat_ptr = &offset_mat;
-    base_mat.t[1] = 0;
-    base_mat.t[0] = 0;
+    base_mat.t[0] = base_mat.t[1] = 0;
     RotMatrix(&transform->camera_rotation.parts.camera_rotation_x, &offset_mat);
     SetRotMatrix(offset_mat_ptr);
     SetTransMatrix(&offset_mat);

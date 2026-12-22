@@ -2,17 +2,10 @@
 #define TOWN_DEVKIT_LIST_METHODS_DATA_H
 
 #include "common.h"
+#include "town/devkit/host_services.h"
 #include "town/scene/list_setup.h"
 
-/* Devkit list owner: callbacks at +0x68 and +0x74. */
-typedef struct {
-    u8 pad68[0x68];
-    void (*func68)(void *, void *, s32);
-    u8 pad6C[8];
-    void (*func74)(s32);
-} DevkitListMethods;
-
-extern DevkitListMethods *devkit_list_methods[3];
+extern DevkitCachedServiceTable *devkit_list_methods[3];
 
 extern TownSceneListRow devkit_rekey_scene_list_rows[];
 extern s32 devkit_rekey_list_busy_flag[3];

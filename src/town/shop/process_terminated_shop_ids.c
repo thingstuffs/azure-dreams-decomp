@@ -13,18 +13,14 @@ void clear_resident_bit_patterns(void)
     s32 range_index;
 
     if (shop_resident_flag_ids[0] != 0) {
-        list_index = 0;
-        do {
+        for (list_index = 0; shop_resident_flag_ids[list_index] != 0; list_index++) {
             clear_resident_bitmap_bit(shop_resident_flag_ids[list_index]);
-            list_index++;
-        } while (shop_resident_flag_ids[list_index] != 0);
+        }
     }
 
-    range_index = 0;
-    do {
+    for (range_index = 0; range_index < 54; range_index++) {
         clear_resident_bitmap_bit((0x03F40000 + (range_index * 0x2B0000)) >> 16);
-        range_index++;
-    } while (range_index < 54);
+    }
 
     clear_resident_bitmap_bit(Ftt_top);
 }

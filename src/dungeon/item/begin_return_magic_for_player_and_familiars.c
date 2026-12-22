@@ -14,24 +14,18 @@ s32 begin_return_magic_for_player_and_familiars(void)
 {
     s32 slot_index;
     ActorRecord *object;
-    DungeonActorPage *object_page;
-    s16 *height_table;
 
     if (create_linked_actor_fade_effect(&scene_object_list_anchor) == 0) {
         return 0;
     }
 
-    slot_index = 1;
-    object_page = (DungeonActorPage *)0x800E0000;
-    height_table = actor_event_values;
-    do {
-        object = object_page->player->actor.tail.player.familiars[slot_index];
+    for (slot_index = 1; slot_index >= 0; slot_index--) {
+        object = dungeon_actor_ring_anchor->tail.player.familiars[slot_index];
         if (object != 0) {
-            create_orbiting_teleport_effect(object, height_table[get_entity_class(object)],
+            create_orbiting_teleport_effect(object, actor_event_values[get_entity_class(object)],
                           (s16)slot_index, 0);
         }
-        slot_index--;
-    } while (slot_index >= 0);
+    }
 
     return 1;
 }

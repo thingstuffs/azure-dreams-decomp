@@ -67,23 +67,23 @@ void set_tile_center_destination(s32 unused, s32 x_offset, s32 y_offset) {
     TownBuildingRecord *tile;
     TownPositionState *x_dest;
     TownPositionState *y_dest;
-    s32 tile_coord;
-    s32 tile_coord_2;
+    s32 tile_center_y;
+    s32 tile_center_x;
 
     ctx = town_scene_root;
     banks = ctx->banks;
     tile = &banks[0][ctx->entry_index];
     x_dest = ctx->position;
     x_offset = (x_offset << 6) / 10;
-    tile_coord_2 = (s16)tile->position_entry.origin_x;
-    tile_coord_2 += 0x20;
-    x_dest->x = x_offset + tile_coord_2;
+    tile_center_x = (s16)tile->position_entry.origin_x;
+    tile_center_x += 0x20;
+    x_dest->x = x_offset + tile_center_x;
 
     y_dest = ctx->position;
     y_offset = (y_offset << 6) / 10;
-    tile_coord = (s16)tile->position_entry.origin_y;
-    tile_coord += 0x20;
-    y_dest->y = y_offset + tile_coord;
+    tile_center_y = (s16)tile->position_entry.origin_y;
+    tile_center_y += 0x20;
+    y_dest->y = y_offset + tile_center_y;
 }
 
 /* Scale and offset the two coordinates stored in the global destination. */

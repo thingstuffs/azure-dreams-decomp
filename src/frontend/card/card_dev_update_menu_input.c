@@ -17,8 +17,8 @@ void card_dev_update_menu_input(CardSaveOperationBody *root)
     s32 action = 0;
     s32 *repeat_ticks = &root->repeat_ticks;
     s32 entry_flags;
-    s32 flags8;
-    s32 flags10;
+    s32 pad_state;
+    s32 pressed_buttons;
     s32 value;
     s32 side;
     s32 result;
@@ -33,20 +33,20 @@ void card_dev_update_menu_input(CardSaveOperationBody *root)
             SD_Call_80063FF8(0x515);
             NODE_HEADER(root)->update_callback = refresh_save_slot_selection_and_resume_menu_input;
         }
-        flags10 = boot_pressed_buttons;
-        if (flags10 & 0x20) {
+        pressed_buttons = boot_pressed_buttons;
+        if (pressed_buttons & 0x20) {
             SD_Call_80063FF8(0x514);
             select_save_slot_callback(root);
         } else {
             flags5000 = boot_pad_state;
             if (flags5000 & 0x5000) {
-                side = flags10 & 0x5000;
+                side = pressed_buttons & 0x5000;
                 if (side != 0) {
                     *repeat_ticks = 0;
-                    flags10 = boot_pressed_buttons;
-                    if (flags10 & 0x1000) {
+                    pressed_buttons = boot_pressed_buttons;
+                    if (pressed_buttons & 0x1000) {
                         action = -1;
-                    } else if (flags10 & 0x4000) {
+                    } else if (pressed_buttons & 0x4000) {
                         action = 1;
                     }
                 } else {
@@ -54,10 +54,10 @@ void card_dev_update_menu_input(CardSaveOperationBody *root)
                     if (value >= 13) {
                         side = value - 2;
                         *repeat_ticks = side;
-                        flags8 = boot_pad_state;
-                        if (flags8 & 0x1000) {
+                        pad_state = boot_pad_state;
+                        if (pad_state & 0x1000) {
                             action = -1;
-                        } else if (flags8 & 0x4000) {
+                        } else if (pad_state & 0x4000) {
                             action = 1;
                         }
                     } else {
@@ -87,5 +87,4 @@ void card_dev_update_menu_input(CardSaveOperationBody *root)
     release_card_screen_parts(NODE_HEADER(root));
     create_card_dev_slot_screen_effect(root->request, 0);
 
-    return;
 }

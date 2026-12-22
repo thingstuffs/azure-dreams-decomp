@@ -6,7 +6,7 @@
 
 
 /* Update a trailing effect's position, brightness, and animation frame. */
-void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *transform, SpriteFrameState *render_data)
+void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *transform, SpriteFrameState *sprite)
 {
     s32 history_index;
     s16 brightness;
@@ -19,7 +19,6 @@ void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *tr
     SpritePartTexture *next_frame;
     u8 fade_in_brightness;
     u8 fade_out_brightness;
-    void *history_src;
     void *history_dst;
     void *related;
     ObjectNodeHeader *parent;
@@ -52,12 +51,12 @@ void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *tr
                 effect->timer.s;
 
             if (effect->brightness.s < 0xC0) {
-                effect->brightness.u = effect->brightness.u + 0x10;
+                effect->brightness.u += 0x10;
             }
             fade_in_brightness = effect->brightness.byte;
-            render_data->color.c.g = fade_in_brightness;
-            render_data->color.c.b = fade_in_brightness;
-            render_data->color.c.r = fade_in_brightness;
+            sprite->color.c.g = fade_in_brightness;
+            sprite->color.c.b = fade_in_brightness;
+            sprite->color.c.r = fade_in_brightness;
 
             frames_left = effect->timer.u - 1;
             effect->timer.s = frames_left;
@@ -79,12 +78,12 @@ void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *tr
             }
 
             fade_brightness = effect->brightness.u;
-            fade_brightness = fade_brightness - ((s32)(fade_brightness << 16) >> 19);
+            fade_brightness = fade_brightness - ((s16)fade_brightness >> 3);
             effect->brightness.u = fade_brightness;
             fade_out_brightness = effect->brightness.byte;
-            render_data->color.c.g = fade_out_brightness;
-            render_data->color.c.b = fade_out_brightness;
-            render_data->color.c.r = fade_out_brightness;
+            sprite->color.c.g = fade_out_brightness;
+            sprite->color.c.b = fade_out_brightness;
+            sprite->color.c.r = fade_out_brightness;
 
             if (effect->brightness.s < 0x11) {
                 NODE_MARK_REMOVE(effect);
@@ -113,20 +112,18 @@ void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *tr
         if ((frames_left <= 0) && ((s16)brightness == 0)) {
             NODE_MARK_REMOVE(effect);
         }
-        render_data->color.c.b = brightness;
-        render_data->color.c.g = brightness;
-        render_data->color.c.r = brightness;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
     }
 
     transform->velocity_x.w.i = effect->history[4].x + (rand() & 0xF) - 8;
     transform->velocity_y.w.i = effect->history[4].y + (rand() & 0xF) - 8;
     transform->velocity_z.w.i = effect->history[4].z + (rand() & 0xF) - 8;
 
-    next_frame = render_data->source;
+    next_frame = sprite->source;
     next_frame++;
-    render_data->source = next_frame;
+    sprite->source = next_frame;
     if (trailing_effect_frame_limit < next_frame) {
-        render_data->source = trailing_effect_frame_limit - 6;
+        sprite->source = trailing_effect_frame_limit - 6;
     }
     effect->ticks++;
 }

@@ -6,9 +6,9 @@
 #include "slus.h"
 
 /* Copy the snapshot's 0x13 actor words and its status word back into the actor, then reapply its effects. */
-void restore_actor_stats_from_snapshot(ActorRecord *dst, TownSlotSnapshot *src)
+void restore_actor_stats_from_snapshot(ActorRecord *actor, TownSlotSnapshot *src)
 {
-    copy_words_forward((int *)dst, (int *)src, 0x13);
-    dst->status_flags = src->f50;
-    apply_entity_effects(dst);
+    copy_words_forward((int *)actor, (int *)src, 0x13);
+    actor->status_flags = src->f50;
+    apply_entity_effects(actor);
 }

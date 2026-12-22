@@ -6,12 +6,11 @@
 #include "town/minigame/keima.h"
 
 /* Propagate bit 15 from the linked record to the record and global flags. */
-void retire_tile_when_linked_removed(SceneTileObject *record) {
-    KeimaSelectionMenu *menu = record->linked;
+void retire_tile_when_linked_removed(SceneTileObject *tile) {
+    KeimaSelectionMenu *menu = tile->linked;
 
     if (menu->flags & 0x8000) {
-        NODE_HEADER(record)->flags = (u16) (NODE_HEADER(record)->flags
-            | NODE_REMOVE);
-        object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+        NODE_HEADER(tile)->flags |= NODE_REMOVE;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

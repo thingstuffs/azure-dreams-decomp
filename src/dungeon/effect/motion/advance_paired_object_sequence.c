@@ -23,15 +23,13 @@
 
 
 /* Advance the paired-object sequence, animating both objects and displaying the result. */
-void advance_paired_object_sequence(ActorRecord *sequence, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *owner)
+void advance_paired_object_sequence(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     void *message_id;
     GameWork *scene = &g_game_work;
     u8 *anim_entry;
-    u8 state;
     u32 result_flags;
     u8 brightness;
-    s16 timer;
     s32 delta;
     GameWork *move_scene;
     s16 *table_x;
@@ -42,18 +40,14 @@ void advance_paired_object_sequence(ActorRecord *sequence, ObjectPosition *posit
     GameWork *snap_scene;
     s16 *snap_x;
     s16 *snap_y;
-    s16 ticks_4;
-    s16 ticks_3;
     GameWork *work;
     long step_x;
     long step_y;
-    s16 ticks_2;
     GameWork *restore_scene;
     s16 *row_x;
     u16 value;
 
-    state = sequence->action_phase;
-    switch (state) {
+    switch (body->action_phase) {
         s32 coord_delta;
         s32 slot_value;
         u8 * page_cursor;
@@ -65,16 +59,15 @@ void advance_paired_object_sequence(ActorRecord *sequence, ObjectPosition *posit
         ObjectPosition *child_position;
         s32 table_index_m;
     case 0:
-        if (sequence->tail.player.familiars[0] == 0 || sequence->tail.player.familiars[1] == 0) {
-            sequence->action_phase = 13;
+        if (body->tail.player.familiars[0] == 0 || body->tail.player.familiars[1] == 0) {
+            body->action_phase = 13;
             return;
         }
         sound_data = cd_cue_base;
         sound_set_cd_cue_parameters(0, sound_data, 0, 0x1000530);
         cd_value = read_stream_cue_start_offset();
         Control_CD(21, cd_value, 0);
-        state = sequence->action_phase;
-        sequence->action_phase = state + 1;
+        body->action_phase++;
         return;
 
     case 1:
@@ -84,27 +77,27 @@ void advance_paired_object_sequence(ActorRecord *sequence, ObjectPosition *posit
         u16 old_angle;
 
         turn_scene = &g_game_work;
-        old_angle = owner->facing;
+        old_angle = actor->facing;
         index = ((turn_scene->view.camera_rotation.parts.viewAngle +
-            owner->facing + 0x100) >> 9) & 7;
+            actor->facing + 0x100) >> 9) & 7;
         if (index == 2) {
             sprite->frameTable = player_facing_camera_direction_frames;
             anim_entry = player_facing_camera_direction_frames + ((((turn_scene->view.camera_rotation.parts.viewAngle +
-                owner->facing) + 0x100) >> 9) & 7);
+                actor->facing) + 0x100) >> 9) & 7);
             set_sprite_animation_frame(sprite, *anim_entry, 0, 1);
-            sequence->action_phase = sequence->action_phase + 1;
+            body->action_phase++;
             return;
         }
-        owner->facing = old_angle + 0x200;
+        actor->facing = old_angle + 0x200;
         return;
     }
 
     case 2:
         object_index_m = 0;
         slot_value = 0x20000000;
-        message_text = sequence;
+        message_text = body;
 
-        do {
+        while (object_index_m < 2) {
             familiar = (ActorRecord *)((ActorRecord *)message_text)->tail.scratch.common.unk_AC.address;
             if ((familiar->flags14 & slot_value) != 0) {
                 begin_actor_flagged_action(familiar, NODE_HEADER(familiar)->position,
@@ -112,9 +105,8 @@ void advance_paired_object_sequence(ActorRecord *sequence, ObjectPosition *posit
             }
             object_index_m++;
             message_text += 4;
-        } while (object_index_m < 2);
-        state = sequence->action_phase;
-        sequence->action_phase = state + 1;
+        }
+        body->action_phase++;
         return;
 
     case 3:
@@ -124,23 +116,22 @@ void advance_paired_object_sequence(ActorRecord *sequence, ObjectPosition *posit
 
         object_index_m = 0;
         mask = 0x100000;
-        do {
+        while (object_index_m < 2) {
             u16 angle;
-            familiar = (&sequence->tail.player.familiars[0])[object_index_m];
+            familiar = (&body->tail.player.familiars[0])[object_index_m];
             object_index_m++;
             familiar->flags14 |= mask;
             angle = familiar->facing;
-            familiar->unk_8A = angle;
-        } while (object_index_m < 2);
+            familiar->action_param = angle;
+        }
 
-        sequence->action_phase++;
-        sequence->action_timer = 32;
+        body->action_phase++;
+        body->action_timer = 32;
 /* fallthrough */
 case 4:
         brightness = scene->view.tint.parts.tint_r;
-        timer = sequence->action_timer;
-        delta = (32 - brightness) / timer;
-        brightness = brightness + delta;
+        delta = (32 - brightness) / body->action_timer;
+        brightness += delta;
         message_text = &scene->view.tint.word;
         object_index_m = 0;
         move_scene = &g_game_work;
@@ -162,28 +153,28 @@ case 4:
             s32 old_y;
 
             table_index_m = (object_index_m << 11) - move_scene->view.camera_rotation.parts.viewAngle;
-            familiar = (&sequence->tail.player.familiars[0])[object_index_m];
+            familiar = (&body->tail.player.familiars[0])[object_index_m];
             table_index_m += 0x100;
             table_index_m >>= 8;
             table_index_m &= 0xE;
             coord = (s32)sprite->tile_x + table_x[table_index_m >> 1];
-            frames_left = sequence->action_timer;
+            frames_left = body->action_timer;
             coord = coord << 6;
             child_position = NODE_HEADER(familiar)->position;
             previous_x = child_position->x.w.i - 0x20;
-            coord = coord - previous_x;
-            child_position->x.w.i = child_position->x.w.i + coord / frames_left;
+            coord -= previous_x;
+            child_position->x.w.i += coord / frames_left;
             coord_y = (s32)sprite->tile_y;
             coord_y = coord_y + table_y[table_index_m >> 1];
             coord_y = coord_y << 6;
             old_y = child_position->y.w.i - 0x20;
-            coord_y = coord_y - old_y;
+            coord_y -= old_y;
             child_position->y.w.i = child_position->y.w.i +
-                coord_y / sequence->action_timer;
+                coord_y / body->action_timer;
             old_z = child_position->z.w.i;
             z_delta = position->z.w.i - old_z;
             child_position->z.w.i = child_position->z.w.i +
-                z_delta / sequence->action_timer;
+                z_delta / body->action_timer;
 
             angle = move_scene->view.camera_rotation.parts.viewAngle + familiar->facing;
             old_angle = familiar->facing;
@@ -192,9 +183,8 @@ case 4:
             }
             object_index_m++;
         } while (object_index_m < 2);
-        timer = sequence->action_timer - 1;
-        sequence->action_timer = timer;
-        if (timer > 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
@@ -203,13 +193,13 @@ case 4:
         snap_scene = &g_game_work;
         snap_x = dir_step_x;
         snap_y = dir_step_y;
-        do {
+        while (object_index_m < 2) {
             s32 table_index = (object_index_m << 11) - snap_scene->view.camera_rotation.parts.viewAngle;
             s32 x;
             s32 y;
             table_index += 0x100;
             table_index >>= 8;
-            familiar = (&sequence->tail.player.familiars[0])[object_index_m];
+            familiar = (&body->tail.player.familiars[0])[object_index_m];
             table_index &= 0xE;
             x = (s32)sprite->tile_x + snap_x[table_index >> 1];
             child_position = NODE_HEADER(familiar)->position;
@@ -218,74 +208,62 @@ case 4:
             child_position->y.w.i = (y << 6) + 0x20;
             child_position->z.w.i = position->z.w.i;
             object_index_m++;
-        } while (object_index_m < 2);
+        }
         coord_delta = 16;
-        state = sequence->action_phase;
-        sequence->action_timer = coord_delta;
-        sequence->action_phase = state + 1;
+        body->action_timer = coord_delta; body->action_phase++;
         return;
 
     case 5:
     {
-        s16 ticks = sequence->action_timer - 1;
-        sequence->action_timer = ticks;
+        s16 ticks = --body->action_timer;
         if (ticks > 0) {
             return;
         }
         create_six_trailing_effects(position->x.w.i, position->y.w.i,
             position->z.w.i, sprite);
         coord_delta = 32;
-        state = sequence->action_phase;
-        sequence->action_timer = coord_delta;
-        sequence->action_phase = state + 1;
+        body->action_timer = coord_delta; body->action_phase++;
         return;
     }
 
     case 6:
     {
         GpuRectBuffer texture_rect;
-        s16 ticks = sequence->action_timer - 1;
-
-        sequence->action_timer = ticks;
+        s16 ticks = --body->action_timer;
         if (ticks > 0) {
             return;
         }
         object_index_m = 0;
-        page_cursor = (u8 *)sequence;
-        do {
+        page_cursor = (u8 *)body;
+        while (object_index_m < 2) {
             familiar = (ActorRecord *)((ActorRecord *)(void *)page_cursor)->tail.scratch.common.unk_AC.address;
             create_six_trailing_effects_for_target(position, NODE_HEADER(familiar)->position, familiar, sprite);
             page_cursor += 4;
             object_index_m++;
-        } while (object_index_m < 2);
-        sequence->action_phase++;
-        sequence->action_timer = 60;
+        }
+        body->action_phase++;
+        body->action_timer = 60;
         texture_rect.halves[0] = 0x340;
         texture_rect.halves[1] = 0x180;
-        texture_rect.halves[3] = 0x40;
-        texture_rect.halves[2] = 0x40;
+        texture_rect.halves[2] = texture_rect.halves[3] = 0x40;
         draw_textured_ellipse(paired_sequence_ellipse_parameters, &texture_rect.rect, 1, 0);
         return;
     }
 
     case 7:
-        draw_paired_clipped_sprites(sequence->tail.player.familiars[0], sequence->tail.player.familiars[1]);
-        ticks_4 = sequence->action_timer - 1;
-        sequence->action_timer = ticks_4;
-        if (ticks_4 > 0) {
+        draw_paired_clipped_sprites(body->tail.player.familiars[0], body->tail.player.familiars[1]);
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
         coord_delta = 8;
-        state = sequence->action_phase;
-        sequence->action_timer = coord_delta;
-        sequence->action_phase = state + 1;
+        body->action_timer = coord_delta; body->action_phase++;
         return;
 
     case 8:
-        draw_paired_clipped_sprites(sequence->tail.player.familiars[0], sequence->tail.player.familiars[1]);
-        ticks_3 = sequence->action_timer - 1;
-        sequence->action_timer = ticks_3;
-        if (ticks_3 > 0) {
+        draw_paired_clipped_sprites(body->tail.player.familiars[0], body->tail.player.familiars[1]);
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
         if (has_enough_available_nodes(13) == 0) {
@@ -296,24 +274,23 @@ case 4:
         step_y = (long)dir_step_y;
         message_id = get_unused_text_buffer();
         message_text = write_text_byte_and_advance(8, message_id);
-        message_text = append_entity_display_text(sequence->tail.player.familiars[0], message_text);
+        message_text = append_entity_display_text(body->tail.player.familiars[0], message_text);
         message_text = expand_text_control_codes(paired_sequence_link_text, message_text);
-        message_text = append_entity_display_text(sequence->tail.player.familiars[1], message_text);
+        message_text = append_entity_display_text(body->tail.player.familiars[1], message_text);
         message_text = expand_text_control_codes(fusion_period, message_text);
         familiar =
-            select_object_by_flags_and_keys(sequence->tail.scratch.common.unk_AC.address,
-            sequence->tail.scratch.common.unk_B0,
+            select_object_by_flags_and_keys(body->tail.scratch.common.unk_AC.address,
+            body->tail.scratch.common.unk_B0,
             &result_flags);
-        owner->target = familiar;
+        actor->target = familiar;
         if (familiar != 0) {
             ActorRecord *other;
-            object_index_m = 0;
-            do {
+            for (object_index_m = 0; object_index_m < 2; object_index_m++) {
                 slot_value = (s16)object_index_m;
-                other = (&sequence->tail.player.familiars[0])[object_index_m];
+                other = (&body->tail.player.familiars[0])[object_index_m];
                 create_linked_graphic_chain(NODE_HEADER(other)->position, other,
                     slot_value, familiar == other);
-                if (familiar == (&sequence->tail.player.familiars[0])[object_index_m]) {
+                if (familiar == (&body->tail.player.familiars[0])[object_index_m]) {
                     s32 angle;
                     s32 index;
                     s32 x;
@@ -325,50 +302,45 @@ case 4:
                     y = sprite->tile_y + *(s16 *)(index + step_y);
                     create_positioned_graphic_object((s16)((x << 6) + 0x20),
                         (s16)((y << 6) + 0x20),
-                        owner->ground_height, slot_value, familiar);
+                        actor->ground_height, slot_value, familiar);
                 }
-                object_index_m++;
-            } while (object_index_m < 2);
+            }
             {
 
-                register s32 sprite_x;
-                register s32 sprite_flags;
+                s32 sprite_x;
+                s32 sprite_flags;
                 object_index_m = 0;
                 sprite_x = 32;
                 sprite_flags = 12;
-                do {
+                while (object_index_m < 2) {
 
-                    u16 child_y;
-                    familiar = (&sequence->tail.player.familiars[0])[object_index_m];
+                    familiar = (&body->tail.player.familiars[0])[object_index_m];
                     child_sprite = NODE_HEADER(familiar)->sprite;
-                    child_y = child_sprite->clut;
                     child_sprite->tpage_abr = sprite_x;
-                    child_sprite->flags = sprite_flags;
-                    child_sprite->clut = child_y - 128;
+                    child_sprite->flags = sprite_flags; child_sprite->clut -= 128;
                     object_index_m++;
-                } while (object_index_m < 2);
+                }
             }
-            sequence->action_timer = 38;
-            sequence->action_phase++;
+            body->action_timer = 38;
+            body->action_phase++;
         } else {
             message_text = write_text_byte_and_advance(10, message_text);
             message_text = expand_text_control_codes(paired_sequence_second_line_text, message_text);
-            sequence->action_timer = 32;
-            sequence->action_phase += 2;
+            body->action_timer = 32;
+            body->action_phase += 2;
         }
         clear_byte_and_advance(message_text);
         display_text_with_fullwidth_adjustment(message_id);
         return;
 
     case 9:
-        draw_paired_clipped_sprites(sequence->tail.player.familiars[0], sequence->tail.player.familiars[1]);
-        object_index_m = 0;
-        do {
+        draw_paired_clipped_sprites(body->tail.player.familiars[0], body->tail.player.familiars[1]);
+        for (object_index_m = 0; object_index_m < 2; object_index_m++) {
 
             u32 red;
             u32 green;
             u32 blue;
-            familiar = (&sequence->tail.player.familiars[0])[object_index_m];
+            familiar = (&body->tail.player.familiars[0])[object_index_m];
             child_sprite = NODE_HEADER(familiar)->sprite;
             red = child_sprite->color.c.r;
             green = child_sprite->color.c.g;
@@ -377,35 +349,31 @@ case 4:
             blue = child_sprite->color.c.b;
             child_sprite->color.c.b = blue - (blue >> 1);
             if (child_sprite->color.c.r < 5) {
-                child_sprite->color.c.b = 0;
-                child_sprite->color.c.g = 0;
-                child_sprite->color.c.r = 0;
+                child_sprite->color.c.r = child_sprite->color.c.g = child_sprite->color.c.b = 0;
             }
-            object_index_m++;
-        } while (object_index_m < 2);
-        ticks_2 = sequence->action_timer - 1;
-        sequence->action_timer = ticks_2;
-        if (ticks_2 > 0) {
+        }
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
-        familiar = owner->target;
+        familiar = actor->target;
         if (familiar != 0) {
             ActorRecord **first_slot;
             ActorRecord **text_slot;
             ActorRecord **removed_slot;
 
             message_id = get_unused_text_buffer();
-            first_slot = &sequence->tail.player.familiars[0];
+            first_slot = &body->tail.player.familiars[0];
             text_slot = first_slot;
             if (*first_slot != familiar) {
-                text_slot = &sequence->tail.player.familiars[1];
+                text_slot = &body->tail.player.familiars[1];
             }
             message_text = message_id;
             message_text = append_entity_display_text(*text_slot, message_text);
             message_text = expand_text_control_codes(paired_sequence_target_suffix_text, message_text);
             text_slot = first_slot;
             if (*first_slot == familiar) {
-                text_slot = &sequence->tail.player.familiars[1];
+                text_slot = &body->tail.player.familiars[1];
             }
             message_text = append_entity_display_text(*text_slot, message_text);
             message_text = expand_text_control_codes(fusion_period, message_text);
@@ -413,11 +381,11 @@ case 4:
             message_text = clear_byte_and_advance(message_text);
             message_text = write_text_byte_and_advance(17, message_text);
             display_text_with_fullwidth_adjustment(message_id);
-            familiar = merge_creature_abilities_and_state(sequence->tail.player.familiars[0],
-                sequence->tail.player.familiars[1], 0);
+            familiar = merge_creature_abilities_and_state(body->tail.player.familiars[0],
+                body->tail.player.familiars[1], 0);
             removed_slot = first_slot;
             if (*first_slot == familiar) {
-                removed_slot = &sequence->tail.player.familiars[1];
+                removed_slot = &body->tail.player.familiars[1];
             }
             *removed_slot = 0;
             message_id = get_unused_text_buffer();
@@ -429,7 +397,7 @@ case 4:
         restore_scene = &g_game_work;
         row_x = dir_step_x;
 update_familiar_slot:
-        familiar = (&sequence->tail.player.familiars[0])[object_index_m];
+        familiar = (&body->tail.player.familiars[0])[object_index_m];
         if (familiar != 0) {
             s32 index;
             s32 effect_size;
@@ -457,40 +425,33 @@ update_familiar_slot:
         if (object_index_m < 2)
             goto update_familiar_slot;
         coord_delta = 64;
-        state = sequence->action_phase;
-        sequence->action_timer = coord_delta;
-        sequence->action_phase = state + 1;
+        body->action_timer = coord_delta; body->action_phase++;
         return;
 
     case 10:
     {
-        s16 ticks = sequence->action_timer - 1;
-        sequence->action_timer = ticks;
+        s16 ticks = --body->action_timer;
         if (ticks > 0) {
             return;
         }
         coord_delta = 32;
-        state = sequence->action_phase;
-        sequence->action_timer = coord_delta;
-        sequence->action_phase = state + 1;
+        body->action_timer = coord_delta; body->action_phase++;
         return;
     }
 
     case 11:
     {
-        s32 target_level;
         s16 ticks;
         s32 step;
         s32 shade;
-        s32 old_coord;
         s32 step_delta;
         s32 x;
         s32 current_angle;
         u16 old_angle;
         u32 saved_angle;
-        register u32 clear_flags;
+        u32 clear_flags;
 
-        step = (128 - scene->view.tint.parts.tint_r) / sequence->action_timer;
+        step = (128 - scene->view.tint.parts.tint_r) / body->action_timer;
         page_cursor = &scene->view.tint.parts.tint_r;
         object_index_m = 0;
         shade = scene->view.tint.parts.tint_r + step;
@@ -498,7 +459,7 @@ update_familiar_slot:
         (page_cursor)[2] = shade;
         (page_cursor)[1] = shade;
         do {
-            familiar = (&sequence->tail.player.familiars[0])[object_index_m];
+            familiar = (&body->tail.player.familiars[0])[object_index_m];
             if (familiar != 0) {
                 s32 coord;
                 s32 y;
@@ -511,24 +472,23 @@ update_familiar_slot:
                 coord = (s32)child_sprite->tile_x;
                 coord = coord << 6;
                 old_x = child_position->x.w.i - 0x20;
-                coord = coord - old_x;
+                coord -= old_x;
                 child_position->x.w.i = child_position->x.w.i +
-                    coord / sequence->action_timer;
+                    coord / body->action_timer;
                 y = (s32)child_sprite->tile_y;
                 y = y << 6;
                 old_y = child_position->y.w.i - 0x20;
-                y = y - old_y;
+                y -= old_y;
                 child_position->y.w.i = child_position->y.w.i +
-                    y / sequence->action_timer;
+                    y / body->action_timer;
                 old_z = child_position->z.w.i;
                 z_delta = familiar->ground_height - old_z;
                 child_position->z.w.i = child_position->z.w.i +
-                    z_delta / sequence->action_timer;
-                saved_angle = (u16)familiar->unk_8A;
-                familiar->facing =
-                    familiar->facing & 0xFFF;
-                saved_angle = saved_angle & 0xFFF;
-                familiar->unk_8A = saved_angle;
+                    z_delta / body->action_timer;
+                saved_angle = (u16)familiar->action_param;
+                familiar->facing &= 0xFFF;
+                saved_angle &= 0xFFF;
+                familiar->action_param = saved_angle;
                 current_angle = familiar->facing;
                 old_angle = familiar->facing;
                 if (current_angle != (s16)saved_angle) {
@@ -537,16 +497,15 @@ update_familiar_slot:
             }
             object_index_m++;
         } while (object_index_m < 2);
-        ticks = sequence->action_timer - 1;
-        sequence->action_timer = ticks;
-        if (ticks > 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
         *(u32 *)page_cursor = 0x2C808080;
         object_index_m = 0;
         clear_flags = 0xFFEFFFFF;
         do {
-            familiar = (&sequence->tail.player.familiars[0])[object_index_m];
+            familiar = (&body->tail.player.familiars[0])[object_index_m];
             if (familiar != 0) {
                 child_sprite = NODE_HEADER(familiar)->sprite;
                 x = child_sprite->tile_x;
@@ -558,18 +517,16 @@ update_familiar_slot:
             }
             object_index_m++;
         } while (object_index_m < 2);
-        state = sequence->action_phase;
-        sequence->action_phase = state + 1;
+        body->action_phase++;
         return;
     }
 
     case 12:
         sprite->frameTable = player_facing_camera_end_direction_frames;
         anim_entry = player_facing_camera_end_direction_frames + ((((g_game_work.view.camera_rotation.parts.viewAngle +
-            owner->facing) + 0x100) >> 9) & 7);
+            actor->facing) + 0x100) >> 9) & 7);
         set_sprite_animation_frame(sprite, *anim_entry, 0, 1);
-        state = sequence->action_phase;
-        sequence->action_phase = state + 1;
+        body->action_phase++;
         return;
 
     case 13:
@@ -579,8 +536,7 @@ update_familiar_slot:
         value = g_dungeon_status.flags;
         g_dungeon_status.active_actor = 0;
         g_dungeon_status.flags = value | 0x812;
-        sequence->unk_8C.handler = handle_player_input;
+        body->action_callback.player_handler = handle_player_input;
 
     }
-    return;
 }

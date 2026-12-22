@@ -22,15 +22,14 @@
 
 
 #include "dungeon/monster/u_boat.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Creates a U-Boat actor, initializes its status and tile placement, and creates a linked directional
  * display. */
 void *create_configured_actor_sprite(s16 mode, s16 value_24, s16 value_25, s16 value_0A)
 {
-    s8 held_value_24 = value_24;
-    s16 held_value_0A = value_0A;
-    s8 held_value_25 = value_25;
-    s16 mode_copy;
+    s8 tile_x = value_24;
+    s8 tile_y = value_25;
     s32 kind;
     u16 saved_x;
     u16 saved_y;
@@ -42,7 +41,6 @@ void *create_configured_actor_sprite(s16 mode, s16 value_24, s16 value_25, s16 v
 
     work = 0;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
-    mode_copy = mode;
     if (object != 0) {
         work = NODE_BODY(object);
         object->update_callback = update_actor_visual_motion;
@@ -51,12 +49,12 @@ void *create_configured_actor_sprite(s16 mode, s16 value_24, s16 value_25, s16 v
 
         part_a = object->position;
         kind = mode & 3;
-        part_a->z.w.i = held_value_0A;
+        part_a->z.w.i = value_0A;
         part_b = object->sprite;
         work_copy = work;
         part_b->frameTable = uboat_default_frames;
-        part_b->tile_x = held_value_24;
-        part_b->tile_y = held_value_25;
+        part_b->tile_x = tile_x;
+        part_b->tile_y = tile_y;
 
         if (kind == 1) {
             work->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -64,7 +62,7 @@ void *create_configured_actor_sprite(s16 mode, s16 value_24, s16 value_25, s16 v
         } else if (kind >= 2) {
             work->flags14 |= ACTOR_CLASS_ENABLED;
             work->flags1C |= ACTOR_PLAYER_SIDE;
-        } else if (((mode & -4) << 16) == 0) {
+        } else if ((s16)(mode & -4) == 0) {
             if ((work->flags14 & ACTOR_RESIST_SLEEP) == 0) {
                 if (generate_random_value() & 1) {
                     set_or_clear_actor_status_slot(work, STATUS_SLEEP,
@@ -74,11 +72,11 @@ void *create_configured_actor_sprite(s16 mode, s16 value_24, s16 value_25, s16 v
             }
         }
 
-        initialize_actor_sprite_and_animation(object, part_a, part_b, mode_copy);
-        work_copy->action_id = 0xFF;
+        initialize_actor_sprite_and_animation(object, part_a, part_b, mode);
+        work_copy->action_id = ACTOR_STATE_NONE;
         work_copy->route_room = -1;
-        work_copy->unk_8C.handler = update_actor_turn_and_action;
-        work->flags1C |= 0x40000;
+        work_copy->action_callback.handler = update_actor_turn_and_action;
+        work->flags1C |= ACTOR_HOVERING;
         work_copy->height_offset.parts.high = -0x20;
         try_move_actor_to_valid_position(work_copy, part_a, part_b, work);
 

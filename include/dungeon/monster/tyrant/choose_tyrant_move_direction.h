@@ -1,5 +1,6 @@
 #ifndef DUNGEON_OVL_7F0F7800_P03_H
 #define DUNGEON_OVL_7F0F7800_P03_H
+#include "dungeon/level/terrain_surface_height_api.h"
 #include "common.h"
 #include "shared/dungeon_height_query.h"
 #include "shared/entity.h"
@@ -16,8 +17,7 @@
 extern void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 extern void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 extern s32 check_movement_clearance_and_height(u32, void *, void *, s16);
-extern s32 update_actor_proximity_flag(struct SpriteFrameState *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
+extern s32 update_actor_proximity_flag(struct SpriteFrameState *sprite, ActorRecord *actor, s32 lower_limit, s32 upper_limit, s8 *result);
 extern s32 generate_random_value(void);
-extern s16 sample_terrain_surface_height();
 #include "dungeon/monster/tyrant/actions.h"
 #endif

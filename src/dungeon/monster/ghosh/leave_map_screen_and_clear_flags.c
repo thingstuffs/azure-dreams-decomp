@@ -11,7 +11,7 @@
 /* Leave the map screen: clear the three display flags and tear the screen down. */
 void leave_map_screen_and_clear_flags(void) {
     ActorRecord *actor;
-    u16 *h = (&system_update_flags);
+    u16 *h = &system_update_flags;
 
     actor = NODE_BODY(ghosh_actor_node);
     /* BYTES: The halfword cast keeps the body address separate from the field displacement. */

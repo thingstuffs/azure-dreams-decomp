@@ -9,32 +9,31 @@
 #include "dungeon/actor.h"
 #include "dungeon/player/object.h"
 #include "dungeon/monster/garuda/direction_frames.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Applies backward motion, then returns the actor to its tile center or starts the next action. */
-void return_actor_to_tile_center(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *entity, ActorRecord *actor) {
+void return_actor_to_tile_center(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 frames_left;
     s32 tracked_actor;
 
-    switch (action->action_phase) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_RECOIL_HIT:
         apply_clamped_actor_value_delta(actor);
         motion->velocity_x.v =
-            -dir_step_x[((actor->movement_facing) >> 9) & 7] << 15;
+            -dir_step_x[(actor->movement_facing >> 9) & 7] << 15;
         motion->velocity_y.v =
-            -dir_step_y[((actor->movement_facing) >> 9) & 7] << 15;
-        action->action_phase++;
+            -dir_step_y[(actor->movement_facing >> 9) & 7] << 15;
+        body->action_phase++;
 
         if (actor->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            begin_actor_display_action(action, motion, entity, garuda_zero_hp_display_frames);
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            begin_actor_display_action(body, motion, sprite, garuda_zero_hp_display_frames);
             return;
         }
-        if (entity->flags & SPRITE_OFFSCREEN) {
-            action->action_timer = 0;
-            action->action_phase = 2;
+        if (sprite->flags & SPRITE_OFFSCREEN) {
+            body->action_timer = 0;
+            body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
         if (actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
@@ -42,71 +41,66 @@ void return_actor_to_tile_center(ActorRecord *action, ObjectPosition *motion, Sp
         } else {
             frames_left = -1;
         }
-        action->action_timer = frames_left;
+        body->action_timer = frames_left;
         motion->velocity_x.v -= motion->velocity_x.v / 4;
         motion->velocity_y.v -= motion->velocity_y.v / 4;
 
     /* fallthrough */
-    case 1:
+    case ACTOR_RECOIL_SLIDE:
         motion->velocity_x.v +=
-            dir_step_x[((actor->movement_facing) >> 9) & 7] << 10;
+            dir_step_x[(actor->movement_facing >> 9) & 7] << 10;
         motion->velocity_y.v +=
-            dir_step_y[((actor->movement_facing) >> 9) & 7] << 10;
-        if (action->action_timer > 0) {
-            action->action_timer = action->action_timer - 1;
-        } else if (entity->flags & SPRITE_ANIM_DONE) {
-            action->action_timer = 0;
+            dir_step_y[(actor->movement_facing >> 9) & 7] << 10;
+        if (body->action_timer > 0) {
+            body->action_timer--;
+        } else if (sprite->flags & SPRITE_ANIM_DONE) {
+            body->action_timer = 0;
         }
-        if (action->action_timer != 0) {
+        if (body->action_timer != 0) {
             return;
         }
         if (actor->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            begin_actor_display_action(action, motion, entity, garuda_zero_hp_display_frames);
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            begin_actor_display_action(body, motion, sprite, garuda_zero_hp_display_frames);
             return;
         } else {
-            action->action_timer = 8;
-            action->action_phase++;
+            body->action_timer = 8;
+            body->action_phase++;
         }
         return;
 
-    case 2:
-        frames_left = (action->action_timer);
+    case ACTOR_RECOIL_SETTLE:
+        frames_left = body->action_timer;
         if (frames_left != 0) {
             s32 target_x;
             s32 current_x;
             s32 target_y;
             s32 current_y;
 
-            target_x = entity->tile_x << 6;
+            target_x = sprite->tile_x << 6;
             current_x = motion->x.w.i - 0x20;
 
             motion->velocity_x.v =
                 ((target_x - current_x) << 15) / frames_left;
-            target_y = entity->tile_y << 6;
+            target_y = sprite->tile_y << 6;
             current_y = motion->y.w.i - 0x20;
 
             motion->velocity_y.v =
                 ((target_y - current_y) << 15) /
-                action->action_timer;
+                body->action_timer;
         }
-        frames_left = action->action_timer - 1;
-        action->action_timer = frames_left;
-        if ((s32)(frames_left << 16) > 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        set_record_integer_tile_center(motion, entity->tile_x, entity->tile_y);
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         tracked_actor = ((s32)g_dungeon_status.pending_display_owner);
         if (tracked_actor == (s32)NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = tracked_actor & 0x7FFFFFFF;
         }
-        action->unk_8C.handler = update_creature_animation_action;
+        body->action_callback.handler = update_creature_animation_action;
         return;
 
     default:

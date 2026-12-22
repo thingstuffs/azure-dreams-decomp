@@ -22,7 +22,7 @@ void *spawn_ring_sparks(s16 x, s16 y, s16 z) {
     i = 0;
     sign_bits = -0x800;
     scale = 0x20;
-    do {
+    while (i < 0x20) {
         obj = allocate_flagged_object_node(0x212);
         if (obj != NULL) {
             obj->update_callback = D_80025528;
@@ -35,7 +35,7 @@ void *spawn_ring_sparks(s16 x, s16 y, s16 z) {
                 | sign_bits) : (rcos(i * 0x80) & 0x7FF)) << 0xB;
             part->velocity_y.v = ((rsin(i * 0x80) & 0x800) ? (rsin(i * 0x80)
                 | sign_bits) : (rsin(i * 0x80) & 0x7FF)) << 0xB;
-            part->velocity_z.v = 0xFFFE0000;
+            part->velocity_z.v = -0x20000;
             info = NODE_BODY(obj);
             info->copy.width = scale;
             info->copy.height = scale;
@@ -44,6 +44,6 @@ void *spawn_ring_sparks(s16 x, s16 y, s16 z) {
             info->ticks_left = scale;
         }
         i += 1;
-    } while (i < 0x20);
+    }
     return obj;
 }

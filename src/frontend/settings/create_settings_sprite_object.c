@@ -23,8 +23,7 @@ ObjectNodeHeader *create_settings_sprite_object(SettingsPositionPair *position, 
         object->position->y.v = (s32) position->y.v;
         register_node(object, draw_linked_sprites);
         render_state = object->sprite;
-        render_state->scale_y = 0x1000;
-        render_state->scale_x = 0x1000;
+        render_state->scale_x = render_state->scale_y = 0x1000;
         render_state->source = render_source;
         render_state->color.word = 0x808080;
         body->owner = owner;

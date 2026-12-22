@@ -5,9 +5,7 @@
 /* Updates scrolling through 12 positions, accelerating or settling according to state. */
 void update_minigame_scroll(MinigameDisplayObjectsBody *scroll)
 {
-    s32 state;
-    state = scroll->state;
-    switch (state) {
+    switch (scroll->state) {
 
     case 0:
         scroll->scroll_offset = 0;
@@ -21,8 +19,7 @@ void update_minigame_scroll(MinigameDisplayObjectsBody *scroll)
     case 2:
     {
         u16 tick;
-        tick = scroll->ticks;
-        scroll->ticks = tick + 1;
+        tick = scroll->ticks++;
         if ((tick & 1) != 0) {
             if (scroll->step < 12) {
                 scroll->step++;
@@ -45,7 +42,7 @@ void update_minigame_scroll(MinigameDisplayObjectsBody *scroll)
         return;
 
     case 4:
-        scroll->scroll_offset -= (s32)(scroll->scroll_offset << 16) >> 18;
+        scroll->scroll_offset -= (s16)scroll->scroll_offset >> 2;
         if ((s16)scroll->scroll_offset < 4) {
             scroll->scroll_offset = 0;
             scroll->state = 0;

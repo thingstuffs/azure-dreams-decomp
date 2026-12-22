@@ -9,7 +9,7 @@
 #include "dungeon/level.h"
 
 /* Emits scattered effects at evenly spaced angles, or a randomized burst when the source tile is flagged. */
-void emit_scattered_effects_unless_blocked(ObjectPosition *source)
+void emit_scattered_effects_unless_blocked(ObjectPosition *origin)
 {
     DungeonEffect effect;
     s32 tile_x;
@@ -20,26 +20,26 @@ void emit_scattered_effects_unless_blocked(ObjectPosition *source)
     s32 emitted;
     u16 source_field_a;
 
-    tile_x = source->x.w.i / 64 - 1;
-    tile_y = source->y.w.i / 64;
+    tile_x = origin->x.w.i / 64 - 1;
+    tile_y = origin->y.w.i / 64;
     get_offset_map_cell_value_and_flags(tile_x, tile_y, 0, &effect.flags);
     if (effect.flags & 0x400) {
-        spawn_randomized_radial_burst(source);
+        spawn_randomized_radial_burst(origin);
         return;
     }
 
     effect_count = (rand() & 7) | 4;
     angle_step = 0x1000 / effect_count;
     angle = rand();
-    source_field_a = (u16)source->z.w.i;
+    source_field_a = (u16)origin->z.w.i;
     effect.field_16 = -4;
     effect.z = source_field_a;
     for (emitted = 0; emitted < effect_count; emitted++) {
         s16 effect_angle;
 
-        effect.x = (u16)source->x.w.i +
+        effect.x = (u16)origin->x.w.i +
                    (rand() & 0x1F) - 0x10;
-        effect.y = (u16)source->y.w.i +
+        effect.y = (u16)origin->y.w.i +
                    (rand() & 0x1F) - 0x10;
         effect.velocity_x = rcos(angle) << 5;
         effect.velocity_y = rsin(angle) << 5;
@@ -79,10 +79,10 @@ void spawn_randomized_radial_burst(ObjectPosition *origin)
                     (u16)origin->x.w.i + (rcos(angle) >> 11);
                 motion->y.w.i =
                     (u16)origin->y.w.i + (rsin(angle) >> 11);
-                motion->z.w.i = (u16)origin->z.w.i;
+                motion->z.w.i = origin->z.w.i;
                 motion->velocity_x.v = rcos(angle) << 6;
                 motion->velocity_y.v = rsin(angle) << 6;
-                motion->velocity_z.v = 0xFFFD0000;
+                motion->velocity_z.v = -0x30000;
                 effect_state = NODE_BODY(particle);
                 effect_state->acceleration_x = -motion->velocity_x.v >> 6;
                 velocity_y = motion->velocity_y.v;
@@ -90,14 +90,12 @@ void spawn_randomized_radial_burst(ObjectPosition *origin)
                 effect_state->acceleration_y = -velocity_y >> 6;
                 select_record_entry_and_value(sprite, directional_sprite_entries, 0);
                 sprite->color.word = 0x808080;
-                sprite->scale_y = 0x400;
-                sprite->scale_x = 0x400;
+                sprite->scale_x = sprite->scale_y = 0x400;
                 sprite->tpage_abr = 0x60;
                 sprite->clut = 0x7E80;
                 sprite->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
                 effect_state->lifetime = (rand() & 3) | 0x10;
-                effect_state->green_step = 0x10;
-                effect_state->red_step = 0x10;
+                effect_state->red_step = effect_state->green_step = 0x10;
                 effect_state->blue_step = 8;
             }
             particle_index++;

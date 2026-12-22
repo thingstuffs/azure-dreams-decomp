@@ -16,20 +16,18 @@
 
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/monster/ashra.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
 /* Updates a jump toward the destination tile and completes movement when its timer expires. */
-void complete_actor_jump_to_destination(ActorRecord *jump, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void complete_actor_jump_to_destination(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 facing_aux;
     s32 frames_left;
-    s16 next_timer;
     s32 actor_flags;
-    s32 state;
 
-    state = jump->action_phase;
-    switch (state) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_HOP_TAKE_OFF:
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
@@ -38,16 +36,16 @@ void complete_actor_jump_to_destination(ActorRecord *jump, ObjectPosition *motio
             sprite,
             ashra_frame_set_1[VIEW_DIRECTION(actor->facing)],
             0);
-        jump->action_state_flags |= 8;
-        motion->velocity_z.v = 0xFFEE0000;
+        body->action_state_flags |= 8;
+        motion->velocity_z.v = -0x120000;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        jump->tail.scratch.ashra.jump_height = 0;
-        jump->action_phase++;
+        body->tail.scratch.ashra.jump_height = 0;
+        body->action_phase++;
 
     /* fallthrough */
-    case 1:
-        frames_left = jump->action_timer;
-        jump->height_offset.value -= jump->tail.scratch.ashra.jump_height;
+    case ACTOR_HOP_AIRBORNE:
+        frames_left = body->action_timer;
+        body->height_offset.value -= body->tail.scratch.ashra.jump_height;
         if (frames_left != 0) {
             s32 target_x;
             s32 current_x;
@@ -62,44 +60,39 @@ void complete_actor_jump_to_destination(ActorRecord *jump, ObjectPosition *motio
             current_y = motion->y.w.i - 0x20;
 
             motion->velocity_y.v = ((target_y - current_y) << 16) /
-                jump->action_timer;
-            jump->tail.scratch.ashra.jump_height += motion->velocity_z.v;
+                body->action_timer;
+            body->tail.scratch.ashra.jump_height += motion->velocity_z.v;
             motion->velocity_z.v += 0x40000;
         }
-        jump->height_offset.value += jump->tail.scratch.ashra.jump_height;
-        if (jump->action_timer < 2) {
-            jump->height_offset.value = 0;
-            jump->action_state_flags &= 0xFFF7;
+        body->height_offset.value += body->tail.scratch.ashra.jump_height;
+        if (body->action_timer < 2) {
+            body->height_offset.value = 0;
+            body->action_state_flags &= 0xFFF7;
             actor->flags1C |= ACTOR_GROUNDED;
-            jump->action_phase++;
+            body->action_phase++;
         }
 
     /* fallthrough */
-    case 2:
+    case ACTOR_HOP_LAND:
         if (actor->flags1C & ACTOR_GROUNDED) {
-            jump->action_state_flags &= 0xFFF7;
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            body->action_state_flags &= 0xFFF7;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->frameTable = ashra_frame_set_2;
             select_sprite_entry(
                 sprite,
                 ashra_frame_set_2[VIEW_DIRECTION(actor->facing)],
                 0);
-            jump->action_phase++;
+            body->action_phase++;
         }
     /* fallthrough */
     default:
         break;
     }
 
-    next_timer = jump->action_timer - 1;
-    jump->action_timer = next_timer;
-    if ((next_timer << 16) <= 0) {
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+    body->action_timer--;
+    if ((s16)body->action_timer <= 0) {
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);
@@ -124,7 +117,7 @@ void complete_actor_jump_to_destination(ActorRecord *jump, ObjectPosition *motio
 
 finish:
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            jump->unk_8C.handler = ashra_action_continuation_address;
+            body->action_callback.handler = ashra_action_continuation_address;
             on_actor_status_updated(actor);
         }
     }

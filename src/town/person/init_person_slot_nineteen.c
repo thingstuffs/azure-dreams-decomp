@@ -6,7 +6,5 @@
 #include "town/person/object.h"
 
 void init_person_slot_nineteen(TownObjectRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
-    TownObjectRecord *object = body;
-
-    register_object_slot_with_tables(object, 19, barten_state_handlers, barten_script_action_handlers, barten_animation_lists, barten_descriptor);
+    register_object_slot_with_tables(body, 19, barten_state_handlers, barten_script_action_handlers, barten_animation_lists, barten_descriptor);
 }

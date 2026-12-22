@@ -8,14 +8,9 @@
 
 
 /* Advances an eight-frame animation and flags expiration when its countdown ends. */
-void update_eight_frame_animation_effect(ParticleCleanupEffectBody *anim_state, ObjectPosition *unused_arg, SpriteFrameState *render_state) {
-    u16 ticks_left;
+void update_eight_frame_animation_effect(ParticleCleanupEffectBody *anim_state, ObjectPosition *unused_position, SpriteFrameState *render_state) {
     s32 frame;
-    s32 *page_base;
-
-    ticks_left = anim_state->timer;
-    particle_update_flag = 1;
-    anim_state->timer = (u16) (ticks_left - 1);
+    particle_update_flag = 1; anim_state->timer--;
     render_state->scale_x = 0x2000;
     render_state->scale_y = 0x2000;
     if (anim_state->frame_delay == 0) {
@@ -29,7 +24,7 @@ void update_eight_frame_animation_effect(ParticleCleanupEffectBody *anim_state, 
         case 5:
         case 6:
             anim_state->frame++;
-            anim_state->part.u0 = (u8) (anim_state->part.u0 + 0x20);
+            anim_state->part.u0 += 0x20;
             break;
         case 3:
             anim_state->frame += 1;
@@ -51,12 +46,11 @@ void update_eight_frame_animation_effect(ParticleCleanupEffectBody *anim_state, 
             break;
         }
     } else {
-        anim_state->frame_delay = (s16) ((u16) anim_state->frame_delay + 1);
+        anim_state->frame_delay++;
     }
     if ((s16) anim_state->timer > 0) {
         return;
     }
     NODE_HEADER(anim_state)->flags |= NODE_REMOVE;
-    object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
-    return;
+    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 }

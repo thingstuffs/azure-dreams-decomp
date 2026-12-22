@@ -14,15 +14,13 @@ void card_boot_build_save_description(CardSaveImage *save, s32 index) {
     char *output_text_target;
     char *suffix_text_target;
     char *append_target;
-    s32 saved_index;
     s32 selected_text;
     s32 trailing_value;
 
-    saved_index = index;
     output_text_target = save->title_and_reserved;
     text_fragments = card_save_description_fragments;
     strcpy(output_text_target, text_fragments[0]);
-    format_fullwidth_decimal(saved_index + 1, number_buffer);
+    format_fullwidth_decimal(index + 1, number_buffer);
     strcat(output_text_target, number_buffer);
     strcat(output_text_target, text_fragments[3]);
     strcat(output_text_target, GAME_STATE->player_name);

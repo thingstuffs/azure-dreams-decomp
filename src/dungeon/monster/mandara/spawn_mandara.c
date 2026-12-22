@@ -18,6 +18,7 @@
 #include "sdk/libgpu_types.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
@@ -30,7 +31,6 @@ void *spawn_mandara_in_slot_c(s32 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn
     s32 call_id;
     ObjectNodeHeader **list_head;
     SpriteFrameState *part_b;
-    void *part_a;
     s16 saved_spawn_flags;
     s32 kind;
     s32 left;
@@ -41,15 +41,11 @@ void *spawn_mandara_in_slot_c(s32 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn
     s32 double_index;
     RECT rect;
     SpritePartCommand *entry;
-    s16 saved_tile_x;
-    s16 saved_height;
     ObjectPosition *pin_part_a;
     ActorRecord *pin_actor;
 
     work = 0;
     call_id = 0x112;
-    saved_tile_x = tile_x;
-    saved_height = spawn_height;
     list_head = &scene_object_list_anchor.next;
     obj = allocate_list_node(call_id, list_head);
     saved_spawn_flags = (s16)spawn_flags;
@@ -60,25 +56,23 @@ void *spawn_mandara_in_slot_c(s32 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn
         register_node(obj, project_sprite_chain);
 
         pin_part_a = obj->position;
-        pin_part_a->z.w.i = saved_height;
+        pin_part_a->z.w.i = spawn_height;
         part_b = obj->sprite;
         kind = spawn_flags & 3;
         part_b->tile_y = tile_y;
         pin_actor = work;
         part_b->frameTable = mandara_slot_c_direction_frames;
-        part_b->tile_x = saved_tile_x;
+        part_b->tile_x = tile_x;
         if (kind == 1) {
             left = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-            right = work->flags1C | 0x6000;
+            right = work->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
             work->flags14 = left;
             work->flags1C = right;
         } else if (kind >= 2) {
-            left = work->flags14 | ACTOR_CLASS_ENABLED;
-            right = work->flags1C | ACTOR_PLAYER_SIDE;
-            work->flags14 = left;
-            work->flags1C = right;
+            work->flags14 |= ACTOR_CLASS_ENABLED;
+            work->flags1C |= ACTOR_PLAYER_SIDE;
         } else {
-            if (((spawn_flags = (s16)(spawn_flags & ~3)) << 16) == 0) {
+            if ((s16)(spawn_flags = (s16)(spawn_flags & ~3)) == 0) {
                 if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                     if (generate_random_value() & 1) {
                         work->flags1C |= ACTOR_ASLEEP;
@@ -93,9 +87,9 @@ void *spawn_mandara_in_slot_c(s32 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn
         initialize_actor_sprite_and_animation(obj, pin_part_a, part_b, saved_spawn_flags);
         index = 0;
         actor_value = part_b->clut;
-        pin_actor->action_id = 0xFF;
+        pin_actor->action_id = ACTOR_STATE_NONE;
         pin_actor->route_room = -1;
-        pin_actor->unk_8C.address = mandara_slot_c_action_resume_address;
+        pin_actor->action_callback.address = mandara_slot_c_action_resume_address;
         pin_actor->tail.scratch.mandara.palette = actor_value;
 
         entry = part_b->source;

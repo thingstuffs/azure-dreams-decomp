@@ -22,13 +22,6 @@
 #include "dungeon/effect/depth_projection_work.h"
 struct ObjectNodeHeader;
 
-
-
-   /* the 0x2 bytes before arg0 in func_80170A64, addressed as arg0[-1] */
-
-
-
-
 /* Advance the effect motion, fade its color, and flag it near its target or when faded out. */
 /* Advance and damp motion; scale the current color by the remaining lifetime. */
 
@@ -51,17 +44,11 @@ extern struct ObjectNodeHeader *allocate_list_node(s32, void *);
 
 /* Spawn an effect at an offset from its parent with randomized motion. */
 
-
-   /* the 0x2 bytes before arg0 in func_80171080, addressed as arg0[-1] */
-
-
-
-
 /* Update the effect's transform, color, and depth, and flag it when its lifetime expires. */
 struct PointRecord;
 s32 build_projected_tile_packets(struct PointRecord *item_data, struct ObjectPosition *coords);
 
-void advance_damped_motion_and_fade_effect(FadeEffect *,ObjectPosition *);
+void advance_damped_motion_and_fade_effect(DampedFadeBody *,ObjectPosition *);
 /* Compatibility for registered relink copies pending LL4 removal. */
 
 /* Compatibility for registered relink copies pending LL4 removal. */

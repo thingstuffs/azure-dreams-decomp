@@ -10,9 +10,9 @@
 
 
 /* Set the record field to six, reset and initialize it, and assign its handler. */
-void initialize_actor_position_interaction_action(TownPlayerRecord *record, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    record->step_sound_timer = 6;
-    store_input_angle(record);
-    dispatch_selected_entry_if_nonzero(position_interaction_direction_frames, record, sprite);
-    record->action_callback = update_actor_position_and_interaction;
+void initialize_actor_position_interaction_action(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+    player->step_sound_timer = 6;
+    store_input_angle(player);
+    dispatch_selected_entry_if_nonzero(position_interaction_direction_frames, player, sprite);
+    player->action_callback = update_actor_position_and_interaction;
 }

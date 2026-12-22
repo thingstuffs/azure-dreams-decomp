@@ -34,29 +34,26 @@ void scatter_landing_sparks_on_grid(ObjectNodeHeader *source) {
             if (!(rand() & 7)) {
                 particle = allocate_flagged_object_node(0x12);
                 if (particle != NULL) {
-                    (particle->update_callback) = effect_data;
+                    particle->update_callback = effect_data;
                     jitter_or_scale = rand();
                     x_base = (u16)source->position->x.w.i + (grid_x << 6);
                     x_base -= 0x20;
-                    particle->position->x.w.i = (s16) (x_base + (jitter_or_scale & 0x3F));
+                    particle->position->x.w.i = x_base + (jitter_or_scale & 0x3F);
                     y_random = rand();
                     y_base = (u16)source->position->y.w.i + (grid_y << 6);
                     y_base -= 0x20;
-                    particle->position->y.w.i = (s16) (y_base + (y_random & 0x3F));
-                    particle->position->z.w.i = (s16) (source->position->z.w.i - 0x100);
+                    particle->position->y.w.i = y_base + (y_random & 0x3F);
+                    particle->position->z.w.i = source->position->z.w.i - 0x100;
                     motion = particle->position;
-                    motion->velocity_y.v = 0;
-                    motion->velocity_x.v = 0;
+                    motion->velocity_x.v = motion->velocity_y.v = 0;
                     particle->position->velocity_z.v = 0x200000;
                     register_node(particle, draw_linked_sprites_clipped);
                     sprite = particle->sprite;
-                    sprite->flags = (u16) (sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS)));
+                    sprite->flags = sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
                     jitter_or_scale = 0x1000 / (s32) (func_80167088(5) + 6);
                     sprite->color.c.r = 0xFF;
-                    sprite->color.c.b = 0x20;
-                    sprite->color.c.g = 0x20;
-                    sprite->scale_y = (s16) jitter_or_scale;
-                    sprite->scale_x = (s16) jitter_or_scale;
+                    sprite->color.c.g = sprite->color.c.b = 0x20;
+                    sprite->scale_x = sprite->scale_y = jitter_or_scale;
                     effect_state = NODE_BODY(particle);
                     effect_state->sprite_template = particle_sprite_template;
                     sprite->source = &effect_state->sprite_template;

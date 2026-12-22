@@ -7,10 +7,8 @@
 void clear_table_flag_pair(void) {
     s32 index;
 
-    index = 1;
-    do {
+    for (index = 1; index < 2; index++) {
         clear_indexed_flag_bit_unless_index_one_80700d20(devkit_stage_flag_pairs[index].source);
         clear_indexed_flag_bit_unless_index_one_80700d20(devkit_stage_flag_pairs[index].target);
-        index++;
-    } while (index < 2);
+    }
 }

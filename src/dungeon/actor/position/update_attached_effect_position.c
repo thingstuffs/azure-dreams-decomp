@@ -10,7 +10,7 @@
 extern void func_8004E994(); /* Unprototyped: shared empty hook receives varying ignored arguments. */
 
 /* Updates status colors and exit animation, releases finished objects, and copies their position. */
-void update_attached_effect_position(ActorStatusPanel *object, ObjectPosition *position, SpriteFrameState *anim_state) {
+void update_attached_effect_position(ActorStatusPanel *panel, ObjectPosition *position, SpriteFrameState *anim_state) {
     ObjectPosition *source;
     s32 z_adjustment;
     u16 frame_count;
@@ -21,9 +21,9 @@ void update_attached_effect_position(ActorStatusPanel *object, ObjectPosition *p
     ActorRecord *info;
     s32 mode;
 
-    frame_count = object->frame_count;
-    color = object->tint_list;
-    info = object->actor;
+    frame_count = panel->frame_count;
+    color = panel->tint_list;
+    info = panel->actor;
     base_phase = frame_count & 0x1F;
     phase = base_phase;
     if (frame_count & 0x10) {
@@ -39,19 +39,17 @@ void update_attached_effect_position(ActorStatusPanel *object, ObjectPosition *p
         (s32)((info->level >> 1) + 2) >=
         (s32)info->hp) {
         color->c.r = -0x80 - phase * 8;
-        color->c.b = 0x10;
-        color->c.g = 0x10;
+        color->c.g = color->c.b = 0x10;
     }
 
     color++;
     if (info->mp < 10) {
         color->c.r = -0x80 - phase * 8;
-        color->c.b = 0x10;
-        color->c.g = 0x10;
+        color->c.g = color->c.b = 0x10;
     }
 
-    mode = object->mode;
-    object->frame_count++;
+    mode = panel->mode;
+    panel->frame_count++;
     switch (mode) {
     case 0:
     {
@@ -60,8 +58,8 @@ void update_attached_effect_position(ActorStatusPanel *object, ObjectPosition *p
             anim_state->angle_y = anim_offset + 0x80;
         }
         if (((PlayerRecord *)dungeon_actor_ring_anchor)->selected_familiar !=
-            object->actor) {
-            object->mode++;
+            panel->actor) {
+            panel->mode++;
         }
         anim_state->frame_index = 0;
     }
@@ -76,16 +74,14 @@ void update_attached_effect_position(ActorStatusPanel *object, ObjectPosition *p
         } else {
             s32 entry_index;
 
-            func_8004E994(object->commands[3]);
-            entry_index = 0;
-            do {
-                void *entry = object->text_buffers[entry_index];
+            func_8004E994(panel->commands[3]);
+            for (entry_index = 0; entry_index < 4; entry_index++) {
+                void *entry = panel->text_buffers[entry_index];
                 if (entry != 0) {
                     NODE_MARK_REMOVE(entry);
                 }
-                entry_index++;
-            } while (entry_index < 4);
-            NODE_MARK_REMOVE(object);
+            }
+            NODE_MARK_REMOVE(panel);
             return;
         }
     }

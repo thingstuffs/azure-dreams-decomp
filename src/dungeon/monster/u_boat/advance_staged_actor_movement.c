@@ -23,39 +23,35 @@
 /* Updates a staged movement animation and returns the entity to its tile center. */
 /* Animates U-Boat's backward windup and forward strike, emits directional particles, applies damage, and
  * spends MP after returning. */
-void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *record, ActorRecord *actor) {
-    u8 state;
+void advance_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
 
-    state = action->action_phase;
-    switch (state) {
+    switch (body->action_phase) {
 
     case 0:
-        if (record->flags & SPRITE_OFFSCREEN) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             u8 *animation_ids;
 
-            action->action_phase = 5;
-            action->action_timer = 0;
-            record->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, record, actor->facing, 1);
+            body->action_phase = 5;
+            body->action_timer = 0;
+            sprite->flags |= SPRITE_ANIM_DONE;
+            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
 
             animation_ids = uboat_default_frames;
-            record->frameTable = animation_ids;
-            select_sprite_entry(record,
+            sprite->frameTable = animation_ids;
+            select_sprite_entry(sprite,
                 animation_ids[VIEW_DIRECTION(actor->facing)],
                 0);
-            if (action->tail.scratch.u_boat.state != 0) {
+            if (body->tail.scratch.u_boat.state != 0) {
                 return;
             }
-            create_owner_linked_directional_object(action, motion, record);
+            create_owner_linked_directional_object(body, motion, sprite);
             return;
         }
 
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        action->action_timer = 2;
-        action->action_state_flags &= 0xFFF7;
-        action->action_phase++;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        body->action_timer = 2;
+        body->action_state_flags &= 0xFFF7;
+        body->action_phase++;
         return;
 
     case 1:
@@ -64,15 +60,14 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
         s16 *direction_y;
         u16 timer;
 
-        timer = action->action_timer;
-        action->action_timer = timer - 1;
-        if ((s16)timer > 0 && !(record->flags & SPRITE_OFFSCREEN)) {
+        timer = body->action_timer--;
+        if ((s16)timer > 0 && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
 
-        action->action_timer = 0x12;
+        body->action_timer = 0x12;
         direction_x = dir_step_x;
-        action->action_phase++;
+        body->action_phase++;
         direction_y = dir_step_y;
         motion->velocity_x.v =
             -direction_x[(actor->facing >> 9) & 7] << 18;
@@ -85,22 +80,20 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
     {
         s16 *direction_x;
         s16 *direction_y;
-        s32 eight;
         s8 entity_kind;
         u16 timer;
 
-        if (action->action_timer == 0xB) {
+        if (body->action_timer == 0xB) {
             motion->velocity_x.v = 0;
             motion->velocity_y.v = 0;
         }
 
-        eight = 8;
-        if (action->action_timer == eight) {
+        if (body->action_timer == 8) {
             u8 *animation_ids;
 
             animation_ids = u_boat_frame_set_1;
-            record->frameTable = animation_ids;
-            select_sprite_entry(record,
+            sprite->frameTable = animation_ids;
+            select_sprite_entry(sprite,
                 animation_ids[VIEW_DIRECTION(actor->facing)],
                 1);
 
@@ -112,34 +105,31 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
                 direction_y[(actor->facing >> 9) & 7] << 19;
         }
 
-        entity_kind = record->frame_index;
-        if (entity_kind == 4 || entity_kind == eight) {
+        entity_kind = sprite->frame_index;
+        if (entity_kind == 4 || entity_kind == 8) {
             s32 particles_left;
 
             play_sound_if_enabled(0x706);
-            particles_left = 0x14;
-            do {
+            for (particles_left = 0x14; particles_left >= 0; particles_left--) {
                 s32 particle_random;
 
-                particles_left--;
                 particle_random = rand();
-                spawn_randomized_directional_effect(NODE_HEADER(action),
+                spawn_randomized_directional_effect(NODE_HEADER(body),
                     actor->facing, 0x8080FF,
                     (particle_random & 0xFF) | 0x80);
-            } while (particles_left >= 0);
+            }
         }
 
-        timer = action->action_timer;
-        action->action_timer = timer - 1;
-        if ((s16)timer <= 0 || (record->flags & SPRITE_OFFSCREEN)) {
-            action->action_timer = 4;
-            action->action_phase++;
+        timer = body->action_timer--;
+        if ((s16)timer <= 0 || (sprite->flags & SPRITE_OFFSCREEN)) {
+            body->action_timer = 4;
+            body->action_phase++;
         }
 
-        if (record->frameTable != u_boat_frame_set_1) {
+        if (sprite->frameTable != u_boat_frame_set_1) {
             return;
         }
-        record->frame_ticks = 0;
+        sprite->frame_ticks = 0;
         return;
     }
 
@@ -147,33 +137,30 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
     {
         s16 timer;
 
-        timer = action->action_timer - 1;
-        action->action_timer = timer;
-        if (timer == 3 || (record->flags & SPRITE_OFFSCREEN)) {
+        timer = --body->action_timer;
+        if (timer == 3 || (sprite->flags & SPRITE_OFFSCREEN)) {
             u8 *animation_ids;
 
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            resolve_attack_damage_and_effects(actor, record, actor->facing, 1);
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
 
             animation_ids = uboat_default_frames;
-            record->frameTable = animation_ids;
-            select_sprite_entry(record,
+            sprite->frameTable = animation_ids;
+            select_sprite_entry(sprite,
                 animation_ids[VIEW_DIRECTION(actor->facing)],
                 0);
-            action->height_offset.parts.high = -0x20;
-            if (action->tail.scratch.u_boat.state == 0) {
-                create_owner_linked_directional_object(action, motion, record);
+            body->height_offset.parts.high = -0x20;
+            if (body->tail.scratch.u_boat.state == 0) {
+                create_owner_linked_directional_object(body, motion, sprite);
             }
         }
 
-        if (action->action_timer > 0 &&
-            !(record->flags & SPRITE_OFFSCREEN)) {
+        if (body->action_timer > 0 &&
+            !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
-        action->action_timer = 2;
-        action->action_phase++;
+        body->action_timer = 2;
+        body->action_phase++;
         return;
     }
 
@@ -181,13 +168,12 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
     {
         u16 timer;
 
-        timer = action->action_timer;
-        action->action_timer = timer - 1;
-        if ((s16)timer > 0 && !(record->flags & SPRITE_OFFSCREEN)) {
+        timer = body->action_timer--;
+        if ((s16)timer > 0 && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
-        action->action_timer = 6;
-        action->action_phase++;
+        body->action_timer = 6;
+        body->action_phase++;
         return;
     }
 
@@ -197,36 +183,36 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
         s32 axis_position;
         s16 timer;
 
-        timer = (action->action_timer);
+        timer = body->action_timer;
         if (timer != 0) {
-            distance = record->tile_x << 6;
+            distance = sprite->tile_x << 6;
             axis_position = motion->x.w.i;
             axis_position -= 0x20;
             distance -= axis_position;
             motion->velocity_x.v = (distance << 16) / timer;
 
             axis_position = motion->y.w.i;
-            distance = record->tile_y << 6;
+            distance = sprite->tile_y << 6;
             axis_position -= 0x20;
             distance -= axis_position;
             motion->velocity_y.v =
-                (distance << 16) / action->action_timer;
+                (distance << 16) / body->action_timer;
         }
 
-        action->action_timer--;
-        if (action->action_timer > 0 &&
-            !(record->flags & SPRITE_OFFSCREEN)) {
+        body->action_timer--;
+        if (body->action_timer > 0 &&
+            !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
 
         spend_actor_mp(actor, 0x100);
-        action->unk_8C.handler = update_actor_turn_and_action;
+        body->action_callback.handler = update_actor_turn_and_action;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         motion->velocity_x.v = 0;
         motion->velocity_y.v = 0;
-        motion->x.w.i = record->tile_x * 0x40 + 0x20;
-        motion->y.w.i = record->tile_y * 0x40 + 0x20;
+        motion->x.w.i = sprite->tile_x * 0x40 + 0x20;
+        motion->y.w.i = sprite->tile_y * 0x40 + 0x20;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     }
     }

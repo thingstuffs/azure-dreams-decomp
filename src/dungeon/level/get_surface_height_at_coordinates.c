@@ -5,13 +5,13 @@
 
 
 // Return the negated value of an occupied grid entry at the coordinates, or 0x400.
-s32 get_surface_height_at_coordinates(s32 xCoord, s32 yCoord) {
+s32 get_surface_height_at_coordinates(u16 x, u16 y) {
     GameWork *gridState = &g_game_work;
     u32 cellIndex;
     TerrainMapCell *cells = gridState->map.cells;
 
-    cellIndex = (((u32) (yCoord & 0xFFFF) >> 6) << gridState->map.shiftX) & 0xFFFF;
-    cellIndex += (u32) (xCoord & 0xFFFF) >> 6;
+    cellIndex = ((y >> 6) << gridState->map.shiftX) & 0xFFFF;
+    cellIndex += x >> 6;
     if (cells[cellIndex].face_index != 0) {
         return (s16) (0 - cells[cellIndex].height_offset);
     }

@@ -9,7 +9,7 @@
 
 
 /* Spawn a 0x136 effect scattered +-20 around the seed, with a randomised vertical kick. */
-void spawn_scattered_seed_effect(ObjectPosition *seed) {
+void spawn_scattered_seed_effect(ObjectPosition *source_motion) {
     SpriteFrameState *sprite;
     ObjectPosition *motion;
     ObjectNodeHeader *slot;
@@ -22,18 +22,17 @@ void spawn_scattered_seed_effect(ObjectPosition *seed) {
         motion = slot->position;
         sprite = slot->sprite;
         motion->x.w.i =
-            (seed->x.w.i + (func_80071494() % 40)) - 0x14;
+            (source_motion->x.w.i + (func_80071494() % 40)) - 0x14;
         motion->y.w.i =
-            (seed->y.w.i + (func_80071494() % 40)) - 0x14;
+            (source_motion->y.w.i + (func_80071494() % 40)) - 0x14;
         motion->z.w.i =
-            (seed->z.w.i + (func_80071494() % 40)) - 0x14;
-        motion->velocity_x.v = seed->velocity_x.v;
+            (source_motion->z.w.i + (func_80071494() % 40)) - 0x14;
+        motion->velocity_x.v = source_motion->velocity_x.v;
         motion->velocity_z.v =
             ((func_80071494() & 0x1FF) - 0x100) * 0x400;
         effect = NODE_BODY(slot);
         effect->ticks = 3;
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
+        sprite->scale_x = sprite->scale_y = 0x1000;
         sprite->source = func_8028E170;
         sprite->frame_index = 0;
         sprite->frame_ticks = 0;

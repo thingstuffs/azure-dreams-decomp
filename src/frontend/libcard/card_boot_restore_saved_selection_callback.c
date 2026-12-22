@@ -2,6 +2,7 @@
 #include "common.h"
 #include "frontend/libcard/save_menu.h"
 #include "frontend/libcard.h"
+#include "shared/object_node_flags.h"
 
 /* Clears flag 0x2000 and restores the saved record value when set. */
 void card_boot_restore_saved_selection_callback(void *object_data) {
@@ -10,10 +11,10 @@ void card_boot_restore_saved_selection_callback(void *object_data) {
 
     object_header = NODE_HEADER(object_data);
     flags = object_header->flags;
-    if (flags & 0x2000) {
+    if (flags & NODE_TASK_DONE) {
         CardSlotMenuState *state = object_data;
 
-        object_header->flags = (u16)(flags & 0xDFFF);
+        object_header->flags = flags & ~NODE_TASK_DONE;
         NODE_HEADER(object_data)->update_callback = state->saved_callback;
     }
 }

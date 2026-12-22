@@ -32,7 +32,6 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
     s32 sin_y;
     s32 scaled_depth;
     s32 depth_value;
-    s16 *depth_bias;
     s32 product_x;
     s32 product_y;
     s16 *amplitude_base;
@@ -87,8 +86,7 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
         copy_matrix_b->t[2] = scaled_depth;
         copy_matrix_a->t[2] = scaled_depth;
         /* read through a plain s16 pointer, because a member read moves ahead of the matrix stores above */
-        depth_bias = &render_state->depth_bias;
-        depth_value = scratch->ordering_depth - *depth_bias;
+        depth_value = scratch->ordering_depth - *&render_state->depth_bias;
         scratch->ordering_depth = depth_value;
         if (((u32) depth_value) < 0x1E0) {
             copies = 1;
@@ -163,40 +161,30 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
                     scratch->uv_v_extent = record->data.texture.height;
                     if ((record->flags ^ scratch->context_flags) & 1) {
                         sx = (-record->offset_x) - scratch->angles.vx;
-                        scratch->vertices[2].vx = sx;
-                        scratch->vertices[0].vx = sx;
+                        scratch->vertices[0].vx = scratch->vertices[2].vx = sx;
                         ex = sx - (u16)scratch->uv_u_extent;
-                        scratch->vertices[3].vx = ex;
-                        scratch->vertices[1].vx = ex;
+                        scratch->vertices[1].vx = scratch->vertices[3].vx = ex;
                     }
                     else {
                         sx = record->offset_x - scratch->angles.vx;
-                        scratch->vertices[2].vx = sx;
-                        scratch->vertices[0].vx = sx;
+                        scratch->vertices[0].vx = scratch->vertices[2].vx = sx;
                         ex = sx + (u16)scratch->uv_u_extent;
-                        scratch->vertices[3].vx = ex;
-                        scratch->vertices[1].vx = ex;
+                        scratch->vertices[1].vx = scratch->vertices[3].vx = ex;
                     }
                     if ((record->flags ^ scratch->context_flags) & 2) {
                         sy = (-record->offset_y) - scratch->angles.vy;
-                        scratch->vertices[1].vy = sy;
-                        scratch->vertices[0].vy = sy;
+                        scratch->vertices[0].vy = scratch->vertices[1].vy = sy;
                         ey = sy - (u16)scratch->uv_v_extent;
-                        scratch->vertices[3].vy = ey;
-                        scratch->vertices[2].vy = ey;
+                        scratch->vertices[2].vy = scratch->vertices[3].vy = ey;
                     }
                     else {
                         sy = record->offset_y - scratch->angles.vy;
-                        scratch->vertices[1].vy = sy;
-                        scratch->vertices[0].vy = sy;
+                        scratch->vertices[0].vy = scratch->vertices[1].vy = sy;
                         ey = sy + (u16)scratch->uv_v_extent;
-                        scratch->vertices[3].vy = ey;
-                        scratch->vertices[2].vy = ey;
+                        scratch->vertices[2].vy = scratch->vertices[3].vy = ey;
                     }
-                    scratch->vertices[3].vz = 0;
-                    scratch->vertices[2].vz = 0;
-                    scratch->vertices[1].vz = 0;
-                    scratch->vertices[0].vz = 0;
+                    scratch->vertices[0].vz = scratch->vertices[1].vz = scratch->vertices[2].vz =
+                        scratch->vertices[3].vz = 0;
                     screen = (s32 *)scratch->screen;
                     RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3], &screen[0],
                         &screen[1], &screen[2], &screen[3], &scratch->depth_cue, &scratch->gte_flag);
@@ -256,7 +244,7 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
                         scratch->uv_v_extent = v_end_bits;
                         scratch->uv_v_start = v_start_bits;
                         *(u32 *)&prim->u0 = (v_start_bits + scratch->uv_u_start)
-                        + (((render_state->clut) + record->clut) << 16);
+                        + ((render_state->clut + record->clut) << 16);
                         if (copy_index != 0) {
                             packed_uv = (u16)scratch->uv_v_start;
                             packed_uv += (u16)scratch->uv_u_extent;

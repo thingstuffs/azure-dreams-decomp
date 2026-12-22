@@ -1,11 +1,10 @@
 #include "town/scene/flags.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/scene/event.h"
-extern M2C_UNK D_80018F44;
+#include "town/scene/weapon_shop_scene_data.h"
 
-/* Calls func_800179A0 and returns the address of D_80018F44. */
-s32 *run_event_helper_get_buffer(void) {
+/* Runs the shop follow-up check and returns the address of weapon_shop_followup_script. */
+u8 *run_event_helper_get_buffer(void) {
     func_800179A0();
-    return &D_80018F44;
+    return weapon_shop_followup_script;
 }

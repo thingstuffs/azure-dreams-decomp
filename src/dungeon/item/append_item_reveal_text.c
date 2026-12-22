@@ -15,7 +15,7 @@
 u8 *append_item_reveal_text(DungeonItemEntry *item, u8 *input_value) {
     u8 *result = input_value;
 
-    if (!((dungeon_actor_ring_anchor->flags1C) & ACTOR_BLIND)) {
+    if (!(dungeon_actor_ring_anchor->flags1C & ACTOR_BLIND)) {
         if ((item->flags & 0x80) || get_item_category_flags(item)) {
             result = expand_text_control_codes(
                 item_reveal_middle_text,

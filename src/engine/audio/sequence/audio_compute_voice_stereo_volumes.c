@@ -5,12 +5,11 @@
 #include "engine/audio/bank_table.h"
 
 /* Compute voice pan and stereo volumes from channel gains and sound parameters. */
-void audio_compute_voice_stereo_volumes(SoundVoiceRecord *voice_arg, AudioChannelControl *sound_params)
+void audio_compute_voice_stereo_volumes(SoundVoiceRecord *voice, AudioChannelControl *sound_params)
 {
-    s32 volume_2;
+    s32 volume;
     SoundSequenceSlot *channel_gains;
     SoundSequenceSlot *gain_entry;
-    SoundVoiceRecord *voice = voice_arg;
     SoundBankSlot *banks = audio_bank_slots;
     SoundBankSlot *bank;
     s32 pan_value;
@@ -44,17 +43,17 @@ void audio_compute_voice_stereo_volumes(SoundVoiceRecord *voice_arg, AudioChanne
     product = (u32)product >> 0xE;
     product *= voice->program_volume;
     scale = product * voice->tone_volume;
-    volume_2 = scale >> 0xE;
+    volume = scale >> 0xE;
     if (pan_value >= 0x40) {
-        left_volume = volume_2;
-        right_volume = volume_2;
+        left_volume = volume;
+        right_volume = volume;
         product = pan_value & 0x3F;
         scale = 0x40 - product;
         product = right_volume * 2;
         left_volume = (scale * product) >> 7;
     } else {
         s32 doubled_volume;
-        left_volume = volume_2;
+        left_volume = volume;
         doubled_volume = left_volume * 2;
         right_volume = (pan_value * doubled_volume) >> 7;
     }
@@ -66,11 +65,11 @@ void audio_compute_voice_stereo_volumes(SoundVoiceRecord *voice_arg, AudioChanne
     pan_value = right_volume * scale;
     left_volume = product >> 7;
     right_volume = pan_value >> 7;
-    voice->left_volume = (u16)((left_volume * (voice->velocity_flags & 0x7F)) >> 7);
-    voice->right_volume = (u16)((right_volume * (voice->velocity_flags & 0x7F)) >> 7);
+    voice->left_volume = (left_volume * (voice->velocity_flags & 0x7F)) >> 7;
+    voice->right_volume = (right_volume * (voice->velocity_flags & 0x7F)) >> 7;
 
     if (((u32)sound_params->unk_2C) >= 0x40) {
-        voice->left_volume = (u16)((voice->left_volume * voice->left_volume) >> 14);
-        voice->right_volume = (u16)((voice->right_volume * voice->right_volume) >> 14);
+        voice->left_volume = (voice->left_volume * voice->left_volume) >> 14;
+        voice->right_volume = (voice->right_volume * voice->right_volume) >> 14;
     }
 }

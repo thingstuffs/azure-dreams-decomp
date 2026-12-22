@@ -212,8 +212,8 @@ typedef struct {
 /* Queues four shaded quadrants and a draw-mode packet for each linked rectangle. */
 
 ObjectNodeHeader *create_selection_blink_sprite(Objects *owner);
-void update_selection_menu_animation(Objects *menu_in, ObjectPosition *motion_in, SpriteFrameState *appearance_in);
-void update_directional_object_fade(DirectionalPreview *state_arg, ObjectPosition *buffer, SpriteFrameState *obj);
+void update_selection_menu_animation(Objects *menu_in, ObjectPosition *position, SpriteFrameState *sprite);
+void update_directional_object_fade(DirectionalPreview *state_arg, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_preview_monster_fade(SelectionPreview *object_arg, ObjectPosition *position_arg, SpriteFrameState *sprite_arg);
 void update_selection_menu_controller(SelectionController *owner);
 /* Work shared by the fade controller and its four-quadrant draw callback. */
@@ -227,10 +227,10 @@ typedef struct MenuFadeRect {
     s16 state;
 } MenuFadeRect;
 
-void update_selection_menu_shade(MenuFadeRect *effect, ObjectPosition *control);
+void update_selection_menu_shade(MenuFadeRect *effect, ObjectPosition *position);
 s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_position, RenderParams *render_params);
 void render_camera_facing_sprite(ObjectPosition *position, SpriteFrameState *sprite, s16 call_mode, s32 call_extra);
-s32 queue_four_shaded_quadrants(MenuFadeRect *rect_arg, ObjectPosition *owner_arg);
+s32 queue_four_shaded_quadrants(MenuFadeRect *rect_arg, ObjectPosition *position);
 
 extern void advance_sprite_animation_and_textures(void *, s16, void *, void *);
 #include "shared/sprite_source.h"
@@ -253,14 +253,14 @@ extern void update_map_cell_flags_with_item_limit(u8, u8, s32);
 #include "dungeon/effect/tracked_sprite.h"
 void set_message_mode(int value);
 void call_message_mode_handler(void);
-void submit_script_with_registered_context(const void *context);
-extern u8 familiar_position_prompt_text[];
+void submit_script_with_registered_context(const char *text);
+extern char familiar_position_prompt_text[];
 extern MenuMeshCell menu_mesh_cells[];
 extern s16 D_8002713A[];
 #include "sdk/libgte.h"
 #include "dungeon/item.h"
 extern s32 func_800656C0();
-void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
+void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 extern s16 selection_blink_timer[5];
 extern s16 selection_blink_target[5];
 extern s16 selection_animation_counters[5];

@@ -5,12 +5,12 @@
 #include "slus/data.h"
 
 /* Registers the entry in a nonzero one-based slot and dispatches in mode 2, or mode 3 for slot zero. */
-void register_sprite_slot(SpriteFrameState *entry, s32 index) {
+void register_sprite_slot(SpriteFrameState *sprite, s32 index) {
     if (index != 0) {
-        index = index - 1;
-        sprite_resource_pointer_slots[index] = entry;
-        process_sprite_scroll_and_texture_uploads(entry->source, entry->animation_resource, 2);
+        index--;
+        sprite_resource_pointer_slots[index] = sprite;
+        process_sprite_scroll_and_texture_uploads(sprite->source, sprite->animation_resource, 2);
     } else {
-        process_sprite_scroll_and_texture_uploads(entry->source, entry->animation_resource, 3);
+        process_sprite_scroll_and_texture_uploads(sprite->source, sprite->animation_resource, 3);
     }
 }

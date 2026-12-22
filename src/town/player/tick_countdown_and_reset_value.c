@@ -9,13 +9,10 @@
 
 
 /* Decrement the countdown, then call initialize_record_with_handler_table and set unk_10 to 0x400 at zero. */
-void tick_countdown_and_reset_value(TownPlayerRecord *state, ObjectPosition *position, SpriteFrameState *sprite) {
-    u16 remaining_ticks;
-
-    remaining_ticks = state->timer - 1;
-    state->timer = remaining_ticks;
-    if ((remaining_ticks << 0x10) <= 0) {
-        initialize_record_with_handler_table(state, position, sprite);
-        state->facing = 0x400;
+void tick_countdown_and_reset_value(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+    player->timer--;
+    if ((s16)player->timer <= 0) {
+        initialize_record_with_handler_table(player, position, sprite);
+        player->facing = 0x400;
     }
 }

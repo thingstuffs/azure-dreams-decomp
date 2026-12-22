@@ -11,6 +11,7 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/system.h"
 #include "engine/scene.h"
+#include "shared/actor_status_flags.h"
 #include "dungeon/item/message.h"
 
 /* Processes the two object slots if has_enough_available_nodes(2) succeeds. */
@@ -24,16 +25,14 @@ s32 begin_familiar_restoration_effects(void)
         return 0;
     }
 
-    slot = 0;
-    do {
+    for (slot = 0; slot < 2; slot++) {
         object = dungeon_actor_ring_anchor->tail.player.familiars[slot];
         if (object != 0) {
             linked_object = NODE_HEADER(object)->sprite;
             create_familiar_restoration_effect(linked_object->tile_x, linked_object->tile_y,
                           object->ground_height);
         }
-        slot++;
-    } while (slot < 2);
+    }
 
     return 1;
 }
@@ -49,7 +48,7 @@ s32 use_item_to_draw_full_recovery_circle(ActorRecord *target, DungeonItemEntry 
     }
     if (target == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)target)->pending_item_action = action_id;
-        begin_mode_selected_item_action(target, ((&view_reference_entity)), ((&reference_tile_object)), 0);
+        begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, 0);
         return 0;
     }
     if ((u32)target <= 0x9FFFFFFFU) {
@@ -58,7 +57,7 @@ s32 use_item_to_draw_full_recovery_circle(ActorRecord *target, DungeonItemEntry 
             place_actor_item(target, action_id);
             return 1;
         }
-        g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
     } else {
         target_data = NODE_HEADER(target)->sprite;
         if (create_five_point_effect(target_data->tile_x, target_data->tile_y,
@@ -72,12 +71,10 @@ s32 use_item_to_draw_full_recovery_circle(ActorRecord *target, DungeonItemEntry 
 }
 
 /* Updates a three-stage visual effect, restoring objects and fading the rendered effect. */
-void update_familiar_restoration_effect(FamiliarRestorationBody *state, ObjectPosition *render_source, SpriteFrameState *effect_data) {
+void update_familiar_restoration_effect(FamiliarRestorationBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 object_index;
     s32 step_index;
-    ObjectPosition *source = render_source;
-    s16 mode = state->mode;
-    s16 frames_left;
+    s16 mode = body->mode;
     s16 reset_marker;
     u16 grow_angle;
     u16 fade_angle;
@@ -87,86 +84,77 @@ void update_familiar_restoration_effect(FamiliarRestorationBody *state, ObjectPo
 
     switch (mode) {
     case 0:
-        effect_scale = effect_data->scale_x;
-        effect_scale += (u16)((0x800 - effect_scale) / state->count);
-        effect_data->scale_x = effect_scale;
-        effect_data->scale_y = effect_scale;
+        effect_scale = sprite->scale_x;
+        effect_scale += (u16)((0x800 - effect_scale) / body->count);
+        sprite->scale_x = effect_scale;
+        sprite->scale_y = effect_scale;
 
-        frames_left = (u16)state->count - 1;
-        state->count = frames_left;
-        if ((frames_left << 16) > 0)
+        body->count--;
+        if ((s16)body->count > 0)
             return;
 
         object_index = 0;
         reset_marker = 0xff;
-        do {
+        while (object_index < 2) {
             object_entry = dungeon_actor_ring_anchor->tail.player.familiars[object_index];
             if (object_entry != NULL) {
                 object = object_entry;
-                step_index = 1;
                 object->current_attack = object->base_attack;
                 object->current_defense = object->base_defense;
-                do {
+                for (step_index = 1; step_index < 0x21; step_index++) {
                     clear_slots_of_type(object, (s8)step_index);
-                    step_index += 1;
-                } while (step_index < 0x21);
+                }
                 object->hp_delta = reset_marker;
-                object->flags1C &= 0xfbffe107;
+                object->flags1C &= ~(ACTOR_OUT_OF_ACTION | ACTOR_STATUS_MASK | ACTOR_MP_EMPTY);
                 cap_pending_actor_value_delta(object);
                 object->mp_fraction = reset_marker;
                 object->mp = object->max_mp;
                 apply_entity_effects(object);
             }
             object_index += 1;
-        } while (object_index < 2);
+        }
 
-        state->count = 8;
-        state->mode += 1;
+        body->count = 8;
+        body->mode += 1;
         return;
 
     case 1:
-        state->particle_height = (s16)((u16)state->particle_height +
-            ((0xc0 - state->particle_height) / state->count));
-        step_index = 0;
-        do {
-            grow_angle = state->orbit_angle + 0x100;
-            state->orbit_angle = grow_angle;
-            create_orbiting_color_particle(source->x.w.i, source->y.w.i, source->z.w.i, (s16)grow_angle,
-                          state->particle_height, state->angle_delta, 0x802020,
-                          state->orbit_radius_shift);
-            step_index += 1;
-        } while (step_index < 4);
-        frames_left = (u16)state->count - 1;
-        state->count = frames_left;
-        if ((frames_left << 16) > 0)
+        body->particle_height = ((u16)body->particle_height +
+            ((0xc0 - body->particle_height) / body->count));
+        for (step_index = 0; step_index < 4; step_index++) {
+            grow_angle = body->orbit_angle + 0x100;
+            body->orbit_angle = grow_angle;
+            create_orbiting_color_particle(position->x.w.i, position->y.w.i, position->z.w.i, (s16)grow_angle,
+                          body->particle_height, body->angle_delta, 0x802020,
+                          body->orbit_radius_shift);
+        }
+        body->count--;
+        if ((s16)body->count > 0)
             return;
-        state->count = 4;
-        state->mode += 1;
+        body->count = 4;
+        body->mode += 1;
         return;
 
     case 2:
-        state->particle_height = (s16)((u16)state->particle_height -
-            (state->particle_height / state->count));
-        effect_data->color.c.r = (u8)(effect_data->color.c.r -
-            (effect_data->color.c.r / state->count));
-        effect_data->color.c.g = (u8)(effect_data->color.c.g -
-            (effect_data->color.c.g / state->count));
-        effect_data->color.c.b = (u8)(effect_data->color.c.b -
-            (effect_data->color.c.b / state->count));
-        step_index = 0;
-        do {
-            fade_angle = state->orbit_angle + 0x100;
-            state->orbit_angle = fade_angle;
-            create_orbiting_color_particle(source->x.w.i, source->y.w.i, source->z.w.i, (s16)fade_angle,
-                          state->particle_height, state->angle_delta, 0x802020,
-                          state->orbit_radius_shift);
-            step_index += 1;
-        } while (step_index < 4);
-        frames_left = (u16)state->count - 1;
-        state->count = frames_left;
-        if ((frames_left << 16) > 0)
+        body->particle_height = ((u16)body->particle_height -
+            (body->particle_height / body->count));
+        sprite->color.c.r = (sprite->color.c.r -
+            (sprite->color.c.r / body->count));
+        sprite->color.c.g = (sprite->color.c.g -
+            (sprite->color.c.g / body->count));
+        sprite->color.c.b = (sprite->color.c.b -
+            (sprite->color.c.b / body->count));
+        for (step_index = 0; step_index < 4; step_index++) {
+            fade_angle = body->orbit_angle + 0x100;
+            body->orbit_angle = fade_angle;
+            create_orbiting_color_particle(position->x.w.i, position->y.w.i, position->z.w.i, (s16)fade_angle,
+                          body->particle_height, body->angle_delta, 0x802020,
+                          body->orbit_radius_shift);
+        }
+        body->count--;
+        if ((s16)body->count > 0)
             return;
-        NODE_MARK_REMOVE(state);
+        NODE_MARK_REMOVE(body);
 
         return;
     }
@@ -184,8 +172,8 @@ void *create_familiar_restoration_effect(s32 tile_x, s32 tile_y, s32 z) {
         object->update_callback = D_800C1718;
         register_node(object, clipped_sprite_renderer_address);
         position = object->position;
-        position->x.w.i = (s16) (((s32) (tile_x << 0x10) >> 0xA) + 0x20);
-        position->y.w.i = (s16) (((s32) (tile_y << 0x10) >> 0xA) + 0x20);
+        position->x.w.i = ((s32) (tile_x << 0x10) >> 0xA) + 0x20;
+        position->y.w.i = ((s32) (tile_y << 0x10) >> 0xA) + 0x20;
         position->z.w.i = z;
         render_state = object->sprite;
         render_state->source = &familiar_restore_sprite_data[0];

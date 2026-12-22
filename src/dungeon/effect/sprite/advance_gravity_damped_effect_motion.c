@@ -10,19 +10,19 @@
 
 
 /* Advance position, damp horizontal motion, and propagate object status flags. */
-void advance_damped_animated_sprite(void *entry, ObjectPosition *motion, SpriteFrameState *object) {
+void advance_damped_animated_sprite(void *entry, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 velocity_y;
     s32 velocity_x;
 
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
-    motion->z.v += 0xFFFE8000;
+    motion->z.v += -0x18000;
     velocity_x = motion->velocity_x.v;
     velocity_y = motion->velocity_y.v;
     motion->velocity_x.v = (velocity_x * 4) / 5;
     motion->velocity_y.v = (velocity_y * 4) / 5;
-    advance_sprite_animation_and_textures(object);
-    if (object->flags & SPRITE_ANIM_DONE) {
+    advance_sprite_animation_and_textures(sprite);
+    if (sprite->flags & SPRITE_ANIM_DONE) {
         NODE_MARK_REMOVE(entry);
     }
 }

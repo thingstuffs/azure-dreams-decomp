@@ -20,7 +20,7 @@ s32 resolve_spell_effect_resource_id(s16 index) {
     s32 compare;
 
     index = spell_resource_ids[index];
-    if (((SpellResourceWeaponView *)dungeon_actor_ring_anchor->weapon)->flag != 0) {
+    if (dungeon_actor_ring_anchor->weapon->kind != 0) {
         compare = index;
         if (compare == 0x32) {
             return 0x33;
@@ -40,12 +40,10 @@ s32 resolve_spell_effect_resource_id(s16 index) {
 s16 resolve_alternate_spell_id(s32 tile_index)
 {
     s16 index;
-    u8 *tile;
     s32 tile_code;
 
     index = tile_index;
-    tile = spell_resource_ids + (s16)tile_index;
-    tile_code = *tile;
+    tile_code = *(spell_resource_ids + (s16)tile_index);
 
     if (dungeon_actor_ring_anchor->weapon->kind != 0) {
         if (tile_code == 0x32) {
@@ -73,7 +71,7 @@ s16 resolve_alternate_spell_id(s32 tile_index)
 }
 
 /* Creates an effect for an actor, sets its position and scale, and builds its message. */
-void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *context) {
+void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *action_flags) {
     u8 *effect_record = record_data;
     void *message;
     const unsigned char *name_text;
@@ -100,7 +98,7 @@ void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *
         s32 mode_arg;
         u8 entry_variant;
 
-        effect_mode = ((s32) mode << 0x10) >> 0x10;
+        effect_mode = (s16)mode;
         mode_arg = effect_mode;
         effect_id = effect_record[0];
         entry_variant = effect_record[1];
@@ -116,7 +114,7 @@ void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *
         effect->update_callback = effect_data;
         effect_state = NODE_BODY(effect);
         effect_state->caster = actor;
-        effect_state->context = context;
+        effect_state->context = action_flags;
         effect_state->spell_id = effect_id;
         active_spell_parameters[0] = effect_id;
         variant = effect_record[1];
@@ -125,9 +123,9 @@ void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *
         if (mode == 0) {
             actor_position = NODE_HEADER(actor)->position;
             effect_position = effect->position;
-            effect_position->x.w.i = (u16) actor_position->x.w.i;
-            effect_position->y.w.i = (u16) actor_position->y.w.i;
-            effect_position->z.w.i = (u16) actor_position->z.w.i;
+            effect_position->x.w.i = actor_position->x.w.i;
+            effect_position->y.w.i = actor_position->y.w.i;
+            effect_position->z.w.i = actor_position->z.w.i;
             text_context = rand();
             if (!(system_update_flags & 1)) {
                 linked_object = ((ActorRecord *)actor)->target;
@@ -158,7 +156,7 @@ void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *
                     dungeon_actor_ring_anchor->ground_height, 8, 0x300);
             }
         }
-        if ((mode << 0x10) != 0) {
+        if ((s16)mode != 0) {
             spend_actor_mp(actor, alternate_spell_mp_costs[effect_id] << 6);
         } else {
             spend_actor_mp(actor, spell_mp_costs[effect_id] << 8);
@@ -167,7 +165,7 @@ void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *
             new_text_context = get_unused_text_buffer();
             message = append_entity_display_text(actor, new_text_context);
             message = expand_text_control_codes(spell_cast_verb_text, message);
-            if (((u32)(u16)mode << 0x10) != 0) {
+            if ((s16)((u32)(u16)mode) != 0) {
                 effect_id = resolve_alternate_spell_id(effect_id);
                 name_text = item_action_definitions[effect_id].alternate_name;
                 message = expand_text_control_codes(name_text, message);

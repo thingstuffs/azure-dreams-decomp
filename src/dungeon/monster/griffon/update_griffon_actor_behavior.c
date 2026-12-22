@@ -23,6 +23,7 @@
 #include "dungeon/effect.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/item/actor_target.h"
+#include "dungeon/actor/state_ids.h"
 #include "slus.h"
 
 void * (*const resource08_slot0_entry0)(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id) = spawn_griffon_slot_g;
@@ -41,12 +42,10 @@ void *spawn_griffon_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id)
     s32 flags_or_roll;
     s32 secondary_flags;
     s8 saved_tile_x;
-    s16 saved_part_id;
     s8 saved_tile_y;
 
     work = 0;
     saved_tile_x = tile_x;
-    saved_part_id = part_id;
     saved_tile_y = tile_y;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
@@ -56,7 +55,7 @@ void *spawn_griffon_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id)
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
-        part_a->z.w.i = saved_part_id;
+        part_a->z.w.i = part_id;
         part_b = obj->sprite;
         kind = kind_flags & 3;
         part_b->tile_y = saved_tile_y;
@@ -66,15 +65,13 @@ void *spawn_griffon_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id)
 
         if (kind == 1) {
             flags_or_roll = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-            secondary_flags = work->flags1C | 0x6000;
+            secondary_flags = work->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
             work->flags14 = flags_or_roll;
             work->flags1C = secondary_flags;
         } else if (kind >= 2) {
-            flags_or_roll = work->flags14 | ACTOR_CLASS_ENABLED;
-            secondary_flags = work->flags1C | ACTOR_PLAYER_SIDE;
-            work->flags14 = flags_or_roll;
-            work->flags1C = secondary_flags;
-        } else if (((kind_flags & ~3) << 16) == 0) {
+            work->flags14 |= ACTOR_CLASS_ENABLED;
+            work->flags1C |= ACTOR_PLAYER_SIDE;
+        } else if ((s16)(kind_flags & ~3) == 0) {
             if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                 if (generate_random_value() & 1) {
                     work->flags1C |= ACTOR_ASLEEP;
@@ -85,9 +82,9 @@ void *spawn_griffon_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id)
             }
         }
         initialize_actor_sprite_and_animation(obj, part_a, part_b, kind_flags);
-        actor->action_id = 0xFF;
+        actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->unk_8C.handler = update_griffon_actor_behavior;
+        actor->action_callback.handler = update_griffon_actor_behavior;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;
@@ -106,7 +103,6 @@ void update_griffon_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
     void *call_motion;
     void *call_part;
     void *call_self;
-    u32 unused_tail;
     ActorActionHandler callback;
     s32 rounded_angle;
     s16 ground_height;
@@ -114,11 +110,10 @@ void update_griffon_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
     s32 entity_flags;
     u16 part_flags;
     u16 new_part_flags;
-    u8 direction_flag;
     u8 *frame_table;
 
     if (g_dungeon_status.flags & 0x2000) {
-        callback = entity->unk_8C.handler;
+        callback = entity->action_callback.handler;
         if (callback == update_griffon_actor_behavior) {
             call_self = entity;
             callback(call_self, motion, sprite, call_self);
@@ -137,7 +132,7 @@ void update_griffon_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
         return;
     }
 
-    update_callback = entity->unk_8C.handler;
+    update_callback = entity->action_callback.handler;
     if (update_callback != 0) {
         update_callback(entity, motion, sprite, entity);
     }
@@ -163,14 +158,13 @@ void update_griffon_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
             entity->sprite_direction = state_or_direction;
         }
 
-        direction_flag = dir_sprite_flag[direction_index];
-        if (direction_flag != 0) {
+        if (dir_sprite_flag[direction_index] != 0) {
             sprite->flags |= SPRITE_FLIP_X;
         } else {
             sprite->flags &= ~SPRITE_FLIP_X;
         }
         if (!(entity_base->flags1C & ACTOR_PARALYZED)) {
-            if (!(sprite->flags & 0x40)) {
+            if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
                 advance_sprite_animation_and_textures(sprite);
             }
         } else {
@@ -192,15 +186,14 @@ void update_griffon_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
     if (entity->action_state_flags & 8) {
         entity->fall_ticks = 0;
     } else {
-        motion->velocity_z.v += (entity->fall_ticks) * 0x14000;
-        entity->fall_ticks = entity->fall_ticks + 1;
+        motion->velocity_z.v += entity->fall_ticks * 0x14000;
+        entity->fall_ticks++;
     }
     entity->height_offset.value += motion->velocity_z.v;
 
     if (!(entity->action_state_flags & 4)) {
-        ground_height = ((s16)sample_terrain_surface_height((u16)motion->x.w.i,
-                               (u16)motion->y.w.i,
-                               (s16)(entity_base->ground_height - 0x20)));
+        ground_height = (sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+                               entity_base->ground_height - 0x20));
         if (ground_height < 0x200) {
             base_height = entity_base->ground_height;
             if (entity->height_offset.parts.high + base_height < ground_height) {
@@ -220,10 +213,9 @@ void update_griffon_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
             entity_flags = entity_base->flags1C;
             if (entity_flags & ACTOR_REFRESH_GROUND) {
                 entity_base->flags1C = entity_flags & ACTOR_REFRESH_GROUND_CLEAR_MASK;
-                ground_height = ((s16)sample_terrain_surface_height(
-                    (sprite->tile_x << 6) | 0x20,
-                    (sprite->tile_y << 6) | 0x20,
-                    (s16)(entity_base->ground_height - 0x20)));
+                ground_height = (sample_terrain_surface_height(tile_center(sprite->tile_x),
+                    tile_center(sprite->tile_y),
+                    entity_base->ground_height - 0x20));
                 entity->height_offset.parts.high +=
                     entity_base->ground_height - ground_height;
                 entity_base->ground_height = ground_height;
@@ -236,9 +228,8 @@ void update_griffon_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
     }
 
     motion->z.w.i = entity_base->ground_height + entity->height_offset.parts.high;
-    sprite->flags |= 0x40;
+    sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 
-    return;
 }
 
 /* Selects movement, attacks, and spells from actor status and creates sprite effects during idle
@@ -258,7 +249,7 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
     u8 *anim_table;
 
     if (g_dungeon_status.flags & 0x1000) {
-        actor->action_id = 0xE;
+        actor->action_id = ACTOR_STATE_NO_OP;
         advance_griffon_stored_path(actor, position, object, actor_data);
         return;
     }
@@ -275,12 +266,12 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
         return;
     }
 
-    if ((actor_data->flags1C) & ACTOR_ASLEEP) {
+    if (actor_data->flags1C & ACTOR_ASLEEP) {
         if (object->frameTable == griffon_frame_set_3) {
-            actor->action_id = 0xD;
-            actor->action_phase = 1;
-            actor->unk_8C.handler = 0;
-            actor_data->flags1C &= 0xFFFBFFFF;
+            actor->action_id = ACTOR_STATE_ASLEEP;
+            actor->action_phase = ACTOR_REST_WAIT;
+            actor->action_callback.handler = 0;
+            actor_data->flags1C &= ~ACTOR_HOVERING;
             return;
         }
         if (reset_actor_action_state(actor, position, object, griffon_frame_set_1) != 0) {
@@ -292,14 +283,14 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
         u32 current_state;
         u32 idle_state;
 
-        if ((actor_data->flags1C) & ACTOR_PUSH_PENDING) {
+        if (actor_data->flags1C & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor, position, object, actor_data);
             return;
         }
 
         current_state = actor->action_id;
 
-        idle_state = 0xE;
+        idle_state = ACTOR_STATE_NO_OP;
         if (current_state != idle_state) {
             anim_table = griffon_direction_frames;
             if (object->frameTable != anim_table) {
@@ -318,7 +309,7 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
             }
         }
 
-        if ((actor_data->flags1C) & ACTOR_LIFTED) {
+        if (actor_data->flags1C & ACTOR_LIFTED) {
 
             begin_actor_move_to_target_facing(actor, position, object, actor_data);
             update_griffon_parent_motion(actor, position, object, actor_data);
@@ -329,7 +320,7 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
             return;
         }
 
-        if ((can_entity_gain_level(actor_data) << 16) != 0) {
+        if (can_entity_gain_level(actor_data) != 0) {
             if (process_selected_actor_record(actor, position, object, actor_data) != 0) {
                 wait_for_griffon_action_slot(actor, position, object, actor_data);
             }
@@ -340,9 +331,8 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
     object->room_index = room_id;
 
     if (actor_data->pending_turn_updates > 0) {
-        u32 idx;
 
-        if ((actor_data->flags1C) & ACTOR_PARALYZED) {
+        if (actor_data->flags1C & ACTOR_PARALYZED) {
             update_actor_status_and_mp(actor_data);
             return;
         }
@@ -352,15 +342,15 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
         }
         if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & 0x2000) {
-                if ((check_entity_relation(actor_data,
-                        NODE_BODY(primary_actor_record->previous_actor_header)) << 16) != 0) {
+                if (check_entity_relation(actor_data,
+                        NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                     return;
                 }
             }
             if (relink_griffon_path(actor, position, object, 0) == 0) {
                 return;
             }
-            action_state = actor_data->action_flags | 0x4000;
+            action_state = actor_data->action_flags | ACTOR_ACTION_AUTOMATIC;
             actor_data->action_flags = action_state;
             if (!(action_state & ACTOR_ACTION_PENDING)) {
                 choose_griffon_move(actor, position, object, actor_data);
@@ -369,20 +359,19 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
         }
 
         action_state = actor_data->action_flags & ACTOR_ACTION_CODE_MASK;
-        idx = action_state - 1;
-        switch (idx) {
+        switch (action_state - 1) {
 
-        case 7:
-        case 8:
-            if ((try_griffon_attack(actor, position, object, actor_data) << 16) != 0) {
+        case TURN_ACTION_ATTACK - 1:
+        case TURN_ACTION_SPECIAL - 1:
+            if ((s16)try_griffon_attack(actor, position, object, actor_data) != 0) {
                 return;
             }
             begin_griffon_attack(actor, position, object, actor_data);
             return;
 
-        case 4:
-        case 5:
-        case 6:
+        case TURN_ACTION_COMBINED_1 - 1:
+        case TURN_ACTION_COMBINED_2 - 1:
+        case TURN_ACTION_COMBINED_3 - 1:
         {
             ActorRecord *player;
             s16 facing;
@@ -391,20 +380,20 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
                 &distance));
             player = primary_actor_record;
             actor_data->facing = facing;
-            if (player->action_id == 0x11) {
+            if (player->action_id == ACTOR_STATE_ATTACK) {
                 begin_actor_spell_action(actor, position, object, griffon_frame_set_4, update_griffon_actor_behavior);
                 return;
             }
         }
 
         /* fallthrough */
-        case 11:
+        case TURN_ACTION_WAIT - 1:
             update_actor_status_and_mp(actor_data);
             return;
 
-        case 0:
-        case 1:
-        case 2:
+        case TURN_ACTION_ABILITY_1 - 1:
+        case TURN_ACTION_ABILITY_2 - 1:
+        case TURN_ACTION_ABILITY_3 - 1:
             begin_actor_spell_action(actor, position, object, griffon_frame_set_4, update_griffon_actor_behavior);
             return;
 
@@ -414,15 +403,15 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
         }
     }
 
-    if (!((actor_data->flags1C) & ACTOR_PLAYER_SIDE)) {
+    if (!(actor_data->flags1C & ACTOR_PLAYER_SIDE)) {
         s32 room_index = room_id;
 
         if ((room_index < 0) || !(dungeon_rooms[room_index].flags & 2)) {
-            if (!((actor_data->flags1C) & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
+            if (!(actor_data->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
-                if ((test_neighbor_position_relation(
+                if (test_neighbor_position_relation(
                         object->tile_x, object->tile_y,
-                        reference_tile_object.tile_x, reference_tile_object.tile_y) << 16) != 0) {
+                        reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
                     actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)(object->tile_x),(s16)(object->tile_y),(s16)(reference_tile_object.tile_x),(s16)(reference_tile_object.tile_y),
                         &distance));
                 }
@@ -433,7 +422,7 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
     if (g_dungeon_status.flags & 0x2000) {
         return;
     }
-    if (object->flags & 0x40) {
+    if (object->flags & SPRITE_UPDATED_THIS_FRAME) {
         return;
     }
 
@@ -447,9 +436,7 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
         actor->tail.scratch.griffon.animation_timer = 1;
     } else if (object->flags & SPRITE_ANIM_DONE) {
         u8 *facing_frames;
-        s16 anim_timer = actor->tail.scratch.griffon.animation_timer - 1;
-
-        actor->tail.scratch.griffon.animation_timer = anim_timer;
+        s16 anim_timer = --actor->tail.scratch.griffon.animation_timer;
         if (anim_timer < 0) {
             actor->tail.scratch.griffon.animation_timer = (rand() & 0x1F) + 0x20;
         }
@@ -473,7 +460,7 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
     }
 
     effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
-    actor->unk_A0.effect_node = effect;
+    actor->action_work.effect_node = effect;
     /* The null check reuses the sprite register. */
     object = effect;
     effect_node = effect;
@@ -493,8 +480,7 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
     sprite_data = &secondary_sprite;
     child = NODE_BODY(effect_node);
     child->action_phase = 0;
-    sprite->scale_y = 0xC00;
-    sprite->scale_x = 0xC00;
+    sprite->scale_x = sprite->scale_y = 0xC00;
     sprite->color.word = tint;
     sprite->frame_entry = sprite_data;
     sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -507,9 +493,7 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
 
 /* Advances one stored path step, updates occupied tiles and facing, and selects the movement animation and
  * delay. */
-void advance_griffon_stored_path(ActorRecord *action, ObjectPosition *action_id, SpriteFrameState *entity, ActorRecord *move_state) {
-    ActorRecord *rounding_owner = action;
-    ActorRecord *state = move_state;
+void advance_griffon_stored_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor) {
     s32 tile_mask;
     s16 move_result;
     s16 direction;
@@ -519,10 +503,10 @@ void advance_griffon_stored_path(ActorRecord *action, ObjectPosition *action_id,
     u8 new_x;
     u8 new_y;
 
-    if ((s8)state->movement_queue_state <= 0) {
+    if ((s8)actor->movement_queue_state <= 0) {
         return;
     }
-    if (state->movement_queue_state <= state->unk_8A) {
+    if (actor->movement_queue_state <= actor->action_param) {
         return;
     }
 
@@ -530,14 +514,14 @@ void advance_griffon_stored_path(ActorRecord *action, ObjectPosition *action_id,
         entity->frameTable = griffon_move_direction_frames;
         select_sprite_entry(
             entity,
-            griffon_move_direction_frames[VIEW_DIRECTION(state->facing)],
+            griffon_move_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
     }
 
     x = entity->tile_x;
     y = entity->tile_y;
     tile_mask = 0x3000;
-    if (state->flags1C & ACTOR_PLAYER_SIDE) {
+    if (actor->flags1C & ACTOR_PLAYER_SIDE) {
         tile_mask = 0x300;
     }
     update_map_cell_flags_with_item_limit(x, y, tile_mask);
@@ -545,70 +529,68 @@ void advance_griffon_stored_path(ActorRecord *action, ObjectPosition *action_id,
     direction = get_rounded_facing_and_rounding_flag(
         x,
         y,
-        state->path_x[state->unk_8A],
-        state->path_y[state->unk_8A],
-        &rounding_owner->action_state_flags);
-    move_result = check_movement_clearance_and_height(direction, entity, state, 0x20);
+        actor->path_x[actor->action_param],
+        actor->path_y[actor->action_param],
+        &body->action_state_flags);
+    move_result = check_movement_clearance_and_height(direction, entity, actor, 0x20);
 
     entity->tile_x =
-        state->path_x[state->unk_8A];
+        actor->path_x[actor->action_param];
     tile_mask = 0x3000;
     entity->tile_y =
-        state->path_y[state->unk_8A];
-    state->unk_8A = state->unk_8A + 1;
+        actor->path_y[actor->action_param];
+    actor->action_param++;
 
     new_x = entity->tile_x;
     new_y = entity->tile_y;
-    if (state->flags1C & ACTOR_PLAYER_SIDE) {
+    if (actor->flags1C & ACTOR_PLAYER_SIDE) {
         tile_mask = 0x300;
     }
     cycle_map_cell_flags(new_x, new_y, tile_mask);
-    state->facing = direction;
+    actor->facing = direction;
 
     if (move_result == 3 && !(g_dungeon_status.flags & 0x80)
         && !(entity->flags & SPRITE_OFFSCREEN)) {
-        begin_griffon_step_animation(action, action_id, entity, state);
-        action->unk_8C.handler = 0;
+        begin_griffon_step_animation(body, position, entity, actor);
+        body->action_callback.handler = 0;
     } else {
-        action->action_id = 0x0F;
-        action->unk_8C.handler = 0;
+        body->action_id = ACTOR_STATE_WALK;
+        body->action_callback.handler = 0;
     }
-    state->flags1C |= ACTOR_REFRESH_GROUND;
+    actor->flags1C |= ACTOR_REFRESH_GROUND;
     if (g_dungeon_status.flags & 0x80) {
-        action->action_timer = 0;
+        body->action_timer = 0;
         return;
     }
 
-    action->action_timer = 8;
-    step_count = state->movement_queue_state;
+    body->action_timer = 8;
+    step_count = actor->movement_queue_state;
     if (step_count > 0) {
-        action->action_timer = 8 / step_count;
+        body->action_timer = 8 / step_count;
     }
 }
 
 /* Chooses a clear step or attack, records the actor's path, and updates occupied tiles and movement
  * counts. */
-void choose_griffon_move(ActorRecord *move_data, ObjectPosition *context, SpriteFrameState *position_data, ActorRecord *actor_data) {
+void choose_griffon_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+    ActorRecord *actor_data) {
     u16 dungeon_flags = g_dungeon_status.flags;
-    s32 limit_detour = 0;
-    s16 detour_check;
+    s16 limit_detour = 0;
     s32 actor_flags;
     s32 trial_angle;
     s32 facing_or_flags;
-    u16 turn_flags;
     s16 turn_index;
-    s16 *turn_table;
     s32 step_offset;
     ActorRecord *blocker;
 
     if ((dungeon_flags & 0x4000) || (s8)actor_data->movement_queue_state >= 0) {
         if (actor_data->ai_mode >= 2 ||
-            (s16)try_griffon_attack(move_data, context, position_data, actor_data) == 0) {
+            (s16)try_griffon_attack(body, position, sprite, actor_data) == 0) {
             update_actor_status_and_mp(actor_data);
             return;
         }
         if (g_dungeon_status.active_actor == actor_data) {
-            actor_data->action_flags = 0xC008;
+            actor_data->action_flags = ACTOR_ACTION_PENDING | ACTOR_ACTION_AUTOMATIC | TURN_ACTION_ATTACK;
         }
         return;
     }
@@ -616,26 +598,28 @@ void choose_griffon_move(ActorRecord *move_data, ObjectPosition *context, Sprite
         return;
     }
 
-    update_actor_proximity_flag(position_data, actor_data, 3, 6, &move_data->route_room);
+    update_actor_proximity_flag(sprite, actor_data, 3, 6, &body->route_room);
     actor_flags = actor_data->flags1C;
     if (actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
         if (actor_flags & ACTOR_CONFUSED) {
-            blocker = find_adjacent_actor(actor_data,position_data->tile_x,position_data->tile_y);
+            blocker = find_adjacent_actor(actor_data, sprite->tile_x, sprite->tile_y);
             if (blocker != 0) {
                 SpriteFrameState *blocker_sprite = NODE_HEADER(blocker)->sprite;
-                s16 target_angle = ((s16)get_rounded_facing_and_rounding_flag((s16)position_data->tile_x,(s16)position_data->tile_y,(s16)(blocker_sprite->tile_x),(s16)(blocker_sprite->tile_y),
-                    &move_data->action_state_flags));
+                s16 target_angle = get_rounded_facing_and_rounding_flag(sprite->tile_x,
+                    sprite->tile_y, blocker_sprite->tile_x, blocker_sprite->tile_y,
+                    &body->action_state_flags);
                 actor_data->facing = target_angle;
                 actor_data->movement_queue_state &= 0x7F;
                 return;
             }
-            if (!(actor_data->flags14 & 0x80000000)) {
-                actor_data->flags14 |= 0x80000000;
+            if (!(actor_data->flags14 & ACTOR_CONFUSION_ROLLED)) {
+                actor_data->flags14 |= ACTOR_CONFUSION_ROLLED;
                 actor_data->facing +=
                     (generate_random_value() & 7) << 9;
             }
         } else {
-            if (probe_directional_neighbor(actor_data,position_data->tile_x,position_data->tile_y,actor_data->facing) != 0) {
+            if (probe_directional_neighbor(actor_data, sprite->tile_x, sprite->tile_y,
+                actor_data->facing) != 0) {
                 actor_data->movement_queue_state &= 0x7F;
                 return;
             }
@@ -644,47 +628,51 @@ void choose_griffon_move(ActorRecord *move_data, ObjectPosition *context, Sprite
         if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
             if (actor_flags & ACTOR_PLAYER_AWARE) {
                 s16 target_angle;
-                s32 target_x;
-                s32 target_y;
-                u16 *turn_data;
+                u16 target_x;
+                u16 target_y;
                 target_x = reference_tile_object.tile_x +
-                    (u16)dir_step_x[(((actor_data->approach_direction + ((s16)((u16)primary_actor_record->facing) >> 9)) & 7) << 1) >> 1];
+                    dir_step_x[(actor_data->approach_direction + (primary_actor_record->facing >> 9)) & 7];
                 target_y = reference_tile_object.tile_y +
-                    (u16)dir_step_y[(((actor_data->approach_direction + ((s16)((u16)primary_actor_record->facing) >> 9)) & 7) << 1) >> 1];
+                    dir_step_y[(actor_data->approach_direction + (primary_actor_record->facing >> 9)) & 7];
 
-                if (position_data->tile_x == (u16)target_x &&
-                    position_data->tile_y == (u16)target_y) {
+                if (sprite->tile_x == target_x &&
+                    sprite->tile_y == target_y) {
                     actor_data->movement_queue_state &= 0x7F;
                     return;
                 }
 
-                turn_data = &move_data->action_state_flags;
-                target_angle = ((s16)get_rounded_facing_and_rounding_flag((s16)position_data->tile_x,(s16)position_data->tile_y,(s16)((s16)target_x),(s16)((s16)target_y), turn_data));
+                target_angle = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
+                    target_x, target_y, &body->action_state_flags);
                 actor_data->facing = target_angle;
-                if (((s16)check_movement_clearance_and_height((s16)(target_angle), position_data, actor_data, 0x20)) <= 0) {
-                    actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)position_data->tile_x,(s16)position_data->tile_y,(s16)(reference_tile_object.tile_x),(s16)(reference_tile_object.tile_y), turn_data));
+                if ((s16)check_movement_clearance_and_height(target_angle, sprite, actor_data,
+                    0x20) <= 0) {
+                    actor_data->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
+                        sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y,
+                        &body->action_state_flags);
                 }
-                if (((s16)test_neighbor_position_relation(
-                        position_data->tile_x, position_data->tile_y,
-                        reference_tile_object.tile_x, reference_tile_object.tile_y)) != 0) {
+                if (test_neighbor_position_relation(
+                        sprite->tile_x, sprite->tile_y,
+                        reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
                     limit_detour = 1;
                 }
             } else {
-                select_actor_route_target(position_data, move_data->route_room, actor_data,
-                              &move_data->action_state_flags);
+                select_actor_route_target(sprite, body->route_room, actor_data,
+                              &body->action_state_flags);
             }
         }
-    } else if (position_data->room_index >= 0 &&
-               dungeon_rooms[position_data->room_index].flags & ROOM_HOLY_BEAM) {
-        select_actor_route_target(position_data, move_data->route_room, actor_data,
-                      &move_data->action_state_flags);
+    } else if (sprite->room_index >= 0 &&
+               dungeon_rooms[sprite->room_index].flags & ROOM_HOLY_BEAM) {
+        select_actor_route_target(sprite, body->route_room, actor_data,
+                      &body->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
-        blocker = probe_directional_neighbor(actor_data,position_data->tile_x,position_data->tile_y,actor_data->facing);
+        blocker = probe_directional_neighbor(actor_data, sprite->tile_x, sprite->tile_y,
+            actor_data->facing);
         if (blocker != 0 &&
             (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
-            (s16)((s16)get_actor_height_difference(blocker, actor_data)) < 0x81) {
-            if ((check_diagonal_side_height(
-                    (actor_data->facing >> 9) & 0xFFFF,(s16)position_data->tile_x,(s16)position_data->tile_y,(s16)((s16)(actor_data->ground_height - 0x20)))) != 0) {
+            get_actor_height_difference(blocker, actor_data) < 0x81) {
+            if (check_diagonal_side_height(
+                    (actor_data->facing >> 9) & 0xFFFF, sprite->tile_x, sprite->tile_y,
+                        actor_data->ground_height - 0x20) != 0) {
                 actor_data->movement_queue_state &= 0x7F;
                 return;
             }
@@ -692,72 +680,72 @@ void choose_griffon_move(ActorRecord *move_data, ObjectPosition *context, Sprite
 
         if (actor_data->flags1C & ACTOR_PLAYER_AWARE) {
             SpriteFrameState *target_position = &reference_tile_object;
-            actor_data->facing = ((s16)get_rounded_facing_and_rounding_flag((s16)position_data->tile_x,(s16)position_data->tile_y,(s16)(target_position->tile_x),(s16)(target_position->tile_y), &move_data->action_state_flags));
-            if (((s16)test_neighbor_position_relation(
-                    position_data->tile_x, position_data->tile_y,
-                    target_position->tile_x, target_position->tile_y)) != 0) {
-                if (((s16)get_actor_height_difference(primary_actor_record, actor_data)) < 0x81) {
-                    if ((check_diagonal_side_height(
-                            (actor_data->facing >> 9) & 0xFFFF,(s16)position_data->tile_x,(s16)position_data->tile_y,(s16)((s16)(actor_data->ground_height - 0x20)))) != 0) {
+            actor_data->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
+                target_position->tile_x, target_position->tile_y, &body->action_state_flags);
+            if (test_neighbor_position_relation(
+                    sprite->tile_x, sprite->tile_y,
+                    target_position->tile_x, target_position->tile_y) != 0) {
+                if (get_actor_height_difference(primary_actor_record, actor_data) < 0x81) {
+                    if (check_diagonal_side_height(
+                            (actor_data->facing >> 9) & 0xFFFF, sprite->tile_x, sprite->tile_y,
+                                actor_data->ground_height - 0x20) != 0) {
                         actor_data->movement_queue_state &= 0x7F;
                         return;
                     }
                 }
             }
         } else {
-            select_actor_route_target(position_data, move_data->route_room, actor_data,
-                          &move_data->action_state_flags);
+            select_actor_route_target(sprite, body->route_room, actor_data,
+                          &body->action_state_flags);
         }
     }
 
     turn_index = 0;
-    turn_table = actor_turn_angle_offsets;
 
     do {
-        turn_flags = move_data->action_state_flags;
         facing_or_flags = actor_data->facing;
-        if (turn_flags & 2) {
-            trial_angle = facing_or_flags - turn_table[turn_index];
+        if (body->action_state_flags & 2) {
+            trial_angle = facing_or_flags - actor_turn_angle_offsets[turn_index];
         } else {
-            trial_angle = facing_or_flags + turn_table[turn_index];
+            trial_angle = actor_data->facing + actor_turn_angle_offsets[turn_index];
         }
 
-        if (((s16)check_movement_clearance_and_height((s16)(trial_angle), position_data, actor_data, 0x20)) > 0) {
-            s16 *x_step;
+        if ((s16)check_movement_clearance_and_height((s16)trial_angle, sprite, actor_data, 0x20) > 0) {
+            short *x_step;
 
-            if (turn_index >= 3) {
-                detour_check = limit_detour;
-                if (detour_check != 0) {
-                    actor_data->movement_queue_state &= 0x7F;
-                    return;
-                }
+            if (turn_index >= 3 && limit_detour != 0) {
+                actor_data->movement_queue_state &= 0x7F;
+                return;
             }
 
             actor_data->facing = trial_angle;
             actor_data->path_x[actor_data->movement_queue_state & 0x7F] =
-                position_data->tile_x;
+                sprite->tile_x;
             actor_data->path_y[actor_data->movement_queue_state & 0x7F] =
-                position_data->tile_y;
+                sprite->tile_y;
             actor_data->movement_queue_state++;
 
             update_map_cell_flags_with_item_limit(
-                position_data->tile_x, position_data->tile_y,
+                sprite->tile_x, sprite->tile_y,
                 (actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
             x_step = dir_step_x;
             step_offset = (actor_data->facing >> 9) & 7;
             x_step += step_offset;
-            position_data->tile_x += *x_step;
-            position_data->tile_y += dir_step_y[step_offset];
+            sprite->tile_x += *x_step;
+            sprite->tile_y += dir_step_y[step_offset];
 
-            cycle_map_cell_flags((s16)position_data->tile_x,(s16)position_data->tile_y,(u16)((actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000));
+            cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
+                (actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
             break;
         }
 
         if (turn_index == 0 &&
-            (reference_tile_object.tile_x != position_data->tile_x || reference_tile_object.tile_y != position_data->tile_y)) {
-            if (((s16)check_entity_relation(actor_data,
-                    NODE_BODY(primary_actor_record->previous_actor_header))) != 0) {
+            (reference_tile_object.tile_x != sprite->tile_x ||
+                reference_tile_object.tile_y != sprite->tile_y)) {
+            if (check_entity_relation(actor_data,
+                    NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+                /* BYTES: the loop that runs once is needed to match the original; the plain statement does not. */
                 do {
                     return;
                 } while (0);
@@ -765,10 +753,7 @@ void choose_griffon_move(ActorRecord *move_data, ObjectPosition *context, Sprite
         }
 
         turn_index++;
-        if (turn_index >= 8) {
-            break;
-        }
-    } while (1);
+    } while (turn_index < 8);
 
     if (turn_index >= 8) {
         s32 progress = actor_data->movement_queue_state;
@@ -781,7 +766,7 @@ void choose_griffon_move(ActorRecord *move_data, ObjectPosition *context, Sprite
     }
 
     actor_data->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-    move_data->route_room = position_data->room_index;
+    body->route_room = sprite->room_index;
     actor_data->pending_turn_updates--;
     g_dungeon_status.activity_counts.parts.pending_movement_count++;
     if (actor_data->pending_turn_updates == 0) {
@@ -789,32 +774,29 @@ void choose_griffon_move(ActorRecord *move_data, ObjectPosition *context, Sprite
         return;
     }
 
-    turn_index = ((s16)sample_terrain_surface_height(
-        (position_data->tile_x << 6) | 0x20,
-        (position_data->tile_y << 6) | 0x20,(s16)((s16)(actor_data->ground_height - 0x20))));
+    turn_index = sample_terrain_surface_height(tile_center(sprite->tile_x),
+        tile_center(sprite->tile_y), actor_data->ground_height - 0x20);
     if (turn_index < 0x200) {
         actor_data->ground_height = turn_index;
     }
 }
 
 /*
- * Sets action state 0x10, clears its tick, and selects a camera-relative eight-way sprite entry
+ * Sets ACTOR_STATE_HOP_TO_TILE, clears its phase, and selects a camera-relative eight-way sprite entry
  * from griffon_step_direction_frames.
  */
-void begin_griffon_step_animation(ActorRecord *object, ObjectPosition *unused_position, SpriteFrameState *display, ActorRecord *orientation) {
-    s32 directionIndex;
+void begin_griffon_step_animation(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *display, ActorRecord *actor) {
     u8 *directionTable;
 
-    object->action_id = 0x10;
-    object->action_phase = 0;
+    body->action_id = ACTOR_STATE_HOP_TO_TILE;
+    body->action_phase = 0;
     directionTable = griffon_step_direction_frames;
     display->frameTable = directionTable;
-    directionIndex = VIEW_DIRECTION(orientation->facing);
-    select_sprite_entry(display, directionTable[directionIndex], 0);
+    select_sprite_entry(display, directionTable[VIEW_DIRECTION(actor->facing)], 0);
 }
 
 /* Checks target compatibility, height, and action availability; starts an adjacent attack when allowed. */
-s32 try_griffon_attack(ActorRecord *action_state, ObjectPosition *motion_param, SpriteFrameState *sprite, ActorRecord *actor) {
+s32 try_griffon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     ActorRecord *neighbor;
     u16 status_flags;
     u8 actor_flags;
@@ -842,15 +824,15 @@ s32 try_griffon_attack(ActorRecord *action_state, ObjectPosition *motion_param, 
     if ((u16)(-get_actor_height_difference(neighbor, actor) + 0x40) >= 0x81U) {
         return 0;
     }
-    if ((try_claim_dungeon_action_slot(actor) << 16) != 0) {
+    if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;
     }
 
-    apply_camera_offset_and_select_target(NODE_HEADER(actor), motion_param, 8, 0x300);
-    if ((try_claim_dungeon_action_slot(actor) << 16) == 0) {
-        action_state->action_id = 0x11;
-        action_state->action_phase = 0;
-        action_state->unk_8C.handler = 0;
+    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+    if (try_claim_dungeon_action_slot(actor) == 0) {
+        body->action_id = ACTOR_STATE_ATTACK;
+        body->action_phase = 0;
+        body->action_callback.handler = 0;
         actor->accuracy = 0x7C;
         actor->attack_bonus = 0;
         sprite->frameTable = griffon_direction_frames;
@@ -865,18 +847,17 @@ s32 try_griffon_attack(ActorRecord *action_state, ObjectPosition *motion_param, 
 
 /* Claims an action slot, starts the directional attack animation, and prepares its target and damage
  * state. */
-void begin_griffon_attack(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor) {
-    actor->movement_queue_state = actor->movement_queue_state & 0x7F;
-    if (!(g_dungeon_status.flags & 0x2000) && ((try_claim_dungeon_action_slot(actor) << 0x10) == 0)) {
-        apply_camera_offset_and_select_target(NODE_HEADER(actor), action_context, 8, 0x300);
-        if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
-            action_state->action_id = 0x11;
-            action_state->unk_8C.handler = 0;
-            action_state->action_phase = 0;
+void begin_griffon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    actor->movement_queue_state &= 0x7F;
+    if (!(g_dungeon_status.flags & 0x2000) && (try_claim_dungeon_action_slot(actor) == 0)) {
+        apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+        if (try_claim_dungeon_action_slot(actor) == 0) {
+            body->action_id = ACTOR_STATE_ATTACK;
+            body->action_callback.handler = 0;
+            body->action_phase = 0;
             sprite->frameTable = griffon_direction_frames;
-            select_sprite_entry(sprite, *(VIEW_DIRECTION(actor->facing)
-                + griffon_direction_frames), 0);
-            actor->pending_turn_updates = actor->pending_turn_updates - 1;
+            select_sprite_entry(sprite, griffon_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+            actor->pending_turn_updates--;
             prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
             actor->accuracy = 0x7C;
             actor->attack_bonus = 0;
@@ -885,31 +866,31 @@ void begin_griffon_attack(ActorRecord *action_state, ObjectPosition *action_cont
 }
 
 /* Relinks actor state, updates status or movement as needed, and reports whether a new action may start. */
-s16 relink_griffon_path(ActorRecord *actor, ObjectPosition *primary_context, SpriteFrameState *secondary_context, s32 force_move) {
+s16 relink_griffon_path(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *secondary_context, s32 force_move) {
     s16 state_type;
     s32 result;
     ActorRecord *entity = actor;   /* the copy is load-bearing: it changes the callee-save order */
 
-    state_type = (s16)relink_entity_and_clear_high_flag(primary_context, secondary_context, entity, 3, 6, &entity->route_room);
+    state_type = (s16)relink_entity_and_clear_high_flag(position, secondary_context, entity, 3, 6, &entity->route_room);
     if (state_type < 0) return 0;
-    if ((force_move << 0x10) != 0) {
-        choose_griffon_move(entity, primary_context, secondary_context, entity);
+    if ((s16)force_move != 0) {
+        choose_griffon_move(entity, position, secondary_context, entity);
         result = 0;
         return result;
     }
     switch (state_type) {
-    case 0:
-        entity->action_id = 0xE;
+    case TURN_CHOICE_WAIT:
+        entity->action_id = ACTOR_STATE_NO_OP;
         update_actor_status_and_mp(entity);
         result = 0;
         return result;
-    case 2:
-        choose_griffon_move(entity, primary_context, secondary_context, entity);
+    case TURN_CHOICE_MOVE:
+        choose_griffon_move(entity, position, secondary_context, entity);
         result = 0;
         return result;
-    case 1:
+    case TURN_CHOICE_ACT:
         entity->movement_queue_state &= 0x7F;
-        if ((has_pending_dungeon_activity(entity) << 0x10) != 0) {
+        if (has_pending_dungeon_activity(entity) != 0) {
             break;
         }
                                 /* fall through */
@@ -931,25 +912,24 @@ s16 relink_griffon_path(ActorRecord *actor, ObjectPosition *primary_context, Spr
  * its counter only after a positive signed floor-trap result. Clears the secondary action halfword
  * under dungeon status flag 0x80. /
  */
-void finish_griffon_tile_move(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *target) {
-    if (update_actor_movement_to_tile(state, motion, sprite, target) != 0) {
-        spend_actor_mp(target, 4);
-        advance_status_timers(target);
-        if (check_actor_floor_trap(sprite, target) <= 0) {
+void finish_griffon_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (update_actor_movement_to_tile(body, motion, sprite, actor) != 0) {
+        spend_actor_mp(actor, 4);
+        advance_status_timers(actor);
+        if (check_actor_floor_trap(sprite, actor) <= 0) {
             return;
         }
-        state->unk_8C.handler = &update_griffon_actor_behavior;
-        state->height_offset.value = 0;
+        body->action_callback.handler = &update_griffon_actor_behavior;
+        body->height_offset.value = 0;
     }
     if (g_dungeon_status.flags & 0x80) {
-        state->height_offset.parts.high = 0;
+        body->height_offset.parts.high = 0;
     }
 }
 
 /* Hops to the destination tile, updates landing animation, spends MP, and checks for a floor trap. */
-void hop_griffon_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
+void hop_griffon_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    s32 state;
     s32 move_ticks;
     s32 target_x;
     s32 pos_x;
@@ -957,14 +937,12 @@ void hop_griffon_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
     s32 arc_offset;
     s32 pos_y;
     s32 next_move_ticks;
-    s32 action_ticks;
     s32 actor_flags;
     u16 direction_aux;
     DungeonGlobalStatus *global_base;
 
-    state = action->action_phase;
-    switch (state) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_HOP_TAKE_OFF:
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
@@ -973,16 +951,16 @@ void hop_griffon_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
             sprite,
             griffon_hop_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
-        action->action_state_flags |= 8;
+        body->action_state_flags |= 8;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        action->tail.scratch.griffon.move_ticks = 5;
-        action->unk_A4.value = 0;
-        action->action_phase++;
+        body->tail.scratch.griffon.move_ticks = 5;
+        body->action_data.height = 0;
+        body->action_phase++;
 
     /* fallthrough */
-    case 1:
-        move_ticks = action->tail.scratch.griffon.move_ticks;
-        action->height_offset.value -= action->unk_A4.value;
+    case ACTOR_HOP_AIRBORNE:
+        move_ticks = body->tail.scratch.griffon.move_ticks;
+        body->height_offset.value -= body->action_data.height;
         if (move_ticks != 0) {
             target_x = sprite->tile_x;
             pos_x = motion->x.w.i;
@@ -995,34 +973,30 @@ void hop_griffon_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
             pos_y -= 0x20;
             motion->velocity_y.v =
                 (((sprite->tile_y << 6) - pos_y) << 16) /
-                action->tail.scratch.griffon.move_ticks;
+                body->tail.scratch.griffon.move_ticks;
 
-            action->unk_A4.value =
-                (-rsin(action->tail.scratch.griffon.move_ticks * 0x199)) << 10;
+            body->action_data.height =
+                (-rsin(body->tail.scratch.griffon.move_ticks * 0x199)) << 10;
         }
 
-        height_offset = action->height_offset.value;
-        arc_offset = action->unk_A4.value;
-        next_move_ticks = (u16)action->tail.scratch.griffon.move_ticks;
+        height_offset = body->height_offset.value;
+        arc_offset = body->action_data.height;
         height_offset += arc_offset;
-        next_move_ticks -= 1;
-        action->tail.scratch.griffon.move_ticks = next_move_ticks;
-        action->height_offset.value = height_offset;
-        if ((next_move_ticks << 16) >= 0) {
+        next_move_ticks = --body->tail.scratch.griffon.move_ticks;
+        body->height_offset.value = height_offset;
+        if ((s16)next_move_ticks >= 0) {
             break;
         }
 
-        action->height_offset.value = 0;
-        action->action_state_flags &= 0xFFF7;
+        body->height_offset.value = 0;
+        body->action_state_flags &= 0xFFF7;
         actor->flags1C |= ACTOR_GROUNDED;
-        action->action_phase++;
+        body->action_phase++;
         break;
-    case 2:
-        if ((actor->flags1C) & ACTOR_GROUNDED) {
-            action->action_state_flags &= 0xFFF7;
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+    case ACTOR_HOP_LAND:
+        if (actor->flags1C & ACTOR_GROUNDED) {
+            body->action_state_flags &= 0xFFF7;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->frameTable = griffon_frame_set;
             select_sprite_entry(
@@ -1030,19 +1004,16 @@ void hop_griffon_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
                 griffon_frame_set[VIEW_DIRECTION(actor->facing)],
                 0);
 
-            action->action_phase++;
+            body->action_phase++;
         }
         break;
     }
-    action_ticks = (u16)action->action_timer - 1;
-    action->action_timer = action_ticks;
-    if ((action_ticks << 16) > 0) {
+    body->action_timer--;
+    if ((s16)body->action_timer > 0) {
         return;
     }
 
-    motion->velocity_z.v = 0;
-    motion->velocity_y.v = 0;
-    motion->velocity_x.v = 0;
+    motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
     spend_actor_mp(actor, 4);
     advance_status_timers(actor);
@@ -1065,7 +1036,7 @@ void hop_griffon_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
     }
 
     if (check_actor_floor_trap(sprite, actor) > 0) {
-        action->unk_8C.handler = update_griffon_actor_behavior;
+        body->action_callback.handler = update_griffon_actor_behavior;
         on_actor_status_updated(actor);
     }
 }
@@ -1076,26 +1047,20 @@ void hop_griffon_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
  */
 void finish_griffon_linked_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if ((update_linked_actor_motion(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
-        body->unk_8C.address = &update_griffon_actor_behavior;
+        body->action_callback.address = &update_griffon_actor_behavior;
     }
 }
 
 /* Animates a backward step and forward attack, applies damage, then recenters the actor and spends MP. */
-void advance_griffon_attack(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    s32 state;
+void advance_griffon_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 direction_offset;
     s32 vertical_speed;
-    u16 ticks_left;
-    s32 next_state;
-    s32 next_state_3;
-    s32 next_state_2;
 
-    state = action->action_phase;
-    switch (state) {
+    switch (body->action_phase) {
     case 0:
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            action->action_phase = 3;
-            action->action_timer = 0;
+            body->action_phase = 3;
+            body->action_timer = 0;
             sprite->flags |= SPRITE_ANIM_DONE;
             return;
         }
@@ -1111,10 +1076,7 @@ void advance_griffon_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
             griffon_frame_set_4[VIEW_DIRECTION(actor->facing)],
             0);
 
-        next_state = action->action_phase;
-        action->action_timer = 0;
-        next_state++;
-        action->action_phase = next_state;
+        body->action_timer = 0; body->action_phase++;
         return;
 
     case 1:
@@ -1128,10 +1090,7 @@ void advance_griffon_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
             griffon_frame_set_5[VIEW_DIRECTION(actor->facing)],
             0);
 
-        next_state_3 = action->action_phase;
-        action->action_timer = 4;
-        next_state_3++;
-        action->action_phase = next_state_3;
+        body->action_timer = 4; body->action_phase++;
         return;
 
     case 2:
@@ -1143,39 +1102,31 @@ void advance_griffon_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
         select_sprite_entry(sprite,
             griffon_frame_set_2[VIEW_DIRECTION(actor->facing)],
             0);
-        action->action_timer = 0x14;
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        body->action_timer = 0x14;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
 
-        next_state_2 = action->action_phase;
-        next_state_2++;
-        action->action_phase = next_state_2;
+        body->action_phase++;
         return;
 
     case 3:
-        ticks_left = action->action_timer;
         vertical_speed = motion->velocity_z.v;
-        ticks_left--;
-        action->action_timer = ticks_left;
-        if ((s16)ticks_left < 12) {
+        body->action_timer--;
+        if ((s16)body->action_timer < 12) {
             vertical_speed += 0x1400;
         } else {
             vertical_speed += 0x20000;
         }
         motion->velocity_z.v = vertical_speed;
-        action->height_offset.value += vertical_speed;
+        body->height_offset.value += vertical_speed;
 
-        if (action->action_timer == 0x11) {
+        if (body->action_timer == 0x11) {
             s32 direction_step;
             s16 *x_steps;
-            s16 *x_step;
             s16 *y_step;
 
             direction_offset = actor->facing >> 8;
             x_steps = dir_step_x;
-            x_step = &x_steps[(direction_offset & 0xE) >> 1];
-            direction_step = *x_step;
+            direction_step = *(&x_steps[(direction_offset & 0xE) >> 1]);
             motion->velocity_x.v =
                 (direction_step * 3 << 16) + ((direction_step * 3 << 16) >> 2);
             y_step = (s16 *)((u8 *)&dir_step_y + (direction_offset & 0xE)); /* BYTES: the byte-offset sum keeps the unit; both table index spellings change it */
@@ -1183,8 +1134,8 @@ void advance_griffon_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
             motion->velocity_z.v = 0xFFF70000;
             motion->velocity_y.v =
                 (direction_step * 3 << 16) + ((direction_step * 3 << 16) >> 2);
-            action->height_offset.value = 0;
-            action->action_state_flags |= 8;
+            body->height_offset.value = 0;
+            body->action_state_flags |= 8;
         }
 
         if (((sprite->frame_index == 3) &&
@@ -1198,24 +1149,22 @@ void advance_griffon_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
             (sprite->flags & SPRITE_OFFSCREEN)) {
             motion->velocity_x.v =
                 ((((sprite->tile_x << 6) + 0x20) << 16) -
-                 motion->x.v) / action->action_timer;
+                 motion->x.v) / body->action_timer;
             motion->velocity_y.v =
                 ((((sprite->tile_y << 6) + 0x20) << 16) -
-                 motion->y.v) / action->action_timer;
+                 motion->y.v) / body->action_timer;
         }
 
-        if ((action->action_timer > 0) &&
+        if ((body->action_timer > 0) &&
             !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion,(u8)sprite->tile_x,(u8)sprite->tile_y);
         spend_actor_mp(actor, 0x100);
-        action->unk_8C.handler = update_griffon_actor_behavior;
+        body->action_callback.handler = update_griffon_actor_behavior;
         g_dungeon_status.active_actor = 0;
-        action->action_state_flags &= 0xFFF7;
+        body->action_state_flags &= 0xFFF7;
         advance_status_timers(actor);
         if (actor->pending_turn_updates == 0) {
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -1228,39 +1177,36 @@ void advance_griffon_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
 }
 
 /* Starts a targeted spell with a two-row effect, then restores movement and status after the animation. */
-void update_item_activation_and_cleanup(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *object) {
+void update_item_activation_and_cleanup(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 position[3];
     s16 is_special;
     ActorAbility *item_slot;
     ActorRecord *node;
-    u8 state;
     ActorRecord *active_object;
-    u16 timer;
 
     is_special = 0;
-    state = action->action_phase;
-    switch (state) {
+    switch (body->action_phase) {
     case 0:
-        if (((object->flags1C)) & ACTOR_PLAYER_SIDE) {
-            u32 kind = ((object->action_flags) & ACTOR_ACTION_CODE_MASK) - 1;
+        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
+            u32 kind = (actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
             switch (kind) {
-            case 6: is_special = 1;
+            case TURN_ACTION_COMBINED_3 - 1: is_special = 1;
             /* fallthrough */
-            case 2: item_slot = &object->abilities[2]; break;
-            case 5: is_special = 1;
+            case TURN_ACTION_ABILITY_3 - 1: item_slot = &actor->abilities[2]; break;
+            case TURN_ACTION_COMBINED_2 - 1: is_special = 1;
             /* fallthrough */
-            case 1: item_slot = &object->abilities[1]; break;
-            case 4: is_special = 1;
+            case TURN_ACTION_ABILITY_2 - 1: item_slot = &actor->abilities[1]; break;
+            case TURN_ACTION_COMBINED_1 - 1: is_special = 1;
             /* fallthrough */
-            case 0: item_slot = &object->abilities[0]; break;
+            case TURN_ACTION_ABILITY_1 - 1: item_slot = &actor->abilities[0]; break;
             default: item_slot = 0; break;
             }
         } else {
-            s32 kind = (object->action_flags) & ACTOR_ACTION_CODE_MASK;
+            s32 kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (kind) {
-            case 3: item_slot = &object->abilities[2]; break;
-            case 2: item_slot = &object->abilities[1]; break;
-            case 1: item_slot = &object->abilities[0]; break;
+            case TURN_ACTION_ABILITY_3: item_slot = &actor->abilities[2]; break;
+            case TURN_ACTION_ABILITY_2: item_slot = &actor->abilities[1]; break;
+            case TURN_ACTION_ABILITY_1: item_slot = &actor->abilities[0]; break;
             default: item_slot = 0; break;
             }
         }
@@ -1271,37 +1217,37 @@ void update_item_activation_and_cleanup(ActorRecord *action, ObjectPosition *mot
             u32 item_def;
 
 
-            action->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= 0xFF7F;
 
             use_existing = is_special;
             if (use_existing) {
                 node = primary_actor_record;
-                (object->target) = node;
+                actor->target = node;
                 target_sprite = NODE_HEADER(node)->sprite;
-                object->target_tile_x = target_sprite->tile_x;
-                object->target_tile_y = target_sprite->tile_y;
+                actor->target_tile_x = target_sprite->tile_x;
+                actor->target_tile_y = target_sprite->tile_y;
             } else {
                 u8 item_id = item_slot->id;
                 item_def = item_action_definitions[item_id].kind;
                 if (item_def == 2) {
-                    node = (object->target);
+                    node = actor->target;
                     if (node != 0) {
                         target_sprite = NODE_HEADER(node)->sprite;
-                        object->target_tile_x = target_sprite->tile_x;
-                        object->target_tile_y = target_sprite->tile_y;
+                        actor->target_tile_x = target_sprite->tile_x;
+                        actor->target_tile_y = target_sprite->tile_y;
 
                     }
                 } else {
 
 
-                    (object->target) = scan_actor_along_heading(
-                        object,
+                    actor->target = scan_actor_along_heading(
+                        actor,
                         sprite->tile_x,
                         sprite->tile_y,
-                        (object->facing),
+                        actor->facing,
                         0x10);
-                    object->target_tile_x = abs(object->target_tile_x);
-                    object->target_tile_y = abs(object->target_tile_y);
+                    actor->target_tile_x = abs(actor->target_tile_x);
+                    actor->target_tile_y = abs(actor->target_tile_y);
                 }
             }
 
@@ -1309,29 +1255,26 @@ void update_item_activation_and_cleanup(ActorRecord *action, ObjectPosition *mot
             position[0] = ((u16)motion->x.w.i);
             position[1] = ((u16)motion->y.w.i);
             position[2] = ((u16)motion->z.w.i);
-            if (create_actor_spell_effect(object, item_slot, is_special, &action->action_state_flags)) {
+            if (create_actor_spell_effect(actor, item_slot, is_special, &body->action_state_flags)) {
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
                 play_sound_if_enabled(0x703);
                 create_two_row_object_group(position, (s16)((item_slot->id - 1) % 3));
-                action->action_phase++;
+                body->action_phase++;
                 return;
             }
             return;
 
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
         active_object = primary_actor_record;
-        active_object->unk_A4.halves.high--;
-        advance_status_timers(object);
-        object->pending_turn_updates--;
-        action->unk_8C.handler = update_griffon_actor_behavior;
-        object->target_tile_y = 0;
-        object->target_tile_x = 0;
-        (object->action_flags) &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        active_object->action_data.halves.high--;
+        advance_status_timers(actor);
+        actor->pending_turn_updates--;
+        body->action_callback.handler = update_griffon_actor_behavior;
+        actor->target_tile_x = actor->target_tile_y = 0;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
     case 1:
@@ -1341,9 +1284,9 @@ void update_item_activation_and_cleanup(ActorRecord *action, ObjectPosition *mot
         sprite->frameTable = griffon_frame_set_14;
         select_sprite_entry(
             sprite,
-            griffon_frame_set_14[VIEW_DIRECTION(object->facing)],
+            griffon_frame_set_14[VIEW_DIRECTION(actor->facing)],
             0);
-        action->action_phase++;
+        body->action_phase++;
         return;
 
     case 2:
@@ -1352,7 +1295,7 @@ void update_item_activation_and_cleanup(ActorRecord *action, ObjectPosition *mot
             return;
         }
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        action->action_phase++;
+        body->action_phase++;
                         /* fall through */
 
     case 3:
@@ -1360,14 +1303,13 @@ void update_item_activation_and_cleanup(ActorRecord *action, ObjectPosition *mot
             (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
-            action->action_timer = 0x10;
-            action->action_state_flags |= 0x80;
+            body->action_timer = 0x10;
+            body->action_state_flags |= 0x80;
         }
 
-        timer = action->action_timer - 1;
-        action->action_timer = timer;
-        if ((s16)timer <= 0) {
-            action->action_timer = 0;
+        body->action_timer--;
+        if ((s16)body->action_timer <= 0) {
+            body->action_timer = 0;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
 
@@ -1375,32 +1317,29 @@ void update_item_activation_and_cleanup(ActorRecord *action, ObjectPosition *mot
             return;
         }
 
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         if (sprite->frameTable != griffon_direction_frames) {
             sprite->frameTable = griffon_direction_frames;
             select_sprite_entry(
                 sprite,
-                griffon_direction_frames[VIEW_DIRECTION(object->facing)],
+                griffon_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
         }
 
-        if ((g_dungeon_status.active_actor) != 0) {
+        if (g_dungeon_status.active_actor != 0) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        action->unk_8C.handler = update_griffon_actor_behavior;
-        advance_status_timers(object);
-        if ((object->pending_turn_updates) > 0) {
-            object->pending_turn_updates--;
+        body->action_callback.handler = update_griffon_actor_behavior;
+        advance_status_timers(actor);
+        if (actor->pending_turn_updates > 0) {
+            actor->pending_turn_updates--;
         }
-        object->target_tile_y = 0;
-        object->target_tile_x = 0;
-        (object->action_flags) &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->target_tile_x = actor->target_tile_y = 0;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         break;
 
@@ -1408,70 +1347,63 @@ void update_item_activation_and_cleanup(ActorRecord *action, ObjectPosition *mot
         break;
     }
 
-    return;
 }
 
 /* Applies a value change and knockback, then returns the actor to its tile and restores movement. */
-void advance_action_phase_and_process_actor(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
+void advance_action_phase_and_process_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
 {
-    s32 state;
     s16 move_timer;
     s32 tracked_entity;
 
-    state = action->action_phase;
-    switch (state) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_RECOIL_LONG_HIT:
         apply_clamped_actor_value_delta(entity);
         motion->velocity_x.v =
             -dir_step_x[(entity->movement_facing >> 9) & 7] << 15;
         motion->velocity_y.v =
             -dir_step_y[(entity->movement_facing >> 9) & 7] << 15;
-        action->action_phase++;
+        body->action_phase++;
 
         if (entity->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            begin_actor_display_action(action, motion, sprite, griffon_frame_set_13);
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            begin_actor_display_action(body, motion, sprite, griffon_frame_set_13);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            action->action_timer = 0;
-            action->action_phase = 3;
+            body->action_timer = 0;
+            body->action_phase = ACTOR_RECOIL_LONG_SETTLE;
             return;
         }
 
-        if ((entity->flags1C) & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (entity->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             move_timer = 8;
         } else {
             move_timer = -1;
         }
-        action->action_timer = move_timer;
+        body->action_timer = move_timer;
 
         motion->velocity_x.v -= motion->velocity_x.v / 4;
         motion->velocity_y.v -= motion->velocity_y.v / 4;
                         /* fall through */
 
-    case 1:
+    case ACTOR_RECOIL_LONG_SLIDE:
         motion->velocity_x.v +=
             dir_step_x[(entity->movement_facing >> 9) & 7] << 14;
         motion->velocity_y.v +=
             dir_step_y[(entity->movement_facing >> 9) & 7] << 14;
 
-        if (action->action_timer > 0) {
-            action->action_timer = action->action_timer - 1;
+        if (body->action_timer > 0) {
+            body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
-            action->action_timer = 0;
+            body->action_timer = 0;
         }
 
-        if (action->action_timer != 0) {
+        if (body->action_timer != 0) {
             return;
         }
         if (entity->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            begin_actor_display_action(action, motion, sprite, griffon_frame_set_13);
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            begin_actor_display_action(body, motion, sprite, griffon_frame_set_13);
             return;
         }
         sprite->frameTable = griffon_frame_set_6;
@@ -1479,10 +1411,10 @@ void advance_action_phase_and_process_actor(ActorRecord *action, ObjectPosition 
             sprite,
             griffon_frame_set_6[VIEW_DIRECTION(entity->facing)],
             0);
-        action->action_phase++;
+        body->action_phase++;
         return;
 
-    case 2:
+    case ACTOR_RECOIL_LONG_SLIDE_AGAIN:
         motion->velocity_x.v +=
             dir_step_x[(entity->movement_facing >> 9) & 7] << 14;
         motion->velocity_y.v +=
@@ -1496,12 +1428,12 @@ void advance_action_phase_and_process_actor(ActorRecord *action, ObjectPosition 
             sprite,
             griffon_frame_set_6[VIEW_DIRECTION(entity->facing)],
             0);
-        action->action_timer = 8;
-        action->action_phase++;
+        body->action_timer = 8;
+        body->action_phase++;
         return;
 
-    case 3:
-        move_timer = action->action_timer;
+    case ACTOR_RECOIL_LONG_SETTLE:
+        move_timer = body->action_timer;
         if (move_timer != 0) {
             s32 target_x;
             s32 current_x;
@@ -1514,18 +1446,15 @@ void advance_action_phase_and_process_actor(ActorRecord *action, ObjectPosition 
             target_y = sprite->tile_y << 6;
             current_y = motion->y.w.i - 0x20;
             motion->velocity_y.v =
-                ((target_y - current_y) << 15) / action->action_timer;
+                ((target_y - current_y) << 15) / body->action_timer;
         }
 
-        move_timer = action->action_timer - 1;
-        action->action_timer = move_timer;
-        if ((s32)(move_timer << 16) > 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
 
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         motion->x.v = ((sprite->tile_x << 6) + 0x20) << 16;
         motion->y.v = ((sprite->tile_y << 6) + 0x20) << 16;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
@@ -1534,49 +1463,47 @@ void advance_action_phase_and_process_actor(ActorRecord *action, ObjectPosition 
         if (tracked_entity == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
         }
-        action->unk_8C.handler = update_griffon_actor_behavior;
+        body->action_callback.handler = update_griffon_actor_behavior;
     }
 }
 
 /* Runs the shared actor defeat and removal sequence with the supplied callback arguments. */
-void remove_defeated_griffon(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor)
+void remove_defeated_griffon(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    update_actor_defeat_removal(state, motion, position, actor);
+    update_actor_defeat_removal(body, motion, sprite, actor);
 }
 
 /* Runs the shared hop and shrink sequence for the actor with the supplied callback arguments. */
-void shrink_hopping_griffon(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor)
+void shrink_hopping_griffon(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    update_actor_hop_and_shrink(state, motion, position, actor);
+    update_actor_hop_and_shrink(body, motion, sprite, actor);
 }
 
 /* Runs the shared actor removal sequence with the supplied callback arguments. */
-void advance_griffon_removal(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor)
+void advance_griffon_removal(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    advance_actor_removal(state, motion, position, actor);
+    advance_actor_removal(body, motion, sprite, actor);
 }
 
 /*
  * Runs update_actor_hop_and_grow and installs update_griffon_actor_behavior when it returns
  * nonzero.
  */
-void finish_griffon_hop_and_grow(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor) {
-    if (update_actor_hop_and_grow(state, motion, position, actor)) {
-        state->unk_8C.handler = update_griffon_actor_behavior;
+void finish_griffon_hop_and_grow(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (update_actor_hop_and_grow(body, motion, sprite, actor)) {
+        body->action_callback.handler = update_griffon_actor_behavior;
     }
 }
 
 /* Waits for a status effect to clear, updates actor status and activity counts, then restores movement. */
-void update_sleeping_griffon(ActorRecord *controller, ObjectPosition *actor_index, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_sleeping_griffon(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     DungeonGlobalStatus *dungeon_status;
     s32 actor_flags;
-    s32 state;
     DungeonGlobalStatus *dungeon_counters;
     DungeonGlobalStatus *dungeon_counters_2;
 
-    state = controller->action_phase;
-    switch (state) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_REST_BEGIN:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -1586,10 +1513,10 @@ void update_sleeping_griffon(ActorRecord *controller, ObjectPosition *actor_inde
             0);
         dungeon_counters = &g_dungeon_status;
         dungeon_counters->activity_counts.parts.pending_action_count--;
-        controller->action_phase++;
+        body->action_phase++;
         return;
 
-    case 1:
+    case ACTOR_REST_WAIT:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             u8 *facing_frames;
             void *anim_table;
@@ -1605,62 +1532,60 @@ void update_sleeping_griffon(ActorRecord *controller, ObjectPosition *actor_inde
                 0);
         }
 
-        if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) == 0) {
+        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
             sprite->frameTable = griffon_frame_set_1;
             select_sprite_entry(
                 sprite,(u8)(griffon_frame_set_1[VIEW_DIRECTION(actor->facing)]),
                 0);
             if (sprite->flags & SPRITE_OFFSCREEN) {
                 actor->flags1C &= ~ACTOR_ASLEEP;
-                controller->unk_8C.handler = update_griffon_actor_behavior;
+                body->action_callback.handler = update_griffon_actor_behavior;
                 return;
             }
             g_dungeon_status.activity_counts.parts.pending_action_count++;
-            controller->action_phase++;
+            body->action_phase++;
             return;
         } else {
             dungeon_status = &g_dungeon_status;
             if (!(dungeon_status->flags & 0x1000)
                 && ((actor->hp_delta == 0)
-                    || (begin_ready_actor_directional_action(controller, actor_index, sprite, 0) == 0))) {
+                    || (begin_ready_actor_directional_action(body, position, sprite, 0) == 0))) {
 
                 if (actor->mp == 0) {
                     if (dungeon_status->flags & 0x2008) {
                         return;
                     }
-                    advance_actor_pending_action(controller, actor_index, sprite, actor);
+                    advance_actor_pending_action(body, position, sprite, actor);
                     return;
                 }
 
-                if ((has_pending_actor_or_turn_action(actor) << 16) != 0) {
+                if (has_pending_actor_or_turn_action(actor) != 0) {
                     return;
                 }
                 actor_flags = actor->flags1C;
                 if (actor_flags & ACTOR_PUSH_PENDING) {
-                    begin_pushed_actor_move(controller, actor_index, sprite, actor);
+                    begin_pushed_actor_move(body, position, sprite, actor);
                     return;
                 }
                 if (actor_flags & ACTOR_LIFTED) {
-                    begin_actor_move_to_target_facing(controller, actor_index, sprite, actor);
-                    update_griffon_parent_motion(controller, actor_index, sprite, actor);
+                    begin_actor_move_to_target_facing(body, position, sprite, actor);
+                    update_griffon_parent_motion(body, position, sprite, actor);
                     return;
                 }
                 if (actor->pending_turn_updates == 0) {
                     return;
                 }
-                if ((has_pending_actor_or_turn_action(actor) << 16) != 0) {
-                    if ((check_entity_relation(
+                if (has_pending_actor_or_turn_action(actor) != 0) {
+                    if (check_entity_relation(
                              actor,
-                             NODE_BODY(primary_actor_record->previous_actor_header))
-                         << 16)
-                        != 0) {
+                             NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                         return;
                     }
                 }
 
                 update_actor_status_and_mp(actor);
                 on_actor_status_updated(actor);
-                if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
+                if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                     SpriteFrameState *room_base;
                     s32 room_id;
                     room_base = &reference_tile_object;
@@ -1673,7 +1598,7 @@ void update_sleeping_griffon(ActorRecord *controller, ObjectPosition *actor_inde
                         }
                     }
                 }
-                if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
+                if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                     return;
                 }
 
@@ -1683,17 +1608,17 @@ void update_sleeping_griffon(ActorRecord *controller, ObjectPosition *actor_inde
                     0);
                 if (sprite->flags & SPRITE_OFFSCREEN) {
                     actor->flags1C &= ~ACTOR_ASLEEP;
-                    controller->unk_8C.handler = update_griffon_actor_behavior;
+                    body->action_callback.handler = update_griffon_actor_behavior;
                     return;
                 }
                 g_dungeon_status.activity_counts.parts.pending_action_count++;
-                controller->action_phase++;
+                body->action_phase++;
                 return;
             }
         }
         return;
 
-    case 2:
+    case ACTOR_REST_END:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -1704,7 +1629,7 @@ void update_sleeping_griffon(ActorRecord *controller, ObjectPosition *actor_inde
         select_sprite_entry(
             sprite,(u8)(griffon_frame_set_1[VIEW_DIRECTION(actor->facing)]),
             0);
-        controller->unk_8C.handler = update_griffon_actor_behavior;
+        body->action_callback.handler = update_griffon_actor_behavior;
         return;
 
         return;
@@ -1712,12 +1637,10 @@ void update_sleeping_griffon(ActorRecord *controller, ObjectPosition *actor_inde
 }
 
 /* Waits for MP recovery while processing actor status, then restores the normal animation and movement. */
-void wait_for_griffon_mp(ActorRecord *controller, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {
-    s32 state;
+void wait_for_griffon_mp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
 
-    state = controller->action_phase;
-    switch (state) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_REST_BEGIN:
     {
         u8 *direction_anims;
 
@@ -1731,10 +1654,10 @@ void wait_for_griffon_mp(ActorRecord *controller, ObjectPosition *context, Sprit
         select_sprite_entry(sprite,
             direction_anims[VIEW_DIRECTION(entity->facing)],
             0);
-        controller->action_phase++;
+        body->action_phase++;
         return;
     }
-    case 1:
+    case ACTOR_REST_WAIT:
     {
         u32 entity_flags;
 
@@ -1744,9 +1667,9 @@ void wait_for_griffon_mp(ActorRecord *controller, ObjectPosition *context, Sprit
             select_sprite_entry(sprite,
                 griffon_frame_set_1[VIEW_DIRECTION(entity->facing)],
                 0);
-            entity->flags1C |= 0x40000;
+            entity->flags1C |= ACTOR_HOVERING;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
-            controller->action_phase++;
+            body->action_phase++;
             return;
         }
 
@@ -1755,33 +1678,33 @@ void wait_for_griffon_mp(ActorRecord *controller, ObjectPosition *context, Sprit
         }
 
         if (entity->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(controller, context, sprite, 0) != 0) {
+            if (begin_ready_actor_directional_action(body, position, sprite, 0) != 0) {
                 return;
             }
         }
 
-        if ((has_pending_actor_or_turn_action(entity) << 16) != 0) {
+        if (has_pending_actor_or_turn_action(entity) != 0) {
             return;
         }
 
-        entity_flags = (entity->flags1C);
+        entity_flags = entity->flags1C;
         if (entity_flags & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(controller, context, sprite, entity);
+            begin_pushed_actor_move(body, position, sprite, entity);
             return;
         }
 
         if (entity_flags & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(controller, context, sprite, entity);
-            update_griffon_parent_motion(controller, context, sprite, entity);
+            begin_actor_move_to_target_facing(body, position, sprite, entity);
+            update_griffon_parent_motion(body, position, sprite, entity);
             return;
         }
 
         if (entity->pending_turn_updates == 0) {
             return;
         }
-        if ((has_pending_actor_or_turn_action(entity) << 16) != 0) {
-            if ((check_entity_relation(entity,
-                    NODE_BODY(primary_actor_record->previous_actor_header)) << 16) != 0) {
+        if (has_pending_actor_or_turn_action(entity) != 0) {
+            if (check_entity_relation(entity,
+                    NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                 return;
             }
         }
@@ -1796,17 +1719,17 @@ void wait_for_griffon_mp(ActorRecord *controller, ObjectPosition *context, Sprit
         select_sprite_entry(sprite,
             griffon_frame_set_1[VIEW_DIRECTION(entity->facing)],
             0);
-        entity->flags1C |= 0x40000;
+        entity->flags1C |= ACTOR_HOVERING;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
-        controller->action_phase++;
+        body->action_phase++;
     }
         break;
-    case 2:
+    case ACTOR_REST_END:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
 
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             entity->flags1C &= ~(ACTOR_MP_EMPTY | ACTOR_ASLEEP);
-            controller->unk_8C.handler = update_griffon_actor_behavior;
+            body->action_callback.handler = update_griffon_actor_behavior;
         }
 
         return;
@@ -1818,9 +1741,9 @@ void wait_for_griffon_mp(ActorRecord *controller, ObjectPosition *context, Sprit
  * positive; during motion, restores movement frames when the alternate table is active and flags
  * 0x208 are clear.
  */
-void update_griffon_parent_motion(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
- if(update_actor_transform_from_parent(state,motion,sprite,actor)!=0) {
-  if(check_actor_floor_trap(sprite,actor)>0) state->unk_8C.handler=update_griffon_actor_behavior;
+void update_griffon_parent_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+ if(update_actor_transform_from_parent(body,motion,sprite,actor)!=0) {
+  if(check_actor_floor_trap(sprite,actor)>0) body->action_callback.handler=update_griffon_actor_behavior;
  } else if(sprite->frameTable==griffon_frame_set_3 && !(actor->flags1C&(ACTOR_MP_EMPTY | ACTOR_ASLEEP))) {
   sprite->frameTable=griffon_move_direction_frames;
   select_sprite_entry(sprite,griffon_move_direction_frames[VIEW_DIRECTION(actor->facing)],0);
@@ -1833,7 +1756,7 @@ void update_griffon_parent_motion(ActorRecord *state, ObjectPosition *motion, Sp
  */
 void finish_griffon_thrown_travel(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if ((update_thrown_actor_travel(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
-        body->unk_8C.address = &update_griffon_actor_behavior;
+        body->action_callback.address = &update_griffon_actor_behavior;
     }
 }
 
@@ -1841,9 +1764,9 @@ void finish_griffon_thrown_travel(ActorRecord *body, ObjectPosition *position, S
  * Runs interpolate_actor_to_terrain_tile and installs update_griffon_actor_behavior when it
  * returns nonzero.
  */
-void finish_griffon_terrain_settle(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor) {
-    if (interpolate_actor_to_terrain_tile(state, motion, position, actor)) {
-        state->unk_8C.handler = update_griffon_actor_behavior;
+void finish_griffon_terrain_settle(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (interpolate_actor_to_terrain_tile(body, motion, sprite, actor)) {
+        body->action_callback.handler = update_griffon_actor_behavior;
     }
 }
 
@@ -1851,21 +1774,21 @@ void finish_griffon_terrain_settle(ActorRecord *state, ObjectPosition *motion, S
  * Runs update_spinning_actor_fall and installs update_griffon_actor_behavior when it returns
  * nonzero.
  */
-void finish_griffon_spinning_fall(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor) {
-    if (update_spinning_actor_fall(state, motion, position, actor)) {
-        state->unk_8C.handler = update_griffon_actor_behavior;
+void finish_griffon_spinning_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (update_spinning_actor_fall(body, motion, sprite, actor)) {
+        body->action_callback.handler = update_griffon_actor_behavior;
     }
 }
 
 /* Runs update_actor_fade_in and installs update_griffon_actor_behavior when it returns nonzero. */
-void finish_griffon_fade_in(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor) {
-    if (update_actor_fade_in(state, motion, position)) {
-        state->unk_8C.handler = update_griffon_actor_behavior;
+void finish_griffon_fade_in(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (update_actor_fade_in(body, motion, sprite)) {
+        body->action_callback.handler = update_griffon_actor_behavior;
     }
 }
 
 /* Projects visible sprites in the linked effect chain using the shared depth adjustment. */
-s32 project_griffon_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *entry_data, SpriteFrameState *entry, s32 unused)
+s32 project_griffon_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *position, SpriteFrameState *sprite, s32 unused)
 {
     void *payload = initial_payload;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
@@ -1874,8 +1797,8 @@ s32 project_griffon_sprite_chain(MonsterTintTransition *initial_payload, ObjectP
     for (;;) {
         scratch->vertex_y_offset = griffon_sprite_vertex_y_offset[0];
 
-        if (!(entry->flags & 0x80)) {
-            project_sprite_commands(payload, entry_data, entry, entry->depth_bias);
+        if (!(sprite->flags & SPRITE_HIDDEN)) {
+            project_sprite_commands(payload, position, sprite, sprite->depth_bias);
         }
 
         next_node = NODE_HEADER(payload)->chain_next;
@@ -1883,20 +1806,19 @@ s32 project_griffon_sprite_chain(MonsterTintTransition *initial_payload, ObjectP
             return 0;
         }
         payload = NODE_BODY(next_node);
-        entry_data = next_node->position;
-        entry = next_node->sprite;
+        position = next_node->position;
+        sprite = next_node->sprite;
     }
 }
 
 /* The action reads signed halfwords from the actor and stores the scratch values as full words. */
 
-void spin_and_grow_sprite(u16 *record_data, ObjectPosition *unused_position, SpriteFrameState *object) {
+void spin_and_grow_sprite(u16 *record_data, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     u16 height;
 
-    object->angle_z += 0x320;
-    height = object->scale_y + 0x200;
-    object->scale_y = height;
-    object->scale_x = height;
+    sprite->angle_z += 0x320;
+    height = sprite->scale_y + 0x200;
+    sprite->scale_x = sprite->scale_y = height;
     if (height >= 0x2000) {
         record_data[-1] |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
@@ -1927,8 +1849,7 @@ void create_tinted_rotated_sprite(PositionedSpriteEffectBody *unused_0, ObjectPo
         position->z.w.i = source_pos->z.w.i - 0x28;
 
         sprite = node->sprite;
-        sprite->scale_y = 0x400;
-        sprite->scale_x = 0x400;
+        sprite->scale_x = sprite->scale_y = 0x400;
         sprite->depth_bias = 6;
         node_params = NODE_BODY(node);
         node_params[0] = 0x70;
@@ -1950,7 +1871,6 @@ void create_tinted_rotated_sprite(PositionedSpriteEffectBody *unused_0, ObjectPo
  */
 void expand_tinted_sprite_and_expire(PositionedSpriteEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    s32 next_ticks;
     s32 ticks_left = effect->ticks_remaining;
 
     if (ticks_left >= 16) {
@@ -1960,15 +1880,14 @@ void expand_tinted_sprite_and_expire(PositionedSpriteEffectBody *effect, ObjectP
                       ((15 - ticks_left) * 6 + 16) & 0xFF);
     }
 
-    next_ticks = (u16)effect->ticks_remaining - 1;
-    effect->ticks_remaining = next_ticks;
-    if ((next_ticks << 16) <= 0) {
+    effect->ticks_remaining--;
+    if ((s16)effect->ticks_remaining <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }
 
 /* Creates a black sprite effect at the supplied position with a 45-tick lifetime. */
-void create_black_sprite_effect(ActorRecord *unused, ObjectPosition *source_pos, SpriteFrameState *unused_context) {
+void create_black_sprite_effect(ActorRecord *unused_actor, ObjectPosition *source_pos, SpriteFrameState *unused_sprite) {
     ObjectNodeHeader *effect_node;
     void *node_storage;
     PositionedSpriteEffectBody *effect;
@@ -1987,256 +1906,222 @@ void create_black_sprite_effect(ActorRecord *unused, ObjectPosition *source_pos,
         effect_pos->y.w.i = source_pos->y.w.i;
         effect_pos->z.w.i = source_pos->z.w.i;
         sprite = effect_node->sprite;
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
+        sprite->scale_x = sprite->scale_y = 0x1000;
         sprite->color.c.r = 0;
         sprite->color.c.b = 0;
         sprite->color.c.g = 0;
-        sprite->flags = (u16) (sprite->flags | 0x80);
+        sprite->flags |= SPRITE_HIDDEN;
     }
 }
 
 /* Stops movement and waits for dungeon activity to finish, then clears the callback and counts the new
  * action. */
-void wait_for_griffon_action_slot(ActorRecord *entity_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *other_data)
+void wait_for_griffon_action_slot(ActorRecord *entity_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor)
 {
-    ActorRecord *entity = entity_data;
-    ActorRecord *other = other_data;
-    s32 kind = 0x17;
+    s32 kind = GRIFFON_STATE_REPLACEMENT;
 
-    other->movement_queue_state &= 0x7F;
-    entity->unk_8C.handler = wait_for_griffon_action_slot;
-    entity->action_id = kind;
-    entity->action_phase = 0;
-    other->pending_turn_updates = 0;
-    if (!(g_dungeon_status.flags & 0x2000) && ((has_pending_dungeon_activity(other) << 16) == 0)) {
-        entity->unk_8C.handler = 0;
-        entity->action_id = kind;
-        entity->action_phase = 0;
+    actor->movement_queue_state &= 0x7F;
+    entity_data->action_callback.handler = wait_for_griffon_action_slot;
+    entity_data->action_id = kind;
+    entity_data->action_phase = 0;
+    actor->pending_turn_updates = 0;
+    if (!(g_dungeon_status.flags & 0x2000) && (has_pending_dungeon_activity(actor) == 0)) {
+        entity_data->action_callback.handler = 0;
+        entity_data->action_id = kind;
+        entity_data->action_phase = 0;
         actor_action_reset_value = 0;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
 }
 
 /* Advances the transition sprite, then restores the view tint to neutral and removes the effect. */
-void finish_griffon_effect_and_tint(MonsterTintTransition *task, ObjectPosition *context, SpriteFrameState *input)
+void finish_griffon_effect_and_tint(MonsterTintTransition *task, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
-    s16 frames_left;
     GameWork *fade_state = &g_game_work;
 
     if (task->phase == 0) {
-        griffon_transition_sprite_source[0] = input->source;
-        advance_sprite_animation_and_textures(input);
-        if (input->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
+        griffon_transition_sprite_source[0] = sprite->source;
+        advance_sprite_animation_and_textures(sprite);
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             unlink_node(NODE_HEADER(task));
             task->ticks = 0x10;
             task->phase++;
             return;
         }
     } else {
-        fade_state->view.tint.parts.tint_r = (u8)(fade_state->view.tint.parts.tint_r +
+        fade_state->view.tint.parts.tint_r = (fade_state->view.tint.parts.tint_r +
             ((s32)(0x80 - fade_state->view.tint.parts.tint_r) / task->ticks));
-        fade_state->view.tint.parts.tint_g = (u8)(fade_state->view.tint.parts.tint_g +
+        fade_state->view.tint.parts.tint_g = (fade_state->view.tint.parts.tint_g +
             ((s32)(0x80 - fade_state->view.tint.parts.tint_g) / task->ticks));
-        fade_state->view.tint.parts.tint_b = (u8)(fade_state->view.tint.parts.tint_b +
+        fade_state->view.tint.parts.tint_b = (fade_state->view.tint.parts.tint_b +
             ((s32)(0x80 - fade_state->view.tint.parts.tint_b) / task->ticks));
 
-        frames_left = task->ticks - 1;
-        task->ticks = frames_left;
-        if (frames_left <= 0) {
+        task->ticks--;
+        if ((s16)task->ticks <= 0) {
             NODE_MARK_REMOVE(task);
         }
     }
 }
 
 /* Loads transition effects, fades the view tint, replaces the actor, and restores the new actor's facing. */
-void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor) {
-    ObjectNodeHeader *effect_node;
+void advance_griffon_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    s16 direction;
+    u16 previous_ticks;
+    u8 status;
+    ActorEffectColor *target_color;
+    GameWork *scene_color = &g_game_work;
+    SpriteFrameState *model_sprite;
+    u8 *direction_frames;
+    ObjectNodeHeader *node;
     SpriteFrameState *effect_sprite;
-    u8 state;
-    s32 effect_id;
-    s32 direction;
-    u8 mode;
-    u16 angle;
-    u16 saved_angle;
-    GameWork *game = &g_game_work;
-    state = effect_state->action_phase;
-    if (state >= 9) {
-        return;
-    }
-    switch (state) {
-    case 0:
-        effect_state->action_phase++;
-        return;
+    ActorRecord *model;
 
-    case 1:
+    switch (body->action_phase) {
+    case ACTOR_REPLACE_DELAY:
+        body->action_phase++;
+        return;
+    case ACTOR_REPLACE_LOAD_IMAGES:
         run_cd_image_commands(griffon_image_commands, griffon_image_load_done, 0);
-        effect_state->tail.scratch.griffon.unk_B0 = 0;
-        effect_state->action_phase++;
-        saved_angle = actor->facing;
-        actor->unk_8A = saved_angle;
-        /* fallthrough */
-
-    case 2:
+        body->tail.scratch.griffon.unk_B0 = 0;
+        body->action_phase++;
+        actor->action_param = actor->facing;
+    /* fallthrough */
+    case ACTOR_REPLACE_TURN_AND_WAIT:
         direction = VIEW_DIRECTION(actor->facing);
-        mode = griffon_image_load_done[0];
-        angle = actor->facing;
-        if ((mode == 0) || (direction != 2)) {
+        if (griffon_image_load_done[0] == 0 || direction != 2) {
             if (direction == 2) {
                 return;
             }
-            actor->facing = angle + 0x200;
+            actor->facing += 0x200;
             return;
         }
+
         run_cd_image_commands(griffon_image_commands, griffon_image_load_done, 1);
         sound_set_cd_cue_parameters(0, cd_cue_base, 0x04000AD4, 0x05000CC4);
-        effect_id = read_stream_cue_start_offset();
-        Control_CD(0x15, (void *)effect_id, 0);
+        Control_CD(0x15, (void *)read_stream_cue_start_offset(), NULL);
         griffon_effect_load_done[0] = 0;
         Control_CD(0xFF, resource_completion_callback_address, griffon_effect_load_done);
         select_nearby_target_and_initialize_slot(NODE_HEADER(actor), position, 8, 0x300);
-        effect_state->action_timer = 0x10;
-        effect_state->action_phase++;
-
+        body->action_timer = 0x10;
+        body->action_phase++;
     /* fallthrough */
-    case 3:
-        {
-            s32 frames_left;
-            u8 effect_ready;
-            ActorEffectColor *target_color;
-
-            frames_left = (u16)effect_state->action_timer;
-            effect_state->action_timer = frames_left - 1;
-            if ((s16)(frames_left - 1) <= 0) {
-                effect_ready = griffon_effect_load_done[0];
-                effect_state->action_timer = frames_left;
-                if (effect_ready != 0) {
-                    effect_state->action_phase++;
-                    play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-                    return;
-                }
+    case ACTOR_REPLACE_TINT_VIEW:
+        previous_ticks = body->action_timer;
+        if (--body->action_timer <= 0) {
+            status = griffon_effect_load_done[0];
+            body->action_timer = previous_ticks;
+            if (status == 0) {
                 return;
             }
-            target_color = actor_effect_color_targets[lookup_masked_byte_table(actor)];
-            game->view.tint.parts.tint_r += (target_color->r
-                - game->view.tint.parts.tint_r) / effect_state->action_timer;
-            game->view.tint.parts.tint_g += (target_color->g
-                - game->view.tint.parts.tint_g) / effect_state->action_timer;
-            game->view.tint.parts.tint_b += (target_color->b
-                - game->view.tint.parts.tint_b) / effect_state->action_timer;
+            body->action_phase++;
+            play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             return;
         }
+        target_color = actor_effect_color_targets[lookup_masked_byte_table(actor)];
+        scene_color->view.tint.parts.tint_r +=
+            (target_color->r - scene_color->view.tint.parts.tint_r) / body->action_timer;
+        scene_color->view.tint.parts.tint_g +=
+            (target_color->g - scene_color->view.tint.parts.tint_g) / body->action_timer;
+        scene_color->view.tint.parts.tint_b +=
+            (target_color->b - scene_color->view.tint.parts.tint_b) / body->action_timer;
+        return;
+    case ACTOR_REPLACE_CREATE_OVERLAY:
+    {
+        s16 effect_index;
+        ObjectPosition *effect_position;
+        s32 position_z;
 
-    case 4:
-        {
-            s16 variant;
-            s32 color;
-            s32 pos_z;
-
-            effect_node = allocate_flagged_object_node(0x12);
-            if (effect_node == 0) {
-                return;
-            }
-            effect_node->update_callback = finish_griffon_effect_and_tint;
-            register_node(effect_node, project_griffon_sprite_chain);
-            color = 0x00808080;
-            effect_state->tail.scratch.griffon.effect = effect_node;
-            effect_node->position->x.v = position->x.v;
-            effect_node->position->y.v = position->y.v;
-            effect_node->position->z.v =
-                (pos_z = position->z.v, griffon_sprite_vertex_y_offset[0] = 5, pos_z);
-            effect_sprite = effect_node->sprite;
-            effect_sprite->scale_y = 0x1000;
-            effect_sprite->scale_x = 0x1000;
-            effect_sprite->color.word = color;
-            variant = lookup_masked_byte_table(actor) - 1;
-            if (variant < 0) {
-                variant = rand() % 3;
-            }
-            select_record_entry_and_value(effect_sprite, dungeon_resource_buffer + griffon_cd_effect_resource_offsets[variant], 0);
-            entity->flags |= 0x80;
-            effect_state->action_timer = 0;
-            effect_state->action_phase++;
-            create_black_sprite_effect(effect_state, position, entity);
+        node = allocate_flagged_object_node(0x12);
+        if (node == NULL) {
             return;
         }
-
-    case 5:
-        effect_node = effect_state->tail.scratch.griffon.effect;
-        effect_sprite = effect_node->sprite;
+        node->update_callback = finish_griffon_effect_and_tint;
+        register_node(node, project_griffon_sprite_chain);
+        body->tail.scratch.griffon.effect = node;
+        node->position->x.v = position->x.v;
+        node->position->y.v = position->y.v;
+        effect_position = node->position;
+        position_z = position->z.v;
+        griffon_sprite_vertex_y_offset[0] = 5;
+        effect_position->z.v = position_z;
+        effect_sprite = node->sprite;
+        effect_sprite->scale_x = effect_sprite->scale_y = 0x1000;
+        effect_sprite->color.word = 0x808080;
+        effect_index = lookup_masked_byte_table(actor) - 1;
+        if (effect_index < 0) {
+            effect_index = rand() % 3;
+        }
+        select_record_entry_and_value(effect_sprite, dungeon_resource_buffer + griffon_cd_effect_resource_offsets[effect_index], 0);
+        sprite->flags |= SPRITE_HIDDEN;
+        body->action_timer = 0;
+        body->action_phase++;
+        create_black_sprite_effect(body, position, sprite);
+        return;
+    }
+    case ACTOR_REPLACE_PLAY_OVERLAY:
+        node = body->tail.scratch.griffon.effect;
+        effect_sprite = node->sprite;
         if (effect_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            effect_state->action_timer = 0x10;
-            effect_state->action_phase++;
+            body->action_timer = 0x10;
+            body->action_phase++;
             decrement_monster_entry_count(actor->species, 3);
-            update_map_cell_flags_with_item_limit(entity->tile_x, entity->tile_y, 0x300);
+            update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, 0x300);
             unlink_entity_node(actor);
-            effect_node = NODE_HEADER(actor);
-            *(u32 *)&effect_node->update_callback |= 0x80000000;
+            node = NODE_HEADER(actor);
+            /* Active node dispatch tests the sign bit of this callback word. */
+            *(u32 *)&node->update_callback |= 0x80000000;
         }
     /* fallthrough */
-    case 6:
-        if (effect_state->action_phase != 6) {
+    case ACTOR_REPLACE_REMOVE_OLD:
+        if (body->action_phase != ACTOR_REPLACE_REMOVE_OLD) {
             return;
         }
-
         if (create_status_linked_render_effect(position, griffon_transition_sprite_source[0], griffon_sprite_vertex_y_offset[0], &staged_spawn_count) == 0) {
             return;
         }
-        effect_state->action_timer = 0x10;
-        effect_state->action_phase++;
+        body->action_timer = 0x10;
+        body->action_phase++;
         decrement_monster_entry_count(actor->species, 3);
-        update_map_cell_flags_with_item_limit(entity->tile_x, entity->tile_y, 0x300);
+        update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, 0x300);
         unlink_entity_node(actor);
-        effect_node = NODE_HEADER(actor);
-        *(u32 *)&effect_node->update_callback |= 0x80000000;
+        node = NODE_HEADER(actor);
+        /* Active node dispatch tests the sign bit of this callback word. */
+        *(u32 *)&node->update_callback |= 0x80000000;
         return;
-
-    case 7:
-        {
-            u8 *facing_frames;
-            ActorRecord *replacement;
-            SpriteFrameState *replacement_sprite;
-
-            if ((actor->target = advance_staged_entity_load(entity, actor)) == 0) {
-                return;
-            }
-            effect_state->action_timer = 0x10;
-            effect_state->action_phase++;
-            actor->target->facing = actor->facing;
-            replacement = actor->target;
-            replacement_sprite = NODE_HEADER(replacement)->sprite;
-            facing_frames = replacement_sprite->frameTable;
-            select_indirect_table_entry(replacement_sprite,
-                facing_frames[VIEW_DIRECTION(replacement->facing)],
-                replacement_sprite->frame_index);
-            replacement_sprite->flags &= ~SPRITE_FLIP_X;
+    case ACTOR_REPLACE_LOAD_NEW:
+        actor->target = advance_staged_entity_load(sprite, actor);
+        if (actor->target == NULL) {
+            return;
         }
-
+        body->action_timer = 0x10;
+        body->action_phase++;
+        actor->target->facing = actor->facing;
+        model = actor->target;
+        model_sprite = NODE_HEADER(model)->sprite;
+        direction = VIEW_DIRECTION(model->facing);
+        direction_frames = model_sprite->frameTable;
+        select_indirect_table_entry(model_sprite, direction_frames[direction], model_sprite->frame_index);
+        model_sprite->flags &= ~SPRITE_FLIP_X;
     /* fallthrough */
-    case 8:
-        {
-            ActorRecord *replacement;
-
-            effect_state->action_timer--;
-            if (effect_state->action_timer > 0) {
-                return;
-            }
-            replacement = actor->target;
-            replacement->facing = actor->unk_8A;
-            NODE_MARK_REMOVE(effect_state);
-            g_dungeon_status.activity_counts.parts.pending_action_count--;
-            actor->pending_turn_updates = 0;
+    case ACTOR_REPLACE_FINISH:
+        if (--body->action_timer > 0) {
+            return;
         }
-        }
+        actor->target->facing = actor->action_param;
+        NODE_MARK_REMOVE(body);
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
+        actor->pending_turn_updates = 0;
+        return;
+    }
 }
 
 /*
  * Runs resolve_actor_floor_trap_once and installs update_griffon_actor_behavior when it returns
  * positive.
  */
-void finish_griffon_floor_trap(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor) {
-    if (resolve_actor_floor_trap_once(state, motion, position, actor) > 0) {
-        state->unk_8C.handler = update_griffon_actor_behavior;
+void finish_griffon_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (resolve_actor_floor_trap_once(body, motion, sprite, actor) > 0) {
+        body->action_callback.handler = update_griffon_actor_behavior;
     }
 }
 
@@ -2244,8 +2129,8 @@ void finish_griffon_floor_trap(ActorRecord *state, ObjectPosition *motion, Sprit
  * Runs propagate_actor_action_flag and installs update_griffon_actor_behavior when it returns
  * positive.
  */
-void finish_griffon_action_flag(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor) {
-    if (propagate_actor_action_flag(state, motion, position, actor) > 0) {
-        state->unk_8C.handler = update_griffon_actor_behavior;
+void finish_griffon_action_flag(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (propagate_actor_action_flag(body, motion, sprite, actor) > 0) {
+        body->action_callback.handler = update_griffon_actor_behavior;
     }
 }

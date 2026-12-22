@@ -25,43 +25,45 @@
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/data.h"
+#include "dungeon/actor/state_ids.h"
+#include "dungeon/player/action_handlers_data.h"
 
 /* Update a dungeon actor's animation and dispatch its current behavior. */
-void update_actor_animation_and_dispatch_current(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {
+void update_actor_animation_and_dispatch_current(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     u16 distance;
     s8 room_id;
     u16 action_flags;
 
     if (g_dungeon_status.flags & 0x1000) {
-        actor->action_id = 0xE;
-        advance_actor_path_and_facing(actor, context, sprite, entity);
+        actor->action_id = ACTOR_STATE_NO_OP;
+        advance_actor_path_and_facing(actor, position, sprite, entity);
         return;
     }
 
     if (entity->mp == 0) {
         u8 *anim_table;
 
-        advance_actor_pending_action(actor, context, sprite, entity);
+        advance_actor_pending_action(actor, position, sprite, entity);
         if (sprite->frameTable == kewne_slot_d_sleep_direction_frames) {
             return;
         }
         anim_table = kewne_slot_d_reset_direction_frames;
-        (sprite->frameTable) = anim_table;
+        sprite->frameTable = anim_table;
         select_sprite_entry(sprite,
             anim_table[VIEW_DIRECTION(entity->facing)],
             0);
         return;
     }
 
-    if ((entity->flags1C) & ACTOR_ASLEEP) {
+    if (entity->flags1C & ACTOR_ASLEEP) {
         if (sprite->frameTable == kewne_slot_d_sleep_direction_frames) {
-            actor->action_id = 0xD;
-            actor->action_phase = 1;
-            actor->unk_8C.handler = 0;
+            actor->action_id = ACTOR_STATE_ASLEEP;
+            actor->action_phase = ACTOR_REST_WAIT;
+            actor->action_callback.handler = 0;
             entity->flags1C &= ~0x40000;
             return;
         }
-        if (reset_actor_action_state(actor, context, sprite, kewne_slot_d_reset_direction_frames) != 0) {
+        if (reset_actor_action_state(actor, position, sprite, kewne_slot_d_reset_direction_frames) != 0) {
             return;
         }
     }
@@ -70,13 +72,13 @@ void update_actor_animation_and_dispatch_current(ActorRecord *actor, ObjectPosit
         void *current_anim;
         u8 *anim_table;
 
-        if ((entity->flags1C) & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(actor, context, sprite, entity);
+        if (entity->flags1C & ACTOR_PUSH_PENDING) {
+            begin_pushed_actor_move(actor, position, sprite, entity);
             return;
         }
 
-        if (actor->action_id != 0xE) {
-            actor->action_id = 0xE;
+        if (actor->action_id != ACTOR_STATE_NO_OP) {
+            actor->action_id = ACTOR_STATE_NO_OP;
             actor->tail.scratch.kewne.charge_ticks = 0;
         }
 
@@ -85,50 +87,50 @@ void update_actor_animation_and_dispatch_current(ActorRecord *actor, ObjectPosit
             if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
                 u8 *reset_anim = kewne_slot_d_idle_direction_frames;
 
-                (sprite->frameTable) = reset_anim;
+                sprite->frameTable = reset_anim;
                 select_sprite_entry(sprite,
                     reset_anim[VIEW_DIRECTION(entity->facing)],
                     0);
                 sprite->frame_ticks = 1;
-                actor->unk_A0.parts.high = 0;
-                actor->unk_9E = 0;
+                actor->action_work.parts.high = 0;
+                actor->action_count = 0;
             }
         } else {
             anim_table = kewne_slot_d_idle_direction_frames;
             if (current_anim != anim_table) {
-                (sprite->frameTable) = anim_table;
+                sprite->frameTable = anim_table;
                 select_sprite_entry(sprite,
                     anim_table[VIEW_DIRECTION(entity->facing)],
                     0);
                 sprite->frame_ticks = 1;
-                actor->unk_A0.parts.high = 0;
-                actor->unk_9E = 0;
+                actor->action_work.parts.high = 0;
+                actor->action_count = 0;
             }
         }
 
-        entity->flags1C |= 0x40000;
+        entity->flags1C |= ACTOR_HOVERING;
         actor->action_state_flags &= 0xFFF7;
 
         if (entity->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor, context, sprite, kewne_slot_d_hurt_direction_frames) != 0) {
+            if (begin_ready_actor_directional_action(actor, position, sprite, kewne_slot_d_hurt_direction_frames) != 0) {
                 return;
             }
         }
 
-        if ((entity->flags1C) & ACTOR_LIFTED) {
+        if (entity->flags1C & ACTOR_LIFTED) {
             s16 adjusted_offset;
 
-            begin_actor_move_to_target_facing(actor, context, sprite, entity);
-            adjusted_offset = actor->height_offset.parts.high - actor->unk_A0.parts.high;
-            actor->unk_A0.parts.high = 0;
-            actor->unk_9E = 0;
+            begin_actor_move_to_target_facing(actor, position, sprite, entity);
+            adjusted_offset = actor->height_offset.parts.high - actor->action_work.parts.high;
+            actor->action_work.parts.high = 0;
+            actor->action_count = 0;
             actor->height_offset.parts.high = adjusted_offset;
-            func_80162574(actor, context, sprite, entity);
+            func_80162574(actor, position, sprite, entity);
             return;
         }
 
-        if ((can_entity_gain_level(entity) << 16) != 0) {
-            process_selected_actor_record(actor, context, sprite, entity);
+        if (can_entity_gain_level(entity) != 0) {
+            process_selected_actor_record(actor, position, sprite, entity);
         }
     }
 
@@ -136,50 +138,46 @@ void update_actor_animation_and_dispatch_current(ActorRecord *actor, ObjectPosit
     sprite->room_index = room_id;
 
     if (entity->pending_turn_updates > 0) {
-        if ((entity->flags1C) & ACTOR_PARALYZED) {
+        if (entity->flags1C & ACTOR_PARALYZED) {
             update_actor_status_and_mp(entity);
             return;
         }
         if (sprite->tile_x == reference_tile_object.tile_x &&
             sprite->tile_y == reference_tile_object.tile_y) {
-            func_8015F854(actor, context, sprite, entity);
+            func_8015F854(actor, position, sprite, entity);
             return;
         }
         if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & 0x2000) {
-                void *previous_body;
-                ActorRecord *previous_actor;
 
-                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
-                previous_actor = previous_body;
-                if ((check_entity_relation(entity,
-                        previous_actor) << 16) != 0) {
+                if (check_entity_relation(entity,
+                        NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                     return;
                 }
             }
-            if (func_8016066C(actor, context, sprite, 0) == 0) {
+            if (func_8016066C(actor, position, sprite, 0) == 0) {
                 return;
             }
-            action_flags = entity->action_flags | 0x4000;
+            action_flags = entity->action_flags | ACTOR_ACTION_AUTOMATIC;
             entity->action_flags = action_flags;
             if (!(action_flags & ACTOR_ACTION_PENDING)) {
-                func_8015F854(actor, context, sprite, entity);
+                func_8015F854(actor, position, sprite, entity);
             return;
             }
         }
 
         switch (((u32)((entity->action_flags & ACTOR_ACTION_CODE_MASK) - 1))) {
-        case 7:
-        case 8:
-            if (func_8015FF9C(actor, context, sprite, entity) != 0) {
+        case TURN_ACTION_ATTACK - 1:
+        case TURN_ACTION_SPECIAL - 1:
+            if (func_8015FF9C(actor, position, sprite, entity) != 0) {
                 return;
             }
-            func_80160234(actor, context, sprite, entity);
+            func_80160234(actor, position, sprite, entity);
             return;
 
-        case 4:
-        case 5:
-        case 6:
+        case TURN_ACTION_COMBINED_1 - 1:
+        case TURN_ACTION_COMBINED_2 - 1:
+        case TURN_ACTION_COMBINED_3 - 1:
         {
             ActorRecord *player;
             s16 facing_angle;
@@ -190,42 +188,42 @@ void update_actor_animation_and_dispatch_current(ActorRecord *actor, ObjectPosit
                 &distance);
             player = primary_actor_record;
             entity->facing = facing_angle;
-            if (player->action_id == 0x11) {
-                begin_actor_spell_action(actor, context, sprite, kewne_slot_d_spell_direction_frames, update_actor_animation_and_dispatch_current);
+            if (player->action_id == ACTOR_STATE_ATTACK) {
+                begin_actor_spell_action(actor, position, sprite, kewne_slot_d_spell_direction_frames, update_actor_animation_and_dispatch_current);
                 return;
             }
         }
                                         /* fallthrough */
 
-        case 11:
+        case TURN_ACTION_WAIT - 1:
             update_actor_status_and_mp(entity);
             return;
 
-        case 0:
-        case 1:
-        case 2:
-            begin_actor_spell_action(actor, context, sprite, kewne_slot_d_spell_direction_frames, update_actor_animation_and_dispatch_current);
+        case TURN_ACTION_ABILITY_1 - 1:
+        case TURN_ACTION_ABILITY_2 - 1:
+        case TURN_ACTION_ABILITY_3 - 1:
+            begin_actor_spell_action(actor, position, sprite, kewne_slot_d_spell_direction_frames, update_actor_animation_and_dispatch_current);
             return;
 
-        case 3:
-        case 9:
-        case 10:
+        case TURN_ACTION_UNUSED - 1:
+        case TURN_ACTION_SPECIAL_2 - 1:
+        case TURN_ACTION_MOVE - 1:
         default:
-            func_8015F854(actor, context, sprite, entity);
+            func_8015F854(actor, position, sprite, entity);
             return;
         }
     }
 
-    if (!((entity->flags1C) & ACTOR_PLAYER_SIDE)) {
+    if (!(entity->flags1C & ACTOR_PLAYER_SIDE)) {
         s32 room_index = room_id;
 
         if ((room_index < 0) ||
             !(dungeon_rooms[room_index].flags & 2)) {
-            if (!((entity->flags1C) & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
+            if (!(entity->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
-                if ((test_neighbor_position_relation(
+                if (test_neighbor_position_relation(
                         sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_x, reference_tile_object.tile_y) << 16) != 0) {
+                        reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
                     entity->facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y,
@@ -234,9 +232,9 @@ void update_actor_animation_and_dispatch_current(ActorRecord *actor, ObjectPosit
                 }
             }
         }
-    } else if ((get_entity_effect_value(entity, STATUS_PARALYSIS) << 16) == 0) {
-        if (primary_actor_record->action_id == 0x17) {
-            func_80160358(actor, context, sprite, entity);
+    } else if ((s16)get_entity_effect_value(entity, STATUS_PARALYSIS) == 0) {
+        if (primary_actor_record->action_id == PLAYER_STATE_IDLE_POSE) {
+            func_80160358(actor, position, sprite, entity);
         }
     }
 }

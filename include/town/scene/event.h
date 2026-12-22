@@ -53,10 +53,10 @@ void toggle_active_scene_event(void);
 void bind_selected_runtime_pointer(void);
 
 s32 check_event_value_in_list(s32 target_value);
-s32 forward_context_request_to_handler(struct TownObjectSet *entry, s32 entry_index);
-s32 forward_context_request_to_handler_c_68(struct TownObjectSet *entry, s32 entry_index);
+s32 forward_context_request_to_handler(struct TownObjectSet *set, s32 entry_index);
+s32 forward_context_request_to_handler_c_68(struct TownObjectSet *set, s32 entry_index);
 void *select_response_setting_nico_and_ghosh(struct TownObjectSet *dispatch_value, s32 unused, s32 dispatch_context);
-void *select_sero_end_response(struct TownObjectSet *object, s32 unused, s32 eventCode);
+void *select_sero_end_response(struct TownObjectSet *set, s32 unused, s32 eventCode);
 void set_ending_event_state(void);
 
 s32 *clear_event_resource_state_and_get_buffer(s32 unused_selected_entry);
@@ -87,7 +87,8 @@ s32 store_value_pair_if_mode_six(struct TownObjectSet *set, s32 index);
 char *select_message_text_by_pad14(struct TownObjectSet *unused_set, s32 unused_1, s32 dialogue_id);
 /* Map-exit callback (MapChangeCallback) that change_map stores and calls. */
 struct MapRuntimeState;
-void advance_dispatch_state_on_request(struct MapRuntimeState *unused_transition, void *unused_map_data);
+struct CdReadCommand;
+void advance_dispatch_state_on_request(struct MapRuntimeState *unused_transition, struct CdReadCommand *unused_map_data);
 
 /* The scene choice table calls the predicate before the selected entry action. */
 s32 check_open_end_script_flag(struct TownObjectSet *unused_0, s32 unused_1);
@@ -95,7 +96,7 @@ s32 run_event_14(struct TownObjectSet *unused_0, s32 unused_1);
 void *invoke_event_state_callback(struct TownObjectSet *unused_0, s32 unused_1, s32 unused_2);
 s32 select_indexed_event_value(struct TownObjectSet *unused_0, s32 unused_1, s32 selector);
 
-void clear_sbs10_pad22_and_pad30(struct MapRuntimeState *unused_0, void *unused_1);
+void clear_sbs10_pad22_and_pad30(struct MapRuntimeState *unused_0, struct CdReadCommand *unused_1);
 
 s32 check_town_event_flags_clear(s32 grid_y, s32 grid_x);
 void dispatch_state_entry_event_8(void);

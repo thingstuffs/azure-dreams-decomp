@@ -45,7 +45,6 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
     s32 caster_tile_x;
     s32 coordinate;
     void *commands;
-    s32 spawn_color;
     u32 tile_step_x;
     s32 tile_step_y;
     s32 pixel_step_x;
@@ -96,19 +95,17 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
         target = caster_data->target;
         tiles_ahead = 0;
         if (target == 0) {
-            s32 min_height;
             s32 probe_x;
             s32 probe_y;
 
             off_y = 0;
             off_x = 0;
             do {
-                min_height = -0x400;
                 dx = ((caster_sprite->tile_x + off_x) << 6) + 0x20;
                 facing_shift = ((caster_sprite->tile_y + off_y) << 6) + 0x20;
                 probe_x = (u16)dx;
                 probe_y = (u16)facing_shift;
-                ground_height = sample_terrain_surface_height(probe_x, probe_y, min_height);
+                ground_height = sample_terrain_surface_height(probe_x, probe_y, -0x400);
                 if ((s16)check_enabled_neighbor_height(probe_x, probe_y, ground_height, caster_data->facing,
                                        caster_data->target) != 0) {
                     break;
@@ -188,8 +185,7 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
         return;
 
     case 1:
-        ground_height = sample_terrain_surface_height((u16)motion->x.w.i,
-                            (u16)motion->y.w.i,
+        ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                             caster_node->position->z.w.i - 0x30);
         motion->z.w.i = ground_height;
         if (ground_height >= 0x200) {
@@ -216,18 +212,15 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
             binding = obj->position;
             spawn_position = binding;
             coordinate = motion->z.v;
-            spawn_color = 0xC00000;
             spawn_position->z.v = coordinate;
-            work->scale_y = 0x1000;
-            work->scale_x = 0x1000;
+            work->scale_x = work->scale_y = 0x1000;
             work->tpage_abr = 0x60;
             work->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             work->frame_entry = countdown_sprite_entries;
             commands = countdown_sprite_entries->source;
-            spawn_color |= 0x8080;
             work->frame_index = 0;
             work->frame_ticks = 0;
-            work->color.word = spawn_color;
+            work->color.word = 0x00C08080;
             work->source = commands;
             effect_data->owner = owner;
             effect_data->delay = rand() & 3;
@@ -242,8 +235,7 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
                 tile_x = caster_data->target_tile_x;
                 motion->x.w.i = (tile_x << 6) + 0x20;
                 tile_y = caster_data->target_tile_y;
-                motion->velocity_y.v = 0;
-                motion->velocity_x.v = 0;
+                motion->velocity_x.v = motion->velocity_y.v = 0;
                 motion->y.w.i = (tile_y << 6) + 0x20;
                 obj = allocate_list_node(0x112, spawn_cb);
                 if (obj != 0) {
@@ -265,7 +257,6 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
                     binding = obj->position;
                     spawn_position = binding;
                     coordinate = motion->z.v;
-                    spawn_color = 0x600000;
                     spawn_position->z.v = coordinate;
                     work->scale_x = 0x2000;
                     work->scale_y = 0x2800;
@@ -273,10 +264,9 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
                     work->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                     work->frame_entry = countdown_sprite_entries;
                     commands = countdown_sprite_entries->source;
-                    spawn_color |= 0x6060;
                     work->frame_index = 0;
                     work->frame_ticks = 0;
-                    work->color.word = spawn_color;
+                    work->color.word = 0x00606060;
                     work->source = commands;
                     effect_data->owner = owner;
                     timer = owner->ticks_left;
@@ -288,7 +278,7 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
                 dx = 0x3C;
                 update_particle = delay_and_fade_particle;
                 particle_anim = directional_effect_entries;
-                do {
+                while (dx >= 0) {
                     obj = allocate_list_node(0x312, &scene_object_list_anchor.next);
                     if (obj != 0) {
                         SpriteFrameState *work;
@@ -302,8 +292,7 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
                         obj->position->z.w.i =
                             motion->z.w.i - (rand() & 0x1F);
                         color = 0x800000;
-                        work->scale_y = 0x800;
-                        work->scale_x = 0x800;
+                        work->scale_x = work->scale_y = 0x800;
                         work->tpage_abr = 0x60;
                         work->frame_entry = particle_anim;
                         work->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -319,7 +308,7 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
                         obj->position->velocity_y.v =
                             step_y * (rand() << 3);
                         obj->position->velocity_z.v =
-                            0xFFF7FFFF - rand();
+                            -0x80001 - rand();
                         effect_data->owner = owner;
                         effect_data->delay = 2;
                         effect_data->lifetime = (rand() & 7) + 8;
@@ -327,7 +316,7 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
                         effect_data->state = 0;
                     }
                     dx--;
-                } while (dx >= 0);
+                }
             } else {
                 owner->ticks_left = 4;
                 owner->effect.phase = 3;

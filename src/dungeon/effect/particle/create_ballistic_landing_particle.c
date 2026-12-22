@@ -19,20 +19,20 @@ void create_ballistic_landing_particle(ObjectNodeHeader *source, s16 duration, s
 
     effect = allocate_flagged_object_node(0x12);
     if (effect != NULL) {
-        (effect->update_callback) = &update_landing_particle_fade;
+        effect->update_callback = &update_landing_particle_fade;
         effect->position->x.w.i =
-            (s16) (source->position->x.w.i + offset_x);
+            (source->position->x.w.i + offset_x);
         effect->position->y.w.i =
-            (s16) (source->position->y.w.i + offset_y);
+            (source->position->y.w.i + offset_y);
         effect->position->z.w.i =
-            (s16) (source->position->z.w.i + offset_z);
+            (source->position->z.w.i + offset_z);
         effect_state = NODE_BODY(effect);
-        effect_state->origin_x = (u16) source->position->x.w.i;
-        effect_state->origin_y = (u16) source->position->y.w.i;
-        effect_state->origin_z = (u16) source->position->z.w.i;
+        effect_state->origin_x = source->position->x.w.i;
+        effect_state->origin_y = source->position->y.w.i;
+        effect_state->origin_z = source->position->z.w.i;
         effect->position->velocity_x.v = (((rand() & 0x7FFF) - 0x4000) * 8);
         effect->position->velocity_y.v = (((rand() & 0x7FFF) - 0x4000) * 8);
-        effect->position->velocity_z.v = (velocity_z + 0xFFFC0000);
+        effect->position->velocity_z.v = velocity_z + (-0x40000);
         effect_state->gravity = 0x10000;
         effect_state->unk_14 = duration;
         effect_state->ticks = 0;
@@ -40,11 +40,10 @@ void create_ballistic_landing_particle(ObjectNodeHeader *source, s16 duration, s
         register_node(effect, project_sprite_chain);
         sprite = effect->sprite;
         sprite->depth_bias = -4;
-        sprite->flags = (u16) (sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS)));
+        sprite->flags = sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         sprite_scale = 0x1000 / (s32) (func_80167088(5) + 8);
         sprite->color.word = scale;
-        sprite->scale_y = (s16) sprite_scale;
-        sprite->scale_x = (s16) sprite_scale;
+        sprite->scale_x = sprite->scale_y = sprite_scale;
         effect_state->launch_color = scale;
         effect_state->unk_04 = scale;
         effect_state->unk_08 = scale;

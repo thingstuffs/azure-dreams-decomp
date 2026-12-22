@@ -11,7 +11,6 @@
 /* Processes the next entity command and returns its control flag. */
 s32 audio_read_compact_sequence_event(SequenceTrack *entity)
 {
-    register SequenceTrack *ent = entity;
     s32 command;
     s16 operand;
     s32 value;
@@ -19,19 +18,19 @@ s32 audio_read_compact_sequence_event(SequenceTrack *entity)
     s32 command_index;
     s32 next_byte_2;
 
-    command = read_sequence_byte(ent);
+    command = read_sequence_byte(entity);
     saved_command = command;
     if (!(command & 0x80)) {
-        s32 next_byte = read_sequence_byte(ent);
+        s32 next_byte = read_sequence_byte(entity);
         value = next_byte & 0x7F;
         if (value != 0) {
             operand = next_byte;
-            start_channel_note(ent->channel, command & 0x7F, value);
+            start_channel_note(entity->channel, command & 0x7F, value);
         } else {
             operand = next_byte;
-            audio_sequence_note_off(ent->channel, command & 0x7F, 0);
+            audio_sequence_note_off(entity->channel, command & 0x7F, 0);
         }
-        ent->running_status = saved_command;
+        entity->running_status = saved_command;
         return 0 < (operand & 0x80);
     }
 
@@ -43,15 +42,15 @@ s32 audio_read_compact_sequence_event(SequenceTrack *entity)
     switch (command) {
 
     case 4:
-    audio_sequence_note_off(ent->channel, ent->running_status, 0);
+    audio_sequence_note_off(entity->channel, entity->running_status, 0);
     return 0;
     case 5:
-    audio_sequence_note_off(ent->channel, ent->running_status, 0);
+    audio_sequence_note_off(entity->channel, entity->running_status, 0);
     return 1;
     case 1:
     {
         u32 slot_index;
-        s32 next_byte = read_sequence_byte(ent);
+        s32 next_byte = read_sequence_byte(entity);
         u32 slot_count;
         operand = next_byte;
         slot_count = audio_sequence_track_count[0];
@@ -64,34 +63,34 @@ s32 audio_read_compact_sequence_event(SequenceTrack *entity)
     }
     case 2:
     {
-        s32 next_byte = read_sequence_byte(ent);
+        s32 next_byte = read_sequence_byte(entity);
         operand = next_byte;
-        set_channel_control_and_notify(ent->channel, 0, next_byte & 0x7F);
+        set_channel_control_and_notify(entity->channel, 0, next_byte & 0x7F);
         break;
     }
     case 3:
     {
-        s32 next_byte = read_sequence_byte(ent);
+        s32 next_byte = read_sequence_byte(entity);
         operand = next_byte;
-        set_audio_channel_program(ent->channel, next_byte & 0x7F);
+        set_audio_channel_program(entity->channel, next_byte & 0x7F);
         break;
     }
     case 0:
     {
-        s32 next_byte = read_sequence_byte(ent);
+        s32 next_byte = read_sequence_byte(entity);
         operand = next_byte;
-        ent->channel = next_byte & 0xF;
+        entity->channel = next_byte & 0xF;
         break;
     }
     case 57:
-    operand = read_sequence_byte(ent);
-    ent->track_finished = 1;
+    operand = read_sequence_byte(entity);
+    entity->track_finished = 1;
     break;
     default:
     default_command:
-    next_byte_2 = read_sequence_byte(ent);
+    next_byte_2 = read_sequence_byte(entity);
     operand = next_byte_2;
-    audio_dispatch_midi_event(ent, (ent->channel + 0xB0) & 0xFF,
+    audio_dispatch_midi_event(entity, (entity->channel + 0xB0) & 0xFF,
                   saved_command & 0x7F, next_byte_2 & 0x7F);
     }
 

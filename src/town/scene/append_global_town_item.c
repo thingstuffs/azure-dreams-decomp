@@ -2,10 +2,10 @@
 #include "common.h"
 #include "town/scene/script_hooks.h"
 #include "town/scene.h"
+#include "town/scene/service.h"
 #include "town/shop/object.h"
 
-extern DungeonItemEntry D_8001BE60;
-/* Passes the address of D_8001BE60 to append_town_item. */
+/* Append the fixed item record of the square to the town items. */
 void append_global_town_item(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
-    append_town_item(&D_8001BE60);
+    append_town_item(&square_scene_service_050_record);
 }

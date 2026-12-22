@@ -26,7 +26,7 @@ struct SpriteFrameState;
 /* Initializes the object's slot state, callbacks, and default rendering values. */
 void init_orbit_motion_sprite(ObjectNodeHeader *object, struct Controller *slot)
 {
-    EffectState800517CC *slot_state;
+    SineMotionBody *slot_state;
     SpriteFrameState *render_state;
     ObjectPosition *render_vector;
 
@@ -41,8 +41,7 @@ void init_orbit_motion_sprite(ObjectNodeHeader *object, struct Controller *slot)
     render_state->color.word = 0x808080;
     select_record_entry_and_value(render_state, orbit_motion_sprite_source, 0);
 
-    render_state->scale_y = 0x1000;
-    render_state->scale_x = 0x1000;
+    render_state->scale_x = render_state->scale_y = 0x1000;
     register_node(object, draw_linked_sprites);
 
     render_vector = object->position;

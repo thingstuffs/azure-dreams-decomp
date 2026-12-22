@@ -12,9 +12,9 @@
  * Initializes entries from D_800D77B8, clears the indexed object slot, and installs run_setup_on_timer_expiry
  * with count 4.
  */
-void init_countdown_entry_group_4(TownObjectRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *output)
+void init_countdown_entry_group_4(TownObjectRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite)
 {
-    initialize_object_entries(object, output, scene_group_4_initial_entries);
+    initialize_object_entries(object, sprite, scene_group_4_initial_entries);
     object_index_slots[object->slot].motion_id = 0;
     object->handler = run_setup_on_timer_expiry;
     object->timer = 4;

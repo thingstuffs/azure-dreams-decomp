@@ -35,12 +35,6 @@ typedef enum ItemViewChild {
     ITEM_VIEW_CHILD_COUNT
 } ItemViewChild;
 
-/* Leading index and category read from either an item entry or an editor request. */
-typedef struct ItemViewDescriptor {
-    u8 index;
-    u8 category;
-} ItemViewDescriptor;
-
 /* The item view keeps the three child nodes and their auxiliary panels. */
 typedef struct ItemViewBody {
     s32 view_context;
@@ -55,7 +49,7 @@ typedef struct ItemViewBody {
     struct AnimatedMenuPanelNode *panels[3];
 } ItemViewBody;
 
-void set_item_data_from_lookup(ItemViewBody *result, ItemViewDescriptor *item, char *data);
+void set_item_data_from_lookup(ItemViewBody *result, struct DungeonItemEntry *descriptor, char *item_text);
 void release_entity_children(ItemViewBody *view);
 void release_entity_and_flag_removal(ItemViewBody *view);
 

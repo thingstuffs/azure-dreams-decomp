@@ -6,5 +6,5 @@
 
 /* Opcode 0x38: Skip one operand byte. */
 void script_skip_byte(MessageWindow *window) {
-    window->cursor = window->cursor + 1;
+    window->cursor++;
 }

@@ -3,6 +3,7 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/monster/unicorn/update_directional_motion_and_recenter_actor.h"
 #include "shared/object_flags.h"
+#include "dungeon/actor/state_ids.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/monster/unicorn.h"
@@ -17,7 +18,7 @@ void update_directional_motion_and_recenter_actor(ActorRecord *body, ObjectPosit
 
     direction = (actor->movement_facing >> 9) & 7;
     switch (body->action_phase) {
-    case 0:
+    case ACTOR_RECOIL_HIT:
         apply_clamped_actor_value_delta(actor);
         motion->velocity_x.v =
             dir_step_x[direction] << 19;
@@ -26,15 +27,13 @@ void update_directional_motion_and_recenter_actor(ActorRecord *body, ObjectPosit
         body->action_phase++;
 
         if (actor->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             begin_actor_display_action(body, motion, sprite, unicorn_defeat_direction_frames);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0;
-            body->action_phase = 2;
+            body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
         if (actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
@@ -47,13 +46,13 @@ void update_directional_motion_and_recenter_actor(ActorRecord *body, ObjectPosit
         motion->velocity_y.v -= motion->velocity_y.v / 4;
                         /* fall through */
 
-    case 1:
+    case ACTOR_RECOIL_SLIDE:
         motion->velocity_x.v -=
             dir_step_x[direction] << 14;
         motion->velocity_y.v -=
             dir_step_y[direction] << 14;
         if (body->action_timer > 0) {
-            body->action_timer = body->action_timer - 1;
+            body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
             body->action_timer = 0;
         }
@@ -61,9 +60,7 @@ void update_directional_motion_and_recenter_actor(ActorRecord *body, ObjectPosit
             return;
         }
         if (actor->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             begin_actor_display_action(body, motion, sprite, unicorn_defeat_direction_frames);
             return;
         }
@@ -71,7 +68,7 @@ void update_directional_motion_and_recenter_actor(ActorRecord *body, ObjectPosit
         body->action_phase++;
         return;
 
-    case 2:
+    case ACTOR_RECOIL_SETTLE:
         if (body->action_timer != 0) {
             s32 tile_x;
             s32 current_x;
@@ -88,21 +85,18 @@ void update_directional_motion_and_recenter_actor(ActorRecord *body, ObjectPosit
             motion->velocity_y.v =
                 ((tile_y - current_y) << 15) >> 1;
         }
-        timer = body->action_timer - 1;
-        body->action_timer = timer;
-        if ((s32)(timer << 16) > 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         tracked_entity = ((s32)g_dungeon_status.pending_display_owner);
         if (tracked_entity == (s32)NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
         }
-        body->unk_8C.address = &unicorn_action_continuation_address;
+        body->action_callback.address = &unicorn_action_continuation_address;
         return;
 
     default:
@@ -113,16 +107,13 @@ void update_directional_motion_and_recenter_actor(ActorRecord *body, ObjectPosit
 /* Fade the entity sprite, then remove the entity and update its tile flags. */
 void fade_and_remove_entity_sprite(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity)
 {
-    s32 state;
     s32 entity_flags;
-    u16 fade_delay;
     s32 tracked_entity;
     s32 tile_x;
     s32 tile_y;
     s32 tile_mask;
 
-    state = body->action_phase;
-    switch (state) {
+    switch (body->action_phase) {
     case 0:
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
@@ -132,7 +123,7 @@ void fade_and_remove_entity_sprite(ActorRecord *body, ObjectPosition *position, 
     case 1:
         entity_flags = entity->flags14;
         if (entity_flags & ACTOR_PARTY_MEMBER) {
-            if (!(entity_flags & 0x20000000)) {
+            if (!(entity_flags & ACTOR_STAND_IN)) {
                 announce_familiar_defeat(entity);
             }
         }
@@ -147,10 +138,9 @@ void fade_and_remove_entity_sprite(ActorRecord *body, ObjectPosition *position, 
         return;
     }
 
-    entity->flags1C |= 0x10000000;
-    fade_delay = body->action_timer - 1;
-    body->action_timer = fade_delay;
-    if ((s16)fade_delay <= 0) {
+    entity->flags1C |= ACTOR_NO_STATUS_TINT;
+    body->action_timer--;
+    if ((s16)body->action_timer <= 0) {
         if (sprite->color.c.r >= 0x10) {
             sprite->color.word += 0xFFEFEFF0;
         }
@@ -183,5 +173,4 @@ void fade_and_remove_entity_sprite(ActorRecord *body, ObjectPosition *position, 
     unlink_entity_node(entity);
     NODE_MARK_REMOVE(entity);
 
-    return;
 }

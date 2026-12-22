@@ -56,7 +56,7 @@ void draw_window_rects(DRAW_DESC *desc) {
 
         tex_quad->clut = GetClut(textured->clut_x, textured->clut_y);
         tex_quad->tpage = GetTPage(0, 0, textured->page.x, textured->page.y);
-        tex_quad->r0 = tex_quad->g0 = tex_quad->b0 = (u8)textured->color;
+        tex_quad->r0 = tex_quad->g0 = tex_quad->b0 = textured->color;
 
         page_u = (textured->page.x % 64) * 4;
         tex_u = (u8)textured->tex_x + page_u;

@@ -18,8 +18,8 @@ void expand_bounds_to_inset_rectangle(s32 *bounds, TownRectangle *rect) {
     bottom <<= 16;
     left = (left << 16) + 0x1FFFFF;
     top += 0x1FFFFF;
-    right += 0xFFE00000;
-    bottom += 0xFFEC0000;
+    right += -0x200000;
+    bottom += -0x140000;
     if (left < bounds[0]) {
         bounds[0] = left;
     }

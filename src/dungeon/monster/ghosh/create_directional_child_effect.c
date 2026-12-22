@@ -46,9 +46,7 @@ void create_directional_child_effect(ActorRecord *parent_data, ObjectPosition *s
         template_1c = sprite_template->scale_x;
         sprite->scale_x = template_1c;
         sprite->scale_y = sprite_template->scale_y;
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
         direction_index = g_game_work.view.camera_rotation.parts.viewAngle;
         parent_angle = parent_data->facing;
         setup_mode = 0;
@@ -56,8 +54,8 @@ void create_directional_child_effect(ActorRecord *parent_data, ObjectPosition *s
         direction_index += 0x100;
         direction_index >>= 9;
         direction_index &= 7;
-        sprite->depth_bias = (s16) (view_direction_depth_biases[direction_index] * 4);
-        parent_data->tail.scratch.ghosh.state = (u8)(parent_data->tail.scratch.ghosh.state + 1);
+        sprite->depth_bias = view_direction_depth_biases[direction_index] * 4;
+        parent_data->tail.scratch.ghosh.state++;
         create_tracked_effect(effect_object, setup_mode, &sprite->frameTable, &effect_data->facing);
     }
 }

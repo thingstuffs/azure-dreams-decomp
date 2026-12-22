@@ -26,10 +26,10 @@ extern TownOverlapBox computed_position;
 extern TownOverlapBox *town_overlap_origin;
 
 /* Functions defined in this file. */
-void dispatch_fallback_position(TownPlayerRecord *entry, ObjectPosition *forwarded_a, SpriteFrameState *sprite);
+void dispatch_fallback_position(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite);
 void clear_town_overlap_origin(void);
-void compute_fallback_position_offset(TownPlayerRecord *object, ObjectPosition *offset, SpriteFrameState *sprite);
-void *lookup_entry_by_byte_index(struct SpriteFrameState *object, u8 *values, s32 index);
-void *get_nested_table_entry_data(SpriteFrameState *record, s32 row_index, s32 entry_index, s32 unused);
+void compute_fallback_position_offset(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite);
+void *lookup_entry_by_byte_index(struct SpriteFrameState *sprite, u8 *direction_frames, s32 index);
+void *get_nested_table_entry_data(SpriteFrameState *sprite, s32 row_index, s32 entry_index, s32 unused);
 
 #endif

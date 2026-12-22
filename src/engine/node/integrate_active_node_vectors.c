@@ -12,7 +12,7 @@ void integrate_active_node_vectors(void) {
 
     if (node != 0) {
         do {
-            if (node->flags & 0x8) {
+            if (node->flags & NODE_INTEGRATE_MOTION) {
                 ObjectPosition *pos = node->position;
                 pos->x.v += pos->velocity_x.v;
                 pos->y.v += pos->velocity_y.v;

@@ -14,6 +14,8 @@
 #include "dungeon/actor.h"
 #include "engine/entity.h"
 #include "dungeon/monster/ghosh_frames.h"
+#include "dungeon/actor/state_ids.h"
+#include "shared/item_ids.h"
 
 
 struct ObjectNodeHeader;
@@ -29,9 +31,8 @@ void *initialize_actor_and_companion(s16 mode_flags, s32 config_24, s32 config_2
     s32 spawn_config_24;
     s32 spawn_config_25;
     ActorRecord *work_copy;
-    u16 spawn_config_0a;
-    s32 saved_config_24;
-    s16 saved_config_25;
+    s32 tile_x;
+    s16 tile_y;
     ObjectNodeHeader *object;
     ActorRecord *work;
     ObjectPosition *part_a;
@@ -42,8 +43,8 @@ void *initialize_actor_and_companion(s16 mode_flags, s32 config_24, s32 config_2
     u16 saved_config_0a;
 
     work = 0;
-    saved_config_24 = config_24;
-    saved_config_25 = config_25;
+    tile_x = config_24;
+    tile_y = config_25;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     saved_config_0a = config_0a;
     if (object != 0) {
@@ -60,9 +61,9 @@ void *initialize_actor_and_companion(s16 mode_flags, s32 config_24, s32 config_2
         part_b = object->sprite;
         mode_kind = mode_flags & 3;
         part_b->frameTable = callback;
-        part_b->tile_x = saved_config_24;
+        part_b->tile_x = tile_x;
 
-        part_b->tile_y = saved_config_25;
+        part_b->tile_y = tile_y;
         if (mode_kind == 1) {
             work->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
             work->flags1C |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
@@ -73,27 +74,26 @@ void *initialize_actor_and_companion(s16 mode_flags, s32 config_24, s32 config_2
 
         initialize_actor_sprite_and_animation(object, part_a, part_b, (s16)mode_flags);
 
-        work_copy->action_id = 0xFF;
+        work_copy->action_id = ACTOR_STATE_NONE;
         work_copy->route_room = -1;
-        work_copy->unk_8C.handler = ghosh_action_resume_address;
+        work_copy->action_callback.handler = ghosh_action_resume_address;
         work_copy->tail.scratch.ghosh.relink_enabled = 0;
         /* Reset the low bytes of the callback scratch words. */
         work_copy->tail.scratch.ghosh.progress.parts.mode = 0;
         work_copy->tail.scratch.ghosh.state = 0;
-        part_b->flags |= 0x80;
+        part_b->flags |= SPRITE_HIDDEN;
         try_move_actor_to_valid_position(work_copy, part_a, part_b, work);
-        work->carried_item.kind = 0xE;
+        work->carried_item.kind = ITEM_KIND_COIN;
         work->carried_item.subtype = 3;
         work->carried_item.amount = random_dungeon_range_16(0x10, 0x18);
         work->carried_item.flags = 1;
     }
 
     spawn_mode = (s16)mode_flags;
-    spawn_config_24 = (s16)(saved_config_24 + 1);
-    config_25 = (s32)((u32)saved_config_25 << 16);
-    spawn_config_0a = saved_config_0a;
+    spawn_config_24 = (s16)(tile_x + 1);
+    config_25 = (s32)((u32)tile_y << 16);
     spawn_config_25 = config_25 >> 16;
-    spawned = allocate_boss_actor(spawn_mode, spawn_config_24, spawn_config_25, (s16)spawn_config_0a);
+    spawned = allocate_boss_actor(spawn_mode, spawn_config_24, spawn_config_25, (s16)saved_config_0a);
     retain_spawn_resource(spawned->species, 1);
     func_80042640(spawned, spawned->species);
     spawned->town_monster_slot = 0xFF;

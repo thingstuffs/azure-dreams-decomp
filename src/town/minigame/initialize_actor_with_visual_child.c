@@ -23,8 +23,7 @@ struct Elem;
 
 
 /* Initialize the object and create a positioned visual child linked to it. */
-void initialize_actor_with_visual_child(TownObjectRecord *object, ObjectPosition *placement, SpriteFrameState *resource_context) {
-    ObjectPosition *position = placement;
+void initialize_actor_with_visual_child(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectNodeHeader *child;
     BoundedMovementObject *child_data;
     SpriteFrameState *child_visual;
@@ -37,7 +36,7 @@ void initialize_actor_with_visual_child(TownObjectRecord *object, ObjectPosition
     position->y.v = 0x02600000;
     position->z.v = 0;
     init_scene_node_mode_1(&object->collider.head, position, &nearby_activation_actor_bounds[0]);
-    select_record_entry_and_value(resource_context, &nearby_activation_actor_sprite_sources[0], 0);
+    select_record_entry_and_value(sprite, &nearby_activation_actor_sprite_sources[0], 0);
     object->creation_argument = nearby_activation_interaction_script_pointer[0];
     child = allocate_flagged_object_node(0x136);
     if (child != 0) {

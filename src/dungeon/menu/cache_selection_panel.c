@@ -12,14 +12,14 @@
 #include "slus.h"
 #include "engine/graphics.h"
 #include "shared/pad_state.h"
+#include "dungeon/menu_cache_party_menu.h"
 
 /* Restore the base positions and colors for the two command rows. */
 void style_selection_rows(CachedSelectionPanel *panel)
 {
     s32 index;
 
-    index = 0;
-    do {
+    for (index = 0; index < 2; index++) {
         panel->parts[index + 2]->position->x = 65;
         panel->parts[index + 2]->position->color.c.r = 0x68;
         panel->parts[index + 2]->position->color.c.g = 0x68;
@@ -27,8 +27,7 @@ void style_selection_rows(CachedSelectionPanel *panel)
         panel->parts[index + 4]->position->x = 9;
         panel->parts[index + 6]->position->x = 121;
         panel->parts[index + 8]->position->x = 143;
-        index++;
-    } while (index < 2);
+    }
 }
 
 void animate_selection_rows(CachedSelectionPanel *panel)
@@ -308,8 +307,6 @@ s32 prepare_selection_parts(CachedSelectionPanel *panel, s32 count)
     }
     return ready;
 }
-
-#include "dungeon/menu_cache_party_menu.h"
 
 ObjectNodeHeader *create_party_command_panel(ObjectNodeHeader *owner)
 {

@@ -8,7 +8,6 @@ s32 *card_devkit_debounce_channel_status(void)
 {
     s32 current_state;
     s32 slot_index;
-    s32 one;
 
     current_state = card_devkit_poll_first_software_event();
     if (current_state != 0) {
@@ -19,10 +18,9 @@ s32 *card_devkit_debounce_channel_status(void)
             card_channel_state_repeat_count[slot_index] = 0;
         }
         card_last_polled_channel_event[slot_index] = current_state;
-        one = 1;
-        if ((current_state == one) || (current_state == 4)) {
+        if ((current_state == 1) || (current_state == 4)) {
             if (card_channel_state_repeat_count[slot_index] >= 4) {
-                card_debounced_channel_flags[slot_index] = one;
+                card_debounced_channel_flags[slot_index] = 1;
             }
         } else if (card_channel_state_repeat_count[slot_index] >= 4) {
             card_debounced_channel_flags[slot_index] = 0;

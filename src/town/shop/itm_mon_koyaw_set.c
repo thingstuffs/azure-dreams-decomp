@@ -4,7 +4,7 @@
 
 
 /* itm_mon_koyaw_set: Store slot flags and copy the monster record for type 0x13. */
-void itm_mon_koyaw_set(s32 slot, u8 *entry_flags, TownSlotSnapshot *record, s8 record_byte)
+void itm_mon_koyaw_set(s32 slot, u8 *entry_flags, TownSlotSnapshot *snapshot, s8 record_byte)
 {
     u8 *flags;
     u8 *copy_flags;
@@ -21,7 +21,7 @@ void itm_mon_koyaw_set(s32 slot, u8 *entry_flags, TownSlotSnapshot *record, s8 r
     flags[0x983] = entry_flags[3];
 
     if (entry_flags[1] == 0x13) {
-        GAME_STATE->town_monsters[slot] = *record;
+        GAME_STATE->town_monsters[slot] = *snapshot;
         flags_offset = slot * 4;
         copy_page = (u8 *)0x80010000;
         copy_flags = copy_page + flags_offset;

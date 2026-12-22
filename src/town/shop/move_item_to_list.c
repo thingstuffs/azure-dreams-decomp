@@ -6,7 +6,7 @@
 #include "town/shop.h"
 
 /* Move the selected item to the destination list and return a status code. */
-s32 move_item_to_list(ItemMenuInputObject *state) {
+s32 move_item_to_list(ItemMenuInputObject *menu) {
     DungeonItemEntry *new_item;
     s32 dest_capacity;
     s32 source_index;
@@ -15,34 +15,34 @@ s32 move_item_to_list(ItemMenuInputObject *state) {
     DungeonItemEntry **dest_slot;
     DungeonItemEntry *selected_item;
 
-    dest_capacity = get_mode_value_or_default(state->destination_index);
-    if (state->groups[state->destination_index].value >= dest_capacity) {
+    dest_capacity = get_mode_value_or_default(menu->destination_index);
+    if (menu->groups[menu->destination_index].value >= dest_capacity) {
         result = 1;
-        if (state->preset == 0) {
+        if (menu->preset == 0) {
             result = 2;
         }
     } else {
-        source_index = state->source_index;
-        if (state->groups[source_index].value == 0) {
+        source_index = menu->source_index;
+        if (menu->groups[source_index].value == 0) {
             result = 4;
         } else {
-            selected_item = state->lists[source_index][state->groups[source_index].selection];
-            if (state->preset == 0 && selected_item->kind == ITEM_KIND_FAMILIAR) {
+            selected_item = menu->lists[source_index][menu->groups[source_index].selection];
+            if (menu->preset == 0 && selected_item->kind == ITEM_KIND_FAMILIAR) {
                 result = 3;
             } else {
-                dest_slot = state->lists[state->destination_index]
-                    + count_nonzero_entries(state->lists[state->destination_index]);
-                new_item = find_unused_pool_slot(state->lists[state->destination_index],
-                    state->destination_index, dest_capacity);
+                dest_slot = menu->lists[menu->destination_index]
+                    + count_nonzero_entries(menu->lists[menu->destination_index]);
+                new_item = find_unused_pool_slot(menu->lists[menu->destination_index],
+                    menu->destination_index, dest_capacity);
                 *new_item = *selected_item;
                 dest_slot[0] = new_item;
                 dest_slot[1] = 0;
-                remove_index = state->source_index;
-                remove_selected_entry_from_list(state->lists[remove_index], state->groups[remove_index].selection);
-                state->groups[state->source_index].value--;
-                get_zero_based_group_index(&state->groups[state->source_index]);
-                state->groups[state->destination_index].value++;
-                get_zero_based_group_index(&state->groups[state->destination_index]);
+                remove_index = menu->source_index;
+                remove_selected_entry_from_list(menu->lists[remove_index], menu->groups[remove_index].selection);
+                menu->groups[menu->source_index].value--;
+                get_zero_based_group_index(&menu->groups[menu->source_index]);
+                menu->groups[menu->destination_index].value++;
+                get_zero_based_group_index(&menu->groups[menu->destination_index]);
                 result = 0;
             }
         }

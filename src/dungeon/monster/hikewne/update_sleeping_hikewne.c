@@ -27,80 +27,51 @@ extern s32 get_tile_chebyshev_distance(void *, void *);
 /* Advances the actor state sequence and selects effects for its facing direction. */
 /* Animates Hikewne's status-slot-1 entry and recovery, updates MP and turns while active, then restores
  * its normal callback. */
-void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, SpriteFrameState *entity, ActorRecord *actor) {
-    s32 frame_index;
-    u8 *frame;
-    s32 next_state;
-    u8 state;
+void update_sleeping_hikewne(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
 
-    state = action->action_phase;
-    switch (state) {
+    switch (body->action_phase) {
     case 0:
     {
-        u8 *local_table_0;
-        if ((entity->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
+        if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
 
-        local_table_0 = hikewne_sleep_transition_direction_frames;
-
-        entity->frameTable = local_table_0;
-        frame_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-        frame_index &= 7;
-        frame = frame_index + local_table_0;
-        select_sprite_entry(entity, *frame, 0);
+        sprite->frameTable = hikewne_sleep_transition_direction_frames;
+        select_sprite_entry(sprite, hikewne_sleep_transition_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        next_state = action->action_phase + 1;
-        action->action_phase = next_state;
+        body->action_phase++;
         return;
-
     }
 
     case 1:
     {
-        u8 *local_table_1;
-        if (action->height_offset.parts.high != 0) {
+        if (body->height_offset.parts.high != 0) {
             return;
         }
-        local_table_1 = hikewne_frame_set_1;
 
-        entity->frameTable = local_table_1;
-        frame_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-        frame_index &= 7;
-        frame = frame_index + local_table_1;
-        select_sprite_entry(entity, *frame, 0);
-        action->action_timer = 0;
-        next_state = action->action_phase + 1;
-        action->action_phase = next_state;
+        sprite->frameTable = hikewne_frame_set_1;
+        select_sprite_entry(sprite, hikewne_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        body->action_timer = 0;
+        body->action_phase++;
         return;
-
     }
 
     case 2:
     {
-        u8 *local_table_2;
-        if (action->action_timer++ < 2) {
+        if (body->action_timer++ < 2) {
             return;
         }
-        local_table_2 = hikewne_frame_set_2;
 
-        entity->frameTable = local_table_2;
-        frame_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-        frame_index &= 7;
-        frame = frame_index + local_table_2;
-        select_sprite_entry(entity, *frame, 0);
-        action->action_timer = 0;
-        next_state = action->action_phase + 1;
-        action->action_phase = next_state;
+        sprite->frameTable = hikewne_frame_set_2;
+        select_sprite_entry(sprite, hikewne_frame_set_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        body->action_timer = 0;
+        body->action_phase++;
         return;
-
     }
 
     case 3:
     {
-        u8 *local_table_3;
-        if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
-            u32 adjustment_flag;
+        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
             DungeonGlobalStatus *dungeon_state = &g_dungeon_status;
             s32 actor_flags;
 
@@ -109,7 +80,7 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
             }
 
             if ((actor->hp_delta != 0) &&
-                begin_ready_actor_directional_action(action, context, entity, 0)) {
+                begin_ready_actor_directional_action(body, position, sprite, 0)) {
                 return;
             }
 
@@ -117,7 +88,7 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
                 if ((dungeon_state->flags & 0x2008) != 0) {
                     return;
                 }
-                advance_actor_pending_action(action, context, entity, actor);
+                advance_actor_pending_action(body, position, sprite, actor);
                 return;
             }
 
@@ -127,21 +98,16 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
 
             actor_flags = actor->flags1C;
             if ((actor_flags & ACTOR_PUSH_PENDING) != 0) {
-                begin_pushed_actor_move(action, context, entity, actor);
+                begin_pushed_actor_move(body, position, sprite, actor);
                 return;
             }
 
-            adjustment_flag = 0x80000;
-            if ((actor_flags & adjustment_flag) != 0) {
-                u16 remaining_amount;
-
-                begin_actor_move_to_target_facing(action, context, entity, actor);
-                remaining_amount = action->height_offset.parts.high;
-                remaining_amount -= action->unk_A0.parts.high;
-                action->unk_A0.parts.high = 0;
-                action->unk_9E = 0;
-                action->height_offset.parts.high = remaining_amount;
-                update_directional_sprite_state_and_signals(action, context, entity, actor);
+            if ((actor_flags & 0x80000) != 0) {
+                begin_actor_move_to_target_facing(body, position, sprite, actor);
+                body->height_offset.parts.high -= body->action_work.parts.high;
+                body->action_work.parts.high = 0;
+                body->action_count = 0;
+                update_directional_sprite_state_and_signals(body, position, sprite, actor);
                 return;
             }
 
@@ -160,85 +126,60 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
 
             update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
-            if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
+            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 SpriteFrameState *room_base = &reference_tile_object;
-                s8 room_id = ((entity->room_index));
+                s8 room_id = sprite->room_index;
 
-                if ((room_id == room_base->room_index && room_id >= 0) || (s16)get_tile_chebyshev_distance(room_base, entity) < 2) {
+                if ((room_id == room_base->room_index && room_id >= 0) || (s16)get_tile_chebyshev_distance(room_base, sprite) < 2) {
                     if ((generate_random_value() & 7) == 0) {
                         clear_slots_of_type(actor, STATUS_SLEEP);
                     }
                 }
             }
-            if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
+            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 return;
             }
         }
 
-        local_table_3 = hikewne_frame_set_3;
-
-        entity->frameTable = local_table_3;
-        frame_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-        frame_index &= 7;
-        frame = frame_index + local_table_3;
-        select_sprite_entry(entity, *frame, 0);
-        if ((entity->flags & SPRITE_OFFSCREEN) != 0) {
+        sprite->frameTable = hikewne_frame_set_3;
+        select_sprite_entry(sprite, hikewne_frame_set_3[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        if ((sprite->flags & SPRITE_OFFSCREEN) != 0) {
             break;
         }
-        action->action_phase++;
+        body->action_phase++;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         return;
-
     }
 
     case 4:
     {
-        u8 *local_table_4;
-        u32 phase_flag = 0x40000;
-        u32 phase_flags;
 
-        if ((entity->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
+        if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
 
-        local_table_4 = hikewne_sleep_transition_direction_frames;
-        phase_flags = (actor->flags1C);
-
-        phase_flags |= phase_flag;
-        actor->flags1C = phase_flags;
-        entity->frameTable = local_table_4;
-        frame_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-        frame_index &= 7;
-        frame = frame_index + local_table_4;
-        select_sprite_entry(entity, *frame, 0);
-        action->action_timer = 0;
-        next_state = action->action_phase + 1;
-        action->action_phase = next_state;
+        actor->flags1C |= 0x40000;
+        sprite->frameTable = hikewne_sleep_transition_direction_frames;
+        select_sprite_entry(sprite, hikewne_sleep_transition_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        body->action_timer = 0;
+        body->action_phase++;
         return;
     }
 
     case 5:
     {
-        u8 *local_table_5;
-        if (action->action_timer++ < 4) {
+        if (body->action_timer++ < 4) {
             return;
         }
 
-        local_table_5 = hikewne_frame_set;
-
-        entity->frameTable = local_table_5;
-        frame_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-        frame_index &= 7;
-        frame = frame_index + local_table_5;
-        select_sprite_entry(entity, *frame, 0);
+        sprite->frameTable = hikewne_frame_set;
+        select_sprite_entry(sprite, hikewne_frame_set[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         break;
-
     }
     default:
         return;
     }
 
-    action->unk_8C.handler = update_hikewne_actor_behavior;
-    return;
+    body->action_callback.handler = update_hikewne_actor_behavior;
 }

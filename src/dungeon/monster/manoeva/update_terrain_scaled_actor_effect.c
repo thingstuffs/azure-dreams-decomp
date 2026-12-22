@@ -6,6 +6,7 @@
 #include "dungeon/level.h"
 #include "engine/entity.h"
 #include "sdk/libgte.h"
+#include "shared/actor_status_flags.h"
 
 
 
@@ -15,13 +16,13 @@
 
 
 /* Updates effect position and animated scales, flagging invalid or fully expanded effects. */
-void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, MovingPosition *out_position, SpriteFrameState *out_render)
+void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, MovingPosition *out_position, SpriteFrameState *sprite)
 {
     ObjectNodeHeader *owner_base;
     ActorRecord *owner;
     ObjectPosition *source_position;
     s16 target_scale;
-    s32 sampled_height;
+    s16 sampled_height;
     s32 scale_cap;
     s16 height_scale;
     s16 next_scale;
@@ -37,10 +38,10 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Moving
 
         owner_base = effect->owner_node;
         owner = NODE_BODY(owner_base);
-        if (((owner->flags1C) & 0x00800000) ||
+        if ((owner->flags1C & ACTOR_SHRINK_DONE) ||
             (owner_base->flags & NODE_REMOVE) ||
-            (owner->unk_8C.handler == transfer_linked_object_state) ||
-            ((get_entity_effect_value(owner, STATUS_FROG) << 16) != 0)) {
+            (owner->action_callback.handler == transfer_linked_object_state) ||
+            ((s16)get_entity_effect_value(owner, STATUS_FROG) != 0)) {
             NODE_MARK_REMOVE(effect);
             return;
         }
@@ -48,8 +49,7 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Moving
         if (((s8)owner->unk_87) != -1) {
             ObjectPosition *sample_position = effect->owner_position;
 
-            sampled_height = sample_terrain_surface_height((u16)sample_position->x.w.i,
-                                (u16)sample_position->y.w.i,
+            sampled_height = sample_terrain_surface_height(sample_position->x.w.i, sample_position->y.w.i,
                                 sample_position->z.w.i - 4);
         } else {
             sampled_height = (u16)effect->owner_position->z.w.i;
@@ -86,25 +86,23 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Moving
                     }
                 }
             } else {
-                next_scale = effect->base_scale + 0x800;
-                effect->base_scale = next_scale;
-                if (scale_cap < next_scale) {
+                effect->base_scale += 0x800;
+                if (scale_cap < (s16)effect->base_scale) {
                     effect->base_scale = target_scale;
                 }
             }
         } else {
-            next_scale = effect->base_scale - 0x400;
-            effect->base_scale = next_scale;
-            if (next_scale < 0) {
+            effect->base_scale -= 0x400;
+            if ((s16)effect->base_scale < 0) {
                 effect->base_scale = 0;
             }
         }
 
-        out_render->clut = effect->owner_sprite->clut;
-        out_render->color.word = effect->owner_sprite->color.word;
-        out_render->scale_x = effect->base_scale +
+        sprite->clut = effect->owner_sprite->clut;
+        sprite->color.word = effect->owner_sprite->color.word;
+        sprite->scale_x = effect->base_scale +
             (rcos(effect->wobble_phase << 8) >> 4);
-        out_render->scale_y = effect->base_scale +
+        sprite->scale_y = effect->base_scale +
             (rsin(effect->wobble_phase << 8) >> 4);
 
         effect_kind = *effect->owner_action;
@@ -128,23 +126,17 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Moving
         } else if (effect_kind == 0) {
             effect->base_scale = 0;
         } else {
-            effect->corner3_scale_y = 0x1000;
-            effect->corner3_scale_x = 0x1000;
-            effect->corner2_scale_y = 0x1000;
-            effect->corner2_scale_x = 0x1000;
-            effect->corner1_scale_y = 0x1000;
-            effect->corner1_scale_x = 0x1000;
-            effect->corner0_scale_y = 0x1000;
-            effect->corner0_scale_x = 0x1000;
+            effect->corner0_scale_x = effect->corner0_scale_y = effect->corner1_scale_x =
+                effect->corner1_scale_y = effect->corner2_scale_x = effect->corner2_scale_y =
+                effect->corner3_scale_x = effect->corner3_scale_y = 0x1000;
         }
     } else {
-        scale_value = out_render->scale_x + 0x100;
-        out_render->scale_x = scale_value;
-        if (scale_value > 0x2000U) {
+        sprite->scale_x += 0x100;
+        if ((s16)sprite->scale_x > 0x2000U) {
             NODE_MARK_REMOVE(effect);
             return;
         }
-        out_render->scale_y += 0x100;
+        sprite->scale_y += 0x100;
     }
     effect->wobble_phase++;
 }

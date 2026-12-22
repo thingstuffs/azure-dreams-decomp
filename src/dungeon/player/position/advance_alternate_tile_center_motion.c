@@ -14,8 +14,6 @@
 
 /* Updates movement toward the destination tile and handles arrival when the timer expires. */
 void advance_alternate_tile_center_motion(PlayerRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *stats_actor) {
-    u16 ticks_left;
-
     if (g_dungeon_status.flags & 0x80) {
         g_dungeon_status.movement_frames_left = 0;
     }
@@ -25,11 +23,11 @@ void advance_alternate_tile_center_motion(PlayerRecord *actor, ObjectPosition *m
         motion->velocity_y.v = ((s32) ((((sprite->tile_y << 6) + 0x20) << 0x10)
             - motion->y.v) / g_dungeon_status.movement_frames_left);
     }
-    if ((actor->actor.unk_A0.parts.high & 0x100) && (g_dungeon_status.movement_frames_left == 6)) {
+    if ((actor->actor.action_work.player.input_flags & 0x100) && (g_dungeon_status.movement_frames_left == 6)) {
         begin_wake_nearby_monsters(&actor->actor, motion, sprite, stats_actor);
         return;
     }
-    if (!(actor->actor.unk_A0.parts.high & 0x10)) {
+    if (!(actor->actor.action_work.player.input_flags & 0x10)) {
         u8 *old_anim_table = sprite->frameTable;
         u8 *anim_table = player_alternate_motion_frames;
         if (old_anim_table != anim_table) {
@@ -38,16 +36,13 @@ void advance_alternate_tile_center_motion(PlayerRecord *actor, ObjectPosition *m
                 1);
         }
     }
-    ticks_left = g_dungeon_status.movement_frames_left - 1;
-    g_dungeon_status.movement_frames_left = ticks_left;
-    if ((ticks_left << 0x10) <= 0) {
-        g_dungeon_status.movement_frames_left = 0U;
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+    g_dungeon_status.movement_frames_left--;
+    if ((s16)g_dungeon_status.movement_frames_left <= 0) {
+        g_dungeon_status.movement_frames_left = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (collect_ground_item(actor, motion, sprite, stats_actor) > 0) {
-            actor->actor.unk_8C.handler = handle_carrying_player_input;
+            actor->actor.action_callback.player_handler = handle_carrying_player_input;
         }
     }
 }

@@ -7,12 +7,12 @@
 
 
 /* Roll the target's 0x3 resistance against the attack level: on a hit, halve its 0x26 counter and run effect 0x53 with that amount, otherwise apply the miss record and run 0x53 with -1. */
-void *get_unused_text_buffer(void);
+#include "dungeon/item/message/buffer.h"
 #include "dungeon/item.h"
 #include "dungeon/effect/screen.h"
 #include "shared/entity.h"
 s32 generate_random_value(void);
 extern u8 attack_halved_message[38];
 extern u8 attack_halve_failed_message[26];
-void apply_random_actor_value_adjustment(ActorRecord *target, s32 level, ActorRecord *record);
+void apply_random_actor_value_adjustment(ActorRecord *target, s32 level, ActorRecord *source);
 #endif

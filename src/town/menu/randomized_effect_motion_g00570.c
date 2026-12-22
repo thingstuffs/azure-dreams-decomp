@@ -6,7 +6,7 @@
 #include "town/menu.h"
 
 /* Initializes the object record and a randomized motion vector. */
-void initialize_randomized_motion_vector(RandomizedEffectMotionBody *obj, ObjectPosition *position, SpriteFrameState *record)
+void initialize_randomized_motion_vector(RandomizedEffectMotionBody *obj, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s32 tilt_angle;
     s32 scale;
@@ -17,20 +17,18 @@ void initialize_randomized_motion_vector(RandomizedEffectMotionBody *obj, Object
     s32 product;
     s32 scale_numerator;
     s32 scale_sample;
-    s32 unit_scale;
 
-    unit_scale = 0x1000;
-    record->scale_y = unit_scale;
-    record->color.word = 0x808080;
-    record->scale_x = unit_scale;
-    record->source = randomized_effect_sprite_sources[obj->variant];
-    record->frame_entry = 0;
-    record->frame_index = 0;
-    record->frame_ticks = 0;
+    sprite->scale_y = 0x1000;
+    sprite->color.word = 0x808080;
+    sprite->scale_x = 0x1000;
+    sprite->source = randomized_effect_sprite_sources[obj->variant];
+    sprite->frame_entry = 0;
+    sprite->frame_index = 0;
+    sprite->frame_ticks = 0;
 
     init_entry = randomized_effect_animation_lists[obj->variant];
     if (init_entry != 0) {
-        select_record_entry_and_value(record, init_entry, 0);
+        select_record_entry_and_value(sprite, init_entry, 0);
     }
 
     register_node(NODE_HEADER(obj), project_sprite_chain);
@@ -71,32 +69,29 @@ void initialize_randomized_motion_vector(RandomizedEffectMotionBody *obj, Object
 }
 
 /* Updates the transform until the countdown expires, then resets appearance and advances state. */
-void advance_motion_and_reset_appearance(RandomizedEffectMotionBody *state, ObjectPosition *transform, SpriteFrameState *appearance) {
+void advance_motion_and_reset_appearance(RandomizedEffectMotionBody *effect, ObjectPosition *transform, SpriteFrameState *sprite) {
     s32 ticks_left;
 
-    ticks_left = state->ticks_left - 1;
-    state->ticks_left = ticks_left;
-    if (ticks_left < 0) {
+    effect->ticks_left--;
+    if (effect->ticks_left < 0) {
         transform->velocity_x.v = 0;
         transform->velocity_y.v = 0;
         transform->velocity_z.v = 0;
-        appearance->color.c.b = 0x40;
-        appearance->color.c.g = 0x40;
-        appearance->color.c.r = 0x40;
-        appearance->tpage_abr = 0x20;
-        appearance->flags = (u16) (appearance->flags | 0x1C);
-        state->callback = decrease_primitive_brightness_and_mark_cleanup;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x40;
+        sprite->tpage_abr = 0x20;
+        sprite->flags |= 0x1C;
+        effect->callback = decrease_primitive_brightness_and_mark_cleanup;
         transform->velocity_x.v = 0;
         transform->velocity_y.v = 0;
         transform->velocity_z.v =
             ((((u16) scale_random_by_limit(0x1000)) << 1) + 0x2000) << 4;
         return;
     }
-    transform->velocity_x.v = (transform->velocity_x.v - state->velocity_x);
-    transform->velocity_y.v = (transform->velocity_y.v - state->velocity_y);
-    transform->velocity_z.v = (transform->velocity_z.v - state->velocity_z);
+    transform->velocity_x.v = (transform->velocity_x.v - effect->velocity_x);
+    transform->velocity_y.v = (transform->velocity_y.v - effect->velocity_y);
+    transform->velocity_z.v = (transform->velocity_z.v - effect->velocity_z);
     add_motion_deltas_to_position(transform);
-    if (randomized_effect_animation_lists[state->variant] != 0) {
-        advance_sprite_animation_and_textures(appearance);
+    if (randomized_effect_animation_lists[effect->variant] != 0) {
+        advance_sprite_animation_and_textures(sprite);
     }
 }

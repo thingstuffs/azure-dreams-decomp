@@ -12,8 +12,8 @@ void *create_linked_zukan_task(ObjectNodeHeader *parent)
     if (task != 0) {
         load = NODE_BODY(task);
         load->parent = parent;
-        task->flags &= 0xDFFF;
-        parent->flags &= 0xDFFF;
+        task->flags &= ~NODE_TASK_DONE;
+        parent->flags &= ~NODE_TASK_DONE;
         load->task = task;
         load->load_status = 0;
         task->update_callback = start_scene_load_task;

@@ -6,21 +6,21 @@
 #include "town/person/object.h"
 
 /*
- * Registers the object in scene slot 41 using the four local setup tables and sets the context
+ * Registers the object in scene slot 41 using the four local setup tables and sets the sprite
  * halfword at offset 0x12 to 0x40.
  */
-void initialize_scene_slot_41(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)
+void initialize_scene_slot_41(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite)
 {
     register_object_slot_with_tables(object, 41, town_slots_41_42_state_handlers, town_slots_41_42_indexed_handlers, town_slots_41_42_animation_tables, town_slots_41_42_descriptor);
-    context->clut = 0x40;
+    sprite->clut = 0x40;
 }
 
 /*
- * Registers the object in scene slot 42 using the four local setup tables and sets the context
+ * Registers the object in scene slot 42 using the four local setup tables and sets the sprite
  * halfword at offset 0x12 to 0x40.
  */
-void initialize_scene_slot_42(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)
+void initialize_scene_slot_42(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite)
 {
     register_object_slot_with_tables(object, 42, town_slots_41_42_state_handlers, town_slots_41_42_indexed_handlers, town_slots_41_42_animation_tables, town_slots_41_42_descriptor);
-    context->clut = 0x40;
+    sprite->clut = 0x40;
 }

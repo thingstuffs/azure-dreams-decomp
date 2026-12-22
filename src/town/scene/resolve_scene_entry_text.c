@@ -8,13 +8,13 @@
 
 
 /* Resolve the scene entry, using its alternate text when its flag is set. */
-char *resolve_scene_entry_text(TownObjectSet *context, s32 unused, s32 selection)
+char *resolve_scene_entry_text(TownObjectSet *set, s32 unused, s32 selection)
 {
     char *result;
     ScenePositionEntry *entries = gym_entry_response_entries;
 
-    result = apply_entry_position(entries, gym_required_entry_flags, context, selection);
-    if (resolve_entry_flag(entries, context, selection)) {
+    result = apply_entry_position(entries, gym_required_entry_flags, set, selection);
+    if (resolve_entry_flag(entries, set, selection)) {
         switch (selection) {
         case 52:
             return gym_selection_52_override_response;

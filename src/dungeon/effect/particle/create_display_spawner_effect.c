@@ -10,7 +10,17 @@
 #include "slus.h"
 #include "dungeon/system.h"
 #include "shared/object_flags.h"
+#include "shared/actor_status_flags.h"
 #include "dungeon/data.h"
+#include "common.h"
+#include "shared/sprite_part_command.h"
+#include "shared/entity.h"
+#include "shared/record_ptrs.h"
+#include "shared/slus_callbacks.h"
+#include "shared/entity_objects.h"
+#include "shared/dungeon_status.h"
+#include "dungeon/effect/spell_effect.h"
+#include "dungeon/effect/screen.h"
 
 void (*const dungeon_19b4800_entry)(struct PaletteTransitionSpellBody *, ObjectPosition *, SpriteFrameState *) = update_palette_particle_transition;
 const RectTable linked_particle_texture_rects = {{
@@ -19,17 +29,12 @@ const RectTable linked_particle_texture_rects = {{
  {0x380,0x140,0x40,0x40}, {0x380,0x180,0x40,0x40},
  {0x380,0x1C0,0x40,0x40}, {0x340,0x100,0x40,0x40}
 }};
-#include "common.h"
-#include "shared/sprite_part_command.h"
-#include "shared/object_flags.h"
-#include "shared/entity.h"
 
 
 
 
 /* Advance the effect countdown, update its parameters, and flag completion. */
-void fade_linked_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPosition *unused_context, SpriteFrameState *effect_params_arg) {
-    SpriteFrameState *effect_params = effect_params_arg;
+void fade_linked_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s32 scale;
     u16 ticks_left;
 
@@ -37,20 +42,17 @@ void fade_linked_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPositio
     scale = (s32)((s32)(ticks_left << 0x10) >> 9) / effect->fade_step;
     parent_effect_update_flag = 1;
     effect->remaining = ticks_left;
-    effect_params->color.c.g = (u8)(effect_params->color.c.g - 4);
-    effect_params->color.c.b = (s8)scale;
-    effect_params->color.c.r = (s8)scale;
-    if (effect_params->depth_bias >= -6) {
-        effect_params->depth_bias = (s16)((u16)effect_params->depth_bias - 2);
+    sprite->color.c.g -= 4;
+    sprite->color.c.r = sprite->color.c.b = scale;
+    if (sprite->depth_bias >= -6) {
+        sprite->depth_bias -= 2;
     }
     if ((s16)((u16)effect->remaining) <= 0) {
         effect->owner->slot_flags[effect->slot_index] = 0;
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
-#include "shared/record_ptrs.h"
-#include "shared/slus_callbacks.h"
 
 
 /* Creates an object in the first free rectangle slot and decrements the owner timer. */
@@ -65,7 +67,6 @@ void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
     SpriteFrameState *display;
     ObjectPosition *source_words;
     ObjectPosition *child_words;
-    u16 timer;
 
 
     parent_effect_update_flag = 1;
@@ -104,22 +105,17 @@ void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
             child_words->z.v = source_words->z.v;
 
             display = child->sprite;
-            display->scale_y = 0x1000;
-            display->scale_x = 0x1000;
-            display->color.c.b = 0x80;
-            display->color.c.g = 0x80;
-            display->color.c.r = 0x80;
+            display->scale_x = display->scale_y = 0x1000;
+            display->color.c.r = display->color.c.g = display->color.c.b = 0x80;
 
             child_work->part = free_slot_display_sprite_source;
             display->source = &child_work->part;
             child_work->part.u0 = (u8)rect->x - 0x40;
-            child_work->part.v0 = (u8)rect->y;
+            child_work->part.v0 = rect->y;
         }
     }
 
-    timer = owner->timer - 1;
-    owner->timer = timer;
-    if ((s16)timer <= 0) {
+    if (--owner->timer <= 0) {
         (NODE_HEADER(owner)->flags) |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -128,7 +124,7 @@ void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
 
 
 /* Create an object linked to its parent and initialize its position and part data. */
-void create_display_spawner_effect(SpellEffectHeader *parent, ObjectPosition *unused_context, SpriteFrameState *unused_parameters) {
+void create_display_spawner_effect(SpellEffectHeader *parent, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     ObjectPosition *position;
     SpriteFrameState *part;
     ObjectNodeHeader *object;
@@ -145,7 +141,7 @@ void create_display_spawner_effect(SpellEffectHeader *parent, ObjectPosition *un
         part = object->sprite;
         part->tpage_abr = 0x20;
         part->depth_bias = 0;
-        part->flags = (u16) (part->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+        part->flags = part->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         parent_position = NODE_HEADER(parent)->position;
         position = object->position;
         position->x.v = (s32) parent_position->x.v;
@@ -166,34 +162,27 @@ void create_display_spawner_effect(SpellEffectHeader *parent, ObjectPosition *un
  * Clamps nonzero primitive brightness above 64, reduces it by five, and decrements the lifetime.
  * Sets parent_effect_update_flag each update and flags removal when the signed lifetime expires.
  */
-void fade_primitive_effect(TransitionParticlePayload *particle, ObjectPosition *unused, SpriteFrameState *primitive) {
+void fade_primitive_effect(TransitionParticlePayload *particle, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     u16 ticks_left = particle->lifetime;
 
     parent_effect_update_flag = 1;
     ticks_left -= 1;
     particle->lifetime = ticks_left;
 
-    if (primitive->color.c.r >= 65) {
-        primitive->color.c.b = 64;
-        primitive->color.c.g = 64;
-        primitive->color.c.r = 64;
+    if (sprite->color.c.r >= 65) {
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 64;
     }
 
-    if (primitive->color.c.r != 0) {
-        s32 brightness = primitive->color.c.b - 5;
+    if (sprite->color.c.r != 0) {
+        s32 brightness = sprite->color.c.b - 5;
 
-        primitive->color.c.b = brightness;
-        primitive->color.c.g = brightness;
-        primitive->color.c.r = brightness;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
     }
 
     if (particle->lifetime <= 0) {
         NODE_MARK_REMOVE(particle);
     }
 }
-#include "shared/entity_objects.h"
-#include "shared/dungeon_status.h"
-#include "dungeon/effect/spell_effect.h"
 
 #define TINT_NEUTRAL 0x808080
 #define TINT_FLASH_BRIGHT 0x80E080
@@ -214,14 +203,12 @@ enum TransitionPhase {
 
 extern u16 D_80082E94;
 
-#include "dungeon/effect/screen.h"
-
 /*
  * Five-stage palette and particle transition. Before each player tint write, the actor's
  * action_state_flags halfword is loaded through a self-assignment to preserve the read without an
  * extra store.
  */
-void update_palette_particle_transition(PaletteTransitionSpellBody *state, ObjectPosition *source_position, SpriteFrameState *source_sprite) {
+void update_palette_particle_transition(PaletteTransitionSpellBody *body, ObjectPosition *source_position, SpriteFrameState *source_sprite) {
     GameWork *transition_flags = &g_game_work;
     PaletteControl *first_palette;
     GpuRectBuffer upload_rect;
@@ -233,7 +220,6 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, Objec
     s32 sound_mode;
     s16 count_after_tick;
     s16 remaining;
-    s16 particle_scale;
     s32 scale_countdown;
     s32 tint_countdown;
     s32 entry_tint;
@@ -249,8 +235,8 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, Objec
     ActorRecord *player;
     SpriteFrameState *tint_part;
 
-    state->ticks++;
-    switch (state->spell.phase) {
+    body->ticks++;
+    switch (body->spell.phase) {
     case PHASE_SETUP: /* initialise palette/tint state, then fall into the wait */
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = palette_transition_trail_commands;
         reference_tile_object.depth_bias = 6;
@@ -264,47 +250,47 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, Objec
         upload_rect.words[1] = 0x400040;
         draw_textured_ellipse(&ellipse_palette_channel_limits, &upload_rect.rect, 1, 0);
         parent_effect_update_flag = 1;
-        state->spell.phase++;
+        body->spell.phase++;
         /* fallthrough */
     case PHASE_WAIT_CONFIRM: /* wait for the trigger bit, then snapshot facing and start the effect */
-        if (*state->spell.context & 0x80) {
+        if (*body->spell.context & 0x80) {
             actor = primary_actor_record;
-            state->countdown = 0x14;
-            actor->unk_A4.halves.high -= 1; /* halfword counter at +0xA6 (high half of unk_A4) */
-            actor->tail.player.attack_spell_id = state->spell.spell_id;
+            body->countdown = 0x14;
+            actor->action_data.halves.high -= 1; /* halfword counter at +0xA6 (high half of action_data) */
+            actor->tail.player.attack_spell_id = body->spell.spell_id;
             actor_facing = primary_actor_record->facing;
-            state->spell.phase++;
-            state->ticks = 0;
-            state->facing = actor_facing;
-            create_display_spawner_effect(&state->spell, source_position, source_sprite);
-            if (state->part_b != 0) {
+            body->spell.phase++;
+            body->ticks = 0;
+            body->facing = actor_facing;
+            create_display_spawner_effect(&body->spell, source_position, source_sprite);
+            if (body->part_b != 0) {
                 source_rect[0] = 0x340;
                 source_rect[1] = 0x100;
                 source_rect[2] = 0x40;
                 source_rect[3] = 0x40;
                 destination_xy[0] = 0x360;
                 destination_xy[1] = 0x120;
-                draw_transformed_sprite_with_clip_rect(state->part_b, source_rect, destination_xy, 0, 1);
+                draw_transformed_sprite_with_clip_rect(body->part_b, source_rect, destination_xy, 0, 1);
             }
-            if (state->part_a != 0) {
+            if (body->part_a != 0) {
                 source_rect[0] = 0x340;
                 source_rect[1] = 0x100;
                 source_rect[2] = 0x40;
                 source_rect[3] = 0x40;
                 destination_xy[0] = 0x360;
                 destination_xy[1] = 0x120;
-                draw_transformed_sprite_with_clip_rect(state->part_a, source_rect, destination_xy, 1, 1);
+                draw_transformed_sprite_with_clip_rect(body->part_a, source_rect, destination_xy, 1, 1);
             }
         }
         break;
     case PHASE_ENTER: /* countdown with flickering tint and trailing particles */
-        if (state->countdown < 9) {
-            if (state->countdown >= 5) {
+        if (body->countdown < 9) {
+            if (body->countdown >= 5) {
                 player = primary_actor_record;
                 entry_tint = TINT_FLASH_BRIGHT;
                 player->action_state_flags = player->action_state_flags; /* BYTES: +0x98 write-back: retail reads the field, the unchanged store compiles away */
                 tint_part = NODE_HEADER(player)->sprite;
-                tint_countdown = (u16) state->countdown;
+                tint_countdown = (u16) body->countdown;
                 if (tint_countdown & 1) {
                     entry_tint = TINT_FLASH_DIM;
                 }
@@ -316,13 +302,13 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, Objec
                 tint_part->color.word = entry_tint;
             }
         }
-        count_after_tick = state->countdown - 1;
-        state->countdown = count_after_tick;
+        count_after_tick = body->countdown - 1;
+        body->countdown = count_after_tick;
         if (count_after_tick <= 0) {
-            state->countdown = 0x10;
-            state->spell.phase++;
+            body->countdown = 0x10;
+            body->spell.phase++;
         }
-        if (state->countdown == 0x11) {
+        if (body->countdown == 0x11) {
             sound_mode = read_sound_mode_blocking_status(4);
             sound_request = 0x4300;
             if (sound_mode != 2) {
@@ -330,8 +316,8 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, Objec
             }
             play_sound_if_enabled(sound_request);
         }
-        if ((state->countdown < 9) && (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&state->current_x, 0) != 0)) {
-            if (state->countdown >= 7) {
+        if ((body->countdown < 9) && (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&body->current_x, 0) != 0)) {
+            if (body->countdown >= 7) {
                 particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
                 particle_body = NODE_BODY(particle);
                 if (particle != 0) {
@@ -340,25 +326,22 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, Objec
                     register_node(particle, project_sprite_chain);
                     render_part = particle->sprite;
                     render_part->tpage_abr = PARTICLE_MODE_ADDITIVE;
-                    render_part->flags = (u16) (render_part->flags | PARTICLE_FLAGS_VISIBLE);
+                    render_part->flags |= PARTICLE_FLAGS_VISIBLE;
                     position = particle->position;
-                    position->x.w.i = state->current_x;
-                    position->y.w.i = state->current_y;
-                    position->z.w.i = state->current_z;
-                    position->x.w.i = (u16) (position->x.w.i + view_reference_entity.x.w.i);
-                    position->y.w.i = (u16) (position->y.w.i + view_reference_entity.y.w.i);
-                    position->z.w.i = (u16) (position->z.w.i + view_reference_entity.z.w.i);
-                    render_part->scale_y = PARTICLE_SCALE_BASE;
-                    render_part->scale_x = PARTICLE_SCALE_BASE;
-                    render_part->color.c.b = 0xFF;
-                    render_part->color.c.g = 0xFF;
-                    render_part->color.c.r = 0xFF;
+                    position->x.w.i = body->current_x;
+                    position->y.w.i = body->current_y;
+                    position->z.w.i = body->current_z;
+                    position->x.w.i += view_reference_entity.x.w.i;
+                    position->y.w.i += view_reference_entity.y.w.i;
+                    position->z.w.i += view_reference_entity.z.w.i;
+                    render_part->scale_x = render_part->scale_y = PARTICLE_SCALE_BASE;
+                    render_part->color.c.r = render_part->color.c.g = render_part->color.c.b = 0xFF;
                     particle_body->resource = linked_particle_resource_template;
                     render_part->source = &particle_body->resource;
                     particle_body->resource.width = 0x40;
                     particle_body->resource.height = 0x40;
                 }
-                if (!(state->countdown & 1)) {
+                if (!(body->countdown & 1)) {
                     particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
                     if (particle != 0) {
                         particle_body = NODE_BODY(particle);
@@ -368,19 +351,17 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, Objec
                         render_part = particle->sprite;
                         render_part->tpage_abr = PARTICLE_MODE_ADDITIVE;
                         render_part->depth_bias = -4;
-                        render_part->flags = (u16) (render_part->flags | PARTICLE_FLAGS_VISIBLE);
+                        render_part->flags |= PARTICLE_FLAGS_VISIBLE;
                         position = particle->position;
-                        position->x.w.i = state->current_x;
-                        position->y.w.i = state->current_y;
-                        position->z.w.i = state->current_z;
-                        position->x.w.i = (u16) (position->x.w.i + view_reference_entity.x.w.i);
-                        position->y.w.i = (u16) (position->y.w.i + view_reference_entity.y.w.i);
-                        position->z.w.i = (u16) (position->z.w.i + view_reference_entity.z.w.i);
-                        render_part->scale_y = PARTICLE_SCALE_BASE;
-                        render_part->scale_x = PARTICLE_SCALE_BASE;
-                        render_part->color.c.b = 0x80;
-                        render_part->color.c.g = 0x80;
-                        render_part->color.c.r = 0x80;
+                        position->x.w.i = body->current_x;
+                        position->y.w.i = body->current_y;
+                        position->z.w.i = body->current_z;
+                        position->x.w.i += view_reference_entity.x.w.i;
+                        position->y.w.i += view_reference_entity.y.w.i;
+                        position->z.w.i += view_reference_entity.z.w.i;
+                        render_part->scale_x = render_part->scale_y = PARTICLE_SCALE_BASE;
+                        render_part->color.c.r = render_part->color.c.g = render_part->color.c.b =
+                            0x80;
                         particle_body->resource = linked_particle_alt_resource_template;
                         render_part->source = &particle_body->resource;
                     }
@@ -394,19 +375,16 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, Objec
                     register_node(particle, project_sprite_chain);
                     render_part = particle->sprite;
                     render_part->tpage_abr = PARTICLE_MODE_ADDITIVE;
-                    render_part->flags = (u16) (render_part->flags | PARTICLE_FLAGS_VISIBLE);
+                    render_part->flags |= PARTICLE_FLAGS_VISIBLE;
                     position = particle->position;
-                    position->x.w.i = state->current_x;
-                    position->y.w.i = state->current_y;
-                    position->z.w.i = state->current_z;
-                    position->x.w.i = (u16) (position->x.w.i + view_reference_entity.x.w.i);
-                    position->y.w.i = (u16) (position->y.w.i + view_reference_entity.y.w.i);
-                    position->z.w.i = (u16) (position->z.w.i + view_reference_entity.z.w.i);
-                    render_part->scale_y = PARTICLE_SCALE_BASE;
-                    render_part->scale_x = PARTICLE_SCALE_BASE;
-                    render_part->color.c.b = 0xFF;
-                    render_part->color.c.g = 0xFF;
-                    render_part->color.c.r = 0xFF;
+                    position->x.w.i = body->current_x;
+                    position->y.w.i = body->current_y;
+                    position->z.w.i = body->current_z;
+                    position->x.w.i += view_reference_entity.x.w.i;
+                    position->y.w.i += view_reference_entity.y.w.i;
+                    position->z.w.i += view_reference_entity.z.w.i;
+                    render_part->scale_x = render_part->scale_y = PARTICLE_SCALE_BASE;
+                    render_part->color.c.r = render_part->color.c.g = render_part->color.c.b = 0xFF;
                     particle_body->resource = linked_particle_resource_template;
                     render_part->source = &particle_body->resource;
                     particle_body->resource.width = 0;
@@ -421,29 +399,26 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, Objec
                     render_part = particle->sprite;
                     render_part->tpage_abr = PARTICLE_MODE_ADDITIVE;
                     render_part->depth_bias = -4;
-                    render_part->flags = (u16) (render_part->flags | PARTICLE_FLAGS_VISIBLE);
+                    render_part->flags |= PARTICLE_FLAGS_VISIBLE;
                     position = particle->position;
-                    position->x.w.i = state->current_x;
-                    position->y.w.i = state->current_y;
-                    position->z.w.i = state->current_z;
-                    position->x.w.i = (u16) (position->x.w.i + view_reference_entity.x.w.i);
-                    position->y.w.i = (u16) (position->y.w.i + view_reference_entity.y.w.i);
-                    position->z.w.i = (u16) (position->z.w.i + view_reference_entity.z.w.i);
-                    render_part->scale_y = PARTICLE_SCALE_BASE;
-                    render_part->scale_x = PARTICLE_SCALE_BASE;
-                    render_part->color.c.b = 0x80;
-                    render_part->color.c.g = 0x80;
-                    render_part->color.c.r = 0x80;
+                    position->x.w.i = body->current_x;
+                    position->y.w.i = body->current_y;
+                    position->z.w.i = body->current_z;
+                    position->x.w.i += view_reference_entity.x.w.i;
+                    position->y.w.i += view_reference_entity.y.w.i;
+                    position->z.w.i += view_reference_entity.z.w.i;
+                    render_part->scale_x = render_part->scale_y = PARTICLE_SCALE_BASE;
+                    render_part->color.c.r = render_part->color.c.g = render_part->color.c.b = 0x80;
                     particle_body->resource = linked_particle_alt_resource_template;
                     render_part->source = &particle_body->resource;
                 }
             }
-            if (state->countdown < 4) {
-                midpoint_sum_x = state->current_x + state->previous_x;
-                state->midpoint_x = (s32)(midpoint_sum_x + (midpoint_sum_x >> 31)) >> 1;
-                midpoint_sum_y = state->current_y + state->previous_y;
-                state->midpoint_y = (s32)(midpoint_sum_y + (midpoint_sum_y >> 31)) >> 1;
-                state->midpoint_z = (state->current_z + state->previous_z) / 2;
+            if (body->countdown < 4) {
+                midpoint_sum_x = body->current_x + body->previous_x;
+                body->midpoint_x = (s32)(midpoint_sum_x + (midpoint_sum_x >> 31)) >> 1;
+                midpoint_sum_y = body->current_y + body->previous_y;
+                body->midpoint_y = (s32)(midpoint_sum_y + (midpoint_sum_y >> 31)) >> 1;
+                body->midpoint_z = (body->current_z + body->previous_z) / 2;
                 particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
                 particle_body = NODE_BODY(particle);
                 if (particle != 0) {
@@ -452,38 +427,35 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, Objec
                     register_node(particle, project_sprite_chain);
                     render_part = particle->sprite;
                     render_part->tpage_abr = PARTICLE_MODE_ADDITIVE;
-                    render_part->flags = (u16) (render_part->flags | PARTICLE_FLAGS_VISIBLE);
+                    render_part->flags |= PARTICLE_FLAGS_VISIBLE;
                     position = particle->position;
-                    position->x.w.i = state->midpoint_x;
-                    position->y.w.i = state->midpoint_y;
-                    position->z.w.i = state->midpoint_z;
-                    position->x.w.i = (u16) (position->x.w.i + view_reference_entity.x.w.i);
-                    position->y.w.i = (u16) (position->y.w.i + view_reference_entity.y.w.i);
-                    position->z.w.i = (u16) (position->z.w.i + view_reference_entity.z.w.i);
-                    render_part->scale_y = PARTICLE_SCALE_BASE;
-                    render_part->scale_x = PARTICLE_SCALE_BASE;
-                    render_part->color.c.b = 0xFF;
-                    render_part->color.c.g = 0xFF;
-                    render_part->color.c.r = 0xFF;
+                    position->x.w.i = body->midpoint_x;
+                    position->y.w.i = body->midpoint_y;
+                    position->z.w.i = body->midpoint_z;
+                    position->x.w.i += view_reference_entity.x.w.i;
+                    position->y.w.i += view_reference_entity.y.w.i;
+                    position->z.w.i += view_reference_entity.z.w.i;
+                    render_part->scale_x = render_part->scale_y = PARTICLE_SCALE_BASE;
+                    render_part->color.c.r = render_part->color.c.g = render_part->color.c.b = 0xFF;
                     particle_body->resource = linked_particle_resource_template;
                     render_part->source = &particle_body->resource;
                     particle_body->resource.width = 0;
                     particle_body->resource.height = 0;
                 }
             }
-            state->previous_x = state->current_x;
-            state->previous_y = state->current_y;
-            state->previous_z = state->current_z;
+            body->previous_x = body->current_x;
+            body->previous_y = body->current_y;
+            body->previous_z = body->current_z;
         }
         break;
     case PHASE_EXIT: /* tint flicker, growing particles, target highlight */
-        if (state->countdown >= 7) {
-            if (state->countdown < 0xD) {
+        if (body->countdown >= 7) {
+            if (body->countdown < 0xD) {
                 player = primary_actor_record;
                 exit_tint = TINT_FLASH_BRIGHT;
                 player->action_state_flags = player->action_state_flags; /* BYTES: +0x98 write-back: retail reads the field, the unchanged store compiles away */
                 tint_part = NODE_HEADER(player)->sprite;
-                tint_countdown = (u16) state->countdown;
+                tint_countdown = (u16) body->countdown;
                 if (tint_countdown & 1) {
                     exit_tint = TINT_FLASH_DIM;
                 }
@@ -495,39 +467,35 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, Objec
                 tint_part->color.word = exit_tint;
             }
         }
-        if ((state->countdown >= 0xD) && (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&state->current_x, 0) != 0)) {
+        if ((body->countdown >= 0xD) && (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&body->current_x, 0) != 0)) {
             particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
             particle_body = NODE_BODY(particle);
             if (particle != 0) {
                 particle_body->lifetime = 0xC;
-                if (state->countdown != 0xD) {
+                if (body->countdown != 0xD) {
                     particle_body->lifetime = 1;
                 }
                 particle->update_callback = fade_primitive_effect;
                 register_node(particle, project_sprite_chain);
                 render_part = particle->sprite;
                 render_part->tpage_abr = PARTICLE_MODE_ADDITIVE;
-                render_part->flags = (u16) (render_part->flags | PARTICLE_FLAGS_VISIBLE);
+                render_part->flags |= PARTICLE_FLAGS_VISIBLE;
                 position = particle->position;
-                position->x.w.i = state->current_x;
-                position->y.w.i = state->current_y;
-                position->z.w.i = state->current_z;
-                position->x.w.i = (u16) (position->x.w.i + view_reference_entity.x.w.i);
-                position->y.w.i = (u16) (position->y.w.i + view_reference_entity.y.w.i);
-                position->z.w.i = (u16) (position->z.w.i + view_reference_entity.z.w.i);
-                scale_countdown = state->countdown;
-                render_part->color.c.b = 0xFF;
-                render_part->color.c.g = 0xFF;
-                render_part->color.c.r = 0xFF;
-                particle_scale = ((0x10 - scale_countdown) * 0x300) + PARTICLE_SCALE_BASE;
-                render_part->scale_y = particle_scale;
-                render_part->scale_x = particle_scale;
+                position->x.w.i = body->current_x;
+                position->y.w.i = body->current_y;
+                position->z.w.i = body->current_z;
+                position->x.w.i += view_reference_entity.x.w.i;
+                position->y.w.i += view_reference_entity.y.w.i;
+                position->z.w.i += view_reference_entity.z.w.i;
+                scale_countdown = body->countdown;
+                render_part->color.c.r = render_part->color.c.g = render_part->color.c.b = 0xFF;
+                render_part->scale_x = render_part->scale_y = (((0x10 - scale_countdown) * 0x300) + PARTICLE_SCALE_BASE);
                 particle_body->resource = linked_particle_resource_template;
                 render_part->source = &particle_body->resource;
                 particle_body->resource.width = 0x40;
                 particle_body->resource.height = 0x40;
             }
-            if (!(state->countdown & 1)) {
+            if (!(body->countdown & 1)) {
                 particle = allocate_flagged_object_node(PARTICLE_ALLOC_ID);
                 if (particle != 0) {
                     particle_body = NODE_BODY(particle);
@@ -537,19 +505,16 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, Objec
                     render_part = particle->sprite;
                     render_part->tpage_abr = PARTICLE_MODE_ADDITIVE;
                     render_part->depth_bias = -4;
-                    render_part->flags = (u16) (render_part->flags | PARTICLE_FLAGS_VISIBLE);
+                    render_part->flags |= PARTICLE_FLAGS_VISIBLE;
                     position = particle->position;
-                    position->x.w.i = state->current_x;
-                    position->y.w.i = state->current_y;
-                    position->z.w.i = state->current_z;
-                    position->x.w.i = (u16) (position->x.w.i + view_reference_entity.x.w.i);
-                    position->y.w.i = (u16) (position->y.w.i + view_reference_entity.y.w.i);
-                    position->z.w.i = (u16) (position->z.w.i + view_reference_entity.z.w.i);
-                    render_part->scale_y = PARTICLE_SCALE_BASE;
-                    render_part->scale_x = PARTICLE_SCALE_BASE;
-                    render_part->color.c.b = 0x80;
-                    render_part->color.c.g = 0x80;
-                    render_part->color.c.r = 0x80;
+                    position->x.w.i = body->current_x;
+                    position->y.w.i = body->current_y;
+                    position->z.w.i = body->current_z;
+                    position->x.w.i += view_reference_entity.x.w.i;
+                    position->y.w.i += view_reference_entity.y.w.i;
+                    position->z.w.i += view_reference_entity.z.w.i;
+                    render_part->scale_x = render_part->scale_y = PARTICLE_SCALE_BASE;
+                    render_part->color.c.r = render_part->color.c.g = render_part->color.c.b = 0x80;
                     particle_body->resource = linked_particle_alt_resource_template;
                     render_part->source = &particle_body->resource;
                 }
@@ -557,7 +522,7 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, Objec
         }
         target = primary_actor_record->target;
         if (target != 0) {
-            target->flags1C = (target->flags1C | 0x10000000);
+            target->flags1C |= ACTOR_NO_STATUS_TINT;
             tint_part = NODE_HEADER(target)->sprite;
             target_tint = 0;
             if (transition_flags->frame_counter & 1) {
@@ -565,25 +530,25 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, Objec
             }
             tint_part->color.word = target_tint;
         }
-        if ((D_80082E94 & 0x8000) || (remaining = state->countdown - 1, state->countdown = remaining, (remaining < 0))) {
-            state->spell.phase = PHASE_FINISH;
+        if ((D_80082E94 & 0x8000) || (remaining = body->countdown - 1, body->countdown = remaining, (remaining < 0))) {
+            body->spell.phase = PHASE_FINISH;
         }
         break;
     case PHASE_FINISH: /* restore tints and release the transition */
         if (parent_effect_update_flag == 0) {
             target = primary_actor_record->target;
             if (target != 0) {
-                target->flags1C = (target->flags1C & 0xEFFFFFFF);
+                target->flags1C &= ~ACTOR_NO_STATUS_TINT;
                 tint_part = NODE_HEADER(target)->sprite;
                 tint_part->color.word = TINT_NEUTRAL;
             }
             g_dungeon_status.active_actor = 0;
             reference_tile_object.depth_bias = 0;
-            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
+            g_dungeon_status.activity_counts.parts.pending_action_count--;
             tint_part = NODE_HEADER(primary_actor_record)->sprite;
             primary_actor_record->action_state_flags = primary_actor_record->action_state_flags; /* BYTES: +0x98 write-back: retail reads the field, the unchanged store compiles away */
             tint_part->color.word = TINT_NEUTRAL;
-            NODE_HEADER(state)->flags = (u16) (NODE_HEADER(state)->flags | NODE_REMOVE);
+            NODE_HEADER(body)->flags = (u16) (NODE_HEADER(body)->flags | NODE_REMOVE);
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         } else {
             parent_effect_update_flag = 0;
@@ -591,8 +556,8 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, Objec
         break;
     }
     /* Alternate palette uploads once the transition is active. */
-    if ((state->spell.phase >= 2) && (state->ticks >= 0xC)) {
-        if (!(state->countdown & 1)) {
+    if ((body->spell.phase >= 2) && (body->ticks >= 0xC)) {
+        if (!(body->countdown & 1)) {
             first_palette = &ellipse_palette_channel_limits;
             upload_value = 0;
             first_palette->low_r = upload_value;
@@ -612,8 +577,8 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *state, Objec
         first_palette->high_b = upload_value;
         upload_rect = (GpuRectBuffer){0x01400380, 0x00400040};
         draw_textured_ellipse(&ellipse_palette_channel_limits, &upload_rect.rect, 1, 0);
-        if (state->ticks >= 0xF) {
-            if (!(state->countdown & 1)) {
+        if (body->ticks >= 0xF) {
+            if (!(body->countdown & 1)) {
                 ellipse_palette_channel_limits.low_r = 0;
                 ellipse_palette_channel_limits.low_g = 0;
                 ellipse_palette_channel_limits.low_b = 0;

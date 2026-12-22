@@ -10,15 +10,14 @@
 
 
 /* Advance motion, resolve collisions, and flag expired movement. */
-void advance_particle_with_collision(DirectionalEffectBody *motion, ObjectPosition *position_arg, SpriteFrameState *update_arg) {
-    ObjectPosition *position = position_arg;
+void advance_particle_with_collision(DirectionalEffectBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 height;
 
-    motion->remaining_ticks = motion->remaining_ticks - 1;
-    advance_sprite_animation_and_textures(update_arg);
+    motion->remaining_ticks--;
+    advance_sprite_animation_and_textures(sprite);
     position->x.v += motion->velocity_x;
     motion->velocity_x += motion->acceleration_x;
-    if (check_left_tile_and_center_height((u16)position->x.w.i, (u16)position->y.w.i,
+    if (check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
         position->z.w.i) != 0) {
         position->x.v -= motion->velocity_x;
         motion->velocity_x = 0;
@@ -26,7 +25,7 @@ void advance_particle_with_collision(DirectionalEffectBody *motion, ObjectPositi
     }
     position->y.v += motion->velocity_y;
     motion->velocity_y += motion->acceleration_y;
-    if (check_left_tile_and_center_height((u16)position->x.w.i, (u16)position->y.w.i,
+    if (check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
         position->z.w.i) != 0) {
         position->y.v -= motion->velocity_y;
         motion->velocity_y = 0;
@@ -35,13 +34,10 @@ void advance_particle_with_collision(DirectionalEffectBody *motion, ObjectPositi
     position->z.v += motion->velocity_z;
     motion->velocity_z += motion->acceleration_z;
     height = position->z.w.i;
-    if (((s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
+    if ((sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                        (u16)position->z.w.i - 4) - 0x10) < height) {
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
-        position->z.w.i = (s16)sample_terrain_surface_height((u16)position->x.w.i,
-            (u16)position->y.w.i,
+        motion->velocity_x = motion->velocity_y = motion->velocity_z = 0;
+        position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                (u16)position->z.w.i - 4) - 0x11;
         position->z.w.frac = 0;
         motion->remaining_ticks = 0;

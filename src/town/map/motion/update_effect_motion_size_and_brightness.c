@@ -10,25 +10,21 @@
 
 /* Update effect motion, size and brightness, then mark it finished. */
 void update_effect_motion_size_and_brightness(TownBurstParticleBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
-    s16 state;
     s32 fade_end_state;
-    s32 global_flags;
     s32 grow_end_state;
     u16 size;
     ObjectPosition *motion;
 
-    body->ticks_left = (u16) (body->ticks_left - 1);
+    body->ticks_left--;
     advance_sprite_animation_and_textures(sprite);
-    state = body->phase;
-    switch (state) {
+    switch (body->phase) {
     case 0:
         size = sprite->scale_y + 0x80;
-        sprite->scale_y = size;
-        sprite->scale_x = size;
-        sprite->color.word = (s32) (sprite->color.word + 0x80808);
-        position->x.w.i = (s16) ((u16) position->x.w.i + ((s32) (body->target_x - position->x.w.i) >> 2));
-        position->y.w.i = (s16) ((u16) position->y.w.i + ((s32) (body->target_y - position->y.w.i) >> 2));
-        position->z.w.i = (s16) ((u16) position->z.w.i + ((s32) (body->target_z - position->z.w.i) >> 2));
+        sprite->scale_x = sprite->scale_y = size;
+        sprite->color.word += 0x80808;
+        position->x.w.i = (u16) position->x.w.i + ((s32) (body->target_x - position->x.w.i) >> 2);
+        position->y.w.i = (u16) position->y.w.i + ((s32) (body->target_y - position->y.w.i) >> 2);
+        position->z.w.i = (u16) position->z.w.i + ((s32) (body->target_z - position->z.w.i) >> 2);
         grow_end_state = 0xFF;
         if (!((s16) body->ticks_left > 0)) {
             body->phase = grow_end_state;
@@ -43,7 +39,7 @@ void update_effect_motion_size_and_brightness(TownBurstParticleBody *body, Objec
         motion->velocity_x.v = motion->velocity_x.v - (motion->velocity_x.v >> 3);
         motion->velocity_y.v = motion->velocity_y.v - (motion->velocity_y.v >> 3);
         motion->velocity_z.v = motion->velocity_z.v - (motion->velocity_z.v >> 3);
-        sprite->color.word = (s32) (sprite->color.word + 0xFFF7F7F8);
+        sprite->color.word += 0xFFF7F7F8;
         fade_end_state = 0xFF;
         if ((u8) sprite->color.word == 0) {
             body->phase = fade_end_state;
@@ -52,9 +48,9 @@ void update_effect_motion_size_and_brightness(TownBurstParticleBody *body, Objec
         return;
 
     case 0xFF:
-        NODE_HEADER(body)->flags = (u16) (NODE_HEADER(body)->flags | NODE_REMOVE);
-        global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
-        object_flag_block.flags = global_flags;
+        NODE_HEADER(body)->flags |= NODE_REMOVE;
+        object_flag_block.flags |=
+            OBJECT_REMOVE_PENDING;
         return;
     default:
         return;

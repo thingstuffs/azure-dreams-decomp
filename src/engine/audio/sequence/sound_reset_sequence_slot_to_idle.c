@@ -15,11 +15,9 @@
 void sound_reset_sequence_slot_to_idle(s16 slot_index)
 {
     SoundSequenceSlot *slots;
-    int zero;
 
     audio_update_guard = 1;
-    zero = 0;
-    audio_sequence_active[0] = zero;
+    audio_sequence_active[0] = 0;
     reset_sequence_track_state();
     audio_reset_sequence_tracks_and_channels();
     slots = audio_sequence_slots;

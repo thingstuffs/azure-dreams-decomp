@@ -4,12 +4,12 @@
 #include "slus/data.h"
 
 /* Returns the index of a value in the sentinel-terminated table, or -1 if absent. */
-u32 find_resource_key_index(s32 value)
+u32 find_resource_key_index(s32 key)
 {
     s32 index;
 
     for (index = 0; resource_sentinel_keys[index] != -1; index++) {
-        if (resource_sentinel_keys[index] == value) {
+        if (resource_sentinel_keys[index] == key) {
             return index;
         }
     }

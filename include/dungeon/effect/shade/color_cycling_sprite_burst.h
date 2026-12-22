@@ -7,7 +7,7 @@ struct ColorCyclingBurstEffect;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-s32 create_dimmed_copy_effect(struct ColorCyclingBurstEffect *source, struct ObjectPosition *source_data,
+s32 create_dimmed_copy_effect(struct ColorCyclingBurstEffect *source, struct ObjectPosition *origin,
     struct SpriteFrameState *visual_template);
 
 #endif

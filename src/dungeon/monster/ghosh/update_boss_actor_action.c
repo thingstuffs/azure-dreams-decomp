@@ -20,39 +20,36 @@ struct ActorRecord;
 struct Rec_func_800A9E70_arg0;
 struct Rec_func_800A9E70_arg0;
 #include "dungeon/monster/ghosh.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates actor state, directional animation, and action handling. */
-void update_boss_actor_action(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {
+void update_boss_actor_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     u8 stack_pad[8];
-    u8 current_state;
-    s32 next_state;
 
     if (g_dungeon_status.flags & 0x1000) {
-        actor->action_id = 0xEU;
-        func_8016FA84(actor, context, sprite, entity);
+        actor->action_id = ACTOR_STATE_NO_OP;
+        func_8016FA84(actor, position, sprite, entity);
         return;
     }
     if (!(g_dungeon_status.flags & 0x2000)) {
         if (entity->flags1C & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(actor, context, sprite, entity);
+            begin_pushed_actor_move(actor, position, sprite, entity);
             return;
         }
-        current_state = actor->action_id;
-        next_state = 0xE;
-        if (current_state != next_state) {
+        if (actor->action_id != ACTOR_STATE_NO_OP) {
             if (sprite->frameTable != ghosh_direction_frames) {
                 sprite->frameTable = ghosh_direction_frames;
                 select_sprite_entry(sprite, ghosh_direction_frames[VIEW_DIRECTION(entity->facing)], 0);
             }
-            actor->action_id = next_state;
+            actor->action_id = ACTOR_STATE_NO_OP;
         }
-        actor->action_state_flags = (u16) (actor->action_state_flags & 0xFFF3);
-        if (!((entity->hp_delta == 0) || (begin_ready_actor_directional_action(actor, context, sprite, ghosh_boss_hurt_direction_frames) == 0))) {
+        actor->action_state_flags &= 0xFFF3;
+        if (!((entity->hp_delta == 0) || (begin_ready_actor_directional_action(actor, position, sprite, ghosh_boss_hurt_direction_frames) == 0))) {
             return;
         }
         if (entity->flags1C & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(actor, context, sprite, entity);
-            func_8017092C(actor, context, sprite, entity);
+            begin_actor_move_to_target_facing(actor, position, sprite, entity);
+            func_8017092C(actor, position, sprite, entity);
             sprite->frameTable = ghosh_direction_frames;
             select_sprite_entry(sprite, ghosh_direction_frames[VIEW_DIRECTION(entity->facing)], 0);
             actor->height_offset.value = 0;
@@ -67,26 +64,25 @@ void update_boss_actor_action(ActorRecord *actor, ObjectPosition *context, Sprit
             return;
         }
         if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
-            if (!(g_dungeon_status.flags & 0x2000) || ((check_entity_relation(entity, NODE_BODY(primary_actor_record->previous_actor_header)) << 0x10)
-                == 0)) {
+            if (!(g_dungeon_status.flags & 0x2000) || (check_entity_relation(entity, NODE_BODY(primary_actor_record->previous_actor_header)) == 0)) {
                 if (system_update_flags & 8) {
-                    advance_boss_command_stream(actor, context, sprite);
-                    entity->movement_queue_state = entity->movement_queue_state & 0x7F;
+                    advance_boss_command_stream(actor, position, sprite);
+                    entity->movement_queue_state &= 0x7F;
                     update_actor_status_and_mp(entity);
-                    entity->action_flags = (u16) (entity->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK);
+                    entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
                     return;
                 }
-                if ((update_boss_action_result(actor, context, sprite, 0) << 0x10) == 0) {
+                if ((s16)update_boss_action_result(actor, position, sprite, 0) == 0) {
                     return;
                 }
-                entity->action_flags = (u16) (entity->action_flags | 0x4000);
+                entity->action_flags |= ACTOR_ACTION_AUTOMATIC;
             } else {
                 return;
             }
         }
-        entity->action_flags = (u16) (entity->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK);
-        entity->movement_queue_state = entity->movement_queue_state & 0x7F;
+        entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        entity->movement_queue_state &= 0x7F;
         update_actor_status_and_mp(entity);
-        advance_boss_actor_movement_state(actor, context, sprite, entity);
+        advance_boss_actor_movement_state(actor, position, sprite, entity);
     }
 }

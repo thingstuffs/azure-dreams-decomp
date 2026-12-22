@@ -10,7 +10,7 @@
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
-static s32 has_direct_actor_sprite_frames(ActorRecord *record);
+static s32 has_direct_actor_sprite_frames(ActorRecord *actor);
 #include "dungeon/player/object/action_state.h"
 #include "engine/texture.h"
 #include "slus.h"
@@ -19,35 +19,35 @@ static s32 has_direct_actor_sprite_frames(ActorRecord *record);
 #include "dungeon/actor/lifecycle.h"
 #include "shared/actor_action_flags.h"
 
-static s32 has_direct_actor_sprite_frames(ActorRecord *record) {
-    if (NODE_HEADER(record)->sprite->frame_entry == 0) {
+static s32 has_direct_actor_sprite_frames(ActorRecord *actor) {
+    if (NODE_HEADER(actor)->sprite->frame_entry == 0) {
         return 1;
     }
 
-    return (u32)(record->species - 46) < 2;
+    return (u32)(actor->species - 46) < 2;
 }
 
 /* Updates directional sprite frames and starts pending actor actions when dungeon activity allows. */
-s32 refresh_actor_facing_and_lifecycle(ActorRecord *anim, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
+s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     void *active_entity;
     s32 entity_flags;
     s32 direction;
     s32 action_type;
     u16 action_flags;
 
-    if (entity->flags14 & 0x100000) {
+    if (entity->flags14 & ACTOR_MOTION_HELD) {
         direction = VIEW_DIRECTION(entity->facing);
-        if (anim->sprite_direction != direction) {
+        if (body->sprite_direction != direction) {
             if (has_direct_actor_sprite_frames(entity) != 0) {
                 SpriteSourceEntry **frames = sprite->frameTable;
                 select_record_entry_and_value(sprite, frames[direction],
                               sprite->frame_index);
-                anim->sprite_direction = direction;
+                body->sprite_direction = direction;
             } else {
                 u8 *frames = sprite->frameTable;
                 select_indirect_table_entry(sprite, frames[direction],
                               sprite->frame_index);
-                anim->sprite_direction = direction;
+                body->sprite_direction = direction;
             }
         }
         if (dir_sprite_flag[direction] != 0) {
@@ -62,7 +62,7 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *anim, ObjectPosition *positi
     if (entity->flags1C & ACTOR_CONFUSED) {
         action_flags = entity->action_flags;
         if (action_flags & ACTOR_ACTION_PENDING) {
-            if (!(action_flags & 0x4000)) {
+            if (!(action_flags & ACTOR_ACTION_AUTOMATIC)) {
                 action_type = action_flags & ACTOR_ACTION_CODE_MASK;
                 if (((u32)(action_type - 5) < 3U) || (action_type == 0xC)) {
                     entity->action_flags = action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -72,7 +72,7 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *anim, ObjectPosition *positi
     }
 
     if (!(sprite->flags & SPRITE_OFFSCREEN)) {
-        if (anim->action_state_flags & 0x400) {
+        if (body->action_state_flags & 0x400) {
             direction = VIEW_DIRECTION(entity->facing);
             if (has_direct_actor_sprite_frames(entity) != 0) {
                 SpriteSourceEntry **frames = sprite->frameTable;
@@ -83,18 +83,18 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *anim, ObjectPosition *positi
                 select_indirect_table_entry(sprite, frames[direction],
                               sprite->frame_index);
             }
-            anim->action_state_flags &= 0xFBFF;
+            body->action_state_flags &= 0xFBFF;
         }
     } else {
-        anim->action_state_flags |= 0x400;
+        body->action_state_flags |= 0x400;
     }
 
     if ((entity->flags1C & ACTOR_PLAYER_SIDE) ||
         (entity->flags14 & ACTOR_PARTY_MEMBER)) {
-        if ((u32)(anim->action_id - 0x13) >= 2U) {
+        if ((u32)(body->action_id - 0x13) >= 2U) {
             if (entity->pending_turn_updates == 0) {
                 if (pending_marked_actor_count == 0) {
-                    if ((has_pending_dungeon_activity(entity) << 0x10) != 0) {
+                    if (has_pending_dungeon_activity(entity) != 0) {
                         return 0;
                     }
                 } else {
@@ -113,36 +113,36 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *anim, ObjectPosition *positi
                         return 0;
                     }
                 }
-                if (entity->flags1C & 0x400000) {
+                if (entity->flags1C & ACTOR_LEAVE_PENDING) {
                     u32 next_anim;
 
-                    anim->unk_8C.handler = 0;
+                    body->action_callback.handler = 0;
                     entity_flags = entity->flags14;
-                    entity->flags1C &= 0xFFBFFFFF;
-                    if (entity_flags & 0x20000000) {
-                        entity->flags14 = entity_flags | 0x400000;
-                        begin_actor_flagged_action(anim, position, sprite, entity);
+                    entity->flags1C &= ~ACTOR_LEAVE_PENDING;
+                    if (entity_flags & ACTOR_STAND_IN) {
+                        entity->flags14 = entity_flags | ACTOR_LEAVE_AFTER_FADE;
+                        begin_actor_flagged_action(body, position, sprite, entity);
                         return 0;
                     }
-                    entity->flags14 = entity_flags & 0xFFBFFFFF;
+                    entity->flags14 = entity_flags & ~ACTOR_LEAVE_AFTER_FADE;
                     next_anim = entity_flags & ACTOR_PARTY_MEMBER;
                     if (next_anim) {
                         next_anim = 1;
                     } else {
                         next_anim = 2;
                     }
-                    anim->action_id = next_anim;
-                    anim->action_phase = 0;
-                } else if (entity->flags1C & 0x02000000) {
-                    anim->unk_8C.handler = 0;
+                    body->action_id = next_anim;
+                    body->action_phase = 0;
+                } else if (entity->flags1C & ACTOR_ARRIVE_PENDING) {
+                    body->action_callback.handler = 0;
                     entity->movement_queue_state = 0;
-                    entity->flags1C &= 0xFDFFFFFF;
-                    if (entity->flags14 & 0x20000000) {
-                        begin_actor_fade_draw(anim, position, sprite, entity);
+                    entity->flags1C &= ~ACTOR_ARRIVE_PENDING;
+                    if (entity->flags14 & ACTOR_STAND_IN) {
+                        begin_actor_fade_draw(body, position, sprite, entity);
                         return 0;
                     }
-                    anim->action_id = 0;
-                    anim->action_phase = 0;
+                    body->action_id = 0;
+                    body->action_phase = 0;
                 }
             }
         }

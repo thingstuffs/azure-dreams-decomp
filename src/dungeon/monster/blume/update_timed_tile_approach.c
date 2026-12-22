@@ -16,6 +16,7 @@
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 struct SpriteFrameState;
 
@@ -28,12 +29,10 @@ void update_timed_tile_approach(ActorRecord *body, ObjectPosition *motion, Sprit
 {
     s32 direction_work[2];
     s32 facing_index;
-    u8 phase;
     u32 entity_flags;
 
-    phase = body->action_phase;
-    switch (phase) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_HOP_TAKE_OFF:
         if ((sprite->flags & SPRITE_ANIM_DONE) == 0) {
             break;
         }
@@ -42,13 +41,13 @@ void update_timed_tile_approach(ActorRecord *body, ObjectPosition *motion, Sprit
         select_sprite_entry(sprite, blume_hop_direction_frames[facing_index & 7], 0);
         body->action_state_flags |= 8;
         entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        body->unk_9E = 5;
-        body->unk_A0.value = 0;
+        body->action_count = 5;
+        body->action_work.height = 0;
         body->action_phase++;
                 /* fallthrough */
-    case 1:
-        body->height_offset.value -= body->unk_A0.value;
-        if (body->unk_9E != 0) {
+    case ACTOR_HOP_AIRBORNE:
+        body->height_offset.value -= body->action_work.height;
+        if (body->action_count != 0) {
             s32 target_x;
             s32 x_origin;
             s32 x_velocity;
@@ -57,35 +56,33 @@ void update_timed_tile_approach(ActorRecord *body, ObjectPosition *motion, Sprit
             target_x = sprite->tile_x << 6;
             x_origin = motion->x.w.i - 0x20;
             x_velocity = ((target_x - x_origin) << 16) /
-                         body->unk_9E;
+                         body->action_count;
             y_origin = motion->y.w.i - 0x20;
             motion->velocity_x.v = x_velocity;
             motion->velocity_y.v = (((sprite->tile_y << 6) - y_origin) << 16) /
-                         body->unk_9E;
-            body->unk_A0.value = -rsin(body->unk_9E * 0x199) << 9;
+                         body->action_count;
+            body->action_work.height = -rsin(body->action_count * 0x199) << 9;
         }
-        body->height_offset.value += body->unk_A0.value;
-        body->unk_9E--;
-        if (body->unk_9E < 0) {
+        body->height_offset.value += body->action_work.height;
+        body->action_count--;
+        if (body->action_count < 0) {
             body->action_state_flags &= 0xFFF7;
             body->height_offset.value = 0;
             entity->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
         }
                 /* fallthrough */
-    case 2:
+    case ACTOR_HOP_LAND:
         if ((entity->flags1C & ACTOR_GROUNDED) == 0) {
             break;
         }
         body->action_state_flags &= 0xFFF7;
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         sprite->frameTable = blume_landing_direction_frames;
         facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
         select_sprite_entry(sprite, blume_landing_direction_frames[facing_index & 7], 0);
-        body->action_phase = 3;
+        body->action_phase = ACTOR_HOP_RECOVER;
         break;
     default:
         break;
@@ -97,9 +94,7 @@ end_state:
         return;
     }
 
-    motion->velocity_z.v = 0;
-    motion->velocity_y.v = 0;
-    motion->velocity_x.v = 0;
+    motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
     spend_actor_mp(entity, 4);
     advance_status_timers(entity);
@@ -122,7 +117,7 @@ end_state:
     }
 
     if (check_actor_floor_trap(sprite, entity) > 0) {
-        body->unk_8C.handler = dispatch_blume_actions;
+        body->action_callback.handler = dispatch_blume_actions;
         on_actor_status_updated(entity);
     }
 }

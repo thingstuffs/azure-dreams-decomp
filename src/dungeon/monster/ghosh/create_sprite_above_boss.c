@@ -30,12 +30,10 @@ void create_sprite_above_boss(void) {
         effect_pos = effect->position;
         effect_pos->x.v = source_pos->x.v;
         effect_pos->y.v = source_pos->y.v;
-        effect_pos->z.v = source_pos->z.v + 0xFFC80000;
+        effect_pos->z.v = source_pos->z.v + (-0x380000);
         sprite = effect->sprite;
-        sprite->scale_y = 0x400;
-        sprite->scale_x = 0x400;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
+        sprite->scale_x = sprite->scale_y = 0x400;
+        sprite->color.c.r = sprite->color.c.g = 0x80;
         sprite->color.c.b = 0;
         effect_state->sprite_source = ghosh_boss_overhead_sprite_source_template;
         sprite->source = &effect_state->sprite_source;

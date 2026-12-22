@@ -24,32 +24,24 @@ extern s32 get_tile_chebyshev_distance(void *, void *);
 
 #include "dungeon/actor/state.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates entity dimming, status behavior, and brightness recovery. */
-void update_entity_dimming_and_brightness(ActorRecord *controller, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {
+void update_entity_dimming_and_brightness(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     s32 entity_flags;
-    u16 fade_ticks;
-    s32 state;
     u8 shade;
     u8 *facing_frames;
-    u8 next_state;
-    u8 next_state_2;
     s32 cleared_flags_2;
 
-    state = controller->action_phase;
-    switch (state) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_REST_BEGIN:
         shade = sprite->color.c.b - 0xC;
-        sprite->color.c.b = shade;
-        sprite->color.c.g = shade;
-        sprite->color.c.r = shade;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = shade;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         sprite->frameTable = nyuel_frame_set_1;
-        sprite->color.c.b = 0x40;
-        sprite->color.c.g = 0x40;
-        sprite->color.c.r = 0x40;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x40;
         facing_frames = sprite->frameTable;
         select_sprite_entry(sprite,
             facing_frames[
@@ -57,22 +49,18 @@ void update_entity_dimming_and_brightness(ActorRecord *controller, ObjectPositio
             0);
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        next_state = controller->action_phase + 1;
-
-        controller->action_phase = next_state;
+        body->action_phase++;
         return;
 
-    case 1:
-        if ((get_entity_effect_value(entity, STATUS_SLEEP) << 16) == 0) {
+    case ACTOR_REST_WAIT:
+        if ((s16)get_entity_effect_value(entity, STATUS_SLEEP) == 0) {
             if (sprite->flags & SPRITE_OFFSCREEN) {
                 s32 cleared_flags;
 
-                sprite->color.c.b = 0x80;
-                sprite->color.c.g = 0x80;
-                sprite->color.c.r = 0x80;
-                cleared_flags = entity->flags1C & 0xEFFFFFFF;
+                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+                cleared_flags = entity->flags1C & ~ACTOR_NO_STATUS_TINT;
                 entity->flags1C = cleared_flags & ~0x200;
-                controller->unk_8C.handler = nyuel_action_resume_address;
+                body->action_callback.handler = nyuel_action_resume_address;
                 return;
             }
         } else {
@@ -80,7 +68,7 @@ void update_entity_dimming_and_brightness(ActorRecord *controller, ObjectPositio
                 return;
             }
             if (entity->hp_delta != 0) {
-                if (begin_ready_actor_directional_action(controller, context, sprite, 0) != 0) {
+                if (begin_ready_actor_directional_action(body, position, sprite, 0) != 0) {
                     return;
                 }
             }
@@ -88,44 +76,42 @@ void update_entity_dimming_and_brightness(ActorRecord *controller, ObjectPositio
                 if (g_dungeon_status.flags & 0x2008) {
                     return;
                 }
-                advance_actor_pending_action(controller, context, sprite, entity);
+                advance_actor_pending_action(body, position, sprite, entity);
                 return;
             }
-            if ((has_pending_actor_or_turn_action(entity) << 16) != 0) {
+            if (has_pending_actor_or_turn_action(entity) != 0) {
                 return;
             }
             entity_flags = entity->flags1C;
             if (entity_flags & ACTOR_PUSH_PENDING) {
-                begin_pushed_actor_move(controller, context, sprite, entity);
+                begin_pushed_actor_move(body, position, sprite, entity);
                 return;
             }
             if (entity_flags & ACTOR_LIFTED) {
-                begin_actor_move_to_target_facing(controller, context, sprite, entity);
-                func_801737C4(controller, context, sprite, entity);
+                begin_actor_move_to_target_facing(body, position, sprite, entity);
+                func_801737C4(body, position, sprite, entity);
                 return;
             }
             if (entity->pending_turn_updates == 0) {
                 return;
             }
-            if ((has_pending_actor_or_turn_action(entity) << 16) != 0) {
+            if (has_pending_actor_or_turn_action(entity) != 0) {
                 ObjectNodeHeader *previous_node;
-                void *previous_body;
                 ActorRecord *previous_actor;
                 ActorRecord *owner = primary_actor_record;
 
                 previous_node = owner->previous_actor_header;
-                previous_body = NODE_BODY(previous_node);
-                previous_actor = previous_body;
-                if ((check_entity_relation(entity,
-                        previous_actor) << 16) != 0) {
+                previous_actor = NODE_BODY(previous_node);
+                if (check_entity_relation(entity,
+                        previous_actor) != 0) {
                     return;
                 }
             }
             update_actor_status_and_mp(entity);
             on_actor_status_updated(entity);
-            if ((get_entity_effect_value(entity, STATUS_SLEEP) << 16) != 0) {
+            if ((s16)get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
                 SpriteFrameState *origin = &reference_tile_object;
-                s8 tile = ((sprite->room_index));
+                s8 tile = sprite->room_index;
 
                 if (((tile == origin->room_index) && (tile >= 0)) ||
                     ((s16)get_tile_chebyshev_distance(origin, sprite) < 2)) {
@@ -134,48 +120,39 @@ void update_entity_dimming_and_brightness(ActorRecord *controller, ObjectPositio
                     }
                 }
             }
-            if ((get_entity_effect_value(entity, STATUS_SLEEP) << 16) != 0) {
+            if ((s16)get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
                 return;
             }
 
             if (sprite->flags & SPRITE_OFFSCREEN) {
                 s32 cleared_flags;
 
-                sprite->color.c.b = 0x80;
-                sprite->color.c.g = 0x80;
-                sprite->color.c.r = 0x80;
-                cleared_flags = entity->flags1C & 0xEFFFFFFF;
+                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+                cleared_flags = entity->flags1C & ~ACTOR_NO_STATUS_TINT;
                 entity->flags1C = cleared_flags & ~0x200;
-                controller->unk_8C.handler = nyuel_action_resume_address;
+                body->action_callback.handler = nyuel_action_resume_address;
                 return;
             }
         }
 
         g_dungeon_status.activity_counts.parts.pending_action_count++;
-        controller->action_timer = 6;
-        next_state_2 = controller->action_phase + 1;
-
-        controller->action_phase = next_state_2;
+        body->action_timer = 6;
+        body->action_phase++;
         return;
 
-    case 2:
+    case ACTOR_REST_END:
         shade = sprite->color.c.b + 0xC;
-        sprite->color.c.b = shade;
-        sprite->color.c.g = shade;
-        sprite->color.c.r = shade;
-        fade_ticks = controller->action_timer - 1;
-        controller->action_timer = fade_ticks;
-        if ((fade_ticks << 16) > 0) {
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = shade;
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
-        cleared_flags_2 = entity->flags1C & 0xEFFFFFFF;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
+        cleared_flags_2 = entity->flags1C & ~ACTOR_NO_STATUS_TINT;
         entity->flags1C = cleared_flags_2 & ~0x200;
-        controller->unk_8C.handler = nyuel_action_resume_address;
+        body->action_callback.handler = nyuel_action_resume_address;
 
         return;
     }

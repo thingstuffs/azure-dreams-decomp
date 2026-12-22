@@ -11,20 +11,18 @@ void draw_hud_number_tall(s32 first_number, s32 second_number, u16 width, s16 y,
     char first_buf[16];
     char second_buf[16];
     char *char_ptr;
-    s16 fill_mode;
 
     char_ptr = first_buf;
     format_reversed_decimal_space_padded(first_number, width, first_buf);
     format_reversed_decimal_space_padded(second_number, width, second_buf);
     if (first_buf[0] != 0) {
-        fill_mode = mode;
         do {
             u8 character;
 
-            if (fill_mode != 0 &&
+            if (mode != 0 &&
                 (numeric_character_flags[character = *char_ptr] & 4) == 0) {
                 record.x = 0x1C0;
-            } else if (fill_mode != 0 ||
+            } else if (mode != 0 ||
                        (numeric_character_flags[character = *char_ptr] & 4) != 0) {
                 record.x = (character << 2) + 0x100;
             } else {

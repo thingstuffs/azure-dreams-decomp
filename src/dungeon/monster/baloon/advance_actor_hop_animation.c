@@ -17,6 +17,7 @@
 #include "dungeon/data.h"
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
@@ -25,15 +26,11 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
 {
     u16 facing_aux;
     s32 y_offset;
-    u16 timer_value;
-    s32 phase;
 
-    phase = body->action_phase;
-    switch (phase) {
-    case 0:
-        timer_value = body->tail.scratch.baloon.timer + 1;
-        body->tail.scratch.baloon.timer = timer_value;
-        if ((s16)timer_value < 2) {
+    switch (body->action_phase) {
+    case ACTOR_HOP_TAKE_OFF:
+        body->tail.scratch.baloon.timer++;
+        if ((s16)body->tail.scratch.baloon.timer < 2) {
             break;
         }
         sprite->frameTable = baloon_hop_frames;
@@ -43,11 +40,11 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
         body->action_state_flags |= 8;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         body->tail.scratch.baloon.timer = 5;
-        body->unk_A4.value = 0;
+        body->action_data.height = 0;
         body->action_phase++;
                         /* fallthrough */
-    case 1:
-        body->height_offset.value -= body->unk_A4.value;
+    case ACTOR_HOP_AIRBORNE:
+        body->height_offset.value -= body->action_data.height;
         if (body->tail.scratch.baloon.timer != 0) {
             position->velocity_x.v =
                 (((sprite->tile_x << 6) -
@@ -57,25 +54,22 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
             position->velocity_y.v =
                 (((sprite->tile_y << 6) - y_offset) << 16) /
                 body->tail.scratch.baloon.timer;
-            body->unk_A4.value =
+            body->action_data.height =
                 (-rsin(body->tail.scratch.baloon.timer * 0x199)) << 10;
         }
-        body->height_offset.value += body->unk_A4.value;
-        timer_value = body->tail.scratch.baloon.timer - 1;
-        body->tail.scratch.baloon.timer = timer_value;
-        if ((s16)timer_value < 0) {
+        body->height_offset.value += body->action_data.height;
+        body->tail.scratch.baloon.timer--;
+        if ((s16)body->tail.scratch.baloon.timer < 0) {
             body->height_offset.parts.high = -0x10;
             body->action_state_flags &= 0xFFF7;
             actor->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
         }
                         /* fallthrough */
-    case 2:
+    case ACTOR_HOP_LAND:
         if (actor->flags1C & ACTOR_GROUNDED) {
             body->action_state_flags &= 0xFFF7;
-            position->velocity_z.v = 0;
-            position->velocity_y.v = 0;
-            position->velocity_x.v = 0;
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             sprite->frameTable = baloon_landing_direction_frames;
             select_sprite_entry(sprite,
@@ -85,25 +79,22 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
         }
         break;
         break;
-    case 3:
+    case ACTOR_HOP_RECOVER:
         if (sprite->frameTable != baloon_default_frames) {
             sprite->frameTable = baloon_default_frames;
             select_sprite_entry(sprite,
                 baloon_default_frames[VIEW_DIRECTION(actor->facing)],
                 0);
-            body->unk_9E = 0;
+            body->action_count = 0;
         }
         break;
     }
 
-    timer_value = body->action_timer - 1;
-    body->action_timer = timer_value;
-    if (((s32)timer_value << 16) <= 0) {
+    body->action_timer--;
+    if ((s16)((s32)(s16)body->action_timer) <= 0) {
         s32 actor_flags;
 
-        position->velocity_z.v = 0;
-        position->velocity_y.v = 0;
-        position->velocity_x.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);
@@ -126,7 +117,7 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
         }
 
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            body->unk_8C.handler = update_baloon_turn_action;
+            body->action_callback.handler = update_baloon_turn_action;
             on_actor_status_updated(actor);
         }
     }

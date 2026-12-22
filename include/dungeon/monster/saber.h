@@ -49,34 +49,34 @@ extern u8 saber_direction_frames_2[];
 
 
 
-void advance_actor_hop_and_complete(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void advance_actor_hop_and_complete(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 
-void advance_timed_entity_hop(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *map_entity, ActorRecord *actor);
-void finish_saber_tile_hop(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
-void advance_saber_hit_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *actor, ActorRecord *entity);
+void advance_timed_entity_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void finish_saber_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
+void advance_saber_hit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 
-void update_actor_directional_animation(ActorRecord *actor_in, ObjectPosition *position, SpriteFrameState *target, ActorRecord *entity_in);
-
-
-
-
-
-void advance_directional_effect_action(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void advance_timed_animation_and_cleanup(ActorRecord *sequence, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_actor_directional_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity_in);
 
 
 
-void advance_tile_movement_and_completion(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *map_entity, ActorRecord *actor);
-void update_tile_movement_and_action_completion(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-void finish_saber_tile_move(ActorRecord *entity_arg, ObjectPosition *motion, SpriteFrameState *check_arg, ActorRecord *actor_arg);
 
-void initialize_actor_facing_sprite(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *orientation);
+void advance_directional_effect_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void advance_timed_animation_and_cleanup(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+
+
+
+void advance_tile_movement_and_completion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_tile_movement_and_action_completion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+
+void finish_saber_tile_move(ActorRecord *entity_arg, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_arg);
+
+void initialize_actor_facing_sprite(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void resolve_saber_hits_on_target_tile(ActorRecord *actor, s32 target_x, s32 target_y, s32 target_height);
 
-void begin_saber_action_and_spend_turn(ActorRecord *action_state, ObjectPosition *effect_arg, SpriteFrameState *anim_state, ActorRecord *actor);
+void begin_saber_action_and_spend_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *anim_state, ActorRecord *actor);
 
 void update_entity_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 
@@ -94,7 +94,7 @@ void D_80171320(ActorRecord *body, ObjectPosition *position, SpriteFrameState *s
 extern ActorActionHandler saber_callbacks[];
 
 void *spawn_saber(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c);
-void saber_attack_actors_on_target_tile(ActorRecord *node, s32 tile_x, s32 tile_y, s16 target_height);
+void saber_attack_actors_on_target_tile(ActorRecord *cursor, s32 tile_x, s32 tile_y, s16 target_height);
 void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Interior code addresses stored in saber_slot_g_callback_table. */
@@ -128,10 +128,30 @@ void func_8016C698(struct ActorRecord *, struct ObjectPosition *, struct SpriteF
 
 /* Item effect update and its entry in the item use image. */
 struct MovingPosition;
-void update_saber_effect_depth_and_lifetime(SelectedItemActionEffectBody *effect, struct MovingPosition *position,
+void update_saber_effect_depth_and_lifetime(SelectedItemActionEffectBody *body, struct MovingPosition *position,
                                             SpriteFrameState *sprite);
+/* Node body of the fading sprite effect: it moves toward x by an accelerating step and dims its color as scale falls. */
+typedef struct {
+    u8 color[3];
+    u8 pad_03;
+    SpriteColor out; /* the dimmed shade, copied whole to saved_out */
+    s32 saved_out;
+    u8 pad_0C[0x26];
+    s16 scale;
+    u8 pad_34[0x2];
+    s16 x;
+    u8 pad_38[0x8];
+    s32 pos[3];
+    s32 vel[3];
+} FadingApproachEffectBody;
+
 void D_80171020(SelectedItemActionEffectBody *effect, struct MovingPosition *position, SpriteFrameState *sprite);
 
 #include "shared/object_node.h"
 void create_returning_sprite_effect(ObjectNodeHeader *origin, s16 effect_id, s32 effect_value, s16 duration, s32 offset_x, s32 offset_y, s32 offset_z);
+/* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
+enum SaberState {
+    SABER_STATE_DIRECTIONAL_ATTACK = 0x17, /* attack in the facing direction */
+};
+
 #endif

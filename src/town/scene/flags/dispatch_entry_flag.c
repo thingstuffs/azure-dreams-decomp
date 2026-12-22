@@ -1,7 +1,7 @@
 #include "common.h"
+#include "town/scene/gym_scene_data.h"
 
-extern u8 D_8001766C[];
-/* Returns the current value of D_8001766C. */
+/* Returns the current value of gym_fixed_entry_record. */
 #include "town/scene/entry_requests.h"
 
-void *dispatch_entry_by_799_flag(void) { return D_8001766C; }
+void *dispatch_entry_by_799_flag(void) { return gym_fixed_entry_record; }

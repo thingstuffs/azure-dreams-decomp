@@ -23,39 +23,39 @@
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
 #include "dungeon/system.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Advances actor motion, waits for completion, and resets the action state. */
-void cast_dreamin_targeted_spell(ActorRecord *action_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void cast_dreamin_targeted_spell(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 saved_position[3];
     u8 *motion;
     s16 special_mode;
     ActorRecord *target;
-    s32 wait_frames;
     DungeonGlobalStatus *action_counters;
     SpriteFrameState *target_sprite;
     u8 *direction_anims;
 
     special_mode = 0;
-    switch (action_state->action_phase) {
-    case 0:
-        if ((actor->flags1C) & ACTOR_PLAYER_SIDE) {
+    switch (body->action_phase) {
+    case ACTOR_SPELL_CAST:
+        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
-            case 7:
+            case TURN_ACTION_COMBINED_3:
                 special_mode = 1;
                 /* fallthrough */
-            case 3:
+            case TURN_ACTION_ABILITY_3:
                 motion = &actor->abilities[2].id;
                 break;
-            case 6:
+            case TURN_ACTION_COMBINED_2:
                 special_mode = 1;
                 /* fallthrough */
-            case 2:
+            case TURN_ACTION_ABILITY_2:
                 motion = &actor->abilities[1].id;
                 break;
-            case 5:
+            case TURN_ACTION_COMBINED_1:
                 special_mode = 1;
                 /* fallthrough */
-            case 1:
+            case TURN_ACTION_ABILITY_1:
                 motion = &actor->abilities[0].id;
                 break;
             default:
@@ -64,13 +64,13 @@ void cast_dreamin_targeted_spell(ActorRecord *action_state, ObjectPosition *posi
             }
         } else {
             switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
-            case 3:
+            case TURN_ACTION_ABILITY_3:
                 motion = &actor->abilities[2].id;
                 break;
-            case 2:
+            case TURN_ACTION_ABILITY_2:
                 motion = &actor->abilities[1].id;
                 break;
-            case 1:
+            case TURN_ACTION_ABILITY_1:
                 motion = &actor->abilities[0].id;
                 break;
             default:
@@ -80,14 +80,14 @@ void cast_dreamin_targeted_spell(ActorRecord *action_state, ObjectPosition *posi
         }
 
         if (*motion != 0) {
-            action_state->action_state_flags &= 0xFF7F;
+            body->action_state_flags &= 0xFF7F;
             if (special_mode != 0) {
                 target = primary_actor_record;
                 actor->target = target;
                 target_sprite = NODE_HEADER(target)->sprite;
                 actor->target_tile_x = target_sprite->tile_x;
                 actor->target_tile_y = target_sprite->tile_y;
-            } else if (item_action_definitions[*motion].kind == 2) {
+            } else if (item_action_definitions[*motion].kind == SPELL_AIM_TARGET) {
                 target = actor->target;
                 if (target != 0) {
                     target_sprite = NODE_HEADER(target)->sprite;
@@ -104,62 +104,56 @@ void cast_dreamin_targeted_spell(ActorRecord *action_state, ObjectPosition *posi
             saved_position[0] = ((u16)position->x.w.i);
             saved_position[1] = ((u16)position->y.w.i);
             saved_position[2] = ((u16)position->z.w.i);
-            position = create_actor_spell_effect(actor, motion, special_mode, &action_state->action_state_flags);
+            position = create_actor_spell_effect(actor, motion, special_mode, &body->action_state_flags);
             if (position == 0) {
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(0x703);
-            action_state->action_phase = action_state->action_phase + 1;
+            body->action_phase++;
             return;
         }
 
-        position->velocity_z.v = 0;
-        position->velocity_y.v = 0;
-        position->velocity_x.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
-        primary_actor_record->unk_A4.halves.high = primary_actor_record->unk_A4.halves.high - 1;
+        primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
-        actor->pending_turn_updates = actor->pending_turn_updates - 1;
-        action_state->unk_8C.handler = dreamin_action_continuation_address;
-        actor->target_tile_y = 0;
-        actor->target_tile_x = 0;
+        actor->pending_turn_updates--;
+        body->action_callback.handler = dreamin_action_continuation_address;
+        actor->target_tile_x = actor->target_tile_y = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
-    case 1:
+    case ACTOR_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth() != 0) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        action_state->action_phase = action_state->action_phase + 1;
+        body->action_phase++;
                         /* fallthrough */
-    case 2:
+    case ACTOR_SPELL_FINISH:
         if ((sprite->frame_index == 5 && (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
-            action_state->action_timer = 0x20;
-            action_state->action_state_flags |= 0x80;
+            body->action_timer = 0x20;
+            body->action_state_flags |= 0x80;
         }
-        wait_frames = (u16)action_state->action_timer - 1;
-        action_state->action_timer = wait_frames;
-        if ((s16)wait_frames <= 0) {
-            action_state->action_timer = 0;
+        body->action_timer--;
+        if ((s16)body->action_timer <= 0) {
+            body->action_timer = 0;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
-        position->velocity_z.v = 0;
-        position->velocity_y.v = 0;
-        position->velocity_x.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         direction_anims = dreamin_direction_frames;
 
         if (sprite->frameTable != direction_anims) {
-            (sprite->frameTable) = direction_anims;
+            sprite->frameTable = direction_anims;
             select_sprite_entry(sprite,
                 direction_anims[VIEW_DIRECTION(actor->facing)],
                 0);
@@ -170,13 +164,12 @@ void cast_dreamin_targeted_spell(ActorRecord *action_state, ObjectPosition *posi
         }
         action_counters->activity_counts.parts.pending_action_count--;
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        action_state->unk_8C.handler = dreamin_action_continuation_address;
+        body->action_callback.handler = dreamin_action_continuation_address;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {
-            actor->pending_turn_updates = actor->pending_turn_updates - 1;
+            actor->pending_turn_updates--;
         }
-        actor->target_tile_y = 0;
-        actor->target_tile_x = 0;
+        actor->target_tile_x = actor->target_tile_y = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         break;

@@ -3,6 +3,7 @@
 #include "town/scene.h"
 #include "town/scene/hooks.h"
 #include "engine/object.h"
+#include "shared/game_state.h"
 
 /* Run setup, assign the retrieved object handler when present, and return -1. */
 s32 clear_paired_flags_and_install_handler(void) {
@@ -20,15 +21,12 @@ s32 clear_paired_flags_and_install_handler(void) {
 void dispatch_paired_table_values(void)
 {
     s32 i = 0;
-    u8 *table_base;
     u8 entry_kind;
     if (paired_scene_flag_ids[0] != 0) {
-        /* BYTES: both arrays are read from a literal base address; reading them through GameState does not match. */
-        table_base = (u8 *)0x80010000U;
         do {
-            entry_kind = table_base[i * 4 + 0x981];
+            entry_kind = GAME_STATE->town_monster_entries[i].kind;
             if (entry_kind != 0) {
-                if (entry_kind == 0x13 && table_base[i * 0x54 + 0xAC4] != 0) {
+                if (entry_kind == 0x13 && GAME_STATE->town_monsters[i].unk_44 != 0) {
                     clear_resident_bitmap_bit(paired_scene_flag_ids[i]);
                     set_resident_bitmap_bit(scene_resident_flag_ids[i]);
                 } else {
@@ -48,12 +46,11 @@ void dispatch_paired_table_values(void)
 void clear_paired_resident_flags(void) {
 
     if (paired_scene_flag_ids[0] != 0) {
-        s32 entryIndex = 0;
+        s32 entryIndex;
 
-        do {
+        for (entryIndex = 0; paired_scene_flag_ids[entryIndex] != 0; entryIndex++) {
             clear_resident_bitmap_bit(paired_scene_flag_ids[entryIndex]);
             clear_resident_bitmap_bit(scene_resident_flag_ids[entryIndex]);
-            entryIndex++;
-        } while (paired_scene_flag_ids[entryIndex] != 0);
+        }
     }
 }

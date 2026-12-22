@@ -10,28 +10,6 @@ typedef GpuRect PackedGpuRect __attribute__((aligned(1)));
 
 #include "shared/vector.h"
 
-/* Wave body built by the projectile impact (allocate_flagged_object_node(0x212)): its 0x60 levels are the
- * per-row displacement amplitudes, rotation_angle the starting sine phase and phase_step the phase step per
- * strip. Allocating the node clears the body, so a zero wave_axis displaces rows and a nonzero one columns. */
-/* View of the wave particle body used by this overlay's update callbacks. */
-typedef struct ParticleState {
-    s16 phase;
-    s16 unk_02; /* fade duration or timed-wave frame, according to installed callback */
-    s16 frame;
-    u8 pad_06[0x4];
-    s16 peak_frame;
-    u8 pad_0C[0xE];
-    SpritePartTexture anim;
-    u8 pad_26[0x2];
-    void *parent;
-    void *target;
-    struct ProjectileSelf *source;
-    void *flash_state;
-    u8 levels[0x60];
-    s16 rotation_angle;
-    s16 phase_step;
-    s16 wave_axis; /* draw_wave_distorted_sprite: zero displaces rows along X, nonzero columns along Y */
-} ParticleState;
 
 /* Screen position draw_wave_sprite_in_draw_area draws the wave sprite at. */
 typedef UnsignedPair16 WaveScreenOrigin;
@@ -43,16 +21,17 @@ extern const UnalignedDirectionSteps wave_direction_steps;
 struct CountdownRecord;
 struct PointRecord;
 struct ProjectileSelf;
+struct ParticleState;
 struct SpriteFrameState;
 
 void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, struct ParticleState *wave, void *context, u32 *ordering_table, s32 draw_control);
 void draw_wave_sprite_in_draw_area(struct ParticleState *wave, void *context, GpuRect *restore_area, SignedPair16 *draw_pos, u32 clear_area, s32 draw_option);
 s32 draw_linked_brightness_points(struct PointRecord *start_node, ObjectPosition *start_coords);
 void create_random_jitter_child( ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
-void tick_wave_effect_countdown(struct CountdownRecord *record);
-void update_expanding_wave_impact_effect(struct ParticleState *effect, ObjectPosition *unused, struct SpriteFrameState *output);
-void advance_grayscale_fade(struct ParticleState *state, s32 unused, struct SpriteFrameState *out);
-void update_timed(struct ParticleState *state, struct ObjectPosition *position_out, struct SpriteFrameState *effect_arg);
-void update_wave_projectile_effect(struct ProjectileSelf *self, struct ObjectPosition *position, struct SpriteFrameState *render_data);
+void tick_wave_effect_countdown(struct CountdownRecord *countdown);
+void update_expanding_wave_impact_effect(struct ParticleState *effect, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void advance_grayscale_fade(struct ParticleState *particle, s32 unused, struct SpriteFrameState *sprite);
+void update_timed(struct ParticleState *wave, struct ObjectPosition *position_out, struct SpriteFrameState *sprite);
+void update_wave_projectile_effect(struct ProjectileSelf *self, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 #endif

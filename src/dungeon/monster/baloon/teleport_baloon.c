@@ -27,7 +27,7 @@
 /* Advances the entity animation sequence and relocates it to a distant tile. */
 /* Animates Baloon's rising effect, tries to relocate at least 33 tile steps from the player, then spends
  * MP and restores idle. */
-void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *object)
+void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 particle_index;
     s32 tries_left;
@@ -45,20 +45,18 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
 
     switch (body->action_phase) {
     case 0:
-        position->velocity_z.v = 0;
-        position->velocity_y.v = 0;
-        position->velocity_x.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = 7;
             sprite->flags |= SPRITE_ANIM_DONE;
             return;
         }
-        if (body->unk_A0.value <= 0x6FFFF) {
+        if (body->action_work.height <= 0x6FFFF) {
             return;
         }
         body->action_state_flags |= 8;
-        object->flags1C &= ~0x40000;
-        body->unk_A0.value = 0;
+        actor->flags1C &= ~0x40000;
+        body->action_work.height = 0;
         body->height_offset.parts.high -= 8;
         body->action_phase++;
         body->tail.scratch.baloon.height =
@@ -66,9 +64,9 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         return;
 
     case 1:
-        (sprite->frameTable) = baloon_teleport_start_direction_frames;
+        sprite->frameTable = baloon_teleport_start_direction_frames;
         select_sprite_entry(sprite,
-            baloon_teleport_start_direction_frames[VIEW_DIRECTION(object->facing)],
+            baloon_teleport_start_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         body->action_timer = 0;
         body->action_phase++;
@@ -78,9 +76,9 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         if ((++body->action_timer) < 9) {
             return;
         }
-        (sprite->frameTable) = baloon_teleport_burst_direction_frames;
+        sprite->frameTable = baloon_teleport_burst_direction_frames;
         select_sprite_entry(sprite,
-            baloon_teleport_burst_direction_frames[VIEW_DIRECTION(object->facing)],
+            baloon_teleport_burst_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         body->action_timer = 0;
         body->action_phase++;
@@ -109,7 +107,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
             create_timed_collision_effect(body, position, sprite, burst_x, random_y, 0x1E);
             particle_index++;
         } while (particle_index < 6);
-        create_radial_effect_segments(body, position, sprite, object);
+        create_radial_effect_segments(body, position, sprite, actor);
         return;
 
     case 5:
@@ -129,23 +127,21 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         position->velocity_z.v += body->tail.scratch.baloon.motion.value;
 
         if (body->action_timer < 2) {
-            particle_index = 0;
-            do {
+            for (particle_index = 0; particle_index < 4; particle_index++) {
                 scatter_x = (s16)((rand() & 0x1F) - 0x10);
                 random_y = (rand() & 0x1F) - 0x10;
                 create_timed_collision_effect(body, position, sprite, scatter_x, random_y, 0x1E);
-                particle_index++;
-            } while (particle_index < 4);
+            }
         }
         if (body->action_timer == 1) {
-            create_anchored_directional_object(body, position, sprite, object, 1);
+            create_anchored_directional_object(body, position, sprite, actor, 1);
             play_sound_if_enabled(0x80A);
         }
         if (body->action_timer == 2) {
-            create_baloon_translucent_copy(body, position, sprite, object);
+            create_baloon_translucent_copy(body, position, sprite, actor);
         }
         if (body->action_timer == 6) {
-            create_anchored_directional_object(body, position, sprite, object, 0x1A);
+            create_anchored_directional_object(body, position, sprite, actor, 0x1A);
             play_sound_if_enabled(0x705);
         }
         if ((body->action_timer++) < 0x2E) {
@@ -164,7 +160,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
 
     case 7:
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-            (object->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+            (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
         tries_left = 0x20;
         old_x = sprite->tile_x;
         old_y = sprite->tile_y;
@@ -187,44 +183,42 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
 
         position->x.w.i = (sprite->tile_x << 6) + 0x20;
         position->y.w.i = (sprite->tile_y << 6) + 0x20;
-        ground_z = sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
+        ground_z = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
             -0x200);
         ground_z -= 0x11;
         height_offset = -0x20;
         position->z.w.i = ground_z;
         body->height_offset.parts.high = height_offset;
-        body->unk_A0.value = 0;
-        object->ground_height = -0x200;
-        ground_z = sample_terrain_surface_height(
-            (sprite->tile_x << 6) | 0x20,
-            (sprite->tile_y << 6) | 0x20,
+        body->action_work.height = 0;
+        actor->ground_height = -0x200;
+        ground_z = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
             -0x200);
-        object->ground_height = ground_z;
+        actor->ground_height = ground_z;
 
         cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
-            (object->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
-        refresh_actor_proximity_state(object);
-        spend_actor_mp(object, 0x1000);
-        body->unk_8C.handler = update_baloon_turn_action;
+            (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+        refresh_actor_proximity_state(actor);
+        spend_actor_mp(actor, 0x1000);
+        body->action_callback.handler = update_baloon_turn_action;
         g_dungeon_status.active_actor = 0;
         position->velocity_z.v = 0;
         position->velocity_y.v = 0;
         position->velocity_x.v = 0;
         body->height_offset.parts.high = height_offset;
-        object->flags1C |= 0x40000;
+        actor->flags1C |= ACTOR_HOVERING;
         body->action_state_flags |= 8;
 
         animations = baloon_default_frames;
         if (sprite->frameTable != animations) {
-            (sprite->frameTable) = animations;
+            sprite->frameTable = animations;
             select_sprite_entry(sprite,
-                animations[VIEW_DIRECTION(object->facing)],
+                animations[VIEW_DIRECTION(actor->facing)],
                 0);
             sprite->frame_ticks = 1;
-            body->unk_A0.parts.high = 0;
-            body->unk_9E = 0;
+            body->action_work.parts.high = 0;
+            body->action_count = 0;
         }
-        object->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
 
     /* fallthrough */
     default:

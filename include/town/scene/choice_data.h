@@ -15,5 +15,9 @@ extern s32 town_choice_dispatch_one_value;
 extern u8 variant_default_response[];
 
 extern TownSpawnEntry scene_copied_choice_value[4];
+extern void *choice_kind_one_response_pointers[];
+extern void *choice_mode_response_pointers[];
+extern void *choice_default_response_pointers[];
+extern TownSpawnEntry choice_spawn_entries[];
 
 #endif

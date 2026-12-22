@@ -11,5 +11,5 @@ void advance_ghosh_script_step(void) {
     body = ghosh_scripted_actor + 1;
     object = body;
     object->action_timer = 0;
-    object->action_id = (u8) (object->action_id + 1);
+    object->action_id++;
 }

@@ -15,7 +15,7 @@
 
 
 /* Creates an effect with randomized rotation, owner-dependent scale, and copied instance data. */
-s32 create_scaled_rotation_effect(DirectedMovementSpell *owner, ObjectPosition *initial_data) {
+s32 create_scaled_rotation_effect(DirectedMovementSpell *owner, ObjectPosition *origin) {
     s32 call_zero;
     void *handler;
     s32 scale;
@@ -39,9 +39,7 @@ s32 create_scaled_rotation_effect(DirectedMovementSpell *owner, ObjectPosition *
         effect_state->lifetime = owner->duration;
 
         sprite = effect->sprite;
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
         sprite->clut = 0x7DCF;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr |= 0x20;
@@ -56,12 +54,11 @@ s32 create_scaled_rotation_effect(DirectedMovementSpell *owner, ObjectPosition *
         sprite->angle_z = (random_value % 4096);
 
         scale = 0x1400 / effect_state->lifetime;
-        sprite->scale_y = scale;
-        sprite->scale_x = scale;
+        sprite->scale_x = sprite->scale_y = scale;
         register_node(effect, draw_linked_sprites_clipped);
 
         effect_data = effect->position;
-        *effect_data = *initial_data;
+        *effect_data = *origin;
         return (s32)effect;
     }
     return 0;

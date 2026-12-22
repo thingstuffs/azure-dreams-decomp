@@ -5,7 +5,7 @@
 #include "dungeon/actor.h"
 
 /* Tests the flag on this entity, or on either linked entity for aggregate records. */
-s32 has_item_theft_protection(ActorRecord *entity, ActorRecord *unused_context)
+s32 has_item_theft_protection(ActorRecord *entity, ActorRecord *unused_actor)
 {
     if (entity->flags14 & ACTOR_PARTY_MEMBER) {
         s32 index;

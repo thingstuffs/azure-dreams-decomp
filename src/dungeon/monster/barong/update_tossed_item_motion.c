@@ -10,33 +10,27 @@
 /* Update motion and terrain collisions, then settle at a target or finish falling. */
 /* Moves an item through terrain checks, settles it using four saved item bytes, or shrinks its falling
  * sprite. */
-void update_tossed_item_motion(TossedItemMotionBody *motion, ObjectPosition *position, SpriteFrameState *object_arg)
+void update_tossed_item_motion(TossedItemMotionBody *motion, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    SpriteFrameState *object = object_arg;
     DungeonItemEntry colors;
     s32 move_frames;
     s32 fall_height;
     s32 flight_height;
-    s32 x;
-    s32 y;
     s32 dx;
     s32 dy;
     s32 cell_y;
     s16 frames_left;
-    u16 next_scale;
     u16 height;
     u16 height_2;
     u32 tile_distance;
     SignedPair16 *direction;
     SignedPair16 *directions;
     s32 target_cell_y;
-    s32 next_cell_x;
-    s32 next_cell_y;
 
 settle:
     if (motion->phase == 1) {
         if (motion->settle_started == 0) {
-            motion->settle_started = motion->settle_started + 1;
+            motion->settle_started++;
             cell_y = motion->cell_y;
             dx = position->velocity_x.w.i - motion->cell_x;
             target_cell_y = position->velocity_y.w.i;
@@ -68,8 +62,7 @@ settle:
             }
             motion->settle_frames = move_frames;
         }
-        frames_left = motion->settle_frames - 1;
-        motion->settle_frames = frames_left;
+        frames_left = --motion->settle_frames;
         if (frames_left != 0) {
             s32 step_x;
             s32 offset_x;
@@ -94,11 +87,11 @@ settle:
             colors.amount = motion->item.amount;
             colors.flags = motion->item.flags;
             place_item_at_valid_floor_position(position->velocity_x.w.i, position->velocity_y.w.i,
-                          position->velocity_z.w.i, object->source, &colors);
+                          position->velocity_z.w.i, sprite->source, &colors);
             NODE_MARK_REMOVE(motion);
             return;
         }
-        if (object->flags & SPRITE_OFFSCREEN) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             goto settle;
         }
     }
@@ -109,31 +102,26 @@ fall:
 
         position->z.v += motion->velocity_z;
         motion->velocity_z += motion->acceleration_z;
-        next_scale = object->scale_y - 0xC8;
-        object->scale_y = next_scale;
-        object->scale_x = next_scale;
+        sprite->scale_x = sprite->scale_y = (sprite->scale_y - 0xC8);
         fall_cell_x = motion->cell_x;
         fall_cell_y = motion->cell_y;
         height = (u16)position->z.w.i;
         fall_height = position->z.w.i;
-        if (((s16)sample_terrain_surface_height((fall_cell_x << 6) & 0xFFC0,
-                           (fall_cell_y << 6) & 0xFFC0,
+        if ((sample_terrain_surface_height(tile_origin(fall_cell_x), tile_origin(fall_cell_y),
                            height - 0x20) - 7) < fall_height) {
-            position->z.w.i = (s16)sample_terrain_surface_height(
-                (motion->cell_x << 6) & 0xFFC0,
-                (motion->cell_y << 6) & 0xFFC0,
+            position->z.w.i = sample_terrain_surface_height(tile_origin(motion->cell_x), tile_origin(motion->cell_y),
                 (u16)position->z.w.i - 0x20);
             position->z.w.frac = 0;
             NODE_MARK_REMOVE(motion);
             return;
         }
-        if (object->flags & SPRITE_OFFSCREEN) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             goto fall;
         }
     }
 
     do {
-        s32 velocity_y_2;
+        s32 velocity_y;
         s32 accel_y;
 
         if (motion->phase != 0) {
@@ -142,23 +130,17 @@ fall:
         position->x.v += motion->velocity_x;
         motion->velocity_x += motion->acceleration_x;
         position->y.v += motion->velocity_y;
-        velocity_y_2 = motion->velocity_y;
+        velocity_y = motion->velocity_y;
         accel_y = motion->acceleration_y;
-        velocity_y_2 += accel_y;
+        velocity_y += accel_y;
         directions = barong_direction_vectors;
-        motion->velocity_y = velocity_y_2;
+        motion->velocity_y = velocity_y;
         direction = &directions[motion->direction];
-        next_cell_x = motion->cell_x + direction->x;
-        x = position->x.w.i;
-        if (next_cell_x == (x / 64)) {
-            next_cell_y = motion->cell_y + direction->y;
-            y = position->y.w.i;
-            if (next_cell_y == (y / 64)) {
-                if ((check_left_tile_and_center_height((u16)position->x.w.i,
-                    (u16)position->y.w.i,
+        if ((motion->cell_x + direction->x) == (position->x.w.i / 64)) {
+            if ((motion->cell_y + direction->y) == (position->y.w.i / 64)) {
+                if ((check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
                                    position->z.w.i) != 0) ||
-                    (s16)sample_terrain_surface_height((u16)position->x.w.i,
-                        (u16)position->y.w.i,
+                    sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                   position->z.w.i) >= 0x200) {
                     position->x.v -= motion->velocity_x;
                     motion->velocity_x = 0;
@@ -170,34 +152,31 @@ fall:
                     motion->cell_x += (u8)directions[motion->direction].x;
                     motion->cell_y += (u8)directions[motion->direction].y;
                 }
-                object->depth_bias = 0;
+                sprite->depth_bias = 0;
             }
         }
         position->z.v += motion->velocity_z;
         motion->velocity_z += motion->acceleration_z;
         height_2 = (u16)position->z.w.i;
         flight_height = position->z.w.i;
-        if (((s16)sample_terrain_surface_height((motion->cell_x << 6) & 0xFFC0,
-                           (motion->cell_y << 6) & 0xFFC0,
+        if ((sample_terrain_surface_height(tile_origin(motion->cell_x), tile_origin(motion->cell_y),
                            height_2 - 0x20) - 0x10) < flight_height) {
-            position->z.w.i = (s16)sample_terrain_surface_height(
-                (motion->cell_x << 6) & 0xFFC0,
-                (motion->cell_y << 6) & 0xFFC0,
+            position->z.w.i = sample_terrain_surface_height(tile_origin(motion->cell_x), tile_origin(motion->cell_y),
                 (u16)position->z.w.i - 0x20);
             position->z.w.frac = 0;
             motion->acceleration_y = 0;
             motion->velocity_y = 0;
             motion->acceleration_x = 0;
             motion->velocity_x = 0;
-            motion->phase = motion->phase + 1;
+            motion->phase++;
             if (find_valid_floor_item_position(motion->cell_x, motion->cell_y,
                                (s16)((u16)position->z.w.i - 0x20),
                                &position->velocity_x.w.i,
                                &position->velocity_y.w.i,
                                &position->velocity_z.w.i) == 0) {
                 motion->phase = 2;
-                motion->velocity_z = 0xFFF80000;
+                motion->velocity_z = -0x80000;
             }
         }
-    } while (object->flags & SPRITE_OFFSCREEN);
+    } while (sprite->flags & SPRITE_OFFSCREEN);
 }

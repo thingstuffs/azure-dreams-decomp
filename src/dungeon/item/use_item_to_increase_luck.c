@@ -24,7 +24,7 @@ s32 use_item_to_increase_luck(ActorRecord *entity, DungeonItemEntry *event, s16 
 
     if (entity == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)entity)->pending_item_action = event;
-        begin_deferred_item_action(entity, ((&view_reference_entity)), ((&reference_tile_object)), entity);
+        begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
     if ((u32) entity <= 0x9FFFFFFFU) {
@@ -36,7 +36,7 @@ s32 use_item_to_increase_luck(ActorRecord *entity, DungeonItemEntry *event, s16 
     }
     entity_count = entity->luck;
     if (entity_count < 0xFFU) {
-        entity->luck = (u8) (entity_count + 1);
+        entity->luck = entity_count + 1;
         if (entity->flags14 & ACTOR_PARTY_MEMBER) {
             adjust_source_value_and_finalize(entity, luck_increase_message);
         }
@@ -44,6 +44,6 @@ s32 use_item_to_increase_luck(ActorRecord *entity, DungeonItemEntry *event, s16 
     create_colored_effect_with_sound(NODE_HEADER(entity), 0x202020, 0x616);
     clear_item_slot(event);
 
-    g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
+    g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;
 }

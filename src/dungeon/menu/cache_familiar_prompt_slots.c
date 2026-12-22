@@ -9,9 +9,7 @@ void shade_familiar_slot(ItemMenuPart *part, s32 highlight)
     u8 shade = highlight ? 0x80 : 0x50;
     ItemMenuPartPosition *position = part->position;
 
-    position->color.c.b = shade;
-    position->color.c.g = shade;
-    position->color.c.r = shade;
+    position->color.c.r = position->color.c.g = position->color.c.b = shade;
 }
 
 void shade_familiar_assignment_slots(ItemMenuPart **parts, s32 slot)

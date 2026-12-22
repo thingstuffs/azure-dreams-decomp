@@ -29,7 +29,7 @@ void submit_object_resource_data();
 #include "shared/pad_state.h"
 
 /* Updates the actor's position and dispatches town actions from input and interaction state. */
-void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPosition *body, struct SpriteFrameState *context) {
+void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPosition *body, struct SpriteFrameState *sprite) {
     GameWork *input_state;
     struct TownVec **position_data;
     MovingCollider *interaction_ctrl;
@@ -47,20 +47,20 @@ void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPositi
     position = query_capped_surface_height(body, position_data);
     if ((position - body->z.w.i) >= 4) {
         if (town_actor_control.collider.pending_flags[1] == 0) {
-            init_radial_effects_action(actor, body, context);
+            init_radial_effects_action(actor, body, sprite);
             return;
         }
     } else if (town_actor_control.collider.pending_flags[1] == 0) {
         set_height_and_slope_velocity((body), position, position_data);
     }
 
-    input_flags = (input_state->pressed_buttons);
+    input_flags = input_state->pressed_buttons;
     if (input_flags & PAD_TRIANGLE) {
-        initialize_input_driven_scene_object((actor), (body), context);
+        initialize_input_driven_scene_object((actor), (body), sprite);
         return;
     }
     if (input_flags & PAD_CROSS) {
-        initialize_busy_checked_countdown_action(actor, body, context);
+        initialize_busy_checked_countdown_action(actor, body, sprite);
         return;
     }
 
@@ -68,8 +68,8 @@ void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPositi
     if ((get_status_active_entry_matching_direction(interaction_ctrl) == -1) && (is_map_state_in_special_range() == 0)) {
         select_entry_by_input_direction(interaction_ctrl);
         store_input_angle(actor);
-        dispatch_selected_entry_if_nonzero(movement_action_handler_table, actor, context);
-        init_motion_action_callback(actor, body, context);
+        dispatch_selected_entry_if_nonzero(movement_action_handler_table, actor, sprite);
+        init_motion_action_callback(actor, body, sprite);
 
         entity = actor->carried_object;
         handler = entity->state_callback;
@@ -90,13 +90,12 @@ void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPositi
     }
 
     if (input_state->buttons & PAD_DIRECTIONS) {
-        position = actor->step_sound_timer - 1;
-        actor->step_sound_timer = position;
+        position = --actor->step_sound_timer;
         play_periodic_sound(position, 0xC);
         store_input_angle(actor);
         accelerate_toward_input_keep_speed(body);
         return;
     }
 
-    initialize_actor_movement_interaction_action(actor, body, context);
+    initialize_actor_movement_interaction_action(actor, body, sprite);
 }

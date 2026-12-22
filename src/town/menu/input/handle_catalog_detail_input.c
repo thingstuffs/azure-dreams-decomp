@@ -9,22 +9,20 @@
 #include "shared/pad_state.h"
 
 /* Handles selection navigation, scrolling, transitions, and the idle toggle timer. */
-void handle_catalog_detail_input(CatalogDisplay *state)
+void handle_catalog_detail_input(CatalogDisplay *display)
 {
     u32 buttons;
     s32 max_scroll;
     u8 current_index;
     u8 previous_index;
-    u8 next_index;
     u8 side_choice;
-    u16 toggle_timer;
 
     if (((u32)g_game_work.pressed_buttons) & PAD_CIRCLE) {
         SD_Call(0x702);
-        reset_catalog_scroll_indicators(state);
-        state->phase = 9;
-        state->transition_frame = 1;
-        state->transition_duration = 0x19;
+        reset_catalog_scroll_indicators(display);
+        display->phase = 9;
+        display->transition_frame = 1;
+        display->transition_duration = 0x19;
         return;
     }
 
@@ -33,162 +31,158 @@ void handle_catalog_detail_input(CatalogDisplay *state)
         u8 *selection = catalog_selection_state;
 
         if (selection[9] >= 4) {
-            state->phase = 0xD;
+            display->phase = 0xD;
             selection[9] -= 4;
         } else {
             selection[9] = 0;
         }
-        reset_catalog_scroll_indicators(state);
-        update_catalog_scroll_availability(state);
+        reset_catalog_scroll_indicators(display);
+        update_catalog_scroll_availability(display);
         return;
     }
 
     if (buttons & PAD_DOWN) {
         u8 *selection;
 
-        max_scroll = (catalog_detail_images[state->selected_entry].count - 3) << 4;
+        max_scroll = (catalog_detail_images[display->selected_entry].count - 3) << 4;
         selection = catalog_selection_state;
         if (((max_scroll & 0xF0) - 4) >= selection[9]) {
-            state->phase = 0xE;
+            display->phase = 0xE;
             selection[9] += 4;
         } else {
             selection[9] = max_scroll;
         }
-        reset_catalog_scroll_indicators(state);
-        update_catalog_scroll_availability(state);
+        reset_catalog_scroll_indicators(display);
+        update_catalog_scroll_availability(display);
         return;
     }
 
     if (buttons & PAD_LEFT) {
         u8 index_count = 0x32;
-        state->previous_entry = state->selected_entry;
+        display->previous_entry = display->selected_entry;
         do {
-            if (state->selected_entry == 0) {
-                state->selected_entry = index_count;
+            if (display->selected_entry == 0) {
+                display->selected_entry = index_count;
             }
-            state->selected_entry--;
-        } while (!(is_catalog_entry_available(state->selected_entry) & 0xFF) &&
-            state->selected_entry != state->previous_entry);
+            display->selected_entry--;
+        } while (!(is_catalog_entry_available(display->selected_entry) & 0xFF) &&
+            display->selected_entry != display->previous_entry);
 
-        if (state->selected_entry == 0x31) {
-            state->column_index = 1;
-            state->row_index = 0;
-            state->page_index = state->selected_entry >> 4;
+        if (display->selected_entry == 0x31) {
+            display->column_index = 1;
+            display->row_index = 0;
+            display->page_index = display->selected_entry >> 4;
         } else {
             u32 packed_index;
             u32 index_bits;
 
-            packed_index = state->selected_entry;
+            packed_index = display->selected_entry;
             index_bits = packed_index;
             packed_index >>= 4;
             index_bits >>= 3;
-            state->page_index = packed_index;
-            state->column_index = index_bits & 1;
-            state->row_index = state->selected_entry & 7;
+            display->page_index = packed_index;
+            display->column_index = index_bits & 1;
+            display->row_index = display->selected_entry & 7;
         }
 
-        current_index = state->selected_entry;
-        previous_index = state->previous_entry;
+        current_index = display->selected_entry;
+        previous_index = display->previous_entry;
         if (current_index < previous_index) {
             SD_Call(0x702);
-            reset_catalog_scroll_indicators(state);
-            state->active_detail_slot ^= 1;
-            select_paired_value_tables(state);
-            side_choice = state->choices[state->active_detail_slot];
-            if (side_choice != state->selected_entry) {
-                state->phase = 0xC;
+            reset_catalog_scroll_indicators(display);
+            display->active_detail_slot ^= 1;
+            select_paired_value_tables(display);
+            side_choice = display->choices[display->active_detail_slot];
+            if (side_choice != display->selected_entry) {
+                display->phase = 0xC;
                 return;
             }
-            state->phase = 0xA;
-            state->transition_frame = 1;
-            state->transition_duration = 0x19;
+            display->phase = 0xA;
+            display->transition_frame = 1;
+            display->transition_duration = 0x19;
             return;
         }
         if (previous_index < current_index) {
             SD_Call(0x702);
-            reset_catalog_scroll_indicators(state);
-            state->active_detail_slot ^= 1;
-            select_paired_value_tables(state);
-            if (state->choices[state->active_detail_slot] == state->selected_entry) {
-                state->phase = 0xB;
-                state->transition_frame = 1;
-                state->transition_duration = 0x19;
+            reset_catalog_scroll_indicators(display);
+            display->active_detail_slot ^= 1;
+            select_paired_value_tables(display);
+            if (display->choices[display->active_detail_slot] == display->selected_entry) {
+                display->phase = 0xB;
+                display->transition_frame = 1;
+                display->transition_duration = 0x19;
                 return;
             }
-            state->phase = 0xC;
+            display->phase = 0xC;
         }
         return;
     }
 
     if (buttons & PAD_RIGHT) {
         s32 wrap_limit = 0x32;
-        state->previous_entry = state->selected_entry;
+        display->previous_entry = display->selected_entry;
         do {
-            next_index = state->selected_entry + 1;
-            state->selected_entry = next_index;
-            if ((next_index & 0xFF) == wrap_limit) {
-                state->selected_entry = 0;
+            if ((++display->selected_entry & 0xFF) == wrap_limit) {
+                display->selected_entry = 0;
             }
-        } while (!(is_catalog_entry_available(state->selected_entry) & 0xFF) &&
-            state->selected_entry != state->previous_entry);
+        } while (!(is_catalog_entry_available(display->selected_entry) & 0xFF) &&
+            display->selected_entry != display->previous_entry);
 
-        if (state->selected_entry == 0x31) {
-            state->column_index = 1;
-            state->row_index = 0;
-            state->page_index = state->selected_entry >> 4;
+        if (display->selected_entry == 0x31) {
+            display->column_index = 1;
+            display->row_index = 0;
+            display->page_index = display->selected_entry >> 4;
         } else {
             u32 packed_index;
             u32 index_bits;
 
-            packed_index = state->selected_entry;
+            packed_index = display->selected_entry;
             index_bits = packed_index;
             packed_index >>= 4;
             index_bits >>= 3;
-            state->page_index = packed_index;
-            state->column_index = index_bits & 1;
-            state->row_index = state->selected_entry & 7;
+            display->page_index = packed_index;
+            display->column_index = index_bits & 1;
+            display->row_index = display->selected_entry & 7;
         }
 
-        current_index = state->selected_entry;
-        previous_index = state->previous_entry;
+        current_index = display->selected_entry;
+        previous_index = display->previous_entry;
         if (current_index < previous_index) {
             SD_Call(0x702);
-            reset_catalog_scroll_indicators(state);
-            state->active_detail_slot ^= 1;
-            select_paired_value_tables(state);
-            if (state->choices[state->active_detail_slot] != state->selected_entry) {
-                state->phase = 0xC;
+            reset_catalog_scroll_indicators(display);
+            display->active_detail_slot ^= 1;
+            select_paired_value_tables(display);
+            if (display->choices[display->active_detail_slot] != display->selected_entry) {
+                display->phase = 0xC;
                 return;
             }
-            state->phase = 0xA;
-            state->transition_frame = 1;
-            state->transition_duration = 0x19;
+            display->phase = 0xA;
+            display->transition_frame = 1;
+            display->transition_duration = 0x19;
             return;
         }
         if (previous_index < current_index) {
             SD_Call(0x702);
-            reset_catalog_scroll_indicators(state);
-            state->active_detail_slot ^= 1;
-            select_paired_value_tables(state);
-            if (state->choices[state->active_detail_slot] == state->selected_entry) {
-                state->phase = 0xB;
-                state->transition_frame = 1;
-                state->transition_duration = 0x19;
+            reset_catalog_scroll_indicators(display);
+            display->active_detail_slot ^= 1;
+            select_paired_value_tables(display);
+            if (display->choices[display->active_detail_slot] == display->selected_entry) {
+                display->phase = 0xB;
+                display->transition_frame = 1;
+                display->transition_duration = 0x19;
                 return;
             }
-            state->phase = 0xC;
+            display->phase = 0xC;
         }
         return;
     }
 
-    toggle_timer = state->scroll_blink_timer + 1;
-    state->scroll_blink_timer = toggle_timer;
-    if ((s16)toggle_timer >= 8) {
-        state->scroll_blink_timer = 0;
-        state->scroll_indicator_visible ^= 1;
+    display->scroll_blink_timer++;
+    if ((s16)display->scroll_blink_timer >= 8) {
+        display->scroll_blink_timer = 0;
+        display->scroll_indicator_visible ^= 1;
     }
 
-    update_catalog_scroll_availability(state);
+    update_catalog_scroll_availability(display);
 
-    return;
 }

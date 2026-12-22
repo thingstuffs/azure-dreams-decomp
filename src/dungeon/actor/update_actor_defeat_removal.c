@@ -23,67 +23,63 @@
 
 
 /* Fades or spirals an entity away, then removes it and updates dungeon state. */
-s32 update_actor_defeat_removal(ActorRecord *state, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *entity_data) {
+s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *entity_data) {
     s32 sound_id;
     s32 tile_x;
     s32 tile_y;
     s32 tile_mask;
     s32 special_tile_mask;
     s16 spiral_ticks;
-    s16 fade_ticks;
     s32 effect_flags;
     s32 entity_flags;
     s32 orbit_offset;
     s32 finished;
-    s32 dispatch_zero;
     s16 active_count;
     u16 scale_y;
     u16 scale_x;
     u8 blue;
-    s32 phase;
     u8 entity_type;
     u8 red;
     u8 green;
     ActorRecord *entity = entity_data;
     s32 vertical_step;
 
-    switch (state->action_phase) {
+    switch (body->action_phase) {
     case 0:
         if ((active_count = g_dungeon_status.activity_counts.parts.pending_action_count) != 0) {
             return 0;
         }
-        state->action_phase = 1U;
+        body->action_phase = 1;
     /* fallthrough */
     case 1:
         sprite->tpage_abr = 0x20;
-        sprite->clut = (u16) (sprite->clut - 0x80);
-        sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-        entity->flags1C = (entity->flags1C | 0x10000000);
+        sprite->clut -= 0x80;
+        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        entity->flags1C = entity->flags1C | ACTOR_NO_STATUS_TINT;
         entity_type = entity->species;
         if ((entity_type == 5) || (sound_id = 0x805, (entity_type == 0x1E))) {
             sound_id = 0x806;
         }
         play_sound_if_enabled(sound_id);
         sprite->color.word = 0x808080;
-        state->action_timer = 0x10;
-        state->action_phase = (u8) (state->action_phase + 1);
+        body->action_timer = 0x10;
+        body->action_phase++;
     /* fallthrough */
     case 2:
         red = (u8) sprite->color.word;
-        sprite->color.c.r = (s8) (red + ((s32) (0x20
-            - red) / state->action_timer));
+        sprite->color.c.r = (red + ((s32) (0x20
+            - red) / body->action_timer));
         green = sprite->color.c.g;
         blue = sprite->color.c.b;
-        sprite->color.c.g = (u8) (green + ((s32) (0x20
-            - green) / state->action_timer));
-        sprite->color.c.b = (u8) (blue + ((s32) (0x20
-            - blue) / state->action_timer));
-        fade_ticks = state->action_timer - 1;
-        state->action_timer = fade_ticks;
-        if (((fade_ticks << 0x10) <= 0) || (finished = 0, ((sprite->flags & SPRITE_OFFSCREEN) != 0))) {
-            if (!(entity->flags14 & 0x20000000)) {
+        sprite->color.c.g = (green + ((s32) (0x20
+            - green) / body->action_timer));
+        sprite->color.c.b = (blue + ((s32) (0x20
+            - blue) / body->action_timer));
+        body->action_timer--;
+        if (((s16)body->action_timer <= 0) || (finished = 0, (sprite->flags & SPRITE_OFFSCREEN) != 0)) {
+            if (!(entity->flags14 & ACTOR_STAND_IN)) {
                 DungeonGlobalStatus *shared_state = &g_dungeon_status;
-                if ((shared_state->pending_display_owner) == NODE_HEADER(entity)) {
+                if (shared_state->pending_display_owner == NODE_HEADER(entity)) {
                     shared_state->pending_display_owner = (s32) (((s32)shared_state->pending_display_owner) & 0x7FFFFFFF);
                 }
             }
@@ -97,7 +93,7 @@ s32 update_actor_defeat_removal(ActorRecord *state, ObjectPosition *position, st
                 }
                 break;
             }
-            if (!(entity_flags & 0x20000000)) {
+            if (!(entity_flags & ACTOR_STAND_IN)) {
                 announce_familiar_defeat(entity);
             }
             distribute_experience_and_report_gains(entity);
@@ -120,28 +116,27 @@ s32 update_actor_defeat_removal(ActorRecord *state, ObjectPosition *position, st
         return finished;
 
     case 3:
-        orbit_offset = ((state->action_timer) * rcos(sprite->movement_index << 7)) << 5;
+        orbit_offset = (body->action_timer * rcos(sprite->movement_index << 7)) << 5;
         position->x.v += (s32) ((view_reference_entity.x.v + orbit_offset
             - position->x.v) >> 2);
-        orbit_offset = ((state->action_timer) * rsin(sprite->movement_index << 7)) << 5;
+        orbit_offset = (body->action_timer * rsin(sprite->movement_index << 7)) << 5;
         position->y.v += (s32) ((view_reference_entity.y.v + orbit_offset
             - position->y.v) >> 2);
 
-        vertical_step = rsin((state->action_timer) * 8) >> 6;
+        vertical_step = rsin(body->action_timer * 8) >> 6;
         entity->ground_height = entity->ground_height +
             ((view_reference_entity.z.w.i - vertical_step - entity->ground_height)
                 >> 4);
         scale_x = sprite->scale_x;
         scale_y = sprite->scale_y;
-        sprite->scale_x = (u16) (scale_x
-            - ((s32) scale_x / state->action_timer));
-        sprite->scale_y = (u16) (scale_y
-            - ((s32) scale_y / state->action_timer));
+        sprite->scale_x = (scale_x
+            - ((s32) scale_x / body->action_timer));
+        sprite->scale_y = (scale_y
+            - ((s32) scale_y / body->action_timer));
         sprite->movement_index++;
-        spiral_ticks = state->action_timer - 1;
-        state->action_timer = spiral_ticks;
+        spiral_ticks = --body->action_timer;
         finished = 0;
-        if ((spiral_ticks << 0x10) <= 0) {
+        if ((s16)spiral_ticks <= 0) {
             DungeonGlobalStatus *shared_state = &g_dungeon_status;
 
             active_count = shared_state->activity_counts.parts.pending_action_count;

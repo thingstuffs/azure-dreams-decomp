@@ -13,7 +13,7 @@ typedef struct AlternatingShadeBody {
 
 struct ObjectPosition;
 struct SpriteFrameState;
-void alternate_effect_shade_and_decay(AlternatingShadeBody *effect_arg, struct ObjectPosition *unused, struct SpriteFrameState *color);
+void alternate_effect_shade_and_decay(AlternatingShadeBody *effect_arg, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 void *create_alternating_shade_sprite(s16 x, s16 y, s16 z, s32 size);
 
 #endif

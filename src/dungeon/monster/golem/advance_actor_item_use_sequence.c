@@ -21,6 +21,7 @@
 #include "dungeon/monster/golem.h"
 #include "dungeon/player/object.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
@@ -29,9 +30,7 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
 {
     u8 *item;
     s32 special_mode;
-    s32 action_state;
     s32 item_selector;
-    u16 remaining_ticks;
     s32 target_x;
     s32 target_y;
     ActorRecord *active_object;
@@ -41,30 +40,28 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
     s32 use_shared_object;
 
     special_mode = 0;
-    action_state = body->action_phase;
-    switch (action_state) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_LATE_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             item_selector = (actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
             switch (item_selector) {
-            case 6:
+            case TURN_ACTION_COMBINED_3 - 1:
                 special_mode = 1;
                 /* fall through */
-            case 2:
+            case TURN_ACTION_ABILITY_3 - 1:
                 item = &actor->abilities[2].id;
                 break;
-            case 5:
+            case TURN_ACTION_COMBINED_2 - 1:
                 special_mode = 1;
                 /* fall through */
-            case 1:
+            case TURN_ACTION_ABILITY_2 - 1:
                 item = &actor->abilities[1].id;
                 break;
-            case 4:
+            case TURN_ACTION_COMBINED_1 - 1:
                 special_mode = 1;
                 /* fall through */
-            case 0:
-                item = (u8 *)actor;
-                item += 8;
+            case TURN_ACTION_ABILITY_1 - 1:
+                item = &actor->abilities[0].id;
                 break;
             default:
                 item = 0;
@@ -73,13 +70,13 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
         } else {
             item_selector = actor->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (item_selector) {
-            case 3:
+            case TURN_ACTION_ABILITY_3:
                 item = &actor->abilities[2].id;
                 break;
-            case 2:
+            case TURN_ACTION_ABILITY_2:
                 item = &actor->abilities[1].id;
                 break;
-            case 1:
+            case TURN_ACTION_ABILITY_1:
                 item = &actor->abilities[0].id;
                 break;
             default:
@@ -98,7 +95,7 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
                 target_sprite = NODE_HEADER(copy_object)->sprite;
                 actor->target_tile_x = target_sprite->tile_x;
                 actor->target_tile_y = target_sprite->tile_y;
-            } else if (item_action_definitions[*item].kind == 2) {
+            } else if (item_action_definitions[*item].kind == SPELL_AIM_TARGET) {
                 copy_object = actor->target;
                 if (copy_object != 0) {
                     target_sprite = NODE_HEADER(copy_object)->sprite;
@@ -121,23 +118,20 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
             }
             break;
         } else {
-            position->velocity_z.v = 0;
-            position->velocity_y.v = 0;
-            position->velocity_x.v = 0;
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             active_object = primary_actor_record;
             g_dungeon_status.active_actor = 0;
-            active_object->unk_A4.halves.high--;
+            active_object->action_data.halves.high--;
             advance_status_timers(actor);
-            actor->pending_turn_updates = actor->pending_turn_updates - 1;
-            body->unk_8C.handler = golem_action_continuation_address;
-            actor->target_tile_y = 0;
-            actor->target_tile_x = 0;
+            actor->pending_turn_updates--;
+            body->action_callback.handler = golem_action_continuation_address;
+            actor->target_tile_x = actor->target_tile_y = 0;
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             break;
         }
 
-    case 1:
+    case ACTOR_LATE_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth()) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             break;
@@ -146,7 +140,7 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
         body->action_phase++;
 
     /* fallthrough */
-    case 2:
+    case ACTOR_LATE_SPELL_WAIT_FRAMES:
         if ((sprite->frame_index == 3 &&
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -155,7 +149,7 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
         }
 
     /* fallthrough */
-    case 3:
+    case ACTOR_LATE_SPELL_FINISH:
         if ((sprite->frame_index == 4 &&
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -164,9 +158,8 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
             body->action_state_flags |= 0x0080;
         }
 
-        remaining_ticks = body->action_timer - 1;
-        body->action_timer = remaining_ticks;
-        if ((s16)remaining_ticks <= 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer <= 0) {
             body->action_timer = 0;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
@@ -174,12 +167,10 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
             break;
         }
 
-        position->velocity_z.v = 0;
-        position->velocity_y.v = 0;
-        position->velocity_x.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != golem_direction_frames) {
-            (sprite->frameTable) = golem_direction_frames;
+            sprite->frameTable = golem_direction_frames;
             select_sprite_entry(sprite,
                 golem_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
@@ -190,15 +181,13 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
             break;
         }
         action_status->activity_counts.parts.pending_action_count--;
-        body->unk_8C.handler = golem_action_continuation_address;
+        body->action_callback.handler = golem_action_continuation_address;
         advance_status_timers(actor);
-        actor->target_tile_y = 0;
-        actor->target_tile_x = 0;
-        actor->pending_turn_updates = actor->pending_turn_updates - 1;
+        actor->target_tile_x = actor->target_tile_y = 0;
+        actor->pending_turn_updates--;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
 
     }
 
-    return;
 }

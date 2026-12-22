@@ -11,12 +11,10 @@ s32 randomize_race_track_payout_factors(void) {
     s32 random_value;
     s32 second_index;
 
-    entry_index = 3;
-    do {
+    for (entry_index = 3; entry_index >= 0; entry_index--) {
         random_value = rand();
         keima_payout_factors[entry_index] = (random_value % 5) + 3;
-        entry_index--;
-    } while (entry_index >= 0);
+    }
 
     entry_index = rand() & 3;
     do {

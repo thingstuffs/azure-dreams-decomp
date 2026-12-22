@@ -7,10 +7,8 @@
 #include "town/person.h"
 
 /* Sets the record's pointer and state and copies its signed byte to the output's high half. */
-void start_raised_position_pair(TownObjectRecord *record_data, ObjectPosition *placement, struct SpriteFrameState *unused_sprite) {
-    ObjectPosition *output = placement;
-
+void start_raised_position_pair(TownObjectRecord *record_data, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
     NODE_HEADER(record_data)->update_callback = &spawn_paired_radial_effects;
-    output->z.v = (s32) (((s8)record_data->variant) << 0x10);
+    position->z.v = (s32) (((s8)record_data->variant) << 0x10);
     record_data->timer = 5;
 }

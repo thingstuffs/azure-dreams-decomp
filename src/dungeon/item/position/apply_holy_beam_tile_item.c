@@ -41,7 +41,7 @@ s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *object_data, 
 
     if (body == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)body)->pending_item_action = object_data;
-        begin_mode_selected_item_action(body, ((&view_reference_entity)), ((&reference_tile_object)), body);
+        begin_mode_selected_item_action(body, &view_reference_entity, &reference_tile_object, body);
         return 0;
     }
 

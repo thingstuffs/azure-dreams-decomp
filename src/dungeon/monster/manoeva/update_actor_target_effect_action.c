@@ -27,13 +27,14 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_action_flags.h"
 #include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
 
-void *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 value);
+void *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 height);
 
 /* Updates target selection, effect creation, and the sprite fade-out sequence. */
 /* Selects an actor or item on the tile ahead, creates Manoeva's replacement, then fades the old sprite and
  * transfers state. */
-void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor)
+void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     ActorRecord *target;
     ObjectNodeHeader *effect;
@@ -52,7 +53,6 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
     u32 sound_y;
     s16 tile_index;
     u16 sprite_flags;
-    u16 ticks_left;
     u8 state;
 
     state = body->action_phase;
@@ -68,7 +68,7 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
         if (!(sprite_flags & SPRITE_OFFSCREEN)) {
             play_sound_if_enabled(0x80D);
         }
-        body->action_phase = body->action_phase + 1;
+        body->action_phase++;
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0;
             return;
@@ -79,13 +79,12 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
     case 1:
         if (!(body->action_timer & 3)) {
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
-                spawn_offset_motion_object(body, context, sprite, 0);
-                spawn_offset_motion_object(body, context, sprite, 1);
+                spawn_offset_motion_object(body, position, sprite, 0);
+                spawn_offset_motion_object(body, position, sprite, 1);
             }
         }
-        ticks_left = body->action_timer - 1;
-        body->action_timer = ticks_left;
-        if ((s16)ticks_left > 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
 
@@ -130,14 +129,13 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
         if (actor->target == 0) {
 
             update_actor_status_and_mp(actor);
-            body->unk_8C.handler = update_manoeva_behavior;
-            g_dungeon_status.activity_counts.parts.pending_action_count =
-                g_dungeon_status.activity_counts.parts.pending_action_count - 1;
-            actor->flags1C &= 0xEFFFFFFF;
+            body->action_callback.handler = update_manoeva_behavior;
+            g_dungeon_status.activity_counts.parts.pending_action_count--;
+            actor->flags1C &= ~ACTOR_NO_STATUS_TINT;
             return;
         }
 
-        body->action_phase = body->action_phase + 1;
+        body->action_phase++;
     /* fallthrough */
     case 2:
         map_flags = actor->flags14;
@@ -150,20 +148,20 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
         update_map_cell_flags_with_item_limit(sound_x, sound_y, tile_mask);
 
         actor->flags1C |= 0x10000;
-        effect = spawn_manoeva_from_record(body, context, sprite, actor);
-        body->unk_A4.address = effect;
+        effect = spawn_manoeva_from_record(body, position, sprite, actor);
+        body->action_data.address = effect;
         if (effect != 0) {
             node_storage = NODE_HEADER(body);
             object = node_storage;
             unlink_node(object);
             register_node(object, process_linked_states_mode_zero);
             sprite->color.c.code = 0;
-            sprite->clut = sprite->clut - 0x80;
+            sprite->clut -= 0x80;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             unlink_entity_node(actor);
             callback_flags = node_storage;
             *(u32 *)&callback_flags->update_callback |= 0x80000000;
-            body->action_phase = body->action_phase + 1;
+            body->action_phase++;
             return;
         }
 
@@ -204,21 +202,20 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
         sprite->color.c.code = 0;
         sprite->color.unsigned_word = 0x00808080;
         sprite->flags |= SPRITE_ANIM_PAUSED;
-        sprite->clut = sprite->clut + 0x80;
+        sprite->clut += 0x80;
         sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-        body->action_phase = body->action_phase + 1;
+        body->action_phase++;
         return;
 
     case 4:
         {
 
-            body->action_id = 0x18;
+            body->action_id = MANOEVA_STATE_TRANSFORMED;
             body->action_phase = 0;
-            body->unk_8C.handler = transfer_linked_object_state;
-            g_dungeon_status.activity_counts.parts.pending_action_count =
-                g_dungeon_status.activity_counts.parts.pending_action_count - 1;
+            body->action_callback.handler = transfer_linked_object_state;
+            g_dungeon_status.activity_counts.parts.pending_action_count--;
             actor->pending_turn_updates = 0;
-            actor->flags1C &= 0xEFFFFFFF;
+            actor->flags1C &= ~ACTOR_NO_STATUS_TINT;
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
     }

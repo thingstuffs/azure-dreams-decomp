@@ -9,14 +9,14 @@
 #include "town/scene/service.h"
 
 /* Run the three teardown passes; when the check fails, stop the scene object and report failure. */
-s32 run_three_teardown_passes(TownObjectSet *kind, s32 value)
+s32 run_three_teardown_passes(TownObjectSet *kind, s32 entry_index)
 {
     s32 result;
 
     set_script_flag_sbs32_pad34();
     init_okami_give_cape_state();
     func_80019988();
-    if (apply_selected_entry_values(kind, value) == 0) {
+    if (apply_selected_entry_values(kind, entry_index) == 0) {
         call_scene_service_2f4_fixed();
         town_scene_root->services->callback_2F8(0xE, 0x200);
         result = 0;

@@ -30,9 +30,8 @@ void advance_timed_color_fade(KeimaFadeState *effect) {
         }
         break;
     case 2:
-        color = effect->color + 0xFFF7F7F8;
-        effect->color = color;
-        if (color <= 0x80808) {
+        effect->color += 0xFFF7F7F8;
+        if (effect->color <= 0x80808) {
             NODE_MARK_REMOVE(effect);
         }
         break;

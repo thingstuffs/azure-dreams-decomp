@@ -7,79 +7,56 @@
 #include "dungeon/system.h"
 #include "shared/object_node.h"
 
-
-
-
-   /* the 0x2 bytes before state in advance_timed_blink_effect, addressed as state[-1] */
-
-
 /* Advances a timed blinking effect, triggers sounds, and sets completion flags. */
-void advance_timed_blink_effect(SecondaryEncounterObjectBody *state_data_arg, ObjectPosition *unused, SpriteFrameState *color_data_arg) {
-    SpriteFrameState *color_data = color_data_arg;
-    SecondaryEncounterObjectBody *state_data = state_data_arg;
-    s32 phase;
+void advance_timed_blink_effect(SecondaryEncounterObjectBody *state_data, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s32 bright_shade;
     u16 dim_shade;
-    u16 next_phase;
     u16 frame;
-    u16 blink_frame;
 
-    phase = state_data->phase;
-    switch ((u32) phase) {
+    switch ((u32) state_data->phase) {
     case 1:
-        frame = state_data->frame + 1;
-        state_data->frame = frame;
+        frame = ++state_data->frame;
         if (!(frame & 3)) {
             initialize_timed_motion_step(6, 0xC);
             play_sound_if_enabled(0x818);
         }
         if (!(state_data->frame & 7)) {
             bright_shade = 0xFF;
-            if (color_data->color.c.r != bright_shade) {
-                color_data->color.c.b = bright_shade;
-                color_data->color.c.g = bright_shade;
-                color_data->color.c.r = bright_shade;
+            if (sprite->color.c.r != bright_shade) {
+                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b =
+                    bright_shade;
             } else {
                 dim_shade = 0x80;
-                color_data->color.c.b = dim_shade;
-                color_data->color.c.g = dim_shade;
-                color_data->color.c.r = dim_shade;
+                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = dim_shade;
             }
         }
         if ((s16) state_data->frame == 0x28) {
             encounter_blink_update_flag = 1;
         }
         if ((s16) state_data->frame >= 0x28) {
-            next_phase = state_data->phase + 1;
-            state_data->phase = next_phase;
+            state_data->phase++;
             return;
         }
         break;
     case 2:
-        blink_frame = state_data->frame + 1;
-        state_data->frame = blink_frame;
-        if (!(blink_frame & 3)) {
+        state_data->frame++;
+        if (!((s16)state_data->frame & 3)) {
             play_sound_if_enabled(0x818);
         }
         if (!(state_data->frame & 7)) {
             bright_shade = 0xFF;
-            if (color_data->color.c.r != bright_shade) {
-                color_data->color.c.b = bright_shade;
-                color_data->color.c.g = bright_shade;
-                color_data->color.c.r = bright_shade;
+            if (sprite->color.c.r != bright_shade) {
+                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b =
+                    bright_shade;
             } else {
                 dim_shade = 0x80;
-                color_data->color.c.b = dim_shade;
-                color_data->color.c.g = dim_shade;
-                color_data->color.c.r = dim_shade;
+                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = dim_shade;
             }
         }
         if ((s16) state_data->frame >= 0x3C) {
-            state_data->frame = 0U;
-            state_data->phase = state_data->phase + 1;
-            color_data->color.c.b = 0x80;
-            color_data->color.c.g = 0x80;
-            color_data->color.c.r = 0x80;
+            state_data->frame = 0;
+            state_data->phase++;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
             return;
         }
         break;

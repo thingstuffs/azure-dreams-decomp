@@ -28,7 +28,7 @@
 struct DroppedObjectMotionBody;
 /* Apply an item to a target, or when the floor flag is set flatten the floor: zero entity heights and reset tiles. */
 s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *effect_arg, s16 effect_id,
-    struct DroppedObjectMotionBody *context) {
+    struct DroppedObjectMotionBody *thrown) {
     GameWork *work = &g_game_work;
     MapGrid *grid_info;
     TerrainMapCell *cells;
@@ -48,7 +48,7 @@ s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *effect_arg, s16
     cells = work->map.cells;
     effect_code = effect_id;
     if (effect_code == 13) {
-        return resolve_item_attack(effect_arg, context);
+        return resolve_item_attack(effect_arg, thrown);
     }
     if (target == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)target)->pending_item_action = effect_arg;
@@ -68,7 +68,7 @@ s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *effect_arg, s16
         first_entity = entity;
         do {
             entity->ground_height = 0;
-            entity->flags1C = entity->flags1C | ACTOR_REFRESH_GROUND;
+            entity->flags1C |= ACTOR_REFRESH_GROUND;
             entity = NODE_BODY(entity->next_actor_header);
         } while (entity != first_entity);
         for (effect_counter = 0; effect_counter < 0x40; effect_counter++) {
@@ -85,27 +85,27 @@ s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *effect_arg, s16
         }
         y = 1;
         cleared_tile = 0x68;
-        do {
+        while (y < 0x3F) {
             x = 1;
             do {
                 if (cells[x + (y << grid_info->shiftX)].face_index >= 0xBU) {
                     cells[x + (y << grid_info->shiftX)].face_index = cleared_tile;
-                    cells[x + (y << grid_info->shiftX)].flags = cells[x + (y << grid_info->shiftX)].flags & 0x7B32;
+                    cells[x + (y << grid_info->shiftX)].flags &= 0x7B32;
                 }
                 cell_index = x + (y << grid_info->shiftX);
                 x += 1;
                 cells[cell_index].height_offset = 0;
             } while (x < 0x3F);
             y += 1;
-        } while (y < 0x3F);
+        }
         refresh_packed_grid_nibbles();
         clear_mask = 0x3FF7FFFF;
-        dungeon_floor_flags = dungeon_floor_flags & clear_mask;
+        dungeon_floor_flags &= clear_mask;
         flag_nodes_with_callback_for_removal(update_long_lived_trap_effect);
     } else {
         display_formatted_context_message(&floor_flatten_fallback_message);
     }
-    g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
+    g_dungeon_status.activity_counts.parts.pending_action_count--;
     clear_item_slot(effect_arg);
     return 1;
 }

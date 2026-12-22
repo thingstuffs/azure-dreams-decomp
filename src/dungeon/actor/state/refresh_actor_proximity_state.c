@@ -11,17 +11,17 @@
 
 
 /* Updates the default or linked state and dispatches action (3, 6). */
-void refresh_actor_proximity_state(ActorRecord *context) {
-    if ((context == 0) || (context->species == 0)) {
+void refresh_actor_proximity_state(ActorRecord *actor) {
+    if ((actor == 0) || (actor->species == 0)) {
         SpriteFrameState *state = &reference_tile_object;
 
         state->room_index = find_active_rect_containing_point(state->tile_x, state->tile_y);
         update_all_actor_proximity_flags(3, 6);
         return;
     } else {
-        SpriteFrameState *state = ((ObjectNodeHeader *)context)[-1].sprite;
+        SpriteFrameState *state = ((ObjectNodeHeader *)actor)[-1].sprite;
 
         state->room_index = find_active_rect_containing_point(state->tile_x, state->tile_y);
-        update_actor_proximity_flag(state, context, 3, 6, &context->route_room);
+        update_actor_proximity_flag(state, actor, 3, 6, &actor->route_room);
     }
 }

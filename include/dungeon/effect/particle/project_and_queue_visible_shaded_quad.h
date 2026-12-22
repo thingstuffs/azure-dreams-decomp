@@ -40,7 +40,7 @@ typedef struct OriginFollowingFadeSpriteBody {
 } OriginFollowingFadeSpriteBody;
 
 void run_fading_sprite_sequence(FadingSpriteSequenceBody *, ObjectPosition *, SpriteFrameState *);
-void follow_origin_and_fade_sprite(OriginFollowingFadeSpriteBody *state, ObjectPosition *position, SpriteFrameState *sprite);
+void follow_origin_and_fade_sprite(OriginFollowingFadeSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Set by this overlay's effects. It is declared as a plain s16 because another form does not match. */
 extern s16 fading_quad_effect_updated;
@@ -65,7 +65,7 @@ typedef struct FadingSequenceChildBody {
     SpritePartTexture sprite_source;
 } FadingSequenceChildBody;
 
-s32 draw_linked_records_zero_depth_bias(struct FadingSequenceChildBody *record, ObjectPosition *transform, SpriteFrameState *object);
+s32 draw_linked_records_zero_depth_bias(struct FadingSequenceChildBody *quad, ObjectPosition *transform, SpriteFrameState *sprite);
 void pulse_timed_visual_brightness(struct FadingSequenceChildBody *effect, ObjectPosition *position, SpriteFrameState *visual);
 
 /* Countdown initialized by create_fading_jittered_sprite. */
@@ -77,7 +77,7 @@ typedef struct QuarterColorFadeBody {
     u16 phase;
 } QuarterColorFadeBody;
 
-void update_fading_quad_effect(QuarterColorFadeBody *effect, ObjectPosition *motion, SpriteFrameState *render_data);
-void project_and_queue_visible_shaded_quad(FadingSequenceChildBody *quad, ObjectPosition *position, SpriteFrameState *object, s16 depth_bias);
+void update_fading_quad_effect(QuarterColorFadeBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void project_and_queue_visible_shaded_quad(FadingSequenceChildBody *quad, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 
 #endif

@@ -4,6 +4,6 @@
 #include "town/scene.h"
 
 /* Updates the record's overlap link using find_overlapping_active_node. */
-void update_record_overlap_node(TownMotionListNode *record) {
-    record->overlap = find_overlapping_active_node(record);
+void update_record_overlap_node(SceneCollider *collider) {
+    collider->selected = find_overlapping_active_node(collider);
 }

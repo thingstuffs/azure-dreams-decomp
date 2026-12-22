@@ -14,8 +14,7 @@
 #include "engine/object.h"
 
 /* Initializes and links a task, then sets up its source record, state, and rendering data. */
-void create_cursor_object(ObjectNodeHeader *task_buffer, WindowModel *record, WindowOverlayBody *window, s16 state_value, struct ScriptController *owner) {
-    MessageWindow *message;
+void create_cursor_object(ObjectNodeHeader *task_buffer, WindowModel *model, WindowOverlayBody *window, s16 state_value, struct ScriptController *owner) {
     WindowCursorBody *state;
     SpriteFrameState *render_data;
     ObjectNodeHeader *task;
@@ -28,13 +27,12 @@ void create_cursor_object(ObjectNodeHeader *task_buffer, WindowModel *record, Wi
     state->overlay = window;
     state->enabled = 1;
     state->cursor_offset = state_value;
-    init_unit_scale_record(record, window->draw.render.model);
-    state->render.model = record;
-    record->ordering_depth = 6;
+    init_unit_scale_record(model, window->draw.render.model);
+    state->render.model = model;
+    model->ordering_depth = 6;
     state->render.model->offset_x = 0x10C;
-    message = window->message;
     state->render.model->offset_y =
-        cursor_variant_values[message->controller->mode];
+        cursor_variant_values[window->message->controller->mode];
     state->render.image = 0;
     state->render.draw_callback = 0;
     prepend_embedded_object_node(owner, state);

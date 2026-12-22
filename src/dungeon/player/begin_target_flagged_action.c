@@ -10,9 +10,10 @@ struct ObjectPosition;
 
 #include "shared/dungeon_floor.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/player/action_handlers_data.h"
 
 /* Start the actor action and apply its target effect unless a blocking flag is set. */
-s32 begin_target_flagged_action(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *unused, ActorRecord *target) {
+s32 begin_target_flagged_action(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *unused_sprite, ActorRecord *target) {
     if ((held_item_kind_alias != 0) || (temporary_item_record.kind != 0)) {
         if (temporary_item_record.kind != 0) {
             display_formatted_context_message(dungeon_carry_blocked_temporary_item_message);
@@ -23,9 +24,9 @@ s32 begin_target_flagged_action(PlayerRecord *player, ObjectPosition *position, 
     }
     target->flags1C |= ACTOR_CARRYING;
     player->unk_124 = 0;
-    player->actor.action_id = 0x22;
+    player->actor.action_id = PLAYER_STATE_HATCH_EGG;
     player->actor.action_phase = 0;
-    player->actor.unk_8C.handler = 0;
+    player->actor.action_callback.handler = 0;
     select_nearby_target_and_initialize_slot(NODE_HEADER(player), position, 8, 0x300);
     append_packed_action_record(target, 0x48, get_item_slot_number(player->held_item), 0);
     return 1;

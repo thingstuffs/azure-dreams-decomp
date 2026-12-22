@@ -4,5 +4,6 @@
 #include "common.h"
 
 extern u8 grandpa_variant_47_flag_response[];
+extern u8 grandpa_variant_46_flag_response[];
 
 #endif

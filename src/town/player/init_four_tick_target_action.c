@@ -11,10 +11,10 @@
 #include "town/player/action_initializers.h"
 #include "town/player.h"
 
-void init_four_tick_target_action(TownPlayerRecord *object, ObjectPosition *motion_context, struct SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(player_event_handler_entries, object, sprite);
+void init_four_tick_target_action(TownPlayerRecord *player, ObjectPosition *motion_context, struct SpriteFrameState *sprite) {
+    dispatch_selected_entry_if_nonzero(player_event_handler_entries, player, sprite);
     town_action_reset_byte[0] = 0;
-    object->sub_callback = &tick_countdown_and_initialize_target;
-    object->timer = 4;
+    player->sub_callback = &tick_countdown_and_initialize_target;
+    player->timer = 4;
     clear_object_velocity((motion_context));
 }

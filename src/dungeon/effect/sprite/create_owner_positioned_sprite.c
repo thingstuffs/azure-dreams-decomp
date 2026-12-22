@@ -26,8 +26,7 @@ void create_owner_positioned_sprite(ObjectNodeHeader *owner, s16 angle) {
         spawned->position->z.w.i = owner->position->z.w.i;
         node = spawned->sprite;
         node->source = screen_effect_sprite_entries;
-        node->scale_y = 0x2800;
-        node->scale_x = 0x2800;
+        node->scale_x = node->scale_y = 0x2800;
         node->depth_bias = 8;
         node->angle_z = angle + 0x400;
         tail = NODE_BODY(spawned);

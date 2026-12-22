@@ -27,11 +27,9 @@ struct ObjectNodeHeader;
 /* Applies an item effect with randomized duration and handles item consumption. */
 s32 use_item_to_increase_magic_drain(ActorRecord *target, DungeonItemEntry *item, s16 message_kind)
 {
-    s32 random_value;
-
     if (target == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)target)->pending_item_action = item;
-        begin_deferred_item_action(target, ((&view_reference_entity)), ((&reference_tile_object)), target);
+        begin_deferred_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
 
@@ -43,8 +41,7 @@ s32 use_item_to_increase_magic_drain(ActorRecord *target, DungeonItemEntry *item
             return 1;
         }
 
-        random_value = generate_random_value();
-        set_or_clear_actor_status_slot(target, STATUS_MP_DRAIN, (random_value & 0x1F) | 0x20);
+        set_or_clear_actor_status_slot(target, STATUS_MP_DRAIN, (generate_random_value() & 0x1F) | 0x20);
         if (target->flags14 & ACTOR_PARTY_MEMBER) {
             adjust_source_value_and_finalize(target, magic_drain_increase_message);
         }

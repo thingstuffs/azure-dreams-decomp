@@ -4,19 +4,17 @@
 #include "dungeon/monster/ghosh.h"
 
 /* Move the fade effect backward by two units while updating its scaled colors. */
-void update_receding_scaled_rgb_fade(GhoshTrailFade *fade, struct ObjectPosition *progress,
-                                     struct SpriteFrameState *unused_2) {
-    ObjectPosition *position = progress;
+void update_receding_scaled_rgb_fade(GhoshTrailFade *fade, struct ObjectPosition *position,
+                                     struct SpriteFrameState *unused_sprite) {
     s16 steps_left;
 
     position->z.v -= 0x20000;
     fade->scaled.c.r = (fade->initial_color.c.r * fade->steps) / fade->divisor;
     fade->scaled.c.g = (fade->initial_color.c.g * fade->steps) / fade->divisor;
     fade->scaled.c.b = (fade->initial_color.c.b * fade->steps) / fade->divisor;
-    steps_left = fade->steps - 1;
-    fade->steps = steps_left;
+    steps_left = --fade->steps;
     fade->color = fade->scaled.word;
-    if ((steps_left << 16) <= 0) {
+    if ((s16)steps_left <= 0) {
         NODE_MARK_REMOVE(fade);
     }
 }

@@ -35,259 +35,133 @@ typedef union {
     struct { u16 x; u16 y; } parts;
 } PackedScreenPoint;
 
-s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPosition *unused, SpriteFrameState *appearance)
+s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
-    s16 bounds[4];
+    RECT bounds;
     MandaraStripMaterial material;
     SVECTOR vertices[4];
     VertexTransformRequest projection;
     LayeredStripProjectionWork scratch;
-    MandaraWavyStripBody *object;
-    VertexTransformRequest *projection_ptr;
-    s32 bottom_y;
-    s32 first_y;
-    s32 depth;
-    SVECTOR *vertex_base;
-    s32 row_count;
-    s32 depth_offset;
-    SVECTOR *vertex;
-    POLY_FT4 *poly;
-    s32 index_or_row;
     PackedScreenPoint min_xy;
     PackedScreenPoint max_xy;
-    s32 layer_phase;
-    s32 *depth_output;
-    s32 last_y;
-    register s32 row_span;
-    register s32 crop_y;
-    GameWork *render_state;
-    (void) unused;
-    render_state = &g_game_work;
-    /* BYTES: Copy the packed material from the shared byte table. */
+    ObjectNodeHeader *next;
+    POLY_FT4 *quad;
+    MandaraWavyStripBody *object;
+    s16 half_width;
+    s16 top;
+    s16 low;
+    s16 height;
+    s32 y;
+    GameWork *work = &g_game_work;
+    s32 crop;
+    s32 bottom;
+    s32 first;
+    s32 depth;
+    s32 last;
+    s32 phase;
+    s32 i;
+
     memcpy(&material, mandara_wavy_strip_material, sizeof(material));
     depth = 0;
-    vertex_base = vertices;
-    for (;;) {
-        s32 right_x;
-        s32 left_x;
-        s32 camera_z;
-        s16 min_y;
-        s16 max_y;
-        s32 base_y;
-        s16 height;
-        s16 top_page;
-        s32 top_page_index;
-        s32 left_bound;
-        s32 height_pixels;
-        s32 top_bound;
-        s32 bottom_bound;
-        s32 top_copy;
-        s32 crop_product;
-        s32 bottom_page;
-        ObjectNodeHeader *next_object;
-        scratch.outer = 48;
-        right_x = (u16) scratch.outer;
-        index_or_row = 3;
-        bottom_bound = -160;
+    while (1) {
         object = object_data;
-        height_pixels = 16;
-        left_x = -right_x;
-
-        do {
-            vertex_base[index_or_row].vx = right_x;
-            if (index_or_row < 2) {
-                vertex_base[index_or_row].vx = left_x;
+        scratch.outer = 48;
+        half_width = scratch.outer;
+        for (i = 3; i >= 0; i--) {
+            vertices[i].vx = half_width;
+            if (i < 2) {
+                vertices[i].vx = -half_width;
             }
-            vertex_base[index_or_row].vy = 0;
-            if (index_or_row & 1) {
-                vertex_base[index_or_row].vz = bottom_bound;
+            vertices[i].vy = 0;
+            if (i & 1) {
+                vertices[i].vz = -160;
+            } else {
+                vertices[i].vz = 16;
             }
-            else {
-                vertex_base[index_or_row].vz = height_pixels;
-            }
-            index_or_row--;
-        } while (index_or_row >= 0);
-        projection_ptr = &projection;
-        camera_z = ((u16)(render_state->view.camera_rotation.parts.viewAngle));
-        projection.rotation.vy = 0;
-        projection.rotation.vx = 0;
-        projection.source = vertex_base;
-        projection.destination = vertex_base;
-        projection.rotation.vz = -camera_z;
+        }
+        projection.rotation.vx = projection.rotation.vy = 0;
+        projection.source = vertices;
+        projection.destination = vertices;
+        projection.rotation.vz = -work->view.camera_rotation.parts.viewAngle;
         projection.translation = object->position;
         projection.count = 4;
         projection.rotation_mode = 0;
-        transform_rotated_vertices(projection_ptr);
-        min_xy.parts.y = 0x7530;
-        min_xy.parts.x = 0x7530;
-        max_xy.parts.y = 0x8AD0;
-        max_xy.parts.x = 0x8AD0;
-        index_or_row = 3;
-        depth_output = &scratch.outer;
-        do {
-            s32 vertex_depth;
-            s32 screen_x;
-            u16 x_bits;
-            s32 screen_y;
-            u16 y_bits;
-            vertex = &vertex_base[index_or_row];
-            vertex_depth = RotTransPers(vertex, (s32 *)scratch.screen, depth_output, depth_output);
-            depth += vertex_depth - 8;
-            x_bits = (u16) scratch.screen[0];
-            screen_x = scratch.screen[0];
-            if (((s16) max_xy.word) < screen_x) {
-                max_xy.word &= 0xFFFF0000;
-                max_xy.word = x_bits | max_xy.word;
+        transform_rotated_vertices(&projection);
+        min_xy.parts.x = min_xy.parts.y = 30000;
+        max_xy.parts.x = max_xy.parts.y = -30000;
+        for (i = 3; i >= 0; i--) {
+            depth += RotTransPers(&vertices[i], (s32 *)scratch.screen, &scratch.outer, &scratch.outer) - 8;
+            if ((s16)max_xy.parts.x < scratch.screen[0]) {
+                max_xy.parts.x = scratch.screen[0];
+            } else if (scratch.screen[0] < (s16)min_xy.parts.x) {
+                min_xy.parts.x = scratch.screen[0];
             }
-            else if (screen_x < ((s16) min_xy.word)) {
-                min_xy.word &= 0xFFFF0000;
-                min_xy.word = x_bits | min_xy.word;
+            if ((s16)max_xy.parts.y < scratch.screen[1]) {
+                max_xy.parts.y = scratch.screen[1];
+            } else if (scratch.screen[1] < (s16)min_xy.parts.y) {
+                min_xy.parts.y = scratch.screen[1];
             }
-            screen_y = scratch.screen[1];
-            y_bits = (u16) scratch.screen[1];
-            if (((s16) (max_xy.word >> 16)) < screen_y) {
-                max_xy.word &= 0xFFFF;
-                max_xy.word |= y_bits << 16;
-            }
-            else if (screen_y < ((s16) (min_xy.word >> 16))) {
-                min_xy.word &= 0xFFFF;
-                min_xy.word |= y_bits << 16;
-            }
-            index_or_row--;
         }
-        while (index_or_row >= 0);
-        left_bound = (s16) min_xy.word;
-        min_y = (s16) (min_xy.word >> 16);
-        base_y = min_y;
-        bounds[2] = (s16) (max_xy.word - min_xy.word);
-        bounds[0] = left_bound;
-        depth = depth >> 2;
-        if (render_state->draw_buffer != upper_draw_context) {
-            base_y += 0xE0;
+        bounds.x = min_xy.parts.x;
+        top = min_xy.word >> 16;
+        y = top;
+        bounds.w = max_xy.parts.x - min_xy.parts.x;
+        depth >>= 2;
+        if (work->draw_buffer != upper_draw_context) {
+            y += 0xE0;
         }
-        max_y = (s16) (max_xy.word >> 16);
-        height = max_y - min_y;
-        bounds[1] = base_y;
-        bounds[3] = height;
-        if (((u32) depth) < 0x1E0U) {
-            crop_y = object->ticks_remaining - 0x34;
-            if (crop_y < 0) {
-                crop_y = 0;
+        bounds.y = y;
+        low = max_xy.word >> 16;
+        height = low - top;
+        bounds.h = height;
+        if ((u32)depth < 0x1E0) {
+            crop = object->ticks_remaining - 0x34;
+            if (crop < 0) {
+                crop = 0;
             }
-            height_pixels = (s16) height;
-            crop_product = height_pixels * crop_y;
-            crop_y = crop_product / 8;
-            top_bound = (s16) base_y;
-            bottom_bound = top_bound + height_pixels;
-            top_copy = top_bound;
-            last_y = bottom_bound;
-            top_page = top_bound / 0xE0;
-            top_page_index = top_page;
-            if ((top_page_index != top_page) && (last_y != bottom_bound)) {
-                bottom_page = 0;
+            crop = height * crop / 8;
+            bottom = (s16)y + height;
+            last = bottom;
+            if ((s16)y / 0xE0 != bottom / 0xE0) {
+                last = bottom / 0xE0 * 0xE0;
             }
-            bottom_page = bottom_bound / 0xE0;
-            bottom_y = last_y;
-            if (top_page_index != bottom_page) {
-                last_y = bottom_page * 0xE0;
-            }
-            scratch.outer = 4;
-            left_bound = 0x00FFFFFF;
-            depth_offset = depth << 2;
-            do {
-                s32 layer;
-                s32 phase_or_y;
-                layer = scratch.outer;
-                phase_or_y = object->ticks_remaining + layer;
-                layer_phase = phase_or_y << 7;
-                if (!(layer & 1)) {
-                    layer_phase += 0x800;
+            for (scratch.outer = 4; scratch.outer > 0; scratch.outer--) {
+                phase = (object->ticks_remaining + scratch.outer) << 7;
+                if (!(scratch.outer & 1)) {
+                    phase += 0x800;
                 }
-                phase_or_y = bounds[1];
-                index_or_row = phase_or_y + crop_y;
-                first_y = index_or_row;
-                if (last_y >= index_or_row) {
-                    row_span = bottom_y - index_or_row;
-                    row_count = row_span + 1;
-                    do {
-                        GpuContext *frame;
-                        u8 *depth_bucket;
-                        s32 texture_width;
-                        s32 strip_y;
-                        s32 texture_step;
-                        s32 texture_top;
-                        s32 texture_bottom;
-                        s32 wave_x;
-                        s32 poly_link;
-                        s32 bucket_link;
-                        layer_phase = advance_phase(layer_phase, scratch.outer);
-                        frame = render_state->draw_buffer;
-                        poly = frame->packetCursor;
-                        frame->packetCursor = poly + 1;
-                        memcpy(&poly->r0, &appearance->color, sizeof(appearance->color));
-                        SetPolyFT4(poly);
-                        SetSemiTrans(poly, 1);
-                        poly->tpage = GetTPage(2, appearance->color.c.r != 0x80,
-                            0x340, 0x100);
-                        poly->u1 = 0;
-                        poly->u0 = 0;
-                        texture_width = material.texture_width;
-                        poly->x0 = row_span;
-                        poly->u3 = texture_width;
-                        poly->u2 = texture_width;
-                        if (((u32)row_span << 16) == 0) {
-                            poly->x0 = row_count;
-                        }
-                        texture_step = material.texture_height * (index_or_row - first_y);
-                        texture_step = texture_step / (poly->x0);
-                        poly->v2 = texture_step;
-                        poly->v0 = texture_step;
-                        texture_step = material.texture_height / (poly->x0);
-                        texture_top = poly->v0;
-                        poly->v3 = texture_step;
-                        if (((u8) texture_step) >= 2) {
-                            texture_bottom = texture_top + (poly->v3);
-                        }
-                        else {
-                            texture_bottom = texture_top + 2;
-                        }
-                        poly->v3 = texture_bottom;
-                        poly->v1 = texture_bottom;
-                        wave_x = rsin(layer_phase);
-                        wave_x = ((u16) bounds[0]) + (wave_x >> 9);
-                        poly->x1 = wave_x;
-                        poly->x0 = wave_x;
-                        wave_x = wave_x + ((u16) bounds[2]);
-                        poly->x3 = wave_x;
-                        poly->x2 = wave_x;
-                        strip_y = index_or_row - ((index_or_row / 0xE0) * 0xE0);
-                        index_or_row++;
-                        strip_y = strip_y - ((u16) scratch.outer);
-                        poly->y2 = strip_y;
-                        poly->y0 = strip_y;
-                        strip_y += 2;
-                        poly->y3 = strip_y;
-                        poly->y1 = strip_y;
-                        poly_link = *((s32 *) ((u8 *) (depth_offset + ((long)(render_state->draw_buffer))) + 0xB0));
-                        poly->tag = ((poly->tag) & 0xFF000000)
-                        | (poly_link & left_bound);
-                        depth_bucket = (u8 *) (depth_offset + ((long)(render_state->draw_buffer)));
-                        bucket_link = *((s32 *) (depth_bucket + 0xB0));
-                        *((s32 *) (depth_bucket + 0xB0)) =
-                            (bucket_link & 0xFF000000) | (((s32) poly) & left_bound);
+                first = bounds.y + crop;
+                for (i = first; i <= last; i++) {
+                    phase = advance_phase(phase, scratch.outer);
+                    quad = work->draw_buffer->packetCursor;
+                    work->draw_buffer->packetCursor = quad + 1;
+                    memcpy(&quad->r0, &sprite->color, sizeof(sprite->color));
+                    SetPolyFT4(quad);
+                    SetSemiTrans(quad, 1);
+                    quad->tpage = GetTPage(2, sprite->color.c.r != 0x80, 0x340, 0x100);
+                    quad->u0 = quad->u1 = 0;
+                    quad->u2 = quad->u3 = material.texture_width;
+                    quad->x0 = bottom - first;
+                    if (quad->x0 == 0) {
+                        quad->x0 = bottom - first + 1;
                     }
-                    while (last_y >= index_or_row);
+                    quad->v0 = quad->v2 = material.texture_height * (i - first) / quad->x0;
+                    quad->v3 = material.texture_height / quad->x0;
+                    quad->v1 = quad->v3 = quad->v0 + (quad->v3 >= 2 ? quad->v3 : 2);
+                    quad->x0 = quad->x1 = bounds.x + (rsin(phase) >> 9);
+                    quad->x2 = quad->x3 = quad->x0 + bounds.w;
+                    quad->y0 = quad->y2 = i % 0xE0 - scratch.outer;
+                    quad->y1 = quad->y3 = quad->y0 + 2;
+                    addPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth], quad);
                 }
             }
-            while ((--scratch.outer) > 0);
         }
-        next_object = NODE_HEADER(object_data)->chain_next;
-        if (next_object == 0) {
+        next = NODE_HEADER(object_data)->chain_next;
+        if (next == NULL) {
             break;
         }
-        object_data = NODE_BODY(next_object);
-        appearance = next_object->sprite;
+        object_data = NODE_BODY(next);
+        sprite = next->sprite;
     }
-
     return 0;
 }

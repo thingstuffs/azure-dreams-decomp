@@ -80,8 +80,7 @@ s32 initialize_casino_minigame(void)
         init_scene_node_mode_3(&main->scene, &main->target, casino_main_model_bounds);
     }
 
-    index = 2;
-    do {
+    for (index = 2; index >= 0; index--) {
         node = allocate_flagged_object_node(0x136);
         display->digit_nodes[index] = node;
         if (node != 0) {
@@ -112,8 +111,7 @@ s32 initialize_casino_minigame(void)
             digit->callback_data = callback_data;
             init_scene_node_mode_3(&digit->scene, position, casino_digit_bounds);
         }
-        index--;
-    } while (index >= 0);
+    }
 
     rect.x = 0x70;
     rect.y = 0x1C1;

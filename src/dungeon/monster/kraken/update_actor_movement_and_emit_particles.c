@@ -18,6 +18,7 @@
 #include "dungeon/actor.h"
 #include "sdk/libc.h"
 #include "dungeon/monster/kraken_frames.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
@@ -28,26 +29,21 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
     ObjectNodeHeader *particle;
     SpriteFrameState *particle_sprite;
     void (*particle_update)(KrakenParticleBody *, ObjectPosition *, SpriteFrameState *);
-    u8 *unused_particle_state;
     s32 particle_or_dir_index;
-    s32 state;
-    s32 unused_value;
     s32 unused_value2;
-    s32 sprite_flags;
-    s32 timer;
-    s32 next_timer;
+    struct SpriteBundle **sprite_flags;
     s16 state_timer;
     s32 velocity_x;
     s32 velocity_y;
     s32 speed_work;
     s32 component_work;
-    s32 component_work_2;
+    s32 clut;
     KrakenParticleBody *particle_work;
 
-    if (actor->action_phase == 1) {
+    if (actor->action_phase == ACTOR_RECOIL_SLIDE) {
         particle_or_dir_index = 6;
         particle_update = D_8017406C;
-        do {
+        while (particle_or_dir_index >= 0) {
             particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
             if (particle != 0) {
                 particle_work = NODE_BODY(particle);
@@ -71,35 +67,31 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
                 particle_work->lifetime = 10;
                 sprite_flags = sprite->animation_resource;
                 component_work = particle_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-                particle_sprite->scale_y = 0x1800;
-                particle_sprite->scale_x = 0x1800;
+                particle_sprite->scale_x = particle_sprite->scale_y = 0x1800;
                 particle_sprite->animation_resource = sprite_flags;
                 particle_sprite->flags = component_work;
-                component_work_2 = sprite->clut;
+                clut = sprite->clut;
                 particle_sprite->tpage_abr = 0x20;
-                particle_sprite->clut = component_work_2 - 0x80;
+                particle_sprite->clut = clut - 0x80;
                 select_sprite_entry(particle_sprite, 0x2D, 0);
                 particle_sprite->color.word = 0x808080;
             }
             particle_or_dir_index--;
-        } while (particle_or_dir_index >= 0);
+        }
     }
 
     particle_or_dir_index = (entity->movement_facing >> 9) & 7;
-    state = actor->action_phase;
-    switch (state) {
-    case 0:
+    switch (actor->action_phase) {
+    case ACTOR_RECOIL_HIT:
         apply_clamped_actor_value_delta(entity);
         if (entity->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             begin_actor_display_action(actor, motion, sprite, kraken_frame_set);
             break;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
             actor->action_timer = 0;
-            actor->action_phase = 2;
+            actor->action_phase = ACTOR_RECOIL_SETTLE;
             break;
         }
 
@@ -117,12 +109,11 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
         motion->velocity_y.v = velocity_y - velocity_y / 4;
         break;
 
-    case 1:
+    case ACTOR_RECOIL_SLIDE:
         motion->velocity_x.v -= dir_step_x[particle_or_dir_index] << 14;
         motion->velocity_y.v -= dir_step_y[particle_or_dir_index] << 14;
-        timer = actor->action_timer;
-        if (timer > 0) {
-            actor->action_timer = actor->action_timer - 1;
+        if (actor->action_timer > 0) {
+            actor->action_timer--;
         } else {
             if (sprite->flags & SPRITE_ANIM_DONE) {
                 actor->action_timer = 0;
@@ -143,7 +134,7 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
         actor->action_phase++;
         break;
 
-    case 2:
+    case ACTOR_RECOIL_SETTLE:
         if (actor->action_timer != 0) {
             speed_work = sprite->tile_x;
             component_work = motion->x.w.i;
@@ -164,27 +155,24 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
             speed_work >>= 1;
             motion->velocity_y.v = speed_work;
             velocity_y = component_work >> 1;
-            component_work = component_work + velocity_y;
+            component_work += velocity_y;
             motion->velocity_x.v = component_work;
             component_work = speed_work >> 1;
             speed_work += component_work;
             motion->velocity_y.v = speed_work;
         }
-        next_timer = (u16)actor->action_timer - 1;
-        actor->action_timer = next_timer;
-        if ((next_timer << 16) <= 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+        actor->action_timer--;
+        if ((s16)actor->action_timer <= 0) {
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->frameTable = kraken_frame_set_1;
             select_sprite_entry(sprite,
                           kraken_frame_set_1[VIEW_DIRECTION(entity->facing)],
                           0);
-            if ((g_dungeon_status.pending_display_owner) == NODE_HEADER(entity)) {
+            if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {
                 *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7FFFFFFF;
             }
-            actor->unk_8C.address = kraken_action_resume_address;
+            actor->action_callback.address = kraken_action_resume_address;
         }
     }
 }

@@ -11,14 +11,13 @@ s32 check_global_or_linked_flag_20000(ActorRecord *actor) {
         return 1;
     }
     if (actor->flags14 & ACTOR_PARTY_MEMBER) {
-        s32 slot_index = 1;
-        do {
+        s32 slot_index;
+        for (slot_index = 1; slot_index >= 0; slot_index--) {
             ActorRecord *linked_actor = dungeon_actor_ring_anchor->tail.player.familiars[slot_index];
             if ((linked_actor != 0) && (linked_actor->status_flags & 0x20000)) {
                 return 1;
             }
-            slot_index--;
-        } while (slot_index >= 0);
+        }
     } else if (actor->status_flags & 0x20000) {
         return 1;
     }

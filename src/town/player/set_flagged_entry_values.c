@@ -1,21 +1,21 @@
-typedef unsigned char u8;
-typedef unsigned int u32;
-typedef signed int s32;
+#include "common.h"
+#include "shared/sprite_part_command.h"
 
-// Sets the value at offset 8 in records flagged 0x20 in each record list.
-void set_flagged_entry_values(u32 *recordLists, s32 value)
+/* Installs the callback in every command with flag 0x20 of each command list. */
+void set_flagged_entry_values(SpritePartCommand **recordLists, SpritePartCallback callback)
 {
-    s32 recordOffset;
+    s32 entryIndex;
     s32 isLastRecord;
 
     while (*recordLists != 0) {
-        recordOffset = 0;
+        entryIndex = 0;
         do {
-            if (*(u32 *)(recordOffset + *recordLists) & 0x20) {
-                *(s32 *)(recordOffset + *recordLists + 8) = value;
+            /* BYTES: the callback flag is tested in the whole first word. */
+            if (*(u32 *)&(*recordLists)[entryIndex].flags & 0x20) {
+                (*recordLists)[entryIndex].data.callback = callback;
             }
-            isLastRecord = *(u8 *)(recordOffset + *recordLists) & 0x80;
-            recordOffset += 12;
+            isLastRecord = (*recordLists)[entryIndex].flags & 0x80;
+            entryIndex++;
         } while (!isLastRecord);
         recordLists++;
     }

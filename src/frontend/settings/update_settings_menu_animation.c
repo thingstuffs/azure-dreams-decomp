@@ -31,7 +31,7 @@ void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *posit
 
     switch (obj->state) {
     case 0:
-        if ((input->pressed_buttons) != 0) {
+        if (input->pressed_buttons != 0) {
             obj->state = 16;
             return;
         }
@@ -46,7 +46,7 @@ void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *posit
             obj->state = 16;
             return;
         }
-        position->y.v += 0xFFFEC000;
+        position->y.v += -0x14000;
         if (position->y.w.i >= 0) {
             return;
         }
@@ -88,12 +88,12 @@ void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *posit
         if (input->buttons != 0) {
             obj->counter = 1800;
         }
-        if ((input->pressed_buttons) & PAD_UP) {
-            obj->selected_item = (s16) ((obj->selected_item + 2) % 3);
-        } else if ((input->pressed_buttons) & PAD_DOWN) {
-            obj->selected_item = (s16) ((obj->selected_item + 1) % 3);
+        if (input->pressed_buttons & PAD_UP) {
+            obj->selected_item = (obj->selected_item + 2) % 3;
+        } else if (input->pressed_buttons & PAD_DOWN) {
+            obj->selected_item = (obj->selected_item + 1) % 3;
         }
-        if ((input->pressed_buttons) & (PAD_CROSS | PAD_START)) {
+        if (input->pressed_buttons & (PAD_CROSS | PAD_START)) {
             SD_Call(obj->selected_item == 2 ? 1314 : 1306);
             obj->counter = 96;
             obj->state = 32;

@@ -6,7 +6,7 @@
 
 
 /* Swaps paired entry values and node halfwords, toggles the state flag, and updates. */
-void swap_catalog_paired_entries(CatalogDisplay *state) {
+void swap_catalog_paired_entries(CatalogDisplay *display) {
     ItemMenuPart **slots;
     ItemMenuPart **right_slot;
     ItemMenuPart **left_slot;
@@ -23,7 +23,7 @@ void swap_catalog_paired_entries(CatalogDisplay *state) {
     slots = catalog_display_node_slots;
     right_slot = slots + 0x10;
     left_slot = slots + 2;
-    do {
+    while (slot_index < 0xE) {
         left_part = *left_slot;
         left_slot += 1;
         saved_handler = left_part->handler;
@@ -31,7 +31,7 @@ void swap_catalog_paired_entries(CatalogDisplay *state) {
         left_part->handler = (*right_slot)->handler;
         (*right_slot)->handler = saved_handler;
         right_slot += 1;
-    } while (slot_index < 0xE);
+    }
     right = catalog_display_node_slots[22];
     left = catalog_display_node_slots[8];
     right_value = right->position;
@@ -39,6 +39,6 @@ void swap_catalog_paired_entries(CatalogDisplay *state) {
     saved_x = left_value->x;
     left_value->x = right_value->x;
     catalog_display_node_slots[22]->position->x = saved_x;
-    state->active_detail_slot = state->active_detail_slot ^ 1;
-    select_paired_value_tables(state);
+    display->active_detail_slot ^= 1;
+    select_paired_value_tables(display);
 }

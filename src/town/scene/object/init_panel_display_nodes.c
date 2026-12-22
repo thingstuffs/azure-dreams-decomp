@@ -31,11 +31,8 @@ s32 init_panel_display_nodes(void) {
     s16 *offset_entry;
     s32 remaining;
     s32 initial_offset;
-    s32 state_page;
-    s32 initial_state;
     s16 line_x;
     s32 color_or_flags;
-    s32 panel_width;
     ObjectNodeHeader *node;
     TownCollectionSequence *root;
     SpriteFrameState *render_state;
@@ -63,8 +60,7 @@ s32 init_panel_display_nodes(void) {
         node->position->z.v = 0x00200000;
         actor = NODE_BODY(node);
         actor->sequence = root;
-        render_state->scale_y = 0x1000;
-        render_state->scale_x = 0x1000;
+        render_state->scale_x = render_state->scale_y = 0x1000;
         func_80034A1C(render_state, collection_actor_jump_frames, 0);
         render_state->color.word = 0x00808080;
         func_8023FAE8(NODE_BODY(node), node->position, collection_actor_collision_bounds);
@@ -74,24 +70,21 @@ s32 init_panel_display_nodes(void) {
     initial_offset = 0x30;
     offset_entry = collection_round_score_texts_tail;
     clear_entry = collection_round_item_counts_tail;
-    do {
+    while (remaining >= 0) {
         *clear_entry = 0;
         *offset_entry = initial_offset;
         offset_entry--;
         remaining--;
         clear_entry--;
-    } while (remaining >= 0);
+    }
 
     color_or_flags = 0x00404040;
     rect_record.panel.color = color_or_flags;
     color_or_flags = rect_record.panel.flags;
-    initial_state = 0x3020;
-    state_page = 0x80530000;
-    *(s32 *)(state_page + 0x6D8) = initial_state;
+    *(s32 *)collection_total_score_text = 0x3020;
     rect_record.panel.x = 0x30;
     rect_record.panel.y = 0xA0;
-    panel_width = 0xE0;
-    rect_record.panel.width = panel_width;
+    rect_record.panel.width = 0xE0;
     rect_record.panel.height = 0x22;
     rect_record.panel.blend_mode = 2;
     rect_record.state = 0;
@@ -111,12 +104,12 @@ s32 init_panel_display_nodes(void) {
     rect_record.panel.flags |= 0xFFFD;
     remaining = 8;
     line_x = 0xE0;
-    do {
+    while (remaining >= 0) {
         rect_record.panel.x = line_x;
         create_object_payload_registers_callback(D_805268D4, &rect_record);
         remaining--;
         line_x -= 0x10;
-    } while (remaining >= 0);
+    }
 
     rect_record.panel.x = 0x32;
     rect_record.panel.y = 0xB0;
@@ -143,7 +136,7 @@ s32 init_panel_display_nodes(void) {
     remaining = 8;
     content_x = 0xE4;
     content_ptr = collection_header_label_ptrs_tail;
-    do {
+    while (remaining >= 0) {
         TownCollectionTextUpdate entry_template;
 
         entry_template = retire_older_panel_text_on_completion;
@@ -154,7 +147,7 @@ s32 init_panel_display_nodes(void) {
         content_x -= 0x10;
         content_ptr--;
         remaining--;
-    } while (remaining >= 0);
+    }
 
     content_record.x = 0xF4;
     content_record.y = 0xB6;

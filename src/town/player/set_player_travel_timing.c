@@ -29,23 +29,23 @@ void set_player_travel_timing(TownPlayerRecord *actor, ObjectPosition *motion, S
     }
     movement_state = &object_index_slots[actor->slot];
     base_ticks = distance >> 0x11;
-    actor->timer = (s16) base_ticks;
+    actor->timer = base_ticks;
     speed_modifier = (s8)movement_state->motion_param;
     if (speed_modifier == (-0x80)) {
         motion->x.v = (s32) (actor->target_x << 0x10);
         motion->y.v = (s32) (actor->target_y << 0x10);
-        motion->z.w.i = (u16) (motion->z.w.i - 0x80);
+        motion->z.w.i -= 0x80;
         motion->z.w.i = query_lowered_transform_position(motion);
         initialize_record_with_handler_table(actor, (motion), sprite);
         return;
     }
     if (speed_modifier > 0) {
-        actor->timer = (s16) ((base_ticks << 4) / (speed_modifier + 0x10));
+        actor->timer = (base_ticks << 4) / (speed_modifier + 0x10);
         return;
     }
     if (speed_modifier < 0) {
         modifier_magnitude = abs(speed_modifier);
         scaled_ticks = base_ticks * (modifier_magnitude + 0x10);
-        actor->timer = (s16) (scaled_ticks / 16);
+        actor->timer = scaled_ticks / 16;
     }
 }

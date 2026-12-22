@@ -1,14 +1,13 @@
-#include "common.h"
+#include "dungeon/monster/blume.h"
 
-
-
-const u32 blume_slot_g_direction_steps[8] __attribute__((aligned(4))) = {
-    0x00000001,
-    0x00020002,
-    0x00010000,
-    0x0002FFFE,
-    0x0000FFFF,
-    0xFFFEFFFE,
-    0xFFFF0000,
-    0xFFFE0002
+/* Velocity steps indexed by the actor's facing; the diagonals are two units long on each axis. */
+const SignedPair16 blume_slot_g_direction_steps[8] __attribute__((aligned(4))) = {
+    { 1, 0 },
+    { 2, 2 },
+    { 0, 1 },
+    { -2, 2 },
+    { -1, 0 },
+    { -2, -2 },
+    { 0, -1 },
+    { 2, -2 }
 };

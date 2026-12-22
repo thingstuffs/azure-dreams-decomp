@@ -2,6 +2,8 @@
 #define ENGINE_MESSAGE_DATA_H
 
 #include "common.h"
+#include "shared/entity.h"
+#include "shared/sprite_frame_state.h"
 
 struct ScriptController;
 extern struct ScriptController runtime_script_state;
@@ -11,8 +13,9 @@ extern const char message_window_tail_sync_data[0x10];
 extern const char message_window_detail_sync_data[0x10];
 struct MessageWindowImage;
 extern struct MessageWindowImage message_window_object_template;
-extern u8 message_motion_type_a[];
-extern u8 message_motion_type_b[];
+/* The two update routines of a person object. */
+void message_motion_type_a(void *body, ObjectPosition *position, SpriteFrameState *sprite);
+void message_motion_type_b(void *body, ObjectPosition *position, SpriteFrameState *sprite);
 extern u8 *message_control_string_table[];
 
 #endif

@@ -8,10 +8,7 @@
 /* Runs an enabled update with a reentry guard and periodic maintenance. */
 long long sound_tick_guarded_periodic_update(void)
 {
-    s32 update_enabled;
-
-    update_enabled = audio_timer_update_enabled.value;
-    if ((update_enabled != 0) && (audio_update_guard == 0)) {
+    if ((audio_timer_update_enabled.value != 0) && (audio_update_guard == 0)) {
         audio_update_guard = 1;
         tick_enabled_sequence_tracks();
         if (audio_maintenance_ticks.v >= 11) {

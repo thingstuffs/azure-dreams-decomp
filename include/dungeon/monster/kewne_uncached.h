@@ -10,11 +10,11 @@
 struct ObjectNodeHeader;
 void func_801753DC(struct ObjectNodeHeader *source, s16 *source_facing);
 
-void update_jump_movement_and_landing(ActorRecord *jump, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_staged_movement_height_and_animation(ActorRecord *motion, ObjectPosition *velocity, SpriteFrameState *sprite, ActorRecord *actor);
+void update_jump_movement_and_landing(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_staged_movement_height_and_animation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-void advance_kewne_uncached_leap_attack(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *object, ActorRecord *actor);
-void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *actor_aux, SpriteFrameState *sprite, ActorRecord *entity);
+void advance_kewne_uncached_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 
 extern u8 kewne_uncached_slot_a_reset_direction_frames[];
 extern u8 kewne_uncached_slot_f_reset_direction_frames[];
@@ -30,7 +30,7 @@ extern u8 kewne_uncached_slot_a_idle_direction_frames[];
 extern u8 kewne_uncached_slot_a_sleep_direction_frames[];
 extern u8 kewne_uncached_slot_a_spell_direction_frames[];
 extern u8 kewne_uncached_slot_a_turn_direction_frames[];
-extern u8 kewne_uncached_slot_b_action_resume_address[];
+void kewne_uncached_slot_b_action_resume_address(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 kewne_uncached_slot_b_hurt_direction_frames[];
 extern u8 kewne_uncached_slot_b_reset_direction_frames[];
 extern u8 kewne_uncached_slot_b_sleep_direction_frames[];
@@ -41,13 +41,13 @@ extern u8 kewne_uncached_slot_c_reset_direction_frames[];
 extern u8 kewne_uncached_slot_c_sleep_direction_frames[];
 extern u8 kewne_uncached_slot_c_spell_direction_frames[];
 extern u8 kewne_uncached_slot_c_turn_direction_frames[];
-extern u8 kewne_uncached_slot_d_action_resume_address[];
+void kewne_uncached_slot_d_action_resume_address(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 kewne_uncached_slot_d_hurt_direction_frames[];
 extern u8 kewne_uncached_slot_d_reset_direction_frames[];
 extern u8 kewne_uncached_slot_d_sleep_direction_frames[];
 extern u8 kewne_uncached_slot_d_spell_direction_frames[];
 extern u8 kewne_uncached_slot_d_turn_direction_frames[];
-extern u8 kewne_uncached_slot_e_action_resume_address[];
+void kewne_uncached_slot_e_action_resume_address(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 kewne_uncached_slot_e_hurt_direction_frames[];
 extern u8 kewne_uncached_slot_e_reset_direction_frames[];
 extern u8 kewne_uncached_slot_e_sleep_direction_frames[];

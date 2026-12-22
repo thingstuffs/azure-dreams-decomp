@@ -22,8 +22,7 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
     motion->z.v += motion->velocity_z.v;
     motion->velocity_z.v += motion->velocity_y.v;
 
-    ticks_left = obj->timer - 1;
-    obj->timer = ticks_left;
+    ticks_left = --obj->timer;
 
     switch (obj->state) {
     case 0:
@@ -81,22 +80,22 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
         motion->velocity_y.v = 0;
         motion->velocity_z.v = 0;
         motion->velocity_x.v = 0;
-        obj->state = obj->state + 1;
+        obj->state++;
         return;
     }
 
     case 1:
-        if ((ticks_left << 16) > 0) {
+        if ((s16)ticks_left > 0) {
             break;
         }
         obj->timer = 8;
         motion->velocity_x.v = ((s32)0x02A00000 - motion->x.v) / obj->timer;
         motion->velocity_z.v = ((s32)0xFFC00000 - motion->z.v) / obj->timer;
-        obj->state = obj->state + 1;
+        obj->state++;
         return;
 
     case 2:
-        if ((ticks_left << 16) >= 0) {
+        if ((s16)ticks_left >= 0) {
             break;
         }
         SD_Call(0x525);
@@ -106,11 +105,11 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
         return;
 
     case 0x20:
-        if ((ticks_left << 16) > 0) {
+        if ((s16)ticks_left > 0) {
             break;
         }
         obj->timer = 10;
-        obj->state = (u16)obj->state + 1;
+        obj->state++;
         return;
 
     case 0x21:
@@ -131,23 +130,19 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
     case 0x41:
     {
 
-        if ((ticks_left << 16) > 0) {
+        if ((s16)ticks_left > 0) {
             break;
         }
 
         if (GAME_STATE->gym_high_score == controller->score) {
             sound_set_cd_cue_parameters(0, 0x2C3D, 0x01000001, 0x01000271);
             SD_Call(0x300);
-            state = obj->state + 1;
-            obj->timer = 7;
-            obj->state = state;
+            obj->timer = 7; obj->state++;
             return;
         }
         sound_set_cd_cue_parameters(0, 0x2C3D, 0, 0x01000290);
         SD_Call(0x300);
-        state = obj->state + 1;
-        obj->timer = 7;
-        obj->state = state;
+        obj->timer = 7; obj->state++;
         return;
     }
 
@@ -193,5 +188,4 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
         break;
     }
 
-    return;
 }

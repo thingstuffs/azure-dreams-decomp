@@ -106,14 +106,12 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
     s32 companion_points;
     ActorRecord *companion;
     void *next_link;
-    SpriteFrameState *linked_sprite;
     ActorRecord *reset_actor;
     ActorRecord *linked_actor;
     ActorRecord *actor;
     GameView *world_object;
     s32 *companion_counters;
     DungeonGlobalStatus *status_base;
-    DungeonGlobalStatus *callback_status;
     DungeonGlobalStatus *tail_status;
     s32 *input_snapshot;
     ObjectNodeHeader *next_record;
@@ -129,7 +127,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
     world_object = &world_state->view;
     if (initial_flags & 4) {
         record_or_page = (s32 *)0x80080000;
-        if ((dungeon_button_latch == 0) && ((world_state->pressed_buttons) != 0)) {
+        if ((dungeon_button_latch == 0) && (world_state->pressed_buttons != 0)) {
             dungeon_button_latch = 1;
             request_scene_dispatch_state(3);
             return;
@@ -143,7 +141,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
         flags_page->pending_sound = 0;
         scene_music_hold = 1;
     }
-    if ((GAME_STATE->log.head.flags) & 4) {
+    if (GAME_STATE->log.head.flags & 4) {
         DungeonCameraTargets *effect_data;
         s32 effect_angle;
         s32 angle_step;
@@ -156,19 +154,19 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
         } else {
             angle_step = effect_angle - 8;
         }
-        effect_data->rotation.z = (s16) angle_step;
+        effect_data->rotation.z = angle_step;
         g_game_work.view.slot[2].callback = 0;
         queue_view_slot(1);
         set_camera_targets(0, &dungeon_camera_targets.rotation, 2);
     }
-    linked_actor->unk_9E = (s16) (((u16) world_object->camera_rotation.parts.viewAngle >> 9) & 7);
+    linked_actor->action_count = ((u16) world_object->camera_rotation.parts.viewAngle >> 9) & 7;
     status_base = &g_dungeon_status;
-    status_base->flags = (u16) (status_base->flags & 0xFFCF);
+    status_base->flags &= 0xFFCF;
     previous_input = &previous_dungeon_activity_snapshot;
     if ((status_base->activity_counts.word == previous_input->activity_counts) && (status_base->active_actor == previous_input->active_actor)
         && (status_base->pending_display_owner == previous_input->pending_display_owner)
         && (status_base->trap_counts.pending_trap_count == previous_input->pending_trap_count) && !(GAME_STATE->log.head.flags & 8)
-        && ((action_id = linked_actor->action_id) != 0x17) && (action_id != 0x27) && (action_id != 0x29)
+        && ((action_id = linked_actor->action_id) != PLAYER_STATE_IDLE_POSE) && (action_id != PLAYER_STATE_FAMILIAR_COMMAND) && (action_id != PLAYER_STATE_ITEM_TARGET)
         && (dungeon_event_pending_flag == 0) && ((status_base->active_actor != 0) || (status_base->pending_display_owner != 0) || (status_base->trap_counts.pending_trap_count != 0)
         || (((s32)(status_base->activity_counts.word)) != 0))) {
         player_idle_turn_count += 1;
@@ -183,12 +181,12 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
         if (!(input_flags & 8) && (input_status->activity_counts.parts.pending_movement_count == 0)
             && (input_status->trap_counts.pending_trap_count == 0) && !(dungeon_floor_flags & 0x100000)
             && ((s16)input_status->activity_counts.parts.pending_action_count == 0) && !(input_flags & 0x2E01)) {
-            if ((set_monster_reachability_flag() << 0x10) != 0) {
+            if ((s16)set_monster_reachability_flag() != 0) {
                 create_record_with_effect_callback();
             }
             turn_flags = input_status->flags;
             if (turn_flags & 2) {
-                input_status->flags = (u16) ((turn_flags & 0xFFFD) | 0x20);
+                input_status->flags = (turn_flags & 0xFFFD) | 0x20;
                 tick_monster_spawn_timer();
                 state_or_address = (s16)get_entity_effect_value(actor, STATUS_SPEED);
                 turn_sign = state_or_address;
@@ -198,12 +196,12 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
                     if (turn_sign < 0) {
                         state_or_address = 0x200;
                     }
-                    input_status->turn_scale = (s16) state_or_address;
+                    input_status->turn_scale = state_or_address;
                 } else {
-                    input_status->turn_scale = (s16) state_or_address;
+                    input_status->turn_scale = state_or_address;
                 }
                 if (!(GAME_STATE->log.head.flags & 8)) {
-                    g_dungeon_status.turn_counter = (u16) (g_dungeon_status.turn_counter + 1);
+                    g_dungeon_status.turn_counter++;
                     actor_fraction = (u32)player_turn_fraction + actor->max_hp;
                     player_turn_fraction = (s32)actor_fraction;
                     turn_sign = actor->hp;
@@ -222,7 +220,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
                     companion_index = 1;
                     companion_counters = familiar_turn_counters_alias;
                     companion_fraction = &companion_counters[1];
-                    do {
+                    while (companion_index >= 0) {
                         companion = linked_actor->tail.player.familiars[companion_index];
                         if ((companion != 0) && (companion->mp != 0)) {
                             companion_total = (u32)*companion_fraction + companion->max_hp;
@@ -243,35 +241,34 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
                         }
                         companion_fraction -= 1;
                         companion_index -= 1;
-                    } while (companion_index >= 0);
+                    }
                 }
                 if (actor->flags1C & ACTOR_CURSED) {
                     slow_phase = ((PlayerRecord *)linked_actor)->luck_phase;
                     ((PlayerRecord *)linked_actor)->luck_phase = (u16) (slow_phase + 1);
-                    actor->luck = (s8) ((rsin((s16) slow_phase) >> 8) + 0x30);
+                    actor->luck = (rsin((s16) slow_phase) >> 8) + 0x30;
                 } else {
                     normal_phase = ((PlayerRecord *)linked_actor)->luck_phase;
                     ((PlayerRecord *)linked_actor)->luck_phase = (u16) (normal_phase + 1);
-                    actor->luck = (s8) ((rsin((s16) normal_phase) >> 7) + 0x40);
+                    actor->luck = (rsin((s16) normal_phase) >> 7) + 0x40;
                 }
                 ((PlayerRecord *)linked_actor)->turn_random = (s32) (generate_random_value() & 0xFFFF);
                 if (!(GAME_STATE->log.head.flags & 8)) {
                     ((PlayerRecord *)linked_actor)->floor_turns = (u16) (((PlayerRecord *)linked_actor)->floor_turns + 1);
                 }
                 advance_status_timers(actor);
-                current_callback = linked_actor->unk_8C.handler;
+                current_callback = linked_actor->action_callback.handler;
                 if (current_callback == destination_motion_resume_address) {
 
-                    if ((get_entity_effect_value(actor, STATUS_FROG) << 0x10) == 0) {
+                    if ((s16)get_entity_effect_value(actor, STATUS_FROG) == 0) {
 
-                        state_or_address = (s32)handle_player_input;
-                        linked_actor->unk_8C.handler = (ActorActionHandler)state_or_address;
+                        linked_actor->action_callback.player_handler = handle_player_input;
                         (&g_dungeon_status)->flags = (u16)((&g_dungeon_status)->flags | 4);
                     }
 
-                } else if (current_callback == handle_player_input) {
-                    if ((get_entity_effect_value(actor, STATUS_FROG) << 0x10) != 0) {
-                        linked_actor->unk_8C.handler = destination_motion_resume_address;
+                } else if (linked_actor->action_callback.player_handler == handle_player_input) {
+                    if ((s16)get_entity_effect_value(actor, STATUS_FROG) != 0) {
+                        linked_actor->action_callback.handler = destination_motion_resume_address;
                         (&g_dungeon_status)->flags = (u16)((&g_dungeon_status)->flags | 4);
                     }
                 }
@@ -279,21 +276,21 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
 
             (&g_dungeon_status)->flags =
                 (u16)((&g_dungeon_status)->flags & 0xBFFB);
-            actor->flags14 &= 0x7FFE7FFF;
+            actor->flags14 &= ~(ACTOR_CONFUSION_ROLLED | ACTOR_ABILITY_ROLLED | ACTOR_ONCE_PER_TURN_DONE);
         } else {
-            g_dungeon_status.flags = (u16) (g_dungeon_status.flags | 4);
+            g_dungeon_status.flags |= 4;
         }
     } else {
-        g_dungeon_status.flags = (u16) (g_dungeon_status.flags | 4);
+        g_dungeon_status.flags |= 4;
     }
     if (!(GAME_STATE->log.head.flags & 8)) {
-        if ((linked_actor->action_id != 0x17) && (dungeon_event_pending_flag == 0)
+        if ((linked_actor->action_id != PLAYER_STATE_IDLE_POSE) && (dungeon_event_pending_flag == 0)
             && (player_idle_turn_count >= 0x385U)) {
             reset_actor = dungeon_actor_ring_anchor;
             player_idle_turn_count = 0;
             do {
                 *(s16 *)&reset_actor->turn_fraction = 0;
-                reset_actor->movement_queue_state = reset_actor->movement_queue_state & 0x7F;
+                reset_actor->movement_queue_state &= 0x7F;
                 reset_actor = NODE_BODY(reset_actor->next_actor_header);
             } while (reset_actor != dungeon_actor_ring_anchor);
             g_dungeon_status.activity_counts.parts.pending_movement_count = 0;
@@ -301,12 +298,12 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
             g_dungeon_status.trap_counts.pending_trap_count = 0;
             g_dungeon_status.active_actor = 0;
             g_dungeon_status.pending_display_owner = 0;
-            g_dungeon_status.flags = 0U;
+            g_dungeon_status.flags = 0;
         }
-        if (!((GAME_STATE->log.head.flags) & 8) && (!(g_dungeon_status.flags & 4)
-            || (dungeon_floor_flags & 0x40) || (linked_actor->action_id == 0x17))) {
-            dungeon_floor_flags = (s32)(dungeon_floor_flags & ~0x40);
-            if ((select_nearby_target_and_initialize_slot(NODE_HEADER(actor), in_motion, 8, dungeon_camera_targets.depth) << 0x10) != 0) {
+        if (!(GAME_STATE->log.head.flags & 8) && (!(g_dungeon_status.flags & 4)
+            || (dungeon_floor_flags & 0x40) || (linked_actor->action_id == PLAYER_STATE_IDLE_POSE))) {
+            dungeon_floor_flags &= ~0x40;
+            if ((s16)select_nearby_target_and_initialize_slot(NODE_HEADER(actor), in_motion, 8, dungeon_camera_targets.depth) != 0) {
                 g_game_work.view.slot[2].callback = 0;
                 queue_view_slot(1);
                 set_camera_targets(0, &dungeon_camera_targets.rotation, 2);
@@ -316,15 +313,15 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
         }
     }
     if (!(actor->flags1C & ACTOR_PARALYZED)) {
-        if ((get_entity_effect_value(actor, STATUS_FROG) << 0x10) != 0) {
+        if ((s16)get_entity_effect_value(actor, STATUS_FROG) != 0) {
             advance_sprite_animation_and_textures(sprite_or_root);
         } else {
             step_actor_animation(sprite_or_root, 1);
         }
     } else {
-        sprite_or_root->flags = (u16) (sprite_or_root->flags | SPRITE_ANIM_DONE);
+        sprite_or_root->flags |= SPRITE_ANIM_DONE;
     }
-    update_callback = linked_actor->unk_8C.handler;
+    update_callback = linked_actor->action_callback.handler;
     if (update_callback != 0) {
         update_callback(linked_actor, in_motion, sprite_or_root, actor);
     }
@@ -343,14 +340,14 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
                 sprite_or_root->frame_index);
         } else {
             frames = sprite_or_root->frameTable;
-            texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags((void *)sprite_or_root, frames[facing],
+            texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(sprite_or_root, frames[facing],
                 sprite_or_root->frame_index, 1);
         }
         linked_actor->sprite_direction = facing;
-        if ((linked_actor->action_id != 0x22) && (dir_sprite_flag[facing] != 0)) {
-            sprite_or_root->flags = (u16)(sprite_or_root->flags | SPRITE_FLIP_X);
+        if ((linked_actor->action_id != PLAYER_STATE_HATCH_EGG) && (dir_sprite_flag[facing] != 0)) {
+            sprite_or_root->flags |= SPRITE_FLIP_X;
         } else {
-            sprite_or_root->flags = (u16) (sprite_or_root->flags & ~SPRITE_FLIP_X);
+            sprite_or_root->flags &= ~SPRITE_FLIP_X;
         }
     }
     room_index = find_active_rect_containing_point(sprite_or_root->tile_x, sprite_or_root->tile_y);
@@ -360,11 +357,11 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
     if (table_index >= 0) {
         table_base = dungeon_rooms;
         table_entry = &table_base[table_index];
-        table_entry->flags = (u16) (table_entry->flags | 1);
+        table_entry->flags |= 1;
     }
     apply_monster_koyaw_data(actor->flags1C, (s8 *)&sprite_or_root->color);
     motion_or_count = in_motion;
-    if (!(actor->flags14 & 0x100000)) {
+    if (!(actor->flags14 & ACTOR_MOTION_HELD)) {
         motion_or_count->x.v = (s32) (motion_or_count->x.v
             + motion_or_count->velocity_x.v);
         motion_or_count->y.v = (s32) (motion_or_count->y.v
@@ -372,37 +369,37 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
         if (!(linked_actor->action_state_flags & 8)) {
             motion_or_count->velocity_z.v = (motion_or_count->velocity_z.v
                 + (linked_actor->fall_ticks * 0x14000));
-            linked_actor->fall_ticks = (s8) ((u8) linked_actor->fall_ticks + 1);
+            linked_actor->fall_ticks++;
         }
         linked_actor->height_offset.value = (s32) (linked_actor->height_offset.value
             + motion_or_count->velocity_z.v);
-        floor_height = sample_terrain_surface_height((u16)motion_or_count->x.w.i,
-            (u16)motion_or_count->y.w.i, ((u16)actor->ground_height) - 0x20);
+        floor_height = sample_terrain_surface_height(motion_or_count->x.w.i, motion_or_count->y.w.i,
+            ((u16)actor->ground_height) - 0x20);
         if (floor_height < 0x200) {
             if ((linked_actor->height_offset.parts.high + (s16) ((u16)actor->ground_height)) >= floor_height) {
                 if ((linked_actor->action_state_flags & 4) || (motion_or_count->velocity_z.v < 0)) {
-                    linked_actor->unk_A0.parts.high =
-                        (u16)(((u16)linked_actor->unk_A0.parts.high) & 0xFFEF);
+                    linked_actor->action_work.player.input_flags =
+                        (((u16)linked_actor->action_work.player.input_flags) & 0xFFEF);
                 } else {
                     linked_actor->height_offset.value = 0;
                     motion_or_count->velocity_z.v = 0;
                     linked_actor->fall_ticks = 0;
-                    if (!(((u16)linked_actor->unk_A0.parts.high) & 0x10)) {
+                    if (!(((u16)linked_actor->action_work.player.input_flags) & 0x10)) {
                         if (!(dungeon_floor_flags & 0x80000)) {
                             play_sound_if_enabled(0x508);
                         }
                         emit_scattered_effects_unless_blocked(motion_or_count);
                     }
-                    linked_actor->unk_A0.parts.high = (u16) (linked_actor->unk_A0.parts.high | 0x10);
+                    linked_actor->action_work.player.input_flags |= 0x10;
                 }
-                linked_actor->unk_A0.parts.high =
-                    (u16)(((u16)linked_actor->unk_A0.parts.high) & 0xF7FF);
+                linked_actor->action_work.player.input_flags =
+                    (((u16)linked_actor->action_work.player.input_flags) & 0xF7FF);
             } else {
-                air_flags = ((u16)linked_actor->unk_A0.parts.high);
+                air_flags = ((u16)linked_actor->action_work.player.input_flags);
                 if (air_flags & 0x800) {
-                    linked_actor->unk_A0.parts.high = (u16) (air_flags & 0xFFEF);
+                    linked_actor->action_work.player.input_flags = air_flags & 0xFFEF;
                 }
-                linked_actor->unk_A0.parts.high = (u16) (linked_actor->unk_A0.parts.high | 0x800);
+                linked_actor->action_work.player.input_flags |= 0x800;
             }
             flags_or_height = actor->flags1C;
             if (flags_or_height & 0x40000000) {
@@ -414,42 +411,42 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
                 height_limit -= 0x20;
                 height_limit <<= 16;
                 height_limit >>= 16;
-                actor->unk_8A = height_or_callback;
-                flags_or_height = (s16)sample_terrain_surface_height((sprite_or_root->tile_x << 6) | 0x20,
-                    (sprite_or_root->tile_y << 6) | 0x20, height_limit);
-                linked_actor->height_offset.parts.high = (s16) ((u16) linked_actor->height_offset.parts.high
+                actor->action_param = height_or_callback;
+                flags_or_height = sample_terrain_surface_height(tile_center(sprite_or_root->tile_x),
+                    tile_center(sprite_or_root->tile_y), height_limit);
+                linked_actor->height_offset.parts.high = ((u16) linked_actor->height_offset.parts.high
                     + (((u16)actor->ground_height) - flags_or_height));
-                actor->ground_height = (u16) flags_or_height;
+                actor->ground_height = flags_or_height;
                 if (g_dungeon_status.flags & 0x80) {
                     linked_actor->height_offset.value = 0;
                     motion_or_count->velocity_z.v = 0;
                     linked_actor->fall_ticks = 0;
-                    linked_actor->unk_A0.parts.high =
-                        (u16)(((u16)linked_actor->unk_A0.parts.high) | 0x10);
+                    linked_actor->action_work.player.input_flags =
+                        (((u16)linked_actor->action_work.player.input_flags) | 0x10);
                 }
             }
         } else {
-            fall_flags = ((u16)linked_actor->unk_A0.parts.high);
+            fall_flags = ((u16)linked_actor->action_work.player.input_flags);
             if (fall_flags & 0x800) {
-                linked_actor->unk_A0.parts.high = (u16) (fall_flags & 0xFFEF);
+                linked_actor->action_work.player.input_flags = fall_flags & 0xFFEF;
             }
-            linked_actor->unk_A0.parts.high = (u16) (linked_actor->unk_A0.parts.high | 0x800);
+            linked_actor->action_work.player.input_flags |= 0x800;
         }
-        motion_or_count->z.w.i = (s16) (((u16)actor->ground_height)
+        motion_or_count->z.w.i = (((u16)actor->ground_height)
             + (u16) linked_actor->height_offset.parts.high);
     }
     update_dungeon_camera_from_pad(linked_actor, motion_or_count, sprite_or_root, actor);
-    if (!(actor->flags14 & 0x100000)) {
+    if (!(actor->flags14 & ACTOR_MOTION_HELD)) {
         if ((player_last_tile_x != sprite_or_root->tile_x)
             || (player_last_tile_y != sprite_or_root->tile_y)) {
             update_packed_map_levels();
-            if ((has_pending_actor_or_turn_action(0) << 0x10) == 0) {
+            if (has_pending_actor_or_turn_action(0) == 0) {
                 if (lookup_definition_pair_value(sprite_or_root->tile_x,
                     sprite_or_root->tile_y) != 0) {
-                    linked_actor->unk_A0.parts.high =
-                        (u16)(((u16)linked_actor->unk_A0.parts.high) | 0x200);
+                    linked_actor->action_work.player.input_flags =
+                        (((u16)linked_actor->action_work.player.input_flags) | 0x200);
                 } else {
-                    linked_actor->unk_A0.parts.high = (u16) (linked_actor->unk_A0.parts.high & 0xFDFF);
+                    linked_actor->action_work.player.input_flags &= 0xFDFF;
                 }
             }
         }
@@ -457,7 +454,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
             sprite_or_root->tile_y, (s16) ((u16)actor->ground_height));
         if (linked_actor != 0) {
             check_entity_relation(linked_actor, primary_actor_record);
-            linked_actor->flags1C = (s32) (linked_actor->flags1C & 0x7FFFFFFF);
+            linked_actor->flags1C &= ~ACTOR_TURN_ORDER_DONE;
         }
         player_last_tile_x = (u16) sprite_or_root->tile_x;
         player_last_tile_y = (u16) sprite_or_root->tile_y;
@@ -466,18 +463,17 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
     sprite_or_root = (SpriteFrameState *)actor;
     if (linked_actor != actor) {
         do {
-            linked_sprite = NODE_HEADER(linked_actor)->sprite;
-            linked_sprite->flags = (u16) (linked_sprite->flags & 0xFFBF);
+            (NODE_HEADER(linked_actor)->sprite)->flags &= ~SPRITE_UPDATED_THIS_FRAME;
             linked_actor = NODE_BODY(linked_actor->next_actor_header);
         } while (linked_actor != (ActorRecord *)sprite_or_root);
     }
     early_status = &g_dungeon_status.turn_scale;
     if (early_status->flags & 0x800) {
-        if ((has_pending_actor_or_turn_action(0) << 0x10) == 0) {
+        if (has_pending_actor_or_turn_action(0) == 0) {
             if ((s16) ((s32)(early_status->activity_counts.word)) == 0) {
                 if (early_status->trap_counts.pending_trap_count == 0) {
                     early_status->flags =
-                        (u16) ((early_status->flags & 0xF7FF) | 0x2000);
+                        ((early_status->flags & 0xF7FF) | 0x2000);
                 }
             }
         }
@@ -486,12 +482,12 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
     phase_flags = turn_status->flags;
     if (!(phase_flags & 0x400)) {
         if (phase_flags & 0x2000) {
-            if ((has_pending_actor_or_turn_action(0) << 0x10) == 0) {
+            if (has_pending_actor_or_turn_action(0) == 0) {
                 linked_actor = NODE_BODY(actor->next_actor_header);
                 root = actor;
                 if (linked_actor != actor) {
                     do {
-                        linked_actor->unk_8A = linked_actor->ground_height;
+                        linked_actor->action_param = linked_actor->ground_height;
                         linked_actor->movement_facing = linked_actor->facing;
                         linked_actor = NODE_BODY(linked_actor->next_actor_header);
                     } while (linked_actor != root);
@@ -503,7 +499,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
                     companion_index = 0;
                     if (linked_actor != actor) {
                         do {
-                            retry_callback = *(s32 *)&record_or_page->update_callback;
+                            retry_callback = (s32)record_or_page->update_callback;
                             actor_update_node_cursor = linked_actor->next_actor_header;
                             if (retry_callback > 0) {
                                 retry_callback |= 0x80000000;
@@ -529,15 +525,15 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
                     } while (linked_actor != root);
                 }
                 g_dungeon_status.flags =
-                    (u16)((g_dungeon_status.flags & 0xDFFF) | 0x1000);
+                    ((g_dungeon_status.flags & 0xDFFF) | 0x1000);
             } else {
-                turn_status->flags = (u16) (turn_status->flags & 0xDFFF);
+                turn_status->flags &= 0xDFFF;
                 linked_actor = NODE_BODY(actor->next_actor_header);
                 if (linked_actor != actor) {
                     root = (void *)0x800E0000;
                     do {
                         record_or_page = NODE_HEADER(linked_actor);
-                        height_or_callback = *(s32 *)&record_or_page->update_callback;
+                        height_or_callback = (s32)record_or_page->update_callback;
                         ((DungeonActorPage *)root)->update_cursor = linked_actor->next_actor_header;
                         if (height_or_callback > 0) {
                             height_or_callback |= 0x80000000;
@@ -547,8 +543,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
                         linked_actor = NODE_BODY(((DungeonActorPage *)root)->update_cursor);
                     } while (linked_actor != actor);
                 }
-                g_dungeon_status.flags =
-                    (u16) (g_dungeon_status.flags | 0x2000);
+                g_dungeon_status.flags |= 0x2000;
             }
         }
     }
@@ -562,15 +557,15 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
     loop_status = tail_status;
     loop_status->flags = next_flags;
     for (;;) {
-        if ((dungeon_floor_flags & 0x100000) && ((has_pending_actor_or_turn_action(0) << 0x10) == 0)) {
+        if ((dungeon_floor_flags & 0x100000) && (has_pending_actor_or_turn_action(0) == 0)) {
             actor = dungeon_actor_ring_anchor;
 apply_pending_points:
             pending_high = actor->pending_experience_high;
             pending_low = (u8)actor->pending_experience_low;
-            actor->pending_experience_low = 0U;
-            actor->pending_experience_high = 0U;
+            actor->pending_experience_low = 0;
+            actor->pending_experience_high = 0;
             actor->experience = (s32) (actor->experience + ((pending_high << 8) | pending_low));
-            if ((can_entity_gain_level(actor) << 0x10) != 0) {
+            if (can_entity_gain_level(actor) != 0) {
                 goto store_pending_actor;
             }
             next_link = actor->next_actor_header;
@@ -590,7 +585,7 @@ begin_linked_pass:
                 next_record = actor->next_actor_header;
                 actor_update_node_cursor = next_record;
                 if (((repeat_pass == 0) || (actor->pending_turn_updates != 0)
-                    || (loop_status->trap_counts.pending_trap_count != 0)) && (*(s32 *)&record_or_page->update_callback > 0)) {
+                    || (loop_status->trap_counts.pending_trap_count != 0)) && ((s32)record_or_page->update_callback > 0)) {
                     pending_action = (s16)has_pending_actor_or_turn_action(0);
                     if (loop_status->trap_counts.pending_trap_count != 0) {
                         if (pending_action == 0) {
@@ -608,7 +603,7 @@ begin_linked_pass:
                         state_or_address = (s32)0x80000000;
                         callback_position = record_or_page->position;
                     }
-                    height_or_callback = *(s32 *)&record_or_page->update_callback;
+                    height_or_callback = (s32)record_or_page->update_callback;
                     height_or_callback |= state_or_address;
                     ((void (*)(void *, ObjectPosition *, SpriteFrameState *)) height_or_callback)(NODE_BODY(record_or_page), callback_position,
                         record_or_page->sprite);
@@ -616,7 +611,7 @@ begin_linked_pass:
                         if (actor->pending_turn_updates != 0) {
                             motion_or_count = (void *)((u8 *)motion_or_count + 1);
                         }
-                        if ((pending_action == 0) || ((has_pending_actor_or_turn_action(0) << 0x10) != 0)) {
+                        if ((pending_action == 0) || (has_pending_actor_or_turn_action(0) != 0)) {
                             record_or_page = actor_update_node_cursor;
                             actor = NODE_BODY(record_or_page);
                             continue;
@@ -633,7 +628,7 @@ begin_linked_pass:
         if (loop_flags & 0x1000) {
             if (loop_status->activity_counts.parts.pending_movement_count == 0) {
                 if (loop_status->movement_frames_left == 0) {
-                    loop_status->flags = (u16) ((loop_flags & 0xEFF7) | 0x4000);
+                    loop_status->flags = (loop_flags & 0xEFF7) | 0x4000;
                     if (motion_or_count != 0) {
                         repeat_pass = 1;
                         continue;
@@ -648,7 +643,7 @@ store_pending_actor:
         } else {
             if (loop_flags & 0x400) {
                 if (!(loop_flags & 0x800)) {
-                    if (((has_pending_actor_or_turn_action(0) << 0x10) == 0) && ((is_dungeon_action_blocked() << 0x10) == 0)) {
+                    if ((has_pending_actor_or_turn_action(0) == 0) && ((s16)is_dungeon_action_blocked() == 0)) {
                         if (companion_index == 0) {
                             companion_index = 1;
                             continue;
@@ -657,10 +652,9 @@ store_pending_actor:
                         cleared_pass_flags = pass_flags & 0xFBFF;
                         loop_status->flags = cleared_pass_flags;
                         if (!(pass_flags & 0x4000)) {
-                            loop_status->flags = (u16) (cleared_pass_flags | 0x800);
+                            loop_status->flags = cleared_pass_flags | 0x800;
                             if (check_action_available_without_nearby_actor() != 0) {
-                                loop_status->flags =
-                                    (u16)(loop_status->flags | 0x80);
+                                loop_status->flags |= 0x80;
                                 return;
                             }
                         }
@@ -671,7 +665,7 @@ store_pending_actor:
         }
 check_pass_completion:
         if ((actor == (void *)dungeon_actor_ring_anchor) && (motion_or_count == 0)) {
-            loop_status->flags = (u16) (loop_status->flags & 0xFFFE);
+            loop_status->flags &= 0xFFFE;
         }
         final_flags = loop_status->flags;
         if (!(final_flags & 0x80) || (loop_status->active_actor != 0)

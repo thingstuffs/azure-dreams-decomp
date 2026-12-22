@@ -11,8 +11,6 @@
 void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 left_gain, u16 right_gain, s32 force_effect)
 {
     SpuVoiceAttr_ voice_req;
-    u16 left_scale;
-    u16 right_scale;
     s32 note;
     s32 used_programs;
     SoundBankData *bank_data;
@@ -24,7 +22,6 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 lef
     s32 voice_slot;
     s32 tone_id;
     s32 entry_index;
-    u8 *program_cursor;
     s32 voice_status;
     s32 sample_offset;
     s32 sample_id;
@@ -44,22 +41,13 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 lef
     program_id = bank_program & 0x7F;
     bank_index = bank_program >> 8;
     audio_update_guard = 1;
-    left_scale = left_gain;
-    right_scale = right_gain;
     bank_header = audio_bank_slots[(s16) bank_index].source;
     bank_id = bank_index;
     bank_data = bank_header;
-    if (program_id != 0) {
-        /* Count populated programs by the leading tone count after the header. */
-        program_cursor = (u8 *)bank_header;
-        do {
-            if (program_cursor[sizeof(VabHdr)] != 0) {
-                used_programs += 1;
-            }
-            program_cursor += sizeof(ProgAtr);
-            entry_index += 1;
+    for (entry_index = 0; entry_index < program_id; entry_index++) {
+        if (bank_data->programs[entry_index].tones != 0) {
+            used_programs++;
         }
-        while (entry_index < program_id);
     }
 
     tone_id = 0;
@@ -175,11 +163,11 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 lef
                 }
                 left_volume = (left_volume * audio_bank_slots[(s16) bank_id].transfer.volume) >> 7;
                 right_volume = (right_volume * audio_bank_slots[(s16) bank_id].transfer.volume) >> 7;
-                scaled_left = left_volume * left_scale;
-                scaled_right = right_volume * right_scale;
+                scaled_left = left_volume * left_gain;
+                scaled_right = right_volume * right_gain;
                 audio_voice_records[voice_slot].left_volume = scaled_left >> 7;
                 audio_voice_records[voice_slot].right_volume = scaled_right >> 7;
-                voice_req.volume.left = (u16) audio_voice_records[voice_slot].left_volume;
+                voice_req.volume.left = audio_voice_records[voice_slot].left_volume;
                 voice_req.volume.right = audio_voice_records[voice_slot].right_volume;
                 voice_req.note = note_pitch;
                 if (tone->shift != 0) {

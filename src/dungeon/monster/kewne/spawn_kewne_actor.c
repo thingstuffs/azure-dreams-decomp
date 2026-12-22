@@ -15,6 +15,7 @@
 #include "engine/node.h"
 #include "engine/node/allocation.h"
 #include "dungeon/monster/kewne_frames.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
@@ -27,16 +28,12 @@ void *spawn_kewne_actor(s16 spawn_flags, s16 grid_x, s16 grid_y, s16 height)
     SpriteFrameState *placement;
     ActorRecord *actor;
     s32 spawn_mode;
-    s16 saved_flags;
     ActorRecord *entity_data;
     s8 saved_x;
-    register s16 saved_height;
     s8 saved_y;
 
-    saved_flags = spawn_flags;
     entity_data = 0;
     saved_x = grid_x;
-    saved_height = height;
     saved_y = grid_y;
     entity = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (entity != 0) {
@@ -46,7 +43,7 @@ void *spawn_kewne_actor(s16 spawn_flags, s16 grid_x, s16 grid_y, s16 height)
         register_node(entity, project_sprite_chain);
 
         position = entity->position;
-        position->z.w.i = saved_height;
+        position->z.w.i = height;
         placement = entity->sprite;
         spawn_mode = spawn_flags & 3;
         placement->tile_y = saved_y;
@@ -60,28 +57,25 @@ void *spawn_kewne_actor(s16 spawn_flags, s16 grid_x, s16 grid_y, s16 height)
         } else if (spawn_mode >= 2) {
             entity_data->flags14 |= ACTOR_CLASS_ENABLED;
             entity_data->flags1C |= ACTOR_PLAYER_SIDE;
-        } else if (((spawn_flags & -4) << 16) == 0) {
+        } else if ((s16)(spawn_flags & -4) == 0) {
             if (!(entity_data->flags14 & ACTOR_RESIST_SLEEP)) {
                 void *call_entity = entity;
                 void *call_position = position;
 
                 if (generate_random_value() & 1) {
-                    s32 random_value;
                     void *second_entity = entity;
 
-                    random_value = generate_random_value();
-
-                    set_or_clear_actor_status_slot(entity_data, STATUS_SLEEP, (random_value & 0x3F) | 0x20);
+                    set_or_clear_actor_status_slot(entity_data, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
                     placement->frameTable = kewne_frame_set_1;
                 }
             }
         }
 
-        initialize_actor_sprite_and_animation(entity, position, placement, saved_flags);
-        actor->action_id = 0xFF;
+        initialize_actor_sprite_and_animation(entity, position, placement, spawn_flags);
+        actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->unk_8C.handler = update_actor_animation_and_behavior;
-        entity_data->flags1C |= 0x40000;
+        actor->action_callback.handler = update_actor_animation_and_behavior;
+        entity_data->flags1C |= ACTOR_HOVERING;
         actor->height_offset.parts.high = -0x20;
         try_move_actor_to_valid_position(actor, position, placement, entity_data);
     }

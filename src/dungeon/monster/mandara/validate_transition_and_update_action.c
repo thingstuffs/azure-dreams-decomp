@@ -9,18 +9,19 @@
 
 
 
-extern ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *, u32, s32, ActorRecord *);
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/monster/mandara.h"
 #include "engine/graphics.h"
 #include "dungeon/item.h"
 #include "dungeon/effect.h"
+#include "dungeon/effect/screen.h"
+#include "dungeon/actor/state_ids.h"
 
 /*
  * Starts Mandara's attack against a compatible neighbor within 64 height units and selects its
  * directional sprite; returns 1, 0 if unsuitable, or -1 if busy.
  */
-s32 validate_transition_and_update_action(ActorRecord *state, ObjectPosition *transition_id, SpriteFrameState *sprite, ActorRecord *actor) {
+s32 validate_transition_and_update_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 transitioned;
     ActorRecord *neighbor;
 
@@ -45,27 +46,27 @@ s32 validate_transition_and_update_action(ActorRecord *state, ObjectPosition *tr
     }
 
     transitioned = 1;
-    if ((try_claim_dungeon_action_slot(actor) << 16) != 0) {
+    if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;
     }
-    apply_camera_offset_and_select_target(NODE_HEADER(actor), transition_id, 8, 0x300);
-    if ((try_claim_dungeon_action_slot(actor) << 16) != 0) {
+    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+    if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;
     }
 
-    state->action_phase = 0;
-    state->unk_8C.handler = 0;
-    if (state->action_state_flags & 0x8000) {
-        state->action_id = 0x17;
+    body->action_phase = 0;
+    body->action_callback.handler = 0;
+    if (body->action_state_flags & 0x8000) {
+        body->action_id = MANDARA_STATE_CONFUSION_DANCE;
         actor->accuracy = 0x28;
         actor->attack_bonus = 0x10;
     } else {
-        state->action_id = 0x11;
+        body->action_id = ACTOR_STATE_ATTACK;
         actor->accuracy = 0x7C;
         actor->attack_bonus = 0;
     }
 
-    (sprite->frameTable) = mandara_direction_frames;
+    sprite->frameTable = mandara_direction_frames;
     select_sprite_entry(sprite,
                   mandara_direction_frames[VIEW_DIRECTION(actor->facing)],
                   0);

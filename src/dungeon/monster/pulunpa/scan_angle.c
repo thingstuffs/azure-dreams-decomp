@@ -28,7 +28,7 @@ static __inline__ s16 scan_angle(s32 direction)
 }
 
 /* Selects a neighboring target and starts an action when the reference entity is nearby. */
-s32 select_nearby_target_and_start_action(ActorRecord *action_state, ObjectPosition *unused, SpriteFrameState *actor_pos_arg, ActorRecord *actor) {
+s32 select_nearby_target_and_start_action(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 distance;
     s32 neighbor_flags;
     s32 direction;
@@ -39,14 +39,14 @@ s32 select_nearby_target_and_start_action(ActorRecord *action_state, ObjectPosit
     ActorRecord *target;
 
     target = NULL;
-    actor->movement_queue_state = actor->movement_queue_state & 0x7F;
+    actor->movement_queue_state &= 0x7F;
     reference_found = (s32) target;
-    if ((g_dungeon_status.flags & 0x2008) || ((has_pending_actor_or_turn_action(actor) << 0x10) != 0)) {
+    if ((g_dungeon_status.flags & 0x2008) || (has_pending_actor_or_turn_action(actor) != 0)) {
         result = -1;
         return result;
     }
     for (direction = 0; direction < 8; direction++) {
-    neighbor = probe_directional_neighbor(actor, actor_pos_arg->tile_x, actor_pos_arg->tile_y,
+    neighbor = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y,
         scan_angle(direction));
     if (neighbor != NULL) {
         if (neighbor == dungeon_actor_ring_anchor) {
@@ -54,7 +54,7 @@ s32 select_nearby_target_and_start_action(ActorRecord *action_state, ObjectPosit
         } else {
             neighbor_flags = neighbor->flags14;
             if (neighbor_flags & ACTOR_PARTY_MEMBER) {
-                if (!(neighbor_flags & 0x20000000)) {
+                if (!(neighbor_flags & ACTOR_STAND_IN)) {
                     target = neighbor;
                 }
             }
@@ -62,19 +62,18 @@ s32 select_nearby_target_and_start_action(ActorRecord *action_state, ObjectPosit
     }
     }
     if ((target != NULL) && (reference_found & 0xFFFF)) {
-        reference_found = (s16) (g_dungeon_status.activity_counts.parts.pending_action_count + 1);
-        g_dungeon_status.activity_counts.parts.pending_action_count = reference_found;
+        g_dungeon_status.activity_counts.parts.pending_action_count++;
         actor->target = target;
         update_actor_status_and_mp(target);
-        action_state->action_id = 0x17;
-        action_state->action_phase = 0;
-        action_state->unk_8C.handler = 0;
+        body->action_id = PULUNPA_STATE_REPLACE_FAMILIAR;
+        body->action_phase = 0;
+        body->action_callback.handler = 0;
         target_pos = NODE_HEADER(actor->target)->sprite;
-        actor->facing = get_rounded_facing_and_rounding_flag(actor_pos_arg->tile_x,
-            actor_pos_arg->tile_y, target_pos->tile_x,
+        actor->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
+            sprite->tile_y, target_pos->tile_x,
             target_pos->tile_y, &distance);
-        actor_pos_arg->frameTable = pulunpa_target_facing_frames;
-        select_sprite_entry(actor_pos_arg, pulunpa_target_facing_frames[VIEW_DIRECTION(actor->facing)], 0);
+        sprite->frameTable = pulunpa_target_facing_frames;
+        select_sprite_entry(sprite, pulunpa_target_facing_frames[VIEW_DIRECTION(actor->facing)], 0);
         display_actor_message(actor);
         result = 1;
         return result;

@@ -13,7 +13,7 @@
 #include "engine/node/registration.h"
 
 /* Create a sprite effect at the supplied position and attach it to its owner. */
-void create_familiar_deployment_overlay(void *owner_body, ObjectPosition *source_pos, SpriteFrameState *owner) {
+void create_familiar_deployment_overlay(void *owner_body, ObjectPosition *source_pos, SpriteFrameState *source_sprite) {
     ObjectNodeHeader *owner_node = owner_body - 0x20;
     SpriteFrameState *sprite;
     ObjectNodeHeader *effect;
@@ -24,22 +24,22 @@ void create_familiar_deployment_overlay(void *owner_body, ObjectPosition *source
     if (effect != NULL) {
         position = effect->position;
         effect->update_callback = &dungeon_familiar_deploy_update_address;
-        position->x.w.i = (u16)source_pos->x.w.i;
-        position->y.w.i = (u16)source_pos->y.w.i;
-        position->z.w.i = (u16)source_pos->z.w.i;
+        position->x.w.i = source_pos->x.w.i;
+        position->y.w.i = source_pos->y.w.i;
+        position->z.w.i = source_pos->z.w.i;
         sprite = effect->sprite;
-        sprite->animation_resource = owner->animation_resource;
+        sprite->animation_resource = source_sprite->animation_resource;
         sprite->scale_y = 0x1000;
-        sprite->flags = 0xCU;
+        sprite->flags = 0xC;
         sprite->tpage_abr = 0x20;
         sprite->color.word = 0xF8F8F8;
         sprite->scale_x = 0;
         sprite->depth_bias = 4;
-        sprite->flags = (u16) (sprite->flags | 0x200);
+        sprite->flags |= SPRITE_UPLOAD_ALWAYS;
         set_sprite_animation_frame(sprite, 0xD0, 0, 2);
         register_node(effect, project_sprite_chain);
         effect_state = NODE_BODY(effect);
-        effect_state->owner_sprite = owner;
+        effect_state->owner_sprite = source_sprite;
         effect_state->ticks_left = 0x10;
     }
 }

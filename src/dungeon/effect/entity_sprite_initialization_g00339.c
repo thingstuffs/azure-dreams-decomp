@@ -4,6 +4,8 @@
 #include "dungeon/effect/entity_sprite_initialization_g00339.h"
 #include "dungeon/effect.h"
 #include "shared/sprite_frame_state.h"
+#include "dungeon/actor/state_ids.h"
+#include "shared/monster_ids.h"
 #include "dungeon/effect_callbacks_api.h"
 
 /* Initialize the entity sprite position, scale, color, and active state. */
@@ -16,11 +18,10 @@ void initialize_entity_sprite_effect(ObjectNodeHeader *node, ObjectPosition *pos
     set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
 
     state->ground_height =
-        sample_terrain_surface_height(((u16)position->x.w.i), ((u16)position->y.w.i),
+        sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                       ((u16)position->z.w.i) - 0x20);
 
-    sprite->scale_y = 0x1000;
-    sprite->scale_x = 0x1000;
+    sprite->scale_x = sprite->scale_y = 0x1000;
     sprite->color.word = 0x2C808080;
     sprite->flags |= SPRITE_OFFSCREEN;
     insert_node_before_primary_actor(node);
@@ -38,11 +39,11 @@ void initialize_entity_sprite_effect(ObjectNodeHeader *node, ObjectPosition *pos
 void *create_actor_node_at_tile(s16 mode, s32 part_b_byte_24, s32 part_b_byte_25, s32 part_a_value,
                     void *sprite_source)
 {
-    s16 saved_byte_24;
+    s16 tile_x;
     SpriteFrameState *sprite;
     s16 part_a_s16;
     ActorRecord *saved_work;
-    s16 byte_25;
+    s16 tile_y;
     s32 kind;
     s16 kind_test;
     s32 flags_14;
@@ -50,27 +51,25 @@ void *create_actor_node_at_tile(s16 mode, s32 part_b_byte_24, s32 part_b_byte_25
     ObjectPosition *position;
     ObjectNodeHeader *obj;
     ActorRecord *work;
-    s16 init_mode;
 
     work = 0;
-    saved_byte_24 = part_b_byte_24;
+    tile_x = part_b_byte_24;
     part_a_s16 = part_a_value;
-    byte_25 = part_b_byte_25;
+    tile_y = part_b_byte_25;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
-    init_mode = mode;
     if (obj != 0) {
         work = NODE_BODY(obj);
         obj->update_callback = update_actor_motion_and_rendering;
-        work->species = 0x1E;
+        work->species = MONSTER_MANOEVA;
         register_node(obj, project_sprite_chain);
 
         position = obj->position;
         position->z.w.i = part_a_s16;
         sprite = obj->sprite;
         kind_test = 1;
-        sprite->tile_y = byte_25;
+        sprite->tile_y = tile_y;
         saved_work = work;
-        sprite->tile_x = saved_byte_24;
+        sprite->tile_x = tile_x;
 
         kind = mode & 3;
         if (kind == kind_test) {
@@ -88,10 +87,10 @@ void *create_actor_node_at_tile(s16 mode, s32 part_b_byte_24, s32 part_b_byte_25
         work->flags1C = flags_1c;
 
 post_kind:
-        initialize_entity_sprite_effect(obj, position, sprite, init_mode);
-        saved_work->action_id = 0xFF;
+        initialize_entity_sprite_effect(obj, position, sprite, mode);
+        saved_work->action_id = ACTOR_STATE_NONE;
         saved_work->route_room = -1;
-        saved_work->unk_8C.handler = dispatch_target_action;
+        saved_work->action_callback.handler = dispatch_target_action;
         sprite->source = sprite_source;
     }
     return work;

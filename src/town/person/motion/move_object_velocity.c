@@ -7,7 +7,7 @@
 #include "town/person/falling_effect_data.h"
 
 /* Moves the object by its velocity and switches callbacks when vertical velocity is nonnegative. */
-void move_object_velocity(TownObjectRecord *owner, ObjectPosition *position, SpriteFrameState *unused_output)
+void move_object_velocity(TownObjectRecord *owner, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
     s32 *velocity;
     s32 velocity_z;

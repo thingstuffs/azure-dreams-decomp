@@ -7,6 +7,6 @@
 void advance_scene_position_y(void)
 {
     TownPositionState *object_data;
-    object_data = ((town_scene_root->position));
-    object_data->y = (s32) (object_data->y + 0x20);
+    object_data = town_scene_root->position;
+    object_data->y += 0x20;
 }

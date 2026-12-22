@@ -26,7 +26,6 @@ void create_owner_offset_sprite_effect(PlacedEffectSpellBody *owner, ObjectPosit
 
     effect = allocate_list_node(0x212, &scene_object_list_anchor.next);
     if (effect != NULL) {
-        s32 zero;
         s32 color;
         SpriteSourceEntry *sprite_data = shared_effect_sprite_entries;
 
@@ -34,18 +33,14 @@ void create_owner_offset_sprite_effect(PlacedEffectSpellBody *owner, ObjectPosit
         color = 0x80;
 
         sprite = effect->sprite;
-        zero = 0;
 
         body = NODE_BODY(effect);
         body->owner = owner;
-        sprite->color.c.b = color;
-        sprite->color.c.g = color;
-        sprite->color.c.r = color;
-        select_record_entry_and_value(sprite, sprite_data, zero);
-        sprite->scale_y = 0x1800;
-        sprite->scale_x = 0x1800;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = color;
+        select_record_entry_and_value(sprite, sprite_data, 0);
+        sprite->scale_x = sprite->scale_y = 0x1800;
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-        sprite->tpage_abr = sprite->tpage_abr | 0x20;
+        sprite->tpage_abr |= 0x20;
         effect_pos = effect->position;
         effect_pos->x.v = position->x.v;
         effect_pos->y.v = position->y.v;

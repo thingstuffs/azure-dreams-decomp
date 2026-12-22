@@ -23,50 +23,51 @@ extern s32 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/actor.h"
 #include "dungeon/monster/kid_frames.h"
 #include "dungeon/actor/state.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates an actor's action state and animation before restoring its default callback. */
-void update_actor_action_and_animation(ActorRecord *controller_in, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_actor_action_and_animation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 actor_flags;
-    u16 ticks_left;
-    s32 state;
 
-    state = controller_in->action_phase;
-    switch (state) {
-    case 0:
-        controller_in->height_offset.value += 0x100000;
+    switch (body->action_phase) {
+    case ACTOR_REST_BEGIN:
+        body->height_offset.value += 0x100000;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         sprite->frameTable = kid_alt_spawn_direction_frames;
-        actor = (ActorRecord *)((u8 *)actor + 0x2A);
         select_sprite_entry(sprite,
-            kid_alt_spawn_direction_frames[VIEW_DIRECTION(*(s16 *)actor)],
+            kid_alt_spawn_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        controller_in->action_phase++;
+        body->action_phase++;
         return;
 
-    case 1:
-        if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) == 0) {
+    case ACTOR_REST_WAIT:
+        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
             sprite->frameTable = kid_frame_set_4;
             select_sprite_entry(sprite,
                 kid_frame_set_4[VIEW_DIRECTION(actor->facing)],
                 0);
-            actor_flags = actor->flags1C | 0x40000;
-            actor->flags1C = actor_flags;
+            actor->flags1C |= ACTOR_HOVERING;
             if (sprite->flags & SPRITE_OFFSCREEN) {
-                actor->flags1C = actor_flags & ~0x200;
-                controller_in = (ActorRecord *)((u8 *)controller_in + 0x8C);
-                *(ActorActionHandler *)controller_in = update_kid_behavior;
+                actor->flags1C &= ~ACTOR_ASLEEP;
+                body->action_callback.handler = update_kid_behavior;
                 return;
             }
+            body->action_timer = 3;
+            body->action_state_flags &= 0xBFFF;
+
+            g_dungeon_status.activity_counts.parts.pending_action_count++;
+            body->action_phase++;
+            return;
         } else {
             if (g_dungeon_status.flags & 0x1000) {
                 return;
             }
             if (actor->hp_delta != 0) {
-                if (begin_ready_actor_directional_action(controller_in, motion, sprite, 0) != 0) {
+                if (begin_ready_actor_directional_action(body, motion, sprite, 0) != 0) {
                     return;
                 }
             }
@@ -74,47 +75,43 @@ void update_actor_action_and_animation(ActorRecord *controller_in, ObjectPositio
                 if (g_dungeon_status.flags & 0x2008) {
                     return;
                 }
-                advance_actor_pending_action(controller_in, motion, sprite, actor);
+                advance_actor_pending_action(body, motion, sprite, actor);
                 return;
             }
-            if ((has_pending_actor_or_turn_action(actor) << 16) != 0) {
+            if (has_pending_actor_or_turn_action(actor) != 0) {
                 return;
             }
             actor_flags = actor->flags1C;
             if (actor_flags & ACTOR_PUSH_PENDING) {
-                begin_pushed_actor_move(controller_in, motion, sprite, actor);
+                begin_pushed_actor_move(body, motion, sprite, actor);
                 return;
             }
             if (actor_flags & ACTOR_LIFTED) {
-                begin_actor_move_to_target_facing(controller_in, motion, sprite, actor);
-                controller_in->tail.scratch.kid.bob_frame = 0;
-                func_80174218(controller_in, motion, sprite, actor);
+                begin_actor_move_to_target_facing(body, motion, sprite, actor);
+                body->tail.scratch.kid.bob_frame = 0;
+                func_80174218(body, motion, sprite, actor);
                 return;
             }
             if (actor->pending_turn_updates == 0) {
                 return;
             }
-            if ((has_pending_actor_or_turn_action(actor) << 16) != 0) {
+            if (has_pending_actor_or_turn_action(actor) != 0) {
                 void *current_body;
                 ActorRecord *current_actor;
-                void *previous_body;
-                ActorRecord *previous_actor;
                 ActorRecord *owner = primary_actor_record;
 
                 current_body = actor;
                 current_actor = current_body;
-                previous_body = NODE_BODY(owner->previous_actor_header);
-                previous_actor = previous_body;
-                if ((check_entity_relation(current_actor,
-                        previous_actor) << 16) != 0) {
+                if (check_entity_relation(current_actor,
+                        NODE_BODY(owner->previous_actor_header)) != 0) {
                     return;
                 }
             }
             update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
-            if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
+            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 SpriteFrameState *origin = &reference_tile_object;
-                s8 tile = ((sprite->room_index));
+                s8 tile = sprite->room_index;
 
                 if (((tile == origin->room_index) && (tile >= 0)) ||
                     ((s16)get_tile_chebyshev_distance(origin, sprite) < 2)) {
@@ -123,41 +120,38 @@ void update_actor_action_and_animation(ActorRecord *controller_in, ObjectPositio
                     }
                 }
             }
-            if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
+            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 return;
             }
             sprite->frameTable = kid_frame_set_4;
             select_sprite_entry(sprite,
                 kid_frame_set_4[VIEW_DIRECTION(actor->facing)],
                 0);
-            actor_flags = actor->flags1C | 0x40000;
-            actor->flags1C = actor_flags;
+            actor->flags1C |= ACTOR_HOVERING;
             if (sprite->flags & SPRITE_OFFSCREEN) {
-                actor->flags1C = actor_flags & ~0x200;
-                controller_in = (ActorRecord *)((u8 *)controller_in + 0x8C);
-                *(ActorActionHandler *)controller_in = update_kid_behavior;
+                actor->flags1C &= ~ACTOR_ASLEEP;
+                body->action_callback.handler = update_kid_behavior;
                 return;
             }
+            body->action_timer = 3;
+            body->action_state_flags &= 0xBFFF;
+
+            g_dungeon_status.activity_counts.parts.pending_action_count++;
+            body->action_phase++;
+            return;
         }
-        controller_in->action_timer = 3;
-        controller_in->action_state_flags &= 0xBFFF;
 
-        g_dungeon_status.activity_counts.parts.pending_action_count++;
-        controller_in->action_phase++;
-        return;
-
-    case 2:
-        ticks_left = controller_in->action_timer - 1;
-        controller_in->action_timer = ticks_left;
-        if ((ticks_left << 16) <= 0) {
-            controller_in->action_state_flags |= 0x4000;
-            motion->velocity_z.v = 0xFFEC0000;
+    case ACTOR_REST_END:
+        body->action_timer--;
+        if ((s16)body->action_timer <= 0) {
+            body->action_state_flags |= 0x4000;
+            motion->velocity_z.v = -0x140000;
         }
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_z.v = 0;
-        controller_in->tail.scratch.kid.bob_frame = 0;
+        body->tail.scratch.kid.bob_frame = 0;
         sprite->frameTable = kid_direction_frames;
         select_sprite_entry(sprite,
             kid_direction_frames[VIEW_DIRECTION(actor->facing)],
@@ -166,8 +160,7 @@ void update_actor_action_and_animation(ActorRecord *controller_in, ObjectPositio
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->flags1C &= ~ACTOR_ASLEEP;
 
-        controller_in = (ActorRecord *)((u8 *)controller_in + 0x8C);
-        *(ActorActionHandler *)controller_in = update_kid_behavior;
+        body->action_callback.handler = update_kid_behavior;
 
         return;
     }

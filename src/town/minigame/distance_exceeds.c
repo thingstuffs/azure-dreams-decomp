@@ -18,28 +18,26 @@ static s32 state;
 
 
 /* Updates the object state, position, and timed target adjustments. */
-void update_proximity_triggered_object(ObjectStatePositionObject *self, ObjectPosition *position, LitMeshSprite *target) {
-    s32 countdown_2;
-    register s32 phase;
+void update_proximity_triggered_object(ObjectStatePositionObject *self, ObjectPosition *position, LitMeshSprite *mesh_sprite) {
+    s32 countdown;
+    s32 phase;
     ObjectStatePositionObject *object = self;
     s32 y_limit;
-    s32 next_value;
-    s32 next_value_2;
+    s32 phase_or_angle;
     s32 base_y;
 
-    countdown_2 = (u16)object->countdown;
+    countdown = (u16)object->countdown;
     base_y = position->y.v;
     phase = object->phase;
-    countdown_2--;
-    object->countdown = countdown_2;
-    next_value_2 = 0x800000;
-    y_limit = base_y + next_value_2;
+    countdown--;
+    object->countdown = countdown;
+    y_limit = base_y + 0x800000;
     switch (phase) {
     case 0:
     case 3:
     {
-        register s32 threshold;
-        register s32 x_distance;
+        s32 threshold;
+        s32 x_distance;
         s32 target_x;
 
         x_distance = view_reference_entity.x.v;
@@ -51,17 +49,17 @@ void update_proximity_triggered_object(ObjectStatePositionObject *self, ObjectPo
         if (threshold != 0) {
             return;
         }
-        if (service_script_controller(target_x, position, target) == 0) {
+        if (service_script_controller(target_x, position, mesh_sprite) == 0) {
             return;
         }
         if (check_town_target_and_callback(object) == 0) {
             return;
         }
         SD_Call(0x50B);
-        next_value = (u16)object->phase;
+        phase_or_angle = (u16)object->phase;
         threshold = 32;
         object->countdown = threshold;
-        object->phase = next_value + 1;
+        object->phase = phase_or_angle + 1;
         return;
     }
 
@@ -73,13 +71,13 @@ void update_proximity_triggered_object(ObjectStatePositionObject *self, ObjectPo
         if (below_limit != 0) {
             view_reference_entity.y.v += 0x40000;
         }
-        next_value = (u16)target->rotation[2] - 32;
+        phase_or_angle = (u16)mesh_sprite->rotation[2] - 32;
         break;
     }
 
     case 2:
     case 5:
-        if (service_script_controller((s32)self, position, target) != 0) {
+        if (service_script_controller((s32)self, position, mesh_sprite) != 0) {
             if (check_town_target_and_callback(object) != 0) {
                 return;
             }
@@ -88,17 +86,16 @@ void update_proximity_triggered_object(ObjectStatePositionObject *self, ObjectPo
         return;
 
     case 4:
-        next_value = (u16)target->rotation[2] + 32;
+        phase_or_angle = (u16)mesh_sprite->rotation[2] + 32;
         break;
     default:
         return;
     }
-    target->rotation[2] = next_value;
+    mesh_sprite->rotation[2] = phase_or_angle;
     if (object->countdown > 0) {
         return;
     }
-    next_value = (u16)object->phase;
-    object->phase = next_value + 1;
-    return;
+    phase_or_angle = (u16)object->phase;
+    object->phase = phase_or_angle + 1;
 }
 

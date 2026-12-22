@@ -5,6 +5,7 @@
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
+#include "dungeon/actor/state_ids.h"
 #include "dungeon/monster/naplass/allocate_actor_effect_object.h"
 #include "shared/monster_ids.h"
 #include "dungeon/monster/naplass.h"
@@ -20,15 +21,13 @@ void *allocate_actor_effect_object(s16 kind_flags, s16 x, s16 y, s16 part_value)
     SpriteFrameState *part_b;
     ActorRecord *work;
     ActorRecord *actor;
-    register s32 primary_flags;
-    register s32 secondary_flags;
+    s32 primary_flags;
+    s32 secondary_flags;
     s8 saved_x;
-    s16 saved_value;
     s8 saved_y;
 
     work = 0;
     saved_x = x;
-    saved_value = part_value;
     saved_y = y;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
@@ -38,7 +37,7 @@ void *allocate_actor_effect_object(s16 kind_flags, s16 x, s16 y, s16 part_value)
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
-        part_a->z.w.i = saved_value;
+        part_a->z.w.i = part_value;
         part_b = obj->sprite;
         kind = kind_flags & 3;
         part_b->tile_y = saved_y;
@@ -52,12 +51,10 @@ void *allocate_actor_effect_object(s16 kind_flags, s16 x, s16 y, s16 part_value)
             work->flags14 = primary_flags;
             work->flags1C = secondary_flags;
         } else if (kind >= 2) {
-            primary_flags = work->flags14 | ACTOR_CLASS_ENABLED;
-            secondary_flags = work->flags1C | ACTOR_PLAYER_SIDE;
-            work->flags14 = primary_flags;
-            work->flags1C = secondary_flags;
+            work->flags14 |= ACTOR_CLASS_ENABLED;
+            work->flags1C |= ACTOR_PLAYER_SIDE;
         } else {
-            if (((kind_flags & ~3) << 16) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
+            if ((s16)(kind_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
                 work->flags1C |= ACTOR_ASLEEP;
                 set_or_clear_actor_status_slot(work, STATUS_SLEEP,
                               (generate_random_value() & 0x3F) | 0x20);
@@ -65,9 +62,9 @@ void *allocate_actor_effect_object(s16 kind_flags, s16 x, s16 y, s16 part_value)
             }
         }
         initialize_actor_sprite_and_animation(obj, part_a, part_b, kind_flags);
-        actor->action_id = 0xFF;
+        actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->unk_8C.handler = naplass_action_continuation_address;
+        actor->action_callback.handler = naplass_action_continuation_address;
         part_b->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }

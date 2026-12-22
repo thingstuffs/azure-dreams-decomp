@@ -13,9 +13,9 @@
  * Selects the linked handler table, clears the indexed object slot, and installs update_object_and_countdown with
  * count 0x20.
  */
-void init_object_countdown_action(TownPlayerRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(object->handler_entries[6], object, sprite);
-    object_index_slots[object->slot].motion_id = 0;
-    object->sub_callback = update_object_and_countdown;
-    object->timer = 0x20;
+void init_object_countdown_action(TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
+    dispatch_selected_entry_if_nonzero(player->handler_entries[6], player, sprite);
+    object_index_slots[player->slot].motion_id = 0;
+    player->sub_callback = update_object_and_countdown;
+    player->timer = 0x20;
 }

@@ -24,6 +24,7 @@ typedef void (*Callback)(void);
 
 
 #include "sdk/libgpu_types.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Creates Mandara with frames at func_80175258, copies its palette row and four strips, and attempts tile
  * placement. */
@@ -32,7 +33,6 @@ void *create_mandara_actor(s16 mode, s32 value1, s16 value2, s16 value3)
     s16 mode_copy;
     s32 value1_saved;
     s8 value2_byte;
-    s16 value3_saved;
     ObjectNodeHeader *created;
     ActorRecord *work = 0;
     ObjectPosition *position;
@@ -42,13 +42,11 @@ void *create_mandara_actor(s16 mode, s32 value1, s16 value2, s16 value3)
     RECT rect;
 
     value1_saved = value1;
-    value3_saved = value3;
     value2_byte = value2;
     value1 = 0x112;
     created = allocate_list_node(value1, &scene_object_list_anchor.next);
     mode_copy = (s32)mode;
     if (created != 0) {
-        ObjectNodeHeader *init_object;
         s32 flags0;
         s32 flags1;
         s32 value;
@@ -62,7 +60,7 @@ void *create_mandara_actor(s16 mode, s32 value1, s16 value2, s16 value3)
         register_node(created, project_sprite_chain);
 
         position = created ->position;
-        position->z.w.i = value3_saved;
+        position->z.w.i = value3;
         monster = created ->sprite;
         monster->tile_y = value2_byte;
         actor = work;
@@ -76,10 +74,8 @@ void *create_mandara_actor(s16 mode, s32 value1, s16 value2, s16 value3)
             work->flags14 = flags0;
             work->flags1C = flags1;
         } else if (kind >= 2) {
-            flags0 = work->flags14 | ACTOR_CLASS_ENABLED;
-            flags1 = work->flags1C | ACTOR_PLAYER_SIDE;
-            work->flags14 = flags0;
-            work->flags1C = flags1;
+            work->flags14 |= ACTOR_CLASS_ENABLED;
+            work->flags1C |= ACTOR_PLAYER_SIDE;
         } else {
             if ((s16)((s32)mode & -4) == 0 &&
                 !(work->flags14 & ACTOR_RESIST_SLEEP)) {
@@ -93,13 +89,12 @@ void *create_mandara_actor(s16 mode, s32 value1, s16 value2, s16 value3)
             }
         }
 
-        init_object = created;
-        initialize_actor_sprite_and_animation(init_object, position, monster, (s16)mode_copy);
+        initialize_actor_sprite_and_animation(created, position, monster, (s16)mode_copy);
         i = 0;
         value = monster->clut;
-        actor->action_id = 0xFF;
+        actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->unk_8C.handler = update_mandara_behavior;
+        actor->action_callback.handler = update_mandara_behavior;
         actor->tail.scratch.mandara.palette = value;
 
         entry = monster->source;

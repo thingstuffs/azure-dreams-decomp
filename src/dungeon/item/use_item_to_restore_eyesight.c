@@ -22,41 +22,40 @@
 #include "shared/dungeon_floor.h"
 
 /* Updates an entity and its effects, decrementing the shared counter on completion. */
-s32 use_item_to_restore_eyesight(ActorRecord *entity_arg, DungeonItemEntry *item_arg, s16 effect_arg)
+s32 use_item_to_restore_eyesight(ActorRecord *actor, DungeonItemEntry *item, s16 effect_arg)
 {
-    DungeonItemEntry *item = item_arg;
     void *initial_id;
     void *selected_id;
 
-    if (entity_arg == dungeon_actor_ring_anchor) {
-        ((PlayerRecord *)entity_arg)->pending_item_action = item;
-        begin_deferred_item_action(((entity_arg)), ((&view_reference_entity)), ((&reference_tile_object)), ((entity_arg)));
+    if (actor == dungeon_actor_ring_anchor) {
+        ((PlayerRecord *)actor)->pending_item_action = item;
+        begin_deferred_item_action(actor, &view_reference_entity, &reference_tile_object, actor);
         return 0;
     }
 
-    if ((u32)entity_arg <= 0x9FFFFFFF) {
+    if ((u32)actor <= 0x9FFFFFFF) {
 
-        display_item_status_message(entity_arg, item, effect_arg);
-        if (feed_actor_restore_mp(entity_arg,
-                          (entity_action_selectors[entity_arg->species] >> 6) & 3,
+        display_item_status_message(actor, item, effect_arg);
+        if (feed_actor_restore_mp(actor,
+                          (entity_action_selectors[actor->species] >> 6) & 3,
                           0) == 0) {
-            place_actor_item(entity_arg, item);
+            place_actor_item(actor, item);
             return 1;
         }
     }
 
-    create_timed_paired_particle_emitter(NODE_HEADER(entity_arg)->position, 0xC02020, entity_arg);
-    if (entity_arg->flags14 & ACTOR_PARTY_MEMBER) {
+    create_timed_paired_particle_emitter(NODE_HEADER(actor)->position, 0xC02020, actor);
+    if (actor->flags14 & ACTOR_PARTY_MEMBER) {
         initial_id = get_unused_text_buffer();
         selected_id = initial_id;
-        if (!(entity_arg->flags1C & ACTOR_BLIND)) {
+        if (!(actor->flags1C & ACTOR_BLIND)) {
             selected_id = expand_text_control_codes(eyesight_restored_message, initial_id);
         }
         clear_byte_and_advance(selected_id);
         display_text_with_fullwidth_adjustment(initial_id);
     }
-    clear_slots_of_type(entity_arg, STATUS_BLIND);
+    clear_slots_of_type(actor, STATUS_BLIND);
     clear_item_slot(item);
-    g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
+    g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;
 }

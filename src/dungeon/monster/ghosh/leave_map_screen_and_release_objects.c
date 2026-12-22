@@ -27,12 +27,10 @@ void leave_map_screen_and_release_objects(s32 unused_0, s32 unused_1, s32 unused
     reset_timed_sequence_data();
     func_8016E264();
 
-    i = 0;
-    do {
+    for (i = 0; i < 2; i++) {
         object = dungeon_actor_ring_anchor->tail.player.familiars[i];
         if (object != 0) {
             insert_node_before_primary_actor(NODE_HEADER(object));
         }
-        i++;
-    } while (i < 2);
+    }
 }

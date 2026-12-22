@@ -62,11 +62,11 @@ struct SpriteFrameState;
 
 
 void update_falling_object(TownMapFallingObject *object);
-void update_four_phase_animation(struct TownObjectRecord *object, ObjectPosition *context);
+void update_four_phase_animation(struct TownObjectRecord *object, ObjectPosition *position);
 
 /* Callback entry points. */
-void advance_building_animation_frame(BuildingSelectionHandlerBody *state);
-void advance_building_texture_frame(BuildingSelectionHandlerBody *state);
+void advance_building_animation_frame(BuildingSelectionHandlerBody *body);
+void advance_building_texture_frame(BuildingSelectionHandlerBody *body);
 
 
 extern u16 building_palette_frame_one[];

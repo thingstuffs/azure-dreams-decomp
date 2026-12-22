@@ -18,6 +18,7 @@
 #include "engine/node.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/monster/killer.h"
+#include "dungeon/actor/state_ids.h"
 
 typedef struct R03_80170A28_S_80170A28_2 R03_80170A28_S_80170A28_2;
 typedef struct ActionState ActionState;
@@ -65,14 +66,14 @@ void *spawn_killer_slot_c(s16 init_flags, s32 pos_x, s32 pos_y, s16 init_value) 
             object_state->flags14 = (s32) (object_state->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER));
             object_state->flags1C = (object_state->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER));
         } else if (mode_or_flags >= 2) {
-            object_state->flags14 = (s32) (object_state->flags14 | ACTOR_CLASS_ENABLED);
-            object_state->flags1C = (object_state->flags1C | ACTOR_PLAYER_SIDE);
+            object_state->flags14 |= ACTOR_CLASS_ENABLED;
+            object_state->flags1C |= ACTOR_PLAYER_SIDE;
         } else {
             config_value = init_flags & ~3;
-            if ((config_value << 0x10) == 0) {
+            if ((s16)config_value == 0) {
                 if (!(object_state->flags14 & ACTOR_RESIST_SLEEP)) {
                     if (generate_random_value() & 1) {
-                        object_state->flags1C = (object_state->flags1C | ACTOR_ASLEEP);
+                        object_state->flags1C |= ACTOR_ASLEEP;
                         set_or_clear_actor_status_slot(object_state, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
                         placement->frameTable = killer_slot_c_sleep_direction_frames;
                     }
@@ -80,9 +81,9 @@ void *spawn_killer_slot_c(s16 init_flags, s32 pos_x, s32 pos_y, s16 init_value) 
             }
         }
         initialize_actor_sprite_and_animation(object, base_data, placement, (s16)(s32) init_flags);
-        extended_state->action_id = 0xFF;
+        extended_state->action_id = ACTOR_STATE_NONE;
         extended_state->route_room = -1;
-        extended_state->unk_8C.handler = update_the_entity_action_facing_direction_animation_dungeon_state;
+        extended_state->action_callback.handler = update_the_entity_action_facing_direction_animation_dungeon_state;
         try_move_actor_to_valid_position(extended_state, base_data, placement, object_state);
     }
     return object_state;

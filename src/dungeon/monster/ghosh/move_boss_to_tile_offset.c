@@ -30,7 +30,7 @@ void move_boss_to_tile_offset(s32 offset_index) {
     entity_state = NODE_BODY(ghosh_boss_node);
     entity = ghosh_boss_node->sprite;
     position = ghosh_boss_node->position;
-    entity->flags = (u16) (entity->flags & 0xFF7F);
+    entity->flags &= ~SPRITE_HIDDEN;
     old_x = entity->tile_x;
     old_y = entity->tile_y;
     if (entity_state->flags1C & ACTOR_PLAYER_SIDE) {
@@ -39,8 +39,8 @@ void move_boss_to_tile_offset(s32 offset_index) {
     update_map_cell_flags_with_item_limit(old_x, old_y, old_cell_mask);
     origin = &reference_tile_object;
     offset_bytes = offsets.tile[offset_index];
-    entity->tile_x = (u8) (origin->tile_x + offset_bytes[0]);
-    entity->tile_y = (u8) (origin->tile_y + offset_bytes[1]);
+    entity->tile_x = origin->tile_x + offset_bytes[0];
+    entity->tile_y = origin->tile_y + offset_bytes[1];
     set_record_integer_tile_center(position, entity->tile_x, entity->tile_y);
     new_x = entity->tile_x;
     new_y = entity->tile_y;

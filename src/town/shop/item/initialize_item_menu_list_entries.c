@@ -16,7 +16,7 @@ void initialize_item_menu_list_entries(ItemMenuTransition *list) {
     list->parts[ITEM_ROW_CURSOR]->handler = menu_leaf_template_6;
     row_index = 0;
     list->parts[ITEM_ROW_COUNT_DISPLAY]->handler = get_menu_count_template(list->entry_count);
-    list->parts[ITEM_ROW_COUNT_DISPLAY]->position->y = (s16)((list->entry_count * 8) + 2);
+    list->parts[ITEM_ROW_COUNT_DISPLAY]->position->y = (list->entry_count * 8) + 2;
     if (list->entry_count > 0) {
         u8 *row_data_a = cached_selection_row_left_template;
         u8 *row_data_b = cached_selection_row_middle_template;

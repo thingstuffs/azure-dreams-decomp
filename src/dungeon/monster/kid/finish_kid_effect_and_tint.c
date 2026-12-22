@@ -11,31 +11,29 @@
 #include "dungeon/data.h"
 
 /* Processes input, then blends three state channels toward 0x80 and marks completion. */
-void finish_kid_effect_and_tint(MonsterTintTransition *task, ObjectPosition *context, SpriteFrameState *input)
+void finish_kid_effect_and_tint(MonsterTintTransition *task, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
-    s16 frames_left;
     GameWork *fade_state = &g_game_work;
 
     if (task->phase == 0) {
-        kid_effect_sprite_source = input->source;
-        advance_sprite_animation_and_textures(input);
-        if (input->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
+        kid_effect_sprite_source = sprite->source;
+        advance_sprite_animation_and_textures(sprite);
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             unlink_node(NODE_HEADER(task));
             task->ticks = 0x10;
             task->phase++;
             return;
         }
     } else {
-        fade_state->view.tint.parts.tint_r = (u8)(fade_state->view.tint.parts.tint_r +
+        fade_state->view.tint.parts.tint_r = (fade_state->view.tint.parts.tint_r +
             ((s32)(0x80 - fade_state->view.tint.parts.tint_r) / task->ticks));
-        fade_state->view.tint.parts.tint_g = (u8)(fade_state->view.tint.parts.tint_g +
+        fade_state->view.tint.parts.tint_g = (fade_state->view.tint.parts.tint_g +
             ((s32)(0x80 - fade_state->view.tint.parts.tint_g) / task->ticks));
-        fade_state->view.tint.parts.tint_b = (u8)(fade_state->view.tint.parts.tint_b +
+        fade_state->view.tint.parts.tint_b = (fade_state->view.tint.parts.tint_b +
             ((s32)(0x80 - fade_state->view.tint.parts.tint_b) / task->ticks));
 
-        frames_left = task->ticks - 1;
-        task->ticks = frames_left;
-        if (frames_left <= 0) {
+        task->ticks--;
+        if ((s16)task->ticks <= 0) {
             NODE_MARK_REMOVE(task);
         }
     }

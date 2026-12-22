@@ -17,7 +17,7 @@ extern void set_linked_object_and_global_flags(void);
 
 
 /* Update motion, spawn particles, and flash then restore the palette. */
-void update_motion_spawn_particles(EffectPhaseTimer16 *state, ObjectPosition *motion, SpriteFrameState *sprite_data)
+void update_motion_spawn_particles(EffectPhaseTimer16 *effect, ObjectPosition *motion, SpriteFrameState *sprite_data)
 {
     u16 colors[16];
     s32 index;
@@ -33,20 +33,19 @@ void update_motion_spawn_particles(EffectPhaseTimer16 *state, ObjectPosition *mo
     SpriteFrameState *sprite;
 
     gravity = 0x38000;
-    state->timer--;
+    effect->timer--;
     motion->x.v += motion->velocity_x.v;
     motion->z.v += motion->velocity_z.v;
     motion->velocity_z.v += gravity;
 
-    switch (state->state) {
+    switch (effect->state) {
     case 0:
-        if (state->timer > 0) {
+        if (effect->timer > 0) {
             break;
         }
 
         SD_Call(0x519);
-        index = 15;
-        do {
+        for (index = 15; index >= 0; index--) {
             particle = allocate_flagged_object_node(0x136);
             if (particle != 0) {
                 particle->update_callback = set_linked_object_and_global_flags;
@@ -56,25 +55,23 @@ void update_motion_spawn_particles(EffectPhaseTimer16 *state, ObjectPosition *mo
                 particle->position->y.v = motion->y.v + ((rand() & 0x1FF) - 0x100) * 0x2000;
                 particle->position->z.v = motion->z.v;
                 sprite->tpage_abr = 0x60;
-                sprite->scale_y = 0x1000;
-                sprite->scale_x = 0x1000;
+                sprite->scale_x = sprite->scale_y = 0x1000;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 select_record_entry_and_value(sprite, map_animation_sprite_entries, 0);
                 sprite->color.word = 0x606060;
             }
-            index--;
-        } while (index >= 0);
-        state->timer = 8;
-        state->state++;
+        }
+        effect->timer = 8;
+        effect->state++;
         break;
 
     case 1:
-        if (state->timer > 0) {
+        if (effect->timer > 0) {
             break;
         }
-        sprite_data->flags |= 0x80;
-        state->timer = 0x40;
-        state->state++;
+        sprite_data->flags |= SPRITE_HIDDEN;
+        effect->timer = 0x40;
+        effect->state++;
         break;
 
     case 2:
@@ -90,20 +87,20 @@ void update_motion_spawn_particles(EffectPhaseTimer16 *state, ObjectPosition *mo
         channel_max = 0x1F;
         color_bias = -0x8000;
         output_color = &colors[15];
-        do {
+        while (index >= 0) {
             color = *output_color;
-            timer = state->timer;
+            timer = effect->timer;
             red = channel_max - (((channel_max - (color & 0x1F)) * timer) >> 6);
             green = channel_max - (((channel_max - ((s16)color >> 5 & 0x1F)) * timer) >> 6);
             blue = channel_max - (((channel_max - ((s16)color >> 10 & 0x1F)) * timer) >> 6);
             *output_color = (blue << 10) + ((green << 5) + color_bias) + red;
             index--;
             output_color--;
-        } while (index >= 0);
+        }
 
-        if (state->timer < 0x30) {
+        if (effect->timer < 0x30) {
             index = 0;
-            while (index < 0x10 - (state->timer >> 2)) {
+            while (index < 0x10 - (effect->timer >> 2)) {
                 index++;
                 red = (rand() % 3) * 8 + 0xF;
                 green = (rand() % 3) * 8 + 0xF;
@@ -114,27 +111,25 @@ void update_motion_spawn_particles(EffectPhaseTimer16 *state, ObjectPosition *mo
 
         LoadImage(pool_palette_rect_2, colors);
         DrawSync(0);
-        if (state->timer <= 0) {
-            state->timer = 0x1E;
-            state->state++;
+        if (effect->timer <= 0) {
+            effect->timer = 0x1E;
+            effect->state++;
         }
         break;
     }
 
     case 3:
-        index = 15;
-        do {
+        for (index = 15; index >= 0; index--) {
             red = (rand() % 3) * 8 + 0xF;
             green = (rand() % 3) * 8 + 0xF;
             blue = (rand() % 3) * 8 + 0xF;
             colors[index] = (blue << 10) + ((green << 5) - 0x8000) + red;
-            index--;
-        } while (index >= 0);
+        }
         LoadImage(pool_palette_rect_2, colors);
         DrawSync(0);
-        if (state->timer <= 0) {
-            state->timer = 0x20;
-            state->state++;
+        if (effect->timer <= 0) {
+            effect->timer = 0x20;
+            effect->state++;
         }
         break;
 
@@ -152,7 +147,7 @@ void update_motion_spawn_particles(EffectPhaseTimer16 *state, ObjectPosition *mo
         source_color = original_palette + 15;
         do {
             color = *source_color;
-            timer = state->timer;
+            timer = effect->timer;
             red = color & 0x1F;
             green = (color >> 5) & 0x1F;
             blue = (color >> 10) & 0x1F;
@@ -166,8 +161,8 @@ void update_motion_spawn_particles(EffectPhaseTimer16 *state, ObjectPosition *mo
         } while (index >= 0);
         LoadImage(pool_palette_rect_2, colors);
         DrawSync(0);
-        if (state->timer <= 0) {
-            state->state++;
+        if (effect->timer <= 0) {
+            effect->state++;
         }
         break;
     }
@@ -175,6 +170,6 @@ void update_motion_spawn_particles(EffectPhaseTimer16 *state, ObjectPosition *mo
     case 5:
         LoadImage(pool_palette_rect_2, pool_palette_backup);
         DrawSync(0);
-        NODE_MARK_REMOVE(state);
+        NODE_MARK_REMOVE(effect);
     }
 }

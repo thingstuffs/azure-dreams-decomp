@@ -77,10 +77,10 @@ typedef struct ExpandingParticleBody {
     s32 y;
     s32 z;
 } ExpandingParticleBody;
-void drift_and_grow_particle(ExpandingParticleBody *state, struct ObjectPosition *position, SpriteFrameState *object);
-void advance_accelerating_particle(AcceleratingParticleBody *effect, struct ObjectPosition *position, SpriteFrameState *object);
+void drift_and_grow_particle(ExpandingParticleBody *body, struct ObjectPosition *position, SpriteFrameState *sprite);
+void advance_accelerating_particle(AcceleratingParticleBody *effect, struct ObjectPosition *position, SpriteFrameState *sprite);
 void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, struct ObjectPosition *position);
-void update_attached_effect_motion(AttachedProjectileSpellBody *state, ObjectPosition *output_pos, SpriteFrameState *part);
+void update_attached_effect_motion(AttachedProjectileSpellBody *body, ObjectPosition *output_pos, SpriteFrameState *part);
 extern const SpriteDirectionSteps interpolation_direction_offsets;
 extern s16 moving_particle_effect_updated;
 

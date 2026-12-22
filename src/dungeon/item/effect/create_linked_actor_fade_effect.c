@@ -8,6 +8,7 @@
 #include "engine/node.h"
 #include "dungeon/item_callbacks_api.h"
 #include "dungeon/item/return_magic_sprite_data.h"
+#include "shared/actor_property_flags.h"
 
 
 /* Creates and configures an entity, copies source fields, and links it to the source. */
@@ -18,7 +19,6 @@ void *create_linked_actor_fade_effect(ObjectNodeHeader *source) {
     SpriteFrameState *config;
     ReturnMagicAscentBody *fade;
     ActorRecord *source_actor;
-    u16 size;
 
     entity = allocate_list_node(2, &source->next);
     if (entity != NULL) {
@@ -36,16 +36,15 @@ void *create_linked_actor_fade_effect(ObjectNodeHeader *source) {
         config = entity->sprite;
         config->tpage_abr = 0x20;
         config->source = return_magic_sprite_data;
-        size = 0x1000;
-        config->scale_y = size;
+        config->scale_y = 0x1000;
         config->color.word = 0x808080;
-        config->scale_x = size;
+        config->scale_x = 0x1000;
         source_actor = NODE_BODY(source);
         config->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         fade = NODE_BODY(entity);
         fade->counter = 0x10;
         fade->owner = source_actor;
-        source_actor->flags14 |= 0x100000;
+        source_actor->flags14 |= ACTOR_MOTION_HELD;
     }
     return entity;
 }

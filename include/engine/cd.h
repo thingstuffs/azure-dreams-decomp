@@ -4,6 +4,9 @@
 
 #include "common.h"
 
+struct SpriteBundle;
+
+struct ObjectNodeHeader;
 struct SlusCdQueueEntry;
 
 /* cd_poll_and_get_sector.c */
@@ -14,7 +17,7 @@ void drain_cd_command_queue(void);
 void func_8003F320(void);
 
 /* drain_cd_command_queue_second.c */
-void finish_cd_load_and_initialize_target(void *target);
+void finish_cd_load_and_initialize_target(struct ObjectNodeHeader *owner);
 
 /* enqueue_cd_command_record.c */
 struct SlusCdQueueEntry *enqueue_cd_command_record(s16 entry_type, s32 entry_value, void *payload);
@@ -23,10 +26,10 @@ struct SlusCdQueueEntry *enqueue_cd_command_record(s16 entry_type, s32 entry_val
 s32 get_cd_command_queue_depth(void);
 
 /* load_cd_resource.c */
-void *load_cd_resource(int resource_id);
+struct SpriteBundle **load_cd_resource(int resource_id);
 
 /* Data declarations. */
 #include "engine/scene/command_words.h"
-extern void *loaded_cd_resource_handle;
+extern struct SpriteBundle *loaded_cd_resource_handle;
 
 #endif

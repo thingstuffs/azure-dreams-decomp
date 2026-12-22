@@ -15,7 +15,7 @@
 /* Spawns up to sixteen particles with randomized offsets and velocities. */
 void spawn_manoeva_particle_burst(ObjectPosition *origin, SpriteFrameState *source_sprite) {
     s32 remaining;
-    s32 image;
+    struct SpriteBundle **image;
     u16 sprite_flags;
     u16 source_y;
     ObjectNodeHeader *particle;
@@ -23,15 +23,13 @@ void spawn_manoeva_particle_burst(ObjectPosition *origin, SpriteFrameState *sour
     SpriteFrameState *sprite;
     ObjectPosition *motion;
 
-    remaining = 0x10;
-    do {
+    for (remaining = 0x10; remaining > 0; remaining--) {
         particle = allocate_flagged_object_node(0x300);
         if (particle != NULL) {
             particle->update_callback = update_manoeva_particle_burst;
             register_node(particle, project_sprite_chain);
             sprite = particle->sprite;
-            sprite->scale_y = 0x800;
-            sprite->scale_x = 0x800;
+            sprite->scale_x = sprite->scale_y = 0x800;
             sprite->color.word = 0x808080;
             sprite->tpage_abr = 0x20;
             image = source_sprite->animation_resource;
@@ -51,6 +49,5 @@ void spawn_manoeva_particle_burst(ObjectPosition *origin, SpriteFrameState *sour
             body = NODE_BODY(particle);
             body->lifetime = 0x10;
         }
-        remaining -= 1;
-    } while (remaining > 0);
+    }
 }

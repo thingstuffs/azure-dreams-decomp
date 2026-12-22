@@ -8,8 +8,8 @@
  * Advances removal fading and decrements the bounded counter on completion; otherwise clears the
  * halfword at offset 0x12.
  */
-void fade_counted_actor_to_removal(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *context) {
-    if (fade_actor_to_removal(actor, position, sprite, context) != 0) {
+void fade_counted_actor_to_removal(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (fade_actor_to_removal(body, position, sprite, actor) != 0) {
         decrement_bounded_counter();
         return;
     }

@@ -56,22 +56,22 @@ ObjectNodeHeader *allocate_menu_pair_default(ObjectNodeHeader *owner, s32 positi
     return allocate_menu_pair(owner, position, 0);
 }
 
-void update_menu_panel_colors(MenuPanelState *state)
+void update_menu_panel_colors(MenuPanelState *panel)
 {
-    advance_timed_tagged_stream(&state->cursor);
-    fade_color_to_gray(state->parts[38], 0);
-    fade_color_to_gray(state->parts[39], 0);
-    poll_item_display_input(state);
+    advance_timed_tagged_stream(&panel->cursor);
+    fade_color_to_gray(panel->parts[38], 0);
+    fade_color_to_gray(panel->parts[39], 0);
+    poll_item_display_input(panel);
 }
 
-void advance_menu_panel_scale(MenuPanelState *state)
+void advance_menu_panel_scale(MenuPanelState *panel)
 {
-    state->links.display->ramp = (state->step << 12) / 5;
-    state->step++;
-    if (state->step >= 6) {
-        NODE_HEADER(state)->update_callback = update_menu_panel_colors;
+    panel->links.display->ramp = (panel->step << 12) / 5;
+    panel->step++;
+    if (panel->step >= 6) {
+        NODE_HEADER(panel)->update_callback = update_menu_panel_colors;
     }
-    poll_item_display_input(state);
+    poll_item_display_input(panel);
 }
 
 void invoke_menu_callback(ShopFirstCallbackObject *state)

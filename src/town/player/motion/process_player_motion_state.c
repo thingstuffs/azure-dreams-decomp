@@ -9,8 +9,8 @@
 #include "shared/sprite_frame_state.h"
 
 /* Processes the object, clears its indexed flag, and invokes the next handler. */
-void process_player_motion_state(TownPlayerRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    register_node_if_unregistered(object, draw_entry_overlays);
-    object_index_slots[object->slot].motion_id = 0;
-    initialize_record_with_handler_table(object, position, sprite);
+void process_player_motion_state(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+    register_node_if_unregistered(player, draw_entry_overlays);
+    object_index_slots[player->slot].motion_id = 0;
+    initialize_record_with_handler_table(player, position, sprite);
 }

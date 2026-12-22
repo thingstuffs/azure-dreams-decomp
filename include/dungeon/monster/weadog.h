@@ -7,8 +7,10 @@
 #include "shared/vector.h"
 #include "shared/sprite_frame_state.h"
 
-extern const u32 weadog_slot_c_direction_steps[8];
-extern const u32 weadog_slot_d_direction_steps[8];
+extern const SignedPair16 weadog_slot_a_direction_steps[8];
+extern const SignedPair16 weadog_slot_c_direction_steps[8];
+extern const SignedPair16 weadog_slot_d_direction_steps[8];
+extern const SignedPair16 weadog_slot_f_direction_steps[8];
 extern const SignedPair16 weadog_slot_g_direction_steps[8];
 
 /* The 0x12 node installed by update_weadog_projectile_attack and advanced by the flight callback. */
@@ -35,13 +37,13 @@ typedef struct WeadogFlightBody {
 
 
 
-void advance_timed_hop_and_recover(ActorRecord *motion_state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void advance_timed_hop_and_recover(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-void advance_timed_sprite_flashing_sequence(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void advance_timed_sprite_flashing_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 void *spawn_weadog_actor(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c);
 void create_random_color_offset_effect(struct ObjectNodeHeader *parent, s16 initial_14, s32 unused, s16 initial_32, s16 offset_x, s16 offset_y, s16 offset_z);
-void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_actor_targeted_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 /* The flight callbacks use the velocity high halves as landing targets. */
@@ -49,7 +51,7 @@ void update_flight_landing_and_fall(WeadogFlightBody *motion, ObjectPosition *po
 void update_weadog_item_throw(WeadogFlightBody *motion, ObjectPosition *position, SpriteFrameState *animation);
 void advance_item_flight_to_floor(WeadogFlightBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 
-void finish_weadog_fade_in(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *context);
+void finish_weadog_fade_in(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *unused_actor);
 
 extern SpritePartCommand weadog_projectile_sprite_source[];
 void weadog_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -68,6 +70,11 @@ extern u8 weadog_slot_f_hop_direction_frames[];
 extern u8 weadog_slot_f_landing_direction_frames[];
 void D_801718E0(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
-void finish_actor_turn_action(ActorRecord *action_state, ObjectPosition *context, SpriteFrameState *unused, ActorRecord *entity);
+void finish_actor_turn_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *unused_sprite, ActorRecord *entity);
+
+/* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
+enum WeadogState {
+    WEADOG_STATE_THROW_MEAT = 0x17, /* throw a piece of meat */
+};
 
 #endif

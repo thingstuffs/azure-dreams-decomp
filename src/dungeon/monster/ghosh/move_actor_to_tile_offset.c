@@ -26,7 +26,7 @@ void move_actor_to_tile_offset(s32 offset_index) {
     old_tile_mask = 0x3000;
     status = NODE_BODY(state);
     position = state->position;
-    object->flags &= 0xFF7F;
+    object->flags &= ~SPRITE_HIDDEN;
     x = object->tile_x;
     y = object->tile_y;
     if (status->flags1C & ACTOR_PLAYER_SIDE) {

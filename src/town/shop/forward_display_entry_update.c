@@ -5,6 +5,6 @@
 /* Forward the object and value to fill_display_slots. */
 #include "dungeon/menu_cache_stats.h"
 
-void forward_display_entry_update(ActorRecord *object, ItemMenuPart **value) {
-    fill_display_slots(object, value);
+void forward_display_entry_update(ActorRecord *actor, ItemMenuPart **value) {
+    fill_display_slots(actor, value);
 }

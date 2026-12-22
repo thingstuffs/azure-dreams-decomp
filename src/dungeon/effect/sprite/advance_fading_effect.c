@@ -42,34 +42,31 @@ void apply_status_to_nearby_actors(s32 x, s32 y, ActorRecord *caster, s32 flags)
 
 /* Expands and fades a sprite, restarts at frame 4 after its first completed animation, and removes it
    after the second. */
-void fade_sprite_and_replay_once(RisingReplaySpriteBody *state, ObjectPosition *unused, SpriteFrameState *effect)
+void fade_sprite_and_replay_once(RisingReplaySpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     u16 size;
     u8 brightness;
 
-    state->owner->active++;
-    size = effect->scale_y + 0x400;
-    brightness = effect->color.c.b - 4;
-    effect->scale_y = size;
-    effect->scale_x = size;
-    effect->color.c.b = brightness;
-    effect->color.c.g = brightness;
-    effect->color.c.r = brightness;
-    advance_sprite_animation_and_textures(effect);
+    body->owner->active++;
+    size = sprite->scale_y + 0x400;
+    brightness = sprite->color.c.b - 4;
+    sprite->scale_x = sprite->scale_y = size;
+    sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
+    advance_sprite_animation_and_textures(sprite);
 
-    if (effect->flags & SPRITE_ANIM_DONE) {
-        if (state->replayed != 0) {
-            NODE_MARK_REMOVE(state);
+    if (sprite->flags & SPRITE_ANIM_DONE) {
+        if (body->replayed != 0) {
+            NODE_MARK_REMOVE(body);
             return;
         } else {
-            select_record_entry_and_value(effect, rising_sprite_entries, 4);
-            state->replayed = 1;
+            select_record_entry_and_value(sprite, rising_sprite_entries, 4);
+            body->replayed = 1;
         }
     }
 }
 
 /* Creates a gray sprite at the source's horizontal coordinates with a randomized vertical offset. */
-void spawn_rising_sprite_at_source(LinkedTargetEffectBody *owner, ObjectPosition *source)
+void spawn_rising_sprite_at_source(LinkedTargetEffectBody *owner, ObjectPosition *origin)
 {
     s32 roll;
     /* The sprite and position share one address temporary across the calls. */
@@ -89,49 +86,45 @@ void spawn_rising_sprite_at_source(LinkedTargetEffectBody *owner, ObjectPosition
         render = component;
         body->replayed = 0;
         white = 0x80;
-        render->color.c.b = white;
-        render->color.c.g = white;
-        render->color.c.r = white;
+        render->color.c.r = render->color.c.g = render->color.c.b = white;
         select_record_entry_and_value(render, rising_sprite_entries, 0);
-        render->scale_y = 0x1000;
-        render->scale_x = 0x1000;
+        render->scale_x = render->scale_y = 0x1000;
         render->clut = 0x7E0B;
-        render->tpage_abr = (u16) (render->tpage_abr | 0x60);
-        render->flags = (u16) (render->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT));
+        render->tpage_abr |= 0x60;
+        render->flags = render->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT);
         register_node(obj, project_sprite_chain);
         component = obj->position;
         rand();
         position = component;
-        position->x.w.i = source->x.w.i;
-        position->y.w.i = source->y.w.i;
+        position->x.w.i = origin->x.w.i;
+        position->y.w.i = origin->y.w.i;
         roll = rand();
-        position->z.w.i = (s16) (((u16)source->z.w.i - 0x40) - (roll % 16));
+        position->z.w.i = ((u16)origin->z.w.i - 0x40) - (roll % 16);
     }
 }
 
 /* Advances sprite animation, spawns a child at update 10, and removes the effect when its animation
    finishes. */
-void animate_and_spawn_rising_sprite(RadiusDirectionalEffectsBody *state, ObjectPosition *context, SpriteFrameState *target) {
+void animate_and_spawn_rising_sprite(RadiusDirectionalEffectsBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     u16 update_count;
     LinkedTargetEffectBody *linked_object;
 
-    linked_object = state->owner;
+    linked_object = body->owner;
     linked_object->active++;
-    advance_sprite_animation_and_textures(target);
-    update_count = state->update_count + 1;
-    state->update_count = update_count;
-    if ((s16) update_count == 0xA) {
-        spawn_rising_sprite_at_source(state->owner, context);
+    advance_sprite_animation_and_textures(sprite);
+    body->update_count++;
+    if ((s16) body->update_count == 0xA) {
+        spawn_rising_sprite_at_source(body->owner, position);
     }
-    if (target->flags & SPRITE_ANIM_DONE) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+    if (sprite->flags & SPRITE_ANIM_DONE) {
+        NODE_HEADER(body)->flags |= NODE_REMOVE;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
 
 /* Creates a center sprite or sprites along eight radial tile directions, stopping each direction at
    blocked terrain. */
-void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosition *origin_arg, s16 radius_arg, u8 *blocked_dirs) {
+void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosition *origin, s16 radius_arg, u8 *blocked_dirs) {
     s16 target_y;
     s16 target_x;
     s32 source_y;
@@ -153,9 +146,7 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
             body = NODE_BODY(effect);
             body->owner = owner;
             body->update_count = 0;
-            effect_data->color.c.b = 0x80;
-            effect_data->color.c.g = 0x80;
-            effect_data->color.c.r = 0x80;
+            effect_data->color.c.r = effect_data->color.c.g = effect_data->color.c.b = 0x80;
             select_record_entry_and_value(effect_data, countdown_sprite_entries, 0);
             effect_data->scale_x = 0x1000;
             effect_data->scale_y = 0x3000;
@@ -164,18 +155,18 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
             effect_data->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
             register_node(effect, project_sprite_chain);
             position = effect->position;
-            position->x.w.i = origin_arg->x.w.i;
-            position->y.w.i = origin_arg->y.w.i;
-            position->z.w.i = origin_arg->z.w.i;
+            position->x.w.i = origin->x.w.i;
+            position->y.w.i = origin->y.w.i;
+            position->z.w.i = origin->z.w.i;
         }
     } else {
         for (direction = 0; direction < 8; direction++) {
             if (blocked_dirs[direction] == 0) {
-                source_x = origin_arg->x.w.i;
+                source_x = origin->x.w.i;
                 tile_x = (source_x / 64) + ((u16)dir_step_x[direction] * (u16)radius_arg);
-                source_y = origin_arg->y.w.i;
+                source_y = origin->y.w.i;
                 tile_dy = (source_y / 64) + (u16)dir_step_y[direction] * (u16)radius_arg;
-                origin_z = origin_arg->z.w.i;
+                origin_z = origin->z.w.i;
                 target_x = ((tile_x << 0x10) >> 0xA) + 0x20;
                 target_y = ((tile_dy << 0x10) >> 0xA) + 0x20;
                 if (check_left_tile_and_center_height(target_x & 0xFFE0, target_y & 0xFFE0, origin_z) != 0) {
@@ -189,9 +180,7 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
                     body = NODE_BODY(effect);
                     body->owner = owner;
                     body->update_count = 0;
-                    effect_data->color.c.b = 0x40;
-                    effect_data->color.c.g = 0x40;
-                    effect_data->color.c.r = 0x40;
+                    effect_data->color.c.r = effect_data->color.c.g = effect_data->color.c.b = 0x40;
                     select_record_entry_and_value(effect_data, countdown_sprite_entries, 0);
                     effect_data->scale_x = 0x1000;
                     effect_data->scale_y = 0x1800;
@@ -202,7 +191,7 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
                     position = effect->position;
                     position->x.w.i = target_x;
                     position->y.w.i = target_y;
-                    position->z.w.i = origin_arg->z.w.i;
+                    position->z.w.i = origin->z.w.i;
                     position->z.w.i = get_surface_height_at_record(position);
                 }
             }
@@ -217,9 +206,8 @@ static __inline__ s32 first_delta_s32_s32(s32 end, s32 start)
 }
 
 /* Interpolates and projects a shaded line, then links it into the depth ordering table. */
-s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState *unused_render_context)
+s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState *unused_sprite)
 {
-    LinkedTargetEffectBody *line_or_red;
     s32 line_red;
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
     LINE_G2 *packet;
@@ -232,44 +220,42 @@ s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState
     s32 y;
     s32 first_z;
     s32 second_z;
-    s32 depth_or_tag;
     s32 depth_sum;
     u32 *ordering_table;
     GpuContext *render_ctx = g_game_work.draw_buffer;
-    s32 x0;
-    s32 mask;
-    s32 y0;
-    s32 z0;
-    s32 step_x;
-    s32 step_y;
-    s32 end_z_3;
+    s32 end_clip_x0;
+    s32 end_mask;
+    s32 end_clip_y0;
+    s32 end_clip_z0;
+    s32 end_step_x;
+    s32 end_step_y;
+    s32 end_old_z;
     s32 level;
-    s32 x0_2;
-    s32 mask_2;
-    s32 y0_2;
-    s32 z0_2;
-    s32 step_x_2;
-    s32 step_y_2;
+    s32 start_x0;
+    s32 start_mask;
+    s32 start_y0;
+    s32 start_z0;
+    s32 start_step_x;
+    s32 start_step_y;
     s32 end_z_2;
     s32 k;
     s32 k23;
 
     scratch->ordering_table = &render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
     packet = render_ctx->packetCursor;
-    line_or_red = line;
     render_ctx->packetCursor = packet + 1;
 
     setlen(packet, 4);
     packet->code = 0x50;
 
-    scratch->vertices[0].vx = (u16)line_or_red->saved.x.w.i;
-    scratch->vertices[0].vy = (u16)line_or_red->saved.y.w.i;
-    scratch->vertices[0].vz = (u16)line_or_red->saved.z.w.i;
-    scratch->vertices[1].vx = (u16)line_or_red->target[0].w.i;
-    scratch->vertices[1].vy = (u16)line_or_red->target[1].w.i;
-    scratch->vertices[1].vz = (u16)line_or_red->target[2].w.i;
+    scratch->vertices[0].vx = line->saved.x.w.i;
+    scratch->vertices[0].vy = line->saved.y.w.i;
+    scratch->vertices[0].vz = line->saved.z.w.i;
+    scratch->vertices[1].vx = line->target[0].w.i;
+    scratch->vertices[1].vy = line->target[1].w.i;
+    scratch->vertices[1].vz = line->target[2].w.i;
 
-    phase_or_depth = line_or_red->timer - 1;
+    phase_or_depth = line->timer - 1;
     switch (phase_or_depth) {
     case 0:
     case 1:
@@ -278,32 +264,32 @@ s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState
     case 4:
     case 5:
     case 6:
-        delta.v = first_delta_s32_s32((u16)scratch->vertices[1].vx, (x0 = (u16)scratch->vertices[0].vx))
+        delta.v = first_delta_s32_s32((u16)scratch->vertices[1].vx, (end_clip_x0 = (u16)scratch->vertices[0].vx))
         << 16;
         delta.v >>= 3;
-        delta.v *= line_or_red->timer + 1;
+        delta.v *= line->timer + 1;
 
-        y0 = (u16)scratch->vertices[0].vy;
-        mask = 0xFFFF0000;
-        step_x = (delta.v & mask) >> 16;
-        delta.w.i = (u16)scratch->vertices[1].vy - y0;
-        delta.v &= mask;
-        scratch->vertices[1].vx = x0 + step_x;
+        end_clip_y0 = (u16)scratch->vertices[0].vy;
+        end_mask = 0xFFFF0000;
+        end_step_x = (delta.v & end_mask) >> 16;
+        delta.w.i = (u16)scratch->vertices[1].vy - end_clip_y0;
+        delta.v &= end_mask;
+        scratch->vertices[1].vx = end_clip_x0 + end_step_x;
         delta.v >>= 3;
-        delta.v *= line_or_red->timer + 1;
+        delta.v *= line->timer + 1;
 
-        end_z_3 = (u16)scratch->vertices[1].vz;
-        z0 = (u16)scratch->vertices[0].vz;
-        step_y = delta.w.i;
-        delta.w.i = end_z_3 - z0;
-        delta.v &= mask;
-        scratch->vertices[1].vy = y0 + step_y;
+        end_old_z = (u16)scratch->vertices[1].vz;
+        end_clip_z0 = (u16)scratch->vertices[0].vz;
+        end_step_y = delta.w.i;
+        delta.w.i = end_old_z - end_clip_z0;
+        delta.v &= end_mask;
+        scratch->vertices[1].vy = end_clip_y0 + end_step_y;
         delta.v >>= 3;
-        delta.v *= line_or_red->timer + 1;
-        z0 += delta.w.i;
-        scratch->vertices[1].vz = z0;
+        delta.v *= line->timer + 1;
+        end_clip_z0 += delta.w.i;
+        scratch->vertices[1].vz = end_clip_z0;
 
-        mask_or_phase = line_or_red->timer;
+        mask_or_phase = line->timer;
         multiplier = 15;
         level = mask_or_phase + 1;
         line_red = (level * multiplier);
@@ -335,32 +321,32 @@ s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState
     case 12:
     case 13:
     case 14:
-        delta.v = first_delta_s32_s32((u16)scratch->vertices[1].vx, (x0_2 = (u16)scratch->vertices[0].vx))
+        delta.v = first_delta_s32_s32((u16)scratch->vertices[1].vx, (start_x0 = (u16)scratch->vertices[0].vx))
         << 16;
         delta.v >>= 3;
-        delta.v *= line_or_red->timer - 7;
+        delta.v *= line->timer - 7;
 
-        y0_2 = (u16)scratch->vertices[0].vy;
-        mask_2 = 0xFFFF0000;
-        step_x_2 = (delta.v & mask_2) >> 16;
-        delta.w.i = (u16)scratch->vertices[1].vy - y0_2;
-        delta.v &= mask_2;
-        scratch->vertices[0].vx = x0_2 + step_x_2;
+        start_y0 = (u16)scratch->vertices[0].vy;
+        start_mask = 0xFFFF0000;
+        start_step_x = (delta.v & start_mask) >> 16;
+        delta.w.i = (u16)scratch->vertices[1].vy - start_y0;
+        delta.v &= start_mask;
+        scratch->vertices[0].vx = start_x0 + start_step_x;
         delta.v >>= 3;
-        delta.v *= line_or_red->timer - 7;
+        delta.v *= line->timer - 7;
 
         end_z_2 = (u16)scratch->vertices[1].vz;
-        z0_2 = (u16)scratch->vertices[0].vz;
-        step_y_2 = delta.w.i;
-        delta.w.i = end_z_2 - z0_2;
-        delta.v &= mask_2;
-        scratch->vertices[0].vy = y0_2 + step_y_2;
+        start_z0 = (u16)scratch->vertices[0].vz;
+        start_step_y = delta.w.i;
+        delta.w.i = end_z_2 - start_z0;
+        delta.v &= start_mask;
+        scratch->vertices[0].vy = start_y0 + start_step_y;
         delta.v >>= 3;
-        delta.v *= line_or_red->timer - 7;
-        z0_2 += delta.w.i;
-        scratch->vertices[0].vz = z0_2;
+        delta.v *= line->timer - 7;
+        start_z0 += delta.w.i;
+        scratch->vertices[0].vz = start_z0;
 
-        y = line_or_red->timer;
+        y = line->timer;
         k = 15;
         mask_or_phase = y - 7;
         line_red = (mask_or_phase * k);
@@ -404,14 +390,14 @@ s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState
 }
 
 /* Moves a line effect to a linked actor or forward tile, emits radial sprites, and applies a nearby status effect. */
-void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion, SpriteFrameState *render_data)
+void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     ActorRecord *root;
     u32 effect_tick;
     /* Caster header, then either the linked position or the forward target coordinates. */
     ObjectNodeHeader *source;
     SpriteFrameState *lookup;
-    SpriteFrameState *lookup_2;
+    SpriteFrameState *source_sprite;
     ObjectPosition *root_motion;
 
     ActorRecord *linked_root;
@@ -422,17 +408,14 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
     s32 step;
     s32 diff;
     s32 start_coord;
-    s32 floor_height;
-    u16 cell_x;
-    u16 cell_y;
+    s16 floor_height;
+    s16 cell_x;
+    s16 cell_y;
     u16 start_z;
     s32 state;
-    u32 elapsed;
 
-    elapsed = (u16)ctrl->timer;
     state = ctrl->spell.phase;
-    root = ctrl->spell.caster;
-    ctrl->timer = elapsed + 1;
+    root = ctrl->spell.caster; ctrl->timer++;
     switch (state) {
     case 0:
         ctrl->timer = 0;
@@ -446,7 +429,7 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
             step--;
             slot--;
         } while (step >= 0);
-        render_data->color.word = 0x00808080;
+        sprite->color.word = 0x00808080;
 
     /* fallthrough */
     case 1:
@@ -510,24 +493,22 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
             Fixed1616 *target_2;
 
             step = 0;
-            lookup_2 = source->sprite;
-            cell_x = lookup_2->tile_x;
-            cell_y = lookup_2->tile_y;
+            source_sprite = source->sprite;
+            cell_x = source_sprite->tile_x;
+            cell_y = source_sprite->tile_y;
             final_x = cell_x;
             final_y = cell_y;
 
             do {
                 s16 *x_step;
-                s16 *y_step;
                 s32 probe_z;
                 s32 direction;
                 u16 root_z;
                 s32 direction_2;
 
-                if ((s16)check_layer_offset_height(((s16)cell_x << 6) & 0xFFC0,
-                                       ((s16)cell_y << 6) & 0xFFC0,
+                if (check_layer_offset_height(tile_origin(cell_x), tile_origin(cell_y),
                                        root->ground_height,
-                                       (s16)(ctrl->angle << 9)) != 0) {
+                                       ctrl->angle << 9) != 0) {
                     break;
                 }
 
@@ -536,11 +517,10 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
                 lookup = &dir_step_x[direction];
                 x_step = lookup;
                 probe_z = (s16)(root_z - 32);
-                y_step = &dir_step_y[direction];
-                floor_height = sample_terrain_surface_height((((s16)cell_x + *x_step) << 6) + 32 & 0xFFE0,
-                                             (((s16)cell_y + *y_step) << 6) + 32 & 0xFFE0,
+                floor_height = sample_terrain_surface_height(tile_center(cell_x + *x_step),
+                    tile_center(cell_y + *(&dir_step_y[direction])),
                                              probe_z);
-                if ((s16)floor_height >= 513) {
+                if (floor_height >= 513) {
                     break;
                 }
                 if ((s16)(floor_height - (u16)root->ground_height) < -63) {
@@ -564,8 +544,7 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
             target_2[0].w.i = ((final_x << 16) >> 10) + 32;
             target_2[1].w.i = ((final_y << 16) >> 10) + 32;
             target_2[2].w.i = -1024;
-            target_2[2].w.i = sample_terrain_surface_height((u16)target_2[0].w.i,
-                                                        (u16)target_2[1].w.i, -1024);
+            target_2[2].w.i = sample_terrain_surface_height(target_2[0].w.i, target_2[1].w.i, -1024);
             if ((s16)target_2[2].w.i >= 513) {
                 target_2[2].w.i = motion->z.w.i + 32;
             }
@@ -585,7 +564,7 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
-        project_and_queue_shaded_line(ctrl, render_data);
+        project_and_queue_shaded_line(ctrl, sprite);
         if (ctrl->timer < 15) {
             break;
         }

@@ -27,21 +27,20 @@
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_action_flags.h"
-
-extern s16 select_dungeon_spawn_tile(u8 *, u8 *); /* Unprototyped: retail call extends the result to this declared width; no shared prototype keeps it */
+#include "dungeon/actor.h"
 
 
 /* Updates movement, destination selection, and recovery animation for the object. */
 /* Animates Picket's dash and retreat, selects a new valid tile when allowed, then restores sprite scale
  * and spends MP. */
-void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
+void update_picket_dash_and_retreat(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 y_step;
     s32 x_step;
     s16 *x_step_ptr;
     void **frame_slot;
     s32 direction_offset;
-    register u32 raw_direction;
+    u32 raw_direction;
     s16 height;
     s32 attempts_left;
     SpriteFrameState *world;
@@ -51,7 +50,7 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
     raw_direction = ((u16)actor->facing);
     direction_offset = raw_direction >> 8;
     direction_offset &= 0xE;
-    state_id = state->action_phase;
+    state_id = body->action_phase;
     x_step_ptr = &x_step_ptr[direction_offset >> 1];
     direction_offset += (u32)((u8 *)dir_step_y); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
     raw_direction = state_id < 6;
@@ -69,45 +68,43 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
             picket_frame_set_2[VIEW_DIRECTION(actor->facing)], 0);
         motion->velocity_x.v = (x_step << 19) + (x_step << 18);
         motion->velocity_y.v = (y_step << 19) + (y_step << 18);
-        state->action_timer = 4;
+        body->action_timer = 4;
         play_sound_if_enabled(0x80E);
-        state->action_phase++;
+        body->action_phase++;
     /* fallthrough */
     case 1:
         if (!(sprite->flags & SPRITE_OFFSCREEN)) {
-            state->action_timer--;
-            if (state->action_timer > 0) {
+            body->action_timer--;
+            if (body->action_timer > 0) {
                 return;
             }
         }
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = 0;
         frame_slot = &sprite->frameTable;
         *frame_slot = picket_frame_set_8;
         select_sprite_entry(sprite,
             picket_frame_set_8[VIEW_DIRECTION(actor->facing)], 0);
-        state->action_timer = 0;
+        body->action_timer = 0;
         motion->velocity_x.v = (-x_step) << 18;
         motion->velocity_y.v = (-y_step) << 18;
-        state->action_phase++;
+        body->action_phase++;
         return;
 
     case 2:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = 0;
         sprite->frameTable = picket_frame_set_1;
         select_sprite_entry(sprite,
             picket_frame_set_1[VIEW_DIRECTION(actor->facing)], 0);
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            state->action_timer = 7;
-            state->action_phase = 5;
+            body->action_timer = 7;
+            body->action_phase = 5;
             return;
         }
         actor->facing &= 0xFFF;
-        state->action_phase++;
+        body->action_phase++;
         return;
 
     case 3:
@@ -116,7 +113,7 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
             if ((actor->facing == 0x400) ||
                 (sprite->flags & SPRITE_OFFSCREEN)) {
                 select_sprite_entry(sprite, 0x37, 0);
-                state->action_phase++;
+                body->action_phase++;
                 return;
             }
             if ((u32)(angle - 0x401) < 0x800) {
@@ -135,15 +132,15 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
         attempts_left = 0x40;
         world = &reference_tile_object;
         level = &floor_generation_state;
-        state->action_timer = 0;
+        body->action_timer = 0;
         x_step = sprite->tile_x;
         y_step = sprite->tile_y;
 
         for (;;) {
             if (--attempts_left <= 0) {
-                sprite->tile_x = (u8)x_step;
-                sprite->tile_y = (u8)y_step;
-                state->action_phase++;
+                sprite->tile_x = x_step;
+                sprite->tile_y = y_step;
+                body->action_phase++;
                 return;
             }
             direction_offset = select_dungeon_spawn_tile(&sprite->tile_x, &sprite->tile_y);
@@ -154,12 +151,11 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
                 level->room_count >= 2) {
                 continue;
             }
-            direction_offset = (s16)sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
-                (sprite->tile_y << 6) | 0x20,
+            direction_offset = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
                 ((u16) motion->z.w.i) - 0x80);
             raw_direction = direction_offset < 0x201;
             if (raw_direction) {
-                state->action_phase++;
+                body->action_phase++;
                 return;
             }
         }
@@ -168,21 +164,20 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
         {
             u8 *facing_frames;
 
-            sprite->scale_x = picket_dash_scale_x_steps[state->action_timer];
-            sprite->scale_y = picket_dash_scale_y_steps[state->action_timer];
-            if (state->action_timer == 4) {
+            sprite->scale_x = picket_dash_scale_x_steps[body->action_timer];
+            sprite->scale_y = picket_dash_scale_y_steps[body->action_timer];
+            if (body->action_timer == 4) {
                 play_sound_if_enabled(0x705);
             }
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
-                state->action_timer++;
-                if (state->action_timer < 8) {
+                body->action_timer++;
+                if (body->action_timer < 8) {
                     return;
                 }
             }
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             refresh_actor_proximity_state(actor);
-            height = (s16)sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
-                (sprite->tile_y << 6) | 0x20,
+            height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
                 ((u16) motion->z.w.i) - 0x80);
             actor->ground_height = height;
             sprite->frameTable = picket_frame_set_1;
@@ -193,9 +188,8 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
             cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
                 (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            sprite->scale_y = 0x1000;
-            sprite->scale_x = 0x1000;
-            state->unk_8C.handler = update_picket_behavior;
+            sprite->scale_x = sprite->scale_y = 0x1000;
+            body->action_callback.handler = update_picket_behavior;
             advance_status_timers(actor);
             actor->pending_turn_updates = 0;
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

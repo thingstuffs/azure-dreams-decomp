@@ -10,14 +10,12 @@
 void card_boot_cache_save_header(s32 entry_index, CardSaveImage *source) {
     const u8 *header = (const u8 *)source + 0x200;
     CardSaveSlot *base;
-    CardSaveSlot *entry;
     CardSaveSlot *final_base;
     s32 final_offset;
     CardSaveSlot *final_entry;
 
     base = card_save_slot_metadata;
-    entry = &base[entry_index];
-    memcpy(entry, header, 0x80);
+    memcpy(&base[entry_index], header, 0x80);
     final_offset = entry_index * sizeof(*base);
     final_base = card_save_slot_metadata;
     final_entry = (CardSaveSlot *)((u8 *)final_base + final_offset);

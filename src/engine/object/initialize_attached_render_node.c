@@ -39,14 +39,13 @@ void initialize_attached_message_window_node(ObjectNodeHeader *node_storage, Win
     copy_window_params(&object->draw, (const WindowParameters *)attached_node_default_parameters);
     prepend_embedded_object_node(owner, object);
 
-    color = 0x800000;
+    color = 0x00808080;
     initial_state_14 = attached_node_initial_word_14;
     /* The first handler takes only the attached body. A direct slot store reorders the page write. */
     *(void (**)(AttachedMessageWindowBody *))&object->handler = install_speaker_name_plate_handler;
     /* Both packed pairs are initialized with one word each. */
     *(s32 *)&object->draw.textured.page = initial_state_14;
     initial_state_18 = attached_node_initial_word_18;
-    color |= 0x8080;
     *(s32 *)&object->draw.textured.texture_size = initial_state_18;
     aux_state->x.w.i = 0;
     render_state->color.word = color;

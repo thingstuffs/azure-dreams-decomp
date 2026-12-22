@@ -16,6 +16,6 @@ extern void D_800A8248(struct TownObjectRecord *object, ObjectPosition *position
 extern s32 town_target_height_offset;
 #include "engine/node.h"
 
-void follow_view_reference_or_retire(struct TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *unused);
+void follow_view_reference_or_retire(struct TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *unused_sprite);
 
 #endif

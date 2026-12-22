@@ -7,5 +7,6 @@
 extern TownObjectSet town_map_object_sets[];
 extern TownObjectSet *active_object_sets;
 extern TownObjectSet town_object_set_table;
+extern u8 town_image_cache_buffer[];
 
 #endif

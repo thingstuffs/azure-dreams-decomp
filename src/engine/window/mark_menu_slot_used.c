@@ -8,7 +8,7 @@
  * Marks the selected menu buffer byte 0xFF and installs noop_after_menu_slot_release as the
  * callback.
  */
-void mark_menu_slot_used(WindowOverlayBody *state) {
-    state->parent->finished[state->index] = 0xFF;
-    state->handler = noop_after_menu_slot_release;
+void mark_menu_slot_used(WindowOverlayBody *overlay) {
+    overlay->parent->finished[overlay->index] = 0xFF;
+    overlay->handler = noop_after_menu_slot_release;
 }

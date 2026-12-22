@@ -9,10 +9,11 @@
 #include "engine/entity.h"
 #include "dungeon/data.h"
 #include "dungeon/player/familiar_frames.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Initialize directional animation and reset the actor action state. */
-void begin_player_damage_reaction(void *action, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_player_damage_reaction(void *action, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 mode_mask;
     u8 *direction_entry;
     s32 mode_mask_2;
@@ -29,9 +30,9 @@ void begin_player_damage_reaction(void *action, ObjectPosition *unused, SpriteFr
     direction_entry = direction_table + VIEW_DIRECTION(actor->facing);
     set_sprite_animation_frame(sprite, *direction_entry, 0, 1);
     record = action;
-    record->action_id = 7;
+    record->action_id = ACTOR_STATE_RECOIL;
     record->action_phase = 0;
-    record->unk_8C.handler = 0;
+    record->action_callback.handler = 0;
     clear_player_linked_action_flags();
     if (!(generate_random_value() & 1)) {
         clear_slots_of_type(actor, STATUS_SLEEP);

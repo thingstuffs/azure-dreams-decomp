@@ -31,14 +31,11 @@ void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition
     ActorRecord *scene;
     void *object;
     s32 z_offset;
-    s32 direction;
-    s16 state;
     s16 frames_left;
     u16 source_z;
     u8 brightness;
 
-    state = effect->phase;
-    switch (state) {
+    switch ((s16)effect->phase) {
     case 0:
         object = NODE_HEADER(effect);
         register_node(object, project_sprite_chain);
@@ -56,9 +53,9 @@ void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition
             motion->z.w.i = source_z;
 
             if (!(source->flags & SPRITE_OFFSCREEN)) {
-                motion->x.w.i = (u16)((u16)(motion->x.w.i) + (delta.vx));
-                motion->y.w.i = (u16)((u16)(motion->y.w.i) + (delta.vy));
-                motion->z.w.i = (u16)((u16)(motion->z.w.i) + (delta.vz));
+                motion->x.w.i += delta.vx;
+                motion->y.w.i += delta.vy;
+                motion->z.w.i += delta.vz;
             } else {
                 motion->z.w.i = source_z - 0x20;
             }
@@ -72,21 +69,18 @@ void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition
 
     case 2:
         brightness = visual->color.c.b + 8;
-        visual->color.c.b = brightness;
-        visual->color.c.g = brightness;
-        visual->color.c.r = brightness;
+        visual->color.c.r = visual->color.c.g = visual->color.c.b = brightness;
 
         target_pos = effect->target_node->position;
         motion->velocity_x.v = target_pos->x.v;
-        (motion->velocity_y.v) = target_pos->y.v;
+        motion->velocity_y.v = target_pos->y.v;
 
         scene = primary_actor_record;
         motion->velocity_z.v =
             (scene->ground_height - 0x50) << 16;
 
-        direction = VIEW_DIRECTION(scene->facing);
         if (resolve_record_orientation_or_fallback(
-                actor_direction_sprites[direction],
+                actor_direction_sprites[VIEW_DIRECTION(scene->facing)],
                 &reference_tile_object,
                 &delta,
                 0) != 0) {
@@ -108,9 +102,8 @@ void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition
             (motion->velocity_z.v - motion->z.v) /
             effect->frames_left - z_offset;
 
-        frames_left = effect->frames_left - 1;
-        effect->frames_left = frames_left;
-        if (frames_left <= 0) {
+        effect->frames_left--;
+        if ((s16)effect->frames_left <= 0) {
             motion->x.v = motion->velocity_x.v;
             motion->y.v = motion->velocity_y.v;
             motion->z.v = motion->velocity_z.v;

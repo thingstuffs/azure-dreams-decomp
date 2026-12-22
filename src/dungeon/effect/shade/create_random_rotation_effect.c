@@ -36,9 +36,7 @@ void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosit
         effect_state->unk_06 = 0;
 
         sprite = effect->sprite;
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr |= 0x60;
         sprite->flags |= SPRITE_OWN_CLUT;
@@ -61,8 +59,7 @@ void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosit
         }
         select_record_entry_and_value(sprite, shared_sprite_entries, 0);
         sprite->angle_z = rand() % 4096;
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
+        sprite->scale_x = sprite->scale_y = 0x1000;
         register_node(effect, project_sprite_chain);
 
         position = effect->position;

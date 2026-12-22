@@ -29,10 +29,11 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/monster/blume.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Advance the actor action state and update its directional animation. */
-void wait_blume_status_and_animate(ActorRecord *controller, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor_in) {
+void wait_blume_status_and_animate(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_in) {
     ActorRecord *actor;
     u8 state;
     DungeonGlobalStatus *global_state;
@@ -40,25 +41,25 @@ void wait_blume_status_and_animate(ActorRecord *controller, ObjectPosition *cont
     void *active_actor;
     s8 tile;
 
-    state = controller->action_phase;
+    state = body->action_phase;
     actor = actor_in;
     switch (state) {
-    case 0:
+    case ACTOR_REST_BEGIN:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             DungeonGlobalStatus *counter;
 
-            (sprite->frameTable) = blume_direction_frames_2;
+            sprite->frameTable = blume_direction_frames_2;
             select_sprite_entry(sprite,
                 blume_direction_frames_2[VIEW_DIRECTION(actor->facing)],
                 0);
             counter = &g_dungeon_status;
             counter->activity_counts.parts.pending_action_count--;
-            controller->action_phase++;
+            body->action_phase++;
             break;
         }
         break;
 
-    case 1:
+    case ACTOR_REST_WAIT:
         if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
         global_state = &g_dungeon_status;
         if (global_state->flags & 0x1000) {
@@ -66,7 +67,7 @@ void wait_blume_status_and_animate(ActorRecord *controller, ObjectPosition *cont
         }
 
         if (actor->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(controller, context, sprite, 0) != 0) {
+            if (begin_ready_actor_directional_action(body, position, sprite, 0) != 0) {
                 break;
             }
         }
@@ -75,7 +76,7 @@ void wait_blume_status_and_animate(ActorRecord *controller, ObjectPosition *cont
             if (global_state->flags & 0x2008) {
                 break;
             }
-            advance_actor_pending_action(controller, context, sprite, actor);
+            advance_actor_pending_action(body, position, sprite, actor);
             break;
         }
 
@@ -84,7 +85,7 @@ void wait_blume_status_and_animate(ActorRecord *controller, ObjectPosition *cont
         }
 
         if (actor->flags1C & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(controller, context, sprite, actor);
+            begin_pushed_actor_move(body, position, sprite, actor);
             break;
         }
 
@@ -93,8 +94,8 @@ void wait_blume_status_and_animate(ActorRecord *controller, ObjectPosition *cont
         }
 
         if (actor->flags1C & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(controller, context, sprite, actor);
-            func_80174890(controller, context, sprite, actor);
+            begin_actor_move_to_target_facing(body, position, sprite, actor);
+            func_80174890(body, position, sprite, actor);
             break;
         }
 
@@ -103,13 +104,8 @@ void wait_blume_status_and_animate(ActorRecord *controller, ObjectPosition *cont
         }
 
         if ((s16)has_pending_actor_or_turn_action(actor) != 0) {
-            void *previous_body;
-            ActorRecord *previous_actor;
-
-            previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
-            previous_actor = previous_body;
             if ((s16)check_entity_relation(
-                    actor, previous_actor) != 0) {
+                    actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                 break;
             }
         }
@@ -118,12 +114,12 @@ void wait_blume_status_and_animate(ActorRecord *controller, ObjectPosition *cont
         on_actor_status_updated(actor);
         do {
             if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
-                check_target = ((&reference_tile_object));
-                tile = ((sprite->room_index));
+                check_target = &reference_tile_object;
+                tile = sprite->room_index;
             if (tile != reference_tile_object.room_index || tile < 0) {
                     s16 distance;
 
-                    distance = get_tile_chebyshev_distance(((&reference_tile_object)), sprite);
+                    distance = get_tile_chebyshev_distance(&reference_tile_object, sprite);
                     active_actor = actor;
                     if (distance >= 2) {
                         break;
@@ -143,12 +139,12 @@ void wait_blume_status_and_animate(ActorRecord *controller, ObjectPosition *cont
         }
         }
 
-        (sprite->frameTable) = blume_status_wait_frames;
+        sprite->frameTable = blume_status_wait_frames;
         select_sprite_entry(sprite,
             blume_status_wait_frames[VIEW_DIRECTION(actor->facing)],
             0);
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            controller->unk_8C.handler = dispatch_blume_actions;
+            body->action_callback.handler = dispatch_blume_actions;
             break;
         } else {
             DungeonGlobalStatus *counter_m = &g_dungeon_status;
@@ -156,20 +152,19 @@ void wait_blume_status_and_animate(ActorRecord *controller, ObjectPosition *cont
         }
 
 
-        controller->action_phase++;
+        body->action_phase++;
         break;
 
-    case 2:
+    case ACTOR_REST_END:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             DungeonGlobalStatus *counter_m = &g_dungeon_status;
             counter_m->activity_counts.parts.pending_action_count--;
 
-            controller->unk_8C.handler = dispatch_blume_actions;
+            body->action_callback.handler = dispatch_blume_actions;
         }
         break;
 
     default:
         break;
     }
-    return;
 }

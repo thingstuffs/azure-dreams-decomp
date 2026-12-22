@@ -84,7 +84,7 @@ case 1:
         if (body->timer_1C >= 0xB) {
             break;
         }
-        primary_actor_record->unk_A4.halves.high--;
+        primary_actor_record->action_data.halves.high--;
         play_sound_if_enabled(read_sound_mode_blocking_status(4) != 2 ? 0x300 : 0x4300);
         body->spell.phase++;
         break;

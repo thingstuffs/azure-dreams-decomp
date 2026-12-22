@@ -15,94 +15,85 @@
 #include "sdk/libgte.h"
 #include "dungeon/data.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates movement, directional animation, and action completion. */
-void update_movement_and_directional_animation(ActorRecord *state, ObjectPosition *motion,
-                                                SpriteFrameState *actor, ActorRecord *entity) {
+void update_movement_and_directional_animation(ActorRecord *body, ObjectPosition *motion,
+                                                SpriteFrameState *sprite, ActorRecord *entity) {
     u16 direction_info;
     s32 move_ticks;
-    s32 next_move_ticks;
     s32 tile_x;
     s32 pixel_offset;
     s32 pixel_y;
     s32 entity_flags;
-    u16 action_ticks;
     u16 status_flags;
-    s32 phase;
-    register void *current_anims;
+    void *current_anims;
     u8 *anims;
 
-    phase = state->action_phase;
-    switch (phase) {
-    case 0:
-        state->action_state_flags = (u16) (state->action_state_flags | 8);
-        entity->flags1C = (entity->flags1C & ACTOR_GROUNDED_CLEAR_MASK);
-        state->unk_9E = 5;
-        state->unk_A0.value = 0;
-        state->action_phase = (u8) (state->action_phase + 1);
+    switch (body->action_phase) {
+    case ACTOR_HOP_TAKE_OFF:
+        body->action_state_flags |= 8;
+        entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        body->action_count = 5;
+        body->action_work.height = 0;
+        body->action_phase++;
     /* fallthrough */
-    case 1:
-        move_ticks = state->unk_9E;
-        state->height_offset.value = (s32) (state->height_offset.value - state->unk_A0.value);
+    case ACTOR_HOP_AIRBORNE:
+        move_ticks = body->action_count;
+        body->height_offset.value = (s32) (body->height_offset.value - body->action_work.height);
         if (move_ticks != 0) {
-            tile_x = actor->tile_x << 6;
+            tile_x = sprite->tile_x << 6;
             pixel_offset = motion->x.w.i - 0x20;
             motion->velocity_x.v = ((s32) ((tile_x - pixel_offset) << 0x10) / move_ticks);
             pixel_y = motion->y.w.i - 0x20;
-            motion->velocity_y.v = ((s32) (((actor->tile_y << 6) - pixel_y)
-                << 0x10) / (s16) state->unk_9E);
-            state->unk_A0.value = (s32) ((0 - rsin(state->unk_9E * 0x199))
+            motion->velocity_y.v = ((s32) (((sprite->tile_y << 6) - pixel_y)
+                << 0x10) / (s16) body->action_count);
+            body->action_work.height = (s32) ((0 - rsin(body->action_count * 0x199))
                 << 0xA);
         }
-        state->height_offset.value = (s32) (state->height_offset.value + state->unk_A0.value);
-        next_move_ticks = (u16) state->unk_9E - 1;
-        state->unk_9E = next_move_ticks;
-        if ((next_move_ticks << 0x10) < 0) {
-            state->height_offset.value = 0;
-            state->action_state_flags = (u16) (state->action_state_flags & 0xFFF7);
-            entity->flags1C = (entity->flags1C | ACTOR_GROUNDED);
-            state->action_phase = (u8) (state->action_phase + 1);
+        body->height_offset.value = (s32) (body->height_offset.value + body->action_work.height);
+        body->action_count--;
+        if ((s16)body->action_count < 0) {
+            body->height_offset.value = 0;
+            body->action_state_flags &= 0xFFF7;
+            entity->flags1C |= ACTOR_GROUNDED;
+            body->action_phase++;
         }
     /* fallthrough */
-    case 2:
+    case ACTOR_HOP_LAND:
         if (entity->flags1C & ACTOR_GROUNDED) {
-            state->action_state_flags = (u16) (state->action_state_flags & 0xFFF7);
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            set_record_integer_tile_center(motion, actor->tile_x, actor->tile_y);
-            state->action_phase = (u8) (state->action_phase + 1);
+            body->action_state_flags &= 0xFFF7;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+            body->action_phase++;
         }
         break;
-    case 3:
-        if (state->tail.scratch.ghosh.phase == 0) {
-            current_anims = actor->frameTable;
+    case ACTOR_HOP_RECOVER:
+        if (body->tail.scratch.ghosh.phase == 0) {
+            current_anims = sprite->frameTable;
             anims = ghosh_frame_set_3;
             if (current_anims != anims) {
-                (actor->frameTable) = anims;
-                select_sprite_entry(actor, *(VIEW_DIRECTION(entity->facing) + anims), 0);
+                sprite->frameTable = anims;
+                select_sprite_entry(sprite, anims[VIEW_DIRECTION(entity->facing)], 0);
             }
         } else {
-            current_anims = actor->frameTable;
+            current_anims = sprite->frameTable;
             anims = ghosh_frame_set_4;
             if (current_anims != anims) {
-                (actor->frameTable) = anims;
-                select_sprite_entry(actor, *(VIEW_DIRECTION(entity->facing) + anims), 0);
+                sprite->frameTable = anims;
+                select_sprite_entry(sprite, anims[VIEW_DIRECTION(entity->facing)], 0);
             }
         }
         break;
     }
 
-    action_ticks = state->action_timer - 1;
-    state->action_timer = action_ticks;
-    if ((action_ticks << 0x10) <= 0) {
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        set_record_integer_tile_center(motion, actor->tile_x, actor->tile_y);
+    body->action_timer--;
+    if ((s16)body->action_timer <= 0) {
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         advance_status_timers(entity);
         if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
-            g_dungeon_status.activity_counts.parts.pending_movement_count = (s16) ((u16) g_dungeon_status.activity_counts.parts.pending_movement_count - 1);
+            g_dungeon_status.activity_counts.parts.pending_movement_count--;
         }
         entity_flags = entity->flags1C;
         if (entity_flags & ACTOR_PLAYER_SIDE) {
@@ -113,13 +104,13 @@ void update_movement_and_directional_animation(ActorRecord *state, ObjectPositio
         } else {
             if (!(entity_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
                 if (entity_flags & ACTOR_PLAYER_AWARE) {
-                    entity->facing = get_rounded_facing_and_rounding_flag(actor->tile_x,
-                        actor->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_info);
+                    entity->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
+                        sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_info);
                 }
             }
         }
-        if (check_actor_floor_trap(actor, entity) > 0) {
-            state->unk_8C.handler = ghosh_action_resume_address;
+        if (check_actor_floor_trap(sprite, entity) > 0) {
+            body->action_callback.handler = ghosh_action_resume_address;
             on_actor_status_updated(entity);
         }
     }

@@ -52,8 +52,7 @@ void *create_linked_graphic_chain(ObjectPosition *source_pos, ActorRecord *owner
         sprite = object->sprite;
         sprite_flags = sprite->flags;
         sprite->source = ((s16)sprite_id * 0xC) + &linked_graphic_sprite_entries;
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
+        sprite->scale_x = sprite->scale_y = 0x1000;
         sprite->tpage_abr = 0x60;
         new_flags = sprite_flags;
         new_flags |= 0xC;

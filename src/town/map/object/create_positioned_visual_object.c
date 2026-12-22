@@ -18,7 +18,7 @@ struct ObjectNodeHeader *create_positioned_visual_object(const s32 *source_pos, 
         register_node(object, draw_linked_lit_meshes);
         visual = object->sprite;
         object->update_callback = update;
-        visual->angle_z = (s16) angle;
+        visual->angle_z = angle;
         visual->scale_x = 0x1000;
         visual->scale_y = 0x1000;
         visual->offset_x = 0x1000;

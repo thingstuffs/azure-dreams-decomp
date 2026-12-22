@@ -11,7 +11,7 @@ void advance_actor_movement_and_trap_check(ActorRecord *body, ObjectPosition *po
     if (update_actor_movement_to_tile(body, position, sprite, actor) != 0) {
         advance_status_timers(actor);
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            body->unk_8C.handler = ghosh_action_resume_address;
+            body->action_callback.handler = ghosh_action_resume_address;
             body->height_offset.value = 0;
         }
     }

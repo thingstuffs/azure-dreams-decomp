@@ -4,7 +4,7 @@
 #include "frontend/card/server_imports.h"
 
 /* Position and update four display items using the selected table row. */
-void card_boot_position_four_display_items(CardDevDialogDisplay *state)
+void card_boot_position_four_display_items(CardDevDialogDisplay *dialog)
 {
     s32 item_index;
     s32 draw_offset;
@@ -16,19 +16,19 @@ void card_boot_position_four_display_items(CardDevDialogDisplay *state)
     item_table = card_layout_text_items;
     draw_offset = 0x234;
     vertical_offset = 0;
-    do {
+    while (item_index < 4) {
         u8 *draw_buffer;
 
-        draw_buffer = (u8 *)state + draw_offset;
-        draw_offset += sizeof(state->text_buffers[0]);
-        item = state->entries[item_index];
-        item->block->fields.x = 0x124 - (state->width / 2);
-        item->block->fields.y = vertical_offset - (state->height / 2) + 0xFC;
+        draw_buffer = (u8 *)dialog + draw_offset;
+        draw_offset += sizeof(dialog->text_buffers[0]);
+        item = dialog->entries[item_index];
+        item->block->fields.x = 0x124 - (dialog->width / 2);
+        item->block->fields.y = vertical_offset - (dialog->height / 2) + 0xFC;
         vertical_offset += 0x11;
         item->payload.data = func_80051B50(
             draw_buffer,
-            item_table[state->layout_index][item_index],
+            item_table[dialog->layout_index][item_index],
             1);
         item_index++;
-    } while (item_index < 4);
+    }
 }

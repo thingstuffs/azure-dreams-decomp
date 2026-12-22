@@ -37,12 +37,9 @@ void spawn_sprite_at_random_radial_offset(ObjectPosition *origin)
         }
         effect_state->angle = (random_value % 4096);
         render_data = effect->sprite;
-        render_data->color.c.b = 0x80;
-        render_data->color.c.g = 0x80;
-        render_data->color.c.r = 0x80;
+        render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = 0x80;
         select_record_entry_and_value(render_data, effect_sprite_sources, 0);
-        render_data->scale_y = 0x1000;
-        render_data->scale_x = 0x1000;
+        render_data->scale_x = render_data->scale_y = 0x1000;
         render_data->tpage_abr |= 0x20;
         render_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render_data->angle_z =

@@ -14,7 +14,7 @@ struct RuntimeLinkedNode;
 struct S_80035090_0;
 
 /* change_map.c */
-void change_map(struct InputRecord *input);
+void change_map(struct InputRecord *map_request);
 
 /* clear_resident_bitmap_bit.c */
 void clear_resident_bitmap_bit(s32 flag_id);
@@ -46,7 +46,7 @@ void initialize_attached_message_window_node(struct ObjectNodeHeader *node_stora
 /* obj_cancel_sw_set.c */
 #include "slus/gp_shared_8099c.h"
 struct WindowRenderPrefix;
-s32 draw_linked_sprite_nodes(struct WindowRenderPrefix *first_node, ObjectPosition *first_transform, SpriteFrameState *first_context);
+s32 draw_linked_sprite_nodes(struct WindowRenderPrefix *first_node, ObjectPosition *first_transform, SpriteFrameState *sprite);
 
 /* clear_script_pending_values.c */
 void clear_script_pending_values(void);
@@ -58,7 +58,7 @@ void clear_word(s32 *value);
 void *find_free_pool_record(void);
 
 /* init_unit_scale_record.c */
-void init_unit_scale_record(WindowModel *state, WindowModel *parent);
+void init_unit_scale_record(WindowModel *model, WindowModel *parent);
 
 /* is_node_registered.c */
 s32 is_node_registered(void *record_data);
@@ -76,7 +76,7 @@ void prepend_owner_list_node(struct ScriptController *controller, struct Runtime
 s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, SpriteFrameState *render_state);
 
 /* runtime_set_record_byte_three.c */
-void runtime_set_record_byte_three(struct ScriptController *controller, s32 value);
+void runtime_set_record_byte_three(struct ScriptController *controller, s32 text_speed);
 
 /* set_script_text_pointer.c */
 void set_script_text_pointer(struct ScriptController *controller, u8 *script);

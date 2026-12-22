@@ -28,12 +28,9 @@ void *tick_shop_event_state(void) {
 /* Town state query: when flag 0x1391 is clear or flag 0xA2 is set, return the table entry the object's 0x2D4 callback picks; otherwise run the fallback and bump its counter. */
 void *query_event_state_or_reset(void)
 {
-    s32 index;
-
     if ((get_script_flag_mask(F_veld_kill) == 0) ||
         (get_script_flag_mask(F_end_ending) != 0)) {
-        index = town_scene_root->services->callback_2D4(0);
-        return home_event_state_responses[index];
+        return home_event_state_responses[(town_scene_root->services->callback_2D4(0))];
     }
 
     reset_dispatch_state_and_flags();
@@ -49,9 +46,6 @@ void *get_callback_selected_table_value(void) {
 /* Update script flags and dispatch opcodes until a handler returns a result. */
 void run_event_opcode_script(s32 setup_arg0, s32 setup_arg1, s32 setup_arg2, s32 setup_arg3) {
     void *opcode_result;
-    u8 *state_page_addr;
-    u8 *state_page;
-    EventOpcodeHandler *opcode_handlers;
 
     process_history_entries_by_mode();
     if (get_script_flag_mask(F_end_ending_step0) != 0) {
@@ -64,26 +58,19 @@ void run_event_opcode_script(s32 setup_arg0, s32 setup_arg1, s32 setup_arg2, s32
             if (town_scene_root->services->callback_350(1, 0x12) != 0) {
                 set_script_flag_bit(F_ultima_egg_pickup);
                 clear_script_flag_bit(F_sbs01_pad21);
-                state_page_addr = (u8 *)0x80020000;
             } else {
                 set_script_flag_bit(F_sbs01_pad21);
-                state_page_addr = (u8 *)0x80020000;
             }
         } else {
             clear_script_flag_bit(F_sbs01_pad21);
-            state_page_addr = (u8 *)0x80020000;
         }
     } else {
         clear_script_flag_bit(F_sbs01_pad20);
         clear_script_flag_bit(F_sbs01_pad21);
-        state_page_addr = (u8 *)0x80020000;
     }
-    state_page = state_page_addr;
-    opcode_handlers = home_event_opcode_handlers;
-    *(u8 **)(state_page - 0x16B0) = (u8 *)town_scene_root->event_data + 8;
+    town_event_state = (TownEventState *)((u8 *)town_scene_root->event_data + 8);
     do {
-        state_page_addr = opcode_handlers[**(u8 **)(state_page - 0x16B0)]();
-        opcode_result = state_page_addr;
+        opcode_result = home_event_opcode_handlers[town_event_state->event_phase]();
     } while (opcode_result == 0);
     home_event_opcode_results[0] = opcode_result;
     if (get_script_flag_mask(home_event_opcode_reset_flag[0]) == 0) {

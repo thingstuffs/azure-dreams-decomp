@@ -16,7 +16,7 @@
 #include "dungeon/effect/shade.h"
 #include "dungeon/effect/particle.h"
 
-void create_colored_effect_with_sound(ObjectNodeHeader *source, s32 color, unsigned short sound_id)
+void create_colored_effect_with_sound(ObjectNodeHeader *anchor, s32 color, unsigned short sound_id)
 {
     DungeonGlobalStatus *effect_state;
     s32 *color_ptr;
@@ -32,34 +32,31 @@ void create_colored_effect_with_sound(ObjectNodeHeader *source, s32 color, unsig
     effect = allocate_flagged_object_node(0x12);
     if (effect != 0) {
         effect_data = NODE_BODY(effect);
-        effect_data->anchor = source;
+        effect_data->anchor = anchor;
         effect->update_callback = &emit_particles_until_expired;
         effect_data->lifetime = 0x1E;
         render_flags = effect->sprite;
         render_flags->tpage_abr = 0x20;
-        render_flags->flags = (u16) (render_flags->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+        render_flags->flags = render_flags->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         position = effect->position;
-        position->x.w.i = (u16) source->position->x.w.i;
-        position->y.w.i = (u16) source->position->y.w.i;
-        position->z.w.i = (u16) source->position->z.w.i;
+        position->x.w.i = anchor->position->x.w.i;
+        position->y.w.i = anchor->position->y.w.i;
+        position->z.w.i = anchor->position->z.w.i;
         render_data = effect->sprite;
-        render_data->color.c.b = 0x80;
-        render_data->color.c.g = 0x80;
-        render_data->color.c.r = 0x80;
+        render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = 0x80;
         packed_color = *color_ptr;
-        render_data->scale_y = ONE;
-        render_data->scale_x = ONE;
+        render_data->scale_x = render_data->scale_y = ONE;
         render_data->color.word = packed_color;
         effect_data->color = packed_color;
         render_data->clut = 0x7DCE;
         sprite_data = fading_sprite_entries;
-        render_data->flags = (u16) (render_data->flags | SPRITE_OWN_CLUT);
+        render_data->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render_data, sprite_data, 0);
         sound = sound_id & 0xFFFF;
         if (sound != 0) {
             play_sound_if_enabled(sound);
         }
         effect_state = &g_dungeon_status;
-        effect_state->activity_counts.parts.pending_action_count = (u16) (((effect_state->activity_counts.parts.pending_action_count)) + 1);
+        effect_state->activity_counts.parts.pending_action_count = effect_state->activity_counts.parts.pending_action_count + 1;
     }
 }

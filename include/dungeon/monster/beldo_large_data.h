@@ -3,6 +3,7 @@
 #include "shared/sprite_part_command.h"
 
 #include "common.h"
+#include "dungeon/monster/direction_offset.h"
 #include "shared/object_node.h"
 
 extern u8 encounter_recovery_flag;
@@ -36,11 +37,9 @@ typedef struct BeldoScriptControl {
     u8 transition_phase;
 } BeldoScriptControl;
 
-/* Packed directions copied by the encounter script and its particle effect. */
-typedef struct { u32 v; } __attribute__((packed)) UA32;
-typedef struct { UA32 word[8]; } __attribute__((packed)) Table32;
-
-extern Table32 beldo_script_velocity_steps;
+/* Direction steps copied by the encounter script and its particle effect. */
+typedef PackedDirectionOffsets Table32;
+extern PackedDirectionOffsets beldo_script_velocity_steps;
 extern s16 beldo_large_direction_offsets[16];
 extern EncounterScriptStep *multi_form_action_scripts[];
 extern SpritePartCommand beldo_action_offset_sprite_source[];

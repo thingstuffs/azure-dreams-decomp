@@ -32,12 +32,12 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
     s16 monster_type;
     s32 mode;
     s32 spawn_level;
-    register u8 raw_variant;
+    u8 raw_variant;
     s16 attempt;
     s32 distance;
     SpriteFrameState *reference_object;
     s32 fixed_entry_offset;
-    s32 spawn_height;
+    s16 spawn_height;
     s32 dx;
     s32 dy;
     u8 tile_x;
@@ -63,7 +63,6 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
     for (; attempt < 0x10; ++attempt) {
         FloorMonsterSpawn **spawn_table_addr;
         s32 signed_entry_offset;
-        FloorMonsterSpawn *spawn_table;
         s16 entry_offset;
         FloorMonsterSpawn *spawn_entry;
 
@@ -85,8 +84,7 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
                          ((generate_random_value() & 0xF) * 2) : fixed_entry_offset;
         spawn_table_addr = &g_dungeon_status.monster_spawn_table;
         signed_entry_offset = entry_offset;
-        spawn_table = *spawn_table_addr;
-        spawn_entry = (FloorMonsterSpawn *)(signed_entry_offset + (unsigned long)spawn_table);
+        spawn_entry = (FloorMonsterSpawn *)(signed_entry_offset + (unsigned long)(*spawn_table_addr));
         raw_variant = spawn_entry->level;
         spawn_level = raw_variant;
         entity_spawn_variant_code = raw_variant;
@@ -100,9 +98,9 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
             continue;
         }
 
-        spawn_height = sample_terrain_surface_height((tile_x << 6) | 0x20, (tile_y << 6) | 0x20, -0x400);
+        spawn_height = sample_terrain_surface_height(tile_center(tile_x), tile_center(tile_y), -0x400);
         spawn_monster = load_monster_code_module(monster_type, resource_slot, 1);
-        monster = spawn_monster(0, tile_x, tile_y, (s16)spawn_height);
+        monster = spawn_monster(0, tile_x, tile_y, spawn_height);
         if (monster == 0) {
             return;
         }

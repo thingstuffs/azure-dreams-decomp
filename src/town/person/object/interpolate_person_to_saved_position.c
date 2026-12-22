@@ -3,7 +3,7 @@
 #include "town/person/object.h"
 
 /* Interpolate toward the saved coordinates, then snap and restore heading on expiry. */
-void interpolate_person_to_saved_position(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *output) {
+void interpolate_person_to_saved_position(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 steps_left;
 
     position->z.w.i = get_clamped_transform_coordinate(position);
@@ -12,7 +12,7 @@ void interpolate_person_to_saved_position(TownObjectRecord *object, ObjectPositi
         position->x.w.i = object->origin_x;
         position->y.w.i = object->origin_y;
         object->heading = object->origin_heading;
-        apply_object_setup_and_update(object, position, output);
+        apply_object_setup_and_update(object, position, sprite);
         return;
     }
 

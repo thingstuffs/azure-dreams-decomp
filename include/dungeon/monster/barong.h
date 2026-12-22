@@ -60,7 +60,7 @@ extern u8 barong_direction_frames[];
 
 
 
-void update_barong_jump_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_barong_jump_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* The terrain test stops each blocked component. Landing starts the final countdown. */
 typedef struct BarongGrowingSpriteBody {
@@ -84,21 +84,21 @@ void update_motion_and_grow_sprite(BarongGrowingSpriteBody *motion, ObjectPositi
 
 
 
-void advance_barong_attack(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void advance_barong_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 
-void advance_arcing_actor_move(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void hop_actor_and_restore_scale(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_timed_hop_and_landing(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void advance_arcing_actor_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void hop_actor_and_restore_scale(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_timed_hop_and_landing(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Callback entry points. */
 struct S_801747F0_1;
-void update_tossed_item_motion(TossedItemMotionBody *motion, ObjectPosition *position, SpriteFrameState *object);
+void update_tossed_item_motion(TossedItemMotionBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 
-void wait_for_barong_activity(ActorRecord *body, ObjectPosition *unused, SpriteFrameState *animation, ActorRecord *actor);
+void wait_for_barong_activity(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *actor);
 
-void update_barong_recoil(ActorRecord *action_arg, ObjectPosition *motion_arg, SpriteFrameState *sprite_arg, ActorRecord *entity_arg);
+void update_barong_recoil(ActorRecord *body, ObjectPosition *motion_arg, SpriteFrameState *sprite_arg, ActorRecord *entity_arg);
 
 void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_in, ActorRecord *actor_in);
 
@@ -107,15 +107,20 @@ void D_801596F4(ActorRecord *body, ObjectPosition *position, SpriteFrameState *s
 
 void D_8016B6F4(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 /* Particle updater and its entry in the spawning image. */
-void tick_effect_scale_ramp(BarongScaleRampBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void tick_effect_scale_ramp(BarongScaleRampBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void D_80171030(BarongScaleRampBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_barong_motion_and_facing(ActorRecord *, ObjectPosition *, SpriteFrameState *);
 void barong_action_resume_address(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 extern ActorActionHandler barong_callbacks[];
 
-void create_randomized_item_object(ActorRecord *owner, ObjectPosition *source_pos, SpriteFrameState *unused, ActorRecord *object);
+void create_randomized_item_object(ActorRecord *body, ObjectPosition *source_pos, SpriteFrameState *unused_sprite, ActorRecord *actor);
 s32 select_random_replacement_item(DungeonItemEntry *selection, ActorRecord *actor);
-void start_barong_facing_pose(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *object, ActorRecord *angle_source);
+void start_barong_facing_pose(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+
+/* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
+enum BarongState {
+    BARONG_STATE_REPLACE_ITEM = 0x17, /* replace a floor item */
+};
 
 #endif

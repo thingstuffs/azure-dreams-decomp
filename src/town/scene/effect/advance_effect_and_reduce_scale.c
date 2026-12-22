@@ -7,7 +7,7 @@
 #include "town/data.h"
 
 /* Advance motion and reduce scale, marking the effect complete at the scale threshold. */
-void advance_effect_and_reduce_scale(RisingScoreChild *effect, ObjectPosition *motion, SpriteFrameState *scale) {
+void advance_effect_and_reduce_scale(RisingScoreChild *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     u16 *flags;
     u16 next_scale;
     RisingScorePanel *panel;
@@ -16,10 +16,10 @@ void advance_effect_and_reduce_scale(RisingScoreChild *effect, ObjectPosition *m
     motion->x.v += effect->step_x;
     motion->y.v += motion->velocity_y.v;
     panel->flags |= 1;
-    next_scale = scale->scale_y - 0x100;
-    scale->scale_x = next_scale;
-    scale->scale_y = next_scale;
-    if (scale->scale_x < 0x201U) {
+    next_scale = sprite->scale_y - 0x100;
+    sprite->scale_x = next_scale;
+    sprite->scale_y = next_scale;
+    if (sprite->scale_x < 0x201U) {
         panel->flags &= 0xFFFE;
         flags = &NODE_HEADER(effect)->flags;
         *flags |= 0x8000;

@@ -7,7 +7,7 @@
 #include "town/shop.h"
 
 /* Builds a formatted marker string for the object's value, including an odd remainder. */
-void *format_gauge_text(void *output, void *object)
+void *format_gauge_text(void *output, void *stats)
 {
     u32 value;
     s32 pair_test;
@@ -20,7 +20,7 @@ void *format_gauge_text(void *output, void *object)
 
     *prefix = stat_gauge_text_prefix;
     strcat(output, func_8004E634(1, format_buf));
-    value = calc_gauge_fill(object);
+    value = calc_gauge_fill(stats);
     count = value;
     pair_test = (s16)value / 2;
     pair_index = 0;
@@ -56,89 +56,89 @@ s32 compare_values_to_display_code(s32 left, s32 right) {
 }
 
 /* Formats two pairs of stat values with comparison indicators. */
-void *format_compared_stat_pairs(void *text, ActorRecord *stats) {
+void *format_compared_stat_pairs(void *text, ActorRecord *actor) {
     char format_buf[12];
     s32 first_indicator;
     s32 second_indicator;
     Text3 *prefix = text;
 
     *prefix = compared_stats_text_prefix;
-    first_indicator = compare_values_to_display_code(stats->base_attack, stats->current_attack);
+    first_indicator = compare_values_to_display_code(actor->base_attack, actor->current_attack);
     if (first_indicator != 0) {
         strcat(text, stat_text_format_separator);
         strcat(text, func_8004E634(first_indicator, format_buf));
     }
     strcat(text, compared_attack_value_prefix);
-    func_8004E5A0(stats->current_attack, 3, format_buf);
+    func_8004E5A0(actor->current_attack, 3, format_buf);
     strcat(text, format_buf);
     strcat(text, stat_text_format_separator);
     strcat(text, func_8004E634(0, format_buf));
     strcat(text, attack_defense_value_separator);
-    second_indicator = compare_values_to_display_code(stats->base_defense, stats->current_defense);
+    second_indicator = compare_values_to_display_code(actor->base_defense, actor->current_defense);
     if (second_indicator != 0) {
         strcat(text, stat_text_format_separator);
         strcat(text, func_8004E634(second_indicator, format_buf));
     }
-    func_8004E5A0(stats->current_defense, 3, format_buf);
+    func_8004E5A0(actor->current_defense, 3, format_buf);
     strcat(text, format_buf);
     strcat(text, stat_text_format_separator);
     strcat(text, func_8004E634(0, format_buf));
     strcat(text, stat_text_newline);
     strcat(text, &stat_value_default_prefix_text);
-    func_8004E5A0(stats->base_attack, 3, format_buf);
+    func_8004E5A0(actor->base_attack, 3, format_buf);
     strcat(text, format_buf);
     strcat(text, attack_defense_value_separator);
-    func_8004E5A0(stats->base_defense, 3, format_buf);
+    func_8004E5A0(actor->base_defense, 3, format_buf);
     strcat(text, format_buf);
     return text;
 }
 
 /* Format and display numeric stats and descriptive text. */
-void format_and_display_entity_stats(ActorRecord *stats, ItemMenuPart **panels) {
+void format_and_display_entity_stats(ActorRecord *actor, ItemMenuPart **panels) {
     u8 digits[64];
     u8 text[64];
 
     memcpy(text, level_line_indent, 5);
 
-    func_8004E5A0(stats->level, 2, digits);
+    func_8004E5A0(actor->level, 2, digits);
     remap_flagged_string_bytes(digits);
     strcat(text, digits);
     strcat(text, level_line_break_text);
     strcat(text, hp_label_text);
 
-    func_8004E5A0(stats->hp, 3, digits);
+    func_8004E5A0(actor->hp, 3, digits);
     strcat(text, digits);
     strcat(text, stat_pair_separator);
 
-    func_8004E5A0(stats->max_hp, 3, digits);
+    func_8004E5A0(actor->max_hp, 3, digits);
     strcat(text, digits);
 
     set_storage_entry_text(panels[4], text, 0, 0x6C, 0x98);
     set_storage_entry_text(panels[19], attack_defense_labels, 0, 0x48,
                   0xB8);
     set_storage_entry_text(panels[5],
-                  format_gauge_text(text, stats), 0, 0x48, 0xC0);
+                  format_gauge_text(text, actor), 0, 0x48, 0xC0);
 }
 
 /* Collect equipped items and the player's additional display item. */
-void collect_selected_record_values(DungeonItemEntry **output, ActorRecord *record) {
+void collect_selected_record_values(DungeonItemEntry **output, ActorRecord *actor) {
     DungeonItemEntry **write_ptr;
     DungeonItemEntry *extra_value;
     DungeonItemEntry *first_value;
     DungeonItemEntry *second_value;
 
     write_ptr = output;
-    first_value = record->weapon;
+    first_value = actor->weapon;
     if (first_value != 0) {
         write_ptr[0] = first_value;
         write_ptr += 1;
     }
-    second_value = record->shield;
+    second_value = actor->shield;
     if (second_value != 0) {
         write_ptr[0] = second_value;
         write_ptr += 1;
     }
-    if (record == &primary_actor_record->actor) {
+    if (actor == &primary_actor_record->actor) {
         extra_value = primary_actor_record->additional_display_item;
         if (extra_value != 0) {
             write_ptr[0] = extra_value;
@@ -147,14 +147,14 @@ void collect_selected_record_values(DungeonItemEntry **output, ActorRecord *reco
 }
 
 /* Formats a nonzero signed value into text, using default text for zero. */
-u8 *format_optional_signed_value(DungeonItemEntry *input, u8 *text) {
+u8 *format_optional_signed_value(DungeonItemEntry *item, u8 *text) {
     s8 value;
 
     memcpy(text, stat_value_default_prefix_text, 4);
-    value = input->amount;
+    value = item->amount;
     if (value != 0) {
         text[0] = value > 0 ? 0x6B : 0x6C;
-        func_8004E5A0(input->amount >= 0 ? input->amount : -input->amount,
+        func_8004E5A0(item->amount >= 0 ? item->amount : -item->amount,
                       2, text + 1);
         remap_flagged_string_bytes(text);
     }
@@ -168,11 +168,9 @@ void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display) {
         s32 pad_0C;
         u8 detail_text[16];
         s32 text_style;
-        s32 pad_24;
     } scratch;
     s16 icon_y;
     s32 text_y;
-    const char *item_data;
     s32 row_index;
     DungeonItemEntry *entry;
     DungeonItemEntry *entry_info;
@@ -191,8 +189,7 @@ void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display) {
         if (entry == NULL) {
             break;
         }
-        item_data = select_item_data(entry, &scratch.text_style);
-        set_display_entry_text_and_position(row_display[6], item_data, scratch.text_style, 0x58, text_y);
+        set_display_entry_text_and_position(row_display[6], select_item_data(entry, &scratch.text_style), scratch.text_style, 0x58, text_y);
         set_storage_entry_text(row_display[9], format_optional_signed_value(scratch.entries[row_index], scratch.detail_text), 0, 0xA0, text_y);
         entry_info = scratch.entries[row_index];
         row_display[12]->handler = lookup_item_category_mapped_value(entry_info->kind, entry_info->subtype);

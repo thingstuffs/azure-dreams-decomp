@@ -28,7 +28,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
 {
     TownTextSpriteInit draw;
     CollectionLineVector pos[2];
-    s32 color[2];
+    SpriteColor color[2];
     TownPlayerRecord *global = &scene_object_payload_alias;
     ObjectPosition *work;
     s16 *scores;
@@ -36,34 +36,31 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
     ObjectPosition *compare = root->position;
     TownCollectionActor *part = NODE_BODY(root);
     s16 mode = scene->state;
-    u16 value;
     u16 flags;
     s32 i;
     s32 lim;
     s32 m1;
-    ObjectPosition *motion_2;
 
     switch (mode) {
     case 0:
     {
         ObjectPosition *motion;
         u16 t6;
-        s32 t10;
+        s32 facing;
 
         SD_Call(0xB1);
-        motion = ((&view_reference_entity));
-        scene->saved_x = (motion->x).w.i;
+        motion = &view_reference_entity;
+        scene->saved_x = motion->x.w.i;
         t6 = motion->y.w.i;
         scene->timer_or_angle = 4;
         scene->state = 1;
         scene->saved_y = t6;
-        motion->velocity_z.v = 0xFFE00000;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_z.v = -0x200000;
+        motion->velocity_x.v = motion->velocity_y.v = 0;
         scene_object_payload_alias.action_callback = invoke_object_state_callback;
         global->sub_callback = D_80022C2C;
-        t10 = global->facing;
-        global->facing = (t10 + 0x1000) & 0xFE00;
+        facing = global->facing;
+        global->facing = (facing + 0x1000) & 0xFE00;
     }
                         /* fall through */
 
@@ -74,9 +71,8 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         ObjectPosition *motion;
 
         global->facing = (((u16)global->facing) + 0x200) & 0xFFF;
-        value = scene->timer_or_angle - 1;
-        scene->timer_or_angle = value;
-        if ((s16)value > 0) {
+        scene->timer_or_angle--;
+        if ((s16)scene->timer_or_angle > 0) {
             break;
         }
         scene->timer_or_angle = 0x10;
@@ -88,14 +84,14 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         n2 = (0x460 - scene->saved_y) << 16;
         d2 = scene->timer_or_angle;
 
-        motion->velocity_z.v = 0xFFF40000;
+        motion->velocity_z.v = -0xC0000;
         motion->velocity_y.v = n2 / d2;
         break;
     }
 
     case 2:
     {
-        ObjectPosition *motion = ((&view_reference_entity));
+        ObjectPosition *motion = &view_reference_entity;
         s32 h2;
         s32 rmw;
 
@@ -106,13 +102,11 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         if (h2 < 0x420) {
             motion->x.w.i = 0x420;
         }
-        value = scene->timer_or_angle - 1;
-        scene->timer_or_angle = value;
-        if ((s16)value > 0) {
+        scene->timer_or_angle--;
+        if ((s16)scene->timer_or_angle > 0) {
             break;
         }
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = 0;
         scene->state = 3;
         break;
     }
@@ -121,17 +115,16 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         lim = 0x044FFFFF;
 
         work = &view_reference_entity;
-        motion_2 = work;
-        if (motion_2->y.v <= lim) {
-            motion_2->y.v += (0x04500000 - motion_2->y.v) >> 1;
+        if (work->y.v <= lim) {
+            work->y.v += (0x04500000 - work->y.v) >> 1;
         }
-        m1 = motion_2->y.v;
+        m1 = work->y.v;
         if (m1 > 0x04700000) {
-            motion_2->y.v = m1 + ((0x04700000 - m1) >> 1);
+            work->y.v = m1 + ((0x04700000 - m1) >> 1);
         }
         global->facing = (((u16)global->facing) + 0x200) & 0xFFF;
         i = query_lowered_transform_position(work);
-        if (motion_2->z.w.i < i) {
+        if (work->z.w.i < i) {
             break;
         }
         if (global->facing != 0x800) {
@@ -168,8 +161,8 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         global->facing = 0x800;
         stop_scene_player_and_defer_action_setup();
         apply_global_scene_value(movement_action_handler_table);
-        motion = ((&view_reference_entity));
-        scene->saved_x = (motion->x).w.i;
+        motion = &view_reference_entity;
+        scene->saved_x = motion->x.w.i;
         scene->saved_y = motion->y.w.i;
         scene->angle = 0;
         scene->flags &= 0x7FFF;
@@ -202,16 +195,14 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
             }
             scene->flags = selected_flags;
         }
-        pos[1].z = 0;
-        pos[0].z = 0;
+        pos[0].z = pos[1].z = 0;
         pos[0].x = scene->saved_x;
         pos[0].y = scene->saved_y;
         pos[1].x = scene->saved_x +
                   rsin(scene->angle) / 24;
         t = rcos(scene->angle);
 
-        color[1] = 0x202020;
-        color[0] = 0x202020;
+        color[0].word = color[1].word = 0x202020;
         pos[1].y = scene->saved_y - t / 24;
         if (part->state == 9) {
             stop_scene_player_and_defer_action_setup();
@@ -280,7 +271,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
     case 8:
         i = 7;
         scores = snowball_round_scores;
-        do {
+        while (i >= 0) {
             ObjectNodeHeader *node = scene->targets[i];
             SnowballTargetBody *target = NODE_BODY(node);
             u16 node_flags = target->flags;
@@ -303,7 +294,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
                 }
             }
             i--;
-        } while (i >= 0);
+        }
         if (part->state == 0xB) {
             scene->timer_or_angle = 0x1E;
             scene->state = 9;
@@ -311,9 +302,8 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         break;
 
     case 9:
-        value = scene->timer_or_angle - 1;
-        scene->timer_or_angle = value;
-        if ((s16)value <= 0) {
+        scene->timer_or_angle--;
+        if ((s16)scene->timer_or_angle <= 0) {
             scene->state = 0xA;
         }
         break;
@@ -325,9 +315,8 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         }
         scene->flags = flags & 0xFFFD;
         initialize_town_context_action();
-        value = scene->round_index + 1;
-        scene->round_index = value;
-        if ((s16)value == 8) {
+        scene->round_index++;
+        if ((s16)scene->round_index == 8) {
             SD_Call(0xB1);
             scene->timer_or_angle = 0x78;
             scene->state = 0xFF;
@@ -338,9 +327,8 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         break;
 
     case 0xFF:
-        value = scene->timer_or_angle - 1;
-        scene->timer_or_angle = value;
-        if ((s16)value <= 0) {
+        scene->timer_or_angle--;
+        if ((s16)scene->timer_or_angle <= 0) {
             tw_sd_sq_ld_call(0x20, 0x200);
             scene->flags |= TOWN_COLLECTION_FINISHED;
             scene->state++;

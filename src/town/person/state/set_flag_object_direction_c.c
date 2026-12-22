@@ -3,7 +3,7 @@
 
 
 /* Sets unk_72 to 0xC00 and increments the unk_68 counter. */
-void set_flag_object_heading_three_quarter_turn(TownObjectRecord *state) {
-    state->heading = 0xC00;
-    state->phase = (u16) (state->phase + 1);
+void set_flag_object_heading_three_quarter_turn(TownObjectRecord *object) {
+    object->heading = 0xC00;
+    object->phase++;
 }

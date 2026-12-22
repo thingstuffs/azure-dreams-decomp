@@ -22,13 +22,11 @@
 #include "dungeon/actor/state.h"
 
 /* Updates the actor state and selects its directional effect. */
-void update_actor_state_and_directional_effect(ActorRecord *controller, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor) {
-    u8 state;
+void update_actor_state_and_directional_effect(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 *effect_table;
     s32 direction;
 
-    state = controller->action_phase;
-    switch (state) {
+    switch (body->action_phase) {
     case 0:
     {
         u8 *initial_effects;
@@ -42,7 +40,7 @@ void update_actor_state_and_directional_effect(ActorRecord *controller, ObjectPo
         sprite->frameTable = initial_effects;
         direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
         select_sprite_entry(sprite, initial_effects[direction & 7], 0);
-        controller->action_phase++;
+        body->action_phase++;
         return;
     }
     case 1:
@@ -52,7 +50,7 @@ void update_actor_state_and_directional_effect(ActorRecord *controller, ObjectPo
             }
 
             if ((actor->hp_delta != 0) &&
-                begin_ready_actor_directional_action(controller, context, sprite, 0)) {
+                begin_ready_actor_directional_action(body, position, sprite, 0)) {
                 return;
             }
 
@@ -60,14 +58,14 @@ void update_actor_state_and_directional_effect(ActorRecord *controller, ObjectPo
                 return;
             }
 
-            if ((actor->flags1C) & ACTOR_PUSH_PENDING) {
-                begin_pushed_actor_move(controller, context, sprite, actor);
+            if (actor->flags1C & ACTOR_PUSH_PENDING) {
+                begin_pushed_actor_move(body, position, sprite, actor);
                 return;
             }
 
-            if ((actor->flags1C) & ACTOR_LIFTED) {
-                begin_actor_move_to_target_facing(controller, context, sprite, actor);
-                func_801737C4(controller, context, sprite, actor);
+            if (actor->flags1C & ACTOR_LIFTED) {
+                begin_actor_move_to_target_facing(body, position, sprite, actor);
+                func_801737C4(body, position, sprite, actor);
                 return;
             }
 
@@ -76,15 +74,11 @@ void update_actor_state_and_directional_effect(ActorRecord *controller, ObjectPo
             }
 
             if ((s16)has_pending_actor_or_turn_action(actor) != 0) {
-                void *previous_body;
-                ActorRecord *previous_actor;
                 ActorRecord *owner;
 
                 owner = primary_actor_record;
 
-                previous_body = NODE_BODY(owner->previous_actor_header);
-                previous_actor = previous_body;
-                if ((s16)check_entity_relation(actor, previous_actor) != 0) {
+                if ((s16)check_entity_relation(actor, NODE_BODY(owner->previous_actor_header)) != 0) {
                     return;
                 }
             }
@@ -101,7 +95,7 @@ void update_actor_state_and_directional_effect(ActorRecord *controller, ObjectPo
         direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
         select_sprite_entry(sprite, effect_table[direction & 7], 0);
         actor->flags1C &= ~ACTOR_ASLEEP;
-        controller->unk_8C.handler = nyuel_action_resume_address;
+        body->action_callback.handler = nyuel_action_resume_address;
         break;
     default:
         return;

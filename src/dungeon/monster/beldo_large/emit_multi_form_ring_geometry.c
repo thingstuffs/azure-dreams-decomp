@@ -18,7 +18,7 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
     s32 bottom_y;
     u16 tick_count;
     s32 frame_count;
-    register s32 color_index;
+    s32 color_index;
     s32 vertex_index;
     s32 axis;
     s32 row;
@@ -110,11 +110,8 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
             color_index = 0;
             position->z.v = origin->z.v;
             effect = object->sprite;
-            effect->scale_y = 0x1000;
-            effect->scale_x = 0x1000;
-            effect->color.c.b = 0x80;
-            effect->color.c.g = 0x80;
-            effect->color.c.r = 0x80;
+            effect->scale_x = effect->scale_y = 0x1000;
+            effect->color.c.r = effect->color.c.g = effect->color.c.b = 0x80;
 
             do {
                 part->colors[color_index].c.r = sprite->color.c.r;
@@ -124,12 +121,8 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
             } while (color_index < 4);
 
             if (row == one) {
-                part->colors[1].c.b = 0;
-                part->colors[1].c.g = 0;
-                part->colors[1].c.r = 0;
-                part->colors[0].c.b = 0;
-                part->colors[0].c.g = 0;
-                part->colors[0].c.r = 0;
+                part->colors[0].c.r = part->colors[0].c.g = part->colors[0].c.b =
+                    part->colors[1].c.r = part->colors[1].c.g = part->colors[1].c.b = 0;
             }
 
             effect->depth_bias = 0;
@@ -149,12 +142,12 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
                 axis = 0;
                 dst_coord = (s16 *)(dst_vertices + 0x74);
                 src_coord = (s16 *)(src_vertices + 0x74);
-                do {
+                while (axis < 3) {
                     *dst_coord = *src_coord;
                     src_coord++;
                     axis++;
                     dst_coord++;
-                } while (axis < 3);
+                }
                 src_vertices += 6;
                 vertex_index++;
                 dst_vertices += 6;
@@ -173,8 +166,7 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
         }
 
         if (animation->phase < 5) {
-            tick_count = animation->sound_timer;
-            animation->sound_timer = tick_count + 1;
+            tick_count = animation->sound_timer++;
             if ((tick_count & 0xF) == 1) {
                 play_sound_if_enabled(0x60E);
             }

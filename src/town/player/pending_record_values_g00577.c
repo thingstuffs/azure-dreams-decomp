@@ -3,47 +3,47 @@
 #include "town/player.h"
 
 /* Looks up a table value using the signed low 16 bits of the index. */
-TownRecord *get_town_record_by_index(s32 index) {
-    TownRecord **table = **reference_tile_record_directory_alias.records;
+AnimationFrameEntry *get_town_record_by_index(s32 index) {
+    AnimationFrameEntry **table = (*reference_tile_record_directory_alias.records)->parts.list;
     index = (s16)index;
     return table[index];
 }
 
-/* Walks active records and writes the supplied value to +8 of each entry carrying flag 0x20. */
-void set_flagged_record_values(TownRecord *record, s32 entryValue)
+/* Walks active records and installs the callback in each command carrying flag 0x20. */
+void set_flagged_record_values(AnimationFrameEntry *records, SpritePartCallback callback)
 {
     s32 entryIndex;
     s32 lastEntryFlag;
 
     s32 i;
 
-    for (i = 0; record[i].active != 0; i++) {
+    for (i = 0; records[i].value != 0; i++) {
         entryIndex = 0;
         do {
             /* BYTES: the callback flag is tested in the whole first word. */
-            if (*(u32 *)&record[i].data[entryIndex].flags & 0x20) {
-                *(s32 *)&record[i].data[entryIndex].data.callback = entryValue;
+            if (*(u32 *)&records[i].source[entryIndex].flags & 0x20) {
+                records[i].source[entryIndex].data.callback = callback;
             }
-            lastEntryFlag = record[i].data[entryIndex].flags & 0x80;
+            lastEntryFlag = records[i].source[entryIndex].flags & 0x80;
             entryIndex++;
         } while (!lastEntryFlag);
     }
 }
 
 /* Resolve the low-byte index, apply its value, and clear the pending state. */
-void apply_pending_indexed_value(s32 index, s32 value) {
+void apply_pending_indexed_value(s32 index, SpritePartCallback callback) {
     s32 *pending_state;
-    set_flagged_record_values(get_town_record_by_index(index & 0xFF), value);
+    set_flagged_record_values(get_town_record_by_index(index & 0xFF), callback);
     pending_state = pending_record_value;
     *pending_state = 0;
 }
 
 /* Apply the table entry selected by the signed low-halfword index and clear pending state. */
-void apply_pending_table_entry(s32 index, s32 entryValue) {
+void apply_pending_table_entry(s32 index, SpritePartCallback callback) {
     s32 shifted_index = (s16)index;
-    TownRecord **entries;
-    entries = **loaded_town_resource_attributes;
+    AnimationFrameEntry **entries;
+    entries = (*loaded_town_resource_attributes[0])->parts.list;
 
-    set_flagged_record_values(entries[shifted_index], entryValue);
+    set_flagged_record_values(entries[shifted_index], callback);
     pending_record_value[0] = 0;
 }

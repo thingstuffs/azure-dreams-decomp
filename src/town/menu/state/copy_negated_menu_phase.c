@@ -3,6 +3,6 @@
 #include "town/menu/state.h"
 
 /* Store the negated value from the source's linked data in the destination. */
-void copy_negated_menu_phase(DoorDisplayBody *source, ObjectPosition *unused, LitMeshSprite *mesh) {
-    mesh->rotation[2] = (s16) (0 - source->owner->origin_heading);
+void copy_negated_menu_phase(DoorDisplayBody *door, ObjectPosition *unused_position, LitMeshSprite *mesh) {
+    mesh->rotation[2] = 0 - door->owner->origin_heading;
 }

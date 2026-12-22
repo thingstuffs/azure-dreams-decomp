@@ -401,7 +401,7 @@ def map_member(unit, target, off, leaf_type, store, old_path=None):
             return p
     if want == 'fnptr*':
         # kit_v2: a function pointer maps only to the member with the same signature after typedef expansion
-        # (`Callback` = void (*)(void *, ...) -> unk_8C.run, never .handler); none -> unmapped (no native rollback)
+        # (`Callback` = void (*)(void *, ...) -> action_callback.run, never .handler); none -> unmapped (no native rollback)
         sig = fn_signature(unit, leaf_type)
         same = [p for p, t in cands if decay(tu.canon(t)) == want and fn_signature(tu, t) == sig]
         return same[0] if same else None

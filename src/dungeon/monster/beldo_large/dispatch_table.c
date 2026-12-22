@@ -25,30 +25,29 @@ static __inline__ void dispatch_table(SpriteFrameState *sprite, ActorRecord *act
  * Starts the directional action for Beldo's current form, selects its sprite table, and advances
  * status and turn counts.
  */
-void start_actor_directional_action(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor) {
+void start_actor_directional_action(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 table_kind;
-    u32 direction_entry;
     u8 *direction_table;
 
-    actor->movement_queue_state = actor->movement_queue_state & 0x7F;
-    table_kind = state->tail.scratch.beldo_large.pose;
-    state->action_id = 0x18;
-    state->unk_8C.handler = 0;
-    state->action_phase = 0;
+    actor->movement_queue_state &= 0x7F;
+    table_kind = body->tail.scratch.beldo_large.pose;
+    body->action_id = BELDO_LARGE_STATE_RIBBON_KNOCK_BACK;
+    body->action_callback.handler = 0;
+    body->action_phase = 0;
     switch (table_kind) {
-    case 0:
+    case BELDO_FORM_FIRST:
         dispatch_table(sprite, actor, beldo_large_frame_set_6 + 0);
         break;
-    case 1:
+    case BELDO_FORM_UNUSED:
         dispatch_table(sprite, actor, beldo_large_frame_set_6 + 8);
         break;
-    case 2:
+    case BELDO_FORM_SECOND:
         dispatch_table(sprite, actor, beldo_large_frame_set_6 + 16);
         break;
-    case 3:
+    case BELDO_FORM_THIRD:
         dispatch_table(sprite, actor, beldo_large_frame_set_6 + 24);
         break;
     }
     advance_status_timers(actor);
-    actor->pending_turn_updates = actor->pending_turn_updates - 1;
+    actor->pending_turn_updates--;
 }

@@ -20,6 +20,5 @@ extern void func_8016EED8(void);
 extern void func_8016EF00(void);
 extern void func_8016AA98(void);
 
-/* Spawn this overlay's 0x112 object: fill its two sub-parts from kind_id/variant/spawn_value, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or the random 0x20-mask variant), and run the two setup calls. */
 
 #endif

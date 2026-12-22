@@ -27,7 +27,6 @@ void update_settings_effect(SettingsVisualEffectBody *effect) {
     s32 *mask;
     s32 *mask_dst;
     s16 phase_frame;
-    s32 phase;
     s32 color_step_or_index;
     s32 brighten_rgb;
     s32 fade_rgb;
@@ -65,17 +64,15 @@ void update_settings_effect(SettingsVisualEffectBody *effect) {
         effect->phase = 0xFF;
         return;
     }
-    phase = effect->phase;
-    switch (phase) {
+    switch (effect->phase) {
     case 0:
-        effect->color = (s32)(effect->color + 0x20202);
+        effect->color += 0x20202;
         if (owner->state == 1) {
             effect->phase++;
         }
         break;
     case 1:
-        phase_frame = effect->ticks + 1;
-        effect->ticks = (u16) phase_frame;
+        phase_frame = ++effect->ticks;
         if (phase_frame < 0x80) {
             if (!(phase_frame & 3)) {
                 effect->color += 0x10101;
@@ -97,7 +94,7 @@ void update_settings_effect(SettingsVisualEffectBody *effect) {
         effect->angle -= 12;
         break;
     case 0xFF:
-        NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | NODE_REMOVE);
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     default:
@@ -105,7 +102,7 @@ void update_settings_effect(SettingsVisualEffectBody *effect) {
     }
     color_step_or_index = 9;
     callback = mark_node_for_removal;
-    do {
+    while (color_step_or_index >= 0) {
         element = allocate_flagged_object_node(0x111);
         if (element != NULL) {
             sprite = element->sprite;
@@ -114,21 +111,20 @@ void update_settings_effect(SettingsVisualEffectBody *effect) {
             x_product = rcos(effect->angle) * effect_tables.radii[color_step_or_index];
             axis_offset = x_product >> 0xC;
             element->position->x.w.i =
-                (s16) ((axis_offset - (x_product >> 0xD)) + 0xA0);
+                ((axis_offset - (x_product >> 0xD)) + 0xA0);
             element_state = NODE_BODY(element);
             y_product = rsin(effect->angle) * effect_tables.radii[color_step_or_index];
             axis_offset = y_product >> 0xC;
             element->position->y.w.i =
-                (s16) ((axis_offset + (y_product >> 0xE)) + 0x78);
-            sprite->scale_y = 0x1000;
-            sprite->scale_x = 0x1000;
+                ((axis_offset + (y_product >> 0xE)) + 0x78);
+            sprite->scale_x = sprite->scale_y = 0x1000;
             if (color_step_or_index == 0) {
                 sprite->angle_z = effect->angle;
             } else if (color_step_or_index == 1) {
                 sprite->angle_z = -effect->angle;
             }
             sprite->tpage_abr = 0x60;
-            sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+            sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
             sprite->source = effect_tables.sources[color_step_or_index];
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
@@ -137,5 +133,5 @@ void update_settings_effect(SettingsVisualEffectBody *effect) {
             element_state->index = color_step_or_index;
         }
         color_step_or_index -= 1;
-    } while (color_step_or_index >= 0);
+    }
 }

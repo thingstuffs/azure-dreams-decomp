@@ -4,7 +4,7 @@
 #include "engine/script/vm.h"
 
 /* Opcode 0x47: Load word: v[var] = LE32(addr32 + 4 * v[index]). */
-void script_load_table_word_by_variable(MessageWindow *state) {
+void script_load_table_word_by_variable(MessageWindow *window) {
     u8 *operands;
     u8 *address_bytes;
     u8 *entry;
@@ -15,14 +15,14 @@ void script_load_table_word_by_variable(MessageWindow *state) {
     u32 address_byte_2;
     u32 value;
 
-    operands = state->cursor;
+    operands = window->cursor;
     dst_index = operands[0];
-    values = state->controller;
+    values = window->controller;
     operands = operands + 1;
-    state->cursor = operands;
+    window->cursor = operands;
     src_index = operands[0];
     address_bytes = operands + 1;
-    state->cursor = address_bytes;
+    window->cursor = address_bytes;
 
     table_offset = values->variables[src_index];
     address_byte_2 = address_bytes[2];
@@ -30,7 +30,7 @@ void script_load_table_word_by_variable(MessageWindow *state) {
     entry = (u8 *)((u32)operands[1] + ((u32)address_bytes[1] << 8)
                    + (address_byte_2 << 16) + ((u32)address_bytes[3] << 24)
                    + table_offset);
-    state->cursor = operands + 5;
+    window->cursor = operands + 5;
 
     value = entry[0];
     values->variables[dst_index] = value;

@@ -9,6 +9,6 @@ void set_dungeon_menu_flag_if_idle(void) {
 
     state = NODE_BODY(dungeon_menu_object);
     if (state->unk_5C == 0) {
-        state->unk_54 = (s32) (state->unk_54 | 1);
+        state->unk_54 |= 1;
     }
 }

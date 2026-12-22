@@ -14,12 +14,12 @@
  * Subtracts 0x200 from the inner field at offset 8; once negative, clamps it to zero and restores
  * the callback and indexed state values.
  */
-void lower_town_map_value_and_resume_input(TownMapBody *object) {
-    object->context->rotation_x -= 0x200;
-    if ((s16)object->context->rotation_x < 0) {
-        object->context->rotation_x = 0;
-        object->update = handle_town_map_input;
-        object->timer = (s8)town_map_state_ids[object->type_id];
-        object->next_update = town_map_state_values[object->type_id];
+void lower_town_map_value_and_resume_input(TownMapBody *body) {
+    body->context->rotation_x -= 0x200;
+    if ((s16)body->context->rotation_x < 0) {
+        body->context->rotation_x = 0;
+        body->update = handle_town_map_input;
+        body->timer = town_map_state_ids[body->type_id];
+        body->next_update = town_map_state_values[body->type_id];
     }
 }

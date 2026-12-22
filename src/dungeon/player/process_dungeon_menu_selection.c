@@ -32,8 +32,8 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/player/familiar_frames.h"
 #include "dungeon/actor/spell_effect_cache_data.h"
+#include "dungeon/player/familiar_record.h"
 #include "shared/actor_action_flags.h"
-extern void *familiar_record_slots[];
 enum DungeonItemMenuPhase {
     ITEM_MENU_INIT = 0,
     ITEM_MENU_OPEN = 1,
@@ -41,7 +41,7 @@ enum DungeonItemMenuPhase {
 };
 
 /* Wait for the menu to close, then dispatch the selected item or companion action. */
-void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 tile_x;
     s16 tile_y;
     u8 *anim_table;
@@ -53,7 +53,6 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
     void *text_buffer;
     void *text_end;
     s32 state_allowed;
-    s32 phase;
     u8 companion_flags;
     s32 companion_value;
     DungeonMenuAction *menu_action;
@@ -61,14 +60,13 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
     ActorRecord *companion;
     ActorRecord *selected_companion;
 
-    phase = state->actor.action_phase;
-    switch (phase) {
+    switch (player->actor.action_phase) {
     case ITEM_MENU_INIT:
         spell_effect_selector_cache = -1;
         read_vram_blocks_to_buffer();
         menu_action = &dungeon_menu_action_state;
         if (menu_action->open != D_8004F5F4) {
-            if ((get_entity_effect_value(actor, STATUS_FROG) << 0x10) != 0) {
+            if ((s16)get_entity_effect_value(actor, STATUS_FROG) != 0) {
                 sprite->frameTable = actor_default_frames;
                 select_record_entry_and_value(sprite,
                     actor_default_frames[VIEW_DIRECTION(actor->facing)], 0);
@@ -83,34 +81,34 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
                     0, 1);
             }
         }
-        state->actor.action_phase = state->actor.action_phase + 1;
+        player->actor.action_phase++;
     /* fallthrough */
     case ITEM_MENU_OPEN:
         menu_action = &dungeon_menu_action_state;
         menu = menu_action->open(menu_action->owner, menu_action->argument);
-        state->wait_object = menu;
+        player->wait_object = menu;
         if (menu == NULL) {
             return;
         }
-        state->actor.action_timer = 0;
+        player->actor.action_timer = 0;
         selected_item_record_alias.item = NULL;
         selected_item_record_alias.secondary_item = 0;
         selected_item_record_alias.request = 0;
-        state->actor.action_phase = state->actor.action_phase + 1;
+        player->actor.action_phase++;
     /* fallthrough */
     case ITEM_MENU_WAIT:
         break;
     default:
         return;
     }
-    menu = state->wait_object;
+    menu = player->wait_object;
     if (menu->flags & NODE_REMOVE) {
         update_selection_tile_markers(0, 0);
         ui_flags = dungeon_floor_flags;
-        state->wait_object = NULL;
+        player->wait_object = NULL;
         dungeon_floor_flags = ui_flags & ~0x2000;
     }
-    if (state->wait_object != NULL) {
+    if (player->wait_object != NULL) {
         return;
     }
     switch (selected_item_action_alias) {
@@ -136,7 +134,7 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
         selected_item_action_alias = 0;
         break;
     case 21: {
-        ActorRecord *action_owner = &state->actor;
+        ActorRecord *action_owner = &player->actor;
 
         if (selected_item_record_alias.item->flags & 0x20) {
             display_formatted_context_message(dungeon_menu_give_equipped_item_refused_message);
@@ -145,7 +143,7 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
         }
         if (is_selectable_menu_target(action_owner->tail.player.familiars[0]) != 0 ||
             is_selectable_menu_target(action_owner->tail.player.familiars[1]) != 0) {
-            initialize_action_state_29(&state->actor, position, sprite, actor);
+            initialize_action_state_29(&player->actor, position, sprite, actor);
             return;
         }
         display_formatted_context_message(dungeon_menu_give_no_familiar_message);
@@ -169,24 +167,24 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
         if (selected_item_record_alias.item->kind != ITEM_KIND_TRAP) {
             return;
         }
-        state->actor.action_phase = 3U;
+        player->actor.action_phase = 3;
         return;
     case 5:
         append_packed_action_record(actor, 0x58, 0, get_item_slot_number(selected_item_record_alias.item));
-        begin_holding_item(state, position, sprite, selected_item_record_alias.item);
+        begin_holding_item(player, position, sprite, selected_item_record_alias.item);
         selected_item_action_alias = 0;
         break;
     case 8:
     case 9:
         append_packed_action_record(actor, 0x98, 0, get_item_slot_number(selected_item_record_alias.item));
         if (selected_item_record_alias.item->flags & 0x20) {
-            resolve_familiar_deployment_request(state, position, sprite, selected_item_record_alias.item);
+            resolve_familiar_deployment_request(player, position, sprite, selected_item_record_alias.item);
             selected_item_action_alias = 0;
             break;
         }
         direction = (actor->facing >> 9) & 7;
-        if ((find_valid_nearby_position(0, (s16) (sprite->tile_x + dir_step_x[direction]),
-            (s16) (sprite->tile_y + dir_step_y[direction]), &tile_x, &tile_y) << 0x10) == 0) {
+        if (find_valid_nearby_position(0, (s16) (sprite->tile_x + dir_step_x[direction]),
+            (s16) (sprite->tile_y + dir_step_y[direction]), &tile_x, &tile_y) == 0) {
             text_buffer = get_unused_text_buffer();
             text_end = append_entity_display_text(familiar_record_slots[selected_item_record_alias.item->flags & 0x1F],
                 expand_text_control_codes(dungeon_menu_no_place_first_lead_message, text_buffer));
@@ -195,7 +193,7 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
             selected_item_action_alias = 0;
             break;
         }
-        if (begin_familiar_summoning(&state->actor, position, sprite, selected_item_record_alias.item) != 0) {
+        if (begin_familiar_summoning(player, position, sprite, selected_item_record_alias.item) != 0) {
             return;
         }
         text_buffer = get_unused_text_buffer();
@@ -205,15 +203,15 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
         display_text_with_fullwidth_adjustment(text_buffer);
         goto block_64;
     case 10:
-        begin_targeted_player_action(&state->actor, position, sprite, actor);
-        state->wait_object = NULL;
+        begin_targeted_player_action(&player->actor, position, sprite, actor);
+        player->wait_object = NULL;
         return;
     case 14:
-        begin_deferred_item_action(&state->actor, position, sprite, actor);
-        state->wait_object = NULL;
+        begin_deferred_item_action(&player->actor, position, sprite, actor);
+        player->wait_object = NULL;
         goto block_64;
     case 12:
-        selected_companion = state->actor.tail.player.familiars[(s32) selected_item_record_alias.item];
+        selected_companion = player->actor.tail.player.familiars[(s32) selected_item_record_alias.item];
         if (!(selected_companion->flags1C & ACTOR_LIFTED)) {
             selected_companion->target = NULL;
         }
@@ -222,7 +220,7 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
             selected_item_action_alias = 0;
             break;
         }
-        companion = state->actor.tail.player.familiars[(s32) selected_item_record_alias.item];
+        companion = player->actor.tail.player.familiars[(s32) selected_item_record_alias.item];
         companion_value = companion->action_flags & ACTOR_ACTION_CODE_MASK;
         if ((u32) (companion_value - 5) < 3U) {
             selected_item_action_alias = 0;
@@ -240,14 +238,14 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
                 break;
             }
         }
-        if (begin_familiar_command_selection(state, position, sprite, (s16) selected_item_record_alias.item, 1) != 0) {
+        if (begin_familiar_command_selection(player, position, sprite, (s16) selected_item_record_alias.item, 1) != 0) {
             return;
         }
         selected_item_action_alias = 0;
         break;
     case 16:
-        state->held_item = selected_item_record_alias.item;
-        if (begin_target_flagged_action(state, position, sprite, actor) != 0) {
+        player->held_item = selected_item_record_alias.item;
+        if (begin_target_flagged_action(player, position, sprite, actor) != 0) {
             return;
         }
         selected_item_action_alias = 0;
@@ -256,8 +254,8 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
     case 7:
     {
         action_index = selected_item_record_alias.request - 6;
-        actor->unk_8A = action_index;
-        if (request_familiar_deployment_change(state, position, sprite, selected_item_record_alias.item, (s32) action_index) == 0) {
+        actor->action_param = action_index;
+        if (request_familiar_deployment_change(player, position, sprite, selected_item_record_alias.item, (s32) action_index) == 0) {
             return;
         }
         selected_item_action_alias = 0;
@@ -268,17 +266,16 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
         register_item_object_in_free_slot(selected_item_record_alias.item, dungeon_menu_item_bag_full_lead_text, dungeon_menu_item_bag_full_tail_message, 1);
         goto block_64;
     case 19:
-        begin_special_tile_transition(&state->actor, position, sprite, actor);
+        begin_special_tile_transition(&player->actor, position, sprite, actor);
         return;
     case 15:
     default:
 block_64:
         selected_item_action_alias = 0;
     }
-    if (state->wait_object != NULL) {
+    if (player->wait_object != NULL) {
         return;
     }
-    state->actor.unk_A0.parts.high = (u16) (state->actor.unk_A0.parts.high | 0x40);
-    restore_player_control_callback(state, actor);
-    return;
+    player->actor.action_work.player.input_flags |= 0x40;
+    restore_player_control_callback(player, actor);
 }

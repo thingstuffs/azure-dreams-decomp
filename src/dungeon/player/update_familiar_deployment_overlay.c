@@ -17,45 +17,36 @@ enum DeploymentOverlayState {
 };
 
 /* Updates an object's scale and brightness through its transition modes. */
-void update_familiar_deployment_overlay(FamiliarDeploymentOverlayBody *body, ObjectPosition *unused, SpriteFrameState *sprite_data) {
-    SpriteFrameState *sprite = sprite_data;
-    s16 mode;
-    u16 grow_ticks;
-    u16 shrink_ticks;
+void update_familiar_deployment_overlay(FamiliarDeploymentOverlayBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite_data) {
     u16 grow_scale;
     u16 scale_or_ticks;
-    u16 mode_next;
     u8 dimmed_brightness;
     u8 brightness;
 
-    step_actor_animation(sprite, body->animation_index + 2);
+    step_actor_animation(sprite_data, body->animation_index + 2);
     if (reference_tile_object.flags & SPRITE_FLIP_X) {
-        sprite->flags |= SPRITE_FLIP_X;
+        sprite_data->flags |= SPRITE_FLIP_X;
     } else {
-        sprite->flags &= ~SPRITE_FLIP_X;
+        sprite_data->flags &= ~SPRITE_FLIP_X;
     }
-    mode = (s16)body->mode;
-    switch (mode) {
+    switch ((s16)body->mode) {
     case DEPLOY_OVERLAY_GROW:
-        grow_scale = sprite->scale_x;
-        sprite->scale_x = (u16)(grow_scale + ((s32)(0x1000 - grow_scale) / 4));
-        grow_ticks = body->ticks_left - 1;
-        body->ticks_left = grow_ticks;
-        if ((grow_ticks << 0x10) <= 0) {
-            sprite->scale_x = 0x1000;
-            mode_next = body->mode;
-            mode_next += 1;
-            body->mode = mode_next;
+        grow_scale = sprite_data->scale_x;
+        sprite_data->scale_x = grow_scale + ((s32)(0x1000 - grow_scale) / 4);
+        body->ticks_left--;
+        if ((s16)body->ticks_left <= 0) {
+            sprite_data->scale_x = 0x1000;
+            body->mode++;
         }
         return;
     case DEPLOY_OVERLAY_WAIT_SAVE:
         if (body->animation_index == 0) {
-            brightness = sprite->color.c.r;
+            brightness = sprite_data->color.c.r;
             if (brightness >= 0x81U) {
                 dimmed_brightness = brightness - 8;
-                sprite->color.c.r = dimmed_brightness;
-                sprite->color.c.b = dimmed_brightness;
-                sprite->color.c.g = dimmed_brightness;
+                sprite_data->color.c.r = dimmed_brightness;
+                sprite_data->color.c.b = dimmed_brightness;
+                sprite_data->color.c.g = dimmed_brightness;
             }
         }
         if ((s32)body->owner_sprite->frameTable != (s32)&familiar_save_frames) {
@@ -63,30 +54,24 @@ void update_familiar_deployment_overlay(FamiliarDeploymentOverlayBody *body, Obj
         }
         if (body->animation_index == 0) {
             scale_or_ticks = 8;
-            mode_next = body->mode;
-            body->ticks_left = scale_or_ticks;
-            mode_next += 1;
-            body->mode = mode_next;
+            body->ticks_left = scale_or_ticks; body->mode++;
             return;
         }
         NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     case DEPLOY_OVERLAY_SHRINK:
-        scale_or_ticks = sprite->scale_x;
-        sprite->scale_x = (u16)(scale_or_ticks + ((s32)(0 - scale_or_ticks) / 4));
-        shrink_ticks = body->ticks_left - 1;
-        body->ticks_left = shrink_ticks;
-        if ((shrink_ticks << 0x10) <= 0) {
-            sprite->scale_x = 0;
-            mode_next = body->mode;
-            mode_next += 1;
-            body->mode = mode_next;
+        scale_or_ticks = sprite_data->scale_x;
+        sprite_data->scale_x = scale_or_ticks + ((s32)(0 - scale_or_ticks) / 4);
+        body->ticks_left--;
+        if ((s16)body->ticks_left <= 0) {
+            sprite_data->scale_x = 0;
+            body->mode++;
         }
         return;
     case DEPLOY_OVERLAY_REMOVE:
         NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }
 }

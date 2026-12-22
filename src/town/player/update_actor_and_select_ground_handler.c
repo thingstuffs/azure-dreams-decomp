@@ -12,15 +12,15 @@
 #include "town/player/position.h"
 
 /* Updates the record and selects a handler based on its computed threshold. */
-void update_actor_and_select_ground_handler(TownPlayerRecord *context, ObjectPosition *record, SpriteFrameState *action_data) {
+void update_actor_and_select_ground_handler(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 threshold;
 
-    resolve_collision_axis_order(record);
-    threshold = query_capped_surface_height(record, &position_query_scratch);
-    if (record->z.w.i >= threshold) {
-        set_height_and_slope_velocity((record), threshold, &position_query_scratch);
-        start_ground_motion_adjust(context, record, action_data);
+    resolve_collision_axis_order(position);
+    threshold = query_capped_surface_height(position, &position_query_scratch);
+    if (position->z.w.i >= threshold) {
+        set_height_and_slope_velocity((position), threshold, &position_query_scratch);
+        start_ground_motion_adjust(player, position, sprite);
         return;
     }
-    add_vertical_gravity(record);
+    add_vertical_gravity(position);
 }

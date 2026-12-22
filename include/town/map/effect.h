@@ -54,6 +54,6 @@ void no_op_effect_callback(void);
 void no_op_secondary_effect_callback(TownObjectRecord *unused_object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 /* update_projected_effect_points.c */
-void update_projected_effect_points(TownRingProjection *object, s32 phase, ObjectPosition *source, SpriteFrameState *extent);
+void update_projected_effect_points(TownRingProjection *ring, s32 phase, ObjectPosition *position, SpriteFrameState *sprite);
 
 #endif

@@ -53,7 +53,7 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
     ObjectPosition *source_position;
 
     source_actor = spell->spell.caster;
-    spell->ticks = (u16)spell->ticks + 1;
+    spell->ticks++;
     switch (spell->spell.phase) {
     case 0:
         source_sprite = NODE_HEADER(source_actor)->sprite;
@@ -76,9 +76,9 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
             source_height = source_position->z.w.i;
             motion->z.w.i = source_height;
             if (!(source_node->sprite->flags & SPRITE_OFFSCREEN)) {
-                motion->x.w.i = motion->x.w.i + travel.offset.distance[0];
-                motion->y.w.i = motion->y.w.i + travel.offset.distance[1];
-                motion->z.w.i = (u16)motion->z.w.i + travel.offset.distance[2];
+                motion->x.w.i += travel.offset.distance[0];
+                motion->y.w.i += travel.offset.distance[1];
+                motion->z.w.i += travel.offset.distance[2];
             } else {
                 motion->z.w.i = source_height - 0x40;
             }
@@ -112,7 +112,7 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
                     if (terrain_height >= 0x201) {
                         target->z.v = primary_actor_record->ground_height << 0x10;
                         spell->spell.phase = 5;
-                    } else if (check_left_tile_and_center_height((u16)target->x.w.i, (u16)target->y.w.i, terrain_height) != 0) {
+                    } else if (check_left_tile_and_center_height(target->x.w.i, target->y.w.i, terrain_height) != 0) {
                         target->z.v = primary_actor_record->ground_height << 0x10;
                         spell->spell.phase = 5;
                     } else if (increment_bounded_counter() == 0) {

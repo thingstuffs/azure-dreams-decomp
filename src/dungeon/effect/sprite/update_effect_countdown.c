@@ -12,19 +12,18 @@
 
 
 /* Copy stored values, run the update, and flag completion when the count reaches zero. */
-void update_effect_countdown(AnchoredDirectionalObjectBody *object, ObjectPosition *output, SpriteFrameState *update_arg) {
+void update_effect_countdown(AnchoredDirectionalObjectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     u16 remaining;
     ObjectPosition *source;
 
-    source = object->source_position;
-    output->x.w.i = (u16) source->x.w.i;
-    output->y.w.i = (u16) source->y.w.i;
-    output->z.w.i = (u16) source->z.w.i;
-    advance_sprite_animation_and_textures(update_arg);
-    remaining = object->remaining - 1;
-    object->remaining = remaining;
-    if ((remaining << 0x10) <= 0) {
-        NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | NODE_REMOVE);
-        object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+    source = body->source_position;
+    position->x.w.i = source->x.w.i;
+    position->y.w.i = source->y.w.i;
+    position->z.w.i = source->z.w.i;
+    advance_sprite_animation_and_textures(sprite);
+    body->remaining--;
+    if ((s16)body->remaining <= 0) {
+        NODE_HEADER(body)->flags |= NODE_REMOVE;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

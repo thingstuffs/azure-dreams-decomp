@@ -3,6 +3,7 @@
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
 #include "shared/object_node.h"
+#include "dungeon/actor/state_ids.h"
 #include "dungeon/monster/stealth/spawn_stealth_slot_d.h"
 #include "shared/monster_ids.h"
 #include "shared/sprite_frame_state.h"
@@ -46,7 +47,7 @@ void *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         } else if (kind >= 2) {
             result->flags14 |= ACTOR_CLASS_ENABLED;
             result->flags1C |= ACTOR_PLAYER_SIDE;
-        } else if (((flags & ~3) << 16) == 0) {
+        } else if ((s16)(flags & ~3) == 0) {
             if (!(result->flags14 & ACTOR_RESIST_SLEEP)) {
                 if (generate_random_value() & 1) {
                     result->flags1C |= ACTOR_ASLEEP;
@@ -57,15 +58,15 @@ void *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
             mode = generate_random_value() & 3;
         }
         initialize_actor_sprite_and_animation(object, part0, part1, flags);
-        actor->action_id = 0xFF;
+        actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->unk_8C.address = func_80158F74;
-        actor->unk_A4.halves.low = -1;
+        actor->action_callback.address = func_80158F74;
+        actor->action_data.halves.low = -1;
         if (mode != 0) {
-            actor->unk_A4.halves.high = 0;
+            actor->action_data.halves.high = 0;
         } else {
             object_base = NODE_HEADER(actor);
-            actor->unk_A4.halves.high = 1;
+            actor->action_data.halves.high = 1;
             part1->tpage_abr = 0x60;
             part1->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             part1->clut -= 0x80;

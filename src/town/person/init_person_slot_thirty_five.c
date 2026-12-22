@@ -6,7 +6,5 @@
 #include "town/person/object.h"
 
 void init_person_slot_thirty_five(TownObjectRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
-    TownObjectRecord *object = body;
-
-    register_object_slot_with_tables(object, 35, town_slot_35_shared_state_handlers, town_slot_35_shared_indexed_handlers, town_slot_35_shared_animation_tables, town_slot_35_shared_descriptor);
+    register_object_slot_with_tables(body, 35, town_slot_35_shared_state_handlers, town_slot_35_shared_indexed_handlers, town_slot_35_shared_animation_tables, town_slot_35_shared_descriptor);
 }

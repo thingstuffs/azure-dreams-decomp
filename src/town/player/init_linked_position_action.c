@@ -11,9 +11,9 @@
 
 
 /* Plays the action sound, selects linked_position_direction_frames and installs follow_linked_position_until_timeout with count 0x1E. */
-void init_linked_position_action(TownPlayerRecord *record, struct ObjectPosition *unused_position, SpriteFrameState *setup_value) {
+void init_linked_position_action(TownPlayerRecord *player, struct ObjectPosition *unused_position, SpriteFrameState *sprite) {
     SD_Call(0x500);
-    dispatch_selected_entry_if_nonzero(linked_position_direction_frames, record, setup_value);
-    record->action_callback = follow_linked_position_until_timeout;
-    record->timer = 0x1E;
+    dispatch_selected_entry_if_nonzero(linked_position_direction_frames, player, sprite);
+    player->action_callback = follow_linked_position_until_timeout;
+    player->timer = 0x1E;
 }

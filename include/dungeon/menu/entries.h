@@ -12,11 +12,11 @@ struct ItemViewBody;
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
 
-typedef struct ovl_1831cd8_818123E4_S_800273E4_0 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-} ovl_1831cd8_818123E4_S_800273E4_0;
+typedef struct MenuTextPageState {
+    s32 target_value;
+    s32 entry_count;
+    s32 text_page;
+} MenuTextPageState;
 
 /* The resource name combines a shared prefix and a row-specific suffix. */
 typedef struct MenuRowName {
@@ -94,9 +94,9 @@ extern void strncpy();
 extern u8 name_entry_preset_names[];
 char * func_80069E88();
 void reset_object_to_default_data(ObjectNodeHeader *object);
-short SD_Call(int flags);
+#include "shared/audio_commands.h"
 extern void set_item_state_from_object(ObjectNodeHeader *object);
-typedef void (*MenuProgressCallback)(MenuProgressState *state);
+typedef void (*MenuProgressCallback)(MenuProgressState *progress);
 extern MenuProgressCallback menu_enabled_callbacks[2];
 extern MenuProgressCallback menu_update_callbacks[2];
 extern MenuProgressCallback menu_countdown_callbacks[2];
@@ -134,37 +134,37 @@ s32 find_menu_entry_occurrence(s32 target_value, s32 target_occurrence);
 s32 find_menu_entry_from_index(s32 target_value, s32 start_index);
 s32 find_menu_entry_pair_occurrence(s32 target_value, s32 prefix_value, s32 target_occurrence);
 s32 find_menu_entry_by_pair_from_index(s32 match_byte_2, s32 match_byte_1, s32 start_index);
-s32 pack_selected_menu_entries(s32 held_entry_set, s32 position, s32 entry_count);
+char *pack_selected_menu_entries(s32 held_entry_set, s32 position, s32 entry_count);
 s32 build_menu_text_page(s32 context, s32 scroll_y, s32 entry_count, s32 list_type);
-void *refresh_menu_record_resource(MenuPanelResource *record, s32 resource_arg);
-void *rebuild_menu_resource(MenuPanelResource *record, s32 resource_arg);
-void *refresh_menu_derived_value(ovl_1831cd8_818123E4_S_800273E4_0 *state, s32 replacementInput, s32 calculationInput);
-void dispatch_menu_state_update(s32 *state, s32 mode, s32 value, s32 extra_value);
+void *refresh_menu_record_resource(MenuPanelResource *resource, s32 resource_arg);
+void *rebuild_menu_resource(MenuPanelResource *resource, s32 resource_arg);
+void *refresh_menu_derived_value(MenuTextPageState *resource, s32 replacementInput, s32 calculationInput);
+void dispatch_menu_state_update(s32 *resource, s32 mode, s32 page_start, s32 extra_value);
 void reset_menu_countdown_object(MenuProgressState *progress);
 void handle_menu_grid_input(MenuProgressState *menu);
 void handle_menu_button_input(MenuProgressState *menu);
-void invoke_enabled_menu_callback(MenuProgressState *record);
-void update_enabled_menu_callback(MenuProgressState *record);
-void advance_enabled_menu_stream(MenuProgressState *record);
-void draw_menu_progress_bar(MenuProgressState *state, s32 current, s32 maximum);
+void invoke_enabled_menu_callback(MenuProgressState *progress);
+void update_enabled_menu_callback(MenuProgressState *progress);
+void advance_enabled_menu_stream(MenuProgressState *progress);
+void draw_menu_progress_bar(MenuProgressState *progress, s32 current, s32 maximum);
 void store_scaled_menu_ratio(struct ItemMenuPart **parts, s32 numerator, s32 denominator);
 void position_scaled_entries(struct ItemMenuPart **parts, s32 scale_numerator, s32 scale_denominator);
 void refresh_menu_entry_resources(struct ItemMenuPart **parts, char *resource_names);
-void update_menu_object_data(MenuProgressState *object);
-void update_menu_progress_bar(MenuProgressState *state);
-void dispatch_menu_update_callback(MenuProgressState *state);
-void tick_menu_countdown(MenuProgressState *state);
-void run_menu_countdown_callback(MenuProgressState *state);
+void update_menu_object_data(MenuProgressState *progress);
+void update_menu_progress_bar(MenuProgressState *progress);
+void dispatch_menu_update_callback(MenuProgressState *progress);
+void tick_menu_countdown(MenuProgressState *progress);
+void run_menu_countdown_callback(MenuProgressState *progress);
 void advance_menu_value_fade(MenuProgressState *progress);
 struct ItemMenuPart *link_menu_record_nodes(struct ItemMenuPart **parts);
 struct ItemMenuPart *build_menu_entry_chain(struct ItemMenuPart **parts);
-void *initialize_menu_record_for_mode(MenuProgressCommands *object, s32 mode);
+void *initialize_menu_record_for_mode(MenuProgressCommands *commands, s32 mode);
 void initialize_menu_header_records(MenuProgressState *unused, ItemMenuDisplayLinks *header,
                                     StorageDisplayBlock *block, ItemMenuDisplayPosition *position);
 void initialize_menu_panel_rows(MenuProgressState *panel, struct ItemMenuPart **parts);
-void initialize_menu_record_range(MenuProgressState *progress, ObjectNodeHeader *parent, s32 value);
+void initialize_menu_record_range(MenuProgressState *progress, ObjectNodeHeader *parent, s32 resource_kind);
 void initialize_menu_object_from_data(MenuProgressState *panel, ObjectNodeHeader *parent, s32 initial_resource_kind);
-s32 allocate_menu_object_buffers(MenuPanelBody *object, s32 buffer_param);
+s32 allocate_menu_object_buffers(MenuPanelBody *panel, s32 buffer_param);
 void install_menu_object_handler(struct ObjectNodeHeader *node);
 void clear_menu_value_objects(struct ItemMenuPart **parts);
 void clear_menu_embedded_state(ObjectNodeHeader *node);

@@ -6,17 +6,17 @@
 #include "town/data.h"
 
 /* Select the object setup path after a successful request. */
-s32 select_object_setup_path(TownObjectRecord *object, ObjectPosition *request_data, SpriteFrameState *request_param) {
+s32 select_object_setup_path(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     if (service_script_controller() == 0) {
         return 0;
     }
 
     if (check_active_transform_object(object) != 0 ||
         script_camera_target_slot == object->slot) {
-        reset_heading_and_update_object(object, request_data, request_param);
+        reset_heading_and_update_object(object, position, sprite);
         return 1;
     }
 
-    initialize_object_handlers(object, request_data, request_param);
+    initialize_object_handlers(object, position, sprite);
     return 1;
 }

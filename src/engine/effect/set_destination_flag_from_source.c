@@ -13,8 +13,7 @@ void initialize_shared_sprite_fade_display(void) {
     SpriteFrameState *dst = root->sprite;
     ObjectPosition *vec = root->position;
 
-    dst->scale_y = 0x200;
-    dst->scale_x = 0x200;
+    dst->scale_x = dst->scale_y = 0x200;
     dst->color.word = 0x808080;
     dst->source = shared_fade_initial_sprite_commands;
     dst->frame_entry = 0;
@@ -26,7 +25,7 @@ void initialize_shared_sprite_fade_display(void) {
 
     if (context->source == flagged_effect_source_1 ||
         context->source == flagged_effect_source_0) {
-        dst->flags |= 0x400;
+        dst->flags |= SPRITE_DOUBLE_OFFSETS;
     }
 
     vec->x.w.i = 0x54;

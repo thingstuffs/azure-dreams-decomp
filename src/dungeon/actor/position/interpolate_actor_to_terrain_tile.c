@@ -7,42 +7,39 @@
 #include "dungeon/player/object.h"
 
 /* Update movement toward the target tile and finalize position and height when the timer expires. */
-s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *target_tile, ActorRecord *height_state) {
+s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 delta;
     s32 coord;
     s32 x_step;
     s16 ticks_left;
-    s16 next_ticks;
     s16 target_height;
 
-    ticks_left = move_state->action_timer;
+    ticks_left = body->action_timer;
     if (ticks_left != 0) {
-        delta = target_tile->tile_x << 6;
+        delta = sprite->tile_x << 6;
         coord = motion->x.w.i;
         coord -= 0x20;
         delta -= coord;
         x_step = (delta << 0x10) / ticks_left;
         coord = motion->y.w.i;
         motion->velocity_x.v = x_step;
-        delta = target_tile->tile_y << 6;
+        delta = sprite->tile_y << 6;
         coord -= 0x20;
         delta -= coord;
-        motion->velocity_y.v = (delta << 0x10) / (s16) move_state->action_timer;
+        motion->velocity_y.v = (delta << 0x10) / (s16) body->action_timer;
     }
-    next_ticks = (u16) move_state->action_timer - 1;
-    move_state->action_timer = next_ticks;
-    if ((next_ticks << 0x10) <= 0) {
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        set_record_integer_tile_center(motion, target_tile->tile_x, target_tile->tile_y);
-        target_height = sample_terrain_surface_height((target_tile->tile_x << 6) | 0x20, (target_tile->tile_y << 6) | 0x20,
-            height_state->ground_height - 0x20);
+    body->action_timer--;
+    if ((s16)body->action_timer <= 0) {
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        target_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
+            tile_center(sprite->tile_y),
+            actor->ground_height - 0x20);
         if (target_height < 0x200) {
-            move_state->height_offset.parts.high = (u16) (move_state->height_offset.parts.high + (height_state->ground_height - target_height));
-            height_state->ground_height = (u16) target_height;
+            body->height_offset.parts.high = body->height_offset.parts.high + (actor->ground_height - target_height);
+            actor->ground_height = target_height;
         }
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         return 1;
     }
     return 0;

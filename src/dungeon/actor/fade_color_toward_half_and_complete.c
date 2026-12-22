@@ -5,36 +5,31 @@
 
 
 /* Waits, then fades the color channels toward 0x80 and flags completion. */
-void fade_color_toward_half_and_complete(PositionedGraphicEffectBody *effect, s32 unused, SpriteFrameState *color_arg)
+void fade_color_toward_half_and_complete(PositionedGraphicEffectBody *effect, s32 unused, SpriteFrameState *sprite)
 {
-    SpriteFrameState *color = color_arg;
-    s16 phase;
     s32 frames_left;
     s32 intensity;
 
-    phase = effect->phase;
-    switch (phase) {
+    switch (effect->phase) {
     default:
         return;
 
     case 0:
-        frames_left = (u16)effect->frames_left - 1;
-        effect->frames_left = frames_left;
-        if ((frames_left << 16) <= 0) {
+        effect->frames_left--;
+        if ((s16)effect->frames_left <= 0) {
             effect->frames_left = 0x10;
-            effect->phase = (u16)effect->phase + 1;
+            effect->phase++;
         }
         break;
 
     case 1:
-        intensity = color->color.c.r;
+        intensity = sprite->color.c.r;
         intensity = intensity + ((0x80 - intensity) / effect->frames_left);
-        color->color.c.r = intensity;
-        color->color.c.b = intensity;
-        color->color.c.g = intensity;
-        frames_left = (u16)effect->frames_left - 1;
-        effect->frames_left = frames_left;
-        if ((frames_left << 16) <= 0) {
+        sprite->color.c.r = intensity;
+        sprite->color.c.b = intensity;
+        sprite->color.c.g = intensity;
+        effect->frames_left--;
+        if ((s16)effect->frames_left <= 0) {
             NODE_MARK_REMOVE(effect);
         }
         break;

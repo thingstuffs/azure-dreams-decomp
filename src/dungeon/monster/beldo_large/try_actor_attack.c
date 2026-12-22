@@ -11,12 +11,12 @@
 #include "records/Rec_func_800A9E70_arg0.h"
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/effect.h"
-
-extern ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
+#include "dungeon/effect/screen.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Starts Beldo's attack against a compatible neighbor within 64 height units; returns 1, 0 if unsuitable,
  * or -1 if busy. */
-s32 try_actor_attack(ActorRecord *action_state, ObjectPosition *action_id, SpriteFrameState *target, ActorRecord *actor) {
+s32 try_actor_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 unused[2]; /* never accessed: retail's frame reserves 8 bytes for this unused local */
     ActorRecord *nearby_actor;
     u16 relative_height;
@@ -29,8 +29,8 @@ s32 try_actor_attack(ActorRecord *action_state, ObjectPosition *action_id, Sprit
 
     nearby_actor = probe_directional_neighbor(
         actor,
-        target->tile_x,
-        target->tile_y,
+        sprite->tile_x,
+        sprite->tile_y,
         actor->facing);
 
     if (check_entity_interaction_compatibility(actor, nearby_actor) == 0) {
@@ -51,21 +51,21 @@ s32 try_actor_attack(ActorRecord *action_state, ObjectPosition *action_id, Sprit
         return 0;
     }
 
-    if ((try_claim_dungeon_action_slot(actor) << 16) != 0) {
+    if (try_claim_dungeon_action_slot(actor) != 0) {
         return -1;
     }
 
-    apply_camera_offset_and_select_target(NODE_HEADER(actor), action_id, 8, 0x300);
+    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
 
-    if ((try_claim_dungeon_action_slot(actor) << 16) == 0) {
-        action_state->action_id = 0x11;
-        action_state->action_phase = 0;
-        action_state->unk_8C.handler = 0;
+    if (try_claim_dungeon_action_slot(actor) == 0) {
+        body->action_id = ACTOR_STATE_ATTACK;
+        body->action_phase = 0;
+        body->action_callback.handler = 0;
         actor->accuracy = 0x80;
         actor->attack_bonus = 32;
         actor->pending_turn_updates--;
 
-        prepare_directional_attack(actor, target, actor->facing, 1, 0);
+        prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
         return 1;
     }
 

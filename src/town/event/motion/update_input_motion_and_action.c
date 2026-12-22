@@ -20,38 +20,36 @@ struct TownObj;
 struct TownVec;
 
 /* Updates input-driven motion and handles object action transitions. */
-void update_input_motion_and_action(TownPlayerRecord *controller, ObjectPosition *object, struct SpriteFrameState *sprite) {
-    struct SpriteFrameState *saved_arg;
+void update_input_motion_and_action(TownPlayerRecord *controller, ObjectPosition *position, struct SpriteFrameState *sprite) {
     GameWork *buttons;
-    PositionRotationPair *position;
+    Fixed1616 *rotation;
     s16 angle;
     s32 wave;
     s32 rise;
 
-    saved_arg = sprite;
     buttons = &g_game_work;
-    resolve_collision_axis_order(object);
-    apply_velocity_friction(object);
-    angle = query_capped_surface_height(object, &position_query_scratch);
-    if (angle - object->z.w.i >= 4) {
+    resolve_collision_axis_order(position);
+    apply_velocity_friction(position);
+    angle = query_capped_surface_height(position, &position_query_scratch);
+    if (angle - position->z.w.i >= 4) {
         if (town_actor_control.collider.pending_flags[1] == 0) {
-            initialize_action_object(controller, object, saved_arg);
+            initialize_action_object(controller, position, sprite);
             town_saved_motion_pointer = 0;
             return;
         }
     } else if (town_actor_control.collider.pending_flags[1] == 0) {
-        set_height_and_slope_velocity(object, angle, &position_query_scratch);
+        set_height_and_slope_velocity(position, angle, &position_query_scratch);
     }
 
-    if (((buttons->pressed_buttons) & PAD_CROSS) && town_orbit_radius >= 0x800) {
-        initialize_record_with_pointer_and_code(controller, object, saved_arg);
+    if ((buttons->pressed_buttons & PAD_CROSS) && town_orbit_radius >= 0x800) {
+        initialize_record_with_pointer_and_code(controller, position, sprite);
         town_saved_motion_pointer = 0;
         return;
     }
 
     if (buttons->buttons & PAD_RIGHT) {
         if (town_motion_x_step < 0x100) {
-            town_motion_x_step = (u16)town_motion_x_step + 8;
+            town_motion_x_step += 8;
         } else {
             town_motion_x_step = 0x100;
         }
@@ -60,12 +58,12 @@ void update_input_motion_and_action(TownPlayerRecord *controller, ObjectPosition
         if (town_motion_x_step < -0xFF) {
             town_motion_x_step = -0x100;
         } else {
-            town_motion_x_step = (u16)town_motion_x_step - 8;
+            town_motion_x_step -= 8;
         }
     }
     if (buttons->buttons & PAD_DOWN) {
         if (town_motion_y_step < 0x100) {
-            town_motion_y_step = (u16)town_motion_y_step + 8;
+            town_motion_y_step += 8;
         } else {
             town_motion_y_step = 0x100;
         }
@@ -74,15 +72,15 @@ void update_input_motion_and_action(TownPlayerRecord *controller, ObjectPosition
         if (town_motion_y_step < -0xFF) {
             town_motion_y_step = -0x100;
         } else {
-            town_motion_y_step = (u16)town_motion_y_step - 8;
+            town_motion_y_step -= 8;
         }
     }
 
-    position = &town_event_motion_pair;
-    wave = rcos(position->angle - 0x400);
-    *(s32 *)position += 0x500000 - (wave << 10);
+    rotation = &town_event_motion_pair;
+    wave = rcos(rotation->w.i - 0x400);
+    rotation->v += 0x500000 - (wave << 10);
     rise = town_orbit_radius;
-    controller->facing = position->angle;
+    controller->facing = rotation->w.i;
 
     if (rise < 0x800) {
         town_orbit_radius = rise + 0x80;
@@ -90,9 +88,9 @@ void update_input_motion_and_action(TownPlayerRecord *controller, ObjectPosition
         town_orbit_radius = 0x800;
     }
     if (town_mesh_scale < 0x1000) {
-        town_mesh_scale = (u16)town_mesh_scale + 0x100;
+        town_mesh_scale += 0x100;
     } else {
         town_mesh_scale = 0x1000;
     }
-    update_positions_from_origin(object);
+    update_positions_from_origin(position);
 }

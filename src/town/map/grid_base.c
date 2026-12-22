@@ -8,8 +8,6 @@ static __inline__ u16 *grid_base(void) { return town_tile_grid; }
 
 /* Copies a width-and-height-prefixed block to the destination grid, skipping zero entries. */
 void copy_nonzero_tiles_to_grid(s16 dst_x, s16 dst_y, u16 *src) {
-    s16 next_row;
-    s16 next_col;
     s16 row;
     s16 col;
     u16 height;
@@ -26,11 +24,9 @@ void copy_nonzero_tiles_to_grid(s16 dst_x, s16 dst_y, u16 *src) {
             if (entry != 0) {
                 grid_base()[(((row + dst_y) << 7) + col + dst_x)] = entry;
             }
-            next_col = col + 1;
-            col = next_col;
+            col++;
             src++;
         }
-        next_row = row + 1;
-        row = next_row;
+        row++;
     }
 }

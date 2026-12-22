@@ -8,7 +8,7 @@
 #include "sdk/abs.h"
 
 /* Updates phased motion and marks completion when stopped or out of bounds. */
-void update_settings_phase_motion(SettingsEffectObjectBody *state, ObjectPosition *motion, SpriteFrameState *update_data)
+void update_settings_phase_motion(SettingsEffectObjectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     SettingsMenuBody *owner;
     s16 step;
@@ -16,12 +16,12 @@ void update_settings_phase_motion(SettingsEffectObjectBody *state, ObjectPositio
     s32 horizontal_value;
     s32 previous_y;
 
-    owner = state->owner;
-    advance_sprite_animation_and_textures(update_data);
+    owner = effect->owner;
+    advance_sprite_animation_and_textures(sprite);
     if (owner->flags & 1)
-        state->state = 255;
+        effect->state = 255;
 
-    step = state->state;
+    step = effect->state;
     switch (step) {
     case 0:
         return;
@@ -29,27 +29,27 @@ void update_settings_phase_motion(SettingsEffectObjectBody *state, ObjectPositio
     case 1:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
-        motion->velocity_x.v += state->index != 0 ? -0x10000 : 0x10000;
+        motion->velocity_x.v += effect->index != 0 ? -0x10000 : 0x10000;
         motion->velocity_y.v += 0x8000;
         if (motion->velocity_x.v != 0)
             return;
-        state->state++;
+        effect->state++;
         return;
 
     case 2:
         horizontal_value = 232;
-        if (state->index != 0)
+        if (effect->index != 0)
             horizontal_value = 88;
         motion->x.w.i = horizontal_value;
         motion->y.w.i = owner->selected_item * 16 + 168;
         if (owner->state != 32)
             return;
         horizontal_value = -0x20000;
-        if (state->index != 0)
+        if (effect->index != 0)
             horizontal_value = 0x20000;
         motion->velocity_x.v = horizontal_value;
         motion->velocity_y.v = -0x40000;
-        state->state++;
+        effect->state++;
         return;
 
     case 3:
@@ -60,11 +60,11 @@ void update_settings_phase_motion(SettingsEffectObjectBody *state, ObjectPositio
         motion->velocity_x.v = x_velocity + (x_velocity >> 3);
         if (abs(motion->x.w.i) < 361)
             return;
-        state->state = 255;
+        effect->state = 255;
         return;
 
     case 255:
-        NODE_MARK_REMOVE(state);
+        NODE_MARK_REMOVE(effect);
         return;
 
     default:

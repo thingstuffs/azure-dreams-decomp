@@ -13,7 +13,7 @@
 #include "town/scene/value_total_data.h"
 
 /* Bounces a pickup, applies its reward on a successful position test, and handles blinking and removal. */
-void animate_bouncing_score_object(BouncingScoreBody *st, ObjectPosition *mot, SpriteFrameState *act)
+void animate_bouncing_score_object(BouncingScoreBody *st, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     BettingGame *entity;
     s16 dispatch_a1;
@@ -62,29 +62,29 @@ void animate_bouncing_score_object(BouncingScoreBody *st, ObjectPosition *mot, S
         quotient = call_a0 - step_result;
 
         if (threshold < quotient) {
-            flags = act->flags & 0xff7f;
+            flags = sprite->flags & ~SPRITE_HIDDEN;
         } else {
-            flags = act->flags | 0x80;
+            flags = sprite->flags | SPRITE_HIDDEN;
         }
-        act->flags = flags;
+        sprite->flags = flags;
         st->scene_active = 0;
         return;
     }
 
     case 1:
-    act->frame_entry = score_sprite_handler_address;
-    act->source = score_sprite_initial_value[0];
-    act->frame_index = 0;
-    act->frame_ticks = func_80071494() & 3;
-    act->flags &= 0xff7f;
+    sprite->frame_entry = score_sprite_handler_address;
+    sprite->source = score_sprite_initial_value[0];
+    sprite->frame_index = 0;
+    sprite->frame_ticks = func_80071494() & 3;
+    sprite->flags &= ~SPRITE_HIDDEN;
 
     value = st->kind;
     if (value == 0) {
-        act->clut += 5;
+        sprite->clut += 5;
         st->scene_active = 0;
         st->state = 2;
     } else if (value == 1) {
-        act->clut -= 5;
+        sprite->clut -= 5;
         st->scene_active = 0;
         st->state = 2;
     } else {
@@ -94,18 +94,18 @@ void animate_bouncing_score_object(BouncingScoreBody *st, ObjectPosition *mot, S
 
 /* fallthrough */
 case 2:
-    func_8003EA54(act);
-    mot->x.v += mot->velocity_x.v;
-    mot->y.v += mot->velocity_y.v;
-    mot->z.v += mot->velocity_z.v;
-    mot->velocity_z.v += 0x30000;
+    func_8003EA54(sprite);
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
+    motion->velocity_z.v += 0x30000;
     st->timer--;
     if (st->timer > 0) {
         return;
     }
 
-    mot->z.v = -0x400000;
-    mot->velocity_z.v = ((func_80071494() & 0xff) << 11) - 0x180000;
+    motion->z.v = -0x400000;
+    motion->velocity_z.v = ((func_80071494() & 0xff) << 11) - 0x180000;
     st->timer = (func_80071494() & 0xf) + 30;
     st->state = 3;
     return;
@@ -114,16 +114,16 @@ case 2:
     {
         s32 floor;
         s32 z;
-        func_8003EA54(act);
-        mot->z.v += mot->velocity_z.v;
-        mot->velocity_z.v += 0x30000;
-        z = mot->z.v;
+        func_8003EA54(sprite);
+        motion->z.v += motion->velocity_z.v;
+        motion->velocity_z.v += 0x30000;
+        z = motion->z.v;
         floor = -0x400000;
         if (z > floor) {
-            mot->z.v = floor;
-            mot->velocity_z.v = (-mot->velocity_z.v) >> 1;
+            motion->z.v = floor;
+            motion->velocity_z.v = (-motion->velocity_z.v) >> 1;
         }
-        if (func_80240810(score_bounce_update_address, mot, score_bounce_motion_data, &town_motion_state)) {
+        if (func_80240810(score_bounce_update_address, motion, score_bounce_motion_data, &town_motion_state)) {
             s32 product;
             s32 choice;
             product = st->kind;
@@ -139,16 +139,16 @@ case 2:
         }
         st->timer = 180;
         st->state = 4;
-        act->source = score_object_images[st->kind];
-        act->clut = 0;
-        act->frame_index = 0;
-        act->frame_ticks = 0;
-        mot->z.v = floor;
+        sprite->source = score_object_images[st->kind];
+        sprite->clut = 0;
+        sprite->frame_index = 0;
+        sprite->frame_ticks = 0;
+        motion->z.v = floor;
         return;
     }
 
     case 4:
-        if (func_80240810(score_bounce_update_address, mot, score_bounce_motion_data, &town_motion_state)) {
+        if (func_80240810(score_bounce_update_address, motion, score_bounce_motion_data, &town_motion_state)) {
             s32 product;
             s32 choice;
             product = st->kind;
@@ -170,12 +170,12 @@ case 2:
     {
         u32 step_result;
         if ((st->timer >> 2) & 1) {
-            step_result = act->flags | 0x80;
+            step_result = sprite->flags | SPRITE_HIDDEN;
         } else {
-            step_result = act->flags & 0xff7f;
+            step_result = sprite->flags & ~SPRITE_HIDDEN;
         }
-        act->flags = step_result;
-        if (func_80240810(score_bounce_update_address, mot, score_bounce_motion_data, &town_motion_state)) {
+        sprite->flags = step_result;
+        if (func_80240810(score_bounce_update_address, motion, score_bounce_motion_data, &town_motion_state)) {
             s32 product;
             s32 choice;
             product = st->kind;

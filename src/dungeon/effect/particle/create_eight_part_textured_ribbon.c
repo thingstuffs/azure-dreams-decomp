@@ -12,7 +12,7 @@
 
 
 /* Creates eight effect segments with positions, colors, and vertex data. */
-void create_eight_part_textured_ribbon(ActorRecord *source, ObjectPosition *origin, SpriteFrameState *unused, ObjectPosition *effect_position) {
+void create_eight_part_textured_ribbon(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *unused_sprite, ObjectPosition *effect_position) {
     s16 direction_pairs[8][2];
     s32 segment;
     s32 trunc_bias;
@@ -32,10 +32,9 @@ void create_eight_part_textured_ribbon(ActorRecord *source, ObjectPosition *orig
     ObjectNodeHeader *object;
     ActorRecord *heading_source;
     u8 *direction_bytes;
-    s16 *side_direction;
     s16 (*vertex_table)[8][2][3];
 
-    heading_source = source;
+    heading_source = actor;
     memcpy(direction_pairs, eight_part_ribbon_direction_offsets, sizeof(direction_pairs));
     segment = 0;
     direction_bytes = (u8 *)direction_pairs;
@@ -45,17 +44,17 @@ void create_eight_part_textured_ribbon(ActorRecord *source, ObjectPosition *orig
         object = allocate_flagged_object_node(0x12);
         effect = NODE_BODY(object);
         if (object != 0) {
-            effect->ticks_remaining = 0xEU;
+            effect->ticks_remaining = 14;
             if ((segment == 0) || (segment == 7)) {
-                effect->ticks_remaining = 8U;
+                effect->ticks_remaining = 8;
             }
             if ((segment == 1) || (segment == 6)) {
-                effect->ticks_remaining = effect->ticks_remaining - 4;
+                effect->ticks_remaining -= 4;
             }
             if ((segment == 2) || (segment == 5)) {
-                effect->ticks_remaining = effect->ticks_remaining - 2;
+                effect->ticks_remaining -= 2;
             }
-            effect->unk_1A = source->action_timer;
+            effect->unk_1A = actor->action_timer;
             effect->segment_index = segment;
             effect->frame_counter = 0;
             effect->unk_24 = effect_position;
@@ -63,77 +62,72 @@ void create_eight_part_textured_ribbon(ActorRecord *source, ObjectPosition *orig
             register_node(object, project_sprite_chain);
             render_flags = object->sprite;
             render_flags->tpage_abr = 0x20;
-            render_flags->flags = (u16) (render_flags->flags | 0x8C);
+            render_flags->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS | SPRITE_HIDDEN;
             position = object->position;
-            position->x.v = (s32) origin->x.v;
-            position->y.v = (s32) origin->y.v;
-            position->z.v = (s32) (origin->z.v + 0xFFC80000);
-            effect->unk_8A = 0U;
-            effect->unk_84 = 0U;
-            effect->unk_7E = 0U;
-            effect->unk_78 = 0U;
-            effect->unk_88 = 0U;
-            effect->unk_82 = 0U;
-            effect->unk_86 = 0U;
-            effect->unk_80 = 0U;
-            effect->unk_74 = (u16)(((s16 *)(direction_bytes + ((heading_source->facing >> 7) & 0x1C)))[0] * 0xF);
-            effect->unk_7A = (u16)(((s16 *)(direction_bytes + ((heading_source->facing >> 7) & 0x1C)))[0] * 0xF);
-            effect->unk_76 = (u16)(((s16 *)(direction_bytes + ((heading_source->facing >> 7) & 0x1C)))[1] * 0xF);
-            effect->unk_7C = (u16)(((s16 *)(direction_bytes + ((heading_source->facing >> 7) & 0x1C)))[1] * 0xF);
+            position->x.v = origin->x.v;
+            position->y.v = origin->y.v;
+            position->z.v = origin->z.v - 0x380000;
+            effect->unk_8A = 0;
+            effect->unk_84 = 0;
+            effect->unk_7E = 0;
+            effect->unk_82 = effect->unk_88 = effect->unk_78 = 0;
+            effect->unk_80 = effect->unk_86 = 0;
+            effect->unk_74 = ((s16 *)(direction_bytes + ((heading_source->facing >> 7) & 0x1C)))[0] * 0xF;
+            effect->unk_7A = ((s16 *)(direction_bytes + ((heading_source->facing >> 7) & 0x1C)))[0] * 0xF;
+            effect->unk_76 = ((s16 *)(direction_bytes + ((heading_source->facing >> 7) & 0x1C)))[1] * 0xF;
+            effect->unk_7C = ((s16 *)(direction_bytes + ((heading_source->facing >> 7) & 0x1C)))[1] * 0xF;
             prev_segment = segment - 1;
             effect->side_step_x = ((s16 *)(direction_bytes + ((((heading_source->facing >> 9) + 6) & 7) << 2)))[0] * 0x3333;
-            side_direction = (s16 *)(direction_bytes + ((((heading_source->facing >> 9) + 6) & 7) << 2));
-            effect->side_step_y = side_direction[1] * 0x3333;
+            effect->side_step_y = ((s16 *)(direction_bytes + ((((heading_source->facing >> 9)
+                + 6) & 7) << 2)))[1] * 0x3333;
             prev_tip_x = effect->side_step_x * prev_segment;
             if (prev_tip_x < 0) {
                 prev_tip_x += trunc_bias;
             }
-            effect->unk_7A = (u16) (effect->unk_7A + (prev_tip_x >> 0x10));
+            effect->unk_7A += prev_tip_x >> 0x10;
             prev_base_x = effect->side_step_x * prev_segment;
             if (prev_base_x < 0) {
                 prev_base_x += trunc_bias;
             }
             prev_tip_y = effect->side_step_y * prev_segment;
-            effect->unk_86 = (u16) (effect->unk_86 + (prev_base_x >> 0x10));
+            effect->unk_86 += prev_base_x >> 0x10;
             if (prev_tip_y < 0) {
                 prev_tip_y += trunc_bias;
             }
             prev_base_y = effect->side_step_y * prev_segment;
-            effect->unk_7C = (u16) (effect->unk_7C + (prev_tip_y >> 0x10));
+            effect->unk_7C += prev_tip_y >> 0x10;
             if (prev_base_y < 0) {
                 prev_base_y += trunc_bias;
             }
             tip_x = effect->side_step_x * segment;
-            effect->unk_88 = (u16) (effect->unk_88 + (prev_base_y >> 0x10));
+            effect->unk_88 += prev_base_y >> 0x10;
             if (tip_x < 0) {
                 tip_x += trunc_bias;
             }
             base_x = effect->side_step_x * segment;
-            effect->unk_74 = (u16) (effect->unk_74 + (tip_x >> 0x10));
+            effect->unk_74 += tip_x >> 0x10;
             if (base_x < 0) {
                 base_x += trunc_bias;
             }
             tip_y = effect->side_step_y * segment;
-            effect->unk_80 = (u16) (effect->unk_80 + (base_x >> 0x10));
+            effect->unk_80 += base_x >> 0x10;
             if (tip_y < 0) {
                 tip_y += trunc_bias;
             }
             base_y = effect->side_step_y * segment;
-            effect->unk_76 = (u16) (effect->unk_76 + (tip_y >> 0x10));
+            effect->unk_76 += tip_y >> 0x10;
             if (base_y < 0) {
                 base_y += trunc_bias;
             }
-            effect->unk_82 = (u16) (effect->unk_82 + (base_y >> 0x10));
+            effect->unk_82 += base_y >> 0x10;
             appearance = object->sprite;
-            appearance->scale_y = 0x1000;
-            appearance->scale_x = 0x1000;
-            appearance->color.c.g = 0x60U;
-            effect->base_red = (
-                appearance->color.c.r = 0xF0U,
-                appearance->color.c.b = 0xFFU,
-                appearance->color.c.r);
-            effect->base_green = (u8) appearance->color.c.g;
-            effect->base_blue = (u8) appearance->color.c.b;
+            appearance->scale_x = appearance->scale_y = 0x1000;
+            appearance->color.c.g = 0x60;
+            appearance->color.c.r = 0xF0;
+            appearance->color.c.b = 0xFF;
+            effect->base_red = appearance->color.c.r;
+            effect->base_green = appearance->color.c.g;
+            effect->base_blue = appearance->color.c.b;
             select_record_entry_and_value(appearance, &ribbon_sprite_entries, 0);
             vertex_table[effect->segment_index][0][0][0] = effect->unk_80;
             vertex_table[effect->segment_index][0][0][1] = effect->unk_82;
@@ -148,6 +142,6 @@ void create_eight_part_textured_ribbon(ActorRecord *source, ObjectPosition *orig
             vertex_table[effect->segment_index][7][1][1] = effect->unk_7C;
             vertex_table[effect->segment_index][7][1][2] = effect->unk_7E;
         }
-        segment += 1;
+        segment++;
     } while (segment < 8);
 }

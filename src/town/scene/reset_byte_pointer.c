@@ -1,10 +1,9 @@
 #include "common.h"
 #include "town/scene.h"
+#include "town/scene/small_scene_data.h"
 
-extern u8 D_80016034[16];
-extern u8 *D_80016D08[3];
 
 /* Reset the byte pointer to the start of its buffer. */
 void reset_byte_pointer(void) {
-    D_80016D08[0] = D_80016034;
+    small_scene_11_active_object_sets = small_scene_11_object_sets;
 }

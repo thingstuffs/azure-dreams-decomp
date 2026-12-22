@@ -5,20 +5,20 @@
 #include "town/menu.h"
 
 /* Updates a four-phase animation and clears its activity flag on completion. */
-void update_four_phase_animation(TownObjectRecord *object, ObjectPosition *context) {
+void update_four_phase_animation(TownObjectRecord *object, ObjectPosition *position) {
     TownSpawnEntry *spawn_entry;
     s32 phase;
     s32 phase_ticks;
     s32 quarter_ticks;
     s8 radius_bias;
 
-    if (classify_object_against_bounds(object, context) != 0) {
+    if (classify_object_against_bounds(object, position) != 0) {
         spawn_entry = object->spawn_entry;
         if (spawn_entry != 0) {
             spawn_entry->active = 0;
         }
         NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }
 

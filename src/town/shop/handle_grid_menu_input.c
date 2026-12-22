@@ -19,21 +19,20 @@ void handle_grid_menu_input(GridMenuObject *menu) {
     s32 repeat_ticks;
     s32 selection;
     s32 row;
-    DungeonItemEntry *selected_entry;
     pad_state = &g_game_work;
     held_buttons = pad_state->buttons;
     selection_step = 0;
     if (held_buttons == 0)
         return;
     if (menu->entry_count == 0) {
-        if ((pad_state->pressed_buttons) & PAD_CIRCLE) {
+        if (pad_state->pressed_buttons & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             runtime_script_state.variables[14] = 0;
             close_twin_shop(NODE_HEADER(menu));
         }
         return;
     }
-    pressed_buttons = (pad_state->pressed_buttons);
+    pressed_buttons = pad_state->pressed_buttons;
     if (pressed_buttons & PAD_CIRCLE) {
         SD_Call(AUDIO_CANCEL);
         runtime_script_state.variables[14] = 0;
@@ -44,13 +43,12 @@ void handle_grid_menu_input(GridMenuObject *menu) {
         SD_Call(AUDIO_ACCEPT);
         runtime_script_state.variables[14] = 1;
         close_twin_shop(NODE_HEADER(menu));
-        selected_entry = (DungeonItemEntry *)(menu->selected_index * sizeof(*selected_entry) + (unsigned long)menu->entry_base);
-        selected_entry->flags |= 0x20;
+        menu->entry_base[menu->selected_index].flags |= 0x20;
         return;
     }
     if (!(held_buttons & PAD_DIRECTIONS))
         return;
-    if ((pad_state->pressed_buttons) & PAD_DIRECTIONS) {
+    if (pad_state->pressed_buttons & PAD_DIRECTIONS) {
         menu->repeat_ticks = 0;
         pressed_buttons = pad_state->pressed_buttons;
         if (pressed_buttons & PAD_LEFT)
@@ -71,8 +69,7 @@ void handle_grid_menu_input(GridMenuObject *menu) {
                 selection_step = -1;
             else if (held_buttons & PAD_DOWN)
                 selection_step = 1;
-            repeat_ticks = menu->repeat_ticks;
-            menu->repeat_ticks = repeat_ticks - 1;
+            repeat_ticks = menu->repeat_ticks--;
         } else {
             menu->repeat_ticks++;
             return;

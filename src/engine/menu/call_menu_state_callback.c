@@ -16,7 +16,7 @@ s32 call_menu_state_callback(MenuSelectionBody *obj) {
         callback_arg = obj->result;
         if (callback_arg == 2) {
             s32 query_result = func_800213AC();
-            query_result = query_result ^ 2;
+            query_result ^= 2;
             callback_arg = (u32)query_result < 1;
         }
     }

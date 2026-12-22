@@ -55,7 +55,7 @@ void audio_dispatch_midi_event(SequenceTrack *track_arg, s32 status, s32 first_d
             else if ((second_data & 0xFF) == 0x1E) {
                 if (track_arg->loop_count != 0) {
                     if (track_arg->loop_count < 0x7FU) {
-                        track_arg->loop_count = track_arg->loop_count - 1;
+                        track_arg->loop_count--;
                     }
                     if (audio_sequence_multitrack_mode != 0) {
                         for (track_index = 0; track_index < *(u32 *)&audio_sequence_track_count; track_index++) {

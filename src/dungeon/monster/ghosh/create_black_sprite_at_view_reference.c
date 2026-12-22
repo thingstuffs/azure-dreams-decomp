@@ -32,12 +32,9 @@ void create_black_sprite_at_view_reference(s32 unused_0, s32 unused_1, s32 unuse
         position->z.v = view_reference_entity.z.v;
 
         effect = node->sprite;
-        effect->scale_y = 0x1000;
-        effect->scale_x = 0x1000;
-        effect->color.c.b = 0;
-        effect->color.c.g = 0;
-        effect->color.c.r = 0;
-        effect->flags |= 0x80;
+        effect->scale_x = effect->scale_y = 0x1000;
+        effect->color.c.r = effect->color.c.g = effect->color.c.b = 0;
+        effect->flags |= SPRITE_HIDDEN;
         select_record_entry_and_value(effect, effect_sprite_sources, 0);
     }
 }

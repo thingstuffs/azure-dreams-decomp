@@ -62,10 +62,10 @@ void initialize_shop_window_state(ShopWindow *r, ObjectNodeHeader *owner, s32 va
 }
 
 /* Configure the object, update its embedded records, and finalize it. */
-void setup_shop_window(ShopWindow *object, ObjectNodeHeader *owner, s32 setup_value_2, s32 setup_value_3,
+void setup_shop_window(ShopWindow *window, ObjectNodeHeader *owner, s32 setup_value_2, s32 setup_value_3,
                    s32 setup_value_4, s32 setup_value_5, DungeonItemEntry *items, s32 setup_value_7) {
-    initialize_shop_window_state(object, owner, setup_value_2, setup_value_3, setup_value_4, setup_value_5, items,
+    initialize_shop_window_state(window, owner, setup_value_2, setup_value_3, setup_value_4, setup_value_5, items,
         setup_value_7);
-    initialize_shop_parts(&object->links, &object->display, &object->position);
-    initialize_shop_window_layout(object);
+    initialize_shop_parts(&window->links, &window->display, &window->position);
+    initialize_shop_window_layout(window);
 }

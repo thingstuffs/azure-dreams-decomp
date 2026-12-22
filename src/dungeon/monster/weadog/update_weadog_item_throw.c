@@ -5,234 +5,140 @@
 #include "shared/object_links.h"
 #include "dungeon/actor/effect.h"
 #include "dungeon/monster/weadog.h"
+#include "sdk/abs.h"
+#include "shared/item_ids.h"
 
 
 
-
-
-/* Advance motion through travel, landing interpolation, and falling. */
-/* Animates a moving item with directions from weadog_slot_c_direction_steps; places it on the floor or shrinks its falling
- * sprite. */
-void update_weadog_item_throw(WeadogFlightBody *motion, ObjectPosition *position, SpriteFrameState *animation)
+/* Flies a thrown item from tile to tile, homes it on its landing tile and places it there, or shrinks it
+ * as it falls when no landing tile is free. */
+void update_weadog_item_throw(WeadogFlightBody *motion, ObjectPosition *position, SpriteFrameState *sprite)
 {
+    s32 first_pass;
     DungeonItemEntry command;
-    SignedPair16 directions[8];
-    SignedPair16 *direction_base;
+    SignedPair16 tile_steps[8];
     s32 fall_height;
-    s32 height;
-    u16 duration;
-    u16 scale;
-    u32 distance;
-    s32 interp_goal;
+    s32 move_height;
+    u16 travel_frames;
+    u32 tile_distance;
 
+    __builtin_memcpy(tile_steps, weadog_slot_c_direction_steps, sizeof(tile_steps));
 
-    /* The original copy makes no alignment assumption about its source. */
-    const void *source_steps = weadog_slot_c_direction_steps;
+interpolate:
+    if (motion->phase == 1) {
+        if (motion->phase_timer == 0) {
+            motion->phase_timer++;
 
-    __builtin_memcpy(directions, source_steps, sizeof(directions));
-
-    for (;;) {
-        s32 coord;
-        s32 rounded;
-        SignedPair16 *step;
-
-        if (motion->phase == 1) {
-            u32 countdown_raw;
-            s32 countdown;
-            s32 shifted_countdown;
-
-            if (motion->phase_timer == 0) {
-                s32 abs_x;
-                s32 abs_y;
-                s32 map_y;
-
-                motion->phase_timer = (s16)((u16)motion->phase_timer + 1);
-
-                abs_x = position->velocity_x.w.i;
-                abs_y = motion->spawner_tile_x;
-                map_y = motion->spawner_tile_y;
-                abs_x -= abs_y;
-                abs_y = position->velocity_y.w.i;
-                if (abs_x < 0)
-                    abs_x = -abs_x;
-                abs_y -= map_y;
-                if (abs_y < 0)
-                    abs_y = -abs_y;
-                distance = abs_x + abs_y;
-                switch (distance) {
-                case 0:
-                    duration = 4;
-                    break;
-                case 1:
-                    duration = 8;
-                    break;
-                case 2:
-                    duration = 12;
-                    break;
-                case 3:
-                    duration = 14;
-                    break;
-                case 4:
-                default:
-                    duration = 16;
-                    break;
-                }
-                motion->travel_frames = duration;
+            tile_distance = abs(position->velocity_x.w.i - motion->spawner_tile_x) +
+                abs(position->velocity_y.w.i - motion->spawner_tile_y);
+            switch (tile_distance) {
+            case 0:
+                travel_frames = 4;
+                break;
+            case 1:
+                travel_frames = 8;
+                break;
+            case 2:
+                travel_frames = 12;
+                break;
+            case 3:
+                travel_frames = 14;
+                break;
+            case 4:
+            default:
+                travel_frames = 16;
+                break;
             }
-
-            countdown_raw = (u16)motion->travel_frames - 1;
-            motion->travel_frames = countdown_raw;
-            countdown_raw <<= 16;
-            shifted_countdown = (s32)countdown_raw;
-            countdown = shifted_countdown >> 16;
-            if (countdown != 0) {
-                s32 interp_current;
-
-                interp_goal = position->velocity_x.w.i;
-                interp_current = position->x.w.i;
-                interp_goal *= 64;
-                interp_current -= 32;
-                interp_goal -= interp_current;
-                interp_goal /= countdown;
-                interp_current = ((u16)position->x.w.i);
-                interp_current += interp_goal;
-                position->x.w.i = interp_current;
-
-                interp_goal = position->velocity_y.w.i;
-                interp_current = position->y.w.i;
-                countdown = motion->travel_frames;
-                interp_goal = interp_goal * 64;
-                interp_current -= 32;
-                interp_goal -= interp_current;
-                interp_goal /= countdown;
-
-                interp_current = ((u16)position->y.w.i);
-                countdown = position->z.w.i;
-                interp_current += interp_goal;
-
-                interp_goal = position->velocity_z.w.i;
-                position->y.w.i = interp_current;
-                interp_goal -= countdown;
-                interp_goal /= (s16)motion->travel_frames;
-                position->z.w.i += interp_goal;
-            }
-            if ((s16)motion->travel_frames <= 0) {
-                command.subtype = 6;
-                command.kind = 12;
-                command.amount = 0;
-                command.flags = 0;
-                place_item_at_valid_floor_position(position->velocity_x.w.i, position->velocity_y.w.i,
-                              position->velocity_z.w.i, animation->source, &command);
-                motion->owner->unk_A4.halves.low = 0;
-                NODE_MARK_REMOVE(motion);
-                return;
-            }
-            if (animation->flags & SPRITE_OFFSCREEN)
-                continue;
+            motion->travel_frames = travel_frames;
         }
+
+        if (--motion->travel_frames != 0) {
+            position->x.w.i += (position->velocity_x.w.i * 64 + 32 - position->x.w.i) / motion->travel_frames;
+            position->y.w.i += (position->velocity_y.w.i * 64 + 32 - position->y.w.i) / motion->travel_frames;
+            position->z.w.i += (position->velocity_z.w.i - position->z.w.i) / motion->travel_frames;
+        }
+        if (motion->travel_frames <= 0) {
+            command.subtype = 6;
+            command.kind = ITEM_KIND_GOODS;
+            command.amount = 0;
+            command.flags = 0;
+            place_item_at_valid_floor_position(position->velocity_x.w.i, position->velocity_y.w.i,
+                          position->velocity_z.w.i, sprite->source, &command);
+            motion->owner->action_data.halves.low = 0;
+            NODE_MARK_REMOVE(motion);
+            return;
+        }
+        if (sprite->flags & SPRITE_OFFSCREEN)
+            goto interpolate;
+    }
 fall:
-        if (motion->phase == 2) {
-            position->z.v += motion->velocity_z;
-            motion->velocity_z += motion->gravity;
-            scale = animation->scale_y - 0xC8;
-            animation->scale_y = scale;
-            animation->scale_x = scale;
-            fall_height = position->z.w.i;
-            if ((s16)sample_terrain_surface_height((motion->spawner_tile_x << 6) & 0xFFC0,
-                              (motion->spawner_tile_y << 6) & 0xFFC0,
-                              (u16)position->z.w.i - 0x20) - 7 <
-                fall_height) {
-                position->z.w.i = (s16)sample_terrain_surface_height(
-                    (motion->spawner_tile_x << 6) & 0xFFC0,
-                    (motion->spawner_tile_y << 6) & 0xFFC0,
-                    (u16)position->z.w.i - 0x20);
-                position->z.w.frac = 0;
-                motion->owner->unk_A4.halves.low = 0;
-                NODE_MARK_REMOVE(motion);
-                return;
-            }
-            if (animation->flags & SPRITE_OFFSCREEN)
-                goto fall;
+    if (motion->phase == 2) {
+        position->z.v += motion->velocity_z;
+        motion->velocity_z += motion->gravity;
+        sprite->scale_x = sprite->scale_y -= 0xC8;
+        fall_height = position->z.w.i;
+        if (sample_terrain_surface_height(tile_origin(motion->spawner_tile_x), tile_origin(motion->spawner_tile_y),
+                          position->z.w.i - 0x20) - 7 <
+            fall_height) {
+            position->z.w.i = sample_terrain_surface_height(tile_origin(motion->spawner_tile_x),
+                tile_origin(motion->spawner_tile_y),
+                position->z.w.i - 0x20);
+            position->z.w.frac = 0;
+            motion->owner->action_data.halves.low = 0;
+            NODE_MARK_REMOVE(motion);
+            return;
         }
-move:
-        direction_base = directions;
+        if (sprite->flags & SPRITE_OFFSCREEN)
+            goto fall;
+    }
+    for (first_pass = 1; first_pass || (sprite->flags & SPRITE_OFFSCREEN); first_pass = 0) {
         if (motion->phase != 0)
             return;
         position->x.v += motion->velocity_x;
         motion->velocity_x += motion->acceleration_x;
         position->y.v += motion->velocity_y;
-
-        coord = motion->velocity_y;
-        interp_goal = motion->direction;
-        interp_goal <<= 2;
-        rounded = motion->acceleration_y;
-        step = (SignedPair16 *)((u8 *)direction_base + interp_goal); /* BYTES: the offset is added to the table address by hand; indexing the table does not match. */
-        interp_goal = motion->spawner_tile_x;
-        coord += rounded;
-        motion->velocity_y = coord;
-
-        coord = step->x;
-        rounded = position->x.w.i;
-        interp_goal += coord;
-        if (rounded < 0)
-            rounded += 0x3F;
-        coord = rounded >> 6;
-        if (interp_goal == coord) {
-            coord = (u16)step->y;
-            rounded = position->y.w.i;
-            interp_goal = motion->spawner_tile_y;
-            coord = (s16)coord;
-            interp_goal += coord;
-            if (rounded < 0)
-                rounded += 0x3F;
-            coord = rounded >> 6;
-            if (interp_goal == coord) {
-                if (check_left_tile_and_center_height(((u16)position->x.w.i), ((u16)position->y.w.i),
-                    position->z.w.i) != 0 ||
-                    (s16)sample_terrain_surface_height(((u16)position->x.w.i), ((u16)position->y.w.i),
-                                      position->z.w.i) >= 0x200) {
-                    position->x.v -= motion->velocity_x;
-                    motion->velocity_x = 0;
-                    motion->acceleration_x = 0;
-                    position->y.v -= motion->velocity_y;
-                    motion->velocity_y = 0;
-                    motion->acceleration_y = 0;
-                } else {
-                    motion->spawner_tile_x +=
-                        (u8)((SignedPair16 *)((u8 *)direction_base + (motion->direction << 2)))->x;
-                    motion->spawner_tile_y +=
-                        (u8)((SignedPair16 *)((u8 *)direction_base + (motion->direction << 2)))->y;
-                }
-                animation->depth_bias = 0;
+        motion->velocity_y += motion->acceleration_y;
+        if (motion->spawner_tile_x + tile_steps[motion->direction].x == position->x.w.i / 64 &&
+            motion->spawner_tile_y + tile_steps[motion->direction].y == position->y.w.i / 64) {
+            if (check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
+                position->z.w.i) != 0 ||
+                sample_terrain_surface_height(position->x.w.i, position->y.w.i,
+                                  position->z.w.i) >= 0x200) {
+                position->x.v -= motion->velocity_x;
+                motion->velocity_x = 0;
+                motion->acceleration_x = 0;
+                position->y.v -= motion->velocity_y;
+                motion->velocity_y = 0;
+                motion->acceleration_y = 0;
+            } else {
+                motion->spawner_tile_x += tile_steps[motion->direction].x;
+                motion->spawner_tile_y += tile_steps[motion->direction].y;
             }
+            sprite->depth_bias = 0;
         }
         position->z.v += motion->velocity_z;
         motion->velocity_z += motion->gravity;
-        height = position->z.w.i;
-        if ((s16)sample_terrain_surface_height((motion->spawner_tile_x << 6) & 0xFFC0, (motion->spawner_tile_y << 6) & 0xFFC0,
-            (u16)position->z.w.i - 0x20) - 0x10 < height) {
-            position->z.w.i = (s16)sample_terrain_surface_height(
-                (motion->spawner_tile_x << 6) & 0xFFC0,
-                (motion->spawner_tile_y << 6) & 0xFFC0,
-                (u16)position->z.w.i - 0x20);
+        move_height = position->z.w.i;
+        if (sample_terrain_surface_height(tile_origin(motion->spawner_tile_x), tile_origin(motion->spawner_tile_y),
+            position->z.w.i - 0x20) - 0x10 < move_height) {
+            position->z.w.i = sample_terrain_surface_height(tile_origin(motion->spawner_tile_x),
+                tile_origin(motion->spawner_tile_y),
+                position->z.w.i - 0x20);
             position->z.w.frac = 0;
             motion->acceleration_y = 0;
             motion->velocity_y = 0;
             motion->acceleration_x = 0;
             motion->velocity_x = 0;
-            motion->phase = (s16)((u16)motion->phase + 1);
+            motion->phase++;
             if (find_valid_floor_item_position(motion->spawner_tile_x, motion->spawner_tile_y,
-                               (s16)((u16)position->z.w.i - 0x20),
+                               position->z.w.i - 0x20,
                                &position->velocity_x.w.i, &position->velocity_y.w.i,
                                &position->velocity_z.w.i) != 0)
-            return;
+                return;
             motion->phase = 2;
-            motion->velocity_z = (s32)0xFFF80000;
+            motion->velocity_z = -0x80000;
             return;
         }
-        if (animation->flags & SPRITE_OFFSCREEN)
-            goto move;
-        return;
     }
 }
 

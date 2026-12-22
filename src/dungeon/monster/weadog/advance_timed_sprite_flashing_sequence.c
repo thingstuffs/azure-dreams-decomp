@@ -19,13 +19,11 @@
 /* Advance a timed sprite flashing sequence and clean up the actor when it finishes. */
 /* Times Weadog's attack animation and damage around sprite pauses, then spends MP and restores the action
  * callback. */
-void advance_timed_sprite_flashing_sequence(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    u8 state;
+void advance_timed_sprite_flashing_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     ActorRecord *call_actor;
     SpriteFrameState *call_sprite;
 
-    state = action->action_phase;
-    switch (state) {
+    switch (body->action_phase) {
     default:
         return;
 
@@ -33,38 +31,36 @@ void advance_timed_sprite_flashing_sequence(ActorRecord *action, ObjectPosition 
     {
         call_actor = actor;
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            action->action_phase = 4;
+            body->action_phase = 4;
             call_sprite = sprite;
             call_sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(call_actor, call_sprite, call_actor->facing, 1);
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         sprite->frameTable = weadog_frame_set_2;
         select_sprite_entry(sprite,
             weadog_frame_set_2[VIEW_DIRECTION(actor->facing)],
             0);
-        action->action_timer = 0;
-        action->action_phase++;
+        body->action_timer = 0;
+        body->action_phase++;
         return;
     }
 
     case 1:
-        if (++action->action_timer == 5) {
-            action->action_timer = 0;
-            action->action_phase++;
+        if (++body->action_timer == 5) {
+            body->action_timer = 0;
+            body->action_phase++;
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
         return;
 
     case 2:
-        if (++action->action_timer == 6 ||
+        if (++body->action_timer == 6 ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-            action->action_timer = 0;
-            action->action_phase++;
+            body->action_timer = 0;
+            body->action_phase++;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(0x804);
             return;
@@ -72,18 +68,18 @@ void advance_timed_sprite_flashing_sequence(ActorRecord *action, ObjectPosition 
         return;
 
     case 3:
-        if (++action->action_timer == 5 ||
+        if (++body->action_timer == 5 ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
         }
-        if (action->action_timer == 12 ||
+        if (body->action_timer == 12 ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-            action->action_timer = 0;
-            action->action_phase++;
+            body->action_timer = 0;
+            body->action_phase++;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         call_actor = actor;
-        if (action->action_timer == 1 ||
+        if (body->action_timer == 1 ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             call_sprite = sprite;
             resolve_attack_damage_and_effects(call_actor, call_sprite, call_actor->facing, 1);
@@ -94,7 +90,7 @@ void advance_timed_sprite_flashing_sequence(ActorRecord *action, ObjectPosition 
     case 4:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             spend_actor_mp(actor, 0x100);
-            action->unk_8C.handler = weadog_action_resume_address;
+            body->action_callback.handler = weadog_action_resume_address;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

@@ -13,29 +13,29 @@
 #include "shared/object_node.h"
 
 /* Apply an entity effect when a random roll passes its threshold. */
-s32 try_apply_confusion_status(ActorRecord *ptr, s32 threshold_input, s32 kind_input) {
+s32 try_apply_confusion_status(ActorRecord *actor, s32 threshold_input, s32 kind_input) {
     s32 value;
     u16 threshold = threshold_input;
     s16 kind = kind_input;
     s32 roll;
-    register s32 signed_threshold;
+    s32 signed_threshold;
     s32 rng_result;
 
     rng_result = generate_random_value();
-    value = ptr->luck;
+    value = actor->luck;
     signed_threshold = rng_result & 0xFFFF;
     if (value != 0) {
-        s32 divisor = (*(u32 *)ptr) >> 24;
+        s32 divisor = (*(u32 *)actor) >> 24;
         roll = signed_threshold % divisor;
     } else {
         roll = 0;
     }
 
-    signed_threshold = ((s32)((u32)threshold << 16)) >> 16;
+    signed_threshold = (s16)threshold;
     if ((((s32)(roll < signed_threshold)) != 0) || (signed_threshold == 0xFF)) {
-        if ((s16)set_or_clear_actor_status_slot(ptr, STATUS_CONFUSION, (s8)kind) >= 0) {
-            adjust_source_value_and_finalize(ptr, confused_message);
-            if (ptr->species == 0) {
+        if ((s16)set_or_clear_actor_status_slot(actor, STATUS_CONFUSION, (s8)kind) >= 0) {
+            adjust_source_value_and_finalize(actor, confused_message);
+            if (actor->species == 0) {
                 wrap_position_and_set_state_value(confusion_status_label[0]);
             }
             return 1;

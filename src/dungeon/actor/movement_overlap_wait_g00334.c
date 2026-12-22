@@ -2,6 +2,8 @@
 /* Tries to move the actor to a valid position and starts a wait on overlap. */
 #include "dungeon/actor/movement_overlap_wait_g00334.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
+#include "dungeon/player/action_handlers_data.h"
 #include "dungeon/actor.h"
 
 /* Try to move the entity, update positional sounds, and select the next action state. */
@@ -13,12 +15,12 @@ s32 try_move_actor_to_valid_position(ActorRecord *actor, ObjectPosition *positio
     u32 post_flags;
     u8 player_state;
 
-    if (((has_pending_dungeon_activity(entity) << 16) == 0) &&
+    if ((has_pending_dungeon_activity(entity) == 0) &&
         ((NODE_HEADER(actor)->flags & NODE_REMOVE) == 0) &&
         ((entity->flags1C & ACTOR_LIFTED) == 0) &&
-        ((entity->flags14 & 0x100000) == 0) &&
-        ((player_state = primary_actor_record->action_id) != 0x18) &&
-        (player_state != 0x11) &&
+        ((entity->flags14 & ACTOR_MOTION_HELD) == 0) &&
+        ((player_state = primary_actor_record->action_id) != PLAYER_STATE_PUSH) &&
+        (player_state != ACTOR_STATE_ATTACK) &&
         (check_entity_eligibility(entity) != 0)) {
         old_x = sprite->tile_x;
         old_y = sprite->tile_y;
@@ -44,11 +46,11 @@ s32 try_move_actor_to_valid_position(ActorRecord *actor, ObjectPosition *positio
     return 0;
 }
 
-/* Sets the entity state to 3, clears its progress, and increments the global counter. */
-void begin_actor_overlap_wait(ActorRecord *entity, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *unused_3) {
-    entity->action_id = 3;
+/* Sets the entity state to ACTOR_STATE_OVERLAP_WAIT, clears its progress, and increments the global counter. */
+void begin_actor_overlap_wait(ActorRecord *entity, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *unused_actor) {
+    entity->action_id = ACTOR_STATE_OVERLAP_WAIT;
     entity->action_phase = 0;
-    entity->unk_8C.handler = 0;
+    entity->action_callback.handler = 0;
     entity->action_timer = 4;
     g_dungeon_status.activity_counts.parts.pending_action_count += 1;
 }

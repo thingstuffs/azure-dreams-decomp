@@ -1,5 +1,6 @@
 #ifndef ENGINE_SCENE_H
 #define ENGINE_SCENE_H
+struct SpriteBundle;
 struct ObjectNodeHeader;
 struct SceneLoadBody;
 /* Prototypes of the functions defined in src/engine/scene/. */
@@ -27,7 +28,7 @@ typedef struct ScheduleDeferredResourceTransitionBody {
 } ScheduleDeferredResourceTransitionBody;
 
 /* build_entity_slot_snapshot.c */
-void build_entity_slot_snapshot(struct TownSlotSnapshot *snapshot, struct ActorRecord *source);
+void build_entity_slot_snapshot(struct TownSlotSnapshot *snapshot, struct ActorRecord *actor);
 
 /* change_map_by_home_rank.c */
 void change_map_by_home_rank(void);
@@ -42,10 +43,10 @@ void change_map_by_home_rank_tertiary(void);
 void chg_map_second_house_sel(void);
 
 /* create_deferred_resource_transition_task.c */
-ObjectNodeHeader *create_deferred_resource_transition_task(s16 mode, s16 lookup_id, void *(*handler)(void *), void *context);
+ObjectNodeHeader *create_deferred_resource_transition_task(s16 mode, s16 lookup_id, void *(*handler)(void *), void *resource);
 
 /* entry_create_animated_selection_menu.c */
-void *create_gauge_with_selection_menu(s32 context);
+void *create_gauge_with_selection_menu(s32 selection);
 
 /* entry_find_target_byte_index_in_list.c */
 void reset_town_record_slots(void);
@@ -86,7 +87,7 @@ void *load_and_open_monster_status_display(struct ActorRecord *actor, s32 second
 s32 load_resource_and_mirror_palette(s32 elem_index, s32 array_index);
 
 /* load_scene_record.c */
-void *load_scene_record(struct SceneLoadBody *data);
+void *load_scene_record(struct SceneLoadBody *scene);
 
 /* load_scene_resource_group.c */
 void load_scene_resource_group(s16 entry_index);
@@ -128,10 +129,10 @@ void reset_game_state_preserving_session_fields(void);
 void reset_transition_state(void);
 
 /* resolve_record_orientation_or_fallback.c */
-struct SpriteAttachmentEntry *resolve_record_orientation_or_fallback(struct SpriteAttachmentEntry *records, struct SpriteFrameState *actor, SVECTOR *out_vec, s16 record_id);
+struct SpriteAttachmentEntry *resolve_record_orientation_or_fallback(struct SpriteAttachmentEntry *records, struct SpriteFrameState *sprite, SVECTOR *out_vec, s16 record_id);
 
 /* restore_actor_stats_from_snapshot.c */
-void restore_actor_stats_from_snapshot(struct ActorRecord *dst, struct TownSlotSnapshot *src);
+void restore_actor_stats_from_snapshot(struct ActorRecord *actor, struct TownSlotSnapshot *src);
 
 /* run_deferred_callbacks.c */
 struct MovieListNode;
@@ -187,8 +188,8 @@ void update_deferred_resource_transition_task(ScheduleDeferredResourceTransition
 void upload_dispatch_entry_images(u16 index);
 
 /* upload_image_tiles.c */
-void *func_80047AB0(void *object, u16 texture_page, s32 clut_id, s32 alternate_page, u16 *image);
-void *upload_image_tiles(void *object, u16 texture_page, s32 clut_id, s32 alternate_page, u16 *image);
+struct SpriteBundle *func_80047AB0(struct SpriteBundle *object, u16 texture_page, s32 clut_id, s32 alternate_page, void *image);
+struct SpriteBundle *upload_image_tiles(struct SpriteBundle *object, u16 texture_page, s32 clut_id, s32 alternate_page, void *image);
 
 /* Data declarations. */
 extern u16 scene_sprite_cached_mode;

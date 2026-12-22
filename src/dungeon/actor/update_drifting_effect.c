@@ -5,11 +5,11 @@
 #include "slus/imports.h"
 
 /* The selector-52 burst installs this callback and links each child to its action. */
-void update_drifting_effect(DriftingEffect *effect, ObjectPosition *motion, SpriteFrameState *render) {
+void update_drifting_effect(DriftingEffect *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     motion->z.v += motion->velocity_z.v;
     effect->parent->flags |= 0x8000;
-    advance_sprite_animation_and_textures(render);
-    if (render->flags & SPRITE_ANIM_DONE) {
+    advance_sprite_animation_and_textures(sprite);
+    if (sprite->flags & SPRITE_ANIM_DONE) {
         ObjectFlagBlock *status = &object_flag_block;
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         status->flags |= OBJECT_REMOVE_PENDING;

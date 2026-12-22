@@ -14,7 +14,7 @@
 #include "dungeon/effect/sprite/render_rotated_effect_quads.h"
 
 /* Transform, shade, and enqueue visible textured quads for the model. */
-void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *translation, SpriteFrameState *sprite, s16 depth_bias)
+void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
 {
     SpriteQuadScratch *scratch;
     ShadedModelQuad *face;
@@ -31,14 +31,8 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
     SVECTOR *vertex2;
     SVECTOR *vertex3;
     s32 vertex_xy;
-    u32 vertex_index;
     u32 last_index;
-    s32 vertex2_xy;
     s32 vertex3_xy;
-    u32 z_index;
-    u16 vertex_z;
-    u16 vertex3_z;
-    s32 depth;
     s32 winding;
     volatile s32 *winding_slot;
     s32 flags;
@@ -49,14 +43,13 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
 
     PushMatrix();
 
-    scale_x = sprite->scale_x;
     scratch = SPRITE_SCRATCH;
-    scratch->input.vx = scale_x;
+    scratch->input.vx = sprite->scale_x;
     scratch->input.vy = sprite->scale_y;
     scratch->input.vz = sprite->offset_x;
-    scratch->translation.vx = translation->x.w.i;
-    scratch->translation.vy = translation->y.w.i;
-    scratch->translation.vz = translation->z.w.i;
+    scratch->translation.vx = position->x.w.i;
+    scratch->translation.vy = position->y.w.i;
+    scratch->translation.vz = position->z.w.i;
 
     ReadRotMatrix(&saved_transform);
 
@@ -102,45 +95,33 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
     for (;;) {
     indices = face->vertices;
     vertex_xy = positions[indices[0]].xy;
-    vertex_index = indices[1];
     *(s32 *)&scratch->vertices[0] = vertex_xy;
-    vertex_xy = positions[vertex_index].xy;
+    vertex_xy = positions[indices[1]].xy;
     *(s32 *)&scratch->vertices[1] = vertex_xy;
     /* Reading indices[3] here changes the order of the vertex loads. */
     last_index = *(u16 *)((u8 *)indices + 6);
-    vertex2_xy = positions[indices[2]].xy;
-    *(s32 *)&scratch->vertices[2] = vertex2_xy;
-    z_index = indices[0];
+    *(s32 *)&scratch->vertices[2] = positions[indices[2]].xy;
     vertex3_xy = positions[last_index].xy;
 
-    vertex_z = positions[z_index].z;
-    scratch->vertices[0].vz = vertex_z;
+    scratch->vertices[0].vz = positions[indices[0]].z;
 
-    vertex_z = positions[indices[1]].z;
     vertex0 = &scratch->vertices[0];
-    scratch->vertices[1].vz = vertex_z;
+    scratch->vertices[1].vz = positions[indices[1]].z;
 
-    z_index = indices[2];
     vertex1 = &scratch->vertices[1];
-    vertex_z = positions[z_index].z;
     vertex2 = &scratch->vertices[2];
-    scratch->vertices[2].vz = vertex_z;
+    scratch->vertices[2].vz = positions[indices[2]].z;
 
-    z_index = indices[3];
     vertex3 = &scratch->vertices[3];
     *(s32 *)&scratch->vertices[3] = vertex3_xy;
-    vertex3_z = positions[z_index].z;
-
-    scratch->vertices[3].vz = vertex3_z;
-    depth = RotAverage4(vertex0, vertex1,
+    scratch->vertices[3].vz = positions[indices[3]].z;
+    scratch->sort_depth = RotAverage4(vertex0, vertex1,
                           vertex2, vertex3,
                           &packet->xy0, &packet->xy1,
                           &packet->xy2, &packet->xy3,
                           &scratch->depth_cue, &scratch->gte_flag);
-    scratch->sort_depth = depth;
 
-    flags = sprite->flags & (SPRITE_FLIP_X | SPRITE_FLIP_Y);
-    switch (flags) {
+    switch (sprite->flags & (SPRITE_FLIP_X | SPRITE_FLIP_Y)) {
     case 0:
         screen_xy0 = packet->xy0;
         screen_xy1 = packet->xy1;
@@ -214,10 +195,10 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
 }
 
 /* Updates each linked state from its input values and delta using scratchpad memory. */
-s32 queue_linked_visible_rectangle_copies(RectangleCopy *initial_state, ObjectPosition *input_values, SpriteFrameState *initial_delta) {
+s32 queue_linked_visible_rectangle_copies(RectangleCopy *initial_state, ObjectPosition *input_values, SpriteFrameState *sprite) {
     RectangleCopy *state = initial_state;
     ObjectPosition *position = input_values;
-    SpriteFrameState *delta = initial_delta;
+    SpriteFrameState *delta = sprite;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     ObjectNodeHeader *next_node;
 
@@ -245,9 +226,9 @@ struct RectangleCopy;
 /* Processes linked entries with position values staged in scratchpad memory. */
 s32 queue_linked_rectangles_at_position(RectangleCopy *entry_data, struct ObjectPosition *initial_position) {
     ObjectPosition *position = initial_position;
-    register RectangleCopy *data = entry_data;
-    register SpriteQuadScratch *scratch = SPRITE_SCRATCH;
-    register ObjectNodeHeader *next_node;
+    RectangleCopy *data = entry_data;
+    SpriteQuadScratch *scratch = SPRITE_SCRATCH;
+    ObjectNodeHeader *next_node;
     s32 offset;
 
     for (;;) {
@@ -276,7 +257,7 @@ typedef struct {
 extern void func_80066890(u8 *dst, S_Stack *rect, s32 x, s32 y);
 
 /* Queue a rectangle copy when both source and destination fit on screen. */
-void queue_visible_rectangle_copy(RectangleCopy *copy_rect, SpriteQuadScratch *source) {
+void queue_visible_rectangle_copy(RectangleCopy *copy_rect, SpriteQuadScratch *scratch) {
     S_Stack source_rect;
     s16 source_y, width, source_x, height;
     s32 dest_y, second_buffer, dest_x, buffer_y;
@@ -286,9 +267,9 @@ void queue_visible_rectangle_copy(RectangleCopy *copy_rect, SpriteQuadScratch *s
 
     cursor = work->draw_buffer->packetCursor;
     second_buffer = work->draw_buffer != upper_draw_context;
-    if (source->sort_depth < 480) {
-        source_x = source->screen_origin.x;
-        source_y = source->screen_origin.y;
+    if (scratch->sort_depth < 480) {
+        source_x = scratch->screen_origin.x;
+        source_y = scratch->screen_origin.y;
         dest_x = source_x + copy_rect->delta_x;
         dest_y = source_y + copy_rect->delta_y;
         if (dest_x >= 0) {
@@ -297,8 +278,8 @@ void queue_visible_rectangle_copy(RectangleCopy *copy_rect, SpriteQuadScratch *s
                 height = copy_rect->height;
                 if (((dest_y + height) < 224) && (source_x >= 0) && ((source_x + width) < 320) && (source_y >= 0)
                     && ((source_y + height) < 224)) {
-                    source_rect.x = source->screen_origin.x;
-                    buffer_y = (s16)source->screen_origin.y;
+                    source_rect.x = scratch->screen_origin.x;
+                    buffer_y = (s16)scratch->screen_origin.y;
                     if ((s16)second_buffer) {
                         buffer_y += 224;
                     }
@@ -308,7 +289,7 @@ void queue_visible_rectangle_copy(RectangleCopy *copy_rect, SpriteQuadScratch *s
                     func_80066890(cursor, &source_rect, source_x + copy_rect->delta_x, (s16)buffer_y + copy_rect->delta_y);
                     packet = cursor;
                     cursor += 24;
-                    AddPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + source->sort_depth], packet);
+                    AddPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + scratch->sort_depth], packet);
                 }
             }
         }

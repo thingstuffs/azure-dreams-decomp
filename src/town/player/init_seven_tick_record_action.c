@@ -13,10 +13,10 @@
  * Selects short_record_action_direction_frames, clears town_action_reset_byte and entity motion fields, and installs
  * record_action_update_address with count 7.
  */
-void init_seven_tick_record_action(TownPlayerRecord *object, ObjectPosition *motion_context, struct SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(short_record_action_direction_frames, object, sprite);
+void init_seven_tick_record_action(TownPlayerRecord *player, ObjectPosition *motion_context, struct SpriteFrameState *sprite) {
+    dispatch_selected_entry_if_nonzero(short_record_action_direction_frames, player, sprite);
     town_action_reset_byte[0] = 0;
-    object->sub_callback = &record_action_update_address;
-    object->timer = 7;
+    player->sub_callback = &record_action_update_address;
+    player->timer = 7;
     clear_object_velocity((motion_context));
 }

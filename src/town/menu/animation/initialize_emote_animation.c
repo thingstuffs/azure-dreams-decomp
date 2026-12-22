@@ -10,7 +10,7 @@ struct Elem;
 #include "town/menu/animation.h"
 
 /* Initialize the object's animation data and default behavior. */
-void initialize_emote_animation(TownObjectRecord *object, ObjectPosition *update_context, struct SpriteFrameState *animation_state) {
+void initialize_emote_animation(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *animation_state) {
     select_record_entry_and_value(animation_state, &emote_sprite_entries, 0);
-    initialize_optional_object_state(object, update_context, animation_state, 0);
+    initialize_optional_object_state(object, position, animation_state, 0);
 }

@@ -31,9 +31,9 @@ void create_returning_sprite_effect(
             (u16)origin->position->z.w.i + offset_z - 0x14;
 
         work = NODE_BODY(node);
-        work->origin_x = (u16)origin->position->x.w.i;
-        work->origin_y = (u16)origin->position->y.w.i;
-        work->origin_z = (u16)origin->position->z.w.i;
+        work->origin_x = origin->position->x.w.i;
+        work->origin_y = origin->position->y.w.i;
+        work->origin_z = origin->position->z.w.i;
         work->step[0] = -(offset_x << 16) / (duration / 8) / 2;
         work->step[1] = -(offset_y << 16) / (duration / 8) / 2;
         work->step[2] = -(offset_z << 16) / (duration / 8) / 2;
@@ -49,11 +49,8 @@ void create_returning_sprite_effect(
         sprite = node->sprite;
         sprite_flags = sprite->flags;
         sprite->tpage_abr = 0x20;
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
-        sprite->color.c.b = 0;
-        sprite->color.c.g = 0;
-        sprite->color.c.r = 0;
+        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
         sprite->flags = sprite_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         work->color.word = effect_value;
         work->effect_value = effect_value;

@@ -102,7 +102,7 @@ typedef struct ThreeWayTargetSpellBody {
 
 #include "slus.h"
 #include "dungeon/item/actor_target.h"
-s16 get_surface_height_at_record(ObjectPosition *record);
+s16 get_surface_height_at_record(ObjectPosition *position);
 
 void D_800240F0(EffectAndInitializeSpriteBody *, struct ObjectPosition *, struct SpriteFrameState *);
 void D_8002455C(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -114,7 +114,7 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
 void allocate_effect_and_initialize_sprite(ObjectNodeHeader *effect_data, u16 *effect_param, void *render_param);
 void update_circling_offset_effect(TexturedOffsetObjectBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void create_textured_offset_object(EffectWithEndpointsBody *source_object);
-void update_textured_offset_effect(EffectWithEndpointsBody *object);
+void update_textured_offset_effect(EffectWithEndpointsBody *body);
 void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *object_value, ObjectPosition *start_pos, ObjectPosition *end_pos,
     s16 setting, MATRIX transform, SVECTOR direction);
 void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectPosition *position);

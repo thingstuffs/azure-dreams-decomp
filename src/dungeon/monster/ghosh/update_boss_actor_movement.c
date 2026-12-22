@@ -32,7 +32,7 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
     s16 old_direction;
     s16 direction_copy;
     ActorActionHandler paused_callback;
-    s32 floor_height;
+    s16 floor_height;
     s16 actor_height;
     s16 direction_value;
     u8 *tile_slot;
@@ -42,7 +42,6 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
     u8 *direction_tiles;
     s32 slot_index;
     void *linked_body;
-    SpriteFrameState *linked_sprite;
 
     if (entity->flags14 & 0x00800000) {
         entity->flags14 &= 0xFF7FFFFF;
@@ -53,19 +52,16 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
     }
 
     if (system_update_flags & 8) {
-        slot_index = 1;
-        do {
+        for (slot_index = 1; slot_index >= 0; slot_index--) {
             linked_body = dungeon_actor_ring_anchor->tail.player.familiars[slot_index];
             if (linked_body != 0) {
-                linked_sprite = NODE_HEADER(linked_body)->sprite;
-                linked_sprite->flags &= 0xFFBF;
+                (NODE_HEADER(linked_body)->sprite)->flags &= ~SPRITE_UPDATED_THIS_FRAME;
             }
-            slot_index--;
-        } while (slot_index >= 0);
+        }
     }
 
     if (g_dungeon_status.flags & 0x2000) {
-        paused_callback = entity->unk_8C.handler;
+        paused_callback = entity->action_callback.handler;
         if (paused_callback == ghosh_motion_resume_address) {
             paused_callback(entity, motion, sprite, actor);
             return;
@@ -79,7 +75,7 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
         return;
     }
 
-    update_callback = entity->unk_8C.handler;
+    update_callback = entity->action_callback.handler;
     if (update_callback != 0) {
         update_callback(entity, motion, sprite, actor);
     }
@@ -114,7 +110,7 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
             sprite->flags &= ~SPRITE_FLIP_X;
         }
         if (!(actor->flags1C & ACTOR_PARALYZED)) {
-            if (!(sprite->flags & 0x40)) {
+            if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
                 advance_sprite_animation_and_textures(sprite);
             }
         } else {
@@ -138,21 +134,20 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
     if (entity->action_state_flags & 8) {
         entity->fall_ticks = 0;
     } else {
-        motion->velocity_z.v += (entity->fall_ticks) * 0x14000;
+        motion->velocity_z.v += entity->fall_ticks * 0x14000;
         entity->fall_ticks++;
     }
     entity->height_offset.value += motion->velocity_z.v;
 
     if (!(entity->action_state_flags & 4)) {
-        floor_height = sample_terrain_surface_height(((u16) motion->x.w.i),
-                              ((u16) motion->y.w.i),
+        floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                               actor->ground_height - 0x20);
-        if ((s16)floor_height < 0x200) {
+        if (floor_height < 0x200) {
             actor_height = actor->ground_height;
-            if (entity->height_offset.parts.high + actor_height < (s16)floor_height) {
+            if (entity->height_offset.parts.high + actor_height < floor_height) {
                 actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
             } else {
-                if ((s16)floor_height >= actor_height) {
+                if (floor_height >= actor_height) {
                     entity->height_offset.value = 0;
                 } else {
                     entity->height_offset.parts.high = floor_height - actor_height;
@@ -164,8 +159,7 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
 
             if (actor->flags1C & ACTOR_REFRESH_GROUND) {
                 actor->flags1C &= ACTOR_REFRESH_GROUND_CLEAR_MASK;
-                floor_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
-                                      (sprite->tile_y << 6) | 0x20,
+                floor_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
                                       actor->ground_height - 0x20);
                 entity->height_offset.parts.high += actor->ground_height - floor_height;
                 actor->ground_height = floor_height;
@@ -177,5 +171,5 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
     }
     motion->z.w.i = actor->ground_height + entity->height_offset.parts.high;
-    sprite->flags |= 0x40;
+    sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

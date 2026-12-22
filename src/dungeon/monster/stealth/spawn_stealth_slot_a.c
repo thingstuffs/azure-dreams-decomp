@@ -15,6 +15,7 @@
 #include "dungeon/actor/status.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/monster/stealth.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 /* Creates Stealth with frames at stealth_slot_a_direction_frames; a random display variant changes sprite flags and unlinks the
@@ -49,12 +50,12 @@ void *spawn_stealth_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c) 
             work->flags14 = (s32) (work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER));
             work->flags1C = (work->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER));
         } else if (kind >= 2) {
-            work->flags14 = (s32) (work->flags14 | ACTOR_CLASS_ENABLED);
-            work->flags1C = (work->flags1C | ACTOR_PLAYER_SIDE);
-        } else if (((spawn_flags & ~3) << 0x10) == 0) {
+            work->flags14 |= ACTOR_CLASS_ENABLED;
+            work->flags1C |= ACTOR_PLAYER_SIDE;
+        } else if ((s16)(spawn_flags & ~3) == 0) {
             if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                 if (generate_random_value() & 1) {
-                    work->flags1C = (work->flags1C | ACTOR_ASLEEP);
+                    work->flags1C |= ACTOR_ASLEEP;
                     set_or_clear_actor_status_slot(work, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
                     part_b->frameTable = stealth_slot_a_sleep_direction_frames;
                 }
@@ -62,18 +63,18 @@ void *spawn_stealth_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c) 
             variant = generate_random_value() & 3;
         }
         initialize_actor_sprite_and_animation(object, part_a, part_b, spawn_flags);
-        work_copy->action_id = 0xFF;
+        work_copy->action_id = ACTOR_STATE_NONE;
         work_copy->route_room = -1;
-        work_copy->unk_8C.handler = D_8014CF74;
-        work_copy->unk_A4.halves.low = -1;
+        work_copy->action_callback.handler = D_8014CF74;
+        work_copy->action_data.halves.low = -1;
         if (variant != 0) {
-            work_copy->unk_A4.halves.high = 0;
+            work_copy->action_data.halves.high = 0;
         } else {
             obj_alt = NODE_HEADER(work_copy);
-            work_copy->unk_A4.halves.high = 1;
+            work_copy->action_data.halves.high = 1;
             part_b->tpage_abr = 0x60;
-            part_b->flags = (u16) (part_b->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-            part_b->clut = (u16) (part_b->clut - 0x80);
+            part_b->flags = part_b->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+            part_b->clut -= 0x80;
             unlink_node(obj_alt);
             retire_tracked_effect_by_id(obj_alt);
         }

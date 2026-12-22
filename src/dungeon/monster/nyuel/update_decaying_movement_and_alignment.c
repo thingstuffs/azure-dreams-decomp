@@ -8,34 +8,33 @@
 #include "dungeon/actor.h"
 #include "dungeon/player/object.h"
 #include "dungeon/monster/nyuel.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Updates decaying movement and tile alignment before advancing or finishing the action. */
-void update_decaying_movement_and_alignment(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *tile_state, ActorRecord *actor_data) {
+void update_decaying_movement_and_alignment(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data) {
     s16 timer;
     s32 tracked_actor;
-    s32 velocity_x_2;
-    s32 velocity_y_2;
+    s32 velocity_x;
+    s32 velocity_y;
 
-    switch (action->action_phase) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_RECOIL_HIT:
         apply_clamped_actor_value_delta(actor_data);
         motion->velocity_x.v =
             dir_step_x[(actor_data->movement_facing >> 9) & 7] << 19;
         motion->velocity_y.v =
             dir_step_y[(actor_data->movement_facing >> 9) & 7] << 19;
-        action->action_phase++;
+        body->action_phase++;
 
         if (actor_data->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            begin_actor_display_action(action, motion, tile_state, nyuel_frame_set);
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            begin_actor_display_action(body, motion, sprite, nyuel_frame_set);
             return;
         }
-        if (tile_state->flags & SPRITE_OFFSCREEN) {
-            action->action_timer = 0;
-            action->action_phase = 2;
+        if (sprite->flags & SPRITE_OFFSCREEN) {
+            body->action_timer = 0;
+            body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
         if (actor_data->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
@@ -43,73 +42,66 @@ void update_decaying_movement_and_alignment(ActorRecord *action, ObjectPosition 
         } else {
             timer = -1;
         }
-        action->action_timer = timer;
+        body->action_timer = timer;
                         /* fall through */
 
-    case 1:
-        velocity_x_2 = motion->velocity_x.v;
-        motion->velocity_x.v = velocity_x_2 - velocity_x_2 / 4;
-        velocity_y_2 = motion->velocity_y.v;
-        motion->velocity_y.v = velocity_y_2 - velocity_y_2 / 4;
-        if (action->action_timer > 0) {
-            action->action_timer = action->action_timer - 1;
-        } else if (tile_state->flags & SPRITE_ANIM_DONE) {
-            action->action_timer = 0;
+    case ACTOR_RECOIL_SLIDE:
+        velocity_x = motion->velocity_x.v;
+        motion->velocity_x.v = velocity_x - velocity_x / 4;
+        velocity_y = motion->velocity_y.v;
+        motion->velocity_y.v = velocity_y - velocity_y / 4;
+        if (body->action_timer > 0) {
+            body->action_timer--;
+        } else if (sprite->flags & SPRITE_ANIM_DONE) {
+            body->action_timer = 0;
         }
-        if (action->action_timer != 0) {
+        if (body->action_timer != 0) {
             return;
         }
         if (actor_data->hp != 0) {
-            action->action_timer = 8;
-            action->action_phase++;
+            body->action_timer = 8;
+            body->action_phase++;
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        begin_actor_display_action(action, motion, tile_state, nyuel_frame_set);
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        begin_actor_display_action(body, motion, sprite, nyuel_frame_set);
         return;
 
-    case 2:
-        timer = (action->action_timer);
+    case ACTOR_RECOIL_SETTLE:
+        timer = body->action_timer;
         if (timer > 0) {
-            s32 target_pos;
-            s32 current_pos;
-            s32 target_pos_2;
-            s32 current_pos_2;
+            s32 target_x;
+            s32 current_x;
+            s32 target_y;
+            s32 current_y;
 
-            target_pos = tile_state->tile_x << 6;
-            current_pos = motion->x.w.i - 0x20;
+            target_x = sprite->tile_x << 6;
+            current_x = motion->x.w.i - 0x20;
             motion->velocity_x.v =
-                ((target_pos - current_pos) << 16) / timer;
-            target_pos_2 = tile_state->tile_y << 6;
-            current_pos_2 = motion->y.w.i - 0x20;
+                ((target_x - current_x) << 16) / timer;
+            target_y = sprite->tile_y << 6;
+            current_y = motion->y.w.i - 0x20;
             motion->velocity_y.v =
-                ((target_pos_2 - current_pos_2) << 16) / action->action_timer;
+                ((target_y - current_y) << 16) / body->action_timer;
         }
-        timer = action->action_timer - 1;
-        action->action_timer = timer;
-        if ((s32)(timer << 16) > 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
-        if ((tile_state->flags & SPRITE_ANIM_DONE) &&
+        if ((sprite->flags & SPRITE_ANIM_DONE) &&
             actor_data->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            begin_actor_display_action(action, motion, tile_state, nyuel_frame_set);
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            begin_actor_display_action(body, motion, sprite, nyuel_frame_set);
             return;
         } else {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            set_record_integer_tile_center(motion, tile_state->tile_x, tile_state->tile_y);
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
             tracked_actor = ((s32)g_dungeon_status.pending_display_owner);
             if (tracked_actor == (s32)NODE_HEADER(actor_data)) {
                 g_dungeon_status.pending_display_owner = tracked_actor & 0x7FFFFFFF;
             }
-            action->unk_8C.handler = nyuel_action_resume_address;
+            body->action_callback.handler = nyuel_action_resume_address;
             return;
         }
 

@@ -10,13 +10,4 @@ typedef struct DropFrameSelection {
     u8 index;
 } DropFrameSelection;
 
-typedef struct DropFrame {
-    u8 pad_00[4];
-    struct SpriteAttachmentEntry *attachments;
-} DropFrame;
-
-typedef struct DropSpriteFrames {
-    DropFrame **frames;
-} DropSpriteFrames;
-
 #endif

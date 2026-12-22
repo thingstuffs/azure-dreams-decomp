@@ -179,6 +179,15 @@ def parse_refusals(stderr):
     return found, other
 
 
+def selected_unions_module():
+    """tools/lint/selected_unions.py of this tree (a new union of record pointers that a member of its record selects)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('preflight_selected_unions', Path(__file__).resolve().parent/'lint/selected_unions.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 SCAN_CLASS = 'debt-scan:'
 
 
@@ -274,6 +283,15 @@ def rekey_debt_allowances(blob, renamed):
     except em.DebtRekeyError as e:
         raise StepFailure('BASE debt allowances cannot follow the file moves: %s' % e)
     return em.baseline_text(record)
+
+
+def label_renames_module():
+    """tools/lint/label_renames.py of this tree (a listed union follows the rename of its own member)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('preflight_label_renames', Path(__file__).resolve().parent/'lint/label_renames.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 class Preflight:
@@ -451,30 +469,40 @@ class Preflight:
 
     # ---- 3. cheap gates
     def step_debt(self):
+        self.selected = []
+        return self.debt_against_base() + ''.join('; new union %s passes: %s selects its arm in %s and %s' % (site, selector, *functions)
+                                                  for site, selector, functions in self.selected)
+
+    def debt_against_base(self):
         # Measured against BASE's allowances: a tree that raised its own baseline must still list the rise.
         allowances = self.tmp/'base_debt_baseline.json'
         code, blob, _ = run(['git', 'show', '%s:tools/lint/debt_baseline.json' % self.base], self.root)
         if code:
             raise StepFailure('BASE %s has no tools/lint/debt_baseline.json' % self.base)
         # an exactly moved file keeps its BASE allowance under its new path (pure key moves; anything else strict)
-        allowances.write_text(rekey_debt_allowances(blob, self.renamed()))
+        text = rekey_debt_allowances(blob, self.renamed())
+        # and a listed union whose member is renamed in place keeps its listing (label_renames.py says when)
+        followed, renamed_labels = label_renames_module().follow(json.loads(text), self.root, self.base)
+        allowances.write_text(json.dumps(followed) if renamed_labels else text)
         code, out, err = self.tool('tools/lint/debt_check.py', '--root', str(self.root), '--check',
                                    '--baseline', str(allowances), '--out', str(self.tmp/'debt'))
         (self.tmp/'debt.log').write_text(out + '\n--- stderr\n' + err)
         refused, other = parse_refusals(err)
+        other, self.selected = selected_unions_module().split(self.root, other)
         accepted = read_rises(self.args.accept_rises)
         extra = sorted(refused - accepted)
         if other and code:
-            raise StepFailure('debt_check: %s' % other[0][:200])
+            raise StepFailure('debt_check: %s' % other[0][:400])
         if extra:
             f, s, c, b, a = extra[0]
             raise StepFailure('%d debt refusal(s) not in the accepted rises%s, first %s::%s %s %d -> %d'
                               % (len(extra), '' if self.args.accept_rises else ' (no --accept-rises given)', f, s, c, b, a))
-        if code and not refused:
+        if code and not refused and not self.selected:
             raise StepFailure('debt_check exit %d: %s' % (code, last_line(err) or last_line(out)))
         unused = len(accepted - refused)
-        return '%s; %d refusal(s), all accepted%s' % (last_line(out)[:80], len(refused),
-                                                      '; %d accepted row(s) not needed' % unused if unused else '')
+        return '%s; %d refusal(s), all accepted%s%s' % (last_line(out)[:80], len(refused),
+                                                        '; %d accepted row(s) not needed' % unused if unused else '',
+                                                        ''.join('; %s is now %s' % (o, n.split('::')[1]) for o, n in renamed_labels))
 
     def step_unions(self):
         return self.checked('unions', ['tools/lint/debt_check.py', '--root', str(self.root), '--unions', '--check',

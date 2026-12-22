@@ -27,7 +27,7 @@ void mark_object_removal_for_inner_release(void *body)
  */
 void adjust_gpu_scratch_ring_size(int amount)
 {
-    gpu_scratch_ring_size = gpu_scratch_ring_size + amount;
+    gpu_scratch_ring_size += amount;
 }
 
 extern PackedLoc scene_texture_data_resource[1];

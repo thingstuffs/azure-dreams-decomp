@@ -15,7 +15,7 @@ void finish_beldo_tile_move(ActorRecord *entity, ObjectPosition *motion, SpriteF
         if (check_actor_floor_trap(sprite, actor) <= 0) {
             return;
         }
-        entity->unk_8C.handler = update_beldo_turn_action;
+        entity->action_callback.handler = update_beldo_turn_action;
     }
     if (g_dungeon_status.flags & 0x80) {
         entity->height_offset.parts.high = -0x20;

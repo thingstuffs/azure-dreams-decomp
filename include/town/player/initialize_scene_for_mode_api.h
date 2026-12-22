@@ -5,7 +5,7 @@ struct TownPlayerRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-void process_scene_record_update(struct TownPlayerRecord *context, struct ObjectPosition *input, struct SpriteFrameState *sprite);
+void process_scene_record_update(struct TownPlayerRecord *player, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 /* Functions and data declared for other files. */
 struct ObjectPosition;

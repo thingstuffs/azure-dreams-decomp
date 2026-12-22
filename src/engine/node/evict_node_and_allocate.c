@@ -13,10 +13,10 @@ ObjectNodeHeader *evict_node_and_allocate(s32 flags, void *excluded_node)
     node = active_node_list_head;
     if (node != 0) {
         do {
-            if ((node->flags & 0x200) && excluded_node != node) {
+            if ((node->flags & NODE_EVICTABLE) && excluded_node != node) {
                 unlink_node(node);
                 unlink_active_node(node);
-                if (!(node->flags & 0x80)) {
+                if (!(node->flags & NODE_KEEP_STORAGE)) {
                     push_node_onto_free_list(node);
                 }
                 if (excluded_node != 0) {

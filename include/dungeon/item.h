@@ -6,13 +6,41 @@
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
-typedef struct S_807B09A0_0 {
+typedef struct TerrainParticleEmitterBody {
     u16 origin_x;
     u16 origin_y;
     u16 height;
     s16 facing;
     u16 tick_count;
 } TerrainParticleEmitterBody;
+
+/* The eight tile directions as packed x and y steps; the creator copies the table to its stack. */
+typedef struct DirectionOffsets {
+    u16 x0;
+    u16 y0;
+    u16 x1;
+    u16 y1;
+    u16 x2;
+    u16 y2;
+    u16 x3;
+    u16 y3;
+    u16 x4;
+    u16 y4;
+    u16 x5;
+    u16 y5;
+    u16 x6;
+    u16 y6;
+    u16 x7;
+    u16 y7;
+} __attribute__((packed)) DirectionOffsets;
+
+/* Node body of the completion countdown: a tick counter and the ticks left before the node is removed. */
+typedef struct CompletionCountdownBody {
+    u8 pad_0[8];
+    s32 ticks_elapsed;
+    u8 pad_C[4];
+    s16 ticks_left;
+} CompletionCountdownBody;
 
 /* Body of the linked particle controller node: create_linked_particle_controller allocates the node and installs
  * advance_linked_particle_effect_state as its update callback, which registers draw_linked_particle_effect_primitives
@@ -47,20 +75,14 @@ u8 *append_value_sign(s32 value, u8 *buffer);
 struct ItemMenuPart;
 struct ItemMenuPart *create_item_window_chain(struct ItemMenuPart **parts);
 struct DungeonItemEntry;
-u8 *append_item_name_with_affixes(struct DungeonItemEntry *entry, u8 *value);
+u8 *append_item_name_with_affixes(struct DungeonItemEntry *item, u8 *text);
 void create_view_color_flash(s32 payload, s16 trigger_event);
 void *find_pulunpa_in_ring(ActorRecord *entity);
 s32 find_padded_rectangle(s32 pos_x, s32 pos_y);
 s32 get_direction_toward_target_position(s16 *target_pos);
 void initialize_monster_script_counter(void);
-/* Recorded actions and timed scripts use pairs of bytes. Some commands
- * carry an extra payload in the following entry. */
-typedef struct ActionLogEntry {
-    u8 payload;
-    u8 action;
-} ActionLogEntry;
-
-void *advance_monster_timed_sequence(void);
+struct ActionLogEntry;
+struct ActionLogEntry *advance_monster_timed_sequence(void);
 s16 *read_monster_script_entry(void);
 void disable_item_window(struct ObjectNodeHeader *node);
 void close_item_window(struct ObjectNodeHeader *object);
@@ -79,7 +101,7 @@ void create_terrain_particle_emitter(s16 tile_x, s16 tile_y, s16 initial_value);
 
 #include "dungeon/item/position.h"
 
-void adjust_source_value_and_finalize(ActorRecord *actor, const void *source);
+void adjust_source_value_and_finalize(ActorRecord *actor, const void *message);
 
 /* Callback entry points. */
 s32 begin_return_magic_for_player_and_familiars(void);
@@ -94,11 +116,11 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
 
 u8 *copy_fullwidth_vowel_bytes(u8 *dst, const u8 *character);
 /* Functions and data declared for other files. */
-ActorRecord *scan_actor_along_heading(ActorRecord *source, s32 start_x, s32 start_y, s16 heading, s16 max_steps);
+ActorRecord *scan_actor_along_heading(ActorRecord *actor, s32 start_x, s32 start_y, s16 heading, s16 max_steps);
 
-void append_packed_action_record(ActorRecord *object, s32 action_code, s32 payload, s32 extra_byte);
+void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payload, s32 extra_byte);
 
-ActionLogEntry *find_matching_action_record(s32 wanted_kind, s32 wanted_flag);
+struct ActionLogEntry *find_matching_action_record(s32 wanted_kind, s32 wanted_flag);
 u8 *find_or_retain_sprite_resource_slot(s32 requested_id, s32 requested_type);
 
 s32 retain_spawn_resource(s16 entry_type, s16 entry_key);
@@ -110,7 +132,7 @@ s32 retain_spawn_resource(s16 entry_type, s16 entry_key);
 #include "shared/sprite_source.h"
 #include "dungeon/item/state.h"
 
-s32 use_item_to_restore_eyesight(ActorRecord *entity, DungeonItemEntry *item, s16 effect);
+s32 use_item_to_restore_eyesight(ActorRecord *actor, DungeonItemEntry *item, s16 effect);
 
 void apply_monster_koyaw_data(s32 flags, s8 *dst);
 
@@ -123,7 +145,7 @@ struct ObjectNodeHeader *create_item_window(struct ObjectNodeHeader *parent, s32
 void *probe_directional_neighbor(void *entity, s32 x, s32 y, u32 direction);
 u8 *append_item_reveal_text(struct DungeonItemEntry *item, u8 *input_value);
 void store_random_nibble(void);
-void *teleport_familiar_near_player(ActorRecord *object, s16 action_arg);
+void *teleport_familiar_near_player(ActorRecord *actor, s16 action_arg);
 s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);
 
 u8 *append_value_seven_suffix(u8 *dst);
@@ -248,5 +270,5 @@ extern u8 D_800DDC42;
 extern u8 egg_reversion_message[0x1E];
 extern SpriteSourceEntry scattered_particle_sprite_source;
 
-void set_continuation_value(void *value);
+void set_continuation_value(void *glyph_pairs);
 #endif

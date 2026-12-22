@@ -5,9 +5,9 @@
 #include "town/player/effect.h"
 
 /* Set the record handlers, initialize its data, clear the global state, and finish setup. */
-void initialize_effect_record_handlers(TownPlayerRecord *record_data, ObjectPosition *unused, SpriteFrameState *destination) {
+void initialize_effect_record_handlers(TownPlayerRecord *record_data, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     NODE_HEADER(record_data)->update_callback = update_effect_record_and_dispatch;
-    store_entry_and_set_frame(bicycle_ride_direction_frames, record_data, destination);
+    store_entry_and_set_frame(bicycle_ride_direction_frames, record_data, sprite);
     record_data->action_callback = &update_town_movement_and_actions;
     overlay_height_in_range = 0;
     unlink_node_if_registered(record_data);

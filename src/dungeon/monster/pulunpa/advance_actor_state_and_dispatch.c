@@ -19,16 +19,15 @@
 
 #include "dungeon/monster/pulunpa.h"
 #include "dungeon/actor.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Advance the actor state, select directional sprite data, and dispatch entity actions. */
 void advance_actor_state_and_dispatch(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    u8 state;
     u8 *facing_frames_2;
 
-    state = body->action_phase;
-    switch (state) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_REST_BEGIN:
     {
         u8 *facing_frames;
 
@@ -38,7 +37,7 @@ void advance_actor_state_and_dispatch(ActorRecord *body, ObjectPosition *positio
         }
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        if (body->unk_A4.bytes[3] != 0) {
+        if (body->action_data.bytes[3] != 0) {
             sprite->frameTable = pulunpa_frame_set_3;
         } else {
             sprite->frameTable = pulunpa_direction_frames;
@@ -52,9 +51,9 @@ void advance_actor_state_and_dispatch(ActorRecord *body, ObjectPosition *positio
         goto increment_state;
     }
 
-    case 1:
+    case ACTOR_REST_WAIT:
         if (actor->mp != 0) {
-            if (body->unk_A4.bytes[3] != 0) {
+            if (body->action_data.bytes[3] != 0) {
                 sprite->frameTable = pulunpa_alternate_active_frames;
             } else {
                 sprite->frameTable = pulunpa_default_active_frames;
@@ -73,12 +72,12 @@ void advance_actor_state_and_dispatch(ActorRecord *body, ObjectPosition *positio
                 return;
             }
 
-            if ((actor->flags1C) & ACTOR_PUSH_PENDING) {
+            if (actor->flags1C & ACTOR_PUSH_PENDING) {
                 begin_pushed_actor_move(body, position, sprite, actor);
                 return;
             }
 
-            if ((actor->flags1C) & ACTOR_LIFTED) {
+            if (actor->flags1C & ACTOR_LIFTED) {
                 begin_actor_move_to_target_facing(body, position, sprite, actor);
                 update_pulunpa_parent_motion(body, position, sprite, actor);
                 return;
@@ -90,15 +89,13 @@ void advance_actor_state_and_dispatch(ActorRecord *body, ObjectPosition *positio
 
             if ((s16)has_pending_actor_or_turn_action(actor) != 0) {
                 ObjectNodeHeader *previous_node;
-                void *previous_body;
                 ActorRecord *previous_actor;
                 ActorRecord *owner;
 
                 owner = primary_actor_record;
 
                 previous_node = owner->previous_actor_header;
-                previous_body = NODE_BODY(previous_node);
-                previous_actor = previous_body;
+                previous_actor = NODE_BODY(previous_node);
                 if ((s16)check_entity_relation(
                         actor, previous_actor) != 0) {
                     return;
@@ -111,7 +108,7 @@ void advance_actor_state_and_dispatch(ActorRecord *body, ObjectPosition *positio
                 return;
             }
 
-            if (body->unk_A4.bytes[3] != 0) {
+            if (body->action_data.bytes[3] != 0) {
                 sprite->frameTable = pulunpa_alternate_active_frames;
             } else {
                 sprite->frameTable = pulunpa_default_active_frames;
@@ -130,7 +127,7 @@ increment_state:
         body->action_phase++;
         return;
 
-    case 2:
+    case ACTOR_REST_END:
     {
 
         if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
@@ -139,10 +136,10 @@ increment_state:
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->flags1C &= ~ACTOR_ASLEEP;
-        if (body->unk_A4.bytes[3] != 0) {
-            body->unk_8C.handler = pulunpa_variant_action_address;
+        if (body->action_data.bytes[3] != 0) {
+            body->action_callback.handler = pulunpa_variant_action_address;
         } else {
-            body->unk_8C.handler = pulunpa_action_resume_address;
+            body->action_callback.handler = pulunpa_action_resume_address;
         }
         return;
     }

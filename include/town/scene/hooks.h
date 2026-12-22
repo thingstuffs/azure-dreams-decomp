@@ -22,41 +22,41 @@ void forward_context_value_to_handler_a(struct TownObjectSet *input_a, s32 input
 void forward_context_value_to_handler_b(struct TownObjectSet *first_value, s32 second_value);
 
 /* forward_context_value_to_handler_c.c */
-void forward_context_value_to_handler_c(struct TownObjectSet *context, s32 value);
+void forward_context_value_to_handler_c(struct TownObjectSet *set, s32 entry_index);
 
 /* forward_context_value_to_handler_e.c */
 void forward_context_value_to_handler_e(struct TownObjectSet *first_input, s32 second_input);
 
 /* forward_data_and_value.c */
-s32 forward_data_and_value(struct TownObjectSet *entry, s32 entry_index);
+s32 forward_data_and_value(struct TownObjectSet *set, s32 entry_index);
 
 /* forward_data_and_value_b.c */
-s32 forward_data_and_value_b(struct TownObjectSet *entry, s32 entry_index);
+s32 forward_data_and_value_b(struct TownObjectSet *set, s32 entry_index);
 
 /* forward_entry_index.c */
-void forward_entry_index(struct TownObjectSet *context, s32 entry_index);
+void forward_entry_index(struct TownObjectSet *set, s32 entry_index);
 
 /* forward_indexed_table_value.c */
 void forward_indexed_table_value(s32 index);
 
 /* forward_pair_to_handler.c */
-s32 forward_pair_to_handler(struct TownObjectSet *object, s32 entry_index);
+s32 forward_pair_to_handler(struct TownObjectSet *set, s32 entry_index);
 
 /* forward_pair_to_handler_b.c */
-s32 forward_pair_to_handler_b(struct TownObjectSet *object, s32 entry_index);
+s32 forward_pair_to_handler_b(struct TownObjectSet *set, s32 entry_index);
 
 /* match_request_input_to_state.c */
 struct TownInput;
 s32 match_request_input_to_state(struct TownInput *request_value);
 
 /* forward_request_with_local_words.c */
-void *dispatch_scene_request_with_local_words(struct TownObjectSet *request, s32 unused, s32 value);
+void *dispatch_scene_request_with_local_words(struct TownObjectSet *request, s32 unused, s32 selection);
 
 /* forward_request_with_tables_d.c */
 s32 dispatch_scene_alt_tables(struct TownObjectSet *request, s32 unused, s32 mode);
 
 /* forward_scene_inputs.c */
-s32 forward_scene_inputs(struct TownObjectSet *entry, s32 entry_index);
+s32 forward_scene_inputs(struct TownObjectSet *set, s32 entry_index);
 
 /* forward_selected_entry_to_callback.c */
 void forward_selected_entry_to_callback(void);
@@ -139,7 +139,7 @@ void shared_script_no_op(void);
 
 void set_saved_choice_entry_flag(void);
 
-void *dispatch_scene_request_with_flag_20_template(struct TownObjectSet *request, s32 unused, s32 value);
+void *dispatch_scene_request_with_flag_20_template(struct TownObjectSet *request, s32 unused, s32 selection);
 
 struct InputRecord;
 extern s16 devkit_clearable_flag_bits[];

@@ -3,8 +3,8 @@
 #include "town/scene/object.h"
 
 /* Unlink a linked node and clear its neighbor pointers. */
-void unlink_scene_list_node(void *record) {
-    SceneCollider *node = record;
+void unlink_scene_list_node(void *node_record) {
+    SceneCollider *node = node_record;
     SceneCollider *prev_node;
 
     prev_node = node->prev;

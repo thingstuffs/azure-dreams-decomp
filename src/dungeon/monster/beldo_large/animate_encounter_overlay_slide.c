@@ -9,48 +9,39 @@
  * Advances the encounter overlay's slide phases, moving its target in y, and clears the overlay's
  * object slot and flags the node for removal when the animation ends.
  */
-void animate_encounter_overlay_slide(EncounterOverlayBody *transition_arg, ObjectPosition *target,
-                                     struct SpriteFrameState *unused_2) {
-    EncounterOverlayBody *transition = transition_arg;
-    s32 state;
-    u16 timer;
-    u32 next_state;
+void animate_encounter_overlay_slide(EncounterOverlayBody *transition, ObjectPosition *position,
+                                     struct SpriteFrameState *unused_sprite) {
     u32 next_timer;
 
-    state = (s16)transition->phase;
-    switch (state) {
+    switch ((s16)transition->phase) {
     case 0:
     default:
         return;
 
     case 1:
-        target->z.w.i = 1;
+        position->z.w.i = 1;
         return;
 
     case 2:
-        next_state = transition->phase;
         next_timer = 0x11;
-        transition->slide_timer = next_timer;
-        transition->phase = next_state + 1;
+        transition->slide_timer = next_timer; transition->phase++;
         return;
 
     case 3:
-        target->y.w.i = target->y.w.i - 8;
-        timer = transition->slide_timer - 1;
-        transition->slide_timer = timer;
-        if ((timer << 16) > 0) {
+        position->y.w.i -= 8;
+        transition->slide_timer--;
+        if ((s16)transition->slide_timer > 0) {
             return;
         }
         transition->slide_timer = 0x11;
-        transition->phase = transition->phase + 1;
-        target->z.w.i = 3;
+        transition->phase++;
+        position->z.w.i = 3;
         return;
 
     case 4:
-        target->y.w.i = target->y.w.i + 8;
-        timer = transition->slide_timer - 1;
-        transition->slide_timer = timer;
-        if ((timer << 16) > 0) {
+        position->y.w.i += 8;
+        transition->slide_timer--;
+        if ((s16)transition->slide_timer > 0) {
             return;
         }
         if (transition->variant == 0) {
@@ -62,17 +53,14 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition_arg, Objec
         return;
 
     case 10:
-        next_state = transition->phase;
         next_timer = 0x14;
-        transition->slide_timer = next_timer;
-        transition->phase = next_state + 1;
+        transition->slide_timer = next_timer; transition->phase++;
         return;
 
     case 11:
-        target->y.w.i = target->y.w.i - 8;
-        timer = transition->slide_timer - 1;
-        transition->slide_timer = timer;
-        if ((timer << 16) > 0) {
+        position->y.w.i -= 8;
+        transition->slide_timer--;
+        if ((s16)transition->slide_timer > 0) {
             return;
         }
         if (transition->variant == 0) {

@@ -30,6 +30,6 @@ typedef struct PairedEffectState {
 
 extern PairedEffectOffsets paired_effect_spawn_offsets;
 
-void create_paired_offset_effects(struct TownObjectRecord *owner, PairedEffectState *spawn_state, IntVector3 *origin, struct SpriteFrameState *color);
+void create_paired_offset_effects(struct TownObjectRecord *owner, PairedEffectState *spawn_state, IntVector3 *origin, struct SpriteFrameState *sprite);
 
 #endif

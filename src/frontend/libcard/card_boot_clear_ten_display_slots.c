@@ -3,9 +3,9 @@
 #include "frontend/libcard.h"
 
 /* Clear the ten values referenced by the pointer table at offset 0x25C. */
-void card_boot_clear_ten_display_slots(CardSlotWindow *object) {
+void card_boot_clear_ten_display_slots(CardSlotWindow *window) {
     s32 slot;
     for (slot = 0; slot < 10; slot++) {
-        object->pointers[slot]->payload.data = 0;
+        window->pointers[slot]->payload.data = 0;
     }
 }

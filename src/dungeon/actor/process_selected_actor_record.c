@@ -22,32 +22,32 @@ struct ObjectPosition;
 extern s8 D_80080AA0;
 
 /* Processes the selected record, checks eligibility, and clears completed state. */
-s16 process_selected_actor_record(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *record) {
+s16 process_selected_actor_record(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 eligible;
     u8 type_id;
 
     eligible = 0;
     if (dungeon_floor_flags & 0x100000) {
-        if ((g_dungeon_status.active_actor) != 0) {
-            if (g_dungeon_status.active_actor == record) {
+        if (g_dungeon_status.active_actor != 0) {
+            if (g_dungeon_status.active_actor == actor) {
                 if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
                     if (!(g_dungeon_status.flags & 8)) {
                         select_nearby_target_and_initialize_slot(NODE_HEADER(body), position, 8, 0x300);
-                        raise_entity_level(record, 1);
+                        raise_entity_level(actor, 1);
                         play_sound_if_enabled(0x201);
                         if (!(GAME_STATE->log.head.flags & 2)) {
                             D_80080AA0 = 1;
                             scene_music_hold = 0;
                         }
-                        if (!(record->status_flags & 0x800000) && (record->flags14 & ACTOR_PARTY_MEMBER)) {
-                            type_id = record->species;
+                        if (!(actor->status_flags & 0x800000) && (actor->flags14 & ACTOR_PARTY_MEMBER)) {
+                            type_id = actor->species;
                             if (((monster_species_table[0] + type_id)[-1].flags & 0x80)
-                                && (type_id >= 2U) && (record->level >= 0x14U)
-                                && !(record->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) && ((get_entity_effect_value(record, 0x18) << 0x10) == 0)) {
+                                && (type_id >= 2U) && (actor->level >= 0x14U)
+                                && !(actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) && ((s16)get_entity_effect_value(actor, 0x18) == 0)) {
                                 eligible = 1;
                             }
                         }
-                        if ((can_entity_gain_level(record) << 0x10) != 0) {
+                        if (can_entity_gain_level(actor) != 0) {
                             return 0;
                         }
                         g_dungeon_status.active_actor = 0;

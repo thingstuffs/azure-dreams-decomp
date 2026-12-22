@@ -7,13 +7,11 @@
 void store_normalized_building_code(s32 code) {
     s8 stored_code;
     TownFiveWords slot_ids;
-    s16 code_index;
     s32 scan_count;
 
     stored_code = code;
     slot_ids = building_pair_indices;
-    code_index = code - 1;
-    switch (code_index) {
+    switch ((s16)(code - 1)) {
     case 0x5:
     case 0x7:
     case 0x8:
@@ -28,14 +26,12 @@ void store_normalized_building_code(s32 code) {
             if (GAME_STATE->building_slots[slot_ids.value[scan_count]][1] == 9) return;
             scan_count += 1;
         } while (scan_count < 5);
-        scan_count = 0;
-        do {
+        for (scan_count = 0; scan_count < 5; scan_count++) {
             if (GAME_STATE->building_slots[slot_ids.value[scan_count]][1] == 0) {
                 GAME_STATE->building_slots[slot_ids.value[scan_count]][1] = stored_code;
                 return;
             }
-            scan_count += 1;
-        } while (scan_count < 5);
+        }
         return;
     default:
         return;

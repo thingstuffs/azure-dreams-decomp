@@ -7,7 +7,7 @@
 #include "town/data.h"
 
 /* Draws a closed ring of shaded quads using evenly spaced angular samples. */
-void draw_shaded_quad_ring(SpriteFrameState *shape, ObjectPosition *source)
+void draw_shaded_quad_ring(SpriteFrameState *sprite, ObjectPosition *position)
 {
     TownRingProjection *scratch;
     GpuContext *draw_buffer;
@@ -24,7 +24,7 @@ void draw_shaded_quad_ring(SpriteFrameState *shape, ObjectPosition *source)
     ring_segment_count = ring_segment_counts[find_target_index_in_list()];
     draw_buffer = g_game_work.draw_buffer;
     scratch->ordering_table = &draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
-    update_projected_effect_points(scratch, 0, source, shape);
+    update_projected_effect_points(scratch, 0, position, sprite);
     saved_color = scratch->previous_color.word = scratch->color.word;
     saved_inner_xy = scratch->previous_inner_xy = scratch->inner_xy;
     saved_middle_xy = scratch->previous_middle_xy = scratch->middle_xy;
@@ -33,7 +33,7 @@ void draw_shaded_quad_ring(SpriteFrameState *shape, ObjectPosition *source)
     for (segment = 0; segment < ring_segment_count - 1; segment++) {
         angle = angle_sum + 0x1000 / ring_segment_count;
         angle_sum = angle;
-        update_projected_effect_points(scratch, angle, source, shape);
+        update_projected_effect_points(scratch, angle, position, sprite);
         if ((u32)scratch->depth_index < 0x1E0U) {
             queue_adjacent_shaded_quads(scratch);
         }
@@ -44,7 +44,7 @@ void draw_shaded_quad_ring(SpriteFrameState *shape, ObjectPosition *source)
     }
 
     angle = angle_sum + 0x1000 / ring_segment_count;
-    update_projected_effect_points(scratch, angle, source, shape);
+    update_projected_effect_points(scratch, angle, position, sprite);
     scratch->color.word = saved_color;
     scratch->inner_xy = saved_inner_xy;
     scratch->middle_xy = saved_middle_xy;

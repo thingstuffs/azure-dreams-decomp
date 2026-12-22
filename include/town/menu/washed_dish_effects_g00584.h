@@ -19,7 +19,7 @@ extern s32 dish_counter;
 extern TownRecord washed_dish_sprite_sources[];
 
 /* Functions defined in this file. */
-void select_washed_dish_record_or_retire(TownObjectRecord *object, ObjectPosition *check_context, SpriteFrameState *record_holder);
+void select_washed_dish_record_or_retire(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 s32 washed_dish_suu_set(s32 new_count);
 s32 washed_dish_suu_inc(void);
 

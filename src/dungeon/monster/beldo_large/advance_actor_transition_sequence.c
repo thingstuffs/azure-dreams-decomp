@@ -22,118 +22,102 @@ typedef struct SystemFlagWord { u16 flags; } SystemFlagWord;
 #include "shared/actor_action_flags.h"
 
 /* Advances the actor sequence, then resets its state and updates world objects. */
-void advance_actor_transition_sequence(ActorRecord *state_arg, ObjectPosition *work_arg, SpriteFrameState *sprite, ActorRecord *ctx_arg)
+void advance_actor_transition_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    ActorRecord *state = state_arg;
-    ObjectPosition *work = work_arg;
-    SpriteFrameState *actor= sprite;
-    ActorRecord *ctx = ctx_arg;
     ActorRecord *world;
     u8 *anim_table;
     ObjectNodeHeader *object_header;
     ActorRecord *object;
     void *setup_data;
     s32 object_index;
-    u16 timer;
     u16 global_flags;
-    u16 control_count;
-    u8 state_index;
 
-    state_index = state->action_phase;
-    switch (state_index) {
+    switch (body->action_phase) {
     case 0:
-        work->velocity_z.v = 0;
-        work->velocity_y.v = 0;
-        work->velocity_x.v = 0;
-        state->action_timer = 0;
-        state->action_phase++;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
+        body->action_timer = 0;
+        body->action_phase++;
         encounter_recovery_flag = 0;
         return;
 
     case 1:
     {
         if (encounter_recovery_flag == 0) {
-            state->action_timer = 0;
-            state->action_phase++;
-            (actor->frameTable) = beldo_large_frame_set_11;
-            select_sprite_entry(actor,
-                beldo_large_frame_set_11[VIEW_DIRECTION(ctx->facing)],
+            body->action_timer = 0;
+            body->action_phase++;
+            sprite->frameTable = beldo_large_frame_set_11;
+            select_sprite_entry(sprite,
+                beldo_large_frame_set_11[VIEW_DIRECTION(actor->facing)],
                 0);
         } else {
             if (beldo_large_recovery_ready_flag == 0) {
                 return;
             }
-            state->action_timer = 0;
-            state->action_phase++;
+            body->action_timer = 0;
+            body->action_phase++;
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-            (actor->frameTable) = beldo_large_frame_set_11;
-            select_sprite_entry(actor,
-                beldo_large_frame_set_11[VIEW_DIRECTION(ctx->facing)],
+            sprite->frameTable = beldo_large_frame_set_11;
+            select_sprite_entry(sprite,
+                beldo_large_frame_set_11[VIEW_DIRECTION(actor->facing)],
                 0);
         }
         return;
     }
 
     case 2:
-        timer = state->action_timer + 1;
-        state->action_timer = timer;
-        if ((s16)timer == 0x11) {
-            resolve_attack_damage_and_effects(ctx, actor, ctx->facing, 1);
-            state->action_timer = 0;
-            state->action_phase++;
+        body->action_timer++;
+        if ((s16)body->action_timer == 0x11) {
+            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            body->action_timer = 0;
+            body->action_phase++;
         }
-        if (state->action_timer != 0xF) {
+        if (body->action_timer != 0xF) {
             return;
         }
         play_sound_if_enabled(0x804);
         return;
 
     case 3:
-        if (!(actor->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         anim_table = beldo_large_frame_set_3;
-        if (actor->frameTable != anim_table) {
-            (actor->frameTable) = anim_table;
-            select_sprite_entry(actor,
-                anim_table[VIEW_DIRECTION(ctx->facing)],
+        if (sprite->frameTable != anim_table) {
+            sprite->frameTable = anim_table;
+            select_sprite_entry(sprite,
+                anim_table[VIEW_DIRECTION(actor->facing)],
                 0);
         }
         if (encounter_recovery_flag != 0) {
-            state_index = state->action_phase;
-            state->action_timer = 0;
-            state->action_phase = state_index + 1;
+            body->action_timer = 0; body->action_phase++;
             return;
         }
-        state->action_phase += 2;
+        body->action_phase += 2;
         return;
 
     case 4:
-        timer = state->action_timer + 1;
-        state->action_timer = timer;
-        if ((s16)timer < 0x28) {
+        body->action_timer++;
+        if ((s16)body->action_timer < 0x28) {
             return;
         }
-        state_index = state->action_phase;
-        state->action_phase = state_index + 1;
+        body->action_phase++;
         return;
 
     case 5:
         world = dungeon_actor_ring_anchor;
         if (world->hp < 2) {
-            if (ctx->target == world) {
+            if (actor->target == world) {
                 setup_data = encounter_transition_pool_script;
-                state->unk_8C.handler = beldo_large_action_resume_address;
-                control_count = g_dungeon_status.activity_counts.parts.pending_action_count;
-                g_dungeon_status.active_actor = 0;
-                control_count++;
-                g_dungeon_status.activity_counts.parts.pending_action_count = control_count;
-                ctx->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+                body->action_callback.handler = beldo_large_action_resume_address;
+                g_dungeon_status.active_actor = 0; g_dungeon_status.activity_counts.parts.pending_action_count++;
+                actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
                 global_flags = ((SystemFlagWord *)&system_update_flags)->flags;
                 ((SystemFlagWord *)&system_update_flags)->flags = global_flags | 8;
                 queue_pool_service_script(setup_data);
-                ctx->pending_turn_updates = 0;
-                state->action_phase = 0;
+                actor->pending_turn_updates = 0;
+                body->action_phase = 0;
 
                 for (object_index = 0; object_index < 2; object_index++) {
                     object = dungeon_actor_ring_anchor->tail.player.familiars[object_index];
@@ -146,10 +130,10 @@ void advance_actor_transition_sequence(ActorRecord *state_arg, ObjectPosition *w
                 return;
             }
         }
-        state->unk_8C.handler = beldo_large_action_resume_address;
+        body->action_callback.handler = beldo_large_action_resume_address;
         g_dungeon_status.active_actor = 0;
-        advance_status_timers(ctx);
-        ctx->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        advance_status_timers(actor);
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
     default:
         return;

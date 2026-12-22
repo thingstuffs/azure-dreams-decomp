@@ -3,9 +3,9 @@
 #include "town/person.h"
 
 /* Set both linked pointers to owner_followed_heading_entries. */
-void set_linked_data_pointers_variant_1(TownObjectRecord *record, ObjectPosition *unused_context, struct SpriteFrameState *unused_sprite) {
-    *record->animation_tables.as_pps32 = owner_followed_heading_entries;
-    record->descriptor->entries[1] = owner_followed_heading_entries;
+void set_linked_data_pointers_variant_1(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
+    *object->animation_tables.as_pps32 = owner_followed_heading_entries;
+    object->descriptor->entries[1] = owner_followed_heading_entries;
 }
 
 /* Set both object references to D_800D58F4. */

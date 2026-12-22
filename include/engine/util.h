@@ -28,7 +28,7 @@ void *func_80048EE4(void **pool, s32 record_count);
 s32 bcd_to_int(s32 packed_bcd);
 
 /* copy_view_source_position.c */
-void copy_view_source_position(struct S_Src *object);
+void copy_view_source_position(struct S_Src *source);
 
 /* get_sequence_slot_gains.c */
 void get_sequence_slot_gains(short index, int unused, unsigned short *out_field_8, unsigned short *out_field_a);
@@ -73,7 +73,7 @@ char *uint_to_dec_str(u32 num, char *buf);
 
 /* Functions and data declared for other files. */
 #include "shared/entity.h"
-s32 take_status_slot_value(ActorRecord *slots, s8 type);
+s32 take_status_slot_value(ActorRecord *actor, s8 type);
 
 s32 compare_record_sort_weights(void *left, void *right);
 

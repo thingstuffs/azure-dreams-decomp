@@ -12,15 +12,15 @@
 #include "dungeon/effect/sprite/ribbon_entries.h"
 
 /* Create a direction- and color-selected effect and initialize its vertices. */
-void create_targeted_ribbon_trail(ActorRecord *source, ObjectPosition *origin, SpriteFrameState *unused,
-                   ObjectPosition *target, s32 input_color_mode)
+void create_targeted_ribbon_trail(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *unused_sprite,
+                   ObjectPosition *target_position, s32 input_color_mode)
 {
     LocalPositionTable positions;
     ObjectNodeHeader *object;
     TargetedRibbonBody *payload;
     SpriteFrameState *render;
     ObjectPosition *effect_position;
-    register ActorRecord *held_source;
+    ActorRecord *held_source;
     s32 mode;
     s32 vertex_sentinel;
     u32 intensity;
@@ -30,7 +30,7 @@ void create_targeted_ribbon_trail(ActorRecord *source, ObjectPosition *origin, S
     u16 color_mode;
 
     color_mode = (u16)input_color_mode;
-    held_source = source;
+    held_source = actor;
     positions = ribbon_trail_start_offsets;
     object = allocate_flagged_object_node(0x212);
     if (object != NULL) {
@@ -38,14 +38,14 @@ void create_targeted_ribbon_trail(ActorRecord *source, ObjectPosition *origin, S
         payload->ticks_left = 0x50;
         payload->unk_1A = 0x50;
         payload->ribbon_index = color_mode;
-        payload->target = target;
+        payload->target = target_position;
         object->update_callback = D_80167C74;
         register_node(object, project_sprite_chain);
 
         render = object->sprite;
         intensity = 0x60;
         render->tpage_abr = intensity;
-        render->flags |= 0x8C;
+        render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS | SPRITE_HIDDEN;
 
         effect_position = object->position;
         effect_position->x.v = origin->x.v;
@@ -63,11 +63,8 @@ void create_targeted_ribbon_trail(ActorRecord *source, ObjectPosition *origin, S
         payload->vertices[3][2] = -0x14;
 
         render = object->sprite;
-        render->scale_y = 0x1000;
-        render->scale_x = 0x1000;
-        render->color.c.b = intensity;
-        render->color.c.g = intensity;
-        render->color.c.r = intensity;
+        render->scale_x = render->scale_y = 0x1000;
+        render->color.c.r = render->color.c.g = render->color.c.b = intensity;
 
         mode = (s16)color_mode;
         if (mode == 0) {
@@ -88,10 +85,8 @@ void create_targeted_ribbon_trail(ActorRecord *source, ObjectPosition *origin, S
             positions.values[((u16)held_source->facing >> 9) & 7][mode][2] << 19;
         select_record_entry_and_value(render, ribbon_sprite_entries, 0);
 
-        pair_index = 0;
-        do {
-            vertex_index = 0;
-            do {
+        for (pair_index = 0; pair_index < 8; pair_index++) {
+            for (vertex_index = 0; vertex_index < 2; vertex_index++) {
                 axis = 0;
                 do {
                     ribbon_vertices[payload->ribbon_index]
@@ -99,11 +94,9 @@ void create_targeted_ribbon_trail(ActorRecord *source, ObjectPosition *origin, S
                         payload->vertices[vertex_index][axis];
                     axis++;
                 } while (axis < 3);
-                vertex_index++;
-            } while (vertex_index < 2);
-            pair_index++;
-        } while (pair_index < 8);
+            }
+        }
     }
 
-    (void)unused;
+    (void)unused_sprite;
 }

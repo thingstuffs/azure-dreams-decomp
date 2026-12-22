@@ -11,8 +11,8 @@
 extern u8 D_8052E40C[0x2000];
 
 /* Per-frame portrait step: lay out the panel on first entry, blink its tint and ease it toward its target. */
-void animate_paired_threshold_indicators(PairedIndicators *hud, struct ObjectPosition *unused_1,
-                                         struct SpriteFrameState *unused_2) {
+void animate_paired_threshold_indicators(PairedIndicators *hud, struct ObjectPosition *unused_position,
+                                         struct SpriteFrameState *unused_sprite) {
     u8 frame_pad[32];
     ObjectNodeHeader *obj;
     IndicatorChild *child;
@@ -21,11 +21,8 @@ void animate_paired_threshold_indicators(PairedIndicators *hud, struct ObjectPos
     s32 value;
     s32 table_index;
     s32 init_kind;
-    s32 state;
-    u16 counter;
 
-    state = hud->state;
-    switch (state) {
+    switch (hud->state) {
     case 0:
         hud->second_x = 0x410;
         hud->first_x = 0x340;
@@ -70,8 +67,7 @@ void animate_paired_threshold_indicators(PairedIndicators *hud, struct ObjectPos
                 obj->update_callback = (void (*)())D_8052E40C;
                 func_8003BC18(obj, score_sprite_draw_callback_address);
                 part = obj->sprite;
-                part->scale_y = 0x800;
-                part->scale_x = 0x800;
+                part->scale_x = part->scale_y = 0x800;
                 part->source = paired_indicator_sprite_source;
                 part->frame_index = 0;
                 part->frame_ticks = 0;
@@ -90,11 +86,10 @@ void animate_paired_threshold_indicators(PairedIndicators *hud, struct ObjectPos
         return;
     }
 
-    counter = hud->blink_ticks + 1;
-    hud->blink_ticks = counter;
-    if ((counter >> 2) & 1) {
+    hud->blink_ticks++;
+    if (((s16)hud->blink_ticks >> 2) & 1) {
         table_index = hud->kind;
-        if ((hud->owner->blink_flags &
+        if ((hud->owner->win_flags &
              *(u16 *)(D_8052E40C + 0x1DD8 + (table_index * 2))) != 0) {
             hud->blink_color = 0x00FFFFFF;
         } else {
@@ -104,7 +99,7 @@ void animate_paired_threshold_indicators(PairedIndicators *hud, struct ObjectPos
         hud->blink_color = 0;
     }
 
-    if (hud->owner->value >= hud->threshold) {
+    if (hud->owner->bet >= hud->threshold) {
         s32 tx, x, ty, y;
         tx = hud->first_target_z;
         x = hud->first_z;

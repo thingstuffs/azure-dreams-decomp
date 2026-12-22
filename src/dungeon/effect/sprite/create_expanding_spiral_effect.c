@@ -37,12 +37,9 @@ ObjectNodeHeader *create_expanding_spiral_effect(SpiralEffectController *owner, 
         state->center_y = position->y.w.i;
         state->center_z = position->z.w.i;
         sprite = effect->sprite;
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
         select_record_entry_and_value(sprite, ribbon_sprite_entries, 0);
-        sprite->scale_y = 0x1800;
-        sprite->scale_x = 0x1800;
+        sprite->scale_x = sprite->scale_y = 0x1800;
         sprite->clut = 0x7E0B;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr |= 0x20;

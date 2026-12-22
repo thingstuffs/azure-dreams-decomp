@@ -5,13 +5,13 @@
 #include "common.h"
 #include "town/scene/active_object_overlap_g00529.h"
 
-extern TownMotionListNode town_motion_list;
+extern SceneCollider town_motion_list;
 
 /* Functions defined in this file. */
-void append_secondary_list_node(TownMotionListNode *node);
-void prepend_secondary_list_node(TownMotionListNode *node);
+void append_secondary_list_node(SceneCollider *collider);
+void prepend_secondary_list_node(SceneCollider *collider);
 
-void update_record_overlap_node(TownMotionListNode *record);
-s32 has_attached_state_type_1_or_3(TownMotionListNode *record);
+void update_record_overlap_node(SceneCollider *collider);
+s32 has_attached_state_type_1_or_3(SceneCollider *collider);
 
 #endif

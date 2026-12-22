@@ -2,11 +2,10 @@
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "dungeon/actor.h"
-
-extern void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
+#include "dungeon/effect/screen.h"
 
 /* Processes both objects at adjacent coordinates with node values temporarily set to 0x808080. */
-void draw_paired_clipped_sprites(ActorRecord *left_object, ActorRecord *right_object) {
+void draw_paired_clipped_sprites(ActorRecord *left_actor, ActorRecord *right_actor) {
     u16 coords[6];
     s32 x_offset;
     SpriteFrameState *sprite;
@@ -26,16 +25,16 @@ void draw_paired_clipped_sprites(ActorRecord *left_object, ActorRecord *right_ob
         x += (s16)coords[2] / 2;
         coords[4] = x;
         if (x_offset == 0) {
-            node_slot = &NODE_HEADER(left_object)->sprite;
+            node_slot = &NODE_HEADER(left_actor)->sprite;
         } else {
-            node_slot = &NODE_HEADER(right_object)->sprite;
+            node_slot = &NODE_HEADER(right_actor)->sprite;
         }
         sprite = *node_slot;
         saved_value = sprite->color.word;
         sprite->color.word = 0x808080;
-        object = right_object;
+        object = right_actor;
         if (x_offset == 0) {
-            object = left_object;
+            object = left_actor;
         }
         draw_transformed_sprite_with_clip_rect(object, &coords[0], &coords[4], 1, 2);
         x_offset -= 0x40;

@@ -9,28 +9,28 @@
 #include "town/shop.h"
 
 /* Transfer pending texture and palette data, then clear the transfer state. */
-void complete_display_transfer(ShopFirstCallbackObject *state) {
+void complete_display_transfer(ShopFirstCallbackObject *status) {
     s32 table_index;
     struct { s16 x; s16 y; s16 w; s16 h; } rect;
     SpritePartCommand *texture;
     s16 *slot_table;
 
-    if (state->completion_handle != 0) {
+    if (status->completion_handle != 0) {
         DrawSync(0);
         slot_table = display_resource_cache_keys;
-        table_index = state->slot_index;
-        texture = state->texture;
-        state->read_handle = 0;
-        state->completion_handle = 0;
-        slot_table[table_index * 2] = state->species_code;
-        slot_table[(state->slot_index * 2) + 1] = state->palette_index;
+        table_index = status->slot_index;
+        texture = status->texture;
+        status->read_handle = 0;
+        status->completion_handle = 0;
+        slot_table[table_index * 2] = status->species_code;
+        slot_table[(status->slot_index * 2) + 1] = status->palette_index;
 
         rect.x = (texture->data.texture.u0 >> 2) + ((texture->tpage << 6) & 0x3C0);
         rect.y = texture->data.texture.v0 + ((texture->tpage * 0x10) & 0x100);
-        rect.w = (s16) (texture->data.texture.width >> 2);
-        rect.h = (s16) texture->data.texture.height;
-        LoadImage(&rect, state->transfer_data);
-        if (state->slot_index != 0) {
+        rect.w = texture->data.texture.width >> 2;
+        rect.h = texture->data.texture.height;
+        LoadImage(&rect, status->transfer_data);
+        if (status->slot_index != 0) {
             u16 palette_y;
             s32 palette_offset;
             s32 data_base;
@@ -40,10 +40,10 @@ void complete_display_transfer(ShopFirstCallbackObject *state) {
             rect.w = 0x10;
             rect.h = 1;
             palette_y >>= 6;
-            rect.y = (s16) palette_y;
+            rect.y = palette_y;
 
-            palette_offset = state->palette_index;
-            data_base = state->transfer_data;
+            palette_offset = status->palette_index;
+            data_base = status->transfer_data;
             palette_offset <<= 5;
             palette_offset += 0x200;
 
@@ -51,7 +51,7 @@ void complete_display_transfer(ShopFirstCallbackObject *state) {
         }
         DrawSync(0);
     }
-    state->transfer_data = 0;
+    status->transfer_data = 0;
 }
 
 /* Initializes three entries with offsets and fixed, supplied, and computed values. */
@@ -72,31 +72,31 @@ void initialize_three_display_entries(ActorRecord *actor, ItemMenuPart **entries
 }
 
 /* Returns the global in mode 1, otherwise calls the default handler. */
-char *get_monster_status_label(ActorRecord *entry) {
+char *get_monster_status_label(ActorRecord *actor) {
     if (runtime_dispatch_state.mode != 1) {
-        return select_status_text(entry);
+        return select_status_text(actor);
     }
     return shop_mode_one_status_labels[0];
 }
 
 /* Builds and displays an entry's formatted text. */
-void draw_formatted_monster_status_text(ActorRecord *entry, ItemMenuPart **display) {
+void draw_formatted_monster_status_text(ActorRecord *actor, ItemMenuPart **display) {
     u8 text[64];
 
     memcpy(text, status_name_line_prefix_text, 5);
-    strcat(text, entry->name);
+    strcat(text, actor->name);
     strcat(text, monster_status_name_separator_text);
-    strcat(text, get_monster_status_label(entry));
+    strcat(text, get_monster_status_label(actor));
     set_display_entry_text_and_position(display[4], text, 0, 0x47, 0x88);
 }
 
 /* Maps value 0x39 to 2 and returns other values unchanged. */
-s32 normalize_monster_status_species_code(s32 value) {
+s32 normalize_monster_status_species_code(s32 species) {
     s32 mapped_value;
 
     mapped_value = MONSTER_KEWNE;
-    if (value != 0x39) {
-        mapped_value = value;
+    if (species != 0x39) {
+        mapped_value = species;
     }
     return mapped_value;
 }

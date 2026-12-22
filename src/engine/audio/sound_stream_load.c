@@ -18,7 +18,7 @@ s32 select_sound_stream(s16 entry_index, s16 mode)
         return 1;
     }
 
-    sound_stream_buffer_index = (u16) sound_stream_buffer_index ^ 1;
+    sound_stream_buffer_index ^= 1;
 
     if (sound_stream_resource_entries[entry_index] != sound_stream_buffer_entries[sound_stream_buffer_index]) {
         drain_audio_commands_and_service_channels();

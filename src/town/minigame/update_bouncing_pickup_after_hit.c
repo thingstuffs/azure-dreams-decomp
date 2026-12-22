@@ -19,10 +19,9 @@
 
 
 /* Updates a bouncing pickup, awards its value on collision, and expires it. */
-void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, ObjectPosition *motion, SpriteFrameState *sprite)
+void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *pickup, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     TownRewardValues reward_values;
-    s16 state;
     s32 sprite_data;
     s32 reward_amount;
     s32 reward_units;
@@ -34,35 +33,34 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;
-    object->slot_state->flags |= 2;
+    pickup->slot_state->win_flags |= 2;
 
-    state = object->state;
-    switch (state) {
+    switch (pickup->state) {
     case 0:
         advance_sprite_animation_and_textures(sprite);
         motion->velocity_z.v += 0x40000;
-        object->scene.active = 0;
+        pickup->scene.active = 0;
         if (motion->z.v < 0) {
             return;
         }
         SD_Call(0x501);
         motion->z.v = 0;
-        object->timer = 15;
+        pickup->timer = 15;
         motion->velocity_x.v = ((rand() % 320) - 64) << 12;
         motion->velocity_y.v = (rand() % 96 + 128) << 12;
-        motion->velocity_z.v = 0xFFF00000;
-        object->state++;
+        motion->velocity_z.v = -0x100000;
+        pickup->state++;
         return;
 
     case 1:
         advance_sprite_animation_and_textures(sprite);
         motion->velocity_z.v += 0x40000;
-        object->timer--;
+        pickup->timer--;
         if (motion->z.v < 0) {
             return;
         }
         SD_Call(0x501);
-        if (object->timer > 0) {
+        if (pickup->timer > 0) {
             motion->z.v = 0;
             motion->velocity_z.v = -motion->velocity_z.v;
             return;
@@ -71,26 +69,26 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         motion->velocity_z.v = ((rand() & 0xFF) << 11) - 0x150000;
-        object->timer = (rand() & 0xF) + 30;
-        object->state++;
+        pickup->timer = (rand() & 0xF) + 30;
+        pickup->state++;
         return;
 
     case 2:
         advance_sprite_animation_and_textures(sprite);
         motion->velocity_z.v += 0x30000;
-        object->timer--;
+        pickup->timer--;
         collision_addr = 0x80020000;
         if (motion->z.v >= 0) {
             motion->z.v = 0;
-            if (object->timer < 0) {
-                sprite_data = pickup_denomination_sprites[object->denomination];
+            if (pickup->timer < 0) {
+                sprite_data = pickup_denomination_sprites[pickup->denomination];
                 sprite->clut = 0;
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
                 sprite->source = sprite_data;
                 motion->velocity_z.v = 0;
-                object->timer = 150;
-                object->state++;
+                pickup->timer = 150;
+                pickup->state++;
             } else {
                 motion->velocity_z.v = -motion->velocity_z.v >> 1;
             }
@@ -100,7 +98,7 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
             return;
         }
         SD_Call(0x516);
-        reward_units = reward_values.values[object->denomination];
+        reward_units = reward_values.values[pickup->denomination];
 
         {
             s32 reward_total, collected_total;
@@ -110,21 +108,21 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
             GAME_STATE->town_money = reward_total + reward_amount;
             pickup_reward_total[0] = collected_total + reward_amount;
         }
-        object->state = 255;
+        pickup->state = 255;
         return;
 
 
     case 3:
-        object->timer--;
-        if (object->timer < 0) {
-            object->timer = 31;
-            object->state++;
+        pickup->timer--;
+        if (pickup->timer < 0) {
+            pickup->timer = 31;
+            pickup->state++;
         }
         if (offset_boxes_overlap(minigame_pickup_bounds, motion, &view_reference_bounds, &view_reference_entity) == 0) {
             return;
         }
         SD_Call(0x516);
-        reward_units = reward_values.values[object->denomination];
+        reward_units = reward_values.values[pickup->denomination];
         {
             s32 reward_total, collected_total;
             reward_amount = reward_units * 100;
@@ -133,33 +131,33 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
             GAME_STATE->town_money = reward_total + reward_amount;
             pickup_reward_total[0] = collected_total + reward_amount;
         }
-        object->state = 255;
+        pickup->state = 255;
         return;
 
     case 4:
         if (offset_boxes_overlap(minigame_pickup_bounds, motion, &view_reference_bounds, &view_reference_entity) != 0) {
             SD_Call(0x516);
-            reward_amount = reward_values.values[object->denomination] * 100;
+            reward_amount = reward_values.values[pickup->denomination] * 100;
             GAME_STATE->town_money += reward_amount;
             pickup_reward_total[0] += reward_amount;
-            object->state = 255;
+            pickup->state = 255;
         }
-        if ((object->timer >> 2) & 1) {
-            sprite_flags = sprite->flags | 0x80;
+        if ((pickup->timer >> 2) & 1) {
+            sprite_flags = sprite->flags | SPRITE_HIDDEN;
         } else {
-            sprite_flags = sprite->flags & 0xFF7F;
+            sprite_flags = sprite->flags & ~SPRITE_HIDDEN;
         }
         sprite->flags = sprite_flags;
-        object->timer--;
-        if (object->timer > 0) {
+        pickup->timer--;
+        if (pickup->timer > 0) {
             return;
         }
-        object->state = 255;
+        pickup->state = 255;
         return;
 
     case 255:
-        unlink_scene_list_node(&object->scene);
-        ((NODE_HEADER(object))->flags) |= NODE_REMOVE;
+        unlink_scene_list_node(&pickup->scene);
+        ((NODE_HEADER(pickup))->flags) |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

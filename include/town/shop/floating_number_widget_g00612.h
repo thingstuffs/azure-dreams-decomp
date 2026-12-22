@@ -41,7 +41,7 @@ extern void func_800B18F8(PanelRectangleCommands *panel);
 extern s32 money_panel_heading_sprite_commands[4];
 extern u8 money_label_text[16];
 void init_display_blocks_at_position(ItemMenuPart *part, ItemMenuPartPosition *position,
-                                     ItemMenuDisplayPosition *data, s32 x, s32 y);
+                                     ItemMenuDisplayPosition *display_position, s32 x, s32 y);
 
 extern void lower_value_toward_target(FloatingNumberWidgetBody *widget);
 #include "dungeon/menu/object_table_initialization_g00375.h"

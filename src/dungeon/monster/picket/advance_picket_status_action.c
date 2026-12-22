@@ -29,30 +29,26 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 
 
 /* Advances an actor's action state, updating directional animations and status transitions. */
-void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_context, SpriteFrameState *in_sprite, ActorRecord *in_actor) {
-    ObjectPosition *context = in_context;
+void advance_picket_status_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *in_sprite, ActorRecord *in_actor) {
     ActorRecord *actor = in_actor;
     DungeonGlobalStatus *input_state;
-    s32 state;
     s32 actor_flags;
     u8 *anim_table_2;
-    u16 state_count;
 
-    state = in_action->action_phase;
-    switch (state) {
+    switch (body->action_phase) {
     case 0:
         if (in_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             u8 *anim_table;
             DungeonGlobalStatus *system_state;
 
             anim_table = picket_status_action_frames;
-            (in_sprite->frameTable) = anim_table;
+            in_sprite->frameTable = anim_table;
             select_sprite_entry(in_sprite,
                 anim_table[VIEW_DIRECTION(actor->facing)],
                 0);
             system_state = &g_dungeon_status;
             system_state->activity_counts.parts.pending_action_count--;
-            in_action->action_phase++;
+            body->action_phase++;
             return;
         }
         return;
@@ -61,17 +57,17 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
             u8 *anim_table;
 
             anim_table = picket_frame_set_6;
-            (in_sprite->frameTable) = anim_table;
+            in_sprite->frameTable = anim_table;
             select_sprite_entry(in_sprite,
                 anim_table[VIEW_DIRECTION(actor->facing)],
                 0);
         }
 
-        if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) == 0) {
+        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
             u8 *anim_table;
 
             anim_table = picket_status_action_frames;
-            (in_sprite->frameTable) = anim_table;
+            in_sprite->frameTable = anim_table;
             select_sprite_entry(in_sprite,
                 anim_table[VIEW_DIRECTION(actor->facing)],
                 0);
@@ -81,7 +77,7 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
             }
 
             g_dungeon_status.activity_counts.parts.pending_action_count++;
-            in_action->action_phase++;
+            body->action_phase++;
             return;
         }
 
@@ -91,7 +87,7 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
         }
 
         if (actor->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(in_action, context, in_sprite, 0) != 0) {
+            if (begin_ready_actor_directional_action(body, position, in_sprite, 0) != 0) {
                 return;
             }
         }
@@ -100,23 +96,23 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
             if (input_state->flags & 0x2008) {
                 return;
             }
-            advance_actor_pending_action(in_action, context, in_sprite, actor);
+            advance_actor_pending_action(body, position, in_sprite, actor);
             return;
         }
 
-        if ((has_pending_actor_or_turn_action(actor) << 16) != 0) {
+        if (has_pending_actor_or_turn_action(actor) != 0) {
             return;
         }
 
         actor_flags = actor->flags1C;
         if (actor_flags & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(in_action, context, in_sprite, actor);
+            begin_pushed_actor_move(body, position, in_sprite, actor);
             return;
         }
 
         if (actor_flags & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(in_action, context, in_sprite, actor);
-            func_80174060(in_action, context, in_sprite, actor);
+            begin_actor_move_to_target_facing(body, position, in_sprite, actor);
+            func_80174060(body, position, in_sprite, actor);
             return;
         }
 
@@ -124,14 +120,9 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
             return;
         }
 
-        if ((has_pending_actor_or_turn_action(actor) << 16) != 0) {
-            void *previous_body;
-            ActorRecord *previous_actor;
-
-            previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
-            previous_actor = previous_body;
-            if ((check_entity_relation(actor,
-                    previous_actor) << 16) != 0) {
+        if (has_pending_actor_or_turn_action(actor) != 0) {
+            if (check_entity_relation(actor,
+                    NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                 return;
             }
         }
@@ -139,12 +130,12 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
         update_actor_status_and_mp(actor);
         on_actor_status_updated(actor);
 
-        if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
+        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
             SpriteFrameState *origin;
             s8 coordinate;
 
             origin = &reference_tile_object;
-            coordinate = ((in_sprite->room_index));
+            coordinate = in_sprite->room_index;
             if ((((coordinate == origin->room_index) &&
                         (coordinate >= 0)) ||
                  (get_tile_chebyshev_distance(origin, in_sprite) < 2)) &&
@@ -153,12 +144,12 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
             }
         }
 
-        if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
+        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
             return;
         }
 
         anim_table_2 = picket_status_action_frames;
-        (in_sprite->frameTable) = anim_table_2;
+        in_sprite->frameTable = anim_table_2;
         select_sprite_entry(in_sprite,
             anim_table_2[VIEW_DIRECTION(actor->facing)],
             0);
@@ -167,21 +158,19 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
             break;
         }
 
-        state_count = g_dungeon_status.activity_counts.parts.pending_action_count;
-        state_count++;
-        g_dungeon_status.activity_counts.parts.pending_action_count = state_count;
-        in_action->action_phase++;
+        g_dungeon_status.activity_counts.parts.pending_action_count++;
+        body->action_phase++;
         return;
     case 2:
         if (in_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             u8 *anim_table;
 
             anim_table = picket_frame_set_3;
-            (in_sprite->frameTable) = anim_table;
+            in_sprite->frameTable = anim_table;
             select_sprite_entry(in_sprite,
                 anim_table[VIEW_DIRECTION(actor->facing)],
                 0);
-            in_action->action_phase++;
+            body->action_phase++;
             return;
         }
         return;
@@ -197,5 +186,5 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
     }
 
     actor->flags1C &= ~0x200;
-    in_action->unk_8C.handler = update_picket_behavior;
+    body->action_callback.handler = update_picket_behavior;
 }

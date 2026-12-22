@@ -11,13 +11,12 @@ s16 find_entry_at_tile_coordinates(s16 x, s16 y, s16 z) {
     s32 i;
     s32 delta;
 
-    if ((get_offset_map_cell_value_and_flags(x - 1, y, 0, &flags) << 16) == 0) {
+    if (get_offset_map_cell_value_and_flags(x - 1, y, 0, &flags) == 0) {
         rv = -1;
         return rv;
     }
     if (flags & 0x20) {
-        i = 0;
-        do {
+        for (i = 0; i < 0x20; i++) {
             if (floor_objects[i].kind != 0 && dungeon_floor_object_positions[i].x == x &&
                 dungeon_floor_object_positions[i].y == y) {
                 delta = z - dungeon_floor_object_positions[i].ground_height;
@@ -29,8 +28,7 @@ s16 find_entry_at_tile_coordinates(s16 x, s16 y, s16 z) {
                     return rv;
                 }
             }
-            i++;
-        } while (i < 0x20);
+        }
     }
     return -1;
 }

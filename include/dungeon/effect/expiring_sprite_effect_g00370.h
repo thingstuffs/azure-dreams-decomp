@@ -14,6 +14,6 @@
 
 /* Functions defined in this file. */
 void create_offset_sprite_effect(ObjectNodeHeader *parent, s32 state_value, s16 x_offset, s16 y_offset, s32 z_offset, s32 motion_scale);
-void update_expiring_sprite_effect(RadialEffectSegmentBody *effect, ObjectPosition *size_state);
+void update_expiring_sprite_effect(RadialEffectSegmentBody *effect, ObjectPosition *position);
 
 #endif

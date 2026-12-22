@@ -1,14 +1,12 @@
 #include "common.h"
 #include "dungeon/actor/state.h"
+#include "dungeon/player/action_handlers_data.h"
 
 
-/* Reset the record to state 0x34 with flag bit 0 cleared. */
-void reset_record_to_state_34(ActorRecord *state, ObjectPosition *unused_context, struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor) {
-    ActorRecord *record;
-
-    record = state;
-    record->action_id = 0x34;
-    record->action_phase = 0;
-    record->unk_8C.handler = 0;
-    record->unk_A0.parts.high = record->unk_A0.parts.high & 0xFFFE;
+/* Reset the record to PLAYER_STATE_FROG_LANDING with flag bit 0 cleared. */
+void reset_record_to_state_34(ActorRecord *state, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor) {
+    state->action_id = PLAYER_STATE_FROG_LANDING;
+    state->action_phase = 0;
+    state->action_callback.handler = 0;
+    state->action_work.player.input_flags &= 0xFFFE;
 }

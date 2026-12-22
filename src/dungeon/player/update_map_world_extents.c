@@ -20,6 +20,7 @@
 
 #include "dungeon/data.h"
 #include "dungeon/player/familiar_frames.h"
+#include "dungeon/player/action_handlers_data.h"
 
 
    /* (void *)coordUnsigned in func_800927E4 */
@@ -41,19 +42,16 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
     DungeonItemEntry *entity;
     void *text;
     void *text_root;
-    s32 state;
     u8 *text_cursor;
     u16 timer;
     s32 base_angle;
     s32 signed_angle;
     s32 angle;
-    s32 next_angle;
     s32 tail_value; /* The value stored by the shared code at the end is held in the local tail_value to match the original. */
 
-    state = body->actor.action_phase;
-    switch (state) {
+    switch (body->actor.action_phase) {
     case PLAYER_ITEM_ALIGN:
-        if (body->actor.action_id == 0x2C) {
+        if (body->actor.action_id == PLAYER_STATE_USE_ITEM) {
             SpriteFrameState *anim_sprite = sprite;   /* This local is needed to match the original. */
             u8 *anim_table = player_carry_frames;
 
@@ -64,7 +62,7 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
                 anim_table[VIEW_DIRECTION(actor->facing)],
                 0,
                 1);
-            body->actor.action_phase = body->actor.action_phase + 1;
+            body->actor.action_phase++;
             return;
         }
 
@@ -85,12 +83,11 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
                 anim_table[VIEW_DIRECTION(actor->facing)],
                 0,
                 1);
-            body->actor.action_phase = body->actor.action_phase + 1;
+            body->actor.action_phase++;
             return;
         }
 
-        next_angle = angle + 0x200;
-        actor->facing = next_angle;
+        actor->facing = angle + 0x200;
         return;
     case PLAYER_ITEM_DISPLAY:
         if (resolve_record_orientation_or_fallback(sprite->source, sprite, &offset, 0) == 0 &&
@@ -100,10 +97,8 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
 
         if (!(actor->flags1C & ACTOR_CARRYING)) {
             void *owner_obj = NODE_HEADER(body);
-            s32 zero = 0;   /* Written this way to match the original; the simpler form does not. */
-                           /* This local is needed to match the original. */
             effect_obj = create_item_render_object(
-                owner_obj, body->pending_item_action, zero, zero, 0);
+                owner_obj, body->pending_item_action, 0, 0, 0);
             if (effect_obj != 0) {
 
                 effect_obj->update_callback = update_held_item_attachment;
@@ -115,8 +110,8 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
                 if (sprite->flags & SPRITE_OFFSCREEN) {
                     effect_prim->z.w.i = actor->ground_height - 0x50;
                 } else {
-                    (effect_prim->x).w.i += (((u16)offset.vx));
-                    (effect_prim->y).w.i += (((u16)offset.vy));
+                    effect_prim->x.w.i += ((u16)offset.vx);
+                    effect_prim->y.w.i += ((u16)offset.vy);
                     tail_value = ((u16)offset.vz);
                     tail_value += ((u16)actor->ground_height);
                     effect_prim->z.w.i = tail_value;
@@ -149,13 +144,13 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
         }
 
         body->actor.action_timer = 0x1E;
-        body->actor.action_phase = body->actor.action_phase + 1;
+        body->actor.action_phase++;
         return;
     case PLAYER_ITEM_COMPLETE:
         if ((sprite->flags & SPRITE_OFFSCREEN) ||
             (timer = body->actor.action_timer - 1,
              body->actor.action_timer = timer,
-             (s32)(timer << 16) <= 0)) {
+             (s16)timer <= 0)) {
             if (body->pending_item_action != 0) {
                 begin_deferred_player_item_effect(body, target_position, sprite, actor);
                 return;
@@ -164,7 +159,7 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
             process_unflagged_linked_entries(actor->next_actor_header);
                            /* Written this way to match the original; the simpler form does not. */
             g_dungeon_status.flags |= 0x812;
-            body->actor.unk_8C.handler = handle_player_input;
+            body->actor.action_callback.player_handler = handle_player_input;
         }
         return;
     }

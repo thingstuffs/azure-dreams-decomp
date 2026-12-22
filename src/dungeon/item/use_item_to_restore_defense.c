@@ -26,7 +26,7 @@
 s32 use_item_to_restore_defense(ActorRecord *entity, DungeonItemEntry *item, s16 use_type) {
     if (entity == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)entity)->pending_item_action = item;
-        begin_deferred_item_action(entity, ((&view_reference_entity)), ((&reference_tile_object)), entity);
+        begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
 
@@ -44,6 +44,6 @@ s32 use_item_to_restore_defense(ActorRecord *entity, DungeonItemEntry *item, s16
         adjust_source_value_and_finalize(entity, defense_restore_message);
     }
     clear_item_slot(item);
-    g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(g_dungeon_status.activity_counts.parts.pending_action_count - 1);
+    g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;
 }

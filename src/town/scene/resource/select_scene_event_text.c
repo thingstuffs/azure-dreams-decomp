@@ -9,20 +9,22 @@
 #include "shared/town_root.h"
 #include "town/player/state.h"
 #include "town/scene/hooks.h"
+#include "town/scene.h"
 
 
-extern char D_80020E44[];
-
-extern char *select_address_based_input(long long); /* Unprototyped: retail call passes more arguments than the callee reads */
 
 /* Selects town text and runs the selected handler's fallback actions. */
-char *select_scene_event_text(long long lookup, s32 text_selector)
+char *select_scene_event_text(struct TownObjectSet *set, s32 index, s32 text_selector)
 {
 
     switch (text_selector - 12) {
     case 7:
     {
-        char *text = select_address_based_input(lookup);
+        char *text;
+        /* BYTES: The loop that runs once matches the original; a plain call does not. */
+        do {
+            text = select_address_based_input(set, index);
+        } while (0);
         scene_event_results[0] = text;
         if (text != 0) {
             return text;
@@ -40,7 +42,7 @@ char *select_scene_event_text(long long lookup, s32 text_selector)
         if (get_script_flag_mask(F_sbs32_pad23) != 0 && is_pair_result_valid_b(13, 6) == 0) {
             town_scene_root->services->set_item_w0(6, 13, 0, 0);
         }
-        return D_80020E44;
+        return bar_pair_fallback_message;
     }
     case 40:
     case 41:

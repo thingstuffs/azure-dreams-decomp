@@ -1,6 +1,8 @@
 #include "common.h"
 #include "shared/object_node.h"
 #include "engine/resource.h"
+#include "engine/node.h"
+#include "shared/object_node_flags.h"
 
 extern ObjectNodeHeader *active_node_list_head;
 
@@ -11,7 +13,7 @@ void unflag_all_active_nodes(void)
 
     if (node != 0) {
         do {
-            node->flags &= 0xF3FF;
+            node->flags &= ~(NODE_SKIP_CALLBACK | NODE_SKIP_DRAW);
             node = node->next;
         } while (node != 0);
     }

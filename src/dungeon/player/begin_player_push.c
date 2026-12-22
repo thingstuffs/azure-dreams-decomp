@@ -15,13 +15,13 @@
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/player/action_handlers_data.h"
 
-void *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 value);
+void *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 height);
 
 /* Checks the next tile and updates the actor's movement state and directional animation. */
-void begin_player_push(ActorRecord *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor,
+void begin_player_push(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor,
     s16 move_state) {
-    s16 state;
     s32 direction_offset;
     s32 next_x;
     s32 next_y;
@@ -31,12 +31,11 @@ void begin_player_push(ActorRecord *action, ObjectPosition *context, SpriteFrame
     u8 *frames;
 
     sprite->frameTable = player_push_frames;
-    state = move_state;
-    action->action_id = 0x18;
-    action->action_phase = 0;
-    action->unk_8C.handler = 0;
+    player->actor.action_id = PLAYER_STATE_PUSH;
+    player->actor.action_phase = 0;
+    player->actor.action_callback.handler = 0;
 
-    if ((s16)state != -2) {
+    if ((s16)move_state != -2) {
         direction_offset = ((actor->facing >> 8) & 0xE);
         x_step = &dir_step_x[direction_offset >> 1];
         next_x = sprite->tile_x + (u16)*x_step;
@@ -45,27 +44,25 @@ void begin_player_push(ActorRecord *action, ObjectPosition *context, SpriteFrame
         target = find_eligible_actor_at_tile_and_height(actor, next_x & 0xFFFF, next_y & 0xFFFF,
                                actor->ground_height);
         if (target != 0) {
-            if ((can_push_adjacent_actor(actor, target, (s16)next_x, (s16)next_y,
-                               actor->ground_height) << 16) != 0) {
-                ((PlayerRecord *)action)->unk_124 = target;
+            if ((s16)can_push_adjacent_actor(actor, target, (s16)next_x, (s16)next_y,
+                               actor->ground_height) != 0) {
+                player->unk_124 = target;
                 update_map_cell_flags_with_item_limit(sprite->tile_x,
                               sprite->tile_y, 0x300);
-                sprite->tile_x =
-                    sprite->tile_x + *x_step;
-                sprite->tile_y =
-                    sprite->tile_y + *y_step;
+                sprite->tile_x += *x_step;
+                sprite->tile_y += *y_step;
                 cycle_map_cell_flags(sprite->tile_x,
                               sprite->tile_y, 0x300);
 
                 actor->flags1C |= ACTOR_REFRESH_GROUND;
                 g_dungeon_status.movement_frames_left = 0x20;
                 g_dungeon_status.flags |= 8;
-                action->action_phase = 0x10;
+                player->actor.action_phase = 0x10;
                 sprite->frameTable = player_push_start_frames;
-                action->action_timer = 4;
+                player->actor.action_timer = 4;
                 append_packed_action_record(actor, 8, 0, 0);
                 play_sound_if_enabled(0x50B);
-                check_tile_entry_at_adjusted_height(action, context, sprite, actor);
+                check_tile_entry_at_adjusted_height(player, position, sprite, actor);
             }
         }
     }

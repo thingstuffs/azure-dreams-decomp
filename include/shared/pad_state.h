@@ -37,5 +37,6 @@ typedef struct ControllerButtonHistory {
 #define PAD_DOWN 0x4000
 #define PAD_LEFT 0x8000
 #define PAD_DIRECTIONS 0xF000 /* any direction button */
+#define PAD_SECOND(b) ((b) << 16) /* the same button of the second controller */
 
 #endif

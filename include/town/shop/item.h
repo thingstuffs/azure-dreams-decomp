@@ -33,7 +33,7 @@ void clear_item_menu_entry_groups(ItemMenuPart **parts);
 void init_item_menu_sub_record_pair(struct OutlinedGradientCommands *commands);
 
 /* dispatch_item_menu_entry_callback.c */
-s32 dispatch_item_menu_entry_callback(ItemMenuTransition *state, struct DungeonItemEntry *callback_arg);
+s32 dispatch_item_menu_entry_callback(ItemMenuTransition *transition, struct DungeonItemEntry *callback_arg);
 
 /* find_item_by_key_pair.c */
 struct DungeonItemEntry *find_item_by_key_pair(s32 first_key, s32 second_key);
@@ -45,7 +45,7 @@ s32 get_item_chk(void);
 char *get_item_menu_table_entry(s32 index);
 
 /* initialize_item_menu_linked_blocks.c */
-void initialize_item_menu_linked_blocks(ItemMenuDisplayLinks *state, ItemMenuDisplayBlock *primary, ItemMenuDisplayPosition *secondary);
+void initialize_item_menu_linked_blocks(ItemMenuDisplayLinks *links, ItemMenuDisplayBlock *primary, ItemMenuDisplayPosition *secondary);
 
 /* init_item_menu_list_position.c */
 void init_item_menu_list_position(ItemMenuTransition *vectors, struct ItemMenuDisplayLinks *config, s32 *position_data, s32 *secondary_data, s32 x, s32 y);
@@ -57,10 +57,11 @@ void initialize_item_menu_list_display(ItemMenuTransition *objectData, ObjectNod
 void initialize_item_menu_list_entries(struct ItemMenuTransition *list);
 
 /* initialize_item_menu_panel_rectangle.c */
-void initialize_item_menu_panel_rectangle(void *record);
+struct PanelRectangleCommands;
+void initialize_item_menu_panel_rectangle(struct PanelRectangleCommands *panel);
 
 /* initialize_item_menu_record_fields.c */
-void initialize_item_menu_record_fields(ItemMenuTransition *record, ObjectNodeHeader *owner, s32 value_34, s32 value_28, u8 *entry_ids);
+void initialize_item_menu_record_fields(ItemMenuTransition *transition, ObjectNodeHeader *owner, s32 value_34, s32 value_28, u8 *entry_ids);
 
 /* initialize_item_menu_scene_value.c */
 s32 initialize_item_menu_scene_value(struct DungeonItemEntry *item);
@@ -87,10 +88,10 @@ void layout_item_menu_upper_pair_columns(ItemMenuPart **parts);
 ItemMenuPart *link_item_menu_display_entries(ItemMenuPart **entries);
 
 /* populate_current_item_menu_page.c */
-void populate_current_item_menu_page(ItemMenuObject *state);
+void populate_current_item_menu_page(ItemMenuObject *menu);
 
 /* populate_item_menu_lower_entries.c */
-void populate_item_menu_lower_entries(ItemMenuObject *context);
+void populate_item_menu_lower_entries(ItemMenuObject *menu);
 
 /* populate_item_menu_page_entries.c */
 void populate_item_menu_page_entries(ItemMenuPart **parts, ItemMenuObject *object);
@@ -99,10 +100,10 @@ void populate_item_menu_page_entries(ItemMenuPart **parts, ItemMenuObject *objec
 void populate_shop_item_rows(struct ShopWindow *ctx);
 
 /* process_item_menu_selected_entry.c */
-void process_item_menu_selected_entry(ItemMenuObject *record);
+void process_item_menu_selected_entry(ItemMenuObject *menu);
 
 /* release_item_menu_record_child.c */
-void release_item_menu_record_child(ItemMenuState *state);
+void release_item_menu_record_child(ItemMenuState *menu_state);
 
 /* schedule_item_menu_child_release.c */
 void schedule_item_menu_child_release(ObjectNodeHeader *object);
@@ -117,20 +118,20 @@ void set_item_menu_release_callback(ItemMenuStateNode *owner);
 void set_item_menu_entry_coordinates(ItemMenuObject *object);
 
 /* set_item_menu_record_active.c */
-void set_item_menu_record_active(ItemMenuObjectNode *object);
+void set_item_menu_record_active(ItemMenuObjectNode *menu_node);
 
 /* set_item_menu_secondary_handler.c */
 void set_item_menu_secondary_handler(ItemMenuStateNode *owner);
 
 /* tick_item_menu_selection_delay.c */
-void tick_item_menu_selection_delay(struct ItemMenuTransition *state);
+void tick_item_menu_selection_delay(struct ItemMenuTransition *transition);
 
 /* start_item_menu_cursor.c */
 void start_item_menu_cursor(ItemMenuObject *object);
 
 /* update_item_menu_record_g01150.c */
-void refresh_item_menu_page(ItemMenuObject *record);
-ObjectNodeHeader *open_selected_item_display(ItemMenuObject *entry);
+void refresh_item_menu_page(ItemMenuObject *menu);
+ObjectNodeHeader *open_selected_item_display(ItemMenuObject *menu);
 void retry_open_item_display(ItemMenuObject *record_data);
 void update_item_menu_selection(ItemMenuObject *obj);
 void update_item_menu_frame(ItemMenuObject *entity);

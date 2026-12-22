@@ -20,14 +20,14 @@
 
 
 /* Updates the effect's position, then brightens and fades its color. */
-void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosition *position, SpriteFrameState *color)
+void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s16 phase;
     u16 phase_value;
     ObjectPosition *base_position;
     SpriteFrameState *source;
 
-    sprite_effect_update_count = sprite_effect_update_count + 1;
+    sprite_effect_update_count++;
     phase = effect->phase;
     phase_value = effect->phase;
 
@@ -55,19 +55,19 @@ void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosi
             base_position->z.w.i + effect->attachment_offset.vz;
         if (create_linked_effect_segments(position) != 0) {
             register_node(NODE_HEADER(effect), project_sprite_chain);
-            effect->phase = effect->phase + 1;
+            effect->phase++;
             return;
         }
     } else if (phase == 1) {
-        if ((u8)color->color.word < 0xC0) {
-            color->color.word += 0x202020;
+        if ((u8)sprite->color.word < 0xC0) {
+            sprite->color.word += 0x202020;
             return;
         }
         effect->phase = phase_value + 1;
         return;
     } else if (phase == 2) {
-        color->color.word += 0xFFFBFBFC;
-        if ((u8)color->color.word == 0) {
+        sprite->color.word += 0xFFFBFBFC;
+        if ((u8)sprite->color.word == 0) {
             NODE_MARK_REMOVE(effect);
         }
     }

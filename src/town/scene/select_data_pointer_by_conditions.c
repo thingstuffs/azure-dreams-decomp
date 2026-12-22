@@ -15,17 +15,15 @@ typedef struct {
 /* Selects a data pointer based on queried conditions and the current state index. */
 void select_data_pointer_by_conditions(void **out_data) {
     TownValues condition_ids;
-    register void *selected_data;
-    s32 state_index;
-    register TownValues *condition_table;
+    void *selected_data;
+    TownValues *condition_table;
 
     condition_table = (TownValues *)(D_80010000.save_image + 0x7134);
     condition_ids = *condition_table;
     if (get_script_flag_mask(F_veld_kill) != 0) {
         selected_data = &D_80017530;
     } else if (get_script_flag_mask(sn_open_sekkyo_end) != 0) {
-        state_index = town_scene_root->entry_index;
-        if (get_script_flag_mask(condition_ids.values[state_index]) == 0) {
+        if (get_script_flag_mask(condition_ids.values[town_scene_root->entry_index]) == 0) {
             selected_data = &D_80017598;
         } else {
             selected_data = &D_800175A4;

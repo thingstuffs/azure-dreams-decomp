@@ -39,7 +39,7 @@ void build_memory_task_text(CardDevSlotDetails *panel) {
         text_entry = panel->entries[4 + line_index];
         text_entry->display.payload.data = panel->text_buffers[line_index];
         text_entry->display.block->fields.x = 0xA9;
-        text_entry->display.block->fields.y = (s16) ((line_index * 0x10) + 0x110);
+        text_entry->display.block->fields.y = (line_index * 0x10) + 0x110;
         line_index += 1;
     }
 }

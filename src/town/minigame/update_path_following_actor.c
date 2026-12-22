@@ -51,7 +51,7 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
     s32 heading;
     s32 path_heading;
     s32 final_state;
-    s32 sprite_config;
+    struct SpriteBundle **sprite_config;
     s32 angle_delta;
     s32 turn_step;
     s32 reached_point;
@@ -100,7 +100,7 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
         sprite->animation_resource = sprite_config;
         select_sprite_entry(sprite, path_actor_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
-        actor->state = (u16) (actor->state + 1);
+        actor->state++;
         break;
     case 3:
         sprite->frameTable = path_actor_direction_frames - 8;
@@ -108,12 +108,11 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
         actor->state = idle_state;
         break;
     case 0x100:
-        path_ticks = actor->path_ticks + 1;
-        actor->path_ticks = path_ticks;
+        path_ticks = ++actor->path_ticks;
         if ((actor->speed <= 0x200000) && (waypoint->flags & 2)) {
             if (((s16) path_ticks % (s16) paths[actor->path_index].effect_period) == 0) {
                 spawn_person_radial_effects(motion);
-                actor->speed = (s32) (actor->speed + 0x80000);
+                actor->speed += 0x80000;
             }
         }
         path_speed = actor->speed;
@@ -198,18 +197,18 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
             motion->velocity_z.v = -0x140000;
         }
         bias_step = turn_step >> 4;
-        actor_ref->facing = (s16) ((u16) actor_ref->facing + turn_step);
-        actor->turn_bias = (u16) (actor->turn_bias + bias_step);
-        actor->waypoint_index = (s16) ((u16) actor->waypoint_index + reached_point);
+        actor_ref->facing = (u16) actor_ref->facing + turn_step;
+        actor->turn_bias += bias_step;
+        actor->waypoint_index += reached_point;
         if ((reached_point != 0) && (waypoint->flags & 0x20)) {
             if (rand(bias_step, heading_error, turn_limit, turn_step) & 1) {
-                waypoint[1].flags = (u16) (waypoint[1].flags | 2);
+                waypoint[1].flags |= 2;
             } else {
-                waypoint[1].flags = (u16) (waypoint[1].flags & 0xFFFD);
+                waypoint[1].flags &= 0xFFFD;
             }
         }
         if (actor->waypoint_index >= 0xF) {
-            actor->path_ticks = 0U;
+            actor->path_ticks = 0;
             actor->waypoint_index = 0;
         }
         break;
@@ -219,9 +218,9 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
     }
     turn_bias = (s16) actor->turn_bias;
     if (turn_bias > 0) {
-        actor->turn_bias = (u16) (actor->turn_bias - 1);
+        actor->turn_bias--;
     } else if (turn_bias < 0) {
-        actor->turn_bias = (u16) (actor->turn_bias + 1);
+        actor->turn_bias++;
     }
     damped_bias = (s16) actor->turn_bias;
     if (damped_bias < -9) {
@@ -261,7 +260,7 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
         }
         actor->flags = (s32) (actor->flags & -2);
     } else {
-        actor->flags = (s32) (actor->flags | 1);
+        actor->flags |= 1;
     }
     speed = actor->speed;
     if (speed < -0x10000) {
@@ -271,7 +270,7 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
     } else {
         actor->speed = 0;
     }
-    motion->velocity_z.v = (motion->velocity_z.v + 0x20000);
+    motion->velocity_z.v += 0x20000;
     final_state = actor->state;
     if (final_state != 0) {
         update_directional_record(actor_ref, actor, sprite);

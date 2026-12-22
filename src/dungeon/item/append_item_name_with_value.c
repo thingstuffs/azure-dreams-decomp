@@ -11,39 +11,36 @@
 
 
 /* Appends formatted data with type-specific affixes and a numeric value to the buffer. */
-u8 *append_item_name_with_value(DungeonItemEntry *data, u8 *buffer) {
+u8 *append_item_name_with_value(DungeonItemEntry *item, u8 *buffer) {
     u8 *prefix_id;
     u8 *suffix_id;
     s32 value;
     u8 prefix_kind;
     u8 suffix_kind;
-    u8 kind;
-    u8 *unused_cursor;
     u8 *format;
     u8 *value_end;
     u8 *out;
 
     out = buffer;
     if (!(dungeon_actor_ring_anchor->flags1C & ACTOR_BLIND)) {
-        prefix_kind = data->kind;
+        prefix_kind = item->kind;
         prefix_id = item_type_text_prefixes[prefix_kind];
-        if ((prefix_id != 0) && ((prefix_kind != ITEM_KIND_SWORD) || (data->subtype < 0xEU))) {
+        if ((prefix_id != 0) && ((prefix_kind != ITEM_KIND_SWORD) || (item->subtype < 0xEU))) {
             out = expand_text_control_codes(prefix_id, out);
         }
     }
-    out = copy_selected_text_without_terminator(data, out);
+    out = copy_selected_text_without_terminator(item, out);
     if (!(dungeon_actor_ring_anchor->flags1C & ACTOR_BLIND)) {
-        suffix_kind = data->kind;
+        suffix_kind = item->kind;
         suffix_id = item_type_text_suffixes[suffix_kind];
-        if ((suffix_id != 0) && ((suffix_kind != ITEM_KIND_SWORD) || (data->subtype < 0xEU))) {
+        if ((suffix_id != 0) && ((suffix_kind != ITEM_KIND_SWORD) || (item->subtype < 0xEU))) {
             out = expand_text_control_codes(suffix_id, out);
         }
-        kind = data->kind;
-        switch (kind) {
+        switch (item->kind) {
         case ITEM_KIND_BALL:
-            if (!(data->flags & 0x80)) {
+            if (!(item->flags & 0x80)) {
                 format = ball_charge_bracket_text_pointer;
-                value = data->amount;
+                value = item->amount;
                 *out++ = *format++;
                 *out = *format++;
                 value_end = format_fullwidth_decimal(value, out + 1);
@@ -58,8 +55,8 @@ u8 *append_item_name_with_value(DungeonItemEntry *data, u8 *buffer) {
         case ITEM_KIND_TRAP:
             break;
         default:
-            if (!(data->flags & 0x80)) {
-                value = data->amount;
+            if (!(item->flags & 0x80)) {
+                value = item->amount;
                 if (value != 0) {
                     out = append_value_sign(value, out);
                     if (value < 0)

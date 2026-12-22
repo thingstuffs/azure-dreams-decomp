@@ -19,18 +19,16 @@ void init_sbs48_scene_flags(void) {
     s32 slot;
 
     state = town_scene_root->services->callback_330(0);
-    slot = 0;
     label_cursor = vivian_outing_state_script_flags;
     state_cursor = vivian_outing_state_match_values;
-    do {
+    for (slot = 0; slot < 4; slot++) {
         if (state == *state_cursor) {
             set_script_flag_bit(*label_cursor++);
         } else {
             clear_script_flag_bit(*label_cursor++);
         }
         state_cursor += 1;
-        slot += 1;
-    } while (slot < 4);
+    }
     if (town_scene_root->services->callback_334(0) != 5) {
         set_script_flag_bit(F_sbs48_pad06);
     } else {

@@ -12,7 +12,7 @@ static __inline__ s32 clamp_min(s32 value, s32 bound) { if (bound < value) retur
  * Derives X/Y braking steps from the vector angle using sine/cosine times 32, then moves both
  * motion components toward zero without crossing it.
  */
-void apply_velocity_friction(ObjectPosition *record) {
+void apply_velocity_friction(ObjectPosition *motion) {
     s32 clamped_x;
     s32 clamped_y;
     s32 min_component;
@@ -29,11 +29,11 @@ void apply_velocity_friction(ObjectPosition *record) {
     s32 y_step;
     s32 x_step;
 
-    initial_x = record->velocity_x.v;
-    if ((initial_x != 0) || (record->velocity_y.v != 0)) {
+    initial_x = motion->velocity_x.v;
+    if ((initial_x != 0) || (motion->velocity_y.v != 0)) {
         min_component = 0x80000001;
         clamped_x = clamp_min(initial_x, min_component);
-        initial_y = record->velocity_y.v;
+        initial_y = motion->velocity_y.v;
         clamped_y = clamp_min(initial_y, min_component);
         x_step = ratan2(clamped_x, clamped_y);
         signed_x_step = rsin(x_step);
@@ -43,34 +43,34 @@ void apply_velocity_friction(ObjectPosition *record) {
         x_step = abs(x_step);
         signed_y_step = rcos(y_step);
         signed_y_step = signed_y_step << 5;
-        current_x = record->velocity_x.v;
+        current_x = motion->velocity_x.v;
         y_step = abs(signed_y_step);
         reduced_x = current_x - x_step;
         if (current_x < 0) {
             raised_x = current_x + x_step;
-            record->velocity_x.v = raised_x;
+            motion->velocity_x.v = raised_x;
             if (raised_x > 0) {
-                record->velocity_x.v = 0;
+                motion->velocity_x.v = 0;
             }
         } else {
-            record->velocity_x.v = reduced_x;
+            motion->velocity_x.v = reduced_x;
             if (reduced_x < 0) {
-                record->velocity_x.v = 0;
+                motion->velocity_x.v = 0;
             }
         }
-        current_y = record->velocity_y.v;
+        current_y = motion->velocity_y.v;
         if (current_y < 0) {
             raised_y = current_y + y_step;
-            record->velocity_y.v = raised_y;
+            motion->velocity_y.v = raised_y;
             if (raised_y > 0) {
-                record->velocity_y.v = 0;
+                motion->velocity_y.v = 0;
                 return;
             }
         } else {
             reduced_y = current_y - y_step;
-            record->velocity_y.v = reduced_y;
+            motion->velocity_y.v = reduced_y;
             if (reduced_y < 0) {
-                record->velocity_y.v = 0;
+                motion->velocity_y.v = 0;
             }
         }
     }

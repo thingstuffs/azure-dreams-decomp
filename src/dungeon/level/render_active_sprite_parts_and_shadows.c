@@ -33,7 +33,7 @@ s32 RotTransPers4(void *, void *, void *, void *, void *, void *, void *, void *
 s32 RotMatrix(void *, void *, ...);
 
 /* Render active dungeon sprite parts and their ground shadows into the ordering table. */
-s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unused_1, SpriteFrameState *render_params)
+s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     u8 saved_matrix[0x20];
     s32 entry_index;
@@ -96,8 +96,6 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
     u16 entry_height;
     u32 quad_depth;
     u32 sprite_depth;
-    u32 sort_depth;
-    u32 adjusted_depth;
     u8 texture_u_byte;
     u8 texture_v_byte;
     u8 texture_width_byte;
@@ -113,10 +111,7 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
     render_state = g_game_work.draw_buffer;
     primitive_buffer = render_state->packetCursor;
     scr->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
-    scr->vertices[3].vz = 0;
-    scr->vertices[2].vz = 0;
-    scr->vertices[1].vz = 0;
-    scr->vertices[0].vz = 0;
+    scr->vertices[0].vz = scr->vertices[1].vz = scr->vertices[2].vz = scr->vertices[3].vz = 0;
     camera.pitch = ((u16)(game_base->view.camera_rotation.parts.camera_rotation_x));
     camera.yaw = ((u16)(game_base->view.camera_rotation.parts.camera_rotation_y));
     camera.roll = ((u16)(game_base->view.camera_rotation.parts.viewAngle));
@@ -127,7 +122,7 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
     view_matrix = &scr->matrix_50;
     depth_cue = &scr->depth_cue;
     transform_flags = &scr->gte_flag;
-    matrix_base = (&sprite_projection_matrix);
+    matrix_base = &sprite_projection_matrix;
     do {
     entry_table = floor_objects;
     entry_flags = entry_index + entry_table;
@@ -139,8 +134,8 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
         if (sprite_entry->flags & 0x40) {
             advance_sprite_animation_and_textures(sprite_entry);
         }
-        scr->position.vx = (s16) ((sprite_entry->x << 6) + 0x20);
-        scr->position.vy = (u16) ((sprite_entry->y << 6) + 0x20);
+        scr->position.vx = (sprite_entry->x << 6) + 0x20;
+        scr->position.vy = (sprite_entry->y << 6) + 0x20;
         entry_height = sprite_entry->ground_height;
         scr->position.vz = entry_height;
         /* Attachment commands are skipped, and every entry has the same texture stride. */
@@ -155,7 +150,7 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
                 scr->input.vz = (s32) 0x2000;
                 world_z = (u16)scr->position.vz;
                 scr->angles.vx = 0;
-                scr->angles.vy = 0U;
+                scr->angles.vy = 0;
                 scr->angles.vz = 0;
                 scr->matrix_D0.t[0] = (s32) world_x;
                 scr->matrix_D0.t[1] = (s32) ((s16) world_y);
@@ -184,11 +179,9 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
                     world_x_byte = part_header->offset_x;
                     world_corner_x = (s8) world_x_byte;
                     quad = scr->packet_cursor;
-                    scr->vertices[2].vx = world_corner_x;
-                    scr->vertices[0].vx = world_corner_x;
+                    scr->vertices[0].vx = scr->vertices[2].vx = world_corner_x;
                     world_corner_x += scr->uv_u_extent;
-                    scr->vertices[3].vx = world_corner_x;
-                    scr->vertices[1].vx = world_corner_x;
+                    scr->vertices[1].vx = scr->vertices[3].vx = world_corner_x;
                     world_y_byte = part_header->offset_y;
                     scr->packet_cursor = quad + 1;
                     quad_depth = RotAverage4(&scr->vertices[0], &scr->vertices[1], &scr->vertices[2],
@@ -242,9 +235,9 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
                             /* BYTES: Separate U and V stores change the texture setup. */
                             *(s16 *)&quad->u3 = (s16) ((scr->uv_v_extent) + (scr->uv_u_extent));
 
-                            *(s32 *)&quad->r0 = render_params->color.word;
+                            *(s32 *)&quad->r0 = sprite->color.word;
                             SetPolyFT4(quad);
-                            quad->code = (u8) ((quad->code) | 2);
+                            quad->code |= 2;
                             AddPrim(scr->ordering_table + scr->sort_depth, quad);
                         }
                     }
@@ -253,7 +246,7 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
                 if ((s8) part_header->flags < 0) {
                     break;
                 }
-                part_header = part_header + 1;
+                part_header++;
                 }
             } else {
             scr->matrix_D0.t[0] = 0;
@@ -263,24 +256,22 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
             scr->sort_depth = sprite_depth;
             sprite_depth <<= 2;
             matrix_base->t[2] = sprite_depth;
-            sort_depth = scr->sort_depth;
-            adjusted_depth = sort_depth - 4;
-            scr->sort_depth = adjusted_depth;
-            if (adjusted_depth >= 0x1E0U) {
+            scr->sort_depth -= 4;
+            if (scr->sort_depth >= 0x1E0U) {
                 continue;
             }
-            scr->screen_origin.x = (u16) ((scr->screen_origin.x) - 0xA0);
+            scr->screen_origin.x -= 0xA0;
             pitch_bits = camera.pitch;
-            scr->screen_origin.y = (u16) ((scr->screen_origin.y) - 0x78);
+            scr->screen_origin.y -= 0x78;
 
-            scr->angles.vx = (s16) (render_params->angle_x
-                + (((s32) (pitch_bits << 0x10)) >> 0x11));
-            sprite_yaw = render_params->angle_z;
+            scr->angles.vx = (sprite->angle_x
+                + ((s16)pitch_bits >> 1));
+            sprite_yaw = sprite->angle_z;
             view_yaw = camera.yaw;
-            scr->angles.vz = (s16) ((((u16)(game_base->view.view_rotation_offset.view_rotation_offset_z))) + (sprite_yaw
+            scr->angles.vz = ((((u16)(game_base->view.view_rotation_offset.view_rotation_offset_z))) + (sprite_yaw
                 - view_yaw));
 
-            scr->angles.vy = (u16) render_params->angle_y;
+            scr->angles.vy = sprite->angle_y;
             RotMatrix(&scr->angles, rotation_matrix, view_yaw);
             CompMatrix(&sprite_projection_matrix, rotation_matrix, view_matrix);
             SetTransMatrix(view_matrix);
@@ -293,11 +284,9 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
                 scr->uv_v_extent = part_header->height;
                 sprite_x_byte = part_header->offset_x;
                 sprite_corner_x = (s8) sprite_x_byte;
-                scr->vertices[2].vx = sprite_corner_x;
-                scr->vertices[0].vx = sprite_corner_x;
+                scr->vertices[0].vx = scr->vertices[2].vx = sprite_corner_x;
                 sprite_corner_x += scr->uv_u_extent;
-                scr->vertices[3].vx = sprite_corner_x;
-                scr->vertices[1].vx = sprite_corner_x;
+                scr->vertices[1].vx = scr->vertices[3].vx = sprite_corner_x;
                 sprite_y_byte = part_header->offset_y;
                 RotTransPers4(&scr->vertices[0], &scr->vertices[1], &scr->vertices[2], &scr->vertices[3], (s32 *)&scr->projected_vertices[0],
                     (s32 *)&scr->projected_vertices[1], (s32 *)&scr->projected_vertices[2], (s32 *)&scr->projected_vertices[3], depth_cue, transform_flags,
@@ -307,22 +296,22 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
                      sprite_corner_y, scr->vertices[2].vy = sprite_corner_y, *((GeomSideEffects *) 0)));
                 quad = scr->packet_cursor;
                 scr->packet_cursor = quad + 1;
-                quad->x0 = (u16) (((s32) (scr->projected_vertices[0].x))
-                    + ((s32) (scr->screen_origin.x)));
-                quad->y0 = (u16) (((s32) (scr->projected_vertices[0].y))
-                    + ((s32) (scr->screen_origin.y)));
-                quad->x1 = (u16) (((s32) (scr->projected_vertices[1].x))
-                    + ((s32) (scr->screen_origin.x)));
-                quad->y1 = (u16) (((s32) (scr->projected_vertices[1].y))
-                    + ((s32) (scr->screen_origin.y)));
-                quad->x2 = (u16) (((s32) (scr->projected_vertices[2].x))
-                    + ((s32) (scr->screen_origin.x)));
-                quad->y2 = (u16) (((s32) (scr->projected_vertices[2].y))
-                    + ((s32) (scr->screen_origin.y)));
+                quad->x0 = (((s32) (scr->projected_vertices[0].x))
+                    + ((s32) scr->screen_origin.x));
+                quad->y0 = (((s32) (scr->projected_vertices[0].y))
+                    + ((s32) scr->screen_origin.y));
+                quad->x1 = (((s32) (scr->projected_vertices[1].x))
+                    + ((s32) scr->screen_origin.x));
+                quad->y1 = (((s32) (scr->projected_vertices[1].y))
+                    + ((s32) scr->screen_origin.y));
+                quad->x2 = (((s32) (scr->projected_vertices[2].x))
+                    + ((s32) scr->screen_origin.x));
+                quad->y2 = (((s32) (scr->projected_vertices[2].y))
+                    + ((s32) scr->screen_origin.y));
                 sprite_pair_visible = 0;
-                quad->x3 = (u16) (((s32) (scr->projected_vertices[3].x))
-                    + ((s32) (scr->screen_origin.x)));
-                corner_y_or_height = (u16) (((s32) (scr->projected_vertices[3].y)) + ((s32) (scr->screen_origin.y)));
+                quad->x3 = (((s32) (scr->projected_vertices[3].x))
+                    + ((s32) scr->screen_origin.x));
+                corner_y_or_height = (u16) (((s32) (scr->projected_vertices[3].y)) + ((s32) scr->screen_origin.y));
                 quad->y3 = corner_y_or_height;
                 if (((u32) ((((u16)quad->x0) + 0x20) & 0xFFFF)) < 0x181U) {
                     u16 visibility_y = (u16) (((u16)quad->y0) + 0x20);
@@ -347,14 +336,14 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
                 }
                 if ((sprite_triple_visible | sprite_fourth_visible) != 0) {
                     setlen(quad, 9);
-                    texture_extent = ((s32) (scr->uv_u_extent)) - 1;
-                    texture_right = texture_extent + ((s32) (scr->uv_u_start));
+                    texture_extent = ((s32) scr->uv_u_extent) - 1;
+                    texture_right = texture_extent + ((s32) scr->uv_u_start);
                     scr->uv_u_extent = texture_right;
                     if (texture_right & 0x100) {
                         scr->uv_u_extent = texture_right - 1;
                     }
-                    texture_extent = ((s32) (scr->uv_v_extent)) - 1;
-                    texture_bottom = texture_extent + ((s32) (scr->uv_v_start));
+                    texture_extent = ((s32) scr->uv_v_extent) - 1;
+                    texture_bottom = texture_extent + ((s32) scr->uv_v_start);
                     scr->uv_v_extent = texture_bottom;
                     if (texture_bottom & 0x100) {
                         scr->uv_v_extent = texture_bottom - 1;
@@ -377,17 +366,17 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
                         quad->u3 = (u8) ((quad->u3) - 1);
                     }
                     if (quad->y0 > quad->y3) {
-                        quad->v2 = (u8) ((quad->v2) - 1);
-                        quad->v3 = (u8) ((quad->v3) - 1);
+                        quad->v2--;
+                        quad->v3--;
                     }
 
-                    *(s32 *)&quad->r0 = render_params->color.word;
-                    quad->code = 0x2CU;
+                    *(s32 *)&quad->r0 = sprite->color.word;
+                    quad->code = 0x2C;
                     if ((dungeon_floor_flags & FLOOR_TRAPS_VISIBLE) && (floor_objects[entry_index].flags & 0x80)) {
-                        quad->code = 0x2EU;
+                        quad->code = 0x2E;
                     }
                     AddPrim(scr->ordering_table + scr->sort_depth, quad);
-                    if (!((quad->code) & 2)) {
+                    if (!(quad->code & 2)) {
                         u16 right_x;
                         u16 left_x;
 
@@ -403,23 +392,23 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
                         matrix_base->t[2] = depth_or_height;
                         scr->sort_depth -= 3;
                         projected_y = scr->screen_origin.y;
-                        scr->screen_origin.x = (u16) ((scr->screen_origin.x) - 0xA0);
+                        scr->screen_origin.x -= 0xA0;
                         ground_height = (u16)scr->position.vz;
                         ground_height_shifted = ((s32) ground_height) << 0x10;
-                        scr->screen_origin.y = (u16) (projected_y - 0x78);
+                        scr->screen_origin.y = projected_y - 0x78;
                         height_scale = ((shadow_scale[2] - (ground_height_shifted >> 0x10)) << 5) + 0x1000;
                         shadow_scale[2] = height_scale;
                         if (height_scale < 0) {
                             shadow_scale[2] = 0;
                         }
                         scale_component = shadow_scale[2];
-                        scr->angles.vy = 0U;
+                        scr->angles.vy = 0;
                         shadow_scale[0] = scale_component;
                         scale_component += (s32) (((u32) scale_component) >> 0x1F);
                         scale_component >>= 1;
                         shadow_scale[1] = scale_component;
-                        scr->angles.vx = (s16) ((u16) (0 - camera.pitch));
-                        scr->angles.vz = (s16) ((u16) ((((u16)(game_base->view.view_rotation_offset.view_rotation_offset_z))) - camera.yaw));
+                        scr->angles.vx = 0 - camera.pitch;
+                        scr->angles.vz = ((u16)(game_base->view.view_rotation_offset.view_rotation_offset_z)) - camera.yaw;
                         RotMatrix(&scr->angles, rotation_matrix);
                         CompMatrix(&sprite_projection_matrix, rotation_matrix, view_matrix);
                         ScaleMatrix(view_matrix, shadow_scale);
@@ -434,21 +423,21 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
                              scr->vertices[1].vx, left_x += 6, scr->vertices[0].vx = left_x,
                              right_x += 6, scr->vertices[1].vx = right_x, *((GeomSideEffects *) 0)));
                         quad->x0 =
-                            (u16) (((s32) (scr->projected_vertices[0].x)) + ((s32) (scr->screen_origin.x)));
+                            (((s32) (scr->projected_vertices[0].x)) + ((s32) scr->screen_origin.x));
                         quad->y0 =
-                            (u16) (((s32) (scr->projected_vertices[0].y)) + ((s32) (scr->screen_origin.y)));
+                            (((s32) (scr->projected_vertices[0].y)) + ((s32) scr->screen_origin.y));
                         quad->x1 =
-                            (u16) (((s32) (scr->projected_vertices[1].x)) + ((s32) (scr->screen_origin.x)));
+                            (((s32) (scr->projected_vertices[1].x)) + ((s32) scr->screen_origin.x));
                         quad->y1 =
-                            (u16) (((s32) (scr->projected_vertices[1].y)) + ((s32) (scr->screen_origin.y)));
+                            (((s32) (scr->projected_vertices[1].y)) + ((s32) scr->screen_origin.y));
                         quad->x2 =
-                            (u16) (((s32) (scr->projected_vertices[2].x)) + ((s32) (scr->screen_origin.x)));
+                            (((s32) (scr->projected_vertices[2].x)) + ((s32) scr->screen_origin.x));
                         quad->y2 =
-                            (u16) (((s32) (scr->projected_vertices[2].y)) + ((s32) (scr->screen_origin.y)));
+                            (((s32) (scr->projected_vertices[2].y)) + ((s32) scr->screen_origin.y));
                         quad->x3 =
-                            (u16) (((s32) (scr->projected_vertices[3].x)) + ((s32) (scr->screen_origin.x)));
+                            (((s32) (scr->projected_vertices[3].x)) + ((s32) scr->screen_origin.x));
                         quad->y3 =
-                            (u16) (((s32) (scr->projected_vertices[3].y)) + ((s32) (scr->screen_origin.y)));
+                            (((s32) (scr->projected_vertices[3].y)) + ((s32) scr->screen_origin.y));
                         setlen(quad, 9);
                         /* BYTES: Writing the palette separately changes the UV transfer. */
                         *(s32 *)&quad->u0 =
@@ -464,19 +453,16 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
                         if (quad->x0 > quad->x3) {
                             quad->u1 =
                                 (u8) ((quad->u1) - 1);
-                            quad->u3 =
-                                (u8) ((quad->u3) - 1);
+                            quad->u3--;
                         }
                         if (quad->y0 > quad->y3) {
-                            quad->v2 =
-                                (u8) ((quad->v2) - 1);
-                            quad->v3 =
-                                (u8) ((quad->v3) - 1);
+                            quad->v2--;
+                            quad->v3--;
                         }
 
                         *(s32 *)&quad->r0 =
-                            render_params->color.word;
-                        quad->code = 0x2CU;
+                            sprite->color.word;
+                        quad->code = 0x2C;
                         AddPrim(scr->ordering_table + scr->sort_depth, quad);
                     }
                 }
@@ -485,7 +471,7 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
             if ((s8) part_header->flags < 0) {
                 break;
             }
-            part_header = part_header + 1;
+            part_header++;
             }
             }
             SetTransMatrix(&saved_matrix);
@@ -494,6 +480,6 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
     }
     } while (++entry_index < 0x20);
     game_base->draw_buffer->packetCursor =
-         (scr->packet_cursor);
+         scr->packet_cursor;
     return 0;
 }

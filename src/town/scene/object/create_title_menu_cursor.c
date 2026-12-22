@@ -58,7 +58,7 @@ s32 create_title_menu_cursor(void)
 
     i = 2;
     y_second = 0xD8;
-    do {
+    while (i >= 0) {
         object = func_800374FC(1, &scene_object_factory_data);
         if (object != 0) {
             label = NODE_BODY(object);
@@ -86,11 +86,11 @@ s32 create_title_menu_cursor(void)
         }
         i--;
         y_second -= 0x58;
-    } while (i >= 0);
+    }
 
     i = 2;
     shared_part_y = 0xCC;
-    do {
+    while (i >= 0) {
         object = func_800374FC(1, &scene_object_factory_data);
         i--;
         if (object != 0) {
@@ -107,7 +107,7 @@ s32 create_title_menu_cursor(void)
             panel->flags |= 1;
         }
         shared_part_y -= 0x58;
-    } while (i >= 0);
+    }
 
     return 0;
 }

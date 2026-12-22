@@ -8,9 +8,7 @@
 
 
 /* Clean up the actor, clear its indexed flag, and complete its current action. */
-void complete_player_action(TownPlayerRecord *actor_arg, ObjectPosition *motionState, SpriteFrameState *sprite) {
-    TownPlayerRecord *actor = actor_arg;
-
+void complete_player_action(TownPlayerRecord *actor, ObjectPosition *motionState, SpriteFrameState *sprite) {
     unlink_node_if_registered(actor);
     object_index_slots[actor->slot].motion_id = 0;
     initialize_record_with_handler_table(actor, motionState, sprite);

@@ -24,17 +24,9 @@ struct SpriteFrameState;
 #include "sdk/libgpu_packets.h"
 #include "sdk/libgpu_types.h"
 #include "dungeon/effect/projected_quad_scratch.h"
+#include "dungeon/effect/shaded_quad_scratch.h"
+#include "engine/graphics/lit_mesh.h"
 #include "shared/sprite_frame_state.h"
-typedef struct S_81961A04_3 {
-    u8 pad_00[0x38];
-    u16 unk_38;
-    u16 unk_3A;
-    u16 unk_3C;
-    u8 pad_3E[0xE];
-    s16 unk_4C;
-    u8 pad_4E[0x6];
-    s16 unk_54;
-} S_81961A04_3;
 typedef struct {
     u8 pad0[0x30];
     s16 x;
@@ -69,17 +61,6 @@ typedef struct {
     u8 pad14[2];
     s16 z;
 } Target;
-/* View of one packed screen coordinate and depth entry in Quad. */
-typedef struct QuadVertex {
-    u32 xy;
-    u16 z;
-    u16 pad;
-} QuadVertex;
-/* View of the semitransparent quad callback's vertex data. */
-typedef struct Quad {
-    u8 pad_00[0x10];
-    QuadVertex v[4];
-} Quad;
 /* UNION: build_shaded_textured_quad stores a packet word whole and then rewrites its halfword and bytes in
  * place in the same packet. project_height_grid_object_quad sets the
  * tag length before preserving it in the full ordering-table link. */
@@ -104,33 +85,6 @@ typedef struct TerrainQuadPacket {
     ScratchPair xy3;
     Word uv3;
 } TerrainQuadPacket;
-/* View of the origin and indexed quad inputs for shaded quad construction. */
-typedef struct {
-    u16 index0;
-    u16 index1;
-    u16 index2;
-    u16 index3;
-    s32 value8;
-    s32 valueC;
-    u16 value10;
-    u16 value12;
-    u16 value14;
-} Input;
-typedef struct {
-    u8 pad0[0x20];
-    s32 value;
-    u8 pad24[4];
-    SVECTOR rotation;
-    u8 pad30[0x20];
-    MATRIX matrix;
-    PackedQuadVertex vertices[4];
-    s32 depth_cue;
-    s32 gte_flag;
-} Bank56_8196096C_Scratch;
-typedef struct TableEntry {
-    s32 value;
-    s32 pad;
-} TableEntry;
 typedef struct S_81960530_0 {
     u8 pad_00[0x140];
     TerrainQueryFields query;
@@ -171,27 +125,6 @@ typedef struct S_81960530_0 {
         struct { u8 pad[0x2]; u16 v; } at02u;
     } unk_160;   /* overlapping accesses */
 } S_81960530_0;
-typedef struct S_8195FD40_0 {
-    u8 pad_00[0x20];
-    u32 *ordering_table;
-    u8 pad_before_scale[0x10 - sizeof(u32 *)];
-    u32 unk_30;
-    u32 unk_34;
-    u32 unk_38;
-    u8 pad_3C[0x14];
-    MATRIX composed_matrix; /* CompMatrix of the view matrix and object_matrix, scaled and installed */
-    PackedQuadVertex vertices[4];
-    s32 depth_cue; /* RotAverage4 depth-cue output */
-    s32 gte_flag; /* RotAverage4 GTE flag output */
-    u8 pad_98[0x28];
-    u32 unk_C0;
-    u8 pad_C4[0xC];
-    MATRIX object_matrix; /* RotMatrix of the quad angles at +0x100; its translation is the quad position */
-    u8 pad_F0[0x10];
-    u16 unk_100;
-    u16 unk_102;
-    u16 unk_104;
-} S_8195FD40_0;
 typedef struct S_8195FB34_3 {
     s32 unk_00;
     s16 unk_04;
@@ -249,42 +182,36 @@ typedef struct SettlingTileMeshBody {
     s16 height_offset;
     s16 starting_height;
 } SettlingTileMeshBody;
-typedef struct SevenBySevenTileSpellBody {
-    SpellEffectHeader spell;
-    void * unk_0C;
-    u8 pad_10[0xC];
-    s16 unk_1C;
-} SevenBySevenTileSpellBody;
-void update_seven_by_seven_tile_grid_spell(void *object);
+void update_seven_by_seven_tile_grid_spell(void *body);
 struct BrighteningFadeBody;
 void update_brightening_fading_effect(struct BrighteningFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void *create_brightening_fading_effect(ObjectPosition *source, ActorRecord *source_body);
-void update_shaking_tile_mesh(SettlingTileMeshBody *state, ObjectPosition *motion);
+void *create_brightening_fading_effect(ObjectPosition *origin, ActorRecord *source_body);
+void update_shaking_tile_mesh(SettlingTileMeshBody *body, ObjectPosition *motion);
 void *create_settling_tile_object(s16 world_x, s16 world_y, s16 world_z, s16 coord_60);
 void animate_tile_heights_and_transition(DungeonState *state, ObjectPosition *origin);
-void project_height_grid_object_quad(SpritePartTexture *tile_command, ObjectPosition *origin, struct SpriteFrameState *object, s16 tile_x, s16 tile_y);
-s32 draw_seven_by_seven_tile_grid(SpritePartTexture *tile_data, ObjectPosition *draw_arg_1, struct SpriteFrameState *draw_arg_2);
+void project_height_grid_object_quad(SpritePartTexture *tile_command, ObjectPosition *origin, struct SpriteFrameState *sprite, s16 tile_x, s16 tile_y);
+s32 draw_seven_by_seven_tile_grid(SpritePartTexture *tile_data, ObjectPosition *position, struct SpriteFrameState *sprite);
 void create_animated_tile_grid(s16 x, s16 y, s16 z);
 struct BallisticTileFragmentBody;
-void advance_ballistic_fading_effect(struct BallisticTileFragmentBody *state, ObjectPosition *motion, SpriteFrameState *effect);
+void advance_ballistic_fading_effect(struct BallisticTileFragmentBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
 void draw_depth_biased_textured_quad(s32 unused, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 void spawn_ballistic_tile_fragment_particle(s16 x, s16 y, s16 z, s16 tile_col, s16 tile_row);
 void flag_nearby_seven_by_seven_tiles(s32 input_x, s32 center_y);
 void restore_saved_map_tile_region(void);
 void *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height);
-void draw_buffered_textured_quad_pair(void *draw_data, s32 draw_mode);
-void build_shaded_textured_quad(s32 y_offset, Input *origin, Input *quad_data, s32 draw_depth);
-void update_rotating_fading_tile_quad(TerrainTileQuadBody *quad, ObjectPosition *motion, SpriteFrameState *effect);
-s32 project_and_queue_semitransparent_quad(Quad *quad, ObjectPosition *unused, SpriteFrameState *sprite);
+void draw_buffered_textured_quad_pair(GpuRect *cell_rect, LitMeshFace *face);
+void build_shaded_textured_quad(s32 y_offset, GpuRect *cell_rect, LitMeshFace *source_face, u32 *ordering_table);
+void update_rotating_fading_tile_quad(TerrainTileQuadBody *quad, ObjectPosition *motion, SpriteFrameState *sprite);
+s32 project_and_queue_semitransparent_quad(TerrainTileQuadBody *quad, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void create_terrain_tile_quad(s16 tile_x, s32 tile_y, ObjectPosition *origin);
-void interpolate_target_and_finish_transition(State *state, Target *target, SpriteFrameState *color);
+void interpolate_target_and_finish_transition(State *state, Target *target, SpriteFrameState *sprite);
 void *allocate_nine_position_objects(ObjectPosition *position);
 extern s16 terrain_effect_update_count;
 extern void *bright_effect_source_actor;
 extern void *bright_effect_attacker_actor;
 extern u8 brightening_effect_ellipse_data[];
 extern u16 terrain_effect_height_grid[8][8];
-extern s32 terrain_effect_cell_surfaces[7][8];
+extern LitMeshFace *terrain_effect_cell_surfaces[7][8];
 extern s32 brightening_effect_fade_tick;
 extern s16 brightening_effect_update_count;
 extern u8 bright_effect_config_byte;
@@ -312,5 +239,5 @@ s32 is_point_in_quad(void *);
 s32 func_80069EF8(void);
 s16 calculate_planar_heading(s32, s32, s32, s32);
 void SetDrawArea(void *, void *, ...);
-void spawn_blinking_sprite_flash(s16, s16, s16);
+void spawn_blinking_sprite_flash(s32 x, s32 y, s32 z);
 #endif

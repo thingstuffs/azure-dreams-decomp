@@ -33,23 +33,23 @@ s32 shift_scene_position_in_state_three(void);
 void advance_three_component_motion(ScatteredSeedEffectBody *effect, ObjectPosition *motion);
 
 /* apply_entry_position.c */
-void *apply_entry_position(struct ScenePositionEntry *entries, void *object, struct TownObjectSet *context, s32 selection);
+void *apply_entry_position(struct ScenePositionEntry *entries, void *object, struct TownObjectSet *set, s32 selection);
 
 /* blend_position_and_trace.c */
 void blend_position_and_trace(s32 first_input, s32 second_input, s32 blend_weight, s32 remaining_weight);
 
 /* build_visible_tile_quads.c */
-void initialize_scene_slot_45(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context);
+void initialize_scene_slot_45(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
 /* check_scene_callback_and_position.c */
 s32 check_scene_callback_and_position(void);
 
 /* min_sampled_position_minus_y_offset.c */
-s16 min_sampled_position_minus_y_offset(ObjectPosition *source_record);
+s16 min_sampled_position_minus_y_offset(ObjectPosition *motion);
 
 /* copy_callback_value_to_destination.c */
 struct TownSpawnEntry;
-void copy_callback_value_to_destination(struct TownSpawnEntry *destination, const void *data);
+void copy_callback_value_to_destination(struct TownSpawnEntry *destination, const void *offset_list);
 
 /* copy_selected_row_to_player_position.c */
 void copy_selected_row_to_player_position(void);
@@ -61,7 +61,7 @@ void draw_wrapped_tile_column(s16 column, s16 row, s16 scroll_y);
 void enable_position_offset(void);
 
 /* get_box_overlap_axis.c */
-struct CollisionOverlap *get_box_overlap_axis(void *first_box, struct MovingCollider *second_box);
+struct CollisionOverlap *get_box_overlap_axis(struct SceneCollider *first_box, struct MovingCollider *second_box);
 
 /* min_sampled_position_minus_x_offset.c */
 s16 min_sampled_position_minus_x_offset(ObjectPosition *position);
@@ -71,7 +71,7 @@ void resolve_collider_overlaps(struct MovingCollider *collider, ObjectPosition *
 
 /* motion.c */
 struct TimedSoundObject;
-void play_timed_sound_sequence(struct TimedSoundObject *record);
+void play_timed_sound_sequence(struct TimedSoundObject *object);
 
 /* place_player_at_fixed_position.c */
 #include "town/scene/fixed_position.h"

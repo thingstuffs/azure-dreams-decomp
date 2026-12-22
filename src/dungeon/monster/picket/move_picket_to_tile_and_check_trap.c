@@ -22,7 +22,7 @@ void move_picket_to_tile_and_check_trap(ActorRecord *body, ObjectPosition *posit
         if (check_actor_floor_trap(sprite, actor) <= 0) {
             return;
         }
-        body->unk_8C.handler = &update_picket_behavior;
+        body->action_callback.handler = &update_picket_behavior;
         body->height_offset.value = 0;
     }
     if (g_dungeon_status.flags & 0x80) {

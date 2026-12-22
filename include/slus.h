@@ -11,6 +11,7 @@ struct ObjectNodeHeader;
 
 #include "common.h"
 #include "shared/sound_volume.h"
+#include "slus/utility_hooks.h"
 
 struct DungeonItemEntry;
 struct ColorCommand;
@@ -33,21 +34,20 @@ struct MenuSelectionWidgets;
 
 /* code.c */
 void initialize_memory_card_services(s32 enable_pad);
-void zero_words(void *dst, s32 count);
 void copy_words_forward(int *dst, int *src, int count);
 void swap_int_values(int *left, int *right);
 #include "shared/slus_cd_callback.h"
 int identity_int(int value);
 void wait_512_vertical_syncs(void);
-void pack_tagged_resource_descriptor(int tag, int id, int *record, int value);
+void pack_tagged_resource_descriptor(int tag, int id, int *descriptor, int value);
 void push_node_onto_free_list(struct ObjectNodeHeader *node);
 void flag_all_active_nodes(void);
 int count_null_terminated_pointers(void **entries);
 void append_terminated_runtime_word(void (*value)(void));
 #include "shared/timed_stream.h"
-void apply_actor_template_and_class(struct ActorRecord *entity, int value, struct DungeonItemEntry *source);
+void apply_actor_template_and_class(struct ActorRecord *entity, int species, struct DungeonItemEntry *item);
 int draw_linked_lit_meshes(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-short draw_linked_sprites_and_narrow_result(void *payload, struct ObjectPosition *coords, struct SpriteFrameState *record);
+short draw_linked_sprites_and_narrow_result(void *payload, struct ObjectPosition *coords, struct SpriteFrameState *sprite);
 void clear_sprite_work_table(void);
 void *get_sprite_resource_slot_buffer(s32 index);
 u16 *get_image_palette_address(u16 *image);
@@ -55,16 +55,15 @@ s32 get_resource_block_index_from_address(struct SpriteBundle *address);
 void load_default_object_palette(short index);
 int load_wand_palette(short index);
 void load_equipment_change_palette(short index);
-int load_dungeon_sprite_bundle(void);
-int load_town_sprite_bundle(void);
-int load_alternate_town_sprite_bundle(void);
+struct SpriteBundle **load_town_sprite_bundle(void);
+struct SpriteBundle **load_alternate_town_sprite_bundle(void);
 void *read_display_spacing_word(int index);
 s32 read_display_spacing_byte(s32 index);
 s32 count_nonzero_word_prefix(u16 **entries, s32 limit);
 void append_linked_chain(struct ItemMenuPart *tail, struct ItemMenuPart *node);
 int is_type_twenty(int type);
-s32 get_enabled_record_flag_priority(struct ActorRecord *record);
-void get_item_name(struct DungeonItemEntry *object);
+s32 get_enabled_record_flag_priority(struct ActorRecord *actor);
+void get_item_name(struct DungeonItemEntry *item);
 int read_item_category_flag_ten(struct DungeonItemEntry *item);
 int get_low_flag_priority(int flags);
 int set_flag_and_return_success(int *flag);
@@ -79,15 +78,15 @@ int compare_int_values(int *left, int *right);
 s32 count_pointer_list_entries(struct DungeonItemEntry **entries);
 int compare_mapped_leading_bytes(unsigned char **left, unsigned char **right);
 void sort_with_comparator(void *base, s32 count, s32 size, s32 (*compar)(u8 *, u8 *));
-void create_single_callback_payload(void *object);
+void create_single_callback_payload(unsigned long unused_value);
 struct ObjectNodeHeader *find_active_list_node(struct ObjectNodeHeader *target);
 void submit_global_cd_command_six(void);
 void load_bin_nametwin(void);
 void *create_item_view_without_event(int object, int value);
-void initialize_scaled_entry_cursor(FrameState *state, FrameNode *entry, void **cursor);
+void initialize_scaled_entry_cursor(FrameState *stream, FrameNode *node, void **cursor);
 struct DisplayCommand;
 struct DisplayCommand *advance_packed_record_by_type(struct DisplayCommand *command);
-void glyph_id_to_rect(u32 value, u8 *record);
+void glyph_id_to_rect(u32 glyph_id, u8 *rect);
 void set_descriptor_grid_byte_coordinates(struct SpritePartTexture *glyph, int width, int height, int column, int row);
 void set_message_mode(int value);
 void reset_message_command_queue(void);
@@ -103,21 +102,21 @@ void clear_card_server_initialized_flag(void);
 
 #include "slus/resource_transition_task.h"
 struct SevenEntryMenuBackdropBody;
-void build_menu_backdrop_display_buffers(struct SevenEntryMenuBackdropBody *object);
+void build_menu_backdrop_display_buffers(struct SevenEntryMenuBackdropBody *backdrop);
 void *link_menu_backdrop_display_nodes(struct AnimatedPanelLink **entries);
 void set_menu_backdrop_owner(struct ObjectNodeHeader **dest, struct ObjectNodeHeader *owner);
 void noop_selection_menu_animation_idle(struct AnimatedSelectionMenuBody *unused);
 void initialize_menu_record_value(struct AnimatedSelectionMenuBody *menu);
 int read_selected_menu_entry_word(struct ObjectNodeHeader *object);
 s32 resolve_selected_menu_entry(struct ObjectNodeHeader *object);
-void handle_selection_menu_object_input(struct MenuSelectionBody *object);
+void handle_selection_menu_object_input(struct MenuSelectionBody *menu);
 void invoke_leading_object_callback(struct VtableObj *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void *link_selection_menu_entries(struct MenuSelectionWidgets *entries);
 void submit_enabled_saved_display_value(void);
 void run_town_movie_callbacks(void);
 void run_town_transition_callbacks(void);
 void load_direct_resource_descriptor(void);
-void submit_cd_command_six_and_drain(void *record);
+void submit_cd_command_six_and_drain(void *descriptor);
 short SD_Call(int flags);
 void sound_set_cd_playback_volume_scale(short value);
 void sound_set_voice_gain_scale(short value);
@@ -127,7 +126,7 @@ void func_800555FC(void);
 void func_80055604(void);
 void stop_matching_effect_voices(s32 packed_key, s32 packed_channel);
 #include "engine/audio/commands.h"
-void initialize_audio_ramp_defaults(SoundTask *state);
+void initialize_audio_ramp_defaults(SoundTask *task);
 void func_80055CEC(void);
 void func_80055E6C(void);
 void noop_voice_start_notification(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3, s32 unused_arg4);
@@ -171,16 +170,15 @@ void set_dma_channel_4_callback(void (*callback)(void));
 s32 is_tone_parameter_flag_set(void);
 s32 set_reverb_voice_mask(s32 first, s32 second);
 s32 get_reverb_voice_mask(void);
-void apply_voice_attributes_and_key_on(struct SpuVoiceAttr_ *object);
+void apply_voice_attributes_and_key_on(struct SpuVoiceAttr_ *attributes);
 
 /* code2.c */
 void set_scene_phase_callback(void (*value)(void));
-void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
 void reset_scene_frame_callback_list(void);
-void bind_view_triplet_source(void *state);
+void bind_view_triplet_source(void *source);
 void initialize_timed_motion_step(unsigned short countdown, unsigned int amount);
 struct Vec3s;
-void bind_global_triplet_source(struct Vec3s *state);
+void bind_global_triplet_source(struct Vec3s *source);
 int audio_enable_mono_mix(void);
 void audio_set_all_track_tempo_steps(int unused, int value);
 void set_current_and_previous_menu_selection(struct ObjectNodeHeader *object, s32 value);
@@ -252,25 +250,25 @@ void request_scene_state_with_parameters(u16 notify_value, s16 state_10, s16 sta
 void remove_runtime_callback(void (*value)(void));
 
 /* w_80049E88.c */
-s32 select_mapped_object_status_code(struct ActorRecord *object);
+s32 select_mapped_object_status_code(struct ActorRecord *actor);
 
 /* w_8004DCA8.c */
-void register_message_command_object(const void *object);
+void register_message_command_object(const char *text);
 
 /* w_8004DCEC.c */
 void call_message_mode_handler(void);
 
 /* w_8004DD2C.c */
-void submit_script_with_registered_context(const void *context);
+void submit_script_with_registered_context(const char *text);
 
 /* w_8004DDE4.c */
-void build_object_registration_script(void *data);
+void build_object_registration_script(const char *text);
 
 /* w_8004DE88.c */
 void dispatch_control_coded_message(char *message);
 
 /* w_8004DF8C.c */
-void dispatch_control_string_with_suffix(char *text);
+void dispatch_control_string_with_suffix(const char *text);
 
 /* w_8004E130.c */
 void enqueue_script_message_command(void);
@@ -314,6 +312,6 @@ int main(void);
 int count_tagged_records(struct SpritePartTexture *commands);
 
 struct Source_827C;
-struct Source_827C *bind_sprite_resource_slot_record(struct Source_827C *source, short entry_id);
+struct Source_827C *bind_sprite_resource_slot_record(struct Source_827C *node, short entry_id);
 
 #endif

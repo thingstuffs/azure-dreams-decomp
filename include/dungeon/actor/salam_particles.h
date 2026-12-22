@@ -12,7 +12,7 @@ typedef struct SalamParticleBody {
     s16 effect_param;
 } SalamParticleBody;
 
-void spawn_salam_particles(ObjectNodeHeader *source, s16 effect_param, s32 render_param);
-extern void advance_particle_motion_with_floor_collision(SalamParticleBody *object, ObjectPosition *motion);
+void spawn_salam_particles(ObjectNodeHeader *parent, s16 effect_param, s32 render_param);
+extern void advance_particle_motion_with_floor_collision(SalamParticleBody *particle, ObjectPosition *motion);
 
 #endif

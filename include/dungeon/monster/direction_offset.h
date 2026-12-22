@@ -19,7 +19,7 @@ typedef struct DirectionOffsetTable {
 
 /* Unaligned copies in the Ghosh and Noise effects. */
 typedef struct {
-    Resource10DirectionOffset pair[8];
+    SignedPair16 pair[8];
 } __attribute__((packed)) PackedDirectionOffsets;
 
 #endif

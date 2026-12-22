@@ -10,19 +10,18 @@
 
 
 /* Selects a state table or handler based on the context and current status. */
-void route_save_slot_validation(CardSaveMenuBody *context) {
-    CardSaveMenuBody *state = context;
-    if (card_save_slot_metadata[state->selection].marker != 0) {
-        (NODE_HEADER(context))->update_callback = D_8002644C;
+void route_save_slot_validation(CardSaveMenuBody *menu) {
+    if (card_save_slot_metadata[menu->selection].marker != 0) {
+        (NODE_HEADER(menu))->update_callback = D_8002644C;
         return;
     }
     if (card_boot_get_remaining_block_summary() >= 3) {
-        (NODE_HEADER(context))->update_callback = D_800263C0;
+        (NODE_HEADER(menu))->update_callback = D_800263C0;
         return;
     }
     if (card_boot_count_cached_slots() != 0) {
-        card_boot_enter_insufficient_space_advice(context);
+        card_boot_enter_insufficient_space_advice(menu);
         return;
     }
-    func_800264D8(context);
+    func_800264D8(menu);
 }

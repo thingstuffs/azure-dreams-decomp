@@ -6,11 +6,10 @@
 #include "dungeon/effect/screen.h"
 #include "engine/scene.h"
 #include "dungeon/effect/shade.h"
+#include "dungeon/effect/shade/staged_fade_data.h"
 #include "engine/node.h"
 #include "dungeon/effect/shade_callbacks_api.h"
 
-
-#include "dungeon/effect/shade/staged_fade_data.h"
 
 /* Creates three groups of sixteen objects at the supplied coordinates. */
 void *create_effect_object_groups(s16 x, s16 y, s16 z)
@@ -33,11 +32,10 @@ void *create_effect_object_groups(s16 x, s16 y, s16 z)
     group_index = 2;
 
     callback = update_staged_effect_fade;
-    texture = &D_80026490;
+    texture = D_80026490;
 
-    do {
-        object_index = 15;
-        do {
+    while (group_index >= 0) {
+        for (object_index = 15; object_index >= 0; object_index--) {
             object_flags = 2;
             if (object_index != 0) {
                 object_flags = 0x202;
@@ -76,9 +74,8 @@ void *create_effect_object_groups(s16 x, s16 y, s16 z)
                 state->center_z = z;
             }
 
-            object_index--;
-        } while (object_index >= 0);
+        }
         group_index--;
-    } while (group_index >= 0);
+    }
     return object;
 }

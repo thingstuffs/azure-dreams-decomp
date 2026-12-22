@@ -14,35 +14,33 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/data.h"
+#include "shared/actor_status_flags.h"
 
 
 /* Advance the actor animation state, timers, and downward movement. */
-void advance_actor_animation_and_fall(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void advance_actor_animation_and_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 state;
 
-    state = action->action_phase;
+    state = body->action_phase;
     if ((u32)state >= 5) {
         return;
     }
     switch (state) {
     case 0:
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            action->action_phase = 4;
+            body->action_phase = 4;
             sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
-        if (action->height_offset.parts.high !=
-            (s16)(sample_terrain_surface_height(((u16) motion->x.w.i),
-                                ((u16) motion->y.w.i),
+        if (body->height_offset.parts.high !=
+            (s16)(sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                                 actor->ground_height - 0x20) -
                   actor->ground_height)) {
             return;
         }
-        action->action_phase++;
+        body->action_phase++;
         sprite->tpage_abr = 0x20;
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         return;
@@ -52,23 +50,21 @@ void advance_actor_animation_and_fall(ActorRecord *action, ObjectPosition *motio
         select_sprite_entry(sprite,
             baloon_attack_strike_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
-        action->action_timer = 0;
-        action->action_phase++;
+        body->action_timer = 0;
+        body->action_phase++;
         return;
 
     case 2:
         {
             s32 duration = 10;
-            u16 timer = action->action_timer + 1;
-
-            action->action_timer = timer;
+            u16 timer = ++body->action_timer;
             if ((s16)timer == duration || (sprite->flags & SPRITE_OFFSCREEN)) {
                 resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
-                action->action_timer = duration;
-                action->action_phase++;
+                body->action_timer = duration;
+                body->action_phase++;
                 sprite->flags |= SPRITE_ANIM_PAUSED;
             }
-            if (action->action_timer == 9) {
+            if (body->action_timer == 9) {
                 play_sound_if_enabled(0x809);
                 return;
             }
@@ -76,15 +72,13 @@ void advance_actor_animation_and_fall(ActorRecord *action, ObjectPosition *motio
         }
 
     case 3:
-        if (action->action_timer > 0) {
-            u16 timer = action->action_timer - 1;
-
-            action->action_timer = timer;
+        if (body->action_timer > 0) {
+            u16 timer = --body->action_timer;
             if ((timer << 16) != 0) {
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            action->action_state_flags |= 8;
+            body->action_state_flags |= 8;
             sprite->frameTable = baloon_fall_frames;
             select_sprite_entry(sprite,
                 baloon_fall_frames[VIEW_DIRECTION(actor->facing)],
@@ -92,23 +86,23 @@ void advance_actor_animation_and_fall(ActorRecord *action, ObjectPosition *motio
             return;
         }
 
-        if (action->height_offset.parts.high >= -0x1F) {
-            action->height_offset.parts.high -= 4;
+        if (body->height_offset.parts.high >= -0x1F) {
+            body->height_offset.parts.high -= 4;
             return;
         }
-        action->action_phase++;
+        body->action_phase++;
     /* fallthrough */
     case 4:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         spend_actor_mp(actor, 0x100);
-        action->unk_8C.handler = update_baloon_turn_action;
+        body->action_callback.handler = update_baloon_turn_action;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        actor->flags1C |= 0x40000;
-        action->action_state_flags |= 8;
+        actor->flags1C |= ACTOR_HOVERING;
+        body->action_state_flags |= 8;
         sprite->flags = sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
     }
 }

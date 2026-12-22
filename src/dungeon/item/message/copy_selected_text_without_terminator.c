@@ -11,15 +11,15 @@
 #include "shared/sprite_frame_state.h"
 
 /* Copies the selected text without its terminator and returns the destination end. */
-u8 *copy_selected_text_without_terminator(DungeonItemEntry *entry, u8 *dest) {
+u8 *copy_selected_text_without_terminator(DungeonItemEntry *item, u8 *dest) {
     s32 text_info;
     const char *text;
     s32 length;
 
-    if ((dungeon_actor_ring_anchor->flags1C) & ACTOR_BLIND) {
+    if (dungeon_actor_ring_anchor->flags1C & ACTOR_BLIND) {
         text = blind_item_name_text[0];
     } else {
-        text = select_item_data(entry, &text_info);
+        text = select_item_data(item, &text_info);
     }
     length = strlen(text);
     memcpy(dest, text, length);

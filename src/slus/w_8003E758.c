@@ -61,7 +61,7 @@ process_queue:
                 }
                 cd_command_status_flags[0] = 2;
                 driver->unk4 = 2;
-                cd_command_read_index = cd_command_read_index + 1;
+                cd_command_read_index++;
                 break;
 
             case 2:
@@ -80,7 +80,7 @@ process_queue:
                 CdIntToPos(command->unk04, location);
                 if (CdControl(2, location, CDBUF) == 0)
                     break;
-                cd_command_read_index = cd_command_read_index + 1;
+                cd_command_read_index++;
                 break;
 
             case 6:
@@ -181,7 +181,7 @@ process_queue:
                         break;
                 }
                 cd_command_phase[0] = 0xFF;
-                cd_command_read_index = cd_command_read_index + 1;
+                cd_command_read_index++;
                 break;
 
             case 0xE:
@@ -203,7 +203,7 @@ process_queue:
                         break;
                 }
                 cd_command_phase[0] = 0xFF;
-                cd_command_read_index = cd_command_read_index + 1;
+                cd_command_read_index++;
                 break;
 
             case 0x15:
@@ -285,17 +285,17 @@ process_queue:
                     }
                 }
                 cd_command_phase[0] = 0xFF;
-                cd_command_read_index = cd_command_read_index + 1;
+                cd_command_read_index++;
                 break;
 
             case 0xFF:
                 (*(void (*)(u32))queue[head_index].unk04)(*(u32 *)cd_command_records[cd_command_read_index].unk08);
-                cd_command_read_index = cd_command_read_index + 1;
+                cd_command_read_index++;
                 break;
 
             case 0xFC:
                 StUnSetRing();
-                cd_command_read_index = cd_command_read_index + 1;
+                cd_command_read_index++;
                 break;
 
             case 0x4:
@@ -358,7 +358,7 @@ process_queue:
                             break;
                         cd_inc_retry_counters();
                         cd_command_status_flags[0] = 0;
-                        cd_command_poll_ticks = cd_command_poll_ticks + 1;
+                        cd_command_poll_ticks++;
                         if ((cd_command_poll_ticks & 3) == 3) {
                             CdReset(0);
                             wait_512_vertical_syncs();
@@ -373,7 +373,7 @@ process_queue:
                         read_driver->unk4 = 2;
                         state_ptr[-3] += 1;
                         cd_command_status_flags[0] = cd_command_status_flags[0] | 1;
-                        read_driver->unk5 = read_driver->unk5 + 1;
+                        read_driver->unk5++;
                         break;
                     }
                 }
@@ -411,7 +411,7 @@ process_queue:
                         break;
                     cd_driver_prefix[0].unk4 = 2;
                     cd_command_phase[0] = 0xFF;
-                    cd_command_read_index = cd_command_read_index + 1;
+                    cd_command_read_index++;
                     break;
                 }
 
@@ -433,7 +433,7 @@ process_queue:
                     break;
                 cd_driver_prefix[0].unk4 = 2;
                 cd_command_phase[0] = 0xFF;
-                cd_command_read_index = cd_command_read_index + 1;
+                cd_command_read_index++;
                 break;
 
             case 0x1B:
@@ -483,7 +483,7 @@ process_queue:
             if ((get_previous_cd_command() & 0xFF) == 0x1B) {
                 cd_command_phase[0] = 0xFF;
                 if (cd_command_read_index != 0)
-                    cd_command_read_index = cd_command_read_index - 1;
+                    cd_command_read_index--;
                 else
                     cd_command_read_index = 0x1F;
                 cd_set_mode_with_retry();
@@ -496,5 +496,5 @@ process_queue:
 finish:
     if ((frame_counter_halfword_alias[0] & 0x7FFF) == 0)
         cd_driver_prefix[0].counter1 = 0;
-    cd_command_read_index = cd_command_read_index & 0x1F;
+    cd_command_read_index &= 0x1F;
 }

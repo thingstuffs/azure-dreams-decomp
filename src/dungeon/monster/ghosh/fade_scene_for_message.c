@@ -20,13 +20,10 @@ void *get_unused_text_buffer(); /* K&R: this retail call passes three ignored ar
 
 
 /* Handles a timed fade-out and fade-in, then marks the effect complete. */
-void fade_scene_for_message(GhoshFadeMessageBody *effect_arg) {
-    GhoshFadeMessageBody *effect = effect_arg;
+void fade_scene_for_message(GhoshFadeMessageBody *effect) {
     s32 state;
     s32 state_arg;
     u16 frames;
-    u8 fade_green;
-    u8 fade_blue;
     GameWork *fade_colors;
     void *result;
     void *first_result;
@@ -40,10 +37,7 @@ void fade_scene_for_message(GhoshFadeMessageBody *effect_arg) {
     case 0:
         if (fade_colors->view.tint.parts.tint_r >= 0x65) {
             fade_colors->view.tint.parts.tint_r -= 4;
-            fade_green = fade_colors->view.tint.parts.tint_g - 4;
-            fade_blue = fade_colors->view.tint.parts.tint_b - 4;
-            fade_colors->view.tint.parts.tint_g = fade_green;
-            fade_colors->view.tint.parts.tint_b = fade_blue;
+            fade_colors->view.tint.parts.tint_g -= 4; fade_colors->view.tint.parts.tint_b -= 4;
             return;
         }
         effect->state = state_arg + 1;
@@ -62,8 +56,7 @@ void fade_scene_for_message(GhoshFadeMessageBody *effect_arg) {
         return;
 
     case 1:
-        frames = effect->timer;
-        effect->timer = frames + 1;
+        frames = effect->timer++;
         if ((s16)frames < 0x3C) {
             return;
         }
@@ -75,15 +68,11 @@ void fade_scene_for_message(GhoshFadeMessageBody *effect_arg) {
         cur = fade_colors->view.tint.parts.tint_r;
         if (cur < 0x80) {
             fade_colors->view.tint.parts.tint_r = cur + 4;
-            fade_green = fade_colors->view.tint.parts.tint_g + 4;
-            fade_blue = fade_colors->view.tint.parts.tint_b + 4;
-            fade_colors->view.tint.parts.tint_g = fade_green;
-            fade_colors->view.tint.parts.tint_b = fade_blue;
+            fade_colors->view.tint.parts.tint_g += 4; fade_colors->view.tint.parts.tint_b += 4;
             return;
         }
-        fade_colors->view.tint.parts.tint_b = 0x80;
-        fade_colors->view.tint.parts.tint_g = 0x80;
-        fade_colors->view.tint.parts.tint_r = 0x80;
+        fade_colors->view.tint.parts.tint_r = fade_colors->view.tint.parts.tint_g =
+            fade_colors->view.tint.parts.tint_b = 0x80;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         NODE_MARK_REMOVE(effect);
         return;

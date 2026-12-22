@@ -9,7 +9,7 @@
 extern u8 timed_visual_slot_f_return_frames[];
 extern u8 timed_visual_slot_f_wait_frames[];
 
-void update_actor_timed_visual(ActorRecord *state_input, ObjectPosition *motion_input, SpriteFrameState *animation_input, ActorRecord *actor_input);
+void update_actor_timed_visual(ActorRecord *body, ObjectPosition *motion_input, SpriteFrameState *sprite, ActorRecord *actor);
 
 #include "dungeon/actor/timed_visual_scale_steps.h"
 extern const ParameterRecord5 zu_slot_f_timed_effect_scale_x_steps;

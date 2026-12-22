@@ -7,11 +7,11 @@
 #include "town/data.h"
 
 
-s32 apply_entry_mia_bikou_start(TownObjectSet *entry, s32 entry_index) {
+s32 apply_entry_mia_bikou_start(TownObjectSet *set, s32 entry_index) {
     if (get_script_flag_mask(5217) != 0) {
         set_current_entry_script_flag();
     }
-    return apply_selected_entry_values(entry, entry_index);
+    return apply_selected_entry_values(set, entry_index);
 }
 
 /* Complete choice array, including its terminal fallback record. */

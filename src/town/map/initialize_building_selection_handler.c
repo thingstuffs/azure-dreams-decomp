@@ -10,8 +10,6 @@ void initialize_building_selection_handler(void) {
     BuildingSelectionHandlerBody *body;
     TownBuildingRecord *entry_table;
     u8 *entry_indices;
-    TownBuildingRecord *entry;
-    u8 entry_index;
     s32 entry_kind;
 
     obj = allocate_flagged_object_node(0);
@@ -20,9 +18,7 @@ void initialize_building_selection_handler(void) {
         entry_table = town_map_variants;
         entry_indices = &town_map_variant;
         body->animation_tick = 0;
-        entry_index = entry_indices[body->animation_tick];
-        entry = &entry_table[entry_index];
-        entry_kind = (body->selection_kind = entry->tile_entry);
+        entry_kind = body->selection_kind = (&entry_table[entry_indices[body->animation_tick]])->tile_entry;
 
         if (entry_kind != 0x21) {
             if (entry_kind >= 0x21) {

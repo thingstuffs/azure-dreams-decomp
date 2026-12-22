@@ -39,7 +39,7 @@ s32 use_item_to_apply_speed_boost(ActorRecord *entity, DungeonItemEntry *event_i
     }
     update_count = entity->agility;
     if (update_count < 0xFFU) {
-        entity->agility = (u8) (update_count + 1);
+        entity->agility = update_count + 1;
     }
     set_or_clear_actor_status_slot(entity, STATUS_SPEED, 8);
     if (entity->flags14 & ACTOR_PARTY_MEMBER) {
@@ -47,7 +47,7 @@ s32 use_item_to_apply_speed_boost(ActorRecord *entity, DungeonItemEntry *event_i
     }
     create_colored_effect_with_sound(NODE_HEADER(entity), 0xF02020, 0x616);
     clear_item_slot(event_id);
-    g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
+    g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;
 }
 

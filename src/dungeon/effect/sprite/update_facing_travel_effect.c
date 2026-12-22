@@ -32,8 +32,6 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
     ReachableTileWork work;
     s32 index;
     s32 state_index;
-    u16 timer_value;
-    s32 motion_x;
     s32 z_distance;
     s32 next_state;
     u32 color;
@@ -50,11 +48,8 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
     s32 dest_y;
     u16 end_tile_x;
     u16 end_tile_y;
-    timer_value = state->timer;
     state_index = state->spell.phase;
-    timer_value++;
-    owner = state->spell.caster;
-    state->timer = timer_value;
+    owner = state->spell.caster; state->timer++;
 
     switch (state_index) {
     case 0:
@@ -84,7 +79,7 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
     if (!(owner_meta->sprite->flags & SPRITE_OFFSCREEN)) {
         motion->x.w.i += work.offset.orientation.vx;
         motion->y.w.i += work.offset.orientation.vy;
-        motion->z.w.i = motion->z.w.i + work.offset.orientation.vz;
+        motion->z.w.i += work.offset.orientation.vz;
     } else {
         motion->z.w.i = source_z - 0x40;
     }
@@ -99,8 +94,7 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
         state->target = owner->target;
         target_pos = NODE_HEADER(owner->target)->position;
 
-        motion_x = motion->x.w.i;
-        x_distance = target_pos->x.w.i - motion_x;
+        x_distance = target_pos->x.w.i - motion->x.w.i;
         x_distance = abs(x_distance);
         work.offset.orientation.vx = x_distance;
 
@@ -117,7 +111,7 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
         state->duration = x_distance;
         for (; index < 3; index++) {
             if ((s16)work.offset.distance[index] > state->duration) {
-                state->duration = (s16)work.offset.distance[index];
+                state->duration = work.offset.distance[index];
             }
         }
         state->duration = state->duration >> 4;
@@ -145,10 +139,9 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
         while (index < 8) {
             grid_x = (s16)tile_x;
             grid_y = (s16)tile_y;
-            if ((s16)check_layer_offset_height((grid_x << 6) & 0xFFC0,
-                                   (grid_y << 6) & 0xFFC0,
+            if (check_layer_offset_height(tile_origin(grid_x), tile_origin(grid_y),
                                    owner->ground_height,
-                                   (s16)(state->direction << 9)) != 0) {
+                                   state->direction << 9) != 0) {
                 break;
             }
             position_or_step = &dir_step_x[state->direction];
@@ -158,9 +151,8 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
             probe_z = (u32)probe_z << 16;
             probe_z >>= 16;
             table_y_entry = &dir_step_y[state->direction];
-            ground_z = sample_terrain_surface_height(
-                ((grid_x + *table_x_entry) << 6) + 0x20 & 0xFFE0,
-                ((grid_y + *table_y_entry) << 6) + 0x20 & 0xFFE0,
+            ground_z = sample_terrain_surface_height(tile_center(grid_x + *table_x_entry),
+                tile_center(grid_y + *table_y_entry),
                 probe_z);
             if ((s16)ground_z >= 0x201 || (s16)(ground_z - owner->ground_height) < -0x3F) {
                 break;
@@ -186,7 +178,7 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
         state->duration = work.offset.orientation.vx;
         for (; index < 3; index++) {
             if ((s16)work.offset.distance[index] > state->duration) {
-                state->duration = (s16)work.offset.distance[index];
+                state->duration = work.offset.distance[index];
             }
         }
         state->duration = state->duration >> 4;

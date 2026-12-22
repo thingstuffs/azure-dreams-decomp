@@ -10,44 +10,39 @@
 #include "dungeon/monster/death_frames.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Advance the entity along its path and update its movement state. */
-void advance_entity_path_state(ActorRecord *motion_state, ObjectPosition *unused, SpriteFrameState *entity, ActorRecord *path_state) {
+void advance_entity_path_state(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 distance;
     s32 flags;
     s32 old_x;
     s32 old_y;
     s32 step_count;
-    u16 hp;
     u16 energy;
-    u16 step_index;
 
-    if (((s8)path_state->movement_queue_state) <= 0) {
+    if (((s8)actor->movement_queue_state) <= 0) {
         return;
     }
-    if ((s32)path_state->movement_queue_state <= path_state->unk_8A) {
+    if ((s32)actor->movement_queue_state <= actor->action_param) {
         return;
     }
 
-    if (entity->frameTable != death_direction_frames) {
-        (entity->frameTable) = death_direction_frames;
-        select_sprite_entry(entity,
-                      death_direction_frames[VIEW_DIRECTION(path_state->facing)],
+    if (sprite->frameTable != death_direction_frames) {
+        sprite->frameTable = death_direction_frames;
+        select_sprite_entry(sprite,
+                      death_direction_frames[VIEW_DIRECTION(actor->facing)],
                       0);
     }
 
-    if (entity->tile_x == path_state->path_x[path_state->unk_8A] &&
-        entity->tile_y == path_state->path_y[path_state->unk_8A]) {
-        hp = motion_state->height_offset.parts.high;
-        energy = path_state->ground_height;
-        motion_state->height_offset.parts.high = hp + 0x20;
-        step_index = path_state->unk_8A;
-        path_state->ground_height = energy - 0x20;
-        path_state->unk_8A = step_index + 1;
+    if (sprite->tile_x == actor->path_x[actor->action_param] &&
+        sprite->tile_y == actor->path_y[actor->action_param]) {
+        energy = actor->ground_height; body->height_offset.parts.high += 0x20;
+        actor->ground_height = energy - 0x20; actor->action_param++;
     } else {
-        flags = path_state->flags1C;
-        old_x = entity->tile_x;
-        old_y = entity->tile_y;
+        flags = actor->flags1C;
+        old_x = sprite->tile_x;
+        old_y = sprite->tile_y;
         distance = 0x3000;
         if (flags & ACTOR_PLAYER_SIDE) {
             distance = 0x300;
@@ -55,32 +50,31 @@ void advance_entity_path_state(ActorRecord *motion_state, ObjectPosition *unused
 
         update_map_cell_flags_with_item_limit(old_x, old_y, distance);
 
-        entity->tile_x = path_state->path_x[path_state->unk_8A];
-        entity->tile_y = path_state->path_y[path_state->unk_8A];
-        path_state->unk_8A += 1;
+        sprite->tile_x = actor->path_x[actor->action_param];
+        sprite->tile_y = actor->path_y[actor->action_param];
+        actor->action_param += 1;
 
-        cycle_map_cell_flags(entity->tile_x, entity->tile_y,
-                      (path_state->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+        cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
+                      (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
-        path_state->facing =
-            get_rounded_facing_and_rounding_flag(old_x, old_y, entity->tile_x,
-                          entity->tile_y, &motion_state->action_state_flags);
+        actor->facing =
+            get_rounded_facing_and_rounding_flag(old_x, old_y, sprite->tile_x,
+                          sprite->tile_y, &body->action_state_flags);
     }
 
-    motion_state->action_id = 0xF;
-    motion_state->unk_8C.handler = 0;
-    path_state->flags1C |= ACTOR_REFRESH_GROUND;
+    body->action_id = ACTOR_STATE_WALK;
+    body->action_callback.handler = 0;
+    actor->flags1C |= ACTOR_REFRESH_GROUND;
 
     if (g_dungeon_status.flags & 0x80) {
-        motion_state->action_timer = 0;
+        body->action_timer = 0;
         return;
     }
 
-    motion_state->action_timer = 8;
-    step_count = path_state->movement_queue_state;
+    body->action_timer = 8;
+    step_count = actor->movement_queue_state;
     if (step_count > 0) {
-        motion_state->action_timer = 8 / step_count;
+        body->action_timer = 8 / step_count;
     }
 
-    return;
 }

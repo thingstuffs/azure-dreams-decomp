@@ -20,8 +20,7 @@ void copy_window_params(DRAW_DESC *draw, const WindowParameters *source) {
     draw->textured.color = source->textured.color;
     draw->textured.clut_x = source->textured.clut_x;
     draw->textured.clut_y = source->textured.clut_y;
-    draw->textured.tex_y = 0;
-    draw->textured.tex_x = 0;
+    draw->textured.tex_x = draw->textured.tex_y = 0;
 
     draw->solid.origin = source->solid.origin;
     draw->solid.size = source->solid.size;
@@ -30,6 +29,5 @@ void copy_window_params(DRAW_DESC *draw, const WindowParameters *source) {
     draw->solid.color = source->solid.color;
     draw->solid.clut_x = source->solid.clut_x;
     draw->solid.clut_y = source->solid.clut_y;
-    draw->solid.tex_y = 0;
-    draw->solid.tex_x = 0;
+    draw->solid.tex_x = draw->solid.tex_y = 0;
 }

@@ -6,7 +6,7 @@ struct ObjectPosition;
 struct SpriteFrameState;
 struct TownObjectRecord;
 
-void update_actor_movement_and_interaction(struct TownPlayerRecord *actor, struct ObjectPosition *position, struct SpriteFrameState *context);
-void update_actor_position_and_interaction(struct TownPlayerRecord *actor, struct ObjectPosition *body, struct SpriteFrameState *context);
+void update_actor_movement_and_interaction(struct TownPlayerRecord *actor, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_actor_position_and_interaction(struct TownPlayerRecord *actor, struct ObjectPosition *body, struct SpriteFrameState *sprite);
 
 #endif

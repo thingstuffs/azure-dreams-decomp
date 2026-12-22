@@ -4,6 +4,6 @@
 void resume_blume_actions_after_fade_in(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     if (update_actor_fade_in(actor, motion, sprite)) {
-        actor->unk_8C.handler = dispatch_blume_actions;
+        actor->action_callback.handler = dispatch_blume_actions;
     }
 }

@@ -30,11 +30,10 @@
 /* Handles an item action for an entity, including its effect and item cleanup. */
 s32 use_item_to_apply_poison(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
     SpriteFrameState *tile;
-    ObjectNodeHeader *node;
 
     if (entity == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)entity)->pending_item_action = item;
-        begin_deferred_item_action(entity, ((&view_reference_entity)), ((&reference_tile_object)), entity);
+        begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
     if ((u32) entity <= 0x9FFFFFFFU) {
@@ -44,8 +43,7 @@ s32 use_item_to_apply_poison(ActorRecord *entity, DungeonItemEntry *item, s16 ac
             return 1;
         }
     }
-    node = NODE_HEADER(entity);
-    tile = node->sprite;
+    tile = NODE_HEADER(entity)->sprite;
     spawn_randomized_particle_burst((tile->tile_x << 6) | 0x20, (tile->tile_y << 6) | 0x20,
         entity->ground_height, 0x802080, 0x20, 1);
     /*
@@ -58,6 +56,6 @@ s32 use_item_to_apply_poison(ActorRecord *entity, DungeonItemEntry *item, s16 ac
         adjust_source_value_and_finalize(entity, poison_applied_message);
     }
     clear_item_slot(item);
-    g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
+    g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;
 }

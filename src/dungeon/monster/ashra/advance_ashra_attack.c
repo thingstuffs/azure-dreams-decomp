@@ -15,18 +15,19 @@
 #include "dungeon/monster/ashra.h"
 #include "dungeon/player/object.h"
 #include "dungeon/data.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Advance the actor's animation state and clean up when it finishes. */
-void advance_ashra_attack(ActorRecord *action, ObjectPosition *actor_id, SpriteFrameState *sprite, ActorRecord *actor) {
+void advance_ashra_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 state;
 
-    state = action->action_phase;
-    action->action_timer--;
+    state = body->action_phase;
+    body->action_timer--;
     switch (state) {
-    case 0:
+    case ACTOR_LONG_ATTACK_WIND_UP:
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            action->action_phase = 0xFF;
+            body->action_phase = ACTOR_LONG_ATTACK_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
@@ -35,24 +36,24 @@ void advance_ashra_attack(ActorRecord *action, ObjectPosition *actor_id, SpriteF
         select_sprite_entry(sprite,
             ashra_frame_set_3[VIEW_DIRECTION(actor->facing)],
             0);
-        action->action_phase++;
+        body->action_phase++;
         return;
 
-    case 1:
+    case ACTOR_LONG_ATTACK_STRIKE:
         if (((sprite->frame_index == 6) &&
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
             play_sound_if_enabled(0x808);
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
-            action->action_phase = 0xFF;
+            body->action_phase = ACTOR_LONG_ATTACK_FINISH;
         }
         return;
 
-    case 0xFF:
+    case ACTOR_LONG_ATTACK_FINISH:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            set_record_integer_tile_center(actor_id, sprite->tile_x, sprite->tile_y);
+            set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             spend_actor_mp(actor, 0x100);
-            action->unk_8C.handler = ashra_action_continuation_address;
+            body->action_callback.handler = ashra_action_continuation_address;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
             if (actor->pending_turn_updates == 0) {

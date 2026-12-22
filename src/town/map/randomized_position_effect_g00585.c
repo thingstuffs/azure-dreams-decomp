@@ -26,16 +26,13 @@ void *create_randomized_position_effect(ObjectPosition *source_position) {
         position->y.w.i = source_position->y.w.i;
         position->z.w.i = source_position->z.w.i;
         select_record_entry_and_value(sprite, &radial_sprite_entries, 0);
-        sprite->color.c.b = 0xFF;
-        sprite->color.c.g = 0xFF;
-        sprite->color.c.r = 0xFF;
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0xFF;
+        sprite->scale_x = sprite->scale_y = 0x1000;
         sprite->tpage_abr = 0x60;
-        sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         random_offset = scale_random_by_limit(7);
         effect_state = NODE_BODY(object);
-        effect_state->ticks_left = (s16) (random_offset + scale_random_by_limit(7));
+        effect_state->ticks_left = random_offset + scale_random_by_limit(7);
     }
     return object;
 }

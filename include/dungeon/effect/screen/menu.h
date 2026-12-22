@@ -173,26 +173,26 @@ typedef struct OrbitingColorParticleBody {
     u16 angle_step;
 } OrbitingColorParticleBody;
 
-void update_familiar_selection_marker(FamiliarMarkerWork *state, ObjectPosition *position_arg, SpriteFrameState *marker_arg);
+void update_familiar_selection_marker(FamiliarMarkerWork *state, ObjectPosition *position, SpriteFrameState *sprite);
 void update_wrapped_texture_scroll(WrappedTextureScrollBody *scroll_state);
-s32 is_selectable_menu_target(ActorRecord *object);
-void create_timed_model_effect(ObjectNodeHeader *owner, u16 *context, SpritePartCommand *child, SpritePartCommand *tail);
+s32 is_selectable_menu_target(ActorRecord *actor);
+void create_timed_model_effect(ObjectNodeHeader *owner, u16 *launch_flags, SpritePartCommand *child, SpritePartCommand *tail);
 
 extern void *screen_effect_target[];
-s32 draw_linked_menu_sprites(u8 *buffer, ObjectPosition *position, SpriteFrameState *data);
+s32 draw_linked_menu_sprites(u8 *buffer, ObjectPosition *position, SpriteFrameState *sprite);
 s32 draw_linked_quad_chain(PulsingTileSpriteBody *node_payload, ObjectPosition *position, SpriteFrameState *sprite);
 void draw_projected_quad_with_depth_bias(PulsingTileSpriteBody *unused, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
-s32 draw_shaded_quad_chain(OrbitingColorParticleBody *initial_state, ObjectPosition *context, SpriteFrameState *data);
+s32 draw_shaded_quad_chain(OrbitingColorParticleBody *initial_state, ObjectPosition *position, SpriteFrameState *sprite);
 
 struct StripScreenPoint;
 void draw_textured_ellipse_segments(struct StripScreenPoint *position, DungeonParameters *parameters, s32 draw_order, s32 blend_mode);
-void update_blinking_sprite_flash(BlinkingFlashBody *state, ObjectPosition *unused, SpriteFrameState *primitive);
+void update_blinking_sprite_flash(BlinkingFlashBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void draw_shaded_vertical_quad(OrbitingColorParticleBody *object, ObjectPosition *position, SpriteFrameState *appearance, s32 unused_draw_value);
-void update_orbiting_color_particle(OrbitingColorParticleBody *state, ObjectPosition *output, SpriteFrameState *interp);
+void draw_shaded_vertical_quad(OrbitingColorParticleBody *body, ObjectPosition *position, SpriteFrameState *sprite, s32 unused_draw_value);
+void update_orbiting_color_particle(OrbitingColorParticleBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void update_arcing_effect(ArcingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
-void attenuate_effect_scale_and_brightness(AttenuatingTrailBody *effect, ObjectPosition *unused, SpriteFrameState *sprite);
-void update_item_target_marker(ItemTargetMarkerBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void update_pulsing_sprite_color(PulsingTileSpriteBody *effect, ObjectPosition *unused, SpriteFrameState *sprite);
+void attenuate_effect_scale_and_brightness(AttenuatingTrailBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void update_item_target_marker(ItemTargetMarkerBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+void update_pulsing_sprite_color(PulsingTileSpriteBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 #endif

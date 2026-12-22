@@ -5,95 +5,79 @@
 #include "dungeon/player/object.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/position.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Decelerate motion, then align to the target tile and advance the state. */
-void decelerate_actor_to_tile(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *info, ActorRecord *anim) {
-    s32 phase;
-
-    phase = state->action_phase;
-    switch (phase) {
-    case 0:
-        apply_clamped_actor_value_delta(anim);
-        motion->velocity_x.v = (dir_step_x[((anim->movement_facing >> 8) & 0xE) >> 1] << 15);
-        motion->velocity_y.v = (dir_step_y[((anim->movement_facing >> 8) & 0xE) >> 1] << 15);
-        state->action_phase = state->action_phase + 1;
-        if (anim->hp != 0) {
-            if (info->flags & SPRITE_OFFSCREEN) {
-                state->action_timer = 0;
-                state->action_phase = 2;
+void decelerate_actor_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+    switch (body->action_phase) {
+    case ACTOR_RECOIL_HIT:
+        apply_clamped_actor_value_delta(actor);
+        motion->velocity_x.v = (dir_step_x[((actor->movement_facing >> 8) & 0xE) >> 1] << 15);
+        motion->velocity_y.v = (dir_step_y[((actor->movement_facing >> 8) & 0xE) >> 1] << 15);
+        body->action_phase++;
+        if (actor->hp != 0) {
+            if (sprite->flags & SPRITE_OFFSCREEN) {
+                body->action_timer = 0;
+                body->action_phase = ACTOR_RECOIL_SETTLE;
                 return;
             }
-            state->action_timer = 8;
+            body->action_timer = 8;
         } else {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            begin_actor_display_action(state, motion, info, 0);
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            begin_actor_display_action(body, motion, sprite, 0);
             return;
         }
                 /* fall through */
-    case 1:
+    case ACTOR_RECOIL_SLIDE:
     {
         s32 velocity_x;
-        s32 biased_dx;
         s32 velocity_y;
-        s32 biased_dy;
         u16 frames_left;
 
         velocity_x = motion->velocity_x.v;
-        biased_dx = velocity_x;
-        motion->velocity_x.v = velocity_x - (biased_dx / 4);
+        motion->velocity_x.v = velocity_x - (velocity_x / 4);
         velocity_y = motion->velocity_y.v;
-        biased_dy = velocity_y;
-        motion->velocity_y.v = velocity_y - (biased_dy / 4);
-        frames_left = (state->action_timer) - 1;
-        state->action_timer = frames_left;
-        if ((s32)(frames_left << 16) > 0) {
+        motion->velocity_y.v = velocity_y - (velocity_y / 4);
+        frames_left = --body->action_timer;
+        if ((s16)frames_left > 0) {
             return;
         }
-        if (anim->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            begin_actor_display_action(state, motion, info, 0);
+        if (actor->hp == 0) {
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            begin_actor_display_action(body, motion, sprite, 0);
             return;
         }
-        state->action_timer = 8;
-        state->action_phase = state->action_phase + 1;
+        body->action_timer = 8;
+        body->action_phase++;
         return;
     }
 
-    case 2:
+    case ACTOR_RECOIL_SETTLE:
     {
         s16 frames_left;
-        u16 next_frames;
 
-        frames_left = (state->action_timer);
+        frames_left = body->action_timer;
         if (frames_left != 0) {
             s32 origin_x;
             s32 origin_y;
 
-            motion->velocity_x.v = (((((s32)info->tile_x << 6) - (origin_x = motion->x.w.i - 0x20)) << 15) / frames_left);
+            motion->velocity_x.v = (((((s32)sprite->tile_x << 6) - (origin_x = motion->x.w.i - 0x20)) << 15) / frames_left);
             origin_y = motion->y.w.i - 0x20;
-            motion->velocity_y.v = (((((s32)info->tile_y << 6) - origin_y) << 15) / state->action_timer);
+            motion->velocity_y.v = (((((s32)sprite->tile_y << 6) - origin_y) << 15) / body->action_timer);
         }
-        next_frames = (state->action_timer) - 1;
-        state->action_timer = next_frames;
-        if ((s32)(next_frames << 16) > 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        set_record_integer_tile_center(motion, info->tile_x, info->tile_y);
-        if (g_dungeon_status.pending_display_owner == NODE_HEADER(anim)) {
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = (ObjectNodeHeader *)((unsigned long)g_dungeon_status.pending_display_owner & ~0x80000000UL);
         }
-        state->unk_8C.address = D_800D20D8;
-        state->action_id = 0xE;
+        body->action_callback.address = D_800D20D8;
+        body->action_id = ACTOR_STATE_NO_OP;
     }
     }
 
-    return;
 }

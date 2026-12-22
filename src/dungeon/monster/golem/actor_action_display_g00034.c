@@ -9,10 +9,11 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 #include "dungeon/player/object/action_state.h"
 
 /* Attempts an actor action and initializes its output and directional display on success. */
-s32 attempt_actor_action_and_display(ActorRecord *action_out, ObjectPosition *action_param, SpriteFrameState *actor_info, ActorRecord *acting_actor) {
+s32 attempt_actor_action_and_display(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *acting_actor) {
     s32 unused[2]; /* never accessed: retail's frame reserves 8 bytes for this unused local */
     u8 *direction_table;
     ActorRecord *target_actor;
@@ -26,8 +27,8 @@ s32 attempt_actor_action_and_display(ActorRecord *action_out, ObjectPosition *ac
         return result;
     }
 
-    target_actor = probe_directional_neighbor(acting_actor, actor_info->tile_x,
-        actor_info->tile_y, acting_actor->facing);
+    target_actor = probe_directional_neighbor(acting_actor, sprite->tile_x,
+        sprite->tile_y, acting_actor->facing);
     if (check_entity_interaction_compatibility(((acting_actor)), target_actor) == 0) {
         result = 0;
         return result;
@@ -49,48 +50,47 @@ s32 attempt_actor_action_and_display(ActorRecord *action_out, ObjectPosition *ac
         result = 0;
         return result;
     }
-    if ((try_claim_dungeon_action_slot(acting_actor) << 16) != 0) {
+    if (try_claim_dungeon_action_slot(acting_actor) != 0) {
         result = -1;
         return result;
     }
 
-    apply_camera_offset_and_select_target(NODE_HEADER(acting_actor), action_param, 8, 0x300);
-    if ((try_claim_dungeon_action_slot(acting_actor) << 16) != 0) {
+    apply_camera_offset_and_select_target(NODE_HEADER(acting_actor), position, 8, 0x300);
+    if (try_claim_dungeon_action_slot(acting_actor) != 0) {
         result = -1;
     } else {
-        action_out->action_id = 0x11;
+        body->action_id = ACTOR_STATE_ATTACK;
         action_code = 0x7C;
-        action_out->action_phase = 0;
-        action_out->unk_8C.handler = 0;
+        body->action_phase = 0;
+        body->action_callback.handler = 0;
         acting_actor->accuracy = action_code;
         acting_actor->attack_bonus = 4;
         direction_table = golem_frame_set;
-        (actor_info->frameTable) = direction_table;
-        select_sprite_entry(actor_info,
+        sprite->frameTable = direction_table;
+        select_sprite_entry(sprite,
             direction_table[VIEW_DIRECTION(acting_actor->facing)],
             0);
         acting_actor->pending_turn_updates--;
-        prepare_directional_attack(acting_actor, actor_info, acting_actor->facing, 1, 0);
+        prepare_directional_attack(acting_actor, sprite, acting_actor->facing, 1, 0);
         result = 1;
     }
     return result;
 }
 
 /* Update actor action state and directional animation when eligible. */
-void begin_golem_attack(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor) {
-    actor->movement_queue_state = actor->movement_queue_state & 0x7F;
-    if (!(g_dungeon_status.flags & 0x2000) && ((try_claim_dungeon_action_slot(actor) << 0x10) == 0)) {
-        apply_camera_offset_and_select_target(NODE_HEADER(actor), action_context, 8, 0x300);
-        if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
-            action_state->action_id = 0x11;
-            action_state->action_phase = 0;
-            action_state->unk_8C.handler = 0;
-            (sprite->frameTable) = golem_frame_set;
-            select_sprite_entry(sprite, *(VIEW_DIRECTION(actor->facing)
-                + golem_frame_set), 0);
+void begin_golem_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    actor->movement_queue_state &= 0x7F;
+    if (!(g_dungeon_status.flags & 0x2000) && (try_claim_dungeon_action_slot(actor) == 0)) {
+        apply_camera_offset_and_select_target(NODE_HEADER(actor), position, 8, 0x300);
+        if (try_claim_dungeon_action_slot(actor) == 0) {
+            body->action_id = ACTOR_STATE_ATTACK;
+            body->action_phase = 0;
+            body->action_callback.handler = 0;
+            sprite->frameTable = golem_frame_set;
+            select_sprite_entry(sprite, golem_frame_set[VIEW_DIRECTION(actor->facing)], 0);
             actor->accuracy = 0x7C;
             actor->attack_bonus = 4;
-            actor->pending_turn_updates = actor->pending_turn_updates - 1;
+            actor->pending_turn_updates--;
             prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
         }
     }

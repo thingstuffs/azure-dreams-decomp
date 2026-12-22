@@ -14,12 +14,9 @@ void update_ramping_color_effect(OffsetColorEffectBody *effect, ObjectPosition *
     s32 ticks;
     u32 scaled_value;
     u32 product;
-    FacingTravelSpell *owner;
 
-    owner = effect->owner;
-    owner->active_child_count = owner->active_child_count + 1;
-    tick = effect->elapsed_ticks + 1;
-    effect->elapsed_ticks = tick;
+    effect->owner->active_child_count++;
+    tick = ++effect->elapsed_ticks;
     ticks = (s16)tick;
     scaled_step = effect->max_extent << 0xB;
     if (ticks >= 0x20) {

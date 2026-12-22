@@ -10,7 +10,7 @@
 
 
 /* Advances the animation phase and frame index, applying the state-one offset transition. */
-void advance_animation_phase_and_frame(MenuAnimationPhaseObject *anim, ObjectPosition *unused) {
+void advance_animation_phase_and_frame(MenuAnimationPhaseObject *anim, ObjectPosition *unused_position) {
     s32 phase;
     s16 offset;
     u16 offset_bits;
@@ -50,7 +50,7 @@ void advance_animation_phase_and_frame(MenuAnimationPhaseObject *anim, ObjectPos
             }
         }
         if (anim->target < 0x200) {
-            anim->target = (u16)anim->target + 0x20;
+            anim->target += 0x20;
         }
         if (anim->state == 0) {
             phase = (s16)(anim->offset + 0x1C00 - (u16)anim->target);

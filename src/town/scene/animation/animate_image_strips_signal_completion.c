@@ -70,8 +70,7 @@ void animate_image_strips_signal_completion(MinigameImageAnimationObject *callba
         break;
     }
 
-    timer = callback->timer - 1;
-    callback->timer = timer;
+    timer = --callback->timer;
     if ((s16)timer <= 0) {
         u16 *flags = &NODE_HEADER(callback)->flags;
 

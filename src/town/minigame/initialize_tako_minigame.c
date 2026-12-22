@@ -38,7 +38,6 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     u8 *second_dst_byte;
     u8 initial_byte;
     s32 index;
-    s32 final_color;
     s32 final_extent;
 
     tw_sd_sq_ld_call(0x24, 0x200);
@@ -66,11 +65,10 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
             packet->x.v = 0x05600000;
             packet->y.v = (index << 0x16) + 0x03E00000;
             packet->z.v = 0x00800000;
-            packet->velocity_z.v = 0xFFFC0000;
+            packet->velocity_z.v = -0x40000;
             child_state->parent = parent_state;
             child_state->column_index = index;
-            draw_state->scale_y = 0x1000;
-            draw_state->scale_x = 0x1000;
+            draw_state->scale_x = draw_state->scale_y = 0x1000;
             select_record_entry_and_value(draw_state, tako_minigame_sprites, 0);
             draw_state->color.word = 0x00808080;
             child_state->resource = tako_minigame_child_resource;
@@ -95,7 +93,7 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     }
 
     index = 1;
-    do {
+    while (index >= 0) {
         src_byte = initial_data + index;
         first_dst_byte = right_data[0] + index;
         second_dst_byte = right_data[1] + index;
@@ -105,7 +103,7 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
             *second_dst_byte = initial_byte;
             *first_dst_byte = initial_byte;
         } while (0);
-    } while (index >= 0);
+    }
 
     for (index = 1; index >= 0; index--) {
         object = allocate_list_node(1, &scene_object_list_anchor.next);
@@ -135,7 +133,6 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     if (object != NULL) {
         object->update_callback = D_80026C54;
         register_node(object, build_menu_line_tile_packets);
-        final_color = 0x00404040;
         final_state = NODE_BODY(object);
         final_extent = 0x1C;
         final_state->panel.x = final_extent;
@@ -144,7 +141,7 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
         final_state->panel.height = final_extent;
         final_state->panel.blend_mode = 2;
         final_state->panel.flags |= 1;
-        final_state->panel.color = final_color;
+        final_state->panel.color = 0x00404040;
         final_state->linked = parent_state;
     }
 

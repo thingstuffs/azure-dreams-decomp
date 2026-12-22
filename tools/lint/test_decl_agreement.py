@@ -155,6 +155,11 @@ class NormalizeTests(unittest.TestCase):
         self.assertNotEqual(self.sig('s16 f(void);'), self.sig('s32 f(void);'))
         self.assertNotEqual(self.sig('void f(const char *a);'), self.sig('void f(char *a);'))
 
+    def test_a_call_behind_a_comparison_in_a_loop_head_is_not_a_declaration(self):
+        for op in ('<', '>', '<=', '%', '^'):
+            text = 'void g(void) { for (i = 0; i %s f(7); i++) { } }' % op
+            self.assertEqual(D.declarations(text, {'f'}, ALIASES), [])
+
     def test_calls_comments_and_initializers_are_not_declarations(self):
         text = ('/* void f(int); */\nvoid g(void) {\n    int x = f(1);\n    f(2);\n    return f(3);\n'
                 '    if (x) f(4);\n    else f(5);\n}\n')

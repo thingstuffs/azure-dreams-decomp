@@ -1,13 +1,12 @@
 #include "town/player/state.h"
 #include "script_symbols.h"
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/scene/resource.h"
+#include "town/scene/sbs01_scene_data.h"
 
-extern M2C_UNK D_800227C5;
 
-/* Calls func_8001E578 with 0x400 and returns the address of D_800227C5. */
-s32 *load_resource_400_secondary_buffer(void) {
+/* Sets F_sbs01_pad11 and returns the address of sbs01_pad11_second_script. */
+u8 *load_resource_400_secondary_buffer(void) {
     set_script_flag_bit(F_sbs01_pad11);
-    return &D_800227C5;
+    return sbs01_pad11_second_script;
 }

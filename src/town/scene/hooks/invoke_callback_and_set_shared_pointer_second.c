@@ -10,7 +10,7 @@ void init_sbs12_scene(void) {
 
     activeState = town_scene_root->town_state;
     valueBeforeClamp = activeState->snowball_best_score;
-    sbs12_active_sets = &sbs12_object_set_data;
+    sbs12_active_sets = sbs12_object_set_data;
     if (valueBeforeClamp < 0x1E) {
         activeState->snowball_best_score = 0x1E;
     }

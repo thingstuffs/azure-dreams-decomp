@@ -26,20 +26,20 @@ typedef struct S_80047784 S_80047784;
  * nudge, displays the steal message (naming the item when one is found), then sets owner action
  * 0x17 and the steal frames.
  */
-void start_picket_steal_attempt(ActorRecord *owner, ObjectPosition *unused, SpriteFrameState *part, ActorRecord *actor) {
+void start_picket_steal_attempt(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *part, ActorRecord *actor) {
     void *session;
     void *anim;
     s32 link_flags;
     DungeonItemEntry *item;
 
-    actor->movement_queue_state = (u8) (actor->movement_queue_state & 0x7F);
-    if (!(g_dungeon_status.flags & 0x2000) && ((has_pending_dungeon_activity(actor) << 0x10) == 0)) {
+    actor->movement_queue_state &= 0x7F;
+    if (!(g_dungeon_status.flags & 0x2000) && (has_pending_dungeon_activity(actor) == 0)) {
         if (actor->flags1C & ACTOR_CONFUSED) {
             link_flags = actor->flags14;
-            if (!(link_flags & 0x80000000)) {
-                link_flags |= 0x80000000;
+            if (!(link_flags & ACTOR_CONFUSION_ROLLED)) {
+                link_flags |= ACTOR_CONFUSION_ROLLED;
                 actor->flags14 = (s32)link_flags;
-                actor->facing = (u16) (actor->facing + ((generate_random_value() & 7) << 9));
+                actor->facing = actor->facing + ((generate_random_value() & 7) << 9);
             }
         }
         session = get_unused_text_buffer();
@@ -58,12 +58,12 @@ void start_picket_steal_attempt(ActorRecord *owner, ObjectPosition *unused, Spri
         }
         clear_byte_and_advance(anim);
         display_text_with_fullwidth_adjustment(session);
-        owner->action_id = 0x17;
-        owner->unk_8C.handler = 0;
-        owner->action_phase = 0;
+        body->action_id = PICKET_STATE_STEAL_ATTEMPT;
+        body->action_callback.handler = 0;
+        body->action_phase = 0;
         part->frameTable = picket_frame_set_8;
         select_sprite_entry(part, picket_frame_set_8[VIEW_DIRECTION(actor->facing)], 0);
-        actor->pending_turn_updates = (u8) (actor->pending_turn_updates - 1);
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count + 1);
+        actor->pending_turn_updates--;
+        g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
 }

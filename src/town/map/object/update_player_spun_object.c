@@ -14,8 +14,6 @@
 
 /* Deactivate the object when triggered; otherwise update its spin from nearby motion and advance rotation. */
 void update_player_spun_object(TownObjectRecord *object, ObjectPosition *origin, LitMeshSprite *mesh) {
-    ObjectPosition *position = origin;
-    LitMeshSprite *rotation = mesh;
     TownSpawnEntry *spawn_entry;
     ObjectPosition *town_state;
     s32 dx;
@@ -27,7 +25,7 @@ void update_player_spun_object(TownObjectRecord *object, ObjectPosition *origin,
     s32 angle_step;
     s32 t;
 
-    if (classify_object_against_bounds(object, position) != 0) {
+    if (classify_object_against_bounds(object, origin) != 0) {
         spawn_entry = object->spawn_entry;
         if (spawn_entry != 0) {
             spawn_entry->active = 0;
@@ -50,8 +48,8 @@ void update_player_spun_object(TownObjectRecord *object, ObjectPosition *origin,
     }
     town_state = &view_reference_entity;
     dx = town_state->x.w.i;
-    dy = position->x.w.i;
-    position_y = position->y.w.i;
+    dy = origin->x.w.i;
+    position_y = origin->y.w.i;
     dx -= dy;
     dx = abs(dx);
     dx = (s16)dx;
@@ -73,9 +71,8 @@ void update_player_spun_object(TownObjectRecord *object, ObjectPosition *origin,
     }
 
     angle_step = ((u16)object->unk_66) + 0x80;
-    rotation->rotation[2] = (u16)rotation->rotation[2] + angle_step;
-    t = (u16)rotation->rotation[2];
-    rotation->rotation[2] = t & 0xFFF;
+    mesh->rotation[2] += angle_step;
+    t = (u16)mesh->rotation[2];
+    mesh->rotation[2] = t & 0xFFF;
 
-    return;
 }

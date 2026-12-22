@@ -13,15 +13,30 @@
  * node +0xDC, separate from this payload. */
 /* Colored point-effect payload at pooled node +0x20; point spawners allocate it with flags 0x211.
  * func_80024758 and create_random_jitter_child seed its color and motion/fade parameters. */
-typedef struct PointRecord { u8 pad_00[8]; u32 color; /* packed RGB/command word copied to the point tile before channel scaling */ u8 pad_0C[4]; s32 unk_10; s16 direction; /* spawner parameter; used as the direction-table index by advance_scattered_directional_particle */ u8 pad_16[0x1C]; s16 brightness; /* brightness/motion/lifetime parameter; point renderers scale by /128 or /256 depending on the callback */ } PointRecord;
+typedef struct PointRecord {
+    /* PAD: Bytes 0x00-0x07, 0x0C-0x13, 0x16-0x31 keep the body layout. In a node whose body is this record, its creator, update
+     * and renderer leave them as the node clear does. The creators are spawn_jittered_child_effect, create_random_jitter_child,
+     * spawn_rising_effect_under_parent, spawn_jittered_rising_tile_effect, spawn_jittered_point_child, spawn_linked_effect_particle,
+     * spawn_lowering_effect_under_parent, spawn_parent_attached_effect, spawn_scattered_point_particle, spawn_jittered_shaded_point
+     * and create_jittered_terrain_seeking_point. Two renderers that take this record, build_projected_tile_packets and
+     * queue_projected_mesh_points_and_texture_packets, draw nodes with other bodies (ParentReturnEffectBody, DampedFadeBody and
+     * SpriteDecayState), and those have members at bytes 0x00-0x07. */
+    u8 pad_00[8];
+    u32 color; /* packed RGB/command word copied to the point tile before channel scaling */
+    u8 pad_0C[8];
+    s16 direction; /* spawner parameter; used as the direction-table index by advance_scattered_directional_particle */
+    u8 pad_16[0x1C];
+    s16 brightness; /* brightness/motion/lifetime parameter; point renderers scale by /128 or /256 depending on the callback */
+} PointRecord;
 /* spawn_jittered_rising_quad installs the countdown callback and the
  * scaled point renderer on this pooled node body. The renderer multiplies
  * each color channel by scale / scale_max. */
 typedef struct RisingPointEffectBody {
+    /* PAD: Bytes 0x00-0x07, 0x0C-0x13, 0x16-0x31, 0x36-0x47 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x8];
     u32 color;
     u8 pad_0C[0x8];
-    s16 unk_14;
+    s16 direction; /* the slot of PointRecord.direction; the one caller passes 0 and nothing reads it */
     u8 pad_16[0x1C];
     s16 scale;
     s16 scale_max;

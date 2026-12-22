@@ -23,89 +23,82 @@ struct SpriteFrameState;
 
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates jump motion and animation, then completes the landing. */
-void update_mandara_jump_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *unit, ActorRecord *actor) {
+void update_mandara_jump_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 distance;
     s32 frames_left;
-    s16 next_timer;
     s32 actor_flags;
-    s32 state;
 
-    state = action->action_phase;
-    switch (state) {
-    case 0:
-        if (!(unit->flags & SPRITE_ANIM_DONE)) {
+    switch (body->action_phase) {
+    case ACTOR_HOP_TAKE_OFF:
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
-        (unit->frameTable) = mandara_hop_direction_frames;
+        sprite->frameTable = mandara_hop_direction_frames;
         select_sprite_entry(
-            unit,
+            sprite,
             mandara_hop_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
-        action->action_state_flags |= 8;
-        motion->velocity_z.v = 0xFFEE0000;
+        body->action_state_flags |= 8;
+        motion->velocity_z.v = -0x120000;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        action->unk_A0.value = 0;
-        action->action_phase++;
+        body->action_work.height = 0;
+        body->action_phase++;
 
     /* fallthrough */
-    case 1:
-        frames_left = action->action_timer;
-        action->height_offset.value -= action->unk_A0.value;
+    case ACTOR_HOP_AIRBORNE:
+        frames_left = body->action_timer;
+        body->height_offset.value -= body->action_work.height;
         if (frames_left != 0) {
             s32 target_x;
             s32 current_x;
             s32 target_y;
             s32 current_y;
 
-            target_x = unit->tile_x << 6;
+            target_x = sprite->tile_x << 6;
             current_x = motion->x.w.i - 0x20;
 
             motion->velocity_x.v = ((target_x - current_x) << 16) / frames_left;
-            target_y = unit->tile_y << 6;
+            target_y = sprite->tile_y << 6;
             current_y = motion->y.w.i - 0x20;
 
             motion->velocity_y.v = ((target_y - current_y) << 16) /
-                action->action_timer;
-            action->unk_A0.value += motion->velocity_z.v;
+                body->action_timer;
+            body->action_work.height += motion->velocity_z.v;
             motion->velocity_z.v += 0x40000;
         }
-        action->height_offset.value += action->unk_A0.value;
-        if (action->action_timer < 2) {
-            action->height_offset.value = 0;
-            action->action_state_flags &= 0xFFF7;
+        body->height_offset.value += body->action_work.height;
+        if (body->action_timer < 2) {
+            body->height_offset.value = 0;
+            body->action_state_flags &= 0xFFF7;
             actor->flags1C |= ACTOR_GROUNDED;
-            action->action_phase++;
+            body->action_phase++;
         }
 
     /* fallthrough */
-    case 2:
-        if ((actor->flags1C) & ACTOR_GROUNDED) {
-            action->action_state_flags &= 0xFFF7;
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            set_record_integer_tile_center(motion, unit->tile_x, unit->tile_y);
-            (unit->frameTable) = mandara_landing_direction_frames;
+    case ACTOR_HOP_LAND:
+        if (actor->flags1C & ACTOR_GROUNDED) {
+            body->action_state_flags &= 0xFFF7;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+            sprite->frameTable = mandara_landing_direction_frames;
             select_sprite_entry(
-                unit,
+                sprite,
                 mandara_landing_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
-            action->action_phase++;
+            body->action_phase++;
         }
     /* fallthrough */
     default:
         break;
     }
 
-    next_timer = action->action_timer - 1;
-    action->action_timer = next_timer;
-    if ((next_timer << 16) <= 0) {
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        set_record_integer_tile_center(motion, unit->tile_x, unit->tile_y);
+    body->action_timer--;
+    if ((s16)body->action_timer <= 0) {
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);
 
@@ -113,7 +106,7 @@ void update_mandara_jump_to_tile(ActorRecord *action, ObjectPosition *motion, Sp
             g_dungeon_status.activity_counts.parts.pending_movement_count--;
         }
 
-        actor_flags = (actor->flags1C);
+        actor_flags = actor->flags1C;
         if (actor_flags & ACTOR_PLAYER_SIDE) {
             if (actor->action_flags & ACTOR_ACTION_PENDING) {
                 actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -122,13 +115,13 @@ void update_mandara_jump_to_tile(ActorRecord *action, ObjectPosition *motion, Sp
             if (actor_flags & ACTOR_PLAYER_AWARE) {
 
                 actor->facing = get_rounded_facing_and_rounding_flag(
-                    unit->tile_x, unit->tile_y,
+                    sprite->tile_x, sprite->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
             }
         }
 
-        if (check_actor_floor_trap(unit, actor) > 0) {
-            action->unk_8C.handler = update_mandara_behavior;
+        if (check_actor_floor_trap(sprite, actor) > 0) {
+            body->action_callback.handler = update_mandara_behavior;
             on_actor_status_updated(actor);
         }
     }

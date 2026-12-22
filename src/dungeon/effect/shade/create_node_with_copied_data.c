@@ -5,7 +5,7 @@
 #include "engine/node.h"
 
 /* Allocate and initialize a node with the directed spell and its motion. */
-void *create_motion_copy_sprite(DirectedMovementSpell *owner, ObjectPosition *initial_data)
+void *create_motion_copy_sprite(DirectedMovementSpell *owner, ObjectPosition *origin)
 {
     ObjectNodeHeader *node;
     MotionCopyQuadBody *fields;
@@ -25,11 +25,10 @@ void *create_motion_copy_sprite(DirectedMovementSpell *owner, ObjectPosition *in
         fields->intensity = 0;
 
         display = node->sprite;
-        display->scale_y = 0x1000;
-        display->scale_x = 0x1000;
+        display->scale_x = display->scale_y = 0x1000;
 
         node_data = node->position;
-        *node_data = *initial_data;
+        *node_data = *origin;
         return node;
     }
     return 0;

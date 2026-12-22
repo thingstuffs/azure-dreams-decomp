@@ -14,46 +14,39 @@ void update_effect_motion_and_fade(ShortLivedParticleBody *effect, ObjectPositio
     s32 random_drop;
     s32 x_velocity;
     s32 height;
-    ShortLivedParticleBody *body;
-    ObjectPosition *motion;
     s32 x_decay;
-    register SpriteFrameState *display;
 
-    body = effect;
-    motion = motion_data;
-    display = display_data;
-    phase_value = body->phase;
+    phase_value = effect->phase;
     switch (phase_value) {
     case 0:
-        motion->x.v += (motion->velocity_x.v / (s16) body->remaining_ticks);
-        motion->y.v += (motion->velocity_y.v / (s16) body->remaining_ticks);
-        ticks_left = (u16) body->remaining_ticks - 1;
-        body->remaining_ticks = ticks_left;
+        motion_data->x.v += motion_data->velocity_x.v / (s16) effect->remaining_ticks;
+        motion_data->y.v += motion_data->velocity_y.v / (s16) effect->remaining_ticks;
+        ticks_left = --effect->remaining_ticks;
         phase_value = 0x60;
-        if ((ticks_left << 0x10) <= 0) {
-            display->tpage_abr = phase_value;
-            display->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            body->phase += 1;
+        if ((s16)ticks_left <= 0) {
+            display_data->tpage_abr = phase_value;
+            display_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            effect->phase += 1;
         }
         break;
     case 1: {
         s32 fade_step = -0x101010;
-        motion->x.v += motion->velocity_x.v;
-        motion->y.v += motion->velocity_y.v;
-        x_velocity = motion->velocity_x.v;
+        motion_data->x.v += motion_data->velocity_x.v;
+        motion_data->y.v += motion_data->velocity_y.v;
+        x_velocity = motion_data->velocity_x.v;
         x_decay = x_velocity >> 1;
-        motion->velocity_x.v = x_velocity - x_decay;
-        motion->velocity_y.v -= (motion->velocity_y.v >> 1);
-        display->color.word += fade_step;
-        if ((u8) display->color.word < 0x11U) {
-            NODE_MARK_REMOVE(body);
+        motion_data->velocity_x.v = x_velocity - x_decay;
+        motion_data->velocity_y.v -= motion_data->velocity_y.v >> 1;
+        display_data->color.word += fade_step;
+        if ((u8) display_data->color.word < 0x11U) {
+            NODE_MARK_REMOVE(effect);
         }
         break;
     }
     }
     random_drop = (rand() & 7) << 0xF;
-    height = motion->z.v;
+    height = motion_data->z.v;
     height -= random_drop;
-    motion->z.v = height;
-    advance_sprite_animation_and_textures(display);
+    motion_data->z.v = height;
+    advance_sprite_animation_and_textures(display_data);
 }

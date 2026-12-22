@@ -12,7 +12,7 @@ void audio_update_voice_tremolo(SoundVoiceRecord *voice)
     s32 volume;
     if (voice->tremolo_target_depth != 0) {
         if (voice->tremolo_delay_ticks != voice->tremolo_delay) {
-            voice->tremolo_delay_ticks = voice->tremolo_delay_ticks + 1;
+            voice->tremolo_delay_ticks++;
         }
         else {
             if (voice->tremolo_ramp_ticks >= voice->tremolo_ramp_length) {
@@ -25,7 +25,7 @@ void audio_update_voice_tremolo(SoundVoiceRecord *voice)
                 else {
                     voice->tremolo_depth = voice->tremolo_depth_step;
                 }
-                voice->tremolo_ramp_ticks = voice->tremolo_ramp_ticks + 1;
+                voice->tremolo_ramp_ticks++;
             }
             voice->tremolo_phase = voice->tremolo_phase + voice->tremolo_rate;
             voice->unk_41 = 0;
@@ -66,7 +66,7 @@ void audio_update_voice_tremolo(SoundVoiceRecord *voice)
             }
         }
         if (voice->applied_tremolo_offset != voice->tremolo_offset) {
-            voice->applied_tremolo_offset = (u16) voice->tremolo_offset;
+            voice->applied_tremolo_offset = voice->tremolo_offset;
             audio_voice_request.mask = 0xF;
             audio_voice_request.voice = audio_voice_masks[voice->index];
             volume = voice->left_volume + voice->tremolo_offset;

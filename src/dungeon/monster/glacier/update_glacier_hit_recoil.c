@@ -8,40 +8,36 @@
 #include "dungeon/actor.h"
 #include "dungeon/player/object.h"
 #include "dungeon/monster/glacier/direction_frames.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
 /* Updates staged movement toward a target tile and finalizes the action. */
-void update_glacier_hit_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *target, ActorRecord *actor) {
-    u8 state;
+void update_glacier_hit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 timer;
     s16 motion_timer;
     u16 countdown;
     s32 entity_addr;
 
-    state = action->action_phase;
-    switch (state) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_RECOIL_RETURN_HIT:
         apply_clamped_actor_value_delta(actor);
-        action->action_timer = 4;
-        action->action_phase++;
+        body->action_timer = 4;
+        body->action_phase++;
         if (actor->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            begin_actor_display_action(action, motion, target, &glacier_recoil_display_frames);
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            begin_actor_display_action(body, motion, sprite, &glacier_recoil_display_frames);
             return;
         }
-        if (!(target->flags & SPRITE_OFFSCREEN)) {
+        if (!(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
-        action->action_timer = 0;
-        action->action_phase = 3;
+        body->action_timer = 0;
+        body->action_phase = ACTOR_RECOIL_RETURN_SETTLE;
         return;
 
-    case 1:
-        timer = action->action_timer - 1;
-        action->action_timer = timer;
+    case ACTOR_RECOIL_RETURN_KNOCK_BACK:
+        timer = --body->action_timer;
         if (timer > 0) {
             motion->velocity_x.v =
                 dir_step_x[(actor->movement_facing >> 9) & 7] << 19;
@@ -56,19 +52,17 @@ void update_glacier_hit_recoil(ActorRecord *action, ObjectPosition *motion, Spri
             dir_step_x[(actor->movement_facing >> 9) & 7] << 18;
         motion->velocity_y.v =
             dir_step_y[(actor->movement_facing >> 9) & 7] << 18;
-        action->action_timer = 12;
-        action->action_phase++;
+        body->action_timer = 12;
+        body->action_phase++;
         return;
 
-    case 2:
+    case ACTOR_RECOIL_RETURN_GLIDE_BACK:
         if (actor->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
-            begin_actor_display_action(action, motion, target, &glacier_recoil_display_frames);
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+            begin_actor_display_action(body, motion, sprite, &glacier_recoil_display_frames);
             return;
         }
-        motion_timer = (action->action_timer);
+        motion_timer = body->action_timer;
 
         if (motion_timer != 0) {
             s32 target_x;
@@ -76,40 +70,34 @@ void update_glacier_hit_recoil(ActorRecord *action, ObjectPosition *motion, Spri
             s32 target_y;
             s32 current_y;
 
-            target_x = target->tile_x << 6;
+            target_x = sprite->tile_x << 6;
             current_x = motion->x.w.i - 0x20;
 
             motion->velocity_x.v =
                 ((target_x - current_x) << 16) / motion_timer;
-            target_y = target->tile_y << 6;
+            target_y = sprite->tile_y << 6;
             current_y = motion->y.w.i - 0x20;
 
             motion->velocity_y.v = ((target_y - current_y) << 16)
-            / action->action_timer;
+            / body->action_timer;
         }
-        countdown = action->action_timer;
-
-        action->action_timer = countdown - 1;
-        if ((countdown << 16) > 0) {
+        countdown = body->action_timer--;
+        if ((s16)countdown > 0) {
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        action->action_phase++;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        body->action_phase++;
         return;
 
-    case 3:
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        set_record_integer_tile_center(motion, target->tile_x,
-            target->tile_y);
+    case ACTOR_RECOIL_RETURN_SETTLE:
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        set_record_integer_tile_center(motion, sprite->tile_x,
+            sprite->tile_y);
         entity_addr = ((s32)g_dungeon_status.pending_display_owner);
         if (entity_addr == (s32)NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = entity_addr & 0x7FFFFFFF;
         }
-        action->unk_8C.handler = update_glacier_actor_behavior;
+        body->action_callback.handler = update_glacier_actor_behavior;
         return;
     }
 }

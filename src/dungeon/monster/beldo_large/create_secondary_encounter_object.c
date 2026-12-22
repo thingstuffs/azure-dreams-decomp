@@ -29,7 +29,7 @@ void create_secondary_encounter_object(s32 unused_0, s32 unused_1, s32 unused_2,
         object->update_callback = advance_timed_blink_effect;
         *render_data = *source_data;
         render_data->flags =
-            (render_data->flags & 0xFF7F) | 0x400;
+            (render_data->flags & ~SPRITE_HIDDEN) | 0x400;
         register_node(object, project_sprite_chain);
         data_index = *(&encounter_overlay_work[0x3A80]);
         render_data->frameTable = encounter_overlay_work + 0x3A80;
@@ -40,11 +40,8 @@ void create_secondary_encounter_object(s32 unused_0, s32 unused_1, s32 unused_2,
         position->x.w.i = ((u16)view_reference_entity.x.w.i);
         position->y.w.i = ((u16)view_reference_entity.y.w.i) - 0x400;
         position->z.w.i = ((u16)view_reference_entity.z.w.i);
-        render_data->scale_y = 0x1000;
-        render_data->scale_x = 0x1000;
-        render_data->color.c.b = 0x80;
-        render_data->color.c.g = 0x80;
-        render_data->color.c.r = 0x80;
+        render_data->scale_x = render_data->scale_y = 0x1000;
+        render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = 0x80;
         secondary_encounter_object = object;
     }
 }

@@ -3,7 +3,6 @@
 #include "common.h"
 #include "sdk/libgpu_types.h"
 #include "shared/sprite_frame_state.h"
-#include "records/Rec_D_800287A4.h"
 #include "shared/dir_step.h"
 #include "shared/dungeon_floor.h"
 #include "shared/dungeon_status.h"
@@ -14,6 +13,6 @@
 #include "shared/tile_object.h"
 #include "modules/dungeon_engine_transition_effects_abi_views.h"
 #include "modules/dungeon_engine_transition_effects_fragment_b7c20.h"
-void draw_fullscreen_fade(void *effect, ObjectPosition *unused, SpriteFrameState *fade);
+void draw_fullscreen_fade(void *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 #endif

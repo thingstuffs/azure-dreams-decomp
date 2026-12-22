@@ -19,7 +19,6 @@
 
 /* Processes an actor's item and updates its object entry, effects, and item count. */
 s32 apply_malicious_light_tile_item(struct ActorRecord *actor, DungeonItemEntry *item, s16 action) {
-    ActorRecord *user = actor;
     s16 entry_index;
     u8 *message_handle;
     void *saved_handle;
@@ -30,19 +29,19 @@ s32 apply_malicious_light_tile_item(struct ActorRecord *actor, DungeonItemEntry 
     DungeonFloorObjectPosition *entries;
 
     if (actor == dungeon_actor_ring_anchor) {
-        ((PlayerRecord *)user)->pending_item_action = item;
+        ((PlayerRecord *)actor)->pending_item_action = item;
         begin_mode_selected_item_action(actor, &view_reference_entity, &reference_tile_object, actor);
         return 0;
     }
 
     sprite = NODE_HEADER(actor)->sprite;
     object_addr = create_central_and_child_effects(sprite->tile_x, sprite->tile_y,
-                                user->ground_height, -1, item->subtype);
+                                actor->ground_height, -1, item->subtype);
     if (object_addr != 0) {
         play_sound_if_enabled(0x60D);
         placed_effect = NODE_BODY(object_addr);
         entry_index = place_floor_trap_at_tile(sprite->tile_x, sprite->tile_y,
-                                    user->ground_height, 5, object_addr);
+                                    actor->ground_height, 5, object_addr);
         entries = dungeon_floor_object_positions;
         placed_effect->item_position_index = entry_index;
         entries[entry_index].sprite_source_word = 0;

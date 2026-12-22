@@ -30,17 +30,16 @@ void create_terrain_scaled_actor_effect(ObjectNodeHeader *source, s16 *facing, u
         effect->update_callback = &update_terrain_scaled_actor_effect;
         effect_state->owner_sprite =  source->sprite;
         effect_state->owner_position =  source->position;
-        render_data->scale_y = 0x1000;
-        render_data->scale_x = 0x1000;
+        render_data->scale_x = render_data->scale_y = 0x1000;
         render_data->color.word = 0x808080;
-        render_data->animation_resource = (s32) effect_state->owner_sprite->animation_resource;
-        render_data->clut = (u16) effect_state->owner_sprite->clut;
+        render_data->animation_resource = effect_state->owner_sprite->animation_resource;
+        render_data->clut = effect_state->owner_sprite->clut;
         effect->position->x.w.i =
-            (u16) source->position->x.w.i;
+            source->position->x.w.i;
         effect->position->y.w.i =
-            (u16) source->position->y.w.i;
+            source->position->y.w.i;
         effect->position->z.w.i =
-            (u16) source->position->z.w.i;
+            source->position->z.w.i;
         select_sprite_entry(render_data, 0x46, 0);
         register_node(effect, D_80175540);
         effect_state->owner_facing = facing;

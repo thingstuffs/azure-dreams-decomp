@@ -10,10 +10,8 @@
 
 
 /* Initialize the actor state, clear its entry flag, and set a callback with a 32-tick countdown. */
-void initialize_actor_countdown_callback(TownObjectRecord *actor_arg, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    TownObjectRecord *actor = actor_arg;
-
-    initialize_object_entries(actor_arg, sprite, countdown_object_heading_entries);
+void initialize_actor_countdown_callback(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+    initialize_object_entries(actor, sprite, countdown_object_heading_entries);
     object_index_slots[actor->slot].motion_id = 0;
     actor->handler = &person_countdown_update_address;
     actor->timer = 0x20;

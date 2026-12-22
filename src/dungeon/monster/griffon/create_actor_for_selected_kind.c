@@ -14,6 +14,7 @@
 #include "engine/node.h"
 #include "dungeon/monster/griffon.h"
 #include "dungeon/monster/griffon/action_callback_addresses.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
@@ -33,13 +34,11 @@ void *create_actor_for_selected_kind(s16 spawn_flags, s16 tile_x, s16 tile_y, s1
     s32 flags_or_roll;
     s32 state_flags;
     s8 saved_x;
-    s16 saved_value;
     s8 saved_y;
     void *init_part;
 
     work = 0;
     saved_x = tile_x;
-    saved_value = part_value;
     saved_y = tile_y;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
@@ -49,7 +48,7 @@ void *create_actor_for_selected_kind(s16 spawn_flags, s16 tile_x, s16 tile_y, s1
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
-        part_a->z.w.i = saved_value;
+        part_a->z.w.i = part_value;
         part_b = obj->sprite;
         kind = spawn_flags & 3;
         part_b->tile_y = saved_y;
@@ -70,7 +69,7 @@ void *create_actor_for_selected_kind(s16 spawn_flags, s16 tile_x, s16 tile_y, s1
                 work->flags1C = state_flags;
             } else {
                 init_part = obj;
-                if (((spawn_flags & ~3) << 16) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
+                if ((s16)(spawn_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
                     init_part = part_a;
                     flags_or_roll = generate_random_value();
                     init_part = obj;
@@ -87,9 +86,9 @@ void *create_actor_for_selected_kind(s16 spawn_flags, s16 tile_x, s16 tile_y, s1
 
         } while (0);
         initialize_actor_sprite_and_animation(init_part, part_a, part_b, spawn_flags);
-        actor->action_id = 0xFF;
+        actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->unk_8C.handler = griffon_slot_a_action_callback;
+        actor->action_callback.handler = griffon_slot_a_action_callback;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

@@ -15,6 +15,7 @@
 #include "engine/node.h"
 #include "dungeon/monster/killer.h"
 #include "dungeon/monster/killer_frames.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
@@ -35,14 +36,12 @@ void *spawn_killer_slot_f(s16 kind_flags, s32 part_value_24, s32 part_value_25, 
     ActorRecord *actor;
     s32 flags;
     s32 paired_flags;
-    s16 saved_value_24;
-    s16 saved_value_0a;
-    s16 saved_value_25;
+    s16 tile_x;
+    s16 tile_y;
 
     work = 0;
-    saved_value_24 = part_value_24;
-    saved_value_0a = part_value_0a;
-    saved_value_25 = part_value_25;
+    tile_x = part_value_24;
+    tile_y = part_value_25;
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
@@ -51,13 +50,13 @@ void *spawn_killer_slot_f(s16 kind_flags, s32 part_value_24, s32 part_value_25, 
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
-        part_a->z.w.i = saved_value_0a;
+        part_a->z.w.i = part_value_0a;
         part_b = obj->sprite;
         kind = kind_flags & 3;
-        part_b->tile_y = saved_value_25;
+        part_b->tile_y = tile_y;
         actor = work;
         part_b->frameTable = killer_slot_f_default_frames;
-        part_b->tile_x = saved_value_24;
+        part_b->tile_x = tile_x;
 
         if (kind == 1) {
             flags = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -70,7 +69,7 @@ void *spawn_killer_slot_f(s16 kind_flags, s32 part_value_24, s32 part_value_25, 
             work->flags14 = flags;
             work->flags1C = paired_flags;
         } else {
-            if ((((kind_flags & ~3) << 16) == 0) &&
+            if (((s16)(kind_flags & ~3) == 0) &&
                 !(work->flags14 & ACTOR_RESIST_SLEEP)) {
                 flags = generate_random_value();
                 if (flags & 1) {
@@ -83,9 +82,9 @@ void *spawn_killer_slot_f(s16 kind_flags, s32 part_value_24, s32 part_value_25, 
         }
 
         initialize_actor_sprite_and_animation(obj, part_a, part_b, kind_flags);
-        actor->action_id = 0xFF;
+        actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->unk_8C.handler = update_dungeon_entity_action_and_facing;
+        actor->action_callback.handler = update_dungeon_entity_action_and_facing;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

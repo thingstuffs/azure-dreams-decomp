@@ -24,52 +24,50 @@ void dispatch_entry_change_handler(struct ObjectNodeHeader *node, s32 handler_in
 }
 
 /* Update the active entry index and notify handlers when its index or ten-entry group changes. */
-void update_active_entry_and_notify_handlers(ItemMenuInputObject *state, s32 input) {
-    ObjectNodeHeader **nodes = state->menus;
+void update_active_entry_and_notify_handlers(ItemMenuInputObject *menu, s32 cursor_step) {
+    ObjectNodeHeader **nodes = menu->menus;
     s32 active_slot;
     s32 group_slot;
     s32 index_result;
     s32 next_group;
-    s32 next_index;
     TownGroupIndex *entry;
 
-    entry = &state->groups[state->preset];
-    index_result = advance_index_with_directional_clamp(entry->selection, input, entry->value);
-    next_index = index_result;
-    if (next_index >= entry->value) {
+    entry = &menu->groups[menu->preset];
+    index_result = advance_index_with_directional_clamp(entry->selection, cursor_step, entry->value);
+    if (index_result >= entry->value) {
         entry->selection = 0;
         return;
     }
-    if (next_index != entry->selection) {
-        entry->selection = next_index;
-        active_slot = state->preset;
+    if (index_result != entry->selection) {
+        entry->selection = index_result;
+        active_slot = menu->preset;
         next_group = index_result / 10;
         dispatch_entry_change_handler(nodes[active_slot], active_slot);
         if (next_group != entry->page) {
             entry->page = next_group;
-            group_slot = state->preset;
+            group_slot = menu->preset;
             dispatch_indexed_handler(nodes[group_slot], group_slot);
         }
     }
 }
 
 /* Decrement the selected entry value, update its quotient, and invoke entry callbacks. */
-void decrement_entry_and_notify_handlers(ItemMenuInputObject *state) {
-    ObjectNodeHeader **nodes = state->menus;
+void decrement_entry_and_notify_handlers(ItemMenuInputObject *menu) {
+    ObjectNodeHeader **nodes = menu->menus;
     s32 selected_index;
     s32 refresh_index;
     s32 related_index;
     s32 updated_value;
     TownGroupIndex *entry;
 
-    entry = &state->groups[state->preset];
+    entry = &menu->groups[menu->preset];
     updated_value = advance_index_with_directional_clamp(entry->selection - 1, 1, entry->value);
     entry->selection = updated_value;
     entry->page = (s32) (updated_value / 10);
-    selected_index = state->preset;
+    selected_index = menu->preset;
     dispatch_entry_change_handler(nodes[selected_index], selected_index);
-    refresh_index = state->preset;
+    refresh_index = menu->preset;
     dispatch_indexed_handler(nodes[refresh_index], refresh_index);
-    related_index = state->destination_index;
+    related_index = menu->destination_index;
     dispatch_indexed_handler(nodes[related_index], related_index);
 }

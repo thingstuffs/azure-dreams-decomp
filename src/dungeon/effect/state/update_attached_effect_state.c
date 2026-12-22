@@ -15,13 +15,13 @@
 #include "dungeon/item.h"
 
 #include "shared/dungeon_floor.h"
+#include "shared/item_ids.h"
 extern volatile u8 *dungeon_actor_ring_anchor[];
 /* Applies secondary spell and event-record effects, updating actor status, values, and displayed messages. */
 s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecord *caster)
 {
     s16 blocked;
     s32 total;
-    s32 flag;
     u8 *saved;
     u8 *text;
     s16 code;
@@ -32,8 +32,7 @@ s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecor
     s16 value;
     code = resolve_alternate_spell_id(tile_index);
     total = target->hp + target->hp_delta;
-    flag = total < 1;
-    blocked = flag;
+    blocked = total < 1;
     if (code != 0) {
         switch (code) {
         case 0x10:
@@ -78,7 +77,7 @@ s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecor
     if (equipped_item == 0) {
         return 0;
     }
-    if (equipped_item->kind != 0x10) {
+    if (equipped_item->kind != ITEM_KIND_WAND) {
         return 0;
     }
     value = equipped_item->subtype;

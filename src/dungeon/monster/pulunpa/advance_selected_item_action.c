@@ -21,6 +21,7 @@
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
@@ -32,30 +33,29 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
     ActorRecord *active;
     SpriteFrameState *target_sprite;
     DungeonGlobalStatus *scratch_pointer;
-    s16 timer;
 
     special = 0;
 
     switch (body->action_phase) {
-    case 0:
+    case ACTOR_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            switch (((actor->action_flags) & ACTOR_ACTION_CODE_MASK)) {
-            case 7:
+            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+            case TURN_ACTION_COMBINED_3:
                 special = 1;
                 /* fallthrough */
-            case 3:
+            case TURN_ACTION_ABILITY_3:
                 selection = &actor->abilities[2].id;
                 break;
-            case 6:
+            case TURN_ACTION_COMBINED_2:
                 special = 1;
                 /* fallthrough */
-            case 2:
+            case TURN_ACTION_ABILITY_2:
                 selection = &actor->abilities[1].id;
                 break;
-            case 5:
+            case TURN_ACTION_COMBINED_1:
                 special = 1;
                 /* fallthrough */
-            case 1:
+            case TURN_ACTION_ABILITY_1:
                 selection = &actor->abilities[0].id;
                 break;
             default:
@@ -63,14 +63,14 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
                 break;
             }
         } else {
-            switch ((actor->action_flags) & ACTOR_ACTION_CODE_MASK) {
-            case 3:
+            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+            case TURN_ACTION_ABILITY_3:
                 selection = &actor->abilities[2].id;
                 break;
-            case 2:
+            case TURN_ACTION_ABILITY_2:
                 selection = &actor->abilities[1].id;
                 break;
-            case 1:
+            case TURN_ACTION_ABILITY_1:
                 selection = &actor->abilities[0].id;
                 break;
             default:
@@ -87,7 +87,7 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
             special_test = special;
             if (special_test != 0) {
                 active = primary_actor_record;
-                (actor->target) = active;
+                actor->target = active;
                 target_sprite = NODE_HEADER(active)->sprite;
                 actor->target_tile_x = target_sprite->tile_x;
                 actor->target_tile_y = target_sprite->tile_y;
@@ -95,8 +95,8 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
                 u8 item_id;
 
                 item_id = *selection;
-                if (item_action_definitions[item_id].kind == 2) {
-                    active = (actor->target);
+                if (item_action_definitions[item_id].kind == SPELL_AIM_TARGET) {
+                    active = actor->target;
                     if (active != 0) {
                         target_sprite = NODE_HEADER(active)->sprite;
                         actor->target_tile_x = target_sprite->tile_x;
@@ -106,9 +106,9 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
 
 
 
-                    (actor->target) = scan_actor_along_heading(
+                    actor->target = scan_actor_along_heading(
                         actor, sprite->tile_x, sprite->tile_y,
-                        (actor->facing), 0x10);
+                        actor->facing, 0x10);
                     actor->target_tile_x = abs(actor->target_tile_x);
                     actor->target_tile_y = abs(actor->target_tile_y);
                 }
@@ -122,21 +122,18 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
             body->action_phase++;
             return;
         }
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             g_dungeon_status.active_actor = 0;
-            primary_actor_record->unk_A4.halves.high--;
+            primary_actor_record->action_data.halves.high--;
             advance_status_timers(actor);
             actor->pending_turn_updates--;
-            body->unk_8C.handler = pulunpa_action_resume_address;
-            actor->target_tile_y = 0;
-            actor->target_tile_x = 0;
-            (actor->action_flags) &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            body->action_callback.handler = pulunpa_action_resume_address;
+            actor->target_tile_x = actor->target_tile_y = 0;
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
 
-    case 1:
+    case ACTOR_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth()) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
@@ -145,7 +142,7 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_phase++;
 
     /* fallthrough */
-    case 2:
+    case ACTOR_SPELL_FINISH:
         if ((sprite->frame_index == 7 &&
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -154,39 +151,33 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
             body->action_state_flags |= 0x80;
         }
 
-        timer = body->action_timer - 1;
-        body->action_timer = timer;
-        if (timer <= 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer <= 0) {
             body->action_timer = 0;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != pulunpa_frame_set_1) {
             u8 *anim_table;
-            s32 direction;
 
             anim_table = pulunpa_frame_set_1;
             sprite->frameTable = anim_table;
-            direction = VIEW_DIRECTION(actor->facing);
-            select_sprite_entry(sprite, anim_table[direction], 0);
+            select_sprite_entry(sprite, anim_table[VIEW_DIRECTION(actor->facing)], 0);
         }
         scratch_pointer = &g_dungeon_status;
         if (scratch_pointer->active_actor != 0) {
             return;
         }
         scratch_pointer->activity_counts.parts.pending_action_count--;
-        body->unk_8C.handler = pulunpa_action_resume_address;
+        body->action_callback.handler = pulunpa_action_resume_address;
         advance_status_timers(actor);
-        actor->target_tile_y = 0;
-        actor->target_tile_x = 0;
+        actor->target_tile_x = actor->target_tile_y = 0;
         actor->pending_turn_updates--;
-        (actor->action_flags) &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
 
         return;

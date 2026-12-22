@@ -10,7 +10,6 @@
 
 /* Advance effect motion and animation, and flag completion when its lifetime ends. */
 void update_accelerating_growing_particle(GhoshGrowingParticleBody *effect, ObjectPosition *position, SpriteFrameState *animation) {
-    u16 frame_count;
     u16 remaining_ticks;
 
     effect->velocity_x = effect->velocity_x + effect->acceleration_x;
@@ -19,21 +18,19 @@ void update_accelerating_growing_particle(GhoshGrowingParticleBody *effect, Obje
     position->x.v = position->x.v + effect->velocity_x;
     position->y.v = position->y.v + effect->velocity_y;
     position->z.v = position->z.v + effect->velocity_z;
-    frame_count = effect->animation_ticks + 1;
-    effect->animation_ticks = frame_count;
-    if (!(frame_count & 1)) {
+    effect->animation_ticks++;
+    if (!((s16)effect->animation_ticks & 1)) {
         advance_sprite_animation_and_textures(animation);
     }
-    animation->scale_x = animation->scale_x + 0x28;
-    animation->scale_y = animation->scale_y + 0x28;
-    remaining_ticks = effect->remaining_ticks - 1;
-    effect->remaining_ticks = remaining_ticks;
-    if ((remaining_ticks << 0x10) <= 0) {
+    animation->scale_x += 0x28;
+    animation->scale_y += 0x28;
+    effect->remaining_ticks--;
+    if ((s16)effect->remaining_ticks <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
     if (animation->flags & SPRITE_OFFSCREEN) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

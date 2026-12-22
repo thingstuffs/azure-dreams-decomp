@@ -7,21 +7,22 @@
 #include "dungeon/monster/zu.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
-typedef struct S_80F90E88_1 {
-    s32 unk_00;
-    s32 unk_04;
-    u16 unk_08;
-    s16 unk_0A;
-    s32 unk_0C;
-    u16 unk_10;
-    s16 unk_12;
-    s32 unk_14;
-    s16 unk_18;
-    s16 unk_1A;
-    s32 unk_1C;
-    s16 unk_20;
-    s16 unk_22;
-} S_80F90E88_1;
+/* A gouraud quad whose corner colours are written as whole words. */
+typedef struct GradientQuadPacket {
+    s32 tag;
+    s32 color0;
+    u16 x0;
+    s16 y0;
+    s32 color1;
+    u16 x1;
+    s16 y1;
+    s32 color2;
+    s16 x2;
+    s16 y2;
+    s32 color3;
+    s16 x3;
+    s16 y3;
+} GradientQuadPacket;
 
 typedef struct {
     ScreenPoint16 xy;
@@ -32,7 +33,7 @@ typedef struct {
  * Projects each linked effect into two color-gradient quads and queues them with a drawing-mode
  * packet by depth.
  */
-s32 draw_linked_gradient_quads(CylindricalEffectWork *object, ObjectPosition *position, SpriteFrameState *sprite) {
+s32 draw_linked_gradient_quads(CylindricalEffectWork *body, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR work[2];
     VertexTransformRequest transform_rec;
     void *transform;
@@ -43,7 +44,7 @@ s32 draw_linked_gradient_quads(CylindricalEffectWork *object, ObjectPosition *po
     s32 max_xy;
     s32 min_xy;
     s32 address_mask;
-    S_80F90E88_1 *quad;
+    GradientQuadPacket *quad;
     s32 *draw_mode;
     ObjectNodeHeader *next_node;
     s32 bottom_y;
@@ -75,7 +76,7 @@ draw_object:
     screen.z = 8;
     half_width = (u16) screen.z;
     side = 1;
-    effect = object;
+    effect = body;
     left_offset = -half_width;
     endpoint = &points[1];
 set_endpoint:
@@ -92,8 +93,7 @@ set_endpoint:
     if (side >= 0) goto set_endpoint;
     transform = &transform_rec;
     view_angle = gw->view.camera_rotation.parts.viewAngle;
-    transform_rec.rotation.vy = 0;
-    transform_rec.rotation.vx = 0;
+    transform_rec.rotation.vx = transform_rec.rotation.vy = 0;
     transform_rec.source = points;
     transform_rec.destination = points;
     transform_rec.rotation.vz = -view_angle;
@@ -153,44 +153,34 @@ project_endpoint:
         ot_offset = depth * 4;
         do {
             quad = gw->draw_buffer->packetCursor;
-            gw->draw_buffer->packetCursor = (s8 *)quad + 0x24;
+            gw->draw_buffer->packetCursor = quad + 1;
             if (side != 0) {
                 color = effect->shade;
-                quad->unk_1C = 0;
-                quad->unk_14 = 0;
-                quad->unk_0C = color;
-                quad->unk_04 = color;
+                quad->color2 = quad->color3 = 0;
+                quad->color0 = quad->color1 = color;
                 center_x = (u16) screen.z;
-                quad->unk_20 = max_xy;
-                quad->unk_18 = max_xy;
-                quad->unk_10 = center_x;
-                quad->unk_08 = center_x;
+                quad->x2 = quad->x3 = max_xy;
+                quad->x0 = quad->x1 = center_x;
             } else {
-                quad->unk_0C = 0;
-                quad->unk_04 = 0;
+                quad->color0 = quad->color1 = 0;
                 color = effect->shade;
-                quad->unk_1C = color;
-                quad->unk_14 = color;
+                quad->color2 = quad->color3 = color;
                 center_x = (u16) screen.z;
-                quad->unk_10 = (u16) min_xy;
-                quad->unk_08 = min_xy;
-                quad->unk_20 = center_x;
-                quad->unk_18 = center_x;
+                quad->x0 = quad->x1 = min_xy;
+                quad->x2 = quad->x3 = center_x;
             }
             SetPolyG4(quad);
             SetSemiTrans(quad, 1);
-            quad->unk_1A = 0;
-            quad->unk_0A = 0;
-            quad->unk_22 = bottom_y;
-            quad->unk_12 = bottom_y;
+            quad->y0 = quad->y2 = 0;
+            quad->y1 = quad->y3 = bottom_y;
             coord_bits = (u32)gw->draw_buffer;
-            color = quad->unk_00;
+            color = quad->tag;
             link = ot_offset + coord_bits;
             link = ((GpuContext *)link)->orderTag[16];
             color &= 0xFF000000;
             link &= address_mask;
             color |= link;
-            quad->unk_00 = color;
+            quad->tag = color;
             side--;
             merged = (s32)gw->draw_buffer;
             ot_entry_address = ot_offset + merged;
@@ -211,9 +201,9 @@ project_endpoint:
         entry = (GpuContext *)ot_entry_address;
         GPU_SET_TAG_LINK(entry->orderTag[16], (unsigned long)draw_mode, address_mask);
     }
-    next_node = NODE_HEADER(object)->chain_next;
+    next_node = NODE_HEADER(body)->chain_next;
     if (next_node != 0) {
-        object = NODE_BODY(next_node);
+        body = NODE_BODY(next_node);
         goto draw_object;
     }
     return 0;

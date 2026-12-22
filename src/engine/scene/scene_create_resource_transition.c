@@ -6,6 +6,7 @@
 #include "slus.h"
 
 #include "engine/effect/resource_transition.h"
+#include "shared/object_node_flags.h"
 
 /* Clears the owner flag and allocates and initializes a callback node with its context. */
 void *scene_create_resource_transition(struct ObjectNodeHeader *owner, s32 callback_index)
@@ -13,7 +14,7 @@ void *scene_create_resource_transition(struct ObjectNodeHeader *owner, s32 callb
     ObjectNodeHeader *node;
     ResourceTransitionBody *body;
 
-    owner->flags = owner->flags & 0xDFFF;
+    owner->flags &= ~NODE_TASK_DONE;
     node = allocate_flagged_object_node(0);
     if (node != 0) {
         body = NODE_BODY(node);

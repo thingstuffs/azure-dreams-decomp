@@ -6,7 +6,7 @@
 
 
 /* Advance and damp effect motion, fade its colors, and flag expiration. */
-void advance_damped_effect_and_expire(FadeEffect *effect, ObjectPosition *motion)
+void advance_damped_effect_and_expire(DampedFadeBody *effect, ObjectPosition *motion)
 {
     s16 ticks_left;
 
@@ -24,8 +24,7 @@ void advance_damped_effect_and_expire(FadeEffect *effect, ObjectPosition *motion
     effect->current.color.blue = (effect->base_color.c.b * effect->remaining) /
                 effect->total;
 
-    ticks_left = (u16)effect->remaining - 1;
-    effect->remaining = ticks_left;
+    ticks_left = --effect->remaining;
     effect->output = effect->current.packed;
     if (ticks_left <= 0) {
         NODE_MARK_REMOVE(effect);

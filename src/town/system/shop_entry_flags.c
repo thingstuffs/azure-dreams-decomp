@@ -11,32 +11,32 @@
 /* Toggle the selected entry flag 0x20 when flag 0x80 is clear. */
 
 /* Toggles bit 0x20 in the selected four-byte entry unless its byte-3 flags include 0x80. */
-void toggle_selected_entry_flag(GridMenuObject *state) {
-    DungeonItemEntry *entries = state->entry_base;
-    s32 index = state->selected_index;
+void toggle_selected_entry_flag(GridMenuObject *grid) {
+    DungeonItemEntry *entries = grid->entry_base;
+    s32 index = grid->selected_index;
     u8 flags = entries[index].flags;
     if (!(flags & 0x80)) {
-        entries[index].flags = (u8)(flags ^ 0x20);
+        entries[index].flags = flags ^ 0x20;
     }
 }
 
 
 /* Sum results for flagged entries using the selected mode. */
-s32 sum_flagged_entry_prices(DungeonItemEntry *entry, s32 mode) {
-    register s32 total;
+s32 sum_flagged_entry_prices(DungeonItemEntry *item, s32 mode) {
+    s32 total;
 
     total = 0;
-    if (entry->kind != 0) {
+    if (item->kind != 0) {
         do {
-            if (entry->flags & 0x20) {
+            if (item->flags & 0x20) {
                 if (mode == 0) {
-                    total += get_item_buy_money(entry);
+                    total += get_item_buy_money(item);
                 } else {
-                    total += get_item_sell_money(entry);
+                    total += get_item_sell_money(item);
                 }
             }
-            entry++;
-        } while (entry->kind != 0);
+            item++;
+        } while (item->kind != 0);
     }
     return total;
 }

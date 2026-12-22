@@ -10,11 +10,9 @@ s32 calc_item_value(DungeonItemEntry *item, s32 use_value1) {
     s32 (*callback)(s32, void *, void *, void *);
     ItemCategory *category;
     ItemRecord *record;
-    ItemRecord *records;
 
     category = &itemCategoryTable[item->kind];
-    records = category->records;
-    record = records + item->subtype;
+    record = category->records.full + item->subtype;
 
 
     multiplier = item_value_multipliers[category->multiplier_index];

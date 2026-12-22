@@ -7,8 +7,6 @@
 #include "shared/pad_state.h"
 
 
-extern void SD_Call();
-
 /* Handles menu actions and directional input with held-button repeat. */
 void handle_item_menu_input(ItemMenuInput *menu)
 {
@@ -18,25 +16,23 @@ void handle_item_menu_input(ItemMenuInput *menu)
     s32 held_buttons;
     s32 repeat_buttons;
     s32 pressed_buttons;
-    GameWork *pad_state;
 
     direction = 0;
     move_mode = direction;
-    pad_state = &g_game_work;
-    held_buttons = pad_state->buttons;
+    held_buttons = g_game_work.buttons;
     if (held_buttons == 0) {
         return;
     }
 
-    pressed_buttons = pad_state->pressed_buttons;
+    pressed_buttons = g_game_work.pressed_buttons;
     if (pressed_buttons & PAD_CIRCLE) {
-        SD_Call(AUDIO_CANCEL, pad_state);
+        SD_Call(AUDIO_CANCEL);
         set_item_menu_secondary_handler(menu->owner);
         return;
     }
 
     if (pressed_buttons & PAD_CROSS) {
-        SD_Call(AUDIO_MENU_CONFIRM, pad_state);
+        SD_Call(AUDIO_MENU_CONFIRM);
         dispatch_item_menu_request_result(menu);
         return;
     }
@@ -57,7 +53,7 @@ void handle_item_menu_input(ItemMenuInput *menu)
         repeat_ticks = menu->repeat_ticks;
         if (repeat_ticks >= 5) {
             menu->repeat_ticks = repeat_ticks - 3;
-            repeat_buttons = pad_state->buttons;
+            repeat_buttons = g_game_work.buttons;
             if (repeat_buttons & PAD_DOWN) {
                 direction = 1;
                 move_mode = 4;
@@ -73,7 +69,7 @@ void handle_item_menu_input(ItemMenuInput *menu)
     if (direction == 0) {
         return;
     }
-    SD_Call(AUDIO_CURSOR_MOVE, pad_state);
+    SD_Call(AUDIO_CURSOR_MOVE);
     change_item_menu_selection(menu->object, direction, move_mode);
 
     return;

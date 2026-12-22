@@ -203,9 +203,9 @@ s32 audio_read_compact_sequence_event(SequenceTrack *track);
 s32 dispatch_sequence_event(SequenceTrack *stream);
 void handle_sequence_meta_event(SequenceTrack *track, s32 event_type);
 s32 read_sequence_byte(SequenceTrack *reader);
-void scale_value_with_remainder(SequenceTrack *state);
+void scale_value_with_remainder(SequenceTrack *track);
 
-void sound_apply_indexed_voice_envelope(s32 table_index, SoundVoiceRecord *source);
+void sound_apply_indexed_voice_envelope(s32 table_index, SoundVoiceRecord *voice);
 
 /* audio_sequence_slots: allocate_sequence_bank_slot registers a recognized
  * sequence header, and sound_activate_loaded_sequence_slot reads that same
@@ -266,7 +266,7 @@ void audio_sequence_note_off(s32 first_key, s32 second_key, s32 unused_velocity)
 s32 audio_stop_effect_voice(s16 slot_id);
 
 /* audio_update_voice_pitch.c */
-void audio_update_voice_pitch(SoundVoiceRecord *state, s32 force_update);
+void audio_update_voice_pitch(SoundVoiceRecord *voice, s32 force_update);
 
 /* audio_update_voice_tremolo.c */
 void audio_update_voice_tremolo(SoundVoiceRecord *voice);
@@ -297,7 +297,7 @@ s32 init_sequence_playback(void);
 void open_timer_2_update_event(void);
 
 /* playback_set_next.c */
-s32 seek_sequence_tag_and_schedule_step(SequenceTrack *state);
+s32 seek_sequence_tag_and_schedule_step(SequenceTrack *track);
 
 /* read_base_vlq.c */
 s32 read_base_128_vlq(SequenceTrack *stream);
@@ -306,7 +306,7 @@ s32 read_base_128_vlq(SequenceTrack *stream);
 u32 read_big_endian_word(SequenceTrack *stream);
 
 /* read_sequence_halfword.c */
-int read_sequence_halfword(SequenceTrack *input);
+int read_sequence_halfword(SequenceTrack *track);
 
 /* reinit_audio_voices.c */
 void reinit_audio_voices(void);
@@ -351,10 +351,10 @@ void sound_reset_sequence_slot_to_idle(s16 slot_index);
 void set_channel_control_and_notify(u8 index, s32 unused, s32 value);
 
 /* sound_step_bipolar_oscillation.c */
-void sound_step_bipolar_oscillation(AudioChannelControl *state);
+void sound_step_bipolar_oscillation(AudioChannelControl *channel);
 
 /* sound_step_clamped_signed_ramp.c */
-void sound_step_clamped_signed_ramp(AudioChannelControl *state);
+void sound_step_clamped_signed_ramp(AudioChannelControl *channel);
 
 /* sound_tick_guarded_periodic_update.c */
 long long sound_tick_guarded_periodic_update(void);

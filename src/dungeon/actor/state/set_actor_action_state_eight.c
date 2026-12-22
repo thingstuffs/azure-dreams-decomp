@@ -1,12 +1,14 @@
 #include "common.h"
 #include "dungeon/actor/state.h"
+#include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
-/* Sets the actor's action to 8 with a timer of 0x40, clears its phase and action handler, and updates its flags. */
+/* Sets the actor's action to ACTOR_STATE_DEFEAT with a timer of 0x40, clears its phase and action handler, and updates its flags. */
 void set_actor_action_state_eight(ActorRecord *body, void *unused_position, void *unused_context) {
-    body->action_id = 8;
+    body->action_id = ACTOR_STATE_DEFEAT;
     body->action_timer = 0x40;
     body->action_phase = 0;
-    body->unk_8C.handler = 0;
-    body->flags1C = (body->flags1C | 0x04000000) & ~0x1638;
+    body->action_callback.handler = 0;
+    body->flags1C = (body->flags1C | ACTOR_OUT_OF_ACTION) & ~0x1638;
 }

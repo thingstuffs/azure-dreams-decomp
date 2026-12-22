@@ -7,24 +7,24 @@
 
 
 /* Updates an effect's color fade and delayed position history. */
-void update_effect_fade_and_history(SpriteTrailHistory *effect, ObjectPosition *position, SpriteFrameState *primitive)
+void update_effect_fade_and_history(SpriteTrailHistory *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s16 trail_length;
     s32 sample_index;
 
-    primitive->source = effect->source_sprite->source;
-    primitive->flags =
+    sprite->source = effect->source_sprite->source;
+    sprite->flags =
         effect->source_sprite->flags | 0xC;
 
     if (effect->fade_in_done == 0) {
         trail_length = effect->delay;
-        if (primitive->color.c.r < (0x80 >> trail_length)) {
-            primitive->color.word += 0x101010;
+        if (sprite->color.c.r < (0x80 >> trail_length)) {
+            sprite->color.word += 0x101010;
         } else {
             effect->fade_in_done++;
         }
-    } else if (primitive->color.c.r != 0) {
-        primitive->color.word += -0x80808;
+    } else if (sprite->color.c.r != 0) {
+        sprite->color.word += -0x80808;
     } else {
         NODE_MARK_REMOVE(effect);
     }

@@ -13,9 +13,9 @@ struct SpriteFrameState;
 #include "dungeon/player/object/action_state.h"
 void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 struct ObjectPosition;
-extern void begin_actor_random_warp(struct ActorRecord *entity, struct ObjectPosition *unused, struct SpriteFrameState *position, struct ActorRecord *entity_state);
+extern void begin_actor_random_warp(struct ActorRecord *entity, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite, struct ActorRecord *entity_state);
 
 /* Functions defined in this file. */
-void begin_actor_overlap_wait(struct ActorRecord *entity, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *unused_3);
+void begin_actor_overlap_wait(struct ActorRecord *entity, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *unused_actor);
 
 #endif

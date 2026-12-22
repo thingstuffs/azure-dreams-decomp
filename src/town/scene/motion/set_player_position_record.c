@@ -9,14 +9,14 @@
 void set_player_position_record(void) {
     TownResourceContext *context;
     IntVector3 *output;
-    s32 source_value2;
+    s32 position_y;
 
     context = town_scene_root;
     town_player_fixed_position.x = context->position->x << 16;
-    source_value2 = context->position->y;
+    position_y = context->position->y;
     output = &town_player_fixed_position;
     output->z = 0;
-    output->y = source_value2 << 16;
+    output->y = position_y << 16;
     context->services->callback_208(0);
     town_scene_root->services->callback_224(output);
 }

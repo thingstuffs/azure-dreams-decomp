@@ -7,12 +7,12 @@
 #include "dungeon/system.h"
 
 /* Applies a flag-adjusted value increase and updates the target. */
-void apply_random_value_gain(ActorRecord *target, s32 amount_param, ActorRecord *record)
+void apply_random_value_gain(ActorRecord *target, s32 amount_param, ActorRecord *source)
 {
     s32 base_amount;
-    register s32 adjusted_amount;
+    s32 adjusted_amount;
 
-    if (try_trigger_target_record_effect(target, 4, record) == 0) {
+    if (try_trigger_target_record_effect(target, 4, source) == 0) {
         base_amount = get_random_scaled_value(amount_param & 0xFF) + 0x10;
         adjusted_amount = base_amount;
         if (target->hp & 1) {

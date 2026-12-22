@@ -55,12 +55,12 @@ void build_map_variant_entry_list(void) {
         i = 0;
         records = (unsigned long)town_map_variants;
         state = town_map_selection_state;
-        do {
+        while (i < 2) {
             TownBuildingRecord *record = (TownBuildingRecord *)(state[6] * sizeof(*record) + records);
 
             town_map_entry_list[count++] = town_map_entry_pairs_by_kind[record->tile_entry][i];
             i++;
-        } while (i < 2);
+        }
         break;
     }
     town_map_entry_list[count] = 0;

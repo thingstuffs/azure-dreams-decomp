@@ -6,7 +6,7 @@
 s32 *get_scene_entry_data_a(void);
 s32 *get_scene_entry_data_b(void);
 s32 *get_scene_entry_data_c(void);
-s32 *get_scene_entry_data_d(void);
+u8 *get_scene_entry_data_d(void);
 s32 *get_scene_entry_data_e(void);
 s32 scene_condition_false_a(void);
 u8 *get_scene_entry_bytes(void);

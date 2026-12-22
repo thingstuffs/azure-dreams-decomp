@@ -5,12 +5,14 @@
 #include "town/map/variant_data.h"
 #include "town/scene/service.h"
 #include "town/scene/position_entry.h"
+#include "town/devkit/host_services.h"
 #include "shared/sprite_part_command.h"
 /* Data declarations for this image. */
 
 /* common.h supplies the shared card_server_initialized word through globals.h. */
 #include "common.h"
 #include "town/scene/collision.h"
+#include "town/scene/object.h"
 #include "town/devkit/runtime_callback_owner_data.h"
 #include "shared/gpu_packets.h"
 #include "shared/item_menu.h"
@@ -149,7 +151,7 @@ extern u8 keima_flag_conditions[ ];
 extern s32 scene_charge;
 extern s32 scene_choice_values[ ];
 extern s32 scene_command_result;
-extern void *scene_current_cell_pointer;
+extern struct TownObjectSet *scene_current_cell_pointer;
 extern s32 scene_current_entry_value;
 extern s16 scene_dependency_ids[ 3 ];
 extern s16 scene_event_test_id;
@@ -209,7 +211,7 @@ typedef struct SceneEntry SceneEntry;
 /* Callback table in the link-at-0 town scene-test image. */
 typedef struct TownOverlayTraceMethods {
     u8 pad_00[0x60];
-    void (*invoke)(s32 code);
+    s32 (*invoke)(s32 code);
     void (*print)(char *format, char *name, s32 value);
     u8 pad_68[4];
     void (*flush)(s32 mode);
@@ -218,24 +220,9 @@ typedef struct TownOverlayTraceMethods {
 
 extern TownOverlayTraceMethods *overlay_trace_methods;
 
-typedef struct DevkitRuntimeMethods {
-    u8 pad_00[0x64];
-    void (*invoke)(s32, SceneEntry *, s32);
-    void (*print)(void *, void *, s32);
-    u8 pad_6C[8];
-    void (*set_mode)(s32);
-} DevkitRuntimeMethods;
+extern DevkitCachedServiceTable *devkit_runtime_methods;
 
-extern DevkitRuntimeMethods *devkit_runtime_methods;
-
-typedef struct DevkitTraceMethods {
-    u8 pad_00[0x68];
-    void (*print)(void *, void *, s32);
-    u8 pad_6C[8];
-    void (*set_mode)(s32);
-} DevkitTraceMethods;
-
-extern DevkitTraceMethods *devkit_trace_methods;
+extern DevkitCachedServiceTable *devkit_trace_methods;
 
 typedef struct DevkitShopFlagLink {
     u16 first;
@@ -354,6 +341,7 @@ extern s32 devkit_entry_dispatch_values[];
 extern DevEntry devkit_gated_entry_codes[];
 extern s32 devkit_grid_cell_flags[];
 extern DevSlot devkit_group_slot_ready_table[][2];
+extern DevSlot devkit_cursor_slot_table[][2];
 extern s16 devkit_page_source_flags[];
 extern s32 devkit_selected_shop_row_alias_0[];
 extern s32 devkit_selected_shop_row_alias_1[];
@@ -371,7 +359,11 @@ extern s32 birth_floor_event_default_script[3];
 extern s32 birth_initial_step_data[3];
 extern s32 birth_rain_step_data;
 extern s32 birth_service_224_argument;
-extern void *camera_preset_active_object_sets[];
+extern struct TownObjectSet *camera_preset_active_object_sets[];
+extern struct TownObjectSet camera_preset_object_sets[];
+extern struct TownObjectSet *sbs09_active_sets[];
+extern struct TownObjectSet sbs09_object_sets[];
+extern struct TownObjectSet sbs12_object_set_data[];
 extern s8 event_cycle_initial_object_sets[];
 extern char *keima2_active_object_sets;
 extern char keima2_initial_object_sets[];
@@ -421,6 +413,10 @@ extern u8 mogura_surfaced_collision_data[];
 extern u8 mole_game_finish_label[];
 
 extern SpritePartCommand user_data_object_sprite_source[];
+extern DevkitShopFlagLink devkit_uncached_step_flag_links[];
+extern DevkitFlagPair devkit_stage_flag_pairs[];
+extern DevkitFlagPair devkit_shop_flag_pairs[];
+extern s32 devkit_redraw_argument;
 extern u8 town_map_kind_15_default_resource[];
 extern u8 town_map_kind_15_variant_11_resource[];
 extern u8 town_map_kind_15_variant_12_resource[];
@@ -500,7 +496,6 @@ extern void *scene_price_active_sets;
 extern u8 scene_price_object_set_data[];
 extern s32 scene_rescan_c_requested;
 extern s32 scene_rescan_e_requested;
-extern s32 *theater_active_sets;
 extern u8 *weapon_shop_active_sets;
 extern char bar_address_input_first_fallback[];
 extern char bar_pad08_message[];
@@ -543,9 +538,7 @@ extern ScenePositionEntry grandpa_house_kind_override_response_entries[];
 extern SceneCommandWords home_callback_values;
 extern int home_scene_delta_pair;
 extern TownSpawnEntry home_selected_entry_spawn_entries[];
-extern s32 *nico_house_active_sets;
 extern u8 nico_house_selector_override_entries[16];
-extern void *sbs09_active_sets[];
 extern struct TownObjectSet *sbs12_active_sets;
 extern void *scene_capture_installed_sets;
 extern u8 scene_capture_object_set_data[];
@@ -555,7 +548,6 @@ extern u8 scene_shared_buffer_ab[];
 extern SceneCommandWords theater_command_words;
 extern s32 *vivian_outing_active_sets;
 extern int vivian_outing_rescan_requested;
-extern struct TownObjectSet scene_initial_object_set_data;
 extern u8 *timed_action_12_handler_entries[2];
 extern u8 *timed_action_15_handler_entries[2];
 extern TownProbeSample town_x_probe_offsets[2];
@@ -565,16 +557,13 @@ extern s32 cherrl_house_object_set_data;
 extern u8 item_menu_chain_indices[0x29];
 extern const RECT item_menu_panel_rectangle;
 extern s32 shop_selected_object_set_data;
-extern u8 vivian_outing_service_270_input;
 extern s32 weapon_shop_cached_value;
 extern TownSceneListOwner *devkit_scene_list_owner[];
-extern DevkitFlagPair devkit_stage_flag_pairs[];
 extern u8 scene_fallback_default_script[];
 extern u8 scene_fallback_object_set_data[];
 extern u8 casino_minigame_callback_data[]; /* callback data word shared by the casino models */
 extern void *group_response_text_slot[];
 extern u8 scene_event_reset_resource[];
 extern s32 window_kind_19_sprite_data;
-extern struct TownObjectSet sbs12_object_set_data;
 
 #endif

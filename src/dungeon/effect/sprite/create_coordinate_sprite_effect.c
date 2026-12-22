@@ -9,15 +9,15 @@
 
 /* Adds a random actor value delta with an optional half bonus, clamps it, displays a popup, and
    applies it. */
-void apply_small_random_value_gain(ActorRecord *target, s32 effect_param, ActorRecord *record) {
+void apply_small_random_value_gain(ActorRecord *target, s32 effect_param, ActorRecord *source) {
     s32 base_gain;
-    register s32 stat_gain;
+    s32 stat_gain;
 
-    if (try_trigger_target_record_effect(target, 1, record) == 0) {
+    if (try_trigger_target_record_effect(target, 1, source) == 0) {
         base_gain = get_random_scaled_value(effect_param & 0xFF) + 4;
         stat_gain = base_gain;
         if (target->hp & 1) {
-            stat_gain = base_gain + ((s32)(base_gain << 16) >> 17);
+            stat_gain = base_gain + ((s16)base_gain >> 1);
         }
         target->hp_delta += stat_gain;
         cap_pending_actor_value_delta(target);
@@ -31,18 +31,16 @@ void apply_small_random_value_gain(ActorRecord *target, s32 effect_param, ActorR
  * Increments the owner counter, advances animation, randomizes the sprite angle modulo 0x1000, and
  * restarts coordinate_effect_sprite_data when flags 0x6000 are set.
  */
-void animate_randomly_rotated_sprite(OrbitRingSpell **source_ref, ObjectPosition *unused,
-                   SpriteFrameState *target) {
-    OrbitRingSpell *source;
+void animate_randomly_rotated_sprite(OrbitRingSpell **source_ref, ObjectPosition *unused_position,
+                   SpriteFrameState *sprite) {
     s32 random_value;
 
-    source = *source_ref;
-    source->busy += 1;
-    advance_sprite_animation_and_textures(target);
+    (*source_ref)->busy += 1;
+    advance_sprite_animation_and_textures(sprite);
     random_value = rand();
-    target->angle_z = (s16)(random_value % 0x1000);
-    if (target->flags & SPRITE_ANIM_DONE) {
-        select_record_entry_and_value(target, coordinate_effect_sprite_data, 0);
+    sprite->angle_z = random_value % 0x1000;
+    if (sprite->flags & SPRITE_ANIM_DONE) {
+        select_record_entry_and_value(sprite, coordinate_effect_sprite_data, 0);
     }
 }
 
@@ -59,12 +57,9 @@ ObjectNodeHeader *create_coordinate_sprite_effect(struct OrbitRingSpell *owner, 
         render_data = obj->sprite;
         owner_slot = NODE_BODY(obj);
         *owner_slot = owner;
-        render_data->color.c.b = 0x80;
-        render_data->color.c.g = 0x80;
-        render_data->color.c.r = 0x80;
+        render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = 0x80;
         select_record_entry_and_value(render_data, coordinate_effect_sprite_data, 0);
-        render_data->scale_y = 0x800;
-        render_data->scale_x = 0x800;
+        render_data->scale_x = render_data->scale_y = 0x800;
         render_data->clut = 0x7E07;
         render_data->flags |= SPRITE_OWN_CLUT;
         register_node(obj, project_sprite_chain);
@@ -78,7 +73,7 @@ ObjectNodeHeader *create_coordinate_sprite_effect(struct OrbitRingSpell *owner, 
 }
 
 /* Count an update in the context stored by create_black_animated_sprite. */
-void advance_counted_sprite_animation(CountedSpriteOwner **owner, ObjectPosition *unused, SpriteFrameState *sprite) {
+void advance_counted_sprite_animation(CountedSpriteOwner **owner, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     CountedSpriteOwner *context = *owner;
 
     context->updates++;
@@ -87,7 +82,7 @@ void advance_counted_sprite_animation(CountedSpriteOwner **owner, ObjectPosition
 
 /* Creates an initially black, full-scale animated sprite at the supplied coordinates and links it to
    its context. */
-ObjectNodeHeader *create_black_animated_sprite(CountedSpriteOwner *context, MovingPosition *initial_position) {
+ObjectNodeHeader *create_black_animated_sprite(CountedSpriteOwner *owner, MovingPosition *initial_position) {
     SpriteFrameState *render_state;
     ObjectNodeHeader *object;
     CountedSpriteOwner **owner_slot;
@@ -98,13 +93,10 @@ ObjectNodeHeader *create_black_animated_sprite(CountedSpriteOwner *context, Movi
         render_state = object->sprite;
         object->update_callback = advance_counted_sprite_animation;
         owner_slot = NODE_BODY(object);
-        *owner_slot = context;
-        render_state->color.c.b = 0;
-        render_state->color.c.g = 0;
-        render_state->color.c.r = 0;
+        *owner_slot = owner;
+        render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = 0;
         select_record_entry_and_value(render_state, ribbon_sprite_entries, 0);
-        render_state->scale_y = 0x1000;
-        render_state->scale_x = 0x1000;
+        render_state->scale_x = render_state->scale_y = 0x1000;
         render_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         register_node(object, project_sprite_chain);
         position = object->position;
@@ -118,7 +110,7 @@ ObjectNodeHeader *create_black_animated_sprite(CountedSpriteOwner *context, Movi
 
 /* Steps a sprite's height, resets its radial position at the height limit, and restarts its completed
    animation. */
-void cycle_sprite_height_and_position(RadialRingSpriteBody *ring, ObjectPosition *position, SpriteFrameState *object) {
+void cycle_sprite_height_and_position(RadialRingSpriteBody *ring, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 angle;
     s32 random_value;
     s32 biased_random;
@@ -126,22 +118,22 @@ void cycle_sprite_height_and_position(RadialRingSpriteBody *ring, ObjectPosition
     OrbitRingSpell *counter;
 
     counter = ring->spell;
-    counter->busy = (u16) (counter->busy + 1);
+    counter->busy++;
     height_offset = ring->height + ring->height_step;
     ring->height = height_offset;
     if ((s16) height_offset < -0x80) {
         random_value = rand();
         biased_random = random_value;
         angle = (random_value % 4096);
-        position->x.w.i = (s16) (ring->center_x + ((s32) (rsin(angle) * 2) >> 8));
-        position->y.w.i = (s16) (ring->center_y + ((s32) (rcos(angle) * 2) >> 8));
-        ring->height = (u16) (ring->height + 0x80);
-        ring->height_step = (u16) (-6 - (rand() % 5));
+        position->x.w.i = ring->center_x + ((s32) (rsin(angle) * 2) >> 8);
+        position->y.w.i = ring->center_y + ((s32) (rcos(angle) * 2) >> 8);
+        ring->height += 0x80;
+        ring->height_step = -6 - (rand() % 5);
     }
-    position->z.w.i = (s16) (ring->base_z + ring->height);
-    advance_sprite_animation_and_textures(object);
-    if (object->flags & SPRITE_ANIM_DONE) {
-        select_record_entry_and_value(object, &fading_sprite_entries, 0);
+    position->z.w.i = ring->base_z + ring->height;
+    advance_sprite_animation_and_textures(sprite);
+    if (sprite->flags & SPRITE_ANIM_DONE) {
+        select_record_entry_and_value(sprite, &fading_sprite_entries, 0);
     }
 }
 
@@ -165,31 +157,28 @@ ObjectNodeHeader *create_random_radial_effect(struct OrbitRingSpell *owner, Obje
         effect_data = NODE_BODY(effect);
         effect_data->spell = owner;
         effect_data->height = effect_param;
-        effect_data->height_step = (u16) (-6 - (rand() % 5));
-        effect_data->center_x = (u16) origin->x.w.i;
-        effect_data->center_y = (u16) origin->y.w.i;
-        effect_data->base_z = (u16) (origin->z.w.i + 0x20);
+        effect_data->height_step = -6 - (rand() % 5);
+        effect_data->center_x = origin->x.w.i;
+        effect_data->center_y = origin->y.w.i;
+        effect_data->base_z = origin->z.w.i + 0x20;
         sprite = effect->sprite;
-        sprite->color.c.b = 0x60;
-        sprite->color.c.g = 0x60;
-        sprite->color.c.r = 0x60;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x60;
         sprite->clut = 0x7E07;
-        sprite->tpage_abr = (u16) (sprite->tpage_abr | 0x60);
-        sprite->flags = (u16) (sprite->flags | SPRITE_OWN_CLUT);
+        sprite->tpage_abr |= 0x60;
+        sprite->flags |= SPRITE_OWN_CLUT;
         shifted_frame = (s32)frame_index << 0x10;
         select_record_entry_and_value(sprite, &fading_sprite_entries, (s16) ((shifted_frame >> 0x10) % 5));
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
+        sprite->scale_x = sprite->scale_y = 0x1000;
         register_node(effect, project_sprite_chain);
         position = effect->position;
         random_value = rand();
         biased_random = random_value;
         angle = (random_value % 4096);
-        position->x.w.i = (s16) (effect_data->center_x + ((s32) (rsin(angle) * 2) >> 8));
-        position->y.w.i = (s16) (effect_data->center_y + ((s32) (rcos(angle) * 2) >> 8));
+        position->x.w.i = effect_data->center_x + ((s32) (rsin(angle) * 2) >> 8);
+        position->y.w.i = effect_data->center_y + ((s32) (rcos(angle) * 2) >> 8);
         height = effect_data->base_z;
         result = effect;
-        position->z.w.i = (s16)height;
+        position->z.w.i = height;
         return result;
     }
     result = 0;
@@ -197,16 +186,14 @@ ObjectNodeHeader *create_random_radial_effect(struct OrbitRingSpell *owner, Obje
 }
 
 /* Increments the referenced object counter and stores a random angle modulo 0x1000 in the target. */
-void randomize_counted_sprite_angle(OrbitRingSpell **object_ref, s32 unused, SpriteFrameState *target) {
+void randomize_counted_sprite_angle(OrbitRingSpell **object_ref, s32 unused, SpriteFrameState *sprite) {
     s32 random_value;
     s32 random_quotient;
-    OrbitRingSpell *object;
 
-    object = *object_ref;
-    object->busy = (u16)(object->busy + 1);
+    (*object_ref)->busy++;
     random_value = rand();
     random_quotient = random_value / 0x1000;
-    target->angle_z = (s16)(random_value - (random_quotient << 12));
+    sprite->angle_z = random_value - (random_quotient << 12);
 }
 
 /* Creates an initially black, zero-scale sprite at the supplied coordinates with a random rotation. */
@@ -227,20 +214,17 @@ ObjectNodeHeader *create_randomly_rotated_effect(struct OrbitRingSpell *owner, O
         render_state = object->sprite;
         render_state->source = randomly_rotated_effect_sprite_commands;
         render_state->clut = 0x7E07;
-        render_state->color.c.b = 0;
-        render_state->color.c.g = 0;
-        render_state->color.c.r = 0;
-        render_state->tpage_abr = (u16) (render_state->tpage_abr | 0x60);
-        render_state->flags = (u16) (render_state->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT));
+        render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = 0;
+        render_state->tpage_abr |= 0x60;
+        render_state->flags = render_state->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT);
         rotation_rng = rand();
-        render_state->angle_z = (s16) (rotation_rng % 0x1000);
-        render_state->scale_y = 0;
-        render_state->scale_x = 0;
+        render_state->angle_z = rotation_rng % 0x1000;
+        render_state->scale_x = render_state->scale_y = 0;
         register_node(object, project_sprite_chain);
         position = object->position;
         unused_rng = rand();
-        position->x.w.i = (u16) spawn_position->x.w.i;
-        position->y.w.i = (u16) spawn_position->y.w.i;
+        position->x.w.i = spawn_position->x.w.i;
+        position->y.w.i = spawn_position->y.w.i;
         position->z.w.i = spawn_position->z.w.i;
         return object;
     }

@@ -3,7 +3,6 @@
 #include "shared/resident_resources.h"
 #include "town/scene/flags.h"
 
-
 /* Clear the indexed flag unless its identifier is 1. */
 void clear_indexed_flag_unless_identifier(s32 flag_id) {
     s32 word_index;

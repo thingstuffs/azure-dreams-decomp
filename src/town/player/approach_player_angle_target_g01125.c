@@ -3,34 +3,32 @@
 #include "town/player.h"
 
 /* Move toward an angle-offset target and advance state when the timer expires. */
-void approach_player_angle_target(TownPlayerRecord *state, ObjectPosition *position) {
+void approach_player_angle_target(TownPlayerRecord *player, ObjectPosition *position) {
     s16 target_x;
     s16 target_z;
     s16 frames_left;
 
-    target_x = state->target_x - (rsin(state->facing - 0x80) / 48);
-    target_z = state->target_y - (rcos(state->facing - 0x80) / 48);
-    frames_left = state->timer - 1;
-    state->timer = (u16) frames_left;
+    target_x = player->target_x - (rsin(player->facing - 0x80) / 48);
+    target_z = player->target_y - (rcos(player->facing - 0x80) / 48);
+    frames_left = --player->timer;
     position->x.w.i = approach_scalar_target(frames_left, position->x.w.i, target_x);
-    position->y.w.i = approach_scalar_target(state->timer, position->y.w.i, target_z);
-    if (state->timer <= 0) {
-        state->timer = 0x10U;
-        state->sub_callback = &update_player_countdown_values;
+    position->y.w.i = approach_scalar_target(player->timer, position->y.w.i, target_z);
+    if (player->timer <= 0) {
+        player->timer = 0x10;
+        player->sub_callback = &update_player_countdown_values;
     }
 }
 
 /* Updates two values using a countdown and switches state when it expires. */
-void update_player_countdown_values(TownPlayerRecord *state, ObjectPosition *values) {
+void update_player_countdown_values(TownPlayerRecord *player, ObjectPosition *position) {
     u16 ticks_left;
 
-    ticks_left = state->timer - 1;
-    state->timer = ticks_left;
-    values->x.w.i = approach_scalar_target((s16) ticks_left, values->x.w.i, state->target_x);
-    values->y.w.i = approach_scalar_target(state->timer, values->y.w.i, state->target_y);
-    if (state->timer <= 0) {
-        state->timer = 0x20U;
-        state->sub_callback = &player_no_op;
+    ticks_left = --player->timer;
+    position->x.w.i = approach_scalar_target((s16) ticks_left, position->x.w.i, player->target_x);
+    position->y.w.i = approach_scalar_target(player->timer, position->y.w.i, player->target_y);
+    if (player->timer <= 0) {
+        player->timer = 0x20;
+        player->sub_callback = &player_no_op;
     }
 }
 

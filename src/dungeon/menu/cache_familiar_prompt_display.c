@@ -127,7 +127,7 @@ void populate_familiar_page_labels(ItemMenuPart **parts, CachedFamiliarPrompt *p
         row = index - first;
         parts[row + 4]->handler = lookup_item_category_mapped_value(ITEM_KIND_FAMILIAR,
                                                                     prompt->actors[index]->species);
-        parts[row + 9]->handler = create_label_glyph_entries((char *)prompt->actors[index]->name, 0);
+        parts[row + 9]->handler = create_label_glyph_entries(prompt->actors[index]->name, 0);
         parts[row + 14]->handler = prompt->actors[index]->hp == 0 ? prompt->packets->fainted_marker : 0;
     }
     for (; index < first + 5; index++) {

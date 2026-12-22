@@ -11,20 +11,20 @@
 
 
 /* Initialize heading-based motion, apply it to the object, and update the owner state. */
-void initialize_heading_motion(TownObjectRecord *owner, MovingCollider *object, ObjectPosition *motion) {
+void initialize_heading_motion(TownObjectRecord *owner, MovingCollider *collider, ObjectPosition *motion) {
     TownPlayerRecord *global_state = &scene_object_payload_alias;
     s32 source_z;
     s32 *x_velocity = &motion->velocity_x.v;
 
-    object->head.active = 1;
+    collider->head.active = 1;
     *x_velocity = rsin(global_state->facing) << 6;
     motion->velocity_y.v = rcos(global_state->facing) << 6;
-    motion->velocity_z.v = 0xFFF20000;
+    motion->velocity_z.v = -0xE0000;
     source_z = NODE_HEADER(global_state)->position->velocity_z.v;
     if (source_z < 0) {
-        motion->velocity_z.v = source_z + 0xFFF20000;
+        motion->velocity_z.v = source_z + (-0xE0000);
     }
     add_motion_deltas_to_position(motion);
-    resolve_collider_overlaps(object, motion);
+    resolve_collider_overlaps(collider, motion);
     owner->state_callback = update_falling_motion;
 }

@@ -15,7 +15,7 @@ extern void func_80024060();
 #include "dungeon/effect/sprite/node_update_callbacks.h"
 
 /* Moves to a target cell, runs child effects, and retires the controller. */
-void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPosition *motion, SpriteFrameState *render_data)
+void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     ActorRecord *root;
     ObjectNodeHeader *root_node;
@@ -30,30 +30,25 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
     void *destination;
     s32 diff;
     u8 *global_page;
-    register void (*child_update)(struct ExpandingSpiralBody *, ObjectPosition *, SpriteFrameState *);
+    void (*child_update)(struct ExpandingSpiralBody *, ObjectPosition *, SpriteFrameState *);
     s32 origin_coord;
-    s32 floor_height;
-    u16 cell_x;
-    u16 cell_y;
+    s16 floor_height;
+    s16 cell_x;
+    s16 cell_y;
     u16 origin_z;
     s32 state;
-    u32 elapsed;
 
-    elapsed = (u16)ctrl->timer;
     state = ctrl->spell.phase;
-    root = ctrl->spell.caster;
-    ctrl->timer = elapsed + 1;
+    root = ctrl->spell.caster; ctrl->timer++;
     switch (state) {
     case 0:
         ctrl->timer = 0;
         ctrl->spell.phase++;
         ctrl->angle = ((u16)root->facing >> 9) & 7;
-        index = 7;
-        do {
+        for (index = 7; index >= 0; index--) {
             ctrl->children[index] = 0;
-            index--;
-        } while (index >= 0);
-        render_data->color.word = 0x00808080;
+        }
+        sprite->color.word = 0x00808080;
 
     /* fallthrough */
     case 1:
@@ -123,23 +118,20 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
             target_cell_y[0] = cell_y;
 
             do {
-                s16 *x_step;
                 s32 direction;
                 s32 direction_2;
 
-                if ((s16)check_layer_offset_height(((s16)cell_x << 6) & 0xFFC0,
-                                       ((s16)cell_y << 6) & 0xFFC0,
+                if (check_layer_offset_height(tile_origin(cell_x), tile_origin(cell_y),
                                        root->ground_height,
-                                       (s16)(ctrl->angle << 9)) != 0) {
+                                       ctrl->angle << 9) != 0) {
                     break;
                 }
 
                 direction = (s16)ctrl->angle;
-                x_step = &dir_step_x[direction];
-                floor_height = sample_terrain_surface_height((((s16)cell_x + *x_step) << 6) + 32 & 0xFFE0,
-                                             (((s16)cell_y + dir_step_y[direction]) << 6) + 32 & 0xFFE0,
-                                             ((s16)(((u16)root->ground_height) - 32)));
-                if ((s16)floor_height >= 513) {
+                floor_height = sample_terrain_surface_height(tile_center(cell_x + *(&dir_step_x[direction])),
+                    tile_center(cell_y + dir_step_y[direction]),
+                                             ((u16)root->ground_height) - 32);
+                if (floor_height >= 513) {
                     break;
                 }
                 if ((s16)(floor_height - (u16)root->ground_height) < -63) {
@@ -162,8 +154,7 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
             target_2[0].w.i = ((target_cell_x << 16) >> 10) + 32;
             target_2[1].w.i = ((target_cell_y[0] << 16) >> 10) + 32;
             target_2[2].w.i = -1024;
-            target_2[2].w.i = sample_terrain_surface_height((u16)target_2[0].w.i,
-                                           (u16)target_2[1].w.i, -1024);
+            target_2[2].w.i = sample_terrain_surface_height(target_2[0].w.i, target_2[1].w.i, -1024);
             if ((s16)target_2[2].w.i >= 513) {
                 target_2[2].w.i = motion->z.w.i + 32;
             }
@@ -182,17 +173,15 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
-        draw_animated_shaded_lines(ctrl, render_data);
+        draw_animated_shaded_lines(ctrl, sprite);
         if (ctrl->timer < 15) {
             break;
         }
         ctrl->timer = 0;
         ctrl->spell.phase++;
-        index = 7;
-        do {
+        for (index = 7; index >= 0; index--) {
             ctrl->children[index] = create_expanding_spiral_effect(ctrl, motion, (s16)index);
-            index--;
-        } while (index >= 0);
+        }
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         break;
 

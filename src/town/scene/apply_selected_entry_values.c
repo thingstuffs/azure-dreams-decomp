@@ -7,10 +7,10 @@
 
 
 /* Apply the selected entry and record values if the record passes its check. */
-s32 apply_selected_entry_values(TownObjectSet *record, s32 entry_index) {
-    if (check_record_flag_if_unblocked(record) != 0) {
-        set_script_flag_bit(record->choices[entry_index].script_flag);
-        clear_script_flag_bit(record->entry_flag);
+s32 apply_selected_entry_values(TownObjectSet *set, s32 entry_index) {
+    if (check_record_flag_if_unblocked(set) != 0) {
+        set_script_flag_bit(set->choices[entry_index].script_flag);
+        clear_script_flag_bit(set->entry_flag);
         return 1;
     }
     return 0;

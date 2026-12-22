@@ -6,26 +6,26 @@
 #include "town/menu/object.h"
 
 /* Increases the step by four, adds it to a capped value, and creates paired effects when it reaches 0x400. */
-void advance_effect_ramp_and_spawn_pair(TownObjectRecord *updateState, s32 unused1, s32 unused2, SpriteFrameState *accumulatorState) {
+void advance_effect_ramp_and_spawn_pair(TownObjectRecord *updateState, s32 unused1, s32 unused2, SpriteFrameState *sprite) {
     u16 step;
     u16 accumulatedValue;
 
     step = (u16)updateState->unk_90 + 4;
     updateState->unk_90 = step;
-    accumulatedValue = accumulatorState->angle_x + step;
-    accumulatorState->angle_x = accumulatedValue;
+    accumulatedValue = sprite->angle_x + step;
+    sprite->angle_x = accumulatedValue;
     if (accumulatedValue >= 0x400) {
         accumulatedValue = 0x400;
-        accumulatorState->angle_x = accumulatedValue;
+        sprite->angle_x = accumulatedValue;
     }
-    if (accumulatorState->angle_x == 0x400) {
+    if (sprite->angle_x == 0x400) {
         create_paired_offset_effects(updateState, (PairedEffectState *)updateState,
-            (IntVector3 *)unused2, accumulatorState);
+            (IntVector3 *)unused2, sprite);
     }
 }
 
 /* Creates two offset objects, adjusts their components, and initializes the owner and color. */
-void create_paired_offset_effects(TownObjectRecord *owner, PairedEffectState *spawn_state, IntVector3 *origin, SpriteFrameState *color) {
+void create_paired_offset_effects(TownObjectRecord *owner, PairedEffectState *spawn_state, IntVector3 *origin, SpriteFrameState *sprite) {
     ObjectPosition position;
     PairedEffectOffsets *offset_data;
     PairedEffectOffsets *second_offset_data;
@@ -67,7 +67,5 @@ void create_paired_offset_effects(TownObjectRecord *owner, PairedEffectState *sp
     spawn_person_radial_effects(&position);
     owner->state_callback = update_three_axis_scale_effect;
     owner->timer = 0xA;
-    color->color.c.b = 0x80;
-    color->color.c.g = 0x80;
-    color->color.c.r = 0x80;
+    sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
 }

@@ -13,7 +13,7 @@
 
 
 /* Creates a sprite effect offset from the source with randomized motion. */
-void create_randomized_trail_particle(ObjectPosition *source) {
+void create_randomized_trail_particle(ObjectPosition *source_motion) {
     SpriteFrameState *sprite;
     ObjectPosition *motion;
     ObjectNodeHeader *effect;
@@ -24,13 +24,12 @@ void create_randomized_trail_particle(ObjectPosition *source) {
         register_node(effect, project_sprite_chain);
         motion = effect->position;
         sprite = effect->sprite;
-        motion->x.v = source->x.v + 0xFFF90000;
-        motion->y.v = source->y.v + 0xFFFD0000;
-        motion->z.v = source->z.v;
-        motion->velocity_x.v = source->velocity_x.v >> 1;
+        motion->x.v = source_motion->x.v + (-0x70000);
+        motion->y.v = source_motion->y.v + (-0x30000);
+        motion->z.v = source_motion->z.v;
+        motion->velocity_x.v = source_motion->velocity_x.v >> 1;
         motion->velocity_z.v = ((rand() & 0x1FF) - 0x100) << 10;
-        sprite->scale_y = 0x800;
-        sprite->scale_x = 0x800;
+        sprite->scale_x = sprite->scale_y = 0x800;
         sprite->tpage_abr = 0x60;
         sprite->frame_entry = randomized_trail_particle_frames;
         sprite->flags |= SPRITE_FLIP_X | SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS;

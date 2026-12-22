@@ -18,6 +18,6 @@ void release_item_menu_list_object(ObjectNodeHeader *object) {
         remove_item_menu_entry_objects(display->parts, display->entry_count);
         release_null_terminated_entries(display->allocations);
         NODE_HEADER(display)->flags |= NODE_REMOVE;
-        object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

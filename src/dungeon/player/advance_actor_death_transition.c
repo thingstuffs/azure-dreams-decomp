@@ -18,26 +18,24 @@
 #include "shared/object_node.h"
 
 /* Waits for the death animation and delay, then changes scenes or restores player input in state 0x10. */
-void advance_actor_death_transition(ActorRecord *context, ObjectPosition *unused, SpriteFrameState *input, ActorRecord *entity) {
+void advance_actor_death_transition(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity) {
     GameWork *work;
-    u16 remaining;
     s32 state;
 
     work = &g_game_work;
-    state = context->action_phase;
+    state = body->action_phase;
     switch (state) {
     case 0:
-        if (input->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             adjust_source_value_and_finalize(entity, dungeon_actor_exhausted_tail_message);
-            context->action_timer = 0x80;
-            context->action_phase++;
+            body->action_timer = 0x80;
+            body->action_phase++;
         }
         break;
 
     case 1:
-        remaining = context->action_timer - 1;
-        context->action_timer = remaining;
-        if ((remaining << 0x10) > 0) {
+        body->action_timer--;
+        if ((s16)body->action_timer > 0) {
             break;
         }
         if (GAME_STATE->log.head.flags & 4) {
@@ -47,11 +45,11 @@ void advance_actor_death_transition(ActorRecord *context, ObjectPosition *unused
                 break;
             }
         } else {
-            snapshot_inventory_and_familiars(context);
+            snapshot_inventory_and_familiars(body);
             snapshot_inventory_familiar_records();
             runtime_dispatch_state.flags16 = 0xC000;
             request_scene_state_with_parameters(6, 0, 0, 0, 0xC000);
-            context->action_phase++;
+            body->action_phase++;
             break;
         }
         break;
@@ -60,11 +58,11 @@ void advance_actor_death_transition(ActorRecord *context, ObjectPosition *unused
         break;
 
     case 0x10:
-        if (input->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             entity->hp = entity->max_hp;
             entity->facing = 0x400 - ((((u16)work->view.camera_rotation.parts.viewAngle) + 0x100) & 0xE00);
-            context->unk_8C.handler = (ActorActionHandler)handle_player_input;
-            g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
+            body->action_callback.player_handler = handle_player_input;
+            g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
         break;
     }

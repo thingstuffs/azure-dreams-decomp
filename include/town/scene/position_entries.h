@@ -25,7 +25,7 @@ extern ScenePositionEntry sbs17_choice_position_entries[];
 extern s16 sbs17_choice_position_flags[];
 
 void *lookup_entry_value(struct TownObjectSet *unused_0, s32 unused_1, s32 lookup_key);
-void *resolve_entry_with_override_49(struct TownObjectSet *context, s32 unused, s32 selection);
+void *resolve_entry_with_override_49(struct TownObjectSet *set, s32 unused, s32 selection);
 
 /* Placed entry points for apply_entry_position. */
 s32 func_80018044(ScenePositionEntry *entries, void *object, void *context, s32 selection);

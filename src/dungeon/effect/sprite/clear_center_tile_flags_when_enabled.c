@@ -13,7 +13,6 @@ s32 clear_center_tile_flags_when_enabled(void) {
     const s32 row_after = 0x21;
     MapGrid *grid_state;
     DungeonGenerationCell *cells;
-    s32 result;
 
     grid_state = &g_game_work.map;
     cells = grid_state->cells;
@@ -29,8 +28,7 @@ s32 clear_center_tile_flags_when_enabled(void) {
         cells[(row_after << grid_state->shiftX) + 0x21].flags &= 0x7FFF;
         return 1;
     }
-    result = 0;
     dungeon_ground_items->kind = 0;
     dungeon_ground_items->subtype = 0;
-    return result;
+    return 0;
 }

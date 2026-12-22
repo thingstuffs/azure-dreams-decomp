@@ -95,7 +95,13 @@ extern u8 D_80400000[ ];
 
 /* Static objects supplied by the MAIN card server. */
 extern struct CardDevBackgroundObject card_background_object;
-extern struct CardDevSmeObject card_sme_object;
+/* The imported symbol declares the first 0x120 bytes of the static node.
+ * init_card_sme_object clears 0x180 bytes starting at its body. */
+typedef struct CardDevSmeObject {
+    ObjectNodeHeader node;
+    u8 body_prefix[0x100];
+} CardDevSmeObject;
+extern CardDevSmeObject card_sme_object;
 
 
 
@@ -183,7 +189,7 @@ extern s32 dev_card_directory_counts[ ];
 s32 display_registration_tag(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 runtime_state_restore_requested;
 extern u8 save_heading_chain_indices[];
-extern u8 settings_palette_rect;
+extern u8 settings_palette_rect[8];
 
 
 /* Imported data that no C file defines. */

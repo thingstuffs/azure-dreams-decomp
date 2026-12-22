@@ -32,5 +32,5 @@ static __inline__ u8 *grid_cell(u8 *grid, s32 row, s32 col)
 /* Build a textured quad grid for each object in the linked list. */
 
 
-s32 render_rotated_grid_surface(DirectionalGridEffectBody *node);
+s32 render_rotated_grid_surface(DirectionalGridEffectBody *body);
 #endif

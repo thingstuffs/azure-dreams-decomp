@@ -12,7 +12,7 @@
 #include "dungeon/monster/cyclone/bobbing_motion.h"
 
 /* Creates an object with a source-adjusted position and motion toward a directional target. */
-ObjectNodeHeader *create_source_adjusted_motion_object(ActorRecord *actor, ObjectPosition *start_pos, SpriteFrameState *source)
+ObjectNodeHeader *create_source_adjusted_motion_object(ActorRecord *actor, ObjectPosition *start_pos, SpriteFrameState *source_sprite)
 {
     ObjectPosition target_pos;
     SVECTOR source_offset;
@@ -40,13 +40,12 @@ ObjectNodeHeader *create_source_adjusted_motion_object(ActorRecord *actor, Objec
 
     object = allocate_flagged_object_node(0x312);
     if (object != 0) {
-        (object->update_callback) = advance_cyclone_bobbing_effect;
+        object->update_callback = advance_cyclone_bobbing_effect;
         register_node(object, project_sprite_chain);
 
         render = object->sprite;
-        render->animation_resource = source->animation_resource;
-        render->scale_y = 0x800;
-        render->scale_x = 0x800;
+        render->animation_resource = source_sprite->animation_resource;
+        render->scale_x = render->scale_y = 0x800;
         render->color.word = 0x00808080;
         render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render->tpage_abr |= 0x20;
@@ -56,10 +55,8 @@ ObjectNodeHeader *create_source_adjusted_motion_object(ActorRecord *actor, Objec
         motion = NODE_BODY(object);
         motion->path = *start_pos;
 
-        source_offset.vz = 0;
-        source_offset.vy = 0;
-        source_offset.vx = 0;
-        if (resolve_record_orientation_or_fallback(source->source, source, &source_offset, 1) != 0) {
+        source_offset.vx = source_offset.vy = source_offset.vz = 0;
+        if (resolve_record_orientation_or_fallback(source_sprite->source, source_sprite, &source_offset, 1) != 0) {
             motion->path.x.w.i += source_offset.vx;
             child_pos->x.w.i = motion->path.x.w.i;
             motion->path.y.w.i += source_offset.vy;

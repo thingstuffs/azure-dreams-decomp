@@ -29,9 +29,8 @@ typedef __SIZE_TYPE__ uptr;
 
 
 /* Advances an actor's item action through source selection, animation, and cleanup. */
-void update_actor_item_use_animation(ActorRecord *action, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
+void update_actor_item_use_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    ActorRecord *act = actor;
     u8 state;
     s32 use_global_source;
     u16 action_flags;
@@ -39,7 +38,7 @@ void update_actor_item_use_animation(ActorRecord *action, ObjectPosition *positi
     SpriteFrameState *target_sprite;
     DungeonGlobalStatus *source_sprite;
 
-    state = action->action_phase;
+    state = body->action_phase;
     use_global_source = 0;
     switch (state) {
     case 0: {
@@ -48,40 +47,40 @@ void update_actor_item_use_animation(ActorRecord *action, ObjectPosition *positi
         ActorAbility *ability;
 
         ability = 0;
-        if ((act->flags1C) & ACTOR_PLAYER_SIDE) {
-            switch (act->action_flags & ACTOR_ACTION_CODE_MASK) {
-            case 7:
+        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
+            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+            case TURN_ACTION_COMBINED_3:
                 use_global_source = 1;
                 /* fallthrough */
-            case 3:
-                ability = &act->abilities[2];
+            case TURN_ACTION_ABILITY_3:
+                ability = &actor->abilities[2];
                 break;
-            case 6:
+            case TURN_ACTION_COMBINED_2:
                 use_global_source = 1;
                 /* fallthrough */
-            case 2:
-                ability = &act->abilities[1];
+            case TURN_ACTION_ABILITY_2:
+                ability = &actor->abilities[1];
                 break;
-            case 5:
+            case TURN_ACTION_COMBINED_1:
                 use_global_source = 1;
                 /* fallthrough */
-            case 1:
-                ability = &act->abilities[0];
+            case TURN_ACTION_ABILITY_1:
+                ability = &actor->abilities[0];
                 break;
             default:
                 break;
             }
         } else {
-            item_kind = act->action_flags & ACTOR_ACTION_CODE_MASK;
+            item_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (item_kind) {
-            case 3:
-                ability = &act->abilities[2];
+            case TURN_ACTION_ABILITY_3:
+                ability = &actor->abilities[2];
                 break;
-            case 2:
-                ability = &act->abilities[1];
+            case TURN_ACTION_ABILITY_2:
+                ability = &actor->abilities[1];
                 break;
-            case 1:
-                ability = &act->abilities[0];
+            case TURN_ACTION_ABILITY_1:
+                ability = &actor->abilities[0];
                 break;
             default:
                 break;
@@ -91,37 +90,37 @@ void update_actor_item_use_animation(ActorRecord *action, ObjectPosition *positi
             return;
         }
 
-        action->action_state_flags &= 0xFF7F;
+        body->action_state_flags &= 0xFF7F;
         global_source_test = use_global_source;
         if (global_source_test) {
             source_entity = primary_actor_record;
-            act->target = source_entity;
+            actor->target = source_entity;
             target_sprite = NODE_HEADER(source_entity)->sprite;
-            act->target_tile_x = target_sprite->tile_x;
-            act->target_tile_y = target_sprite->tile_y;
-        } else if (item_action_definitions[ability->id].kind == 2) {
-            source_entity = act->target;
+            actor->target_tile_x = target_sprite->tile_x;
+            actor->target_tile_y = target_sprite->tile_y;
+        } else if (item_action_definitions[ability->id].kind == SPELL_AIM_TARGET) {
+            source_entity = actor->target;
             if (source_entity != 0) {
                 target_sprite = NODE_HEADER(source_entity)->sprite;
-                act->target_tile_x = target_sprite->tile_x;
-                act->target_tile_y = target_sprite->tile_y;
+                actor->target_tile_x = target_sprite->tile_x;
+                actor->target_tile_y = target_sprite->tile_y;
             }
         } else {
-            act->target =
-                scan_actor_along_heading(act,
+            actor->target =
+                scan_actor_along_heading(actor,
                               sprite->tile_x,
                               sprite->tile_y,
-                              act->facing,
+                              actor->facing,
                               0x10);
-            act->target_tile_x = abs(act->target_tile_x);
-            act->target_tile_y = abs(act->target_tile_y);
+            actor->target_tile_x = abs(actor->target_tile_x);
+            actor->target_tile_y = abs(actor->target_tile_y);
         }
 
-        if (!create_actor_spell_effect(act, ability, use_global_source, &action->action_state_flags)) {
+        if (!create_actor_spell_effect(actor, ability, use_global_source, &body->action_state_flags)) {
             return;
         }
-        create_actor_linked_effect(act);
-        action->action_phase++;
+        create_actor_linked_effect(actor);
+        body->action_phase++;
         return;
     }
 
@@ -131,64 +130,61 @@ void update_actor_item_use_animation(ActorRecord *action, ObjectPosition *positi
             return;
         }
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        action->action_phase++;
+        body->action_phase++;
 
     /* fallthrough */
     case 2:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        (sprite->frameTable) = manoeva_item_use_direction_frames;
+        sprite->frameTable = manoeva_item_use_direction_frames;
         select_sprite_entry(sprite,
             manoeva_item_use_direction_frames[
-                VIEW_DIRECTION(act->facing)],
+                VIEW_DIRECTION(actor->facing)],
             0);
-        action->action_phase++;
+        body->action_phase++;
         return;
 
     case 3:
         if (sprite->frame_index == 6 && (sprite->flags & SPRITE_ANIM_STEPPED)) {
-            action->action_state_flags |= 0x80;
+            body->action_state_flags |= 0x80;
         } else if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            action->action_state_flags |= 0x80;
+            body->action_state_flags |= 0x80;
         }
-        if (!(action->action_state_flags & 0x80)) {
+        if (!(body->action_state_flags & 0x80)) {
             return;
         }
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
 
-        (sprite->frameTable) = manoeva_frame_set_2;
+        sprite->frameTable = manoeva_frame_set_2;
         select_sprite_entry(sprite,
             manoeva_frame_set_2[
-                VIEW_DIRECTION(act->facing)],
+                VIEW_DIRECTION(actor->facing)],
             0);
-        action->action_phase++;
+        body->action_phase++;
         return;
 
     case 4:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            (sprite->frameTable) = manoeva_frame_set_1;
+            sprite->frameTable = manoeva_frame_set_1;
             select_sprite_entry(sprite,
-                manoeva_frame_set_1[VIEW_DIRECTION(act->facing)],
+                manoeva_frame_set_1[VIEW_DIRECTION(actor->facing)],
                 0);
         }
-        position->velocity_z.v = 0;
-        position->velocity_y.v = 0;
-        position->velocity_x.v = 0;
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         source_sprite = &g_dungeon_status;
         if (source_sprite->active_actor != 0) {
             return;
         }
         source_sprite->activity_counts.parts.pending_action_count--;
-        action->unk_8C.handler = manoeva_action_resume_address;
-        advance_status_timers(act);
-        act->target_tile_y = 0;
-        act->target_tile_x = 0;
-        act->pending_turn_updates = act->pending_turn_updates - 1;
-        act->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        body->action_callback.handler = manoeva_action_resume_address;
+        advance_status_timers(actor);
+        actor->target_tile_x = actor->target_tile_y = 0;
+        actor->pending_turn_updates--;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         return;
     default:

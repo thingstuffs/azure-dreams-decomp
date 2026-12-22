@@ -12,12 +12,10 @@ void *get_unused_text_buffer(void) {
 
     buffer_index = battle_message_buffer_cursor[0] = (battle_message_buffer_cursor[0] + 1) % 6;
     buffer = (buffer_index * 0x138) + battle_message_buffers;
-    entry_index = 10;
-    do {
+    for (entry_index = 10; entry_index < 15; entry_index++) {
         if (runtime_script_state.variables[entry_index] == (s32)buffer) {
             return get_unused_text_buffer();
         }
-        entry_index++;
-    } while (entry_index < 15);
+    }
     return buffer;
 }

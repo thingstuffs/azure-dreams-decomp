@@ -28,13 +28,12 @@ void create_rising_score_sprite(const RisingEffectObject *init_data, s32 y_posit
         sprite = object->sprite;
         position->x.v = 0x05380000;
         position->y.v = y_position;
-        position->z.v = 0xFFE00000;
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
+        position->z.v = -0x200000;
+        sprite->scale_x = sprite->scale_y = 0x1000;
         sprite->source = (s32)rising_score_sprite_source;
         sprite->frame_index = 0;
         sprite->frame_ticks = 0;
         sprite->color.word = 0x808080;
-        sprite->flags = sprite->flags | 0x80;
+        sprite->flags |= SPRITE_HIDDEN;
     }
 }

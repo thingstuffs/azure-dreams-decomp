@@ -26,7 +26,7 @@ s32 audio_tick_sequence_tracks(void)
         if (entity->track_finished == 0) {
             step_or_count = (u16)entity->tick_step;
             tick_total = entity->tick_accumulator;
-            tick_total = tick_total + step_or_count;
+            tick_total += step_or_count;
             entity->tick_accumulator = tick_total;
             if ((unsigned int)tick_total >= 0x100) {
                 delay_ticks = entity->delay_ticks;

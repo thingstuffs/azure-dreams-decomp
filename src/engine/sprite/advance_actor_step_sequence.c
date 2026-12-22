@@ -16,8 +16,7 @@ void advance_actor_step_sequence(SpriteFrameState *sprite)
     old_flags = sprite->flags;
     flags = old_flags & (~(SPRITE_ANIM_STEPPED | SPRITE_ANIM_LOOPED));
     if (!(old_flags & SPRITE_ANIM_PAUSED)) {
-        u8 ticks_left = sprite->frame_ticks - 1;
-        sprite->frame_ticks = ticks_left;
+        u8 ticks_left = --sprite->frame_ticks;
         if ((s8)ticks_left <= 0) {
             node = sprite->frame_entry;
             if (node->kind != 0) {
@@ -28,11 +27,12 @@ void advance_actor_step_sequence(SpriteFrameState *sprite)
                     flags |= 0x5000;
                 } else {
                     if (step_type == 1) {
-                        step = step->source;
+                        /* A kind 1 entry points at the entry to continue with. */
+                        step = (AnimationFrameEntry *)step->source;
                         flags |= 0x2000;
                         sprite->frame_index = 0;
                     } else {
-                        sprite->frame_index = sprite->frame_index + 1;
+                        sprite->frame_index++;
                     }
                     sprite->frame_ticks = step->value / animation_tick_scale;
                     flags |= 0x1000;

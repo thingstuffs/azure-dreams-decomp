@@ -19,7 +19,6 @@ s32 poll_selected_card_slot(void) {
     s32 *completion_flag;
     s32 selected_slot;
     u32 state;
-    s16 flag_value;
 
     state = card_ui_operation_state;
     status = 0;
@@ -53,8 +52,7 @@ s32 poll_selected_card_slot(void) {
             } else {
                 status = 2;
             }
-            flag_value = 1;
-            *completion_flag = flag_value;
+            *completion_flag = 1;
             card_ui_operation_state = 0;
             break;
         default:

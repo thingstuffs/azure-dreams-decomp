@@ -8,43 +8,41 @@
 #include "town/map.h"
 
 /* Select an override or object position, falling back after nine idle calls. */
-void select_camera_target(TownCameraState *object) {
+void select_camera_target(TownCameraState *camera) {
     ScriptController *controller;
     ObjectNodeHeader *selected;
     ObjectPosition *value;
-    s32 idle_count;
     u8 state_index;
 
     if (service_script_controller() != 0) {
         controller = &runtime_script_state;
         if (controller->camera_target_slot != 0) {
-            object->idle_calls = 0;
+            camera->idle_calls = 0;
         }
-        value = object->override_target;
+        value = camera->override_target;
         if (value != 0) {
-            object->target = value;
+            camera->target = value;
             return;
         }
         state_index = controller->camera_target_slot;
         if ((u32)(state_index - 2) < 0x53U) {
             selected = object_index_slots[controller->camera_target_slot].object;
             if (selected != 0) {
-                object->target = selected->position;
+                camera->target = selected->position;
                 return;
             }
         } else if (state_index == 0) {
-            idle_count = object->idle_calls + 1;
-            object->idle_calls = idle_count;
-            if (idle_count < 9) {
+            camera->idle_calls++;
+            if (camera->idle_calls < 9) {
                 return;
             }
-            object->idle_calls = 9;
+            camera->idle_calls = 9;
         }
-        object->target = &town_position_reference_state;
+        camera->target = &town_position_reference_state;
         return;
     } else {
-        object->target = &town_position_reference_state;
-        object->select_target = enable_camera_target_selection;
-        object->override_target = 0;
+        camera->target = &town_position_reference_state;
+        camera->select_target = enable_camera_target_selection;
+        camera->override_target = 0;
     }
 }

@@ -16,51 +16,47 @@
 
 
 /* Advance a timed action sequence with directional animation and sound effects. */
-void advance_timed_directional_action(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
-    s16 timer;
-    u8 state;
+void advance_timed_directional_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
 
-    state = action->action_phase;
-    switch (state) {
+    switch (body->action_phase) {
 
     case 0:
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
-        action->action_timer = 0;
-        action->action_phase++;
+        body->action_timer = 0;
+        body->action_phase++;
         if (!(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
 
     /* fallthrough */
     case 1:
-        timer = action->action_timer + 1;
-        action->action_timer = timer;
-        if ((timer != 4) && !(sprite->flags & SPRITE_OFFSCREEN)) {
+        body->action_timer++;
+        if (((s16)body->action_timer != 4) && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
-        action->action_timer = 0;
-        action->action_phase++;
+        body->action_timer = 0;
+        body->action_phase++;
         switch (entity->carried_item.subtype) {
-        case 13:
+        case TROLL_SWORD_THIRD:
             sprite->frameTable = troll_form_13_attack_direction_frames;
             select_sprite_entry(sprite,
                 troll_form_13_attack_direction_frames[VIEW_DIRECTION(entity->facing)],
                 0);
             return;
-        case 14:
+        case TROLL_SWORD_FIRST:
             sprite->frameTable = troll_form_14_attack_direction_frames;
             select_sprite_entry(sprite,
                 troll_form_14_attack_direction_frames[VIEW_DIRECTION(entity->facing)],
                 0);
             return;
-        case 15:
+        case TROLL_SWORD_SECOND:
             sprite->frameTable = troll_ranged_form_attack_direction_frames;
             select_sprite_entry(sprite,
                 troll_ranged_form_attack_direction_frames[VIEW_DIRECTION(entity->facing)],
                 0);
-            action->action_phase = 5;
+            body->action_phase = 5;
             play_sound_if_enabled(0x60C);
             return;
         default:
@@ -68,14 +64,13 @@ void advance_timed_directional_action(ActorRecord *action, ObjectPosition *motio
         }
 
     case 2:
-        timer = action->action_timer + 1;
-        action->action_timer = timer;
-        if ((timer == 5) || (sprite->flags & SPRITE_OFFSCREEN)) {
+        body->action_timer++;
+        if (((s16)body->action_timer == 5) || (sprite->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(entity, sprite, entity->facing, 1);
-            action->action_timer = 0;
-            action->action_phase++;
+            body->action_timer = 0;
+            body->action_phase++;
         }
-        if (action->action_timer == 3) {
+        if (body->action_timer == 3) {
             play_sound_if_enabled(0x804);
             return;
         }
@@ -84,7 +79,7 @@ void advance_timed_directional_action(ActorRecord *action, ObjectPosition *motio
     case 3:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             spend_actor_mp(entity, 0x100);
-            action->unk_8C.handler = update_troll_behavior;
+            body->action_callback.handler = update_troll_behavior;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(entity);
             entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -92,24 +87,23 @@ void advance_timed_directional_action(ActorRecord *action, ObjectPosition *motio
         return;
 
     case 5:
-        timer = action->action_timer + 1;
-        action->action_timer = timer;
-        if ((timer == 10) || (sprite->flags & SPRITE_OFFSCREEN)) {
+        body->action_timer++;
+        if (((s16)body->action_timer == 10) || (sprite->flags & SPRITE_OFFSCREEN)) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(0x804);
-            create_targeted_motion_effect(action, motion, sprite, entity);
-            create_actor_action_effect(action, motion, sprite, entity);
+            create_targeted_motion_effect(body, motion, sprite, entity);
+            create_actor_action_effect(body, motion, sprite, entity);
         }
-        if ((action->action_timer == 12) ||
+        if ((body->action_timer == 12) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(entity, sprite, entity->facing,
-                action->tail.scratch.troll.travel_steps);
+                body->tail.scratch.troll.travel_steps);
         }
-        if ((action->action_timer == 20) ||
+        if ((body->action_timer == 20) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            action->action_timer = 0;
-            action->action_phase = 3;
+            body->action_timer = 0;
+            body->action_phase = 3;
         }
     /* fallthrough */
     case 4:

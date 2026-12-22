@@ -28,32 +28,33 @@
 
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
+#include "dungeon/actor/state_ids.h"
 
 /*
  * Installs the supplied sprite direction map and selects its eight-way entry using creature facing
  * relative to the camera.
  */
 static __inline__ void set_map(SpriteFrameState *sprite, ActorRecord *creature, u8 *direction_map) {
-    (sprite->frameTable) = direction_map;
+    sprite->frameTable = direction_map;
     select_sprite_entry(sprite, direction_map[VIEW_DIRECTION(creature->facing)], 0);
 }
 
 /* Updates dungeon creature actions, facing direction, and animation. */
 /* Dispatches alternate Pulunpa's movement and target actions, handles turn processing, and restores its
  * idle frames. */
-void update_pulunpa_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *creature) {
+void update_pulunpa_behavior(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *creature) {
     u16 direction_aux;
     s32 status_flags;
     s8 tile_index;
     u16 action_flags;
 
     if (g_dungeon_status.flags & 0x1000) {
-        actor->action_id = 14;
-        func_80174924(actor, context, sprite, creature);
+        actor->action_id = ACTOR_STATE_NO_OP;
+        func_80174924(actor, position, sprite, creature);
         return;
     }
     if (creature->mp == 0) {
-        advance_actor_pending_action(actor, context, sprite, creature);
+        advance_actor_pending_action(actor, position, sprite, creature);
         if (sprite->frameTable == pulunpa_frame_set_3) {
             return;
         }
@@ -62,40 +63,40 @@ void update_pulunpa_behavior(ActorRecord *actor, ObjectPosition *context, Sprite
     }
     if (creature->flags1C & ACTOR_ASLEEP) {
         if (sprite->frameTable == pulunpa_frame_set_3) {
-            actor->action_id = 13;
-            actor->action_phase = 1;
-            actor->unk_8C.handler = 0;
-            creature->flags1C &= 0xFFFBFFFF;
+            actor->action_id = ACTOR_STATE_ASLEEP;
+            actor->action_phase = ACTOR_REST_WAIT;
+            actor->action_callback.handler = 0;
+            creature->flags1C &= ~ACTOR_HOVERING;
             return;
         }
-        if (reset_actor_action_state(actor, context, sprite, &pulunpa_reset_direction_frames) != 0) {
+        if (reset_actor_action_state(actor, position, sprite, &pulunpa_reset_direction_frames) != 0) {
             return;
         }
     }
     if (!(g_dungeon_status.flags & 0x2000)) {
         if (creature->flags1C & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(actor, context, sprite, creature);
+            begin_pushed_actor_move(actor, position, sprite, creature);
             return;
         }
-        if (actor->action_id != 14) {
+        if (actor->action_id != ACTOR_STATE_NO_OP) {
             if (sprite->frameTable != pulunpa_frame_set_2) {
                 set_map(sprite, creature, pulunpa_frame_set_2);
             }
-            actor->action_id = 14;
+            actor->action_id = ACTOR_STATE_NO_OP;
         }
-        actor->action_state_flags = (u16) (actor->action_state_flags & 0xFFF3);
+        actor->action_state_flags &= 0xFFF3;
         if (creature->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor, context, sprite, &pulunpa_hurt_direction_frames) != 0) {
+            if (begin_ready_actor_directional_action(actor, position, sprite, &pulunpa_hurt_direction_frames) != 0) {
                 return;
             }
         }
         if (creature->flags1C & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(actor, context, sprite, creature);
-            update_pulunpa_parent_motion(actor, context, sprite, creature);
+            begin_actor_move_to_target_facing(actor, position, sprite, creature);
+            update_pulunpa_parent_motion(actor, position, sprite, creature);
             return;
         }
-        if ((can_entity_gain_level(creature) << 0x10) != 0) {
-            process_selected_actor_record(actor, context, sprite, creature);
+        if (can_entity_gain_level(creature) != 0) {
+            process_selected_actor_record(actor, position, sprite, creature);
         }
     }
     tile_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
@@ -106,52 +107,47 @@ void update_pulunpa_behavior(ActorRecord *actor, ObjectPosition *context, Sprite
             return;
         }
         if (SPRITE_TILE_PAIR(sprite) == reference_tile_position_alias) {
-            choose_heading_and_advance_actor(actor, context, sprite, creature);
+            choose_heading_and_advance_actor(actor, position, sprite, creature);
             return;
         }
         if (!(creature->action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & 0x2000) {
-                void *previous_body;
-                ActorRecord *previous_actor;
-
-                previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
-                previous_actor = previous_body;
-                if ((check_entity_relation(creature, previous_actor) << 0x10) != 0) {
+                if (check_entity_relation(creature, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                     return;
                 }
             }
-            if ((select_pulunpa_action(actor, context, sprite, 0) << 0x10) == 0) {
+            if ((s16)select_pulunpa_action(actor, position, sprite, 0) == 0) {
                 return;
             }
-            action_flags = creature->action_flags | 0x4000;
+            action_flags = creature->action_flags | ACTOR_ACTION_AUTOMATIC;
             creature->action_flags = action_flags;
             if (!(action_flags & ACTOR_ACTION_PENDING)) {
-                choose_heading_and_advance_actor(actor, context, sprite, creature);
+                choose_heading_and_advance_actor(actor, position, sprite, creature);
                 return;
             }
         }
         switch (creature->action_flags & ACTOR_ACTION_CODE_MASK) {
-        case 9:
-            if (select_nearby_target_and_start_action(actor, context, sprite, creature) != 0) {
+        case TURN_ACTION_SPECIAL:
+            if (select_nearby_target_and_start_action(actor, position, sprite, creature) != 0) {
                 return;
             }
-            choose_heading_and_advance_actor(actor, context, sprite, creature);
+            choose_heading_and_advance_actor(actor, position, sprite, creature);
             return;
-        case 1:
-        case 2:
-        case 3:
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-        case 12:
+        case TURN_ACTION_ABILITY_1:
+        case TURN_ACTION_ABILITY_2:
+        case TURN_ACTION_ABILITY_3:
+        case TURN_ACTION_COMBINED_1:
+        case TURN_ACTION_COMBINED_2:
+        case TURN_ACTION_COMBINED_3:
+        case TURN_ACTION_ATTACK:
+        case TURN_ACTION_WAIT:
             update_actor_status_and_mp(creature);
             return;
-        case 4:
-        case 10:
-        case 11:
+        case TURN_ACTION_UNUSED:
+        case TURN_ACTION_SPECIAL_2:
+        case TURN_ACTION_MOVE:
         default:
-            choose_heading_and_advance_actor(actor, context, sprite, creature);
+            choose_heading_and_advance_actor(actor, position, sprite, creature);
             return;
         }
     }
@@ -159,8 +155,8 @@ void update_pulunpa_behavior(ActorRecord *actor, ObjectPosition *context, Sprite
     if (!(status_flags & ACTOR_PLAYER_SIDE)) {
         if (tile_index >= 0 && (dungeon_rooms[tile_index].flags & 2)) {
         } else if (!(status_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
-            if ((test_neighbor_position_relation(sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_x, reference_tile_object.tile_y) << 0x10) != 0) {
+            if (test_neighbor_position_relation(sprite->tile_x, sprite->tile_y,
+                reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
                 creature->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
                     sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_aux);
             }
@@ -169,7 +165,7 @@ void update_pulunpa_behavior(ActorRecord *actor, ObjectPosition *context, Sprite
     if (g_dungeon_status.flags & 0x2000) {
         return;
     }
-    if (sprite->flags & 0x40) {
+    if (sprite->flags & SPRITE_UPDATED_THIS_FRAME) {
         return;
     }
     if (sprite->frameTable == pulunpa_frame_set_2) {

@@ -23,7 +23,6 @@ s32 create_channel_tinted_effect(ColorCyclingShrinkEffect *source, ObjectPositio
     void *data_ptr;
     ObjectPosition *transform_ptr;
     s32 object_result;
-    void *unused_ptr;
     SpriteFrameState *visual;
     ObjectNodeHeader *object;
     ChannelTintedFlashBody *state;
@@ -42,34 +41,30 @@ s32 create_channel_tinted_effect(ColorCyclingShrinkEffect *source, ObjectPositio
         switch (color_channel) {
         case 0:
             visual->color.c.r = 0x80;
-            visual->color.c.b = 0;
-            visual->color.c.g = 0;
+            visual->color.c.g = visual->color.c.b = 0;
             break;
         case 1:
             visual->color.c.g = 0x80;
-            visual->color.c.b = 0;
-            visual->color.c.r = 0;
+            visual->color.c.r = visual->color.c.b = 0;
             break;
         case 2:
             visual->color.c.b = 0x80;
-            visual->color.c.g = 0;
-            visual->color.c.r = 0;
+            visual->color.c.r = visual->color.c.g = 0;
             break;
         }
         data_ptr = visual;
         visual->clut = 0x7DCF;
-        visual->flags = (u16) (visual->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-        visual->tpage_abr = (u16) (visual->tpage_abr | 0x60);
-        visual->flags = (u16) (visual->flags | SPRITE_OWN_CLUT);
+        visual->flags = visual->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        visual->tpage_abr |= 0x60;
+        visual->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(data_ptr, &flash_sprite_entries, 0);
         phase_rounded = rand();
         phase_value = phase_rounded;
         if (phase_value < 0) {
             phase_rounded = phase_value + 0xFFF;
         }
-        visual->angle_z = (s16) (phase_value % 4096);
-        visual->scale_y = 0x2000;
-        visual->scale_x = 0x2000;
+        visual->angle_z = phase_value % 4096;
+        visual->scale_x = visual->scale_y = 0x2000;
         register_node(object, project_sprite_chain);
         transform_ptr = object->position;
         *transform_ptr = *transform;

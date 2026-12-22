@@ -20,17 +20,15 @@ void finish_multi_form_actor_sequence(void)
     ActorRecord *object;
 
     object = NODE_BODY(beldo_actor_nodes);
-    g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
+    g_dungeon_status.activity_counts.parts.pending_action_count--;
     object->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     GAME_STATE->log.head.flags &= 0xFFF6;
     reset_timed_sequence_data();
     func_8016ECFC();
-    i = 0;
-    do {
+    for (i = 0; i < 2; i++) {
         familiar = dungeon_actor_ring_anchor->tail.player.familiars[i];
         if (familiar != 0) {
             insert_node_before_primary_actor(NODE_HEADER(familiar));
         }
-        i++;
-    } while (i < 2);
+    }
 }

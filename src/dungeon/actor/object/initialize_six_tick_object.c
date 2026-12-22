@@ -9,7 +9,7 @@
 
 
 /* Initialize the object's state, clear its slot flag, and set its counter to six. */
-void initialize_object_with_six_tick_counter(struct TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *sprite) {
+void initialize_object_with_six_tick_counter(struct TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
 
     initialize_object_entries(object, sprite, short_countdown_heading_entries);
     object_index_slots[object->slot].motion_id = 0;

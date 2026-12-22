@@ -11,13 +11,11 @@ void D_8010CEE0(void *body, struct ObjectPosition *position, struct SpriteFrameS
 void spawn_alternating_tick_effects(TimedParticleEmitter *effect, ObjectPosition *origin, s32 init_param_2) {
     EmitterHeightSource *emitter_data;
     s16 age;
-    u16 remaining_life;
     EmitterParticleNode *spawned_effect;
     SpriteFrameState *part;
     ObjectPosition *position;
 
-    age = effect->age + 1;
-    effect->age = age;
+    age = ++effect->age;
     if ((age < 0x17) && (age & 1)) {
         spawned_effect = func_7003CF18(0x212);
         if (spawned_effect != NULL) {
@@ -36,16 +34,14 @@ void spawn_alternating_tick_effects(TimedParticleEmitter *effect, ObjectPosition
             spawned_effect->body.command = alternating_tick_effect_sprite_command;
             part->source = &spawned_effect->body.command;
             part->tpage_abr = 0x40;
-            part->scale_y = 0x32C8;
-            part->scale_x = 0x32C8;
+            part->scale_x = part->scale_y = 0x32C8;
             part->depth_bias = 0x64;
             part->color.word = 0;
         }
     }
 
-    remaining_life = effect->lifetime - 1;
-    effect->lifetime = remaining_life;
-    if ((remaining_life << 0x10) <= 0) {
+    effect->lifetime--;
+    if ((s16)effect->lifetime <= 0) {
         u16 *active_count = emitted_effect_counter;
         u16 remaining_count;
 

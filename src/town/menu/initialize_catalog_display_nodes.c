@@ -12,14 +12,13 @@
 
 
 /* Initializes 98 linked nodes and attaches their table to the context. */
-s32 initialize_catalog_display_nodes(CatalogDisplay *context) {
+s32 initialize_catalog_display_nodes(CatalogDisplay *display) {
     ItemMenuPart **node_slot;
     ItemMenuPart *node;
     ItemMenuPartPosition *node_data;
     ItemMenuDisplayPosition *node_aux;
     ItemMenuPart *prev_node;
     s32 node_count;
-    s32 result;
 
     prev_node = NULL;
     node_count = 0;
@@ -41,9 +40,8 @@ s32 initialize_catalog_display_nodes(CatalogDisplay *context) {
     } while (node_count < 0x62);
     apply_display_block_defaults(catalog_display_node_slots, 0x62);
     apply_display_vector_defaults(catalog_display_node_slots, 0x62);
-    context->parts = (CatalogNodeSlots *)catalog_display_node_slots;
-    context->last_node = catalog_display_node_slots[97];
-    result = 1;
-    return result;
+    display->parts = (CatalogNodeSlots *)catalog_display_node_slots;
+    display->last_node = catalog_display_node_slots[97];
+    return 1;
 }
 

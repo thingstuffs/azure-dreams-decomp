@@ -47,12 +47,12 @@ ObjectNodeHeader *create_item_menu_object(ObjectNodeHeader **list_head) {
 }
 
 /* Marks the menu object for removal, schedules child cleanup, and resumes message and selection handling. */
-void release_item_menu_object(ItemMenuState *state) {
-    ItemMenuObjectNode *child = state->menu_object;
-    NODE_MARK_REMOVE(state);
+void release_item_menu_object(ItemMenuState *menu_state) {
+    ItemMenuObjectNode *child = menu_state->menu_object;
+    NODE_MARK_REMOVE(menu_state);
     release_item_menu_child_object(child);
-    schedule_item_menu_child_release(state->display_controller);
-    set_advance_inner_value_callback(state->dual_buffer_object);
+    schedule_item_menu_child_release(menu_state->display_controller);
+    set_advance_inner_value_callback(menu_state->dual_buffer_object);
     enqueue_script_message_command();
     create_selected_town_object();
 }

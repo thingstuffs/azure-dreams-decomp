@@ -58,7 +58,7 @@ void initialize_four_anchored_nodes(FloatingNumberWidgetBody *widget)
 
     node_index = 0;
     anchor = &widget->display_vector;
-    do {
+    while (node_index < 4) {
         default_data = display_block_defaults.words;
         widget->parts[node_index] = node = &widget->part_records[node_index];
         node->position = &widget->part_positions[node_index];
@@ -68,7 +68,7 @@ void initialize_four_anchored_nodes(FloatingNumberWidgetBody *widget)
         ((s32 *)&widget->part_positions[node_index])[2] = default_data[2];
         ((s32 *)&widget->part_positions[node_index])[3] = default_data[3];
         node_index++;
-    } while (node_index < 4);
+    }
 }
 
 /* Create an object with two buffers and initialize its state and position. */
@@ -77,7 +77,6 @@ ObjectNodeHeader *create_floating_number_widget(ObjectNodeHeader *owner, s32 x, 
     ObjectNodeHeader *object;
     FloatingNumberWidgetBody *widget;
     void *second_buffer;
-    u16 object_flags;
     u32 global_flags;
 
     object = allocate_flagged_object_node(0);
@@ -97,9 +96,9 @@ ObjectNodeHeader *create_floating_number_widget(ObjectNodeHeader *owner, s32 x, 
         } else {
             flag_object_for_removal(widget->text_buffer);
             flag_object_for_removal(widget->label_buffer);
-            object_flags = object->flags | NODE_REMOVE;
             global_flags = ((u32)object_flag_block.flags) | OBJECT_REMOVE_PENDING;
-            object->flags = object_flags;
+            object->flags |=
+                NODE_REMOVE;
             object_flag_block.flags = global_flags;
         }
     }

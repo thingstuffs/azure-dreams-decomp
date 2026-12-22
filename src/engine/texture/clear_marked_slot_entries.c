@@ -9,11 +9,11 @@ void clear_marked_slot_entries(void) {
 
     slot_index = 0;
     slot = sprite_resource_slots;
-    do {
+    while (slot_index < 6) {
         if (slot->flags & 1) {
             bzero(slot, 8);
         }
         slot_index++;
         slot++;
-    } while (slot_index < 6);
+    }
 }

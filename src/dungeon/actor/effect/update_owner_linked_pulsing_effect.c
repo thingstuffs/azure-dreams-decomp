@@ -12,10 +12,8 @@
 
 
 /* Updates a pulsing effect through growth, activation, and shrinkage before marking it for removal. */
-void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosition *position, SpriteFrameState *appearance) {
-    u16 next_brightness;
+void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     u16 height_offset;
-    u16 frames_left;
     s8 brightness;
     s32 pulse_boost;
     s32 phase;
@@ -27,40 +25,37 @@ void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosi
     u16 shrunk_scale;
     ObjectNodeHeader *owner;
 
-    next_brightness = effect->brightness + 1;
-    effect->brightness = next_brightness;
-    if ((s16)next_brightness >= 0x41) {
+    effect->brightness++;
+    if ((s16)effect->brightness >= 0x41) {
         effect->brightness = 0x40;
     }
 
     pulse_boost = ((s16)effect->brightness) * 2;
     pulse_boost *= effect->pulse_tick & 1;
     brightness = (u8)effect->brightness + pulse_boost;
-    appearance->color.c.r = brightness;
-    appearance->color.c.b = brightness;
-    appearance->color.c.g = brightness;
+    sprite->color.c.r = brightness;
+    sprite->color.c.b = brightness;
+    sprite->color.c.g = brightness;
 
     phase = effect->phase;
-    effect->pulse_tick = effect->pulse_tick + 1;
+    effect->pulse_tick++;
     if (phase == 0) {
-        height_offset = effect->height_offset - 8;
-        effect->height_offset = height_offset;
-        if ((s16)height_offset < -0x80) {
+        effect->height_offset -= 8;
+        if ((s16)effect->height_offset < -0x80) {
             effect->height_offset = -0x80;
         }
 
         position->z.w.i =
-            (s16)(effect->start_z.w.i + effect->height_offset);
+            (effect->start_z.w.i + effect->height_offset);
 
-        old_scale = appearance->scale_x;
+        old_scale = sprite->scale_x;
         grow_frames = ((s16)effect->scale_ticks);
         grown_scale = old_scale + ((0x1000 - old_scale) / grow_frames);
-        appearance->scale_x = grown_scale;
-        appearance->scale_y = grown_scale;
+        sprite->scale_x = grown_scale;
+        sprite->scale_y = grown_scale;
 
-        frames_left = effect->scale_ticks - 1;
-        effect->scale_ticks = frames_left;
-        if ((s16)frames_left > 0) {
+        effect->scale_ticks--;
+        if ((s16)effect->scale_ticks > 0) {
             return;
         }
 
@@ -82,7 +77,7 @@ void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosi
     }
 
     if (phase == 1) {
-        if ((g_dungeon_status.active_actor) != 0) {
+        if (g_dungeon_status.active_actor != 0) {
             return;
         }
 
@@ -94,16 +89,15 @@ void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosi
         return;
     }
 
-    shrunk_scale = appearance->scale_x;
+    shrunk_scale = sprite->scale_x;
     shrink_frames = ((s16)effect->scale_ticks);
     scale_step = shrunk_scale / shrink_frames;
     shrunk_scale -= scale_step;
-    appearance->scale_x = shrunk_scale;
-    appearance->scale_y = shrunk_scale;
+    sprite->scale_x = shrunk_scale;
+    sprite->scale_y = shrunk_scale;
 
-    frames_left = effect->scale_ticks - 1;
-    effect->scale_ticks = frames_left;
-    if ((s16)frames_left > 0) {
+    effect->scale_ticks--;
+    if ((s16)effect->scale_ticks > 0) {
         return;
     }
 

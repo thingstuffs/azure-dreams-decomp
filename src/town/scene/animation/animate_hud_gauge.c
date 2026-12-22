@@ -8,22 +8,22 @@ void animate_hud_gauge(SlotGaugeBody *gauge, ObjectPosition *position, LitMeshSp
     s32 state;
 
     state = gauge->state;
-    gauge->ticks = gauge->ticks - 1;
+    gauge->ticks--;
     switch (state) {
     case 0:
         if (gauge->machine->state == 4) {
             gauge->ticks = 10;
-            gauge->state = gauge->state + 1;
+            gauge->state++;
         }
         break;
     case 1:
-        mesh->rotation[0] = mesh->rotation[0] + 0x40;
+        mesh->rotation[0] += 0x40;
         if (gauge->ticks <= 0) {
-            gauge->state = gauge->state + 1;
+            gauge->state++;
         }
         break;
     case 2:
-        mesh->rotation[0] = mesh->rotation[0] - 0x18;
+        mesh->rotation[0] -= 0x18;
         if ((u16)mesh->rotation[0] < 0x18U) {
             mesh->rotation[0] = 0;
             gauge->state = 0;

@@ -15,9 +15,9 @@ void start_picket_action_if_idle(ActorRecord *entity, ObjectPosition *position, 
     DungeonGlobalStatus *flags = &g_dungeon_status;
 
     actor->movement_queue_state &= 0x7F;
-    if (!(flags->flags & 0x2000) && ((has_pending_dungeon_activity(actor) << 16) == 0)) {
-        entity->action_id = 0x18;
-        entity->unk_8C.handler = 0;
+    if (!(flags->flags & 0x2000) && (has_pending_dungeon_activity(actor) == 0)) {
+        entity->action_id = PICKET_STATE_SHOW_ITEM;
+        entity->action_callback.handler = 0;
         entity->action_phase = 0;
         sprite->frameTable = picket_frame_set_4;
         select_sprite_entry(sprite,

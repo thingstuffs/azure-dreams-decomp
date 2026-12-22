@@ -8,7 +8,6 @@
 #include "town/player/state.h"
 
 extern u8 scene_event_data[];
-extern s32 *D_80017760;
 
 
 /* Flip the current slot's toggle byte, point the dispatcher at the matching handler and raise two events. */
@@ -20,7 +19,7 @@ void toggle_active_scene_event(void) {
     TownPositionState *dispatch_base_2;
 
     state = town_scene_root;
-    D_80017760 = &scene_toggle_event_data;
+    scene_toggle_active_object_sets = scene_toggle_event_data;
     toggle = ((s32)state->event_data) + (state->entry_index * 8);
     if (*toggle != 0) {
         dispatch_base_2 = state->position;

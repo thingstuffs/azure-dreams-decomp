@@ -21,5 +21,5 @@ void decode_compressed_image_to_vram(void *src, RECT *rect)
     decompress_lz(src, gpu_scratch_write_pointer + image_bytes);
     expand_six_bit_runs(gpu_scratch_write_pointer + image_bytes, gpu_scratch_write_pointer);
     LoadImage(rect, gpu_scratch_write_pointer);
-    gpu_scratch_write_pointer = gpu_scratch_write_pointer + image_bytes;
+    gpu_scratch_write_pointer += image_bytes;
 }

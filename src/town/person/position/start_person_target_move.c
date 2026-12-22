@@ -10,7 +10,7 @@
  * callers disagree, so the declaration stays with each caller. */
 
 /* Start movement toward the object's target, or place it immediately for speed -128. */
-void start_person_target_move(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *output) {
+void start_person_target_move(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectIndexSlot *slots;
     s32 distance;
     s32 timer;
@@ -30,7 +30,7 @@ void start_person_target_move(TownObjectRecord *object, ObjectPosition *position
         position->y.v = object->target_y << 16;
         position->z.w.i -= 0x40;
         position->z.w.i = query_lowered_transform_position(position);
-        apply_object_setup_and_update(object, position, output);
+        apply_object_setup_and_update(object, position, sprite);
     } else if (speed > 0) {
         object->timer = (timer << 4) / (speed + 0x10);
     } else if (speed < 0) {

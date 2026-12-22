@@ -24,7 +24,6 @@ void runtime_load_packed_resource_chunks(s16 entry_id, u8 *stream)
     s32 index; /* BYTES: the index is widened to a full integer before the table lookup; indexing with it directly does not match. */
     ResourceTypeListLayout **entry_slot;
     ResourceTypeListLayout *entry;
-    ResourceChunkRequest *entry_data;
 
     stream_start = stream;
     gpu_scratch_write_pointer = gpu_scratch_buffer_base;
@@ -34,8 +33,7 @@ void runtime_load_packed_resource_chunks(s16 entry_id, u8 *stream)
     index = entry_id;
     table = resource_type_list_layouts;
     entry_slot = &table[index];
-    entry_data = (*entry_slot)->data;
-    request = *entry_data;
+    request = *((*entry_slot)->data);
     entry = *entry_slot;
     remaining = entry->packed_chunk_count;
     data_offset = entry->data->words[CD_READ_START_SECTOR];

@@ -26,9 +26,9 @@ void *create_monster_status_object(struct ActorRecord *actor, s32 slot_index, s3
             return object;
         }
         release_null_terminated_entries(state->allocations);
-        object->flags = (u16) (object->flags | NODE_REMOVE);
+        object->flags |= NODE_REMOVE;
         object = 0;
-        object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
     return object;
 }

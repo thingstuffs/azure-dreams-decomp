@@ -32,12 +32,9 @@ void create_circular_segment_object(s16 new_state) {
         register_node(obj, &process_circular_segments);
         obj->sprite->source = circular_segment_sprite_source;
         color = obj->sprite;
-        color->color.c.b = 0xE0;
-        color->color.c.g = 0xE0;
-        color->color.c.r = 0xE0;
+        color->color.c.r = color->color.c.g = color->color.c.b = 0xE0;
         scale = obj->sprite;
-        scale->scale_y = 0x1000;
-        scale->scale_x = 0x1000;
+        scale->scale_x = scale->scale_y = 0x1000;
         obj->position->x.w.i = 0;
         obj->position->y.w.i = 0;
         obj->position->z.w.i = 0x4000;
@@ -49,7 +46,7 @@ void create_circular_segment_object(s16 new_state) {
                 return;
             }
         } else if (mode == 2) {
-            obj_state->state = (s16)mode;
+            obj_state->state = mode;
         }
     }
 }

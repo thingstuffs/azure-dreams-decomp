@@ -8,6 +8,7 @@
 #include "shared/game_state.h"
 #include "town/event.h"
 #include "town/person/object.h"
+#include "shared/item_ids.h"
 #include "town/person/person_object_lifecycle_g00659.h"
 
 /* Returns the matching index in the sentinel-terminated table, or -1. */
@@ -46,11 +47,9 @@ s32 get_query_result_for_check_type(s32 check_type)
 /* Checks whether a slot's indexed value is at least three or slot three passes the helper check. */
 s32 check_slot_threshold_or_fallback(s32 slot) {
     s16 *entry_indices;
-    s32 entry_index;
 
     entry_indices = town_query_group_ids;
-    entry_index = entry_indices[slot];
-    if (GAME_STATE->speaker_sounds[entry_index].query_count >= 3U) {
+    if (GAME_STATE->speaker_sounds[entry_indices[slot]].query_count >= 3U) {
         return 1;
     }
     if (slot == 3) {
@@ -61,31 +60,27 @@ s32 check_slot_threshold_or_fallback(s32 slot) {
 
 /* Returns 3 for the selected flag, 0 for the query check, otherwise 2 or 1 from the slot check. */
 s32 classify_item_check_result(s32 input) {
-    s32 result;
-
     if (test_selected_resident_flag(input) != 0) {
         return 3;
     }
     if (get_query_result_for_check_type(input) != 0) {
         return 0;
     }
-    result = check_slot_threshold_or_fallback(input);
-    if (result != 0) {
+    if (check_slot_threshold_or_fallback(input) != 0) {
         return 2;
     }
     return 1;
 }
 
 /* Classifies listed entry types by two value thresholds, returning 3 for unlisted types. */
-s32 classify_listed_entry_type(DungeonItemEntry *entry) {
+s32 classify_listed_entry_type(DungeonItemEntry *item) {
     s32 type_index;
     s32 entry_value;
 
     if (town_query_item_types[0] != -1) {
-        type_index = 0;
-        do {
-            if (town_query_item_types[type_index] == entry->kind) {
-                entry_value = get_item_sell_money(entry);
+        for (type_index = 0; town_query_item_types[type_index] != -1; type_index++) {
+            if (town_query_item_types[type_index] == item->kind) {
+                entry_value = get_item_sell_money(item);
                 if (entry_value < town_query_sell_price_limits[0]) {
                     return 0;
                 }
@@ -94,28 +89,27 @@ s32 classify_listed_entry_type(DungeonItemEntry *entry) {
                 }
                 return 2;
             }
-            type_index++;
-        } while (town_query_item_types[type_index] != -1);
+        }
     }
 
     return 3;
 }
 
 /* Check whether the entry passes its kind-specific value filter. */
-s32 filter_entry_by_kind(s32 unused, DungeonItemEntry *entry) {
-    s32 k = entry->kind;
+s32 filter_entry_by_kind(s32 unused, DungeonItemEntry *item) {
+    s32 k = item->kind;
 
     if (k == 13) {
-        if (entry->subtype == 4) {
+        if (item->subtype == 4) {
             return 1;
         }
-        if (entry->subtype == 3) {
+        if (item->subtype == 3) {
             return 1;
         }
         return 0;
     }
     if (k == 1) {
-        return entry->subtype != 8;
+        return item->subtype != 8;
     }
     return 1;
 }
@@ -127,11 +121,10 @@ u8 *get_group_record_table_entry(s32 group_id, DungeonItemEntry *item) {
     u8 ***tables;
     s32 row_index;
     s32 column;
-    u8 *result;
 
     table_index = find_sentinel_table_value_index(group_id);
     if ((table_index != -1) && (filter_entry_by_kind(group_id, item) != 0)) {
-        if ((item->kind == 13) && (group_id == 9)) {
+        if ((item->kind == ITEM_KIND_TOWN_ITEM) && (group_id == 9)) {
             if (item->subtype == 3) {
                 if (test_resident_bitmap_bit(F_takoyaki_morau) != 0) {
                     u8 *special_result;
@@ -149,21 +142,18 @@ u8 *get_group_record_table_entry(s32 group_id, DungeonItemEntry *item) {
         row_index = classify_item_check_result(table_index);
         tables = item_query_group_response_tables;
         table_slot = table_index + tables;
-        result = (table_slot[0] + (row_index * 4))[column];
-        return result;
+        return (table_slot[0] + (row_index * 4))[column];
     }
     return 0;
 }
 
 /* Increments the query group's count byte (0x800135C4 + group * 4) and caps it at three. */
 void increment_query_group_count_capped_at_three(s32 entry_index) {
-    u8 count;
     GameState *state = GAME_STATE;
 
-    count = state->speaker_sounds[entry_index].query_count + 1;
-    state->speaker_sounds[entry_index].query_count = count;
-    if ((u32) (count & 0xFF) >= 4U) {
-        state->speaker_sounds[entry_index].query_count = 3U;
+    state->speaker_sounds[entry_index].query_count++;
+    if ((u32) (state->speaker_sounds[entry_index].query_count & 0xFF) >= 4U) {
+        state->speaker_sounds[entry_index].query_count = 3;
     }
 }
 
@@ -182,20 +172,18 @@ s32 test_fur_kenkatyu(void) {
     return test_resident_bitmap_bit(Fp_far_kenkatyu);
 }
 
-/* Returns the node matching a negative key with flag 0x400 clear, or NULL. */
-void *find_unflagged_node_by_key(s32 target_key)
+/* Returns the first active node that runs the given update routine, or NULL. Suspended nodes and nodes with flag 0x400 are passed over. */
+void *find_unflagged_node_by_key(void (*update_callback)())
 {
-    S_80081498 *node;
-    S_80081498 *next;
-    s32 key;
+    ObjectNodeHeader *node;
+    ObjectNodeHeader *next;
     void *result;
 
     node = active_node_list_head.head;
     result = 0;
     while (node != 0) {
-        key = node->field_10;
         next = node->next;
-        if (key < 0 && !(node->field_1E & 0x400) && key == target_key) {
+        if ((s32)node->update_callback < 0 && !(node->flags & 0x400) && node->update_callback == update_callback) {
             return node;
         }
         node = next;
@@ -222,15 +210,15 @@ void delete_carry_item_and_retry_sound(void) {
 }
 
 /* Selects a response for the source and target, storing any associated text. */
-void *select_response_text(struct SceneCollider *source, TownObjectRecord *target) {
-    TownObjectRecord *person = (TownObjectRecord *)source;
+void *select_response_text(struct SceneCollider *person_collider, TownObjectRecord *object) {
+    TownObjectRecord *person = (TownObjectRecord *)person_collider;
     s32 response_kind;
     void *update;
 
-    if ((source != 0) && (target != 0)) {
-        if (((target->collider.head.mode == 4) ||
-             (target->item.kind != 0)) &&
-            ((update = NODE_HEADER(source)->update_callback,
+    if ((person_collider != 0) && (object != 0)) {
+        if (((object->collider.head.mode == 4) ||
+             (object->item.kind != 0)) &&
+            ((update = NODE_HEADER(person_collider)->update_callback,
               (update == update_object_position_or_cleanup)) ||
              (update == update_object_motion_and_flags) ||
              ((update == finalize_transform_object_or_callback) &&
@@ -242,7 +230,7 @@ void *select_response_text(struct SceneCollider *source, TownObjectRecord *targe
             if (response_kind == 5) {
                 u8 *text5;
                 void *data_base;
-                if (*(u16 *)&target->item == 0xB05) {
+                if (*(u16 *)&object->item == 0xB05) {
                     /* BYTES: Copying the pointer to the named script changes the shared store. */
                     data_base = (void *)0x80100000;
                     text5 = person_slot_5_special_item_response_text;
@@ -254,7 +242,7 @@ void *select_response_text(struct SceneCollider *source, TownObjectRecord *targe
                 *(void **)((u8 *)data_base + 0xE38) = text5;
             } else {
                 u8 *text_call;
-                text_call = get_group_record_table_entry(response_kind, &target->item);
+                text_call = get_group_record_table_entry(response_kind, &object->item);
                 group_response_text_slot[0] = text_call;
                 if (text_call == 0) {
                     return 0;

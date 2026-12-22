@@ -9,14 +9,14 @@
 #include "dungeon/effect/particle/update_random_particle_field.h"
 
 /* Randomize color and mark the owner complete when the render flags request it. */
-void randomize_color(struct FallingParticleImpactBody *action, ObjectPosition *unused, SpriteFrameState *render) {
+void randomize_color(struct FallingParticleImpactBody *action, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     FallingParticleFieldSpellBody *owner = action->owner;
     owner->particle_flags |= 0x8000;
-    advance_sprite_animation_and_textures(render);
-    render->color.c.r = (rand() & 0x7F) + 0x20;
-    render->color.c.g = (rand() & 0x7F) + 0x20;
-    render->color.c.b = (rand() & 0x7F) + 0x20;
-    if (render->flags & SPRITE_ANIM_DONE) {
+    advance_sprite_animation_and_textures(sprite);
+    sprite->color.c.r = (rand() & 0x7F) + 0x20;
+    sprite->color.c.g = (rand() & 0x7F) + 0x20;
+    sprite->color.c.b = (rand() & 0x7F) + 0x20;
+    if (sprite->flags & SPRITE_ANIM_DONE) {
         ObjectFlagBlock *status = &object_flag_block;
         NODE_HEADER(action)->flags |= NODE_REMOVE;
         status->flags |= OBJECT_REMOVE_PENDING;

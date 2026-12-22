@@ -26,11 +26,6 @@
 
 struct Owner_800A48F0; 
 
-   /* the 0x14 bytes before entry in update_actor_callbacks_and_motion, addressed as entry[-1] */
-
-
-
-
 /* Updates actor callbacks, facing, movement, and terrain height. */
 void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)
 {
@@ -43,7 +38,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
     u32 state_bits;
     ActorActionHandler special_callback;
     ActorActionHandler update_callback;
-    s32 terrain_height;
+    s16 terrain_height;
     s32 actor_flags;
     s32 slot_index;
     ActorRecord *slot_entry;
@@ -61,16 +56,14 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
         body->action_phase = 0;
     }
 
-    if ((GAME_STATE->log.head.flags) & 8) {
-        slot_index = 1;
-        do {
+    if (GAME_STATE->log.head.flags & 8) {
+        for (slot_index = 1; slot_index >= 0; slot_index--) {
             slot_entry = dungeon_actor_ring_anchor->tail.player.familiars[slot_index];
             if (slot_entry != NULL) {
                 slot_record = NODE_HEADER(slot_entry)->sprite;
-                slot_record->flags &= 0xFFBF;
+                slot_record->flags &= ~SPRITE_UPDATED_THIS_FRAME;
             }
-            slot_index--;
-        } while (slot_index >= 0);
+        }
     }
 
     if (body->tail.scratch.beldo_large.state == 1) {
@@ -79,7 +72,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
         clear_slots_of_type(actor, STATUS_SPEED);
     }
     if (g_dungeon_status.flags & 0x2000) {
-        special_callback = body->unk_8C.handler;
+        special_callback = body->action_callback.handler;
         if (special_callback == beldo_large_action_resume_address) {
             special_callback(body, motion, sprite, actor);
             return;
@@ -98,7 +91,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
         return;
     }
 
-    update_callback = body->unk_8C.handler;
+    update_callback = body->action_callback.handler;
     if (update_callback != NULL) {
         update_callback(body, motion, sprite, actor);
     }
@@ -126,7 +119,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
         cleared_status = frame_status & ~SPRITE_FLIP_X;
         sprite->flags = cleared_status;
         if (!(actor->flags1C & ACTOR_PARALYZED)) {
-            if (!(frame_status & 0x40)) {
+            if (!(frame_status & SPRITE_UPDATED_THIS_FRAME)) {
                 advance_sprite_animation_and_textures(sprite);
             }
         } else {
@@ -143,23 +136,22 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
     if (body->action_state_flags & 8) {
         body->fall_ticks = 0;
     } else {
-        motion->velocity_z.v += (body->fall_ticks) * 0x14000;
+        motion->velocity_z.v += body->fall_ticks * 0x14000;
         body->fall_ticks++;
     }
     body->height_offset.value += motion->velocity_z.v;
 
     if (!(body->action_state_flags & 4) &&
-        ((terrain_height = sample_terrain_surface_height(((u16) motion->x.w.i),
-            ((u16) motion->y.w.i),
+        ((terrain_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                            actor->ground_height - 0x20)),
-         (s16)terrain_height < 0x200)) {
+         terrain_height < 0x200)) {
         height_offset = body->height_offset.parts.high;
         signed_height = actor->ground_height;
         height = actor->ground_height;
-        if (height_offset + signed_height < (s16)terrain_height) {
+        if (height_offset + signed_height < terrain_height) {
             actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         } else {
-            if ((s16)terrain_height >= signed_height) {
+            if (terrain_height >= signed_height) {
                 body->height_offset.value = 0;
             } else {
                 body->height_offset.parts.high = terrain_height - height;
@@ -171,8 +163,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
         actor_flags = actor->flags1C;
         if (actor_flags & ACTOR_REFRESH_GROUND) {
             actor->flags1C = actor_flags & ACTOR_REFRESH_GROUND_CLEAR_MASK;
-            terrain_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
-                                   (sprite->tile_y << 6) | 0x20,
+            terrain_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
                                    actor->ground_height - 0x20);
             body->height_offset.parts.high += actor->ground_height - terrain_height;
             actor->ground_height = terrain_height;
@@ -184,5 +175,5 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
     motion->z.w.i = body->tail.scratch.beldo_large.shake_step +
                               (actor->ground_height +
                                body->height_offset.parts.high);
-    sprite->flags |= 0x40;
+    sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

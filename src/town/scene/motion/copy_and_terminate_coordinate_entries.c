@@ -13,8 +13,6 @@ DungeonItemEntry *copy_and_terminate_coordinate_entries(DungeonItemEntry *buffer
     DungeonItemEntry *write_ptr;
     GameState *entry_list;
     TownResourceContext *state;
-    u8 kind;
-    u8 subtype;
 
     state = town_scene_root;
     categories = state->links->item_categories;
@@ -29,9 +27,7 @@ DungeonItemEntry *copy_and_terminate_coordinate_entries(DungeonItemEntry *buffer
             DungeonItemEntry *item = *entry_ptr;
 
             *write_ptr = *item;
-            kind = write_ptr->kind;
-            subtype = write_ptr->subtype;
-            if ((s16)((ItemRecord *)categories[kind].records)[subtype].value1 == 0) {
+            if ((s16)categories[write_ptr->kind].records.full[write_ptr->subtype].value1 == 0) {
                 write_ptr->flags |= 0x80;
             }
             entry_ptr++;

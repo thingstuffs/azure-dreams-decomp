@@ -16,39 +16,36 @@
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
 #include "dungeon/monster/nyuel_frames.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Moves the actor to its tile with a vertical arc and completes the timed action. */
-void move_actor_with_vertical_arc(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void move_actor_with_vertical_arc(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 facing_aux;
     s32 move_ticks;
     s32 x_delta;
     s32 axis_pos;
-    s32 position;
     s16 next_move_ticks;
     s32 actor_flags;
-    u16 action_ticks;
-    s32 phase;
     DungeonGlobalStatus *counter_base;
 
-    phase = action->action_phase;
-    switch (phase) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_HOP_TAKE_OFF:
         if (!((sprite->frame_index == 1 &&
                (sprite->flags & SPRITE_ANIM_STEPPED)) ||
               (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))) {
             break;
         }
-        action->action_state_flags |= 8;
+        body->action_state_flags |= 8;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        action->unk_9E = 6;
-        action->unk_A0.value = 0;
-        action->action_phase++;
+        body->action_count = 6;
+        body->action_work.height = 0;
+        body->action_phase++;
                         /* fall through */
-    case 1:
-        move_ticks = action->unk_9E;
-        action->height_offset.value =
-            action->height_offset.value - action->unk_A0.value;
+    case ACTOR_HOP_AIRBORNE:
+        move_ticks = body->action_count;
+        body->height_offset.value =
+            body->height_offset.value - body->action_work.height;
         if (move_ticks != 0) {
             x_delta = sprite->tile_x;
             axis_pos = motion->x.w.i;
@@ -60,45 +57,40 @@ void move_actor_with_vertical_arc(ActorRecord *action, ObjectPosition *motion, S
             axis_pos = motion->y.w.i - 0x20;
             motion->velocity_y.v =
                 (((sprite->tile_y << 6) - axis_pos) << 16) /
-                action->unk_9E;
-            action->unk_A0.value =
-                (-rsin(action->unk_9E * 0x155)) << 9;
+                body->action_count;
+            body->action_work.height =
+                (-rsin(body->action_count * 0x155)) << 9;
         }
-        action->height_offset.value += action->unk_A0.value;
-        next_move_ticks = --action->unk_9E;
+        body->height_offset.value += body->action_work.height;
+        next_move_ticks = --body->action_count;
         if (next_move_ticks < 0) {
-            action->height_offset.value = 0;
-            action->action_state_flags &= 0xFFF7;
-            actor->flags1C = ((actor->flags1C) | (ACTOR_GROUNDED));
-            action->action_phase++;
+            body->height_offset.value = 0;
+            body->action_state_flags &= 0xFFF7;
+            actor->flags1C |= ACTOR_GROUNDED;
+            body->action_phase++;
         }
 
                         /* fall through */
-    case 2:
-        if ((actor->flags1C) & ACTOR_GROUNDED) {
-            action->action_state_flags &= 0xFFF7;
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+    case ACTOR_HOP_LAND:
+        if (actor->flags1C & ACTOR_GROUNDED) {
+            body->action_state_flags &= 0xFFF7;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->frameTable = nyuel_frame_set_2;
             select_sprite_entry(
                 sprite,
                 nyuel_frame_set_2[VIEW_DIRECTION(actor->facing)],
                 0);
-            action->action_phase++;
+            body->action_phase++;
         }
 
         break;
     default:
         break;
     }
-    action_ticks = action->action_timer - 1;
-    action->action_timer = action_ticks;
-    if ((action_ticks << 16) <= 0) {
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+    body->action_timer--;
+    if ((s16)body->action_timer <= 0) {
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 3);
         advance_status_timers(actor);
@@ -121,7 +113,7 @@ void move_actor_with_vertical_arc(ActorRecord *action, ObjectPosition *motion, S
             }
         }
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            action->unk_8C.handler = nyuel_action_resume_address;
+            body->action_callback.handler = nyuel_action_resume_address;
             on_actor_status_updated(actor);
         }
     }

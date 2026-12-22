@@ -1,6 +1,8 @@
 #ifndef SHARED_ANIMATION_VIEWS_H
 #define SHARED_ANIMATION_VIEWS_H
 #include "common.h"
+
+struct SpritePartCommand;
 /* An animation entry is copied as four packed words: entries are 0x16 bytes apart, so they are only two-byte
  * aligned. This is not a layout of the game's own. */
 typedef struct { s32 words[4]; } __attribute__((packed)) PackedWords4;
@@ -33,7 +35,7 @@ typedef struct AnimFrame {
 typedef struct AnimationFrameEntry {
     /* 0x00 */ unsigned short value; /* frame rate/delay value divided by animation_tick_scale before storage at sprite +5 */
     /* 0x02 */ short kind; /* 0 ends the sequence; 1 continues at the frame entry source points at */
-    /* 0x04 */ void *source; /* the frame's sprite command source; for kind 1 the frame entry to continue at */
+    /* 0x04 */ struct SpritePartCommand *source; /* the frame's sprite command source; for kind 1 the frame entry to continue at */
 } AnimationFrameEntry;
 
 #endif

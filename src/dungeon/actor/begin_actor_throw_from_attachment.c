@@ -1,4 +1,5 @@
 #include "dungeon/actor/attachment_frames.h"
+#include "engine/texture/sprite_part_list.h"
 #include "common.h"
 #include "dungeon/level.h"
 #include "shared/dungeon_height_query.h"
@@ -9,63 +10,64 @@
 #include "engine/scene.h"
 #include "dungeon/actor.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Initialize movement from the source object, set vertical speed, and advance the tile. */
-void begin_actor_throw_from_attachment(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *entity) {
+void begin_actor_throw_from_attachment(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     SVECTOR height_adjustment;
     SpriteFrameState *source_object;
     ActorRecord *entity_data;
-    DropSpriteFrames **resource;
+    SpriteBundle **resource;
     DropFrameSelection *selection;
-    DropFrame *resource_entry;
+    AnimationFrameEntry *resource_entry;
     u32 target_offset;
     s16 travel_steps;
     s32 target_height;
     s16 travel_duration;
     u16 initial_direction;
 
-    state->action_id = 12;
-    state->action_phase = 0;
-    state->unk_8C.handler = 0;
+    body->action_id = ACTOR_STATE_THROWN;
+    body->action_phase = 0;
+    body->action_callback.handler = 0;
     initial_direction = entity->target->facing;
     entity->flags1C &= ACTOR_LIFTED_CLEAR_MASK;
     entity->movement_facing = initial_direction;
-    state->action_timer = 2;
+    body->action_timer = 2;
 
     entity_data = entity->target;
     source_object = NODE_HEADER(entity_data)->sprite;
-    resource = *(DropSpriteFrames ***)&source_object->animation_resource;
+    resource = source_object->animation_resource;
     selection = source_object->frameTable;
-    resource_entry = (*resource)->frames[selection->index];
-    if (resolve_record_orientation_or_fallback(resource_entry->attachments, source_object, &height_adjustment, 0) == 0) {
+    resource_entry = (*resource)->parts.list[selection->index];
+    if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)resource_entry->source, source_object, &height_adjustment, 0) == 0) {
         height_adjustment.vz = -0x60;
     }
 
     entity_data = entity->target;
     motion->z.w.i = NODE_HEADER(entity_data)->position->z.w.i + height_adjustment.vz;
-    tile->tile_x = source_object->tile_x;
-    tile->tile_y = source_object->tile_y;
-    set_record_integer_tile_center(motion, tile->tile_x, tile->tile_y);
+    sprite->tile_x = source_object->tile_x;
+    sprite->tile_y = source_object->tile_y;
+    set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
-    travel_steps = entity->unk_8A;
+    travel_steps = entity->action_param;
     if (travel_steps != 0) {
         target_offset = (u16)entity->movement_facing;
         target_offset >>= 8;
         target_offset &= 0xE;
-        target_height = (s16)sample_terrain_surface_height(
-            ((tile->tile_x + dir_step_x[target_offset >> 1] * travel_steps) << 6) + 0x20 & 0xFFE0,
-            ((tile->tile_y + dir_step_y[target_offset >> 1] * travel_steps) << 6) + 0x20 & 0xFFE0,
+        target_height = sample_terrain_surface_height(tile_center(sprite->tile_x
+            + dir_step_x[target_offset >> 1] * travel_steps),
+            tile_center(sprite->tile_y + dir_step_y[target_offset >> 1] * travel_steps),
             motion->z.w.i);
-        travel_duration = entity->unk_8A + 2;
-        entity->unk_8A = travel_duration;
+        travel_duration = entity->action_param + 2;
+        entity->action_param = travel_duration;
         if (target_height < 0x200) {
             motion->velocity_z.v = -((motion->z.w.i - target_height) << 15) / travel_duration;
         } else {
             motion->velocity_z.v = -((motion->z.w.i - entity->target->ground_height) << 15) / travel_duration;
         }
-        entity->unk_8A = entity->unk_8A - 2;
+        entity->action_param -= 2;
     }
 
-    tile->tile_x += dir_step_x[(entity->movement_facing >> 9) & 7];
-    tile->tile_y += dir_step_y[(entity->movement_facing >> 9) & 7];
+    sprite->tile_x += dir_step_x[(entity->movement_facing >> 9) & 7];
+    sprite->tile_y += dir_step_y[(entity->movement_facing >> 9) & 7];
 }

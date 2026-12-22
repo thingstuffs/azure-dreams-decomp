@@ -36,14 +36,11 @@ void create_encounter_camera_controller(void) {
         coords->y.v = view_reference_entity.y.v;
         coords->z.v = view_reference_entity.z.v;
         render_state = object->sprite;
-        render_state->scale_y = 0x1000;
-        render_state->scale_x = 0x1000;
-        render_state->color.c.b = 0x80;
-        render_state->color.c.g = 0x80;
-        render_state->color.c.r = 0x80;
+        render_state->scale_x = render_state->scale_y = 0x1000;
+        render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = 0x80;
         render_flags = render_state->flags;
         beldo_camera_object = object;
-        render_state->flags = render_flags | 0x80;
+        render_state->flags = render_flags | SPRITE_HIDDEN;
         camera->sprite_source = encounter_object_position_template;
         render_state->source = &camera->sprite_source;
     }

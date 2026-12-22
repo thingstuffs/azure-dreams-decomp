@@ -3,8 +3,8 @@
 
 
 /* Initialize state with its byte field set to one and both 16-bit fields cleared. */
-void reset_catalog_grid_input(CatalogDisplay *state) {
-    state->phase = 1;
-    state->transition_frame = 0;
-    state->transition_duration = 0;
+void reset_catalog_grid_input(CatalogDisplay *display) {
+    display->phase = 1;
+    display->transition_frame = 0;
+    display->transition_duration = 0;
 }

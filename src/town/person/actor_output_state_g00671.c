@@ -4,21 +4,21 @@
 #include "town/person/position.h"
 
 /* Set the object value to its base plus the source value minus 76. */
-void set_object_z_from_lookup(TownObjectRecord *source, ObjectPosition *object) {
+void set_object_z_from_lookup(TownObjectRecord *object, ObjectPosition *position) {
     s32 value_offset;
     s16 base_value;
 
-    base_value = query_lowered_transform_position(object);
-    value_offset = advance_person_sine_offset(source);
+    base_value = query_lowered_transform_position(position);
+    value_offset = advance_person_sine_offset(object);
     value_offset -= 0x4C;
-    object->z.w.i = (s16) (base_value + value_offset);
+    position->z.w.i = base_value + value_offset;
 }
 
 /* Update the output, adding eight while the state's countdown is positive. */
-void raise_object_while_counter_runs(TownObjectRecord *state, ObjectPosition *output) {
-    set_object_z_from_lookup(state, output);
-    if (state->timer > 0) {
-        output->y.w.i = (u16) (output->y.w.i + 8);
-        state->timer = (s16) (state->timer - 1);
+void raise_object_while_counter_runs(TownObjectRecord *object, ObjectPosition *position) {
+    set_object_z_from_lookup(object, position);
+    if (object->timer > 0) {
+        position->y.w.i += 8;
+        object->timer--;
     }
 }

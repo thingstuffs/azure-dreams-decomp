@@ -8,16 +8,6 @@
 #include "dungeon/effect/particle/get_a_random_sign_either.h"
 
 
-typedef struct Row_818F2800_S_BODY_2 {
-    u8 unk_00;
-    u8 unk_01;
-    u8 pad_02[0x1];
-    s8 unk_03;
-    u16 unk_04;
-    u16 unk_06;
-    void *unk_08;
-} Row_818F2800_S_BODY_2;
-
 /* Local rotation and the previous strip's right edge for each of the two halves. */
 typedef struct SpriteStripProjection {
     MATRIX rotation;
@@ -41,6 +31,6 @@ typedef struct SpriteStripProjection {
 #include "dungeon/effect/sprite.h"
 #include "sdk/libgpu.h"
 
-void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position, SpriteFrameState *state, s32 depth_offset);
-s32 draw_linked_gap_effects(BoltBurst *state, ObjectPosition *position, SpriteFrameState *appearance);
+void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position, SpriteFrameState *sprite, s32 depth_offset);
+s32 draw_linked_gap_effects(BoltBurst *body, ObjectPosition *position, SpriteFrameState *sprite);
 #endif

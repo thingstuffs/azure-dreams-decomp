@@ -4,12 +4,12 @@
 
 
 /* Convert the stored value to a zero-based group of ten, preserving zero. */
-void get_zero_based_group_index(TownGroupIndex *record) {
-    s32 stored_value = record->value;
+void get_zero_based_group_index(TownGroupIndex *group) {
+    s32 stored_value = group->value;
 
     if (stored_value != 0) {
-        record->index = (stored_value - 1) / 10;
+        group->index = (stored_value - 1) / 10;
         return;
     }
-    record->index = 0;
+    group->index = 0;
 }

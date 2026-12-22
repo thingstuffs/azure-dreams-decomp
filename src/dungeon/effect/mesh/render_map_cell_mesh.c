@@ -91,31 +91,15 @@ void render_map_cell_mesh(void) {
     MapCellMeshScratch *view_scratch;
     SVECTOR view_corners[6];
     s32 *ot_entry;
-    s32 neighbor_index;
     MapVertex *vertices;
     DungeonGenerationCell *cells;
     MapNormal *normals;
     s32 render_flags;
-    s32 row_step;
     s32 face_skip;
-    s32 min_x;
-    s32 max_x;
-    s32 next_column;
-    s32 next_x;
-    s32 edge_remaining;
     s32 coord;
     s32 normal_xy;
-    s32 occlusion_height;
-    s32 quad_depth;
     s32 view_height;
-    s32 edge_x;
-    s32 scan_x;
-    s32 scan_y;
-    s32 map_width;
-    s32 cell_index;
     s32 overlay_color;
-    u16 normal_x;
-    u16 normal_y;
     s32 normal_index;
     u16 neighbor_flags;
     u16 corner_0_x;
@@ -157,25 +141,26 @@ void render_map_cell_mesh(void) {
     vertices = map->vertices;
     normals = map->surface_planes;
     if (!(render_flags & 2)) {
-        ScanEdge *edges_2;
+        ScanEdge *edges;
         u16 *edge_count;
         s32 base_color;
         u32 *ordering_table;
         GpuContext *context;
-        s32 width_shift_2;
+        s32 width_shift;
         s32 height_shift;
         s32 max_column;
         s32 max_row;
         s32 flat_color;
-        u32 draw_mode_2;
+        u32 draw_mode;
         u32 draw_flags;
-        s32 map_height_2;
+        s32 map_height;
         void *render_buffer;
         s32 column_mask;
         s32 row_mask;
         s32 max_height;
 
-        surface_height = sample_terrain_surface_height((u16)view->camera_position.camera_position_x, (u16)view->camera_position.camera_position_y,
+        surface_height = sample_terrain_surface_height(view->camera_position.camera_position_x,
+            view->camera_position.camera_position_y,
             view->camera_position.camera_position_z - 0x20);
 
         coord = surface_height;
@@ -321,40 +306,40 @@ void render_map_cell_mesh(void) {
 
         view = packet;
         render_input = view->outline;
-        edges_2 = scratch->edges;
+        edges = scratch->edges;
         base_color = view->tint.word;
         edge_count = &scratch->active_edges;
         scratch->color = base_color;
         context = scene->draw_buffer;
-        width_shift_2 = map->shiftX;
+        width_shift = map->shiftX;
         height_shift = map->shiftY;
         max_column = map->maskX;
         max_row = map->maskY;
 
         flat_color = GAME_STATE->options.option_color;
-        draw_mode_2 = GAME_STATE->options.draw_mode;
+        draw_mode = GAME_STATE->options.draw_mode;
         draw_flags = GAME_STATE->options.blend_enabled;
         ordering_table = &context->orderTag[GPU_ORDER_DEPTH_BASE + 2];
-        scratch->width_shift = width_shift_2;
+        scratch->width_shift = width_shift;
         scratch->blend = draw_flags;
         scratch->ot_base = (s32)ordering_table;
         scratch->height_shift = height_shift;
         scratch->map_width = 0x40 << scratch->width_shift;
-        map_height_2 = 0x40 << scratch->height_shift;
+        map_height = 0x40 << scratch->height_shift;
         scratch->column_mask = max_column;
         scratch->row_mask = max_row;
         scratch->overlay_color = flat_color;
-        scratch->draw_mode = draw_mode_2;
+        scratch->draw_mode = draw_mode;
         /* one local holds the context, then a packet limit 0xAF3A bytes into it (inside the packet storage) */
         render_buffer = scene->draw_buffer;
-        scratch->map_height = map_height_2;
+        scratch->map_height = map_height;
         context = render_buffer;
         packet = context->packetCursor;
         render_buffer = (u8 *)render_buffer + 0xAF3A;
         scratch->last_normal = 0xFFFF;
         scratch->packet_end = render_buffer;
-        scratch->active_edges = 4U;
-        scratch->cur_y = (s16)init_polygon_edges(render_input, edges_2, edge_count);
+        scratch->active_edges = 4;
+        scratch->cur_y = (s16)init_polygon_edges(render_input, edges, edge_count);
         if (scratch->active_edges != 0) {
             s32 tag_mask;
             s32 edge_progress;
@@ -367,12 +352,7 @@ void render_map_cell_mesh(void) {
             do {
             for (loop_tmp = 3; loop_tmp >= 0; loop_tmp--) {
                 if (scratch->edges[loop_tmp].state == 0) {
-                    s32 edge_start_y;
-                    s32 current_y;
-
-                    edge_start_y = scratch->edges[loop_tmp].start_y;
-                    current_y = scratch->cur_y;
-                    if (current_y >= edge_start_y) {
+                    if (scratch->edges[loop_tmp].start_y <= scratch->cur_y) {
                         scratch->edges[loop_tmp].state = row_mask;
                     }
                 }
@@ -415,48 +395,40 @@ next_edge_step:
                             goto next_edge_step;
                         }
                     }
-                    edge_x = scratch->edges[loop_tmp].x;
-                    scratch->cur_x = edge_x;
-                    if (edge_x < scratch->min_x.word) {
-                        scratch->min_x.word = edge_x;
+                    scratch->cur_x = scratch->edges[loop_tmp].x;
+                    if (scratch->cur_x < scratch->min_x.word) {
+                        scratch->min_x.word = scratch->cur_x;
                     }
-                    scan_x = scratch->cur_x;
-                    if (scratch->max_x < scan_x) {
-                        scratch->max_x = scan_x;
+                    if (scratch->cur_x > scratch->max_x) {
+                        scratch->max_x = scratch->cur_x;
                     }
                 }
             }
-            scan_y = scratch->cur_y;
-            if ((scan_y >= 0) && (scratch->map_height >= scan_y)) {
-                min_x = (scratch->min_x.word - 0x20) & ~0x3F;
-                scratch->min_x.word = min_x;
-                if (min_x < 0) {
+            if (scratch->cur_y >= 0 && scratch->cur_y <= scratch->map_height) {
+                scratch->min_x.word = (scratch->min_x.word - 0x20) & ~0x3F;
+                if (scratch->min_x.word < 0) {
                     scratch->min_x.word = 0;
                 }
-                map_width = scratch->map_width;
-                max_x = (scratch->max_x + 0x20) & ~0x3F;
-                scratch->max_x = max_x;
-                if (map_width < max_x) {
-                    scratch->max_x = map_width;
+                scratch->max_x = (scratch->max_x + 0x20) & ~0x3F;
+                if (scratch->max_x > scratch->map_width) {
+                    scratch->max_x = scratch->map_width;
                 }
                 scratch->row_base = (((u32) scratch->cur_y >> 6) & scratch->row_mask)
                 << scratch->width_shift;
                 scratch->column = ((u32) scratch->min_x.word >> 6) & scratch->column_mask;
                 while (scratch->max_x >= scratch->min_x.word) {
-                    cell_index = scratch->row_base + scratch->column;
-                    scratch->cell_index = cell_index;
+                    scratch->cell_index = scratch->row_base + scratch->column;
                     packet_bytes = packet;
                     packet_code = packet_bytes + 7;
-                    if (cells[cell_index].kind != 0) {
+                    if (cells[scratch->cell_index].kind != 0) {
                         s32 vertex_value;
                         s32 vertex_offset;
                         MapVertex *vertex;
                         s32 vertex_xy;
                         s32 third_x;
-                        s32 cell_height_2;
 
                         /* BYTES: Preserve the full height store before the unsigned halfword reads. */
-                        scratch->cell_height = cells[cell_index].value;
+                        scratch->cell_height = cells[scratch->cell_index].value;
                         face = map->cell_faces[cells[scratch->cell_index].kind];
 next_face:
                         vertex_value = face->attr;
@@ -478,7 +450,7 @@ next_face:
                         vertex_value = vertex->z;
                         vertex_xy &= 0xFFFF;
                         vertex_value -= vertex_offset;
-                        scratch->v[0].z = (u16)vertex_value;
+                        scratch->v[0].z = vertex_value;
                         vertex_value = scratch->vtx.parts.y;
                         vertex_offset = scratch->cur_y;
                         vertex_value = (s16)vertex_value;
@@ -499,7 +471,7 @@ next_face:
                         vertex_value = vertex->z;
                         vertex_xy &= 0xFFFF;
                         vertex_value -= vertex_offset;
-                        scratch->v[1].z = (u16)vertex_value;
+                        scratch->v[1].z = vertex_value;
                         vertex_value = scratch->vtx.parts.y;
                         vertex_offset = scratch->cur_y;
                         vertex_value = (s16)vertex_value;
@@ -517,20 +489,19 @@ next_face:
                         vertex_xy += third_x;
                         vertex_xy &= 0xFFFF;
                         vertex_offset = (s16)vertex_offset;
-                        vertex_value = ((scratch->cur_y) + vertex_offset) << 16;
+                        vertex_value = (scratch->cur_y + vertex_offset) << 16;
                         vertex_xy |= vertex_value;
                         scratch->v[2].xy = vertex_xy;
                         vertex_value = face->v2;
                         vertex_offset = vertices[vertex_value].z;
                         vertex_value = (u16)scratch->cell_height;
                         vertex_offset -= vertex_value;
-                        scratch->v[2].z = (u16)vertex_offset;
+                        scratch->v[2].z = vertex_offset;
                         gte_ldv3(&scratch->v[0], &scratch->v[1], &scratch->v[2]);
 
                         edge_progress = vertices[face->v3].z;
-                        cell_height_2 = (u16)scratch->cell_height;
-                        edge_progress -= cell_height_2;
-                        scratch->v[3].z = (u16) edge_progress;
+                        edge_progress -= (u16)scratch->cell_height;
+                        scratch->v[3].z = edge_progress;
                         gte_rtpt_nn();
                         gte_nclip();
                         gte_stopz(&scratch->opz);
@@ -547,47 +518,22 @@ next_face:
                                         if (normals[normal_index].z >= 0) {
                                             normal_xy = normals[normal_index].xy;
                                             if (!(normal_xy & 0x0FFF0FFF)) {
-                                                s32 neighbor_offset;
-                                                s32 row_offset_mask;
 
                                                 scratch->step.word = normal_xy;
-                                                normal_x = scratch->step.parts.x;
-                                                if ((s16) normal_x > 0) {
+                                                if ((s16)scratch->step.parts.x > 0) {
                                                     scratch->step.parts.x = row_mask;
-                                                } else {
-                                                    if ((s16) normal_x < 0) {
-                                                        *(s16 *)&scratch->step.parts.x = -1;
-                                                    }
+                                                } else if ((s16)scratch->step.parts.x < 0) {
+                                                    *(s16 *)&scratch->step.parts.x = -1;
                                                 }
-                                                normal_y = scratch->step.parts.y;
-                                                if ((s16) normal_y > 0) {
-                                                    row_step = row_mask << scratch->width_shift;
-                                                    scratch->step.parts.y = (s16)row_step;
-                                                } else if ((s16) normal_y < 0) {
-                                                    row_step = 0 - (row_mask << scratch->width_shift);
-                                                    scratch->step.parts.y = (s16)row_step;
+                                                if ((s16)scratch->step.parts.y > 0) {
+                                                    scratch->step.parts.y = row_mask << scratch->width_shift;
+                                                } else if ((s16)scratch->step.parts.y < 0) {
+                                                    scratch->step.parts.y = -(row_mask << scratch->width_shift);
                                                 }
 
-                                                neighbor_offset = scratch->step.parts.x;
-                                                error_step = scratch->column;
-                                                vertex_x = scratch->step.parts.y;
-                                                row_offset_mask = scratch->row_mask;
-                                                loop_tmp = scratch->width_shift;
-                                                neighbor_offset = (s16)neighbor_offset;
-                                                error_step += neighbor_offset;
-                                                neighbor_offset = scratch->column_mask;
-                                                vertex_x <<= 16;
-                                                vertex_x >>= 16;
-                                                error_step &= neighbor_offset;
-                                                row_offset_mask <<= loop_tmp;
-                                                scratch->neighbor_index = error_step;
-                                                neighbor_offset = scratch->row_base;
-                                                neighbor_offset += vertex_x;
-                                                neighbor_offset &= row_offset_mask;
-                                                error_step += neighbor_offset;
-                                                neighbor_index = error_step;
-                                                scratch->neighbor_index = neighbor_index;
-                                                neighbor_flags = cells[neighbor_index].flags;
+                                                scratch->neighbor_index = (scratch->column + (s16)scratch->step.parts.x) & scratch->column_mask;
+                                                scratch->neighbor_index += (scratch->row_base + (s16)scratch->step.parts.y) & (scratch->row_mask << scratch->width_shift);
+                                                neighbor_flags = cells[scratch->neighbor_index].flags;
                                                 if (!(neighbor_flags & 1)) {
                                                     if (neighbor_flags & 0x80) {
                                                         if (cells[scratch->cell_index].flags & 0x80) {
@@ -604,7 +550,7 @@ next_face:
                                                         }
                                                         scratch->min_height = max_height;
                                                     } else if (!(neighbor_flags & 0x40)) {
-                                                        scratch->min_height = -(s32) cells[neighbor_index].value;
+                                                        scratch->min_height = -(s32) cells[scratch->neighbor_index].value;
                                                     } else {
                                                         scratch->min_height = max_height;
                                                     }
@@ -622,21 +568,15 @@ next_face:
                                         gte_nccs();
                                         gte_strgb(&scratch->lit_color);
                                     }
-                                    occlusion_height = scratch->min_height;
-                                    if (((s16) scratch->v[0].z >= occlusion_height)
-                                        && ((s16) scratch->v[1].z >= occlusion_height)
-                                        && ((s16) scratch->v[2].z >= occlusion_height)
-                                        && ((s16) scratch->v[3].z >= occlusion_height)) {
+                                    if (((s16) scratch->v[0].z >= scratch->min_height)
+                                        && ((s16) scratch->v[1].z >= scratch->min_height)
+                                        && ((s16) scratch->v[2].z >= scratch->min_height)
+                                        && ((s16) scratch->v[3].z >= scratch->min_height)) {
                                         if (((s8) scratch->face_flags) >= 0) {
-                                            face_skip = scratch->face_skip;
-                                            face_skip &= 0xF;
-                                            face += face_skip;
+                                            face += scratch->face_skip & 0xF;
                                             goto next_face;
                                         }
                                     } else {
-                                        s32 depth_sum;
-                                        s32 twice_depth;
-                                        s32 fourth_depth;
 
                                         scratch->vtx.word =
                                             vertices[face->v3].xy;
@@ -653,14 +593,8 @@ next_face:
                                         gte_stsxy(packet_bytes + 0x20);
                                         gte_stszotz(&scratch->otz4);
 
-                                        depth_sum = scratch->otz;
-                                        fourth_depth = scratch->otz4;
-                                        twice_depth = depth_sum << 1;
-                                        depth_sum += twice_depth;
-                                        depth_sum += fourth_depth;
-                                        quad_depth = depth_sum >> 2;
-                                        scratch->otz = quad_depth;
-                                        if ((u32) quad_depth < 0x1BEU) {
+                                        scratch->otz = (scratch->otz + scratch->otz * 2 + scratch->otz4) >> 2;
+                                        if ((u32)scratch->otz < 0x1BEU) {
                                             packet_code[-4] = 9;
                                             *(s32 *)(packet_code - 3) = scratch->lit_color;
                                             face_flags = scratch->face_flags;
@@ -704,15 +638,12 @@ next_face:
                                                     *overlay_entry = edge_progress;
                                                     packet_code[-4] = row_mask;
 
-                                                    edge_progress = scratch->draw_mode;
-                                                    edge_progress &= 0x9FF;
-                                                    edge_progress |= 0xE1000000;
-                                                    *(s32 *)(packet_code - 3) = edge_progress;
+                                                    *(s32 *)(packet_code - 3) = 0xE1000000 | (scratch->draw_mode & 0x9FF);
                                                 }
                                             }
                                             packet_code += 0x28;
                                             packet_addr = (s32) packet & column_mask;
-                                        } else if ((u32) quad_depth < 0x1DEU) {
+                                        } else if ((u32)scratch->otz < 0x1DEU) {
                                             packet_code[-4] = 9;
                                             *(s32 *)(packet_code - 3) = scratch->lit_color;
                                             packet_addr = (s32) packet & column_mask;
@@ -740,12 +671,7 @@ next_face:
                                 }
                             } else {
                                 if (normals[scratch->face_attr.parts.x].z < 0) {
-                                    s32 end_marker;
-
-                                    end_marker = 0x8001;
-                                    edge_progress = *(u16 *)&scratch->face_skip;
-                                    edge_progress &= 0x80FF;
-                                    if (edge_progress != end_marker) {
+                                    if ((*(u16 *)&scratch->face_skip & 0x80FF) != 0x8001) {
                                         face++;
                                         goto next_face;
                                     }
@@ -766,11 +692,9 @@ next_face:
                             return;
                         }
                     }
-                    next_column = scratch->column + 1;
-                    scratch->column = next_column;
-                    scratch->column = next_column & scratch->column_mask;
-                    next_x = scratch->min_x.word + 0x40;
-                    scratch->min_x.word = next_x;
+                    scratch->column++;
+                    scratch->column &= scratch->column_mask;
+                    scratch->min_x.word += 0x40;
                 }
             }
             loop_tmp = 3;
@@ -778,11 +702,10 @@ next_face:
             scratch->cur_y += 0x40;
             for (; loop_tmp >= 0; loop_tmp--) {
                 if (scratch->edges[loop_tmp].state > 0) {
-                    edge_remaining = scratch->edges[loop_tmp].remaining - 0x40;
-                    scratch->edges[loop_tmp].remaining = edge_remaining;
-                    if (edge_remaining < -0x7F) {
+                    scratch->edges[loop_tmp].remaining -= 0x40;
+                    if (scratch->edges[loop_tmp].remaining < -0x7F) {
                         scratch->edges[loop_tmp].state = minus_one;
-                        scratch->active_edges = (u16) (scratch->active_edges - 1);
+                        scratch->active_edges--;
                     }
                 }
             }

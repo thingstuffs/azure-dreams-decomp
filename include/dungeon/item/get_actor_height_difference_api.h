@@ -4,6 +4,6 @@
 #include "common.h"
 
 struct ActorRecord;
-s16 get_actor_height_difference(struct ActorRecord *left_record, struct ActorRecord *right_record);
+s16 get_actor_height_difference(struct ActorRecord *left_actor, struct ActorRecord *right_actor);
 
 #endif

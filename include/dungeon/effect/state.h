@@ -22,15 +22,15 @@ typedef struct {
 
 
 
-void advance_linked_actor_motion(ActorRecord *state, ObjectPosition *context, SpriteFrameState *data, ActorRecord *extra_data);
-void dispatch_actor_state_handler(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *object, ActorRecord *state);
+void advance_linked_actor_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void dispatch_actor_state_handler(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 
 void spawn_opposite_offset_effect(void *source_data, u32 direction_bits);
-void advance_effect_fade_and_flag(OppositeOffsetEffectBody *effect, ObjectPosition *motion, SpriteFrameState *primitive);
+void advance_effect_fade_and_flag(OppositeOffsetEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
-s32 update_hop_and_shrink_callback(ActorRecord *state, ObjectPosition *context, SpriteFrameState *data, ActorRecord *render);
+s32 update_hop_and_shrink_callback(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Functions and data declared for other files. */
 s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecord *caster);

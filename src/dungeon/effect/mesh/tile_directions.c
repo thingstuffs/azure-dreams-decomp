@@ -16,7 +16,7 @@ extern s16 sound_idle_vsync_frame_alias[8];
 
 /* Marks and processes up to ten eligible tiles in each perpendicular direction, returning the total. */
 s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y) {
-    register MapGrid *settings = &g_game_work.map;
+    MapGrid *settings = &g_game_work.map;
     s16 second_stopped = 0;
     s16 first_stopped = 0;
     s16 plus_dir = (direction + 2) & 7;
@@ -27,7 +27,7 @@ s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y) {
     s16 first_y = dir_step_y[(s16)direction] + origin_y;
     s16 second_x = dir_step_x[minus_dir] + first_x;
     s16 second_y = dir_step_y[minus_dir] + first_y;
-    register s32 step = 0;
+    s32 step = 0;
 
     first_count = second_count = 0;
 
@@ -86,7 +86,7 @@ s32 scan_flagged_tiles_along_direction(s16 scan_direction, s32 start_x, s32 star
     s16 *saved_x_step;
     s16 *y_step;
     s32 direction;
-    register s32 byte_offset;
+    s32 byte_offset;
     s16 *x_base;
     s16 *x_step;
     MapGrid *bounds;
@@ -128,7 +128,7 @@ s32 scan_flagged_tiles_along_direction(s16 scan_direction, s32 start_x, s32 star
         s16 *loop_x_step;
         x = (s16)x_acc;
         y = (s16)y_acc;
-        if ((get_offset_map_cell_value_and_flags(x, y, direction, &flags) << 16) != 0 &&
+        if (get_offset_map_cell_value_and_flags(x, y, direction, &flags) != 0 &&
             (flags & 4)) {
             count++;
             if (mark_tiles_beside_direction(direction, x, y) >= 2) {
@@ -158,25 +158,19 @@ s32 scan_flagged_tiles_along_direction(s16 scan_direction, s32 start_x, s32 star
 
 /* Clear flag 0x80 on the listed tiles and reset the list. */
 void clear_listed_tile_flags(void) {
-    u8 *entry;
+    TileCoordinateRecord *entry;
     DungeonGenerationCell *tile;
-    u16 tile_flags;
     MapGrid *map_config;
 
     map_config = &g_game_work.map;
-    entry = (u8 *)tile_coordinate_records;
-    if (entry[0] != 0) {
-        do {
-            tile = (DungeonGenerationCell *)&shared_decode_staging_buffer[
-                0x4000 + (entry[0] + (entry[1] << map_config->shiftX)) * 6];
-            tile_flags = tile->flags;
-            entry += sizeof(*tile_coordinate_records);
-            tile->flags = tile_flags & 0xFF7F;
-        } while (entry[0] != 0);
+    for (entry = tile_coordinate_records; entry->tile_x != 0; entry++) {
+        tile = (DungeonGenerationCell *)&shared_decode_staging_buffer[
+            0x4000 + (entry->tile_x + (entry->tile_y << map_config->shiftX)) * 6];
+        tile->flags &= 0xFF7F;
     }
     /* tile_key_pair_count is the halfword at +4 from this symbol. */
     sound_idle_vsync_frame_alias[2] = 0;
-    tile_coordinate_records->a = 0;
+    tile_coordinate_records->tile_x = 0;
 }
 
 /* Processes directions around the current position based on the facing angle. */
@@ -191,41 +185,33 @@ void mark_tiles_in_view_direction(void) {
     s32 facing;
     s32 direction;
     s32 diagonal_x;
-    s16 diagonal_y;
     s32 next_direction;
     s32 offset_x_high;
     s32 last_direction;
-    s32 last_x;
-    s32 last_y;
-    s32 last_x_high;
     s32 last_y_high;
-    s32 axis_step;
     s16 *x_step;
     s16 *diagonal_x_step;
 
     state = &g_game_work;
     direction_work = &state->view;
     if (sync_saved_view_vectors() != 0) {
-        facing = 2 - ((s32) (state->view.camera_rotation.parts.viewAngle + 0x100) >> 9);
+        facing = 2 - ((state->view.camera_rotation.parts.viewAngle + 0x100) >> 9);
         clear_listed_tile_flags();
         coord_x = (u16) direction_work->camera_position.camera_position_x >> 6;
         coord_y = (u16) direction_work->camera_position.camera_position_y >> 6;
         direction = facing & 7;
         if (facing & 1) {
             diagonal_x = coord_x;
-            diagonal_y = coord_y;
-            scan_flagged_tiles_along_direction((direction + 1) & 7, diagonal_x, diagonal_y);
-            scan_flagged_tiles_along_direction((direction - 1) & 7, diagonal_x, diagonal_y);
+            scan_flagged_tiles_along_direction((direction + 1) & 7, diagonal_x, coord_y);
+            scan_flagged_tiles_along_direction((direction - 1) & 7, diagonal_x, coord_y);
             next_direction = direction + 3;
             next_direction &= 7;
             diagonal_x_step = dir_step_x;
             diagonal_x_step = &diagonal_x_step[direction];
-            scan_flagged_tiles_along_direction(next_direction, (u32) (s16) (diagonal_x + ((s16) *diagonal_x_step * 0xA)),
-                (u32) (s16) (diagonal_y + (dir_step_y[direction] * 0xA)));
-            last_direction = (direction - 3) & 7;
-            last_x = (s16) (diagonal_x + ((s16) *diagonal_x_step * 0xA));
-            last_y = (s16) (diagonal_y + (dir_step_y[direction] * 0xA));
-            scan_flagged_tiles_along_direction(last_direction, last_x, last_y);
+            scan_flagged_tiles_along_direction(next_direction, (s16)(diagonal_x + (*diagonal_x_step * 0xA)),
+                (s16)(coord_y + (dir_step_y[direction] * 0xA)));
+            scan_flagged_tiles_along_direction((direction - 3) & 7,
+                (s16)(diagonal_x + (*diagonal_x_step * 0xA)), (s16)(coord_y + (dir_step_y[direction] * 0xA)));
         } else {
             axis_index = direction;
             scan_flagged_tiles_along_direction(axis_index, coord_x, coord_y);
@@ -239,18 +225,15 @@ void mark_tiles_in_view_direction(void) {
             next_direction &= 7;
             x_step = dir_step_x;
             x_step = &x_step[axis_index];
-            offset_x_high = (s32) ((u32) (coord_x + ((s16) *x_step * 0xA)) << 16);
+            offset_x_high = (coord_x + (*x_step * 0xA)) << 16;
             y_step = &dir_step_y[axis_index];
-            scan_flagged_tiles_along_direction(next_direction, offset_x_high >> 16, (u32) (s16) (coord_y
-                + ((s16) *y_step * 0xA)));
-            scan_flagged_tiles_along_direction(next_axis_direction, (u32) (s16) (coord_x + ((s16) *x_step * 0xA)),
-                (u32) (s16) (coord_y + ((s16) *y_step * 0xA)));
-            last_x_high = (s32)((u32)(coord_x + (s16)*x_step * 0xA) << 16);
-            axis_step = (s16) *y_step;
-            last_x = last_x_high >> 16;
-            last_y_high = (s32) ((u32) (coord_y + (axis_step * 0xA)) << 16);
-            last_y = last_y_high >> 16;
-            scan_flagged_tiles_along_direction(last_direction, last_x, last_y);
+            scan_flagged_tiles_along_direction(next_direction, offset_x_high >> 16, (s16)(coord_y
+                + (*y_step * 0xA)));
+            scan_flagged_tiles_along_direction(next_axis_direction, (s16)(coord_x + (*x_step * 0xA)),
+                (s16)(coord_y + (*y_step * 0xA)));
+            last_y_high = (coord_y + (*y_step * 0xA)) << 16;
+            scan_flagged_tiles_along_direction(last_direction, (s16)(coord_x + *x_step * 0xA),
+                last_y_high >> 16);
         }
     }
 }

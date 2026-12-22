@@ -18,15 +18,6 @@ struct SpriteFrameState;
 
 struct SceneCollider;
 
-struct PackedTownEntry {
-    s32 word0;
-    s32 word4;
-    s8 byte8;
-    s8 byte9;
-} __attribute__((packed));
-
-
-
 typedef struct S_800423C0_Src S_800423C0_Src;
 
 typedef struct S_800423C0_Obj S_800423C0_Obj;
@@ -34,13 +25,12 @@ typedef struct S_800423C0_Obj S_800423C0_Obj;
 
 void D_8009EE9C(TownObjectRecord *, struct SceneCollider *, ObjectPosition *, struct SpriteFrameState *);
 void D_8009EF88(TownObjectRecord *, TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
-struct ObjectNodeHeader *create_animated_menu_ring(ObjectPosition *source);
+struct ObjectNodeHeader *create_animated_menu_ring(ObjectPosition *origin);
 struct TownPlayerRecord;
 extern void D_800935BC(struct TownPlayerRecord *, ObjectPosition *, struct SpriteFrameState *);
 #include "engine/node.h"
 extern void D_8009F2A8(TownObjectRecord *, struct SceneCollider *, ObjectPosition *, struct SpriteFrameState *);
 
-void *get_mode_table_entry(s32 mode); /* The result is used as a pointer; the definition returns an integer. */
 
 void func_8003E188(s32 field_index, s32 flag);
 

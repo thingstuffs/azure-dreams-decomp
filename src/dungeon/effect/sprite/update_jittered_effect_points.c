@@ -6,7 +6,6 @@
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"
 #include "sdk/libc.h"
-/* Timed target effects, jittered intermediate points, and linked trail quad rendering. */
 #include "modules/dungeon_ovl_19c6800.h"
 #include "shared/entity.h"
 #include "shared/record_ptrs.h"
@@ -25,6 +24,10 @@
 #include "dungeon/system.h"
 #include "dungeon/effect/sprite/moving_entries.h"
 #include "dungeon/effect/spell_effect.h"
+#include "shared/entity_objects.h"
+#include "shared/dungeon_moving_views.h"
+#include "shared/game_work.h"
+/* Timed target effects, jittered intermediate points, and linked trail quad rendering. */
 
 
 
@@ -47,9 +50,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
     SpriteFrameState *owner_sprite = NODE_HEADER(owner)->sprite;
     ObjectNodeHeader *record;
     ObjectNodeHeader *owner_object = NODE_HEADER(owner);
-    u16 timer;
     s32 state;
-    ObjectNodeHeader *new_object;
     ActorRecord *target_body;
     ActorRecord *counter_object;
     SVECTOR position_offset;
@@ -59,17 +60,13 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
     PlayerRecord *global_object;
     PlayerRecord *reloaded_object;
     s32 mode;
-    u16 next_state;
     u16 ticks;
     s16 timer_left;
-    u16 next_state5;
     u16 cleanup_delay;
     s16 signed_flags;
-    u16 flags_2;
+    u16 child_activity;
 
-    timer = sequence->phase_timer - 1;
-    state = sequence->spell.phase;
-    sequence->phase_timer = timer;
+    state = sequence->spell.phase; sequence->phase_timer--;
     switch (state) {
     case 0:
         global_slot = (PlayerRecord **)&D_800814A0[2];
@@ -106,16 +103,13 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
 
         counter_object = primary_actor_record;
         sequence->phase_timer = 10;
-        counter_object->unk_A4.halves.high--;
+        counter_object->action_data.halves.high--;
         counter_object->tail.player.attack_spell_id = sequence->spell.spell_id;
-        new_object = allocate_list_node(0x312, &scene_object_list_anchor.next);
-        record = new_object;
+        record = allocate_list_node(0x312, &scene_object_list_anchor.next);
         if (record != 0) {
             if (resolve_record_orientation_or_fallback(owner_object->sprite->source,
                               owner_object->sprite, &position_offset, 0) == 0) {
-                position_offset.vz = 0;
-                position_offset.vy = 0;
-                position_offset.vx = 0;
+                position_offset.vx = position_offset.vy = position_offset.vz = 0;
             }
             record->update_callback = advance_target_chasing_emitter;
             register_node(record, project_sprite_chain);
@@ -129,12 +123,11 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
                 owner_object->position->z.v + ((s32)position_offset.vz << 16);
 
             effect_data = NODE_BODY(record);
-            effect_data->origin.vx = (u16)record->position->x.w.i;
-            effect_data->origin.vy = (u16)record->position->y.w.i;
-            effect_data->origin.vz = (u16)record->position->z.w.i;
+            effect_data->origin.vx = record->position->x.w.i;
+            effect_data->origin.vy = record->position->y.w.i;
+            effect_data->origin.vz = record->position->z.w.i;
 
-            sprite->scale_y = 0x1000;
-            sprite->scale_x = 0x1000;
+            sprite->scale_x = sprite->scale_y = 0x1000;
             sprite->tpage_abr = 0x20;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             sprite->frame_entry = moving_sprite_entries;
@@ -159,10 +152,8 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
             mode = 0x4300;
         }
         play_sound_if_enabled(mode);
-        next_state = sequence->spell.phase;
         ticks = 10;
-        sequence->phase_timer = ticks;
-        sequence->spell.phase = next_state + 1;
+        sequence->phase_timer = ticks; sequence->spell.phase++;
         return;
 
     case 3:
@@ -178,8 +169,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
                     target_object = owner->target;
                     child_data->phase = 0;
                     child_data->anim_frame = 0;
-                    child_data->tex_height = 0x1F;
-                    child_data->tex_width = 0x1F;
+                    child_data->tex_width = child_data->tex_height = 0x1F;
                     child_data->target = target_object;
                     child_data->tpage = GetTPage(0, 1, 0x2C0, 0x100);
                     child_data->clut = GetClut(0x60, 0x1F8);
@@ -201,10 +191,8 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
             sequence->phase_timer >= 0) {
             return;
         }
-        next_state5 = sequence->spell.phase;
         cleanup_delay = 20;
-        sequence->phase_timer = cleanup_delay;
-        sequence->spell.phase = next_state5 + 1;
+        sequence->phase_timer = cleanup_delay; sequence->spell.phase++;
         return;
 
     case 4:
@@ -216,9 +204,9 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
 
     case 5:
         signed_flags = sequence->child_activity;
-        flags_2 = sequence->child_activity;
+        child_activity = sequence->child_activity;
         if ((signed_flags & 0x8000) != 0) {
-            sequence->child_activity = flags_2 & 0x7FFF;
+            sequence->child_activity = child_activity & 0x7FFF;
             return;
         }
         g_dungeon_status.active_actor = 0;
@@ -230,8 +218,6 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
     }
 }
 
-#include "shared/entity_objects.h"
-#include "shared/object_flags.h"
 
 
 
@@ -244,7 +230,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
 
 
 /* Move toward the target while spawning effects, then mark the sequence complete. */
-void advance_target_chasing_emitter(JitteredPointSequenceBody *object, ObjectPosition *position, SpriteFrameState *context) {
+void advance_target_chasing_emitter(JitteredPointSequenceBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR target_pos;
     s16 phase;
     s32 effects_left;
@@ -252,18 +238,18 @@ void advance_target_chasing_emitter(JitteredPointSequenceBody *object, ObjectPos
     ObjectNodeHeader *effect;
     AttackSequenceController *owner;
 
-    owner = object->owner;
-    object->stage_ticks = (u16) (object->stage_ticks - 1);
-    owner->child_activity = (u16) (owner->child_activity | 0x8000);
-    phase = object->stage;
+    owner = body->owner;
+    body->stage_ticks--;
+    owner->child_activity |= 0x8000;
+    phase = body->stage;
     switch (phase) {
     case 0:
-        object->stage_ticks = 0xAU;
-        object->stage = (s16) ((u16) object->stage + 1);
+        body->stage_ticks = 0xA;
+        body->stage++;
                         /* fall through */
     case 1:
         if (resolve_record_orientation_or_fallback(reference_tile_object.source, &reference_tile_object, &target_pos, 0) != 0) {
-            advance_sprite_animation_and_textures(context);
+            advance_sprite_animation_and_textures(sprite);
             position->x.v = (s32) (position->x.v + (((target_pos.vx + view_reference_entity.x.w.i)
                 - position->x.w.i) << 0xE));
             position->y.v = (s32) (position->y.v + (((target_pos.vy + view_reference_entity.y.w.i)
@@ -272,7 +258,7 @@ void advance_target_chasing_emitter(JitteredPointSequenceBody *object, ObjectPos
                 - position->z.w.i) << 0xE));
             effects_left = 0;
             position->z.v = (s32) (position->z.v
-                - (rsin(((s16) object->stage_ticks << 0xB) / 10) << 9));
+                - (rsin(((s16) body->stage_ticks << 0xB) / 10) << 9));
             do {
                 effect = allocate_list_node(0x302, &scene_object_list_anchor.next);
                 effect_data = NODE_BODY(effect);
@@ -282,29 +268,28 @@ void advance_target_chasing_emitter(JitteredPointSequenceBody *object, ObjectPos
                     effect->update_callback = update_randomized_intermediate_points;
                     effect_data->phase = 0;
                     effect_data->anim_frame = (u16)(s16) ((rand() & 3) + 2);
-                    effect_data->tex_height = 0x1F;
-                    effect_data->tex_width = 0x1F;
+                    effect_data->tex_width = effect_data->tex_height = 0x1F;
                     effect_data->tpage = GetTPage(0, 1, 0x2C0, 0x100);
                     effect_data->color = 0x404040;
                     /* Keep the source address local for the copy into the trail. */
-                    origin = &object->origin;
+                    origin = &body->origin;
                     memcpy(&effect_data->points[0], origin, sizeof(effect_data->points[0]));
-                    effect_data->points[4].vx = (u16) position->x.w.i;
-                    effect_data->points[4].vy = (u16) position->y.w.i;
-                    effect_data->points[4].vz = (u16) position->z.w.i;
-                    effect_data->owner = object->owner;
+                    effect_data->points[4].vx = position->x.w.i;
+                    effect_data->points[4].vy = position->y.w.i;
+                    effect_data->points[4].vz = position->z.w.i;
+                    effect_data->owner = body->owner;
                 }
                 effects_left -= 1;
             } while (effects_left >= 0);
         }
-        if ((s16) object->stage_ticks <= 0) {
-            object->stage_ticks = 8U;
-            object->stage = (s16) ((u16) object->stage + 1);
+        if ((s16) body->stage_ticks <= 0) {
+            body->stage_ticks = 8;
+            body->stage++;
         }
         break;
     case 2:
         if (resolve_record_orientation_or_fallback(reference_tile_object.source, &reference_tile_object, &target_pos, 0) != 0) {
-            advance_sprite_animation_and_textures(context);
+            advance_sprite_animation_and_textures(sprite);
             position->x.v = (s32) (position->x.v + (((target_pos.vx + view_reference_entity.x.w.i)
                 - position->x.w.i) << 0xF));
             position->y.v = (s32) (position->y.v + (((target_pos.vy + view_reference_entity.y.w.i)
@@ -312,15 +297,13 @@ void advance_target_chasing_emitter(JitteredPointSequenceBody *object, ObjectPos
             position->z.v = (s32) (position->z.v + (((target_pos.vz + view_reference_entity.z.w.i)
                 - position->z.w.i) << 0xF));
         }
-        if ((s16) object->stage_ticks <= 0) {
-            NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | NODE_REMOVE);
-            object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+        if ((s16) body->stage_ticks <= 0) {
+            NODE_HEADER(body)->flags |= NODE_REMOVE;
+            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
         break;
     }
 }
-
-#include "shared/dungeon_moving_views.h"
 
 
 
@@ -330,7 +313,6 @@ void advance_target_chasing_emitter(JitteredPointSequenceBody *object, ObjectPos
 /* Update the effect's jittered points between endpoints and advance its animation. */
 void update_jittered_effect_points(SpriteTrailBody *effect) {
     SVECTOR coord_delta;
-    s32 phase;
     s32 point_index;
 
     AttackSequenceController *owner;
@@ -338,66 +320,62 @@ void update_jittered_effect_points(SpriteTrailBody *effect) {
 
     owner = effect->owner;
     target = NODE_HEADER(effect->target);
-    owner->child_activity = (u16) (owner->child_activity | 0x8000);
+    owner->child_activity |= 0x8000;
     effect->points[4].vx = target->position->x.w.i;
     effect->points[4].vy = target->position->y.w.i;
-    effect->points[4].vz = (s16) (target->position->z.w.i - 0x20);
+    effect->points[4].vz = target->position->z.w.i - 0x20;
     effect->points[0].vx = view_reference_entity.x.w.i;
     effect->points[0].vy = view_reference_entity.y.w.i;
     effect->points[0].vz = view_reference_entity.z.w.i;
     if (resolve_record_orientation_or_fallback(reference_tile_object.source, &reference_tile_object, &coord_delta, 0) != 0) {
-        effect->points[0].vx = (effect->points[0].vx + coord_delta.vx);
-        effect->points[0].vy = (effect->points[0].vy + coord_delta.vy);
-        effect->points[0].vz = (effect->points[0].vz + coord_delta.vz);
+        effect->points[0].vx += coord_delta.vx;
+        effect->points[0].vy += coord_delta.vy;
+        effect->points[0].vz += coord_delta.vz;
     }
-    coord_delta.vx = (u16) ((s32) (effect->points[4].vx - effect->points[0].vx)
+    coord_delta.vx = ((s32) (effect->points[4].vx - effect->points[0].vx)
         >> 2);
-    point_index = 1;
-    coord_delta.vy = (u16) ((s32) (effect->points[4].vy - effect->points[0].vy)
+    coord_delta.vy = ((s32) (effect->points[4].vy - effect->points[0].vy)
         >> 2);
-    coord_delta.vz = (u16) ((s32) (effect->points[4].vz - effect->points[0].vz) >> 2);
-    do {
-        effect->points[point_index].vx = (s16) ((effect->points[0].vx
+    coord_delta.vz = (s32) (effect->points[4].vz - effect->points[0].vz) >> 2;
+    for (point_index = 1; point_index < 4; point_index++) {
+        effect->points[point_index].vx = ((effect->points[0].vx
             + (coord_delta.vx * point_index) + (rand() & 0x3F)) - 0x20);
-        effect->points[point_index].vy = (s16) ((effect->points[0].vy
+        effect->points[point_index].vy = ((effect->points[0].vy
             + (coord_delta.vy * point_index) + (rand() & 0x3F)) - 0x20);
-        effect->points[point_index].vz = (s16) ((effect->points[0].vz
+        effect->points[point_index].vz = ((effect->points[0].vz
             + (coord_delta.vz * point_index)) - (rand() & 0x3F));
-        point_index += 1;
-    } while (point_index < 4);
-    effect->tex_u = (s16) (((effect->anim_frame & 3) << 5) + 0x80);
-    effect->tex_v = (s16) (((s32) (effect->anim_frame << 0x10) >> 0x12) << 5);
-    phase = effect->phase;
-    switch (phase) {
+    }
+    effect->tex_u = ((effect->anim_frame & 3) << 5) + 0x80;
+    effect->tex_v = ((s16)effect->anim_frame >> 2) << 5;
+    switch (effect->phase) {
     case 0:
         effect->points[4].vx = (effect->points[0].vx
             + ((s32) (effect->points[4].vx - effect->points[0].vx) >> 1));
         effect->points[4].vy = (effect->points[0].vy
             + ((s32) (effect->points[4].vy - effect->points[0].vy) >> 1));
-        effect->points[4].vz = (s16) (effect->points[0].vz
+        effect->points[4].vz = (effect->points[0].vz
             + ((s32) (effect->points[4].vz - effect->points[0].vz) >> 1));
-        effect->phase = (s16) ((u16) effect->phase + 1);
+        effect->phase++;
                         /* fallthrough */
     case 1:
         if ((s16) effect->anim_frame >= 6) {
-            effect->anim_frame = 2U;
-            effect->phase = (s16) ((u16) effect->phase + 1);
+            effect->anim_frame = 2;
+            effect->phase++;
         }
         break;
     case 2:
         if ((s16) effect->anim_frame >= 8) {
-            NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | NODE_REMOVE);
-            object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
+            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
         break;
     }
-    effect->anim_frame = (u16) (effect->anim_frame + 1);
+    effect->anim_frame++;
 }
 
 
-#include "shared/game_work.h"
 /* Emit each chain node's four trail quads into the display list, depth-sorted into the OT. */
-s32 draw_chained_trail_quads(SpriteTrailBody *node)
+s32 draw_chained_trail_quads(SpriteTrailBody *body)
 {
     SVECTOR scratch;
     s32 otz[6];
@@ -417,13 +395,10 @@ s32 draw_chained_trail_quads(SpriteTrailBody *node)
     u8 colour_d;
     base = &g_game_work;
     do {
-        obj = node;
-        i = 4;
-        do {
+        obj = body;
+        for (i = 4; i >= 0; i--) {
             otz[i] = (s32) (RotTransPers(&obj->points[i], (s32 *)&sxy[i], &p, &p) - 8);
-            i -= 1;
         }
-        while (i >= 0);
         scratch.vx = obj->points[0].vx;
         scratch.vy = obj->points[0].vy;
         scratch.vz = obj->points[0].vz + 0x30;
@@ -451,26 +426,22 @@ s32 draw_chained_trail_quads(SpriteTrailBody *node)
             SetSemiTrans(poly, 1);
             poly->tpage = obj->tpage;
             poly->clut = obj->clut;
-            poly->x0 = (s16) (sxy[i].vx - scratch.vx);
-            poly->x1 = (s16) (sxy[i + 1].vx - scratch.vx);
-            poly->x2 = (s16) (sxy[i].vx + scratch.vx);
-            poly->x3 = (s16) (sxy[i + 1].vx + scratch.vx);
-            poly->y0 = (s16) (sxy[i].vy - scratch.vy);
-            poly->y2 = (s16) (sxy[i].vy + scratch.vy);
-            poly->y1 = (s16) (sxy[i + 1].vy - scratch.vy);
-            poly->y3 = (s16) (sxy[i + 1].vy + scratch.vy);
+            poly->x0 = sxy[i].vx - scratch.vx;
+            poly->x1 = sxy[i + 1].vx - scratch.vx;
+            poly->x2 = sxy[i].vx + scratch.vx;
+            poly->x3 = sxy[i + 1].vx + scratch.vx;
+            poly->y0 = sxy[i].vy - scratch.vy;
+            poly->y2 = sxy[i].vy + scratch.vy;
+            poly->y1 = sxy[i + 1].vy - scratch.vy;
+            poly->y3 = sxy[i + 1].vy + scratch.vy;
             colour_a = (u8)obj->tex_u;
-            poly->u2 = colour_a;
-            poly->u0 = colour_a;
+            poly->u0 = poly->u2 = colour_a;
             colour_b = (u8)(colour_a + (u8)obj->tex_width);
-            poly->u3 = colour_b;
-            poly->u1 = colour_b;
+            poly->u1 = poly->u3 = colour_b;
             colour_c = (u8)obj->tex_v;
-            poly->v3 = colour_c;
-            poly->v2 = colour_c;
+            poly->v2 = poly->v3 = colour_c;
             colour_d = (u8)(colour_c + (u8)obj->tex_height);
-            poly->v1 = colour_d;
-            poly->v0 = colour_d;
+            poly->v0 = poly->v1 = colour_d;
             mid_otz = (s32) ((otz[i] + otz[i + 1]) >> 1);
             p = mid_otz;
             if (((u32) mid_otz) < 0x1E0U) {
@@ -478,11 +449,11 @@ s32 draw_chained_trail_quads(SpriteTrailBody *node)
             }
         }
 
-        next = NODE_HEADER(node)->chain_next;
+        next = NODE_HEADER(body)->chain_next;
         if (next == 0) {
             break;
         }
-        node = NODE_BODY(next);
+        body = NODE_BODY(next);
     }
     while (1);
     return 0;
@@ -513,17 +484,15 @@ void update_randomized_intermediate_points(SpriteTrailBody *self)
     point_step[0] = (self->points[4].vx - self->points[0].vx) >> 2;
     point_step[1] = (self->points[4].vy - self->points[0].vy) >> 2;
     point_step[2] = (self->points[4].vz - self->points[0].vz) >> 2;
-    point_index = 1;
 
-    do {
+    for (point_index = 1; point_index < 4; point_index++) {
         self->points[point_index].vx = (u16)self->points[0].vx + point_step[0] * point_index
         + (rand() & 0x3F) - 0x20;
         self->points[point_index].vy = (u16)self->points[0].vy + point_step[1] * point_index
         + (rand() & 0x3F) - 0x20;
         self->points[point_index].vz = (u16)self->points[0].vz + point_step[2] * point_index
         - (rand() & 0x3F);
-        point_index++;
-    } while (point_index < 4);
+    }
 
     self->tex_u = ((self->anim_frame & 3) << 5) + 0x80;
     state = self->phase;
@@ -540,7 +509,7 @@ void update_randomized_intermediate_points(SpriteTrailBody *self)
         self->anim_frame = (rand() & 3) + 2;
         self->color += 0xFFF7F7F8;
         self->clut = GetClut((rand() & 0xF) << 4, 0x1F8);
-        self->phase = (s16)((u16)self->phase + 1);
+        self->phase++;
         return;
     case 2:
         NODE_MARK_REMOVE(self);

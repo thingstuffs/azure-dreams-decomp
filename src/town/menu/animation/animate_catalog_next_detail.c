@@ -50,10 +50,10 @@ void animate_catalog_next_detail(CatalogDisplay *obj)
 
         entry_index = 16;
         entries = catalog_display_node_slots;
-        do {
+        while (entry_index < 28) {
             entries[entry_index]->handler = 0;
             entry_index++;
-        } while (entry_index < 28);
+        }
 
         /* fallthrough */
         case 11:
@@ -61,12 +61,12 @@ void animate_catalog_next_detail(CatalogDisplay *obj)
         case 13:
         entry_index = 14;
         entries = catalog_display_node_slots;
-        do {
+        while (entry_index < 28) {
             entry = entries[entry_index];
             inner = entry->vector;
             inner->position.rotation_y += 0x100;
             entry_index++;
-        } while (entry_index < 28);
+        }
         break;
     }
 
@@ -79,19 +79,19 @@ void animate_catalog_next_detail(CatalogDisplay *obj)
 
         entry_index = 14;
         entries = catalog_display_node_slots;
-        do {
+        while (entry_index < 28) {
             entry = entries[entry_index];
             inner = entry->vector;
             inner->position.rotation_y += 0x100;
             entry_index++;
-        } while (entry_index < 28);
+        }
 
         entry_index = 14;
         entries = catalog_display_node_slots;
-        do {
+        while (entry_index < 16) {
             entries[entry_index]->handler = 0;
             entry_index++;
-        } while (entry_index < 16);
+        }
         break;
     }
 

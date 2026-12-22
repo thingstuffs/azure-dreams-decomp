@@ -28,9 +28,8 @@ void AddPrim(void *, void *);
 extern void SetDrawArea();
 
 /* Draws randomized vertical streaks and advances the object's motion and fade sequence. */
-void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *motion, SpriteFrameState *effect) {
+void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *motion, SpriteFrameState *sprite) {
     GpuContext *area_state;
-    u16 frame_count;
     ReturnMagicClipDraw draw_data;
     s16 use_alt_buffer;
     u32 buffer_diff;
@@ -40,10 +39,8 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *moti
     DR_AREA *area;
     u32 *prim_list;
     s32 index_or_phase;
-    s32 area_origin;
 
-    area_origin = 0x01800340;
-    draw_data.clip_origin_xy = area_origin;
+    draw_data.clip_origin_xy = 0x01800340;
     draw_data.clip_extent_wh = 0x00400040;
     render_state_slot = &g_game_work.draw_buffer;
     render_state = g_game_work.draw_buffer;
@@ -56,37 +53,33 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *moti
     SetDrawArea(area, call_state, render_state);
     AddPrim(prim_list, area);
 
-    if (obj->streak_count > 0) {
-        index_or_phase = 0;
+    for (index_or_phase = 0; index_or_phase < obj->streak_count; index_or_phase++) {
+        s32 y_offset;
+        s32 bottom_y;
+        GpuContext *streak_state = *render_state_slot;
+        ShadedLinePacket *prim;
+        prim = streak_state->packetCursor;
+        streak_state->packetCursor = prim + 1;
+        prim->x1 = (rand() & 0x3F) + 0x340;
+        prim->x0 = prim->x1;
+        y_offset = rand() & 0x3F;
+        prim->y0 = 0x180 - y_offset;
+        /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
         do {
-            s32 y_offset;
-            s32 bottom_y;
-            GpuContext *streak_state = *render_state_slot;
-            ShadedLinePacket *prim;
-            prim = streak_state->packetCursor;
-            streak_state->packetCursor = prim + 1;
-            prim->x1 = (rand() & 0x3F) + 0x340;
-            prim->x0 = prim->x1;
-            y_offset = rand() & 0x3F;
-            prim->y0 = 0x180 - y_offset;
-            /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
-            do {
-                bottom_y = 0x1BF - y_offset;
-            } while (0);
+            bottom_y = 0x1BF - y_offset;
+        } while (0);
+        prim->y1 = bottom_y;
+        if (use_alt_buffer) {
+            bottom_y -= 0xE0;
             prim->y1 = bottom_y;
-            if (use_alt_buffer) {
-                bottom_y -= 0xE0;
-                prim->y1 = bottom_y;
-                prim->y0 -= 0xE0;
-            }
-            *(s32 *)&prim->r0 = 0;
-            SetLineF2(prim);
-            AddPrim(prim_list, prim);
-            index_or_phase += 1;
-        } while (index_or_phase < obj->streak_count);
+            prim->y0 -= 0xE0;
+        }
+        *(s32 *)&prim->r0 = 0;
+        SetLineF2(prim);
+        AddPrim(prim_list, prim);
     }
     if (obj->streak_count < 0x60) {
-        obj->streak_count = (u16)obj->streak_count + 1;
+        obj->streak_count++;
     }
     area_state = *render_state_slot;
     area = area_state->packetCursor;
@@ -97,49 +90,44 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *moti
     draw_data.screen_y = 0x1B8;
     draw_transformed_sprite_with_clip_rect(obj->owner, &draw_data.clip_origin_xy, &draw_data.screen_x, 1, 0);
 
-    frame_count = obj->counter + 1;
+    obj->counter++;
     index_or_phase = (s16)obj->phase;
-    obj->counter = frame_count;
     if (index_or_phase == 0) {
-        if ((s16)frame_count >= 0x21) {
+        if ((s16)obj->counter >= 0x21) {
             if (obj->owner->species == 0) {
-                ActorRecord *dungeon_state;
                 begin_deferred_player_item_effect(obj->owner, &view_reference_entity, &reference_tile_object, 0);
                 dungeon_actor_ring_anchor->action_phase = 0x11;
-                dungeon_state = dungeon_actor_ring_anchor;
                 reference_tile_object.frameTable = return_magic_frames;
                 set_sprite_animation_frame(
                     ((u8 *)(&reference_tile_object)),
-                    return_magic_frames[(((s32)(g_game_work.view.camera_rotation.parts.viewAngle + dungeon_state->facing) + 0x100) >> 9) & 7],
+                    return_magic_frames[VIEW_DIRECTION(dungeon_actor_ring_anchor->facing)],
                     1,
                     1);
             }
-            obj->phase = (u16)obj->phase + 1;
+            obj->phase++;
         } else {
             return;
         }
     } else if (index_or_phase == 1) {
         ObjectPosition *node_position;
-        effect->color.c.r = effect->color.c.r - (effect->color.c.r >> 3);
-        effect->color.c.g = effect->color.c.g - (effect->color.c.g >> 3);
-        effect->color.c.b = effect->color.c.b - (effect->color.c.b >> 3);
-        effect->scale_x = effect->scale_x + ((0x400 - effect->scale_x) >> 2);
+        sprite->color.c.r -= sprite->color.c.r >> 3;
+        sprite->color.c.g -= sprite->color.c.g >> 3;
+        sprite->color.c.b -= sprite->color.c.b >> 3;
+        sprite->scale_x += (0x400 - sprite->scale_x) >> 2;
         node_position = NODE_HEADER(obj)->position;
-        motion->z.v = motion->z.v + motion->velocity_z.v;
+        motion->z.v += motion->velocity_z.v;
         node_position->z.v = motion->z.v;
-        motion->velocity_z.v = motion->velocity_z.v + 0xFFFC0000;
+        motion->velocity_z.v -= 0x40000;
         if (obj->owner->species == 0 &&
             (NODE_HEADER(dungeon_actor_ring_anchor)->sprite->flags & SPRITE_ANIM_DONE)) {
             s16 entry_index = reserve_transition_slot(6, 0x20);
-            void *active_dungeon;
             transition_runtime_slot_index = entry_index;
-            active_dungeon = dungeon_actor_ring_anchor;
             runtime_transition_slots[entry_index].blend_mode = index_or_phase;
-            snapshot_inventory_and_familiars(active_dungeon);
+            snapshot_inventory_and_familiars(dungeon_actor_ring_anchor);
             snapshot_inventory_familiar_records();
             runtime_dispatch_state.flags16 = 0x8000;
             request_scene_state_with_parameters(6, 0, 0, 0, 0x8000);
-            obj->phase = (u16)obj->phase + 1;
+            obj->phase++;
         }
     }
 }

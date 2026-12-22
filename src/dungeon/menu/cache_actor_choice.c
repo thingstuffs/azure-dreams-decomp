@@ -175,7 +175,7 @@ s32 initialize_actor_choice_entries(CachedActorChoice *choice)
     s32 index = 0;
     const u8 (*keys)[2] = cached_actor_shade_keys;
 
-    do {
+    while (index < 2) {
         ActorRecord *actor = choice->actors[index];
 
         if (actor != 0) {
@@ -189,7 +189,7 @@ s32 initialize_actor_choice_entries(CachedActorChoice *choice)
             }
         }
         index++;
-    } while (index < 2);
+    }
     choice->transition_tick = 1;
     choice->transition_frames = 1;
     reorder_actor_choices(choice);
@@ -292,8 +292,6 @@ void style_familiar_behavior_row(ItemMenuPart *part, ItemMenuPart *label, s32 in
     s32 fade;
     s32 saturation_loss;
     ItemMenuPartPosition *position;
-    s32 saturation;
-    s16 value;
     ItemMenuDisplayPosition *transform = part->vector;
 
     base_saturation = row_saturation / 5 + 128;
@@ -302,12 +300,8 @@ void style_familiar_behavior_row(ItemMenuPart *part, ItemMenuPart *label, s32 in
     fade = shade * 5;
     dim = -128 - fade * 2;
     position = part->position;
-    position->color.c.b = dim;
-    position->color.c.g = dim;
-    position->color.c.r = dim;
-    saturation = (s16)(base_saturation - saturation_loss / 8);
-    value = 255 - fade * 4;
-    convert_hsv_to_rgb(128, saturation, value, &label->position->color.c.r);
+    position->color.c.r = position->color.c.g = position->color.c.b = dim;
+    convert_hsv_to_rgb(128, (s16)(base_saturation - saturation_loss / 8), (s16)(255 - fade * 4), &label->position->color.c.r);
 }
 
 void update_familiar_behavior_motion(CachedFamiliarBehaviorPanel *panel)
@@ -452,9 +446,7 @@ void initialize_familiar_behavior_parts(CachedFamiliarBehaviorPanel *panel)
         label = panel->parts[index + 2]->position;
         index++;
         plate_x -= 20;
-        label->color.c.b = shade;
-        label->color.c.g = shade;
-        label->color.c.r = shade;
+        label->color.c.r = label->color.c.g = label->color.c.b = shade;
         label_x -= 20;
     } while (index < 5);
     panel->parts[12]->position->y = 54;
@@ -559,14 +551,13 @@ void release_actor_choice(ObjectNodeHeader *node)
     CachedActorChoice *choice = NODE_BODY(node);
 
     if (node != 0) {
-        s32 index = 0;
+        s32 index;
 
-        do {
+        for (index = 0; index < 2; index++) {
             if (choice->entries[index] != 0) {
                 release_menu_entry_object((ObjectNodeHeader *)choice->entries[index]);
             }
-            index++;
-        } while (index < 2);
+        }
         {
             s32 global_flags = object_flag_block.flags;
             u16 node_flags = node->flags;
@@ -580,18 +571,17 @@ void release_actor_choice(ObjectNodeHeader *node)
 void bind_familiar_behavior_vectors(ItemMenuPart **parts, ItemMenuDisplayPosition **banks,
                                             ItemMenuDisplayPosition *common)
 {
-    s32 index = 0;
+    s32 index;
 
     parts[0]->vector = common;
     parts[1]->vector = common;
     parts[12]->vector = common;
-    do {
+    for (index = 0; index < 5; index++) {
         ItemMenuPart **row_parts = &parts[index];
 
         row_parts[2]->vector = common;
         row_parts[7]->vector = &banks[(u32)index / 21][(u32)index % 21];
-        index++;
-    } while (index < 5);
+    }
 }
 
 void poll_familiar_behavior_panel(CachedFamiliarBehaviorPanel *panel)

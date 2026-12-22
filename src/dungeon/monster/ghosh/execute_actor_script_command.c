@@ -14,9 +14,7 @@
 
 
 /* Executes the current actor script command and advances its repeat counter. */
-s32 execute_actor_script_command(ActorRecord *actor_arg, ObjectPosition *action_context, SpriteFrameState *sprite_arg) {
-    ActorRecord *actor = actor_arg;
-    SpriteFrameState *sprite= sprite_arg;
+s32 execute_actor_script_command(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     u8 *command_stream;
     u16 command;
     s32 command_wide;
@@ -25,7 +23,7 @@ s32 execute_actor_script_command(ActorRecord *actor_arg, ObjectPosition *action_
     s32 opcode;
     s32 direction_index;
 
-    if (sprite->flags & 0x40) {
+    if (sprite->flags & SPRITE_UPDATED_THIS_FRAME) {
         return 0;
     }
 
@@ -56,7 +54,7 @@ s32 execute_actor_script_command(ActorRecord *actor_arg, ObjectPosition *action_
         return 0;
 
     case 8:
-        advance_actor_path(actor, action_context, sprite, actor);
+        advance_actor_path(actor, position, sprite, actor);
         return 0;
 
     case 0x10:
@@ -77,7 +75,7 @@ s32 execute_actor_script_command(ActorRecord *actor_arg, ObjectPosition *action_
 
     case 0xF0:
         if (actor->action_phase == 0) {
-            actor->facing = get_direction_toward_target_position(action_context) << 9;
+            actor->facing = get_direction_toward_target_position(position) << 9;
             if (sprite->frameTable != ghosh_frame_set_9) {
                 sprite->frameTable = ghosh_frame_set_9;
                 direction_index = VIEW_DIRECTION(actor->facing);

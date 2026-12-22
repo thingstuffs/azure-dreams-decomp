@@ -12,7 +12,7 @@ s32 render_actor_part_chain(ActorRecord *body, ObjectPosition *position, SpriteF
     ObjectNodeHeader *node;
 
     for (;;) {
-        if (!(sprite->flags & 0x80)) {
+        if (!(sprite->flags & SPRITE_HIDDEN)) {
             render_actor_sprite_parts(state, position, sprite, sprite->depth_bias);
         }
         node = NODE_HEADER(state)->chain_next;

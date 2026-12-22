@@ -18,57 +18,47 @@
 /* Sparse views for fields not covered by the existing record types. */
 
 /* Advances a timed actor sequence, updating effects and directional animation before clearing completion flags. */
-void advance_timed_actor_effect_sequence(ActorRecord *sequence, ObjectPosition *transform, SpriteFrameState *sprite_arg, ActorRecord *actor_arg) {
-    u8 state;
+void advance_timed_actor_effect_sequence(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite_arg, ActorRecord *actor_arg) {
     s32 anim_mode;
     u8 *anim_table;
     u8 *current_anim_table;
     ActorRecord *effect_actor;
-    u16 timer;
-    u16 next_timer;
     s16 old_timer;
     s32 direction;
     SpriteFrameState *sprite = sprite_arg;
     ActorRecord *actor = actor_arg;
-    state = sequence->action_phase;
-    switch (state) {
+    switch (body->action_phase) {
     case 0:
         create_layered_sprite_pulse(transform);
-        sequence->action_timer = 5;
-        sequence->action_phase = sequence->action_phase + 1;
+        body->action_timer = 5;
+        body->action_phase++;
         play_sound_if_enabled(0x703);
         encounter_blink_update_flag = 0;
         return;
 
     case 1:
-        timer = sequence->action_timer - 1;
-        sequence->action_timer = timer;
-        if ((timer << 0x10) > 0 && !( sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        body->action_timer--;
+        if ((s16)body->action_timer > 0 && !( sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        state = sequence->action_phase;
-        sequence->action_timer = 0;
-        sequence->action_phase = state + 1;
+        body->action_timer = 0; body->action_phase++;
         return;
 
     case 2:
-        timer = sequence->action_timer + 1;
-        sequence->action_timer = timer;
-        if ((s16)timer == 1) {
-            create_eight_part_textured_ribbon(sequence, transform, sprite, ((&view_reference_entity)));
+        body->action_timer++;
+        if ((s16)body->action_timer == 1) {
+            create_eight_part_textured_ribbon(body, transform, sprite, &view_reference_entity);
         }
-        if (sequence->action_timer == 2) {
+        if (body->action_timer == 2) {
             effect_actor = primary_actor_record;
             ((PlayerRecord *)effect_actor)->damage_reaction_flags |= 1;
             effect_actor->movement_facing = effect_actor->facing + 0x800;
             initialize_timed_motion_step(6, 0xC);
             play_sound_if_enabled(0x601);
-            create_player_centered_sequence_effect(sequence, transform, sprite);
+            create_player_centered_sequence_effect(body, transform, sprite);
         }
-        if (sequence->action_timer == 0xB) {
-            state = sequence->action_phase;
-            sequence->action_timer = 0;
-            sequence->action_phase = state + 1;
+        if (body->action_timer == 0xB) {
+            body->action_timer = 0; body->action_phase++;
             return;
         }
         return;
@@ -77,32 +67,28 @@ void advance_timed_actor_effect_sequence(ActorRecord *sequence, ObjectPosition *
         if (!( sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        transform->velocity_z.v = 0;
-        transform->velocity_y.v = 0;
-        transform->velocity_x.v = 0;
+        transform->velocity_x.v = transform->velocity_y.v = transform->velocity_z.v = 0;
         set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
-        anim_mode = sequence->tail.scratch.beldo_large.pose;
+        anim_mode = body->tail.scratch.beldo_large.pose;
         switch (anim_mode) {
-        case 0:
+        case BELDO_FORM_FIRST:
             current_anim_table = sprite->frameTable;
             anim_table = beldo_large_frame_set_2;
             break;
-        case 1:
+        case BELDO_FORM_UNUSED:
             current_anim_table = sprite->frameTable;
             anim_table = beldo_large_frame_set_2 + 0x8;
             break;
-        case 2:
+        case BELDO_FORM_SECOND:
             current_anim_table = sprite->frameTable;
             anim_table = beldo_large_frame_set_2 + 0x10;
             break;
-        case 3:
+        case BELDO_FORM_THIRD:
             current_anim_table = sprite->frameTable;
             anim_table = beldo_large_frame_set_2 + 0x18;
             break;
         default:
-            state = sequence->action_phase;
-            sequence->action_timer = 0;
-            sequence->action_phase = state + 1;
+            body->action_timer = 0; body->action_phase++;
             return;
         }
         if (current_anim_table != anim_table) {
@@ -113,22 +99,17 @@ void advance_timed_actor_effect_sequence(ActorRecord *sequence, ObjectPosition *
         goto advance;
 
     case 4:
-        old_timer = sequence->action_timer;
-        next_timer = old_timer + 1;
-        sequence->action_timer = next_timer;
+        old_timer = body->action_timer++;
         if (old_timer < 0x50) {
             return;
         }
 advance:
-        state = sequence->action_phase;
-        sequence->action_timer = 0;
-        sequence->action_phase = state + 1;
+        body->action_timer = 0; body->action_phase++;
         return;
 
     case 5:
-        actor->target_tile_y = 0;
-        actor->target_tile_x = 0;
-        sequence->unk_8C.handler = beldo_large_action_resume_address;
+        actor->target_tile_x = actor->target_tile_y = 0;
+        body->action_callback.handler = beldo_large_action_resume_address;
         g_dungeon_status.active_actor = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
 

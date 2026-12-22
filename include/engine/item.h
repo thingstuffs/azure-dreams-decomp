@@ -50,7 +50,13 @@ typedef struct ItemCategory {
     u8 multiplier_index;
     const char *label;
     s32 (*callback)(s32, void *, void *, void *);
-    void *records;
+    /* UNION: record_format selects the arm: zero means `full` (20-byte ItemRecord entries), nonzero means `brief`
+     * (12-byte ShortItemRecord entries). select_item_data, lookup_item_category_mapped_value and
+     * create_randomized_item_object test it and read this same pointer either way. */
+    union {
+        ItemRecord *full;
+        ShortItemRecord *brief;
+    } records;
     u8 name_format;
     u8 unk_11[3];
 } ItemCategory;
@@ -72,7 +78,7 @@ s32 get_scaled_byte_value(struct DungeonItemEntry *item);
 /* create_item_label.c */
 void *create_item_label(struct DungeonItemEntry *item);
 void get_item_name_text(struct DungeonItemEntry *item, char *const *fallbacks);
-int record_has_type_twenty(struct DungeonItemEntry *record);
+int record_has_type_twenty(struct DungeonItemEntry *item);
 
 /* create_item_view_for_entry.c */
 void *create_item_view_for_entry(int target, void *record_addr, int entry_value);
@@ -103,7 +109,7 @@ s32 get_item_category_flags(struct DungeonItemEntry *item);
 ItemDataSlotRecord *get_item_data_record(int category, int item);
 
 /* get_or_create_item_data.c */
-void *get_or_create_item_data(s32 category, s32 item);
+void *get_or_create_item_data(s32 category, s32 index);
 
 /* mark_and_release_record_pair.c */
 struct NodeRemovalCounter;
@@ -141,7 +147,7 @@ void shuffle_enabled_item_categories(void);
 
 /* Functions and data declared for other files. */
 #include "shared/dungeon_item_entries.h"
-struct ActorRecord *resolve_item_record_slot_value(DungeonItemEntry *record);
+struct ActorRecord *resolve_item_record_slot_value(DungeonItemEntry *item);
 
 struct SpritePartTexture;
 s32 format_item_name(struct SpritePartTexture *glyphs, DungeonItemEntry *item);

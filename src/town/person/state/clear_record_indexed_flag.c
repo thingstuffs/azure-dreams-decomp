@@ -8,10 +8,7 @@
 
 
 /* Clear the record's indexed flag and set its state pointer. */
-void clear_record_indexed_flag(TownObjectRecord *state, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
-    TownObjectRecord *record;
-
-    record = state;
-    object_index_slots[record->slot].motion_id = 0;
-    record->handler = &person_table_handler_address;
+void clear_record_indexed_flag(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+    object_index_slots[object->slot].motion_id = 0;
+    object->handler = &person_table_handler_address;
 }

@@ -26,9 +26,9 @@
 #include "shared/actor_action_flags.h"
 
 /* Advances the actor transition state and updates shared actor data and tile flags. */
-void advance_actor_transition_state(ActorRecord *owner, ObjectPosition *unused, SpriteFrameState *entry_data, ActorRecord *work) {
-    register s32 state = owner->action_phase;
-    register ActorRecord *actor = work->target;
+void advance_actor_transition_state(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *work) {
+    s32 state = body->action_phase;
+    ActorRecord *actor = work->target;
     s16 type_check;
     ActorRecord *saved_actor;
     ActorRecord *actor_map;
@@ -36,39 +36,39 @@ void advance_actor_transition_state(ActorRecord *owner, ObjectPosition *unused, 
     u8 actor_index;
     ObjectPosition *primary_table;
     SpriteFrameState *secondary_table;
-    register SpriteFrameState *entry;
+    SpriteFrameState *entry;
 
     switch (state) {
     case 0:
         {
             type_check = 3;
-            if ((entry_data->frame_index == type_check) &&
-                (entry_data->flags & SPRITE_ANIM_STEPPED)) {
+            if ((sprite->frame_index == type_check) &&
+                (sprite->flags & SPRITE_ANIM_STEPPED)) {
                 play_sound_if_enabled(0x808);
             }
-            if (entry_data->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-                owner->action_phase++;
+            if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
+                body->action_phase++;
                 return;
             }
             return;
         }
 
     case 1:
-        saved_index = dungeon_actor_ring_anchor->unk_8A;
+        saved_index = dungeon_actor_ring_anchor->action_param;
         saved_actor = dungeon_actor_ring_anchor->target;
         actor_index = find_linked_object_slot_index(actor);
         primary_table = &view_reference_entity;
         secondary_table = &reference_tile_object;
         actor_map = dungeon_actor_ring_anchor;
-        owner->tail.scratch.pulunpa.slot = actor_index;
-        actor_map->unk_8A = actor_index;
+        body->tail.scratch.pulunpa.slot = actor_index;
+        actor_map->action_param = actor_index;
         dungeon_actor_ring_anchor->target = actor;
         store_recalled_familiar((PlayerRecord *)dungeon_actor_ring_anchor, primary_table, secondary_table, dungeon_actor_ring_anchor);
         dungeon_actor_ring_anchor->target = saved_actor;
-        dungeon_actor_ring_anchor->unk_8A = saved_index;
+        dungeon_actor_ring_anchor->action_param = saved_index;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
 
-        owner->action_phase++;
+        body->action_phase++;
         return;
 
     case 2:
@@ -79,12 +79,12 @@ void advance_actor_transition_state(ActorRecord *owner, ObjectPosition *unused, 
             u8 y;
             s32 tile_mask;
 
-            if (!(actor->flags1C & 0x00800000)) {
+            if (!(actor->flags1C & ACTOR_SHRINK_DONE)) {
                 return;
             }
 
-            dungeon_actor_ring_anchor->tail.player.familiars[owner->tail.scratch.pulunpa.slot] = 0;
-            ((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_items[owner->tail.scratch.pulunpa.slot] = 0;
+            dungeon_actor_ring_anchor->tail.player.familiars[body->tail.scratch.pulunpa.slot] = 0;
+            ((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_items[body->tail.scratch.pulunpa.slot] = 0;
             decrement_monster_entry_count(actor->species, 3);
             tile = NODE_HEADER(actor)->sprite;
             x = tile->tile_x;
@@ -95,14 +95,14 @@ void advance_actor_transition_state(ActorRecord *owner, ObjectPosition *unused, 
             NODE_MARK_REMOVE(actor);
 
             actor_slot = ((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_slot_state;
-            actor_slot[owner->tail.scratch.pulunpa.slot] = state;
-            owner->tail.scratch.pulunpa.recalled_slot_plus_one = owner->tail.scratch.pulunpa.slot + 1;
-            owner->action_phase++;
+            actor_slot[body->tail.scratch.pulunpa.slot] = state;
+            body->tail.scratch.pulunpa.recalled_slot_plus_one = body->tail.scratch.pulunpa.slot + 1;
+            body->action_phase++;
             return;
         }
 
     case 3:
-        entry = entry_data;
+        entry = sprite;
 
         spend_actor_mp(work, 0x800);
         work->flags1C |= ACTOR_PLAYER_SIDE;
@@ -111,7 +111,7 @@ void advance_actor_transition_state(ActorRecord *owner, ObjectPosition *unused, 
         work->ai_mode = state;
         display_record_name_message(work->target);
         work->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        owner->unk_8C.handler = pulunpa_variant_action_address;
+        body->action_callback.handler = pulunpa_variant_action_address;
         advance_status_timers(work);
         work->pending_turn_updates--;
 

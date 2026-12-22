@@ -19,11 +19,6 @@ void prepare_multi_form_actor_transition(s32 unused0, s32 unused1, s32 unused2, 
     s32 i;
     ActorRecord *body;
     ActorRecord *item;
-            /* The stored byte constant is held in the local one to match the original. */
-    s32 one;
-            /* callp is a separate local to match the original. */
-    u8 *callp;
-
     i = 0;
     body = NODE_BODY(beldo_actor_nodes);
     body->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

@@ -9,7 +9,7 @@
 #include "town/map/object.h"
 
 /* Initializes object data, transform, color, and rendering defaults. */
-void init_player_spun_object(TownObjectRecord *object, ObjectPosition *render_data, SpriteFrameState *sprite) {
+void init_player_spun_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     LitMeshSprite *mesh = (LitMeshSprite *)sprite;
     u8 blue;
 
@@ -34,5 +34,5 @@ void init_player_spun_object(TownObjectRecord *object, ObjectPosition *render_da
     blue = g_game_work.view.tint.parts.tint_b;
     mesh->mesh_index = 0x1F;
     mesh->color.c.b = blue;
-    render_data->z.v = 0xFF600000;
+    position->z.v = -0xA00000;
 }

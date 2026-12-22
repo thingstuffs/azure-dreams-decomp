@@ -53,20 +53,20 @@ return_zero:
     required_num = 0;
     data_base = (u8 *)0x80010000;
     pair_count = 5;
-    do {
+    while (required_num < 4) {
         pair_num = 0;
         required_value = required_values.value[required_num];
-        do {
+        while (pair_num < 5) {
             pair_base = (u8 *)((u32)(pair_indices.value[pair_num] * 2) + (unsigned long)data_base);
             if ((pair_base[0x33A4] == required_value) || (pair_base[0x33A5] == required_value)) {
                 break;
             }
             pair_num++;
-        } while (pair_num < 5);
+        }
         if (pair_num == pair_count) {
             goto return_zero;
         }
         required_num++;
-    } while (required_num < 4);
+    }
     return 1;
 }

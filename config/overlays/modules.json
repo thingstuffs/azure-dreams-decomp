@@ -18276,7 +18276,6 @@
         "include/modules/dungeon_engine_transition_effects_fragment_b7c20.h",
         "include/common.h",
         "include/m2c_compat.h",
-        "include/records/Rec_D_800287A4.h",
         "include/shared/dir_step.h",
         "include/shared/dungeon_floor.h",
         "include/shared/dungeon_status.h",
@@ -28207,6 +28206,17 @@
           "kind": "data",
           "vma": 2148416896,
           "foff": 1041952,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "xfer_dungeon_A3000",
+          "evidence": "docs/evidence/dungeon_dungeon_setup.imports.json"
+        },
+        {
+          "symbol": "D_800E3DA0",
+          "kind": "data",
+          "vma": 2148416928,
+          "foff": 1041984,
           "view_bytes": 4,
           "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
           "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
@@ -45677,6 +45687,15 @@
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_ovl_7e6b7800.imports.json",
           "declaration": "include/shared/game_work.h"
+        },
+        {
+          "symbol": "D_80083460",
+          "kind": "runtime_data",
+          "vma": 2148021344,
+          "view_bytes": 32,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_ovl_7e6b7800.imports.json",
+          "declaration": "include/shared/dungeon_status.h"
         },
         {
           "symbol": "D_80083498",

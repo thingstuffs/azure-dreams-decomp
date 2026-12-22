@@ -18,9 +18,10 @@
 #include "dungeon/player.h"
 #include "engine/camera.h"
 #include "shared/pad_state.h"
+#include "dungeon/player/action_handlers_data.h"
 /* Config-screen input step: apply the pad's sound-setting changes and report whether input is still accepted. */
 s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_motion,
-    SpriteFrameState *unused_sprite, ActorRecord *unused_stats)
+    SpriteFrameState *unused_sprite, ActorRecord *unused_actor)
 {
     GameWork *base;
     short stopped;
@@ -37,11 +38,11 @@ s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_mo
     }
     else {
         input_flags = GAME_STATE->log.head.flags;
-        if (((input_flags & 0xC) || (input_flags & 1)) || (actor->action_id == 0x19)) {
+        if (((input_flags & 0xC) || (input_flags & 1)) || (actor->action_id == PLAYER_STATE_MENU)) {
             stopped = 1;
         }
         else
-            if ((has_pending_dungeon_activity(0) << 16) == 0) {
+            if (has_pending_dungeon_activity(0) == 0) {
                 result = 1;
             }
         else {
@@ -50,23 +51,23 @@ s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_mo
     }
     if (stopped == 0) {
         if (g_game_work.view.slot[2].callback == 0) {
-            if (((base->buttons) & PAD_TRIANGLE) == 0) {
-                if ((base->buttons) & PAD_R1) {
+            if ((base->buttons & PAD_TRIANGLE) == 0) {
+                if (base->buttons & PAD_R1) {
                     changed = 1;
-                    dungeon_camera_targets.rotation.z = dungeon_camera_targets.rotation.z - 0x200;
+                    dungeon_camera_targets.rotation.z -= 0x200;
                 }
                 else
-                    if ((base->buttons) & PAD_L1) {
+                    if (base->buttons & PAD_L1) {
                         changed = 1;
-                        dungeon_camera_targets.rotation.z = dungeon_camera_targets.rotation.z + 0x200;
+                        dungeon_camera_targets.rotation.z += 0x200;
                     }
             }
-            if ((base->buttons) & PAD_TRIANGLE) {
-                if ((base->pressed_buttons) & PAD_L2) {
+            if (base->buttons & PAD_TRIANGLE) {
+                if (base->pressed_buttons & PAD_L2) {
                     changed = 1;
                     value = (u16) ((GAME_STATE->camera_pitch_index + 1) & 3);
                     GAME_STATE->camera_pitch_index = value;
-                    dungeon_camera_targets.rotation.x = (u16) camera_pitch_presets[(u16) value];
+                    dungeon_camera_targets.rotation.x = camera_pitch_presets[(u16) value];
                 }
             }
             if (changed != 0) {
@@ -75,25 +76,25 @@ s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_mo
                 set_camera_targets(0, &dungeon_camera_targets.rotation, 1);
             }
         }
-        if ((base->buttons) & PAD_TRIANGLE) {
-            if ((base->pressed_buttons) & PAD_L1) {
+        if (base->buttons & PAD_TRIANGLE) {
+            if (base->pressed_buttons & PAD_L1) {
                 value = (s16) ((GAME_STATE->camera_depth_index + 1) & 3);
                 GAME_STATE->camera_depth_index = value;
                 dungeon_floor_flags |= 0x40;
                 camera_depth_target[0] = camera_depth_presets[(u16) value];
             }
         }
-        if ((base->buttons) & PAD_TRIANGLE) {
-            if ((base->pressed_buttons) & PAD_R2) {
+        if (base->buttons & PAD_TRIANGLE) {
+            if (base->pressed_buttons & PAD_R2) {
                 advance_wrapped_cycle_index();
             }
         }
         if (test_resident_bit(0xA2) != 0) {
-            if ((base->pressed_buttons) & 0xC0000) {
+            if (base->pressed_buttons & PAD_SECOND(PAD_L1 | PAD_R1)) {
                 animation_tick_scale = 1;
             }
             else
-                if ((base->buttons) & 0x30000) {
+                if (base->buttons & PAD_SECOND(PAD_L2 | PAD_R2)) {
                     animation_tick_scale = 2;
                 }
         }

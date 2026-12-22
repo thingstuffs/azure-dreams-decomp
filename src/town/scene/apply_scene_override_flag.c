@@ -3,7 +3,7 @@
 #include "town/player/state.h"
 
 /* Reports the alternate gate only when it first sets the override flag. */
-s32 apply_scene_override_flag(s32 unused_first, s32 unused_second) {
+s32 apply_scene_override_flag(struct TownObjectSet *unused_object, s32 unused_check_value) {
     if (get_script_flag_mask(0x79F) != 0) {
         return 0;
     }

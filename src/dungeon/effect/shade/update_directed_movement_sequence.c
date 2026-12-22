@@ -109,8 +109,7 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
                 u16 last_x;
                 u16 saved_y;
                 s32 probe_z;
-                s16 *step_y;
-                s32 floor_height;
+                s16 floor_height;
                 s32 dest_x;
                 s32 dest_y;
 
@@ -122,8 +121,8 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
                 while (index < 8) {
                     grid_x = (s16)path_x;
                     grid_y = (s16)path_y;
-                    if ((s16)check_layer_offset_height((grid_x << 6) & 0xFFC0, (grid_y << 6) & 0xFFC0, owner->ground_height,
-                            (s16)(action->direction << 9)) != 0) {
+                    if (check_layer_offset_height(tile_origin(grid_x), tile_origin(grid_y), owner->ground_height,
+                            action->direction << 9) != 0) {
                         break;
                     }
                     binding = &dir_step_x[action->direction];
@@ -132,10 +131,9 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
                     probe_z -= 32;
                     probe_z = (u32)probe_z << 16;
                     probe_z >>= 16;
-                    step_y = &dir_step_y[action->direction];
-                    floor_height = sample_terrain_surface_height(((grid_x + *step_x) << 6) + 32 & 0xFFE0,
-                        ((grid_y + *step_y) << 6) + 32 & 0xFFE0, probe_z);
-                    if ((s16)floor_height >= 513 || (s16)(floor_height - owner->ground_height) < -63) {
+                    floor_height = sample_terrain_surface_height(tile_center(grid_x + *step_x),
+                        tile_center(grid_y + *(&dir_step_y[action->direction])), probe_z);
+                    if (floor_height >= 513 || (s16)(floor_height - owner->ground_height) < -63) {
                         break;
                     }
                     index++;

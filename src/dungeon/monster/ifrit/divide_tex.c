@@ -73,7 +73,6 @@ s32 render_linked_textured_strips(IfritStripEffectBody *item_data)
     SVECTOR *vertices;
     s32 right_bound;
     s32 ot_offset;
-    SVECTOR *setup_source;
     PackedScreenPoint min_xy;
     PackedScreenPoint max_xy;
     s32 i;
@@ -84,10 +83,10 @@ s32 render_linked_textured_strips(IfritStripEffectBody *item_data)
     ObjectNodeHeader *next_node;
     s32 render_arg;
     s32 uv_arg;
-    register s32 top_y;
-    register s32 bottom_y;
-    register s32 half_width;
-    register s32 left_x;
+    s32 top_y;
+    s32 bottom_y;
+    s32 half_width;
+    s32 left_x;
     u32 addr_mask;
     u32 tag_mask;
     SVECTOR *vertex;
@@ -141,31 +140,25 @@ s32 render_linked_textured_strips(IfritStripEffectBody *item_data)
             i--;
         } while (i >= 0);
 
-        render_arg = (s32)&storage.transform_source;
-        render_term = (u16)render_state->view.camera_rotation.parts.viewAngle;
-        storage.rotation.vy = 0;
-        storage.rotation.vx = 0;
-        setup_source = vertices;
-        storage.transform_source = setup_source;
-        storage.transform_destination = setup_source;
-        storage.rotation.vz = -render_term;
+        storage.rotation.vx = storage.rotation.vy = 0;
+        storage.transform_source = vertices;
+        storage.transform_destination = vertices;
+        storage.rotation.vz = -render_state->view.camera_rotation.parts.viewAngle;
         storage.translation = item->origin;
         storage.vertex_count = 4;
         storage.rotation_mode = 0;
-        transform_rotated_vertices((void *)render_arg, left_x, prev_depth, vertex_depth);
+        transform_rotated_vertices(&storage.transform_source, left_x, prev_depth, vertex_depth);
 
 
 
-        min_xy.parts.y = 0x7530;
-        min_xy.parts.x = 0x7530;
-        max_xy.parts.y = 0x8AD0;
-        max_xy.parts.x = 0x8AD0;
+        min_xy.parts.x = min_xy.parts.y = 0x7530;
+        max_xy.parts.x = max_xy.parts.y = 0x8AD0;
         i = 3;
 
         scratch_ptr = &storage.scratch;
-        vertex = setup_source + 3;
+        vertex = vertices + 3;
 
-        do {
+        while (i >= 0) {
             vertex_depth = RotTransPers(vertex, &storage.screen.word, scratch_ptr, scratch_ptr);
             prev_depth = depth;
             screen_x = storage.screen.parts.x;
@@ -194,7 +187,7 @@ s32 render_linked_textured_strips(IfritStripEffectBody *item_data)
             if (i >= 0) {
                 vertex--;
             }
-        } while (i >= 0);
+        }
 
         i = 1;
         depth >>= 2;
@@ -237,31 +230,24 @@ s32 render_linked_textured_strips(IfritStripEffectBody *item_data)
                     storage.scratch = 0;
                 }
                 shade = storage.scratch;
-                prim->b0 = shade;
-                prim->g0 = shade;
-                prim->r0 = shade;
+                prim->r0 = prim->g0 = prim->b0 = shade;
                 SetPolyFT4(prim);
                 SetSemiTrans(prim, 1);
                 prim->tpage = GetTPage(2, 1, 0x340, 0x100);
 
-                render_term = i * storage.texture_width;
-                uv_arg = render_term / 23;
-                prim->u1 = uv_arg;
-                prim->u0 = uv_arg;
+                uv_arg = i * storage.texture_width / 23;
+                prim->u0 = prim->u1 = uv_arg;
                 tex_coord = uv_arg;
                 tex_coord += divide_tex(((u16)storage.texture_width));
-                prim->v2 = 0;
-                prim->v0 = 0;
-                prim->u3 = tex_coord;
-                prim->u2 = tex_coord;
+                prim->v0 = prim->v2 = 0;
+                prim->u2 = prim->u3 = tex_coord;
 
                 tex_height = storage.texture_height;
                 prim->v3 = tex_height;
                 tex_coord = prim->v0 + (tex_height >= 2 ? prim->v3 : 2);
                 right_bound = (s16)max_xy.word;
                 screen_width = right_bound - (s16)min_xy.word;
-                prim->v3 = tex_coord;
-                prim->v1 = tex_coord;
+                prim->v1 = prim->v3 = tex_coord;
 
                 strip_offset = (screen_width * i) / 23;
                 storage.scratch = strip_offset;
@@ -279,19 +265,15 @@ s32 render_linked_textured_strips(IfritStripEffectBody *item_data)
 
                 render_arg = (u16)storage.scratch;
                 render_arg += min_xy.word;
-                prim->x1 = render_arg;
-                prim->x0 = render_arg;
+                prim->x0 = prim->x1 = render_arg;
                 render_arg += screen_width / 23;
-                prim->x3 = render_arg;
-                prim->x2 = render_arg;
+                prim->x2 = prim->x3 = render_arg;
 
                 render_arg = (s32)&storage;
                 top_y = ((IfritStripWork *)render_arg)->strip_heights[i] + (min_xy.word >> 16);
-                prim->y2 = top_y;
-                prim->y0 = top_y;
+                prim->y0 = prim->y2 = top_y;
                 bottom_y = ((IfritStripWork *)render_arg)->strip_heights[i] + (max_xy.word >> 16);
-                prim->y3 = bottom_y;
-                prim->y1 = bottom_y;
+                prim->y1 = prim->y3 = bottom_y;
 
                 ot_offset = depth * 4;
                 addr_mask = 0x00FFFFFF;

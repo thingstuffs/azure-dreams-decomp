@@ -22,12 +22,12 @@
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 #include "dungeon/effect/screen.h"
 #include "dungeon/effect/tracked_sprite.h"
 extern s32 return_magic_begin_address(void);
 #include "dungeon/data.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/effect/screen.h"
 
 
 enum ReturnSacrificeState {
@@ -45,9 +45,6 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
     s32 object_slot;
     s32 release_flags;
     s32 tile_flags;
-    s16 fade_ticks;
-    s16 wait_ticks;
-    s32 state;
     DungeonObjectFlagPage *flags_page;
     void *linked_object;
     s32 effect_param;
@@ -77,8 +74,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
     ActorRecord *effect_object;
     GameState *slots_page;
 
-    state = effect->phase;
-    switch (state) {
+    switch (effect->phase) {
     case RETURN_SACRIFICE_INIT:
         if (!(effect->actor->flags14 & 0x4000)) {
             effect->phase = RETURN_SACRIFICE_ACTOR_EFFECT;
@@ -106,12 +102,11 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
         sprite->tpage_abr = 0x20;
         sprite->source = return_magic_sprite_data;
         sprite->color.word = 0x808080;
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
-        sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+        sprite->scale_x = sprite->scale_y = 0x1000;
+        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         effect->ticks_left = 0x10;
         play_sound_if_enabled(1);
-        effect->phase = (s16) ((u16) effect->phase + 1);
+        effect->phase++;
     /* fallthrough */
     case RETURN_SACRIFICE_FADE_OUT:
         shade = (u8) sprite->color.word;
@@ -119,12 +114,11 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
         sprite->color.c.r = faded_shade;
         sprite->color.c.b = faded_shade;
         sprite->color.c.g = faded_shade;
-        fade_ticks = (u16) effect->ticks_left - 1;
-        effect->ticks_left = fade_ticks;
-        if ((fade_ticks << 0x10) > 0) {
+        effect->ticks_left--;
+        if ((s16)effect->ticks_left > 0) {
             return;
         }
-        effect->phase = (u16) effect->phase + 1;
+        effect->phase++;
         return;
     case RETURN_SACRIFICE_RELEASE_ACTOR:
         linked_object = detach_record_and_update_slot_state(effect->actor);
@@ -136,7 +130,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
                 ((s32 *)GAME_STATE->town_monster_entries)[object_slot] = 0;
             }
         }
-        if ((get_entity_effect_value(effect->actor, STATUS_NO_TILE_OCCUPANCY) << 0x10) == 0) {
+        if ((s16)get_entity_effect_value(effect->actor, STATUS_NO_TILE_OCCUPANCY) == 0) {
             release_object = effect->actor;
             release_status = release_object->flags1C;
             object_coords = NODE_HEADER(release_object)->sprite;
@@ -151,7 +145,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
         }
         unlink_entity_node(effect->actor);
         adjust_source_value_and_finalize(effect->actor, return_magic_sacrifice_message);
-        effect->phase = (u16) effect->phase + 1;
+        effect->phase++;
         return;
     case RETURN_SACRIFICE_PLAYER_EFFECT:
     {
@@ -186,16 +180,15 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
             return;
         }
         effect->ticks_left = 0x3C;
-        effect->phase = (u16) effect->phase + 1;
+        effect->phase++;
         return;
     case RETURN_SACRIFICE_WAIT_EFFECT:
-        wait_ticks = (u16) effect->ticks_left - 1;
-        effect->ticks_left = wait_ticks;
-        if ((wait_ticks << 0x10) > 0) {
+        effect->ticks_left--;
+        if ((s16)effect->ticks_left > 0) {
             return;
         }
         detach_record_and_update_slot_state(effect->actor);
-        if ((get_entity_effect_value(effect->actor, STATUS_NO_TILE_OCCUPANCY) << 0x10) != 0) {
+        if ((s16)get_entity_effect_value(effect->actor, STATUS_NO_TILE_OCCUPANCY) != 0) {
             unlink_entity_node(effect->actor);
             finished_object = effect->actor;
             /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
@@ -229,7 +222,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
         final_flags = final_object->flags;
         effect_flags |= 0x8000;
         flags_page->objects.flags = effect_flags;
-        final_object->flags = (u16)(final_flags | NODE_REMOVE);
+        final_object->flags = final_flags | NODE_REMOVE;
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         flags_page->objects.flags = effect_flags;
         return;

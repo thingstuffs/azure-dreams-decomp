@@ -10,7 +10,7 @@
 extern u8 equip_bag_full_lead_text[];
 extern u8 equip_bag_full_suffix_text[];
 /* Retail sets a3 to 10 at 0x80099114 before reading it; no incoming argument. */
-extern void *get_unused_text_buffer(void);
+#include "dungeon/item/message/buffer.h"
 #include "dungeon/system.h"
 #include "engine/graphics.h"
 #include "slus.h"

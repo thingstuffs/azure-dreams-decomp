@@ -5,7 +5,7 @@
 
 
 /* Process the actor's matching entry if enabled, clearing its enable bit unless retained. */
-s32 trigger_actor_floor_trap(SpriteFrameState *actor, ActorRecord *ctx)
+s32 trigger_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *actor)
 {
     s16 entry_index;
     DungeonItemEntry *entries;
@@ -13,7 +13,7 @@ s32 trigger_actor_floor_trap(SpriteFrameState *actor, ActorRecord *ctx)
     u8 entry_flags;
     s32 result;
 
-    entry_index = (s16)find_entry_at_tile_coordinates(actor->tile_x, actor->tile_y, ctx->ground_height);
+    entry_index = (s16)find_entry_at_tile_coordinates(sprite->tile_x, sprite->tile_y, actor->ground_height);
     if (entry_index < 0) {
         return 1;
     }
@@ -26,7 +26,7 @@ s32 trigger_actor_floor_trap(SpriteFrameState *actor, ActorRecord *ctx)
     if ((entry_flags & 0x40) == 0) {
         entry->flags = entry_flags & 0x7F;
     }
-    result = call_slot_handler_and_update_status(entry->subtype, ctx, entry_index, 0);
+    result = call_slot_handler_and_update_status(entry->subtype, actor, entry_index, 0);
     if (result == 0) {
         return 0;
     }

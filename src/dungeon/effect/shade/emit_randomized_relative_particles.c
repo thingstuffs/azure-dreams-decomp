@@ -17,7 +17,6 @@
 void emit_randomized_relative_particles(TimedParticleEmitter *emitter, ObjectPosition *position, s32 spawn_context) {
     s32 particle_index;
     u16 tick_or_offset;
-    u16 life_left;
     s16 coord;
     s16 particle_size;
     ObjectNodeHeader *parent;
@@ -27,19 +26,18 @@ void emit_randomized_relative_particles(TimedParticleEmitter *emitter, ObjectPos
     FadingMotionParticleBody *particle_state;
 
     parent = emitter->anchor;
-    position->x.w.i = (s16) (parent->position->x.w.i
+    position->x.w.i = (parent->position->x.w.i
         + emitter->offset_x);
-    position->y.w.i = (s16) (parent->position->y.w.i
+    position->y.w.i = (parent->position->y.w.i
         + emitter->offset_y);
-    position->z.w.i = (s16) (parent->position->z.w.i
+    position->z.w.i = (parent->position->z.w.i
         + emitter->offset_z);
-    tick_or_offset = emitter->age + 1;
-    emitter->age = tick_or_offset;
-    if ((s16) tick_or_offset < 0x14) {
+    emitter->age++;
+    if ((s16) emitter->age < 0x14) {
         particle_index = 0;
         particle_size = 0x20;
         particle_update = update_phased_jitter_effect;
-        do {
+        while (particle_index < 4) {
             particle = allocate_flagged_object_node(0x212);
             if (particle != NULL) {
                 init_fading_particle_from_emitter(particle, emitter, position, spawn_context);
@@ -50,24 +48,23 @@ void emit_randomized_relative_particles(TimedParticleEmitter *emitter, ObjectPos
                 particle_motion = particle->position;
                 tick_or_offset = rand() & 0x3F;
                 coord = particle_motion->x.w.i;
-                coord = coord - 0x1F;
+                coord -= 0x1F;
                 particle_motion->x.w.i = coord + tick_or_offset;
                 tick_or_offset = rand() & 0x3F;
                 coord = particle_motion->y.w.i;
-                coord = coord - 0x1F;
+                coord -= 0x1F;
                 particle_motion->y.w.i = coord + tick_or_offset;
                 tick_or_offset = rand() & 0x1F;
-                particle_motion->z.w.i = (s16) (particle_motion->z.w.i - tick_or_offset);
+                particle_motion->z.w.i -= tick_or_offset;
                 particle_motion->velocity_z.v = ((0 - ((rand() & 0xFFFF) + 0x10000)) * 2);
             }
             particle_index += 1;
-        } while (particle_index < 4);
+        }
     }
-    life_left = emitter->lifetime - 1;
-    emitter->lifetime = life_left;
-    if ((life_left << 0x10) <= 0) {
-        NODE_HEADER(emitter)->flags = (u16) (NODE_HEADER(emitter)->flags | NODE_REMOVE);
-        object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
-        g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
+    emitter->lifetime--;
+    if ((s16)emitter->lifetime <= 0) {
+        NODE_HEADER(emitter)->flags |= NODE_REMOVE;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
     }
 }

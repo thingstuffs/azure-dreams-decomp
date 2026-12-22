@@ -28,6 +28,7 @@
 #include "sdk/libc.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
+#include "shared/actor_status_flags.h"
 #include "dungeon/system.h"
 
 void (*const dungeon_192a800_entry)(struct S_func_8190B2D0_0 *,void *,struct SpriteFrameState *) = update_rising_capture_effect;
@@ -91,7 +92,7 @@ s32 draw_dimmed_height_effect_points(PointRecord *first_point, ObjectPosition *f
         tile = scratch->cursor;
         scratch->x = position->x.w.i;
         scratch->y = position->y.w.i;
-        scratch->z = (u16)position->z.w.i;
+        scratch->z = position->z.w.i;
         scratch->cursor = tile + 1;
         scratch->index = RotTransPers(scratch, &tile->data,
                                        &scratch->xy, &scratch->depth);
@@ -139,21 +140,18 @@ s32 draw_dimmed_height_effect_points(PointRecord *first_point, ObjectPosition *f
  * Raises Z by 0x20000 plus 12-bit jitter while below sampled terrain height, subtracts eight from
  * the timer, and flags removal when its signed value is zero or negative.
  */
-void raise_effect_toward_terrain_height(PointRecord *state, ObjectPosition *position)
+void raise_effect_toward_terrain_height(PointRecord *point, ObjectPosition *position)
 {
-    u16 countdown;
-
     rising_capture_update_flag = 1;
     if ((s16)(u16)position->z.w.i <
-        (s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
+        sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                       (u16)position->z.w.i + 2)) {
         position->z.v += 0x20000 + (rand() & 0xFFF);
     }
 
-    countdown = state->brightness - 8;
-    state->brightness = countdown;
-    if ((s32)(countdown << 16) <= 0) {
-        NODE_MARK_REMOVE(state);
+    point->brightness -= 8;
+    if ((s16)point->brightness <= 0) {
+        NODE_MARK_REMOVE(point);
     }
 }
 
@@ -161,9 +159,7 @@ void raise_effect_toward_terrain_height(PointRecord *state, ObjectPosition *posi
  * position plus a random jitter (0..31 per axis) and the given offsets (minus half the jitter range). */
 void spawn_rising_effect_under_parent(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x,
                    s16 offset_y, s16 offset_z) {
-    ObjectNodeHeader *source_obj = parent;
-    u32 saved_field_28 = field_28;
-    s16 saved_field_52 = field_52;
+    u32 color = field_28;
     ObjectNodeHeader *spawned;
     PointRecord *fields;
     s32 jitter_x;
@@ -180,11 +176,11 @@ void spawn_rising_effect_under_parent(ObjectNodeHeader *parent, s16 field_34, s3
     ObjectPosition *dest_z;
 
     /* the parent's next slot is the list head the new node links behind */
-    spawned = allocate_list_node(0x211, &source_obj->next);
+    spawned = allocate_list_node(0x211, &parent->next);
     if (spawned != 0) {
         spawned->update_callback = raise_effect_toward_terrain_height;
         jitter_x = rand() & 0x1F;
-        position_x = source_obj->position->x.w.i;
+        position_x = parent->position->x.w.i;
         dest_x = spawned->position;
         position_x += jitter_x;
         bias_x = offset_x - 0x10;
@@ -192,7 +188,7 @@ void spawn_rising_effect_under_parent(ObjectNodeHeader *parent, s16 field_34, s3
         dest_x->x.w.i = position_x;
 
         jitter_y = rand() & 0x1F;
-        position_y = source_obj->position->y.w.i;
+        position_y = parent->position->y.w.i;
         dest_y = spawned->position;
         position_y += jitter_y;
         bias_y = offset_y - 0x10;
@@ -201,7 +197,7 @@ void spawn_rising_effect_under_parent(ObjectNodeHeader *parent, s16 field_34, s3
 
         jitter_z = rand();
         jitter_z &= 0x1F;
-        position_z = source_obj->position->z.w.i;
+        position_z = parent->position->z.w.i;
         fields = NODE_BODY(spawned);
         dest_z = spawned->position;
         position_z += jitter_z;
@@ -209,9 +205,9 @@ void spawn_rising_effect_under_parent(ObjectNodeHeader *parent, s16 field_34, s3
         position_z += bias_z;
         dest_z->z.w.i = position_z;
         fields->direction = field_34;
-        fields->brightness = saved_field_52;
+        fields->brightness = field_52;
         register_node(spawned, draw_dimmed_height_effect_points);
-        fields->color = saved_field_28;
+        fields->color = color;
     }
 }
 
@@ -288,26 +284,22 @@ typedef struct S_func_8190B2D0_0 {
  * and 44 row indices to clear its VRAM area over 44 updates. Signals the linked state and flags
  * removal when the clearing sequence finishes.
  */
-void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPosition *position, struct SpriteFrameState *transform_arg)
+void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPosition *position, struct SpriteFrameState *sprite)
 {
-    SpriteFrameState *transform = transform_arg;
     Rect rect;
     Rect draw_rect;
     SignedPair16 center;
     ObjectPosition *source_position;
     s16 timer;
-    u16 next_x;
-    u16 next_y;
     s32 entry;
     u8 *shuffle_order;
-    u8 *slot;
-    u8 *slot_2;
+    u8 *row_slot;
+    u8 *column_slot;
     u8 saved_entry;
     s32 order_index;
     s32 state;
-    u16 next_state;
-    u8 *cursor;
-    u8 *cursor_2;
+    u8 *column_cursor;
+    u8 *row_cursor;
 
     rect = rising_capture_clip_rect;
     draw_rect = rising_effect_texture_rect;
@@ -325,100 +317,77 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
         position->y.v = source_position->y.v;
         position->z.v = source_position->z.v;
 
-        transform->scale_x -= 0x20;
-        transform->scale_y += 0x80;
-        timer = effect->timer + 1;
-        effect->timer = timer;
-        if (timer < 0x28) {
+        sprite->scale_x -= 0x20;
+        sprite->scale_y += 0x80;
+        effect->timer++;
+        if ((s16)effect->timer < 0x28) {
             return;
         }
-        next_state = effect->state;
-        effect->timer = 0;
-        next_state++;
-        effect->state = next_state;
+        effect->timer = 0; effect->state++;
         return;
 
     case 1:
-        transform->scale_x += 0x140;
+        sprite->scale_x += 0x140;
         position->z.v -= 0x140000;
-        transform->scale_y -= 0x500;
-        timer = effect->timer + 1;
-        effect->timer = timer;
-        if (timer < 4) {
+        sprite->scale_y -= 0x500;
+        effect->timer++;
+        if ((s16)effect->timer < 4) {
             return;
         }
-        next_state = effect->state;
-        effect->timer = 0;
-        next_state++;
-        effect->state = next_state;
+        effect->timer = 0; effect->state++;
         return;
 
     case 2:
         position->z.v -= 0x100000;
-        next_y = transform->scale_y - 0x200;
-        next_x = transform->scale_x + 0x200;
-        transform->scale_y = next_y;
-        transform->scale_x = next_x;
-        next_state = effect->state;
-        next_state++;
-        effect->state = next_state;
+        sprite->scale_y -= 0x200; sprite->scale_x += 0x200;
+        effect->state++;
         return;
 
     case 3:
         position->z.v += 0x180000;
-        next_y = transform->scale_y + 0x300;
-        next_x = transform->scale_x - 0x300;
-        transform->scale_y = next_y;
-        transform->scale_x = next_x;
-        next_state = effect->state;
-        next_state++;
-        effect->state = next_state;
+        sprite->scale_y += 0x300; sprite->scale_x -= 0x300;
+        effect->state++;
         return;
 
     case 4:
         position->z.v -= 0x80000;
-        next_y = transform->scale_y - 0x100;
-        next_x = transform->scale_x + 0x100;
-        transform->scale_y = next_y;
-        transform->scale_x = next_x;
-        next_state = effect->state;
-        next_state++;
-        effect->state = next_state;
+        sprite->scale_y -= 0x100; sprite->scale_x += 0x100;
+        effect->state++;
         return;
 
     case 5:
         entry = 0x2F;
-        cursor = shuffled_clear_column_order;
-        cursor += 0x2F;
-        do {
-            *cursor = entry;
+        column_cursor = shuffled_clear_column_order;
+        column_cursor += 0x2F;
+        while (entry >= 0) {
+            *column_cursor = entry;
             entry--;
-            cursor--;
-        } while (entry >= 0);
+            column_cursor--;
+        }
 
         entry = 0x2B;
-        cursor_2 = shuffled_clear_row_order;
-        cursor_2 += 0x2B;
-        do {
-            *cursor_2 = entry;
+        row_cursor = shuffled_clear_row_order;
+        row_cursor += 0x2B;
+        while (entry >= 0) {
+            *row_cursor = entry;
             entry--;
-            cursor_2--;
-        } while (entry >= 0);
+            row_cursor--;
+        }
 
         for (entry = 0; entry < 0x30; entry++) {
             shuffle_order = shuffled_clear_column_order;
-            slot_2 = shuffle_order + entry;
-            saved_entry = *slot_2;
+            column_slot = shuffle_order + entry;
+            saved_entry = *column_slot;
             order_index = random_below_limit(0x30);
-            *slot_2 = shuffle_order[order_index];
+            *column_slot = shuffle_order[order_index];
             shuffle_order[order_index] = saved_entry;
         }
         for (entry = 0; entry < 0x2C; entry++) {
             shuffle_order = shuffled_clear_row_order;
-            slot = shuffle_order + entry;
-            saved_entry = *slot;
+            row_slot = shuffle_order + entry;
+            saved_entry = *row_slot;
             order_index = random_below_limit(0x2C);
-            *slot = shuffle_order[order_index];
+            *row_slot = shuffle_order[order_index];
             shuffle_order[order_index] = saved_entry;
         }
 
@@ -434,8 +403,7 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
     {
         s32 *draw_data;
 
-        entry = 0;
-        do {
+        for (entry = 0; entry < 0x30; entry++) {
             draw_rect.x = shuffled_clear_column_order[entry] * 2 + 0x340;
             order_index = entry + effect->timer;
             if (order_index >= 0x2C) {
@@ -444,12 +412,10 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
             draw_data = shuffled_clear_pixel_block;
             draw_rect.y = shuffled_clear_row_order[order_index] * 2 + 0x100;
             LoadImage(&draw_rect, draw_data);
-            entry++;
-        } while (entry < 0x30);
+        }
 
-        timer = effect->timer + 1;
-        effect->timer = timer;
-        if (timer < 0x2C) {
+        effect->timer++;
+        if ((s16)effect->timer < 0x2C) {
             return;
         }
         effect->parent->child_done = 1;
@@ -474,8 +440,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
     UnalignedDirectionSteps directions;
     ActorRecord *owner;
     ObjectNodeHeader *owner_base;
-    register ObjectPosition *source_pos;
-    s32 state;
+    ObjectPosition *source_pos;
     ObjectPosition *target_pos;
     /* The capture phase reuses the motion register for the new child. */
     void *binding = motion_arg;
@@ -486,9 +451,8 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
     directions = rising_effect_octant_offsets;
     owner_base = NODE_HEADER(owner);
     source_pos = owner_base->position;
-    state = effect->spell.phase;
 
-    switch (state) {
+    switch (effect->spell.phase) {
     case 0:
     {
         s16 owner_flags;
@@ -498,10 +462,8 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         sprite->source = &effect->unk_96;
         owner_flags = owner->facing;
         rising_capture_update_flag = 1;
-        next_state = effect->spell.phase;
         effect->unk_7E = (owner_flags >> 9) & 7;
-        next_state++;
-        effect->spell.phase = next_state;
+        next_state = ++effect->spell.phase;
     }
 
     /* fallthrough */
@@ -514,7 +476,6 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         u16 base_height;
         ActorRecord *target;
         SpriteFrameState *owner_sprite;
-        s32 target_z;
         s32 height_or_steps;
         s32 coordinate_steps;
         s32 target_coord;
@@ -535,19 +496,16 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
             motion->z.w.i += start_offset[2];
         } else {
             motion->z.w.i =
-                (u16)(base_z - 64);
+                (base_z - 64);
         }
 
         if (effect->spell.context[0] & 0x80) {
             if (!(effect->unk_7A & 4)) {
                 register_node(NODE_HEADER(effect), project_sprite_chain);
-                sprite->color.c.b = 20;
-                sprite->color.c.g = 20;
-                sprite->color.c.r = 20;
+                sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 20;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 sprite->tpage_abr = 0;
-                sprite->scale_y = 0x800;
-                sprite->scale_x = 0x800;
+                sprite->scale_x = sprite->scale_y = 0x800;
                 effect->unk_7A |= 4;
             }
         } else {
@@ -558,8 +516,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         if (target != 0) {
             target_pos = NODE_HEADER(target)->position;
             height_or_steps = entity_height_offsets[target->species] + 32;
-            target_z = (u16)target_pos->z.w.i - height_or_steps;
-            effect->unk_78 = (u16)target_z;
+            effect->unk_78 = (u16)target_pos->z.w.i - height_or_steps;
             owner_sprite = NODE_HEADER(owner)->sprite;
             effect->unk_A2 =
                 owner_sprite->tile_x +
@@ -595,11 +552,10 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
             (((s32)(s16)effect->unk_78 << 16) - motion->z.v) /
             effect->unk_7B;
         effect->unk_82 = 0;
-        next_state = effect->spell.phase + 1;
-        effect->spell.phase = next_state;
-        effect->unk_88 = (s16)effect->unk_7B;
+        effect->spell.phase++;
+        effect->unk_88 = effect->unk_7B;
         effect->unk_8A =
-            (s16)(effect->unk_7B *
+            (effect->unk_7B *
                   effect->unk_7B);
         return;
     }
@@ -609,39 +565,36 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         u16 angle;
         ObjectPosition *motion;
         u32 particle_index;
-        u8 frames_left;
         s32 elapsed_frames;
         s32 elapsed_frames_2;
         s32 elapsed_frames_3;
         s32 collision;
-        particle_index = 0;
-        do {
+        for (particle_index = 0; (s32)particle_index < 4; particle_index++) {
             s32 particle_shade;
             s32 random_bits = rand();
             particle_shade = (random_bits & 0xFF) | 0x80;
             spawn_rising_effect_under_parent(NODE_HEADER(effect), effect->unk_7E,
                           0x00202020, particle_shade, 0, 0, 0);
-            particle_index++;
-        } while ((s32)particle_index < 4);
+        }
         angle = sprite->angle_z + 400;
         sprite->angle_z = angle;
         if ((u16)angle >= 0x1001) {
             sprite->angle_z =
-                (u16)(angle - 4096);
+                (angle - 4096);
         }
         elapsed_frames = effect->unk_88 - effect->unk_7B + 1;
-        sprite->color.c.r = (u8)((elapsed_frames * elapsed_frames * 108) /
+        sprite->color.c.r = ((elapsed_frames * elapsed_frames * 108) /
                                 effect->unk_8A + 20);
         elapsed_frames_2 = effect->unk_88 - effect->unk_7B + 1;
-        sprite->color.c.g = (u8)((elapsed_frames_2 * elapsed_frames_2 * 108) /
+        sprite->color.c.g = ((elapsed_frames_2 * elapsed_frames_2 * 108) /
                                     effect->unk_8A + 20);
         elapsed_frames_3 = effect->unk_88 - effect->unk_7B + 1;
-        sprite->color.c.b = (u8)((elapsed_frames_3 * elapsed_frames_3 * 108) /
+        sprite->color.c.b = ((elapsed_frames_3 * elapsed_frames_3 * 108) /
                                     effect->unk_8A + 20);
         motion = binding;
         collision = check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i,
                                   motion->z.w.i, owner->target);
-        if ((collision << 16) != 0) {
+        if ((s16)collision != 0) {
             effect->spell.phase = 8;
             effect->unk_82 = 0;
             sprite->color.c.b = 0;
@@ -651,9 +604,8 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
             sprite->scale_x = 0;
             return;
         }
-        frames_left = effect->unk_7B - 1;
-        effect->unk_7B = frames_left;
-        if ((s8)frames_left <= 0) {
+        effect->unk_7B--;
+        if ((s8)effect->unk_7B <= 0) {
             if (owner->target != 0) {
                 effect->spell.phase = 3;
                 effect->unk_82 = 0;
@@ -694,7 +646,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         sprite->angle_z = angle;
         if ((u16)angle >= 0x1001) {
             sprite->angle_z =
-                (u16)(angle - 4096);
+                (angle - 4096);
         }
         effect->unk_82++;
         frame = effect->unk_82;
@@ -730,11 +682,8 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
             child_pos->y.v = target_pos->y.v;
             child_pos->z.v = target_pos->z.v;
             sprite = child_object->sprite;
-            sprite->scale_y = 0x1000;
-            sprite->scale_x = 0x1000;
-            sprite->color.c.b = 0x80;
-            sprite->color.c.g = 0x80;
-            sprite->color.c.r = 0x80;
+            sprite->scale_x = sprite->scale_y = 0x1000;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
             child_data->part = rising_capture_child_source;
             sprite->source = &child_data->part;
             part_tpage = GetTPage(2, 1, 0x340, 0x100);
@@ -764,7 +713,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         sprite->angle_z = angle;
         if ((u16)angle >= 0x1001) {
             sprite->angle_z =
-                (u16)(angle - 4096);
+                (angle - 4096);
         }
         if (effect->unk_82 < 42) {
             motion = binding;
@@ -778,15 +727,15 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         }
         if (effect->unk_82 >= 81) {
             fade_frame = effect->unk_82;
-            sprite->color.c.r = (u8)(((100 - fade_frame) * 54) / 20);
+            sprite->color.c.r = ((100 - fade_frame) * 54) / 20;
             green_frame = effect->unk_82;
-            sprite->color.c.g = (u8)(((100 - green_frame) * 54) / 20);
+            sprite->color.c.g = ((100 - green_frame) * 54) / 20;
             fade_frame = effect->unk_82;
-            sprite->color.c.b = (u8)(((100 - fade_frame) * 54) / 20);
+            sprite->color.c.b = ((100 - fade_frame) * 54) / 20;
         }
         if (effect->unk_82 >= 0) {
             target = owner->target;
-            target->flags1C |= 0x10000000;
+            target->flags1C |= ACTOR_NO_STATUS_TINT;
             target_sprite = NODE_HEADER(target)->sprite;
             if (effect->unk_82 >= 43) {
                 if (effect->unk_82 < 64) {
@@ -809,9 +758,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
             finished_target = owner->target;
             finished_target->flags1C &= clear_tint_mask;
             target_sprite = NODE_HEADER(finished_target)->sprite;
-            target_sprite->color.c.b = 128;
-            target_sprite->color.c.g = 128;
-            target_sprite->color.c.r = 128;
+            target_sprite->color.c.r = target_sprite->color.c.g = target_sprite->color.c.b = 128;
             effect->spell.phase++;
         }
         return;

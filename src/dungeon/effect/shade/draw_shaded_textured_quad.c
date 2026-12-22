@@ -29,21 +29,16 @@ s32 draw_shaded_textured_quad(MotionCopyQuadBody *sprite, ObjectPosition *positi
     scratch->ordering_table = &g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     axis_offset = ((rcos(angle) >> 4) * 36) >> 8;
     vertex_coord = (u16)position->x.w.i - axis_offset;
-    scratch->vertices[2].vx = vertex_coord;
-    scratch->vertices[0].vx = vertex_coord;
+    scratch->vertices[0].vx = scratch->vertices[2].vx = vertex_coord;
     vertex_coord = (u16)position->x.w.i + axis_offset;
-    scratch->vertices[3].vx = vertex_coord;
-    scratch->vertices[1].vx = vertex_coord;
+    scratch->vertices[1].vx = scratch->vertices[3].vx = vertex_coord;
     axis_offset = ((rsin(angle) >> 4) * 36) >> 8;
     vertex_coord = (u16)position->y.w.i + axis_offset;
-    scratch->vertices[2].vy = vertex_coord;
-    scratch->vertices[0].vy = vertex_coord;
+    scratch->vertices[0].vy = scratch->vertices[2].vy = vertex_coord;
     vertex_coord = (u16)position->y.w.i - axis_offset;
-    scratch->vertices[3].vy = vertex_coord;
-    scratch->vertices[1].vy = vertex_coord;
+    scratch->vertices[1].vy = scratch->vertices[3].vy = vertex_coord;
     vertex_coord = (u16)position->z.w.i - 0x80;
-    scratch->vertices[1].vz = vertex_coord;
-    scratch->vertices[0].vz = vertex_coord;
+    scratch->vertices[0].vz = scratch->vertices[1].vz = vertex_coord;
     vertex_coord = (u16)position->z.w.i;
     scratch->vertices[2].vz = vertex_coord;
     scratch->vertices[3].vz = vertex_coord;
@@ -85,14 +80,13 @@ s32 draw_shaded_textured_quad(MotionCopyQuadBody *sprite, ObjectPosition *positi
         DR_MODE *draw_mode_2;
         s32 reset_depth;
         s32 reset_blend;
-        s32 reset_page_x;
         s32 reset_page_y;
-        reset_depth = 0; reset_blend = 1; reset_page_x = 0x280; reset_page_y = 0x100;
-        texture_window.y = 0; texture_window.x = 0; texture_window.h = 0xFF; texture_window.w = 0xFF;
+        reset_depth = 0; reset_blend = 1; reset_page_y = 0x100;
+        texture_window.x = texture_window.y = 0; texture_window.h = 0xFF; texture_window.w = 0xFF;
         draw_mode = g_game_work.draw_buffer->packetCursor;
         g_game_work.draw_buffer->packetCursor = draw_mode + 1;
         SetDrawMode(draw_mode, 0, 0,
-                     GetTPage(reset_depth, reset_blend, reset_page_x, reset_page_y) & 0xFFFF,
+                     GetTPage(reset_depth, reset_blend, 0x280, reset_page_y) & 0xFFFF,
                      &texture_window);
         tex_depth = 0; blend_mode = 1; page_x = 0x280;
         addPrim(&scratch->ordering_table[scratch->ot_index], draw_mode);

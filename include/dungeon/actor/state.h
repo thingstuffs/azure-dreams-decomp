@@ -16,24 +16,24 @@ void set_actor_action_state_eight(ActorRecord *body, void *unused_position, void
 
 struct ObjectPosition;
 struct S_800D491C_0;
-void set_default_action_after_floor_trap(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *source, ActorRecord *actor);
+void set_default_action_after_floor_trap(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
 
 s32 propagate_actor_action_flag(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite, struct ActorRecord *actor);
 
 
 void roll_actor_flag_once(ActorRecord *body, s32 divisor);
 
-void initialize_action_state_29(struct ActorRecord *state, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor);
+void initialize_action_state_29(struct ActorRecord *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor);
 
-void reset_record_to_state_34(ActorRecord *state, ObjectPosition *unused_context, struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor);
+void reset_record_to_state_34(ActorRecord *state, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor);
 
 struct ObjectPosition;
 struct SpriteFrameState;
 
-void refresh_actor_proximity_state(struct ActorRecord *context);
+void refresh_actor_proximity_state(struct ActorRecord *actor);
 
 /* Functions and data declared for other files. */
-s32 try_apply_confusion_status(struct ActorRecord *ptr, s32 threshold_input, s32 kind_input);
+s32 try_apply_confusion_status(struct ActorRecord *actor, s32 threshold_input, s32 kind_input);
 
 void *merge_creature_abilities_and_state(void *first, void *second, void *destination);
 s32 try_apply_status_effect(struct ActorRecord *target, s16 chance, s16 duration);
@@ -42,7 +42,7 @@ s32 check_global_or_linked_flag_20000(ActorRecord *actor);
 
 #include "shared/sprite_frame_state.h"
 s16 relink_entity_and_clear_high_flag(void *context, void *position, ActorRecord *entity, s16 near_range, s16 far_range, s8 *state_out_addr);
-s32 reset_actor_action_state(ActorRecord *actor, struct ObjectPosition *unused, SpriteFrameState *sprite, u8 *direction_frames);
+s32 reset_actor_action_state(ActorRecord *actor, struct ObjectPosition *unused_position, SpriteFrameState *sprite, u8 *direction_frames);
 
 s32 render_actor_part_chain(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite);
 
@@ -55,7 +55,7 @@ typedef struct StatusLinkedRenderBody {
     s16 initial_state;
 } StatusLinkedRenderBody;
 
-void retire_effect_when_status_set(StatusLinkedRenderBody *record);
+void retire_effect_when_status_set(StatusLinkedRenderBody *body);
 
 extern s32 brainwash_applied_message[];
 extern s32 brainwash_blocked_message[];

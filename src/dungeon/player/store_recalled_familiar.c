@@ -10,10 +10,9 @@
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
-extern void *familiar_record_slots[];
 
 /* Copy the indexed record into storage, clear its owner slot, and trigger an effect. */
-void store_recalled_familiar(PlayerRecord *player, ObjectPosition *unused_arg1, void *unused_arg2, ActorRecord *owner) {
+void store_recalled_familiar(PlayerRecord *player, ObjectPosition *unused_position, void *unused_arg2, ActorRecord *owner) {
     s32 cleared_flags;
     u8 flags_index;
     DungeonItemEntry *slot_entry;
@@ -27,16 +26,13 @@ void store_recalled_familiar(PlayerRecord *player, ObjectPosition *unused_arg1, 
     void **record_table;
     void **record_slot;
     D_800E3E48_Entry *stored_record;
-    ActorRecord *owner_state;
     ActorRecord *source_record;
-    void *unused_ptr;
     D_800E3E48_Entry *record_storage;
     ActorRecord *owner_record;
     SpriteFrameState *position;
-    void *unused_ptr2;
     void *unused_ptr3;
 
-    slot_entry = player->familiar_items[owner->unk_8A];
+    slot_entry = player->familiar_items[owner->action_param];
     flags_index = slot_entry->flags;
     cleared_flags = flags_index & 0xDF;
     flags_index &= 0x1F;
@@ -44,21 +40,20 @@ void store_recalled_familiar(PlayerRecord *player, ObjectPosition *unused_arg1, 
     saved_index = index_byte;
     record_index = saved_index;
     source_table = familiar_record_slots;
-    slot_entry->flags = (u8) cleared_flags;
+    slot_entry->flags = cleared_flags;
     record_slot = source_table + record_index;
     source_record = *record_slot;
-    if ((get_entity_effect_value(source_record, STATUS_FROG) << 0x10) != 0) {
-        source_record->species = (source_record->tail.scratch.common.unk_A8);
+    if ((s16)get_entity_effect_value(source_record, STATUS_FROG) != 0) {
+        source_record->species = source_record->tail.scratch.common.unk_A8;
     }
     record_storage = &familiar_record_storage[record_index];
     *record_slot = record_storage;
     *record_storage = *(D_800E3E48_Entry *)source_record;
     record_table = familiar_record_slots;
     stored_record = record_table[saved_index];
-    stored_record->flags14 = (s32) (stored_record->flags14 & ~0x4000);
-    player->familiar_items[owner->unk_8A] = 0;
-    owner_state = owner->target;
-    owner_state->flags1C = (s32) (owner_state->flags1C | 0x400000);
+    stored_record->flags14 &= ~0x4000;
+    player->familiar_items[owner->action_param] = 0;
+    owner->target->flags1C |= ACTOR_LEAVE_PENDING;
     owner_record = owner->target;
     position = NODE_HEADER(owner_record)->sprite;
     effect_x = position->tile_x;

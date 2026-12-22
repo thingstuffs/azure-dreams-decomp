@@ -23,7 +23,7 @@ void upload_three_color_gradient_palette(s32 palette_slot, u8 *rgb_start, u8 *rg
     colors[0] = 0;
     weight_scale = 4;
     weights = &gradient_palette_weights[blend_row * 8];
-    do {
+    while (color_index < 9) {
         packed_color = (color_index < semitrans_end) << 15;
         if (color_index < 5) {
             red_end = rgb_mid[0] * weights[color_index - 1];
@@ -56,7 +56,7 @@ void upload_three_color_gradient_palette(s32 palette_slot, u8 *rgb_start, u8 *rg
         }
         colors[color_index] = packed_color;
         color_index++;
-    } while (color_index < 9);
+    }
     upload_vram_row_and_cache(colors, (palette_slot & 0xF) | 0x7D00, 1, 2);
     DrawSync(0);
 }

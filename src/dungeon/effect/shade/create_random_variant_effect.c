@@ -13,11 +13,10 @@ void func_80024C48(void *effect, void *motion, SpriteFrameState *visual);
 #include "dungeon/effect/shade.h"
 
 /* Creates an object with randomized state and initializes its rendering and data. */
-s32 create_random_variant_effect(DirectedMovementSpell *owner, ObjectPosition *source_data) {
+s32 create_random_variant_effect(DirectedMovementSpell *owner, ObjectPosition *origin) {
     s32 scale;
     s32 variant_random;
     s32 angle_random;
-    char color_value;
     SpriteFrameState *render_data;
     ColorCyclingBurstEffect *state;
     ObjectNodeHeader *object;
@@ -31,26 +30,22 @@ s32 create_random_variant_effect(DirectedMovementSpell *owner, ObjectPosition *s
         state->phase = 0;
         state->elapsed_ticks = 0;
         variant_random = rand();
-        state->color_step = (s16)(variant_random % 7);
-        color_value = 0x80;
+        state->color_step = variant_random % 7;
         state->duration = owner->duration;
         render_data = object->sprite;
-        render_data->color.c.b = color_value;
-        render_data->color.c.g = color_value;
-        render_data->color.c.r = color_value;
+        render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = 0x80;
         render_data->clut = 0x7DCF;
         render_data->flags = render_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-        render_data->tpage_abr = render_data->tpage_abr | 0x20;
-        render_data->flags = render_data->flags | SPRITE_OWN_CLUT;
+        render_data->tpage_abr |= 0x20;
+        render_data->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render_data, &random_variant_sprite_entries, 0);
         angle_random = rand();
         render_data->angle_z = angle_random % 0x1000;
         scale = 0x1400 / state->duration;
-        render_data->scale_y = scale;
-        render_data->scale_x = scale;
+        render_data->scale_x = render_data->scale_y = scale;
         register_node(object, draw_linked_sprites_clipped);
         object_data = object->position;
-        *object_data = *source_data;
+        *object_data = *origin;
         return (s32)object;
     }
     return 0;

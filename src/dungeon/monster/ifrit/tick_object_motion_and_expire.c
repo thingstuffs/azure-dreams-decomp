@@ -7,22 +7,17 @@
 
 
 /* Advances object motion, decrements its timer, and flags expiration. */
-void tick_object_motion_and_expire(ActorImpactEffectBody *object_data, ObjectPosition *motion, SpriteFrameState *work_data)
+void tick_object_motion_and_expire(ActorImpactEffectBody *object_data, ObjectPosition *motion, SpriteFrameState *sprite)
 {
-    ActorImpactEffectBody *object = object_data;
-    SpriteFrameState *work= work_data;
-    s16 timer;
-
-    work->color.word -= object->color_step;
+    sprite->color.word -= object_data->color_step;
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;
 
-    timer = object->lifetime - 1;
-    object->lifetime = timer;
-    if (timer <= 0) {
-        NODE_MARK_REMOVE(object);
+    object_data->lifetime--;
+    if ((s16)object_data->lifetime <= 0) {
+        NODE_MARK_REMOVE(object_data);
     }
 
-    advance_sprite_animation_and_textures(work);
+    advance_sprite_animation_and_textures(sprite);
 }

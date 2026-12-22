@@ -9,9 +9,9 @@
 
 
 /* Initialize the object value and handler when service_script_controller returns zero. */
-void select_title_handler_when_script_idle(MapSecondaryCallbackState *object) {
+void select_title_handler_when_script_idle(MapSecondaryCallbackState *state) {
     if (service_script_controller() == 0) {
-        object->current_z = 0x400;
-        object->select_title = select_title_object_handler;
+        state->current_z = 0x400;
+        state->select_title = select_title_object_handler;
     }
 }

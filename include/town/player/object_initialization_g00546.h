@@ -16,7 +16,7 @@ struct ObjectPosition;
 /* Registered code-address alias for tick_countdown_and_initialize_target. */
 
 /* Functions defined in this file. */
-void begin_target_init_countdown(struct TownPlayerRecord *object, struct ObjectPosition *setupValue, struct SpriteFrameState *sprite);
-void begin_target_action_update(struct TownPlayerRecord *object, struct ObjectPosition *setupContext, struct SpriteFrameState *sprite);
+void begin_target_init_countdown(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void begin_target_action_update(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #endif

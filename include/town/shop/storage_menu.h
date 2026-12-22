@@ -61,12 +61,12 @@ typedef struct StorageMenuObject {
 } StorageMenuObject;
 
 void arrange_storage_item_columns(StorageEntry **objects);
-void refresh_storage_page(StorageOwner *object);
+void refresh_storage_page(StorageOwner *storage);
 ItemMenuPart *link_storage_item_menu_parts(ItemMenuPart **parts);
 ItemMenuPart *link_storage_owner_menu_parts(ItemMenuPart **parts);
 ObjectNodeHeader *create_storage_item_menu(ObjectNodeHeader *owner);
 ObjectNodeHeader *create_storage_owner_menu(ObjectNodeHeader *owner);
-s32 load_storage_display_resource(struct ShopFirstCallbackObject *work, s32 resource);
+s32 load_storage_display_resource(struct ShopFirstCallbackObject *status, s32 resource);
 
 void update_storage_display_node(ObjectNodeHeader *node);
 

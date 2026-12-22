@@ -6,17 +6,17 @@
 void set_spu_cd_or_ext_volume(s32 mode, s32 value_1, s32 value_2)
 {
     SpuCommonAttr command;
-    s32 scaled_1 = (value_1 << 16) >> 8;
-    s32 scaled_2 = (value_2 << 16) >> 8;
+    s32 scaled_left = (value_1 << 16) >> 8;
+    s32 scaled_right = (value_2 << 16) >> 8;
 
-    if ((mode << 16) == 0) {
+    if ((s16)mode == 0) {
         command.mask = 0xC0;
-        command.cd.volume.left = scaled_1;
-        command.cd.volume.right = scaled_2;
+        command.cd.volume.left = scaled_left;
+        command.cd.volume.right = scaled_right;
     } else {
         command.mask = 0xC00;
-        command.ext.volume.left = scaled_1;
-        command.ext.volume.right = scaled_2;
+        command.ext.volume.left = scaled_left;
+        command.ext.volume.right = scaled_right;
     }
     SpuSetCommonAttr(&command);
 }

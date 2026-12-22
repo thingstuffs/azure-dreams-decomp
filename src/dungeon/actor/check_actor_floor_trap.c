@@ -15,7 +15,7 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 
 
 /* Trigger the flagged floor object at the actor's tile when the actor is near the reference tile and has MP; returns zero when it does. */
-s16 check_actor_floor_trap(SpriteFrameState *actor, ActorRecord *target)
+s16 check_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *target)
 {
     SpriteFrameState *player;
     DungeonGlobalStatus *dungeon_state;
@@ -29,15 +29,15 @@ s16 check_actor_floor_trap(SpriteFrameState *actor, ActorRecord *target)
         return 1;
     }
     player = &reference_tile_object;
-    if (player->room_index != ((actor->room_index)) && get_tile_chebyshev_distance(player, actor) >= 7) {
+    if (player->room_index != sprite->room_index && get_tile_chebyshev_distance(player, sprite) >= 7) {
         return 1;
     }
     if (target->mp == 0) {
         return 1;
     }
 
-    entry_index = find_entry_at_tile_coordinates(actor->tile_x,
-                                  actor->tile_y,
+    entry_index = find_entry_at_tile_coordinates(sprite->tile_x,
+                                  sprite->tile_y,
                                   target->ground_height);
     result = 1;
     if (entry_index >= 0) {
@@ -48,9 +48,9 @@ s16 check_actor_floor_trap(SpriteFrameState *actor, ActorRecord *target)
 
         dungeon_state = &g_dungeon_status;
         if (dungeon_state->flags & 0x1000) {
-            adjustment = (target->movement_queue_state);
+            adjustment = target->movement_queue_state;
             if (adjustment > 0) {
-                cost = adjustment - (u16)target->unk_8A;
+                cost = adjustment - (u16)target->action_param;
                 entry_index = (u16)dungeon_state->activity_counts.parts.pending_movement_count;
                 entry_index -= cost;
                 dungeon_state->activity_counts.parts.pending_movement_count = entry_index;
@@ -59,7 +59,7 @@ s16 check_actor_floor_trap(SpriteFrameState *actor, ActorRecord *target)
         }
 
         update_actor_status_and_mp(target);
-        begin_actor_floor_trap_action(actor, target);
+        begin_actor_floor_trap_action(sprite, target);
         result = 0;
     }
     return result;

@@ -38,20 +38,21 @@ typedef struct SceneEffectCopyObject {
 void create_brief_randomized_particle(ObjectPosition *origin);
 
 /* create_paired_vector_color_effect.c */
+union SpriteColor;
 void create_paired_vector_color_effect(TownCollectionLineUpdate update, const CollectionLineVector *vectors,
-                                       const void *colors, struct TownCollectionSequence *sub_param);
+                                       const union SpriteColor *colors, struct TownCollectionSequence *sub_param);
 
 /* create_randomized_trail_particle.c */
-void create_randomized_trail_particle(ObjectPosition *source);
+void create_randomized_trail_particle(ObjectPosition *source_motion);
 
 /* create_tinted_animated_particle.c */
 void create_tinted_animated_particle(s32 color, s32 x, s32 y, s32 z);
 
 /* retire_transient_line_effect.c */
-void retire_transient_line_effect(struct TownCollectionLine *record);
+void retire_transient_line_effect(struct TownCollectionLine *line);
 
 /* copy_scene_effect_until_timer_expires.c */
-void copy_scene_effect_until_timer_expires(SceneEffectCopyObject *entry, ObjectPosition *out_record, struct SpriteFrameState *sprite);
+void copy_scene_effect_until_timer_expires(SceneEffectCopyObject *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 extern void *betting_column_sprite_sources[];
 extern u8 *D_800D0080[];

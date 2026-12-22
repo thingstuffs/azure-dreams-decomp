@@ -23,12 +23,9 @@ ObjectNodeHeader *allocate_effect_at_coordinates(struct OrbitBurstSpell *owner, 
         sprite = object->sprite;
         body = NODE_BODY(object);
         body->owner = owner;
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
         select_record_entry_and_value(sprite, &orbit_burst_effect_sprite_entries, 0);
-        sprite->scale_y = 0x1000;
-        sprite->scale_x = 0x1000;
+        sprite->scale_x = sprite->scale_y = 0x1000;
         register_node(object, project_sprite_chain);
         coords = object->position;
         coords->x.w.i = source_coords->x.w.i;

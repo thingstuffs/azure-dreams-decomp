@@ -26,16 +26,14 @@ extern void try_apply_action_by_chance(void *, s32, s32);
  * releases the active actor, advances its status timers and gives its target a chance at a
  * follow-up action.
  */
-void advance_familiar_defeat_sequence(ActorRecord *work, ObjectPosition *part_a, SpriteFrameState *part_b, ActorRecord *actor)
+void advance_familiar_defeat_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *part_b, ActorRecord *actor)
 {
     void *first;
     void *result;
     void *saved_first;
     void *object;
-    u8 state;
 
-    state = work->action_phase;
-    switch (state) {
+    switch (body->action_phase) {
     case 0:
         result = append_entity_display_text(actor, first = get_unused_text_buffer());
         saved_first = first;
@@ -50,17 +48,15 @@ void advance_familiar_defeat_sequence(ActorRecord *work, ObjectPosition *part_a,
             dreamin_hypnosis_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         play_sound_if_enabled(0x812);
-        work->action_phase = work->action_phase + 1;
-        part_a->velocity_z.v = 0;
-        part_a->velocity_y.v = 0;
-        part_a->velocity_x.v = 0;
+        body->action_phase++;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         return;
     case 1:
         if (!(part_b->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         spend_actor_mp(actor, 0xC00);
-        work->unk_8C.handler = dreamin_action_continuation_address;
+        body->action_callback.handler = dreamin_action_continuation_address;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         if (actor->pending_turn_updates == 0) {

@@ -18,7 +18,7 @@ void pack_texture_into_vram_narrow(SpritePartCommand *part, SpriteBundle *bundle
         narrow_texture_pack_generation = g_game_work.frame_counter;
     }
     word_width = (part->data.texture.width + 3) / 4;
-    rect.w = (s16)word_width;
+    rect.w = word_width;
     rect.h = part->data.texture.height + 1;
     if ((narrow_texture_pack_y + rect.h) >= 0x80) {
         narrow_texture_pack_y = 0;

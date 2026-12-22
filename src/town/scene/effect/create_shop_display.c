@@ -69,7 +69,7 @@ s32 create_shop_display(void)
             position->x.v = 0x05600000;
             position->y.v = (i << 22) + 0x03E00000;
             position->z.v = 0x00800000;
-            position->velocity_z.v = 0xFFFC0000;
+            position->velocity_z.v = -0x40000;
             panel->score = base;
             panel->column = i;
             part->scale_y = scale;
@@ -85,7 +85,7 @@ s32 create_shop_display(void)
 
     i = 1;
     y = 0x2C;
-    do {
+    while (i >= 0) {
         obj = func_800374FC(1, &scene_object_factory_data);
         if (obj != 0) {
             label = NODE_BODY(obj);
@@ -101,12 +101,12 @@ s32 create_shop_display(void)
         }
         i--;
         y -= 0xC;
-    } while (i >= 0);
+    }
 
     i = 1;
 
     copy_ptr = copy_src + 1;
-    do {
+    while (i >= 0) {
         char *dst_first;
         char *dst_second;
 
@@ -119,11 +119,11 @@ s32 create_shop_display(void)
         i--;
         *dst_second = value;
         *dst_first = value;
-    } while (i >= 0);
+    }
 
     i = 1;
     label_y = 0x2C;
-    do {
+    while (i >= 0) {
         obj = func_800374FC(1, &scene_object_factory_data);
         if (obj != 0) {
             label = NODE_BODY(obj);
@@ -147,7 +147,7 @@ s32 create_shop_display(void)
         }
         i--;
         label_y -= 0xC;
-    } while (i >= 0);
+    }
 
     obj = func_800374FC(1, &scene_object_factory_data);
     if (obj != 0) {

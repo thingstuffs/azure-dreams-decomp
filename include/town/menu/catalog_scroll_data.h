@@ -4,6 +4,7 @@
 #include "common.h"
 
 extern u8 catalog_scroll_offset;
+extern u8 catalog_secondary_scroll_offset[];
 
 extern u8 catalog_scroll_down_indicator_commands[];
 

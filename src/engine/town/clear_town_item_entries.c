@@ -10,15 +10,16 @@
 void clear_town_item_entries(void)
 {
     if (GAME_STATE->item_list[0] != 0) {
-        u32 data_base = 0x80010000;
+        GameState *game = GAME_STATE;
         DungeonItemEntry **entry_slot = &GAME_STATE->item_list[0];
 
         do {
             u8 *entry = (u8 *)*entry_slot;
 
             if (entry[1] == 0x13) {
-                s32 record_code = *(s8 *)(data_base + 0x333 +
-                                          (entry[3] & 0x1F) * 84);
+                TownSlotSnapshot *snapshot = game->item_monsters + (entry[3] & 0x1F);
+                s8 slot_code = snapshot->town_monster_slot;
+                s32 record_code = slot_code;
 
                 if (record_code >= 0) {
                     itm_mon_koyaw_set(record_code & 0x3F, entry,

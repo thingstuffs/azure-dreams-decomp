@@ -61,7 +61,7 @@ extern PackedResourceEntry scene_object_image_data[];
 struct TownCollectionText;
 
 /* tick_timed_object_and_mark_complete.c */
-void tick_timed_object_and_mark_complete(struct TownCollectionText *entry);
+void tick_timed_object_and_mark_complete(struct TownCollectionText *text);
 
 void initialize_scene_slot_thirteen(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
@@ -69,20 +69,20 @@ void initialize_scene_slot_forty_sprite(TownObjectRecord *object, ObjectPosition
 
 void initialize_scene_slot_ten(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-void init_lit_mesh_sprite(TownObjectRecord *state, ObjectPosition *position, LitMeshSprite *mesh);
+void init_lit_mesh_sprite(TownObjectRecord *object, ObjectPosition *position, LitMeshSprite *mesh);
 
 /* Callback entry points. */
-void update_panel_aggregate_value(struct TownCollectionText *entry);
+void update_panel_aggregate_value(struct TownCollectionText *text);
 
 /* Functions and data declared for other files. */
-void unlink_scene_list_node(void *record);
+void unlink_scene_list_node(void *node_record);
 
 void create_value_object(s16 object_value);
 
 void build_object_set_and_select_lists(struct TownObjectSet *records, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w);
 void build_object_set_and_select_lists_rev_b(struct TownObjectSet *entries, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w);
 PackedResourceEntry *find_entry_by_paired_key(PackedResourceEntry *entries, s32 key);
-PackedResourceEntry *find_masked_record_and_initialize(PackedResourceEntry *entries, TownObjectSet *source);
+PackedResourceEntry *find_masked_record_and_initialize(PackedResourceEntry *entries, TownObjectSet *set);
 PackedResourceEntry *get_or_init_masked_entry(PackedResourceEntry *entries, TownObjectSet *descriptor);
 
 void init_runtime_pointers_from_shared_buffer(void);

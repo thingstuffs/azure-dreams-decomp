@@ -11,12 +11,12 @@
 #include "town/data.h"
 
 /* Selects one of three object values using a position-based table difference. */
-void select_object_value_by_height_band(TownObjectRecord *object, void *context, ObjectPosition *position, SpriteFrameState *output)
+void select_object_value_by_height_band(TownObjectRecord *object, void *context, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s32 table_index;
     s16 table_delta;
 
-    set_actor_motion_state(object, context, position, output);
+    set_actor_motion_state(object, context, position, sprite);
     if (object->animation_tables.as_pps32 == 0) {
         return;
     }
@@ -27,15 +27,15 @@ void select_object_value_by_height_band(TownObjectRecord *object, void *context,
         table_delta = ((u16)position->z.w.i) - terrain_height_limits[table_index];
         if (table_delta >= 0x19) {
             if (table_delta < 0x29) {
-                output->source =
+                sprite->source =
                     object->animation_tables.as_pps32[1];
                 return;
             }
-            output->source =
+            sprite->source =
                 object->animation_tables.as_pps32[2];
             return;
         }
     }
 
-    output->source = object->animation_tables.as_pps32[0];
+    sprite->source = object->animation_tables.as_pps32[0];
 }

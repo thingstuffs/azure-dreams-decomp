@@ -1,5 +1,6 @@
 #ifndef ENGINE_RESOURCE_H
 #define ENGINE_RESOURCE_H
+struct SpriteBundle;
 struct ResourceTransitionBody;
 /* Prototypes of the functions defined in src/engine/resource/. */
 
@@ -18,7 +19,7 @@ void *alloc_gpu_scratch_ring(s32 size);
 
 /* cd_resource_queue.c */
 void *allocate_node_body(int value);
-void *queue_cd_resource(s32 id);
+struct SpriteBundle **queue_cd_resource(s32 id);
 
 /* unflag_all_active_nodes.c */
 void unflag_all_active_nodes(void);
@@ -54,7 +55,7 @@ struct SpeakerResourceEntry *lookup_resource_value(s32 lookup_key);
 s32 has_table_entry(s32 unused, s32 entry_index);
 
 /* konami_runtime_gp_count.c */
-void load_indexed_resource_record(void *data, s32 entry_index);
+void load_indexed_resource_record(void *key, s32 entry_index);
 
 /* load_dispatch_entry_files.c */
 void load_dispatch_entry_files(u16 entry_index);
@@ -72,7 +73,7 @@ s32 run_dispatch_entry_callbacks(u16 entry_id);
 void run_frame_callbacks(void);
 
 /* runtime_clear_record_field.c */
-void clear_fade_has_source(struct FadeManagerBody *state, struct SpriteFrameState *unused_sprite);
+void clear_fade_has_source(struct FadeManagerBody *fade, struct SpriteFrameState *unused_sprite);
 
 /* commit_map_change_state.c */
 void commit_map_change_state(void);
@@ -81,10 +82,13 @@ void commit_map_change_state(void);
 s32 estimate_vector_length(s32 x, s32 y);
 
 /* find_resource_key_index.c */
-u32 find_resource_key_index(s32 value);
+u32 find_resource_key_index(s32 key);
 
 /* get_mode_table_entry.c */
-u32 get_mode_table_entry(s32 index);
+char *get_mode_table_entry(s32 index);
+
+/* Bytes copied from a default name into the name of a stored creature record. */
+#define CREATURE_DEFAULT_NAME_SIZE 10
 
 /* move_directory_entry_to_front.c */
 void move_directory_entry_to_front(s32 index);
@@ -93,7 +97,7 @@ void move_directory_entry_to_front(s32 index);
 void scale_quad_points_about_center(s16 *points, s32 scale_num, s32 scale_den);
 
 /* set_fade_has_source.c */
-void set_fade_has_source(struct FadeManagerBody *dest, struct SpriteFrameState *source);
+void set_fade_has_source(struct FadeManagerBody *dest, struct SpriteFrameState *sprite);
 
 /* Data declarations. */
 extern void *runtime_resource_load_target;

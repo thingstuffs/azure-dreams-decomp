@@ -6,14 +6,14 @@
 #include "town/scene/state_data.h"
 #include "town/scene.h"
 #include "town/scene/flags.h"
+#include "town/scene/library_scene_data.h"
 
-extern ScenePositionEntry D_80018B00;
 extern s32 D_80019A30;
 
 /* Prepare request state and select a result buffer based on status checks. */
 void *select_response_marking_sbs07_pad21(TownObjectSet *request_id, s32 unused, s32 request_value)
 {
-    ScenePositionEntry *request_state = &D_80018B00;
+    ScenePositionEntry *request_state = library_request_flag_response_entries;
 
     apply_entry_keyed_values(request_state, request_id, request_value);
     if (((get_script_flag_mask(scene_request_flag_id) == 0) &&

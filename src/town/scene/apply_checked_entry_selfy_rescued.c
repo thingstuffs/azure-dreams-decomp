@@ -13,11 +13,11 @@ extern void *is_pair_result_valid_b(SquareSceneEntry *, s32, s32); /* Unprototyp
 extern void *invoke_handler_with_code_798(SquareSceneEntry *, s32, s32);
 extern s32 return_zero_fn(void);
 
-s32 apply_checked_entry_selfi_rescued(TownObjectSet *entry, s32 entry_index) {
+s32 apply_checked_entry_selfi_rescued(TownObjectSet *set, s32 entry_index) {
     if (get_script_flag_mask(5000) != 0) {
-        set_script_flag_bit(entry->entry_flag);
+        set_script_flag_bit(set->entry_flag);
     }
-    return process_checked_entry(entry, entry_index);
+    return process_checked_entry(set, entry_index);
 }
 
 /* Complete choice array, including its terminal fallback record. */

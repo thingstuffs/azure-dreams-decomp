@@ -31,14 +31,12 @@ static __inline__ s32 align_effect_coord(s32 coord)
 /* Updates a moving effect through initialization, travel, impact, and fading. */
 void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteFrameState *part)
 {
-    u16 frame;
     ActorRecord *owner;
     ObjectNodeHeader *base;
     ObjectPosition *record;
-    u8 *tail_page0;
     u8 *tail_page1;
     s32 velocity;
-    register s32 state;
+    s32 state;
     SVECTOR offset;
     GpuRectBuffer rect;
     u32 color;
@@ -48,33 +46,32 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
     u16 owner_flags;
     void *target_2;
     s32 position_3;
-    s32 adjusted;
+    s32 x_velocity;
     s32 position_2;
-    s32 adjusted_2;
+    s32 y_velocity;
     s32 height_3;
     s32 height_step;
-    s32 height_2;
-    s32 height_step_3;
+    s32 motion_height;
+    s32 motion_height_step;
     s32 y_2;
     s32 x_2;
     u8 old_x;
     s16 steps_left;
     u8 old_y;
-    s32 height_step_2;
+    s32 target_height_step;
 
     owner = self->spell.caster;
     state = self->spell.phase;
     base = NODE_HEADER(owner);
     record = base->position;
     switch (state) {
-    case 0:
+    case BLOCKABLE_SPELL_BEGIN:
         color = 0x00808080;
         init_flags = 0x01000340;
         init_size = 0x00200020;
         effect_params = D_80026484;
         part->color.unsigned_word = color;
-        part->scale_y = 0x555;
-        part->scale_x = 0x555;
+        part->scale_x = part->scale_y = 0x555;
         part->source = D_80026490;
         *(u16 *)&radial_effect_colors = 0;
         path_effect_release_flag = 0;
@@ -90,7 +87,7 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
         draw_textured_ellipse(effect_params - 12, &rect.rect, 1, 0);
         self->spell.phase++;
     /* fallthrough */
-    case 1:
+    case BLOCKABLE_SPELL_AIM:
         if (get_sprite_attachment_vector(base->sprite->source,
                           base->sprite, &offset, 0) == 0) {
             if (!(base->sprite->flags & SPRITE_OFFSCREEN)) {
@@ -114,9 +111,7 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
         if (!(self->flags & 4)) {
             register_node(NODE_HEADER(self), project_sprite_chain);
             part->tpage_abr = 32;
-            part->color.c.b = 128;
-            part->color.c.g = 128;
-            part->color.c.r = 128;
+            part->color.c.r = part->color.c.g = part->color.c.b = 128;
             part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             self->flags |= 4;
         }
@@ -165,19 +160,19 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
         self->spell.phase++;
         break;
 
-    case 2:
+    case BLOCKABLE_SPELL_TRAVEL:
         velocity = motion->velocity_x.v;
         position_3 = motion->x.v;
         position_3 += velocity;
         motion->x.v = position_3;
-        adjusted = motion->velocity_x.v;
-        position_3 = adjusted >> 4;
-        adjusted += position_3;
-        velocity = abs(adjusted);
-        motion->velocity_x.v = adjusted;
+        x_velocity = motion->velocity_x.v;
+        position_3 = x_velocity >> 4;
+        x_velocity += position_3;
+        velocity = abs(x_velocity);
+        motion->velocity_x.v = x_velocity;
         if (velocity > 0x200000) {
             s32 limit = -0x200000;
-            if (adjusted > 0) {
+            if (x_velocity > 0) {
                 limit = 0x200000;
             }
             motion->velocity_x.v = limit;
@@ -186,14 +181,14 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
         position_2 = motion->y.v;
         position_2 += velocity;
         motion->y.v = position_2;
-        adjusted_2 = motion->velocity_y.v;
-        position_2 = adjusted_2 >> 4;
-        adjusted_2 += position_2;
-        velocity = abs(adjusted_2);
-        motion->velocity_y.v = adjusted_2;
+        y_velocity = motion->velocity_y.v;
+        position_2 = y_velocity >> 4;
+        y_velocity += position_2;
+        velocity = abs(y_velocity);
+        motion->velocity_y.v = y_velocity;
         if (velocity > 0x200000) {
             s32 limit = -0x200000;
-            if (adjusted_2 > 0) {
+            if (y_velocity > 0) {
                 limit = 0x200000;
             }
             motion->velocity_y.v = limit;
@@ -201,9 +196,9 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
         height_3 = self->height.v;
         height_step = (((s32)self->target_z << 16) - height_3) >> 4;
         self->height.v = height_3 + height_step;
-        height_2 = motion->z.v;
-        height_step_3 = (((s32)self->target_z << 16) - height_2) >> 4;
-        motion->z.v = height_2 + height_step_3;
+        motion_height = motion->z.v;
+        motion_height_step = (((s32)self->target_z << 16) - motion_height) >> 4;
+        motion->z.v = motion_height + motion_height_step;
         motion->z.v += rsin((s32)self->frame_count
             << 7) << 6;
         create_effect_from_endpoints(motion, part);
@@ -224,8 +219,6 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
             /* BYTES: Comparing both coordinates keeps the word loads and high-half masks. */
             if (owner->target_tile_x == self->current_tile.tile.x &&
                 owner->target_tile_y == self->current_tile.tile.y) {
-                ActorRecord *target;
-                u16 next_state;
                 u16 height;
                 s32 snap_x = owner->target_tile_x;
                 s32 snap_y;
@@ -238,34 +231,28 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
                 motion->y.w.i = snap_y;
                 motion->z.w.i = self->target_z;
                 create_effect_from_endpoints(motion, part);
-                target = owner->target;
-                next_state = self->spell.phase + 1;
-                height = target->ground_height;
-                self->spell.phase = next_state;
+                height = owner->target->ground_height; self->spell.phase++;
                 particle_target_height->target_height = height;
                 break;
             }
         }
 
         old_x = self->current_tile.tile.x;
-        steps_left = self->tiles_left - 1;
         old_y = self->current_tile.tile.y;
-        self->tiles_left = steps_left;
+        steps_left = --self->tiles_left;
         self->previous_tile.tile.x = old_x;
         self->previous_tile.tile.y = old_y;
         if (steps_left != 0) {
             s32 x = align_effect_coord(self->current_tile.tile.x);
             s32 height = self->height.w.i;
-            s32 y;
-            y = align_effect_coord(self->current_tile.tile.y);
-            if (check_left_tile_and_center_height(x, y, height) == 0) {
+            if (check_left_tile_and_center_height(x, align_effect_coord(self->current_tile.tile.y), height) == 0) {
                 break;
             }
         }
-        self->spell.phase = 16;
+        self->spell.phase = BLOCKABLE_SPELL_MISS;
         break;
 
-    case 3:
+    case BLOCKABLE_SPELL_IMPACT:
         ratan2(motion->velocity_x.w.i,
             motion->velocity_y.w.i);
         self->child =
@@ -280,7 +267,7 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
         }
         self->spell.phase++;
     /* fallthrough */
-    case 4:
+    case BLOCKABLE_SPELL_APPLY:
         part->color.c.r -= part->color.c.r >> 2;
         part->color.c.g -= part->color.c.g >> 2;
         part->color.c.b -= part->color.c.b >> 2;
@@ -295,13 +282,13 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
         NODE_MARK_REMOVE(self);
         break;
 
-    case 16:
+    case BLOCKABLE_SPELL_MISS:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
-        height_step_2 = ((s32)self->target_z << 16) -
+        target_height_step = ((s32)self->target_z << 16) -
                     motion->z.v;
-        height_step_2 >>= 4;
-        motion->z.v += height_step_2;
+        target_height_step >>= 4;
+        motion->z.v += target_height_step;
         part->color.c.r -= part->color.c.r >> 1;
         part->color.c.g -= part->color.c.g >> 1;
         part->color.c.b -= part->color.c.b >> 1;
@@ -311,16 +298,14 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
         }
         break;
 
-    case 17:
+    case BLOCKABLE_SPELL_END:
         if (staged_fade_count != 0) {
             break;
         }
         g_dungeon_status.active_actor = 0;
         NODE_MARK_REMOVE(self);
     }
-    frame = self->frame_count;
-    staged_fade_count = 0;
-    self->frame_count = frame + 1;
+    staged_fade_count = 0; self->frame_count++;
 }
 
 

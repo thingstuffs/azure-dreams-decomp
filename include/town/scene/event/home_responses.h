@@ -5,7 +5,7 @@
 
 struct TownObjectSet;
 void *resolve_event_response_key(struct TownObjectSet *object_set, s32 entry_index, s32 key);
-void *dispatch_event_request(struct TownObjectSet *entry, s32 entry_index, s32 mode);
+void *dispatch_event_request(struct TownObjectSet *set, s32 entry_index, s32 mode);
 
 extern s32 town_first_response_values[];
 extern void *home_first_event_response_pointers[];
@@ -20,4 +20,6 @@ extern s8 home_huusya_first_response[];
 extern s8 home_huusya_repeat_response[];
 extern s8 home_pool_first_response[];
 extern s8 home_pool_repeat_response[];
+extern u8 home_dispatched_event_response[];
+
 #endif

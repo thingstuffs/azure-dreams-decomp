@@ -20,7 +20,6 @@ void (*const D_80024000)(TargetedDamageSpell *action, ObjectPosition *motion, Sp
    view offsets. */
 void interpolate_view_parameters(TrackedCameraWork *tracker) {
     s16 blend_ticks;
-    s16 next_ticks;
     ObjectPosition *target_values;
     GameView *blend_state;
 
@@ -30,9 +29,8 @@ void interpolate_view_parameters(TrackedCameraWork *tracker) {
         blend_state->view_offset.parts.view_offset_z = (u16) ((u16)blend_state->view_offset.parts.view_offset_z) + ((s32) (tracker->target_view_offset_z
             - blend_state->view_offset.parts.view_offset_z) / blend_ticks);
     }
-    next_ticks = (u16) tracker->transition_frames_left - 1;
-    tracker->transition_frames_left = next_ticks;
-    if (next_ticks < -0x80) {
+    tracker->transition_frames_left--;
+    if ((s16)tracker->transition_frames_left < -0x80) {
         tracker->transition_frames_left = -0x80;
     }
     if (camera_transition_timer != 0) {
@@ -51,13 +49,13 @@ void interpolate_view_parameters(TrackedCameraWork *tracker) {
             - blend_state->camera_position.camera_position_z) >> 2);
     }
     camera_z_ease_pending_flag[0] = blend_state->camera_position.camera_position_z != tracker->target_z;
-    blend_state->view_offset.parts.view_offset_x = (u16) ((s32) (((u16)blend_state->view_offset.parts.view_offset_x) << 0x10) >> 0x12);
-    blend_state->view_offset.parts.view_offset_y = (u16) ((s32) (((u16)blend_state->view_offset.parts.view_offset_y) << 0x10) >> 0x12);
+    blend_state->view_offset.parts.view_offset_x = ((s16)((u16)blend_state->view_offset.parts.view_offset_x) >> 2);
+    blend_state->view_offset.parts.view_offset_y = ((s16)((u16)blend_state->view_offset.parts.view_offset_y) >> 2);
 }
 
 /* Sets camera tracking mode 12, its target and timing, installs the tracking callback, and returns
    change flags. */
-s32 begin_view_parameter_transition(ObjectNodeHeader *unused, ObjectPosition *request_id, s32 request_value, s16 request_param) {
+s32 begin_view_parameter_transition(ObjectNodeHeader *unused, ObjectPosition *target_position, s32 request_value, s16 request_param) {
     GameView *state = &g_game_work.view;
     TrackedCameraWork *dispatch = (TrackedCameraWork *)&state->slot[0].unk_04;
     void *payload_start = &dispatch->target_x;
@@ -66,11 +64,11 @@ s32 begin_view_parameter_transition(ObjectNodeHeader *unused, ObjectPosition *re
     s32 change_flags;
 
     prev_request_id = dispatch->target;
-    dispatch->target = request_id;
+    dispatch->target = target_position;
     dispatch->unk_28 = 0;
     dispatch->payload_start = payload_start;
     saved_value = request_value;
-    change_flags = prev_request_id != request_id;
+    change_flags = prev_request_id != target_position;
     if (dispatch->mode != 9) {
         change_flags |= 2;
     }
@@ -87,32 +85,28 @@ s32 begin_view_parameter_transition(ObjectNodeHeader *unused, ObjectPosition *re
 
 /* Moves an animated sprite along its heading with decreasing speed and a fixed vertical step until its
    duration ends. */
-void update_decelerating_sprite_effect(DeceleratingSpriteEffect *effect, ObjectPosition *transform, SpriteFrameState *update_context)
+void update_decelerating_sprite_effect(DeceleratingSpriteEffect *effect, ObjectPosition *transform, SpriteFrameState *sprite)
 {
     s32 y_step;
-    DeceleratingSpriteEffect *motion_state;
-    TargetedDamageSpell *owner;
-    owner = effect->owner;
-    owner->active_child_count = (owner->active_child_count + 1);
-    effect->elapsed_ticks = (effect->elapsed_ticks + 1);
-    advance_sprite_animation_and_textures(update_context);
-    transform->x.v = (s32) ((transform->x.v)
-        + ((rcos(effect->heading) >> 4) * (((effect->initial_speed)
-        - (effect->elapsed_ticks)) << 8)));
-    y_step = (rsin(effect->heading) >> 4) * (((effect->initial_speed)
-        - (effect->elapsed_ticks)) << 8);
-    transform->z.v = (s32) ((transform->z.v) + 0xFFFE0000);
-    motion_state = effect;
-    transform->y.v = (s32) ((transform->y.v) + y_step);
-    if ((motion_state->elapsed_ticks) > (motion_state->lifetime)) {
-        NODE_HEADER(motion_state)->flags = (u16) (NODE_HEADER(motion_state)->flags | NODE_REMOVE);
+    effect->owner->active_child_count++;
+    effect->elapsed_ticks++;
+    advance_sprite_animation_and_textures(sprite);
+    transform->x.v = (s32) (transform->x.v
+        + ((rcos(effect->heading) >> 4) * ((effect->initial_speed
+        - effect->elapsed_ticks) << 8)));
+    y_step = (rsin(effect->heading) >> 4) * ((effect->initial_speed
+        - effect->elapsed_ticks) << 8);
+    transform->z.v += -0x20000;
+    transform->y.v += y_step;
+    if (effect->elapsed_ticks > effect->lifetime) {
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
 
 /* Creates a blue-tinted sprite with copied motion, two eight-step counters, and facing copied from the
    source. */
-void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition *initial_data, ActorRecord *source)
+void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition *origin, ActorRecord *actor)
 {
     SpriteFrameState *visual;
     ObjectNodeHeader *object;
@@ -128,22 +122,20 @@ void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition
         state->elapsed_ticks = 0;
         state->lifetime = 8;
         state->initial_speed = 8;
-        state->heading = source->facing;
+        state->heading = actor->facing;
         visual = object->sprite;
-        visual->color.c.g = 0x30;
-        visual->color.c.r = 0x30;
+        visual->color.c.r = visual->color.c.g = 0x30;
         visual->color.c.b = 0xC0;
         visual->clut = 0x7DCF;
         visual->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         visual->tpage_abr |= 0x20;
         visual->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(visual, &shared_sprite_entries, 0);
-        visual->scale_y = 0x1000;
-        visual->scale_x = 0x1000;
+        visual->scale_x = visual->scale_y = 0x1000;
         register_node(object, project_sprite_chain);
         object_data = object->position;
         result = object;
-        *object_data = *initial_data;
+        *object_data = *origin;
         return object;
     }
     return NULL;
@@ -151,17 +143,13 @@ void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition
 
 /* Queues a translucent full-screen tile whose red and green levels depend on the countdown, and removes
    the controller when the count ends. */
-void queue_screen_flash_tile(ScreenFlashBody *flash, ObjectPosition *unused, SpriteFrameState *sprite)
+void queue_screen_flash_tile(ScreenFlashBody *flash, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
-    TargetedDamageSpell *owner;
     GpuContext *render_state;
     TILE *prim;
     s32 step;
-    s8 x_value;
-    s8 remaining;
 
-    owner = flash->owner;
-    owner->active_child_count++;
+    flash->owner->active_child_count++;
     render_state = g_game_work.draw_buffer;
     prim = render_state->packetCursor;
     render_state->packetCursor = prim + 1;
@@ -171,15 +159,12 @@ void queue_screen_flash_tile(ScreenFlashBody *flash, ObjectPosition *unused, Spr
     prim->h = 0xE0;
     step = (s8)sprite->frame_ticks;
     prim->b0 = 0xC0;
-    x_value = -0x40 - step * 0x30;
-    prim->g0 = x_value;
-    prim->r0 = x_value;
+    prim->r0 = prim->g0 = (-0x40 - step * 0x30);
     SetTile(prim);
     prim->code |= 2;
     AddPrim(&g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], prim);
-    remaining = sprite->frame_ticks - 1;
-    sprite->frame_ticks = remaining;
-    if ((remaining << 24) == 0) {
+    sprite->frame_ticks--;
+    if ((s8)((s8)sprite->frame_ticks) == 0) {
         NODE_MARK_REMOVE(flash);
     }
 }
@@ -199,15 +184,15 @@ void create_translucent_screen_quad(TargetedDamageSpell *owner) {
 
 /* Advances sprite animation and, when it finishes, removes the child and increments the owner's
    completion counter. */
-void update_completion_counting_particle(TargetCompletionEffectBody *object_slot, ObjectPosition *unused, SpriteFrameState *target)
+void update_completion_counting_particle(TargetCompletionEffectBody *object_slot, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     TargetedDamageSpell *post_object;
     TargetedDamageSpell *pre_object;
 
     pre_object = object_slot->owner;
     pre_object->active_child_count += 1;
-    advance_sprite_animation_and_textures(target);
-    if (target->flags & SPRITE_ANIM_DONE) {
+    advance_sprite_animation_and_textures(sprite);
+    if (sprite->flags & SPRITE_ANIM_DONE) {
         u16 object_count;
         u16 slot_flags;
         s32 global_flags;
@@ -223,7 +208,7 @@ void update_completion_counting_particle(TargetCompletionEffectBody *object_slot
 }
 
 /* Creates a gray animated sprite with copied motion and the owner's link for completion bookkeeping. */
-void *create_rotating_particle_sprite(OrbitProjectileBody *projectile, ObjectPosition *initial_data) {
+void *create_rotating_particle_sprite(OrbitProjectileBody *projectile, ObjectPosition *origin) {
     ObjectNodeHeader *owner_node;
     TargetedDamageSpell *owner;
     SpriteFrameState *render_state;
@@ -242,15 +227,14 @@ void *create_rotating_particle_sprite(OrbitProjectileBody *projectile, ObjectPos
         body->owner = owner;
         render_state->color.word = 0x808080;
         render_state->clut = 0x7DCF;
-        render_state->flags = (u16) (render_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-        render_state->tpage_abr = (u16) (render_state->tpage_abr | 0x60);
-        render_state->flags = (u16) (render_state->flags | SPRITE_OWN_CLUT);
+        render_state->flags = render_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        render_state->tpage_abr |= 0x60;
+        render_state->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render_state, &rotating_particle_sprite_entries, 0);
-        render_state->scale_y = 0x1000;
-        render_state->scale_x = 0x1000;
+        render_state->scale_x = render_state->scale_y = 0x1000;
         register_node(object, project_sprite_chain);
         object_data = object->position;
-        *object_data = *initial_data;
+        *object_data = *origin;
         return object;
     } else {
         return NULL;
@@ -262,10 +246,8 @@ void *create_rotating_particle_sprite(OrbitProjectileBody *projectile, ObjectPos
 void update_orbit_projectile_trail(OrbitTrailBody *trail, ObjectPosition *position) {
     s32 angle_scale_x;
     s32 angle_scale_y;
-    TargetedDamageSpell *state;
 
-    state = trail->owner;
-    state->active_child_count = (u16) (state->active_child_count + 1);
+    trail->owner->active_child_count++;
     angle_scale_x = rsin(trail->polar_angle);
     position->x.v = (s32) (position->x.v + ((angle_scale_x >> 4) * (rsin(trail->heading) >> 4) * 0x1C));
     angle_scale_y = rsin(trail->polar_angle);
@@ -277,12 +259,10 @@ void update_orbit_projectile_trail(OrbitTrailBody *trail, ObjectPosition *positi
    set by step. */
 ObjectNodeHeader *create_radial_effect_from_source(OrbitProjectileBody *source, ObjectPosition *origin, s16 size_step)
 {
-    s16 saved_step = size_step;
     ObjectNodeHeader *effect;
     SpriteFrameState *part;
     ObjectPosition *position;
     OrbitTrailBody *effect_state;
-    s32 scale_step;
     s32 direction_factor;
     s32 direction_factor_2;
     s32 scaled_factor;
@@ -300,7 +280,7 @@ ObjectNodeHeader *create_radial_effect_from_source(OrbitProjectileBody *source, 
         effect_state = NODE_BODY(effect);
         effect_state->owner = source->owner;
 
-        step_word = (s32)saved_step << 16;
+        step_word = (s32)size_step << 16;
         part = effect->sprite;
         part->color.c.g = -0x60 - ((step_word >> 16) << 6);
         part->color.c.r = -0x60 - ((step_word >> 16) << 6);
@@ -316,8 +296,7 @@ ObjectNodeHeader *create_radial_effect_from_source(OrbitProjectileBody *source, 
         part->angle_z = random_value % 0x1000;
 
         part_scale = ((step_word >> 16) << 8) + 0x500;
-        part->scale_y = part_scale;
-        part->scale_x = part_scale;
+        part->scale_x = part->scale_y = part_scale;
         register_node(effect, project_sprite_chain);
 
         position = effect->position;
@@ -344,7 +323,7 @@ ObjectNodeHeader *create_radial_effect_from_source(OrbitProjectileBody *source, 
 
 /* Retires three child nodes, resets the sprite, scatters its position on a sphere, and creates a new
    child. */
-void burst_orbit_projectile(OrbitProjectileBody *object, ObjectPosition *position, SpriteFrameState *visual) {
+void burst_orbit_projectile(OrbitProjectileBody *projectile, ObjectPosition *position, SpriteFrameState *visual) {
     s16 azimuth;
     s16 polar_angle;
     s32 radial_x;
@@ -356,40 +335,35 @@ void burst_orbit_projectile(OrbitProjectileBody *object, ObjectPosition *positio
     s32 azimuth_biased;
     s32 rotation_quotient;
     s32 polar_quotient;
-    s32 *flags_base;
     ObjectNodeHeader *node;
 
     node_index = 0;
     /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
-    flags_base = (s32 *)(u32)0x80080000;
     do {
-        if ((node = object->slots[node_index]) != NULL) {
+        if ((node = projectile->slots[node_index]) != NULL) {
             u32 node_flags;
             s32 global_flags;
             node_flags = node->flags;
-            global_flags = flags_base[0x528];
+            global_flags = object_flag_block.flags;
             node_flags |= NODE_REMOVE;
-            global_flags = global_flags | 0x8000;
+            global_flags |= OBJECT_REMOVE_PENDING;
             node->flags = node_flags;
-            flags_base[0x528] = global_flags;
+            object_flag_block.flags = global_flags;
         }
         node_index += 1;
     } while (node_index < 3);
     select_record_entry_and_value(visual, rising_sprite_entries, 0);
-    visual->color.c.b = 0xC0;
-    visual->color.c.g = 0xC0;
-    visual->color.c.r = 0xC0;
-    visual->scale_y = 0x800;
-    visual->scale_x = 0x800;
-    visual->flags = (u16) (visual->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-    visual->tpage_abr = (u16) (visual->tpage_abr | 0x20);
+    visual->color.c.r = visual->color.c.g = visual->color.c.b = 0xC0;
+    visual->scale_x = visual->scale_y = 0x800;
+    visual->flags = visual->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+    visual->tpage_abr |= 0x20;
     rotation_quotient = rand();
     rotation_rand = rotation_quotient;
     if (rotation_rand < 0) {
         rotation_quotient = (s32) (rotation_rand + 0xFFF);
     }
     rotation_quotient >>= 0xC;
-    visual->angle_z = (s16) (rotation_rand - (rotation_quotient << 0xC));
+    visual->angle_z = rotation_rand - (rotation_quotient << 0xC);
     polar_rand = rand();
     polar_quotient = polar_rand;
     polar_quotient = polar_rand / 4096;
@@ -402,12 +376,12 @@ void burst_orbit_projectile(OrbitProjectileBody *object, ObjectPosition *positio
     radial_y = rsin(polar_angle);
     position->y.v = (s32) (position->y.v + ((radial_y >> 4) * (rcos(azimuth) >> 4) * 0x10));
     position->z.v = (s32) (position->z.v + ((rcos(polar_angle) >> 4) << 0xC));
-    create_rotating_particle_sprite(object, position);
+    create_rotating_particle_sprite(projectile, position);
 }
 
 /* Moves a rotating sprite along its radial direction, then scatters, expands, and fades it at its
    travel limit. */
-void update_orbit_projectile(OrbitProjectileBody *motion, ObjectPosition *position, SpriteFrameState *effect) {
+void update_orbit_projectile(OrbitProjectileBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 direction_scale;
     s32 sin_a;
     s32 sin_b;
@@ -428,7 +402,7 @@ void update_orbit_projectile(OrbitProjectileBody *motion, ObjectPosition *positi
     state = motion->phase;
     switch (state) {
     case 0:
-        effect->angle_z += 0x200;
+        sprite->angle_z += 0x200;
         sin_a = rsin(motion->polar_angle);
         direction_scale = (sin_a >> 4) * (rsin(motion->azimuth) >> 4);
         position->x.v += direction_scale * 0x1C;
@@ -459,22 +433,19 @@ void update_orbit_projectile(OrbitProjectileBody *motion, ObjectPosition *positi
                 return;
             }
         }
-        burst_orbit_projectile(motion, position, effect);
+        burst_orbit_projectile(motion, position, sprite);
         motion->phase++;
         break;
     case 1:
-        if (effect->color.c.r != 0) {
-            intensity = effect->color.c.b - 0x20;
-            effect->color.c.b = intensity;
-            effect->color.c.g = intensity;
-            effect->color.c.r = intensity;
+        if (sprite->color.c.r != 0) {
+            intensity = sprite->color.c.b - 0x20;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;
         }
-        size = effect->scale_y + 0x400;
-        effect->scale_y = size;
-        effect->scale_x = size;
-        advance_sprite_animation_and_textures(effect);
-        advance_sprite_animation_and_textures(effect);
-        if (effect->flags & SPRITE_ANIM_DONE) {
+        size = sprite->scale_y + 0x400;
+        sprite->scale_x = sprite->scale_y = size;
+        advance_sprite_animation_and_textures(sprite);
+        advance_sprite_animation_and_textures(sprite);
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             object = motion->owner;
             object->completed_a++;
             global_flags = &object_flag_block;
@@ -508,17 +479,14 @@ void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, ObjectPositi
         state->phase = 0;
 
         render = effect->sprite;
-        render->color.c.b = 0x80;
-        render->color.c.g = 0x80;
-        render->color.c.r = 0x80;
+        render->color.c.r = render->color.c.g = render->color.c.b = 0x80;
         render->clut = 0x7DCF;
         render->source = orbit_projectile_sprite_source;
         render->flags |= SPRITE_OWN_CLUT;
 
         random_angle = rand();
         render->angle_z = random_angle % 0x1000;
-        render->scale_y = 0x400;
-        render->scale_x = 0x400;
+        render->scale_x = render->scale_y = 0x400;
 
         register_node(effect, project_sprite_chain);
 
@@ -542,11 +510,9 @@ void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, ObjectPositi
             state->negative_x = 1;
         }
 
-        slot_index = 0;
-        do {
+        for (slot_index = 0; slot_index < 3; slot_index++) {
             state->slots[slot_index] = create_radial_effect_from_source(state, endpoints, (s16)slot_index);
-            slot_index++;
-        } while (slot_index < 3);
+        }
 
         return effect;
     }
@@ -557,19 +523,15 @@ void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, ObjectPositi
    directed effect. */
 void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, ObjectPosition *transform, SpriteFrameState *visual) {
     s32 scale;
-    s16 phase;
     u8 brightness;
-    TargetedDamageSpell *owner;
     u16 radius;
 
-    owner = effect->owner;
-    owner->active_child_count = (u16) (owner->active_child_count + 1);
+    effect->owner->active_child_count++;
     advance_sprite_animation_and_textures(visual);
     effect->timer++;
-    visual->angle_z = (u16) (visual->angle_z + 0x200);
-    phase = effect->phase;
+    visual->angle_z += 0x200;
 
-    switch (phase) {
+    switch (effect->phase) {
     case 0:
         if (effect->timer & 1) {
             radius = effect->radius + 2;
@@ -578,20 +540,15 @@ void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, ObjectPo
         }
         effect->radius = radius;
         brightness = visual->color.c.b + 3;
-        visual->color.c.b = brightness;
-        visual->color.c.g = brightness;
-        visual->color.c.r = brightness;
+        visual->color.c.r = visual->color.c.g = visual->color.c.b = brightness;
         scale = effect->timer << 5;
-        visual->scale_y = scale;
-        visual->scale_x = scale;
-        transform->z.w.i =
-            (u16) (transform->z.w.i - 2);
+        visual->scale_x = visual->scale_y = scale;
+        transform->z.w.i -= 2;
     /* fallthrough */
     case 1:
         if (effect->timer >= 0x20) {
-            effect->timer = 0U;
-            effect->phase =
-                effect->phase + 1;
+            effect->timer = 0;
+            effect->phase++;
         }
         break;
     case 2:
@@ -604,10 +561,10 @@ void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, ObjectPo
         break;
     }
 
-    transform->x.w.i = (s16) (transform->velocity_x.w.i
+    transform->x.w.i = (transform->velocity_x.w.i
         + ((s32) ((rcos(effect->orbit_angle) >> 4) * (s16) effect->radius)
            >> 8));
-    transform->y.w.i = (s16) (transform->velocity_y.w.i
+    transform->y.w.i = (transform->velocity_y.w.i
         + ((s32) ((rsin(effect->orbit_angle) >> 4) * (s16) effect->radius)
            >> 8));
 }
@@ -623,34 +580,30 @@ void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, 
     AttachedRandomAngleEffectBody *state;
     ObjectPosition *transform;
     ObjectNodeHeader *effect;
-    s16 saved_index;
     owner_node = NODE_HEADER(object);
     effect = allocate_list_node(0x212, &owner_node->next);
     if (effect != NULL) {
         SpriteFrameState *animated;
         SpriteFrameState *sprite;
-        saved_index = effect_index;
         state = NODE_BODY(effect);
         effect->update_callback = &D_80025094;
         state->owner = object;
-        state->launch_delay = (s16) (saved_index * 7);
+        state->launch_delay = effect_index * 7;
         state->phase = 0;
         state->timer = 0;
         state->radius = 0;
-        state->orbit_angle = (s16) (saved_index * 0x600);
+        state->orbit_angle = effect_index * 0x600;
         state->target_x = src_transform->velocity_x.v;
         state->target_y = src_transform->velocity_y.v;
         state->target_z = src_transform->velocity_z.v;
         /* The local object is used again for the sprite on purpose, to match the original. */
         object = effect->sprite;
         sprite = object;
-        sprite->color.c.b = 0x20;
-        sprite->color.c.g = 0x20;
-        sprite->color.c.r = 0x20;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x20;
         sprite->clut = 0x7DCF;
-        sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-        sprite->tpage_abr = sprite->tpage_abr | 0x20;
-        sprite->flags = (u16) (sprite->flags | SPRITE_OWN_CLUT);
+        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        sprite->tpage_abr |= 0x20;
+        sprite->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(sprite, shared_effect_sprite_entries, 0);
         adjusted_random = rand();
         random_value = adjusted_random;
@@ -658,9 +611,8 @@ void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, 
             adjusted_random = random_value + 0xFFF;
         }
         animated = object;
-        animated->angle_z = (s16) (random_value % 4096);
-        animated->scale_y = 0x400;
-        animated->scale_x = 0x400;
+        animated->angle_z = random_value % 4096;
+        animated->scale_x = animated->scale_y = 0x400;
         register_node(effect, project_sprite_chain);
         transform = effect->position;
         *transform = *src_transform;
@@ -689,7 +641,7 @@ void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, Objec
     s16 dest_tile_y;
     u16 tile_x, tile_y;
     s32 steps;
-    s32 height;
+    s16 height;
     s16 dest_tile_x;
 
     action->ticks++;
@@ -740,13 +692,13 @@ void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, Objec
             dest_tile_y = tile_y;
             do {
                 /* BYTES: The casts keep the tile sign extensions and masks, the facing shift pair and the result shift before the branch. */
-                if ((s16)check_layer_offset_height((u16)((s16)tile_x * 0x40),
-                                 (u16)((s16)tile_y * 0x40), actor->ground_height, (s16)(action->direction << 9)))
+                if (check_layer_offset_height(tile_origin((s16)tile_x), tile_origin((s16)tile_y),
+                    actor->ground_height, action->direction << 9))
                     break;
-                height = sample_terrain_surface_height(((s16)tile_x + dir_step_x[action->direction]) * 0x40 + 0x20,
-                                     ((s16)tile_y + dir_step_y[action->direction]) * 0x40 + 0x20,
+                height = sample_terrain_surface_height(tile_center((s16)tile_x + dir_step_x[action->direction]),
+                    tile_center((s16)tile_y + dir_step_y[action->direction]),
                                      actor->ground_height - 0x20);
-                if ((s16)height > 0x200 || (s16)(height - actor->ground_height) < -0x3F)
+                if (height > 0x200 || (s16)(height - actor->ground_height) < -0x3F)
                     break;
                 steps++;
                 tile_x += dir_step_x[action->direction];

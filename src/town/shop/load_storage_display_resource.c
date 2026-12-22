@@ -13,15 +13,15 @@
 #include "town/shop/object.h"
 #include "town/shop/state.h"
 
-s32 load_storage_display_resource(ShopFirstCallbackObject *work, s32 resource) {
+s32 load_storage_display_resource(ShopFirstCallbackObject *status, s32 resource) {
     s32 success = 0;
-    ItemMenuPart **parts = rebuild_pointer_pool(work->allocations, resource, 12);
-    work->parts = parts;
+    ItemMenuPart **parts = rebuild_pointer_pool(status->allocations, resource, 12);
+    status->parts = parts;
     if (parts != 0) {
-        work->resource_position.words.unk0 = display_vector_defaults.unk0;
-        work->resource_position.words.unk4 = display_vector_defaults.unk4;
-        work->resource_position.words.unk8 = display_vector_defaults.unk8;
-        set_menu_part_vectors(parts, &work->resource_position, 24);
+        status->resource_position.words.unk0 = display_vector_defaults.unk0;
+        status->resource_position.words.unk4 = display_vector_defaults.unk4;
+        status->resource_position.words.unk8 = display_vector_defaults.unk8;
+        set_menu_part_vectors(parts, &status->resource_position, 24);
         success = 1;
     }
     return success;

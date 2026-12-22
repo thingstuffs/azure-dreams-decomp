@@ -19,8 +19,8 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-void create_beldo_expanding_fade(struct ActorRecord *unused, struct ObjectPosition *source_transform,
-                                 struct SpriteFrameState *sprite_template, struct ActorRecord *facing_source);
+void create_beldo_expanding_fade(struct ActorRecord *unused_body, struct ObjectPosition *source_transform,
+                                 struct SpriteFrameState *sprite_template, struct ActorRecord *actor);
 
 void expand_fade_effect_and_expire(BeldoExpandingFadeBody *effect, struct ObjectPosition *position,
                                    struct SpriteFrameState *sprite);

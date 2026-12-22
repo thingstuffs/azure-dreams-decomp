@@ -9,7 +9,7 @@
 struct IntVector3;
 
 /* Creates an object, copies its source data fields, and initializes its state. */
-void create_timed_effect_object(TownObjectRecord *owner, ObjectPosition *position, SpriteFrameState *source) {
+void create_timed_effect_object(TownObjectRecord *owner, ObjectPosition *position, SpriteFrameState *source_sprite) {
     TownObjectRecord *objectState;
     ObjectNodeHeader *createdObject;
     SpriteFrameState *objectData;
@@ -18,8 +18,8 @@ void create_timed_effect_object(TownObjectRecord *owner, ObjectPosition *positio
     objectState = NODE_BODY(createdObject);
     if (createdObject != NULL) {
         objectData = createdObject->sprite;
-        objectData->source = source->source;
-        objectData->flags = source->flags;
+        objectData->source = source_sprite->source;
+        objectData->flags = source_sprite->flags;
         register_node_if_unregistered(objectState, project_sprite_chain);
         objectState->timer = 5;
     }

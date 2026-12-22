@@ -33,13 +33,11 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 /* Advances the actor action through its entry, active, and exit animation states. */
 /* Animates entry and exit palette changes for status slot 1, processes turns while active, and restores
  * the callback. */
-void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor) {
-    s32 state;
+void advance_actor_entry_active_exit_states(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 record_index;
     MandaraEntryEffectBody *effect_state;
 
-    state = action->action_phase;
-    switch (state) {
+    switch (body->action_phase) {
     case 0:
     {
         s32 index_twice;
@@ -55,7 +53,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
             return;
         }
 
-        action->tail.scratch.mandara.palette = sprite->clut;
+        body->tail.scratch.mandara.palette = sprite->clut;
         record = sprite->source;
         while (1) {
             index_twice = record_index << 1;
@@ -68,11 +66,11 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
         word_offset = index_twice + record_index;
         facing_record = (SpritePartCommand *)((unsigned long)(word_offset << 2) +
                        (unsigned long)sprite->source);
-        action->tail.scratch.mandara.angle =
+        body->tail.scratch.mandara.angle =
             facing_record->clut & 0xFFC0;
 
         direction_table = mandara_frame_set_1;
-        (sprite->frameTable) = direction_table;
+        sprite->frameTable = direction_table;
         select_sprite_entry(
             sprite,
             direction_table[VIEW_DIRECTION(actor->facing)],
@@ -84,16 +82,16 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
         if (effect != 0) {
             effect->update_callback = mandara_object_callback;
             effect_state->source_rect.x = 0;
-            facing = action->tail.scratch.mandara.angle;
+            facing = body->tail.scratch.mandara.angle;
             effect_state->source_rect.w = 0x100;
             effect_state->source_rect.h = 1;
             effect_state->duration = 8;
             effect_state->source_rect.y = (s16)facing >> 6;
-            action->action_timer = 8;
+            body->action_timer = 8;
             effect_state->frame = 0;
             effect_state->mode = 0;
         }
-        action->action_phase++;
+        body->action_phase++;
         return;
     }
 
@@ -105,25 +103,24 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
         s32 angle_remainder;
         u16 timer;
 
-        angle_shifted = (unsigned short)action->tail.scratch.mandara.palette << 16;
+        angle_shifted = (unsigned short)body->tail.scratch.mandara.palette << 16;
         signed_angle = angle_shifted >> 16;
         rounded_angle = signed_angle;
         angle_remainder = signed_angle - ((rounded_angle / 8) << 3);
         sprite->clut =
             GetClut(
-                ((((s32)(angle_remainder << 16) >> 18) << 6) + 0x340),
+                ((((s16)angle_remainder >> 2) << 6) + 0x340),
                 ((angle_shifted >> 19) + 0x100)) -
-            action->tail.scratch.mandara.angle;
+            body->tail.scratch.mandara.angle;
 
-        timer = action->action_timer - 1;
-        action->action_timer = timer;
+        timer = --body->action_timer;
         if ((s16)timer > 0) {
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 return;
             }
         }
-        sprite->clut = action->tail.scratch.mandara.palette - 0x40;
-        action->action_phase++;
+        sprite->clut = body->tail.scratch.mandara.palette - 0x40;
+        body->action_phase++;
         return;
     }
 
@@ -140,7 +137,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
         void *check_actor;
         u16 facing;
 
-        if (action->tail.scratch.mandara.angle == 0) {
+        if (body->tail.scratch.mandara.angle == 0) {
             record_index = 0;
             record = sprite->source;
             while (1) {
@@ -154,13 +151,13 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
             word_offset = index_twice + record_index;
             facing_record = (SpritePartCommand *)((unsigned long)(word_offset << 2) +
                            (unsigned long)sprite->source);
-            action->tail.scratch.mandara.angle =
+            body->tail.scratch.mandara.angle =
                 facing_record->clut & 0xFFC0;
         }
 
         if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
             direction_table = mandara_frame_set_1;
-            (sprite->frameTable) = direction_table;
+            sprite->frameTable = direction_table;
             select_sprite_entry(
                 sprite,
                 direction_table[VIEW_DIRECTION(actor->facing)],
@@ -171,20 +168,20 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
             if (effect != 0) {
                 effect->update_callback = mandara_object_callback;
                 effect_state->source_rect.x = 0;
-                facing = action->tail.scratch.mandara.angle;
+                facing = body->tail.scratch.mandara.angle;
                 effect_state->source_rect.w = 0x100;
                 effect_state->source_rect.h = 1;
                 effect_state->duration = 8;
                 effect_state->source_rect.y = (s16)facing >> 6;
-                action->action_timer = 8;
+                body->action_timer = 8;
                 effect_state->frame = 0;
                 effect_state->mode = 1;
             }
 
-            action->tail.scratch.mandara.palette = sprite->clut + 0x40;
+            body->tail.scratch.mandara.palette = sprite->clut + 0x40;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
 
-            action->action_phase++;
+            body->action_phase++;
             return;
         }
 
@@ -192,7 +189,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
             return;
         }
         if (actor->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(action, context, sprite, 0) != 0) {
+            if (begin_ready_actor_directional_action(body, position, sprite, 0) != 0) {
                 return;
             }
         }
@@ -201,7 +198,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
             if (g_dungeon_status.flags & 0x2008) {
                 return;
             }
-            advance_actor_pending_action(action, context, sprite, actor);
+            advance_actor_pending_action(body, position, sprite, actor);
             return;
         }
 
@@ -209,14 +206,14 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
             return;
         }
 
-        actor_flags = (actor->flags1C);
+        actor_flags = actor->flags1C;
         if (actor_flags & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(action, context, sprite, actor);
+            begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
         if (actor_flags & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(action, context, sprite, actor);
-            func_80174250(action, context, sprite, actor);
+            begin_actor_move_to_target_facing(body, position, sprite, actor);
+            func_80174250(body, position, sprite, actor);
             return;
         }
 
@@ -224,13 +221,8 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
             return;
         }
         if ((s16)has_pending_actor_or_turn_action(actor) != 0) {
-            void *previous_body;
-            ActorRecord *previous_actor;
-
-            previous_body = NODE_BODY(primary_actor_record->previous_actor_header);
-            previous_actor = previous_body;
             if ((s16)check_entity_relation(
-                    actor, previous_actor) != 0) {
+                    actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                 return;
             }
         }
@@ -240,12 +232,12 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
         if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
             s8 tile;
 
-            check_actor = ((&reference_tile_object));
-            tile = ((sprite->room_index));
+            check_actor = &reference_tile_object;
+            tile = sprite->room_index;
             if ((tile != reference_tile_object.room_index) || (tile < 0)) {
                 s32 distance;
 
-                distance = (s16)get_tile_chebyshev_distance(((&reference_tile_object)), sprite);
+                distance = (s16)get_tile_chebyshev_distance(&reference_tile_object, sprite);
                 check_actor = actor;
                 if (distance >= 2) {
                     goto second_call;
@@ -263,7 +255,7 @@ second_call:
         }
 
         exit_table = mandara_frame_set_1;
-        (sprite->frameTable) = exit_table;
+        sprite->frameTable = exit_table;
         select_sprite_entry(
             sprite,
             exit_table[VIEW_DIRECTION(actor->facing)],
@@ -275,18 +267,18 @@ second_call:
             u16 angle;
             effect->update_callback = mandara_object_callback;
             effect_state->source_rect.x = 0;
-            angle = action->tail.scratch.mandara.angle;
+            angle = body->tail.scratch.mandara.angle;
             effect_state->source_rect.w = 0x100;
             effect_state->source_rect.h = 1;
             effect_state->duration = 8;
             effect_state->source_rect.y = (s16)angle >> 6;
-            action->action_timer = 8;
+            body->action_timer = 8;
             effect_state->frame = 0;
             effect_state->mode = 1;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
-        action->action_phase++;
-        action->tail.scratch.mandara.palette = sprite->clut + 0x40;
+        body->action_phase++;
+        body->tail.scratch.mandara.palette = sprite->clut + 0x40;
         return;
     }
 
@@ -298,29 +290,27 @@ second_call:
         s32 angle_remainder;
         u16 timer;
 
-        angle_shifted = (unsigned short)action->tail.scratch.mandara.palette << 16;
+        angle_shifted = (unsigned short)body->tail.scratch.mandara.palette << 16;
         signed_angle = angle_shifted >> 16;
         angle_remainder = signed_angle - ((signed_angle / 8) << 3);
         sprite->clut =
             GetClut(
-                ((((s32)(angle_remainder << 16) >> 18) << 6) + 0x340),
+                ((((s16)angle_remainder >> 2) << 6) + 0x340),
                 ((angle_shifted >> 19) + 0x102)) -
-            action->tail.scratch.mandara.angle;
+            body->tail.scratch.mandara.angle;
 
         if (!(sprite->flags & SPRITE_OFFSCREEN)) {
-            timer = action->action_timer - 1;
-            action->action_timer = timer;
-            if ((s16)timer > 0) {
+            body->action_timer--;
+            if ((s16)body->action_timer > 0) {
                 return;
             }
         }
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->flags1C &= ~ACTOR_ASLEEP;
-        action->unk_8C.address = mandara_action_resume_address;
-        sprite->clut = action->tail.scratch.mandara.palette;
+        body->action_callback.address = mandara_action_resume_address;
+        sprite->clut = body->tail.scratch.mandara.palette;
     }
     }
 
-    return;
 }

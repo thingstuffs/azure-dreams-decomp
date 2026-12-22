@@ -1,9 +1,9 @@
 #include "town/minigame/dispatch.h"
 #include "town/minigame.h"
-/* Starts town minigames, runs their resource setup, and dispatches table-selected map operations. */
-#include "town/minigame/dispatch.h"
 #include "common.h"
 #include "engine/object.h"
+#include "town/map/door.h"
+/* Starts town minigames, runs their resource setup, and dispatches table-selected map operations. */
 
 
 /* Initialize minigame_module_read_descriptor with selector 6 and run the follow-up setup. */
@@ -89,7 +89,6 @@ s32 change_map_of(s32 map_index, s32 unused_1, s32 unused_2, s32 unused_3) {
 
 
 /* Dispatches each table pair's second value according to the test of its first value. */
-#include "town/map/door.h"
 
 void sync_resident_flag_pairs(void) {
     s16 *test_id;

@@ -25,11 +25,11 @@ const char *select_item_data(DungeonItemEntry *item, s32 *out_mode)
                 kind = item->kind;
                 if ((((u32) (kind - ITEM_KIND_SWORD)) < 3U) || ((kind == ITEM_KIND_BALL) && ((item_flags & 0x400) == 0))) {
                     item_text =
-                        ((ItemRecord *) itemCategoryTable[item->kind].records)[item->subtype].text_04;
+                        itemCategoryTable[item->kind].records.full[item->subtype].text_04;
                 }
                 else {
                     item_text =
-                        ((ItemRecord *) itemCategoryTable[item->kind].records)[item->subtype].data;
+                        itemCategoryTable[item->kind].records.full[item->subtype].data;
                 }
                 *out_mode = 4;
             }
@@ -37,8 +37,8 @@ const char *select_item_data(DungeonItemEntry *item, s32 *out_mode)
                 categories = itemCategoryTable;
                 category = categories + item->kind;
                 item_text = (category->record_format == 0)
-                    ? (((ItemRecord *) category->records)[item->subtype].text_04)
-                    : (((ShortItemRecord *)category->records)[item->subtype].text_04);
+                    ? category->records.full[item->subtype].text_04
+                    : category->records.brief[item->subtype].text_04;
             }
         }
     }
@@ -48,14 +48,14 @@ const char *select_item_data(DungeonItemEntry *item, s32 *out_mode)
         }
     else {
         ItemCategory *category_table;
-        if (item->kind == 0x16) {
+        if (item->kind == ITEM_KIND_SHOP_BUTTON) {
             *out_mode = 7;
         }
         category_table = itemCategoryTable;
         category = category_table + item->kind;
         item_text = (category->record_format == 0)
-            ? (((ItemRecord *) category->records)[item->subtype].text_04)
-            : (((ShortItemRecord *)category->records)[item->subtype].text_04);
+            ? category->records.full[item->subtype].text_04
+            : category->records.brief[item->subtype].text_04;
     }
     return item_text;
 }

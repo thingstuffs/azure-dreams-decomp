@@ -3,34 +3,28 @@
 #include "town/person.h"
 
 /* Decrement the object's countdown and advance its state when the countdown expires. */
-void turn_object_after_timeout(TownObjectRecord *object, s32 unused, SpriteFrameState *updateContext) {
-    u16 remainingTicks;
-
-    remainingTicks = object->timer - 1;
-    object->timer = remainingTicks;
-    if ((remainingTicks << 0x10) <= 0) {
-        initialize_object_entries((object), updateContext, mia_stalker_turn_heading_entries);
+void turn_object_after_timeout(TownObjectRecord *object, s32 unused, SpriteFrameState *sprite) {
+    object->timer--;
+    if ((s16)object->timer <= 0) {
+        initialize_object_entries((object), sprite, mia_stalker_turn_heading_entries);
         object->state_callback = &D_800C8FF0;
         object->heading = 0xC00;
-        object->timer = (u16) (object->variant * 3);
+        object->timer = object->variant * 3;
     }
 }
 
 /* Decrement the entity's timer, updating motion until the next state begins. */
-void decrement_entity_timer_updating_motion(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *context) {
+void decrement_entity_timer_updating_motion(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
     u16 ticks_left;
-    SpriteFrameState *transition_context;
 
-    ticks_left = entity->timer - 1;
-    entity->timer = ticks_left;
-    transition_context = context;
+    ticks_left = --entity->timer;
     if ((s16) ticks_left < 0) {
-        initialize_object_entries((entity), transition_context, mia_stalker_turn_heading_entries);
-        entity->timer = 3U;
+        initialize_object_entries(entity, sprite, mia_stalker_turn_heading_entries);
+        entity->timer = 3;
         entity->state_callback = &slide_until_countdown_expires;
         entity->heading = 0xC00;
         return;
     }
     entity->heading = 0x800;
-    motion->y.v = (s32) (motion->y.v + 0xFFEAAAAB);
+    motion->y.v += -0x155555;
 }

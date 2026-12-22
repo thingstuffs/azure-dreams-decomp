@@ -27,7 +27,7 @@ typedef struct CardDevMenu4 {
     CardDevMenuPrimitive primitives[4];
 } CardDevMenu4;
 
-void card_dev_init_sme_menu_entries(CardDevMenu4 *state, s32 entry_count);
+void card_dev_init_sme_menu_entries(CardDevMenu4 *menu, s32 entry_count);
 
 /* Each slot occupies 0x360 bytes including its 0x20-byte node header.
  * The factory clears this body and initializes its ten entries and blocks. */
@@ -49,7 +49,7 @@ typedef struct CardDevMenu10 {
     CardDevMenuPrimitive primitives[10];
 } CardDevMenu10;
 
-void card_dev_init_slot_window_menu_entries(CardDevMenu10 *state, s32 entry_count);
+void card_dev_init_slot_window_menu_entries(CardDevMenu10 *menu, s32 entry_count);
 
 /* One 12-byte entry of a card-grid row in the devkit server. */
 typedef struct CardDevRowEntry {

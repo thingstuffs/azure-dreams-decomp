@@ -15,19 +15,19 @@ void *card_background_build_border_packets(CardShadedPanelPackets *packets, s32 
     packets->begin.end = 0;
     packet += sizeof(packets->begin);
     packet_index = 0;
-    do {
+    while (packet_index < 4) {
         quad = (CardShadedPanelQuad *)packet;
         quad->opcode = 0x38;
         quad->color0 = 0x9CBCBC;
         quad->color1 = 0x9CBCBC;
         quad->color2 = 0x9CBCBC;
         quad->color3 = 0x8C9C9C;
-        quad->half_width = (s8)(width / 2);
-        quad->half_height = (s8)(height / 2);
+        quad->half_width = width / 2;
+        quad->half_height = height / 2;
         quad->id = card_background_border_packet_tag_bytes[packet_index];
         packet_index += 1;
         packet += sizeof(*quad);
-    } while (packet_index < 4);
+    }
     end = (CardPanelBoundary *)packet;
     end->opcode = 0x81;
     end->command_value = 0x20;

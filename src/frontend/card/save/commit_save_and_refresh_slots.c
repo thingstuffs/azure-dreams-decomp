@@ -11,7 +11,6 @@
 /* Runs two card checks and processes five object entries; installs menu and message callbacks on failure. */
 void commit_save_and_refresh_slots(CardSaveOperationBody *menu) {
     CardDevSaveWork *save = (CardDevSaveWork *)0x80010000;
-    struct CardDevSlotWindow *value;
     s32 index;
     s32 *selected;
     ObjectNodeHeader *node_header;
@@ -21,13 +20,10 @@ void commit_save_and_refresh_slots(CardSaveOperationBody *menu) {
         selected = &menu->entry_index;
         if (process_entry_with_table_value(*selected, save) != 0) {
             card_dev_no_op_save(0x80010000);
-            index = 0;
             card_dev_cache_slot_summary();
-            do {
-                value = menu->windows[index];
-                index += 1;
-                card_dev_refresh_slot_window_display(value);
-            } while (index < 5);
+            for (index = 0; index < 5; index++) {
+                card_dev_refresh_slot_window_display(menu->windows[index]);
+            }
             refresh_save_slot_selection_and_resume_menu_input(menu);
             reset_card_selection_state();
             menu->state = 0;

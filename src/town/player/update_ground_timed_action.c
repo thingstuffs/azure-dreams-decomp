@@ -22,27 +22,25 @@
 
 
 /* Update the entity, handle a large value change, and advance the state countdown. */
-void update_ground_timed_action(TownPlayerRecord *state, ObjectPosition *entity, SpriteFrameState *context) {
+void update_ground_timed_action(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 sampled_value;
-    s16 ticks_left;
 
-    resolve_collision_axis_order(entity);
-    apply_velocity_friction(entity);
-    sampled_value = query_capped_surface_height(entity, &position_query_scratch);
-    if ((sampled_value - entity->z.w.i) >= 4) {
+    resolve_collision_axis_order(position);
+    apply_velocity_friction(position);
+    sampled_value = query_capped_surface_height(position, &position_query_scratch);
+    if ((sampled_value - position->z.w.i) >= 4) {
         if (town_actor_control.collider.pending_flags[1] == 0) {
-            initialize_action_object(state, entity, context);
+            initialize_action_object(player, position, sprite);
             return;
         }
     } else if (town_actor_control.collider.pending_flags[1] == 0) {
-        set_height_and_slope_velocity((entity), sampled_value, &position_query_scratch);
+        set_height_and_slope_velocity((position), sampled_value, &position_query_scratch);
     }
-    if (state->timer == 0) {
-        dispatch_selected_entry_if_nonzero(countdown_expiry_direction_frames, state, context);
+    if (player->timer == 0) {
+        dispatch_selected_entry_if_nonzero(countdown_expiry_direction_frames, player, sprite);
     }
-    ticks_left = (u16) state->timer - 1;
-    state->timer = ticks_left;
-    if ((ticks_left << 0x10) <= 0) {
-        init_actor_action_state(state, entity, context);
+    player->timer--;
+    if ((s16)player->timer <= 0) {
+        init_actor_action_state(player, position, sprite);
     }
 }

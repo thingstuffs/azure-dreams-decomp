@@ -7,6 +7,8 @@
 #include "sdk/libc.h"
 #include "slus.h"
 
+/* card_boot_chooser_node is declared with its full size on purpose; without it the access does not match. */
+
 
 
 

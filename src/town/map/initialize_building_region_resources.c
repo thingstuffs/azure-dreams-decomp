@@ -19,8 +19,7 @@ void initialize_building_region_resources(void) {
 
     reset_script_rect_list();
     append_scaled_rect_to_script_list(0x3FU, 0U, 0x10U, 0x10U, &default_building_region_rectangle);
-    slot_counter = 0;
-    do {
+    for (slot_counter = 0; (u32)(u8)slot_counter < 0x21U; slot_counter++) {
         slot_index = slot_counter & 0xFF;
         resource_index = GAME_STATE->building_slots[slot_index][0];
         if (resource_index != 0) {
@@ -34,7 +33,6 @@ void initialize_building_region_resources(void) {
             append_scaled_rect_to_script_list(region_x, region_y, region_width, region_height,
                           &town_building_records[resource_index].position_entry);
         }
-        slot_counter += 1;
-    } while ((u32)(u8)slot_counter < 0x21U);
+    }
     create_entry_builder_controller();
 }

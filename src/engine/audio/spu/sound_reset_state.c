@@ -7,14 +7,13 @@
 /* Resets SPU playback state and initializes voice sentinels for the master channel. */
 void _SpuInit(s32 channel)
 {
-    s32 saved_channel = channel;
     s32 channel_value;
     s32 voice_index;
 
     ResetCallback(channel);
-    _spu_init(saved_channel);
+    _spu_init(channel);
 
-    if (saved_channel == 0) {
+    if (channel == 0) {
         u16 sentinel = 0xC000;
         for (voice_index = 23; voice_index >= 0; voice_index--) {
             spu_voice_sample_notes[voice_index] = sentinel;

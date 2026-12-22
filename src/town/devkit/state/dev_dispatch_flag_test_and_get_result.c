@@ -11,7 +11,7 @@
 /* Runs the flag test, stores and returns its result, and marks flgtst.c line 201. */
 s32 dev_dispatch_flag_test_and_get_result(void) {
     s32 test_result;
-    DevkitTraceMethods *callback_table;
+    DevkitCachedServiceTable *callback_table;
     s32 *test_data = D_807013A4;
 
     func_80700BC4(test_data[0]);

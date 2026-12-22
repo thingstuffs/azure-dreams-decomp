@@ -17,41 +17,32 @@
 #include "dungeon/item.h"
 
 
-typedef struct {
-    UnsignedPair16 point[8];
-} HopScaleTable;
-
 #include "dungeon/monster/ifrit.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates an actor's jump motion, landing animation, and completion state. */
-void hop_ifrit_to_tile(ActorRecord *motion, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void hop_ifrit_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     HopScaleTable frame_path;
     u16 facing_result;
     s32 frames_left;
     s32 current_y;
-    s16 timer;
     s32 actor_flags;
-    s32 phase;
-    u8 phase_value;
     DungeonGlobalStatus *global_counter;
 
-    frame_path = *(const HopScaleTable *)ifrit_hop_scale_pairs;
-    phase = motion->action_phase;
+    frame_path = ifrit_hop_scale_pairs;
 
-    switch (phase) {
-    case 0:
-        if (motion->action_timer < 8) {
-            motion->action_state_flags |= 8;
-            position->velocity_z.v = 0xFFEE0000;
+    switch (body->action_phase) {
+    case ACTOR_HOP_TAKE_OFF:
+        if (body->action_timer < 8) {
+            body->action_state_flags |= 8;
+            position->velocity_z.v = -0x120000;
             actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-            phase_value = motion->action_phase;
-            motion->unk_A0.value = 0;
-            motion->action_phase = phase_value + 1;
+            body->action_work.height = 0; body->action_phase++;
         }
         break;
-    case 1:
-        frames_left = motion->action_timer;
-        motion->height_offset.value -= motion->unk_A0.value;
+    case ACTOR_HOP_AIRBORNE:
+        frames_left = body->action_timer;
+        body->height_offset.value -= body->action_work.height;
         if (frames_left != 0) {
             s32 target_x;
             s32 current_x;
@@ -65,42 +56,36 @@ void hop_ifrit_to_tile(ActorRecord *motion, ObjectPosition *position, SpriteFram
             current_y = position->y.w.i - 0x20;
             position->velocity_y.v =
                 (((sprite->tile_y << 6) - current_y) << 16) /
-                motion->action_timer;
-            motion->unk_A0.value += position->velocity_z.v;
+                body->action_timer;
+            body->action_work.height += position->velocity_z.v;
             position->velocity_z.v += 0x40000;
         }
-        motion->height_offset.value += motion->unk_A0.value;
-        if (motion->action_timer < 3) {
-            motion->height_offset.value = 0;
-            motion->action_state_flags &= 0xFFF7;
+        body->height_offset.value += body->action_work.height;
+        if (body->action_timer < 3) {
+            body->height_offset.value = 0;
+            body->action_state_flags &= 0xFFF7;
             actor->flags1C |= ACTOR_GROUNDED;
-            motion->action_phase++;
+            body->action_phase++;
         }
                         /* fall through */
-    case 2:
+    case ACTOR_HOP_LAND:
         if (actor->flags1C & ACTOR_GROUNDED) {
-            motion->action_state_flags &= 0xFFF7;
-            position->velocity_z.v = 0;
-            position->velocity_y.v = 0;
-            position->velocity_x.v = 0;
+            body->action_state_flags &= 0xFFF7;
+            position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             sprite->frameTable = ifrit_direction_frames;
             select_sprite_entry(
                 sprite,
                 ifrit_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
-            phase_value = motion->action_phase;
-            motion->action_phase = phase_value + 1;
+            body->action_phase++;
         }
         break;
     }
 
-    timer = (motion->action_timer) - 1;
-    motion->action_timer = timer;
-    if ((timer << 16) <= 0) {
-        position->velocity_z.v = 0;
-        position->velocity_y.v = 0;
-        position->velocity_x.v = 0;
+    body->action_timer--;
+    if ((s16)body->action_timer <= 0) {
+        position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);
@@ -126,9 +111,9 @@ void hop_ifrit_to_tile(ActorRecord *motion, ObjectPosition *position, SpriteFram
         if (check_actor_floor_trap(sprite, actor) <= 0) {
             return;
         }
-        motion->unk_8C.address = ifrit_action_resume_address;
+        body->action_callback.address = ifrit_action_resume_address;
         on_actor_status_updated(actor);
     }
-    sprite->scale_x = frame_path.point[motion->action_timer].x;
-    sprite->scale_y = frame_path.point[motion->action_timer].y;
+    sprite->scale_x = frame_path.point[body->action_timer].x;
+    sprite->scale_y = frame_path.point[body->action_timer].y;
 }

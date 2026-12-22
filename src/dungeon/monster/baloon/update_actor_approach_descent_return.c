@@ -32,27 +32,24 @@
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 /* Updates the actor's approach, descent, and return sequence. */
 /* Spends MP to descend with the player, then saves party state for a scene change or returns with a
  * message. */
-void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
+void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     ActorRecord *effect_actor;
-    s32 effect_flags;
     s32 tile_dx;
     s32 tile_dy;
     u16 old_timer;
     ActorRecord *player;
     ObjectPosition *scene;
     s32 fall_speed;
-    u16 old_timer_2;
     GameState *counter_page;
     u8 map_id;
-    s32 next_visit;
     s32 next_floor;
-    ActorRecord *player_2;
-    ActorRecord *scene_2;
+    ActorRecord *scene_actor;
     ObjectNodeHeader *scene_base;
     u16 height;
     /* Written this way to match the original; the simpler form does not. */
@@ -70,17 +67,16 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
     void *text_start;
     ActorRecord *companion;
 
-    switch (action->action_phase) {
+    switch (body->action_phase) {
     case 0:
         effect_actor = actor;
-        effect_flags = 0x2000;
         tile_dx = reference_tile_object.tile_x - sprite->tile_x;
         tile_dx = __builtin_abs(tile_dx);
         tile_dy = reference_tile_object.tile_y - sprite->tile_y;
         tile_dy = __builtin_abs(tile_dy);
-        action->action_timer = ((tile_dx + tile_dy) * 4) + 9;
-        action->action_phase++;
-        spend_actor_mp(effect_actor, effect_flags);
+        body->action_timer = ((tile_dx + tile_dy) * 4) + 9;
+        body->action_phase++;
+        spend_actor_mp(effect_actor, 0x2000);
 
         if (reference_tile_object.tile_x == sprite->tile_x) {
             if (reference_tile_object.tile_y > sprite->tile_y) {
@@ -109,15 +105,13 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
 
         if ((dungeon_mode_state != 0) || (current_dungeon_floor != 0x28)) {
             if (actor->level >= current_dungeon_floor) {
-                slot = 0;
-                do {
+                for (slot = 0; slot < 2; slot++) {
                     companion = dungeon_actor_ring_anchor->tail.player.familiars[slot];
                     if ((companion != 0) && (companion != actor)) {
                         companion_type = get_entity_class(companion);
                         create_orbiting_teleport_effect(companion, actor_event_values[companion_type], (s16)slot, 0);
                     }
-                    slot++;
-                } while (slot < 2);
+                }
             }
         }
 
@@ -126,98 +120,92 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
         target_x = ((reference_tile_object.tile_x << 6) + 0x20) << 16;
         target_y = ((reference_tile_object.tile_y << 6) + 0x20) << 16;
         target_z = view_reference_entity.z.v - 0x600000;
-        approach_ticks = action->action_timer;
+        approach_ticks = body->action_timer;
         if (approach_ticks >= 0xE) {
             motion->velocity_x.v = (target_x
                 - motion->x.v) / (approach_ticks - 9);
             motion->velocity_y.v = (target_y - motion->y.v) /
-                (action->action_timer - 9);
-            motion->velocity_z.v = (target_z - action->height_offset.value) /
-                (action->action_timer - 9);
+                (body->action_timer - 9);
+            motion->velocity_z.v = (target_z - body->height_offset.value) /
+                (body->action_timer - 9);
         } else if (approach_ticks >= 0xB) {
             motion->velocity_x.v = (target_x
                 - motion->x.v) / (approach_ticks - 7);
             motion->velocity_y.v = (target_y - motion->y.v) /
-                (action->action_timer - 7);
-            motion->velocity_z.v = (target_z - action->height_offset.value) /
-                (action->action_timer - 7);
+                (body->action_timer - 7);
+            motion->velocity_z.v = (target_z - body->height_offset.value) /
+                (body->action_timer - 7);
         } else if (approach_ticks >= 5) {
             motion->velocity_x.v = (target_x
                 - motion->x.v) / (approach_ticks - 2);
             motion->velocity_y.v = (target_y - motion->y.v) /
-                (action->action_timer - 2);
-            motion->velocity_z.v = (target_z - action->height_offset.value) /
-                (action->action_timer - 2);
+                (body->action_timer - 2);
+            motion->velocity_z.v = (target_z - body->height_offset.value) /
+                (body->action_timer - 2);
         } else {
             motion->velocity_x.v = (target_x
                 - motion->x.v) / approach_ticks;
             motion->velocity_y.v = (target_y - motion->y.v) /
-                action->action_timer;
-            motion->velocity_z.v = (target_z - action->height_offset.value) /
-                action->action_timer;
+                body->action_timer;
+            motion->velocity_z.v = (target_z - body->height_offset.value) /
+                body->action_timer;
         }
-        ticks_left = (u16)action->action_timer - 1;
-        action->action_timer = ticks_left;
+        ticks_left = (u16)body->action_timer - 1;
+        body->action_timer = ticks_left;
         if ((ticks_left << 16) != 0) {
             return;
         }
-        action->action_timer = 0;
-        action->action_phase++;
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        body->action_timer = 0;
+        body->action_phase++;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         return;
 
     case 2:
         sprite->frameTable = baloon_hop_frames;
         facing = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
         select_sprite_entry(sprite, baloon_hop_frames[facing & 7], 0);
-        action->action_timer = 0;
-        action->action_phase++;
+        body->action_timer = 0;
+        body->action_phase++;
         clear_player_linked_action_flags();
         return;
 
     case 3:
-        old_timer = action->action_timer;
-
-        action->action_timer = old_timer + 1;
+        old_timer = body->action_timer++;
         if ((s16)old_timer < 7) {
             return;
         }
-        action->action_phase++;
+        body->action_phase++;
         player = dungeon_actor_ring_anchor;
 
-        action->action_timer = 0;
-        player->flags14 |= 0x100000;
+        body->action_timer = 0;
+        player->flags14 |= ACTOR_MOTION_HELD;
         play_sound_if_enabled(0x603);
         return;
 
     case 4:
-        scene = ((&view_reference_entity));
+        scene = &view_reference_entity;
         fall_speed = (s32)0xFFF40000;
 
         motion->velocity_z.v = fall_speed;
         scene->z.v += fall_speed;
-        old_timer_2 = action->action_timer;
-
-        action->action_timer = old_timer_2 + 1;
-        if ((s16)old_timer_2 < 0x1B) {
+        old_timer = body->action_timer++;
+        if ((s16)old_timer < 0x1B) {
             return;
         }
-        action->action_timer = 0;
+        body->action_timer = 0;
 
         if ((GAME_STATE->dungeon_mode_state == 0) && (current_dungeon_floor == 0x28)) {
-            action->action_phase = 7;
+            body->action_phase = 7;
         } else if (actor->level >= current_dungeon_floor) {
-            action->action_phase++;
+            body->action_phase++;
         } else {
-            action->action_phase = 7;
+            body->action_phase = 7;
         }
         return;
 
     case 5:
-        action->action_timer = 0;
-        action->action_phase++;
+        body->action_timer = 0;
+        body->action_phase++;
         return;
 
     case 6:
@@ -228,36 +216,34 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
         counter_page = GAME_STATE;
         map_id = scene_mode_code;
 
-        next_visit = counter_page->dungeon_floor + 1;
-        next_floor = ((u16)floor_generation_state.floor_number) + 1;
-        counter_page->dungeon_floor = next_visit;
+        next_floor = ((u16)floor_generation_state.floor_number) + 1; counter_page->dungeon_floor++;
         floor_generation_state.floor_number = next_floor;
         request_scene_dispatch_state(map_id);
         mark_sprite_resources_for_purge();
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
-        action->action_timer = 0;
-        action->action_phase = 0x14;
+        body->action_timer = 0;
+        body->action_phase = 0x14;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         break;
 
     case 7:
-        player_2 = dungeon_actor_ring_anchor;
+        player = dungeon_actor_ring_anchor;
 
 
         scene_base = &scene_object_list_anchor;
-        scene_2 = NODE_BODY(scene_base);
-        player_2->flags14 = (player_2->flags14 & 0xFFEFFFFF);
-        height = ((u16)view_reference_entity.z.w.i) - ((u16)scene_2->ground_height);
-        player_2->height_offset.parts.high = height;
-        scene_2->ground_height = height;
-        scene_2->flags1C |= ACTOR_REFRESH_GROUND;
+        scene_actor = NODE_BODY(scene_base);
+        player->flags14 &= ~ACTOR_MOTION_HELD;
+        height = ((u16)view_reference_entity.z.w.i) - ((u16)scene_actor->ground_height);
+        player->height_offset.parts.high = height;
+        scene_actor->ground_height = height;
+        scene_actor->flags1C |= ACTOR_REFRESH_GROUND;
         {
-            s16 *timer = &action->action_timer;
+            s16 *timer = &body->action_timer;
             *timer = 0x28;
         }
-        action->action_phase++;
+        body->action_phase++;
 
         if ((dungeon_mode_state != 0) || (current_dungeon_floor != 0x28)) {
             text_start = get_unused_text_buffer();
@@ -279,70 +265,66 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
     case 8:
         target_x = ((sprite->tile_x << 6) + 0x20) << 16;
         target_y = ((sprite->tile_y << 6) + 0x20) << 16;
-        target_z = (action->tail.scratch.baloon.saved_ground_height - 0x20) << 16;
-        return_ticks = action->action_timer;
+        target_z = (body->tail.scratch.baloon.saved_ground_height - 0x20) << 16;
+        return_ticks = body->action_timer;
         if (return_ticks >= 0xE) {
             motion->velocity_x.v = (target_x - motion->x.v) / (return_ticks
                 - 9);
             motion->velocity_y.v = (target_y - motion->y.v) /
-                (action->action_timer - 9);
-            motion->velocity_z.v = (target_z - action->height_offset.value) /
-                (action->action_timer - 9);
+                (body->action_timer - 9);
+            motion->velocity_z.v = (target_z - body->height_offset.value) /
+                (body->action_timer - 9);
         } else if (return_ticks >= 0xB) {
             motion->velocity_x.v = (target_x - motion->x.v) / (return_ticks
                 - 7);
             motion->velocity_y.v = (target_y - motion->y.v) /
-                (action->action_timer - 7);
-            motion->velocity_z.v = (target_z - action->height_offset.value) /
-                (action->action_timer - 7);
+                (body->action_timer - 7);
+            motion->velocity_z.v = (target_z - body->height_offset.value) /
+                (body->action_timer - 7);
         } else if (return_ticks >= 5) {
             motion->velocity_x.v = (target_x - motion->x.v) / (return_ticks
                 - 2);
             motion->velocity_y.v = (target_y - motion->y.v) /
-                (action->action_timer - 2);
-            motion->velocity_z.v = (target_z - action->height_offset.value) /
-                (action->action_timer - 2);
+                (body->action_timer - 2);
+            motion->velocity_z.v = (target_z - body->height_offset.value) /
+                (body->action_timer - 2);
         } else {
             motion->velocity_x.v = (target_x - motion->x.v) / return_ticks;
             motion->velocity_y.v = (target_y - motion->y.v) /
-                action->action_timer;
-            motion->velocity_z.v = (target_z - action->height_offset.value) /
-                action->action_timer;
+                body->action_timer;
+            motion->velocity_z.v = (target_z - body->height_offset.value) /
+                body->action_timer;
         }
 
-        ticks_left = (u16)action->action_timer - 1;
-        action->action_timer = ticks_left;
+        ticks_left = (u16)body->action_timer - 1;
+        body->action_timer = ticks_left;
         if ((ticks_left << 16) != 0) {
             return;
         }
-        action->action_timer = 0;
-        action->action_phase++;
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        body->action_timer = 0;
+        body->action_phase++;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         return;
 
     case 9:
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
-        action->unk_8C.handler = update_baloon_turn_action;
-        action->action_id = 0xE;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        body->action_callback.handler = update_baloon_turn_action;
+        body->action_id = ACTOR_STATE_NO_OP;
         g_dungeon_status.active_actor = 0;
-        actor->flags1C |= 0x40000;
-        action->action_state_flags &= 0xFFF7;
+        actor->flags1C |= ACTOR_HOVERING;
+        body->action_state_flags &= 0xFFF7;
         sprite->frameTable = baloon_default_frames;
         facing = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
         select_sprite_entry(sprite, baloon_default_frames[facing & 7], 0);
         sprite->frame_ticks = 1;
-        action->unk_A0.parts.high = 0;
-        action->unk_9E = 0;
-        action->height_offset.parts.high = -0x20;
-        actor->ground_height = action->tail.scratch.baloon.saved_ground_height;
+        body->action_work.parts.high = 0;
+        body->action_count = 0;
+        body->height_offset.parts.high = -0x20;
+        actor->ground_height = body->tail.scratch.baloon.saved_ground_height;
         motion->x.w.i = (sprite->tile_x << 6) + 0x20;
         motion->y.w.i = (sprite->tile_y << 6) + 0x20;
         motion->z.w.i = actor->ground_height +
-            action->height_offset.parts.high - action->unk_A0.parts.high;
+            body->height_offset.parts.high - body->action_work.parts.high;
 
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
 
@@ -351,7 +333,6 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
     default:
         break;
     }
-    return;
 }
 
 #undef FIELD

@@ -44,7 +44,7 @@ void handle_item_menu_input(ItemMenuInput *menu)
         return;
     }
 
-    pressed_buttons = (pad_state->pressed_buttons);
+    pressed_buttons = pad_state->pressed_buttons;
     if (pressed_buttons & PAD_CIRCLE) {
         SD_Call(AUDIO_CANCEL);
         set_item_menu_secondary_handler(menu->owner);
@@ -92,5 +92,4 @@ void handle_item_menu_input(ItemMenuInput *menu)
     SD_Call(AUDIO_CURSOR_MOVE);
     change_item_menu_selection(menu->object, direction, move_mode);
 
-    return;
 }

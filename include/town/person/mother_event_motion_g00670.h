@@ -19,10 +19,10 @@ extern void D_800C78A8(TownObjectRecord *object, ObjectPosition *position, Sprit
 extern s32 mother_event_ticks; /* frames left in the mother event pause or step */
 
 /* Functions defined in this file. */
-void apply_mother_event_motion_offset(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *update_arg);
-void reset_mother_event_callback_on_expiry(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *init_data, s32 check_arg);
-void choose_mother_event_direction(TownObjectRecord *entity, ObjectPosition *bounds_arg, SpriteFrameState *context);
-void start_mother_event_ticks(TownObjectRecord *object, ObjectPosition *unused, SpriteFrameState *init_data);
+void apply_mother_event_motion_offset(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
+void reset_mother_event_callback_on_expiry(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite, s32 check_arg);
+void choose_mother_event_direction(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite);
+void start_mother_event_ticks(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 
 #endif

@@ -7,11 +7,9 @@
 
 
 /* Runs a 24-tick value decrease with random callbacks, then waits to reset. */
-void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition *target)
+void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition *position)
 {
     s16 state;
-    s32 ticks_left;
-    u16 next_state;
     KeimaState *owner;
 
     state = sequence->state;
@@ -25,31 +23,26 @@ void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition
             break;
         }
         state = 0x18;
-        next_state = sequence->state;
-        sequence->timer = state;
-        sequence->state = next_state + 1;
+        sequence->timer = state; sequence->state++;
         break;
     }
 
     case 1:
-        target->y.v += 0xFFF00000;
+        position->y.v += -0x100000;
         if (!(rand() & 7)) {
-            spawn_person_radial_effects(target);
+            spawn_person_radial_effects(position);
         }
-        ticks_left = sequence->timer - 1;
-        sequence->timer = ticks_left;
-        if ((ticks_left << 16) > 0) {
+        sequence->timer--;
+        if ((s16)sequence->timer > 0) {
             break;
         }
-        next_state = sequence->state;
-
-        sequence->state = next_state + 1;
+        sequence->state++;
         break;
 
     case 2:
         if ((s16)owner->stage < 3) {
             sequence->state = 0;
-            target->y.v += 0x01400000;
+            position->y.v += 0x01400000;
         }
         break;
     }

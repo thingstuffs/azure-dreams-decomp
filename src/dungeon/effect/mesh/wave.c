@@ -6,7 +6,6 @@
 #include "dungeon/actor/spell_resource_ids_data.h"
 #include "shared/audio_commands.h"
 #include "sdk/libgpu.h"
-/* Wave-displaced sprite strips, shaded particles, timed fades, and projectile impact effects. */
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "slus/data.h"
@@ -16,7 +15,6 @@
 #include "dungeon/effect/mesh/timed_wave_particle.h"
 #include "engine/graphics.h"
 #include "sdk/libc.h"
-#include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 #include "sdk/libgte_matrix.h"
 #include "sdk/libgpu_packets.h"
@@ -25,13 +23,23 @@
 #include "shared/sprite_part_command.h"
 #include "shared/object_node.h"
 #include "dungeon/system.h"
+#include "shared/game_work.h"
+#include "shared/dungeon_effect_views.h"
+#include "shared/entity.h"
+#include "modules/dungeon_native_abi.h"
+#include "shared/object_flags.h"
+#include "shared/entity_height_offsets.h"
+#include "shared/slus_callbacks.h"
+#include "shared/dungeon_status.h"
+#include "shared/dir_step.h"
+#include "shared/dungeon_moving_views.h"
+#include "dungeon/effect/screen.h"
+/* Wave-displaced sprite strips, shaded particles, timed fades, and projectile impact effects. */
 
 void (*const dungeon_1918800_entry)(struct ProjectileSelf *self, struct ObjectPosition *position, struct SpriteFrameState *render_data) = update_wave_projectile_effect;
 const PackedGpuRect wave_texture_rect = {832, 340, {.half = {96, 84}}};
 const PackedGpuRect wave_source_rect = {832, 256, {.half = {96, 84}}};
 const UnalignedDirectionSteps wave_direction_steps = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
-
-#include "shared/game_work.h"
 
 
 /* Draw sprite parts as textured strips displaced by a wave along either axis. */
@@ -39,7 +47,7 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
 {
     POLY_FT4 base_quad;
     POLY_FT4 strip_quad;
-    u16 saved_draw_control;
+    s16 saved_draw_control;
     ObjectPosition *callback_arg;
     SpritePartCommand *part;
     s32 tag_mask;
@@ -98,7 +106,7 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
     scratch->screen_origin.y = screen_pos->y - 0x78;
     saved_draw_control = draw_control;
     tag_mask = 0;
-    if ((draw_control << 0x10) != 0) {
+    if ((s16)draw_control != 0) {
         priority = (DR_PRIO *)packet;
         SetPriority(priority, 0, 0);
         tag_mask = 0xFF000000;
@@ -116,7 +124,7 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
     scratch->input.vz = globals->view.camera_rotation.parts.viewAngle;
     scratch->angles.vx = sprite->angle_x;
     scratch->angles.vz = sprite->angle_z - scratch->input.vy;
-    scratch->angles.vy = (s16) ((((scratch->input.vz + 0x100) & 0x1FF) - 0x100) + sprite->angle_y);
+    scratch->angles.vy = (((scratch->input.vz + 0x100) & 0x1FF) - 0x100) + sprite->angle_y;
     origin_x = sprite->offset_x;
     scratch->matrix_D0.t[0] = origin_x;
     scratch->extent_x = origin_x;
@@ -140,35 +148,27 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
             scratch->uv_v_extent = part->data.texture.height;
             if ((part->flags ^ scratch->sprite_flags) & 1) {
                 flipped_x = (0 - part->offset_x) - scratch->extent_x;
-                scratch->vertices[2].vx = flipped_x;
-                scratch->vertices[0].vx = flipped_x;
+                scratch->vertices[0].vx = scratch->vertices[2].vx = flipped_x;
                 end_x = flipped_x - scratch->uv_u_extent;
-                scratch->vertices[3].vx = end_x;
-                scratch->vertices[1].vx = end_x;
+                scratch->vertices[1].vx = scratch->vertices[3].vx = end_x;
             }
             else {
                 start_x = part->offset_x - scratch->extent_x;
-                scratch->vertices[2].vx = start_x;
-                scratch->vertices[0].vx = start_x;
+                scratch->vertices[0].vx = scratch->vertices[2].vx = start_x;
                 end_x = start_x + scratch->uv_u_extent;
-                scratch->vertices[3].vx = end_x;
-                scratch->vertices[1].vx = end_x;
+                scratch->vertices[1].vx = scratch->vertices[3].vx = end_x;
             }
             if ((part->flags ^ scratch->sprite_flags) & 2) {
                 flipped_y = (0 - part->offset_y) - scratch->extent_y;
-                scratch->vertices[1].vy = flipped_y;
-                scratch->vertices[0].vy = flipped_y;
+                scratch->vertices[0].vy = scratch->vertices[1].vy = flipped_y;
                 end_y = flipped_y - scratch->uv_v_extent;
-                scratch->vertices[3].vy = end_y;
-                scratch->vertices[2].vy = end_y;
+                scratch->vertices[2].vy = scratch->vertices[3].vy = end_y;
             }
             else {
                 start_y = part->offset_y - scratch->extent_y;
-                scratch->vertices[1].vy = start_y;
-                scratch->vertices[0].vy = start_y;
+                scratch->vertices[0].vy = scratch->vertices[1].vy = start_y;
                 end_y = start_y + scratch->uv_v_extent;
-                scratch->vertices[3].vy = end_y;
-                scratch->vertices[2].vy = end_y;
+                scratch->vertices[2].vy = scratch->vertices[3].vy = end_y;
             }
             RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
                 (s32 *) &scratch->projected_vertices[0], (s32 *) &scratch->projected_vertices[1],
@@ -230,8 +230,7 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
                 packet->u1 = right_u;
             }
             if (packet->y0 > packet->y3) {
-                bottom_v = packet->v3;
-                packet->v3 = bottom_v + 0xFF;
+                bottom_v = packet->v3; packet->v3 += 0xFF;
                 packet->v2 = bottom_v;
             }
             part_command = part->code;
@@ -281,8 +280,7 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
                     row_link = scratch->ordering_table;
                     *row_link = (*row_link & 0xFF000000) | ((u32) packet & 0xFFFFFF);
                     strip_quad = *packet;
-                    next_y = strip_quad.y0 + 1;
-                    strip_quad.y0 = next_y;
+                    next_y = ++strip_quad.y0;
                     strip_quad.v0 += 1;
                     phase = row_phase + wave->phase_step;
                     packet += 1;
@@ -329,8 +327,7 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
                                 column_link = scratch->ordering_table;
                                 *column_link = (*column_link & 0xFF000000) | ((u32) packet & 0xFFFFFF);
                                 strip_quad = *packet;
-                                next_x = strip_quad.x0 + 1;
-                                strip_quad.x0 = next_x;
+                                next_x = ++strip_quad.x0;
                                 strip_quad.u0 += 1;
                                 phase = column_phase + wave->phase_step;
                                 packet += 1;
@@ -356,7 +353,7 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
         part += 1;
     }
     priority = (DR_PRIO *)packet;
-    if ((saved_draw_control << 0x10) != 0) {
+    if (saved_draw_control != 0) {
         SetPriority(priority, 0, 1);
         priority->tag = (priority->tag & 0xFF000000) | (*scratch->ordering_table & 0xFFFFFF);
         end_link = scratch->ordering_table;
@@ -433,11 +430,6 @@ void draw_wave_sprite_in_draw_area(ParticleState *wave, void *context, GpuRect *
     addPrim(ordering_table, packet);
 }
 
-#include "shared/dungeon_effect_views.h"
-#include "shared/gpu_packets.h"
-#include "shared/entity.h"
-#include "shared/game_work.h"
-#include "shared/object_node.h"
 
 /* Projects each linked point and queues a brightness-scaled shaded point
  * followed by a draw-mode packet for it. */
@@ -467,8 +459,8 @@ s32 draw_linked_brightness_points(PointRecord *start_node, ObjectPosition *start
         coord_x = coords->x.w.i;
         packet = scratch->cursor;
         scratch->x = coord_x;
-        scratch->y = (u16)coords->y.w.i;
-        scratch->z = (u16)coords->z.w.i;
+        scratch->y = coords->y.w.i;
+        scratch->z = coords->z.w.i;
         scratch->cursor = packet + 1;
 
         depth_index = RotTransPers(scratch, &packet->data, &scratch->xy, &scratch->depth);
@@ -522,26 +514,20 @@ s32 choose_random_sign(void) {
     return sign;
 }
 
-#include "shared/dungeon_effect_views.h"
-#include "modules/dungeon_native_abi.h"
-#include "shared/object_flags.h"
 
 /* Raise the entity toward the queried ground height and set flags when the countdown expires. */
-void raise_entity_to_ground(PointRecord *state, ObjectPosition *position)
+void raise_entity_to_ground(PointRecord *point, ObjectPosition *position)
 {
-    u16 countdown;
-
     wave_effect_update_flag = 1;
     if (position->z.w.i <
-        (s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
+        sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                       position->z.w.i + 2)) {
         position->z.v += 0x20000 + (rand() & 0xFFF);
     }
 
-    countdown = state->brightness - 8;
-    state->brightness = countdown;
-    if ((s32)(countdown << 16) <= 0) {
-        NODE_MARK_REMOVE(state);
+    point->brightness -= 8;
+    if ((s16)point->brightness <= 0) {
+        NODE_MARK_REMOVE(point);
     }
 }
 
@@ -550,9 +536,7 @@ void raise_entity_to_ground(PointRecord *state, ObjectPosition *position)
  * position plus a random jitter (0..31 per axis) and the given offsets (minus half the jitter range). */
 void create_random_jitter_child(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x,
                    s16 offset_y, s16 offset_z) {
-    ObjectNodeHeader *source_obj = parent;
-    u32 saved_field_28 = field_28;
-    s16 saved_field_52 = field_52;
+    u32 color = field_28;
     ObjectNodeHeader *spawned;
     PointRecord *fields;
     s32 jitter_x;
@@ -569,11 +553,11 @@ void create_random_jitter_child(ObjectNodeHeader *parent, s16 field_34, s32 fiel
     ObjectPosition *dest_z;
 
     /* the parent's next slot is the list head the new node links behind */
-    spawned = allocate_list_node(0x211, &source_obj->next);
+    spawned = allocate_list_node(0x211, &parent->next);
     if (spawned != 0) {
         spawned->update_callback = raise_entity_to_ground;
         jitter_x = rand() & 0x1F;
-        position_x = source_obj->position->x.w.i;
+        position_x = parent->position->x.w.i;
         dest_x = spawned->position;
         position_x += jitter_x;
         bias_x = offset_x - 0x10;
@@ -581,7 +565,7 @@ void create_random_jitter_child(ObjectNodeHeader *parent, s16 field_34, s32 fiel
         dest_x->x.w.i = position_x;
 
         jitter_y = rand() & 0x1F;
-        position_y = source_obj->position->y.w.i;
+        position_y = parent->position->y.w.i;
         dest_y = spawned->position;
         position_y += jitter_y;
         bias_y = offset_y - 0x10;
@@ -590,7 +574,7 @@ void create_random_jitter_child(ObjectNodeHeader *parent, s16 field_34, s32 fiel
 
         jitter_z = rand();
         jitter_z &= 0x1F;
-        position_z = source_obj->position->z.w.i;
+        position_z = parent->position->z.w.i;
         fields = NODE_BODY(spawned);
         dest_z = spawned->position;
         position_z += jitter_z;
@@ -598,24 +582,22 @@ void create_random_jitter_child(ObjectNodeHeader *parent, s16 field_34, s32 fiel
         position_z += bias_z;
         dest_z->z.w.i = position_z;
         fields->direction = field_34;
-        fields->brightness = saved_field_52;
+        fields->brightness = field_52;
         register_node(spawned, draw_linked_brightness_points);
-        fields->color = saved_field_28;
+        fields->color = color;
     }
 }
 
 
 /* Decrement the record counter and set completion flags when it reaches zero. */
-void tick_wave_effect_countdown(CountdownRecord *record)
+void tick_wave_effect_countdown(CountdownRecord *countdown)
 {
     u16 counter;
 
-    counter = record->counter;
     wave_effect_update_flag = 1;
-    counter--;
-    record->counter = counter;
-    if ((counter << 16) <= 0) {
-        NODE_MARK_REMOVE(record);
+    countdown->counter--;
+    if ((s16)countdown->counter <= 0) {
+        NODE_MARK_REMOVE(countdown);
     }
 }
 
@@ -625,7 +607,7 @@ void tick_wave_effect_countdown(CountdownRecord *record)
 enum { WAVE_LEVELS_OFFSET = 0x38 };
 
 /* Update the effect's fade and rotation, draw it, and flag completion at its final frame. */
-void update_expanding_wave_impact_effect(ParticleState *effect, ObjectPosition *unused, SpriteFrameState *output)
+void update_expanding_wave_impact_effect(ParticleState *effect, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     GpuRect source;
     SignedPair16 derived;
@@ -634,11 +616,9 @@ void update_expanding_wave_impact_effect(ParticleState *effect, ObjectPosition *
     s32 end_frame;
     s32 state;
     s32 next_state;
-    s16 next_frame;
     s32 fade_in;
     s32 fade_out;
     s32 shade_index;
-    s32 one;
     u16 angle;
     u16 next_angle;
     s32 vertex_x;
@@ -653,23 +633,19 @@ void update_expanding_wave_impact_effect(ParticleState *effect, ObjectPosition *
 
     if (frame < peak_frame) {
         fade_in = (frame << 7) / peak_frame;
-        output->scale_x += 0x50;
-        output->scale_y += 0x50;
-        output->color.c.b = fade_in;
-        output->color.c.g = fade_in;
-        output->color.c.r = fade_in;
+        sprite->scale_x += 0x50;
+        sprite->scale_y += 0x50;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = fade_in;
     } else {
         end_frame = effect->unk_02;
         fade_out = ((end_frame - frame) << 7) / (end_frame - peak_frame);
-        vertex_x = output->scale_x;
-        vertex_y = output->scale_y;
+        vertex_x = sprite->scale_x;
+        vertex_y = sprite->scale_y;
         vertex_x += 0x50;
         vertex_y += 0x50;
-        output->scale_x = vertex_x;
-        output->scale_y = vertex_y;
-        output->color.c.b = fade_out;
-        output->color.c.g = fade_out;
-        output->color.c.r = fade_out;
+        sprite->scale_x = vertex_x;
+        sprite->scale_y = vertex_y;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = fade_out;
     }
 
     angle = effect->rotation_angle;
@@ -698,7 +674,7 @@ void update_expanding_wave_impact_effect(ParticleState *effect, ObjectPosition *
     switch (state) {
     case 0:
         effect->phase = next_state;
-        output->flags &= 0xFF7F;
+        sprite->flags &= ~SPRITE_HIDDEN;
         break;
     case 1:
         break;
@@ -707,52 +683,46 @@ void update_expanding_wave_impact_effect(ParticleState *effect, ObjectPosition *
     }
 
     derived.x = source.x + ((s16)source.data.half.z >> 1);
-    one = 1;
     derived.y = source.y + 0x3C;
-    draw_wave_sprite_in_draw_area(effect, effect->flash_state, &source, &derived, one, one);
+    draw_wave_sprite_in_draw_area(effect, effect->flash_state, &source, &derived, 1, 1);
 
-    next_frame = (u16)effect->frame + 1;
-    effect->frame = next_frame;
-    if (next_frame == effect->unk_02) {
+    effect->frame++;
+    if ((s16)effect->frame == effect->unk_02) {
         NODE_MARK_REMOVE(effect);
     }
 }
 
 
 /* Updates a grayscale fade, advances its progress, and flags completion. */
-void advance_grayscale_fade(ParticleState *state, s32 unused, SpriteFrameState *out)
+void advance_grayscale_fade(ParticleState *particle, s32 unused, SpriteFrameState *sprite)
 {
     s32 current;
     s32 target;
     s32 limit;
     s16 intensity;
-    s16 next_step;
 
-    current = state->frame;
-    target = state->peak_frame;
+    current = particle->frame;
+    target = particle->peak_frame;
     wave_effect_update_flag = 1;
 
     if (current < target) {
         intensity = (current * 0x60) / target;
-        out->color.c.b = intensity;
+        sprite->color.c.b = intensity;
     } else {
-        limit = state->unk_02;
+        limit = particle->unk_02;
         intensity = ((limit - current) * 0x60) / (limit - target);
-        out->color.c.b = intensity;
+        sprite->color.c.b = intensity;
     }
-    out->color.c.g = intensity;
-    out->color.c.r = intensity;
+    sprite->color.c.r = sprite->color.c.g = intensity;
 
-    next_step = (u16)state->frame + 1;
-    state->frame = next_step;
-    if (next_step >= state->unk_02) {
-        NODE_MARK_REMOVE(state);
+    particle->frame++;
+    if ((s16)particle->frame >= particle->unk_02) {
+        NODE_MARK_REMOVE(particle);
     }
 }
 
 /* Update a timed visual effect using its owner's appearance and position. */
-void update_timed(ParticleState *state, ObjectPosition *position_out, SpriteFrameState *effect_arg_arg) {
-    SpriteFrameState *effect_arg = effect_arg_arg;
+void update_timed(ParticleState *wave, ObjectPosition *position_out, SpriteFrameState *sprite) {
     GpuRect origin;
     SignedPair16 anchor;
     s32 level_index;
@@ -768,57 +738,49 @@ void update_timed(ParticleState *state, ObjectPosition *position_out, SpriteFram
 
     origin = wave_source_rect;
     wave_effect_update_flag = 1;
-    state->rotation_angle += 0xC8;
+    wave->rotation_angle += 0xC8;
 
-    if (state->unk_02 < 0x32) {
-        level_index = 0;
-        do {
-            state->levels[level_index]++;
-            level_index++;
-        } while (level_index < 0x60);
+    if (wave->unk_02 < 0x32) {
+        for (level_index = 0; level_index < 0x60; level_index++) {
+            wave->levels[level_index]++;
+        }
     } else {
-        level_index = 0;
-        do {
-            intensity = state->levels[level_index];
+        for (level_index = 0; level_index < 0x60; level_index++) {
+            intensity = wave->levels[level_index];
             if (intensity != 0) {
-                state->levels[level_index] = intensity - 1;
+                wave->levels[level_index] = intensity - 1;
             }
-            level_index++;
-        } while (level_index < 0x60);
+        }
     }
 
-    frame_or_phase = state->unk_02;
+    frame_or_phase = wave->unk_02;
     if (frame_or_phase < 0x15) {
         intensity = (frame_or_phase * 6) - 0x79;
-        effect_arg->color.c.b = intensity;
-        effect_arg->color.c.g = intensity;
-        effect_arg->color.c.r = intensity;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;
     } else if (frame_or_phase >= 0x50) {
         intensity = ((0x64 - frame_or_phase) * 6) - 0x80;
-        effect_arg->color.c.b = intensity;
-        effect_arg->color.c.g = intensity;
-        effect_arg->color.c.r = intensity;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;
     }
 
-    state->phase_step += 4;
-    owner = state->target;
+    wave->phase_step += 4;
+    owner = wave->target;
     owner_position = NODE_HEADER(owner)->position;
     motion = NODE_HEADER(owner)->sprite;
     position_out->x.v = owner_position->x.v;
     position_out->y.v = owner_position->y.v;
     position_out->z.v = owner_position->z.v;
 
-    switch (state->phase) {
+    switch (wave->phase) {
     case 0:
-    state->phase = (u16) ((u16) state->phase + 1);
-    effect_flags = effect_arg->flags & 0xFF7F;
-    effect_arg->flags = effect_flags;
-    effect_arg->flags = effect_flags | (motion->flags & (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-    effect_arg->tpage_abr = motion->tpage_abr;
-    effect_arg->color.c.r = motion->color.c.r;
-    effect_arg->color.c.g = motion->color.c.g;
-    effect_arg->color.c.b = motion->color.c.b;
-    motion->flags |= 0x80;
+    wave->phase++;
+    effect_flags = sprite->flags & ~SPRITE_HIDDEN;
+    sprite->flags = effect_flags;
+    sprite->flags = effect_flags | (motion->flags & (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+    sprite->tpage_abr = motion->tpage_abr;
+    sprite->color.c.r = motion->color.c.r;
+    sprite->color.c.g = motion->color.c.g;
+    sprite->color.c.b = motion->color.c.b;
+    motion->flags |= SPRITE_HIDDEN;
         break;
     case 1:
         break;
@@ -830,31 +792,24 @@ void update_timed(ParticleState *state, ObjectPosition *position_out, SpriteFram
     anchor.y = origin.y + 0x48;
     saved_scale_x = motion->scale_x;
     saved_scale_y = motion->scale_y;
-    effect_arg->scale_x = saved_scale_x;
-    effect_arg->scale_y = motion->scale_y;
-    motion->scale_y = 0x1000;
-    motion->scale_x = 0x1000;
-    draw_wave_sprite_in_draw_area(state, state->target, &origin, &anchor, one, one);
+    sprite->scale_x = saved_scale_x;
+    sprite->scale_y = motion->scale_y;
+    motion->scale_x = motion->scale_y = 0x1000;
+    draw_wave_sprite_in_draw_area(wave, wave->target, &origin, &anchor, one, one);
     motion->scale_x = saved_scale_x;
     motion->scale_y = saved_scale_y;
 
-    frame_or_phase = (u16) state->unk_02 + 1;
-    state->unk_02 = frame_or_phase;
-    if (frame_or_phase >= 0x65) {
-        state->unk_02 = 0;
-        state->phase = (u16) ((u16) state->phase + 1);
-        motion->flags &= 0xFF7F;
-        state->source->timed_wave_done = one;
-        NODE_MARK_REMOVE(state);
+    wave->unk_02++;
+    if ((s16)wave->unk_02 >= 0x65) {
+        wave->unk_02 = 0;
+        wave->phase++;
+        motion->flags &= ~SPRITE_HIDDEN;
+        wave->source->timed_wave_done = one;
+        NODE_MARK_REMOVE(wave);
     }
 }
 
 
-#include "shared/entity_height_offsets.h"
-#include "shared/slus_callbacks.h"
-#include "shared/dungeon_status.h"
-#include "shared/dir_step.h"
-#include "shared/dungeon_moving_views.h"
 
 typedef struct OutPair {
     SVECTOR attachment;
@@ -862,11 +817,10 @@ typedef struct OutPair {
 } OutPair;
 
 
-#include "dungeon/effect/screen.h"
 extern void try_apply_action_by_chance(void *, s32, s32);
 
 /* Update a projectile effect, spawn impact particles, and advance its cleanup state. */
-void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *position, SpriteFrameState *render_data)
+void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *position, SpriteFrameState *sprite)
 {
     ActorRecord *parent;
     ObjectNodeHeader *parent_base;
@@ -876,7 +830,6 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
     UnalignedDirectionSteps velocities;
     s32 state;
 
-    UnalignedDirectionSteps *velocity_table;
     ObjectNodeHeader *impact;
     parent = self->effect.caster;
     velocities = wave_direction_steps;
@@ -897,12 +850,12 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         s32 packed_size;
         DungeonParameters *colors;
         s32 phase;
-        render_data->color.word = 0x00808080;
+        sprite->color.word = 0x00808080;
         packed_pos = 0x1400340;
         self->copy12 = wave_projectile_sprite_source;
         packed_size = 0x400040;
         colors = &wave_projectile_ellipse_parameters;
-        render_data->source = &self->copy12;
+        sprite->source = &self->copy12;
         self->direction = (parent->facing >> 9) & 7;
         colors->center_color.c.r = 0x80;
         colors->center_color.c.g = 0x80;
@@ -913,9 +866,8 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         out_pair.pair.words[0] = packed_pos;
         out_pair.pair.words[1] = packed_size;
         draw_textured_ellipse(colors, &out_pair.pair.rect, 1, 0);
-        phase = (u16)self->effect.phase;
         wave_effect_update_flag = 1;
-        self->effect.phase = phase + 1;
+        phase = self->effect.phase++;
     }
 
     /* fallthrough */
@@ -924,11 +876,9 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         ActorRecord *target;
         SpriteFrameState *parent_data;
         u32 step_result;
-        s32 height;
         s32 origin_z;
         s8 frames;
         s16 frames_copy;
-        u32 target_height;
         s32 tile_distance;
         s32 tile;
 
@@ -953,14 +903,13 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         }
         if (!(self->flags & 4)) {
             register_node(NODE_HEADER(self), project_sprite_chain);
-            render_data->tpage_abr = 0x20;
-            render_data->color.c.b = 0x20;
-            render_data->color.c.r = 0x20;
-            render_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            render_data->color.c.g = 0xE0;
-            render_data->scale_y = 2000;
-            render_data->scale_x = 2000;
-            render_data->flags &= (~(SPRITE_FLIP_X | SPRITE_FLIP_Y));
+            sprite->tpage_abr = 0x20;
+            sprite->color.c.b = 0x20;
+            sprite->color.c.r = 0x20;
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            sprite->color.c.g = 0xE0;
+            sprite->scale_x = sprite->scale_y = 2000;
+            sprite->flags &= (~(SPRITE_FLIP_X | SPRITE_FLIP_Y));
             self->flags |= 4;
             target = parent->target;
         } else {
@@ -968,8 +917,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         }
         if (target != 0) {
             target_pos = NODE_HEADER(target)->position;
-            target_height = entity_height_offsets[target->species];
-            self->target_y = target_pos->z.w.i - (target_height >> 1);
+            self->target_y = target_pos->z.w.i - (entity_height_offsets[target->species] >> 1);
             parent_data = NODE_HEADER(parent)->sprite;
             self->tile_x = parent_data->tile_x
             + dir_step_x[self->direction];
@@ -978,11 +926,11 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
             flags = parent->target_tile_x;
             tile = parent_data->tile_x;
             if (flags != tile) {
-                flags = flags - tile;
+                flags -= tile;
             } else {
                 flags = parent->target_tile_y;
                 tile = parent_data->tile_y;
-                flags = flags - tile;
+                flags -= tile;
             }
             tile_distance = abs(flags);
             self->frames_left = tile_distance * 2 - 1;
@@ -1012,11 +960,9 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
 
     case 2:
     {
-        s32 scale_y_2;
         s32 random_bits;
         s32 hit_result;
         s16 pulse_ticks;
-        s32 shrinking;
         ObjectNodeHeader *flash;
         SpriteFrameState *flash_data;
         ParticleState *flash_state;
@@ -1024,47 +970,39 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         SpriteFrameState *impact_data;
         u8 *clear_cursor;
 
-        index = 0;
-        do {
+        for (index = 0; index < 8; index++) {
             ObjectNodeHeader *emitter;
-            s32 direction;
             s32 color;
             s32 intensity;
             random_bits = rand();
             emitter = NODE_HEADER(self);
             color = 0x40E020;
             intensity = (random_bits & 0xFF) | 0x80;
-            direction = self->direction;
-            create_random_jitter_child(emitter, direction, color, intensity, 0, 0, 0);
-            index++;
-        } while (index < 8);
+            create_random_jitter_child(emitter, self->direction, color, intensity, 0, 0, 0);
+        }
         hit_result = check_adjacent_tile_height_clearance(position->x.w.i, position->y.w.i,
             position->z.w.i, parent->target);
         if (hit_result << 16) {
             self->effect.phase = 8;
-            (self->timer) = 0;
-            render_data->color.c.b = 0;
-            render_data->color.c.g = 0;
-            render_data->color.c.r = 0;
+            self->timer = 0;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
             return;
         }
-        angle = render_data->angle_z;
+        angle = sprite->angle_z;
         angle += 0x400;
         if (angle >= 0x1001) {
             angle -= 0x1000;
         }
-        render_data->angle_z = angle;
-        shrinking = self->shrinking;
-        if (shrinking == 0) {
-            render_data->scale_x += self->pulse_step;
-            render_data->scale_y += self->pulse_step;
+        sprite->angle_z = angle;
+        if (self->shrinking == 0) {
+            sprite->scale_x += self->pulse_step;
+            sprite->scale_y += self->pulse_step;
         } else {
-            render_data->scale_x -= self->pulse_step;
-            render_data->scale_y -= self->pulse_step;
+            sprite->scale_x -= self->pulse_step;
+            sprite->scale_y -= self->pulse_step;
         }
-        pulse_ticks = self->pulse_ticks + 1;
-        self->pulse_ticks = pulse_ticks;
-        if (pulse_ticks >= self->pulse_period) {
+        self->pulse_ticks++;
+        if ((s16)self->pulse_ticks >= self->pulse_period) {
             self->pulse_ticks = 0;
             self->shrinking ^= 1;
         }
@@ -1089,18 +1027,15 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                     flash_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                     flash_data->tpage_abr = 0;
                     flash_data->depth_bias = 0;
-                    flash_data->flags |= 0x80;
+                    flash_data->flags |= SPRITE_HIDDEN;
                     target_pos = NODE_HEADER(parent->target)->position;
                     flash_pos = flash->position;
                     flash_pos->x.v = target_pos->x.v;
                     flash_pos->y.v = target_pos->y.v;
                     flash_pos->z.v = target_pos->z.v;
                     flash_data = flash->sprite;
-                    flash_data->scale_y = 0x1000;
-                    flash_data->scale_x = 0x1000;
-                    flash_data->color.c.b = 0x80;
-                    flash_data->color.c.g = 0x80;
-                    flash_data->color.c.r = 0x80;
+                    flash_data->scale_x = flash_data->scale_y = 0x1000;
+                    flash_data->color.c.r = flash_data->color.c.g = flash_data->color.c.b = 0x80;
                     flash_state = NODE_BODY(flash);
                     flash_state->anim = wave_target_flash_sprite_source;
                     flash_data->source = &flash_state->anim;
@@ -1130,7 +1065,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                     impact_data->flags = 0x0C;
                     impact_data->tpage_abr = index;
                     impact_data->depth_bias = 6;
-                    impact_data->flags |= 0x80;
+                    impact_data->flags |= SPRITE_HIDDEN;
                     flash_pos = impact->position;
                     flash_pos->x.v = position->x.v;
                     flash_pos->y.v = position->y.v;
@@ -1138,9 +1073,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                     impact_data = impact->sprite;
                     impact_data->scale_x = 0x2000;
                     impact_data->scale_y = 0x1800;
-                    impact_data->color.c.b = 0;
-                    impact_data->color.c.g = 0;
-                    impact_data->color.c.r = 0;
+                    impact_data->color.c.r = impact_data->color.c.g = impact_data->color.c.b = 0;
                     particle_state->anim = wave_projectile_impact_sprite_source;
                     animation = &particle_state->anim;
                     impact_data->source = animation;
@@ -1149,11 +1082,11 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                 self->effect.phase = 8;
                 self->timer = 0;
             }
-            render_data->color.c.b = 0;
-            render_data->color.c.g = 0;
-            render_data->color.c.r = 0;
-            render_data->scale_y = 0;
-            render_data->scale_x = 0;
+            sprite->color.c.b = 0;
+            sprite->color.c.g = 0;
+            sprite->color.c.r = 0;
+            sprite->scale_y = 0;
+            sprite->scale_x = 0;
             return;
         }
         position->x.v += position->velocity_x.v;
@@ -1169,8 +1102,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         u8 *clear_cursor;
         s32 render_flags;
 
-        ticks = self->timer + 1;
-        self->timer = ticks;
+        ticks = ++self->timer;
         if ((s16)ticks != 4) {
             return;
         }
@@ -1193,18 +1125,15 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
             render_flags = flash_data->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
             flash_data->flags = render_flags;
             flash_data->tpage_abr = 0x20;
-            flash_data->flags = render_flags | 0x80;
+            flash_data->flags = render_flags | SPRITE_HIDDEN;
             target_pos = NODE_HEADER(parent->target)->position;
             flash_pos = impact->position;
             flash_pos->x.v = target_pos->x.v;
             flash_pos->y.v = target_pos->y.v;
             flash_pos->z.v = target_pos->z.v;
             flash_data = impact->sprite;
-            flash_data->scale_y = 0x1000;
-            flash_data->scale_x = 0x1000;
-            flash_data->color.c.b = 0x80;
-            flash_data->color.c.g = 0x80;
-            flash_data->color.c.r = 0x80;
+            flash_data->scale_x = flash_data->scale_y = 0x1000;
+            flash_data->color.c.r = flash_data->color.c.g = flash_data->color.c.b = 0x80;
             particle_state->anim = wave_target_hit_sprite_source;
             flash_data->source = &particle_state->anim;
         }
@@ -1230,8 +1159,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         s16 effect_kind;
         s32 power_bonus;
 
-        ticks = self->timer + 1;
-        self->timer = ticks;
+        ticks = ++self->timer;
         if (!((ticks & 3) != 0 || (s16)ticks >= 80)) {
             impact = allocate_flagged_object_node(0x212);
             if (impact != 0) {
@@ -1268,9 +1196,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                 target_data = NODE_HEADER(parent->target)->sprite;
                 particle_data->scale_x = target_data->scale_x >> 1;
                 particle_data->scale_y = target_data->scale_y >> 1;
-                particle_data->color.c.b = 0;
-                particle_data->color.c.g = 0;
-                particle_data->color.c.r = 0;
+                particle_data->color.c.r = particle_data->color.c.g = particle_data->color.c.b = 0;
                 particle_state->anim = wave_target_hit_sprite_source;
                 particle_data->source = &particle_state->anim;
             }
@@ -1309,8 +1235,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
     case 6:
     {
         s16 ticks;
-        ticks = self->timer + 1;
-        self->timer = ticks;
+        ticks = ++self->timer;
         if ((s16)ticks < 11) {
             return;
         }
@@ -1323,8 +1248,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
     {
         s16 ticks;
         s32 effect_active;
-        ticks = self->timer;
-        self->timer = ticks + 1;
+        ticks = self->timer++;
         if ((s16)(ticks + 1) < 31) {
             return;
         }
@@ -1345,5 +1269,4 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         return;
     }
 
-    return;
 }

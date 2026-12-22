@@ -23,19 +23,19 @@
 
 
 /* Defer the item for the player or try feeding it; otherwise anger the target and show the enrage message. */
-s32 use_item_to_enrage_actor(ActorRecord *object, DungeonItemEntry *action, s16 action_type) {
+s32 use_item_to_enrage_actor(ActorRecord *actor, DungeonItemEntry *action, s16 action_type) {
     void *message;
     void *message_end;
 
-    if (object == dungeon_actor_ring_anchor) {
-        ((PlayerRecord *)object)->pending_item_action = action;
-        begin_deferred_item_action(object, ((&view_reference_entity)), ((&reference_tile_object)), object);
+    if (actor == dungeon_actor_ring_anchor) {
+        ((PlayerRecord *)actor)->pending_item_action = action;
+        begin_deferred_item_action(actor, &view_reference_entity, &reference_tile_object, actor);
         return 0;
     }
-    if ((u32) object <= 0x9FFFFFFFU) {
-        display_item_status_message(object, action, action_type);
-        if (feed_actor_restore_mp(object, (entity_action_selectors[object->species] >> 6) & 3, 0) == 0) {
-            place_actor_item(object, action);
+    if ((u32) actor <= 0x9FFFFFFFU) {
+        display_item_status_message(actor, action, action_type);
+        if (feed_actor_restore_mp(actor, (entity_action_selectors[actor->species] >> 6) & 3, 0) == 0) {
+            place_actor_item(actor, action);
             return 1;
         }
     }
@@ -45,10 +45,10 @@ s32 use_item_to_enrage_actor(ActorRecord *object, DungeonItemEntry *action, s16 
      * it for failure (-1). try_apply_confusion_status uses the correct nonnegative success
      * test.
      */
-    if ((set_or_clear_actor_status_slot(object, STATUS_ANGER, 0x60) << 16) != 0) {
-        if (object->flags14 & ACTOR_PARTY_MEMBER) {
+    if ((set_or_clear_actor_status_slot(actor, STATUS_ANGER, 0x60) << 16) != 0) {
+        if (actor->flags14 & ACTOR_PARTY_MEMBER) {
             message = get_unused_text_buffer();
-            message_end = append_entity_display_text(object, message);
+            message_end = append_entity_display_text(actor, message);
             message_end = expand_text_control_codes(enrage_party_member_message, message_end);
         } else {
             message = get_unused_text_buffer();
@@ -59,6 +59,6 @@ s32 use_item_to_enrage_actor(ActorRecord *object, DungeonItemEntry *action, s16 
         display_text_with_fullwidth_adjustment(message);
     }
     clear_item_slot(action);
-    g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
+    g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;
 }

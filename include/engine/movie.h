@@ -9,7 +9,7 @@
 void append_list_tail(MovieListNode *list_head, MovieListNode *new_node);
 
 /* reset_callback_list.c */
-void reset_callback_list(MovieListNode *object);
+void reset_callback_list(MovieListNode *list);
 
 /* load_dispatch_entry_files.c */
 void play_movie_with_fixed_display_flag(s32 table_index, s32 flags);
@@ -18,7 +18,7 @@ void play_movie_with_fixed_display_flag(s32 table_index, s32 flags);
 u8 *reverse_buffer_bytes(u8 *buffer, u16 length);
 
 /* town_movie_exe.c */
-void town_movie_exe(s32 table_index, s32 value);
+void town_movie_exe(s32 table_index, s32 frame);
 
 /* upload_town_movie_pixel_data.c */
 void upload_pixel_rectangle(s16 x, s16 y, s16 width, s16 height, const void *pixels);

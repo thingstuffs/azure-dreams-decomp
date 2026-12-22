@@ -15,7 +15,7 @@
 #include "town/player.h"
 
 /* Dispatches town object actions for the active script and owner state. */
-s32 dispatch_active_town_object_script(TownObjectRecord *object, MovingCollider *owner, ObjectPosition *context, struct SpriteFrameState *extra_ptr) {
+s32 dispatch_active_town_object_script(TownObjectRecord *object, MovingCollider *owner, ObjectPosition *position, struct SpriteFrameState *sprite) {
     TownStateHandler *handlers;
     MovingCollider *control;
     MovingCollider *control_page;
@@ -30,17 +30,17 @@ s32 dispatch_active_town_object_script(TownObjectRecord *object, MovingCollider 
             if (control->pending_flags[index] == 1) {
                 if (scene_object_payload_alias.action_callback == D_800924EC) {
                     handlers = object->state_handlers;
-                    handlers[MOVABLE_TOUCHED](object, owner, context, extra_ptr);
+                    handlers[MOVABLE_TOUCHED](object, owner, position, sprite);
                     return 1;
                 }
             }
             if (scene_object_payload_alias.action_callback == update_actor_with_interaction_state) {
-                initialize_target_motion_state(object, owner, context, extra_ptr);
+                initialize_target_motion_state(object, owner, position, sprite);
                 return 1;
             }
             if (scene_object_payload_alias.action_callback == update_actor_movement_and_interaction) {
                 if (D_800CFCCC == 0) {
-                    initialize_target_motion(object, owner, context, extra_ptr);
+                    initialize_target_motion(object, owner, position, sprite);
                     return 1;
                 }
             }
@@ -61,14 +61,14 @@ s32 dispatch_active_town_object_script(TownObjectRecord *object, MovingCollider 
             (active_script == update_airborne_object_with_land_timer) ||
             (active_script == update_actor_and_dispatch_state)) {
             handlers = object->state_handlers;
-            handlers[MOVABLE_AIRBORNE](object, owner, context, extra_ptr);
+            handlers[MOVABLE_AIRBORNE](object, owner, position, sprite);
         }
     }
     return 0;
 }
 
 /* Update movement and height, transition the actor state, and copy its value to the context. */
-void update_actor_surface_motion(TownObjectRecord *actor, MovingCollider *subject, ObjectPosition *motion, SpriteFrameState *context) {
+void update_actor_surface_motion(TownObjectRecord *actor, MovingCollider *subject, ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 surface_height;
     TownStateHandler actor_callback;
     HeightBandValues *values;
@@ -78,7 +78,7 @@ void update_actor_surface_motion(TownObjectRecord *actor, MovingCollider *subjec
     resolve_collider_overlaps(subject, motion);
     if (subject->pending_flags[1] == 0) {
         if (surface_height - motion->z.w.i >= 4) {
-            set_actor_drop_state(actor, subject, motion, context);
+            set_actor_drop_state(actor, subject, motion, sprite);
         } else {
             stop_at_max_z(subject, motion, surface_height);
             motion->velocity_x.v = 0;
@@ -87,17 +87,17 @@ void update_actor_surface_motion(TownObjectRecord *actor, MovingCollider *subjec
             actor->state_callback = actor_output_update_address;
         }
     }
-    dispatch_active_town_object_script(actor, subject, motion, context);
+    dispatch_active_town_object_script(actor, subject, motion, sprite);
     actor_callback = actor->state_callback;
     if (actor_callback != actor_surface_callback_address && actor_callback != actor_output_update_address && actor_callback != update_actor_with_controlled_motion) {
         values = actor->animation_tables.as_pv;
         if (values != 0)
-            context->source = values->sources[0];
+            sprite->source = values->sources[0];
     }
 }
 
 /* Runs handlers when any slot flag is set and copies the stored value for eligible states. */
-void update_actor_slots_and_output(TownObjectRecord *state_owner, MovingCollider *update_target, ObjectPosition *update_context, SpriteFrameState *output) {
+void update_actor_slots_and_output(TownObjectRecord *state_owner, MovingCollider *update_target, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 slot;
     TownStateHandler current_state;
     HeightBandValues *values;
@@ -109,16 +109,16 @@ void update_actor_slots_and_output(TownObjectRecord *state_owner, MovingCollider
     }
     if (slot < 6) {
         if (update_target->pending_flags[1] == 0) {
-            set_actor_motion_state(state_owner, &update_target->head, update_context, output);
+            set_actor_motion_state(state_owner, &update_target->head, position, sprite);
         }
-        resolve_collider_overlaps(update_target, update_context);
-        dispatch_active_town_object_script(state_owner, update_target, update_context, output);
+        resolve_collider_overlaps(update_target, position);
+        dispatch_active_town_object_script(state_owner, update_target, position, sprite);
     }
     current_state = state_owner->state_callback;
     if (current_state != actor_surface_callback_address && current_state != actor_output_update_address && current_state != update_actor_with_controlled_motion) {
         values = state_owner->animation_tables.as_pv;
         if (values != 0) {
-            output->source = values->sources[0];
+            sprite->source = values->sources[0];
         }
     }
 }

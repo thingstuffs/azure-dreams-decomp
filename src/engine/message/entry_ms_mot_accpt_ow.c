@@ -15,7 +15,7 @@ s32 accept_message_motion_request(s32 entry_value, s32 first_value, s32 second_v
     ObjectIndexSlot *entry = entries + entry_index;
     void *block;
     ObjectNodeHeader *header;
-    void *type;
+    void (*type)();
 
     if (entry->active == 0) {
         if (entry_index != 0) {

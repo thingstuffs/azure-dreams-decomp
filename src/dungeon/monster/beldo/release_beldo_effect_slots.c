@@ -16,15 +16,13 @@ void release_beldo_effect_slots(void)
     void *object;
     ActorRecord *state;
 
-    slot = 0;
     state = NODE_BODY(beldo_active_entity);
     state->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     func_80173A48();
-    do {
+    for (slot = 0; slot < 2; slot++) {
         object = dungeon_actor_ring_anchor->tail.player.familiars[slot];
         if (object != 0) {
             insert_node_before_primary_actor(NODE_HEADER(object));
         }
-        slot++;
-    } while (slot < 2);
+    }
 }

@@ -10,38 +10,38 @@
 #include "engine/graphics/sprite_scratch.h"
 
 /* Process each linked state with draw_mesh_quads_with_orientation_mode in mode zero. */
-s32 draw_linked_segment_aligned_quads(void *initial_state, struct ObjectPosition *position, SpriteFrameState *data) {
+s32 draw_linked_segment_aligned_quads(void *initial_state, struct ObjectPosition *position, SpriteFrameState *sprite) {
     void *state = initial_state;
     ObjectNodeHeader *next_node;
 
     for (;;) {
-        draw_mesh_quads_with_orientation_mode(state, position, data, data->depth_bias, 0);
+        draw_mesh_quads_with_orientation_mode(state, position, sprite, sprite->depth_bias, 0);
         next_node = NODE_HEADER(state)->chain_next;
         if (next_node == 0) {
             break;
         }
         state = NODE_BODY(next_node);
         position = next_node->position;
-        data = next_node->sprite;
+        sprite = next_node->sprite;
     }
     return 0;
 }
 
 /* Process each linked state with draw_mesh_quads_with_orientation_mode in mode one. */
-s32 draw_linked_oriented_mesh_quads(void *initial_state, struct ObjectPosition *position, SpriteFrameState *data) {
+s32 draw_linked_oriented_mesh_quads(void *initial_state, struct ObjectPosition *position, SpriteFrameState *sprite) {
     void *state = initial_state;
     ObjectNodeHeader *next_node;
     s32 mode = 1;
 
     for (;;) {
-        draw_mesh_quads_with_orientation_mode(state, position, data, data->depth_bias, mode);
+        draw_mesh_quads_with_orientation_mode(state, position, sprite, sprite->depth_bias, mode);
         next_node = NODE_HEADER(state)->chain_next;
         if (next_node == 0) {
             break;
         }
         state = NODE_BODY(next_node);
         position = next_node->position;
-        data = next_node->sprite;
+        sprite = next_node->sprite;
     }
     return 0;
 }
@@ -69,11 +69,10 @@ void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoin
     u16 second_coord;
     s32 start_depth;
     MATRIX *end_depth;
-    s32 otz2;
+    s32 end_otz;
     s32 origin_x;
     s32 origin_y;
     u16 sprite_flags;
-    u16 segment_angle;
     s32 texture_override;
     u16 packet_code;
     u8 right_u;
@@ -96,11 +95,11 @@ void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoin
     scratch->unk_074 = 0;
     scratch->ordering_table = &global_base->orderTag[GPU_ORDER_DEPTH_BASE];
     packet_next = global_base->packetCursor;
-    sprite->flags = (u16) (sprite->flags | SPRITE_OFFSCREEN);
-    scratch->endpoint_x = (u16) endpoints->x.w.i;
-    scratch->endpoint_y = (u16) endpoints->y.w.i;
+    sprite->flags |= SPRITE_OFFSCREEN;
+    scratch->endpoint_x = endpoints->x.w.i;
+    scratch->endpoint_y = endpoints->y.w.i;
     render_state = &g_game_work;
-    scratch->endpoint_z = (u16) endpoints->z.w.i;
+    scratch->endpoint_z = endpoints->z.w.i;
     /* The projector writes the two screen coordinates as one word. */
     start_depth = RotTransPers(scratch, (s32 *)&scratch->start_screen_x, &scratch->depth_cue, &scratch->gte_flag);
     scratch->sort_depth = start_depth;
@@ -110,12 +109,12 @@ void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoin
     scratch->endpoint_y = second_coord;
     second_coord = endpoints->velocity_z.w.i;
     scratch->endpoint_z = second_coord;
-    otz2 = RotTransPers(scratch, (s32 *)&scratch->end_screen_x, &scratch->depth_cue, &scratch->gte_flag);
+    end_otz = RotTransPers(scratch, (s32 *)&scratch->end_screen_x, &scratch->depth_cue, &scratch->gte_flag);
     end_y = scratch->end_screen_y;
     packet_code = scratch->start_screen_y;
     end_x = scratch->end_screen_x;
     start_x = scratch->start_screen_x;
-    scratch->sort_depth = (s32)(scratch->sort_depth + otz2) >> 1;
+    scratch->sort_depth = (s32)(scratch->sort_depth + end_otz) >> 1;
     scratch->segment_angle = ratan2((s16)end_y - (s16)packet_code,
                                 (s16)end_x - (s16)start_x);
     end_depth = &sprite_projection_matrix;
@@ -126,9 +125,7 @@ void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoin
     draw_mode = orient_mode;
     if ((u32) sort_depth < 0x1E0U) {
         s32 rotation_y;
-        s32 scale_x_2;
-        s32 scale_y_2;
-        s32 scale_z_2;
+        s32 scale_y;
 
         PushMatrix();
         scratch->start_screen_x -= 0xA0;
@@ -142,11 +139,10 @@ void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoin
         scratch->scale_x = camera_rot_x;
         scratch->scale_y = camera_rot_z;
         scratch->scale_z = camera_rot_y;
-        scratch->rotation_x = (u16) sprite->angle_x;
+        scratch->rotation_x = sprite->angle_x;
         rotation_z = (sprite->angle_z - camera_rot_z) + render_state->view.view_rotation_offset.view_rotation_offset_z;
         if (orient_mode == 0) {
-            segment_angle = scratch->segment_angle;
-            rotation_z += (s16)segment_angle;
+            rotation_z += (s16)scratch->segment_angle;
         }
         scratch->rotation_z = rotation_z;
         rotation_y = sprite->angle_y;
@@ -158,74 +154,68 @@ void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoin
         scratch->translate_y = (s32) origin_y;
         scratch->sprite_offset_y = origin_y;
         RotMatrix(&SPRITE_SCRATCH->angles, &SPRITE_SCRATCH->matrix_D0);
-        scale_x_2 = sprite->scale_x;
-        scratch->scale_x = scale_x_2;
-        scale_y_2 = sprite->scale_y;
-        scale_z_2 = 0x1000;
-        scratch->scale_z = scale_z_2;
-        scratch->scale_y = scale_y_2;
+        scratch->scale_x = sprite->scale_x;
+        scale_y = sprite->scale_y;
+        scratch->scale_z = 0x1000;
+        scratch->scale_y = scale_y;
         ScaleMatrix(&SPRITE_SCRATCH->matrix_D0, &SPRITE_SCRATCH->input);
         CompMatrix(end_depth, &SPRITE_SCRATCH->matrix_D0, &SPRITE_SCRATCH->matrix_50);
         SetTransMatrix(&SPRITE_SCRATCH->matrix_50);
         SetRotMatrix(&SPRITE_SCRATCH->matrix_50);
         part = sprite->source;
-        scratch->sprite_flags = (u16) sprite->flags;
+        scratch->sprite_flags = sprite->flags;
         for (;;) {
         if (!(part->flags & 0x20)) {
-            s16 edge_coord;
-            s8 part_coord;
-            u16 axis_adjust;
-            s32 axis_extent;
-            s16 edge_coord_2;
-            s8 part_coord_2;
-            u16 axis_adjust_2;
-            s32 axis_extent_2;
+            s16 x_edge;
+            s8 part_x;
+            u16 x_adjust;
+            s32 width;
+            s16 y_edge;
+            s8 part_y;
+            u16 y_adjust;
+            s32 height;
 
             scratch->texture_u = (s32) part->data.texture.u0;
             scratch->texture_v = (s32) part->data.texture.v0;
             scratch->texture_width = (s32) part->data.texture.width;
             scratch->texture_height = (s32) part->data.texture.height;
             if ((part->flags ^ scratch->sprite_flags) & 1) {
-                part_coord = part->offset_x;
-                axis_adjust = scratch->sprite_offset_x;
-                axis_extent = (u16) scratch->texture_width;
-                edge_coord = -part_coord - axis_adjust;
-                scratch->unk_080 = edge_coord;
-                scratch->unk_070 = edge_coord;
-                edge_coord -= axis_extent;
-                scratch->unk_088 = edge_coord;
-                scratch->unk_078 = edge_coord;
+                part_x = part->offset_x;
+                x_adjust = scratch->sprite_offset_x;
+                width = (u16) scratch->texture_width;
+                x_edge = -part_x - x_adjust;
+                scratch->unk_070 = scratch->unk_080 = x_edge;
+                x_edge -= width;
+                scratch->unk_078 = scratch->unk_088 = x_edge;
             } else {
-                part_coord = part->offset_x;
-                axis_adjust = scratch->sprite_offset_x;
-                axis_extent = (u16) scratch->texture_width;
-                edge_coord = part_coord - axis_adjust;
-                scratch->unk_080 = edge_coord;
-                scratch->unk_070 = edge_coord;
-                edge_coord += axis_extent;
-                scratch->unk_088 = edge_coord;
-                scratch->unk_078 = edge_coord;
+                part_x = part->offset_x;
+                x_adjust = scratch->sprite_offset_x;
+                width = (u16) scratch->texture_width;
+                x_edge = part_x - x_adjust;
+                scratch->unk_070 = scratch->unk_080 = x_edge;
+                x_edge += width;
+                scratch->unk_078 = scratch->unk_088 = x_edge;
             }
             if ((part->flags ^ scratch->sprite_flags) & 2) {
-                part_coord_2 = part->offset_y;
-                axis_adjust_2 = scratch->sprite_offset_y;
-                axis_extent_2 = (u16) scratch->texture_height;
-                edge_coord_2 = -part_coord_2 - axis_adjust_2;
-                scratch->unk_07A = edge_coord_2;
-                scratch->unk_072 = edge_coord_2;
-                edge_coord_2 -= axis_extent_2;
-                scratch->unk_08A = edge_coord_2;
-                scratch->unk_082 = edge_coord_2;
+                part_y = part->offset_y;
+                y_adjust = scratch->sprite_offset_y;
+                height = (u16) scratch->texture_height;
+                y_edge = -part_y - y_adjust;
+                scratch->unk_07A = y_edge;
+                scratch->unk_072 = y_edge;
+                y_edge -= height;
+                scratch->unk_08A = y_edge;
+                scratch->unk_082 = y_edge;
             } else {
-                part_coord_2 = part->offset_y;
-                axis_adjust_2 = scratch->sprite_offset_y;
-                axis_extent_2 = (u16) scratch->texture_height;
-                edge_coord_2 = part_coord_2 - axis_adjust_2;
-                scratch->unk_07A = edge_coord_2;
-                scratch->unk_072 = edge_coord_2;
-                edge_coord_2 += axis_extent_2;
-                scratch->unk_08A = edge_coord_2;
-                scratch->unk_082 = edge_coord_2;
+                part_y = part->offset_y;
+                y_adjust = scratch->sprite_offset_y;
+                height = (u16) scratch->texture_height;
+                y_edge = part_y - y_adjust;
+                scratch->unk_07A = y_edge;
+                scratch->unk_072 = y_edge;
+                y_edge += height;
+                scratch->unk_08A = y_edge;
+                scratch->unk_082 = y_edge;
             }
             RotTransPers4(&scratch->unk_070, &scratch->unk_078, &scratch->unk_080, &scratch->unk_088,
                           &packet_next->x0, &packet_next->x1, &packet_next->x2,
@@ -284,19 +274,19 @@ void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoin
             }
             coord_work = visible_abc | visible_d;
             if (coord_work != 0) {
-                s32 total_coord;
-                s32 total_coord_2;
+                s32 u_end;
+                s32 v_end;
                 s32 left_x;
                 s32 packed_uv;
                 s32 right_uv;
 
                 setlen(packet_next, 9);
-                sprite->flags = (u16) (sprite->flags & ~SPRITE_OFFSCREEN);
+                sprite->flags &= ~SPRITE_OFFSCREEN;
                 coord_work = scratch->texture_width;
                 coord_end = scratch->texture_u;
                 coord_work -= 1;
-                total_coord = coord_work + coord_end;
-                coord_end = total_coord;
+                u_end = coord_work + coord_end;
+                coord_end = u_end;
                 scratch->texture_width = coord_end;
                 if (coord_end & 0x100) {
                     coord_work = coord_end - 1;
@@ -305,8 +295,8 @@ void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoin
                 coord_work = scratch->texture_height;
                 coord_end = scratch->texture_v;
                 coord_work -= 1;
-                total_coord_2 = coord_work + coord_end;
-                coord_end = total_coord_2;
+                v_end = coord_work + coord_end;
+                coord_end = v_end;
                 scratch->texture_height = coord_end;
                 if (coord_end & 0x100) {
                     coord_work = coord_end - 1;
@@ -345,20 +335,18 @@ void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoin
                     coord_work = (u16) part->tpage;
                 }
                 packet_next->tpage = coord_work;
-                *(s16 *)&packet_next->u2 = (s16) (scratch->texture_height | scratch->texture_u);
+                *(s16 *)&packet_next->u2 = scratch->texture_height | scratch->texture_u;
                 left_x = packet_next->x0;
                 packed_uv = (u16) scratch->texture_height;
                 right_uv = (u16) scratch->texture_width;
                 packed_uv |= right_uv;
-                *(s16 *)&packet_next->u3 = (s16) packed_uv;
+                *(s16 *)&packet_next->u3 = packed_uv;
                 if (packet_next->x3 < left_x) {
-                    right_u = packet_next->u3;
-                    packet_next->u3 = (u8) (right_u + 0xFF);
+                    right_u = packet_next->u3; packet_next->u3 += 0xFF;
                     packet_next->u1 = right_u;
                 }
                 if (packet_next->y0 > packet_next->y3) {
-                    bottom_v = packet_next->v3;
-                    packet_next->v3 = (u8) (bottom_v + 0xFF);
+                    bottom_v = packet_next->v3; packet_next->v3 += 0xFF;
                     packet_next->v2 = bottom_v;
                 }
                 packet_code = part->code;
@@ -374,14 +362,14 @@ void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoin
                 }
                 draw_packet = packet_next;
                 __builtin_memcpy(&packet_next->r0, &sprite->color.word, sizeof(sprite->color.word));
-                packet_next = packet_next + 1;
+                packet_next++;
                 AddPrim(scratch->ordering_table + scratch->sort_depth, draw_packet);
             }
         }
         if ((s8) part->flags < 0) {
             break;
         }
-        part = part + 1;
+        part++;
         }
         PopMatrix();
     }

@@ -18,35 +18,35 @@
 struct SpriteFrameState;
 
 /* Advances the dungeon transition animation and resets entry resources when it completes. */
-void advance_transition_animation(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor) {
+void advance_transition_animation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor) {
     s32 stage;
 
-    stage = state->action_phase;
+    stage = body->action_phase;
     switch (stage) {
     case 0:
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
-        state->action_timer = 0;
-        state->action_phase = state->action_phase + 1;
+        body->action_timer = 0;
+        body->action_phase++;
         if (!(animation->flags & SPRITE_OFFSCREEN)) {
             break;
         }
     /* fallthrough */
     case 1:
-        state->action_timer = 0;
-        state->action_phase = state->action_phase + 1;
+        body->action_timer = 0;
+        body->action_phase++;
         animation->frameTable = ghosh_attack_direction_frames;
         select_sprite_entry(animation, ghosh_attack_direction_frames[(((s32)g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
     /* fallthrough */
     case 2:
-        state->action_timer = state->action_timer + 1;
-        if (state->action_timer == 10 || (animation->flags & SPRITE_OFFSCREEN)) {
+        body->action_timer++;
+        if (body->action_timer == 10 || (animation->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
-            state->action_timer = 0;
-            state->action_phase = state->action_phase + 1;
+            body->action_timer = 0;
+            body->action_phase++;
         }
-        if (state->action_timer == 8) {
+        if (body->action_timer == 8) {
             play_sound_if_enabled(0x804);
         }
         break;
@@ -58,18 +58,18 @@ void advance_transition_animation(ActorRecord *state, ObjectPosition *motion, Sp
 
                 create_scene_brighten_effect();
                 effect = ghosh_player_low_hp_script;
-                state->unk_8C.handler = ghosh_action_resume_address;
+                body->action_callback.handler = ghosh_action_resume_address;
                 g_dungeon_status.active_actor = 0;
-                g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
+                g_dungeon_status.activity_counts.parts.pending_action_count++;
                 {
                     u16 *action_flags = &actor->action_flags;
                     *action_flags &= 0x7FFF;
                 }
-                *&system_update_flags = system_update_flags | 8;
+                system_update_flags |= 8;
                 queue_pool_service_script(effect);
                 entry_index = 0;
                 actor->pending_turn_updates = 0;
-                state->action_phase = 0;
+                body->action_phase = 0;
                 for (;;) {
                     ActorRecord *entry;
 
@@ -87,10 +87,10 @@ void advance_transition_animation(ActorRecord *state, ObjectPosition *motion, Sp
                     }
                 }
             } else {
-                state->unk_8C.handler = ghosh_action_resume_address;
+                body->action_callback.handler = ghosh_action_resume_address;
                 g_dungeon_status.active_actor = 0;
                 advance_status_timers(actor);
-                actor->action_flags = actor->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
+                actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             }
         }
         break;

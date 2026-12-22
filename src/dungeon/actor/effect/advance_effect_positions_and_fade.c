@@ -5,8 +5,7 @@
 
 
 /* Advance effect positions, fade the color, and flag expiration when the timer ends. */
-void advance_effect_positions_and_fade(AngularSegmentBody *effect, ObjectPosition *positions, SpriteFrameState *color) {
-    s16 ticks_left;
+void advance_effect_positions_and_fade(AngularSegmentBody *effect, ObjectPosition *positions, SpriteFrameState *sprite) {
     u8 intensity;
 
     positions->x.v += effect->step_x;
@@ -17,15 +16,14 @@ void advance_effect_positions_and_fade(AngularSegmentBody *effect, ObjectPositio
     positions->velocity_y.v += effect->step_y >> 1;
     positions->velocity_z.v += effect->step_z >> 1;
 
-    intensity = color->color.c.r;
+    intensity = sprite->color.c.r;
     intensity -= intensity / effect->fade_ticks;
-    color->color.c.r = intensity;
-    color->color.c.g = intensity;
-    color->color.c.b = intensity;
+    sprite->color.c.r = intensity;
+    sprite->color.c.g = intensity;
+    sprite->color.c.b = intensity;
 
-    ticks_left = (u16)effect->fade_ticks - 1;
-    effect->fade_ticks = ticks_left;
-    if ((ticks_left << 16) <= 0) {
+    effect->fade_ticks--;
+    if ((s16)effect->fade_ticks <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

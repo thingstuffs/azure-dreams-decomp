@@ -12,11 +12,10 @@
 
 /* Advances a triggered sprite through curved and oscillating motion, then detaches it from its parent. */
 void update_sine_motion_effect(
-    EffectState800517CC *effect,
+    SineMotionBody *effect,
     ObjectPosition *motion,
-    SpriteFrameState *color)
+    SpriteFrameState *sprite)
 {
-    u32 state_index;
     s32 cos_value;
     s32 accel;
     s32 displacement;
@@ -25,37 +24,33 @@ void update_sine_motion_effect(
     s32 next_vx;
     s32 accel_4;
     s32 displacement_4;
-    s32 center_offset_4;
     s32 round_bias_4;
     s32 next_vy;
     s32 cos_value_2;
     s32 accel_3;
     s32 displacement_3;
     s32 center_offset_3;
-    s32 round_bias_3;
     s32 next_vx_2;
     s32 accel_2;
     s32 displacement_2;
-    s32 center_offset_2;
     s32 round_bias_2;
     s32 next_vy_2;
 
     effect->timer++;
-    advance_sprite_animation_and_textures(color);
+    advance_sprite_animation_and_textures(sprite);
 
-    state_index = effect->state;
-    switch (state_index) {
+    switch (effect->state) {
     case 0:
         if (effect->trigger != 0) {
             effect->trigger = 0;
             effect->timer = 0;
-            effect->state = (u16)effect->state + 1;
+            effect->state++;
         }
         return;
     case 1:
         if ((s16)effect->timer >= 0x60) {
             effect->timer = 0;
-            effect->state = (u16)effect->state + 1;
+            effect->state++;
         }
         return;
     case 2:
@@ -63,7 +58,7 @@ void update_sine_motion_effect(
         motion->y.v = ((rcos((s16)effect->timer << 4) >> 4) << 14) + 0x00200000;
         if ((s16)effect->timer >= 0x40) {
             effect->timer = 0;
-            effect->state = (u16)effect->state + 1;
+            effect->state++;
         }
         return;
     case 3:
@@ -73,7 +68,7 @@ void update_sine_motion_effect(
             motion->z.v = 0x00800000;
             effect->wait = (rand() % 64) + 0x20;
             effect->timer = 0;
-            effect->state = (u16)effect->state + 1;
+            effect->state++;
         }
         return;
     case 4:
@@ -100,20 +95,20 @@ void update_sine_motion_effect(
         accel >>= 1;
         next_vx = motion->velocity_x.v + accel;
         motion->velocity_x.v = next_vx;
-        motion->x.v = (motion->x.v + next_vx);
+        motion->x.v += next_vx;
 
         accel_4 = rcos((s16)effect->timer << 3) >> 4;
         accel_4 <<= 10;
         displacement_4 = motion->y.v;
-        center_offset_4 = (s32)0xFFD40000;
-        displacement_4 += center_offset_4;
+        center_offset = (s32)0xFFD40000;
+        displacement_4 += center_offset;
         accel_4 -= displacement_4;
         round_bias_4 = (s32)((u32)accel_4 >> 31);
         accel_4 += round_bias_4;
         accel_4 >>= 1;
         next_vy = motion->velocity_y.v + accel_4;
         motion->velocity_y.v = next_vy;
-        motion->y.v = (motion->y.v + next_vy);
+        motion->y.v += next_vy;
 
         if ((s16)effect->timer >= 0x100) {
             s32 next_state = (u16)effect->state + 1;
@@ -133,25 +128,25 @@ void update_sine_motion_effect(
         center_offset_3 = (s32)0xFF280000;
         displacement_3 += center_offset_3;
         accel_3 -= displacement_3;
-        round_bias_3 = (s32)((u32)accel_3 >> 31);
-        accel_3 += round_bias_3;
+        round_bias = (s32)((u32)accel_3 >> 31);
+        accel_3 += round_bias;
         accel_3 >>= 1;
         next_vx_2 = motion->velocity_x.v + accel_3;
         motion->velocity_x.v = next_vx_2;
-        motion->x.v = (motion->x.v + next_vx_2);
+        motion->x.v += next_vx_2;
 
         accel_2 = rcos(((s16)effect->timer + 0x80) << 4) >> 4;
         accel_2 <<= 10;
         displacement_2 = motion->y.v;
-        center_offset_2 = (s32)0xFFD40000;
-        displacement_2 += center_offset_2;
+        center_offset = (s32)0xFFD40000;
+        displacement_2 += center_offset;
         accel_2 -= displacement_2;
         round_bias_2 = (s32)((u32)accel_2 >> 31);
         accel_2 += round_bias_2;
         accel_2 >>= 1;
         next_vy_2 = motion->velocity_y.v + accel_2;
         motion->velocity_y.v = next_vy_2;
-        motion->y.v = (motion->y.v + next_vy_2);
+        motion->y.v += next_vy_2;
 
         if ((s16)effect->timer >= 0x80) {
             effect->wait = (rand() % 64) + 0x20;
@@ -173,9 +168,7 @@ void update_sine_motion_effect(
         }
         break;
     default:
-        color->color.c.b = 0;
-        color->color.c.g = 0;
-        color->color.c.r = 0;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
     }
 
     effect->parent->child1 = 0;

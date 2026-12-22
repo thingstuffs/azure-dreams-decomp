@@ -15,6 +15,7 @@
 #include "dungeon/monster/dreamin.h"
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 /* Updates airborne movement, landing animation, and actor recovery when the timer expires. */
@@ -30,13 +31,10 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     s32 target_x;
     s16 next_tick;
     s32 actor_flags;
-    u16 remaining_ticks;
-    s32 phase;
     DungeonGlobalStatus *counter_base;
 
-    phase = body->action_phase;
-    switch (phase) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_HOP_TAKE_OFF:
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
@@ -47,14 +45,14 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             0);
         body->action_state_flags |= 8;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        motion->velocity_z.v = 0xFFF00000;
-        body->unk_A0.value = 0;
+        motion->velocity_z.v = -0x100000;
+        body->action_work.height = 0;
         body->action_phase++;
     /* fallthrough */
-    case 1:
-        move_ticks = body->unk_A4.halves.low;
+    case ACTOR_HOP_AIRBORNE:
+        move_ticks = body->action_data.halves.low;
         body->height_offset.value =
-            body->height_offset.value - body->unk_A0.value;
+            body->height_offset.value - body->action_work.height;
         if (move_ticks != 0) {
             target_x = sprite->tile_x << 6;
             origin_x = motion->x.w.i - 0x20;
@@ -64,16 +62,15 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 move_ticks;
             motion->velocity_y.v =
                 (((sprite->tile_y << 6) - origin_y) << 16) /
-                (s16)body->unk_A4.halves.low;
-            arc_ticks = body->unk_A4.halves.low;
+                (s16)body->action_data.halves.low;
+            arc_ticks = body->action_data.halves.low;
             motion->velocity_z.v += (arc_ticks << 15) + (arc_ticks << 13);
-            body->unk_A0.value += motion->velocity_z.v;
+            body->action_work.height += motion->velocity_z.v;
         }
         height = body->height_offset.value;
-        height_offset = body->unk_A0.value;
-        next_tick = body->unk_A4.halves.low - 1;
+        height_offset = body->action_work.height;
         height += height_offset;
-        body->unk_A4.halves.low = next_tick;
+        next_tick = --body->action_data.halves.low;
         body->height_offset.value = height;
         if (next_tick < 0) {
             body->height_offset.value = 0;
@@ -82,12 +79,10 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             body->action_phase++;
         }
     /* fallthrough */
-    case 2:
+    case ACTOR_HOP_LAND:
         if (actor->flags1C & ACTOR_GROUNDED) {
             body->action_state_flags &= 0xFFF7;
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->frameTable = dreamin_landing_direction_frames;
             select_sprite_entry(
@@ -98,12 +93,9 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
     }
 
-    remaining_ticks = body->action_timer - 1;
-    body->action_timer = remaining_ticks;
-    if ((remaining_ticks << 16) <= 0) {
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+    body->action_timer--;
+    if ((s16)body->action_timer <= 0) {
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);
@@ -127,7 +119,7 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
 
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            body->unk_8C.handler = dreamin_action_continuation_address;
+            body->action_callback.handler = dreamin_action_continuation_address;
             on_actor_status_updated(actor);
         }
     }

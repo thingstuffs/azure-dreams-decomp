@@ -5,177 +5,174 @@
 #include "shared/actor_status_ids.h"
 /* Troll activity state, action animation, and directional display updates. */
 #include "shared/sprite_frame_state.h"
+#include "dungeon/actor/state_ids.h"
 #include "dungeon/monster/troll/update_actor_activity_state.h"
+#include "dungeon/level.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/monster/troll.h"
-#include "dungeon/level.h"
 #include "dungeon/actor/state.h"
 
 /* Updates actor state, directional animations, and the shared activity count. */
-void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, SpriteFrameState *sprite_in, ActorRecord *actor_in) {
+void update_actor_activity_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_in) {
     u8 *next_anim_table;
     u8 *old_anim_table;
-    ActorRecord *starting_task;
     ActorRecord *actor;
     s32 flags;
-    s32 state;
     s32 kind;
     s8 floor;
 
     actor = actor_in;
-    state = task->action_phase;
-    switch (state) {
-    case 0:
-        if (!(sprite_in->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+    switch (body->action_phase) {
+    case ACTOR_REST_BEGIN:
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         kind = actor->carried_item.subtype;
         switch (kind) {
-        case 13:
-            sprite_in->frameTable = troll_kind13_direction_frames;
-            select_sprite_entry(sprite_in, troll_kind13_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+        case TROLL_SWORD_THIRD:
+            sprite->frameTable = troll_kind13_direction_frames;
+            select_sprite_entry(sprite, troll_kind13_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
             break;
-        case 14:
-            sprite_in->frameTable = troll_kind14_direction_frames;
-            select_sprite_entry(sprite_in, troll_kind14_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+        case TROLL_SWORD_FIRST:
+            sprite->frameTable = troll_kind14_direction_frames;
+            select_sprite_entry(sprite, troll_kind14_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
             break;
-        case 15:
-            sprite_in->frameTable = troll_kind15_direction_frames;
-            select_sprite_entry(sprite_in, troll_kind15_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
+        case TROLL_SWORD_SECOND:
+            sprite->frameTable = troll_kind15_direction_frames;
+            select_sprite_entry(sprite, troll_kind15_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
             break;
         }
-        starting_task = task;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        starting_task->action_phase++;
-        create_tracked_attachment_sprite(starting_task, task_id, sprite_in);
+        body->action_phase++;
+        create_tracked_attachment_sprite(body, position, sprite);
         return;
 
-    case 1:
+    case ACTOR_REST_WAIT:
         kind = actor->carried_item.subtype;
         switch (kind) {
-        case 13:
-            old_anim_table = sprite_in->frameTable;
+        case TROLL_SWORD_THIRD:
+            old_anim_table = sprite->frameTable;
             next_anim_table = troll_kind13_direction_frames;
             if (old_anim_table != next_anim_table) {
-                sprite_in->frameTable = next_anim_table;
-                select_sprite_entry(sprite_in, next_anim_table[VIEW_DIRECTION(actor->facing)], 0);
+                sprite->frameTable = next_anim_table;
+                select_sprite_entry(sprite, next_anim_table[VIEW_DIRECTION(actor->facing)], 0);
             }
             break;
-        case 14:
-            old_anim_table = sprite_in->frameTable;
+        case TROLL_SWORD_FIRST:
+            old_anim_table = sprite->frameTable;
             next_anim_table = troll_kind14_direction_frames;
             if (old_anim_table != next_anim_table) {
-                sprite_in->frameTable = next_anim_table;
-                select_sprite_entry(sprite_in, next_anim_table[VIEW_DIRECTION(actor->facing)], 0);
+                sprite->frameTable = next_anim_table;
+                select_sprite_entry(sprite, next_anim_table[VIEW_DIRECTION(actor->facing)], 0);
             }
             break;
-        case 15:
-            old_anim_table = sprite_in->frameTable;
+        case TROLL_SWORD_SECOND:
+            old_anim_table = sprite->frameTable;
             next_anim_table = troll_kind15_direction_frames;
             if (old_anim_table != next_anim_table) {
-                sprite_in->frameTable = next_anim_table;
-                select_sprite_entry(sprite_in, next_anim_table[VIEW_DIRECTION(actor->facing)], 0);
+                sprite->frameTable = next_anim_table;
+                select_sprite_entry(sprite, next_anim_table[VIEW_DIRECTION(actor->facing)], 0);
             }
             break;
         }
 
-        if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) == 0) {
+        if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
             kind = actor->carried_item.subtype;
             switch (kind) {
-            case 13:
-                sprite_in->frameTable = troll_kind13_recovery_frames;
-                select_sprite_entry(sprite_in, troll_kind13_recovery_frames[VIEW_DIRECTION(actor->facing)], 0);
+            case TROLL_SWORD_THIRD:
+                sprite->frameTable = troll_kind13_recovery_frames;
+                select_sprite_entry(sprite, troll_kind13_recovery_frames[VIEW_DIRECTION(actor->facing)], 0);
                 break;
-            case 14:
-                sprite_in->frameTable = troll_kind13_recovery_frames + 8;
-                select_sprite_entry(sprite_in, troll_kind13_recovery_frames[VIEW_DIRECTION(actor->facing) + 8], 0);
+            case TROLL_SWORD_FIRST:
+                sprite->frameTable = troll_kind13_recovery_frames + 8;
+                select_sprite_entry(sprite, troll_kind13_recovery_frames[VIEW_DIRECTION(actor->facing) + 8], 0);
                 break;
-            case 15:
-                sprite_in->frameTable = troll_kind15_recovery_frames;
-                select_sprite_entry(sprite_in, troll_kind15_recovery_frames[VIEW_DIRECTION(actor->facing)], 0);
+            case TROLL_SWORD_SECOND:
+                sprite->frameTable = troll_kind15_recovery_frames;
+                select_sprite_entry(sprite, troll_kind15_recovery_frames[VIEW_DIRECTION(actor->facing)], 0);
                 break;
             }
         } else {
             if (g_dungeon_status.flags & 0x1000) {
                 return;
             }
-            if (actor->hp_delta != 0 && begin_ready_actor_directional_action(task, task_id, sprite_in, 0) != 0) {
+            if (actor->hp_delta != 0 && begin_ready_actor_directional_action(body, position, sprite, 0) != 0) {
                 return;
             }
             if (actor->mp == 0) {
                 if (g_dungeon_status.flags & 0x2008) {
                     return;
                 }
-                advance_actor_pending_action(task, task_id, sprite_in, actor);
+                advance_actor_pending_action(body, position, sprite, actor);
                 return;
             }
-            if ((has_pending_actor_or_turn_action(actor) << 16) != 0) {
+            if (has_pending_actor_or_turn_action(actor) != 0) {
                 return;
             }
             flags = actor->flags1C;
             if (flags & ACTOR_PUSH_PENDING) {
-                begin_pushed_actor_move(task, task_id, sprite_in, actor);
+                begin_pushed_actor_move(body, position, sprite, actor);
                 return;
             }
             if (flags & ACTOR_LIFTED) {
-                begin_actor_move_to_target_facing(task, task_id, sprite_in, actor);
-                update_directional_action_display(task, task_id, sprite_in, actor);
+                begin_actor_move_to_target_facing(body, position, sprite, actor);
+                update_directional_action_display(body, position, sprite, actor);
                 return;
             }
             if (actor->pending_turn_updates == 0) {
                 return;
             }
-            if ((has_pending_actor_or_turn_action(actor) << 16) != 0) {
-                if ((check_entity_relation(actor, NODE_BODY(primary_actor_record->previous_actor_header)) << 16) != 0) {
+            if (has_pending_actor_or_turn_action(actor) != 0) {
+                if (check_entity_relation(actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                     return;
                 }
             }
             update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
-            if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
+            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 SpriteFrameState *player;
                 player = &reference_tile_object;
-                floor = ((sprite_in->room_index));
-                if ((floor == player->room_index && floor >= 0) || get_tile_chebyshev_distance(player, sprite_in) < 2) {
+                floor = sprite->room_index;
+                if ((floor == player->room_index && floor >= 0) || get_tile_chebyshev_distance(player, sprite) < 2) {
                     if (!(generate_random_value() & 7)) {
                         clear_slots_of_type(actor, STATUS_SLEEP);
                     }
                 }
             }
 
-            if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
+            if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 return;
             }
             kind = actor->carried_item.subtype;
             switch (kind) {
-            case 13:
-                sprite_in->frameTable = troll_kind13_recovery_frames;
-                select_sprite_entry(sprite_in, troll_kind13_recovery_frames[VIEW_DIRECTION(actor->facing)], 0);
+            case TROLL_SWORD_THIRD:
+                sprite->frameTable = troll_kind13_recovery_frames;
+                select_sprite_entry(sprite, troll_kind13_recovery_frames[VIEW_DIRECTION(actor->facing)], 0);
                 break;
-            case 14:
-                sprite_in->frameTable = troll_kind14_recovery_frames;
-                select_sprite_entry(sprite_in, troll_kind14_recovery_frames[VIEW_DIRECTION(actor->facing)], 0);
+            case TROLL_SWORD_FIRST:
+                sprite->frameTable = troll_kind14_recovery_frames;
+                select_sprite_entry(sprite, troll_kind14_recovery_frames[VIEW_DIRECTION(actor->facing)], 0);
                 break;
-            case 15:
-                sprite_in->frameTable = troll_kind15_recovery_frames;
-                select_sprite_entry(sprite_in, troll_kind15_recovery_frames[VIEW_DIRECTION(actor->facing)], 0);
+            case TROLL_SWORD_SECOND:
+                sprite->frameTable = troll_kind15_recovery_frames;
+                select_sprite_entry(sprite, troll_kind15_recovery_frames[VIEW_DIRECTION(actor->facing)], 0);
                 break;
             }
         }
 
-        if (sprite_in->flags & SPRITE_OFFSCREEN) {
-            task->unk_8C.handler = update_troll_behavior;
+        if (sprite->flags & SPRITE_OFFSCREEN) {
+            body->action_callback.handler = update_troll_behavior;
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
-        task->action_phase++;
+        body->action_phase++;
 
         return;
 
-    case 2:
-        if (sprite_in->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
+    case ACTOR_REST_END:
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            task->unk_8C.handler = update_troll_behavior;
+            body->action_callback.handler = update_troll_behavior;
         }
         return;
 
@@ -183,19 +180,18 @@ void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, Spr
         return;
     }
 
-    return;
 }
 
 /* Updates the actor's directional animation and advances its action state. */
-void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition *context, SpriteFrameState *animation, ActorRecord *actor)
+void update_actor_action_animation_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor)
 {
     unsigned long frame_index;
     u8 *frame;
     u8 *dir_table;
     void *current_table;
 
-    switch (controller->action_phase) {
-    case 0:
+    switch (body->action_phase) {
+    case ACTOR_REST_BEGIN:
         if (!(animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
@@ -204,24 +200,24 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
         switch (actor->carried_item.subtype) {
         default:
             break;
-        case 13:
-            (animation->frameTable) = troll_kind13_direction_frames;
+        case TROLL_SWORD_THIRD:
+            animation->frameTable = troll_kind13_direction_frames;
             frame_index = VIEW_DIRECTION(actor->facing);
             frame = frame_index + troll_kind13_direction_frames;
             select_sprite_entry(animation,
                 *frame,
                 0);
             break;
-        case 14:
-            (animation->frameTable) = troll_kind14_direction_frames;
+        case TROLL_SWORD_FIRST:
+            animation->frameTable = troll_kind14_direction_frames;
             frame_index = VIEW_DIRECTION(actor->facing);
             frame = frame_index + troll_kind14_direction_frames;
             select_sprite_entry(animation,
                 *frame,
                 0);
             break;
-        case 15:
-            (animation->frameTable) = troll_kind15_direction_frames;
+        case TROLL_SWORD_SECOND:
+            animation->frameTable = troll_kind15_direction_frames;
             frame_index = VIEW_DIRECTION(actor->facing);
             frame = frame_index + troll_kind15_direction_frames;
             select_sprite_entry(animation,
@@ -229,18 +225,18 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
                 0);
             break;
         }
-        controller->action_phase++;
+        body->action_phase++;
         return;
 
-    case 1:
+    case ACTOR_REST_WAIT:
         switch (actor->carried_item.subtype) {
         default:
             break;
-        case 13:
+        case TROLL_SWORD_THIRD:
             current_table = animation->frameTable;
             dir_table = troll_kind13_direction_frames;
             if (current_table != dir_table) {
-                (animation->frameTable) = dir_table;
+                animation->frameTable = dir_table;
                 frame_index = VIEW_DIRECTION(actor->facing);
                 frame = frame_index + dir_table;
                 select_sprite_entry(animation,
@@ -248,11 +244,11 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
                     0);
             }
             break;
-        case 14:
+        case TROLL_SWORD_FIRST:
             current_table = animation->frameTable;
             dir_table = troll_kind14_direction_frames;
             if (current_table != dir_table) {
-                (animation->frameTable) = dir_table;
+                animation->frameTable = dir_table;
                 frame_index = VIEW_DIRECTION(actor->facing);
                 frame = frame_index + dir_table;
                 select_sprite_entry(animation,
@@ -260,11 +256,11 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
                     0);
             }
             break;
-        case 15:
+        case TROLL_SWORD_SECOND:
             current_table = animation->frameTable;
             dir_table = troll_kind15_direction_frames;
             if (current_table != dir_table) {
-                (animation->frameTable) = dir_table;
+                animation->frameTable = dir_table;
                 frame_index = VIEW_DIRECTION(actor->facing);
                 frame = frame_index + dir_table;
                 select_sprite_entry(animation,
@@ -276,24 +272,24 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
 
         if (actor->mp != 0) {
             switch (actor->carried_item.subtype) {
-            case 13:
-                (animation->frameTable) = troll_kind13_recovery_frames;
+            case TROLL_SWORD_THIRD:
+                animation->frameTable = troll_kind13_recovery_frames;
                 frame_index = VIEW_DIRECTION(actor->facing);
                 frame = frame_index + troll_kind13_recovery_frames;
                 select_sprite_entry(animation,
                     *frame,
                     0);
                 break;
-            case 14:
-                (animation->frameTable) = troll_kind14_recovery_frames;
+            case TROLL_SWORD_FIRST:
+                animation->frameTable = troll_kind14_recovery_frames;
                 frame_index = VIEW_DIRECTION(actor->facing);
                 frame = frame_index + troll_kind14_recovery_frames;
                 select_sprite_entry(animation,
                     *frame,
                     0);
                 break;
-            case 15:
-                (animation->frameTable) = troll_kind15_recovery_frames;
+            case TROLL_SWORD_SECOND:
+                animation->frameTable = troll_kind15_recovery_frames;
                 frame_index = VIEW_DIRECTION(actor->facing);
                 frame = frame_index + troll_kind15_recovery_frames;
                 select_sprite_entry(animation,
@@ -308,30 +304,30 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
                 return;
             }
             if (actor->hp_delta != 0) {
-                if (begin_ready_actor_directional_action(controller, context, animation, 0) != 0) {
+                if (begin_ready_actor_directional_action(body, position, animation, 0) != 0) {
                     return;
                 }
             }
-            if ((has_pending_actor_or_turn_action(actor) << 16) != 0) {
+            if (has_pending_actor_or_turn_action(actor) != 0) {
                 return;
             }
             actor_flags = actor->flags1C;
 
             if (actor_flags & ACTOR_PUSH_PENDING) {
-                begin_pushed_actor_move(controller, context, animation, actor);
+                begin_pushed_actor_move(body, position, animation, actor);
                 return;
             }
             if (actor_flags & ACTOR_LIFTED) {
-                begin_actor_move_to_target_facing(controller, context, animation, actor);
-                update_directional_action_display(controller, context, animation, actor);
+                begin_actor_move_to_target_facing(body, position, animation, actor);
+                update_directional_action_display(body, position, animation, actor);
                 return;
             }
             if (actor->pending_turn_updates == 0) {
                 return;
             }
-            if ((has_pending_actor_or_turn_action(actor) << 16) != 0) {
-                if ((check_entity_relation(actor,
-                        NODE_BODY(primary_actor_record->previous_actor_header)) << 16) != 0) {
+            if (has_pending_actor_or_turn_action(actor) != 0) {
+                if (check_entity_relation(actor,
+                        NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                     return;
                 }
             }
@@ -341,15 +337,15 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
                 return;
             }
             switch (actor->carried_item.subtype) {
-            case 13:
-                (animation->frameTable) = troll_kind13_recovery_frames;
+            case TROLL_SWORD_THIRD:
+                animation->frameTable = troll_kind13_recovery_frames;
                 frame_index = VIEW_DIRECTION(actor->facing);
                 frame = frame_index + troll_kind13_recovery_frames;
                 select_sprite_entry(animation,
                     *frame,
                     0);
                 break;
-            case 14:
+            case TROLL_SWORD_FIRST:
                 (animation ->frameTable) = troll_kind14_recovery_frames;
                 frame_index = VIEW_DIRECTION(actor->facing);
                 frame = frame_index + troll_kind14_recovery_frames;
@@ -357,7 +353,7 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
                     *frame,
                     0);
                 break;
-            case 15:
+            case TROLL_SWORD_SECOND:
                 (animation ->frameTable) = troll_kind15_recovery_frames;
                 frame_index = VIEW_DIRECTION(actor->facing);
                 frame = frame_index + troll_kind15_recovery_frames;
@@ -371,15 +367,15 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
 increment_counter:
         g_dungeon_status.activity_counts.parts.pending_action_count++;
 increment_state:
-        controller->action_phase++;
+        body->action_phase++;
         return;
 
-    case 2:
+    case ACTOR_REST_END:
         if (!(animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        controller->unk_8C.handler = update_troll_behavior;
+        body->action_callback.handler = update_troll_behavior;
         return;
 
     default:
@@ -388,22 +384,20 @@ increment_state:
 }
 
 /*
- * Selects Troll's normal or status frames for item kinds 13-15 and current MP, then updates
+ * Selects Troll's normal or status frames for the sword (enum TrollSword) and current MP, then updates
  * movement and floor traps.
  */
-void update_directional_action_display(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *display_arg, ActorRecord *state_arg)
+void update_directional_action_display(ActorRecord *body, ObjectPosition *position, SpriteFrameState *display, ActorRecord *actor)
 {
-    SpriteFrameState *display = display_arg;
-    ActorRecord *state = state_arg;
     u8 *selected_table;
     u8 *current_table;
     u8 kind;
     s32 direction_index;
 
-    kind = state->carried_item.subtype;
+    kind = actor->carried_item.subtype;
     switch (kind) {
-    case 13:
-        if ((state->flags1C & ACTOR_ASLEEP) != 0 || state->mp == 0) {
+    case TROLL_SWORD_THIRD:
+        if ((actor->flags1C & ACTOR_ASLEEP) != 0 || actor->mp == 0) {
             current_table = display->frameTable;
             selected_table = troll_kind13_direction_frames;
         } else {
@@ -412,13 +406,13 @@ void update_directional_action_display(ActorRecord *actor, ObjectPosition *conte
         }
         if (current_table != selected_table) {
             display->frameTable = selected_table;
-            direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
+            direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
             select_sprite_entry(display, selected_table[direction_index & 7], 0);
         }
         break;
 
-    case 14:
-        if ((state->flags1C & ACTOR_ASLEEP) != 0 || state->mp == 0) {
+    case TROLL_SWORD_FIRST:
+        if ((actor->flags1C & ACTOR_ASLEEP) != 0 || actor->mp == 0) {
             current_table = display->frameTable;
             selected_table = troll_kind14_direction_frames;
         } else {
@@ -427,13 +421,13 @@ void update_directional_action_display(ActorRecord *actor, ObjectPosition *conte
         }
         if (current_table != selected_table) {
             display->frameTable = selected_table;
-            direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
+            direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
             select_sprite_entry(display, selected_table[direction_index & 7], 0);
         }
         break;
 
-    case 15:
-        if ((state->flags1C & ACTOR_ASLEEP) != 0 || state->mp == 0) {
+    case TROLL_SWORD_SECOND:
+        if ((actor->flags1C & ACTOR_ASLEEP) != 0 || actor->mp == 0) {
             current_table = display->frameTable;
             selected_table = troll_kind15_direction_frames;
         } else {
@@ -442,7 +436,7 @@ void update_directional_action_display(ActorRecord *actor, ObjectPosition *conte
         }
         if (current_table != selected_table) {
             display->frameTable = selected_table;
-            direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
+            direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
             select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)selected_table), 0); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
         }
         break;
@@ -451,39 +445,39 @@ void update_directional_action_display(ActorRecord *actor, ObjectPosition *conte
         break;
     }
 
-    if (update_actor_transform_from_parent(actor, context, display, state) != 0) {
-        if (check_actor_floor_trap(display, state) > 0) {
-            actor->unk_8C.handler = update_troll_behavior;
+    if (update_actor_transform_from_parent(body, position, display, actor) != 0) {
+        if (check_actor_floor_trap(display, actor) > 0) {
+            body->action_callback.handler = update_troll_behavior;
         }
         return;
     }
 
-    switch (state->carried_item.subtype) {
-    case 13:
+    switch (actor->carried_item.subtype) {
+    case TROLL_SWORD_THIRD:
         if (display->frameTable != troll_kind13_direction_frames ||
-            (state->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
+            (actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }
         display->frameTable = troll_stored_path_frames;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
+        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
         select_sprite_entry(display, troll_stored_path_frames[direction_index & 7], 0);
         return;
-    case 14:
+    case TROLL_SWORD_FIRST:
         if (display->frameTable != troll_kind14_direction_frames ||
-            (state->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
+            (actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }
         display->frameTable = troll_frame_set;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
+        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
         select_sprite_entry(display, troll_frame_set[direction_index & 7], 0);
         return;
-    case 15:
+    case TROLL_SWORD_SECOND:
         if (display->frameTable != troll_kind15_direction_frames ||
-            (state->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
+            (actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }
         display->frameTable = troll_frame_set_4;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
+        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
         select_sprite_entry(display, troll_frame_set_4[direction_index & 7], 0);
         return;
     default:

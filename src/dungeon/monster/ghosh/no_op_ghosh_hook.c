@@ -2,6 +2,6 @@
 #include "dungeon/monster/ghosh.h"
 
 /* This actor action leaves the current state unchanged. */
-void no_op_ghosh_hook(ActorRecord *unused_0, ObjectPosition *unused_1,
-                      SpriteFrameState *unused_2, ActorRecord *unused_3) {
+void no_op_ghosh_hook(ActorRecord *unused_body, ObjectPosition *unused_position,
+                      SpriteFrameState *unused_sprite, ActorRecord *unused_actor) {
 }

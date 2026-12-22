@@ -20,7 +20,7 @@ typedef void (*TownCallback)(TownObjectRecord *, struct MovingCollider *, Object
 
 /* Update town movement and height, then copy the actor value into the context. */
 void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingCollider *subject, ObjectPosition *motion,
-                   SpriteFrameState *context)
+                   SpriteFrameState *sprite)
 {
     MovingCollider *control = &town_actor_control.collider;
     ObjectNodeHeader *scene_node;
@@ -37,7 +37,7 @@ void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingC
         || ((player = NODE_BODY(&scene_object_list_anchor)),
             (town_callback = &player->action_callback),
             (*town_callback != update_actor_input_actions))) {
-        select_object_value_by_height_band(actor, subject, motion, context);
+        select_object_value_by_height_band(actor, subject, motion, sprite);
     } else {
         scene_node = &scene_object_list_anchor;
         x_deltas = selected_face_motion_x_deltas;
@@ -52,7 +52,7 @@ void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingC
     resolve_collider_overlaps(subject, motion);
     if (subject->pending_flags[1] == 0) {
         if (surface_height - motion->z.w.i >= 4) {
-            set_actor_drop_state(actor, subject, motion, context);
+            set_actor_drop_state(actor, subject, motion, sprite);
         } else {
             stop_at_max_z(subject, motion, surface_height);
         }
@@ -64,7 +64,7 @@ void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingC
         (actor_callback != update_actor_with_controlled_motion)) {
         actor_value = actor->animation_tables.as_pv;
         if (actor_value != 0) {
-            context->source = actor_value->sources[0];
+            sprite->source = actor_value->sources[0];
         }
     }
 }

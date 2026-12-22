@@ -9,7 +9,7 @@
 
 
 /* Spin and shrink the object, update both transforms, and mark completion at zero extent. */
-s32 animate_spinning_shrinking_object(struct DoorTransitionEffect *object, const struct ObjectPosition *point, struct SpriteFrameState *unused_sprite)
+s32 animate_spinning_shrinking_object(struct DoorTransitionEffect *effect, const struct ObjectPosition *point, struct SpriteFrameState *unused_sprite)
 {
     s32 next_timer;
     SpriteLinkedScratch *scratch = LINKED_SPRITE_SCRATCH;
@@ -20,49 +20,46 @@ s32 animate_spinning_shrinking_object(struct DoorTransitionEffect *object, const
     MATRIX *second_matrix;
     s32 animation_time;
     s32 wave_value;
-    u16 spin_angle;
 
-    spin_angle = object->angle_y;
-    spin_angle += 0x16;
-    object->angle_y = spin_angle;
+    effect->angle_y += 0x16;
 
-    next_timer = object->timer + 5;
-    object->timer = next_timer;
-    object->intensity += 5;
+    next_timer = effect->timer + 5;
+    effect->timer = next_timer;
+    effect->intensity += 5;
     if (next_timer >= 0xFF)
-        object->timer = 0xFF;
+        effect->timer = 0xFF;
 
-    animation_time = object->timer;
+    animation_time = effect->timer;
     if (animation_time < 0xC1)
         wave_value = rsin(animation_time * 5);
     else
         wave_value = rsin((animation_time * 0x10) - 0x400);
     if (wave_value < 0) {
         wave_value += 0xF;
-        object->intensity = wave_value >> 4;
+        effect->intensity = wave_value >> 4;
     } else {
-        object->intensity = wave_value >> 4;
+        effect->intensity = wave_value >> 4;
     }
-    if (object->intensity >= 0xFF)
-        object->intensity = 0xFF;
+    if (effect->intensity >= 0xFF)
+        effect->intensity = 0xFF;
 
-    object->extent -= 6;
-    if (object->extent < 0)
-        object->extent = 0;
+    effect->extent -= 6;
+    if (effect->extent < 0)
+        effect->extent = 0;
 
     translation = &scratch->translation;
     PushMatrix();
     scratch->translation.vx = point->x.w.i;
     scratch->translation.vy = point->y.w.i;
-    scratch->translation.vz = point->z.w.i - (object->half_height / 2);
-    scratch->input.vx = object->extent;
-    scratch->input.vy = object->extent;
-    scratch->input.vz = object->extent;
+    scratch->translation.vz = point->z.w.i - (effect->half_height / 2);
+    scratch->input.vx = effect->extent;
+    scratch->input.vy = effect->extent;
+    scratch->input.vz = effect->extent;
 
-    scratch->work_vector.vx = object->angle_x;
-    scratch->work_vector.vy = object->angle_y;
-    scratch->work_vector.vz = object->angle_z;
-    first_matrix = &object->matrices[0];
+    scratch->work_vector.vx = effect->angle_x;
+    scratch->work_vector.vy = effect->angle_y;
+    scratch->work_vector.vz = effect->angle_z;
+    first_matrix = &effect->matrices[0];
     TransMatrix(first_matrix, translation);
 
     rotation = &scratch->work_vector;
@@ -70,18 +67,18 @@ s32 animate_spinning_shrinking_object(struct DoorTransitionEffect *object, const
     scale = &scratch->input;
     ScaleMatrix(first_matrix, scale);
 
-    scratch->work_vector.vx = -object->angle_x;
-    scratch->work_vector.vy = -object->angle_y;
-    scratch->work_vector.vz = -object->angle_z;
-    second_matrix = &object->matrices[1];
+    scratch->work_vector.vx = -effect->angle_x;
+    scratch->work_vector.vy = -effect->angle_y;
+    scratch->work_vector.vz = -effect->angle_z;
+    second_matrix = &effect->matrices[1];
     TransMatrix(second_matrix, translation);
     RotMatrix(rotation, second_matrix);
     ScaleMatrix(second_matrix, scale);
     PopMatrix();
-    draw_random_tinted_quad_pair(object);
+    draw_random_tinted_quad_pair(effect);
 
-    if (object->extent == 0) {
-        object->finished = 1;
+    if (effect->extent == 0) {
+        effect->finished = 1;
         return 1;
     }
     return 0;

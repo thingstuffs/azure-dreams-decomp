@@ -65,7 +65,7 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
         return;
 
     case 2:
-        frame_count = (body->action_timer);
+        frame_count = body->action_timer;
         if (frame_count != 0) {
             tile_pos = sprite->tile_x << 6;
             offset_pos = motion->x.w.i;
@@ -81,13 +81,11 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
         if ((body->action_timer--) > 0) {
             return;
         }
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         body->action_phase++;
 
         switch (body->tail.scratch.beldo_large.pose) {
-        case 0:
+        case BELDO_FORM_FIRST:
             anim_table = beldo_large_frame_set_2;
             if (sprite->frameTable == anim_table) {
                 return;
@@ -98,7 +96,7 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
                 anim_table[VIEW_DIRECTION(actor->facing)],
                 0);
             return;
-        case 1:
+        case BELDO_FORM_UNUSED:
             current_anim = sprite->frameTable;
             anim_table = beldo_large_frame_set_5;
             if (current_anim == anim_table) {
@@ -110,7 +108,7 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
                 anim_table[VIEW_DIRECTION(actor->facing)],
                 0);
             return;
-        case 2:
+        case BELDO_FORM_SECOND:
             current_anim = sprite->frameTable;
             anim_table = beldo_large_frame_set_1;
             if (current_anim == anim_table) {
@@ -122,7 +120,7 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
                 anim_table[VIEW_DIRECTION(actor->facing)],
                 0);
             return;
-        case 3:
+        case BELDO_FORM_THIRD:
             anim_table = beldo_large_frame_set_3;
             if (sprite->frameTable == anim_table) {
                 return;
@@ -165,20 +163,18 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
 
     case 5:
         if (actor->hp == 0) {
-            motion->velocity_z.v = 0;
-            motion->velocity_y.v = 0;
-            motion->velocity_x.v = 0;
+            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             switch (body->tail.scratch.beldo_large.pose) {
-            case 0:
+            case BELDO_FORM_FIRST:
                 begin_actor_display_action(body, motion, sprite, beldo_initial_form_defeat_direction_frames);
                 return;
-            case 1:
+            case BELDO_FORM_UNUSED:
                 begin_actor_display_action(body, motion, sprite, beldo_variant_form_defeat_direction_frames);
                 return;
-            case 2:
+            case BELDO_FORM_SECOND:
                 begin_actor_display_action(body, motion, sprite, beldo_mid_form_defeat_direction_frames);
                 return;
-            case 3:
+            case BELDO_FORM_THIRD:
                 begin_actor_display_action(body, motion, sprite, beldo_final_form_defeat_direction_frames);
                 return;
             default:
@@ -186,15 +182,13 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
             }
         }
 
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         world_state = &g_dungeon_status;
         if (world_state->pending_display_owner == NODE_HEADER(actor)) {
             (*(u32 *)&world_state->pending_display_owner) &= 0x7FFFFFFF;
         }
-        body->unk_8C.handler = beldo_large_action_resume_address;
+        body->action_callback.handler = beldo_large_action_resume_address;
         return;
     }
 }

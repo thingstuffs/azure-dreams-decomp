@@ -8,8 +8,8 @@
 #include "shared/scratchpad.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "shared/dungeon_height_query.h"
+#include "shared/actor_property_flags.h"
 #include "shared/audio_commands.h"
-/* Animated terrain grids, tile-region restoration, projected quads, and fading particle transitions. */
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
@@ -24,8 +24,15 @@
 #include "dungeon/system.h"
 #include "slus.h"
 #include "slus/display_commands.h"
-
-   /* the 0x18 bytes before source in update_seven_by_seven_tile_grid_spell, addressed as source[-1] */
+#include "shared/slus_callbacks.h"
+#include "dungeon/effect/particle/brightening_fade.h"
+#include "shared/gpu_packets.h"
+#include "modules/dungeon_draw_chain.h"
+#include "dungeon/effect/particle/terrain_tile_quad.h"
+#include "shared/entity_objects.h"
+#include "dungeon/player/actor_sprite_sources.h"
+#include "dungeon/effect/mesh/linked_mesh_processor.h"
+/* Animated terrain grids, tile-region restoration, projected quads, and fading particle transitions. */
 
 extern s32 D_80027328;
 
@@ -35,19 +42,19 @@ extern s32 D_80027328;
 void (*const dungeon_197e800_entry)(void *) = update_seven_by_seven_tile_grid_spell;
 
 /* Advances the object's state and draws its 7-by-7 grid. */
-void update_seven_by_seven_tile_grid_spell(void *object)
+void update_seven_by_seven_tile_grid_spell(void *body)
 {
-    SevenBySevenTileSpellBody *object_bytes = object;
+    SevenBySevenTileSpellBody *object_bytes = body;
     GameWork *palette = &g_game_work;
     ActorRecord *source;
-    s32 *row;
-    s32 *clear_row;
-    s32 *clear_cell;
+    LitMeshFace **row;
+    LitMeshFace **clear_row;
+    LitMeshFace **clear_cell;
     GpuRect rect;
     s32 row_index;
     s32 col_index;
     s32 y;
-    s32 cell_value;
+    LitMeshFace *cell_face;
     s32 cell_size;
     s32 direction_offset;
     ActorRecord *map_data;
@@ -55,11 +62,7 @@ void update_seven_by_seven_tile_grid_spell(void *object)
     void *created_obj;
     ActorRecord *display;
     ActorRecord *source_obj;
-    s32 dependency_scratch;
-    s32 state;
-
-    state = object_bytes->spell.phase;
-    switch (state) {
+    switch (object_bytes->spell.phase) {
     case 0:
         row_index = 0;
         brightening_effect_update_count = 1;
@@ -78,11 +81,11 @@ void update_seven_by_seven_tile_grid_spell(void *object)
         do {
             col_index = 6;
             clear_cell = clear_row + 6;
-            do {
+            while (col_index >= 0) {
                 *clear_cell = 0;
                 clear_cell--;
                 col_index--;
-            } while (col_index >= 0);
+            }
             row_index++;
             if (row_index >= 7) {
                 break;
@@ -105,19 +108,19 @@ void update_seven_by_seven_tile_grid_spell(void *object)
         if ((object_bytes->spell.context[0] & 0x80) != 0) {
             source = object_bytes->spell.caster;
             created_obj = create_brightening_fading_effect(NODE_HEADER(source)->position, source);
-            object_bytes->unk_0C = created_obj;
+            object_bytes->brightening_effect = created_obj;
             if (created_obj != 0) {
                 display = primary_actor_record;
-                object_bytes->unk_1C = 0x10;
-                display->unk_A4.halves.high--;
+                object_bytes->delay = 0x10;
+                display->action_data.halves.high--;
                 object_bytes->spell.phase++;
             }
         }
         break;
 
     case 2:
-        object_bytes->unk_1C--;
-        if (object_bytes->unk_1C >= 0) {
+        object_bytes->delay--;
+        if (object_bytes->delay >= 0) {
             break;
         }
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
@@ -153,8 +156,8 @@ void update_seven_by_seven_tile_grid_spell(void *object)
             rect.y = y;
             rect.data.half.z = cell_size;
             rect.data.half.w = cell_size;
-            cell_value = row[col_index];
-            draw_buffered_textured_quad_pair(&rect, cell_value);
+            cell_face = row[col_index];
+            draw_buffered_textured_quad_pair(&rect, cell_face);
             col_index++;
         }
         row += 8;
@@ -165,8 +168,6 @@ void update_seven_by_seven_tile_grid_spell(void *object)
     bright_effect_palette_work.u0 = (palette->frame_counter & 0x1F) + 0x80;
     bright_effect_palette_work.v0 = palette->frame_counter & 0x1F;
 }
-#include "shared/slus_callbacks.h"
-#include "dungeon/effect/particle/brightening_fade.h"
 
    /* Updates the effect position, brightens and fades its primitive, and marks completion. */
 void update_brightening_fading_effect(BrighteningFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
@@ -176,7 +177,7 @@ void update_brightening_fading_effect(BrighteningFadeBody *effect, ObjectPositio
     ObjectPosition *base_position;
     SpriteFrameState *source_state;
 
-    terrain_effect_update_count = terrain_effect_update_count + 1;
+    terrain_effect_update_count++;
     phase = effect->phase;
     phase_value = (u16)effect->phase;
 
@@ -204,7 +205,7 @@ void update_brightening_fading_effect(BrighteningFadeBody *effect, ObjectPositio
             base_position->z.w.i + (u16)effect->attachment.vz;
         if (allocate_nine_position_objects(position) != 0) {
             register_node(NODE_HEADER(effect), project_sprite_chain);
-            effect->phase = (u16)((u16)effect->phase + 1);
+            effect->phase++;
         }
     } else if (phase == 1) {
         if (sprite->color.c.r < 0xC0) {
@@ -225,10 +226,9 @@ void update_brightening_fading_effect(BrighteningFadeBody *effect, ObjectPositio
 
 
 /* Creates an object, initializes its parts, and loads its graphics. */
-void *create_brightening_fading_effect(ObjectPosition *source, ActorRecord *source_body)
+void *create_brightening_fading_effect(ObjectPosition *origin, ActorRecord *source_body)
 {
     GpuRectBuffer rect;
-    s32 rect_size;
     ObjectNodeHeader *obj;
     ObjectPosition *motion;
     SpriteFrameState *sprite;
@@ -238,21 +238,19 @@ void *create_brightening_fading_effect(ObjectPosition *source, ActorRecord *sour
     obj = allocate_flagged_object_node(2);
     if (obj != NULL) {
         rect.words[0] = 0x01000340;
-        rect_size = 0x200020;
-        rect.words[1] = rect_size;
+        rect.words[1] = 0x200020;
         draw_textured_ellipse(&shared_effect_ellipse_parameters, &rect.rect, 1, 0);
         rect.words[0] = 0x01000360;
-        rect.words[1] = rect_size;
+        rect.words[1] = 0x200020;
         draw_textured_ellipse(&brightening_effect_ellipse_parameters, &rect.rect, 1, 0);
         motion = obj->position;
         obj->update_callback = update_brightening_fading_effect;
-        motion->x.w.i = source->x.w.i;
-        motion->y.w.i = source->y.w.i;
-        motion->z.w.i = source->z.w.i;
+        motion->x.w.i = origin->x.w.i;
+        motion->y.w.i = origin->y.w.i;
+        motion->z.w.i = origin->z.w.i;
         sprite = obj->sprite;
         sprite->source = &bright_effect_sprite_source;
-        sprite->scale_y = 0xC00;
-        sprite->scale_x = 0xC00;
+        sprite->scale_x = sprite->scale_y = 0xC00;
         effect = NODE_BODY(obj);
         effect->source_node = NODE_HEADER(source_body);
     }
@@ -266,32 +264,30 @@ void *create_brightening_fading_effect(ObjectPosition *source, ActorRecord *sour
 extern s32 rand();
 
 /* Interpolates height with jitter until the phase ends, then advances position by velocity. */
-void update_shaking_tile_mesh(SettlingTileMeshBody *state, ObjectPosition *motion)
+void update_shaking_tile_mesh(SettlingTileMeshBody *body, ObjectPosition *motion)
 {
     s32 phase_or_height;
     s16 ticks_left;
-    s16 next_ticks;
     u16 counter;
 
     counter = terrain_effect_update_count;
-    phase_or_height = state->phase;
+    phase_or_height = body->phase;
     terrain_effect_update_count = counter + 1;
     if (phase_or_height == 0) {
-        ticks_left = state->ticks_left;
+        ticks_left = body->ticks_left;
         if (ticks_left > 0) {
             s32 fragment_height;
-            fragment_height = state->height;
-            state->height =
-                (u16)state->height +
-                ((state->starting_height + state->height_offset - fragment_height) / ticks_left);
+            fragment_height = body->height;
+            body->height =
+                (u16)body->height +
+                ((body->starting_height + body->height_offset - fragment_height) / ticks_left);
             motion->z.w.i =
-                ((u16)state->height + (rand() & 3)) - 2;
+                ((u16)body->height + (rand() & 3)) - 2;
         }
-        next_ticks = (u16)state->ticks_left - 1;
-        state->ticks_left = next_ticks;
-        if ((next_ticks << 16) <= 0) {
-            state->ticks_left = 0x20;
-            state->phase = (u16)state->phase + 1;
+        body->ticks_left--;
+        if ((s16)body->ticks_left <= 0) {
+            body->ticks_left = 0x20;
+            body->phase++;
             return;
         }
     } else {
@@ -329,9 +325,9 @@ void *create_settling_tile_object(s16 world_x, s16 world_y, s16 world_z, s16 coo
         cell = cells[cell_x + (cell_y << map->shiftX)].kind;
         mesh->mesh_index = cell;
         if (cell == 0) {
-            u16 obj_flags = obj->flags | NODE_REMOVE;
             s32 global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
-            obj->flags = obj_flags;
+            obj->flags |=
+                NODE_REMOVE;
             object_flag_block.flags = global_flags;
             return NULL;
         }
@@ -345,9 +341,7 @@ void *create_settling_tile_object(s16 world_x, s16 world_y, s16 world_z, s16 coo
         coord->world_y = world_y;
         render->z.w.i = world_z;
         coord->height = world_z;
-        mesh->scale[2] = 0x1000;
-        mesh->scale[1] = 0x1000;
-        mesh->scale[0] = 0x1000;
+        mesh->scale[0] = mesh->scale[1] = mesh->scale[2] = 0x1000;
         mesh->tpage_abr = 0x20;
         mesh->color.word = 0x808080;
         mesh->flags = 0xC;
@@ -383,12 +377,10 @@ void animate_tile_heights_and_transition(DungeonState *state, ObjectPosition *or
         fade_color->green += (0x40 - fade_color->green) / (s16)state->timer;
         fade_color->blue += (0x20 - fade_color->blue) / (s16)state->timer;
 
-        grid_y = 1;
-        do {
-            grid_x = 1;
+        for (grid_y = 1; grid_y < 7; grid_y++) {
             scratch = ((u16)origin->y.w.i >> 6) - 3;
             tile_y = scratch + grid_y;
-            do {
+            for (grid_x = 1; grid_x < 7; grid_x++) {
                 scratch = ((u16)origin->x.w.i >> 6) - 3;
                 tile_x = scratch + grid_x;
                 random_value = func_80069EF8() & 7;
@@ -403,20 +395,16 @@ void animate_tile_heights_and_transition(DungeonState *state, ObjectPosition *or
                                   (s16)terrain_effect_height_grid[grid_y][grid_x], (s16)grid_x,
                                   (s16)grid_y);
                 }
-                grid_x++;
-            } while (grid_x < 7);
-            grid_y++;
-        } while (grid_y < 7);
+            }
+        }
 
-        timer = state->timer - 1;
-        state->timer = timer;
-        if ((timer << 16) <= 0) {
-            grid_y = 0;
-            do {
+        state->timer--;
+        if ((s16)state->timer <= 0) {
+            for (grid_y = 0; grid_y < 7; grid_y++) {
                 grid_x = 0;
                 grid_y_fixed = grid_y << 16;
                 grid_x_fixed = grid_x;
-                do {
+                while (grid_x < 7) {
                     scratch = grid_x - 3;
                     tile = find_eligible_entry_at_coordinates(dungeon_actor_ring_anchor,
                                          (((u16)origin->x.w.i >> 6) + scratch) & 0xFFFF,
@@ -427,27 +415,24 @@ void animate_tile_heights_and_transition(DungeonState *state, ObjectPosition *or
                             (s16)calculate_planar_heading(grid_x_fixed >> 16,
                                                grid_y_fixed >> 16, 3, 3),
                             bright_effect_attacker_actor, 2);
-                        tile->flags14 &= 0xFFEFFFFF;
+                        tile->flags14 &= ~ACTOR_MOTION_HELD;
                     }
                     create_terrain_tile_quad(grid_x_fixed >> 16, grid_y_fixed >> 16, origin);
                     grid_x_fixed += 0x10000;
                     grid_x++;
-                } while (grid_x < 7);
-                grid_y++;
-            } while (grid_y < 7);
+                }
+            }
             state->timer = 8;
             state->active++;
             return;
         }
     } else {
-        timer = state->timer - 1;
-        state->timer = timer;
-        if ((timer << 16) <= 0) {
+        state->timer--;
+        if ((s16)state->timer <= 0) {
             NODE_MARK_REMOVE(state);
         }
     }
 }
-#include "shared/gpu_packets.h"
 
 #define VFIELD(p, type, offset) (*(volatile type *)((u8 *)(p) + (offset)))
 
@@ -459,7 +444,7 @@ static __inline__ void set_v_width(HeightGridQuadScratch *scratch, s32 v, s32 wi
 }
 
 /* Project a textured object quad onto the height grid and add it to the ordering table. */
-void project_height_grid_object_quad(SpritePartTexture *tile_command, ObjectPosition *origin, SpriteFrameState *object, s16 tile_x, s16 tile_y)
+void project_height_grid_object_quad(SpritePartTexture *tile_command, ObjectPosition *origin, SpriteFrameState *sprite, s16 tile_x, s16 tile_y)
 {
     GpuContext **render_state = &g_game_work.draw_buffer;
     HeightGridQuadScratch *scratch = (HeightGridQuadScratch *)0x1F800000;
@@ -509,8 +494,8 @@ void project_height_grid_object_quad(SpritePartTexture *tile_command, ObjectPosi
     PushMatrix();
 
     /* BYTES: Keep the scale read between the two word stores and the angle clears. */
-    VFIELD(scratch, u32, 0x30) = object->scale_x * 2;
-    scale_y = object->scale_y;
+    scratch->scale.x = sprite->scale_x * 2;
+    scale_y = sprite->scale_y;
     VFIELD(scratch, u32, 0x38) = 0x2000;
     VFIELD(scratch, u16, 0x102) = 0;
     VFIELD(scratch, u16, 0x104) = 0;
@@ -523,19 +508,15 @@ void project_height_grid_object_quad(SpritePartTexture *tile_command, ObjectPosi
     SetTransMatrix(&scratch->composed_matrix);
     SetRotMatrix(&scratch->composed_matrix);
 
-    texture = object->source;
+    texture = sprite->source;
     left = texture->offset_x;
-    scratch->vertices[2].vx = left;
-    scratch->vertices[0].vx = left;
+    scratch->vertices[0].vx = scratch->vertices[2].vx = left;
     right = left + texture->width;
-    scratch->vertices[3].vx = right;
-    scratch->vertices[1].vx = right;
+    scratch->vertices[1].vx = scratch->vertices[3].vx = right;
     top = texture->offset_y;
-    scratch->vertices[1].vy = top;
-    scratch->vertices[0].vy = top;
+    scratch->vertices[0].vy = scratch->vertices[1].vy = top;
     bottom = top + texture->height;
-    scratch->vertices[3].vy = bottom;
-    scratch->vertices[2].vy = bottom;
+    scratch->vertices[2].vy = scratch->vertices[3].vy = bottom;
 
     depth = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
                           &scratch->vertices[2], &scratch->vertices[3],
@@ -570,8 +551,8 @@ void project_height_grid_object_quad(SpritePartTexture *tile_command, ObjectPosi
             scratch->texture_v = texture->v0;
             scratch->texture_height = texture->height;
 
-            packet->uv0.h.attr = object->clut + texture->clut;
-            page_offset = object->tpage_abr;
+            packet->uv0.h.attr = sprite->clut + texture->clut;
+            page_offset = sprite->tpage_abr;
             if (page_offset != 0) {
                 packet->uv1.h.attr = page_offset + (texture->tpage & 0xFF9F);
             } else {
@@ -664,10 +645,10 @@ void project_height_grid_object_quad(SpritePartTexture *tile_command, ObjectPosi
                 packet->uv3.b.texel_v--;
             }
 
-            packet->color.word = object->color.word;
+            packet->color.word = sprite->color.word;
             packet->tag.link.len = 9;
             packet->color.c.code = 0x2C;
-            if (object->flags & SPRITE_SEMI_TRANS) {
+            if (sprite->flags & SPRITE_SEMI_TRANS) {
                 packet->color.c.code = 0x2E;
             }
 
@@ -687,7 +668,7 @@ void project_height_grid_object_quad(SpritePartTexture *tile_command, ObjectPosi
 }
 
 /* Sets tile bounds and dispatches tiles for a seven-by-seven grid. */
-s32 draw_seven_by_seven_tile_grid(SpritePartTexture *tile_data, ObjectPosition *draw_arg_1, SpriteFrameState *draw_arg_2) {
+s32 draw_seven_by_seven_tile_grid(SpritePartTexture *tile_data, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 column;
     s32 row;
     s32 tile_y;
@@ -702,9 +683,8 @@ s32 draw_seven_by_seven_tile_grid(SpritePartTexture *tile_data, ObjectPosition *
     tile_size = 0x10;
     tile_y = -0x80;
     do {
-        column = 0;
         row_arg = (s16)row;
-        do {
+        for (column = 0; column < 7; column++) {
             tile_data->u0 = column * 0x10;
             tile_data->v0 = tile_y;
             if (column == last_tile) {
@@ -717,9 +697,8 @@ s32 draw_seven_by_seven_tile_grid(SpritePartTexture *tile_data, ObjectPosition *
             } else {
                 tile_data->height = tile_size;
             }
-            project_height_grid_object_quad(tile_data, draw_arg_1, draw_arg_2, (s16)column, row_arg);
-            column += 1;
-        } while (column < 7);
+            project_height_grid_object_quad(tile_data, position, sprite, (s16)column, row_arg);
+        }
         row += 1;
         tile_y += 0x10;
     } while (row < 7);
@@ -765,8 +744,7 @@ void create_animated_tile_grid(s16 x, s16 y, s16 z) {
         position->y.w.i = y;
         position->z.w.i = z;
         render_state = object->sprite;
-        render_state->scale_y = 0x2000;
-        render_state->scale_x = 0x2000;
+        render_state->scale_x = render_state->scale_y = 0x2000;
         render_state->color.word = 0x808080;
         object_data = NODE_BODY(object);
         render_state->tpage_abr = 0x20;
@@ -778,7 +756,7 @@ void create_animated_tile_grid(s16 x, s16 y, s16 z) {
 }
 
 /* Advance motion, fade the effect, and flag expiry when its timer runs out. */
-void advance_ballistic_fading_effect(BallisticTileFragmentBody *state, ObjectPosition *motion, SpriteFrameState *effect)
+void advance_ballistic_fading_effect(BallisticTileFragmentBody *body, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     u8 brightness;
     s16 ticks_left;
@@ -790,17 +768,16 @@ void advance_ballistic_fading_effect(BallisticTileFragmentBody *state, ObjectPos
     motion->z.v += motion->velocity_z.v;
     motion->velocity_z.v += 0x40000;
 
-    effect->angle_x += effect->offset_x;
-    effect->angle_y += effect->offset_y;
+    sprite->angle_x += sprite->offset_x;
+    sprite->angle_y += sprite->offset_y;
 
-    brightness = effect->color.c.r;
-    brightness = brightness - brightness / state->ticks_left;
-    effect->color.c.b = effect->color.c.g = effect->color.c.r = brightness;
+    brightness = sprite->color.c.r;
+    brightness = brightness - brightness / body->ticks_left;
+    sprite->color.c.b = sprite->color.c.g = sprite->color.c.r = brightness;
 
-    ticks_left = state->ticks_left - 1;
-    state->ticks_left = ticks_left;
-    if ((ticks_left << 16) <= 0) {
-        NODE_MARK_REMOVE(state);
+    body->ticks_left--;
+    if ((s16)body->ticks_left <= 0) {
+        NODE_MARK_REMOVE(body);
     }
 }
 
@@ -808,7 +785,7 @@ void advance_ballistic_fading_effect(BallisticTileFragmentBody *state, ObjectPos
 void draw_depth_biased_textured_quad(s32 unused, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
 {
     MATRIX view_matrix;
-    S_8195FD40_0 *scratch = (S_8195FD40_0 *)0x1F800000;
+    PackedShadedQuadScratch *scratch = PACKED_SHADED_QUAD_SCRATCH;
     GpuContext **render_context = &g_game_work.draw_buffer;
     u32 *ot_entry;
     s32 packet_addr;
@@ -835,22 +812,21 @@ void draw_depth_biased_textured_quad(s32 unused, ObjectPosition *position, Sprit
     texture = sprite->source;
     PushMatrix();
 
-    scratch->unk_30 = sprite->scale_x * 2;
-    scratch->unk_34 = sprite->scale_y * 2;
-    scratch->unk_38 = 0x2000;
-    scratch->unk_100 = sprite->angle_x;
-    scratch->unk_104 = sprite->angle_z;
-    scratch->unk_102 = sprite->angle_y;
-    RotMatrix(&scratch->unk_100, &scratch->object_matrix);
+    scratch->scale.vx = sprite->scale_x * 2;
+    scratch->scale.vy = sprite->scale_y * 2;
+    scratch->scale.vz = 0x2000;
+    scratch->angles.vx = sprite->angle_x;
+    scratch->angles.vz = sprite->angle_z;
+    scratch->angles.vy = sprite->angle_y;
+    RotMatrix(&scratch->angles, &scratch->object_matrix);
     ReadRotMatrix(&view_matrix);
     CompMatrix(&view_matrix, &scratch->object_matrix, &scratch->composed_matrix);
-    ScaleMatrix(&scratch->composed_matrix, &scratch->unk_30);
+    ScaleMatrix(&scratch->composed_matrix, &scratch->scale);
     SetTransMatrix(&scratch->composed_matrix);
     SetRotMatrix(&scratch->composed_matrix);
 
     scratch->vertices[1].xy = 0x20;
-    scratch->vertices[3].xy = 0x200000;
-    scratch->vertices[2].xy = 0x200000;
+    scratch->vertices[2].xy = scratch->vertices[3].xy = 0x200000;
     scratch->vertices[0].xy = 0;
     scratch->vertices[3].z = 0;
     scratch->vertices[2].z = 0;
@@ -861,7 +837,7 @@ void draw_depth_biased_textured_quad(s32 unused, ObjectPosition *position, Sprit
                           &packet->xy0.word, &packet->xy1.word,
                           &packet->xy2.word, &packet->xy3.word,
                           &scratch->depth_cue, &scratch->gte_flag) - depth_bias;
-    scratch->unk_C0 = depth;
+    scratch->ot_index = depth;
 
     if (depth < 0x1E0U) {
         corner0_visible = 0;
@@ -885,17 +861,13 @@ void draw_depth_biased_textured_quad(s32 unused, ObjectPosition *position, Sprit
 
         if ((first_three_visible | corner3_visible) != 0) {
             u_left = texture->u0;
-            packet->uv2.b.texel_u = u_left;
-            packet->uv0.b.texel_u = u_left;
+            packet->uv0.b.texel_u = packet->uv2.b.texel_u = u_left;
             u_right = texture->u0 + texture->width;
-            packet->uv3.b.texel_u = u_right;
-            packet->uv1.b.texel_u = u_right;
+            packet->uv1.b.texel_u = packet->uv3.b.texel_u = u_right;
             v_top = texture->v0;
-            packet->uv1.b.texel_v = v_top;
-            packet->uv0.b.texel_v = v_top;
+            packet->uv0.b.texel_v = packet->uv1.b.texel_v = v_top;
             v_bottom = texture->v0 + texture->height;
-            packet->uv3.b.texel_v = v_bottom;
-            packet->uv2.b.texel_v = v_bottom;
+            packet->uv2.b.texel_v = packet->uv3.b.texel_v = v_bottom;
             packet->uv1.h.attr = texture->tpage;
             /* The color and command are written together before setting the packet type. */
             packet->color.word = sprite->color.word;
@@ -906,9 +878,9 @@ void draw_depth_biased_textured_quad(s32 unused, ObjectPosition *position, Sprit
             }
             packet_addr = (unsigned long)packet & 0xFFFFFF;
             packet->tag.w = (packet->tag.w & 0xFF000000) |
-                (scratch->ordering_table[scratch->unk_C0] & 0xFFFFFF);
+                (scratch->ordering_table[scratch->ot_index] & 0xFFFFFF);
             /* BYTES: Direct table indexing changes the draw routine. Keep the byte displacement. */
-            ot_entry = (u32 *)((scratch->unk_C0 * 4) +
+            ot_entry = (u32 *)((scratch->ot_index * 4) +
                                (unsigned long)scratch->ordering_table);
             packet++;
             *ot_entry = (*ot_entry & 0xFF000000) | packet_addr;
@@ -917,7 +889,6 @@ void draw_depth_biased_textured_quad(s32 unused, ObjectPosition *position, Sprit
     PopMatrix();
     (*render_context)->packetCursor = packet;
 }
-#include "modules/dungeon_draw_chain.h"
 
 /* Draw each payload in the linked object chain: the payload follows its node
  * header, and the header's link leads to the next object's header.
@@ -943,13 +914,11 @@ extern s32 rand();
 void spawn_ballistic_tile_fragment_particle(s16 x, s16 y, s16 z, s16 tile_col, s16 tile_row) {
     s32 random_angle;
     s32 primitive_word;
-    s16 tile_row_copy;
     ObjectPosition *position;
     BallisticTileFragmentBody *primitive;
     SpriteFrameState *render;
     ObjectNodeHeader *object;
 
-    tile_row_copy = tile_row;
     object = allocate_flagged_object_node(0x202);
     if (object != NULL) {
         object->update_callback = advance_ballistic_fading_effect;
@@ -962,8 +931,7 @@ void spawn_ballistic_tile_fragment_particle(s16 x, s16 y, s16 z, s16 tile_col, s
         position->velocity_y.w.i = (rand() & 0xF) - 8;
         position->velocity_z.w.i = -0x10 - (rand() & 0xF);
         render = object->sprite;
-        render->scale_y = 0x400;
-        render->scale_x = 0x400;
+        render->scale_x = render->scale_y = 0x400;
         random_angle = rand();
         render->offset_x = rcos(random_angle);
         render->offset_y = rsin(random_angle);
@@ -978,7 +946,7 @@ void spawn_ballistic_tile_fragment_particle(s16 x, s16 y, s16 z, s16 tile_col, s
         primitive->part.u0 = (s8)(tile_col * 0x10);
         primitive->part.v0 = (s8)(((s32)(tile_row << 0x10) >> 0xC) - 0x80);
         primitive->part.width = tile_col == 7 ? 0xF : 0x10;
-        primitive->part.height = tile_row_copy == 7 ? 0xF : 0x10;
+        primitive->part.height = tile_row == 7 ? 0xF : 0x10;
         primitive->ticks_left = (rand(primitive_word) & 0x1F) + 0x20;
         render->source = &primitive->part;
     }
@@ -1004,14 +972,14 @@ void flag_nearby_seven_by_seven_tiles(s32 input_x, s32 center_y) {
     ActorRecord *map;
     ActorRecord *tile;
     u32 output_row;
-    s32 output_value;
+    LitMeshFace *output_value;
 
     tile_y = center_y - 3;
     row = 0;
     sample_row = bright_effect_height_samples;
     *bright_effect_center_column = center_x;
     *bright_effect_center_row = center_y;
-    do {
+    while (row < 7U) {
         tile_x = center_x - 3;
         col = 0;
         tile_sample = tile_y << 16;
@@ -1021,12 +989,12 @@ void flag_nearby_seven_by_seven_tiles(s32 input_x, s32 center_y) {
         sample_y = world_y + 0x20;
         sample_ptr = sample_row;
         do {
-            tile_sample = get_surface_height_at_coordinates((tile_x << 6) & 0xFFC0, (u16)world_y);
+            tile_sample = get_surface_height_at_coordinates(tile_origin(tile_x), world_y);
             map = (dungeon_actor_ring_anchor);
             *sample_ptr = 0 - tile_sample;
             tile = find_eligible_entry_at_coordinates(map, (u16)tile_x, (u16)tile_y);
             if ((tile != NULL) && (tile != bright_effect_source_actor)) {
-                tile->flags14 |= 0x100000;
+                tile->flags14 |= ACTOR_MOTION_HELD;
             }
             sample_x = (s16)tile_x;
             if (sample_x < 0 || sample_x >= (one << width_ref->shiftX) || signed_y < 0 ||
@@ -1041,7 +1009,7 @@ void flag_nearby_seven_by_seven_tiles(s32 input_x, s32 center_y) {
             tile_sample = (u32)&terrain_effect_cell_surfaces[0][0];
             output_row = (u32)tile_sample;
             output_row += row << 5;
-            ((s32 *)output_row)[col] = output_value;
+            ((LitMeshFace **)output_row)[col] = output_value;
             sample_ptr += 1;
             col += 1;
             tile_x += 1;
@@ -1049,7 +1017,7 @@ void flag_nearby_seven_by_seven_tiles(s32 input_x, s32 center_y) {
         sample_row += 8;
         row += 1;
         tile_y += 1;
-    } while (row < 7U);
+    }
 }
 
 
@@ -1193,12 +1161,12 @@ void *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height) {
 }
 
 /* Renders data with the active buffer offset between ordering-table commands. */
-void draw_buffered_textured_quad_pair(void *draw_data, s32 draw_mode)
+void draw_buffered_textured_quad_pair(GpuRect *cell_rect, LitMeshFace *face)
 {
     u8 *start_packet;
     u8 *end_packet;
     s16 buffer_shift;
-    void *ordering_table;
+    u32 *ordering_table;
     s32 mode_offset;
     s32 base_offset;
     GpuContext **draw_contexts;
@@ -1208,20 +1176,14 @@ void draw_buffered_textured_quad_pair(void *draw_data, s32 draw_mode)
     draw_context = g_game_work.draw_buffer;
     draw_contexts = &g_game_work.draw_buffer;
     buffer_shift = draw_context != upper_draw_context;
-    start_packet = draw_context->packetCursor;
     ordering_table = &draw_context->orderTag[528];
-    draw_context->packetCursor = start_packet + 0xC;
+    start_packet = draw_context->packetCursor; draw_context->packetCursor += 0xC;
     SetDrawArea(start_packet, g_game_work.draw_buffer, draw_context);
     {
-        void *packet_table;
-        u8 *packet_addr;
-
-        packet_table = ordering_table;
-        packet_addr = start_packet;
-        AddPrim(packet_table, packet_addr);
+        AddPrim(ordering_table, start_packet);
     }
 
-    if (draw_mode != 0) {
+    if (face != NULL) {
         s32 needs_shift;
 
         needs_shift = buffer_shift;
@@ -1229,7 +1191,7 @@ void draw_buffered_textured_quad_pair(void *draw_data, s32 draw_mode)
         if (needs_shift != 0) {
             mode_offset = -0xE0;
         }
-        build_shaded_textured_quad(mode_offset, draw_data, draw_mode, ordering_table);
+        build_shaded_textured_quad(mode_offset, cell_rect, face, ordering_table);
     }
 
     {
@@ -1241,12 +1203,11 @@ void draw_buffered_textured_quad_pair(void *draw_data, s32 draw_mode)
             base_offset = -0xE0;
         }
     }
-    build_shaded_textured_quad(base_offset, draw_data, 0, ordering_table);
+    build_shaded_textured_quad(base_offset, cell_rect, NULL, ordering_table);
 
     end_context = *draw_contexts;
-    end_packet = end_context->packetCursor;
-    end_context->packetCursor = end_packet + 0xC;
-    SetDrawArea(end_packet, draw_data);
+    end_packet = end_context->packetCursor; end_context->packetCursor += 0xC;
+    SetDrawArea(end_packet, cell_rect);
     AddPrim(ordering_table, end_packet);
 }
 
@@ -1257,15 +1218,15 @@ void draw_buffered_textured_quad_pair(void *draw_data, s32 draw_mode)
 
 /* Subtracts the 160-pixel screen center from X and adds the supplied offset. */
 static __inline__ u16 translate_x(s32 x, u16 offset) { x -= 0xA0; return offset + x; }
+static __inline__ s32 translate_y(s32 y, u16 offset, s32 buffer_offset) { y -= 0x78; return y + (offset + buffer_offset); }
 
 /* Builds and submits a shaded textured quad at the requested screen position. */
-void build_shaded_textured_quad(s32 y_offset, Input *origin, Input *quad_data, s32 draw_depth) {
+void build_shaded_textured_quad(s32 y_offset, GpuRect *cell_rect, LitMeshFace *source_face, u32 *ordering_table) {
     GpuContext *root = g_game_work.draw_buffer;
     TerrainQuadPacket *record;
-    Input *quad_input = quad_data;
     GameWork *globals;
-    TableEntry *vertex_table;
-    Bank56_8196096C_Scratch *scratch;
+    MapVertex *vertex_table;
+    PackedShadedQuadScratch *scratch;
     s32 saved_y_offset = y_offset;
     SpritePartTexture *texture_config;
     u16 texture_word;
@@ -1275,33 +1236,31 @@ void build_shaded_textured_quad(s32 y_offset, Input *origin, Input *quad_data, s
 
     record = root->packetCursor;
     globals = &g_game_work;
-    scratch = (Bank56_8196096C_Scratch *)0x1F800000;
-    scratch->value = draw_depth;
+    scratch = PACKED_SHADED_QUAD_SCRATCH;
+    scratch->ordering_table = ordering_table;
     vertex_table = globals->map.vertices;
     PushMatrix();
-    scratch->matrix.t[2] = 0;
-    scratch->matrix.t[1] = 0;
-    scratch->matrix.t[0] = 0;
+    scratch->composed_matrix.t[2] = 0;
+    scratch->composed_matrix.t[1] = 0;
+    scratch->composed_matrix.t[0] = 0;
     scratch->rotation.vz = 0;
     scratch->rotation.vy = 0;
     scratch->rotation.vx = 0;
-    RotMatrix(&scratch->rotation, &scratch->matrix);
-    SetTransMatrix(&scratch->matrix);
-    SetRotMatrix(&scratch->matrix);
-    scratch->vertices[3].z = 0x800;
-    scratch->vertices[2].z = 0x800;
-    scratch->vertices[1].z = 0x800;
-    scratch->vertices[0].z = 0x800;
-    if (quad_input != 0) {
-        scratch->vertices[0].xy = vertex_table[quad_input->index0].value;
-        scratch->vertices[1].xy = vertex_table[quad_input->index1].value;
-        scratch->vertices[2].xy = vertex_table[quad_input->index2].value;
-        scratch->vertices[3].xy = vertex_table[quad_input->index3].value;
-        record->uv0.w = quad_input->value8;
-        record->uv1.w = quad_input->valueC;
-        record->uv2.h.uv = quad_input->value12;
+    RotMatrix(&scratch->rotation, &scratch->composed_matrix);
+    SetTransMatrix(&scratch->composed_matrix);
+    SetRotMatrix(&scratch->composed_matrix);
+    scratch->vertices[0].z = scratch->vertices[1].z = scratch->vertices[2].z =
+        scratch->vertices[3].z = 0x800;
+    if (source_face != NULL) {
+        scratch->vertices[0].xy = vertex_table[source_face->vertex_indices[0]].xy;
+        scratch->vertices[1].xy = vertex_table[source_face->vertex_indices[1]].xy;
+        scratch->vertices[2].xy = vertex_table[source_face->vertex_indices[2]].xy;
+        scratch->vertices[3].xy = vertex_table[source_face->vertex_indices[3]].xy;
+        record->uv0.w = source_face->uv_clut;
+        record->uv1.w = source_face->uv_page;
+        record->uv2.h.uv = source_face->uv2;
         neutral_color = 0x808080;
-        corner_uv = quad_input->value14;
+        corner_uv = source_face->uv3;
         record->color.word = neutral_color;
         record->uv3.h.uv = corner_uv;
         SetPolyFT4(record);
@@ -1337,47 +1296,27 @@ void build_shaded_textured_quad(s32 y_offset, Input *origin, Input *quad_data, s
                   &record->xy2.parts.x, &record->xy3.parts.x,
                   &scratch->depth_cue, &scratch->gte_flag);
 
-    record->xy0.parts.x = translate_x(record->xy0.parts.x, origin->index0);
-    record->xy2.parts.x = translate_x(record->xy2.parts.x, origin->index0);
-    record->xy1.parts.x = translate_x(record->xy1.parts.x, origin->index0);
-    record->xy3.parts.x = translate_x(record->xy3.parts.x, origin->index0);
-    {
-        s32 coord_y;
-        coord_y = record->xy0.parts.y - 0x78;
-        coord_y += origin->index1 + saved_y_offset;
-        record->xy0.parts.y = coord_y;
-        coord_y = record->xy1.parts.y;
-        coord_y -= 0x78;
-        coord_y += origin->index1 + saved_y_offset;
-        record->xy1.parts.y = coord_y;
-        coord_y = record->xy2.parts.y;
-        coord_y -= 0x78;
-        coord_y += origin->index1 + saved_y_offset;
-        record->xy2.parts.y = coord_y;
-        coord_y = record->xy3.parts.y;
-        coord_y -= 0x78;
-        coord_y += origin->index1 + saved_y_offset;
-        record->xy3.parts.y = coord_y;
-    }
-    AddPrim(scratch->value, record);
+    record->xy0.parts.x = translate_x(record->xy0.parts.x, cell_rect->x);
+    record->xy2.parts.x = translate_x(record->xy2.parts.x, cell_rect->x);
+    record->xy1.parts.x = translate_x(record->xy1.parts.x, cell_rect->x);
+    record->xy3.parts.x = translate_x(record->xy3.parts.x, cell_rect->x);
+    record->xy0.parts.y = translate_y(record->xy0.parts.y, cell_rect->y, saved_y_offset);
+    record->xy1.parts.y = translate_y(record->xy1.parts.y, cell_rect->y, saved_y_offset);
+    record->xy2.parts.y = translate_y(record->xy2.parts.y, cell_rect->y, saved_y_offset);
+    record->xy3.parts.y = translate_y(record->xy3.parts.y, cell_rect->y, saved_y_offset);
+    AddPrim(scratch->ordering_table, record);
     PopMatrix();
     record++;
     globals->draw_buffer->packetCursor = record;
 }
 
-   /* the 0x2 bytes before arg0 in update_rotating_fading_tile_quad, addressed as arg0[-1] */
-
 s32 rand();
 
-#include "dungeon/effect/particle/terrain_tile_quad.h"
-
 /* Rotate and move a quad, fade its color in and out, then mark it for removal. */
-void update_rotating_fading_tile_quad(TerrainTileQuadBody *quad, ObjectPosition *motion, SpriteFrameState *effect) {
+void update_rotating_fading_tile_quad(TerrainTileQuadBody *quad, ObjectPosition *motion, SpriteFrameState *sprite) {
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     u16 rotation[3];
     s16 remaining_count;
-    s16 fade_in_ticks;
-    s16 fade_out_ticks;
     s32 blue_step;
     u16 center_z;
     u16 effect_count;
@@ -1389,34 +1328,31 @@ void update_rotating_fading_tile_quad(TerrainTileQuadBody *quad, ObjectPosition 
     u8 fade_out_blue;
     u16 update_count;
     u16 vertex_z;
-    TerrainTileQuadBody *quad_body = quad;
 
-    scratch->vertices[0].vx = quad_body->vertices[0].vx - motion->x.w.i;
-    scratch->vertices[1].vx = quad_body->vertices[1].vx - motion->x.w.i;
-    scratch->vertices[2].vx = quad_body->vertices[2].vx - motion->x.w.i;
-    scratch->vertices[3].vx = quad_body->vertices[3].vx - motion->x.w.i;
-    scratch->vertices[0].vy = quad_body->vertices[0].vy - motion->y.w.i;
-    scratch->vertices[1].vy = quad_body->vertices[1].vy - motion->y.w.i;
-    scratch->vertices[2].vy = quad_body->vertices[2].vy - motion->y.w.i;
-    scratch->vertices[3].vy = quad_body->vertices[3].vy - motion->y.w.i;
-    scratch->vertices[0].vz = quad_body->vertices[0].vz - motion->z.w.i;
-    scratch->vertices[1].vz = quad_body->vertices[1].vz - motion->z.w.i;
+    scratch->vertices[0].vx = quad->vertices[0].xy.parts.x - motion->x.w.i;
+    scratch->vertices[1].vx = quad->vertices[1].xy.parts.x - motion->x.w.i;
+    scratch->vertices[2].vx = quad->vertices[2].xy.parts.x - motion->x.w.i;
+    scratch->vertices[3].vx = quad->vertices[3].xy.parts.x - motion->x.w.i;
+    scratch->vertices[0].vy = quad->vertices[0].xy.parts.y - motion->y.w.i;
+    scratch->vertices[1].vy = quad->vertices[1].xy.parts.y - motion->y.w.i;
+    scratch->vertices[2].vy = quad->vertices[2].xy.parts.y - motion->y.w.i;
+    scratch->vertices[3].vy = quad->vertices[3].xy.parts.y - motion->y.w.i;
+    scratch->vertices[0].vz = quad->vertices[0].z - motion->z.w.i;
+    scratch->vertices[1].vz = quad->vertices[1].z - motion->z.w.i;
     update_count = terrain_effect_update_count;
-    vertex_z = quad_body->vertices[2].vz;
+    vertex_z = quad->vertices[2].z;
     center_z = motion->z.w.i;
     terrain_effect_update_count = (u16)(update_count + 1);
     scratch->vertices[2].vz = vertex_z - center_z;
-    scratch->vertices[3].vz = quad_body->vertices[3].vz - motion->z.w.i;
+    scratch->vertices[3].vz = quad->vertices[3].z - motion->z.w.i;
     PushMatrix(center_z);
-    rotation[0] = effect->angle_x;
-    rotation[1] = effect->angle_y;
+    rotation[0] = sprite->angle_x;
+    rotation[1] = sprite->angle_y;
     rotation[2] = 0;
-    scratch->input.vx = effect->scale_x;
-    scratch->input.vy = effect->scale_y;
+    scratch->input.vx = sprite->scale_x;
+    scratch->input.vy = sprite->scale_y;
     scratch->input.vz = 0x1000;
-    scratch->matrix_50.t[2] = 0;
-    scratch->matrix_50.t[1] = 0;
-    scratch->matrix_50.t[0] = 0;
+    scratch->matrix_50.t[0] = scratch->matrix_50.t[1] = scratch->matrix_50.t[2] = 0;
     RotMatrix(rotation, &scratch->matrix_50);
     SetTransMatrix(&scratch->matrix_50);
     SetRotMatrix(&scratch->matrix_50);
@@ -1428,66 +1364,64 @@ void update_rotating_fading_tile_quad(TerrainTileQuadBody *quad, ObjectPosition 
     motion->x.v = (s32)(motion->x.v + motion->velocity_x.v);
     motion->y.v = (s32)(motion->y.v + motion->velocity_y.v);
     motion->z.v = (s32)(motion->z.v + motion->velocity_z.v);
-    quad_body->vertices[0].vx = (u16)(scratch->rotated[0].vx + motion->x.w.i);
-    quad_body->vertices[1].vx = (u16)(scratch->rotated[1].vx + motion->x.w.i);
-    quad_body->vertices[2].vx = (u16)(scratch->rotated[2].vx + motion->x.w.i);
-    quad_body->vertices[3].vx = (u16)(scratch->rotated[3].vx + motion->x.w.i);
-    quad_body->vertices[0].vy = (u16)(scratch->rotated[0].vy + motion->y.w.i);
-    quad_body->vertices[1].vy = (u16)(scratch->rotated[1].vy + motion->y.w.i);
-    quad_body->vertices[2].vy = (u16)(scratch->rotated[2].vy + motion->y.w.i);
-    quad_body->vertices[3].vy = (u16)(scratch->rotated[3].vy + motion->y.w.i);
-    quad_body->vertices[0].vz = (u16)(scratch->rotated[0].vz + motion->z.w.i);
-    quad_body->vertices[1].vz = (u16)(scratch->rotated[1].vz + motion->z.w.i);
-    quad_body->vertices[2].vz = (u16)(scratch->rotated[2].vz + motion->z.w.i);
-    quad_body->vertices[3].vz = (u16)(scratch->rotated[3].vz + motion->z.w.i);
-    if (quad_body->fade_phase == 0) {
-        fade_in_red = effect->color.c.r;
-        effect->color.c.r = (u8)(fade_in_red + ((s32)(0xC0 - fade_in_red) / (s16)quad_body->ticks_left));
-        fade_in_green = effect->color.c.g;
-        remaining_count = quad_body->ticks_left;
-        fade_in_blue = effect->color.c.b;
-        effect->color.c.g = (u8)(fade_in_green + ((s32)(0xC0 - fade_in_green) / remaining_count));
-        blue_step = (s32)(0xC0 - fade_in_blue) / (s16)quad_body->ticks_left;
-        effect->color.c.b = (u8)(fade_in_blue + blue_step);
-        fade_in_ticks = (u16)quad_body->ticks_left - 1;
-        quad_body->ticks_left = fade_in_ticks;
-        if ((fade_in_ticks << 0x10) <= 0) {
+    quad->vertices[0].xy.parts.x = scratch->rotated[0].vx + motion->x.w.i;
+    quad->vertices[1].xy.parts.x = scratch->rotated[1].vx + motion->x.w.i;
+    quad->vertices[2].xy.parts.x = scratch->rotated[2].vx + motion->x.w.i;
+    quad->vertices[3].xy.parts.x = scratch->rotated[3].vx + motion->x.w.i;
+    quad->vertices[0].xy.parts.y = scratch->rotated[0].vy + motion->y.w.i;
+    quad->vertices[1].xy.parts.y = scratch->rotated[1].vy + motion->y.w.i;
+    quad->vertices[2].xy.parts.y = scratch->rotated[2].vy + motion->y.w.i;
+    quad->vertices[3].xy.parts.y = scratch->rotated[3].vy + motion->y.w.i;
+    quad->vertices[0].z = scratch->rotated[0].vz + motion->z.w.i;
+    quad->vertices[1].z = scratch->rotated[1].vz + motion->z.w.i;
+    quad->vertices[2].z = scratch->rotated[2].vz + motion->z.w.i;
+    quad->vertices[3].z = scratch->rotated[3].vz + motion->z.w.i;
+    if (quad->fade_phase == 0) {
+        fade_in_red = sprite->color.c.r;
+        sprite->color.c.r = fade_in_red + ((s32)(0xC0 - fade_in_red) / (s16)quad->ticks_left);
+        fade_in_green = sprite->color.c.g;
+        remaining_count = quad->ticks_left;
+        fade_in_blue = sprite->color.c.b;
+        sprite->color.c.g = fade_in_green + ((s32)(0xC0 - fade_in_green) / remaining_count);
+        blue_step = (s32)(0xC0 - fade_in_blue) / (s16)quad->ticks_left;
+        sprite->color.c.b = fade_in_blue + blue_step;
+        quad->ticks_left--;
+        if ((s16)quad->ticks_left <= 0) {
             motion->velocity_x.v = (s32)(((rand() & 0x1F) - 0x10) << 0x10);
             motion->velocity_y.v = (s32)(((rand() & 0x1F) - 0x10) << 0x10);
             motion->velocity_z.v = (s32)(((rand() & 0x3F) - 0x20) << 0x10);
-            effect->angle_x = (u16)((rand() & 0x3FF) - 0x200);
-            effect->angle_y = (u16)((rand() & 0x3FF) - 0x200);
-            quad_body->ticks_left = 0x10;
-            quad_body->fade_phase = quad_body->fade_phase + 1;
+            sprite->angle_x = (rand() & 0x3FF) - 0x200;
+            sprite->angle_y = (rand() & 0x3FF) - 0x200;
+            quad->ticks_left = 0x10;
+            quad->fade_phase++;
             return;
         }
     } else {
-        fade_out_red = effect->color.c.r;
-        effect->color.c.r = (u8)(fade_out_red - ((s32)fade_out_red / (s16)quad_body->ticks_left));
-        fade_out_green = effect->color.c.g;
-        effect->color.c.g = (u8)(fade_out_green - ((s32)fade_out_green / (s16)quad_body->ticks_left));
-        fade_out_blue = effect->color.c.b;
-        effect->color.c.b = (u8)(fade_out_blue - ((s32)fade_out_blue / (s16)quad_body->ticks_left));
-        fade_out_ticks = (u16)quad_body->ticks_left - 1;
-        quad_body->ticks_left = fade_out_ticks;
-        if ((fade_out_ticks << 0x10) <= 0) {
+        fade_out_red = sprite->color.c.r;
+        sprite->color.c.r = fade_out_red - ((s32)fade_out_red / (s16)quad->ticks_left);
+        fade_out_green = sprite->color.c.g;
+        sprite->color.c.g = fade_out_green - ((s32)fade_out_green / (s16)quad->ticks_left);
+        fade_out_blue = sprite->color.c.b;
+        sprite->color.c.b = fade_out_blue - ((s32)fade_out_blue / (s16)quad->ticks_left);
+        quad->ticks_left--;
+        if ((s16)quad->ticks_left <= 0) {
             remaining_count = brightening_effect_update_count;
             if (remaining_count != 0) {
                 effect_count = brightening_effect_update_count - 1;
                 brightening_effect_update_count = effect_count;
                 if ((s16)effect_count == 1) {
-                    brightening_effect_update_count = 0U;
+                    brightening_effect_update_count = 0;
                 }
             }
             NODE_HEADER(quad)->flags |= NODE_REMOVE;
-            object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }
 }
 
 
 /* Project a textured quad and queue it with semitransparency when its depth is in range. */
-s32 project_and_queue_semitransparent_quad(Quad *quad, ObjectPosition *unused, SpriteFrameState *sprite)
+s32 project_and_queue_semitransparent_quad(TerrainTileQuadBody *quad, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     PackedShadedQuadScratch *scratch;
     TerrainQuadPacket *packet;
@@ -1499,27 +1433,25 @@ s32 project_and_queue_semitransparent_quad(Quad *quad, ObjectPosition *unused, S
     u32 xy3;
     u16 z0;
     u16 z;
-    u16 z3;
 
     slot = &g_game_work.draw_buffer;
     packet = (*slot)->packetCursor;
     scratch = PACKED_SHADED_QUAD_SCRATCH;
     scratch->ordering_table = &(*slot)->orderTag[GPU_ORDER_DEPTH_BASE];
     for (;;) {
-        scratch->vertices[0].xy = quad->v[0].xy;
-        scratch->vertices[1].xy = quad->v[1].xy;
-        scratch->vertices[2].xy = quad->v[2].xy;
-        z0 = quad->v[0].z;
+        scratch->vertices[0].xy = quad->vertices[0].xy.word;
+        scratch->vertices[1].xy = quad->vertices[1].xy.word;
+        scratch->vertices[2].xy = quad->vertices[2].xy.word;
+        z0 = quad->vertices[0].z;
         texture = sprite->source;
-        xy3 = quad->v[3].xy;
+        xy3 = quad->vertices[3].xy.word;
         scratch->vertices[0].z = z0;
-        z = quad->v[1].z;
+        z = quad->vertices[1].z;
         scratch->vertices[1].z = z;
-        z = quad->v[2].z;
+        z = quad->vertices[2].z;
         scratch->vertices[3].xy = xy3;
         scratch->vertices[2].z = z;
-        z3 = quad->v[3].z;
-        scratch->vertices[3].z = z3;
+        scratch->vertices[3].z = quad->vertices[3].z;
         depth = RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
                               &packet->xy0.word, &packet->xy1.word, &packet->xy2.word, &packet->xy3.word,
                               &scratch->depth_cue, &scratch->gte_flag) - 8;
@@ -1550,10 +1482,6 @@ s32 project_and_queue_semitransparent_quad(Quad *quad, ObjectPosition *unused, S
 
    /* Creates a terrain tile quad using grid heights and the supplied origin. */
 void create_terrain_tile_quad(s16 tile_x, s32 tile_y, ObjectPosition *origin) {
-    s16 left_x;
-    s16 right_x;
-    s16 top_y;
-    s16 bottom_y;
     s32 row;
     s32 bottom_heights_addr;
     s16 *bottom_heights;
@@ -1561,7 +1489,6 @@ void create_terrain_tile_quad(s16 tile_x, s32 tile_y, ObjectPosition *origin) {
     s32 column;
     s32 x_offset;
     s32 x_or_height;
-    s32 y_or_color;
     s32 height;
     s32 height_tr;
     s32 height_bl;
@@ -1584,20 +1511,20 @@ void create_terrain_tile_quad(s16 tile_x, s32 tile_y, ObjectPosition *origin) {
         s32 local_y;
         object->update_callback = update_rotating_fading_tile_quad;
         register_node(object, project_and_queue_semitransparent_quad);
-        column = (s16) tile_x;
+        column = tile_x;
         x_offset = (column - 3);
         x_offset <<= 6;
-        row = (u32) tile_y << 16;
+        row = tile_y << 16;
         row >>= 16;
         height_row = ((s8 *)terrain_effect_height_grid);
         tile_y = row;
         tile_y <<= 4;
-        top_heights = (s16 *)(tile_y + (unsigned long)height_row);
+        top_heights = (s16 *)(tile_y + height_row);
         top_row = top_heights;
         bottom_heights_addr = column << 1;
         top_heights = (s16 *)(bottom_heights_addr + (unsigned long)top_row);
         height_row += 0x10;
-        height_row = (s8 *)(tile_y + (unsigned long)height_row);
+        height_row = (s8 *)(tile_y + height_row);
         bottom_heights_addr += (s32)height_row;
         bottom_heights = (s16 *)bottom_heights_addr;
         y_offset = (row - 3) << 6;
@@ -1605,17 +1532,17 @@ void create_terrain_tile_quad(s16 tile_x, s32 tile_y, ObjectPosition *origin) {
         local_x_or_height = origin->x.w.i;
         local_y = origin->y.w.i;
         local_height = top_heights[0];
-        height_tr = (u16)top_heights[1];
-        height_tr = (u32)height_tr << 16;
+        height_tr = top_heights[1];
+        height_tr = height_tr << 16;
         height_tr >>= 16;
-        height_bl = (u16)bottom_heights[0];
-        height_bl = (u32)height_bl << 16;
+        height_bl = bottom_heights[0];
+        height_bl = height_bl << 16;
         height_bl >>= 16;
-        height_br = (u16)bottom_heights[1];
-        height_br = (u32)height_br << 16;
+        height_br = bottom_heights[1];
+        height_br = height_br << 16;
         height_br >>= 16;
         origin_height = origin->z.w.i;
-        origin_height = (u32)origin_height << 16;
+        origin_height = origin_height << 16;
         origin_height >>= 16;
         local_x_or_height += x_offset;
         local_x_or_height <<= 16;
@@ -1634,42 +1561,32 @@ void create_terrain_tile_quad(s16 tile_x, s32 tile_y, ObjectPosition *origin) {
         output->x.w.frac = local_y;
         sprite = object->sprite;
         quad = NODE_BODY(object);
-        sprite->scale_y = 0x800;
-        sprite->scale_x = 0x800;
+        sprite->scale_x = sprite->scale_y = 0x800;
         sprite->flags = 0xC;
-        left_x = (origin->x.w.i + x_offset) - 0x20;
-        quad->vertices[2].vx = left_x;
-        quad->vertices[0].vx = left_x;
-        right_x = (origin->x.w.i + ((column - 2) << 6)) - 0x20;
-        quad->vertices[3].vx = right_x;
-        quad->vertices[1].vx = right_x;
-        top_y = (origin->y.w.i + y_offset) - 0x20;
-        quad->vertices[1].vy = top_y;
-        quad->vertices[0].vy = top_y;
+        quad->vertices[0].xy.parts.x = quad->vertices[2].xy.parts.x = (origin->x.w.i + x_offset) - 0x20;
+        quad->vertices[1].xy.parts.x = quad->vertices[3].xy.parts.x = (origin->x.w.i + ((column - 2) << 6)) - 0x20;
+        quad->vertices[0].xy.parts.y = quad->vertices[1].xy.parts.y = (origin->y.w.i + y_offset) - 0x20;
         row -= 2;
         row <<= 2;
         row <<= 2;
         row <<= 2;
-        bottom_y = (origin->y.w.i + row) - 0x20;
-        quad->vertices[3].vy = bottom_y;
-        quad->vertices[2].vy = bottom_y;
-        quad->vertices[0].vz = (s16) (origin->z.w.i + (u16) top_heights[0]);
-        quad->vertices[1].vz = (s16) (origin->z.w.i + (u16) top_heights[1]);
+        quad->vertices[2].xy.parts.y = quad->vertices[3].xy.parts.y = (origin->y.w.i + row) - 0x20;
+        quad->vertices[0].z = origin->z.w.i + top_heights[0];
+        quad->vertices[1].z = origin->z.w.i + top_heights[1];
         tile_y -= 0x80;
-        quad->vertices[2].vz = (s16) (origin->z.w.i + (u16)bottom_heights[0]);
+        quad->vertices[2].z = origin->z.w.i + bottom_heights[0];
         height = (u16)origin->z.w.i;
         x_or_height = (u16)bottom_heights[1];
         height += x_or_height;
-        quad->vertices[3].vz = height;
-        y_or_color = 0xF8F82CC0;
+        quad->vertices[3].z = height;
         height = 0x13D;
         /* The flags, code and both texture offsets are copied as one word. */
-        *(u32 *)&quad->part = y_or_color;
+        *(u32 *)&quad->part = 0xF8F82CC0;
         quad->part.tpage = height;
         height = column * 0x10;
-        quad->part.data.texture.u0 = (s8) height;
+        quad->part.data.texture.u0 = height;
         height = 6;
-        quad->part.data.texture.v0 = (s8) tile_y;
+        quad->part.data.texture.v0 = tile_y;
         if (column == height) {
             height = 0xF;
         } else {
@@ -1685,7 +1602,7 @@ void create_terrain_tile_quad(s16 tile_x, s32 tile_y, ObjectPosition *origin) {
             height = 0x10;
         }
         height_tr = height;
-        height_tr = (u32)height_tr << 24;
+        height_tr = height_tr << 24;
         height_tr >>= 24;
         quad->part.data.texture.height = height_tr;
         sprite->source = &quad->part;
@@ -1693,9 +1610,6 @@ void create_terrain_tile_quad(s16 tile_x, s32 tile_y, ObjectPosition *origin) {
         brightening_effect_update_count++;
     }
 }
-#include "shared/entity_objects.h"
-
-#include "dungeon/player/actor_sprite_sources.h"
 
 /* Moves a point
  * toward the actor's
@@ -1710,14 +1624,13 @@ void create_terrain_tile_quad(s16 tile_x, s32 tile_y, ObjectPosition *origin) {
  * and the
  * fade exits share
  * the state update. */
-void interpolate_target_and_finish_transition(State *state, Target *target, SpriteFrameState *color)
+void interpolate_target_and_finish_transition(State *state, Target *target, SpriteFrameState *sprite)
 {
     SVECTOR position_offset;
     SVECTOR position;
     s32 distance;
     s32 current_coord;
     s16 smoothed_coord;
-    u16 phase_value;
     u16 const_reg;
 
     terrain_effect_update_count++;
@@ -1731,7 +1644,7 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
         position.vy = ((u16)view_reference_entity.y.w.i);
         position.vz = dungeon_actor_ring_anchor->ground_height - 0x50;
         direction = VIEW_DIRECTION(dungeon_actor_ring_anchor->facing);
-        resolve_record_orientation_or_fallback(actor_direction_sprites[direction], ((&reference_tile_object)),
+        resolve_record_orientation_or_fallback(actor_direction_sprites[direction], &reference_tile_object,
                       &position_offset, 0);
         position.vx += position_offset.vx;
         state->x = position.vx;
@@ -1779,31 +1692,26 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
     state->cur_z = smoothed_coord;
     target->cur_z = smoothed_coord;
 
-    phase_value = state->timer - 1;
-    state->timer = phase_value;
-    if ((s16)phase_value > 0) {
+    state->timer--;
+    if ((s16)state->timer > 0) {
         return;
     }
     spawn_blinking_sprite_flash(state->x, state->y, state->z);
-    phase_value = state->state;
     const_reg = 5;
-    state->timer = const_reg;
-    state->state = phase_value + 1;
+    state->timer = const_reg; state->state++;
     return;
 
     case 2:
-    color->color.c.r -= color->color.c.r / state->timer;
-    phase_value = state->timer - 1;
-    state->timer = phase_value;
-    if ((s16)phase_value > 0) {
+    sprite->color.c.r -= sprite->color.c.r / state->timer;
+    state->timer--;
+    if ((s16)state->timer > 0) {
         return;
     }
     if (state->step == 0) {
-        color->color.c.r = 0;
+        sprite->color.c.r = 0;
         const_reg = 4;
         state->phase = const_reg;
-        phase_value = state->state;
-        state->state = phase_value + 1;
+        state->state++;
         return;
     }
     NODE_MARK_REMOVE(state);
@@ -1816,9 +1724,8 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
 
         table = &reference_tile_object;
         resolve_record_orientation_or_fallback(table->source, table, &position, 0);
-        phase_value = state->phase - 1;
-        state->phase = phase_value;
-        if ((s16)phase_value > 0) {
+        state->phase--;
+        if ((s16)state->phase > 0) {
             return;
         }
         direction = ((dungeon_actor_ring_anchor->facing >> 9) & 7);
@@ -1832,11 +1739,8 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
         return;
     }
     }
-    return;
 }
 
-
-#include "dungeon/effect/mesh/linked_mesh_processor.h"
 
 /* Allocates and initializes objects at the supplied position across nine slots. */
 void *allocate_nine_position_objects(ObjectPosition *position)
@@ -1853,14 +1757,14 @@ void *allocate_nine_position_objects(ObjectPosition *position)
     u16 pos_y;
     u16 pos_z;
     SpriteFrameState *control;
-    S_81961A04_3 *state;
+    State *state;
     ObjectPosition *positions;
 
     slot = 0;
     object_handler = interpolate_target_and_finish_transition;
     control_handler = &bright_effect_sprite_source;
     last_slot = 8;
-    do {
+    while (slot < 9) {
         object = allocate_flagged_object_node(2);
         if (object != NULL) {
             object->update_callback = object_handler;
@@ -1870,34 +1774,34 @@ void *allocate_nine_position_objects(ObjectPosition *position)
             state = NODE_BODY(object);
             positions->x.w.i = pos_x;
             positions->velocity_x.w.i = pos_x;
-            state->unk_38 = pos_x;
+            state->cur_x = pos_x;
             pos_y = position->y.w.i;
             positions->y.w.i = pos_y;
             positions->velocity_y.w.i = pos_y;
-            state->unk_3A = pos_y;
+            state->cur_y = pos_y;
             pos_z = position->z.w.i;
             positions->z.w.i = pos_z;
             positions->velocity_z.w.i = pos_z;
-            state->unk_3C = pos_z;
+            state->cur_z = pos_z;
             control = object->sprite;
             control->source = control_handler;
             if (slot != last_slot) {
-                control->scale_y = 0x200U;
+                control->scale_y = 0x200;
             } else {
-                control->scale_y = 0x800U;
+                control->scale_y = 0x800;
             }
             slot_offset = (last_slot - slot) * 4;
             control_value = -0x80 - slot_offset;
             control_scale = control->scale_y;
-            control->color.c.r = (s8)control_value;
+            control->color.c.r = control_value;
             control->scale_x = control_scale;
-            state->unk_54 = slot;
+            state->step = slot;
             if (slot == last_slot) {
-                state->unk_54 = 7;
+                state->step = 7;
             }
-            state->unk_4C = last_slot;
+            state->timer = last_slot;
         }
         slot += 1;
-    } while (slot < 9);
+    }
     return object;
 }

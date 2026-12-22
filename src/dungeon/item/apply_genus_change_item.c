@@ -35,7 +35,7 @@ s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *event, s16 mo
 
     if (target == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)target)->pending_item_action = event;
-        begin_deferred_item_action(target, ((&view_reference_entity)), ((&reference_tile_object)), target);
+        begin_deferred_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
     if ((u32)target <= 0x9FFFFFFF) {

@@ -18,7 +18,7 @@ void prepend_entry_to_group_history(s32 entry_index, s32 lookup_arg1, s32 lookup
     state = page->scene_root->town_state;
     entry_id = entry_index;
     variant = query_priority_event_state();
-    goods = page->scene_root->links->item_categories[0x18].records;
+    goods = page->scene_root->links->item_categories[0x18].records.full;
     group = (s16)goods[entry_id].flags;
     state->goods_history_heads[group]++;
     if (state->goods_history_heads[group] >= group_history_slots[group][variant].flag) {

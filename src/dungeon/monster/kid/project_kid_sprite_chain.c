@@ -9,7 +9,7 @@
 
 
 /* Projects visible entries in the linked sprite chain using the current transition depth adjustment. */
-s32 project_kid_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *entry_data, SpriteFrameState *entry, s32 unused)
+s32 project_kid_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *position, SpriteFrameState *sprite, s32 unused)
 {
     void *payload = initial_payload;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
@@ -18,8 +18,8 @@ s32 project_kid_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosit
     for (;;) {
         scratch->vertex_y_offset = kid_effect_depth_offset;
 
-        if (!(entry->flags & 0x80)) {
-            project_sprite_commands(payload, entry_data, entry, entry->depth_bias);
+        if (!(sprite->flags & SPRITE_HIDDEN)) {
+            project_sprite_commands(payload, position, sprite, sprite->depth_bias);
         }
 
         next_entry = NODE_HEADER(payload)->chain_next;
@@ -27,8 +27,8 @@ s32 project_kid_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosit
             return 0;
         }
         payload = NODE_BODY(next_entry);
-        entry_data = next_entry->position;
-        entry = next_entry->sprite;
+        position = next_entry->position;
+        sprite = next_entry->sprite;
     }
 }
 

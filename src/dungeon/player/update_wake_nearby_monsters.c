@@ -21,7 +21,7 @@
 #include "shared/gpu_packets.h"
 
 /* Move toward the target tile, process matching list entries, and advance the effect state. */
-void update_wake_nearby_monsters(ActorRecord *controller, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entry)
+void update_wake_nearby_monsters(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 found_match;
     s32 tile_origin;
@@ -30,7 +30,6 @@ void update_wake_nearby_monsters(ActorRecord *controller, ObjectPosition *motion
     s16 frames_left;
     s16 move_frames;
     u16 frame_count;
-    u8 state;
     DungeonGlobalStatus *count_state;
     ActorRecord *node;
 
@@ -49,15 +48,14 @@ void update_wake_nearby_monsters(ActorRecord *controller, ObjectPosition *motion
         motion->velocity_x.v = 0;
         motion->velocity_y.v = 0;
     }
-    count_state = (&g_dungeon_status);
+    count_state = &g_dungeon_status;
     frames_left = count_state->movement_frames_left;
     frame_count = count_state->movement_frames_left;
     if (frames_left != 0) {
         count_state->movement_frames_left = frame_count - 1;
     }
 
-    state = controller->action_phase;
-    switch (state) {
+    switch (body->action_phase) {
     case 0:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
@@ -66,10 +64,10 @@ void update_wake_nearby_monsters(ActorRecord *controller, ObjectPosition *motion
         sprite->frameTable = player_wake_monsters_action_direction_frames;
         set_sprite_animation_frame(
             sprite,
-            player_wake_monsters_action_direction_frames[VIEW_DIRECTION(entry->facing)],
+            player_wake_monsters_action_direction_frames[VIEW_DIRECTION(actor->facing)],
             0,
             1);
-        controller->action_phase++;
+        body->action_phase++;
         return;
 
     case 1:
@@ -78,19 +76,19 @@ void update_wake_nearby_monsters(ActorRecord *controller, ObjectPosition *motion
         }
 
         found_match = 0;
-        if (!((GAME_STATE->log.head.flags) & 8)) {
+        if (!(GAME_STATE->log.head.flags & 8)) {
             void *message;
 
-            node = NODE_BODY(entry->next_actor_header);
+            node = NODE_BODY(actor->next_actor_header);
             do {
                 if ((reference_tile_object.room_index ==
                      (NODE_HEADER(node)->sprite->room_index)) &&
-                    ((get_entity_effect_value(node, STATUS_SLEEP) << 16) != 0)) {
+                    ((s16)get_entity_effect_value(node, STATUS_SLEEP) != 0)) {
                     clear_slots_of_type(node, STATUS_SLEEP);
                     found_match = 1;
                 }
                 node = NODE_BODY(node->next_actor_header);
-            } while (node != entry);
+            } while (node != actor);
 
             match_result = found_match;
             if (match_result != 0) {
@@ -101,11 +99,9 @@ void update_wake_nearby_monsters(ActorRecord *controller, ObjectPosition *motion
             display_formatted_context_message(message);
         }
 
-        motion->velocity_z.v = 0;
-        motion->velocity_y.v = 0;
-        motion->velocity_x.v = 0;
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        controller->unk_8C.handler = handle_player_input;
+        body->action_callback.player_handler = handle_player_input;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
     /* fallthrough */
     default:

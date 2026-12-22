@@ -1,9 +1,8 @@
 #include "town/scene/event_buffer_data.h"
 #include "common.h"
 #include "town/scene.h"
+#include "town/scene/small_scene_data.h"
 
-extern u8 D_80016034[16];
-extern u8 *D_80016D08[3];
 
 /* This initialized block stands before the function in the original, in the same section. */
 #ifdef __mips__
@@ -59,9 +58,9 @@ __attribute__((section(".text.func_8094ECC4"))) = {
 };
 #endif
 
-/* Initializes the first buffer pointer to D_80016034. */
+/* Initializes the first buffer pointer to small_scene_14_object_sets. */
 void init_first_buffer_pointer(void) {
-    D_80016D08[0] = D_80016034;
+    small_scene_14_active_object_sets = small_scene_14_object_sets;
 }
 
 /* The symbol's size covers the initialized block and the function after it, as in the original. */

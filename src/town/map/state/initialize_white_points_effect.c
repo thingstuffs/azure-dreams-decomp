@@ -8,9 +8,7 @@
 #include "town/map/state.h"
 
 /* Initializes an object's header and state, including its associated state value. */
-void initialize_white_points_effect(TownObjectRecord *objectState, ObjectPosition *placement, struct SpriteFrameState *unused_sprite) {
-    ObjectPosition *associatedState = placement;
-
+void initialize_white_points_effect(TownObjectRecord *objectState, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
     ObjectNodeHeader *objectHeader;
 
     objectHeader = NODE_HEADER(objectState);
@@ -20,5 +18,5 @@ void initialize_white_points_effect(TownObjectRecord *objectState, ObjectPositio
     objectState->phase = 0;
     objectState->timer = 0;
     objectState->unk_66 = 0;
-    associatedState->z.v = 0xFFA00000;
+    position->z.v = -0x600000;
 }

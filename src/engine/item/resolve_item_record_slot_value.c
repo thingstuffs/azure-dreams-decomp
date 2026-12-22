@@ -11,10 +11,10 @@
  * Resolves the low five bits of the record code when its first word is set; otherwise returns
  * primary_actor_record.
  */
-ActorRecord *resolve_item_record_slot_value(DungeonItemEntry *record)
+ActorRecord *resolve_item_record_slot_value(DungeonItemEntry *item)
 {
-    if (record->subtype != 0) {
-        return resolve_familiar_slot_value(record->flags & 0x1F);
+    if (item->subtype != 0) {
+        return resolve_familiar_slot_value(item->flags & 0x1F);
     }
     return primary_actor_record;
 }

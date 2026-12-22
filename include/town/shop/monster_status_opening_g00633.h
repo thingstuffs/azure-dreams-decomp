@@ -18,6 +18,6 @@ extern u8 monster_status_spacing_counts[];
 
 /* Functions defined in this file. */
 void layout_monster_status_entries(ItemMenuPart **parts, s32 display_mode);
-void advance_monster_status_opening(struct ShopFirstCallbackObject *object);
+void advance_monster_status_opening(struct ShopFirstCallbackObject *status);
 
 #endif

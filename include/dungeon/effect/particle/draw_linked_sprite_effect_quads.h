@@ -30,7 +30,7 @@ typedef struct RadialGridEffectBody {
 } RadialGridEffectBody;
 
 void update_radial_grid_area_strike_spell(DirectionalTargetSpell *effect, ObjectPosition *position);
-void advance_radial_grid_age_and_expire(RadialGridEffectBody *grid);
+void advance_radial_grid_age_and_expire(RadialGridEffectBody *body);
 s32 draw_fading_radial_effect_grid(RadialGridEffectBody *grid);
 
 /* Textured child created in the first phase of the directional spell. */
@@ -63,6 +63,6 @@ typedef struct AnimatedTargetParticle {
     s16 initial_state;
 } AnimatedTargetParticle;
 
-void mark_owner_while_sprite_animates(AnimatedTargetParticle *effect, ObjectPosition *unused, SpriteFrameState *sprite);
+void mark_owner_while_sprite_animates(AnimatedTargetParticle *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 #endif
