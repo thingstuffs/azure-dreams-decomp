@@ -21,6 +21,5 @@ void increase_town_record_value(TownMapBody *body) {
     }
 }
 
-/* MECHANISM: A block-scoped first record is held in v0 while its explicit u16
-   value occupies v1; the independent clamp reload is held in v1 across the
-   signed test and call-delay-slot store. */
+/* The value is checked through a second pointer read from body->context, written this way to match the
+ * original. */

@@ -36,7 +36,7 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
     SpriteFrameState *text_link;
     SpritePartTexture *text_metrics;
     void *text_position;
-    void *text;
+    SpritePartTexture *text;
     ActorValuePopup *state;
     void *new_object;
     ObjectNodeHeader *source_object;
@@ -122,7 +122,7 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
                 *text_cursor++ = 0x58;
                 *text_cursor++ = flags;
                 *text_cursor++ = 0;
-                build_positioned_text_glyphs(text, (u8 *)text_buffer, text_style);
+                build_positioned_text_glyphs(text, text_buffer, text_style);
                 break;
             case 0xA0:
                 text_buffer[0] = space;
@@ -132,21 +132,21 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
                 text_cursor = text_buffer + 6;
                 text_buffer[4] = 0x25;
                 text_buffer[5] = 0;
-                build_positioned_text_glyphs(text, (u8 *)text_buffer, text_style);
+                build_positioned_text_glyphs(text, text_buffer, text_style);
                 break;
             case 0x90:
                 format_int_space_padded(number, 4, text_cursor);
                 text_cursor = text_buffer + 6;
                 text_buffer[4] = 0x47;
                 text_buffer[5] = 0;
-                build_positioned_text_glyphs(text, (u8 *)text_buffer, text_style);
+                build_positioned_text_glyphs(text, text_buffer, text_style);
                 break;
             default:
                 break;
             }
             if ((saved_flags & 0xF0) < 0x80U) {
                 format_int_space_padded(saved_value, 3, text_cursor);
-                build_positioned_text_glyphs(text, (u8 *)text_buffer, number_style);
+                build_positioned_text_glyphs(text, text_buffer, number_style);
             }
         } else {
             glyph_or_index = ~value;
@@ -160,12 +160,12 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
         if (callback_kind == 1) {
             callback = &update_attached_fading_effect;
             (object->update_callback) = callback;
-            text_metrics = (SpritePartTexture *)find_record_list_end(text);
+            text_metrics = find_record_list_end(text);
             text_position = state->glyphs;
         } else {
             callback = &update_anchored_fading_effect;
             (object->update_callback) = callback;
-            text_metrics = (SpritePartTexture *)find_record_list_end(text);
+            text_metrics = find_record_list_end(text);
             text_position = state->glyphs;
         }
         offset_record_coordinates(text_position, 0x80 - ((s32) (text_metrics->offset_x + 0x88) / 2),

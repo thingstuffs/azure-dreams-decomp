@@ -3,7 +3,7 @@
 #include "shared/entity.h"
 #include "engine/entity.h"
 
-/* a one-byte code; an extern, so absolute (lui/sb) in ASPSX */
+/* entity_spawn_variant_code is a one-byte code. */
 
 /* Maps modes 0xD and 0xF of type 0x16 entities to global codes 0xF and 0xA. */
 void set_troll_spawn_variant_code(ActorRecord *entity)

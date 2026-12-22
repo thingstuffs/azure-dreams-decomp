@@ -1,4 +1,4 @@
-/* Variant of set_item_menu_entry_coordinates (town/func_800B1C0C): the same body, but it reads the selected position at +0x24 where the home reads +0x18; every other difference is a relocation. */
+/* The same body as set_item_menu_entry_coordinates, but it reads the selected position at +0x24 where that one reads +0x18. */
 #include "common.h"
 #include "shared/item_menu.h"
 #include "town.h"

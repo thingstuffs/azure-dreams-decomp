@@ -1,9 +1,9 @@
 /* periodic action effect. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_8009408C. */
 #include "town/player/periodic_action_effect_g00533.h"
 #include "town/player.h"
 #include "engine/window.h"
 #include "town/player/motion.h"
+#include "shared/pad_state.h"
 #include "town/player/position.h"
 
 /* Updates actor height, emits periodic effects, and handles the active state. */
@@ -38,7 +38,7 @@ void update_actor_with_periodic_effect(TownPlayerRecord *actor, ObjectPosition *
                       (scale_random_by_limit(2) & 0xFFFF) + 2);
     }
     state_flags = state->buttons;
-    if ((state_flags & 0xF000) && (state_flags & 0x20)) {
+    if ((state_flags & PAD_DIRECTIONS) && (state_flags & PAD_CIRCLE)) {
         action_timer = actor->step_sound_timer - 1;
         actor->step_sound_timer = (u16)action_timer;
         play_periodic_sound(action_timer, 8);
@@ -51,7 +51,7 @@ void update_actor_with_periodic_effect(TownPlayerRecord *actor, ObjectPosition *
 
 /* Resets the handler when state flags are set, then invokes the base handler. */
 void reset_action_handler_on_flag(TownPlayerRecord *handler_slot, ObjectPosition *context, struct SpriteFrameState *state) {
-    if (state->flags & 0x6000) {
+    if (state->flags & SPRITE_ANIM_DONE) {
         dispatch_selected_entry_if_nonzero(periodic_action_direction_frames, handler_slot, state);
         handler_slot->action_callback = &update_actor_with_periodic_effect;
     }

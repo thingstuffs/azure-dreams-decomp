@@ -33,7 +33,7 @@ void *create_flagged_actor_object(s16 init_flags, s16 grid_x, s16 grid_y, s16 ty
     if (object != 0) {
         body = object + 1;
         state = body;
-        object->update_callback = &clown_object_callback_4;
+        object->update_callback = clown_object_callback_4;
         state->species = MONSTER_CLOWN;
         register_node(object, project_sprite_chain);
         config = object->position;

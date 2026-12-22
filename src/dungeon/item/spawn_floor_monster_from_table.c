@@ -24,7 +24,6 @@ typedef MonsterFactory SpawnFunc;
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-/* Retail 0x800A6D30 (+0xC15D0 in DUNGEON.BIN), 48 bytes: RNG reads no argument registers, including a3. */
 
 /* Places a monster from the spawn table and raises it to the selected level. */
 void spawn_floor_monster_from_table(s32 spawn_mode) {
@@ -46,7 +45,7 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
     u32 *limits = 0;
     u32 *next_limits;
     SpawnFunc spawn_monster;
-    ActorRecord *level_monster; /* MATCH: Both threshold arms supply the call argument in the branch delay slot. */
+    ActorRecord *level_monster; /* level_monster is a separate local so that both threshold branches pass it to the call as the original does. */
 
     distance = 0x100;
     if (dungeon_floor_flags & 0x10000000) {
@@ -62,9 +61,9 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
     fixed_entry_offset = (mode - 2) * 2;
 
     for (; attempt < 0x10; ++attempt) {
-        u8 **spawn_table_addr;
+        FloorMonsterSpawn **spawn_table_addr;
         s32 signed_entry_offset;
-        u8 *spawn_table;
+        FloorMonsterSpawn *spawn_table;
         s16 entry_offset;
         FloorMonsterSpawn *spawn_entry;
 
@@ -118,8 +117,7 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
             update_map_cell_flags_with_item_limit(owner->tile_x, owner->tile_y, 0x3000);
             detach_record_and_update_slot_state(monster);
             unlink_entity_node(monster);
-            NODE_HEADER(monster)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(monster);
             return;
         }
 

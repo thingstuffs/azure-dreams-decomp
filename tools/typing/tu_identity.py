@@ -7,7 +7,7 @@
                                                                     file that differs from REV (see below)
 
 The proof set is every registered physical TU whose preprocessor dependency closure contains an edited file:
-the union of tools/layout_dependencies.consumer_paths (quoted includes) and a `clang -MM` closure over every
+the union of tools/layout_dependencies.consumer_paths (quoted includes) and a `clang -M` closure over every
 physical TU (catches macro-selected includes).  Each TU is compiled at its registered recipe through
 layout_compile_identity.capture_one (the LL7 identity primitive): raw object SHA-256 plus canonical assembly
 and canonical object SHA-256.  A rewrite is accepted only when every TU is raw- and canonical-equal.
@@ -78,26 +78,31 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 TOOLS = HERE.parent
-sys.path[:0] = [str(TOOLS)]
+sys.path[:0] = [str(TOOLS), str(HERE)]
+import compile_memo  # noqa: E402
+import tu_dependency_cache  # noqa: E402
 
 
-def _mm(args):
+def scan_one(args):
+    """(unit, every other file under the root it reads, True when all of them are ordinary files a cache may digest)."""
     root, rel, recipe = args
     import layout_compile_identity as L
     root = Path(root).resolve()
     (root / 'build_ovl').mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='tu-mm-', dir=root / 'build_ovl') as td:
         with L.compilation_input(root, rel, recipe, Path(td)) as source:
-            res = subprocess.run(['clang', '--target=mipsel-unknown-none', '-w', '-MM', '-I', 'include', str(source)],
-                                 cwd=root, capture_output=True, text=True)
+            res = subprocess.run([*tu_dependency_cache.COMMAND, str(source)], cwd=root, capture_output=True, text=True)
         if res.returncode:
             raise ValueError('dependency scan failed: ' + rel + ': ' + res.stderr[-500:])
-        deps = []
+        deps, known = [], 'slus_unit' not in recipe
         for token in res.stdout.replace('\\\n', ' ').split(':', 1)[-1].split():
             p = Path(os.path.normpath(token))
             if not p.is_absolute(): p = root / p
             if p.is_relative_to(root) and not p.is_relative_to(td):
                 deps.append(p.relative_to(root).as_posix())
+                known &= deps[-1].startswith(('src/', 'include/')) and '\\' not in token and '$' not in token
+            else:
+                known = False
         # Generated partition fragments derive from these canonical parents.
         if 'slus_unit' in recipe:
             from slus_module_context import partition_context, source_path
@@ -106,7 +111,24 @@ def _mm(args):
             inputs = {p['source'] for p in parents} | {m['source'] for m in owners}
             inputs.update(x['source'] for m in owners for x in m['members'])
             deps.extend(source_path(p, root).relative_to(root).as_posix() for p in inputs)
-    return rel, sorted(set(deps) - {rel})
+    return rel, sorted(set(deps) - {rel}), known
+
+
+def _mm(args):
+    """(unit, every other file under the root it reads)."""
+    return scan_one(args)[:2]
+
+
+def dependency_lists(root, physical, workers=6):
+    """unit -> every file under the root it reads, for every physical TU (see tu_dependency_cache)."""
+    def scan(units):
+        if not units:
+            return
+        with ProcessPoolExecutor(max_workers=min(workers, len(units))) as ex:
+            yield from ex.map(scan_one, [(str(root), p, physical[p]) for p in units],
+                              chunksize=max(1, min(32, len(units) // (4 * workers))))
+    return tu_dependency_cache.dependencies(root, sorted(physical), scan,
+                                            never={p for p, r in physical.items() if 'slus_unit' in r})
 
 
 def proof_sets(root, edited, physical, workers=6):
@@ -118,11 +140,9 @@ def proof_sets(root, edited, physical, workers=6):
     parents = include_parents(root)
     quoted = {p: consumer_paths(root, {p}, parents=parents) & physical.keys() for p in edited}
     closure = {p: set() for p in edited}
-    with ProcessPoolExecutor(max_workers=workers) as ex:
-        for rel, deps in ex.map(_mm, [(str(root), p, physical[p]) for p in sorted(physical)], chunksize=32):
-            paths = {os.path.normpath(d) for d in deps}
-            for p in edited & (paths | {rel}):
-                closure[p].add(rel)
+    for rel, deps in dependency_lists(root, physical, workers).items():
+        for p in edited & {rel, *deps}:
+            closure[p].add(rel)
     return quoted, closure
 
 
@@ -147,8 +167,13 @@ def _capture(args):
 
 def capture(root, tus, physical, workers, relocations=False):
     extra = (True,) if relocations else ()
+    tasks = [(str(root), t, physical[t], *extra) for t in tus]
+    if tasks and compile_memo.location():
+        import layout_compile_identity as L
+        L.production_recipes(root)                     # once, before the worker processes fork
+        return compile_memo.captures(root, _capture, tasks, workers)
     with ProcessPoolExecutor(max_workers=workers) as ex:
-        return list(ex.map(_capture, [(str(root), t, physical[t], *extra) for t in tus]))
+        return list(ex.map(_capture, tasks))
 
 
 def verdict(before, after, ignore_local_labels=False, reloc_only=False, objects=None):
@@ -347,6 +372,18 @@ def at_revision(root, rev, patch_path, paths=('src', 'include')):
                              % (patch_path, ', '.join(wrong[:10])))
 
 
+def readers_of_added(root, rev, workers):
+    """(files under src/ and include/ that rev does not have, the physical TUs that read one of them in the tree as
+    written).  Such a file is in no closure read at rev: a new header that answers an existing include before the old
+    one does would leave its readers out of the proof set."""
+    added = [l for l in _git(root, 'diff', '--name-only', '--no-renames', '--diff-filter=A', rev, '--', 'src',
+                             'include').decode().splitlines() if l]
+    if not added:
+        return [], []
+    import layout_compile_identity as L
+    return added, proof_set(root, added, L.recipes(root)[0], workers)[0]
+
+
 def roundtrip(args, root):
     """snapshot at --base over the files that differ from it, the tree restored, then compare (see the doc)."""
     import signal
@@ -360,10 +397,12 @@ def roundtrip(args, root):
     common = ['--root', str(root), '--receipt', str(args.receipt), '--workers', str(args.workers),
               '--proof', args.proof]
     common += ['--reloc-diff'] if args.reloc_diff else ['--reloc-only'] if args.reloc_only else []
+    added, readers = readers_of_added(root, args.base, args.workers)
     with at_revision(root, args.base, args.receipt.with_name(args.receipt.name + '.patch')) as changed:
         if not changed:
             raise SystemExit('roundtrip: no src/ or include/ file differs from %s' % args.base)
-        code = main(['snapshot', *common, '--edit', *changed])
+        readers = [u for u in readers if u not in added]
+        code = main(['snapshot', *common, '--edit', *changed] + (['--also-tu', *readers] if readers else []))
     if code:
         return code
     return main(['compare', *common] + (['--results', str(args.results)] if args.results else []) +
@@ -377,6 +416,7 @@ def main(argv=None):
     ap.add_argument('--root', type=Path, default=TOOLS.parent)
     ap.add_argument('--edit', nargs='*', default=[])
     ap.add_argument('--tu', nargs='*', default=[], help='explicit physical TUs (skip closure discovery)')
+    ap.add_argument('--also-tu', nargs='*', default=[], help='snapshot: physical TUs to prove besides the closure')
     ap.add_argument('--receipt', type=Path, required=True)
     ap.add_argument('--results', type=Path)
     ap.add_argument('--workers', type=int, default=6)
@@ -405,6 +445,7 @@ def main(argv=None):
             tus, diff = sorted(args.tu), []
         else:
             tus, diff = proof_set(root, args.edit, physical, args.workers)
+            tus = sorted(set(tus) | set(args.also_tu))
         recs = capture(root, tus, physical, args.workers, args.reloc_only)
         args.receipt.parent.mkdir(parents=True, exist_ok=True)
         if args.reloc_only:

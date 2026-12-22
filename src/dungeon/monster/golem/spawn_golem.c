@@ -11,6 +11,8 @@
 #include "engine/node/allocation.h"
 #include "dungeon/actor.h"
 #include "dungeon/monster/golem_frames.h"
+#include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
 
 
 
@@ -53,13 +55,13 @@ void *create_golem_actor(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 spawn_heig
         part1->tile_x = saved_tile_x;
 
         if (kind == 1) {
-            result->flags14 |= 0x6000;
+            result->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
             result->flags1C |= 0x6000;
         } else if (kind >= 2) {
-            result->flags14 |= 0x2000;
-            result->flags1C |= 0x2000;
+            result->flags14 |= ACTOR_CLASS_ENABLED;
+            result->flags1C |= ACTOR_PLAYER_SIDE;
         } else if (((spawn_flags & -4) << 16) == 0 &&
-                   (result->flags14 & 0x200) == 0) {
+                   (result->flags14 & ACTOR_RESIST_SLEEP) == 0) {
             if ((generate_random_value() & 1) != 0) {
                 set_or_clear_actor_status_slot(result, 1, (generate_random_value() & 0x3F) | 0x20);
                 part1->frameTable = golem_alt_direction_frames;

@@ -1,5 +1,4 @@
 /* Stand-in declarations for the Psy-Q SDK library libgte. The SDK is copyrighted and not distributed here; builders who own it can replace this file with the SDK header. */
-/* Generated call contracts; maintained by tools/headers. */
 #ifndef SDK_LIBGTE_H
 #define SDK_LIBGTE_H
 
@@ -44,7 +43,7 @@ struct MATRIX * RotMatrixY(s32, struct MATRIX *);
 struct MATRIX * RotMatrixZ(s32, struct MATRIX *);
 s32 ratan2(s32, s32);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 void NormalColorCol(struct SVECTOR *, struct CVECTOR *, struct CVECTOR *);
 s32 ReadGeomScreen(void);
 

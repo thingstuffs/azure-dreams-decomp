@@ -9,7 +9,7 @@ void populate_current_item_menu_page(ItemMenuObject *state) {
     s32 conversion_aux;
     ItemMenuPart *output_slot;
     DungeonItemEntry *entry_value;
-    s32 item_data;
+    const char *item_data;
     void *label;
     s32 entry_index;
     s32 slot_index;

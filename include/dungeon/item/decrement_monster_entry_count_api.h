@@ -3,6 +3,5 @@
 
 #include "common.h"
 
-void decrement_monster_entry_count(s16, s16);
 
 #endif

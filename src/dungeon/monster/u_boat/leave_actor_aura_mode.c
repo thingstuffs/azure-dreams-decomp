@@ -33,22 +33,22 @@ void leave_actor_aura_mode(ActorRecord *state, ObjectPosition *motion, SpriteFra
         active_step = 1;
         if (step == 0 || step == active_step) {
             if (step == 0) {
-                /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: dungeon/func_80D40884). */
+                /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
                 do {
                     state->tail.scratch.u_boat.step = active_step;
                 } while (0);
                 state->action_timer = 4U;
                 sprite->frameTable = u_boat_aura_frames;
-                select_sprite_entry(sprite, u_boat_aura_frames[((s32)(g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                select_sprite_entry(sprite, u_boat_aura_frames[VIEW_DIRECTION(entity->facing)],
                     0);
-                if (!((sprite->flags & 0x8000)
-                      || (play_sound_if_enabled(0x801), ((sprite->flags & 0x8000) != 0)))) {
+                if (!((sprite->flags & SPRITE_OFFSCREEN)
+                      || (play_sound_if_enabled(0x801), ((sprite->flags & SPRITE_OFFSCREEN) != 0)))) {
                     return;
                 }
             }
             start_ticks = state->action_timer;
             state->action_timer = start_ticks - 1;
-            if (((start_ticks << 0x10) <= 0) || (sprite->flags & 0xE000)) {
+            if (((start_ticks << 0x10) <= 0) || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
                 motion->velocity_z.v = 0;
                 motion->velocity_y.v = 0;
                 motion->velocity_x.v = 0;
@@ -57,7 +57,7 @@ void leave_actor_aura_mode(ActorRecord *state, ObjectPosition *motion, SpriteFra
                 state->tail.scratch.u_boat.aura_active = 0;
                 state->action_state_flags |= 8;
                 sprite->frameTable = uboat_default_frames;
-                select_sprite_entry(sprite, uboat_default_frames[((s32)(g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                select_sprite_entry(sprite, uboat_default_frames[VIEW_DIRECTION(entity->facing)],
                     0);
                 state->action_timer = 5U;
                 state->action_phase++;
@@ -67,13 +67,13 @@ void leave_actor_aura_mode(ActorRecord *state, ObjectPosition *motion, SpriteFra
                 }
             }
         }
-        if (!(sprite->flags & 0x8000)) {
+        if (!(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
     }
     finish_ticks = state->action_timer;
     state->action_timer = finish_ticks - 1;
-    if (((finish_ticks << 0x10) <= 0) || (sprite->flags & 0xE000)) {
+    if (((finish_ticks << 0x10) <= 0) || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
         sprite->depth_bias = 0;
         state->unk_8C.handler = update_actor_turn_and_action;
         clear_slots_of_type(entity, STATUS_NO_TILE_OCCUPANCY);

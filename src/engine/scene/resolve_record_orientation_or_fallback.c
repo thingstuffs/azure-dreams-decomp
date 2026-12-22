@@ -20,7 +20,7 @@ SpriteAttachmentEntry *resolve_record_orientation_or_fallback(SpriteAttachmentEn
         out_vec->vx = orientation.vx;
         out_vec->vy = orientation.vy;
         out_vec->vz = orientation.vz;
-    } else if (actor->flags & 0x6000) {
+    } else if (actor->flags & SPRITE_ANIM_DONE) {
         record = records;
         out_vec->vy = 0;
         out_vec->vx = 0;

@@ -43,7 +43,6 @@ s16 sample_terrain_surface_height();
 void select_sprite_entry(void *object_data, s16 table_index, s16 entry_index);
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-void update_actor_status_and_mp(ActorRecord *entity);
 s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
 void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
@@ -52,11 +51,10 @@ s32 update_actor_proximity_flag(struct SpriteFrameState *source, ActorRecord *st
 s16 get_actor_height_difference(ActorRecord *left_record, ActorRecord *right_record);
 s16 check_diagonal_side_height(s32 direction, s16 tile_x, s16 tile_y, s16 height);
 ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
-u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
+s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
 struct S_80047738;
-s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition *motion, void *target_tile, ActorRecord *actor);
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
 #include "engine/cd.h"

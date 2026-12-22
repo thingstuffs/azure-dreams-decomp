@@ -27,7 +27,7 @@ void begin_cyclone_attack(ActorRecord *action_state, ObjectPosition *action_ctx,
             action_state->unk_8C.handler = 0;
             action_state->action_phase = 0;
             (sprite->frameTable) = cyclone_attack_start_direction_frames;
-            select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)
+            select_sprite_entry(sprite, *(VIEW_DIRECTION(actor->facing)
                 + cyclone_attack_start_direction_frames), 0);
             actor->pending_turn_updates = actor->pending_turn_updates - 1;
             action_state->action_state_flags = (u16) (action_state->action_state_flags | 8);

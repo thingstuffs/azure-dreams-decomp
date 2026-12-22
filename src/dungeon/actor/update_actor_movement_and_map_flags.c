@@ -15,6 +15,8 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 #include "dungeon/data.h"
+#include "shared/actor_status_flags.h"
+#include "shared/pad_state.h"
 
 /* Moves the actor and updates its animation, movement state, and map flags. */
 void update_actor_movement_and_map_flags(ActorRecord *obj, ObjectPosition *move_mode, SpriteFrameState *actor, ActorRecord *map)
@@ -59,7 +61,7 @@ void update_actor_movement_and_map_flags(ActorRecord *obj, ObjectPosition *move_
                     anim_entry = anim_table + (direction & 7);
                     select_record_entry_and_value(actor, *anim_entry, 0);
                 }
-            } else if ((globals->buttons & 0x20) && check_action_available_without_nearby_actor()) {
+            } else if ((globals->buttons & PAD_CIRCLE) && check_action_available_without_nearby_actor()) {
                 register void **alternate_anim;
 
                 move_state->flags |= 0x80;
@@ -101,7 +103,7 @@ void update_actor_movement_and_map_flags(ActorRecord *obj, ObjectPosition *move_
             g_dungeon_status.movement_frames_left = 8;
             obj->action_id = 0x36;
             obj->action_timer = 2;
-            map->flags1C |= 0x40000000;
+            map->flags1C |= ACTOR_REFRESH_GROUND;
             append_packed_action_record(map, 8, 0, 0);
             return;
         }
@@ -118,6 +120,6 @@ void update_actor_movement_and_map_flags(ActorRecord *obj, ObjectPosition *move_
     }
 
     check_tile_entry_at_adjusted_height(obj, move_mode, actor, map);
-    map->flags1C |= 0x40000000;
+    map->flags1C |= ACTOR_REFRESH_GROUND;
     g_dungeon_status.flags |= 0x812;
 }

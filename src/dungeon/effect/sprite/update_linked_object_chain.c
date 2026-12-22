@@ -32,10 +32,6 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
     SpriteFrameState *resident_sprite;
     ObjectPosition *source_data;
     ActorRecord *source_data_2;
-    s16 *update_ptr;
-    s16 *update_y_base;
-    s16 *update_y_ptr;
-    s32 update_y_offset;
     u16 linked_flags;
     ObjectFlagBlock *linked_global;
     s16 frame_toggle;
@@ -52,8 +48,6 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
     s32 tile_component;
     ActorRecord *target_actor;
     u16 steps_left;
-    u16 update_x;
-    u16 update_y;
     u8 frame;
     u8 brightness;
     u8 next_brightness;
@@ -83,7 +77,7 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
             effect_in->frame_step = frame_toggle;
             rise_ticks = effect_in->ticks_left - 1;
             effect_in->ticks_left = rise_ticks;
-            if (((rise_ticks << 0x10) <= 0) && (sprite->flags & 0x4000)) {
+            if (((rise_ticks << 0x10) <= 0) && (sprite->flags & SPRITE_ANIM_ENDED)) {
                 end_frame = 8;
                 source_data_2 = dungeon_actor_ring_anchor;
                 effect_in->first_frame = end_frame;
@@ -108,8 +102,8 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
             follow_ticks = effect_in->ticks_left - 1;
             effect_in->ticks_left = follow_ticks;
             if ((follow_ticks << 0x10) <= 0 || transform_result == 0
-                || (sprite->flags & 0x8000) != 0) {
-                if (reference_tile_object.flags & 0x8000) {
+                || (sprite->flags & SPRITE_OFFSCREEN) != 0) {
+                if (reference_tile_object.flags & SPRITE_OFFSCREEN) {
                     motion_in->x.w.i = ((u16)view_reference_entity.x.w.i);
                     motion_in->y.w.i = ((u16)view_reference_entity.y.w.i);
                     motion_in->z.w.i = ((u16)view_reference_entity.z.w.i) - 0x10;
@@ -128,10 +122,10 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
         case 2:
             if (effect_in->ticks_left == 0) {
                 tile_component = ((effect_in->tile_x << 6) + 0x20) & 0xFFE0;
-                if ((check_layer_offset_height(tile_component,
+                if (check_layer_offset_height(tile_component,
                     ((effect_in->tile_y << 6) + 0x20) & 0xFFE0,
                     (s16) (effect_in->ground_height - 0x20),
-                    (s16) (effect_in->direction << 9)) << 0x10) != 0
+                    (s16) (effect_in->direction << 9)) != 0
                     || (steps_left = effect_in->steps_left - 1,
                         effect_in->steps_left = steps_left, (steps_left << 0x10) <= 0)) {
                     effect_in->phase = 0x10;
@@ -143,16 +137,9 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
                     motion_in->velocity_z.w.i = x_step;
                     effect_in->ticks_left = x_step;
                 } else {
-                    update_ptr = &dir_step_x[effect_in->direction];
-                    update_x = (u16) effect_in->tile_x;
-                    update_x += ((u16) *update_ptr);
-                    effect_in->tile_x = update_x;
-                    update_y_base = dir_step_y;
-                    update_y_offset = effect_in->direction << 1;
-                    update_y_ptr = (s16 *) ((unsigned long) update_y_offset + (unsigned long) update_y_base);
-                    update_y = (u16) effect_in->tile_y + *update_y_ptr;
+                    effect_in->tile_x += dir_step_x[effect_in->direction];
+                    effect_in->tile_y += dir_step_y[effect_in->direction];
                     effect_in->ticks_left = 3;
-                    effect_in->tile_y = update_y;
                 }
             }
             target_x = effect_in->tile_x << 6;
@@ -210,9 +197,9 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
                 linked_effect_chain_updated[0] = 0;
                 linked_flags = NODE_HEADER(effect_in)->flags;
                 linked_global = &object_flag_block;
-                linked_flags |= 0x8000;
+                linked_flags |= NODE_REMOVE;
                 NODE_HEADER(effect_in)->flags = linked_flags;
-                linked_global->flags |= 0x8000;
+                linked_global->flags |= OBJECT_REMOVE_PENDING;
                 return;
             }
             frame = ((u8)(sprite->frame_index));
@@ -225,12 +212,12 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
             break;
         }
     } else {
-        if (head->flags & 0x8000) {
+        if (head->flags & NODE_REMOVE) {
             linked_flags = NODE_HEADER(effect_in)->flags;
             linked_global = &object_flag_block;
-            linked_flags |= 0x8000;
+            linked_flags |= NODE_REMOVE;
             NODE_HEADER(effect_in)->flags = linked_flags;
-            linked_global->flags |= 0x8000;
+            linked_global->flags |= OBJECT_REMOVE_PENDING;
             return;
         }
         source_data = head->position;

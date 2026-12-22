@@ -31,7 +31,7 @@ void card_boot_handle_menu_selection_input(CardChooserBody *menu)
     selection_changed = 0;
     if (buttons != 0) {
         button_flags = boot_pad_state.pressed;
-        if (button_flags & 0x40) {
+        if (button_flags & PAD_CROSS) {
             ObjectNodeHeader *linked_object;
 
             SD_Call_80063FF8(0x515);
@@ -41,14 +41,14 @@ void card_boot_handle_menu_selection_input(CardChooserBody *menu)
             begin_card_chooser_exit_transition_8003FD58(0, 0xF, 0, 0);
             linked_object = menu->request;
             linked_object->flags |= 0x2000;
-        } else if (button_flags & 0x20) {
+        } else if (button_flags & PAD_CIRCLE) {
             SD_Call_80063FF8(0x514);
             set_card_selection_state(menu->selected_channel);
             menu->unk_34 = 0;
             NODE_HEADER(menu)->update_callback = card_boot_update_object_state_and_callback;
             return;
-        } else if (buttons & 0xA000) {
-            if (buttons & 0x8000) {
+        } else if (buttons & (PAD_RIGHT | PAD_LEFT)) {
+            if (buttons & PAD_LEFT) {
                 old_selection = menu->selected_channel;
                 menu->selected_channel = 0;
                 if (old_selection != 0) {

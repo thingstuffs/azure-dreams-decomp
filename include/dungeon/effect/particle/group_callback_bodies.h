@@ -6,7 +6,7 @@
 #include "dungeon/effect/spell_effect.h"
 
 typedef struct ScatteredObjectSpawnerBody {
-    /* PAD: Bytes 0x00-0x0F, 0x12-0x47 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x0F, 0x12-0x47 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x10];
     s16 ground_height;
     u8 pad_12[0x36];
@@ -15,7 +15,7 @@ typedef struct ScatteredObjectSpawnerBody {
 
 /* The parent position, facing and lifetime are set by create_two_effect_groups. */
 typedef struct JitteredGroupEffectBody {
-    /* PAD: Bytes 0x08-0x29 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x08-0x29 keep the body layout. Nothing uses them after the node is cleared. */
     ObjectPosition *origin;
     s16 mode;
     s16 ticks_left;

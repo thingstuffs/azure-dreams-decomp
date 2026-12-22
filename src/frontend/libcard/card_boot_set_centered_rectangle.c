@@ -1,9 +1,10 @@
 #include "common.h"
+#include "slus/display_commands.h"
 #include "engine/menu.h"
 #include "frontend/libcard.h"
 
 /* Apply a centered rectangle with the given width and height and return the target. */
-u8 *card_boot_set_centered_rectangle(u8 *target, s32 width, s32 height) {
+OutlinedGradientCommands *card_boot_set_centered_rectangle(OutlinedGradientCommands *target, s32 width, s32 height) {
     RECT rect;
 
     rect.x = (s16) (-width / 2);

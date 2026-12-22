@@ -114,8 +114,7 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
         projection.source = vertex_base;
         projection.destination = vertex_base;
         projection.rotation.vz = -camera_z;
-        /* BYTES: Copy the unaligned translation, including its padding. */
-        memcpy(&projection.translation, &object->target_x, sizeof(projection.translation));
+        projection.translation = object->position;
         projection.count = 4;
         projection.rotation_mode = 0;
         transform_rotated_vertices(projection_ptr);

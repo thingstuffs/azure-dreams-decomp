@@ -15,6 +15,9 @@
 #include "shared/sprite_source.h"
 
 #include "dungeon/actor/lifecycle.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
 
 
 /* Updates entity facing and applies pending animation changes. */
@@ -26,7 +29,7 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *anim, ObjectPosition *positi
     u16 action_flags;
 
     if (entity->flags14 & 0x100000) {
-        direction = ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
+        direction = VIEW_DIRECTION(entity->facing);
         if (anim->sprite_direction != direction) {
             if (has_direct_actor_sprite_frames(entity) != 0) {
                 SpriteSourceEntry **frames = sprite->frameTable;
@@ -41,29 +44,29 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *anim, ObjectPosition *positi
             }
         }
         if (dir_sprite_flag[direction] != 0) {
-            sprite->flags |= 1;
+            sprite->flags |= SPRITE_FLIP_X;
         } else {
-            sprite->flags &= 0xFFFE;
+            sprite->flags &= ~SPRITE_FLIP_X;
         }
         advance_sprite_animation_and_textures(sprite);
         return 1;
     }
 
-    if (entity->flags1C & 0x400) {
+    if (entity->flags1C & ACTOR_CONFUSED) {
         action_flags = entity->action_flags;
-        if (action_flags & 0x8000) {
+        if (action_flags & ACTOR_ACTION_PENDING) {
             if (!(action_flags & 0x4000)) {
-                action_type = action_flags & 0x3FFF;
+                action_type = action_flags & ACTOR_ACTION_CODE_MASK;
                 if (((u32)(action_type - 5) < 3U) || (action_type == 0xC)) {
-                    entity->action_flags = action_flags & 0x7FFF;
+                    entity->action_flags = action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
                 }
             }
         }
     }
 
-    if (!(sprite->flags & 0x8000)) {
+    if (!(sprite->flags & SPRITE_OFFSCREEN)) {
         if (anim->action_state_flags & 0x400) {
-            direction = ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
+            direction = VIEW_DIRECTION(entity->facing);
             if (has_direct_actor_sprite_frames(entity) != 0) {
                 SpriteSourceEntry **frames = sprite->frameTable;
                 select_record_entry_and_value(sprite, frames[direction],
@@ -79,8 +82,8 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *anim, ObjectPosition *positi
         anim->action_state_flags |= 0x400;
     }
 
-    if ((entity->flags1C & 0x2000) ||
-        (entity->flags14 & 0x4000)) {
+    if ((entity->flags1C & ACTOR_PLAYER_SIDE) ||
+        (entity->flags14 & ACTOR_PARTY_MEMBER)) {
         if ((u32)(anim->action_id - 0x13) >= 2U) {
             if (entity->pending_turn_updates == 0) {
                 if (pending_marked_actor_count == 0) {
@@ -114,7 +117,7 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *anim, ObjectPosition *positi
                     }
                     entity->flags14 = entity_flags & 0xFFBFFFFF;
                     {
-                        u32 next_anim = entity_flags & 0x4000;
+                        u32 next_anim = entity_flags & ACTOR_PARTY_MEMBER;
                         if (next_anim) {
                             next_anim = 1;
                         } else {

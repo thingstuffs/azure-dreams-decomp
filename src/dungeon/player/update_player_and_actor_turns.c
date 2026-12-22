@@ -78,7 +78,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
     s32 height_or_callback;
     s32 turn_sign;
     s32 retry_callback;
-    s32 callback_context;
+    ObjectPosition *callback_position;
     s32 companion_index;
     s32 room_index;
     u16 input_flags;
@@ -118,6 +118,8 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
     s32 *input_snapshot;
     ObjectNodeHeader *next_record;
     u16 initial_flags;
+    u8 *frames;
+    SpriteSourceEntry **source_frames;
 
     linked_actor = in_actor;
     world_state = &g_game_work;
@@ -320,14 +322,14 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
             step_actor_animation(sprite_or_root, 1);
         }
     } else {
-        sprite_or_root->flags = (u16) (sprite_or_root->flags | 0x6000);
+        sprite_or_root->flags = (u16) (sprite_or_root->flags | SPRITE_ANIM_DONE);
     }
     update_callback = linked_actor->unk_8C.handler;
     if (update_callback != 0) {
         update_callback(linked_actor, in_motion, sprite_or_root, actor);
     }
     player_action_handlers[linked_actor->action_id](linked_actor, in_motion, sprite_or_root, actor);
-    facing = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+    facing = VIEW_DIRECTION(actor->facing);
     /*
      * BUG: egg heating clears the mirror bit while updating the cached direction. After canceling, walking in
      * that same direction skips restoring the bit, so Koh walks backward. Refresh it when heating ends too.
@@ -336,17 +338,19 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
      */
     if (linked_actor->sprite_direction != facing) {
         if ((get_entity_effect_value(actor, STATUS_FROG) << 0x10) != 0) {
-            select_record_entry_and_value(sprite_or_root, ((void **)sprite_or_root->frameTable)[facing],
+            source_frames = sprite_or_root->frameTable;
+            select_record_entry_and_value(sprite_or_root, source_frames[facing],
                 sprite_or_root->frame_index);
         } else {
-            texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags((void *)sprite_or_root, ((u8 *)sprite_or_root->frameTable)[facing],
+            frames = sprite_or_root->frameTable;
+            texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags((void *)sprite_or_root, frames[facing],
                 sprite_or_root->frame_index, 1);
         }
         linked_actor->sprite_direction = facing;
         if ((linked_actor->action_id != 0x22) && (dir_sprite_flag[facing] != 0)) {
-            sprite_or_root->flags = (u16)(sprite_or_root->flags | 1);
+            sprite_or_root->flags = (u16)(sprite_or_root->flags | SPRITE_FLIP_X);
         } else {
-            sprite_or_root->flags = (u16) (sprite_or_root->flags & 0xFFFE);
+            sprite_or_root->flags = (u16) (sprite_or_root->flags & ~SPRITE_FLIP_X);
         }
     }
     room_index = find_active_rect_containing_point(sprite_or_root->tile_x, sprite_or_root->tile_y);
@@ -440,8 +444,8 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
             || (player_last_tile_y != sprite_or_root->tile_y)) {
             update_packed_map_levels();
             if ((has_pending_actor_or_turn_action(0) << 0x10) == 0) {
-                if ((lookup_definition_pair_value(sprite_or_root->tile_x,
-                    sprite_or_root->tile_y) << 0x10) != 0) {
+                if (lookup_definition_pair_value(sprite_or_root->tile_x,
+                    sprite_or_root->tile_y) != 0) {
                     linked_actor->unk_A0.parts.high =
                         (u16)(((u16)linked_actor->unk_A0.parts.high) | 0x200);
                 } else {
@@ -503,9 +507,9 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
                             actor_update_node_cursor = linked_actor->next_actor_header;
                             if (retry_callback > 0) {
                                 retry_callback |= 0x80000000;
-                                ((s32 (*)(void *, s32, s32)) retry_callback)(NODE_BODY(record_or_page),
-                                    *(s32 *)&record_or_page->position, *(s32 *)&record_or_page->sprite);
-                                if (!(record_or_page->flags & 0x8000)
+                                ((void (*)(void *, ObjectPosition *, SpriteFrameState *)) retry_callback)(NODE_BODY(record_or_page),
+                                    record_or_page->position, record_or_page->sprite);
+                                if (!(record_or_page->flags & NODE_REMOVE)
                                     && ((s8)linked_actor->movement_queue_state < 0)
                                     && (linked_actor->pending_turn_updates != 0)) {
                                     companion_index += 1;
@@ -537,8 +541,8 @@ void update_player_and_actor_turns(ActorRecord *in_actor, ObjectPosition *in_mot
                         ((DungeonActorPage *)root)->update_cursor = linked_actor->next_actor_header;
                         if (height_or_callback > 0) {
                             height_or_callback |= 0x80000000;
-                            ((s32 (*)(void *, s32, s32)) height_or_callback)(linked_actor,
-                                *(s32 *)&record_or_page->position, *(s32 *)&record_or_page->sprite);
+                            ((void (*)(void *, ObjectPosition *, SpriteFrameState *)) height_or_callback)(linked_actor,
+                                record_or_page->position, record_or_page->sprite);
                         }
                         linked_actor = NODE_BODY(((DungeonActorPage *)root)->update_cursor);
                     } while (linked_actor != actor);
@@ -599,16 +603,16 @@ begin_linked_pass:
                             }
                         }
                         state_or_address = (s32)0x80000000;
-                        callback_context = *(s32 *)&record_or_page->position;
+                        callback_position = record_or_page->position;
                     } else {
                         state_or_address = (s32)0x80000000;
-                        callback_context = *(s32 *)&record_or_page->position;
+                        callback_position = record_or_page->position;
                     }
                     height_or_callback = *(s32 *)&record_or_page->update_callback;
                     height_or_callback |= state_or_address;
-                    ((s32 (*)(void *, s32, s32)) height_or_callback)(NODE_BODY(record_or_page), callback_context,
-                        *(s32 *)&record_or_page->sprite);
-                    if (!(record_or_page->flags & 0x8000)) {
+                    ((void (*)(void *, ObjectPosition *, SpriteFrameState *)) height_or_callback)(NODE_BODY(record_or_page), callback_position,
+                        record_or_page->sprite);
+                    if (!(record_or_page->flags & NODE_REMOVE)) {
                         if (actor->pending_turn_updates != 0) {
                             motion_or_count = (void *)((u8 *)motion_or_count + 1);
                         }

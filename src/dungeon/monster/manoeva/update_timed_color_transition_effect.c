@@ -36,7 +36,7 @@ void update_timed_color_transition_effect(TimedColorTransitionState *state, s32 
         effect = NODE_HEADER(state);
         unlink_node(effect);
         render_data->clut += 0x80;
-        render_data->flags &= 0xFFF3;
+        render_data->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         register_node(effect, project_sprite_chain);
         state->phase = (s16)((u16)state->phase + 1);
         break;
@@ -48,8 +48,8 @@ void update_timed_color_transition_effect(TimedColorTransitionState *state, s32 
         effect = NODE_HEADER(state);
         unlink_node(effect);
         render_data->clut -= 0x80;
-        render_data->flags |= 0xC;
-        register_node(effect, &actor_fade_draw_address);
+        render_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+        register_node(effect, actor_fade_draw_address);
         render_data->color.c.code = 0;
         state->phase = (s16)((u16)state->phase + 1);
         break;
@@ -60,8 +60,7 @@ void update_timed_color_transition_effect(TimedColorTransitionState *state, s32 
             render_data->color.c.r = render_data->color.c.g =
                 render_data->color.c.b += -render_data->color.c.b / render_data->color.c.code;
         } else {
-            NODE_HEADER(state)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(state);
             retire_tracked_effect_by_id(NODE_HEADER(state));
         }
         break;

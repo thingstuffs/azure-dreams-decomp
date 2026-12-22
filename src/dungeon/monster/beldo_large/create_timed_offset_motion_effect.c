@@ -26,7 +26,7 @@ void create_timed_offset_motion_effect(ObjectNodeHeader *unused, s16 duration, s
         packet = obj->sprite;
         packet->tpage_abr = 0x20;
         packet->depth_bias = 0;
-        packet->flags |= 0xC;
+        packet->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         prim = obj->position;
         prim->x.v = view_reference_entity.x.v;
         prim->y.v = view_reference_entity.y.v;

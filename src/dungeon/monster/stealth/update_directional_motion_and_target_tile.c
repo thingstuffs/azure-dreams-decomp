@@ -46,7 +46,7 @@ void update_directional_motion_and_target_tile(ActorRecord *body, ObjectPosition
             begin_actor_display_action(body, motion, target, stealth_defeat_direction_frames);
             return;
         }
-        if (target->flags & 0x8000) {
+        if (target->flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0;
             body->action_phase = 2;
             return;
@@ -66,6 +66,7 @@ void update_directional_motion_and_target_tile(ActorRecord *body, ObjectPosition
         biased_y = velocity_y;
         motion->velocity_y.v = velocity_y - (biased_y / 4);
 
+    /* fallthrough */
     case 1:
         motion->velocity_x.v -=
             dir_step_x[direction] << 13;
@@ -74,7 +75,7 @@ void update_directional_motion_and_target_tile(ActorRecord *body, ObjectPosition
 
         if (body->action_timer > 0) {
             body->action_timer = body->action_timer - 1;
-        } else if (target->flags & 0x6000) {
+        } else if (target->flags & SPRITE_ANIM_DONE) {
             body->action_timer = 0;
         }
 

@@ -24,11 +24,12 @@
 
 
 
-extern u8 golem_frame_set_2[];
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/monster/grineut/path_motion.h"
 #include "dungeon/monster/nyuel.h"
+#include "dungeon/data.h"
+#include "shared/actor_action_flags.h"
 
 /* Update an actor's dungeon actions, status, facing, and animation. */
 /* Dispatches Golem's movement, attacks, spells, and turn processing, creating a sprite copy for its
@@ -59,7 +60,7 @@ void update_golem_actor_behavior(ActorRecord *actor, ObjectPosition *context, Sp
         }
         sprite->frameTable = golem_frame_set_2;
         select_sprite_entry(sprite,
-            golem_frame_set_2[((g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7], 0);
+            golem_frame_set_2[VIEW_DIRECTION(stats->facing)], 0);
         return;
     }
 
@@ -92,7 +93,7 @@ void update_golem_actor_behavior(ActorRecord *actor, ObjectPosition *context, Sp
                 create_copied_render_object(actor, context, sprite);
                 sprite->frameTable = active_table;
                 select_sprite_entry(sprite,
-                    active_table[((g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7],
+                    active_table[VIEW_DIRECTION(stats->facing)],
                     0);
             }
             actor->action_id = active_state;
@@ -105,7 +106,7 @@ void update_golem_actor_behavior(ActorRecord *actor, ObjectPosition *context, Sp
                     if (sprite->frameTable != idle_table) {
                         sprite->frameTable = idle_table;
                         select_sprite_entry(sprite,
-                            idle_table[((g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7],
+                            idle_table[VIEW_DIRECTION(stats->facing)],
                             0);
                     }
                     actor->action_id = idle_state;
@@ -147,7 +148,7 @@ void update_golem_actor_behavior(ActorRecord *actor, ObjectPosition *context, Sp
             return;
         }
 
-        if (!(stats->action_flags & 0x8000)) {
+        if (!(stats->action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & 0x2000) {
                 if ((s16)check_entity_relation(stats,
                         NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
@@ -160,7 +161,7 @@ void update_golem_actor_behavior(ActorRecord *actor, ObjectPosition *context, Sp
                 }
             }
             stats->action_flags |= 0x4000;
-            if (!(stats->action_flags & 0x8000)) {
+            if (!(stats->action_flags & ACTOR_ACTION_PENDING)) {
                 update_actor_movement_and_tile_position(actor, context, sprite, stats);
                 if (actor->tail.scratch.golem.action.parts.effect_state != 0) {
                     consume_pending_flag(actor, stats);
@@ -169,7 +170,7 @@ void update_golem_actor_behavior(ActorRecord *actor, ObjectPosition *context, Sp
             }
         }
 
-        action_index = (stats->action_flags & 0x3FFF) - 1;
+        action_index = (stats->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
         switch (action_index) {
         case 11:
             if (consume_pending_flag(actor, stats) == 0) {
@@ -178,7 +179,7 @@ void update_golem_actor_behavior(ActorRecord *actor, ObjectPosition *context, Sp
             }
             sprite->frameTable = golem_direction_frames;
             select_sprite_entry(sprite,
-                golem_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7], 0);
+                golem_direction_frames[VIEW_DIRECTION(stats->facing)], 0);
             update_actor_status_and_mp(stats);
             return;
 
@@ -229,6 +230,7 @@ void update_golem_actor_behavior(ActorRecord *actor, ObjectPosition *context, Sp
             }
         }
 
+        /* fallthrough */
         case 0:
         case 1:
         case 2:
@@ -277,7 +279,7 @@ void update_golem_actor_behavior(ActorRecord *actor, ObjectPosition *context, Sp
         create_copied_render_object(actor, context, sprite);
         sprite->frameTable = active_anims;
         anim_sprite = sprite;
-        anim_entry = active_anims + (((g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7);
+        anim_entry = active_anims + VIEW_DIRECTION(stats->facing);
     } else {
         void *current_anims;
         u8 *idle_anims;
@@ -291,7 +293,7 @@ void update_golem_actor_behavior(ActorRecord *actor, ObjectPosition *context, Sp
 
         sprite->frameTable = next_anims;
         anim_sprite = sprite;
-        anim_entry = &next_anims[((g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7];
+        anim_entry = &next_anims[VIEW_DIRECTION(stats->facing)];
     }
 
     select_sprite_entry(anim_sprite, *anim_entry, 0);

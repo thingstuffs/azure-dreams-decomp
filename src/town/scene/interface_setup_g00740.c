@@ -1,7 +1,4 @@
-/* Initialize the global interface and select its byte entry.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/ll34_594800_80016000:80018FB4.
- * Only the strong PD gap is included; complete file edges remain unknown.
- */
+/* Initialize the global interface and select its byte entry. */
 #include "town/scene/interface_setup_g00740.h"
 #include "town/scene.h"
 #include "town/player/state.h"

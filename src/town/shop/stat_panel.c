@@ -1,10 +1,6 @@
 #include "town/data.h"
 #include "sdk/libc.h"
-/* Initialize display entries and draw entity statistics panels.
- * Evidence: proven (string literals).
- * town/engine#g1058 J1[800892C0,800892C8,800892CC,800892F0,800892FC,80089304,80089324,8008933C,80089340]
- * B2@0x8008929c; B2@0x80089ae8; partial span, complete TU edges unknown.
- */
+/* Initialize display entries and draw entity statistics panels. */
 #include "town/shop/stat_panel.h"
 #include "shared/monster_ids.h"
 #include "engine/text.h"
@@ -109,7 +105,7 @@ s32 normalize_monster_status_species_code(s32 value) {
 void draw_entity_stats_panel(ActorRecord *entity, ItemMenuPart **panel) {
     u8 number_text[0x40];
     u8 text[0x40];
-    s32 display_value;
+    const char *display_value;
     s32 text_style;
 
     memcpy(text, level_line_indent, 5);

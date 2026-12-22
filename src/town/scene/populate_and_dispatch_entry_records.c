@@ -41,7 +41,7 @@ loop_0:
     half_bits = (u16)record->callback_id;
     record->callback_id = packed_word | half_bits;
     if ((u8)entry->active != 0) {
-        ((EntryCallback)(unsigned long)(u32)entry->creation_argument)(record);
+        ((EntryCallback)entry->creation_argument)(record);
         entry++;
     } else {
         record++;

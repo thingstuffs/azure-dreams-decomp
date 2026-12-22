@@ -15,13 +15,13 @@ void start_casino_slot_and_update_flags(void)
 {
     s32 zero = 0;
     s32 (*callback)(s32);
-    Rec_D_80016000 *owner;
+    TownResourceContext *owner;
     TownServiceTable *table;
 
     owner = town_scene_root;
     table = owner->services;
     callback = table->callback_2C8;
-    D_800179D8 = &casino_slot_scene_record;
+    casino_slot_active_sets = &casino_slot_scene_record;
     callback(zero);
 
     if (get_script_flag_mask(F_sbs32_pad24) != 0) {

@@ -20,7 +20,6 @@ void tick_colored_linear_effect(ColoredLinearParticleBody *effect, ObjectPositio
     effect->ticks_remaining = life_left;
     effect->display_color = effect->current_color.word;
     if ((life_left << 0x10) <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

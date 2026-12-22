@@ -103,13 +103,13 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         break;
     case 5:
         sprite->frameTable = ghosh_frame_set_5;
-        select_sprite_entry(sprite, ghosh_frame_set_5[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + scripted_actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(sprite, ghosh_frame_set_5[VIEW_DIRECTION(scripted_actor->facing)], 0);
         play_sound_if_enabled(0x801);
         actor->action_timer = 0U;
         actor->action_id = (u8) (actor->action_id + 1);
         break;
     case 6:
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
         actor->tail.scratch.ghosh.progress.parts.unk_B6 = 0;
@@ -118,7 +118,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
             break;
         }
         sprite->frameTable = ghosh_frame_set_6;
-        select_sprite_entry(sprite, ghosh_frame_set_6[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + scripted_actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(sprite, ghosh_frame_set_6[VIEW_DIRECTION(scripted_actor->facing)], 0);
         actor->action_timer = 0U;
         actor->action_id = (u8) (actor->action_id + 1);
         create_directional_child_effect(actor, motion, sprite);
@@ -145,7 +145,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         }
         actor->action_id = (u8) (actor->action_id + 1);
         sprite->frameTable = ghosh_frame_set_2;
-        select_sprite_entry(sprite, ghosh_frame_set_2[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + scripted_actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(sprite, ghosh_frame_set_2[VIEW_DIRECTION(scripted_actor->facing)], 0);
         motion->velocity_x.v = 0xFFF80000;
         actor->tail.scratch.ghosh.progress.halves.low = 5;
         actor->action_timer = 0x10U;
@@ -186,8 +186,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         if (sprite->frame_index == 5) {
             particle_a0 = sprite;
             sprite->frameTable = ghosh_frame_set_2;
-            select_sprite_entry(particle_a0, ghosh_frame_set_2[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + scripted_actor->facing + 0x100)
-                >> 9) & 7], 0);
+            select_sprite_entry(particle_a0, ghosh_frame_set_2[VIEW_DIRECTION(scripted_actor->facing)], 0);
             path_particle_count = 0;
             play_sound_if_enabled(0x706);
             do {
@@ -204,7 +203,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
         if (sprite->frame_index == 5) {
             sprite->frameTable = ghosh_frame_set_2;
-            select_sprite_entry(sprite, ghosh_frame_set_2[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + scripted_actor->facing + 0x100) >> 9) & 7], 0);
+            select_sprite_entry(sprite, ghosh_frame_set_2[VIEW_DIRECTION(scripted_actor->facing)], 0);
             end_particle_count = 0;
             play_sound_if_enabled(0x706);
             do {
@@ -223,7 +222,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
             break;
         }
         sprite->frameTable = ghosh_frame_set_6;
-        select_sprite_entry(sprite, ghosh_frame_set_6[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + scripted_actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(sprite, ghosh_frame_set_6[VIEW_DIRECTION(scripted_actor->facing)], 0);
         break;
     case 12:
         turn_timer = actor->action_timer - 1;
@@ -273,7 +272,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         actor->action_timer = 0U;
         actor->action_id++;
         sprite->frameTable = ghosh_frame_set_2;
-        select_sprite_entry(sprite, ghosh_frame_set_2[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + scripted_actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(sprite, ghosh_frame_set_2[VIEW_DIRECTION(scripted_actor->facing)], 0);
         break;
     case 15:
         if (sprite->frame_index == 5) {
@@ -383,7 +382,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
             actor->action_id = (u8) (actor->action_id + 1);
             create_tracked_fade_sprite(actor, motion, sprite);
             sprite->frameTable = ghosh_frame_set_11;
-            select_sprite_entry(sprite, ghosh_frame_set_11[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + scripted_actor->facing + 0x100) >> 9) & 7], 0);
+            select_sprite_entry(sprite, ghosh_frame_set_11[VIEW_DIRECTION(scripted_actor->facing)], 0);
             play_sound_if_enabled(0x800);
         }
         if ((actor->action_timer & 3) == 1) {
@@ -399,7 +398,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         }
         actor->action_id++;
         sprite->frameTable = ghosh_frame_set_1;
-        select_sprite_entry(sprite, ghosh_frame_set_1[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + scripted_actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(sprite, ghosh_frame_set_1[VIEW_DIRECTION(scripted_actor->facing)], 0);
         break;
     case 20:
         release_scripted_ghosh_actor();
@@ -410,7 +409,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
     if (ghosh_scripted_actor == 0) {
         return;
     }
-    final_direction = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + scripted_actor->facing + 0x100) >> 9) & 7;
+    final_direction = VIEW_DIRECTION(scripted_actor->facing);
     sprite_direction = final_direction;
     if (actor->sprite_direction != sprite_direction) {
         u8 *facing_frames = sprite->frameTable;
@@ -418,9 +417,9 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         actor->sprite_direction = sprite_direction;
     }
     if (dir_sprite_flag[sprite_direction] != 0) {
-        tail_test = sprite->flags | 1;
+        tail_test = sprite->flags | SPRITE_FLIP_X;
     } else {
-        tail_test = sprite->flags & 0xFFFE;
+        tail_test = sprite->flags & ~SPRITE_FLIP_X;
     }
     sprite->flags = (u16) tail_test;
     return;

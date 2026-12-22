@@ -1,6 +1,7 @@
+#include "town/data.h"
 #include "common.h"
 
-/* Stores 1 in D_80017510. */
+/* Stores 1 in home_bath_rescan_requested. */
 #include "town/scene/milestone_rewards.h"
 
-void get_local_global_table(void) { D_80017510 = 1; }
+void get_local_global_table(void) { home_bath_rescan_requested = 1; }

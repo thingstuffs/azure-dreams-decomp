@@ -1,6 +1,6 @@
 #ifndef TOWN_DEVKIT_STATE_H
 #define TOWN_DEVKIT_STATE_H
-/* Prototypes of the functions defined in src/town/devkit/state/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/devkit/state/. */
 
 #include "common.h"
 #include "town/devkit.h"

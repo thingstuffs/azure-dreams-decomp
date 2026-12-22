@@ -8,6 +8,7 @@
 #include "script_symbols.h"
 #include "shared/game_work.h"
 #include "slus.h"
+#include "shared/pad_state.h"
 
 /* Set up the fusion error message for a missing second familiar. */
 void show_fusion_need_two(void)
@@ -77,7 +78,7 @@ void poll_fusion_confirmation(CachedFusionMenu *menu)
 /* Play the cancellation sound and schedule the fusion menu to close. */
 void poll_fusion_cancel(CachedFusionMenu *menu)
 {
-    if (g_game_work.buttons != 0 && (g_game_work.pressed_buttons & 0x20)) {
+    if (g_game_work.buttons != 0 && (g_game_work.pressed_buttons & PAD_CIRCLE)) {
         SD_Call(AUDIO_CANCEL);
         schedule_fusion_close(NODE_HEADER(menu));
     }

@@ -12,6 +12,6 @@ void initialize_object_handlers(TownObjectRecord *object, ObjectPosition *unused
     object->state_callback = call_object_callback;
     object->animation_hold = 1;
     object->handler = dispatch_record_handler;
-    object->scene_active = 0;
+    object->collider.head.active = 0;
     object_index_slots[object->slot].active = 0;
 }

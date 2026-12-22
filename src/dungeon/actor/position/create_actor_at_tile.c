@@ -66,7 +66,7 @@ void *create_actor_at_tile(s16 spawn_kind, u16 tile_x, u16 tile_y, s16 height) {
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         state->ground_height = sample_terrain_surface_height(((u16)(position->x.w.i)), ((u16)(position->y.w.i)), position->z.w.i);
         sprite->color.word = 0x2C808080;
-        sprite->flags = (u16) (sprite->flags | 0x8000);
+        sprite->flags = (u16) (sprite->flags | SPRITE_OFFSCREEN);
         insert_node_before_primary_actor(object);
         call_x = sprite->tile_x;
         call_y = sprite->tile_y;

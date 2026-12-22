@@ -19,7 +19,7 @@ extern ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *
 /* Select and start an actor action based on the target delta. */
 /* Chooses one of three Kewne attacks by target height; returns its mode, 0 for no valid target, or -1
  * while busy. */
-s32 try_kewne_attack(ActorRecord *action_state, ObjectPosition *action_param, SpriteFrameState *visual_data, ActorRecord *actor) {
+s16 try_kewne_attack(ActorRecord *action_state, ObjectPosition *action_param, SpriteFrameState *visual_data, ActorRecord *actor) {
     u8 *frame_table;
     u8 *phase_page;
     u8 new_action;
@@ -41,7 +41,7 @@ s32 try_kewne_attack(ActorRecord *action_state, ObjectPosition *action_param, Sp
 
     target = probe_directional_neighbor(actor, visual_data->tile_x, visual_data->tile_y,
         actor->facing);
-    if ((check_entity_interaction_compatibility(actor, target) << 16) == 0) {
+    if (check_entity_interaction_compatibility(actor, target) == 0) {
         return 0;
     }
     if (g_dungeon_status.flags & 0x2000) {
@@ -97,7 +97,7 @@ s32 try_kewne_attack(ActorRecord *action_state, ObjectPosition *action_param, Sp
         actor->flags1C &= 0xFFFBFFFF;
     }
 
-    /* BYTES: Loading the named angle changes the frame selection code (bytes-20261220-681). */
+    /* BYTES: Loading the named angle changes the frame selection code. */
     phase_page = (u8 *)0x80080000;
     frame_table = visual_data->frameTable;
 

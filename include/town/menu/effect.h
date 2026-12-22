@@ -4,7 +4,7 @@
 #include "shared/sprite_source.h"
 #include "sdk/libgpu_types.h"
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 struct TownObjectRecord;
 void unregister_sprite_when_timer_expires(struct TownObjectRecord *object, s32 value);
 

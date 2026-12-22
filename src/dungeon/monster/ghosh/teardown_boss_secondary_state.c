@@ -24,7 +24,7 @@ void teardown_boss_secondary_state(s32 unused_0, s32 unused_1, s32 unused_2, s32
      * this teardown, so the node is null and the AND below reaches the halfword at 0x00000066. Harmless
      * on PS1: the low 64 KB is mapped kernel RAM, so the store does not fault and only clears bit 15.
      */
-    /* BYTES: The halfword cast keeps the body address separate from the field displacement. (bytes-20261221-m12) */
+    /* BYTES: The halfword cast keeps the body address separate from the field displacement. */
     *(u16 *)&actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     dungeon_floor_flags &= 0xF7FFFFFF;
     flags[0] &= 0xFFF6;

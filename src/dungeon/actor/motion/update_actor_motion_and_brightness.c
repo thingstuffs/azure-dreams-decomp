@@ -6,6 +6,7 @@
 #include "dungeon/level.h"
 #include "dungeon/actor/motion.h"
 #include "sdk/libgte.h"
+#include "shared/actor_status_flags.h"
 
 
 /* Updates entity callbacks, motion, ground contact, and sprite brightness. */
@@ -26,7 +27,7 @@ void update_actor_motion_and_brightness(ActorRecord *body, ObjectPosition *motio
         entity_ref->unk_8C.handler(entity_ref, motion, sprite, entity_ref);
     }
     actor_brightness_callbacks[entity_ref->action_id](entity_ref, motion, sprite, entity_ref);
-    if (!(sprite->flags & 0x8000)) {
+    if (!(sprite->flags & SPRITE_OFFSCREEN)) {
         if (!(sprite->flags & 0x40)) {
             advance_sprite_animation_and_textures(sprite);
         }
@@ -53,12 +54,12 @@ void update_actor_motion_and_brightness(ActorRecord *body, ObjectPosition *motio
                 body->height_offset.parts.high = ground_height_raw - (entity_ref->ground_height);
             }
             motion->velocity_z.v = 0;
-            entity_ref->flags1C |= 0x08000000;
+            entity_ref->flags1C |= ACTOR_GROUNDED;
             body->fall_ticks = 0;
         }
         entity_flags = (entity_ref->flags1C);
-        if (entity_flags & 0x40000000) {
-            entity_ref->flags1C = entity_flags & 0xbfffffff;
+        if (entity_flags & ACTOR_REFRESH_GROUND) {
+            entity_ref->flags1C = entity_flags & ACTOR_REFRESH_GROUND_CLEAR_MASK;
             ground_height_raw = sample_terrain_surface_height(
                 (sprite->tile_x << 6) | 0x20,
                 (sprite->tile_y << 6) | 0x20,
@@ -67,7 +68,7 @@ void update_actor_motion_and_brightness(ActorRecord *body, ObjectPosition *motio
             entity_ref->ground_height = ground_height_raw;
         }
     } else {
-        entity_ref->flags1C &= 0xf7ffffff;
+        entity_ref->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
     }
     motion->z.w.i = (entity_ref->ground_height) +
                                    body->height_offset.parts.high;
@@ -87,6 +88,6 @@ void update_actor_motion_and_brightness(ActorRecord *body, ObjectPosition *motio
         sprite->color.c.r = 0x80;
     }
     sprite->flags |= 0x40;
-    entity_ref->flags1C |= 0x200;
+    entity_ref->flags1C |= ACTOR_ASLEEP;
     return;
 }

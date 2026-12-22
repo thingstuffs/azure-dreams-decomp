@@ -51,7 +51,6 @@ struct ObjectPosition;
 #include "dungeon/actor/lifecycle.h"
 s16 sample_terrain_surface_height();
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-void update_actor_status_and_mp(ActorRecord *entity);
 s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
 void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
@@ -60,10 +59,9 @@ s16 get_actor_height_difference(ActorRecord *left_record, ActorRecord *right_rec
 s16 check_diagonal_side_height(s32 direction, s16 tile_x, s16 tile_y, s16 height);
 s32 check_directional_move_and_terrain(u32, void *, ActorRecord *, u16);
 ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
-u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
+s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
-s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition *motion, void *target_tile, ActorRecord *actor);
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
 #include "engine/cd.h"
@@ -76,8 +74,8 @@ s32 get_tile_chebyshev_distance(void *, void *);
 
 s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *target_tile, ActorRecord *height_state);
 extern u8 univern_frame_set[];
-extern u8 child_texture_entries[];
-extern u8 child_object_update_address[];
+#include "dungeon/data.h"
+void child_object_update_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 univern_direction_frames[];
 extern u8 univern_alt_spawn_direction_frames[];
 extern u8 univern_alt_direction_frames[];
@@ -99,7 +97,7 @@ void advance_univern_stored_path(ActorRecord *motion, ObjectPosition *unused, Sp
 void choose_univern_move(ActorRecord *move_data, ObjectPosition *context, SpriteFrameState *position_data, ActorRecord *actor_data);
 s32 try_univern_attack(ActorRecord *action_state, ObjectPosition *motion_param, SpriteFrameState *sprite_arg, ActorRecord *actor);
 void begin_univern_attack(ActorRecord *action_state, ObjectPosition *context, SpriteFrameState *animation, ActorRecord *entity);
-s32 relink_univern_path(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, s32 force_state_arg);
+s16 relink_univern_path(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, s32 force_state_arg);
 void finish_univern_tile_move(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *source, ActorRecord *target);
 void finish_univern_linked_motion(ActorRecord *state, ObjectPosition *entity, SpriteFrameState *position, ActorRecord *graphic);
 void update_staged_movement_and_direction(struct ActorRecord *action, struct ObjectPosition *motion, struct SpriteFrameState *sprite, struct ActorRecord *actor);

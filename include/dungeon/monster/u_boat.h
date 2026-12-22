@@ -10,7 +10,7 @@
 
 /* Facing, countdown, and reference position for the spawned item-action effect. */
 typedef struct ActorItemActionEffectBody {
-    /* PAD: Bytes 0x00-0x29, 0x2C-0x93, 0x98-0xAB keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x29, 0x2C-0x93, 0x98-0xAB keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x2A];
     s16 facing_angle;
     u8 pad_2C[0x68];
@@ -57,7 +57,7 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
 void create_owner_linked_directional_object(ActorRecord *owner_data, ObjectPosition *source_position, SpriteFrameState *source_sprite);
 void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 #include "records/Rec_func_800A9E70_arg0.h"
 #include "dungeon/actor/callback.h"
 s32 try_turn_actor_toward_target(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *target, ActorRecord *actor);
@@ -72,7 +72,7 @@ void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *actio
 void advance_aura_actor_turn_path(ActorRecord *actor, ObjectPosition *actor_slot, SpriteFrameState *entity_arg, ActorRecord *state_arg);
 void complete_actor_action(ActorRecord *actor, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *entity);
 
-extern u8 u_boat_timed_effect_update_address[];
+void u_boat_timed_effect_update_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void D_800D58D8(ActorItemActionEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 extern u8 u_boat_item_action_effect_direction_frames[];
 extern u8 u_boat_spell_direction_frames[];

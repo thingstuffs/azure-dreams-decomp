@@ -21,6 +21,8 @@ extern s32 check_movement_clearance_and_height(u32, void *, void *, s16);
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/item/actor_target.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_status_flags.h"
 
 extern s16 sample_terrain_surface_height();
 /* Updates actor movement, recording the path and refreshing the tile position and height. */
@@ -55,8 +57,8 @@ void update_actor_movement_and_tile_position(ActorRecord *object, ObjectPosition
 
     update_actor_proximity_flag(tile, actor, 3, 6, &object->route_room);
     actor_flags = actor->flags1C;
-    if (actor_flags & 0x410) {
-        if (actor_flags & 0x400) {
+    if (actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
+        if (actor_flags & ACTOR_CONFUSED) {
             s32 actor_state;
 
             target_record = find_adjacent_actor(actor, tile->tile_x, tile->tile_y);
@@ -84,9 +86,9 @@ void update_actor_movement_and_tile_position(ActorRecord *object, ObjectPosition
             }
         }
     }
-    else if (actor_flags & 0x2000) {
-        if (!(actor->action_flags & 0x8000)) {
-            if (!(actor_flags & 0x20000)) {
+    else if (actor_flags & ACTOR_PLAYER_SIDE) {
+        if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
+            if (!(actor_flags & ACTOR_PLAYER_AWARE)) {
                 select_actor_route_target(tile, object->route_room, actor, &object->action_state_flags);
             }
             else {
@@ -124,10 +126,10 @@ void update_actor_movement_and_tile_position(ActorRecord *object, ObjectPosition
             select_actor_route_target(tile, object->route_room, actor, &object->action_state_flags);
         }
         else {
-            if (!(actor->action_flags & 0x8000)) {
+            if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
                 target_record = probe_directional_neighbor(actor, tile->tile_x, tile->tile_y, actor->facing);
                 if (target_record != 0) {
-                    if (target_record->flags1C & 0x2000) {
+                    if (target_record->flags1C & ACTOR_PLAYER_SIDE) {
                         if (get_actor_height_difference(target_record, actor) < 0x81) {
                             if ((check_diagonal_side_height((actor->facing >> 9) & 0xFFFF, tile->tile_x,
                                 tile->tile_y, (s16) (actor->ground_height - 0x20)) << 16) != 0) {
@@ -138,7 +140,7 @@ void update_actor_movement_and_tile_position(ActorRecord *object, ObjectPosition
                     }
                 }
             }
-            if (!(actor->flags1C & 0x20000)) {
+            if (!(actor->flags1C & ACTOR_PLAYER_AWARE)) {
                 select_actor_route_target(tile, object->route_room, actor, &object->action_state_flags);
             }
             else {
@@ -186,20 +188,20 @@ void update_actor_movement_and_tile_position(ActorRecord *object, ObjectPosition
             actor->path_x[actor->movement_queue_state & 0x7F] = tile->tile_x;
             actor->path_y[actor->movement_queue_state & 0x7F] = tile->tile_y;
             actor->movement_queue_state++;
-            update_map_cell_flags_with_item_limit(tile->tile_x, tile->tile_y, (actor->flags1C & 0x2000)
+            update_map_cell_flags_with_item_limit(tile->tile_x, tile->tile_y, (actor->flags1C & ACTOR_PLAYER_SIDE)
                 ? (0x300) : (0x3000));
             direction = (actor->facing >> 9) & 7;
             step_x = dir_step_x;
             step_x += direction;
             tile->tile_x += *step_x;
             tile->tile_y += dir_step_y[direction];
-            cycle_map_cell_flags(tile->tile_x, tile->tile_y, (actor->flags1C & 0x2000)
+            cycle_map_cell_flags(tile->tile_x, tile->tile_y, (actor->flags1C & ACTOR_PLAYER_SIDE)
                 ? (0x300) : (0x3000));
             break;
         }
         if (turn_index == 0) {
             if (SPRITE_TILE_PAIR(&reference_tile_object) != SPRITE_TILE_PAIR(tile)) {
-                if ((check_entity_relation(actor, (*((s32 *) (((u8 *) primary_actor_record) + 0x58))) + 0x20) << 16) != 0) {
+                if ((check_entity_relation(actor, NODE_BODY(primary_actor_record->previous_actor_header)) << 16) != 0) {
                     return;
                 }
             }
@@ -208,13 +210,13 @@ void update_actor_movement_and_tile_position(ActorRecord *object, ObjectPosition
     }
     if (turn_index >= 8) {
         actor->movement_queue_state &= 0x7F;
-        actor->action_flags &= 0x7FFF;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         update_actor_status_and_mp(actor);
         return;
     }
 
 
-    actor->action_flags &= 0x7FFF;
+    actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     object->route_room = tile->room_index;
     actor->pending_turn_updates--;
     g_dungeon_status.activity_counts.parts.pending_movement_count++;

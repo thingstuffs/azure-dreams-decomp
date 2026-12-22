@@ -6,7 +6,7 @@
 #include "dungeon/globals.h"
 
 
-extern s32 D_8010AA44;
+void D_8010AA44(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* Update the emitter position, spawn particles, and mark it for removal when its lifetime expires. */
 void update_emitter_and_spawn_particles(TimedParticleEmitter *emitter, ObjectPosition *position, s32 init_arg) {
@@ -45,7 +45,7 @@ void update_emitter_and_spawn_particles(TimedParticleEmitter *emitter, ObjectPos
                 particle_pos = particle->header.position;
                 particle->body.origin_x = (u16) position->x.w.i;
                 particle->body.origin_y = (u16) position->y.w.i;
-                particle->header.update_callback = &D_8010AA44;
+                particle->header.update_callback = D_8010AA44;
                 product = particle->body.radius * func_7006DD28(particle->body.angle);
                 coordinate = particle->body.origin_x;
                 coordinate += product >> 0xC;

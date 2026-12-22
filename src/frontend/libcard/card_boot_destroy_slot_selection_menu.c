@@ -23,7 +23,7 @@ void card_boot_destroy_slot_selection_menu(ObjectNodeHeader *object)
             handle_count += 1;
             func_80024184(handle);
         } while (handle_count < 5);
-        object->flags |= 0x8000;
+        object->flags |= NODE_REMOVE;
         D_800814A0 |= OBJECT_REMOVE_PENDING;
     }
 }

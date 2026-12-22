@@ -11,8 +11,7 @@
 #include "town/minigame.h"
 #include "town/minigame/object.h"
 #include "town/minigame/state.h"
-
-   /* arg1 in initialize_actor_with_visual_child */
+#include "shared/slus_callbacks.h"
 
 struct Dst;
 struct Elem;
@@ -37,7 +36,7 @@ void initialize_actor_with_visual_child(TownObjectRecord *object, ObjectPosition
     position->x.v = 0x0F200000;
     position->y.v = 0x02600000;
     position->z.v = 0;
-    init_scene_node_mode_1(object, position, &nearby_activation_actor_bounds[0]);
+    init_scene_node_mode_1(&object->collider.head, position, &nearby_activation_actor_bounds[0]);
     select_record_entry_and_value(resource_context, &nearby_activation_actor_sprite_sources[0], 0);
     object->creation_argument = nearby_activation_interaction_script_pointer[0];
     child = allocate_flagged_object_node(0x136);
@@ -60,5 +59,3 @@ void initialize_actor_with_visual_child(TownObjectRecord *object, ObjectPosition
     }
 }
 
-/* MECHANISM: Natural argument liveness gives the 0x20 frame and s2/s0/s1 save order. This restores the
-   0xA0(v0) store and its upstream branch displacement; aligned residue is zero. */

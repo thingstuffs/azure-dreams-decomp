@@ -14,8 +14,7 @@ void update_sprite_angle_and_drop(RadialOffsetSpriteEffectBody *angle_source, Ob
         (s16)((s32)(-((rcos(angle_source->angle - g_game_work.view.camera_rotation.parts.viewAngle) >> 4) << 8)) >> 8);
     position->z.w.i -= 8;
     advance_sprite_animation_and_textures(angle_state);
-    if (angle_state->flags & 0x6000) {
-        NODE_HEADER(angle_source)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (angle_state->flags & SPRITE_ANIM_DONE) {
+        NODE_MARK_REMOVE(angle_source);
     }
 }

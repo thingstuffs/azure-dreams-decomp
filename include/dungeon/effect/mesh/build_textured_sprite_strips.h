@@ -44,7 +44,7 @@ extern s32 generate_random_value(void);
 extern u8 counter_halved_message[];
 extern u8 counter_halve_failed_message[];
 extern struct MATRIX *CompMatrix(void *, void *, void *);
-extern void PushMatrix(s32, s32);
+extern void PushMatrix(void);
 extern struct MATRIX *ScaleMatrix(void *, void *);
 extern void SetRotMatrix(void *);
 extern void SetTransMatrix(void *);

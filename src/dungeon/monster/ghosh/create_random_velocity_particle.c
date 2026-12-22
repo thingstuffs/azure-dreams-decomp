@@ -33,7 +33,7 @@ void create_random_velocity_particle(ObjectPosition *position, s32 x_offset, s32
         display = object->sprite;
         display->tpage_abr = 0x40;
         display->depth_bias = 6;
-        display->flags |= 0xC;
+        display->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
         transform = object->position;
         transform->x.v = position->x.v;
@@ -60,7 +60,7 @@ void create_random_velocity_particle(ObjectPosition *position, s32 x_offset, s32
         display->color.c.g = 0x16;
         display->color.c.r = 0x16;
         display->clut = 0x7DCF;
-        display->flags |= 0x100;
+        display->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(display, effect_sprite_sources, 0);
     }
 }

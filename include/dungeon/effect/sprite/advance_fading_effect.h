@@ -25,7 +25,7 @@ struct SpriteFrameState;
 #include "sdk/abs.h"
 #include "sdk/libgte.h"
 struct ObjectNodeHeader;
-extern u32 check_entity_interaction_compatibility(ActorRecord *kind, ActorRecord *actor);
+extern s16 check_entity_interaction_compatibility(ActorRecord *kind, ActorRecord *actor);
 extern s32 generate_random_value(void);
 #include "dungeon/effect/sprite/rising_entries.h"
 #include "engine/graphics/sprite_animation.h"

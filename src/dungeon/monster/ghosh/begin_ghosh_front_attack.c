@@ -25,7 +25,7 @@ s32 begin_ghosh_front_attack(ActorRecord *body, ObjectPosition *position, Sprite
 
     target = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->facing);
 
-    if ((check_entity_interaction_compatibility(actor, target) << 16) == 0) {
+    if (check_entity_interaction_compatibility(actor, target) == 0) {
         return 0;
     }
 

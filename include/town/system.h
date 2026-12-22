@@ -1,6 +1,6 @@
 #ifndef TOWN_SYSTEM_H
 #define TOWN_SYSTEM_H
-/* Prototypes of the functions defined in src/town/system/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/system/. */
 
 #include "common.h"
 struct DungeonItemEntry;
@@ -56,9 +56,11 @@ s32 sum_flagged_entry_prices(struct DungeonItemEntry *entry, s32 mode);
 void buy_flagged_entries(struct DungeonItemEntry *entries);
 void sell_flagged_entries(struct DungeonItemEntry *entries);
 
-extern u8 D_80023FA8[];
+void D_80023FA8(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* Linked copy of create_paletted_position_object. */
 void func_80023E6C(s32, s32, struct KeimaState *, s32);
+
+void *copy_item_entry_to_slot(s32 slot_index, const DungeonItemEntry *source_entry);
 
 #endif

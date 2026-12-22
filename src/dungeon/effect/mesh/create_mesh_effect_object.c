@@ -10,7 +10,7 @@ void create_mesh_effect_object(void)
     ObjectNodeHeader *object;
 
     object = allocate_flagged_object_node(0);
-    register_node(object, build_visible_tile_quads);
+    register_node(object, (s32 (*)())build_visible_tile_quads);
     tile_coordinate_records = NODE_BODY(object);
     tile_coordinate_records->a = 0;
     tile_key_pair_count = 0;

@@ -1,4 +1,5 @@
 #include "dungeon/actor/ability_eligibility.h"
+#include "engine/item.h"
 #include "dungeon/item/actor_target.h"
 #include "dungeon/menu_cache_close.h"
 #include "dungeon/menu_cache_selection.h"
@@ -58,7 +59,7 @@ void start_menu_pair_close(CachedItemList *list)
 {
     release_menu_pair_and_queue_message(list);
     if (ensure_menu_pair_close(list) == 0) {
-        NODE_HEADER(list)->update_callback = ensure_menu_pair_close;
+        NODE_HEADER(list)->update_callback = (void (*)())ensure_menu_pair_close;
     }
 }
 
@@ -188,7 +189,7 @@ void initialize_menu_pair(CachedItemList *list, s32 position,
     selected = get_selected_item_data();
     list->owner = owner;
     list->entries = GAME_STATE->item_list;
-    list->count = count_pointer_list_entries((void **)GAME_STATE->item_list);
+    list->count = count_pointer_list_entries(GAME_STATE->item_list);
     list->position = position;
     list->mode = mode;
     if (list->count != 0) {
@@ -265,7 +266,7 @@ ObjectNodeHeader *open_cached_inventory_or_dialog(ObjectNodeHeader *owner, s32 i
             return create_item_action_dialog(owner, dialog_index);
         }
     }
-    return allocate_menu_pair(owner, count_pointer_list_entries((void **)GAME_STATE->item_list), 1);
+    return allocate_menu_pair(owner, count_pointer_list_entries(GAME_STATE->item_list), 1);
 }
 
 void schedule_menu_pair_close(ObjectNodeHeader *node)

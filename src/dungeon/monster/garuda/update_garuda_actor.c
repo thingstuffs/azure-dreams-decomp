@@ -17,6 +17,7 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
+#include "shared/actor_status_flags.h"
 
 /* Updates object callbacks, movement, facing, and terrain-relative height. */
 void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)
@@ -84,7 +85,7 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
     (body->height_offset.value) += motion->velocity_z.v;
     part_flags = sprite->flags;
-    if (!(part_flags & 0x8000)) {
+    if (!(part_flags & SPRITE_OFFSCREEN)) {
         value_bits = g_game_work.view.camera_rotation.parts.viewAngle +
             state->facing + 0x100;
         direction = ((s32)value_bits >> 9) & 7;
@@ -99,20 +100,20 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
         direction_flag = dir_sprite_flag[mode_or_dir];
         if (direction_flag != 0) {
-            value_bits = sprite->flags | 1;
+            value_bits = sprite->flags | SPRITE_FLIP_X;
         } else {
-            value_bits = sprite->flags & 0xFFFE;
+            value_bits = sprite->flags & ~SPRITE_FLIP_X;
         }
 
         sprite->flags = value_bits;
 
         apply_monster_koyaw_data(state->flags1C, &sprite->color.c.r);
-        if (!(state->flags1C & 0x20)) {
+        if (!(state->flags1C & ACTOR_PARALYZED)) {
             if (!(sprite->flags & 0x40)) {
                 advance_sprite_animation_and_textures(sprite);
             }
         } else {
-            sprite->flags |= 0x7000;
+            sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
             state->flags1C &= 0xFFFBFFFF;
         }
         state_mask_a = 0xF7FFFFFF;
@@ -133,7 +134,7 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                     (body->height_offset.parts.high) = landing_delta;
                     (body->fall_ticks) = 0;
                     motion->velocity_z.v = 0;
-                    state->flags1C |= 0x08000000;
+                    state->flags1C |= ACTOR_GROUNDED;
                 }
             }
         } else {
@@ -160,10 +161,10 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             }
         }
     } else {
-        if (part_flags & 0x800) {
-            sprite->flags = part_flags & 0x8FFF;
+        if (part_flags & SPRITE_ANIM_PAUSED) {
+            sprite->flags = part_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
         } else {
-            sprite->flags = part_flags | 0x7000;
+            sprite->flags = part_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
         }
         state_mask_b = 0xF7FFFFFF;
         mode_or_dir = (state->flags1C &= state_mask_b);
@@ -181,7 +182,7 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                     (body->height_offset.parts.high) = floor_delta;
                     (body->fall_ticks) = 0;
                     motion->velocity_z.v = 0;
-                    state->flags1C |= 0x08000000;
+                    state->flags1C |= ACTOR_GROUNDED;
                 }
             }
         } else {
@@ -209,8 +210,8 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
 
     }
-    if (state->flags1C & 0x40000000) {
-        state->flags1C &= 0xBFFFFFFF;
+    if (state->flags1C & ACTOR_REFRESH_GROUND) {
+        state->flags1C &= ACTOR_REFRESH_GROUND_CLEAR_MASK;
         floor_delta = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
             (sprite->tile_y << 6) | 0x20,
             state->ground_height - 0x20);

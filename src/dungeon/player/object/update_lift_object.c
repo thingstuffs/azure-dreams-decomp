@@ -22,13 +22,10 @@
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 #include "dungeon/player/familiar_frames.h"
+#include "shared/actor_status_flags.h"
 
 
 #line 1 "a"
-
-   /* entity in update_lift_object */
-
-   /* flags_base in update_lift_object */
 
 
 /* Updates the timed effect state, entity flags, and directional animation. */
@@ -42,7 +39,7 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
     SpriteFrameState *target;
 
     if (effect_state->unk_124 != 0) {
-        if (!(animation->flags & 0x6000)) {
+        if (!(animation->flags & SPRITE_ANIM_DONE)) {
             return;
         }
 
@@ -58,8 +55,8 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
             carried = effect_state->unk_124;
             entity_flags = carried->flags1C;
             effect_target = animation;
-            if (!(entity_flags & 0x2000)) {
-                if (!(entity_flags & 0x228)) {
+            if (!(entity_flags & ACTOR_PLAYER_SIDE)) {
+                if (!(entity_flags & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY))) {
                     wait_roll = random_dungeon_range_16(0, 0x10);
                     effect_target = animation;
                     if ((s16)wait_roll < 6) {
@@ -72,7 +69,7 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
             effect_state->actor.unk_8C.handler = handle_carrying_player_input;
             effect_target->frameTable = player_carry_frames;
             set_sprite_animation_frame(effect_target,
-                player_carry_frames[((g_game_work.view.camera_rotation.parts.viewAngle + owner->actor.facing + 0x100) >> 9) & 7],
+                player_carry_frames[VIEW_DIRECTION(owner->actor.facing)],
                 0, 1);
             return;
         }
@@ -113,7 +110,7 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
         effect_state->actor.unk_8C.handler = handle_player_input;
         target->frameTable = player_wait_frames;
         set_sprite_animation_frame(target,
-            player_wait_frames[((g_game_work.view.camera_rotation.parts.viewAngle + owner->actor.facing + 0x100) >> 9) & 7],
+            player_wait_frames[VIEW_DIRECTION(owner->actor.facing)],
             0, 1);
         return;
     }
@@ -123,7 +120,7 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
         if (animation->frame_index < 2) {
             return;
         }
-        animation->flags |= 0x800;
+        animation->flags |= SPRITE_ANIM_PAUSED;
         effect_state->actor.action_timer = 0x10;
         effect_state->actor.action_phase = effect_state->actor.action_phase + 1;
         return;
@@ -134,7 +131,7 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
     if ((s16)ticks_left > 0) {
         return;
     }
-    animation->flags &= 0xF7FF;
+    animation->flags &= ~SPRITE_ANIM_PAUSED;
     play_sound_if_enabled(0x506);
 
     effect_result = get_unused_text_buffer();
@@ -148,6 +145,6 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
     effect_state->actor.unk_8C.handler = handle_player_input;
     target->frameTable = player_wait_frames;
     set_sprite_animation_frame(target,
-        player_wait_frames[((g_game_work.view.camera_rotation.parts.viewAngle + owner->actor.facing + 0x100) >> 9) & 7],
+        player_wait_frames[VIEW_DIRECTION(owner->actor.facing)],
         0, 1);
 }

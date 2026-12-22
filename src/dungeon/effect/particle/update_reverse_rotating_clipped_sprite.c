@@ -35,7 +35,6 @@ void update_reverse_rotating_clipped_sprite(RotatingClippedSpriteBody *effect, O
     ticks_left = effect->ticks_remaining - 1;
     effect->ticks_remaining = ticks_left;
     if ((s16)ticks_left <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

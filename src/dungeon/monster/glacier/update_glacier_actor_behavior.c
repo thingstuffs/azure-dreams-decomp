@@ -36,6 +36,8 @@
 #include "dungeon/actor/state.h"
 #include "dungeon/monster/glacier_frames.h"
 #include "dungeon/monster/saber.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_status_flags.h"
 
 
 
@@ -72,14 +74,14 @@ void update_glacier_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
 
             (sprite->frameTable) = state_table;
             select_sprite_entry(sprite,
-                state_table[((g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7],
+                state_table[VIEW_DIRECTION(stats->facing)],
                 0);
             return;
         }
         return;
     }
 
-    if ((stats->flags1C) & 0x200) {
+    if ((stats->flags1C) & ACTOR_ASLEEP) {
         if (sprite->frameTable == glacier_frame_set_2) {
             actor->action_id = 0xD;
             actor->action_phase = 1;
@@ -93,7 +95,7 @@ void update_glacier_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
     }
 
     if (!(g_dungeon_status.flags & 0x2000)) {
-        if ((stats->flags1C) & 0x100) {
+        if ((stats->flags1C) & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor, context, sprite, stats);
             return;
         }
@@ -105,7 +107,7 @@ void update_glacier_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
             if (sprite->frameTable != state_table) {
                 (sprite->frameTable) = state_table;
                 select_sprite_entry(sprite,
-                    state_table[((g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7],
+                    state_table[VIEW_DIRECTION(stats->facing)],
                     0);
             }
             actor->unk_9E = 0;
@@ -120,7 +122,7 @@ void update_glacier_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
             }
         }
 
-        if ((stats->flags1C) & 0x80000) {
+        if ((stats->flags1C) & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(actor, context, sprite, stats);
             func_8017412C(actor, context, sprite, stats);
             return;
@@ -135,12 +137,12 @@ void update_glacier_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
     sprite->room_index = room_id;
 
     if (stats->pending_turn_updates > 0) {
-        if (!((stats->flags1C) & 0x20)) {
+        if (!((stats->flags1C) & ACTOR_PARALYZED)) {
             if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
                 choose_block_move_slot_a(actor, context, sprite, stats);
                 return;
             }
-            if (!(stats->action_flags & 0x8000)) {
+            if (!(stats->action_flags & ACTOR_ACTION_PENDING)) {
                 if (g_dungeon_status.flags & 0x2000) {
                     void *previous_body;
                     ActorRecord *previous_actor;
@@ -156,13 +158,13 @@ void update_glacier_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
                     return;
                 }
                 stats->action_flags |= 0x4000;
-                if (!(stats->action_flags & 0x8000)) {
+                if (!(stats->action_flags & ACTOR_ACTION_PENDING)) {
                     choose_block_move_slot_a(actor, context, sprite, stats);
                     return;
                 }
             }
 
-            switch (stats->action_flags & 0x3FFF) {
+            switch (stats->action_flags & ACTOR_ACTION_CODE_MASK) {
             case 8:
                 if ((s16)try_dragon_attack(actor, context, sprite, stats) == 0) {
                     begin_dragon_attack(actor, context, sprite, stats);
@@ -214,11 +216,11 @@ aaf_cleanup:
 ordinary_cleanup:
         choose_block_move_slot_a(actor, context, sprite, stats);
         return;
-    } else if (!((stats->flags1C) & 0x2000)) {
+    } else if (!((stats->flags1C) & ACTOR_PLAYER_SIDE)) {
         s32 room_index = (s8)room_id;
 
         if ((room_index < 0) || !(dungeon_rooms[room_index].flags & 2)) {
-            if (!((stats->flags1C) & 0x430)) {
+            if (!((stats->flags1C) & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
                 if ((s16)test_neighbor_position_relation(
                         sprite->tile_x, sprite->tile_y,
@@ -238,7 +240,7 @@ ordinary_cleanup:
     if (sprite->flags & 0x40) {
         return;
     }
-    if ((stats->flags1C) & 0x20) {
+    if ((stats->flags1C) & ACTOR_PARALYZED) {
         return;
     }
 
@@ -248,7 +250,7 @@ ordinary_cleanup:
         if (sprite->frameTable != glacier_frame_set_1) {
             (sprite->frameTable) = main_table;
             select_sprite_entry(sprite,
-                main_table[((g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7],
+                main_table[VIEW_DIRECTION(stats->facing)],
                 0);
             actor->unk_9E = 0;
             actor->unk_A0.parts.low = (rand() & 0x1F) + 0xF;
@@ -267,11 +269,11 @@ ordinary_cleanup:
 
             (sprite->frameTable) = alt_table;
             select_sprite_entry(sprite,
-                alt_table[((g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7],
+                alt_table[VIEW_DIRECTION(stats->facing)],
                 0);
             advance_sprite_animation_and_textures(sprite);
 
-            /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers (ledger/onetrip_loadbearing.jsonl: dungeon/func_8102FCB8). */
+            /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */
             do {
                 object = allocate_flagged_object_node(0x212);
             } while (0);
@@ -303,12 +305,12 @@ ordinary_cleanup:
     }
 
     if (sprite->frameTable == glacier_frame_set_1 &&
-        (sprite->flags & 0x6000)) {
+        (sprite->flags & SPRITE_ANIM_DONE)) {
         u8 *state_table = glacier_direction_frames;
 
         (sprite->frameTable) = state_table;
         select_sprite_entry(sprite,
-            state_table[((g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7],
+            state_table[VIEW_DIRECTION(stats->facing)],
             0);
         actor->unk_9E = 0;
         actor->unk_A0.parts.low = (rand() & 0x1F) + 0xF;

@@ -146,13 +146,14 @@ void advance_actor_targeted_action(ActorRecord *action, ObjectPosition *transfor
 
     case 1:
         if (get_cd_command_queue_depth() != 0) {
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         action->action_phase++;
         play_sound_if_enabled(0x703);
 
+    /* fallthrough */
     case 2:
         step = 0;
         flash_ticks = &action->tail.scratch.troll.flash_radius;
@@ -169,7 +170,7 @@ void advance_actor_targeted_action(ActorRecord *action, ObjectPosition *transfor
         ticks_left = action->action_timer - 1;
         action->action_timer = ticks_left;
         if ((s32)(ticks_left << 16) > 0 &&
-            !(sprite->flags & 0xE000)) {
+            !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         action->action_state_flags |= 0x80;
@@ -180,7 +181,7 @@ void advance_actor_targeted_action(ActorRecord *action, ObjectPosition *transfor
         if (dungeon_status_active_actor_alias == 0) {
             action->action_timer = 0;
         }
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
 
@@ -197,7 +198,7 @@ void advance_actor_targeted_action(ActorRecord *action, ObjectPosition *transfor
             if (current_anim != anim_table) {
                 (sprite->frameTable) = anim_table;
                 select_sprite_entry(sprite,
-                    *((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + anim_table), 0);
+                    *(VIEW_DIRECTION(actor->facing) + anim_table), 0);
             }
 
             control = &g_dungeon_status;
@@ -208,7 +209,7 @@ void advance_actor_targeted_action(ActorRecord *action, ObjectPosition *transfor
             if (current_anim != anim_table) {
                 (sprite->frameTable) = anim_table;
                 select_sprite_entry(sprite,
-                    *((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + anim_table), 0);
+                    *(VIEW_DIRECTION(actor->facing) + anim_table), 0);
             }
 
             control = &g_dungeon_status;
@@ -219,7 +220,7 @@ void advance_actor_targeted_action(ActorRecord *action, ObjectPosition *transfor
             if (current_anim != anim_table) {
                 (sprite->frameTable) = anim_table;
                 select_sprite_entry(sprite,
-                    *((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + anim_table), 0);
+                    *(VIEW_DIRECTION(actor->facing) + anim_table), 0);
             }
 
             control = &g_dungeon_status;

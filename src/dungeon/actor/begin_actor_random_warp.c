@@ -9,6 +9,7 @@
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/movement_overlap_wait_g00334.h"
+#include "shared/actor_status_flags.h"
 /* Resets entity state, selects a new position, and increments the dungeon counter. */
 void begin_actor_random_warp(ActorRecord *entity, ObjectPosition *unused, SpriteFrameState *position, ActorRecord *entity_state) {
     s32 tile_mask;
@@ -27,7 +28,7 @@ void begin_actor_random_warp(ActorRecord *entity, ObjectPosition *unused, Sprite
     tile_x = position->tile_x;
     tile_y = position->tile_y;
     tile_mask = 0x3000;
-    if (flags & 0x2000) {
+    if (flags & ACTOR_PLAYER_SIDE) {
         tile_mask = 0x300;
     }
     update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);

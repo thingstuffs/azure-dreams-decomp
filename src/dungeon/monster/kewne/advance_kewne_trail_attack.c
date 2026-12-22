@@ -15,6 +15,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 #include "sdk/libgte.h"
+#include "shared/actor_action_flags.h"
 
 
 
@@ -45,9 +46,9 @@ void advance_kewne_trail_attack(ActorRecord *action, ObjectPosition *motion, Spr
     }
     switch (state) {
     case 0:
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             action->action_phase = 4;
-            sprite->flags |= 0x6000;
+            sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
@@ -60,7 +61,7 @@ void advance_kewne_trail_attack(ActorRecord *action, ObjectPosition *motion, Spr
         if (action->unk_A0.parts.high >= 0x31) {
             action->unk_A0.parts.high = 0x30;
         }
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
         motion->velocity_z.v = 0;
@@ -71,7 +72,7 @@ void advance_kewne_trail_attack(ActorRecord *action, ObjectPosition *motion, Spr
         }
         sprite->frameTable = kewne_trail_attack_leap_direction_frames;
         select_sprite_entry(sprite,
-            kewne_trail_attack_leap_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            kewne_trail_attack_leap_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         create_three_trail_objects(NODE_HEADER(action), &actor->facing);
         state = action->action_phase;
@@ -94,7 +95,7 @@ void advance_kewne_trail_attack(ActorRecord *action, ObjectPosition *motion, Spr
         }
         sprite->frameTable = kewne_trail_attack_strike_direction_frames;
         select_sprite_entry(sprite,
-            kewne_trail_attack_strike_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            kewne_trail_attack_strike_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         play_sound_if_enabled(0x808);
         state = action->action_phase;
@@ -125,7 +126,7 @@ void advance_kewne_trail_attack(ActorRecord *action, ObjectPosition *motion, Spr
         }
         sprite->frameTable = kewne_trail_attack_recover_direction_frames;
         select_sprite_entry(sprite,
-            kewne_trail_attack_recover_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            kewne_trail_attack_recover_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
 
         velocity_x_2 = -directions_x[(actor->facing >> 9) & 7] << 18;
@@ -149,8 +150,9 @@ void advance_kewne_trail_attack(ActorRecord *action, ObjectPosition *motion, Spr
         } else {
             action->unk_A0.parts.high = 0;
         }
+    /* fallthrough */
     case 4:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_z.v = 0;
@@ -160,7 +162,7 @@ void advance_kewne_trail_attack(ActorRecord *action, ObjectPosition *motion, Spr
         spend_actor_mp(actor, 0x100);
         action->unk_8C.handler = kewne_action_resume_address;
         g_dungeon_status.active_actor = 0;
-        actor->action_flags &= 0x7FFF;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         action->action_state_flags &= 0xFFF7;
         advance_status_timers(actor);
     }

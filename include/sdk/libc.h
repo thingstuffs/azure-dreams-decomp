@@ -1,5 +1,4 @@
 /* Stand-in declarations for the Psy-Q SDK library libc. The SDK is copyrighted and not distributed here; builders who own it can replace this file with the SDK header. */
-/* Generated call contracts; maintained by tools/headers. */
 #ifndef SDK_LIBC_H
 #define SDK_LIBC_H
 
@@ -21,7 +20,7 @@ char * strncat(char *, const char *, s32);
 s32 strncmp(const char *, const char *, s32);
 char * strncpy(char *, const char *, s32);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 char * rindex(char *, s32);
 
 #endif

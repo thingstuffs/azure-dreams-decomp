@@ -49,7 +49,7 @@ void update_killer_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
         if (sprite->frameTable != killer_frame_set_2) {
             (sprite->frameTable) = killer_frame_set;
             select_sprite_entry(sprite,
-                killer_frame_set[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                killer_frame_set[VIEW_DIRECTION(entity->facing)],
                 0);
         }
         return;
@@ -81,7 +81,7 @@ void update_killer_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
             if (sprite->frameTable != anim_table) {
                 (sprite->frameTable) = anim_table;
                 select_sprite_entry(sprite,
-                    anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                    anim_table[VIEW_DIRECTION(entity->facing)],
                     0);
             }
             actor->action_id = next_state;
@@ -215,6 +215,6 @@ void update_killer_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
     }
     (sprite->frameTable) = anim_table;
     select_sprite_entry(sprite,
-        *((((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7) + anim_table),
+        *(VIEW_DIRECTION(entity->facing) + anim_table),
         0);
 }

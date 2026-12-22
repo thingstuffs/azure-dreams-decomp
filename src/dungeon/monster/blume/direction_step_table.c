@@ -2,7 +2,6 @@
 
 
 
-/* Exact numeric span; owner-unresolved. */
 const u32 blume_slot_g_direction_steps[8] __attribute__((aligned(4))) = {
     0x00000001,
     0x00020002,

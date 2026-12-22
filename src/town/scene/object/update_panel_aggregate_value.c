@@ -53,6 +53,3 @@ void update_panel_aggregate_value(TownCollectionText *entry) {
         return;
     }
 }
-/* MECHANISM: The page-base symbol plus &D_80530000[0x333] emits retail's entry lui/addiu in v1.
-   A noreturn tail ABI and explicit label order preserve default/state-0/state-1 CFG and jump slots.
-   Split state/flags RMW temporaries establish the retail v1/v0 lifetimes and flags/state store order. */

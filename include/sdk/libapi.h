@@ -13,7 +13,7 @@ u32 lseek(s32 file, u32 offset, s32 origin);
 s32 read(s32 file, void *buffer, s32 size);
 s32 write(s32 file, char *buffer, s32 size);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 s32 CloseEvent(s32);
 s32 GetRCnt(u32);
 s32 InitPAD(u8 *, s32, u8 *, s32);

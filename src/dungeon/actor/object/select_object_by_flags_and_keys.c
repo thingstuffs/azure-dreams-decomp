@@ -44,7 +44,7 @@ void *select_object_by_flags_and_keys(ActorRecord *first, ActorRecord *second, s
         }
         result = selected;
         first_traits = first->flags14;
-        /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: dungeon/func_8180F0F4). */
+        /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
         do {
             second_traits = second->flags14;
         } while (0);

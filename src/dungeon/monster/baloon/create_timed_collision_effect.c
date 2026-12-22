@@ -39,12 +39,12 @@ void create_timed_collision_effect(ActorRecord *unused_0, ObjectPosition *origin
         effect->update_callback = update_effect_collision_and_lifetime;
         register_node(effect, project_sprite_chain);
         render = effect->sprite;
-        render->flags |= 0xC;
+        render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         size = 0x60;
         render->tpage_abr = size;
         render->depth_bias = 0;
         render_flags = render->flags;
-        render->flags = (u16)(render_flags | 2);
+        render->flags = (u16)(render_flags | SPRITE_FLIP_Y);
         position = effect->position;
         position->x.w.i = x;
         position->y.w.i = (u16)y;
@@ -69,7 +69,7 @@ void create_timed_collision_effect(ActorRecord *unused_0, ObjectPosition *origin
         sprite->color.c.g = 0x80;
         sprite->color.c.r = 0x80;
         sprite->clut = 0x7DCF;
-        sprite->flags = (u16)(sprite->flags | 0x100);
+        sprite->flags = (u16)(sprite->flags | SPRITE_OWN_CLUT);
         select_record_entry_and_value(sprite, effect_sprite_sources, 0);
     }
 }

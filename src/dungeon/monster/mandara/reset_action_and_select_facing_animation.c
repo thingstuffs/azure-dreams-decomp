@@ -36,7 +36,7 @@ void reset_action_and_select_facing_animation(ActorRecord *action_state, ObjectP
         (sprite->frameTable) = mandara_direction_frames;
         select_sprite_entry(
             sprite,
-            mandara_direction_frames[((s32)(g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            mandara_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         actor->pending_turn_updates--;
         prepare_directional_attack(actor, sprite, actor->facing, 1, 0);

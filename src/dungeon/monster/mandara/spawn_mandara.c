@@ -16,6 +16,8 @@
 #include "dungeon/monster/mandara.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgpu_types.h"
+#include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
 
 
 
@@ -66,20 +68,20 @@ void *spawn_mandara_in_slot_c(s32 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn
         part_b->frameTable = mandara_slot_c_direction_frames;
         part_b->tile_x = saved_tile_x;
         if (kind == 1) {
-            left = work->flags14 | 0x6000;
+            left = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
             right = work->flags1C | 0x6000;
             work->flags14 = left;
             work->flags1C = right;
         } else if (kind >= 2) {
-            left = work->flags14 | 0x2000;
-            right = work->flags1C | 0x2000;
+            left = work->flags14 | ACTOR_CLASS_ENABLED;
+            right = work->flags1C | ACTOR_PLAYER_SIDE;
             work->flags14 = left;
             work->flags1C = right;
         } else {
             if (((spawn_flags = (s16)(spawn_flags & ~3)) << 16) == 0) {
-                if (!(work->flags14 & 0x200)) {
+                if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                     if (generate_random_value() & 1) {
-                        work->flags1C |= 0x200;
+                        work->flags1C |= ACTOR_ASLEEP;
                         set_or_clear_actor_status_slot(work, 1,
                                       (generate_random_value() & 0x3F) |
                                       0x20);

@@ -32,7 +32,7 @@ void reset_ghosh_actor_and_release_links(s32 unused0, s32 unused1, s32 unused2, 
     if (linked->frameTable != ghosh_frame_set_4) {
         linked->frameTable = ghosh_frame_set_4;
         select_sprite_entry(linked,
-            ghosh_frame_set_4[((g_game_work.view.camera_rotation.parts.viewAngle + base->facing + 0x100) >> 9) & 7],
+            ghosh_frame_set_4[VIEW_DIRECTION(base->facing)],
             0);
     }
 

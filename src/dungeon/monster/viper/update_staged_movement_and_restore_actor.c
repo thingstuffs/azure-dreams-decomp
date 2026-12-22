@@ -57,9 +57,9 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
     case 0:
         body->tail.scratch.viper.origin_x = motion->x.w.i;
         body->tail.scratch.viper.origin_y = motion->y.w.i;
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = 5U;
-            sprite->flags = (u16) (sprite->flags | 0x6000);
+            sprite->flags = (u16) (sprite->flags | SPRITE_ANIM_DONE);
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
@@ -73,16 +73,16 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
         motion->velocity_x.v = (dir_step_x[direction_index] * 0x30000);
         motion->velocity_y.v = (dir_step_y[direction_index] * 0x30000);
         sprite->frameTable = viper_staged_backstep_frames;
-        select_sprite_entry(sprite, viper_staged_backstep_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(sprite, viper_staged_backstep_frames[VIEW_DIRECTION(actor->facing)], 0);
         previous_state = body->action_phase;
         body->action_phase = (u8) (previous_state + 1);
         return;
     case 1:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         sprite->frameTable = viper_staged_leap_frames;
-        select_sprite_entry(sprite, viper_staged_leap_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(sprite, viper_staged_leap_frames[VIEW_DIRECTION(actor->facing)], 0);
         body->height_offset.value = 0;
         body->action_state_flags = (u16) (body->action_state_flags | 8);
         motion->velocity_z.v = 0xFFF40000;
@@ -93,13 +93,13 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
         vertical_speed = motion->velocity_z.v + 0x20000;
         motion->velocity_z.v = vertical_speed;
         body->height_offset.value = (s32) (body->height_offset.value + vertical_speed);
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_x.v = ((s32) (0 - motion->velocity_x.v) >> 1);
         motion->velocity_y.v = ((s32) (0 - motion->velocity_y.v) >> 1);
         sprite->frameTable = viper_frame_set_4;
-        select_sprite_entry(sprite, viper_frame_set_4[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(sprite, viper_frame_set_4[VIEW_DIRECTION(actor->facing)], 0);
         body->action_timer = 7;
         body->action_phase = (u8) (body->action_phase + 1);
         return;
@@ -162,25 +162,25 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
         }
         ticks_left = body->action_timer - 1;
         body->action_timer = ticks_left;
-        if ((ticks_left << 0x10) == 0 || (sprite->flags & 0x8000)) {
+        if ((ticks_left << 0x10) == 0 || (sprite->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             play_sound_if_enabled(0x808);
         }
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         sprite->frameTable = viper_frame_set_3;
-        select_sprite_entry(sprite, viper_frame_set_3[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(sprite, viper_frame_set_3[VIEW_DIRECTION(actor->facing)], 0);
         body->action_state_flags = (u16) (body->action_state_flags & 0xFFF7);
         body->action_phase = (u8) (body->action_phase + 1);
         return;
     case 4:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         sprite->frameTable = viper_frame_set_3;
-        select_sprite_entry(sprite, viper_frame_set_3[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
-        if (sprite->flags & 0x8000) {
+        select_sprite_entry(sprite, viper_frame_set_3[VIEW_DIRECTION(actor->facing)], 0);
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         }
         previous_state = body->action_phase;

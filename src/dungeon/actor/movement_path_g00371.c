@@ -4,6 +4,7 @@
 /* Updates movement, facing, and contact while advancing the actor along its path. */
 #include "dungeon/actor.h"
 #include "dungeon/actor/movement_path_g00371.h"
+#include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
 
 #include "shared/tile_object.h"
@@ -53,7 +54,7 @@ void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *moti
     }
 
     model_flags = monster->flags;
-    if (!(model_flags & 0x8000)) {
+    if (!(model_flags & SPRITE_OFFSCREEN)) {
         direction_sector = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
         state_direction = direction_sector & 7;
         lookup_direction = state_direction;
@@ -70,9 +71,9 @@ void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *moti
         }
 
         if (dir_sprite_flag[lookup_direction] != 0) {
-            monster->flags |= 1;
+            monster->flags |= SPRITE_FLIP_X;
         } else {
-            monster->flags &= 0xFFFE;
+            monster->flags &= ~SPRITE_FLIP_X;
         }
 
         if (!(actor->flags1C & ACTOR_PARALYZED)) {
@@ -80,14 +81,14 @@ void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *moti
                 advance_sprite_animation_and_textures(monster);
             }
         } else {
-            monster->flags |= 0x7000;
+            monster->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
         }
 
         apply_monster_koyaw_data(actor->flags1C, &monster->color.c.r);
-    } else if (model_flags & 0x800) {
-        monster->flags = model_flags & 0x8FFF;
+    } else if (model_flags & SPRITE_ANIM_PAUSED) {
+        monster->flags = model_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
     } else {
-        monster->flags = model_flags | 0x7000;
+        monster->flags = model_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
     }
 
     motion->x.v += motion->velocity_x.v;
@@ -100,7 +101,7 @@ void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *moti
             s32 hop_direction;
             entity->action_state_flags |= 1;
             monster->frameTable = actor_movement_frames;
-            hop_direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+            hop_direction = VIEW_DIRECTION(actor->facing);
             select_record_entry_and_value(monster, actor_movement_frames[hop_direction], 0);
         }
 
@@ -219,7 +220,7 @@ void update_actor_facing_animation(ActorRecord *actor, ObjectPosition *motion, S
                 if (sprite->frameTable != anim_table) {
                     sprite->frameTable = anim_table;
                     select_record_entry_and_value(sprite,
-                        anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + status->facing + 0x100) >> 9) & 7],
+                        anim_table[VIEW_DIRECTION(status->facing)],
                         0);
                 }
                 actor->action_id = next_state;
@@ -300,7 +301,7 @@ void update_actor_facing_animation(ActorRecord *actor, ObjectPosition *motion, S
     }
     sprite->frameTable = anim_table;
     select_record_entry_and_value(sprite,
-        anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + status->facing + 0x100) >> 9) & 7],
+        anim_table[VIEW_DIRECTION(status->facing)],
         0);
 }
 
@@ -326,19 +327,19 @@ void advance_actor_queued_path(ActorRecord *body, ObjectPosition *position, Spri
             SpriteSourceEntry *frame;
 
             sprite->frameTable = actor_movement_frames;
-            frame = actor_movement_frames[((g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7];
+            frame = actor_movement_frames[VIEW_DIRECTION(state->facing)];
             select_record_entry_and_value(sprite, frame, 0);
-        } else if (sprite->flags & 0x6000) {
+        } else if (sprite->flags & SPRITE_ANIM_DONE) {
             select_record_entry_and_value(
                 sprite,
-                actor_movement_frames[((g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7],
+                actor_movement_frames[VIEW_DIRECTION(state->facing)],
                 0);
         }
 
         old_x = sprite->tile_x;
         old_y = sprite->tile_y;
         tile_mask = 0x3000;
-        if (state->flags1C & 0x2000) {
+        if (state->flags1C & ACTOR_PLAYER_SIDE) {
             tile_mask = 0x300;
         }
         update_map_cell_flags_with_item_limit(old_x, old_y, tile_mask);
@@ -356,20 +357,20 @@ void advance_actor_queued_path(ActorRecord *body, ObjectPosition *position, Spri
 
         new_x = sprite->tile_x;
         new_y = sprite->tile_y;
-        if (state->flags1C & 0x2000) {
+        if (state->flags1C & ACTOR_PLAYER_SIDE) {
             tile_mask = 0x300;
         }
         cycle_map_cell_flags(new_x, new_y, tile_mask);
 
         state->facing = direction;
         if ((move_result == 3) &&
-            ((g_dungeon_status.flags & 0x80) || (sprite->flags & 0x8000))) {
+            ((g_dungeon_status.flags & 0x80) || (sprite->flags & SPRITE_OFFSCREEN))) {
             body->action_id = 0xF;
         } else {
             initialize_actor_direction_table(body, position, sprite, state);
         }
         body->unk_8C.handler = 0;
-        state->flags1C |= 0x40000000;
+        state->flags1C |= ACTOR_REFRESH_GROUND;
         if (g_dungeon_status.flags & 0x80) {
             body->action_timer = 0;
             return;
@@ -432,8 +433,8 @@ void advance_actor_traversable_heading(ActorRecord *body, ObjectPosition *contex
 
             update_actor_proximity_flag(position, actor, 3, 6, room_cache);
             actor_flags = actor->flags1C;
-            if (actor_flags & 0x2000) {
-                if (actor_flags & 0x20000) {
+            if (actor_flags & ACTOR_PLAYER_SIDE) {
+                if (actor_flags & ACTOR_PLAYER_AWARE) {
 
                     target_direction = (actor->approach_direction
                         + ((s32) ((u16)primary_actor_record->facing << 0x10) >> 0x19)) & 7;
@@ -465,7 +466,7 @@ void advance_actor_traversable_heading(ActorRecord *body, ObjectPosition *contex
             } else {
                 room_id = position->room_index;
                 if ((room_id < 0) || !(dungeon_rooms[room_id].flags & ROOM_HOLY_BEAM)) {
-                    if (actor->action_flags & 0x8000) {
+                    if (actor->action_flags & ACTOR_ACTION_PENDING) {
                         goto init_loop;
                     }
                 }
@@ -500,7 +501,7 @@ try_heading:
                     (u8) position->tile_y;
                 actor->movement_queue_state = actor->movement_queue_state + 1;
                 update_map_cell_flags_with_item_limit(position->tile_x, position->tile_y,
-                              (actor->flags1C & 0x2000) ? 0x300 : 0x3000);
+                              (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
                 direction_or_x = (actor->facing >> 8) & 0xE;
                 next_x = position->tile_x;
                 next_x += dir_step_x[direction_or_x >> 1];
@@ -509,7 +510,7 @@ try_heading:
                 direction_or_x = position->tile_x;
                 next_y = position->tile_y;
                 tile_mask = 0x3000;
-                if (actor->flags1C & 0x2000) {
+                if (actor->flags1C & ACTOR_PLAYER_SIDE) {
                     tile_mask = 0x300;
                 }
                 cycle_map_cell_flags(direction_or_x, next_y, tile_mask);
@@ -523,7 +524,7 @@ try_heading:
                     goto post_loop;
                 }
                 if ((check_entity_relation(actor, NODE_BODY(primary_actor_record->previous_actor_header)) << 0x10) != 0) {
-                    /* BYTES: reorg mostly_true_jump: LOOP_BEG before the join label decides a delay-slot fill (ledger/onetrip_loadbearing.jsonl: dungeon/func_800D3B60). */
+                    /* BYTES: the loop that runs once is needed to match the original; the plain statement does not. */
                     do {
                         return;
                     } while (0);
@@ -537,7 +538,7 @@ post_loop:
             post_index = turn_index;
             if (post_index >= 8) {
                 actor->movement_queue_state = actor->movement_queue_state & 0x7F;
-                actor->action_flags = (u16) (actor->action_flags & 0x7FFF);
+                actor->action_flags = (u16) (actor->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK);
                 update_actor_status_and_mp(actor);
                 return;
             }
@@ -569,6 +570,6 @@ void initialize_actor_direction_table(ActorRecord *object, ObjectPosition *unuse
     object->action_id = 0x10;
     object->action_phase = 0;
     tableTarget->frameTable = actor_movement_frames;
-    direction = ((g_game_work.view.camera_rotation.parts.viewAngle + headingSource->facing + 0x100) >> 9) & 7;
+    direction = VIEW_DIRECTION(headingSource->facing);
     select_record_entry_and_value(tableTarget, actor_movement_frames[direction], 0);
 }

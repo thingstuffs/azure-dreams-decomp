@@ -5,14 +5,13 @@
 struct ObjectPosition;
 struct TownObjectRecord;
 /* Move player motion toward target coordinates. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D0608. */
 
 #include "common.h"
 #include "shared/position_views.h"
 
 extern s32 player_target_position[];
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void move_player_toward_target(TownPlayerRecord *state, struct ObjectPosition *object);
 void approach_player_target_position(TownPlayerRecord *state, struct ObjectPosition *motion);
 

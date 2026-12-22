@@ -56,9 +56,8 @@ struct ObjectPosition;
 #include "town/map/effect.h"
 void advance_actor_animation_pose(struct YorozuPoseProp *actor, struct ObjectPosition *pose, SpriteFrameState *animation);
 ObjectNodeHeader *allocate_list_node(s32 object_type, void *list);
-s32 register_node(void *entry, void *registration_id);
+#include "engine/node/registration.h"
 #include "town/person.h"
-int draw_linked_lit_meshes(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void *memcpy(void *dst, const void *src, u32 n);
 /* The caller's historical short arguments are explicit casts in its body.
  * The grid helper's third argument is passed by retail and unused by it. */

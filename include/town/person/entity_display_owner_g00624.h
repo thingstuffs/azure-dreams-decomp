@@ -1,7 +1,6 @@
 #ifndef TOWN_PERSON_ENTITY_DISPLAY_OWNER_G00624_H
 #define TOWN_PERSON_ENTITY_DISPLAY_OWNER_G00624_H
 /* Entity display owner. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B678C, CL:town/func_800B6858, CL:town/func_800B6980, CL:town/func_800B6A28, CL:town/func_800B6BF0, CL:town/func_800B6C88, CL:town/func_800B6D34. */
 
 #include "common.h"
 #include "town/shop/storage_menu.h"
@@ -35,7 +34,7 @@ extern u8 entity_display_gradient_color[3];
 /* arg0 in bind_storage_menu_object_color_update; pointer addresses record offset 0x10 */
 void initialize_entity_display_parts(ItemMenuDisplayLinks *links, StorageDisplayBlock *part, ItemMenuDisplayPosition *vector);
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void initialize_storage_menu_parts(StorageMenuObject *owner);
 void load_entity_display_data(StorageMenuObject *object);
 void bind_storage_menu_object_color_update(StorageMenuObject *object, ObjectNodeHeader *owner);

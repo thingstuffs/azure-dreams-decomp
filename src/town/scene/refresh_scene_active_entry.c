@@ -15,7 +15,7 @@
 void *refresh_scene_active_entry(TownObjectSet *update_arg, s32 unused, s32 entry_arg)
 {
     TownEntryStatus *entries;
-    Rec_D_80016000 *context;
+    TownResourceContext *context;
     s8 value_index;
     ScenePositionEntry *value_table = library_active_entry_response_entries;
 

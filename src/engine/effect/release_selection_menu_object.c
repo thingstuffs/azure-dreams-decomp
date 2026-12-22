@@ -9,7 +9,7 @@
 /* Saves the pending value, unlinks the object, and releases and clears its attachment. */
 void release_selection_menu_object(ObjectNodeHeader *object)
 {
-    void *pending_callback = object->update_callback;
+    void (*pending_callback)() = object->update_callback;
     MenuSelectionBody *state = NODE_BODY(object);
 
     if (pending_callback != 0) {

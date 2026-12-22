@@ -3,8 +3,8 @@
 
 
 /* Opcode 0x4E: Store variable v[source] through entry [index] of the pointer table at the inline address.
- * Retail reads only the first byte of that entry as the store address (lbu), unlike the load
- * opcode 0x4D which assembles all four; no shipped script uses this opcode. */
+ * Only the first byte of that entry is read as the store address, unlike the load opcode 0x4D which assembles
+ * all four; no shipped script uses this opcode. */
 void script_store_indirect(MessageWindow *state) {
     u8 *cursor;
     u32 source_entry;
@@ -31,7 +31,7 @@ void script_store_indirect(MessageWindow *state) {
     table = state->controller;
     dest_offset <<= 2;
     addr_byte1 <<= 8;
-    /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers. */
+    /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */
     do {
         dest_lookup += addr_byte1;
     } while (0);

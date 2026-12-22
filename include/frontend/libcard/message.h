@@ -1,7 +1,8 @@
 #ifndef FRONTEND_LIBCARD_MESSAGE_H
 #define FRONTEND_LIBCARD_MESSAGE_H
+#include "shared/sprite_part_command.h"
 struct CardSaveImage;
-/* Prototypes of the functions defined in src/frontend/libcard/message/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/frontend/libcard/message/. */
 
 #include "common.h"
 #include "shared/gpu_packets.h"
@@ -14,7 +15,7 @@ struct CardSaveMenuBody;
 struct CardSlotMenuState;
 struct CardHeadingDrawState;
 struct CardSlotWindow;
-struct S_800491F4;
+struct ItemMenuPart;
 struct CardCommandPanelBody;
 
 /* Byte index sequences stop at their node limit; complete bounds are unestablished. */
@@ -34,10 +35,10 @@ struct ObjectNodeHeader *card_boot_create_slot_window(struct ObjectNodeHeader *p
 void card_boot_layout_empty_slot_window(struct CardSlotWindow *object);
 
 /* card_boot_link_message_display_entries.c */
-struct S_800491F4 *card_boot_link_message_display_entries(CardChoiceDisplayNode **input);
+struct ItemMenuPart *card_boot_link_message_display_entries(CardChoiceDisplayNode **input);
 
 /* card_boot_link_slot_window_entries.c */
-struct S_800491F4 *card_boot_link_slot_window_entries(CardChoiceDisplayNode **value);
+struct ItemMenuPart *card_boot_link_slot_window_entries(CardChoiceDisplayNode **value);
 
 /* card_boot_measure_dialog_choice_word.c */
 void card_boot_measure_dialog_choice_word(u8 *text, s32 word_index, s32 *offset_out, s32 *length_out, s32 *prior_chars_out);
@@ -115,7 +116,7 @@ typedef struct CardFileListPanel {
     /* 0x004 */ CardShadedPanelPackets panel_packets;
     /* 0x07C */ s32 selected_slot;
     /* 0x080 */ s32 mode;
-    /* 0x084 */ u8 text_buffers[7][0x180];
+    /* 0x084 */ SpritePartTexture text_buffers[7][32];
     /* 0xB04 */ MenuDisplayBlock heading_block;
     /* 0xB14 */ DisplayPositionWords heading_vector;
     /* 0xB20 */ DisplayPositionWords vector;
@@ -135,7 +136,7 @@ void init_card_file_list_nodes(CardFileListPanel *owner, s32 count);
 void init_card_continue_templates(CardChoiceDisplayNode *entry, MenuDisplayBlock *block, DisplayPositionWords *vector);
 
 extern RECT card_boot_save_icon_frame_rect;
-extern CardMessageDialogBody D_80028808;
+extern CardMessageDialogBody card_boot_message_dialog_body;
 
 extern CardSaveIconPalette card_boot_save_icon_palettes[];
 

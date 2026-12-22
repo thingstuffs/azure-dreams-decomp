@@ -18,6 +18,7 @@ struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 
 #include "dungeon/monster/baloon.h"
+#include "shared/actor_status_flags.h"
 
 
 /* Updates object callbacks, motion, sprite direction, and ground-relative height. */
@@ -94,23 +95,23 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
         }
         page_table = dir_sprite_flag;
         if (page_table[page_index] != 0) {
-            part_arg->flags |= 1;
+            part_arg->flags |= SPRITE_FLIP_X;
         } else {
-            part_arg->flags &= 0xFFFE;
+            part_arg->flags &= ~SPRITE_FLIP_X;
         }
         apply_monster_koyaw_data(base->flags1C, &part_arg->color.c.r);
 
-        if (!(base->flags1C & 0x20)) {
+        if (!(base->flags1C & ACTOR_PARALYZED)) {
             if (!(part_arg->flags & 0x40)) {
                 advance_sprite_animation_and_textures(part_arg);
             }
         } else {
-            part_arg->flags |= 0x7000;
+            part_arg->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
             base->flags1C &= 0xFFFBFFFF;
         }
 
         flags = base->flags1C;
-        flags &= 0xF7FFFFFF;
+        flags &= ACTOR_GROUNDED_CLEAR_MASK;
         base->flags1C = flags;
         flags &= 0x40000;
         if (!flags) {
@@ -129,7 +130,7 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
                     object_arg->height_offset.parts.high = landing_delta;
                     object_arg->fall_ticks = 0;
                     motion_arg->velocity_z.v = 0;
-                    base->flags1C |= 0x08000000;
+                    base->flags1C |= ACTOR_GROUNDED;
                 }
             }
         } else {
@@ -169,7 +170,7 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
             part_arg->flags = part_flags | 0x7000;
         }
         flags = base->flags1C;
-        flags &= 0xF7FFFFFF;
+        flags &= ACTOR_GROUNDED_CLEAR_MASK;
         base->flags1C = flags;
         flags &= 0x40000;
         if (!flags) {
@@ -186,7 +187,7 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
                     object_arg->height_offset.parts.high = ground_height;
                     object_arg->fall_ticks = 0;
                     motion_arg->velocity_z.v = 0;
-                    base->flags1C |= 0x08000000;
+                    base->flags1C |= ACTOR_GROUNDED;
                 }
             }
         } else {
@@ -221,8 +222,8 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
     }
 
     flags = base->flags1C;
-    if (flags & 0x40000000) {
-        base->flags1C = flags & 0xBFFFFFFF;
+    if (flags & ACTOR_REFRESH_GROUND) {
+        base->flags1C = flags & ACTOR_REFRESH_GROUND_CLEAR_MASK;
         ground_height = sample_terrain_surface_height(
             (part_arg->tile_x << 6) | 0x20,
             (part_arg->tile_y << 6) | 0x20,

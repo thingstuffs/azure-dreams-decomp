@@ -120,8 +120,6 @@ struct SpriteFrameState;
 
 
 
-   /* state in finish_block_tile_move_slot_a */
-
 
 
 
@@ -245,19 +243,6 @@ extern void *memcpy(void *, const void *, u32);
 
 
 
-typedef struct CL_CD7000_80174D14_S_80C97514_7 {
-    u8 pad_00[0x4];
-    s8 unk_04;
-    u8 pad_05[0x7];
-    void *unk_0C;
-    s32 unk_10;
-    u16 unk_14;
-    u8 pad_16[0x6];
-    s16 unk_1C;
-    s16 unk_1E;
-    u8 pad_20[0xC];
-    u8 * unk_2C;
-} CL_CD7000_80174D14_S_80C97514_7;   /* temp_s0 in update_block_replacement_slot_a */
 
 
 
@@ -287,8 +272,6 @@ typedef void (*CL_CD7000_8017523C_ActionCallback)(void *,void *,void *,void *);
 typedef void (*CL_CD7000_80175274_ActionCallback)(void *,void *,void *,void *);
 
 /* Resume the action dispatcher after the resident action completes. */
-extern u8 resource_completion_callback_address[];
-extern u16 reference_tile_position_alias;
 #include "dungeon/data.h"
 extern u8 dungeon_resource_buffer[];
 extern u8 block_slot_a_frame_set_2[];
@@ -313,14 +296,10 @@ extern SpritePartTexture block_slot_a_spell_sprite_source;
 extern u8 block_slot_a_image_load_done;
 extern u8 block_slot_a_effect_load_done;
 extern void *block_slot_a_replacement_source_word;
-extern void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
 extern ObjectNodeHeader *allocate_list_node(s32, void *);
 #include "engine/graphics.h"
-extern void initialize_timed_motion_step(u16, u32);
-extern s32 get_entity_effect_value(void *, s32);
-extern void clear_slots_of_type(struct ActorRecord *owner, s8 match_type);
 #include "dungeon/monster/action_entries.h"
-extern s32 register_node(ObjectNodeHeader *, void *);
+#include "engine/node/registration.h"
 extern void unlink_node(void *node);
 extern void select_sprite_entry(void *, s16, s16);
 extern s32 lookup_masked_byte_table(ActorRecord *actor);
@@ -333,35 +312,25 @@ extern ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameSt
 extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/item.h"
 extern s16 get_actor_height_difference(void *,void *);
-extern ActorRecord *scan_actor_along_heading(ActorRecord *source, s32 start_x, s32 start_y, s16 heading, s16 max_steps);
 #include "dungeon/item/position.h"
 extern s32 update_actor_proximity_flag(struct SpriteFrameState *source, struct ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
 extern s16 try_claim_dungeon_action_slot(ActorRecord *actor);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/item/actor_target.h"
-extern u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
+extern s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value);
 extern s32 generate_random_value(); /* Unprototyped: zero or one ignored argument; retail overwrites the first argument. */
-extern void update_actor_status_and_mp(void *);
 struct ObjectNodeHeader;
 extern void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *, struct ObjectPosition *, struct SpriteFrameState *, s32);
 #include "dungeon/actor/lifecycle.h"
 extern void begin_pushed_actor_move(ActorRecord *state_in, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor_in);
-extern s32 begin_ready_actor_directional_action(void *, void *, void *, u8 *);
-extern void begin_actor_move_to_target_facing(void *, void *, void *, void *);
-extern s32 reset_actor_action_state(ActorRecord *actor, struct ObjectPosition *unused, SpriteFrameState *sprite, u8 *direction_frames);
-extern s32 update_actor_movement_to_tile(ActorRecord *, struct ObjectPosition *, void *, ActorRecord *);
-extern s32 update_linked_actor_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-extern s32 update_actor_hop_and_shrink(struct ActorRecord *,struct ObjectPosition *,struct SpriteFrameState *,struct ActorRecord *);
+#include "dungeon/actor/motion.h"
 
-extern s32 interpolate_actor_to_terrain_tile(void *,void *,void *,void *);
-extern s32 propagate_actor_action_flag(struct ActorRecord *,struct ObjectPosition *,struct SpriteFrameState *,struct ActorRecord *);
-extern s32 update_actor_transform_from_parent(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, ActorRecord *);
 extern void spend_actor_mp(void *, s32);
 
 #include "dungeon/actor/state/create_status_linked_render_effect_api.h"
-extern s16 relink_entity_and_clear_high_flag(void *context, void *position, ActorRecord *entity, s16 near_range, s16 far_range, s8 *state_out_addr);
+#include "dungeon/actor/state.h"
 /* Retail banks use the signed-halfword height-query return view; this
  * is the existing certified fa7000 contract, not a per-function flag. */
 extern s16 sample_terrain_surface_height(s32,s32,s16);

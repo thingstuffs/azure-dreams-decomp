@@ -29,7 +29,7 @@ typedef struct ChasingStarEffectBody {
     SpritePartTexture part;
 } ChasingStarEffectBody;
 typedef struct GrowingTimedSpriteBody {
-    /* PAD: Bytes 0x00-0x01, 0x04-0x4B keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x01, 0x04-0x4B keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[2];
     u16 remaining;
     u8 pad_04[0x48];
@@ -39,6 +39,7 @@ typedef struct GrowingTimedSpriteBody {
 } GrowingTimedSpriteBody;
 /* The spell follows the spawned star until the child signals completion. */
 typedef struct {
+    /* PAD: Bytes 0x0C-0x7D, 0x80-0x83, 0x8A-0x9F, 0xA2-0xA7 keep the body layout. Nothing uses them after the node is cleared. */
     SpellEffectHeader spell;
     u8 padC[0x72];
     u16 direction;
@@ -104,7 +105,7 @@ void advance_damped_ground_sliding_sprite(SlidingGroundSpriteBody *state, Object
 void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition *pos, SpriteFrameState *gfx);
 void follow_entity_effect_and_cleanup(ChasingStarSpellBody *state, ObjectPosition *position, SpriteFrameState *graphic);
 ObjectNodeHeader *allocate_list_node(s32, ObjectNodeHeader **);
-s32 register_node(void *, void *, ...);
+#include "engine/node/registration.h"
 s16 sample_terrain_surface_height(s32, s32, s16);
 extern const SpriteDirectionSteps sprite_route_direction_offsets;
 extern s16 linked_point_effect_updated[5];

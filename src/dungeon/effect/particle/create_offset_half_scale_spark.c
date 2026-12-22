@@ -26,7 +26,7 @@ void create_offset_half_scale_spark(ObjectPosition *source_position, s32 x_offse
         sprite = obj->sprite;
         sprite->tpage_abr = 0x20;
         sprite->depth_bias = 6;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
         position = obj->position;
         position->x.v = source_position->x.v;

@@ -1,4 +1,3 @@
-/* Complete resident-engine cohort contract. Review pending. */
 #ifndef DUNGEON_ENGINE_ENTITY_PANEL_H
 #define DUNGEON_ENGINE_ENTITY_PANEL_H
 #include "common.h"

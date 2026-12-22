@@ -41,7 +41,6 @@ void check_door_entry_and_open(TownObjectRecord *entity, TownObjectRecord *colli
 #include "town/player/object.h"
 s32 count_used_item_slots(void);
 void set_player_block_value(s32 value);
-void sound_set_cd_cue_parameters(s32 value0, s32 value1, s32 value2, s32 value3);
 extern void clear_resident_bit_patterns(void);
 #include "engine/object.h"
 extern void sync_resident_flag_pairs(void);

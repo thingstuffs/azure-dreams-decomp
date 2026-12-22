@@ -18,11 +18,11 @@ static u32 is_position_near_grid_cell(s32 target_x, s32 target_y)
     target_x <<= 6;
     target_y <<= 6;
     current_rect.vz = 0;
-    coord_offset = ((TownSceneBanks *)town_scene_root->unk_30)->buildings[
+    coord_offset = town_scene_root->banks[0][
         town_scene_root->entry_index].position_entry.origin_x + 0x20;
     target_x += coord_offset;
     target_rect.vx = target_x;
-    coord_offset = ((TownSceneBanks *)town_scene_root->unk_30)->buildings[
+    coord_offset = town_scene_root->banks[0][
         town_scene_root->entry_index].position_entry.origin_y + 0x20;
     target_rect.vz = 0;
     target_y += coord_offset;

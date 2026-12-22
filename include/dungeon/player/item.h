@@ -1,7 +1,7 @@
 #ifndef DUNGEON_PLAYER_ITEM_H
 #define DUNGEON_PLAYER_ITEM_H
 
-/* Function contracts owned by src/dungeon/player/item/ (decision 74; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/dungeon/player/item/. */
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
@@ -36,7 +36,7 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
 
 void begin_deferred_item_action(ActorRecord *record, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *unused_actor);
 ObjectNodeHeader *begin_holding_item(void *actor, ObjectPosition *position, struct SpriteFrameState *sprite, struct DungeonItemEntry *item);
-void copy_item_category_damage(u8 *entry, struct DungeonItemEntry *item);
+void copy_item_category_damage(struct ActorRecord *actor, struct DungeonItemEntry *item);
 void snapshot_inventory_familiar_records(void);
 void begin_deferred_player_item_effect(void *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_2, ActorRecord *actor);
 
@@ -44,8 +44,8 @@ void begin_deferred_player_item_effect(void *object, ObjectPosition *unused_posi
 /* The final context is null for state 0x2D; a non-null context selects 0x2C. */
 void begin_mode_selected_item_action(ActorRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *mode);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-s32 collect_ground_item(PlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite, struct ActorRecord *stats_actor);
+/* Functions and data declared for other files. */
+s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite, struct ActorRecord *stats_actor);
 
 s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_id, s16 other_item_id);
 

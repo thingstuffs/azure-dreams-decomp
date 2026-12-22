@@ -8,15 +8,11 @@
 
 #include "town/scene/object/unlink_scene_list_node_api.h"
 
-   /* arg1 in advance_nico_reaction */
-
-   /* arg2 in advance_nico_reaction */
-
 /* Advance two accumulators and invoke handlers when flag 0x8000 is set. */
 void advance_nico_reaction(TownObjectRecord *context, ObjectPosition *accumulators, SpriteFrameState *flagState) {
     accumulators->x.v = (s32) (accumulators->x.v + 0x40000);
     accumulators->y.v = (s32) (accumulators->y.v + 0x15555);
-    if (flagState->flags & 0x8000) {
+    if (flagState->flags & SPRITE_OFFSCREEN) {
         set_resident_bitmap_bit(F_act_niko);
         unlink_scene_list_node(context);
         clear_object_slot_and_mark_removed(context);

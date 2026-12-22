@@ -2,7 +2,6 @@
 #define TOWN_SHOP_MONSTER_STATUS_OPENING_G00633_H
 struct ShopFirstCallbackObject;
 /* Advance monster status opening and display spacing: shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B8E20, CL:town/func_800B8E78. */
 
 #include "town/shop/object.h"
 #include "common.h"
@@ -17,7 +16,7 @@ extern u8 monster_status_spacing_counts[];
 #include "town/shop/monster_status_display_chains_g00632.h"
 
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void layout_monster_status_entries(ItemMenuPart **parts, s32 display_mode);
 void advance_monster_status_opening(struct ShopFirstCallbackObject *object);
 

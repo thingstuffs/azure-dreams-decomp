@@ -7,6 +7,7 @@
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/actor/state.h"
+#include "shared/actor_action_flags.h"
 
 /* Update the actor's action delay, dispatch movement, and clear completed action flags. */
 s32 resolve_actor_movement_action(ActorRecord *entity, ObjectPosition *action_ctx, SpriteFrameState *position, s32 force_move)
@@ -45,7 +46,7 @@ s32 resolve_actor_movement_action(ActorRecord *entity, ObjectPosition *action_ct
         actor->movement_queue_state &= 0x7F;
         if ((has_pending_dungeon_activity(actor) << 16) != 0) {
             result = 0;
-            actor->action_flags &= 0x7FFF;
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return result;
         }
         break;
@@ -56,6 +57,6 @@ s32 resolve_actor_movement_action(ActorRecord *entity, ObjectPosition *action_ct
         return result;
     }
     result = 0;
-    actor->action_flags &= 0x7FFF;
+    actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     return result;
 }

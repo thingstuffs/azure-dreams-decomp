@@ -81,8 +81,8 @@ void update_actor_input_and_interaction(TownPlayerRecord *action_state, ObjectPo
             store_input_angle(action_state);
             initialize_record_and_select_active_data(action_state, (actor), sprite);
             action_state->carried_object = 0;
-            /* The selected collider owns the resource fields read by submission. */
-            submit_object_resource_data((ScriptedSceneObject *)town_actor_control.collider.head.selected);
+            /* The collider is the first member of its object. */
+            submit_object_resource_data((TownObjectRecord *)town_actor_control.collider.head.selected);
             return;
         }
         init_movement_action(action_state, actor, sprite);

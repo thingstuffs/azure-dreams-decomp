@@ -22,7 +22,7 @@ struct ObjectPosition;
 extern s8 D_80080AA0;
 
 /* Processes the selected record, checks eligibility, and clears completed state. */
-s32 process_selected_actor_record(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *record) {
+s16 process_selected_actor_record(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *record) {
     s32 eligible;
     u8 type_id;
 

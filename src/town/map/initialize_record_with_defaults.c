@@ -8,8 +8,6 @@
 #include "town/player/object.h"
 #include "town/scene.h"
 
-   /* arg1 in initialize_record_with_defaults */
-
 
 /* Initializes the record and context using the default data. */
 void initialize_record_with_defaults(TownObjectRecord *record_data, ObjectPosition *placement, struct SpriteFrameState *unused_sprite) {
@@ -17,6 +15,6 @@ void initialize_record_with_defaults(TownObjectRecord *record_data, ObjectPositi
 
     NODE_HEADER(record_data)->update_callback = &retire_object_on_check_or_callback;
     record_data->state_callback = 0;
-    init_scene_node_mode_3(record_data, context, &town_default_node_bounds);
+    init_scene_node_mode_3(&record_data->collider.head, context, &town_default_node_bounds);
     context->z.v = 0;
 }

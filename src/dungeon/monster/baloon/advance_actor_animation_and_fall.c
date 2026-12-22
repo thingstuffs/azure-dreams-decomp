@@ -29,9 +29,9 @@ void advance_actor_animation_and_fall(ActorRecord *action, ObjectPosition *motio
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             action->action_phase = 4;
-            sprite->flags |= 0x6000;
+            sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
@@ -44,13 +44,13 @@ void advance_actor_animation_and_fall(ActorRecord *action, ObjectPosition *motio
         }
         action->action_phase++;
         sprite->tpage_abr = 0x20;
-        sprite->flags = sprite->flags | 0x000C;
+        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         return;
 
     case 1:
         sprite->frameTable = baloon_attack_strike_direction_frames;
         select_sprite_entry(sprite,
-            baloon_attack_strike_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            baloon_attack_strike_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         action->action_timer = 0;
         action->action_phase++;
@@ -62,11 +62,11 @@ void advance_actor_animation_and_fall(ActorRecord *action, ObjectPosition *motio
             u16 timer = action->action_timer + 1;
 
             action->action_timer = timer;
-            if ((s16)timer == duration || (sprite->flags & 0x8000)) {
+            if ((s16)timer == duration || (sprite->flags & SPRITE_OFFSCREEN)) {
                 resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
                 action->action_timer = duration;
                 action->action_phase++;
-                sprite->flags |= 0x0800;
+                sprite->flags |= SPRITE_ANIM_PAUSED;
             }
             if (action->action_timer == 9) {
                 play_sound_if_enabled(0x809);
@@ -83,11 +83,11 @@ void advance_actor_animation_and_fall(ActorRecord *action, ObjectPosition *motio
             if ((timer << 16) != 0) {
                 return;
             }
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
             action->action_state_flags |= 8;
             sprite->frameTable = baloon_fall_frames;
             select_sprite_entry(sprite,
-                baloon_fall_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                baloon_fall_frames[VIEW_DIRECTION(actor->facing)],
                 0);
             return;
         }
@@ -97,8 +97,9 @@ void advance_actor_animation_and_fall(ActorRecord *action, ObjectPosition *motio
             return;
         }
         action->action_phase++;
+    /* fallthrough */
     case 4:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         spend_actor_mp(actor, 0x100);
@@ -108,6 +109,6 @@ void advance_actor_animation_and_fall(ActorRecord *action, ObjectPosition *motio
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         actor->flags1C |= 0x40000;
         action->action_state_flags |= 8;
-        sprite->flags = sprite->flags & 0xFFF3;
+        sprite->flags = sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
     }
 }

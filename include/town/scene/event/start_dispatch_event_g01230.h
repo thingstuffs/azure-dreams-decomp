@@ -3,7 +3,6 @@
 
 #include "town/player/state.h"
 /* Start dispatch event. Shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_804688AC. */
 
 #include "common.h"
 #include "shared/town_event_state.h"
@@ -17,7 +16,7 @@ extern void func_8001E5F0(s32 id);
 
 /* Shared import declarations; data casts preserve each measured view. */
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 s32 start_dispatch_event(struct TownObjectSet *unused_set);
 s32 continue_town_event_dispatch(void);
 s32 is_dispatch_state_two(void);

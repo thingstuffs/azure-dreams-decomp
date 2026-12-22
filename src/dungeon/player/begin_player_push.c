@@ -14,6 +14,7 @@
 
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/actor_status_flags.h"
 
 void *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 value);
 
@@ -56,7 +57,7 @@ void begin_player_push(ActorRecord *action, ObjectPosition *context, SpriteFrame
                 cycle_map_cell_flags(sprite->tile_x,
                               sprite->tile_y, 0x300);
 
-                actor->flags1C |= 0x40000000;
+                actor->flags1C |= ACTOR_REFRESH_GROUND;
                 g_dungeon_status.movement_frames_left = 0x20;
                 g_dungeon_status.flags |= 8;
                 action->action_phase = 0x10;
@@ -73,6 +74,6 @@ void begin_player_push(ActorRecord *action, ObjectPosition *context, SpriteFrame
     set_sprite_animation_frame(
         sprite,
         frames
-            [((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            [VIEW_DIRECTION(actor->facing)],
         0, 1);
 }

@@ -13,9 +13,10 @@
 
 #include "shared/dungeon_floor.h"
 #include "shared/object_node.h"
+#include "shared/actor_status_flags.h"
 
 /* Moves a held or selected ground item into free inventory slots, or displays a failure message when full. */
-void *register_item_object_in_free_slot(void *target, void *ptr1, void *ptr2, s16 flag)
+void *register_item_object_in_free_slot(void *target, const u8 *ptr1, const u8 *ptr2, s16 flag)
 {
     s16 held_flag = flag;
     s32 first;
@@ -63,7 +64,7 @@ void *register_item_object_in_free_slot(void *target, void *ptr1, void *ptr2, s1
         flags = global_object->flags1C;
         *(u32 *)&held_item_record = 0;
         ((PlayerRecord *)global_object)->unk_124 = 0;
-        global_object->flags1C = flags & 0xFFEFFFFF;
+        global_object->flags1C = flags & ACTOR_CARRYING_CLEAR_MASK;
     } else {
 
         found = get_bounded_stride_index((unsigned long)((PlayerRecord *)dungeon_actor_ring_anchor)->selected_floor_entry,

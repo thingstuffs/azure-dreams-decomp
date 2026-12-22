@@ -1,4 +1,3 @@
-/* Complete resident-engine cohort contract; review pending. */
 #ifndef DUNGEON_ENGINE_TRANSITION_EFFECTS_H
 #define DUNGEON_ENGINE_TRANSITION_EFFECTS_H
 #include "common.h"

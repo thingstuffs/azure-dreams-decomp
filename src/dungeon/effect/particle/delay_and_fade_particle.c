@@ -20,6 +20,7 @@
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 #include "engine/node.h"
+#include "shared/slus_callbacks.h"
 
 void (*const dungeon_1870800_entry)(TimedSpellBody *, ObjectPosition *, SpriteFrameState *) = update_ground_trail_strike_spell;
 
@@ -130,8 +131,8 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
             dx = base_y - caster_tile_x;
             base_y = caster_sprite->tile_y;
             facing_shift -= base_y;
-            if (((u16)target_sprite->flags & 0x8000) &&
-                (sprite->flags & 0x8000)) {
+            if (((u16)target_sprite->flags & SPRITE_OFFSCREEN) &&
+                (sprite->flags & SPRITE_OFFSCREEN)) {
                 owner->effect.phase = 2;
                 owner->ticks_left = 0;
                 return;
@@ -220,7 +221,7 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
             work->scale_y = 0x1000;
             work->scale_x = 0x1000;
             work->tpage_abr = 0x60;
-            work->flags |= 0xC;
+            work->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             work->frame_entry = countdown_sprite_entries;
             commands = countdown_sprite_entries->source;
             spawn_color |= 0x8080;
@@ -269,7 +270,7 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
                     work->scale_x = 0x2000;
                     work->scale_y = 0x2800;
                     work->tpage_abr = 0x20;
-                    work->flags |= 0xC;
+                    work->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                     work->frame_entry = countdown_sprite_entries;
                     commands = countdown_sprite_entries->source;
                     spawn_color |= 0x6060;
@@ -305,7 +306,7 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
                         work->scale_x = 0x800;
                         work->tpage_abr = 0x60;
                         work->frame_entry = particle_anim;
-                        work->flags |= 0xC;
+                        work->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                         commands = particle_anim->source;
                         color |= 0x8080;
                         work->frame_index = 0;
@@ -359,8 +360,8 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
             return;
         }
         g_dungeon_status.active_actor = 0;
-        NODE_HEADER(owner)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(owner);
+    /* fallthrough */
     default:
         return;
     }
@@ -384,7 +385,7 @@ void delay_and_fade_particle(ParticleEffect *p, ObjectPosition *motion, SpriteFr
         break;
     case 1:
         advance_sprite_animation_and_textures(sprite);
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
         }

@@ -19,7 +19,7 @@ void decelerate_actor_to_tile(ActorRecord *state, ObjectPosition *motion, Sprite
         motion->velocity_y.v = (dir_step_y[((anim->movement_facing >> 8) & 0xE) >> 1] << 15);
         state->action_phase = state->action_phase + 1;
         if (anim->hp != 0) {
-            if (info->flags & 0x8000) {
+            if (info->flags & SPRITE_OFFSCREEN) {
                 state->action_timer = 0;
                 state->action_phase = 2;
                 return;

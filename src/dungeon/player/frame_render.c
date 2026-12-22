@@ -1,13 +1,8 @@
-/* Object render dispatch and framebuffer strips
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - group G00244 - CL:dungeon/func_80083E28, CL:dungeon/func_80084084.
- * CL:dungeon/func_80083E28
- * CL:dungeon/func_80084084
- */
+/* Object render dispatch and framebuffer strips */
 #include "dungeon/player.h"
 
 /* Private declarations retained from the member sources. */
 /* Object render dispatch and framebuffer strips */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - group G00244 - CL:dungeon/func_80083E28, CL:dungeon/func_80084084. */
 
 #include "common.h"
 #include "shared/object_flags.h"
@@ -37,11 +32,11 @@ struct S_8003E2D8;
 typedef struct S_8003E2D8 S_8003E2D8;
 
 /* Draw callbacks receive a registered node's body (after its 0x20-byte header), position and sprite slots. */
-typedef s32 (*Callback)(void *, struct ObjectPosition *, struct SpriteFrameState *);
+typedef s32 (*Callback)();
 
 extern s32 D_800814A0;
+#include "shared/actor_status_flags.h"
 #include "engine/scene.h"
-extern Callback filtered_render_draw_callbacks[];
 extern u8 D_800E0000[];
 
 /* Updates and cleans active nodes, advances motion and the view, then dispatches object and
@@ -61,7 +56,7 @@ void update_active_nodes_and_render_frame(void) {
         if (work->map.cells != 0) {
             run_view_callbacks();
             mark_tiles_in_view_direction();
-            if (!(primary_actor_record->flags1C & 0x10)) {
+            if (!(primary_actor_record->flags1C & ACTOR_BLIND)) {
                 render_map_cell_mesh();
             }
         }
@@ -103,7 +98,7 @@ void queue_framebuffer_strip_quads(void) {
     packet += 0xC;
     quad = packet;
     cmd_value = 0x2A000000;
-    *(u32 *)&quad->red = cmd_value; /* BYTES: Channel stores change the quad setup (B20-170a, B20-170b). */
+    *(u32 *)&quad->red = cmd_value; /* BYTES: Channel stores change the quad setup. */
     cmd_value = 1;
     quad->x2 = cmd_value;
     quad->x0 = cmd_value;
@@ -128,7 +123,7 @@ void queue_framebuffer_strip_quads(void) {
     packet += sizeof(POLY_F4);
     quad_4 = packet;
     cmd_value_2 = 0x2A000000;
-    *(u32 *)&quad_4->red = cmd_value_2; /* BYTES: Channel stores change the quad setup (B20-171a). */
+    *(u32 *)&quad_4->red = cmd_value_2; /* BYTES: Channel stores change the quad setup. */
     cmd_value_2 = 1;
     quad_4->x2 = cmd_value_2;
     quad_4->x0 = cmd_value_2;
@@ -173,11 +168,7 @@ void queue_framebuffer_strip_quads(void) {
 /* Dispatch eligible entry_m callbacks according to the current mode. */
 void dispatch_object_renderers(void)
 {
-    Callback *callback_slot_2;
-    register ObjectNodeHeader **entry_slot_2;
     s32 slot_index;
-    u8 *render_page;
-    s32 stop_dispatch;
     ObjectNodeHeader *entry_m;
     Callback callback;
     if (dungeon_floor_flags & 0x02000000) {
@@ -188,7 +179,7 @@ void dispatch_object_renderers(void)
 
         register ObjectNodeHeader **entry_slot;
 
-        callback_base = (Callback *)registered_draw_callbacks;
+        callback_base = registered_draw_callbacks;
         special_start = filtered_render_draw_callbacks + 9;
         callback_slot = callback_base;
         entry_slot = registered_draw_objects;
@@ -221,7 +212,7 @@ first_scan:
         return;
     }
 
-    if (primary_actor_record->flags1C & 0x10) {
+    if (primary_actor_record->flags1C & ACTOR_BLIND) {
         s32 i;
         Callback *special_scan;
 
@@ -265,29 +256,20 @@ first_scan:
         return;
     }
 
-    slot_index = 0;
-    callback_slot_2 = (Callback *)registered_draw_callbacks;
-    entry_slot_2 = registered_draw_objects;
-loop_third:
-    callback = *callback_slot_2;
-    if (callback != 0) {
-        entry_m = *entry_slot_2;
-        if (entry_m != 0) {
-            if (!(entry_m->flags & 0x800)) {
-                callback(entry_m + 1, entry_m->position, entry_m->sprite);
-                stop_dispatch = is_frame_packet_arena_overflowed(
-                    g_game_work.draw_buffer->packetCursor);
-                if (stop_dispatch != 0) {
-                    return;
+    for (slot_index = 0; slot_index < 0x20; slot_index++) {
+        callback = registered_draw_callbacks[slot_index];
+        if (callback != 0) {
+            entry_m = registered_draw_objects[slot_index];
+            if (entry_m != 0) {
+                if (!(entry_m->flags & 0x800)) {
+                    callback(entry_m + 1, entry_m->position, entry_m->sprite);
+                    if (is_frame_packet_arena_overflowed(g_game_work.draw_buffer->packetCursor) != 0) {
+                        return;
+                    }
                 }
+            } else {
+                registered_draw_callbacks[slot_index] = 0;
             }
-        } else {
-            *callback_slot_2 = 0;
         }
-    }
-    callback_slot_2++;
-    entry_slot_2++;
-    if (++slot_index < 0x20) {
-        goto loop_third;
     }
 }

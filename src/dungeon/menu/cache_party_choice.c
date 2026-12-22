@@ -71,7 +71,7 @@ void initialize_party_choice(CachedPartyChoice *choice)
 }
 
 /* Find the chosen actor in the selector list. */
-/* Use the concrete body type so each selector keeps its original field offsets. */
+/* The concrete body type is used because each selector has its own field offsets. */
 s32 find_party_choice(CachedPartyChoice *choice, s32 actor_index)
 {
     void *actor = get_menu_actor(actor_index);
@@ -247,14 +247,9 @@ void place_party_choice_focus(CachedPartyChoice *choice)
     s32 row = 0;
 
     if (choice->actor_count > 0) {
-        const s16 (*positions)[2] = cached_party_focus_positions;
 
         do {
-            /* The indexed offset is the first operand of the address addition. */
-            const s16 *column = (const s16 *)(choice->focus_column * sizeof(*positions) +
-                                              (unsigned long)positions);
-            s32 step = choice->focus_step;
-            s32 x = column[step - 2];
+            s32 x = cached_party_focus_positions[choice->focus_column][choice->focus_step - 2];
             MenuDisplayBlock *block = choice->entries[row]->display->block;
 
             if (row != 0) {
@@ -281,7 +276,7 @@ void ease_cached_party_choice_focus(CachedPartyChoice *choice)
         s32 adjusted;
         s32 current;
 
-        /* BYTES: X corrected as its own value, subtracted in both arms; one subtraction after them is 12 bytes shorter, correcting X in place differs in 15 words. */
+        /* BYTES: the corrected X is a separate value, subtracted in both arms, as the original does; shorter forms do not match. */
         if (column != 0) {
             adjusted = x - 3;
             distance = target - adjusted;
@@ -340,7 +335,7 @@ void reorder_party_choices(CachedPartyChoice *choice)
     }
     position_cached_party_choice_entries(choice);
     shade_party_choices(choice);
-    sort_with_comparator((u8 *)ordered, choice->actor_count, sizeof(ordered[0]),
+    sort_with_comparator(ordered, choice->actor_count, sizeof(ordered[0]),
                             compare_selection_menu_entry_order_for_party);
     for (index = 0; index < choice->actor_count - 1; index++) {
         link_typed_list_node((ObjectNodeHeader *)ordered[index],
@@ -350,11 +345,9 @@ void reorder_party_choices(CachedPartyChoice *choice)
 
 void release_party_actor_choice(ObjectNodeHeader *node)
 {
-    /* Form the raw body address without pointer arithmetic on a null node. */
-    unsigned long body_address = (unsigned long)node + sizeof(*node);
+    CachedPartyChoice *choice = NODE_BODY(node);
 
     if (node != 0) {
-        CachedPartyChoice *choice = (CachedPartyChoice *)body_address;
         s32 index = 0;
         s32 global_flags = object_flag_block.flags;
         u16 flags = node->flags;
@@ -372,8 +365,7 @@ void release_party_actor_choice(ObjectNodeHeader *node)
 
 void start_party_choice_focus(ObjectNodeHeader *node, s32 column)
 {
-    /* Form the raw body address without pointer arithmetic on a null node. */
-    CachedPartyChoice *choice = (CachedPartyChoice *)((unsigned long)node + sizeof(*node));
+    CachedPartyChoice *choice = NODE_BODY(node);
 
     if (node != 0) {
         void (*callback)(CachedPartyChoice *) = choice->animate;

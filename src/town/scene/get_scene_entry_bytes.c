@@ -3,7 +3,7 @@
 #include "town.h"
 
 
-/* Returns the address of D_80019678. */
+/* Returns the address of home_return_entry_bytes. */
 u8 *get_scene_entry_bytes(void) {
-    return &D_80019678;
+    return &home_return_entry_bytes;
 }

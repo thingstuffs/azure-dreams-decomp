@@ -28,7 +28,7 @@ void create_encounter_overlay(s32 variant)
         register_node(call_obj, draw_linked_sprites);
 
         sprite = obj->sprite;
-        sprite->flags &= 0xFFF3;
+        sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
 
         coords = obj->position;
         coords->x.w.i = 0xA0;

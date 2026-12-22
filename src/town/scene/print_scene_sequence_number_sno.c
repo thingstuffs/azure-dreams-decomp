@@ -1,4 +1,4 @@
-/* Relinked copy of town/func_80877FEC (func_80877FEC.c); its print interface slot is +0x64 (twin +0x68), otherwise retail differs only at relocation sites. */
+/* This function exists twice. The other copy uses the print slot at offset +0x68, this one at +0x64. */
 #include "common.h"
 #include "town/scene.h"
 #include "town/data.h"

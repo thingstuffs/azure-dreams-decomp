@@ -1,12 +1,9 @@
 #ifndef TOWN_SHOP_POSITION_OBJECT_INITIALIZATION_G01134_H
 #define TOWN_SHOP_POSITION_OBJECT_INITIALIZATION_G01134_H
 /* position object initialization g01134. Shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_800A2ACC, CL:town/func_800A2B1C, CL:town/func_800A2CA4, CL:town/func_800A2D54, PD:town/engine:80100AA0. */
 
 /* Position object initialization. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800A2ACC. */
 /* Position object initialization declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800A2ACC. */
 #include "common.h"
 #include "town/event/object_setup.h"
 #include "shared/entity.h"
@@ -24,7 +21,7 @@ typedef struct QueuedTownItem {
 } __attribute__((aligned(4))) QueuedTownItem;
 extern QueuedTownItem shop_record_queue[20];
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 struct SpriteFrameState;
 void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *state, ObjectPosition *position, struct SpriteFrameState *unused_render);
 ObjectNodeHeader *create_item_object_at(DungeonItemEntry *config, ObjectPosition *position);

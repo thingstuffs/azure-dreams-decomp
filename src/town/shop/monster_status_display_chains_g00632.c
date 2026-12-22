@@ -1,12 +1,11 @@
 /* Build and join monster status display chains. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B8D04, CL:town/func_800B8D2C. */
 #include "town/shop/monster_status_display_chains_g00632.h"
 #include "town/shop.h"
 #include "town/shop/state.h"
 #include "engine/texture.h"
 
 /* Link the 24 status parts in the configured draw order. */
-void *link_monster_status_main_entries(ItemMenuPart **nodes) {
+ItemMenuPart *link_monster_status_main_entries(ItemMenuPart **nodes) {
     return build_reverse_indexed_chain(nodes, monster_status_chain_indices, 24);
 }
 

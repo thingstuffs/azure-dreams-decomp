@@ -29,10 +29,10 @@ void update_familiar_deployment_overlay(FamiliarDeploymentOverlayBody *body, Obj
     u8 brightness;
 
     step_actor_animation(sprite, body->animation_index + 2);
-    if (reference_tile_object.flags & 1) {
-        sprite->flags |= 1;
+    if (reference_tile_object.flags & SPRITE_FLIP_X) {
+        sprite->flags |= SPRITE_FLIP_X;
     } else {
-        sprite->flags &= 0xFFFE;
+        sprite->flags &= ~SPRITE_FLIP_X;
     }
     mode = (s16)body->mode;
     switch (mode) {

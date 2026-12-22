@@ -19,7 +19,7 @@ void card_boot_bind_command_panel_resources(CardCommandPanelBody *object)
     slot_index = 0;
     primary_table = cached_selection_row_left_template;
     secondary_table = cached_selection_row_middle_template;
-    shared_data = object->highlight_packets;
+    shared_data = &object->highlight_packets;
     object->entries[CARD_COMMAND_HEADING]->payload.data = kind_value;
     object->entries[CARD_COMMAND_MARKER]->payload.data = menu_leaf_template_6;
     do {

@@ -56,7 +56,7 @@ check_lifetime:
     if (effect->age < effect->ticks) {
         return;
     }
-    NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | 0x8000);
+    NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | NODE_REMOVE);
     object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     return;
 }

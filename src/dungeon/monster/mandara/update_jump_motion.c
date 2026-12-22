@@ -35,13 +35,13 @@ void update_mandara_jump_to_tile(ActorRecord *action, ObjectPosition *motion, Sp
     state = action->action_phase;
     switch (state) {
     case 0:
-        if (!(unit->flags & 0x6000)) {
+        if (!(unit->flags & SPRITE_ANIM_DONE)) {
             break;
         }
         (unit->frameTable) = mandara_hop_direction_frames;
         select_sprite_entry(
             unit,
-            mandara_hop_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            mandara_hop_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         action->action_state_flags |= 8;
         motion->velocity_z.v = 0xFFEE0000;
@@ -49,6 +49,7 @@ void update_mandara_jump_to_tile(ActorRecord *action, ObjectPosition *motion, Sp
         action->unk_A0.value = 0;
         action->action_phase++;
 
+    /* fallthrough */
     case 1:
         frames_left = action->action_timer;
         action->height_offset.value -= action->unk_A0.value;
@@ -78,6 +79,7 @@ void update_mandara_jump_to_tile(ActorRecord *action, ObjectPosition *motion, Sp
             action->action_phase++;
         }
 
+    /* fallthrough */
     case 2:
         if ((actor->flags1C) & ACTOR_GROUNDED) {
             action->action_state_flags &= 0xFFF7;
@@ -88,10 +90,11 @@ void update_mandara_jump_to_tile(ActorRecord *action, ObjectPosition *motion, Sp
             (unit->frameTable) = mandara_landing_direction_frames;
             select_sprite_entry(
                 unit,
-                mandara_landing_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                mandara_landing_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
             action->action_phase++;
         }
+    /* fallthrough */
     default:
         break;
     }
@@ -111,12 +114,12 @@ void update_mandara_jump_to_tile(ActorRecord *action, ObjectPosition *motion, Sp
         }
 
         actor_flags = (actor->flags1C);
-        if (actor_flags & 0x2000) {
+        if (actor_flags & ACTOR_PLAYER_SIDE) {
             if (actor->action_flags & ACTOR_ACTION_PENDING) {
                 actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             }
-        } else if (!(actor_flags & 0x410)) {
-            if (actor_flags & 0x20000) {
+        } else if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+            if (actor_flags & ACTOR_PLAYER_AWARE) {
 
                 actor->facing = get_rounded_facing_and_rounding_flag(
                     unit->tile_x, unit->tile_y,
@@ -124,7 +127,7 @@ void update_mandara_jump_to_tile(ActorRecord *action, ObjectPosition *motion, Sp
             }
         }
 
-        if ((check_actor_floor_trap(unit, actor) << 16) > 0) {
+        if (check_actor_floor_trap(unit, actor) > 0) {
             action->unk_8C.handler = update_mandara_behavior;
             on_actor_status_updated(actor);
         }

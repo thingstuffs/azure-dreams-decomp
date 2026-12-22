@@ -1,7 +1,5 @@
 #ifndef TOWN_EVENT_MESH_QUAD_TRANSFORM_G00591_H
 #define TOWN_EVENT_MESH_QUAD_TRANSFORM_G00591_H
-/* inferred-strong mesh_quad_transform_g00591; shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800AC7B4, CL:town/func_800AC8E4, CL:town/func_800AC908, CL:town/func_800AC9AC, PD:town/engine:80100D18, PD:town/engine:80100D1C, PD:town/engine:80100D40. */
 
 #include "common.h"
 #include "shared/game_work.h"
@@ -29,7 +27,7 @@ typedef struct MeshQuadRecord {
 extern s32 mesh_transform_translation[4];
 extern void add_entity_position_to_menu_vector(SVECTOR *components, Fixed1616 increments[3]);
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 #include "town/event.h"
 
 #endif

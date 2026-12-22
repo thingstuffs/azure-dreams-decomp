@@ -732,8 +732,6 @@ def draft(root, spec, work, evidence=None, force=False):
     hdr = spec['header']
     guard = re.sub(r'[^A-Z0-9]', '_', hdr[len('include/'):].upper())
     lines = ['#ifndef ' + guard, '#define ' + guard, '/* %s */' % spec.get('header_title', 'Shared declarations.')]
-    if evidence_line(spec):
-        lines.append('/* %s */' % evidence_line(spec))
     for sec in ('include', 'define', 'type', 'decl'):
         if not out[sec]:
             continue
@@ -744,7 +742,7 @@ def draft(root, spec, work, evidence=None, force=False):
             lines.append(text)
             if sec == 'type':
                 lines.append('')
-    lines += ['', '/* Functions defined in this translation unit. */']
+    lines += ['', '/* Functions defined in this file. */']
     lines += [p for _, p, _ in defs]
     lines += ['', '#endif', '']
     text = re.sub(r'\n{3,}', '\n\n', '\n'.join(lines))
@@ -753,12 +751,6 @@ def draft(root, spec, work, evidence=None, force=False):
     for mod in spec['modules']:
         ms = [b for b, m in zip(bodies, members) if m['module'] == mod['key']]
         comment = '/* %s' % mod.get('title', mod['key'])
-        if spec.get('evidence_level'):
-            comment += '\n * ' + evidence_line(spec)
-            for eid in spec.get('evidence_ids', []):
-                comment += '\n * %s' % eid
-        elif evidence_line(spec):
-            comment += '\n * %s' % evidence_line(spec)
         comment += '\n */' if '\n' in comment else ' */'
         src = comment + '\n#include "%s"\n\n' % hdr[len('include/'):] + '\n'.join(ms)
         (work / 'tree' / mod['source']).parent.mkdir(parents=True, exist_ok=True)
@@ -1731,7 +1723,7 @@ def make_spec(root, span_id, evdir, ranked):
     tag = 'tu_%X' % lo
     return dict(container=container, span=span_id,
                 header='include/%s/%s.h' % (common[len('src/'):] if common.startswith('src/') else common, tag),
-                header_title='Shared declarations of one original translation unit (rename to the feature).',
+                header_title='Shared declarations of one file (rename to the feature).',
                 reviewer='REPLACE-lane-id', basis=[],
                 modules=[dict(key='%s_%s' % (container, tag.lower()), source='%s/%s.c' % (common, tag),
                               title='REPLACE: one-line feature description.', members=ids)])

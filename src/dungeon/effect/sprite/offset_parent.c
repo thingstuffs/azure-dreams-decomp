@@ -73,7 +73,6 @@ loop:
         primitive->y1 = primitive->y3 = screen_points[1].vy;
 
         uv = (u8)effect->frame;
-        table_offset = ordering_index << 2;
         uv = (uv & 3) << 5;
         uv_low = uv - 0x80;
         uv_high = uv - 0x61;
@@ -86,15 +85,7 @@ loop:
         primitive->v0 = primitive->v2 = uv_low;
         primitive->v1 = primitive->v3 = uv_high;
 
-        table_state = work->draw_buffer;
-        /* The draw buffer is read through the GameWork record, so it is reloaded after this tag store. */
-        primitive->tag = (primitive->tag & 0xFF000000) |
-            (*(u32 *)((u8 *)&table_state->orderTag[GPU_ORDER_DEPTH_BASE] + table_offset) &
-             0x00FFFFFF);
-        table_state = work->draw_buffer;
-        *(u32 *)((u8 *)&table_state->orderTag[GPU_ORDER_DEPTH_BASE] + table_offset) =
-            (*(u32 *)((u8 *)&table_state->orderTag[GPU_ORDER_DEPTH_BASE] + table_offset) & 0xFF000000) |
-            ((u32)primitive & 0x00FFFFFF);
+        addPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + ordering_index], primitive);
     }
 
     node = NODE_HEADER(sprite_data)->chain_next;

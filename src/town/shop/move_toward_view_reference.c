@@ -12,7 +12,7 @@
  * countdown expiry, when item processing fails, restores the target height and selects the next
  * height-band state.
  */
-void move_toward_view_reference(TownObjectRecord *actor, void *context,
+void move_toward_view_reference(TownObjectRecord *actor, TownObjectRecord *context,
                    ObjectPosition *motion, SpriteFrameState *extra)
 {
     s32 work[5];

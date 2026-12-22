@@ -11,12 +11,6 @@
 struct ObjectNodeHeader;
 
 
-   /* work in func_8015E854 */
-
-   /* part_a in func_8015E854 */
-
-   /* part_b in func_8015E854 */
-
 extern s32 generate_random_value(void);
 struct ActorRecord;
 struct ObjectPosition;

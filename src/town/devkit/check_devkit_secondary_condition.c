@@ -9,7 +9,7 @@ s32 check_devkit_secondary_condition(s32 value_index) {
     s16 *primary_values;
     s32 passes;
 
-    primary_values = D_80700BAC;
+    primary_values = devkit_page_target_flags;
     passes = 0;
     if (test_indexed_flag_bit(primary_values[value_index]) == 0) {
         passes = 0;

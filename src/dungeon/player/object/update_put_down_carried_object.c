@@ -11,6 +11,7 @@
 #include "dungeon/player/object.h"
 #include "dungeon/system.h"
 #include "dungeon/player/held_item_kind_data.h"
+#include "shared/actor_status_flags.h"
 
 /* Initializes an actor action and completes it when the action flags are set. */
 void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused_position, SpriteFrameState *action_data, ActorRecord *actor) {
@@ -35,8 +36,8 @@ void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused
                     player_put_down_target = 0;
                 }
                 target_flags = action->unk_124;
-                target_flags->flags1C = (target_flags->flags1C & 0xFFF7FFFF);
-                actor->flags1C = (actor->flags1C & 0xFFEFFFFF);
+                target_flags->flags1C = (target_flags->flags1C & ACTOR_LIFTED_CLEAR_MASK);
+                actor->flags1C = (actor->flags1C & ACTOR_CARRYING_CLEAR_MASK);
                 get_offset_map_cell_value_and_flags(action_data->tile_x,
                     action_data->tile_y, (actor->facing >> 9) & 7, &query_flags);
                 event_id = 0x50C;
@@ -51,7 +52,7 @@ void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused
             }
         }
     } else {
-        if (action_data->flags & 0x6000) {
+        if (action_data->flags & SPRITE_ANIM_DONE) {
             action->actor.action_phase = 2U;
             g_dungeon_status.flags = (u16) (g_dungeon_status.flags | 0x412);
             process_unflagged_linked_entries_alt(actor->next_actor_header);

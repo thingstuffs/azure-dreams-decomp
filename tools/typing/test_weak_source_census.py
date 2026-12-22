@@ -38,7 +38,7 @@ def run(units, sites, rows):
 
 class WeakTypeTest(unittest.TestCase):
     def test_weak(self):
-        for t in ('void *', 'u8 *', 'unsigned char *', 's32', 'S_80012345_0 *', 'Rec_D_80016000 *', 'TileView *'):
+        for t in ('void *', 'u8 *', 'unsigned char *', 's32', 'S_80012345_0 *', 'Rec_D_80082E80 *', 'TileView *'):
             self.assertTrue(W.weak_type(t), t)
         for t in ('ActorRecord *', 'struct ObjectPosition *', 'void (*)(int)', 'GameView *'):
             self.assertFalse(W.weak_type(t), t)

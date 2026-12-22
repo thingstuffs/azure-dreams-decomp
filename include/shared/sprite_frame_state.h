@@ -1,19 +1,15 @@
 #ifndef SHARED_SPRITE_FRAME_STATE_H
 #define SHARED_SPRITE_FRAME_STATE_H
 /* Sprite/frame subrecord passed to func_80047784: the "sprite part" an object node points at through
- * ObjectNodeHeader.unk_0C (allocate_list_node puts it at node+0xF4 / +0x100 / +0x10C by flags).
- * The constructor and minigame selector both replace/read +2C frame tables.
- * Thus the pointer at +2C is NOT evidence for a union at EntityRec+2C.
- * Byte +24/+25 and word +28 retain offset names until their roles are proven.
- * Named fields (evidence rows in ledger/fields.jsonl, census of 2,994 sites in
- * 330 functions reaching this object through ObjectNodeHeader.unk_0C):
- *   color      high: the whole word is copied into the primitive's rgb+code word and +0F receives the
- *              primitive code (engine/graphics/sprite_projection.c); r/g/b written 0x80 (neutral) by 123 sites.
- *   tpage_abr  high: when nonzero it replaces the semi-transparency bits of the command's tpage
- *              (`tpage_abr + (tpage & 0xFF9F)`); written 0x20/0x60 (abr 1/3 << 5).
- *   clut       high: copied to the POLY_FT4 clut halfword; written 0x7DCF-style getClut() ids.
- *   angle_x/y/z high: the SVECTOR passed to RotMatrix.  scale_x/y high: the VECTOR passed to ScaleMatrix
- *              (vz = ONE); written 0x1000 (ONE) by 148 / 151 sites. */
+ * ObjectNodeHeader.unk_0C (allocate_list_node puts it at node+0xF4 / +0x100 / +0x10C by flags). The
+ * constructor and minigame selector both replace/read +2C frame tables. Thus the pointer at +2C is NOT
+ * evidence for a union at EntityRec+2C. Byte +24/+25 and word +28 retain offset names until their roles are
+ * proven. Named fields: color high: the whole word is copied into the primitive's rgb+code word and +0F
+ * receives the primitive code (engine/graphics/sprite_projection.c); r/g/b written 0x80 (neutral) by 123
+ * sites. tpage_abr high: when nonzero it replaces the semi-transparency bits of the command's tpage
+ * (`tpage_abr + (tpage & 0xFF9F)`); written 0x20/0x60 (abr 1/3 << 5). clut high: copied to the POLY_FT4 clut
+ * halfword; written 0x7DCF-style getClut() ids. angle_x/y/z high: the SVECTOR passed to RotMatrix. scale_x/y
+ * high: the VECTOR passed to ScaleMatrix (vz = ONE); written 0x1000 (ONE) by 148 / 151 sites. */
 #ifndef ONE
 #define ONE 4096                  /* libgte fixed-point 1.0 */
 #endif
@@ -27,6 +23,19 @@ typedef union SpriteColor {
     unsigned int unsigned_word; /* follow_brighten copies the same packed color through an unsigned word view */
     struct { unsigned char r /* red modulation byte; 0x80 is neutral */, g /* green modulation byte; 0x80 is neutral */, b /* blue modulation byte; 0x80 is neutral */, code; /* GPU primitive command byte */ } c;
 } SpriteColor;
+
+/* SpriteFrameState.flags. */
+#define SPRITE_FLIP_X 0x1 /* mirrored left to right; combined with the same bit of each sprite part */
+#define SPRITE_FLIP_Y 0x2 /* mirrored top to bottom; combined with the same bit of each sprite part */
+#define SPRITE_SEMI_TRANS 0x4 /* draw semi-transparent; read only with SPRITE_SET_SEMI_TRANS */
+#define SPRITE_SET_SEMI_TRANS 0x8 /* SPRITE_SEMI_TRANS replaces the semi-transparency of the sprite parts */
+#define SPRITE_OWN_CLUT 0x100 /* use the sprite palette alone instead of adding it to the palette of the part */
+#define SPRITE_ANIM_PAUSED 0x800 /* the animation does not advance */
+#define SPRITE_ANIM_STEPPED 0x1000 /* a new animation frame was selected in this update */
+#define SPRITE_ANIM_LOOPED 0x2000 /* the animation went back to its first frame in this update */
+#define SPRITE_ANIM_ENDED 0x4000 /* the animation reached its last frame */
+#define SPRITE_ANIM_DONE 0x6000 /* the animation looped or ended */
+#define SPRITE_OFFSCREEN 0x8000 /* no part of the sprite was visible when it was last projected */
 
 /* Sprite selection, transform and map-location state referenced by an object header.
  * allocate_list_node reserves it; sprite constructors and set_sprite_animation_frame initialize its contents. */
@@ -77,8 +86,6 @@ typedef struct LitMeshSprite {
 } LitMeshSprite;
 
 
-
-/* Exact access views shared across registered binary consumers. */
 
 /* Sprite status flags and signed map index; sparse 0x28 view. */
 

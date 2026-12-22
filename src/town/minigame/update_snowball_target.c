@@ -40,7 +40,7 @@ void update_snowball_target(SnowballTargetBody *state, ObjectPosition *motion, S
         sprite->color.word = 0x808080;
         sprite_flags_2 = sprite->flags;
 
-        sprite_flags_2 &= 0xfff3;
+        sprite_flags_2 &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
 
         sprite->flags = sprite_flags_2;
         state->mode++;
@@ -52,7 +52,7 @@ void update_snowball_target(SnowballTargetBody *state, ObjectPosition *motion, S
             motion->velocity_x.v = ((rand() & 0x7f) - 0x40) << 15;
             motion->velocity_z.v = (0 - ((rand() & 0xf) + 8)) << 16;
             if (motion->velocity_x.v > 0) {
-                sprite->flags |= 1;
+                sprite->flags |= SPRITE_FLIP_X;
             }
             motion->velocity_y.v = motion_source->velocity_y.v;
             state->mode = 0x20;
@@ -78,11 +78,11 @@ void update_snowball_target(SnowballTargetBody *state, ObjectPosition *motion, S
             motion->z.v = floor_y;
             motion->velocity_z.v = (-motion->velocity_z.v) >> 3;
         }
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             state->timer = 10;
             if (sprite->frame_entry == snowball_target_terminal_hit_frames) {
                 sprite->color.word = 0xa0a0a0;
-                sprite->flags |= 0xc;
+                sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 state->mode = 0x22;
                 break;
             }
@@ -112,10 +112,10 @@ void update_snowball_target(SnowballTargetBody *state, ObjectPosition *motion, S
         motion->velocity_x.v -= motion->velocity_x.v >> 3;
         motion->velocity_y.v -= motion->velocity_y.v >> 3;
         sprite_flags = sprite->flags;
-        if (!(sprite_flags & 0x6000)) {
+        if (!(sprite_flags & SPRITE_ANIM_DONE)) {
             break;
         }
-        sprite->flags = sprite_flags | 0xc;
+        sprite->flags = sprite_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         sprite->color.word = 0xa0a0a0;
         state->mode++;
         break;
@@ -141,7 +141,7 @@ void update_snowball_target(SnowballTargetBody *state, ObjectPosition *motion, S
 
     case 0x100:
         sprite->color.word = 0xa0a0a0;
-        sprite->flags |= 0xc;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         state->mode++;
                         /* fallthrough */
     case 0x101:
@@ -153,14 +153,13 @@ void update_snowball_target(SnowballTargetBody *state, ObjectPosition *motion, S
         break;
 
     case 0xfff:
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
         break;
 
     }
 
     if (next_sprite != 0) {
         select_record_entry_and_value(sprite, next_sprite, 0);
-        sprite->flags &= 0x9fff;
+        sprite->flags &= ~SPRITE_ANIM_DONE;
     }
 }

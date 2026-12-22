@@ -3,11 +3,6 @@
 #include "engine/item.h"
 #include "engine/util.h"
 
-/* {category, index} pair table at raw address 0x80013564 (not referenced
-   elsewhere in this TU via a %hi/%lo symbol, so materialized as a literal,
-   matching sibling get_item_data_record's treatment of the neighboring 0x800133E8
-   table). */
-
 
 /*
  * Walks 20 category/index pairs at 0x80013564 and assigns successive 0x13-byte blocks starting at

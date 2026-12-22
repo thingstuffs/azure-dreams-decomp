@@ -7,7 +7,7 @@
 struct ObjectPosition;
 
 typedef struct DirectionalEffectBody {
-    /* PAD: Bytes 0x00-0x1D, 0x20-0x4F keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x1D, 0x20-0x4F keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x1E];
     s16 remaining_ticks;
     u8 pad_20[0x30];

@@ -24,8 +24,6 @@
 
    /* the 0x14 bytes before ptr in update_actor_targeted_action, addressed as ptr[-1] */
 
-   /* desc in update_actor_targeted_action */
-
 
 /* Updates an actor action through targeting, particle effects, and recovery. */
 /* Starts a targeted spell, emits three randomly colored offset effects per casting tick, then restores
@@ -161,24 +159,25 @@ void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, S
 
     case 1:
         if (get_cd_command_queue_depth() != 0) {
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         action->action_phase++;
         play_sound_if_enabled(0x703);
 
+    /* fallthrough */
     case 2:
         sprite_flags = sprite->flags;
-        if (sprite_flags & 0x8000) {
+        if (sprite_flags & SPRITE_OFFSCREEN) {
             action->action_timer = 0;
             action->action_phase++;
             action->action_state_flags |= 0x80;
             return;
         }
 
-        if ((sprite->frame_index == 2) && (sprite_flags & 0x1000)) {
-            sprite->flags = sprite_flags | 0x800;
+        if ((sprite->frame_index == 2) && (sprite_flags & SPRITE_ANIM_STEPPED)) {
+            sprite->flags = sprite_flags | SPRITE_ANIM_PAUSED;
             action->action_timer = 0x16;
         }
         if (sprite->frame_index < 2) {
@@ -225,6 +224,7 @@ void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, S
         action->action_timer = 0x14;
         action->action_phase++;
 
+    /* fallthrough */
     case 4:
         if ((g_dungeon_status.active_actor) == 0) {
             action->action_timer = 0;
@@ -233,9 +233,9 @@ void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, S
         action->action_timer = timer;
         if ((s16)timer <= 0) {
             action->action_timer = 0;
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
 
@@ -246,7 +246,7 @@ void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, S
 
         if (sprite->frameTable != weadog_frame_set_3) {
             sprite->frameTable = weadog_frame_set_3;
-            direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+            direction = VIEW_DIRECTION(actor->facing);
             select_sprite_entry(sprite, weadog_frame_set_3[direction], 0);
         }
         if ((g_dungeon_status.active_actor) != 0) {

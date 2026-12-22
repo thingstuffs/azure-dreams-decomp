@@ -13,8 +13,6 @@
 #include "engine/graphics.h"
 #include "engine/node/allocation.h"
 
-   /* arg1 in spawn_offset_motion_object */
-
 
 
 /* Creates an object at a source position offset and sets its orientation from the parent. */
@@ -54,7 +52,7 @@ void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin
               motion->facing_source = &parent_data->facing,
               select_sprite_entry(object_data, 0x45, 0),
               register_node(object, &D_80175D74),
-              angle = ((((g_game_work.view.camera_rotation.parts.viewAngle + *motion->facing_source + 0x100) >> 9) & 7) + 2) << 9,
+              angle = (VIEW_DIRECTION(*motion->facing_source) + 2) << 9,
               object_data->angle_y = angle,
               angle == 0x400) ||
              (angle == 0xC00))) {

@@ -14,6 +14,7 @@
 
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/monster/garuda/direction_frames.h"
+#include "shared/actor_action_flags.h"
 
 /* Advances the actor animation sequence and resets its action state on completion. */
 void complete_garuda_attack_animation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite,
@@ -23,10 +24,11 @@ void complete_garuda_attack_animation(ActorRecord *body, ObjectPosition *motion,
     switch (body->action_phase) {
     case 0:
         body->action_phase = 1;
+    /* fallthrough */
     case 1:
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = 3;
-            sprite->flags |= 0x6000;
+            sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             break;
         }
@@ -35,7 +37,7 @@ void complete_garuda_attack_animation(ActorRecord *body, ObjectPosition *motion,
         motion->velocity_x.v = 0;
         sprite->frameTable = garuda_attack_stop_frames;
         select_sprite_entry(sprite,
-            garuda_attack_stop_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            garuda_attack_stop_frames[VIEW_DIRECTION(actor->facing)],
             0);
         body->action_phase++;
         body->action_timer = 0;
@@ -51,7 +53,7 @@ void complete_garuda_attack_animation(ActorRecord *body, ObjectPosition *motion,
         body->action_phase++;
         break;
     case 3:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             break;
         }
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
@@ -60,7 +62,7 @@ void complete_garuda_attack_animation(ActorRecord *body, ObjectPosition *motion,
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         if (actor->pending_turn_updates == 0) {
-            actor->action_flags &= 0x7FFF;
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             break;
         }
         actor_update_node_cursor = NODE_HEADER(actor);

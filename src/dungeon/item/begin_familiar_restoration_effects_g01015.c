@@ -62,10 +62,10 @@ s32 use_item_to_draw_full_recovery_circle(ActorRecord *target, DungeonItemEntry 
     } else {
         target_data = NODE_HEADER(target)->sprite;
         if (create_five_point_effect(target_data->tile_x, target_data->tile_y,
-            target->ground_height, &full_recovery_circle_sprite_sources, 0x2800, 0x802020, &D_800C152C) == 0) {
+            target->ground_height, &full_recovery_circle_sprite_sources, 0x2800, 0x802020, D_800C152C) == 0) {
             return 0;
         }
-        display_formatted_context_message(&full_recovery_circle_message);
+        display_formatted_context_message(full_recovery_circle_message);
     }
     clear_item_slot(action_id);
     return 1;
@@ -166,8 +166,7 @@ void update_familiar_restoration_effect(FamiliarRestorationBody *state, ObjectPo
         state->count = frames_left;
         if ((frames_left << 16) > 0)
             return;
-        NODE_HEADER(state)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
 
         return;
     }
@@ -182,7 +181,7 @@ void *create_familiar_restoration_effect(s32 tile_x, s32 tile_y, s32 z) {
 
     object = allocate_list_node(0x12, &scene_object_list_anchor.next);
     if (object != 0) {
-        object->update_callback = &D_800C1718[0];
+        object->update_callback = D_800C1718;
         register_node(object, clipped_sprite_renderer_address);
         position = object->position;
         position->x.w.i = (s16) (((s32) (tile_x << 0x10) >> 0xA) + 0x20);

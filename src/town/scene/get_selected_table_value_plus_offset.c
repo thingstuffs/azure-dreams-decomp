@@ -1,4 +1,4 @@
-/* Relinked copy of town/get_table_entry_plus_global (get_table_entry_plus_global.c); retail differs only at relocation sites. */
+/* The same code as get_table_entry_plus_global, linked at another address. */
 #include "town/scene/record_queries.h"
 #include "common.h"
 #include "town/scene.h"

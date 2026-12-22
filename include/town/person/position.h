@@ -9,7 +9,7 @@ struct SpriteFrameState;
 short query_lowered_transform_position(void *position);
 #include "town/person/motion.h"
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 #include "shared/vector.h"
 void place_at_linked_object_offset(struct TownObjectRecord *object, struct ObjectPosition *out_pos);
 

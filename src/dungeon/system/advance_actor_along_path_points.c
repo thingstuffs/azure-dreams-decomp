@@ -6,6 +6,7 @@
 
    /* Advances to the next actor coordinate and updates movement state and timing. */
 #include "dungeon.h"
+#include "shared/actor_status_flags.h"
 
 void advance_actor_along_path_points(ActorRecord *body, s32 unused, SpriteFrameState *sprite, ActorRecord *actor)
 {
@@ -31,7 +32,7 @@ void advance_actor_along_path_points(ActorRecord *body, s32 unused, SpriteFrameS
     actor->facing =
         get_rounded_facing_and_rounding_flag(old_x, old_y, sprite->tile_x,
                       sprite->tile_y, &body->action_state_flags);
-    actor->flags1C |= 0x40000000;
+    actor->flags1C |= ACTOR_REFRESH_GROUND;
     body->action_id = 0xF;
     body->unk_8C.handler = 0;
 

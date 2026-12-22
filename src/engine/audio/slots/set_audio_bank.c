@@ -8,11 +8,11 @@
 /* Submit a value and record it when the request succeeds. */
 s16 set_audio_bank(s16 value)
 {
-    s32 request[6];
+    SpuReverbAttr attributes;
 
-    request[0] = 1;
-    request[1] = value;
-    if (SpuSetReverbModeParam(request) != 0) {
+    attributes.mask = 1;
+    attributes.mode = value;
+    if (SpuSetReverbModeParam(&attributes) != 0) {
         return -1;
     }
     sound_ram_reserve_mode[0] = value;

@@ -39,13 +39,13 @@ void finish_snowman_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFr
     state = body->action_phase;
     switch (state) {
     case 0:
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
         sprite->frameTable = snowman_slot_c_hop_direction_frames;
         select_sprite_entry(
             sprite,
-            snowman_slot_c_hop_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            snowman_slot_c_hop_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         body->action_state_flags |= 8;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
@@ -53,6 +53,7 @@ void finish_snowman_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFr
         body->unk_A4.value = 0;
         body->action_phase++;
 
+    /* fallthrough */
     case 1:
         move_ticks = body->unk_9E;
         body->height_offset.value -= body->unk_A4.value;
@@ -87,6 +88,7 @@ void finish_snowman_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFr
             actor->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
         }
+    /* fallthrough */
     case 2:
         if (actor->flags1C & ACTOR_GROUNDED) {
             body->action_state_flags &= 0xFFF7;
@@ -97,7 +99,7 @@ void finish_snowman_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFr
             sprite->frameTable = snowman_slot_c_landing_direction_frames;
             select_sprite_entry(
                 sprite,
-                snowman_slot_c_landing_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                snowman_slot_c_landing_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
             body->action_phase++;
         }
@@ -110,7 +112,7 @@ void finish_snowman_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFr
         sprite->frameTable = snowman_frame_set_6;
         select_sprite_entry(
             sprite,
-            snowman_frame_set_6[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            snowman_frame_set_6[VIEW_DIRECTION(actor->facing)],
             0);
     }
 
@@ -133,12 +135,12 @@ void finish_snowman_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFr
     }
 
     actor_flags = actor->flags1C;
-    if (actor_flags & 0x2000) {
+    if (actor_flags & ACTOR_PLAYER_SIDE) {
         if (actor->action_flags & ACTOR_ACTION_PENDING) {
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
-    } else if (!(actor_flags & 0x410)) {
-        if (actor_flags & 0x20000) {
+    } else if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+        if (actor_flags & ACTOR_PLAYER_AWARE) {
             actor->facing = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x,
                 sprite->tile_y,
@@ -148,7 +150,7 @@ void finish_snowman_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFr
         }
     }
 
-    if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
+    if (check_actor_floor_trap(sprite, actor) > 0) {
         body->unk_8C.handler = D_801597F4;
         on_actor_status_updated(actor);
     }

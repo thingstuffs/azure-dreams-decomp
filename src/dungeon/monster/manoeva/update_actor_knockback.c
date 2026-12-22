@@ -22,8 +22,6 @@ struct ObjectPosition;
 void update_actor_knockback(ActorRecord *script, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *actor) {
     s16 timer;
     s32 value;
-    s32 value2;
-    s32 adjusted;
     s32 state;
     s32 random;
     s32 one;
@@ -48,7 +46,7 @@ void update_actor_knockback(ActorRecord *script, ObjectPosition *motion, SpriteF
             return;
         }
         random = generate_random_value() & 3;
-        if (tile->flags & 0x8000) {
+        if (tile->flags & SPRITE_OFFSCREEN) {
             if (random == 0) {
                 create_knockback_travel_object(script, motion, tile, actor);
             }
@@ -69,16 +67,8 @@ void update_actor_knockback(ActorRecord *script, ObjectPosition *motion, SpriteF
         }
                         /* fall through */
     case 1:
-        value = motion->velocity_x.v;
-        adjusted = value;
-        if (value < 0) {
-            adjusted = value + 3;
-        }
-        value2 = motion->velocity_y.v;
-        motion->velocity_x.v = value - (adjusted >> 2);
-
-        adjusted = value2;
-        motion->velocity_y.v = value2 - (adjusted / 4);
+        motion->velocity_x.v -= motion->velocity_x.v / 4;
+        motion->velocity_y.v -= motion->velocity_y.v / 4;
 
         timer = script->tail.scratch.manoeva.timer - 1;
         script->tail.scratch.manoeva.timer = timer;
@@ -88,7 +78,7 @@ void update_actor_knockback(ActorRecord *script, ObjectPosition *motion, SpriteF
 
         if (script->action_timer > 0) {
             script->action_timer = script->action_timer - 1;
-        } else if (tile->flags & 0x6000) {
+        } else if (tile->flags & SPRITE_ANIM_DONE) {
             script->action_timer = 0;
         }
 

@@ -1,4 +1,3 @@
-/* Recovered retail twin. */
 #include "common.h"
 #include "town/player/record.h"
 #include "shared/object_index_slots.h"

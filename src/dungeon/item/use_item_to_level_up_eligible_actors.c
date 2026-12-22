@@ -69,7 +69,7 @@ s32 use_item_to_level_up_eligible_actors(ActorRecord *target, DungeonItemEntry *
                     target->level < 99) {
                     node->experience = entity_level_thresholds[node->level];
                     raise_entity_level(node, 0);
-                    if ((NODE_HEADER(node)->sprite->flags & 0x8000) == 0) {
+                    if ((NODE_HEADER(node)->sprite->flags & SPRITE_OFFSCREEN) == 0) {
                         s32 effect_id = 0x8003;
                         if (node->flags14 & ACTOR_CLASS_ENABLED) {
                             effect_id = 0x8002;

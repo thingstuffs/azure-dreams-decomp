@@ -74,7 +74,7 @@ void update_rotating_actor_aura(UBoatAuraEffectBody *effect, ObjectPosition *pos
             effect->duration = 0x14;
             effect->ticks = 0x14;
         }
-        if (owner_header->flags & 0x8000) {
+        if (owner_header->flags & NODE_REMOVE) {
             effect->phase = 3;
             effect->duration = 0x14;
             effect->ticks = 0x14;
@@ -95,6 +95,7 @@ void update_rotating_actor_aura(UBoatAuraEffectBody *effect, ObjectPosition *pos
         position->z.v = source_position->z.v;
         visual->scale_x = record->scale_x;
         visual->scale_y = record->scale_y;
+    /* fallthrough */
     case 2:
     {
         u16 fade_step;
@@ -107,8 +108,7 @@ void update_rotating_actor_aura(UBoatAuraEffectBody *effect, ObjectPosition *pos
         visual->color.c.g = intensity;
         visual->color.c.b = intensity;
         if (effect->ticks <= 0) {
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
             return;
         }
     }
@@ -119,6 +119,5 @@ void update_rotating_actor_aura(UBoatAuraEffectBody *effect, ObjectPosition *pos
         return;
     }
 
-    NODE_HEADER(effect)->flags |= NODE_REMOVE;
-    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    NODE_MARK_REMOVE(effect);
 }

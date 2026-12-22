@@ -16,7 +16,7 @@ void *begin_sprite_resource_load(s32 packed_code, s32 *callback_state)
     bundle = prepare_uncached_sprite_resource(code);
     if (bundle != 0) {
         *callback_state = 0;
-        Control_CD(0xFF, (void *)set_flag_and_return_success, callback_state);
+        Control_CD(0xFF, set_flag_and_return_success, callback_state);
     }
     return bundle;
 }

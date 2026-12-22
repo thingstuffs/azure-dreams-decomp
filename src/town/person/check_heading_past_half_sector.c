@@ -4,7 +4,7 @@
 
 
 /* Return whether the rounded, wrapped angle difference exceeds half the divisions. */
-s32 check_heading_past_half_sector(s32 angle, s16 divisions) {
+s16 check_heading_past_half_sector(s32 angle, s16 divisions) {
     GameWork *angle_data;
     s16 step;
     s32 shifted_divisions;

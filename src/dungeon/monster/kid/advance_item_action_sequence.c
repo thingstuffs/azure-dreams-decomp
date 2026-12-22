@@ -67,16 +67,19 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
             switch (kind_index) {
             case 6:
                 special_item = 1;
+            /* fallthrough */
             case 2:
                 item_slot = &actor->abilities[2].id;
                 break;
             case 5:
                 special_item = 1;
+            /* fallthrough */
             case 1:
                 item_slot = &actor->abilities[1].id;
                 break;
             case 4:
                 special_item = 1;
+            /* fallthrough */
             case 0:
                 item_slot = &actor->abilities[0].id;
                 break;
@@ -136,12 +139,12 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
             child->flags &= 0x7FFF;
             (owner_sprite->frameTable) = kid_child_display_direction_frames;
             select_sprite_entry(owner_sprite,
-                kid_child_display_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                kid_child_display_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
             if (!create_actor_spell_effect(actor, item_slot, special_item, &action->action_state_flags)) {
                 return;
             }
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
             create_source_positioned_object(motion, 3);
             play_sound_if_enabled(0x703);
             state_value = action->action_phase;
@@ -167,20 +170,21 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
 
     case 1:
         if (get_cd_command_queue_depth()) {
-            sprite->flags |= 0x0800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         action->action_phase++;
 
+    /* fallthrough */
     case 2:
         if (action->action_timer > 0 &&
-            !(sprite->flags & 0xE000)) {
+            !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         action->action_timer = 7;
         action->action_state_flags |= 0x80;
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             next_state = 0x10;
             action->action_phase = next_state;
             return;
@@ -211,7 +215,7 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
         current_z = motion->y.w.i - 0x20;
 
         motion->velocity_y.v = (target_z - current_z) << 14;
-        if (!(owner_sprite->flags & 0x8000) &&
+        if (!(owner_sprite->flags & SPRITE_OFFSCREEN) &&
             action->action_timer > 0) {
             return;
         }
@@ -225,7 +229,7 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
         if (animation != kid_direction_frames) {
             u8 *alternate_animation = kid_alt_direction_frames;
 
-            if (animation != alternate_animation && (sprite->flags & 0x6000)) {
+            if (animation != alternate_animation && (sprite->flags & SPRITE_ANIM_DONE)) {
                 child->flags |= 0x8000;
                 action->tail.scratch.kid.bob_frame = 0;
                 if (sprite->frameTable == kid_frame_set_1) {
@@ -233,7 +237,7 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
                 }
                 (sprite->frameTable) = next_animation;
                 select_sprite_entry(sprite,
-                    next_animation[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                    next_animation[VIEW_DIRECTION(actor->facing)],
                     0);
             }
         }
@@ -242,7 +246,7 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         action->unk_8C.handler = update_kid_behavior;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {

@@ -14,7 +14,7 @@ void update_vertical_drift_effect(VerticalDriftBody *entry, ObjectPosition *moti
     entry->age = (u16)(entry->age + 1);
     motion->z.v = (s32)(motion->z.v + 0xFFF60000);
     advance_sprite_animation_and_textures(sprite);
-    if (sprite->flags & 0x6000) {
+    if (sprite->flags & SPRITE_ANIM_DONE) {
         NODE_HEADER(entry)->flags = (u16) (NODE_HEADER(entry)->flags | NODE_REMOVE);
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }

@@ -1,7 +1,6 @@
 #ifndef TOWN_PLAYER_POSITION_UPPER_BOUND_G00540_H
 #define TOWN_PLAYER_POSITION_UPPER_BOUND_G00540_H
 /* shared declarations for position upper bound. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_80099028, CL:town/func_80099080, PD:town/engine:800FE5D4. */
 
 #include "common.h"
 #include "shared/entity.h"
@@ -25,7 +24,7 @@ extern s8 player_z_sync_flag;
 
 extern s32 position_upper_bound_z_offset;
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 s32 query_position_upper_bound(ObjectPosition *position);
 void set_player_z_and_sync_collision(ObjectPosition *record, s32 value);
 void update_position_upper_bound(ObjectPosition *record);

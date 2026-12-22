@@ -38,7 +38,7 @@ void update_expanding_fade_effect(ExpandingFadeEffectBody *effect, ObjectPositio
         sprite->scale_x = scale;
     }
     advance_sprite_animation_and_textures(sprite);
-    if (sprite->flags & 0x6000) {
+    if (sprite->flags & SPRITE_ANIM_DONE) {
         NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | NODE_REMOVE);
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;

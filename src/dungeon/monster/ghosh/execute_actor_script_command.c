@@ -10,6 +10,7 @@
 
 
 #include "dungeon/actor/state.h"
+#include "shared/actor_action_flags.h"
 
 
 /* Executes the current actor script command and advances its repeat counter. */
@@ -46,7 +47,7 @@ s32 execute_actor_script_command(ActorRecord *actor_arg, ObjectPosition *action_
     }
 
     actor->facing = (command & 7) << 9;
-    actor->action_flags |= 0x8000;
+    actor->action_flags |= ACTOR_ACTION_PENDING;
     opcode = command_wide & 0xF8;
 
     switch (opcode) {
@@ -61,7 +62,7 @@ s32 execute_actor_script_command(ActorRecord *actor_arg, ObjectPosition *action_
     case 0x10:
         if (sprite->frameTable != ghosh_frame_set_3) {
             sprite->frameTable = ghosh_frame_set_3;
-            direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+            direction_index = VIEW_DIRECTION(actor->facing);
             select_sprite_entry(sprite, ghosh_frame_set_3[direction_index], 0);
         }
         break;
@@ -69,7 +70,7 @@ s32 execute_actor_script_command(ActorRecord *actor_arg, ObjectPosition *action_
     case 0xF8:
         if (sprite->frameTable != ghosh_frame_set_13) {
             sprite->frameTable = ghosh_frame_set_13;
-            direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+            direction_index = VIEW_DIRECTION(actor->facing);
             select_sprite_entry(sprite, ghosh_frame_set_13[direction_index], 0);
         }
         break;
@@ -79,7 +80,7 @@ s32 execute_actor_script_command(ActorRecord *actor_arg, ObjectPosition *action_
             actor->facing = get_direction_toward_target_position(action_context) << 9;
             if (sprite->frameTable != ghosh_frame_set_9) {
                 sprite->frameTable = ghosh_frame_set_9;
-                direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+                direction_index = VIEW_DIRECTION(actor->facing);
                 select_sprite_entry(sprite, ghosh_frame_set_9[direction_index], 0);
             }
             if (create_five_point_effect(sprite->tile_x,

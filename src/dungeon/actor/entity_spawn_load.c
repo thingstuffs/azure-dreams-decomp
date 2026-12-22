@@ -1,12 +1,9 @@
+#include "shared/dungeon_effect_status.h"
 #include "dungeon/player.h"
 #include "shared/object_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/dungeon_floor.h"
-/* Select dungeon spawn tiles and advance staged entity loading.
- * Evidence: proven (string literals).
- * dungeon/engine#g0246 J1[80089000]
- * B1@0x80089000; B1@0x80089080; partial span, complete TU edges unknown.
- */
+/* Select dungeon spawn tiles and advance staged entity loading. */
 #include "dungeon/actor/entity_spawn_load.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
@@ -125,7 +122,7 @@ ActorRecord *advance_staged_entity_load(SpriteFrameState *unused, ActorRecord *e
     }
 
     mode_page = (s16 *)0x800E0000;
-    if (entity->flags14 & 0x4000) {
+    if (entity->flags14 & ACTOR_PARTY_MEMBER) {
         switch (mode_page[LOAD_PHASE_INDEX]) {
         case 0:
 
@@ -191,7 +188,7 @@ case 2:
         entity_data->scale_x = scale;
         spawned->flags14 &= -8;
         spawned->flags1C &= -8;
-        spawned->flags14 |= entity->flags14 & 7;
+        spawned->flags14 |= entity->flags14 & ACTOR_ELEMENT_MASK;
         spawned->flags1C |= entity->flags1C & 7;
         apply_actor_template_and_class(copy_call_entity, spawned->species,
                       copy_call_zero);
@@ -212,15 +209,13 @@ case 2:
         unlink_entity_node(spawned);
         shifted = NODE_HEADER(spawned);
         unlink_node(shifted);
-        update_flags = 0x80000000;
-        flags_result = *(s32 *)&shifted->update_callback;
-        *(s32 *)&shifted->update_callback = flags_result | update_flags;
+        *(u32 *)&shifted->update_callback |= 0x80000000;
         update_flags = NODE_HEADER(entity)->flags;
-        NODE_HEADER(entity)->flags = update_flags | 0x8000;
+        NODE_HEADER(entity)->flags = update_flags | NODE_REMOVE;
         update_flags_2 = object_flag_block.flags;
         flags_result = 0;
-        *(s16 *)(D_800E0000 + LOAD_PHASE_OFFSET) = 0;
-        object_flag_block.flags = update_flags_2 | 0x8000;
+        actor_action_reset_value = 0;
+        object_flag_block.flags = update_flags_2 | OBJECT_REMOVE_PENDING;
         return NULL;
         default:
             return 0;
@@ -235,7 +230,7 @@ case 2:
         if (resource_slot != NULL) {
             entity->species--;
             func_8003E188(entity->species, 0);
-            sprite_resource_base = D_80023000;
+            sprite_resource_base = staged_entity_sprite_buffer;
             load_result = begin_sprite_resource_load(entity->species, &sprite_resource_completion_flag);
 
             loaded_entity_sprite_resource = load_result;
@@ -283,7 +278,7 @@ case 2:
             replace_call_zero = 0;
             replacement->flags14 &= -8;
             replacement->flags1C &= -8;
-            replacement->flags14 |= entity->flags14 & 7;
+            replacement->flags14 |= entity->flags14 & ACTOR_ELEMENT_MASK;
             replacement->flags1C |= entity->flags1C & 7;
             apply_actor_template_and_class(copy_call_entity, replacement->species,
                           replace_call_zero);
@@ -299,12 +294,12 @@ case 2:
             replay_actor_status_slots(replacement);
             angle = ((u16)entity->facing);
             replacement->facing = angle;
-            offset = ((g_game_work.view.camera_rotation.parts.viewAngle + (s16)angle + 0x100) >> 9) & 7;
+            offset = VIEW_DIRECTION((s16)angle);
             select_indirect_table_entry(entity_data, ((u8 *)entity_data->frameTable)[offset],
                           entity_data->frame_index);
             data_flags = entity_data->flags;
             sprite_resource_base = dungeon_resource_buffer;
-            entity_data->flags = data_flags & 0xFFFE;
+            entity_data->flags = data_flags & ~SPRITE_FLIP_X;
             remaining_count = status->activity_counts.parts.pending_action_count;
             staged_spawn_count = count;
             status->activity_counts.parts.pending_action_count = (s16)(remaining_count - 1);
@@ -312,7 +307,7 @@ case 2:
             (*(u16 *)((u8 *)entity + -2)) |= 0x8000;
             global_flags = object_flag_block.flags;
             entity->height_offset.value = 0;
-            object_flag_block.flags = global_flags | 0x8000;
+            object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
         }
         break;
         default:

@@ -1,15 +1,15 @@
 #ifndef DUNGEON_EFFECT_OBJECT_H
 #define DUNGEON_EFFECT_OBJECT_H
 
-/* Function contracts owned by src/dungeon/effect/object/ (decision 74; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/dungeon/effect/object/. */
 #include "common.h"
 struct ActorRecord;
 struct ObjectNodeHeader;
 struct SpritePartCommand;
 
-/* Payload body shared by its allocator and positioned-effect updater. */
+/* Payload body shared by the function that creates it and the positioned-effect updater. */
 typedef struct PayloadObjectBody {
-    /* PAD: Bytes 0x08-0x8B keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x08-0x8B keep the body layout. Nothing uses them after the node is cleared. */
     struct ObjectNodeHeader *owner;
     struct SpritePartCommand *trail_source;
     u8 pad_08[0x84];
@@ -19,7 +19,7 @@ typedef struct PayloadObjectBody {
 #include "shared/object_node.h"
 void create_oriented_offset_effect(ObjectNodeHeader *owner, struct SpritePartCommand *trail_source, s16 payloadShortValue);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 void *create_egg_bomb_effect(struct ActorRecord *source, s32 *init_value, s16 unused_dispatch_mode);
 
 #endif

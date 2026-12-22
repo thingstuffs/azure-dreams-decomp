@@ -1,3 +1,4 @@
+#include "town/data.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "town/scene/dialogue.h"
@@ -19,5 +20,5 @@ u8 *select_text_by_current_message(void)
             return D_80016300;
         }
     }
-    return D_800164EB;
+    return monster_hut_default_message;
 }

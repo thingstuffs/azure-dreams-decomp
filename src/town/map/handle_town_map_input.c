@@ -10,9 +10,8 @@
 #include "town/map/resource.h"
 
 
-extern u8 town_map_cancel_script[];
-extern u8 town_map_confirm_script[];
 #include "town/map/state_data.h"
+#include "shared/pad_state.h"
 
 /* Handle input and update the object display position for its current state. */
 void handle_town_map_input(TownMapBody *object, ObjectPosition *transform, SpriteFrameState *context) {
@@ -42,12 +41,12 @@ void handle_town_map_input(TownMapBody *object, ObjectPosition *transform, Sprit
             }
 
             buttons = (input->pressed_buttons);
-            if (buttons & 0x40) {
+            if (buttons & PAD_CROSS) {
                 town_map_status = 1;
                 call_script(town_map_confirm_script);
                 return;
             }
-            if (buttons & 0x20) {
+            if (buttons & PAD_CIRCLE) {
                 town_map_status = 1;
                 call_script(town_map_cancel_script);
                 return;
@@ -67,12 +66,12 @@ void handle_town_map_input(TownMapBody *object, ObjectPosition *transform, Sprit
 
         advance_sprite_animation_and_textures(context);
         buttons = (input->pressed_buttons);
-        if (buttons & 0x6000) {
+        if (buttons & (PAD_RIGHT | PAD_DOWN)) {
             if (++object->selection >= object->entry_count) {
                 object->selection = 0;
             }
             write_town_map_resource_command(entries[object->selection]);
-        } else if (buttons & 0x9000) {
+        } else if (buttons & (PAD_UP | PAD_LEFT)) {
             if (--object->selection < 0) {
                 object->selection = object->entry_count - 1;
             }

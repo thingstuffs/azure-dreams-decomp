@@ -13,7 +13,7 @@ void build_map_variant_entry_list(void) {
     /* BYTES: reload the variant table address on the default switch path. */
     unsigned long records;
     u8 *state;
-    TownMapVariantRecord *map_records;
+    TownBuildingRecord *map_records;
 
     count = 1;
     town_map_entry_list[0] = town_map_primary_entry;
@@ -23,31 +23,31 @@ void build_map_variant_entry_list(void) {
         town_map_entry_list[2] = town_map_tertiary_entry;
     }
     map_records = town_map_variants;
-    switch (map_records[town_map_selection_state[6]].entry_kind) {
+    switch (map_records[town_map_selection_state[6]].tile_entry) {
     case 5:
-        switch ((GAME_STATE->map_variant)) {
+        switch (GAME_STATE->goods_history[TOWN_MAP_GOODS_GROUP][0]) {
         default: town_map_entry_list[count++] = town_map_kind_5_default_resource; break;
-        case 0xB: town_map_entry_list[count++] = D_800D1D5C; break;
-        case 0xC: town_map_entry_list[count++] = D_800D1D64; break;
-        case 0xD: town_map_entry_list[count++] = D_800D1D6C; break;
+        case 0xB: town_map_entry_list[count++] = town_map_kind_5_variant_11_resource; break;
+        case 0xC: town_map_entry_list[count++] = town_map_kind_5_variant_12_resource; break;
+        case 0xD: town_map_entry_list[count++] = town_map_kind_5_variant_13_resource; break;
         }
         town_map_entry_list[count++] = town_map_optional_entry;
         break;
     case 0xF:
-        switch ((GAME_STATE->map_variant)) {
-        default: town_map_entry_list[count++] = D_800D1DB4; break;
-        case 0xB: town_map_entry_list[count++] = D_800D1DBC; break;
-        case 0xC: town_map_entry_list[count++] = D_800D1DC4; break;
-        case 0xD: town_map_entry_list[count++] = D_800D1DCC; break;
+        switch (GAME_STATE->goods_history[TOWN_MAP_GOODS_GROUP][0]) {
+        default: town_map_entry_list[count++] = town_map_kind_15_default_resource; break;
+        case 0xB: town_map_entry_list[count++] = town_map_kind_15_variant_11_resource; break;
+        case 0xC: town_map_entry_list[count++] = town_map_kind_15_variant_12_resource; break;
+        case 0xD: town_map_entry_list[count++] = town_map_kind_15_variant_13_resource; break;
         }
         town_map_entry_list[count++] = town_map_optional_entry;
         break;
     case 0x10:
-        switch ((GAME_STATE->map_variant)) {
-        default: town_map_entry_list[count++] = D_800D1DD4; break;
-        case 0xB: town_map_entry_list[count++] = D_800D1DDC; break;
-        case 0xC: town_map_entry_list[count++] = D_800D1DE4; break;
-        case 0xD: town_map_entry_list[count++] = D_800D1DEC; break;
+        switch (GAME_STATE->goods_history[TOWN_MAP_GOODS_GROUP][0]) {
+        default: town_map_entry_list[count++] = town_map_kind_16_default_resource; break;
+        case 0xB: town_map_entry_list[count++] = town_map_kind_16_variant_11_resource; break;
+        case 0xC: town_map_entry_list[count++] = town_map_kind_16_variant_12_resource; break;
+        case 0xD: town_map_entry_list[count++] = town_map_kind_16_variant_13_resource; break;
         }
         town_map_entry_list[count++] = town_map_optional_entry;
         break;
@@ -56,9 +56,9 @@ void build_map_variant_entry_list(void) {
         records = (unsigned long)town_map_variants;
         state = town_map_selection_state;
         do {
-            TownMapVariantRecord *record = (TownMapVariantRecord *)(state[6] * sizeof(*record) + records);
+            TownBuildingRecord *record = (TownBuildingRecord *)(state[6] * sizeof(*record) + records);
 
-            town_map_entry_list[count++] = town_map_entry_pairs_by_kind[record->entry_kind][i];
+            town_map_entry_list[count++] = town_map_entry_pairs_by_kind[record->tile_entry][i];
             i++;
         } while (i < 2);
         break;

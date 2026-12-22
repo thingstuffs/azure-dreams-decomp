@@ -30,7 +30,7 @@ void advance_baloon_along_path(ActorRecord *body, ObjectPosition *position, Spri
             (sprite->frameTable) = baloon_default_frames;
             select_sprite_entry(
                 sprite,
-                baloon_default_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                baloon_default_frames[VIEW_DIRECTION(actor->facing)],
                 0);
             body->unk_9E = 0;
         }
@@ -64,7 +64,7 @@ void advance_baloon_along_path(ActorRecord *body, ObjectPosition *position, Spri
         cycle_map_cell_flags(next_x, next_y, tile_mask);
 
         actor->facing = heading;
-        if (x == 3 && !(g_dungeon_status.flags & 0x80) && !(sprite->flags & 0x8000)) {
+        if (x == 3 && !(g_dungeon_status.flags & 0x80) && !(sprite->flags & SPRITE_OFFSCREEN)) {
             start_baloon_facing_pose(body, position, sprite, actor);
             body->unk_8C.handler = 0;
         } else {

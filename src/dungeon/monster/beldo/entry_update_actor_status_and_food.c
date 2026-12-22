@@ -8,6 +8,7 @@
 #include "dungeon/data.h"
 
 #include "dungeon/actor/state.h"
+#include "shared/actor_action_flags.h"
 
 
 /* Advance the repeated command stream and apply its direction and action to the actor. */
@@ -41,7 +42,7 @@ s32 replay_actor_direction_commands(ActorRecord *actor, ObjectPosition *action_c
         }
 
         saved_actor->facing = (command & 7) << 9;
-        saved_actor->action_flags |= 0x8000;
+        saved_actor->action_flags |= ACTOR_ACTION_PENDING;
 
         command_type = command_byte & 0xF8;
         switch (command_type) {
@@ -52,8 +53,7 @@ s32 replay_actor_direction_commands(ActorRecord *actor, ObjectPosition *action_c
             if (sprite->frameTable != beldo_frame_set_2) {
                 sprite->frameTable = beldo_frame_set_2;
                 select_sprite_entry(sprite,
-                              beldo_frame_set_2[((g_game_work.view.camera_rotation.parts.viewAngle +
-                                           saved_actor->facing + 0x100) >> 9) & 7],
+                              beldo_frame_set_2[VIEW_DIRECTION(saved_actor->facing)],
                               sprite->frame_index);
             }
             break;

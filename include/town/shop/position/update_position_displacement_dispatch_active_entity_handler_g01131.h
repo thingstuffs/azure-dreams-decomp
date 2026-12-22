@@ -7,7 +7,6 @@
 
 struct SpriteFrameState;
 /* Update position displacement dispatch active entity handler. Shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_800A1A60, CL:town/func_800A1D2C, CL:town/func_800A1D60. */
 
 #include "common.h"
 #include "shared/entity_objects.h"
@@ -34,9 +33,7 @@ typedef struct S_800423C0_Obj S_800423C0_Obj;
 
 
 void D_8009EE9C(TownObjectRecord *, struct SceneCollider *, ObjectPosition *, struct SpriteFrameState *);
-/* arg1 in start_slot_entity_move_toward_view */
 void D_8009EF88(TownObjectRecord *, TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
-/* arg2 in bob_entity_and_wait_for_event */
 struct ObjectNodeHeader *create_animated_menu_ring(ObjectPosition *source);
 struct TownPlayerRecord;
 extern void D_800935BC(struct TownPlayerRecord *, ObjectPosition *, struct SpriteFrameState *);

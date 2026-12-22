@@ -36,10 +36,10 @@ void fade_effect_primitive(SourceLinkedFadeEffectBody *effect, ObjectPosition *u
         primitive->scale_x = (u16) source_primitive->scale_x;
         primitive->scale_y = (u16) source_primitive->scale_y;
         source_node = effect->source_node;
-        if (!(source_node->flags & 0x8000)) {
+        if (!(source_node->flags & NODE_REMOVE)) {
             return;
         }
     }
-    NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | 0x8000);
+    NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | NODE_REMOVE);
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 }

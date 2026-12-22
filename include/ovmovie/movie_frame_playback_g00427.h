@@ -4,7 +4,7 @@
 
 #include "../../src/ovmovie/modules/ovmovie_game.h"
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 s32 decode_next_movie_frame(MovieBuffer *buffer_state);
 s32 poll_movie_frame_and_update_dimensions(MovieBuffer *display);
 void wait_for_movie_strip_completion(MovieBuffer *entity, s32 unused);

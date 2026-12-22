@@ -16,7 +16,7 @@
 void update_player_spun_object(TownObjectRecord *object, ObjectPosition *origin, LitMeshSprite *mesh) {
     ObjectPosition *position = origin;
     LitMeshSprite *rotation = mesh;
-    u8 *active_flag;
+    TownSpawnEntry *spawn_entry;
     ObjectPosition *town_state;
     s32 dx;
     s32 dy;
@@ -28,13 +28,12 @@ void update_player_spun_object(TownObjectRecord *object, ObjectPosition *origin,
     s32 t;
 
     if (classify_object_against_bounds(object, position) != 0) {
-        active_flag = object->spawn_active;
-        if (active_flag != 0) {
-            *active_flag = 0;
+        spawn_entry = object->spawn_entry;
+        if (spawn_entry != 0) {
+            spawn_entry->active = 0;
         }
         unlink_node_if_registered(object);
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
         return;
     }
 

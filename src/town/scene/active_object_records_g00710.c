@@ -1,6 +1,5 @@
 #include "town/scene/motion/coordinate_entries.h"
 /* Build and submit active object records. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_80470EB8, CL:town/func_80470F3C, PD:town/image_3ef000:8001B318. */
 #include "town/scene/active_object_records_g00710.h"
 #include "town/scene.h"
 #include "town/player/state.h"
@@ -14,7 +13,7 @@ s32 check_selected_entry_8(DungeonItemEntry *item) {
     ItemCategory *categories;
     ItemRecord *records;
 
-    categories = town_scene_root->unk_24->item_categories;
+    categories = town_scene_root->links->item_categories;
     records = categories[item->kind].records;
     entry_value = (s16)records[item->subtype].flags;
     if (query_priority_event_state() == 0) {

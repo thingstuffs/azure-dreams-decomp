@@ -8,8 +8,6 @@
 
 
 
-   /* target in ease_reaction_position_with_vertical_offset */
-
 
 /* Decrement the lifetime and ease the position toward the target with a vertical offset. */
 void ease_reaction_position_with_vertical_offset(TownObjectRecord *state, ObjectPosition *position) {

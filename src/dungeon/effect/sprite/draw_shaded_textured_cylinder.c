@@ -36,7 +36,6 @@ s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, MovingPosition *center
         s32 next_angle;
         s32 angle_offset;
         s32 raw_angle;
-        s32 biased_angle;
         s32 angle;
 
         context = game->draw_buffer;
@@ -80,13 +79,9 @@ s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, MovingPosition *center
 
         angle_offset = (s16)segment * 0x100;
         raw_angle = angle_offset + rotation;
-        biased_angle = raw_angle;
         prim->v2 = 0xBF;
         prim->v3 = 0xBF;
-        if (raw_angle < 0) {
-            biased_angle = raw_angle + 0xFFF;
-        }
-        angle_offset = (biased_angle >> 12) << 12;
+        angle_offset = (raw_angle / 4096) << 12;
         angle = raw_angle - angle_offset;
 
         scratch->vertices[2].vx = center->x +

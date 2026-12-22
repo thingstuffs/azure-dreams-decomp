@@ -1,4 +1,5 @@
 #include "engine/graphics/select_sprite_entry_api.h"
+#include "dungeon/actor/status.h"
 #include "shared/actor_status_ids.h"
 /* Directional item effects, moving sprite copies, and target completion messages. */
 #include "common.h"
@@ -13,14 +14,7 @@
 #include "dungeon/item.h"
 #include "dungeon/system.h"
 #include "shared/dir_step.h"
-/* Selector-image function at DUNGEON file [0x1943DD0, 0x1944338), true 0x800255D0
- * (rowbase img_1942998_80024198 delta 0x7E6E1800 continued).  Five-state handler:
- * spawn a directional effect object, follow it, then print the result message and
- * finish.  Reconstruction (v8); the message
- * builder uses the engine's cursor idiom (message_end / message_start, as in
- * src/dungeon/item/apply_genus_change_item.c and func_800940E4.c).  Evidence:
- * docs/evidence/r121_rem_escalation.md. */
-extern s16 set_or_clear_actor_status_slot(void *, s8, s8);
+/* Five-state handler: spawn a directional effect object, follow it, then print the result message and finish. */
 #include "dungeon/item/effect.h"
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
@@ -86,6 +80,7 @@ void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPositio
             effect_state->phase = (u16) effect_state->phase + 1;
             return;
         }
+    /* fallthrough */
     default:
         return;
     case RESOLVED_EFFECT_SPAWN_COPY:
@@ -125,11 +120,11 @@ void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPositio
             spawn_sprite->scale_x = 0x1000;
             *spawn_sprite = *source_sprite;
             spawn_sprite->tpage_abr = 0x20;
-            spawn_sprite->flags = (u16) (spawn_sprite->flags | 0xC);
-            (spawned->update_callback) = ((u32)D_80024E5C);
-            register_node(spawned, ((u32)project_sprite_chain));
+            spawn_sprite->flags = (u16) (spawn_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+            (spawned->update_callback) = D_80024E5C;
+            register_node(spawned, project_sprite_chain);
             spawn_sprite->frameTable = directional_projectile_frame_indices;
-            select_sprite_entry(spawn_sprite, directional_projectile_frame_indices[(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + (s16) (owner->facing) + 0x100) >> 9) & 7)], 0);
+            select_sprite_entry(spawn_sprite, directional_projectile_frame_indices[VIEW_DIRECTION((s16) (owner->facing))], 0);
             spawn_motion = (spawned->position);
             spawn_motion->x.v = motion->x.v;
             spawn_motion->y.v = motion->y.v;
@@ -144,7 +139,7 @@ void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPositio
         if (effect_state->value == 0x63) {
             spawned = effect_state->spawned;
             follow_motion = effect_state->motion;
-            if ((spawned->flags) & 0x8000) {
+            if ((spawned->flags) & NODE_REMOVE) {
                 effect_state->value = 0;
             } else {
                 motion->x.v = follow_motion->x.v;
@@ -162,7 +157,7 @@ void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPositio
                 message_end = get_unused_text_buffer();
                 message_start = message_end;
                 message_end = append_entity_display_text((owner->target), message_end);
-                message_end = expand_text_control_codes(((u32)D_80024024), message_end);
+                message_end = expand_text_control_codes(((u32)resolved_item_effect_message), message_end);
                 clear_byte_and_advance(message_end);
                 display_text_with_fullwidth_adjustment((s8 *)message_start);
                 return;
@@ -178,8 +173,7 @@ void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPositio
             effect_state->frame = frame;
             if (done_flag == 0) {
                 g_dungeon_status.active_actor = 0;
-                NODE_HEADER(effect_state)->flags |= NODE_REMOVE;
-                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                NODE_MARK_REMOVE(effect_state);
                 return;
             }
             shaded_effect_update_flag = 0;

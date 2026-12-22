@@ -30,7 +30,7 @@ s32 set_slot_bit_when_allowed(s32 slot, s32 query_b, s32 query_c, s32 query_d) {
     state = devkit_overlay_page.selection_work.state;
     status_byte = state->status;
     state->status = status_byte;
-    /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: town/func_808B2CB0). */
+    /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
     do {
         return slot;
     } while (0);

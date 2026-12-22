@@ -14,7 +14,7 @@ void start_baloon_facing_pose(ActorRecord *state, ObjectPosition *unused, Sprite
     state->action_id = 0x10;
     state->action_phase = 0;
     target->frameTable = baloon_hop_start_direction_frames;
-    select_sprite_entry(target, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + angleSource->facing + 0x100) >> 9) & 7) + baloon_hop_start_direction_frames),
+    select_sprite_entry(target, *(VIEW_DIRECTION(angleSource->facing) + baloon_hop_start_direction_frames),
         0);
     state->tail.scratch.baloon.timer = 0;
 }

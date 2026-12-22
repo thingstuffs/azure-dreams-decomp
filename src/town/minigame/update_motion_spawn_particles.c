@@ -58,7 +58,7 @@ void update_motion_spawn_particles(EffectPhaseTimer16 *state, ObjectPosition *mo
                 sprite->tpage_abr = 0x60;
                 sprite->scale_y = 0x1000;
                 sprite->scale_x = 0x1000;
-                sprite->flags |= 0xC;
+                sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 select_record_entry_and_value(sprite, map_animation_sprite_entries, 0);
                 sprite->color.word = 0x606060;
             }
@@ -175,7 +175,6 @@ void update_motion_spawn_particles(EffectPhaseTimer16 *state, ObjectPosition *mo
     case 5:
         LoadImage(pool_palette_rect_2, pool_palette_backup);
         DrawSync(0);
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
 }

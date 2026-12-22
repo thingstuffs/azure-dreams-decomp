@@ -10,7 +10,7 @@
 
 /* Runs the conditional action or invokes the fallback callback. */
 s32 check_hospital_sbs16_prerequisites(void) {
-    Rec_D_80016000 *callback_owner;
+    TownResourceContext *callback_owner;
 
     clear_script_flag_bit(F_hos_first_cheriru);
     clear_script_flag_bit(F_hos_first_hush);

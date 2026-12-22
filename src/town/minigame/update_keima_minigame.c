@@ -200,7 +200,7 @@ loop_3:
 
             base_object->state = 2;
             stage = game->stage;
-                                     /* MATCH: the state load precedes timer materialization. */
+                                     /* game->stage is read before the timer value is set, to match the original. */
             transition_timer = 0x10;
             game->timer = transition_timer;
             game->stage = (s16) (stage + 1);
@@ -312,7 +312,7 @@ loop_3:
                 race_track_payout_widget = create_floating_number_widget(0, -0x50, 0x40);
             }
             stage = game->stage;
-                                     /* MATCH: the state load precedes timer materialization. */
+                                     /* game->stage is read before the timer value is set, to match the original. */
             game->timer = 0x10;
             game->stage = (s16) (stage + 1);
         }
@@ -337,7 +337,7 @@ loop_3:
             s32 stage;
 
             stage = game->stage;
-                                     /* MATCH: the state load precedes timer materialization. */
+                                     /* game->stage is read before the timer value is set, to match the original. */
             transition_timer = 0x21;
             game->timer = transition_timer;
             game->stage = (s16) (stage + 1);
@@ -384,7 +384,7 @@ loop_3:
                 set_advance_inner_value_callback(payout_handle);
             }
             stage = game->stage;
-                                     /* MATCH: the state load precedes timer materialization. */
+                                     /* game->stage is read before the timer value is set, to match the original. */
             transition_timer = 0x8F;
             game->timer = transition_timer;
             game->stage = (s16) (stage + 1);

@@ -25,7 +25,7 @@ void begin_familiar_deployment_change(ActorRecord *obj, ObjectPosition *unused_p
     saved_mode = mode;
     set_sprite_animation_frame(
         sprite,
-        direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + obj->facing + 0x100) >> 9) & 7],
+        direction_table[VIEW_DIRECTION(obj->facing)],
         0,
         1);
 

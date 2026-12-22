@@ -22,7 +22,7 @@
 
 /* Owner and staged fade counters for particles spawned by a fading projectile. */
 typedef struct FadingProjectileEffectBody {
-    /* PAD: Bytes 0x04-0x47, 0x4E-0x4F keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x04-0x47, 0x4E-0x4F keep the body layout. Nothing uses them after the node is cleared. */
     FadingProjectileSpellBody *owner;
     u8 pad_04[0x44];
     u16 timer;
@@ -44,8 +44,7 @@ typedef struct StagedColorFlashBody {
 } StagedColorFlashBody;
 
 /* UNION: draw_layered_vertical_sprite_chain stores the projection word and reads back its low halfword and
- * its low byte from the same slot. Byte trial: as one s32 the byte read is folded into the register instead
- * of the lbu reload. */
+ * low byte; one s32 does not match. */
 typedef union Scratch {
     s32 word;
     u16 half;

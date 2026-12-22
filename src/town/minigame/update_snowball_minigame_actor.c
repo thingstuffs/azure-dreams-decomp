@@ -25,6 +25,7 @@
 
 
 #include "town/menu/indexed_effect_vectors_g00583.h"
+#include "shared/pad_state.h"
 
 /* Updates actor movement, animation, scoring, and departure through its state sequence. */
 void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition *motion, SpriteFrameState *sprite)
@@ -66,13 +67,13 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         motion->x.v = 0x03A00000;
         motion->y.v = 0x01E00000;
         motion->z.w.i = query_lowered_transform_position(motion);
-        object->scene_active = 0;
+        object->scene.active = 0;
         object->timer = 0x40;
         object->state = 1;
                         /* fall through */
 
     case 1:
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             motion->velocity_y.v = 0x80000;
             effect = snowball_actor_walk_frames;
         }
@@ -88,14 +89,14 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         }
         if (motion->y.v > 0x0477FFFF) {
             effect = snowball_actor_turn_frames;
-            sprite->flags |= 1;
+            sprite->flags |= SPRITE_FLIP_X;
             motion->velocity_x.v = 0x80000;
             object->state = 2;
         }
         break;
 
     case 2:
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             effect = snowball_actor_stride_frames;
         }
         if (motion->y.v > 0x048FFFFF) {
@@ -106,7 +107,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         break;
 
     case 3:
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             effect = snowball_actor_stride_frames;
         }
         if (motion->x.v > 0x03DFFFFF) {
@@ -125,7 +126,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         if (x > 0x041FFFFF) {
             motion->velocity_z.v = 0;
             motion->velocity_x.v = 0;
-            object->scene_active = 1;
+            object->scene.active = 1;
             object->state = 5;
         }
     }
@@ -135,7 +136,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         if (player->action_callback == update_actor_with_interaction_state) {
             object->timer = 7;
             player->action_callback = update_actor_movement_and_interaction;
-            object->scene_active = 0;
+            object->scene.active = 0;
             object->state = 6;
         }
         break;
@@ -182,7 +183,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         }
         motion->z.v =
             target->z.v + town_target_height_offset - 0x80000;
-        if ((world->pressed_buttons) & 0x40) {
+        if ((world->pressed_buttons) & PAD_CROSS) {
             if (target->z.w.i == 0) {
                 if (object->state == 9) {
                     actor->speed = 0x100000;
@@ -256,7 +257,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
             terrain = snowball_round_scores[actor->round_index];
             if (terrain == 8) {
                 s32 scale;
-                u8 *particle_data;
+                void (*particle_data)();
 
                 SD_Call(0x505);
                 index = 1;
@@ -311,9 +312,9 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
             sprite->flags = flags | 0x800;
         }
         if (motion->x.v > 0x03A00000) {
-            sprite->flags &= 0xFFFE;
+            sprite->flags &= ~SPRITE_FLIP_X;
         } else {
-            sprite->flags |= 1;
+            sprite->flags |= SPRITE_FLIP_X;
         }
         y = motion->y.v;
         motion->y.v = y + ((0x01E00000 - y) >> 1);
@@ -323,7 +324,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         if (timer_2 == 0) {
             s32 actor_x;
 
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
             actor_x = motion->x.v;
             if (actor_x > 0x03A80000) {
                 motion->velocity_x.v = -0x80000;
@@ -436,7 +437,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         motion->velocity_y.v = -0x80000;
         sprite->tpage_abr = 0x60;
         sprite->color.word = 0x00C0C0C0;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect = snowball_actor_fadeout_frames;
         object->state++;
         break;
@@ -450,8 +451,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
 
     case 0x109:
         unlink_scene_list_node(object);
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
         return;
 
     default:

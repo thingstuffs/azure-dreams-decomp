@@ -14,8 +14,6 @@ struct Elem;
 #include "shared/sprite_source.h"
 #include "town/person/falling_effect_data.h"
 
-   /* arg0 in create_bouncing_effect_object */
-
 
 /* Allocate and initialize an object at an offset from the supplied position. */
 void * create_bouncing_effect_object(ObjectPosition *source_pos) {

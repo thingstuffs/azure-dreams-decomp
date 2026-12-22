@@ -1,6 +1,6 @@
 #ifndef TOWN_SCENE_DIALOGUE_H
 #define TOWN_SCENE_DIALOGUE_H
-/* Prototypes of the functions defined in src/town/scene/dialogue/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/scene/dialogue/. */
 
 #include "common.h"
 
@@ -67,19 +67,13 @@ struct DungeonItemEntry *copy_packed_text_to_entries(struct DungeonItemEntry *en
 struct DungeonItemEntry *copy_packed_text_to_entries_alt(struct DungeonItemEntry *entries);
 
 extern u8 D_80016300[];
-extern u8 D_800164EB[];
 extern s8 D_8001688A[];
-extern s8 D_80016BCF[];
-extern s8 D_80016C24[];
-extern s8 D_80016C77[];
-extern s8 D_80016CCE[];
-extern u8 D_80018AE5[9];
-extern char D_8001BA48[];
+extern u8 hal_house_entry_flag_set_response[9];
 extern char D_8001D6B5[];
 extern char D_8001D7A5[];
-extern char D_800213D4[];
+extern char bar_pad08_selector_18_message[];
 
 extern u8 shared_text_buffer_suffix_text[];
-extern s32 D_8001954C;
+extern s32 home_return_entry_value;
 
 #endif

@@ -4,14 +4,8 @@
 #include "frontend/card/server_imports.h"
 #include "main/data.h"
 
-/* The target recomputes the address separately for the load (into v0) and the
- * store (into at) rather than caching one base register across both accesses.
- * A single C reference to D_804094EC lets gcc's RTL CSE merge those into one
- * cached-register access, which does not match. Declaring a second alias bound
- * to the SAME real address (via the narrow absolute-symbol form) for the store
- * gives gcc two textually distinct expressions, so it emits the two separate
- * lui/lw + lui/sw pairs the target uses. Both names resolve to the identical
- * linked address 0x804094EC; nothing is locally defined/faked. */
+/* The store goes through card_selected_channel_store_alias, a second name for card_selected_channel, because
+ * one name for both accesses does not match. */
 
 /* Run setup for both indices and replace the stored value with 16 minus itself. */
 void toggle_card_selection_state(void) {

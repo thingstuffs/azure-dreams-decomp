@@ -34,10 +34,10 @@ void *resolve_event_response_key(struct TownObjectSet *object_set, s32 entry_ind
         if (state1->selected_entry == 4) {
             if (town_scene_root->services->callback_2D4(0, table) == 2) {
                 if (count_enabled_town_entries() >= 3) {
-                    return D_80020F85;
+                    return home_entry_4_three_enabled_response;
                 }
             }
-            return D_80020FC7;
+            return home_entry_4_default_event_response;
         }
         return table[state1->selected_entry];
     }

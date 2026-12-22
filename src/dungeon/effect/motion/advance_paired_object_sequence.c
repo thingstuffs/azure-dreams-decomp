@@ -135,6 +135,7 @@ void advance_paired_object_sequence(ActorRecord *sequence, ObjectPosition *posit
 
         sequence->action_phase++;
         sequence->action_timer = 32;
+/* fallthrough */
 case 4:
         brightness = scene->view.tint.parts.tint_r;
         timer = sequence->action_timer;
@@ -440,7 +441,7 @@ update_familiar_slot:
             child_sprite->color.word = 0x808080;
             child_sprite->tpage_abr = 0;
             child_sprite->clut &= 0x3F;
-            child_sprite->flags &= 0xFFF3;
+            child_sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
             index = (((-restore_scene->view.camera_rotation.parts.viewAngle + 0x500) >> 8) & 0xE);
             x = sprite->tile_x + row_x[index >> 1];
             child_position->x.w.i = (x << 6) + 0x20;
@@ -490,7 +491,7 @@ update_familiar_slot:
         register u32 clear_flags;
 
         step = (128 - scene->view.tint.parts.tint_r) / sequence->action_timer;
-        page_cursor = (u8 *)&scene->view.tint.word;
+        page_cursor = &scene->view.tint.parts.tint_r;
         object_index_m = 0;
         shade = scene->view.tint.parts.tint_r + step;
         scene->view.tint.parts.tint_r = shade;
@@ -572,7 +573,7 @@ update_familiar_slot:
         return;
 
     case 13:
-        if ((sprite->flags & 0xE000) == 0) {
+        if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
         value = g_dungeon_status.flags;

@@ -58,9 +58,9 @@ s32 create_channel_tinted_effect(ColorCyclingShrinkEffect *source, ObjectPositio
         }
         data_ptr = visual;
         visual->clut = 0x7DCF;
-        visual->flags = (u16) (visual->flags | 0xC);
+        visual->flags = (u16) (visual->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         visual->tpage_abr = (u16) (visual->tpage_abr | 0x60);
-        visual->flags = (u16) (visual->flags | 0x100);
+        visual->flags = (u16) (visual->flags | SPRITE_OWN_CLUT);
         select_record_entry_and_value(data_ptr, &flash_sprite_entries, 0);
         phase_rounded = rand();
         phase_value = phase_rounded;

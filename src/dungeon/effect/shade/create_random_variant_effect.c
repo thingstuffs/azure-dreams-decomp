@@ -4,13 +4,12 @@
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 
-#include "records/Rec_D_80082E80.h"
 #include "sdk/libc.h"
 #include "engine/node.h"
 #include "dungeon/data.h"
 
 
-void func_80024C48(void *effect, void *motion, Rec_D_80082E80 *visual);
+void func_80024C48(void *effect, void *motion, SpriteFrameState *visual);
 #include "dungeon/effect/shade.h"
 
 /* Creates an object with randomized state and initializes its rendering and data. */
@@ -40,9 +39,9 @@ s32 create_random_variant_effect(DirectedMovementSpell *owner, ObjectPosition *s
         render_data->color.c.g = color_value;
         render_data->color.c.r = color_value;
         render_data->clut = 0x7DCF;
-        render_data->flags = render_data->flags | 0xC;
+        render_data->flags = render_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         render_data->tpage_abr = render_data->tpage_abr | 0x20;
-        render_data->flags = render_data->flags | 0x100;
+        render_data->flags = render_data->flags | SPRITE_OWN_CLUT;
         select_record_entry_and_value(render_data, &random_variant_sprite_entries, 0);
         angle_random = rand();
         render_data->angle_z = angle_random % 0x1000;

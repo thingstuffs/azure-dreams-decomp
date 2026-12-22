@@ -79,7 +79,7 @@ void update_glacier_actor(ActorRecord *body, ObjectPosition *motion_arg, SpriteF
     }
 
     monster_flags = monster->flags;
-    if (!(monster_flags & 0x8000)) {
+    if (!(monster_flags & SPRITE_OFFSCREEN)) {
         facing_angle = g_game_work.view.camera_rotation.parts.viewAngle + (body->facing) + 0x100;
         direction = (facing_angle >> 9) & 7;
         direction_copy = direction;
@@ -96,9 +96,9 @@ void update_glacier_actor(ActorRecord *body, ObjectPosition *motion_arg, SpriteF
         }
 
         if (dir_sprite_flag[direction_copy] != 0) {
-            monster->flags |= 1;
+            monster->flags |= SPRITE_FLIP_X;
         } else {
-            monster->flags &= 0xFFFE;
+            monster->flags &= ~SPRITE_FLIP_X;
         }
 
         if (!((actor->flags1C) & ACTOR_PARALYZED)) {
@@ -106,7 +106,7 @@ void update_glacier_actor(ActorRecord *body, ObjectPosition *motion_arg, SpriteF
                 advance_sprite_animation_and_textures(monster);
             }
         } else {
-            monster->flags |= 0x7000;
+            monster->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
         }
 
         if (!((actor->flags1C) & 0x10000000)) {
@@ -137,7 +137,7 @@ void update_glacier_actor(ActorRecord *body, ObjectPosition *motion_arg, SpriteF
             }
         }
     } else {
-        new_flags = (monster_flags & 0x0800) ? (monster_flags & 0x8FFF) : (monster_flags | 0x7000);
+        new_flags = (monster_flags & SPRITE_ANIM_PAUSED) ? (monster_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED))) : (monster_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
         monster->flags = new_flags;
     }
 

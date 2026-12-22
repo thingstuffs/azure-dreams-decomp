@@ -1,5 +1,4 @@
 /* direction entry status. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D0464, PD:town/engine:800D046C. */
 #include "town/player/direction_entry_status_g00538.h"
 #include "town/player.h"
 
@@ -75,7 +74,7 @@ s32 get_status_active_entry_matching_direction(MovingCollider *entries)
                 if (entries->pending_flags[slot] != 0) {
                     entry = entries->slots[slot];
                     state = entry->mode;
-                                         /* MATCH: preserve the loop pointers' live ranges through the byte load after removing the label call. */
+                                         /* entry->mode is read into the local state before the comparison, to match the original. */
                     if (state == blocked_state) {
                         return -1;
                     }

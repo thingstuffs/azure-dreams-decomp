@@ -23,7 +23,7 @@ void start_kewne_attack_action(ActorRecord *controller, ObjectPosition *action_c
             controller->unk_8C.handler = 0;
             controller->action_phase = 0;
             (sprite->frameTable) = kewne_frame_set_3;
-            select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)
+            select_sprite_entry(sprite, *(VIEW_DIRECTION(actor->facing)
                 + kewne_frame_set_3), 0);
             actor->pending_turn_updates = actor->pending_turn_updates - 1;
             controller->action_state_flags = (u16) (controller->action_state_flags | 8);

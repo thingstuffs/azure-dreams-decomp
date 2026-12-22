@@ -25,14 +25,13 @@ typedef struct TextEditorChild {
     MenuDisplayBlock block;
     StorageVector vector;
     ItemMenuDisplayPosition part_vector;
-    MenuDisplayNode display;
+    MenuPartsDrawRoot display;
     struct ItemMenuPart **parts;
     void *part_pool; /* the parts' pool handle: func_80048EE4 stores it, flag_object_for_removal releases it */
 } TextEditorChild;
-typedef struct S_800491F4 S_800491F4;
 #include "slus.h"
 extern u8 text_editor_pair_limits[9];
-void *func_8004DC14(char *text, s32 glyph_style);
+void *func_8004DC14(const char *text, s32 glyph_style);
 extern s16 SD_Call(s32);
 void *memset(void *dest, s32 value, s32 size);
 #include "engine/text.h"
@@ -42,7 +41,6 @@ extern u8 menu_selection_chain_indices[5];
 
 extern void *text_editor_window_record_lists[2];
 extern s32 func_80048EE4(void *pool, s32 record_count);
-extern void set_menu_part_vectors(struct ItemMenuPart **entries, ItemMenuDisplayPosition *value, s32 count);
 #include "engine/graphics.h"
 #include "dungeon/menu.h"
 extern int D_800814A0;
@@ -56,8 +54,8 @@ void clear_object_buffer_and_state(ObjectNodeHeader *objectAddress);
 void step_menu_open_animation(TextEditorChild *step);
 ColorCommand *initialize_variant_packet(ColorCommand *packet, s32 variant);
 void set_descriptor_fields_and_flag(ColorCommand *packet);
-S_800491F4 *build_menu_selection_chain(struct ItemMenuPart **parts);
-void copy_display_defaults_to_menu_parts(void *unused, MenuDisplayNode *owner, MenuDisplayBlock *patch_data,
+struct ItemMenuPart *build_menu_selection_chain(struct ItemMenuPart **parts);
+void copy_display_defaults_to_menu_parts(void *unused, MenuPartsDrawRoot *owner, MenuDisplayBlock *patch_data,
                    StorageVector *aux_data);
 void initialize_object_destination_fields(TextEditorChild *child, struct ItemMenuPart **parts);
 void initialize_selection_child_type(TextEditorChild *child, ObjectNodeHeader *parent, s32 type_code, char *text);

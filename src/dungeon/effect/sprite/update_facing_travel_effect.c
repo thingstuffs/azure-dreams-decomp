@@ -64,11 +64,12 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
     state->direction = (owner->facing >> 9) & 7;
     part->color.word = color;
 
+    /* fallthrough */
     case 1:
     owner_meta = NODE_HEADER(owner);
     owner_node = owner_meta->sprite;
     if (!resolve_record_orientation_or_fallback(owner_node->source, owner_node, &work.offset.orientation, 0)) {
-        if (!(owner_meta->sprite->flags & 0x8000)) {
+        if (!(owner_meta->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
     }
@@ -80,7 +81,7 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
     source_z = source_motion->z.w.i;
     motion->z.w.i = source_z;
 
-    if (!(owner_meta->sprite->flags & 0x8000)) {
+    if (!(owner_meta->sprite->flags & SPRITE_OFFSCREEN)) {
         motion->x.w.i += work.offset.orientation.vx;
         motion->y.w.i += work.offset.orientation.vy;
         motion->z.w.i = motion->z.w.i + work.offset.orientation.vz;
@@ -237,8 +238,7 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
         break;
     }
     g_dungeon_status.active_actor = 0;
-    NODE_HEADER(state)->flags |= NODE_REMOVE;
-    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    NODE_MARK_REMOVE(state);
     break;
 
     case 6:

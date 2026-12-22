@@ -7,8 +7,6 @@
 #include "town/player/action_initializers.h"
 #include "shared/sprite_frame_state.h"
 
-   /* arg0 in follow_linked_position_until_timeout */
-
 
 
 /* Copy source coordinates, decrement the counter, and call the handler when it becomes negative. */

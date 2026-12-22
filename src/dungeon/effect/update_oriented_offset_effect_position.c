@@ -10,8 +10,6 @@
 
 
 
-   /* arg1 in update_oriented_offset_effect_position */
-
 
 
 /* Update the position from a base and offset, and mark completion or timeout. */

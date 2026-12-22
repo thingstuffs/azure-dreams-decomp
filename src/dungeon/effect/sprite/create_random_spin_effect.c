@@ -9,8 +9,6 @@
 #include "dungeon/data.h"
 
 
-   /* dst in create_random_spin_effect */
-
 
 /* Allocate and initialize a randomized object from the source and initial data. */
 s32 create_random_spin_effect(FacingTravelSpell *source, ObjectPosition *init_data)
@@ -48,9 +46,9 @@ s32 create_random_spin_effect(FacingTravelSpell *source, ObjectPosition *init_da
         part->color.c.r = 0x80;
         part->clut = 0x7E01;
         part->source = tinted_sprite_entries;
-        part->flags = part->flags | 0xC;
+        part->flags = part->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         part->tpage_abr = part->tpage_abr | 0x20;
-        part->flags = part->flags | 0x100;
+        part->flags = part->flags | SPRITE_OWN_CLUT;
 
         random_value = rand();
         setup_object = object;

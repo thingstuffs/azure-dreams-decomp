@@ -1,12 +1,9 @@
 #ifndef TOWN_SHOP_RESOURCE_ENTRY_INITIALIZATION_G01156_H
 #define TOWN_SHOP_RESOURCE_ENTRY_INITIALIZATION_G01156_H
 /* resource entry initialization g01156. Shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_800B5204, CL:town/func_800B5270, CL:town/func_800B52D8, CL:town/func_800B5400, CL:town/func_800B550C. */
 
 /* Resource entry initialization. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B5204. */
 /* Resource entry initialization declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B5204. */
 #include "common.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
@@ -46,7 +43,7 @@ extern void release_storage_owner_menu(ObjectNodeHeader *object);
 #include "slus/gp_shared_8099c.h"
 #include "town/map.h"
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void collect_enabled_entry_pointers(DungeonItemEntry **entries, s32 entry_count);
 DungeonItemEntry **allocate_item_pointer_list(ItemMenuInputObject *state);
 void write_back_item_table(ItemMenuInputObject *table);

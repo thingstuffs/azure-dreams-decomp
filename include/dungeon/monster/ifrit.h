@@ -9,7 +9,7 @@ struct ActorImpactEffectBody;
 
 /* Timer and color delta stored in an Ifrit impact particle body. */
 typedef struct ActorImpactEffectBody {
-    /* PAD: Bytes 0x00-0x95, 0x98-0xA3 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x95, 0x98-0xA3 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x96];
     u16 lifetime;
     u8 pad_98[0xC];
@@ -51,9 +51,9 @@ void D_80170A58(ActorRecord *body, ObjectPosition *position, SpriteFrameState *s
 extern u8 D_801741A4[];
 void ifrit_action_resume_address(ActorRecord *body, ObjectPosition *position,
                                  SpriteFrameState *sprite, ActorRecord *actor);
-extern u8 ifrit_object_callback[];
-extern u8 ifrit_object_callback_3[];
-extern u8 ifrit_object_callback_4[];
+void ifrit_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void ifrit_object_callback_3(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void ifrit_object_callback_4(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 ifrit_slot_a_direction_frames[];
 extern u8 ifrit_slot_a_sleep_direction_frames[];
 extern u8 ifrit_slot_d_direction_frames[];

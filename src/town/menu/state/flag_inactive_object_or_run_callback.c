@@ -7,13 +7,12 @@
 
 /* Flags inactive objects; otherwise copies shared bytes and invokes the callback. */
 void flag_inactive_object_or_run_callback(DoorDisplayBody *object, ObjectPosition *position, LitMeshSprite *mesh) {
-    u8 *active_flag;
+    TownSpawnEntry *spawn_entry;
 
-    active_flag = object->active_flag;
-    if (active_flag != 0) {
-        if (*active_flag == 0) {
-            NODE_HEADER(object)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    spawn_entry = object->spawn_entry;
+    if (spawn_entry != 0) {
+        if (spawn_entry->active == 0) {
+            NODE_MARK_REMOVE(object);
             return;
         }
     }

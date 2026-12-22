@@ -2,7 +2,6 @@
 #define TOWN_MAP_RANDOMIZED_POSITION_EFFECT_G00585_H
 struct TimedPrimitiveBody;
 /* Randomized position effect shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800AAD70. */
 
 #include "common.h"
 #include "shared/object_node.h"
@@ -21,7 +20,7 @@ struct Elem;
 
 #include "town/data.h"
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 #include "town/map.h"
 
 #endif

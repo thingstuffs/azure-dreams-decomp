@@ -1,3 +1,4 @@
+#include "town/data.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "engine/graphics/sprite_animation.h"
 #include "shared/dungeon_item_entries.h"
@@ -177,7 +178,7 @@ s32 classify_object_against_bounds(TownObjectRecord *object, ObjectPosition *pos
     s32 state_result;
     TownSpawnEntry *state;
 
-    state = (TownSpawnEntry *)object->spawn_active;
+    state = object->spawn_entry;
     if (state != NULL) {
         if (!(state->flags & 1)) {
             if (test_resident_bitmap_bit(state->bitmap_bit) == 0) {
@@ -236,7 +237,7 @@ s32 classify_record_by_state_and_position(TownObjectRecord *object, ObjectPositi
     s32 state_result;
     TownSpawnEntry *state;
 
-    state = (TownSpawnEntry *)object->spawn_active;
+    state = object->spawn_entry;
     if (state != NULL) {
         if (!(state->flags & 1)) {
             if (test_resident_bitmap_bit(state->bitmap_bit) == 0) {
@@ -288,7 +289,7 @@ s32 spawn_town_entry_object(s32 callback_id, s32 angle_index, s32 state_94, u8 s
     u32 color;
     SpriteFrameState *callback_render;
     s32 saved_state_48;
-    u8 *saved_active_flag;
+    TownSpawnEntry *saved_entry;
     s32 saved_state_94;
 
     saved_angle_index = angle_index;
@@ -299,7 +300,7 @@ s32 spawn_town_entry_object(s32 callback_id, s32 angle_index, s32 state_94, u8 s
     }
     if ((callback_id & 0xC0000000) == 0xC0000000) {
         initializer = town_object_callbacks[(u16)callback_id];
-        object->update_callback = (void *)initializer;
+        object->update_callback = initializer;
     }
     if ((callback_id & 0xC0000000) != 0xC0000000) {
         object->update_callback = callback_id;
@@ -375,20 +376,20 @@ s32 spawn_town_entry_object(s32 callback_id, s32 angle_index, s32 state_94, u8 s
     state->creation_argument = saved_state_48;
     if (position != 0) {
         if (render_data != 0) {
-            saved_active_flag = &entry->active;
+            saved_entry = entry;
         }
         else {
-            saved_active_flag = &entry->active;
+            saved_entry = entry;
         }
     } else {
-        saved_active_flag = &entry->active;
+        saved_entry = entry;
     }
     state->shared_animation = 0;
     state->bounds_index = 0;
     state->flip_inverted = 0;
     state->heading = angle;
     state->origin_heading = angle;
-    state->spawn_active = saved_active_flag;
+    state->spawn_entry = saved_entry;
     if (position != 0) {
         if (render_data != 0) {
             callback_render = render_data;
@@ -399,7 +400,7 @@ s32 spawn_town_entry_object(s32 callback_id, s32 angle_index, s32 state_94, u8 s
     } else {
         callback_render = render_data;
     }
-    ((TownObjectCallback)object->update_callback)(state, position, callback_render);
+    object->update_callback(state, position, callback_render);
     return 1;
 }
 
@@ -412,7 +413,6 @@ void initialize_town_resource_context(TownRectangle **entries) {
     ObjectNodeHeader *init_object;
     TownResourceContext *town_state;
     TownResourceContext *state;
-    func_8009FE60_InitCallback init_callback;
     TownRectangleCallback entry_callback;
     TownRectangle *entry;
 
@@ -429,20 +429,19 @@ void initialize_town_resource_context(TownRectangle **entries) {
         variables = runtime_script_state.variables;
         controller = &runtime_script_state;
         state = &town_resource_context;
-        state->script_variables = variables;
+        state->position = (TownPositionState *)variables;
         state->services = &town_scene_service_callbacks;
         state->links = &town_resource_links;
-        state->banks = &town_scene_bucket_banks;
-        state->game = GAME_STATE;
+        state->banks = town_scene_bucket_banks;
+        state->town_state = GAME_STATE;
         state->event_flags = GAME_STATE->event_flags;
-        state->progress = GAME_STATE->unk_3188;
+        state->event_data = GAME_STATE->town_progress;
         state->rectangles = town_building_slot_rectangles;
         TOWN_SYSTEM_SCRATCH->state = state;
         set_script_text_pointer(controller, TOWN_SYSTEM_SCRATCH->payload);
         controller->variables[15] = 0;
         init_object = &window_node_list_storage.task.header;
-        init_callback = (func_8009FE60_InitCallback)init_object->update_callback;
-        init_callback(NODE_BODY(init_object), 0, 0);
+        init_object->update_callback(NODE_BODY(init_object), 0, 0);
         reset_resource_entry(0);
         ensure_packed_resource_list(state->resources);
     }
@@ -546,7 +545,7 @@ void compute_four_point_coordinate_bounds(u16 *points, SignedPair16 *max_point, 
         } else {
             point += 4;
         }
-    } while ((long)point < (long)(points + 16)); /* BYTES: the loop compares signed addresses with slt. */
+    } while ((long)point < (long)(points + 16)); /* BYTES: the pointers are compared as signed long values, as in the original. */
 }
 
 /* Collect rectangles overlapping the query bounds into a null-terminated list. */
@@ -668,44 +667,41 @@ void set_window_sprite_for_mode(TownObjectRecord *owner, SpriteFrameState *objec
 
 /* Cleans up an object when its state check succeeds, or dispatches its callback and updates it. */
 void retire_or_run_record_callback(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    u8 *status_ptr;
+    TownSpawnEntry *spawn_entry;
     void (*update)(TownObjectRecord *, TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 
     if (classify_record_by_state_and_position(object, position) != 0) {
         unlink_scene_list_node(object);
-        status_ptr = object->spawn_active;
-        if (status_ptr != NULL) {
-            *status_ptr = 0;
+        spawn_entry = object->spawn_entry;
+        if (spawn_entry != NULL) {
+            spawn_entry->active = 0;
         }
         unlink_node_if_registered(object);
-        NODE_HEADER(object)->flags |= 0x8000;
+        NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         return;
     }
     update = object->state_callback;
     update(object, object, position, sprite);
-    if (!(NODE_HEADER(object)->flags & 0x8000)) {
+    if (!(NODE_HEADER(object)->flags & NODE_REMOVE)) {
         set_state_bytes_from_flags(update_object_and_clear_status_fields(position), object);
-        if (object->item_kind == 0x13) {
+        if (object->item.kind == 0x13) {
             advance_sprite_animation_and_textures(sprite);
         }
     }
 }
 
-typedef void TownWindowStateHandler(TownObjectRecord *, TownObjectRecord *,
-                                    ObjectPosition *, SpriteFrameState *);
-
 /* Invoke the entity callback and perform follow-up processing unless its flags suppress it. */
 void invoke_entity_callback_and_follow_up(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *callback_data)
 {
     u16 *flags = &NODE_HEADER(entity)->flags;
-    TownWindowStateHandler *update;
+    TownStateHandler update;
 
-    update = (TownWindowStateHandler *)entity->state_callback;
+    update = entity->state_callback;
     update(entity, entity, position, callback_data);
     if (!(*flags & 0x8000)) {
         set_state_bytes_from_flags(update_state_when_active(position), entity);
-        if (entity->item_kind == 0x13) {
+        if (entity->item.kind == 0x13) {
             advance_sprite_animation_and_textures(callback_data);
         }
     }
@@ -714,23 +710,23 @@ void invoke_entity_callback_and_follow_up(TownObjectRecord *entity, ObjectPositi
 /* Dispatches an object callback or switches the object to its alternate state. */
 void dispatch_object_or_switch_alternate_state(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     u8 saved_state;
-    TownWindowStateHandler *update;
+    TownStateHandler update;
 
     if (classify_record_by_state_and_position(object, position) == 2) {
         unlink_node_if_registered(object);
-        saved_state = object->scene_active;
-        object->scene_active = 0;
+        saved_state = object->collider.head.active;
+        object->collider.head.active = 0;
         NODE_HEADER(object)->update_callback = install_state_dispatch_callback;
-        /* BYTES: A word update changes the saved state store (P20-208a, P20-208b). */
+        /* BYTES: A word update changes the saved state store. */
         *(u8 *)&object->unk_AC = saved_state;
         return;
     }
 
-    update = (TownWindowStateHandler *)object->state_callback;
+    update = object->state_callback;
     update(object, object, position, sprite);
-    if (!(NODE_HEADER(object)->flags & 0x8000)) {
+    if (!(NODE_HEADER(object)->flags & NODE_REMOVE)) {
         set_state_bytes_from_flags(update_state_when_active(position), object);
-        if (object->item_kind == 0x13) {
+        if (object->item.kind == 0x13) {
             advance_sprite_animation_and_textures(sprite);
         }
     }
@@ -741,7 +737,7 @@ void install_state_dispatch_callback(TownObjectRecord *object, ObjectPosition *p
     if (classify_record_by_state_and_position(object, position) != 2) {
         register_node_if_unregistered(object, project_sprite_chain);
         NODE_HEADER(object)->update_callback = &dispatch_object_or_switch_alternate_state;
-        object->scene_active = object->unk_AC;
+        object->collider.head.active = object->unk_AC;
     }
 }
 
@@ -770,46 +766,46 @@ ObjectNodeHeader *create_selection_entry_object(DungeonItemEntry *entry, Fixed16
     render_state->scale_x = 0x1000;
     render_state->color.word = 0x00808080;
     object->creation_argument = 0;
-    object->spawn_active = 0;
+    object->spawn_entry = 0;
     object->shared_animation = 0;
 
-    object->item_subtype = entry->subtype;
-    object->item_kind = entry->kind;
-    object->unk_4E = entry->amount;
-    object->unk_4F = entry->flags;
-    type = object->item_kind;
+    object->item.subtype = entry->subtype;
+    object->item.kind = entry->kind;
+    object->item.amount = entry->amount;
+    object->item.flags = entry->flags;
+    type = object->item.kind;
 
     if (type == 0x13) {
         TownSlotSnapshot *copy_table = GAME_STATE->item_monsters;
         TownSlotSnapshot *copy_src;
 
-        copy_src = &copy_table[object->unk_4F & 0x1F];
+        copy_src = &copy_table[object->item.flags & 0x1F];
         town_slot_snapshot = *copy_src;
     }
 
-    init_scene_node_mode_4(object, position, &item_object_bounds);
+    init_scene_node_mode_4(&object->collider.head, position, &item_object_bounds);
     if (alternate_callback != 0) {
         initialize_optional_object_state(object, position, render_state, alternate_item_object_state_handlers);
     } else {
         initialize_optional_object_state(object, position, render_state, item_object_state_handlers);
     }
 
-    if ((u32)(object->item_kind - 0x12) < 2) {
-        ((SceneCollider *)object)->bounds = &tall_item_object_bounds;
+    if ((u32)(object->item.kind - 0x12) < 2) {
+        object->collider.head.bounds = &tall_item_object_bounds;
     }
-    type = object->item_kind;
+    type = object->item.kind;
 
     if (type == 0x12) {
         render_state->source = item_effect_descriptor;
     } else if (type == 0x13) {
-        set_window_sprite_for_mode(object, render_state, object->item_subtype, D_80100B0C);
+        set_window_sprite_for_mode(object, render_state, object->item.subtype, window_kind_19_sprite_data);
     } else {
         render_state->source = lookup_item_category_mapped_value(
-            object->item_kind, object->item_subtype);
+            object->item.kind, object->item.subtype);
     }
 
     created->update_callback = dispatch_object_or_switch_alternate_state;
-    initialize_object_and_maybe_play_sound(object, (struct MovingCollider *)object, position, render_state);
+    initialize_object_and_maybe_play_sound(object, &object->collider, position, render_state);
     del_t_item_w_ptr(entry);
     return created;
 }
@@ -909,27 +905,27 @@ void initialize_town_object_by_mode(TownObjectRecord *object, ObjectPosition *po
 
     mode = object->state_index;
     if (mode == 0) {
-        init_scene_node_mode_4(object, position, &item_object_bounds);
+        init_scene_node_mode_4(&object->collider.head, position, &item_object_bounds);
         initialize_optional_object_state(object, position, output, item_object_state_handlers);
-        object->item_subtype = object->item_slot;
-        object->item_kind = object->variant;
+        object->item.subtype = object->item_slot;
+        object->item.kind = object->variant;
     } else
     if ((s8)mode == -1) {
-        init_scene_node_mode_3(object, position, &item_object_bounds);
+        init_scene_node_mode_3(&object->collider.head, position, &item_object_bounds);
         initialize_optional_object_state(object, position, output, 0);
-        object->item_subtype = object->item_slot;
-        object->item_kind = object->variant;
+        object->item.subtype = object->item_slot;
+        object->item.kind = object->variant;
     } else {
         u8 *type_table;
 
-        init_scene_node_mode_4(object, position, &item_object_bounds);
+        init_scene_node_mode_4(&object->collider.head, position, &item_object_bounds);
         initialize_optional_object_state(object, position, output, alternate_item_object_state_handlers);
 
         type_table = (u8 *)0x80010000;
-        object->item_subtype = type_table[object->item_slot * 4 + 0x980];
-        object->item_kind = type_table[object->item_slot * 4 + 0x981];
-        object->unk_4E = type_table[object->item_slot * 4 + 0x982];
-        object->unk_4F = type_table[object->item_slot * 4 + 0x983];
+        object->item.subtype = type_table[object->item_slot * 4 + 0x980];
+        object->item.kind = type_table[object->item_slot * 4 + 0x981];
+        object->item.amount = type_table[object->item_slot * 4 + 0x982];
+        object->item.flags = type_table[object->item_slot * 4 + 0x983];
         start_entity_bob(object, object, position, output);
     }
 
@@ -938,12 +934,12 @@ void initialize_town_object_by_mode(TownObjectRecord *object, ObjectPosition *po
     } else {
         NODE_HEADER(object)->update_callback = dispatch_object_or_switch_alternate_state;
     }
-    if ((u32)(object->item_kind - 0x12) < 2U) {
+    if ((u32)(object->item.kind - 0x12) < 2U) {
         /* BYTES: per-callback bounds pointer slot at +0xC in TownObjectRecord. */
-        ((SceneCollider *)object)->bounds = &tall_item_object_bounds;
+        object->collider.head.bounds = &tall_item_object_bounds;
     }
 
-    type = object->item_kind;
+    type = object->item.kind;
     if (type == 0x12) {
         resource = item_effect_descriptor;
     } else if (type == 0x13) {
@@ -952,11 +948,11 @@ void initialize_town_object_by_mode(TownObjectRecord *object, ObjectPosition *po
         set_window_sprite_for_mode(
             object,
             output,
-            object->item_subtype,
+            object->item.subtype,
             game->town_monsters[game->town_monster_entries[object->item_slot].flags & 0x3F].flags14);
         return;
     } else {
-        resource = lookup_item_category_mapped_value(object->item_kind, object->item_subtype);
+        resource = lookup_item_category_mapped_value(object->item.kind, object->item.subtype);
     }
     output->source = resource;
 }
@@ -971,13 +967,12 @@ void update_object_pulse_brightness(TownObjectRecord *object, ObjectPosition *po
 
     status_match = classify_record_by_state_and_position(object, position) == 1;
     if (classify_record_by_state_and_position(object, position) == 1) {
-        u8 *active_flag = object->spawn_active;
-        if (active_flag != 0) {
-            *active_flag = 0;
+        TownSpawnEntry *spawn_entry = object->spawn_entry;
+        if (spawn_entry != 0) {
+            spawn_entry->active = 0;
         }
         unlink_node_if_registered(object);
-        NODE_HEADER(object)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
         return;
     }
     if (status_match == 2) {
@@ -992,16 +987,12 @@ void update_object_pulse_brightness(TownObjectRecord *object, ObjectPosition *po
     if (wave < 0) {
         wave_step = (wave + 0x7F) >> 7;
     }
-    brightness = (wave_step + 0x20) * 0x30;
-    if (brightness < 0) {
-        brightness += 0x3F;
-    }
-    brightness >>= 6;
+    brightness = (wave_step + 0x20) * 0x30 / 64;
     primitive->color.c.b = (s8)brightness;
     primitive->color.c.g = (s8)brightness;
     primitive->color.c.r = (s8)brightness;
-    if (!(NODE_HEADER(object)->flags & 0x8000) &&
-        object->item_kind == 0x13) {
+    if (!(NODE_HEADER(object)->flags & NODE_REMOVE) &&
+        object->item.kind == 0x13) {
         advance_sprite_animation_and_textures(primitive);
     }
 }
@@ -1022,13 +1013,13 @@ void init_pulsing_item_entity(TownObjectRecord *entity, ObjectPosition *placemen
     NODE_HEADER(entity)->update_callback = update_object_pulse_brightness;
     entity->unk_A0 = 0xFFE00000;
     placement->z.v = 0xFFE00000;
-    entity->item_subtype = game->town_monster_entries[entity->item_slot].subtype;
+    entity->item.subtype = game->town_monster_entries[entity->item_slot].subtype;
     entry_type = game->town_monster_entries[entity->item_slot].kind;
-    entity->item_kind = entry_type;
+    entity->item.kind = entry_type;
     if (entry_type == 0x12) {
         state->source = item_effect_descriptor;
     } else {
-        set_window_sprite_for_mode(entity, state, entity->item_subtype,
+        set_window_sprite_for_mode(entity, state, entity->item.subtype,
             game->town_monsters[game->town_monster_entries[entity->item_slot].flags & 0x3F].flags14);
     }
     register_node_if_unregistered(entity, project_sprite_chain);

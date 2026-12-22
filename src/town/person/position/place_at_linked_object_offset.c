@@ -17,8 +17,7 @@ void place_at_linked_object_offset(TownObjectRecord *object, ObjectPosition *out
 
     if (check_actor_data_references_match(linked_object) == 0) {
         unlink_node_if_registered(object);
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
         return;
     }
     out_pos->x.v = base_pos->x.v + rsin(object->parent->heading) * 0x140;

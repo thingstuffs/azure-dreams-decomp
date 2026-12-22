@@ -15,7 +15,7 @@ struct TownObjectSet;
 struct TownObjectRecord;
 void fade_effect_and_mark_cleanup(struct TownObjectRecord *record, s32 unused, struct SpriteFrameState *effect);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 void *set_item_w0(s8 item_byte_0, s8 item_byte_1, s8 item_byte_2, s8 item_byte_3);
 
 #include "shared/town_object.h"
@@ -81,51 +81,11 @@ s32 town_pair_table_has_first(s32 target_value);
 
 void update_actor_movement_with_radial_effects(struct TownPlayerRecord *object_id, ObjectPosition *object, struct SpriteFrameState *sprite);
 
-extern u8 D_80016114[];
-extern u8 D_80017454[];
-extern u8 D_80017470[];
-extern s32 D_80017484;
-extern s32 D_80017488;
-extern s32 D_80017498;
-extern s32 D_8001749C;
-extern u8 D_800174A8[];
-extern s32 D_800174E8;
-extern s32 D_8001750C;
-extern u8 D_80017524[];
-extern s32 D_8001754C;
-extern s32 D_80017550;
-extern u8 D_80017560[];
-extern u8 D_80017588[];
-extern s32 D_80017590;
-extern s32 D_800175BC;
-extern s32 D_800175C0;
-extern s32 D_80017620;
-extern u8 D_80017638[];
-extern s32 D_80017650;
-extern s32 D_80017668;
-extern s32 D_80017674;
-extern s32 D_8001769C;
-extern s32 D_800176A0;
-extern s32 D_80017794;
-extern u8 D_80017874[];
-extern s32 D_800179E0;
-extern s32 D_80017AAC[];
-extern s32 D_80017B40;
-extern s32 D_80017B44;
-extern s32 D_80017B74;
-extern s32 D_80017C84;
-extern s32 D_80017FC8;
-extern s32 D_800189E0;
-extern s32 D_80018BAC;
-extern s32 D_80018BF8;
-extern s32 D_80018E58;
-extern s32 D_80019120;
-extern s32 D_80019150;
-extern s32 D_80019278;
-extern s32 D_80019B98;
-extern s32 D_8001B178;
-extern u8 D_80022C9C[];
-extern u8 D_80025A8C[];
+extern s32 scene_entry_d_value;
+extern s32 race_course_rescan_requested;
+extern s32 scene_entry_a_value;
+extern u8 scene_entry_a_buffer[];
+extern u8 scene_entry_b_buffer[];
 extern u8 *height_interpolation_direction_frames[2];
 extern u8 *sixty_tick_target_action_direction_frames[];
 extern u8 *short_record_action_direction_frames[2];
@@ -135,7 +95,8 @@ extern s16 devkit_slot_reset_flag_id[];
 void create_shrinking_white_fade_effect(struct IntVector3 *position);
 
 struct DungeonItemEntry;
-void *format_item_value_and_flag_marker(void *output, struct DungeonItemEntry *item);
+struct SpritePartTexture;
+void *format_item_value_and_flag_marker(struct SpritePartTexture *output, struct DungeonItemEntry *item);
 
 /* init_flagged_entity_action at 0x800AAA58. */
 void initialize_record_with_pointer_and_code(struct TownPlayerRecord *, struct ObjectPosition *, struct SpriteFrameState *);

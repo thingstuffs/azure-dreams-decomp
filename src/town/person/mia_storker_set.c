@@ -13,6 +13,7 @@
 #include "town/person/timed_actor_motion_g00677_api.h"
 #include "town/person.h"
 #include "town/person/action_heading_tables.h"
+#include "shared/slus_callbacks.h"
 /* mia_storker_set: Creates a node and initializes its header and work data. */
 void mia_storker_set(s32 timer, s32 variant, s32 x, s32 y)
 {

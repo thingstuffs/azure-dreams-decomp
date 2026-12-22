@@ -23,7 +23,7 @@ void start_directional_animation_if_allowed(ActorRecord *action_state, ObjectPos
             action_state->unk_8C.handler = 0;
             action_state->action_phase = 0;
             (sprite->frameTable) = nyuel_frame_set_8;
-            select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)
+            select_sprite_entry(sprite, *(VIEW_DIRECTION(actor->facing)
                 + nyuel_frame_set_8), 0);
             actor->accuracy = 0x7C;
             actor->attack_bonus = 0;

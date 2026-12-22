@@ -1,7 +1,7 @@
 #ifndef DUNGEON_PLAYER_POSITION_H
 #define DUNGEON_PLAYER_POSITION_H
 
-/* Function contracts owned by src/dungeon/player/position/ (decision 74; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/dungeon/player/position/. */
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
@@ -15,7 +15,7 @@ void reset_actor_motion_at_sprite_tile(ActorRecord *state, ObjectPosition *motio
 void advance_alternate_tile_center_motion(PlayerRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *stats_actor);
 void advance_normal_tile_center_motion(PlayerRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *stats_actor);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 s16 check_tile_entry_at_adjusted_height(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *state_data);
 
 s16 find_flagged_tile_entry(ActorRecord *body, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *lookup_context);

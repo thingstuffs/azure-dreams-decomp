@@ -2,7 +2,6 @@
 
 
 
-/* numeric; owner-unresolved. */
 const u32 D_8015E884[8] __attribute__((aligned(4))) = {
     0x00000001,
     0x00010001,

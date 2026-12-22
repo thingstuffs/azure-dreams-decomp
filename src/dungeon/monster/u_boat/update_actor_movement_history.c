@@ -41,7 +41,7 @@ void update_actor_movement_history(ActorRecord *motion, ObjectPosition *position
     case 0:
         switch (motion->tail.scratch.u_boat.substep) {
         case 0:
-            if (record->flags & 0x8000) {
+            if (record->flags & SPRITE_OFFSCREEN) {
                 motion->tail.scratch.u_boat.phase = 2;
                 break;
             }
@@ -110,7 +110,7 @@ void update_actor_movement_history(ActorRecord *motion, ObjectPosition *position
     case 1:
         switch (motion->tail.scratch.u_boat.substep) {
         case 0:
-            if (record->flags & 0x8000) {
+            if (record->flags & SPRITE_OFFSCREEN) {
                 motion->tail.scratch.u_boat.phase = 2;
                 break;
             }
@@ -150,7 +150,7 @@ void update_actor_movement_history(ActorRecord *motion, ObjectPosition *position
     }
 
     if (state == 1) {
-        if (record->flags & 0x8000) {
+        if (record->flags & SPRITE_OFFSCREEN) {
             motion->tail.scratch.u_boat.phase = 2;
         } else {
             u16 elapsed_ticks;
@@ -385,6 +385,7 @@ state3_test:
             motion->tail.scratch.u_boat.step = next_state + 1;
         }
 
+        /* fallthrough */
         case 1:
             timer_4 = motion->action_timer;
 

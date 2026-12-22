@@ -1,7 +1,6 @@
 #ifndef TOWN_SCENE_ACTIVE_OBJECT_OVERLAP_G00529_H
 #define TOWN_SCENE_ACTIVE_OBJECT_OVERLAP_G00529_H
 /* Active object overlap shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_8009263C. */
 
 #include "common.h"
 #include "shared/entity.h"
@@ -20,7 +19,7 @@ typedef struct TownMotionListNode {
     s16 angle;
 } TownMotionListNode;
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 s32 offset_boxes_overlap(CollisionBounds *box_a, ObjectPosition *offset_a, CollisionBounds *box_b, ObjectPosition *offset_b);
 
 #endif

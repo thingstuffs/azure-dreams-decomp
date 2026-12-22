@@ -23,9 +23,9 @@ void advance_metal_attack_animation(ActorRecord *action, ObjectPosition *motion,
     state = action->action_phase;
     switch (state) {
     case 0:
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             action->action_phase = 4;
-            sprite->flags |= 0x6000;
+            sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
@@ -38,16 +38,16 @@ void advance_metal_attack_animation(ActorRecord *action, ObjectPosition *motion,
 
     case 1:
         if (++action->action_timer == 4 ||
-            (sprite->flags & 0x8000)) {
+            (sprite->flags & SPRITE_OFFSCREEN)) {
             sprite->frameTable = metal_attack_direction_frames;
             select_sprite_entry(sprite,
-                metal_attack_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                metal_attack_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
-            sprite->flags |= 0x0800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
         }
         if (action->action_timer == 7 ||
-            (sprite->flags & 0x8000)) {
-            sprite->flags &= 0xF7FF;
+            (sprite->flags & SPRITE_OFFSCREEN)) {
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
             action->action_timer = 0;
             action->action_phase++;
             return;
@@ -56,11 +56,11 @@ void advance_metal_attack_animation(ActorRecord *action, ObjectPosition *motion,
 
     case 2:
         if (++action->action_timer == 2) {
-            sprite->flags |= 0x0800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
         }
         if (action->action_timer == 8 ||
-            (sprite->flags & 0x8000)) {
-            sprite->flags &= 0xF7FF;
+            (sprite->flags & SPRITE_OFFSCREEN)) {
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(0x808);
             action->action_timer = 0;
             action->action_phase++;
@@ -74,8 +74,9 @@ void advance_metal_attack_animation(ActorRecord *action, ObjectPosition *motion,
             action->action_phase++;
         }
 
+    /* fallthrough */
     case 4:
-        if (sprite->flags & 0xE000) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             spend_actor_mp(actor, 0x100);
             action->unk_8C.address = metal_action_resume_address;
             g_dungeon_status.active_actor = 0;

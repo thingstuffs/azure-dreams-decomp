@@ -1,11 +1,10 @@
 #ifndef SHARED_TRANSITION_SLOTS_H
 #define SHARED_TRANSITION_SLOTS_H
 
-/* D_80083120: eight 8-byte slots just below gameWork (0x80083120..0x8008315F; no row reaches gameWork from this
- * base).  slus/w_8003F794 func_8003F794(type, param) scans from slot 7 down for type == 0 (free), then stores
- * type / 0 / param / 0 and returns the index (-1 if all are used); slus/w_8003F6F4 services type 5 and 6 slots and
- * frees them (type = 0).  The dungeon takes a type-6 slot with param 0x20 on a type-3 tile and sets unk_6 = 1.
- * Declared by slus/slot_transition.h's module as SlotTransitionSlot (now this type).  r78 type consolidation 7. */
+/* runtime_transition_slots: eight 8-byte slots just below the global work block.
+ * reserve_transition_slot(type, param) scans from slot 7 down for type == 0 (free), stores type, 0, param and
+ * 0 and returns the index (-1 if all are used). tick_screen_fade_slots services slots of type 5 and 6 and
+ * frees them (type = 0). The dungeon takes a type 6 slot with param 0x20 on a type 3 tile and sets unk_6 = 1. */
 /* One of eight resident transition slots initialized by reserve_transition_slot.
  * tick_screen_fade_slots services absolute types 5 and 6 and frees completed fades. */
 typedef struct TransitionSlot {

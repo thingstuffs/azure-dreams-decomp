@@ -38,9 +38,7 @@ void face_target_and_start_action(ActorRecord *action_state, ObjectPosition *eve
                 sprite->frameTable = direction_frames;
                 select_sprite_entry(
                     sprite,
-                    direction_frames[((s32)(g_game_work.view.camera_rotation.parts.viewAngle +
-                                    actor->facing + 0x100) >> 9) &
-                             7],
+                    direction_frames[VIEW_DIRECTION(actor->facing)],
                     0);
                 advance_status_timers(actor);
                 actor->pending_turn_updates =
@@ -89,17 +87,16 @@ s32 search_ahead_and_start_action(ActorRecord *action_state, ObjectPosition *act
         s32 floor_y;
 
         action_state->tail.scratch.cyclone.offset++;
-        if ((check_layer_offset_height((try_x << 6) & 0xFFC0,
+        if (check_layer_offset_height((try_x << 6) & 0xFFC0,
                            (try_y << 6) & 0xFFC0,
-                           actor->ground_height, call_direction << 9)
-             << 16) != 0) {
+                           actor->ground_height, call_direction << 9) != 0) {
             action_state->tail.scratch.cyclone.offset--;
             return 2;
         }
 
         floor_y = dir_step_y;
         floor_x = (((try_x + *x_step) << 6) + 0x20) & 0xFFE0;
-        y_step = (s16 *)(step_offset + (u8 *)floor_y); /* BYTES: the integer sum keeps the addu operand order; table index spellings change the unit (bytes-20261221-m38) */
+        y_step = (s16 *)(step_offset + (u8 *)floor_y); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
         floor_y = (((try_y + *y_step) << 6) + 0x20) & 0xFFE0;
         floor_height = sample_terrain_surface_height(floor_x,
                               floor_y,
@@ -129,7 +126,7 @@ s32 search_ahead_and_start_action(ActorRecord *action_state, ObjectPosition *act
     if (attempt >= 4) {
         return 3;
     }
-    if ((check_entity_interaction_compatibility(actor, target) << 16) == 0) {
+    if (check_entity_interaction_compatibility(actor, target) == 0) {
         return 0;
     }
     if (g_dungeon_status.flags & 0x2000) {
@@ -152,7 +149,7 @@ s32 search_ahead_and_start_action(ActorRecord *action_state, ObjectPosition *act
     action_state->action_id = 0x17;
     (sprite->frameTable) = cyclone_frame_set_2;
     select_sprite_entry(sprite,
-                  cyclone_frame_set_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                  cyclone_frame_set_2[VIEW_DIRECTION(actor->facing)],
                   0);
     advance_status_timers(actor);
     actor->pending_turn_updates--;
@@ -174,7 +171,7 @@ void update_action_state_direction_specific(ActorRecord *action_state, ObjectPos
             action_state->action_phase = 0;
             frame_table = &dungeon_resource_buffer[D_801764A0_OFF];
             sprite->frameTable = frame_table;
-            direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+            direction = VIEW_DIRECTION(actor->facing);
             select_sprite_entry(sprite, frame_table[direction], 0);
             advance_status_timers(actor);
             actor->pending_turn_updates = actor->pending_turn_updates - 1;
@@ -193,7 +190,7 @@ void clear_actor_action_flag_and_animate(ActorRecord *action_state, ObjectPositi
             action_state->unk_8C.handler = 0;
             action_state->action_phase = 0;
             animation->frameTable = cyclone_frame_set_2;
-            select_sprite_entry(animation, cyclone_frame_set_2[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+            select_sprite_entry(animation, cyclone_frame_set_2[VIEW_DIRECTION(actor->facing)], 0);
             advance_status_timers(actor);
             actor->pending_turn_updates = actor->pending_turn_updates - 1;
             action_state->action_state_flags = (u16) (action_state->action_state_flags | 8);
@@ -211,7 +208,7 @@ void attempt_actor_directional_action(ActorRecord *action_state, ObjectPosition 
             action_state->unk_8C.handler = 0;
             action_state->action_phase = 0;
             sprite->frameTable = cyclone_frame_set_2;
-            select_sprite_entry(sprite, cyclone_frame_set_2[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+            select_sprite_entry(sprite, cyclone_frame_set_2[VIEW_DIRECTION(actor->facing)], 0);
             advance_status_timers(actor);
             actor->pending_turn_updates = actor->pending_turn_updates - 1;
             action_state->action_state_flags = (u16) (action_state->action_state_flags | 8);

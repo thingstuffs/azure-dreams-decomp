@@ -19,6 +19,8 @@
 
 typedef void (*Callback)(void);
 #include "sdk/libgpu_types.h"
+#include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
 
 
 /* Creates a Mandara actor, initializes status and tile placement, and prepares sprite image rectangles. */
@@ -66,21 +68,21 @@ void *spawn_mandara_in_slot_d(s16 flags, s16 kind_id, s16 tile_y, s16 spawn_heig
 
         kind = (s32)flags & 3;
         if (kind == 1) {
-            flags0 = work->flags14 | 0x6000;
+            flags0 = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
             flags1 = work->flags1C | 0x6000;
             work->flags14 = flags0;
             work->flags1C = flags1;
         } else if (kind >= 2) {
-            flags0 = work->flags14 | 0x2000;
-            flags1 = work->flags1C | 0x2000;
+            flags0 = work->flags14 | ACTOR_CLASS_ENABLED;
+            flags1 = work->flags1C | ACTOR_PLAYER_SIDE;
             work->flags14 = flags0;
             work->flags1C = flags1;
         } else {
             if ((s16)((s32)flags & -4) == 0 &&
-                !(work->flags14 & 0x200)) {
+                !(work->flags14 & ACTOR_RESIST_SLEEP)) {
                 value = generate_random_value();
                 if (value & 1) {
-                    work->flags1C |= 0x200;
+                    work->flags1C |= ACTOR_ASLEEP;
                     value = generate_random_value();
                     set_or_clear_actor_status_slot(work, 1, (value & 0x3F) | 0x20);
                     monster->frameTable = mandara_slot_d_sleep_direction_frames;

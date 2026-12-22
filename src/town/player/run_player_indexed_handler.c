@@ -6,8 +6,6 @@
 #include "shared/sprite_frame_state.h"
 
 
-   /* call_arg0 in run_player_indexed_handler */
-
 
 
 #include "town/player/call_the_handler_selects_nonzero_entry_g01123.h"

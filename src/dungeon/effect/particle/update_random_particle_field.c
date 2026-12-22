@@ -4,6 +4,7 @@
 #include "shared/object_node.h"
 #include "dungeon/effect/particle/update_random_particle_field.h"
 #include "shared/object_flags.h"
+#include "shared/actor_status_flags.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/object.h"
@@ -132,7 +133,7 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
         if (target != NULL) {
             ActorRecord *lookup_origin = target;
             while ((target = find_eligible_nearby_entry(reference_tile_object.tile_x, reference_tile_object.tile_y, lookup_origin, target)) != NULL) {
-                if ((target->flags1C & 0x2000) == 0) {
+                if ((target->flags1C & ACTOR_PLAYER_SIDE) == 0) {
                     apply_attack_power_and_element_effects(target, 0x20, self->spell.variant, 0xA,
                                   effect->facing, effect, 2);
                 }
@@ -163,8 +164,7 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
         return;
     }
     g_dungeon_status.active_actor = 0;
-    NODE_HEADER(self)->flags |= NODE_REMOVE;
-    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    NODE_MARK_REMOVE(self);
 
         return;
     default:
@@ -226,7 +226,7 @@ void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect
         if (impact_effect != 0) {
             SpriteSourceEntry *animation;
 
-            impact_effect->update_callback = &D_80024928;
+            impact_effect->update_callback = D_80024928;
             impact_body = NODE_BODY(impact_effect);
             impact_body->owner = effect->owner;
             register_node(impact_effect, project_sprite_chain);
@@ -236,7 +236,7 @@ void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect
             impact_effect->position->z.v = (s32) effect->pos_z.v;
             impact_sprite->scale_y = 0x500;
             impact_sprite->scale_x = 0x500;
-            impact_sprite->flags = (u16) (impact_sprite->flags | 0xC);
+            impact_sprite->flags = (u16) (impact_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
 
             if (rand() & 1) {
                 animation = &rising_sprite_entries;
@@ -261,8 +261,7 @@ void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect
         }
         return;
     case 0xFF:
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
         return;
     default:
         return;

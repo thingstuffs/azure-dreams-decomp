@@ -17,7 +17,7 @@ void release_card_record_handles(ObjectNodeHeader *object) {
             index++;
             func_80024184(handle);
         } while (index < 5);
-        object->flags |= 0x8000;
+        object->flags |= NODE_REMOVE;
         D_800814A0 |= OBJECT_REMOVE_PENDING;
     }
 }

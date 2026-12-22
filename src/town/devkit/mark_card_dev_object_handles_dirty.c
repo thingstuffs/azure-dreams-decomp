@@ -4,6 +4,7 @@
 #include "town/devkit.h"
 #include "frontend/card/server_imports.h"
 #include "frontend/card/server_aliases.h"
+#include "shared/object_node_flags.h"
 
 extern u8 D_8040086C[];
 extern u8 D_80400894[];
@@ -25,7 +26,7 @@ void mark_card_dev_object_handles_dirty(ObjectNodeHeader *node) {
 
     object_flags = node->flags;
     global_flags = card_ui_dirty_flags;
-    object_flags |= 0x8000;
+    object_flags |= NODE_REMOVE;
     global_flags |= 0x8000;
     node->flags = object_flags;
     D_8008DAB0[1] = global_flags;

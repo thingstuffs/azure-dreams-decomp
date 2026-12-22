@@ -33,15 +33,14 @@ void update_offset_motion_object(OffsetMotionObjectBody *object_arg, ObjectPosit
     ticks_left = object->remaining_ticks - 1;
     object->remaining_ticks = ticks_left;
     if ((ticks_left << 0x10) <= 0) {
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
         return;
     }
     rotation->scale_x += 0x80;
     rotation->scale_y += 0x80;
     rotation->angle_z += 0x40;
 
-    facing = ((((s32)(g_game_work.view.camera_rotation.parts.viewAngle + *object->facing_source + 0x100) >> 9) & 7) + 2) << 9;
+    facing = (VIEW_DIRECTION(*object->facing_source) + 2) << 9;
     facing_test = facing;
     rotation->angle_y = facing;
     if ((facing_test == 0x400) || (facing_test == 0xC00)) {

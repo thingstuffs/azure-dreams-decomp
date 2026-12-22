@@ -5,7 +5,7 @@
 
 typedef struct MapDisplayEntry {
     s32 map_index;
-    u8 *text;
+    char *text;
     s16 position_offset;
 } MapDisplayEntry;
 

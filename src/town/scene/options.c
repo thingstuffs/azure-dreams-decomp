@@ -21,12 +21,12 @@ void update_enabled_event_cells(void) {
     s32 initial_x;
     u32 initial_y;
     s32 initial_value;
-    Rec_D_80016000 *context;
+    TownResourceContext *context;
     void *dispatch_ptr;
     TownResidentPage *page;
     TownServiceTable *services;
     int (*set_cell)();
-    TownStateRecord *entry_flags;
+    GameState *entry_flags;
     register Entry *position;
     void *group_flags;
 
@@ -70,7 +70,7 @@ void update_enabled_event_cells(void) {
 
             entry_counts = D_80018FD0 + 0x10;
             do {
-                if (((TownStateRecord *)(group_flags + entry_index))->history[0][0] != 0) {
+                if (((GameState *)(group_flags + entry_index))->goods_history[0][0] != 0) {
                     position = get_indexed_vertex_and_trace(group_index, entry_index, variant);
                     if (group_index == 0) {
                         x_offset = 0;

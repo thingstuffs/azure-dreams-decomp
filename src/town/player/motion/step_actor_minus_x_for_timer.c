@@ -1,5 +1,4 @@
 #include "town/player/motion.h"
-/* Recovered retail twin. */
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/town_object.h"

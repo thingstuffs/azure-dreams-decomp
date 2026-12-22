@@ -11,12 +11,8 @@
 
 typedef unsigned long uptr;
 
-   /* object in func_8015E89C */
 
 
-
-
-   /* item in func_8015E89C */
 
 
 extern s32 generate_random_value(void);
@@ -24,8 +20,8 @@ extern s32 generate_random_value(void);
 struct SpriteFrameState;
 #include "engine/texture.h"
 
-extern u8 child_texture_entries[];
-extern u8 child_object_update_address[];
+#include "dungeon/data.h"
+void child_object_update_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* Allocates and initializes an object and its child display items. */
 

@@ -1,4 +1,5 @@
 #include "shared/actor_property_flags.h"
+#include "dungeon/level/tile_flags.h"
 #include "shared/monster_ids.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_status_ids.h"
@@ -9,15 +10,13 @@
 
 #include "common.h"
 
-/* Rodata owner: the row's switch emits its jump table(s) into this object's .rodata,
- * placed at the retail address by config/slus_modules.json (assets/800.bin carve). */
-
 #include "engine/cd.h"
 #include "engine/entity.h"
 #include "engine/message.h"
 #include "dungeon/player/object.h"
 #include "dungeon/actor.h"
 #include "dungeon/system.h"
+#include "dungeon/item/monster_resource_slots_g00325.h"
 
 /* Applies status-ending changes to actor flags, form and tile occupancy, with messages when enabled. */
 void end_status_effect_message(ActorRecord *actor, s16 action) {
@@ -103,7 +102,7 @@ void end_status_effect_message(ActorRecord *actor, s16 action) {
         int is_registered;
         int tile_mask;
         s16 has_owner;
-        Ctor_80042BDC create_entity;
+        MonsterFactory create_entity;
         u32 entity_flags;
 
         if (actor->species == MONSTER_FROG || actor->species == 0) {
@@ -120,7 +119,7 @@ void end_status_effect_message(ActorRecord *actor, s16 action) {
             child = NODE_HEADER(actor)->sprite;
             entity_flags = actor->flags14;
             actor->species = actor->tail.scratch.common.unk_A8;
-            if (entity_flags & 0x4000) {
+            if (entity_flags & ACTOR_PARTY_MEMBER) {
                 spawn_mode = 3;
             }
             resource = find_or_retain_sprite_resource_slot(actor->species, spawn_mode);

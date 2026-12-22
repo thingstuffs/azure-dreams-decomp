@@ -1,4 +1,3 @@
-/* Complete resident-engine cohort contract. Review pending. */
 #ifndef DUNGEON_ENGINE_TRAP_EFFECTS_H
 #define DUNGEON_ENGINE_TRAP_EFFECTS_H
 #include "common.h"
@@ -109,7 +108,7 @@ void apply_mode_selected_trap_mask(ActorRecord *target, s32 unused_mask);
 extern u8 bouncing_effect_common_source[];
 extern u8 bouncing_effect_rare_source[];
 extern u8 chance_trap_burst_parameters[];
-extern u8 floor_trap_update_address[];
+void floor_trap_update_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 four_owner_sprite_source[];
 extern u8 frog_status_text[];
 extern u8 monster_den_spawn_text;

@@ -18,11 +18,11 @@ void create_colored_source_effect(ColorEffectSource *source, s32 color)
     effect = func_7003CF18(18);
     if (effect != 0) {
         render = effect->render;
-        effect->update_callback = &D_8010AC34;
+        effect->update_callback = D_8010AC34;
         effect->source = source;
         effect->lifetime = 0x3C;
         render->tpage_abr = 32;
-        render->flags |= 12;
+        render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
         position = effect->position;
         position->x.w.i = source->position->x.w.i;
@@ -39,7 +39,7 @@ void create_colored_source_effect(ColorEffectSource *source, s32 color)
         render->color.word = packed_color;
         effect->color = packed_color;
         render->clut = 0x7DCE;
-        render->flags |= 0x100;
+        render->flags |= SPRITE_OWN_CLUT;
         func_7003A7C4(render, positioned_effect_source, 0);
         emitted_effect_counter[0]++;
     }

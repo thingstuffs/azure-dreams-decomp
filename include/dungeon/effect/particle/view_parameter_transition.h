@@ -11,7 +11,7 @@
 
 /* The rotating child circles the target position captured at creation. */
 typedef struct RotatingFadeBody {
-    /* PAD: Bytes 0x04-0x09, 0x10-0x4B keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x04-0x09, 0x10-0x4B keep the body layout. Nothing uses them after the node is cleared. */
     s16 phase;
     u16 timer;
     u8 pad_04[6];
@@ -23,8 +23,6 @@ typedef struct RotatingFadeBody {
     s32 center_y;
 } RotatingFadeBody;
 /* Each native module importing these text bytes declares them in a header of its own module contract. */
-extern const u8 no_effect_target_prefix[48];
-extern const u8 no_effect_target_period[4];
 extern const EffectDirectionOffsets transition_direction_offsets;
 extern s16 attached_particles_alive;
 /* Work at node +0x20 for the moving color effect. The two views keep

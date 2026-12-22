@@ -6,6 +6,7 @@
 #include "town/shop.h"
 #include "town/shop/state_countdown_updates_g00558.h"
 #include "town/data.h"
+#include "slus/data.h"
 
 /* Return the nearest unflagged record's result, or -1 if none is available. */
 s32 find_nearest_unflagged_record_result(s32 record_set, ObjectPosition *target)

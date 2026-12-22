@@ -11,6 +11,7 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/item/actor_target.h"
+#include "dungeon/actor/state.h"
 
 /* Advances the actor along its stored path and updates its movement state. */
 void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_index, SpriteFrameState *actor, ActorRecord *path_state) {
@@ -46,7 +47,7 @@ void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_inde
     if (current_table != direction_table) {
         actor->frameTable = direction_table;
         direction_addr =
-            ((g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7;
+            VIEW_DIRECTION(state->facing);
         frame = direction_addr + direction_table;
         select_sprite_entry(actor, *frame, 0);
     }
@@ -57,7 +58,7 @@ void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_inde
     if (current_table != direction_table) {
         actor->frameTable = direction_table;
         direction_addr =
-            ((g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7;
+            VIEW_DIRECTION(state->facing);
         frame = direction_addr + direction_table;
         select_sprite_entry(actor, *frame, 0);
     }
@@ -68,7 +69,7 @@ void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_inde
     if (current_table != direction_table) {
         actor->frameTable = direction_table;
         direction_addr =
-            ((g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7;
+            VIEW_DIRECTION(state->facing);
         frame = direction_addr + direction_table;
         select_sprite_entry(actor, *frame, 0);
     }
@@ -80,7 +81,7 @@ void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_inde
     cell_flags = 0x3000;
     x = actor->tile_x;
     y = actor->tile_y;
-    if (state->flags1C & 0x2000) {
+    if (state->flags1C & ACTOR_PLAYER_SIDE) {
         cell_flags = 0x300;
     }
     update_map_cell_flags_with_item_limit(x, y, cell_flags);
@@ -94,7 +95,7 @@ void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_inde
     actor->tile_x = state->path_x[state->unk_8A];
     cell_flags = 0x3000;
     path_index = state->unk_8A;
-    /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: dungeon/func_80CE94C0). */
+    /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
     do {
     } while (0);
     actor->tile_y = state->path_y[path_index];
@@ -102,20 +103,20 @@ void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_inde
     next_x = actor->tile_x;
     next_y = actor->tile_y;
 
-    if (state->flags1C & 0x2000) {
+    if (state->flags1C & ACTOR_PLAYER_SIDE) {
         cell_flags = 0x300;
     }
     cycle_map_cell_flags(next_x, next_y, cell_flags);
 
     state->facing = heading;
-    if (move_result == 3 && !(g_dungeon_status.flags & 0x80) && !(actor->flags & 0x8000)) {
+    if (move_result == 3 && !(g_dungeon_status.flags & 0x80) && !(actor->flags & SPRITE_OFFSCREEN)) {
         reset_troll_facing_animation(movement, actor_index, actor, state);
         movement->unk_8C.handler = 0;
     } else {
         movement->action_id = 0xF;
         movement->unk_8C.handler = 0;
     }
-    state->flags1C |= 0x40000000;
+    state->flags1C |= ACTOR_REFRESH_GROUND;
     if (g_dungeon_status.flags & 0x80) {
         movement->action_timer = 0;
         return;
@@ -174,8 +175,8 @@ void choose_troll_move(ActorRecord *move_input, ObjectPosition *action_context, 
 
     update_actor_proximity_flag(position, actor, 3, 6, &move_input->route_room);
     actor_flags = actor->flags1C;
-    if (actor_flags & 0x410) {
-        if (actor_flags & 0x400) {
+    if (actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
+        if (actor_flags & ACTOR_CONFUSED) {
             s32 object_status;
             s32 random_turn;
 
@@ -207,9 +208,9 @@ void choose_troll_move(ActorRecord *move_input, ObjectPosition *action_context, 
                 return;
             }
         }
-    } else if (actor_flags & 0x2000) {
+    } else if (actor_flags & ACTOR_PLAYER_SIDE) {
         if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
-            if (actor_flags & 0x20000) {
+            if (actor_flags & ACTOR_PLAYER_AWARE) {
                 s32 direction;
                 s16 target_x;
                 s32 target_y;
@@ -379,25 +380,25 @@ void reset_troll_facing_animation(ActorRecord *state, ObjectPosition *unused, Sp
     kind = entity->carried_item.subtype;
     switch (kind) {
     case 0xD:
-        direction_table = D_80175E9C;
+        direction_table = troll_form_13_reset_direction_frames;
         previous_table = display->frameTable;
         if (previous_table == direction_table) {
             return;
         }
         display->frameTable = direction_table;
         select_sprite_entry(display,
-                      direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                      direction_table[VIEW_DIRECTION(entity->facing)],
                       0);
         return;
     case 0xE:
-        direction_table = D_80175EA4;
+        direction_table = troll_form_14_reset_direction_frames;
         previous_table = display->frameTable;
         if (previous_table == direction_table) {
             return;
         }
         display->frameTable = direction_table;
         select_sprite_entry(display,
-                      direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                      direction_table[VIEW_DIRECTION(entity->facing)],
                       0);
         return;
     case 0xF:
@@ -408,7 +409,7 @@ void reset_troll_facing_animation(ActorRecord *state, ObjectPosition *unused, Sp
         }
         display->frameTable = direction_table;
         select_sprite_entry(display,
-                      direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                      direction_table[VIEW_DIRECTION(entity->facing)],
                       0);
     }
 }
@@ -431,13 +432,13 @@ s32 try_begin_troll_attack(ActorRecord *action_state, ObjectPosition *facing, Sp
     initial_target = probe_directional_neighbor(actor, origin->tile_x,
                             origin->tile_y,
                             actor->facing);
-    if ((check_entity_interaction_compatibility(actor, initial_target) << 16) == 0) {
+    if (check_entity_interaction_compatibility(actor, initial_target) == 0) {
         return 0;
     }
     if (g_dungeon_status.flags & 0x2000) {
         return -1;
     }
-    if (!(actor->action_flags & 0x8000) &&
+    if (!(actor->action_flags & ACTOR_ACTION_PENDING) &&
         (g_dungeon_status.flags & 8)) {
         return -1;
     }

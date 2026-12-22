@@ -55,13 +55,13 @@ void ease_paired_objects_to_presets(ItemMenuInputObject *pair_state)
         if (preset_index == 0) {
             delta++;
         }
-        /* BYTES: Updating the color with a word mask changes the shade store (B20-204a). */
+        /* BYTES: Updating the color with a word mask changes the shade store. */
         ((u8 *)&visual_data->packed_color)[0] = old_shade + (delta >> 1);
         coord_offset += 4;
         ((u8 *)&visual_holder->display->packed_color)[second_index] =
             (u8)visual_holder->display->packed_color;
         shade_data = visual_holder->display;
-        /* BYTES: Updating the color with a word mask changes the shade store (B20-206a). */
+        /* BYTES: Updating the color with a word mask changes the shade store. */
         ((u8 *)&shade_data->packed_color)[2] = (u8)shade_data->packed_color;
         item_entry++;
         item_index++;

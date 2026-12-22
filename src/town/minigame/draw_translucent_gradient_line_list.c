@@ -10,12 +10,9 @@ extern void func_80065770(void *, void *, void *, void *, void *, s32);
 
 /* Build line and draw-mode packets for each entry and link them into the ordering table. */
 s32 draw_translucent_gradient_line_list(TownCollectionLine *first_entry) {
-    /* GpuContext.orderTag starts at +0x70. The renderer skips the first 16 tags. */
-    enum { FIRST_DEPTH_TAG = 0x70 / sizeof(GpuLinkTag) + GPU_ORDER_DEPTH_BASE };
     TownGradientLinePacket *line_packet;
     DR_MODE *mode_packet;
     ObjectNodeHeader *next;
-    s32 bucket_addr;
     s32 texture_page;
     TownCollectionLine *entry;
     GameWork *arena_ptr;
@@ -31,7 +28,6 @@ s32 draw_translucent_gradient_line_list(TownCollectionLine *first_entry) {
     for (;;) {
         GpuContext *arena;
         s32 min_depth;
-        u16 first_depth;
 
         func_80065770(entry->points, screen_xy, depths, transform_work,
                       transform_work, 2);
@@ -50,20 +46,9 @@ s32 draw_translucent_gradient_line_list(TownCollectionLine *first_entry) {
         line_packet->first_xy = screen_xy[0];
         line_packet->second_xy = screen_xy[1];
 
-        /* BYTES: The conversion keeps the first depth read as an unsigned halfword. */
-        first_depth = depths[0];
-        bucket_addr = first_depth << 0x10;
-        min_depth = depths[1] << 0x10;
-        if (bucket_addr < min_depth) {
-            min_depth = bucket_addr >> 0x13;
-        } else {
-            min_depth >>= 0x13;
-        }
-        bucket_addr = min_depth * 4;
-        addPrim(&((GpuLinkTag *)(bucket_addr + (unsigned long)arena_ptr->draw_buffer))[FIRST_DEPTH_TAG], line_packet);
-        setaddr(mode_packet, getaddr(&((GpuLinkTag *)(bucket_addr + (unsigned long)arena_ptr->draw_buffer))[FIRST_DEPTH_TAG]));
-        bucket_addr += (u32)arena_ptr->draw_buffer;
-        setaddr(&((GpuLinkTag *)bucket_addr)[FIRST_DEPTH_TAG], mode_packet);
+        min_depth = depths[0] < depths[1] ? depths[0] >> 3 : depths[1] >> 3;
+        addPrim(&arena_ptr->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + min_depth], line_packet);
+        addPrim(&arena_ptr->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + min_depth], mode_packet);
         next = NODE_HEADER(entry)->chain_next;
         if (next == 0) {
             break;

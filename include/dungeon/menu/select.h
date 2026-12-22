@@ -59,13 +59,13 @@ typedef struct S_8002520C_17 {
     void * unk_0C;
     u8 pad_10[0x1490];
     s32 unk_14A0;
-} S_8002520C_17;   /* slot_a2 in func_8002520C */
+} S_8002520C_17;
 
 
 typedef struct S_8002520C_19 {
     u8 pad_00[0x14A0];
     s32 unk_14A0;
-} S_8002520C_19;   /* slot_a3 in func_8002520C */
+} S_8002520C_19;
 
 
 typedef struct S_8002520C_21 {
@@ -122,31 +122,11 @@ typedef struct SelectionController {
 
 typedef struct S_80026190_15 {
     u8 pad_00[0x14A0];
-    /* UNION: update_selection_menu_controller reads the flag word through the volatile member (s), stores
-     * the updated value through the plain member (u) and, when the child holds a second sprite, stores it
-     * again through the volatile member - three accesses of the one word behind flag_page. Byte trial: with
-     * the word declared volatile alone, or plain alone, the unit compiles differently. */
+    /* UNION: update_selection_menu_controller reads the flag word as volatile (s), stores it plain (u) and
+     * may store it again as volatile. */
     union { volatile s32 s; s32 u; } unk_14A0;   /* accessed as both */
-} S_80026190_15;   /* flag_page in func_80026190 */
+} S_80026190_15;
 
-
-typedef struct S_80026190_17 {
-    u8 pad_00[0x13];
-    u8 unk_13;
-    s32 unk_14;
-    u8 pad_18[0x4];
-    s32 unk_1C;
-    u8 pad_20[0x5];
-    s8 unk_25;
-    u8 pad_26[0x32];
-    void * unk_58;
-    s32 unk_5C;
-    u8 pad_60[0xA];
-    s16 unk_6A;
-    u8 pad_6C[0x1B];
-    u8 unk_87;
-    s16 unk_88;
-} S_80026190_17;   /* work in func_80026190 */
 
 /* Initializes child objects and copies source entities, or requests their shutdown. */
 
@@ -259,15 +239,12 @@ extern void advance_sprite_animation_and_textures(void *, s16, void *, void *);
 
 #include "engine/texture.h"
 struct ObjectNodeHeader;
-extern void step_actor_animation(SpriteFrameState *entity, s32 slot_index);
 extern s16 selection_menu_closing;
 extern u8 player_camera_reset_frames[];
 #include "engine/cd.h"
 extern void func_80042640(void *, s16);
 extern void copy_entity_record(void *, void *);
-extern s32 get_entity_class(ActorRecord *);
 struct ActorRecord;
-extern void set_troll_spawn_variant_code(struct ActorRecord *);
 extern void unlink_node(void *);
 extern void enqueue_script_message_command(void);
 
@@ -280,14 +257,12 @@ void submit_script_with_registered_context(const void *context);
 extern u8 familiar_position_prompt_text[];
 extern MenuMeshCell menu_mesh_cells[];
 extern s16 D_8002713A[];
-extern s8 scene_geometry[];
 #include "sdk/libgte.h"
 #include "dungeon/item.h"
 extern s32 func_800656C0();
-extern void project_sprite_commands(void *context, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
 void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 extern s16 selection_blink_timer[5];
 extern s16 selection_blink_target[5];
 extern s16 selection_animation_counters[5];
-s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
+#include "engine/node/registration.h"
 #endif

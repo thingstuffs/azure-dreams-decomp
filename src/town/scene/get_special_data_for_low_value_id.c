@@ -11,7 +11,7 @@ s32 *get_special_data_for_low_value_id(s32 id) {
     special_data = 0;
     if (get_current_nested_record_value() < -0x2F) {
         if (id == 0xB) {
-            special_data = &D_8001B3F2[0];
+            special_data = &nico_house_low_value_entry_11_response[0];
         } else if (id == 0x1C) {
             special_data = &D_8001B71A[0];
         }

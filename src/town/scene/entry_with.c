@@ -5,12 +5,11 @@
 extern const u8 D_80017420[];
 extern const u8 D_80017478[];
 
-/* Initialized data at the tail of the 3-sector scene image TOWN [0x651000,0x652800) (room 0x1D),
- * read to 0x80016000 by the scene loader: 0x800173A4..0x80017800.  Words [31..35] are the
- * image's exit descriptor (area 0xB, room 0x1D, record D_80017478 = words [53..54], the town map
- * module's CD record {0x09816000, 0x115C}); words [194..198] spawn the exit door actor with that
- * descriptor (D_80017420), further spawn records follow.  Address words name places in this
- * image.  Owner unresolved. */
+/* Initialized data at the end of a scene image (room 0x1D). Words [31..35] are the image's exit descriptor
+ * (area 0xB, room 0x1D, record D_80017478 = words [53..54], the town map module's CD record {0x09816000,
+ * 0x115C}); words [194..198] spawn the exit door actor with that descriptor (D_80017420), further spawn
+ * records follow.
+ * Address words name places in this image. */
 const TownStoredWord D_800173A4[279] __attribute__((aligned(4))) = {
     { .value = 0x08A908A8 },
     { .value = 0x00000000 },

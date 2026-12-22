@@ -27,6 +27,8 @@
 #include "dungeon/monster/saber.h"
 #include "dungeon/system.h"
 #include "dungeon/monster/glacier/direction_frames.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_status_flags.h"
 
 
 
@@ -56,8 +58,8 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
     state = body->action_phase;
     switch (state) {
     case 0:
-        if ((actor->flags1C) & 0x2000) {
-            switch ((actor->action_flags) & 0x3FFF) {
+        if ((actor->flags1C) & ACTOR_PLAYER_SIDE) {
+            switch ((actor->action_flags) & ACTOR_ACTION_CODE_MASK) {
             case 7:
                 is_special = 1;
                 /* fallthrough */
@@ -81,7 +83,7 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
                 break;
             }
         } else {
-            switch ((actor->action_flags) & 0x3FFF) {
+            switch ((actor->action_flags) & ACTOR_ACTION_CODE_MASK) {
             case 3:
                 selection = &actor->abilities[2].id;
                 break;
@@ -153,15 +155,15 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
         body->unk_8C.handler = update_glacier_actor_behavior;
         (actor->target_tile_y) = 0;
         (actor->target_tile_x) = 0;
-        (actor->action_flags) &= 0x7FFF;
+        (actor->action_flags) &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
     case 1:
         if (get_cd_command_queue_depth() != 0) {
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         body->action_timer = 10;
         body->action_phase++;
 
@@ -191,7 +193,7 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
             select_sprite_entry(effect_sprite, animation_id, 0);
             effect_sprite->tpage_abr = 0x20;
             effect_sprite->clut = 0xFF80;
-            effect_sprite->flags |= 0xC;
+            effect_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
             owner_sprite = owner_object->sprite;
             effect_position = effect_object->position;
@@ -205,10 +207,11 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
             }
         }
 
+    /* fallthrough */
     case 2:
         timer = body->action_timer - 1;
         body->action_timer = timer;
-        if ((s16)timer > 0 && !(sprite->flags & 0xE000)) {
+        if ((s16)timer > 0 && !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         body->action_state_flags |= 0x80;
@@ -217,9 +220,9 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
 
     case 3:
         if ((sprite->frame_index == 2 &&
-             (sprite->flags & 0x1000)) ||
-            (sprite->flags & 0x8000)) {
-            sprite->flags |= 0x800;
+             (sprite->flags & SPRITE_ANIM_STEPPED)) ||
+            (sprite->flags & SPRITE_OFFSCREEN)) {
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 0x14;
         }
 
@@ -230,9 +233,9 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
         body->action_timer = timer_2;
         if ((s16)timer_2 <= 0) {
             body->action_timer = 0;
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
 
@@ -244,9 +247,9 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
             s32 direction_index;
 
             sprite->frameTable = glacier_direction_frames;
-            direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + (actor->facing) + 0x100) >> 9) & 7;
+            direction_index = VIEW_DIRECTION(actor->facing);
             select_sprite_entry(sprite, glacier_direction_frames[direction_index], 0);
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         if ((g_dungeon_status.active_actor) != 0) {
             return;
@@ -257,7 +260,7 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
         (actor->target_tile_y) = 0;
         (actor->target_tile_x) = 0;
         (actor->pending_turn_updates)--;
-        (actor->action_flags) &= 0x7FFF;
+        (actor->action_flags) &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         return;
     default:

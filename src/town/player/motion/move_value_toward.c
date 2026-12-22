@@ -3,8 +3,6 @@
 #include "shared/sprite_frame_state.h"
 #include "town/player/action_initializers.h"
 
-   /* arg1 in step_y_toward_fixed_target */
-
 
 /* Moves the halfword at +6 toward 0x300 by four and calls the next handler when it reaches that value. */
 s32 step_y_toward_fixed_target(TownPlayerRecord *record, ObjectPosition *field_ptr, SpriteFrameState *other_value)

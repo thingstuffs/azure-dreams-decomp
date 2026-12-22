@@ -53,6 +53,7 @@ void update_display_transition(DungeonMenuSetupBody *transition, MenuDisplayNode
                 flag_or_delay ^= 1;
                 transition->label_shown = flag_or_delay;
             }
+        /* fallthrough */
         case DISPLAY_TURN_SECOND_QUARTER:
             if ((((u16)node->vector->position.rotation_x >> 0xA) & 3) == 2) {
                 transition->turn_delay = 0x10;

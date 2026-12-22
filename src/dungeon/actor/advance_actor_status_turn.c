@@ -2,8 +2,8 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/actor.h"
 #include "dungeon.h"
+#include "dungeon/actor/state.h"
 
-extern void update_actor_status_and_mp(ActorRecord *);
 
 /* Processes active status, counts completed transitions, and dispatches follow-up work. */
 void advance_actor_status_turn(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *state) {

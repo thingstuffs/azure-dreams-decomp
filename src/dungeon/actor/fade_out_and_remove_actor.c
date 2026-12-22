@@ -9,6 +9,7 @@
 
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/actor_status_flags.h"
 
 /* Fades the actor to black, then triggers an effect and marks it for removal. */
 void fade_out_and_remove_actor(ActorRecord *actor_data_arg, s32 unused, SpriteFrameState *visual, ActorRecord *current_actor)
@@ -31,7 +32,7 @@ void fade_out_and_remove_actor(ActorRecord *actor_data_arg, s32 unused, SpriteFr
         draw_node = NODE_HEADER(actor_data);
         unlink_node(draw_node);
         visual->clut -= 0x80;
-        visual->flags |= 0xC;
+        visual->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         register_node(draw_node, process_linked_states_mode_zero);
         visual->color.c.code = 0;
         actor_data->action_phase++;
@@ -59,7 +60,7 @@ void fade_out_and_remove_actor(ActorRecord *actor_data_arg, s32 unused, SpriteFr
     effect_x = visual->tile_x;
     effect_y = visual->tile_y;
     effect_size = 0x3000;
-    if (actor_status & 0x2000) {
+    if (actor_status & ACTOR_PLAYER_SIDE) {
         effect_size = 0x300;
     }
     update_map_cell_flags_with_item_limit(effect_x, effect_y, effect_size);
@@ -69,8 +70,7 @@ void fade_out_and_remove_actor(ActorRecord *actor_data_arg, s32 unused, SpriteFr
         actor->flags1C |= 0x400000;
     }
     unlink_entity_node(actor);
-    NODE_HEADER(actor)->flags |= NODE_REMOVE;
-    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    NODE_MARK_REMOVE(actor);
 
     return;
 }

@@ -44,8 +44,7 @@ void *bind_scene_pointer(void);
 void *mcard_func_set(void);
 s32 scr_func_koya_tamago_pal_ld(void);
 
-extern s32 D_80019B88;
-extern u8 D_80017800[];
-extern void *D_800178D0;
+extern u8 uncle_house_object_set_data[];
+extern void *uncle_house_active_sets;
 
 #endif

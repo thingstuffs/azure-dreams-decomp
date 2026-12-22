@@ -15,7 +15,7 @@ extern u8 sound_effect_loaded_record_ids[];
 extern void *audio_selection_record_pointers[][16];
 
 /* Payload words selected by the pending bank slot. */
-extern s32 audio_bank_owner_payloads[];
+extern void *audio_bank_owner_payloads[];
 
 /* Resident flag that keeps the current music during scene transitions. */
 extern s8 scene_music_hold;
@@ -26,5 +26,10 @@ extern s32 audio_sequence_format;
 
 /* Stream requests issued since the last status reset (extent left open: both users address it in full). */
 extern s32 audio_stream_request_count[];
+
+/* The sound bank or sequence data in main memory that the next load command hands to the sound slots. */
+extern void *sound_payload_buffer;
+void *read_sound_payload_slot(void);
+void set_sound_payload_slot(void *payload);
 
 #endif

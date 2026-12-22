@@ -26,6 +26,7 @@
 #include "engine/text.h"
 #include "slus.h"
 #include "engine/audio.h"
+#include "engine/audio/data.h"
 #include "engine/menu.h"
 #include "engine/resource.h"
 #include "engine/scene.h"
@@ -40,6 +41,8 @@
 #include "engine/effect.h"
 #include "sdk/libspu.h"
 #include "slus/data.h"
+#include "shared/dungeon_item_entries.h"
+#include "slus/display_commands.h"
 
 /* Initialize memory card services and disable automatic pad interrupt clearing. */
 void initialize_memory_card_services(s32 enable_pad) {
@@ -128,16 +131,16 @@ int *read_sound_stream_cue_pointer(void) {
     return cd_cue_parameters;
 }
 
-/* Return the saved global value. */
-int read_sound_payload_slot(void)
+/* Return the sound payload to send next. */
+void *read_sound_payload_slot(void)
 {
     return sound_payload_buffer;
 }
 
-/* Store the global value. */
-void set_sound_payload_slot(int value)
+/* Set the sound payload to send next. */
+void set_sound_payload_slot(void *payload)
 {
-    sound_payload_buffer = value;
+    sound_payload_buffer = payload;
 }
 
 /* Wait for 512 vertical synchronization intervals. */
@@ -229,7 +232,7 @@ void apply_actor_template_and_class(ActorRecord *entity, int value, DungeonItemE
 }
 
 /* Return zero for any argument list. */
-s32 return_zero_variadic(s32 unused, ...)
+s32 return_zero_variadic(const char *format, ...)
 {
     return 0;
 }
@@ -300,10 +303,10 @@ void *get_sprite_resource_slot_buffer(s32 index)
     return &sprite_resource_slot_buffers[index];
 }
 
-/* Add 0x8000 to the supplied value. */
-int get_image_palette_address(int value)
+/* The palette follows the four 0x2000-byte blocks of an image. */
+u16 *get_image_palette_address(u16 *image)
 {
-    return value + 0x8000;
+    return image + 0x4000;
 }
 
 /* Compute a block index from a raw address using signed division by 0xD000. */
@@ -362,7 +365,7 @@ int load_alternate_town_sprite_bundle(void)
 }
 
 /* Return the indexed global table value. */
-int read_display_spacing_word(int index)
+void *read_display_spacing_word(int index)
 {
     return display_spacing_word_table[index];
 }
@@ -373,7 +376,7 @@ s32 read_display_spacing_byte(s32 index) {
 }
 
 /* Count nonzero entries up to the supplied limit. */
-s32 count_nonzero_word_prefix(s32 *entries, s32 limit)
+s32 count_nonzero_word_prefix(u16 **entries, s32 limit)
 {
     s32 count = 0;
 
@@ -389,14 +392,8 @@ s32 count_nonzero_word_prefix(s32 *entries, s32 limit)
     return count;
 }
 
-typedef struct Struct_C_next Struct_C_next;
-struct Struct_C_next {
-    unsigned char pad[0xC];
-    Struct_C_next *next;
-};
-
 /* Append a node to the end of a linked list. */
-void append_linked_chain(Struct_C_next *tail, Struct_C_next *node) {
+void append_linked_chain(ItemMenuPart *tail, ItemMenuPart *node) {
     while (tail->next != 0) {
         tail = tail->next;
     }
@@ -461,10 +458,10 @@ int set_flag_and_return_success(int *flag)
     return 1;
 }
 
-/* Calls init_paired_packet_records with packets, record. */
-void initialize_packet_pair_from_record(void *packets, void *record)
+/* Build the pair of line packets that outline the rectangle. */
+void initialize_packet_pair_from_record(ColorCommand *line, const RECT *rect)
 {
-    init_paired_packet_records(packets, record);
+    init_paired_packet_records(line, rect);
 }
 
 /* Advance an index by delta and correct a single wrap in either direction. */
@@ -516,9 +513,9 @@ int compare_int_values(int *left, int *right)
 }
 
 /* Count entries in a NULL-terminated pointer array. */
-s32 count_pointer_list_entries(void **entries)
+s32 count_pointer_list_entries(DungeonItemEntry **entries)
 {
-    void **list;
+    DungeonItemEntry **list;
     s32 count;
 
     list = entries;
@@ -542,7 +539,7 @@ int compare_mapped_leading_bytes(unsigned char **left, unsigned char **right)
 }
 
 /* Sort the supplied elements using their comparator. */
-void sort_with_comparator(u8 *base, s32 count, s32 size, s32 (*compar)(u8 *, u8 *))
+void sort_with_comparator(void *base, s32 count, s32 size, s32 (*compar)(u8 *, u8 *))
 {
     selection_sort_elements(base, count, size, compar);
 }
@@ -609,20 +606,20 @@ void initialize_scaled_entry_cursor(FrameState *state, FrameNode *entry, void **
     }
 }
 
-/* Select the embedded record at offset 0x18 for type 0x30, or 0xC otherwise. */
-void *advance_packed_record_by_type(void *object) {
-    unsigned char type = *((unsigned char *)object + 1) & 0xF0;
+/* Step over one display command: a shaded command (0x30) is followed by its colour slot. */
+DisplayCommand *advance_packed_record_by_type(DisplayCommand *command) {
+    u8 type = command->code & 0xF0;
 
     switch (type) {
     case 0x30:
-        object = (char *)object + 0x18;
+        command += 2;
         break;
     case 0x20:
     default:
-        object = (char *)object + 0xC;
+        command += 1;
         break;
     }
-    return object;
+    return command;
 }
 
 /* Encode the value's nibbles and fixed dimensions into a four-byte record. */
@@ -729,9 +726,9 @@ void *create_resource_transition_task(struct ObjectNodeHeader *owner)
 /* Initialize four embedded records and then the containing object. */
 void build_menu_backdrop_display_buffers(SevenEntryMenuBackdropBody *object)
 {
-    build_ellipse_glow_commands(object->ellipse_commands);
-    build_menu_backdrop_corner_glow(object->upper_commands);
-    build_menu_backdrop_corner_glow_mirrored(object->lower_commands);
+    build_ellipse_glow_commands(&object->ellipse_glow.commands);
+    build_menu_backdrop_corner_glow(&object->upper_glow.commands);
+    build_menu_backdrop_corner_glow_mirrored(&object->lower_glow.commands);
     init_tpage_prims((struct Prim12 *)object->tile_page_commands);
     layout_menu_backdrop_display_entries(object);
 }
@@ -843,9 +840,11 @@ void load_direct_resource_descriptor(void)
 }
 
 /* Mark the object when its callback is update_staged_motion_effect. */
-void mark_staged_motion_effect_complete(CdCueEffectNode *object) {
-    if (object->header.update_callback == update_staged_motion_effect) {
-        object->body.completion = 1;
+void mark_staged_motion_effect_complete(ObjectNodeHeader *object) {
+    if (object->update_callback == update_staged_motion_effect) {
+        CdCueEffectBody *effect = NODE_BODY(object);
+
+        effect->completion = 1;
     }
 }
 
@@ -860,17 +859,21 @@ void mark_sine_motion_effect_complete(ObjectNodeHeader *node)
 }
 
 /* Mark the fade node complete when its callback is update_fade_in_out_effect (init_fade_in_out_effect installs it). */
-void mark_fade_in_out_effect_complete(CdCueEffectNode *object) {
-    if (object->header.update_callback == update_fade_in_out_effect) {
-        object->body.completion = 1;
+void mark_fade_in_out_effect_complete(ObjectNodeHeader *object) {
+    if (object->update_callback == update_fade_in_out_effect) {
+        CdCueEffectBody *effect = NODE_BODY(object);
+
+        effect->completion = 1;
     }
 }
 
 /* Mark the object when its callback is update_color_fade_effect. */
-void mark_color_fade_effect_complete(CdCueEffectNode *object)
+void mark_color_fade_effect_complete(ObjectNodeHeader *object)
 {
-    if (object->header.update_callback == update_color_fade_effect) {
-        object->body.completion = 1;
+    if (object->update_callback == update_color_fade_effect) {
+        CdCueEffectBody *effect = NODE_BODY(object);
+
+        effect->completion = 1;
     }
 }
 
@@ -982,7 +985,7 @@ void noop_midi_aftertouch(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2) {
 void noop_midi_channel_pressure(s32 unused_arg0, s32 unused_arg1) {
 }
 
-extern int audio_sequence_active[4];
+#include "engine/audio/data.h"
 
 /* Invoke audio_tick_sequence_tracks when the global flag is set. */
 void tick_enabled_sequence_tracks(void) {
@@ -1023,7 +1026,7 @@ int add_to_sequence_counter(int *counter, int delta)
     return *counter;
 }
 
-/* Return without performing any work (an empty hook: its one caller, w_8005947C, passes the masked status byte in $a0). */
+/* An empty hook. Its one caller, w_8005947C, passes it the masked status byte. */
 void noop_sequence_status_hook(u8 status) {
 }
 
@@ -1082,29 +1085,18 @@ void enable_spu_reverb(void) {
     SpuSetReverb(1);
 }
 
-
-struct Msg8005B3D8 {
-    int type;   /* 0x00 */
-    int f4;     /* 0x04 */
-    short x;    /* 0x08 */
-    short y;    /* 0x0A */
-    int fc;     /* 0x0C */
-    int f10;    /* 0x10 */
-    int f14;    /* 0x14 */
-};
-
-/* Send a type-six message with coordinates scaled by 256. */
+/* Set the reverb depth of both channels, each given in steps of 256. */
 int set_reverb_depth(short x, short y) {
-    struct Msg8005B3D8 msg;
+    SpuReverbAttr attributes;
     int scaled_x = x;
     int scaled_y = y;
 
-    msg.type = 6;
+    attributes.mask = 6;
     scaled_x = scaled_x << 8;
     scaled_y = scaled_y << 8;
-    msg.x = scaled_x;
-    msg.y = scaled_y;
-    return SpuSetReverbModeParam(&msg);
+    attributes.depth.left = scaled_x;
+    attributes.depth.right = scaled_y;
+    return SpuSetReverbModeParam(&attributes);
 }
 
 
@@ -1217,7 +1209,7 @@ typedef struct {
 
 typedef struct {
     TargetStruct *ptr;
-    u32 pad2[2]; /* keep total size > 8 bytes so hi/lo addressing (not gp_rel) is used */
+    u32 pad2[2]; /* pad2 only makes the type larger on purpose; without it the access to spu_registers does not match. */
 } D_80079958_t;
 
 extern D_80079958_t spu_registers;

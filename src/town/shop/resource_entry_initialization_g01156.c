@@ -1,6 +1,4 @@
-/* Resource entry initialization g01156.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_800B5204, CL:town/func_800B5270, CL:town/func_800B52D8, CL:town/func_800B5400, CL:town/func_800B550C.
- */
+/* Resource entry initialization g01156. */
 #include "shared/object_node.h"
 #include "town/shop/resource_entry_initialization_g01156.h"
 #include "shared/object_flags.h"
@@ -138,8 +136,7 @@ void close_item_move_menu(ItemMenuInputObject *record)
     func_800B3A80((s32)record->menus[ITEM_MOVE_MENU_ITEMS]);
     release_storage_owner_menu(record->menus[ITEM_MOVE_MENU_SOURCE]);
     release_storage_item_menu(record->menus[ITEM_MOVE_MENU_DESTINATION]);
-    NODE_HEADER(record)->flags |= NODE_REMOVE;
-    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    NODE_MARK_REMOVE(record);
     came_bright_set(3);
     obj_disp23_cancel_sw_set(0);
     write_back_item_table(record);

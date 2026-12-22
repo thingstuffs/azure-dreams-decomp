@@ -42,11 +42,11 @@ MonsterFactory load_monster_code_module(s32 resource_id, void *resource_entry, s
         id_high = (u32)asset_id << 0x10;
         requested_id = id_high >> 0x10;
         if (requested_id == 0x38) {
-            data = D_80164800;
+            data = monster_slot_e_module_base;
             disc_offset = 0x56B1;
             read_size = 0x24;
         } else if (requested_id == 0x31) {
-            data = D_8016A800;
+            data = monster_slot_f_module_base;
             disc_offset = 0x569C;
             read_size = 0x18;
         } else {
@@ -82,9 +82,9 @@ MonsterFactory load_monster_code_module(s32 resource_id, void *resource_entry, s
         }
         loaded_id = (s16)asset_id;
         if (loaded_id == 0x38) {
-            data = D_80164800;
+            data = monster_slot_e_module_base;
         } else if (loaded_id == 0x31) {
-            data = D_8016A800;
+            data = monster_slot_f_module_base;
         } else {
             data = (u8 *)((u32)monster_slot_g_module_base - (entry->cache_index * 0x6000));
         }

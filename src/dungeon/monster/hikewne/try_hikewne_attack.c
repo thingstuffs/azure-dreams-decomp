@@ -1,4 +1,5 @@
 #include "dungeon/player/object.h"
+#include "dungeon/item.h"
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/item/actor_target.h"
 #include "shared/sprite_frame_state.h"
@@ -8,9 +9,8 @@
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/effect.h"
 #include "dungeon/monster/hikewne.h"
+#include "shared/actor_action_flags.h"
 
-
-   /* p2 in try_hikewne_attack */
 
 
 
@@ -48,7 +48,7 @@ s32 try_hikewne_attack(ActorRecord *action, ObjectPosition *effect, SpriteFrameS
     if (g_dungeon_status.flags & 0x2000) {
         return -1;
     }
-    if ((actor->action_flags & 0x8000) == 0) {
+    if ((actor->action_flags & ACTOR_ACTION_PENDING) == 0) {
         if (g_dungeon_status.flags & 8) {
             return -1;
         }
@@ -59,7 +59,7 @@ s32 try_hikewne_attack(ActorRecord *action, ObjectPosition *effect, SpriteFrameS
     }
 
     action_ready = 1;
-    if ((actor->action_flags & 0x8000) == 0) {
+    if ((actor->action_flags & ACTOR_ACTION_PENDING) == 0) {
         if (g_dungeon_status.flags & 8) {
             return -1;
         }

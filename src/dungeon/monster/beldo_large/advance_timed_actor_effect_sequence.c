@@ -13,6 +13,7 @@
 #include "dungeon/system.h"
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/monster/beldo_large_frames.h"
+#include "shared/actor_action_flags.h"
 
 /* Sparse views for fields not covered by the existing record types. */
 
@@ -42,7 +43,7 @@ void advance_timed_actor_effect_sequence(ActorRecord *sequence, ObjectPosition *
     case 1:
         timer = sequence->action_timer - 1;
         sequence->action_timer = timer;
-        if ((timer << 0x10) > 0 && !( sprite->flags & 0xE000)) {
+        if ((timer << 0x10) > 0 && !( sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         state = sequence->action_phase;
@@ -73,7 +74,7 @@ void advance_timed_actor_effect_sequence(ActorRecord *sequence, ObjectPosition *
         return;
 
     case 3:
-        if (!( sprite->flags & 0xE000)) {
+        if (!( sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         transform->velocity_z.v = 0;
@@ -106,8 +107,8 @@ void advance_timed_actor_effect_sequence(ActorRecord *sequence, ObjectPosition *
         }
         if (current_anim_table != anim_table) {
             sprite->frameTable = anim_table;
-            direction = ((s32)(g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
-            select_sprite_entry(sprite, *(u8 *)((u32)direction + (unsigned long)anim_table), 0); /* BYTES: the integer sum keeps the addu operand order; table index spellings swap it (bytes-20261221-m25) */
+            direction = VIEW_DIRECTION(actor->facing);
+            select_sprite_entry(sprite, *(u8 *)((u32)direction + (unsigned long)anim_table), 0); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
         }
         goto advance;
 
@@ -129,7 +130,7 @@ advance:
         actor->target_tile_x = 0;
         sequence->unk_8C.handler = beldo_large_action_resume_address;
         g_dungeon_status.active_actor = 0;
-        actor->action_flags &= 0x7FFF;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
 
         return;
     default:

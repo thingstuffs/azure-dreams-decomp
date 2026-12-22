@@ -50,7 +50,7 @@ void apply_entity_action_flags(ActorRecord *object, s32 action) {
         object->flags1C = (object->flags1C | ACTOR_CONFUSED);
         break;
     case STATUS_BLIND - 1:
-        object->flags1C = ((object->flags1C & ACTOR_PLAYER_AWARE_CLEAR_MASK) | 0x10);
+        object->flags1C = ((object->flags1C & ACTOR_PLAYER_AWARE_CLEAR_MASK) | ACTOR_BLIND);
         break;
     case STATUS_PARALYSIS - 1:
         object->flags1C = (object->flags1C | ACTOR_PARALYZED);
@@ -126,8 +126,7 @@ void apply_entity_action_flags(ActorRecord *object, s32 action) {
         update_state = &reference_tile_object;
         update_state->frameTable = actor_default_frames;
         select_record_entry_and_value(update_state,
-            actor_default_frames[((g_game_work.view.camera_rotation.parts.viewAngle +
-                                   object->facing + 0x100) >> 9) & 7], 0);
+            actor_default_frames[VIEW_DIRECTION(object->facing)], 0);
         reset_index = 3;
         reset_slot = sprite_resource_pointer_slots;
         reset_slot += 3;

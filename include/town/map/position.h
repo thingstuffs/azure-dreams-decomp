@@ -1,6 +1,6 @@
 #ifndef TOWN_MAP_POSITION_H
 #define TOWN_MAP_POSITION_H
-/* Prototypes of the functions defined in src/town/map/position/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/map/position/. */
 
 #include "common.h"
 
@@ -44,4 +44,5 @@ void create_town_map_entry_processor(void);
 void write_map_mod_square(s16 top_left, s16 top_right, s16 bottom_left, s16 bottom_right, struct ObjectPosition *pos);
 
 
+extern u8 town_map_packed_pixels[0x2000];
 #endif

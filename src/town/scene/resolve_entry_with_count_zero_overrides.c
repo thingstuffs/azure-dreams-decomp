@@ -11,15 +11,15 @@ void *resolve_entry_with_count_zero_overrides(TownObjectSet *context, s32 unused
     void *result = apply_entry_position(monster_shop_count_zero_response_entries, &monster_shop_required_entry_flags, context, selection);
 
     if (resolve_entry_flag(monster_shop_count_zero_response_entries, context, selection) && selection == 0x26) {
-        result = D_8001A41C;
+        result = monster_shop_count_zero_entry_38_response;
     }
     if (get_town_state_count() == 0) {
         if (selection == 0x34) {
-            result = D_80018D54;
+            result = monster_shop_count_zero_52_response;
         } else if (selection == 0x35) {
-            result = D_80018F15;
+            result = monster_shop_count_zero_53_response;
         } else if (selection == 0x36) {
-            result = D_800190C3;
+            result = monster_shop_count_zero_54_response;
         }
     }
     return result;

@@ -8,7 +8,7 @@
 #include "town/shop/resource_entry_initialization_g01156.h"
 #include "town/shop/object.h"
 #include "slus.h"
-/* arg0 in handle_item_move_menu_input */
+#include "shared/pad_state.h"
 
 
 static void sort_selected_record_entries(ItemMenuInputObject *record);
@@ -30,10 +30,10 @@ void handle_item_move_menu_input(ItemMenuInputObject *menu) {
 
     if (held_buttons != 0) {
         pressed_buttons = (pad_state->pressed_buttons);
-        if (pressed_buttons & 0x20) {
+        if (pressed_buttons & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             set_apply_record_values_callback(NODE_HEADER(menu));
-        } else if (pressed_buttons & 0x40) {
+        } else if (pressed_buttons & PAD_CROSS) {
             select_result = move_item_to_list(menu);
             if (select_result == 0) {
                 SD_Call(AUDIO_MENU_CONFIRM);
@@ -41,27 +41,27 @@ void handle_item_move_menu_input(ItemMenuInputObject *menu) {
             } else if (select_result == 3) {
                 SD_Call(0x506);
             }
-        } else if (pressed_buttons & 0x80) {
+        } else if (pressed_buttons & PAD_SQUARE) {
             SD_Call(AUDIO_MENU_CONFIRM);
-        } else if (pressed_buttons & 0x10) {
+        } else if (pressed_buttons & PAD_TRIANGLE) {
             SD_Call(AUDIO_MENU_CONFIRM);
             sort_selected_record_entries(menu);
             decrement_entry_and_notify_handlers(menu);
-        } else if (pressed_buttons & 4) {
+        } else if (pressed_buttons & PAD_L1) {
             store_shop_display_preset(menu, 0);
-        } else if (pressed_buttons & 1) {
+        } else if (pressed_buttons & PAD_L2) {
             store_shop_display_preset(menu, 1);
         } else if ((held_buttons & 0xF000) != 0) {
-            if (pressed_buttons & 0xF000) {
+            if (pressed_buttons & PAD_DIRECTIONS) {
                 menu->input_repeat_ticks = 0;
                 pressed_buttons = (pad_state->pressed_buttons);
-                if (pressed_buttons & 0x8000) {
+                if (pressed_buttons & PAD_LEFT) {
                     cursor_step = -5;
-                } else if (pressed_buttons & 0x2000) {
+                } else if (pressed_buttons & PAD_RIGHT) {
                     cursor_step = 5;
-                } else if (pressed_buttons & 0x1000) {
+                } else if (pressed_buttons & PAD_UP) {
                     cursor_step = -1;
-                } else if (pressed_buttons & 0x4000) {
+                } else if (pressed_buttons & PAD_DOWN) {
                     cursor_step = 1;
                 }
             } else {
@@ -73,9 +73,9 @@ void handle_item_move_menu_input(ItemMenuInputObject *menu) {
                         cursor_step = 5;
                     } else {
                         held_directions = pad_state->buttons;
-                        if (held_directions & 0x1000) {
+                        if (held_directions & PAD_UP) {
                             cursor_step = -1;
-                        } else if (held_directions & 0x4000) {
+                        } else if (held_directions & PAD_DOWN) {
                             cursor_step = 1;
                         }
                     }

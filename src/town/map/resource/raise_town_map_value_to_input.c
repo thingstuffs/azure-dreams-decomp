@@ -9,7 +9,6 @@
 
 
 
-extern void* town_map_state_values[];
 
 /* Advance the inner value by 0x200, clamping and loading indexed state when positive. */
 void raise_town_map_value_to_input(TownMapBody *actor) {

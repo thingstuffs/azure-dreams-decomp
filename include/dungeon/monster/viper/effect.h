@@ -7,7 +7,7 @@
 
 /* Timed visual state shared by the item-grab effect creator and its callback. */
 typedef struct ViperTimedEffectBody {
-    /* PAD: Bytes 0x00-0x95, 0x98-0x9A keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x95, 0x98-0x9A keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x96];
     s16 timer;
     u8 pad_98[0x3];

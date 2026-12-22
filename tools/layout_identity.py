@@ -19,6 +19,8 @@ import tempfile
 
 from source_layout import ROOT
 
+execute = subprocess.run          # tools/typing/compile_memo.py puts its remembered steps here
+
 FILE_DIRECTIVE = re.compile(rb'(?m)^[ \t]*\.file(?:[ \t]+[^\n]*)?\n')
 
 
@@ -51,7 +53,7 @@ def reassemble(root, data, directory, container, asflags=(), evidence=None):
                '--gnu-as-path=mipsel-linux-gnu-as', '-I' + str(root),
                '-I' + str(root / 'include'), '-EL', '-march=r3000', '-G8', *asflags,
                '-o', out]
-    result = subprocess.run(list(map(str, command)), input=data, capture_output=True, env=env, cwd=root)
+    result = execute(list(map(str, command)), input=data, capture_output=True, env=env, cwd=root)
     if result.returncode:
         raise ValueError('canonical assembly failed: ' + result.stderr.decode(errors='replace')[-500:])
     return digest(out.read_bytes())

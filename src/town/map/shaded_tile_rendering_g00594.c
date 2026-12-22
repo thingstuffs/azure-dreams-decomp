@@ -2,7 +2,6 @@
 #include "shared/game_state.h"
 #include "shared/sprite_frame_state.h"
 /* Shaded tile rendering. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800AF9D8, PD:town/engine:800D1548. */
 #include "town/map/shaded_tile_rendering_g00594.h"
 #include "town/map/wide_culling_data.h"
 #include "shared/game_work.h"
@@ -305,15 +304,15 @@ void render_shaded_map_tiles(void) {
                         polygon = map_data->cell_faces[tile_index];
                         for (;;) {
                             if (polygon->uv1_tpage != 0) {
-                                /* BYTES: Combining the plane and UV halves changes the load (P20-199a, P20-199b). */
+                                /* BYTES: Combining the plane and UV halves changes the load. */
                                 work_value = *(s32 *)&polygon->plane;
                                 packed_xy = (u16) scratch.ptr->min_x;
                                 /* BYTES: Copy the packed face words before their UV and flag fields are read. */
                                 *(s32 *)&scratch.ptr->face_normal = work_value;
                                 work_value = polygon->v0;
-                                /* BYTES: Combining the UV and flag halves changes the load (P20-200a, P20-200b). */
+                                /* BYTES: Combining the UV and flag halves changes the load. */
                                 work_bits = *(s32 *)&polygon->uv3;
-                                /* BYTES: Splitting the UV and traversal fields changes the store (P20-201a, P20-201b). */
+                                /* BYTES: Splitting the UV and traversal fields changes the store. */
                                 *(s32 *)&scratch.ptr->face_uv3 = work_bits;
                                 work_value = vertices[work_value].xy;
                                 work_bits = (u16)scratch.ptr->face_height;
@@ -340,7 +339,7 @@ void render_shaded_map_tiles(void) {
                                 packed_xy = (u16) scratch.ptr->min_x;
                                 work_bits = (u16)scratch.ptr->face_height;
                                 work_value = vertices[work_value].xy;
-                                /* BYTES: Separate X and Y stores change the vertex transfer (P20-202a, P20-202b). */
+                                /* BYTES: Separate X and Y stores change the vertex transfer. */
                                 *(s32 *)&scratch.ptr->face_vertex_x = work_value;
                                 work_value = polygon->v2;
                                 coord_offset = scratch.ptr->face_vertex_x;
@@ -362,7 +361,7 @@ void render_shaded_map_tiles(void) {
                                 scratch.ptr->v[1].xy = packed_xy;
                                 packed_xy = (u16) scratch.ptr->min_x;
                                 work_value = vertices[work_value].xy;
-                                /* BYTES: Separate X and Y stores change the vertex transfer (P20-203a, P20-203b). */
+                                /* BYTES: Separate X and Y stores change the vertex transfer. */
                                 *(s32 *)&scratch.ptr->face_vertex_x = work_value;
                                 work_value = scratch.ptr->face_vertex_x;
                                 half_y = ((volatile S_func_800AED64_4 *)(scratch.ptr))->face_vertex_y;
@@ -405,7 +404,7 @@ void render_shaded_map_tiles(void) {
                                     work_value = polygon->v6;
                                     packed_xy = (u16) scratch.ptr->min_x;
                                     work_value = vertices[work_value].xy;
-                                    /* BYTES: Separate X and Y stores change the vertex transfer (P20-204a, P20-204b). */
+                                    /* BYTES: Separate X and Y stores change the vertex transfer. */
                                     *(s32 *)&scratch.ptr->face_vertex_x = work_value;
                                     work_value = scratch.ptr->face_vertex_x;
                                     half_y = ((volatile S_func_800AED64_4 *)(scratch.ptr))->face_vertex_y;
@@ -549,7 +548,7 @@ void render_shaded_map_tiles(void) {
                                 }
                                 break;
                             }
-                            /* BYTES: A halfword test changes the signed flag check (P20-206a, P20-206b). */
+                            /* BYTES: A halfword test changes the signed flag check. */
                             if ((u8)polygon->flags != one || ((s8 *)&polygon->flags)[1] >= 0) {
                                 polygon++;
                                 continue;
@@ -607,8 +606,6 @@ void draw_empty_map_cell_quads(u8 *packet_limit)
     MapGrid *map_bounds;
     GpuContext *render_state;
     u16 *cell_table;
-    u32 addr_mask;
-    u32 length_mask;
     s32 edge_active;
     DungeonVertex *vertices;
     s32 initial_size;
@@ -621,7 +618,6 @@ void draw_empty_map_cell_quads(u8 *packet_limit)
     s32 edge_index;
     s32 cell_x;
     s32 uv_bottom;
-    s32 packet_addr;
     s32 min_x;
     s32 x;
     s32 row;
@@ -656,8 +652,6 @@ void draw_empty_map_cell_quads(u8 *packet_limit)
     POLY_FT4 *quad;
     s32 edge_done;
     u32 *chain_addr;
-    s32 packet_tag;
-    s32 chain_tag;
 
     scratch = (MapQuadScratch *)0x1F800000;
 
@@ -703,8 +697,6 @@ void draw_empty_map_cell_quads(u8 *packet_limit)
     if (scratch->edge_count != 0) {
         edge_active = 1;
         vertices = scratch->vertices;
-        addr_mask = 0x00FFFFFF;
-        length_mask = 0xFF000000;
         do {
             edge_index = 3;
             do {
@@ -899,16 +891,8 @@ void draw_empty_map_cell_quads(u8 *packet_limit)
                             quad->v3 = uv_bottom;
                             quad->v2 = uv_bottom;
                             quad->b0 >>= 1;
-                            chain_tag = *scratch->chain_tag;
-                            packet_tag = *packet;
-                            *packet =
-                                (packet_tag & length_mask) |
-                                (chain_tag & addr_mask);
-                            packet_addr = (s32)packet & addr_mask;
+                            addPrim(scratch->chain_tag, packet);
                             packet += 10;
-                            *scratch->chain_tag =
-                                (*scratch->chain_tag & length_mask) |
-                                packet_addr;
                             if (packet_limit < (u8 *)packet) {
                                 goto done;
                             }

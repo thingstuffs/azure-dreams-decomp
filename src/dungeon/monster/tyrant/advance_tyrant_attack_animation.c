@@ -2,6 +2,7 @@
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/actor_action_flags.h"
 #include "dungeon/monster/tyrant/advance_tyrant_attack_animation.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor.h"
@@ -20,9 +21,9 @@ void advance_tyrant_attack_animation(ActorRecord *action, ObjectPosition *contex
     action->action_timer = ticks_left;
     switch (state) {
     case 0:
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             action->action_phase = 0xFF;
-            sprite->flags |= 0x6000;
+            sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
@@ -35,7 +36,7 @@ void advance_tyrant_attack_animation(ActorRecord *action, ObjectPosition *contex
         }
         action->action_timer = ticks_left;
         facing_frames = sprite->frameTable;
-        select_sprite_entry(sprite, facing_frames[(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)],
+        select_sprite_entry(sprite, facing_frames[VIEW_DIRECTION(actor->facing)],
             0);
         action->action_phase++;
         return;
@@ -47,7 +48,7 @@ void advance_tyrant_attack_animation(ActorRecord *action, ObjectPosition *contex
         action->action_phase = 0xFF;
         return;
     case 0xFF:
-        if ((sprite->flags & 0xE000) == 0)
+        if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0)
             return;
         set_record_integer_tile_center(context, sprite->tile_x, sprite->tile_y);
         volume = 0x100;
@@ -58,7 +59,7 @@ void advance_tyrant_attack_animation(ActorRecord *action, ObjectPosition *contex
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         if (actor->pending_turn_updates == 0) {
-            actor->action_flags &= 0x7FFF;
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
         }
         actor_update_node_cursor = NODE_HEADER(actor);

@@ -256,7 +256,7 @@ sprite_loop:
                 /* BYTES: packed projected XY word store into POLY_FT4. */
                 *(s32 *)&primitive->x3 = projected_xy3;
                 setlen(primitive, 9);
-                context->flags &= 0x7FFF;
+                context->flags &= ~SPRITE_OFFSCREEN;
 
                 sum_u = scratch->uv_u_extent + scratch->uv_u_start;
                 scratch->uv_u_extent = sum_u;
@@ -279,7 +279,7 @@ sprite_loop:
                 uv_word += scratch->uv_u_start;
                 clut_value = clut_base;
                 if (clut_base == 0) {
-                    /* BYTES: shifted +1 sprite cursor preserves register allocation. */
+                    /* BYTES: read through sprite, which points at the command's code byte; plain member access does not match. */
                     clut_value = *(u16 *)(sprite + 0x5);
                 }
                 uv_word += (s32)clut_value << 16;
@@ -290,10 +290,10 @@ sprite_loop:
                 *(u16 *)&primitive->u1 = (u16)scratch->uv_v_start + (u16)scratch->uv_u_extent;
                 tpage_base = context->tpage_abr;
                 if (tpage_base != 0) {
-                    /* BYTES: shifted +1 sprite cursor preserves register allocation. */
+                    /* BYTES: read through sprite, which points at the command's code byte; plain member access does not match. */
                     tpage_value = tpage_base + (*(u16 *)(sprite + 0x3) & 0xFF9F);
                 } else {
-                    /* BYTES: shifted +1 sprite cursor preserves register allocation. */
+                    /* BYTES: read through sprite, which points at the command's code byte; plain member access does not match. */
                     tpage_value = *(u16 *)(sprite + 0x3);
                 }
                 primitive->tpage = tpage_value;
@@ -344,7 +344,7 @@ sprite_loop:
                 *(s32 *)&primitive->r0 = context->color.word;
                 AddPrim(&scratch->ordering_table[scratch->ordering_depth], primitive);
             } else {
-                context->flags |= 0x8000;
+                context->flags |= SPRITE_OFFSCREEN;
             }
 
             if ((s8)part->flags >= 0) {

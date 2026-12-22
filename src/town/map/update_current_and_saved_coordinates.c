@@ -11,11 +11,11 @@ void update_current_and_saved_coordinates(MapSecondaryCallbackState *object)
     u16 coord;
 
     reference = &g_game_work;
-    /* BYTES: The x and y halves are read as one word; an assembled pair or per-member compares change the unit (bytes-20261221-tf1). */
+    /* BYTES: The x and y halves are read as one word; an assembled pair or per-member compares change the unit. */
     position_pair = *(s32 *)&object->current_x;
     if ((position_pair != reference->view.view_offset.words[0]) ||
         (object->current_z != reference->view.view_offset.parts.view_offset_z)) {
-        /* BYTES: The saved pair is compared as one word; an assembled pair or per-member compares change the unit (bytes-20261221-tf2). */
+        /* BYTES: The saved pair is compared as one word; an assembled pair or per-member compares change the unit. */
         if ((position_pair != *(s32 *)&object->saved_x) ||
             (object->current_z != object->saved_z)) {
             object->transition_ticks = 9;

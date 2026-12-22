@@ -18,8 +18,8 @@ s32 *select_response_by_selector_and_flags(TownObjectSet *context, s32 check_val
                 return &scene_result_fallback;
             }
         }
-        response = apply_entry_position((u8 *)&D_8001A974, &scene_response_context, context, selector);
-        if (resolve_entry_flag(&D_8001A974, context, selector) != 0) {
+        response = apply_entry_position(fur_shop_selector_nine_response_entries, &scene_response_context, context, selector);
+        if (resolve_entry_flag(fur_shop_selector_nine_response_entries, context, selector) != 0) {
             response = &fur_shop_flagged_selector_response;
         }
     } else if (selector == 1) {

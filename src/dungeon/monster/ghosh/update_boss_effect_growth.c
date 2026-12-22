@@ -11,7 +11,7 @@
 typedef struct S_80172874_4 {
     u8 pad_00[0x4CE0];
     s32 unk_4CE0;
-} S_80172874_4;   /* flag_base in update_boss_effect_growth */
+} S_80172874_4;
 
 /* Brighten and rotate the sprite, track its source position, then fade it out. */
 void update_boss_effect_growth(GhoshTrackedFadeBody *effect, ObjectPosition *position, SpriteFrameState *transform)
@@ -86,8 +86,7 @@ void update_boss_effect_growth(GhoshTrackedFadeBody *effect, ObjectPosition *pos
         transform->color.c.g = shrink_scale;
         transform->color.c.b = shrink_scale;
         if ((s16)base->phase_ticks <= 0) {
-            NODE_HEADER(base)->flags |= 0x8000;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(base);
         }
 
         return;

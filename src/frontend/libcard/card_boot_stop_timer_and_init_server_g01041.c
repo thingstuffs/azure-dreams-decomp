@@ -1,9 +1,8 @@
 
 struct ObjectNodeHeader;
-/* Card boot stop timer and init server.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:main/func_80014C60.
- */
+/* Card boot stop timer and init server. */
 #include "frontend/libcard/card_boot_stop_timer_and_init_server_g01041.h"
+#include "dungeon/system.h"
 #include "shared/object_flags.h"
 #include "frontend/libcard.h"
 #include "frontend/card.h"
@@ -24,7 +23,7 @@ void card_boot_destroy_card_chooser(ObjectNodeHeader *node) {
     if (chooser->mode == 2) {
         configure_shared_fade_primitive();
     }
-    node->flags |= 0x8000;
+    node->flags |= NODE_REMOVE;
     D_800814A0 |= OBJECT_REMOVE_PENDING;
 }
 

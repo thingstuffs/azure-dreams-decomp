@@ -29,7 +29,7 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
     case 0:
     case 8:
     case 10:
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             launch_state = actor->action_phase;
             if (launch_state == 0) {
                 motion->velocity_z.v = 0xFFF00000;
@@ -47,12 +47,13 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
             g_dungeon_status.flags = (u16) (g_dungeon_status.flags | 0x812);
             actor->action_state_flags = (u16) (actor->action_state_flags & 0xFFF3);
             sprite->frameTable = player_height_step_frames;
-            set_sprite_animation_frame(sprite, player_height_step_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + stats_actor->facing + 0x100) >> 9) & 7], 0, 1);
+            set_sprite_animation_frame(sprite, player_height_step_frames[VIEW_DIRECTION(stats_actor->facing)], 0, 1);
             actor->action_phase = (u8) (actor->action_phase
                 + 1);
             play_sound_if_enabled(0x50A);
             return;
         }
+    /* fallthrough */
     case 2:
     case 3:
     case 4:
@@ -88,23 +89,23 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             if ((u8) actor->action_phase >= 0xAU) {
                 sprite->frameTable = player_landing_frame_set;
-                set_sprite_animation_frame(sprite, player_landing_frame_set[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + stats_actor->facing + 0x100) >> 9) & 7],
+                set_sprite_animation_frame(sprite, player_landing_frame_set[VIEW_DIRECTION(stats_actor->facing)],
                     0, 1);
                 actor->action_phase =
                     (u8) (actor->action_phase + 1);
                 g_dungeon_status.movement_frames_left = 1;
                 return;
             }
-            if ((collect_ground_item(actor, motion, sprite, stats_actor) << 0x10) > 0) {
+            if (collect_ground_item(actor, motion, sprite, stats_actor) > 0) {
                 actor->unk_8C.handler = handle_player_input;
             }
             return;
         }
         return;
     case 12:
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             g_dungeon_status.movement_frames_left = 0;
-            if ((collect_ground_item(actor, motion, sprite, stats_actor) << 0x10) > 0) {
+            if (collect_ground_item(actor, motion, sprite, stats_actor) > 0) {
                 actor->unk_8C.handler = handle_player_input;
             }
             return;

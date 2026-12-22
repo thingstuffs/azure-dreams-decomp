@@ -51,7 +51,7 @@ CollisionOverlap *get_box_overlap_axis(void *first_box, struct MovingCollider *s
     if (overlap_z_alt < 0)
         return 0;
 
-    /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers (ledger/onetrip_loadbearing.jsonl: town/func_80092360). */
+    /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */
     do {
         abs_x = __builtin_abs(overlap_x);
     } while (0);

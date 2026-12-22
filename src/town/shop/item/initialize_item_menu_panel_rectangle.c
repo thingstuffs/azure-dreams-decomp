@@ -1,3 +1,4 @@
+#include "town/data.h"
 #include "common.h"
 #include "engine/texture.h"
 #include "slus/display_commands.h"
@@ -8,6 +9,6 @@
 void initialize_item_menu_panel_rectangle(void *record) {
     PanelRectangleCommands *panel = record;
 
-    build_panel_rectangle_packets(panel, &D_800D15B8);
+    build_panel_rectangle_packets(panel, &item_menu_panel_rectangle);
     panel->end.flags |= 0x80;
 }

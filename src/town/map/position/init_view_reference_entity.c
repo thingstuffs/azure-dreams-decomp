@@ -34,7 +34,7 @@ void init_view_reference_entity(void) {
     object->sprite = &reference_tile_object;
     object->position = &view_reference_entity;
     initialize_circular_list_head();
-    init_scene_list_node(&town_actor_control.collider, &view_reference_entity, &view_reference_bounds);
+    init_scene_list_node(&town_actor_control.collider.head, &view_reference_entity, &view_reference_bounds);
     init_town_motion_list();
     init_secondary_list_record(&town_motion_list, &view_reference_entity, &view_reference_bounds);
 

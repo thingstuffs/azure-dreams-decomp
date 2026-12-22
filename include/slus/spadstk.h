@@ -1,12 +1,11 @@
 #ifndef SLUS_SPADSTK_H
 #define SLUS_SPADSTK_H
 
-/* Scratchpad stack switch: Sony's SetSpadStack / ResetSpadStack sample macros (PsyQ Run-time Library 4.4, July 1997,
- * psx/sample/graphics/TEXADDR/WAVE/SPADSTK.H, SPAD_STACK_ADDR 0x1f8003fc), in the game's adapted form: the stack drops by
- * 4 bytes instead of the sample's 24, and the reset ends with an explicit nop after the reload. The asm volatile
- * statements are genuine source (owner ruling 2026-10-14, as the OT-link macro): they are what kept the scheduler from
- * moving the prologue save past the switch, which the earlier register-global text imitated with -fno-schedule-insns2
- * (slus/w_8004CAA0). The port build has no scratchpad stack to switch to, so the macros are empty. */
+/* Scratchpad stack switch: Sony's SetSpadStack and ResetSpadStack sample macros (SPADSTK.H of PsyQ Run-time
+ * Library 4.4, July 1997, SPAD_STACK_ADDR 0x1f8003fc), in the form the game adapted: the stack drops by 4
+ * bytes instead of the sample's 24, and the reset ends with an explicit no-operation after the reload. The
+ * asm volatile statements are genuine source; they keep the function's entry code from moving past the
+ * switch. The port build has no scratchpad stack to switch to, so the macros are empty. */
 #define SPAD_STACK_ADDR 0x1f8003fc
 
 #ifndef NON_MATCHING

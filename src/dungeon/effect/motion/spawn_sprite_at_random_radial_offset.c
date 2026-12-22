@@ -14,8 +14,6 @@
 #include "dungeon/effect/spell_effect.h"
 
 
-   /* arg0 in spawn_sprite_at_random_radial_offset */
-
 /* Spawn an effect at a random radial offset from the given position. */
 void spawn_sprite_at_random_radial_offset(ObjectPosition *origin)
 {
@@ -46,7 +44,7 @@ void spawn_sprite_at_random_radial_offset(ObjectPosition *origin)
         render_data->scale_y = 0x1000;
         render_data->scale_x = 0x1000;
         render_data->tpage_abr |= 0x20;
-        render_data->flags |= 0xC;
+        render_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render_data->angle_z =
             (s32)(0 - ((rcos(effect_state->angle -
                                       scene_state->view.camera_rotation.parts.viewAngle) >> 4) << 8)) >> 8;

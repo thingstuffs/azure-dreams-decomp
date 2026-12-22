@@ -15,6 +15,6 @@ void create_settings_value_entry(void (*update)(MainTitleValueEntry *), const Ma
         entry = NODE_BODY(record);
         *entry = *data;
         record->update_callback = update;
-        register_node(record, &display_registration_tag);
+        register_node(record, display_registration_tag);
     }
 }

@@ -1,5 +1,6 @@
 #ifndef FRONTEND_LIBCARD_SLOT_LIST_H
 #define FRONTEND_LIBCARD_SLOT_LIST_H
+#include "shared/sprite_part_command.h"
 #include "shared/menu_display.h"
 #include "frontend/libcard/display_node.h"
 #include "frontend/libcard/paired_choice.h"
@@ -10,9 +11,9 @@
 typedef struct CardSlotWindow {
     /* 0x000 */ s32 slot_index;
     /* 0x004 */ struct ObjectNodeHeader *owner;
-    /* 0x008 */ u8 title_glyphs[0x9C];     /* saved name, or the empty-slot message */
-    /* 0x0A4 */ u8 alternate_glyphs[0x60];
-    /* 0x104 */ u8 value_glyphs[0x30];
+    /* 0x008 */ SpritePartTexture title_glyphs[13]; /* saved name, or the empty-slot message */
+    /* 0x0A4 */ SpritePartTexture alternate_glyphs[8];
+    /* 0x104 */ SpritePartTexture value_glyphs[4];
     /* 0x134 */ u8 wide_panel[0x78];       /* func_80023BE4(..., 0x80, 0x18) */
     /* 0x1AC */ u8 small_panel[0x78];      /* func_80023BE4(..., 0x2A, 0x14) */
     /* 0x224 */ MenuDisplayBlock frame_block;

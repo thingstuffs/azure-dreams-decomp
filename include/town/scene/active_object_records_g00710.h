@@ -1,7 +1,6 @@
 #ifndef TOWN_SCENE_ACTIVE_OBJECT_RECORDS_G00710_H
 #define TOWN_SCENE_ACTIVE_OBJECT_RECORDS_G00710_H
 /* Build and submit active object records. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_80470EB8, CL:town/func_80470F3C, PD:town/image_3ef000:8001B318. */
 
 #include "common.h"
 #include "shared/record_ptrs.h"
@@ -19,7 +18,7 @@ extern DungeonItemEntry fur_shop_event_list_seed_record;
 extern s32 fur_shop_cached_event_handle_value;
 extern TownShopHandle *scene_registered_event_handle;
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 s32 check_selected_entry_8(DungeonItemEntry *item);
 DungeonItemEntry *build_town_event_records(DungeonItemEntry *unused);
 TownShopHandle *register_check_event_records(void);

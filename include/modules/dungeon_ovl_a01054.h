@@ -10,17 +10,11 @@
 #include "dungeon/actor/animation.h"
 struct ObjectNodeHeader;
 
-   /* obj in func_80158854 */
-
-   /* part_a in func_80158854 */
-
-   /* part_b in func_80158854 */
-
 extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 extern ObjectNodeHeader *func_8003FD64(s32 flags, ObjectNodeHeader **list_head);
 extern s32 generate_random_value(); /* Unprototyped: zero or one ignored argument; retail overwrites a0. */
 s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value);
-extern u8 D_80158A28[];
+void D_80158A28(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void dragon_slot_c_action_callback(ActorRecord *body, ObjectPosition *position,
                                    struct SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 dragon_slot_c_direction_frames[];

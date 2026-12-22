@@ -47,7 +47,7 @@ void move_effect_toward_target(TargetEasingEffectBody *motion, ObjectPosition *p
         (s32)(current_z + (delta / 5));
 
     advance_sprite_animation_and_textures(visual);
-    if (visual->flags & 0x6000) {
+    if (visual->flags & SPRITE_ANIM_DONE) {
         visual->frame_index = 0;
         visual->frame_ticks = 0;
     }
@@ -96,8 +96,7 @@ void advance_effect_state_and_frame(DirectionalActorEffectBody *effect)
         break;
     case 2:
         if ((s16)timer >= 0xF) {
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
         break;
     }

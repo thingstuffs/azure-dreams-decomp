@@ -18,8 +18,6 @@
 
 
 
-   /* arg1 in update_facing_and_spawn_expired_effect */
-
 /* Update sprite facing and animation, then spawn an effect when the countdown expires. */
 void update_facing_and_spawn_expired_effect(ActorItemActionEffectBody *state, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR delta;
@@ -31,7 +29,7 @@ void update_facing_and_spawn_expired_effect(ActorItemActionEffectBody *state, Ob
     ObjectPosition *effect_pos;
     ObjectNodeHeader *effect;
 
-    facing = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + state->facing_angle + 0x100) >> 9) & 7;
+    facing = VIEW_DIRECTION(state->facing_angle);
     if (state->direction_index != facing) {
         direction_frames = sprite->frameTable;
         if (direction_frames != 0) {
@@ -48,7 +46,7 @@ void update_facing_and_spawn_expired_effect(ActorItemActionEffectBody *state, Ob
             register_node(effect, project_sprite_chain);
             effect_render = effect->sprite;
             effect_render->tpage_abr = 0x20;
-            effect_render->flags = (u16) (effect_render->flags | 0xC);
+            effect_render->flags = (u16) (effect_render->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
             effect_pos = effect->position;
             effect_pos->x.w.i = (u16) position->x.w.i;
             effect_pos->y.w.i = (u16) position->y.w.i;

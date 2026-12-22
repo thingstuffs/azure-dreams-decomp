@@ -65,7 +65,7 @@ void emit_particles_until_expired(TimedParticleEmitter *emitter, ObjectPosition 
     life_left = emitter->lifetime - 1;
     emitter->lifetime = life_left;
     if ((life_left << 0x10) <= 0) {
-        NODE_HEADER(emitter)->flags = NODE_HEADER(emitter)->flags | 0x8000;
+        NODE_HEADER(emitter)->flags = NODE_HEADER(emitter)->flags | NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
     }

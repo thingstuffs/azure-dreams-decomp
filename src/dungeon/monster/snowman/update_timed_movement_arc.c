@@ -38,13 +38,13 @@ void update_timed_movement_arc(ActorRecord *action, ObjectPosition *motion, Spri
     state = action->action_phase;
     switch (state) {
     case 0:
-        if (!(map_entity->flags & 0x6000)) {
+        if (!(map_entity->flags & SPRITE_ANIM_DONE)) {
             break;
         }
         map_entity->frameTable = snowman_slot_b_hop_direction_frames;
         select_sprite_entry(
             map_entity,
-            snowman_slot_b_hop_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            snowman_slot_b_hop_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         action->action_state_flags |= 8;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
@@ -52,6 +52,7 @@ void update_timed_movement_arc(ActorRecord *action, ObjectPosition *motion, Spri
         action->unk_A4.value = 0;
         action->action_phase++;
 
+    /* fallthrough */
     case 1:
         move_ticks = action->unk_9E;
         action->height_offset.value -= action->unk_A4.value;
@@ -87,6 +88,7 @@ void update_timed_movement_arc(ActorRecord *action, ObjectPosition *motion, Spri
             action->action_phase++;
         }
 
+    /* fallthrough */
     case 2:
         if (actor->flags1C & ACTOR_GROUNDED) {
             action->action_state_flags &= 0xFFF7;
@@ -97,7 +99,7 @@ void update_timed_movement_arc(ActorRecord *action, ObjectPosition *motion, Spri
             map_entity->frameTable = snowman_slot_b_landing_direction_frames;
             select_sprite_entry(
                 map_entity,
-                snowman_slot_b_landing_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                snowman_slot_b_landing_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
             action->action_phase++;
         }
@@ -110,7 +112,7 @@ void update_timed_movement_arc(ActorRecord *action, ObjectPosition *motion, Spri
         map_entity->frameTable = snowman_frame_set_5;
         select_sprite_entry(
             map_entity,
-            snowman_frame_set_5[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            snowman_frame_set_5[VIEW_DIRECTION(actor->facing)],
             0);
         break;
     }
@@ -133,12 +135,12 @@ void update_timed_movement_arc(ActorRecord *action, ObjectPosition *motion, Spri
     }
 
     actor_flags = actor->flags1C;
-    if (actor_flags & 0x2000) {
+    if (actor_flags & ACTOR_PLAYER_SIDE) {
         if (actor->action_flags & ACTOR_ACTION_PENDING) {
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
-    } else if (!(actor_flags & 0x410)) {
-        if (actor_flags & 0x20000) {
+    } else if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+        if (actor_flags & ACTOR_PLAYER_AWARE) {
             actor->facing = get_rounded_facing_and_rounding_flag(
                 map_entity->tile_x,
                 map_entity->tile_y,
@@ -147,7 +149,7 @@ void update_timed_movement_arc(ActorRecord *action, ObjectPosition *motion, Spri
                 &direction_aux);
         }
     }
-    if ((check_actor_floor_trap(map_entity, actor) << 16) > 0) {
+    if (check_actor_floor_trap(map_entity, actor) > 0) {
         action->unk_8C.handler = D_801537F4;
         on_actor_status_updated(actor);
     }

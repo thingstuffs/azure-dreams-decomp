@@ -1,6 +1,6 @@
 #ifndef ENGINE_WINDOW_H
 #define ENGINE_WINDOW_H
-/* Prototypes of the functions defined in src/engine/window/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/window/. */
 
 #include "common.h"
 #include "engine/window/params.h"

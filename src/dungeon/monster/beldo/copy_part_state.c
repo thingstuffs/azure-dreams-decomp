@@ -68,7 +68,7 @@ void copy_part_state(AttachedSpriteWithOffsetBody *root, ObjectPosition *out_pos
             dst_part->color.c.g = brightness;
             dst_part->color.c.r = brightness;
         }
-        if (!(owner_sprite->flags & 0x8000) &&
+        if (!(owner_sprite->flags & SPRITE_OFFSCREEN) &&
             owner_sprite->frame_index == 0xC && owner_sprite->frame_ticks == 1) {
             play_sound_if_enabled(0x709);
         }
@@ -89,16 +89,15 @@ void copy_part_state(AttachedSpriteWithOffsetBody *root, ObjectPosition *out_pos
             dst_part->color.c.g = brightness;
             dst_part->color.c.r = brightness;
         }
-        if (!(owner_sprite->flags & 0x8000) &&
+        if (!(owner_sprite->flags & SPRITE_OFFSCREEN) &&
             owner_sprite->frame_index == 0x4 && owner_sprite->frame_ticks == 1) {
             play_sound_if_enabled(0x709);
         }
     }
 
     advance_sprite_animation_and_textures(dst_part);
-    if (owner->flags & 0x8000) {
-        NODE_HEADER(root)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (owner->flags & NODE_REMOVE) {
+        NODE_MARK_REMOVE(root);
     }
 }
 

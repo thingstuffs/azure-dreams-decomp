@@ -8,7 +8,7 @@
 s32 get_money_hundreds_capped(void) {
     u32 value;
 
-    value = (town_scene_root->town_state->money + 0x64U) / 100U;
+    value = (town_scene_root->town_state->town_money + 0x64U) / 100U;
     if ((s32)value >= 0xB) {
         value = 0xAU;
     }

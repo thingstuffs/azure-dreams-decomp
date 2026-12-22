@@ -1,8 +1,4 @@
-/* Rec_D_80174CD8: record class from the struct census (tools/gen_records.py).
- * Provenance: global:D_80174CD8; 3 functions (dungeon 3); span 0xD4.
- * Rooted at: D_80174CD8 (3)
- * Every view here is one some function reads the offset with; member names are offsets
- * until evidence names them.  Regenerate, never hand-edit: the census is the source. */
+/* Record read at the offsets below; a member is named by its offset until its meaning is known. */
 #ifndef REC_D_80174CD8_H
 #define REC_D_80174CD8_H
 

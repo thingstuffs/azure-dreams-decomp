@@ -1,3 +1,4 @@
+#include "town/data.h"
 #include "common.h"
 #include "town/menu/window.h"
 #include "town/scene.h"
@@ -36,7 +37,7 @@ void flgtst(s32 handler_arg0, s32 handler_arg1, s32 handler_arg2, s32 handler_ar
     packet.handler = 0x80016000;
     packet.descriptor = (unsigned long)GAME_STATE->event_flags;
     packet.variables = controller->variables;
-    packet.data0 = (s32)D_800D3C00;
+    packet.data0 = (s32)scene_flag_test_packet_data;
     packet.handler_arg0 = handler_arg0;
     packet.handler_arg1 = handler_arg1;
     packet.handler_arg2 = handler_arg2;

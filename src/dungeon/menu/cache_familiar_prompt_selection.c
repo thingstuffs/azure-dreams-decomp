@@ -10,6 +10,7 @@
 #include "shared/game_work.h"
 #include "shared/item_ids.h"
 #include "slus.h"
+#include "shared/pad_state.h"
 
 DungeonItemEntry *find_familiar_assignment_item(ActorRecord *actor)
 {
@@ -17,7 +18,7 @@ DungeonItemEntry *find_familiar_assignment_item(ActorRecord *actor)
     s32 slot = 0;
 
     do {
-        if ((ActorRecord *)(unsigned long)(u32)resolve_familiar_slot_value(slot) == actor) {
+        if (resolve_familiar_slot_value(slot) == actor) {
             s32 index = 0;
 
             do {
@@ -54,7 +55,7 @@ s32 collect_familiar_actors(DungeonItemEntry **items, ActorRecord **actors)
     while (*items != 0) {
         if ((*items)->kind == ITEM_KIND_FAMILIAR) {
             count++;
-            *actors = (ActorRecord *)(unsigned long)(u32)resolve_item_record_slot_value(*items);
+            *actors = resolve_item_record_slot_value(*items);
             actors++;
         }
         items++;
@@ -124,14 +125,14 @@ void poll_familiar_prompt_input(CachedFamiliarPrompt *prompt)
     if (held != 0 && prompt->input_enabled != 0) {
         s32 pressed = work->pressed_buttons;
 
-        if (pressed & 0x20) {
+        if (pressed & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             schedule_familiar_prompt_close(prompt->owner);
-        } else if (pressed & 0x40) {
+        } else if (pressed & PAD_CROSS) {
             SD_Call(AUDIO_ACCEPT);
             if (prompt->actor_count != 0) {
                 if (begin_familiar_assignment(prompt) == 0) {
-                    void *previous = NODE_HEADER(prompt)->update_callback;
+                    void (*previous)() = NODE_HEADER(prompt)->update_callback;
 
                     NODE_HEADER(prompt)->update_callback = retry_familiar_assignment;
                     prompt->previous_update = previous;
@@ -141,16 +142,16 @@ void poll_familiar_prompt_input(CachedFamiliarPrompt *prompt)
         } else if ((held & 0xf000) && prompt->actor_count != 0) {
             s32 slot;
 
-            if (pressed & 0xf000) {
+            if (pressed & PAD_DIRECTIONS) {
                 prompt->repeat_delay = 0;
                 pressed = work->pressed_buttons;
-                if (pressed & 0x8000) {
+                if (pressed & PAD_LEFT) {
                     direction = -5;
-                } else if (pressed & 0x2000) {
+                } else if (pressed & PAD_RIGHT) {
                     direction = 5;
-                } else if (pressed & 0x1000) {
+                } else if (pressed & PAD_UP) {
                     direction = -1;
-                } else if (pressed & 0x4000) {
+                } else if (pressed & PAD_DOWN) {
                     direction = 1;
                 }
             } else if (prompt->repeat_delay >= 9) {
@@ -177,12 +178,12 @@ void poll_familiar_prompt_input(CachedFamiliarPrompt *prompt)
                 prompt->assignment_slot = slot;
                 move_familiar_prompt_selection(prompt, index);
             }
-        } else if (work->pressed_buttons & 3) {
+        } else if (work->pressed_buttons & (PAD_L2 | PAD_R2)) {
             s32 slot;
 
             SD_Call(AUDIO_CURSOR_MOVE);
             slot = prompt->assignment_slot;
-            if (work->pressed_buttons & 1) {
+            if (work->pressed_buttons & PAD_L2) {
                 if (prompt->available_slots & 2) {
                     slot = 1;
                 }

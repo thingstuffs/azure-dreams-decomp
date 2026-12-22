@@ -9,7 +9,7 @@
 #include "engine/node.h"
 #include "slus.h"
 
-extern u8 D_800E0000[];
+#include "dungeon/effect/sprite/high_particle_entries.h"
 
 /* Creates an effect at the origin with index-dependent color, scale, and position. */
 void * create_orbit_sprite_at_index(ObjectPosition *origin, s16 index) {
@@ -38,12 +38,12 @@ void * create_orbit_sprite_at_index(ObjectPosition *origin, s16 index) {
         sprite->color.c.b = shade;
         sprite->color.c.g = shade;
         sprite->color.c.r = shade;
-        select_record_entry_and_value(sprite, D_800E0000 - 0x14D8, (s16) (7 - frame % 8));
+        select_record_entry_and_value(sprite, high_particle_sprite_entries, (s16) (7 - frame % 8));
         scale = (frame << 6) + 0x1000;
         sprite->scale_y = scale;
         sprite->scale_x = scale;
         sprite->tpage_abr = (u16) (sprite->tpage_abr | 0x20);
-        sprite->flags = (u16) (sprite->flags | 0xC);
+        sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         register_node(effect, project_sprite_chain);
         position = effect->position;
         position->x.w.i = (s16) (state->center_x + ((rsin(state->orbit_angle) * 2) >> 8));

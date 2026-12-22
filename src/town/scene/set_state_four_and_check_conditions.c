@@ -22,4 +22,4 @@ s32 set_state_four_and_check_conditions(void) {
     return ret;
 }
 
-/* MECHANISM: The post-call ret local supplies $zero in the branch delay slot and avoids an s-reg. */
+/* The return value goes through the local ret to match the original. */

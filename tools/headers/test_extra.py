@@ -17,6 +17,7 @@ class ExtraTests(unittest.TestCase):
     def edit_all(self, root, pl):
         for h in pl.headers:
             p=root/h; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(R.header_text(pl,h))
+        P.record_generated(root,pl.headers)
         for rel,tp in pl.tus.items():
             p=root/rel; p.write_text(R.edit_tu(p.read_text(),R.tu_edit(tp,lambda r: pl.fn_for_def(r.definition).header)))
 
@@ -105,8 +106,8 @@ class ExtraTests(unittest.TestCase):
     def test_functions_only_does_not_republish_legacy_function_data(self):
         root, _ = self.run_plan({
             'config/names.tsv': '0x80041000\tfunc_80041000\tupdate_object\tevidence\n',
-            'include/town/data.h': '/* maintained by tools/headers */\n'
-                                   '#include "common.h"\nextern u8 D_80041000[];\n',
+            'config/generated_headers.txt': 'include/town/data.h\n',
+            'include/town/data.h': '#include "common.h"\nextern u8 D_80041000[];\n',
             'src/engine/a.c': '#include "common.h"\nvoid update_object(void *a) {}\n',
             'src/town/b.c': '#include "common.h"\n#include "town/data.h"\n'
                             'void *b(void) { return D_80041000; }\n'})

@@ -8,7 +8,7 @@ struct RadialBandSegment;
 struct ActorRecord;
 struct SpriteFrameState;
 
-/* Contracts owned by src/dungeon/modules/ovl_ccb000.c. */
+/* Functions defined in src/dungeon/modules/ovl_ccb000.c. */
 #include "modules/dungeon_ovl_ccb000.h"
 
 void update_block_motion_and_facing_slot_c(ActorRecord *entity, struct ObjectPosition *motion, SpriteFrameState *sprite);

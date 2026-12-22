@@ -43,4 +43,13 @@ typedef struct CardDisplayNode {
     struct CardDisplayNode *next; /* next node of the chain, or zero (link_indexed_entry_chain, the card linkers) */
 } MenuDisplayNode;
 
+/* Display head of a body whose chain links item-menu parts. The head places the whole chain.
+ * The linked parts each supply their own position. */
+typedef struct MenuPartsDrawRoot {
+    void *draw_commands;
+    MenuDisplayBlock *block;
+    StorageVector *vector;
+    ItemMenuPart *next;
+} MenuPartsDrawRoot;
+
 #endif

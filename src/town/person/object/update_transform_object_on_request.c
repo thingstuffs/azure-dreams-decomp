@@ -17,8 +17,7 @@ void update_transform_object_on_request(TownObjectRecord *object, s32 request_da
         current_object = current_transform_object;
         if (current_object == object && scene_object_payload_alias.action_callback == invoke_object_state_callback) {
             unlink_scene_list_node(current_object);
-            NODE_HEADER(current_object)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(current_object);
         }
     }
 }

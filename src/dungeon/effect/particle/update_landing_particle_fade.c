@@ -43,8 +43,7 @@ void update_landing_particle_fade(ScatterLandingSparksOnGridBody *object, Object
             return;
         }
 
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
         return;
 
     case 1:
@@ -72,7 +71,7 @@ void update_landing_particle_fade(ScatterLandingSparksOnGridBody *object, Object
             return;
         }
         sprite->tpage_abr = 0;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
         object->ticks = 0;
         object->phase++;
@@ -91,8 +90,7 @@ void update_landing_particle_fade(ScatterLandingSparksOnGridBody *object, Object
             return;
         }
 
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
 
         return;
     default:

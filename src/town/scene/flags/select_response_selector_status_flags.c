@@ -24,7 +24,7 @@ char *select_response_selector_status_flags(struct TownObjectSet *entry, s32 ent
     case 7:
         return scene_choice_text;
     case 6:
-        return D_80022694;
+        return bar_status_flags_selector_18_message;
     case 0:
         if (town_pair_table_has_first(6) != 0) {
             set_script_flag_bit(F_sbs32_pad16);

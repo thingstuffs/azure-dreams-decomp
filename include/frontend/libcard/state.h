@@ -1,6 +1,6 @@
 #ifndef FRONTEND_LIBCARD_STATE_H
 #define FRONTEND_LIBCARD_STATE_H
-/* Prototypes of the functions defined in src/frontend/libcard/state/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/frontend/libcard/state/. */
 
 #include "common.h"
 #include "frontend/libcard.h"

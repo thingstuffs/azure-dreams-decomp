@@ -47,16 +47,19 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
             switch (ability_id) {
             case 7:
                 use_player = 1;
+            /* fallthrough */
             case 3:
                 ability = &actor->abilities[2].id;
                 break;
             case 6:
                 use_player = 1;
+            /* fallthrough */
             case 2:
                 ability = &actor->abilities[1].id;
                 break;
             case 5:
                 use_player = 1;
+            /* fallthrough */
             case 1:
                 ability = &actor->abilities[0].id;
                 break;
@@ -137,20 +140,21 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
     case 1:
         if (get_cd_command_queue_depth() != 0) {
             sprite->flags = (u16) (sprite->flags
-                | 0x800);
+                | SPRITE_ANIM_PAUSED);
             return;
         }
-        sprite->flags = (u16) (sprite->flags & 0xF7FF);
+        sprite->flags = (u16) (sprite->flags & ~SPRITE_ANIM_PAUSED);
         body->action_phase = (u8) (body->action_phase + 1);
         play_sound_if_enabled(0x703);
+    /* fallthrough */
     case 2:
         effect_ticks = body->action_timer - 1;
         body->action_timer = effect_ticks;
-        if ((effect_ticks << 0x10) <= 0 || (sprite->flags & 0xE000)) {
+        if ((effect_ticks << 0x10) <= 0 || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             body->action_state_flags = (u16) (body->action_state_flags | 0x80);
             body->action_phase = (u8) (body->action_phase + 1);
             sprite->flags = (u16) (sprite->flags
-                | 0x800);
+                | SPRITE_ANIM_PAUSED);
             body->action_timer = 0xFU;
         }
         if ((u32) ((u16)body->action_timer - 9) >= 6U) {
@@ -172,9 +176,9 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
         if ((finish_ticks << 0x10) <= 0) {
             body->action_timer = 0U;
             sprite->flags =
-                (u16) (sprite->flags & 0xF7FF);
+                (u16) (sprite->flags & ~SPRITE_ANIM_PAUSED);
         }
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_z.v = 0;
@@ -183,9 +187,9 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != noise_direction_frames) {
             sprite->frameTable = noise_direction_frames;
-            select_sprite_entry(sprite, noise_direction_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+            select_sprite_entry(sprite, noise_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
             sprite->flags =
-                (u16) (sprite->flags & 0xF7FF);
+                (u16) (sprite->flags & ~SPRITE_ANIM_PAUSED);
         }
         if ((g_dungeon_status.active_actor) != 0) {
             return;

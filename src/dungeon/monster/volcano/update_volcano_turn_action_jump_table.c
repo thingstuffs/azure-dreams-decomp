@@ -1,9 +1,8 @@
 #include "common.h"
-extern void update_volcano_turn_action(void *,void *,void *,void *);
+#include "dungeon/monster/volcano.h"
 
-/* Logical switch allocation owned by update_volcano_turn_action.
- * This ledger projection is not included in the native TU. The complete
- * C switch owner independently emits every physical case relocation. */
+/* The jump table of the switch in update_volcano_turn_action, listed on its own. This array is not in the
+ * file that holds the switch; the real table comes from the switch itself. */
 const void *const D_80170808[12]={
  ((u8 *)update_volcano_turn_action+0x444),
  ((u8 *)update_volcano_turn_action+0x444),

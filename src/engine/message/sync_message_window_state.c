@@ -1,7 +1,7 @@
 #include "engine/message.h"
 #include "engine/message/data.h"
+#include "slus/utility_hooks.h"
 
-extern s32 return_zero_variadic(const char *format, ...);
 
 /* Processes global state, updates the inner context, and saves then clears its status byte. */
 void sync_message_window_state(MessageWindowLinks *links)

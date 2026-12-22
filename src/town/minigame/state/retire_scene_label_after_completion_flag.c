@@ -10,7 +10,6 @@ void retire_scene_label_after_completion_flag(TownTextSpriteInit *label) {
 
     if (label->state == 0 &&
         (owner->flags & 2) != 0) {
-        NODE_HEADER(label)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(label);
     }
 }

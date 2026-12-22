@@ -1,4 +1,3 @@
-/* Recovered retail twin. */
 #include "common.h"
 #include "shared/town_handler_entries.h"
 #include "shared/town_object.h"

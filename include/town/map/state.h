@@ -1,6 +1,6 @@
 #ifndef TOWN_MAP_STATE_H
 #define TOWN_MAP_STATE_H
-/* Prototypes of the functions defined in src/town/map/state/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/map/state/. */
 
 #include "common.h"
 #include "shared/sprite_frame_state.h"

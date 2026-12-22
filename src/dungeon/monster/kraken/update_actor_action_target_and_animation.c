@@ -138,11 +138,11 @@ void update_actor_action_target_and_animation(ActorRecord *action, ObjectPositio
             anim_table = kraken_item_use_direction_frames;
             visual->flags = (u16) (visual->flags & 0x7FFF);
             (effect_sprite->frameTable) = anim_table;
-            select_sprite_entry(effect_sprite, anim_table[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+            select_sprite_entry(effect_sprite, anim_table[VIEW_DIRECTION(actor->facing)], 0);
             if (create_actor_spell_effect(actor, entry, is_special, &action->action_state_flags) == 0) {
                 return;
             }
-            sprite->flags = (u16) (sprite->flags & 0xF7FF);
+            sprite->flags = (u16) (sprite->flags & ~SPRITE_ANIM_PAUSED);
             create_two_effect_groups(motion, sprite, actor, 0xA);
             play_sound_if_enabled(0x703);
             current_state = action->action_phase;
@@ -168,32 +168,33 @@ void update_actor_action_target_and_animation(ActorRecord *action, ObjectPositio
 
     case 1:
         if (get_cd_command_queue_depth() != 0) {
-            sprite->flags = (u16) (sprite->flags | 0x800);
+            sprite->flags = (u16) (sprite->flags | SPRITE_ANIM_PAUSED);
             return;
         }
-        sprite->flags = (u16) (sprite->flags & 0xF7FF);
+        sprite->flags = (u16) (sprite->flags & ~SPRITE_ANIM_PAUSED);
         action->action_phase = (u8) (action->action_phase + 1);
 
+    /* fallthrough */
     case 2:
         ticks_left = action->action_timer - 1;
         action->action_timer = ticks_left;
         if ((ticks_left << 0x10) > 0) {
-            if (!(sprite->flags & 0xE000)) {
+            if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
                 return;
             }
         }
         action->action_state_flags = (u16) (action->action_state_flags | 0x80);
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         sprite->frameTable = kraken_frame_set_5;
-        select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + kraken_frame_set_5), 0);
+        select_sprite_entry(sprite, *(VIEW_DIRECTION(actor->facing) + kraken_frame_set_5), 0);
         current_state = action->action_phase;
         action->action_phase = (u8) (current_state + 1);
         return;
 
     case 3:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_z.v = 0;
@@ -201,11 +202,11 @@ void update_actor_action_target_and_animation(ActorRecord *action, ObjectPositio
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != kraken_frame_set_1) {
-            if (sprite->flags & 0x6000) {
+            if (sprite->flags & SPRITE_ANIM_DONE) {
                 visual->flags = (u16) (visual->flags | 0x8000);
                 action->tail.scratch.kraken.unk_A8 = 0;
                 sprite->frameTable = kraken_frame_set_1;
-                select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)
+                select_sprite_entry(sprite, *(VIEW_DIRECTION(actor->facing)
                     + kraken_frame_set_1), 0);
             }
         }
@@ -213,7 +214,7 @@ void update_actor_action_target_and_animation(ActorRecord *action, ObjectPositio
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
-        sprite->flags = (u16) (sprite->flags & 0xF7FF);
+        sprite->flags = (u16) (sprite->flags & ~SPRITE_ANIM_PAUSED);
         action->unk_8C.handler = &update_actor_animation_and_dispatch;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {

@@ -25,6 +25,7 @@
 #include "dungeon/actor.h"
 
 #include "shared/dungeon_floor.h"
+#include "shared/actor_property_flags.h"
 
 /* Handles an item action for an entity, including its effect and item cleanup. */
 s32 use_item_to_apply_poison(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
@@ -53,7 +54,7 @@ s32 use_item_to_apply_poison(ActorRecord *entity, DungeonItemEntry *item, s16 ac
      * it for failure (-1). try_apply_confusion_status uses the correct nonnegative success
      * test.
      */
-    if (((set_or_clear_actor_status_slot(entity, STATUS_POISON, 8) << 0x10) != 0) && (entity->flags14 & 0x4000)) {
+    if (((set_or_clear_actor_status_slot(entity, STATUS_POISON, 8) << 0x10) != 0) && (entity->flags14 & ACTOR_PARTY_MEMBER)) {
         adjust_source_value_and_finalize(entity, poison_applied_message);
     }
     clear_item_slot(item);

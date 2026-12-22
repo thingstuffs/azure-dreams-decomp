@@ -46,8 +46,8 @@ s32 apply_familiar_magic_drain_item(ActorRecord *entity, DungeonItemEntry *actio
         }
         flags = entity->flags1C;
         *(u16 *)&entity->mp_fraction = 0;
-        if (!(flags & 8)) {
-            flag_test = flags & 0x80000;
+        if (!(flags & ACTOR_MP_EMPTY)) {
+            flag_test = flags & ACTOR_LIFTED;
             if (flag_test != 0) {
                 clear_player_linked_action_flags();
             }
@@ -60,11 +60,11 @@ s32 apply_familiar_magic_drain_item(ActorRecord *entity, DungeonItemEntry *actio
         }
         clear_item_slot(action);
     } else if (entity->species == 0) {
-        display_formatted_context_message(&familiar_magic_drain_player_message);
+        display_formatted_context_message(familiar_magic_drain_player_message);
         play_sound_if_enabled(0x506);
     } else {
         clear_item_slot(action);
-        display_formatted_context_message(&familiar_magic_drain_fallback_message);
+        display_formatted_context_message(familiar_magic_drain_fallback_message);
     }
     counter_base = &g_dungeon_status;
     counter_base->activity_counts.parts.pending_action_count = (u16) (counter_base->activity_counts.parts.pending_action_count - 1);

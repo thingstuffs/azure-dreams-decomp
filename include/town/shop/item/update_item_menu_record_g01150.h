@@ -2,7 +2,6 @@
 #define TOWN_SHOP_ITEM_UPDATE_ITEM_MENU_RECORD_G01150_H
 struct DungeonItemEntry;
 /* update item menu record g01150. Shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_800B2100, CL:town/func_800B2150, CL:town/func_800B2264. */
 
 #include "common.h"
 #include "shared/game_work.h"
@@ -19,8 +18,8 @@ void D_800AF96C(ItemMenuObject *);
 #include "slus/sort_rank_81540.h"
 #include "slus.h"
 void fade_color_to_gray(ItemMenuPart *part, s32 stop_at_gray);
-extern s32 item_menu_record_callback[];
+void item_menu_record_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 
 #endif

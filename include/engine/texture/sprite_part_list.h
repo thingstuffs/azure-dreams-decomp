@@ -14,18 +14,19 @@ typedef struct SpritePartListEntry {
     struct SpritePartCommand *parts;
 } SpritePartListEntry;
 
-/* Leading part-list fields of a sprite bundle: the list of words, the count of leading pointer words, then eight-byte
- * entries up to listEnd; passed to the chain stamper after relocation. */
+/* Leading part-list fields of a sprite bundle: the list of words, the count of leading pointer words, then
+ * eight-byte entries up to listEnd. It is passed to the chain stamper after its pointers are adjusted to
+ * where it was loaded. */
 typedef struct SpritePartList {
     void *list; /* frame-group pointers followed by the frame entries themselves */
     s32 index;
     u8 *listEnd;
 } SpritePartList;
 
-/* Header of a loaded sprite bundle (indexed_sprite_bundle_records' resources, the resource queue's input buffer):
- * relocate_sprite_metadata_pointers moves the part list, its end, the words at +0x0C, +0x14 and +0x1C and the
- * pointer words of the list by the distance from anchor; before relocation +0x1C is the byte offset of the
- * row load_indexed_sprite_bundle uploads into both VRAM cache slots. */
+/* Header of a loaded sprite bundle (the resources of indexed_sprite_bundle_records, the input buffer of the
+ * resource queue). relocate_sprite_metadata_pointers moves the part list, its end, the words at +0x0C, +0x14
+ * and +0x1C and the pointer words of the list by the distance from anchor. Before that, +0x1C is the byte
+ * offset of the row that load_indexed_sprite_bundle uploads into both VRAM cache slots. */
 typedef struct SpriteBundle {
     /* 0x00 */ SpritePartList parts;
     /* 0x0C */ u8 *image_data;

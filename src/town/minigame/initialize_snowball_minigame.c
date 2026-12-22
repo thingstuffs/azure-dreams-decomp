@@ -63,7 +63,7 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
         object_data->scale_x = 0x1000;
         select_record_entry_and_value(object_data, snowball_actor_jump_animation, 0);
         object_data->color.word = 0x00808080;
-        init_scene_node_mode_2(object_part, object->position, &snowball_actor_collision_bounds);
+        init_scene_node_mode_2(&object_part->scene, object->position, &snowball_actor_collision_bounds);
     }
 
     index = 7;

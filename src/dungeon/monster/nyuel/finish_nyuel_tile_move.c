@@ -21,7 +21,7 @@ void finish_nyuel_tile_move(ActorRecord *body, ObjectPosition *position, SpriteF
     if (update_actor_movement_to_tile(body, position, value_arg, actor_arg) != 0) {
         spend_actor_mp(actor, 3);
         advance_status_timers(actor);
-        if ((check_actor_floor_trap(check_value, actor) << 16) > 0) {
+        if (check_actor_floor_trap(check_value, actor) > 0) {
             entity->unk_8C.handler = nyuel_action_resume_address;
             entity->height_offset.value = 0;
         }

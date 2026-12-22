@@ -8,6 +8,8 @@
 #include "dungeon/player/object.h"
 #include "dungeon/system.h"
 #include "dungeon/monster/cyclone_frames.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_property_flags.h"
 
 struct SpriteFrameState;
 
@@ -19,16 +21,16 @@ void advance_directional_target_action(ActorRecord *action, ObjectPosition *posi
     switch (action->action_phase) {
     case 0:
         sprite_flags = sprite->flags;
-        if (sprite_flags & 0x8000) {
-            sprite->flags = sprite_flags | 0x6000;
+        if (sprite_flags & SPRITE_OFFSCREEN) {
+            sprite->flags = sprite_flags | SPRITE_ANIM_DONE;
             action->action_phase = 2;
             return;
         }
-        if (!(sprite->frame_index == 1 && (sprite_flags & 0x1000)) && (sprite_flags & 0x6000) == 0) {
+        if (!(sprite->frame_index == 1 && (sprite_flags & SPRITE_ANIM_STEPPED)) && (sprite_flags & SPRITE_ANIM_DONE) == 0) {
             break;
         }
         create_directional_target_object(action, position, sprite);
-        if (actor->flags14 & 0x4000) {
+        if (actor->flags14 & ACTOR_PARTY_MEMBER) {
             show_entity_message(1, actor);
         } else if (actor->target->flags14 & 0x4000) {
             show_entity_message(0, actor);
@@ -42,7 +44,7 @@ void advance_directional_target_action(ActorRecord *action, ObjectPosition *posi
         ticks_left = action->action_timer - 1;
         action->action_timer = ticks_left;
         if ((ticks_left << 16) != 0) {
-            if (!(sprite->flags & 0x8000)) {
+            if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
             }
         }
@@ -54,7 +56,7 @@ void advance_directional_target_action(ActorRecord *action, ObjectPosition *posi
         ticks_left = action->action_timer - 1;
         action->action_timer = ticks_left;
         if ((ticks_left << 16) != 0) {
-            if (!(sprite->flags & 0xE000)) {
+            if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
                 return;
             }
         }
@@ -62,13 +64,13 @@ void advance_directional_target_action(ActorRecord *action, ObjectPosition *posi
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         action->unk_8C.handler = dispatch_cyclone_actions;
         g_dungeon_status.active_actor = 0;
-        actor->action_flags &= 0x7FFF;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         break;
     }
 
-    if (sprite->flags & 0xE000) {
+    if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
         sprite->frameTable = cyclone_move_direction_frames;
-        select_sprite_entry(sprite, cyclone_move_direction_frames[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)], 0);
+        select_sprite_entry(sprite, cyclone_move_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
         action->action_state_flags &= 0xFFF7;
     }
 

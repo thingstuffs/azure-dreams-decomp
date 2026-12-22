@@ -19,18 +19,13 @@
 #include "engine/entity.h"
 
 
-   /* arg2 in update_actor_animation_timers_and_transitions */
-
-   /* counter_base in update_actor_animation_timers_and_transitions */
-
-   /* part28 in update_actor_animation_timers_and_transitions */
-
 
 extern s32 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/actor/motion.h"
+#include "shared/actor_status_flags.h"
 
 /* Updates the actor's animation state, timers, and action transitions. */
 void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
@@ -53,12 +48,12 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
     switch (state) {
     case 0:
         entity->height_offset.value += 0x80000;
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         (sprite->frameTable) = kraken_frame_set_2;
         select_sprite_entry(sprite,
-            kraken_frame_set_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            kraken_frame_set_2[VIEW_DIRECTION(actor->facing)],
             0);
         state_zero_counter_base = &g_dungeon_status;
         entity->action_timer = 0;
@@ -88,11 +83,11 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
                 return;
             }
             actor_flags = actor->flags1C;
-            if (actor_flags & 0x100) {
+            if (actor_flags & ACTOR_PUSH_PENDING) {
                 begin_pushed_actor_move(entity, motion, sprite, actor);
                 return;
             }
-            if (actor_flags & 0x80000) {
+            if (actor_flags & ACTOR_LIFTED) {
                 begin_actor_move_to_target_facing(entity, motion, sprite, actor);
                 entity->tail.scratch.kraken.unk_A8 = 0;
                 func_80173D10(entity, motion, sprite, actor);
@@ -106,7 +101,7 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
                 select_sprite_entry(part_anim, 0x27, 0);
                 entity->action_timer = (rand() & 0xF) + 0x20;
             }
-            if (part_anim->flags & 0x6000) {
+            if (part_anim->flags & SPRITE_ANIM_DONE) {
                 body_part->flags |= 0x8000;
             }
             if (actor->pending_turn_updates == 0) {
@@ -142,11 +137,11 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
             }
             (sprite->frameTable) = kraken_frame_set_3;
             select_sprite_entry(sprite,
-                kraken_frame_set_3[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                kraken_frame_set_3[VIEW_DIRECTION(actor->facing)],
                 0);
             actor->flags1C |= 0x40000;
             body_part->flags |= 0x8000;
-            if (!(sprite->flags & 0x8000)) {
+            if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 animate_counter_base = (u8 *)3;
                 entity->action_timer = (s32)animate_counter_base;
                 entity->action_state_flags &= 0xBFFF;
@@ -160,11 +155,11 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
         } else {
             (sprite->frameTable) = kraken_frame_set_3;
             select_sprite_entry(sprite,
-                kraken_frame_set_3[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                kraken_frame_set_3[VIEW_DIRECTION(actor->facing)],
                 0);
             actor->flags1C |= 0x40000;
             body_part->flags |= 0x8000;
-            if (!(sprite->flags & 0x8000)) {
+            if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 animate_counter_base = (u8 *)3;
                 entity->action_timer = (s32)animate_counter_base;
                 entity->action_state_flags &= 0xBFFF;
@@ -183,7 +178,7 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
             entity->action_state_flags |= 0x4000;
             motion->velocity_z.v = 0xFFF80000;
         }
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_z.v = 0;

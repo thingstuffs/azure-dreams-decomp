@@ -1,4 +1,8 @@
+import os
+import sys
 import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from triage import calls_in, analyze
 from test_headers import mkroot, COMMON
 class CallTests(unittest.TestCase):
@@ -21,7 +25,8 @@ class CallTests(unittest.TestCase):
 
     def test_generated_prototype_is_not_caller_evidence(self):
         td,root=mkroot({'include/common.h':COMMON,
-            'include/engine.h':'/* maintained by tools/headers */\nvoid f(void);\n',
+            'config/generated_headers.txt':'include/engine.h\n',
+            'include/engine.h':'void f(void);\n',
             'src/engine/a.c':'#include "common.h"\nvoid f(void) {}\n',
             'src/engine/c.c':'#include "common.h"\nextern void f(s32,s32);\nvoid c(void) { f(1,2); }\n'})
         self.addCleanup(td.cleanup)

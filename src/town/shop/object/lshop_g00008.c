@@ -1,6 +1,4 @@
-/* Lshop.
- * Original-file evidence: proven (string literals) - J1:town/image_2ab800#g0176, J1:town/image_3ef000#g0101, J1:town/ll34_400000_80016000#g0030, J1:town/ll34_51e000_80016000#g0057, J1:town/ll34_581000_80016000#g0013, J1:town/ll34_594800_80016000#g0051, J1:town/ll34_5ff000_80016000#g0033, J1:town/ll34_617000_80016000#g0038 (+2 more).
- */
+/* Lshop. */
 #include "town/shop/object/lshop_g00008.h"
 #include "town/shop/object.h"
 #include "town/shop.h"
@@ -9,78 +7,58 @@
 void clear_shop_object_and_link(DungeonItemEntry *object_ref)
 {
     TownResidentPage *global_page;
-    Rec_D_80016000 *context;
-    TownStateRecord *state;
-    TownServiceTable *services;
-    Rec_D_80016000 *updated_context;
-    TownServiceTable *updated_callbacks;
-    u8 *state_base;
-    u8 *object_table;
-    u8 *entry;
-    u8 *link_state;
+    TownResourceContext *context;
+    GameState *state;
+    TownSlotSnapshot *snapshots;
     s32 slot;
-    s32 object_offset;
-    s32 link_offset;
 
     global_page = (TownResidentPage *)0x80010000;
     context = global_page->scene_root;
+    snapshots = context->town_state->item_monsters;
     state = context->town_state;
-    object_table = (u8 *)state->saved_monsters;
-    state_base = (u8 *)state;
     slot = object_ref->flags & 0x1F;
 
-    if (object_ref->subtype != object_table[slot * 0x54 + 0x13]) {
-        services = context->services;
-        services->callback_168(lshop_assert_format, D_8001605C, 0x41);
-        updated_context = global_page->scene_root;
-        updated_callbacks = updated_context->services;
-        updated_callbacks->callback_174(1);
+    if (object_ref->subtype != snapshots[slot].species) {
+        context->services->callback_168(lshop_assert_format, lshop_assert_filename, 0x41);
+        global_page->scene_root->services->callback_174(1);
     }
 
-    object_offset = slot * 4;
-    entry = (u8 *)((u32)(((object_offset + slot) * 4 + slot) * 4) +
-                   (unsigned long)object_table);
-    entry[0x13] = 0;
-    slot = entry[0x43] & 0x3F;
-    link_offset = slot * 4;
-    link_state = state_base + link_offset;
-    link_state[0x980] = 0;
-    link_state[0x981] = 0;
-    entry = (((link_offset + slot) * 4 + slot) * 4) + state_base;
-    entry[0xA93] = 0;
+    snapshots[slot].species = 0;
+    slot = snapshots[slot].town_monster_slot & 0x3F;
+    state->town_monster_entries[slot].subtype = 0;
+    state->town_monster_entries[slot].kind = 0;
+    state->town_monsters[slot].species = 0;
 }
 
 /* Clears a shop slot, releases the associated actor data for type 0x13, and marks the slot unused with -1. */
 void release_lshop_entry(s32 slotIndex) {
-    TownStateRecord *objectTableBase;
-    void **objectSlot;
-    s32 *item_word;
+    GameState *objectTableBase;
+    DungeonItemEntry **objectSlot;
     DungeonItemEntry *object;
 
     objectTableBase = town_scene_root->town_state;
-    objectSlot = objectTableBase->entries;
+    objectSlot = objectTableBase->item_list;
     objectSlot += slotIndex;
     object = *objectSlot;
     if (object->kind == 0x13) {
         clear_shop_object_and_link(object);
     }
-    item_word = *objectSlot;
-    *item_word = 0;
+    *(s32 *)*objectSlot = 0;
     *objectSlot = SHOP_ITEM_SLOT_EMPTY;
 }
 
 /* Compacts the zero-terminated entry list by removing entries equal to -1. */
 void compact_lshop_entry_list(void) {
-    s32 *entries;
-    s32 entry;
+    DungeonItemEntry **entries;
+    DungeonItemEntry *entry;
     s32 read_index;
     s32 write_index;
-    s32 removed_entry;
+    DungeonItemEntry *removed_entry;
 
     write_index = 0;
-    entries = (s32 *)town_scene_root->town_state->entries;
+    entries = town_scene_root->town_state->item_list;
     read_index = write_index;
-    removed_entry = -1;
+    removed_entry = SHOP_ITEM_SLOT_EMPTY;
     for (; read_index < 0x14; read_index += 1) {
         entry = entries[read_index];
         if (entry == 0) {
@@ -97,31 +75,32 @@ void compact_lshop_entry_list(void) {
 }
 
 /* Return the first unused item slot, asserting on duplicate entries or a full pool. */
-DungeonItemEntry *find_unused_item_slot(void **slot_list)
+DungeonItemEntry *find_unused_item_slot(DungeonItemEntry **slot_list)
 {
     u8 used_slots[0x100];
-    void **slot_cursor;
+    DungeonItemEntry **slot_cursor;
     void *slot_base;
     void *slot_addr;
     s32 free_slot;
     u8 *used_map;
     u8 *used_flag;
-    Rec_D_80016000 *initial_root;
-    TownStateRecord *loaded_base;
+    TownResourceContext *initial_root;
+    GameState *loaded_base;
 
     slot_cursor = slot_list;
     initial_root = town_scene_root;
     loaded_base = initial_root->town_state;
-    slot_base = loaded_base->slots;
+    slot_base = loaded_base->items;
     clear_bytes(used_slots, 0x14);
     if (*slot_cursor != 0) {
         u8 *message;
 
         used_map = used_slots;
         do {
-            message = D_8001605C;
-            if (used_map[(u32)(*slot_cursor - slot_base) >> 2] != 0) {
-                Rec_D_80016000 *root;
+            message = lshop_assert_filename;
+            slot_addr = *slot_cursor;
+            if (used_map[(u32)(slot_addr - slot_base) >> 2] != 0) {
+                TownResourceContext *root;
                 TownServiceTable *call_table;
                 u8 *name;
 
@@ -149,12 +128,12 @@ DungeonItemEntry *find_unused_item_slot(void **slot_list)
     }
 
     if (free_slot >= 0x14) {
-        Rec_D_80016000 *root;
+        TownResourceContext *root;
         TownServiceTable *call_table;
 
         root = town_scene_root;
         call_table = root->services;
-        call_table->callback_168(lshop_assert_format, D_8001605C, 0x76);
+        call_table->callback_168(lshop_assert_format, lshop_assert_filename, 0x76);
         town_scene_root->services->callback_174(1);
     }
     return slot_base + free_slot * 4;
@@ -163,13 +142,13 @@ DungeonItemEntry *find_unused_item_slot(void **slot_list)
 /* Copies a four-byte entry, clears its flag bits, and appends it to the object list. */
 void append_town_item(const DungeonItemEntry *input)
 {
-    void **slot;
+    DungeonItemEntry **slot;
     DungeonItemEntry *entry;
 
-    slot = town_scene_root->town_state->entries;
+    slot = town_scene_root->town_state->item_list;
     entry = find_unused_item_slot(slot);
     if (entry == 0) {
-        town_scene_root->services->callback_168(lshop_assert_format, D_8001605C, 0x80);
+        town_scene_root->services->callback_168(lshop_assert_format, lshop_assert_filename, 0x80);
         ((TownFatal1 *)town_scene_root->services->callback_174)(1);
     }
     *entry = *input;

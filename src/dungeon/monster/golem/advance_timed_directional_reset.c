@@ -27,7 +27,7 @@ void advance_timed_directional_reset(ActorRecord *body, ObjectPosition *position
         body->action_id = 0x17;
         body->action_phase = 0;
         (sprite->frameTable) = direction_table;
-        select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)
+        select_sprite_entry(sprite, *(VIEW_DIRECTION(actor->facing)
             + direction_table), 0);
     }
 }

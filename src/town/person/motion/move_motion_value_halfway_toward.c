@@ -4,8 +4,6 @@
 #include "town/person/motion.h"
 #include "town/menu/indexed_effect_vectors_g00583.h"
 
-   /* arg1 in move_motion_value_halfway_toward */
-
 /* Move the motion value halfway toward the target sum and switch callbacks when the countdown expires. */
 void move_motion_value_halfway_toward(TownObjectRecord *actor, ObjectPosition *motion) {
     s32 current_value;

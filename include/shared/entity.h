@@ -8,17 +8,15 @@
 
 struct DungeonItemEntry;
 
-/* Object-system records of the DUNGEON (and TOWN) object pools.  An object is a 0x20-byte ObjectNodeHeader
- * (shared/object_node.h) followed by a callback-specific body; the node's +0x08 / +0x0C slots point at separate
- * position (ObjectPosition) and sprite (SpriteFrameState) records.  Decision 73 (draft) split
- * the r78 catch-all EntityRec into the records the game allocates: ObjectPosition (0x18), ActorRecord (0xBC, the
- * pooled actor body) and PlayerRecord (0x12C, the static player body = ActorRecord + player tail).
- *
- * EntityRec (below) is now only the LEGACY overlaid view: the r78 union of every record that census reached
- * (motion x/y/z at 0x00..0x17 overlapping actor stats, sprite tile bytes at 0x24 overlapping the actor's MP).
- * Its remaining users are held sites whose record kind is not yet proven (no traced allocation / callback /
- * caller), effect payloads, and the relinked copies that follow their homes; the held-site lists give each its reason.
- * New code must use the split records; do not add members to EntityRec. */
+/* Object-system records of the DUNGEON and TOWN object pools. An object is a 0x20-byte ObjectNodeHeader
+ * (shared/object_node.h) followed by a body that depends on its callback; the node's +0x08 and +0x0C slots
+ * point at separate position (ObjectPosition) and sprite (SpriteFrameState) records. The records the game
+ * allocates are ObjectPosition (0x18), ActorRecord (0xBC, the pooled actor body) and PlayerRecord (0x12C, the
+ * static player body, which is ActorRecord plus a player tail).
+ * EntityRec (below) is only the legacy overlaid view, a union of records that share offsets (motion x/y/z at
+ * 0x00..0x17 overlap actor stats, sprite tile bytes at 0x24 overlap the actor's MP). It remains where the
+ * record kind is not yet known, in effect payloads and in copies of that code. New code must use the split
+ * records; do not add members to EntityRec. */
 
 /* One position component stored as a 16.16 word; position initializers and motion updates write it. */
 /* UNION: src/town/minigame/update_snowball_minigame_actor.c:61-62 advances the full position word
@@ -43,11 +41,12 @@ typedef union UFixed1616 {
     struct { unsigned short frac; /* low 16 fractional bits */ unsigned short i; /* integer part, read unsigned */ } w;
 } UFixed1616;
 
-/* ObjectPosition: the 0x18-byte position/motion record an object node points at through ObjectNodeHeader.unk_08
- * (decision 69(C); split of EntityRec).  The pool allocator places it at node+0xDC / +0xE8 /
- * +0xF4 / +0x10C by flags (payload - 0x18); the static player and town scene nodes point it at D_80083780, which
- * initialize_dungeon_actor clears with six words.  add_motion_deltas_to_position adds each velocity word to the
- * matching coordinate (medium; views call them velocityX/Y/Z).  The first six words share the layout of the legacy EntityRec view. */
+/* ObjectPosition: the 0x18-byte position and motion record that an object node points at through
+ * ObjectNodeHeader.unk_08 (split out of EntityRec). Node allocation places it at node+0xDC, +0xE8, +0xF4 or
+ * +0x10C according to the flags (payload - 0x18). The static player and town scene nodes point it at
+ * D_80083780, which initialize_dungeon_actor clears with six words. add_motion_deltas_to_position adds each
+ * velocity word to the matching coordinate (other views call them velocityX/Y/Z). The first six words have
+ * the layout of the legacy EntityRec view. */
 /* World position and motion owned through ObjectNodeHeader.position.
  * Pooled storage lasts until node retirement; scene setup clears the separate static player position. */
 typedef struct ObjectPosition {
@@ -59,11 +58,11 @@ typedef struct ObjectPosition {
     /* 0x14 */ Fixed1616 velocity_z; /* height increment per motion update, in the same 16.16 units as z */
 } ObjectPosition;                                  /* 0x18 */
 
-/* EntityRec: LEGACY overlaid view (see above), same 0x12C-byte layout as the r78 record. */
+/* EntityRec: the legacy overlaid view (see above), 0x12C bytes. */
 /* Legacy overlay used where the backing record kind is unresolved; it has no independent allocation.
  * The actual owner determines field meaning and lifetime: actor +0x24 is MP, sprite +0x24 is a tile column. */
 typedef struct EntityRec {
-    /* 0x000 */ Fixed1616 x;                      /* world x, 16.16: lw 26 / integer half lh+2 91 (tile*64+32 in func_800A08A0) */
+    /* 0x000 */ Fixed1616 x;                      /* world x, 16.16; the integer half is often read on its own (tile*64+32 in spawn_floor_monster_from_table) */
     /* 0x004 */ Fixed1616 y;                      /* world y (the second ground axis; dirStepY pairs with it) */
     /* 0x008 */ Fixed1616 z;                      /* height: compared with the ground height func_800BCB04 returns (func_807B0110) */
     /* 0x00C */ int unk_0C; /* overlays ObjectPosition.velocity_x and packed ActorRecord ability bytes; owner determines meaning */
@@ -153,13 +152,14 @@ typedef struct EntityRec {
 } EntityRec;
 
 /* ActorRecord: the body of a live actor (monster, familiar or the player), the 0xBC bytes after a 0x20-byte
- * ObjectNodeHeader in a pooled 0x124-byte node allocated with flags 0x112 (reset_node_pool strides
- * 0x124; allocate_list_node then puts the ObjectPosition at node+0xDC and the SpriteFrameState at node+0xF4, so
- * actor+0xBC is already the position record).  Decision 73 (draft) split it out of EntityRec:
- * +0x00..+0x14 are the level stats, the three ability slots and the template flag word that init_monster_from_stats
- * seeds from the species' MonsterInitialStats (same layout to +0x13), NOT world coordinates (those live in the
- * separate ObjectPosition); +0x24/+0x25 are MP (decision 73), NOT tile coordinates (those are the sprite's).
- * Members without behaviour evidence stay unk_.  The last five words depend on the actor and action. */
+ * ObjectNodeHeader in a pooled 0x124-byte node allocated with flags 0x112. reset_node_pool steps by 0x124,
+ * and allocate_list_node puts the ObjectPosition at node+0xDC and the SpriteFrameState at node+0xF4, so
+ * actor+0xBC is already the position record.
+ * +0x00..+0x14 are the level stats, the three ability slots and the template flag word that
+ * init_monster_from_stats seeds from the species' MonsterInitialStats (same layout up to +0x13). They are not
+ * world coordinates, which are in the separate ObjectPosition. +0x24 and +0x25 are MP, not tile coordinates,
+ * which belong to the sprite. Members whose use is unknown stay unk_. The last five words depend on the actor
+ * and action. */
 struct ActorRecord;
 struct SpriteFrameState;
 

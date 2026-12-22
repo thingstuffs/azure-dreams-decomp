@@ -21,6 +21,8 @@
 #include "dungeon/actor.h"
 #include "dungeon/actor/effect.h"
 #include "shared/dungeon_height_query.h"
+#include "engine/graphics.h"
+#include "engine/runtime.h"
 
 /* Clears all three halfwords in each of the 4,096 generation cells. */
 void clear_generation_cell_grid(void) {
@@ -267,7 +269,6 @@ s32 update_row_shift;
 s32 copy_row_shift;
 s32 flags_row_shift;
 s32 cell_index;
-DungeonGenerationCell *spawn_cell;
 s32 update_size;
 
 retry:
@@ -322,9 +323,8 @@ retry:
         flags_row_shift = config->shiftX;
         row_offset <<= flags_row_shift;
         cell_offset += row_offset;
-        spawn_cell = (DungeonGenerationCell *)(cell_offset * 6 + (unsigned long)map);
         update_size = 0x20;
-        spawn_cell->kind = 1;
+        map[cell_offset].kind = 1;
         cycle_map_cell_flags(spawn_x, spawn_y, update_size);
 
         if ((generate_random_value() & 0x3F) != 0) {
@@ -396,8 +396,8 @@ s32 mark_path_through_neighboring_tiles(s16 region_id) {
     u16 flags;
     s32 idx;
 
-    map = (MapGrid *)scene_geometry;
-    tiles = (DungeonGenerationCell *)map->cells;
+    map = &scene_geometry;
+    tiles = map->cells;
     tile_id = find_highest_eligible_sample(region_id, &x, &y, 0);
     if (tile_id >= 0x200) {
         return 0;
@@ -501,7 +501,7 @@ s16 find_highest_eligible_sample(s16 rect_index, s16 *out_x, s16 *out_y, s16 che
     rows_left = dungeon_rooms[rect_index].h;
     tile_y = dungeon_rooms[rect_index].y;
     state = &g_game_work.map;
-    cells = (DungeonGenerationCell *)state->cells;
+    cells = state->cells;
     if (rows_left > 0) {
         do {
             cols_left = dungeon_rooms[rect_index].w;
@@ -653,11 +653,11 @@ void load_dungeon_layout(s16 layout_number)
     u16 shift_y;
 
     layout_index = layout_number - 1;
-    layout_data = *(FloorLayoutHeader **)&gpu_scratch_buffer_base;
-    *(FloorLayoutHeader **)&gpu_scratch_write_pointer = layout_data;
+    layout_data = gpu_scratch_buffer_base;
+    gpu_scratch_write_pointer = layout_data;
     layout_id = floor_layout_resource_descriptors[layout_index];
     cfg = &g_game_work.map;
-    map = (DungeonGenerationCell *)cfg->cells;
+    map = cfg->cells;
     Control_CD(6, layout_id, 0);
     drain_cd_command_queue();
     entry_index = 0;
@@ -1067,8 +1067,8 @@ s32 setup_dungeon_floor_encounters(void)
                     even_ids = base;
                     odd_ids = even_ids + 1;
                     do {
-                        ((FloorMonsterSpawn *)ds->monster_spawn_table)[i].species = monster_id;
-                        ((FloorMonsterSpawn *)ds->monster_spawn_table)[i].level = level;
+                        ds->monster_spawn_table[i].species = monster_id;
+                        ds->monster_spawn_table[i].level = level;
                         i++;
                         *odd_ids = monster_id;
                         *even_ids = monster_id;
@@ -1087,8 +1087,8 @@ s32 setup_dungeon_floor_encounters(void)
                     even_ids_4 = base;
                     odd_ids_4 = even_ids_4 + 1;
                     do {
-                        ((FloorMonsterSpawn *)ds_4->monster_spawn_table)[i + 4].species = monster_id;
-                        ((FloorMonsterSpawn *)ds_4->monster_spawn_table)[i + 4].level = level;
+                        ds_4->monster_spawn_table[i + 4].species = monster_id;
+                        ds_4->monster_spawn_table[i + 4].level = level;
                         i++;
                         *odd_ids_4 = monster_id;
                         *even_ids_4 = monster_id;
@@ -1097,7 +1097,7 @@ s32 setup_dungeon_floor_encounters(void)
                     } while (i < 4);
                 } else {
                     *(floor_generate_isolated_80285E80_Packed16_80285E80 *)g_dungeon_status.monster_spawn_table =
-                        *(floor_generate_isolated_80285E80_Packed16_80285E80 *)(g_dungeon_status.monster_spawn_table + 0x10);
+                        *(floor_generate_isolated_80285E80_Packed16_80285E80 *)(g_dungeon_status.monster_spawn_table + 8);
                     *(floor_generate_isolated_80285E80_Packed16_80285E80 *)&floor_species_pool[0] =
                         *(floor_generate_isolated_80285E80_Packed16_80285E80 *)&floor_species_pool[16];
                 }
@@ -1113,8 +1113,8 @@ s32 setup_dungeon_floor_encounters(void)
                 final_floor = current_dungeon_floor;
                 level = final_floor + level_bonus;
                 do {
-                    ((FloorMonsterSpawn *)ds_3->monster_spawn_table)[i_m + 8].species = monster_id;
-                    ((FloorMonsterSpawn *)ds_3->monster_spawn_table)[i_m + 8].level = level;
+                    ds_3->monster_spawn_table[i_m + 8].species = monster_id;
+                    ds_3->monster_spawn_table[i_m + 8].level = level;
                     i_m++;
                     *odd_ids_3 = monster_id;
                     *even_ids_3 = monster_id;
@@ -1132,8 +1132,8 @@ s32 setup_dungeon_floor_encounters(void)
                 final_floor = current_dungeon_floor;
                 level = final_floor + level_bonus_2;
                 do {
-                    ((FloorMonsterSpawn *)ds_2->monster_spawn_table)[i_m + 12].species = monster_id;
-                    ((FloorMonsterSpawn *)ds_2->monster_spawn_table)[i_m + 12].level = level;
+                    ds_2->monster_spawn_table[i_m + 12].species = monster_id;
+                    ds_2->monster_spawn_table[i_m + 12].level = level;
                     i_m++;
                     *odd_ids_2 = monster_id;
                     *even_ids_2 = monster_id;
@@ -1200,7 +1200,7 @@ s32 load_object_into_alternate_buffer(s16 object_index, s16 mode, s16 activate) 
     s32 object_offset = (s32)object_index << 16;
     floor_generate_isolated_80286684_Object **objects = sound_stream_resource_entries;
     floor_generate_isolated_80286684_Object **slot =
-        (floor_generate_isolated_80286684_Object **)((u8 *)objects + (object_offset >> 14));
+        &objects[object_offset >> 16];
     floor_generate_isolated_80286684_Object **buffers = sound_stream_buffer_entries;
     u16 buffer_index;
     floor_generate_isolated_80286684_Object *requested_object;
@@ -1245,14 +1245,12 @@ s32 load_object_into_alternate_buffer(s16 object_index, s16 mode, s16 activate) 
         {
             floor_generate_isolated_80286684_Object **reload_slot;
             register s32 reload_left;
-            register s32 reload_offset;
             register floor_generate_isolated_80286684_Object **reload_objects;
             s16 cd_command = 6;
             reload_left = (s32)saved_object_index << 16;
             load_object->field_0 = buffer_addr;
             reload_objects = sound_stream_resource_entries;
-            reload_offset = reload_left >> 14;
-            reload_slot = (floor_generate_isolated_80286684_Object **)((u8 *)reload_objects + reload_offset);
+            reload_slot = &reload_objects[reload_left >> 16];
             Control_CD(cd_command, *reload_slot, 0);
             sound_stream_buffer_entries[sound_stream_buffer_index] = *reload_slot;
             drain_cd_command_queue();
@@ -1280,12 +1278,12 @@ s32 load_dungeon_sound_effect_bank(s16 resource_index) {
     s16 slot_index;
     s32 resource_id;
     u8 *loaded_id;
-    floor_generate_isolated_80286894_S_80019894_0 *resource;
+    SoundEffectBankDescriptor *resource;
     void *cd_data;
 
-    resource = (resource_index * 0xC) + (s8 *)&sound_effect_bank_descriptors;
+    resource = &sound_effect_bank_descriptors[resource_index];
     slot_index = resource->bank_slot - 1;
-    loaded_id = slot_index + (u8 *)&sound_effect_loaded_record_ids;
+    loaded_id = &sound_effect_loaded_record_ids[slot_index];
     resource_id = resource_index + 1;
     if (*loaded_id == resource_id) {
         return 0;
@@ -1658,7 +1656,7 @@ void reset_generation_link_scratch(void) {
     generation_search_forward_limit = generation_room_columns;
 
     for (entry_index = generation_room_columns - 1; entry_index >= 0; entry_index--) {
-        u8* entry = &generation_search_side_marks_alias[entry_index];
+        s8* entry = &generation_search_side_marks_alias[entry_index];
 
         entry[0] = 0;
         entry[4] = 0;
@@ -1670,7 +1668,7 @@ void reset_generation_link_scratch(void) {
 /* Searches outward for an eligible unlinked room, updating direction and blocked-search limits, or
    returns -1. */
 s16 search_outward_for_eligible_tile(facing, origin_x, origin_y, tiles, search_arg, radius, filter_arg)
-u16 *facing;
+s16 *facing;
 s32 origin_x, origin_y;
 s8 *tiles;
 s32 search_arg, radius;
@@ -1706,7 +1704,7 @@ s16 filter_arg;
     s8 *map_base;
     s8 *side_marks;
 
-    facing_high = (s32)*facing << 16;
+    facing_high = (u16)*facing << 16;
     facing_offset = facing_high >> 15;
     start_x = origin_x;
     start_y = origin_y;
@@ -1735,7 +1733,7 @@ s16 filter_arg;
     }
 
     if (failures != 0) {
-        generation_blocked_direction_marks[((s32)*facing << 16) >> 17] = 1;
+        generation_blocked_direction_marks[((u16)*facing << 16) >> 17] = 1;
         if ((s16)saved_radius < (s8)generation_search_forward_limit) {
             generation_search_forward_limit = saved_radius;
         }
@@ -1760,7 +1758,7 @@ s16 filter_arg;
                 x_steps_base = dir_step_x;
                 y_steps_base = dir_step_y;
                 for (; sides_left > 0; sides_left--, side ^= 1) {
-                    forward_dir = *(s16 *)facing;
+                    forward_dir = *facing;
                     forward_index = forward_dir;
                     turn_dir = (forward_dir + generation_search_turn_offsets[side]) & 6;
                     turn_index = turn_dir;
@@ -1770,7 +1768,7 @@ s16 filter_arg;
                     + y_steps_base[turn_index] * side_steps;
                     if (((s16)next_x >= 0) && ((s16)next_x < generation_room_columns) &&
                         ((s16)next_y >= 0) && ((s16)next_y < generation_room_rows)) {
-                        map_base = ((s8 *)generation_search_side_marks_alias);
+                        map_base = generation_search_side_marks_alias;
                         side_marks = map_base + side * 4;
                         blocked = side_marks + forward_steps;
                         if (*blocked == 0) {
@@ -2770,7 +2768,6 @@ void choose_random_region_feature(DungeonRoom *region, s32 update_id) {
 
 /* Fills room terrain, adds random raised or lowered patches, and writes its border. */
 void fill_region_with_random_patches(DungeonRoom *rect, s32 update_id) {
-    DungeonObjectFlagPage *level_page;
     register u32 value = rect->base_height;
     s16 left;
     u16 top;
@@ -2800,7 +2797,7 @@ void fill_region_with_random_patches(DungeonRoom *rect, s32 update_id) {
     s32 patch_row;
     s32 right_hi;
     u32 col_hi;
-    MapGrid *state = (MapGrid *)scene_geometry;
+    MapGrid *state = &scene_geometry;
 
     left = rect->x;
     top = rect->y;
@@ -2847,9 +2844,7 @@ void fill_region_with_random_patches(DungeonRoom *rect, s32 update_id) {
         size_sum += 3;
     }
     patch_count = size_sum >> 2;
-    level_page = (DungeonObjectFlagPage *)resident_globals_page;
-
-    if (level_page->room_count < 5) {
+    if (dungeon_room_count < 5) {
         patch_count = size_sum >> 4;
     }
     patches_left = patch_count;

@@ -1,14 +1,13 @@
 #ifndef TOWN_SCENE_SECONDARY_OBJECT_LIST_G00528_H
 #define TOWN_SCENE_SECONDARY_OBJECT_LIST_G00528_H
 /* Secondary object list shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_80092594. */
 
 #include "common.h"
 #include "town/scene/active_object_overlap_g00529.h"
 
 extern TownMotionListNode town_motion_list;
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void append_secondary_list_node(TownMotionListNode *node);
 void prepend_secondary_list_node(TownMotionListNode *node);
 

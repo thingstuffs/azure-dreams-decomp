@@ -22,7 +22,6 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
     SpriteFrameState *target_sprite;
     SpriteFrameState *root_sprite;
     ObjectPosition *root_motion;
-    ObjectNodeHeader *child;
     ActorRecord *linked_root;
     SVECTOR delta;
     u16 target_cell_x;
@@ -30,8 +29,6 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
     long index;
     void *destination;
     s32 diff;
-    ObjectNodeHeader **next_child_slot;
-    u32 displaced_child_address;
     u8 *global_page;
     register void (*child_update)(struct ExpandingSpiralBody *, ObjectPosition *, SpriteFrameState *);
     s32 origin_coord;
@@ -58,10 +55,11 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
         } while (index >= 0);
         render_data->color.word = 0x00808080;
 
+    /* fallthrough */
     case 1:
         root_node = NODE_HEADER(root);
         if (resolve_record_orientation_or_fallback(root_node->sprite->source, root_node->sprite, &delta, 0) == 0) {
-            if (!(root_node->sprite->flags & 0x8000)) {
+            if (!(root_node->sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
             }
         }
@@ -71,7 +69,7 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
         motion->y.w.i = root_motion->y.w.i;
         origin_z = root_motion->z.w.i;
         motion->z.w.i = origin_z;
-        if (!(root_node->sprite->flags & 0x8000)) {
+        if (!(root_node->sprite->flags & SPRITE_OFFSCREEN)) {
             motion->x.w.i += delta.vx;
             motion->y.w.i += delta.vy;
             motion->z.w.i += delta.vz;
@@ -225,37 +223,23 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
         index = 7;
         /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
         global_page = (u8 *)0x80080000;
-        /* BYTES: Indexing the removal loop changes the slot load and tail branch. */
-        /* Step the biased address as an integer and convert only actual child slot addresses. */
-        displaced_child_address = (u32)&ctrl->children[1];
-retire_child_slot:
-        next_child_slot = (ObjectNodeHeader **)(displaced_child_address + 6 * sizeof(ObjectNodeHeader *));
-        child = *next_child_slot;
-        if (child != 0) {
-            s32 child_flags;
-            s32 global_flags;
-
-            child_flags = child->flags;
-            global_flags = *(u32 *)(global_page + 0x14A0);
-            child_flags |= 0x8000;
-            global_flags |= 0x8000;
-            child->flags = child_flags;
-            *(u32 *)(global_page + 0x14A0) = global_flags;
-            *next_child_slot = 0;
-        }
-        index--;
-        displaced_child_address -= sizeof(ObjectNodeHeader *);
-        if (index >= 0)
-            goto retire_child_slot;
+        do {
+            if (ctrl->children[index] != 0) {
+                ctrl->children[index]->flags |= NODE_REMOVE;
+                *(u32 *)(global_page + 0x14A0) |= 0x8000;
+                ctrl->children[index] = 0;
+            }
+            index--;
+        } while (index >= 0);
         break;
 
     case 5:
         if (ctrl->active == 0) {
             g_dungeon_status.active_actor = 0;
-            NODE_HEADER(ctrl)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(ctrl);
         }
 
+    /* fallthrough */
     default:
         break;
     }

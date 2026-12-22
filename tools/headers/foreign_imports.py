@@ -69,7 +69,7 @@ import atomic_io  # noqa: E402
 FOREIGN = ('FOREIGN_SLUS', 'FOREIGN_IMAGE', 'NOWHERE')
 MARK = re.compile(r'foreign-program:\s*([^\n]+)')
 RANGE = re.compile(r'(main|town|dungeon|ovmovie|movie)\s+(0x[0-9A-Fa-f]+)\s*-\s*(0x[0-9A-Fa-f]+)')
-BEGIN = '/* --- imports (tools/headers/foreign_imports.py): one declaration per address --- */'
+BEGIN = '/* --- imports: one declaration per address --- */'
 END = '/* --- end of imports --- */'
 SCALAR = {'int': 's32', 'unsigned int': 'u32', 'short': 's16', 'unsigned short': 'u16', 'signed char': 's8',
           'unsigned char': 'u8', 'char': 'char', 'void': 'void', 'long': 'long', 'unsigned long': 'unsigned long',

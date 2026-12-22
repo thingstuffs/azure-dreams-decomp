@@ -32,7 +32,7 @@ void update_glacier_hit_recoil(ActorRecord *action, ObjectPosition *motion, Spri
             begin_actor_display_action(action, motion, target, &glacier_recoil_display_frames);
             return;
         }
-        if (!(target->flags & 0x8000)) {
+        if (!(target->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         action->action_timer = 0;

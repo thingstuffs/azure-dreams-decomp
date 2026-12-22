@@ -108,7 +108,7 @@ void advance_tyrant_spell_action(ActorRecord *action, ObjectPosition *motion, Sp
             position[1] = ((u16)motion->y.w.i);
             position[2] = ((u16)motion->z.w.i);
             if (create_actor_spell_effect(actor, animation, reuse_target, &action->action_state_flags) != 0) {
-                sprite->flags &= 0xF7FF;
+                sprite->flags &= ~SPRITE_ANIM_PAUSED;
                 play_sound_if_enabled(0x703);
                 create_two_row_object_group(position, (s16)((*animation - 1) % 3));
                 action->action_phase++;
@@ -132,27 +132,27 @@ void advance_tyrant_spell_action(ActorRecord *action, ObjectPosition *motion, Sp
 
     case 1:
         if (get_cd_command_queue_depth() != 0) {
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         action->action_phase++;
 
         /* fall through */
     case 2:
         if ((sprite->frame_index == 8 &&
-             (sprite->flags & 0x1000)) ||
-            (sprite->flags & 0xE000)) {
-            sprite->flags |= 0x800;
+             (sprite->flags & SPRITE_ANIM_STEPPED)) ||
+            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             action->action_timer = 3;
             action->action_state_flags |= 0x80;
         }
         action->action_timer--;
         if (action->action_timer <= 0) {
             action->action_timer = 0;
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
-        if (sprite->flags & 0xE000) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
@@ -161,12 +161,12 @@ void advance_tyrant_spell_action(ActorRecord *action, ObjectPosition *motion, Sp
                 (sprite->frameTable) = tyrant_direction_frames;
                 select_sprite_entry(
                     sprite,
-                    tyrant_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                    tyrant_direction_frames[VIEW_DIRECTION(actor->facing)],
                     0);
             }
             if ((g_dungeon_status.active_actor) == 0) {
                 g_dungeon_status.activity_counts.parts.pending_action_count--;
-                sprite->flags &= 0xF7FF;
+                sprite->flags &= ~SPRITE_ANIM_PAUSED;
                 action->unk_8C.handler = tyrant_action_resume_address;
                 advance_status_timers(actor);
                 if (actor->pending_turn_updates > 0) {

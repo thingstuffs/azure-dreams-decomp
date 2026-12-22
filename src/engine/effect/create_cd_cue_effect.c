@@ -17,10 +17,10 @@ void create_cd_cue_effect(void)
 {
     ObjectNodeHeader *node;
     Controller *slots;
-    CdCueEffectNode *slot0;
+    ObjectNodeHeader *slot0;
     ObjectNodeHeader *slot1;
-    CdCueEffectNode *slot2;
-    CdCueEffectNode *slot3;
+    ObjectNodeHeader *slot2;
+    ObjectNodeHeader *slot3;
     ObjectNodeHeader *slot4;
 
     node = allocate_flagged_object_node(0);
@@ -40,7 +40,7 @@ void create_cd_cue_effect(void)
         sound_set_cd_cue_parameters(0, 0x15B7C, 0, 0x10093C8);
         SD_Call(0x300);
 
-        slot0 = (CdCueEffectNode *)allocate_list_node(0x212, &node->next);
+        slot0 = allocate_list_node(0x212, &node->next);
         if (slot0 != 0) {
             init_arc_motion_sprite(slot0, slots);
             slots->child0 = slot0;
@@ -54,13 +54,13 @@ void create_cd_cue_effect(void)
                 slots->attached++;
             }
         }
-        slot2 = (CdCueEffectNode *)allocate_list_node(0x212, &node->next);
+        slot2 = allocate_list_node(0x212, &node->next);
         if (slot2 != 0) {
             init_fade_in_out_effect(slot2, slots);
             slots->child2 = slot2;
             slots->attached++;
         }
-        slot3 = (CdCueEffectNode *)allocate_list_node(0x212, &node->next);
+        slot3 = allocate_list_node(0x212, &node->next);
         if (slot3 != 0) {
             init_color_fade_effect(slot3, slots);
             slots->child3 = slot3;

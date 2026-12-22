@@ -68,7 +68,8 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
 void append_map_dot_tile(s32 x, s32 y, const SpriteColor *color_data, void *submissionTarget);
 void retire_menu_object(struct ObjectNodeHeader *header);
 void select_paired_value_tables(struct CatalogDisplay *record);
-void or_flags_into_record_list(u8 *record, s32 flags);
+struct SpritePartTexture;
+void or_flags_into_record_list(struct SpritePartTexture *record, s32 flags);
 void set_record_flags_and_negate_x(u8 *record, s32 flags);
 
 
@@ -111,13 +112,13 @@ typedef struct ViewportSpriteQuadScratch {
 void update_map_marker_reveal(MapMarkerRevealBody *state, ObjectPosition *unused, SpriteFrameState *sprite);
 s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, ObjectPosition *placement, SpriteFrameState *sprite);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 void build_owned_floating_number_widget(struct DungeonItemEntry *owner, s32 value_a, s32 value_b, s32 style, s16 compact, u16 flags);
 void *create_actor_status_panel(ActorRecord *owner);
 
 struct ObjectNodeHeader *create_selection_child_object(struct ObjectNodeHeader *parent_object, s32 type_code, char *text);
 void *create_menu_child_object(struct ObjectNodeHeader *parent, s32 descriptor_value);
-s8 *find_record_list_end(s8 *record);
+struct SpritePartTexture *find_record_list_end(struct SpritePartTexture *record);
 void *get_mapped_menu_table_entry(s32 row_id, s32 entry_index);
 void wrap_position_and_set_state_value(char *label);
 
@@ -163,4 +164,5 @@ void set_attached_object_position(struct MenuTableSetup *setup, s32 alternate_po
 void func_8001832C(struct ObjectNodeHeader *object);
 s32 func_800213AC(void);
 
+extern char *name_entry_character_pages[];
 #endif

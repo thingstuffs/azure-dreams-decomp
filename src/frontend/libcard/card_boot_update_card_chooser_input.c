@@ -19,6 +19,7 @@
 #include "slus.h"
 #include "main.h"
 #include "dungeon/system.h"
+#include "shared/pad_state.h"
 
 
 
@@ -38,7 +39,7 @@ void card_boot_update_card_chooser_input(CardChooserBody *menu)
     selection_changed = 0;
     if (buttons != 0) {
         button_flags = (g_game_work.pressed_buttons);
-        if (button_flags & 0x20) {
+        if (button_flags & PAD_CIRCLE) {
             ObjectNodeHeader *object;
 
             SD_Call(AUDIO_CANCEL);
@@ -54,14 +55,14 @@ void card_boot_update_card_chooser_input(CardChooserBody *menu)
                     restore_actor_blind_flag();
                 }
             }
-        } else if (button_flags & 0x40) {
+        } else if (button_flags & PAD_CROSS) {
             SD_Call(AUDIO_MENU_CONFIRM);
             card_boot_select_channel_mode(menu->selected_channel);
             menu->unk_34 = 0;
             NODE_HEADER(menu)->update_callback = card_boot_poll_card_chooser_status;
             return;
-        } else if (buttons & 0xA000) {
-            if (buttons & 0x8000) {
+        } else if (buttons & (PAD_RIGHT | PAD_LEFT)) {
+            if (buttons & PAD_LEFT) {
                 selection = menu->selected_channel;
                 if (selection != 0) {
                     selection_changed = 1;

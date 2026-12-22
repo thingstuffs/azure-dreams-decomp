@@ -11,15 +11,6 @@ struct ItemViewBody;
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
 typedef void (*DispatchFunc)(void *context, void *self);
-typedef struct S_800491F4 S_800491F4;
-/* The head places the whole chain. The linked parts each supply their own position. */
-typedef struct ItemWindowDrawRoot {
-    s32 draw_commands;
-    MenuDisplayBlock *block;
-    DisplayPositionWords *vector;
-    struct ItemMenuPart *next;
-} ItemWindowDrawRoot;
-
 /* Inventory editor body allocated by create_item_window. */
 typedef struct ItemWindowBody {
     s32 opening_step;
@@ -30,11 +21,11 @@ typedef struct ItemWindowBody {
     ObjectNodeHeader *owner;
     struct ItemViewBody *owner_body;
     MenuDisplayBlock display;
-    DisplayPositionWords position;
+    ItemMenuDisplayPosition position;
     ItemMenuDisplayPosition part_vector;
-    ItemWindowDrawRoot draw_root;
+    MenuPartsDrawRoot draw_root;
     struct ItemMenuPart **parts;
-    s32 buffers[7];
+    u16 *buffers[7];
     ColorCommand *commands;
     char text_backup[16];
     char *item_text;
@@ -43,18 +34,16 @@ extern DispatchFunc inventory_menu_handlers[];
 extern u8 inventory_default_entry_data[];
 extern short SD_Call(int flags);
 extern void install_mode_gated_callback(struct ObjectNodeHeader *object);
-extern u8 D_800789B8[9];
 extern s32 inventory_shared_entry_value;
 extern u8 item_window_chain_indices[13];
 
 extern u8 item_window_part_0_widget_resource[9];
 extern u8 item_window_row_widget_resource[9];
 extern u8 item_window_editor_command_labels[9];
-extern void *func_8004DC14(void *, s32);
+extern void *func_8004DC14(const char *text, s32 glyph_style);
 #include "engine/util/field_buffer.h"
 #include "engine/sprite.h"
-extern void set_menu_part_vectors(struct ItemMenuPart **entries, ItemMenuDisplayPosition *value, s32 count);
-extern s32 register_node(struct ObjectNodeHeader *, void *);
+#include "engine/node/registration.h"
 #include "engine/graphics.h"
 #include "dungeon/menu.h"
 void dispatch_item_window_action(ItemWindowBody *context, s32 handler_index);
@@ -72,8 +61,8 @@ void set_item_window_entry_default_data(struct ItemMenuPart **parts);
 ColorCommand *init_action_row_sprites(ColorCommand *entries);
 void init_large_editor_descriptor(ColorCommand *packet);
 void init_small_editor_descriptor(ColorCommand *packet);
-void init_item_window_display_defaults(ItemWindowBody *unused, ItemWindowDrawRoot *owner, MenuDisplayBlock *patch,
-                                       DisplayPositionWords *state);
+void init_item_window_display_defaults(ItemWindowBody *unused, MenuPartsDrawRoot *owner, MenuDisplayBlock *patch,
+                                       ItemMenuDisplayPosition *state);
 void initialize_item_window_layout(ItemWindowBody *source, struct ItemMenuPart **owners);
 void initialize_text_editor_context(ItemWindowBody *window, ObjectNodeHeader *owner, s32 initial_value, char *text);
 void init_item_window_object(ItemWindowBody *state, ObjectNodeHeader *owner, s32 initial_value, char *text);

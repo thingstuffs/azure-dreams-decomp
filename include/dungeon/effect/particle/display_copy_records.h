@@ -19,14 +19,6 @@ typedef struct {
     u32 word[3];
 } __attribute__((packed)) PackedVec3;
 
-typedef struct {
-    u32 word[4];
-} __attribute__((packed)) PackedBlock;
-
-typedef struct {
-    u32 word[4];
-} AlignedBlock;
-
 typedef Rect16 Rect __attribute__((aligned(1)));
 
 extern Rect rotating_rect_effect_clip_rect;

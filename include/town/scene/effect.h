@@ -19,17 +19,17 @@ void create_map_particle_effect(struct TownObjectRecord *parent, ObjectPosition 
 struct RisingScoreFade;
 void fade_effect_color_until_done(struct RisingScoreFade *effect);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 struct ObjectPosition;
 void spawn_offset_seed_effect(struct ObjectPosition *seed);
 void spawn_scattered_seed_effect(struct ObjectPosition *seed);
 
 extern u8 shop_display_counter_text_template[];
 extern u8 shop_display_panel_resource[];
-extern u8 D_805301F0[];
+extern u8 shop_display_panel_collision_bounds[];
 
 extern u8 offset_seed_effect_frames[];
-extern s32 offset_seed_effect_frames_source_alias[];
+extern void *offset_seed_effect_frames_source_alias[];
 struct RisingScorePanel;
 void D_8052EA14(struct RisingScorePanel *, struct ObjectPosition *, struct SpriteFrameState *);
 struct TownScoreCounterBody;

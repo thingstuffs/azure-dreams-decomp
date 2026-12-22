@@ -15,7 +15,7 @@
 extern void D_80165A0C();
 
 /* Creates an offset effect with randomized motion and initializes its display properties. */
-void create_short_lived_red_spark(ObjectNodeHeader *source, s16 effect_value, s32 unused, s16 offset_x, s16 offset_y, s16 offset_z,
+void create_short_lived_red_spark(ObjectNodeHeader *source, s16 direction, s32 unused, s16 offset_x, s16 offset_y, s16 offset_z,
     s32 velocity_z) {
     s32 color_component;
     s32 sprite_flags;
@@ -39,7 +39,7 @@ void create_short_lived_red_spark(ObjectNodeHeader *source, s16 effect_value, s3
         effect->position->velocity_x.v = (((rand() & 0x7FFF) - 0x4000) * 0x10);
         effect->position->velocity_y.v = (((rand() & 0x7FFF) - 0x4000) * 0x10);
         effect->position->velocity_z.v = velocity_z;
-        effect_state->unk_14 = effect_value;
+        effect_state->direction = direction;
         effect_state->ticks_remaining = 8;
         effect_state->total_ticks = 8;
         register_node(effect, project_sprite_chain);
@@ -50,11 +50,11 @@ void create_short_lived_red_spark(ObjectNodeHeader *source, s16 effect_value, s3
         sprite->scale_x = 0x2AA;
         sprite->color.c.r = 0xFF;
         sprite->color.c.g = color_component;
-        sprite_flags = sprite->flags & 0xFFF3;
-        sprite_flags |= 2;
+        sprite_flags = sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+        sprite_flags |= SPRITE_FLIP_Y;
         sprite->flags = sprite_flags;
         sprite->clut = 0x7DCF;
-        sprite_flags |= 0x100;
+        sprite_flags |= SPRITE_OWN_CLUT;
         sprite->flags = sprite_flags;
         select_record_entry_and_value(sprite, effect_sprite_sources, 0);
     }

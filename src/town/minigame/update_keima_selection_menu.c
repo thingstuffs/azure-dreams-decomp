@@ -15,8 +15,9 @@
 #include "town/shop/object.h"
 #include "town/minigame/object.h"
 #include "town/minigame/position.h"
+#include "slus/utility_hooks.h"
+#include "shared/pad_state.h"
 
-extern void return_zero_variadic(void *, s32);
 
 /* Updates the selection menu, quantity, payment, and closing state. */
 void update_race_track_selection_menu(KeimaSelectionMenu *menu)
@@ -98,23 +99,23 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
         entity->timer = 0;
         return;
     case 1:
-        if (((input->pressed_buttons) & 0x1000) &&
+        if (((input->pressed_buttons) & PAD_UP) &&
             (entity->selection > 0)) {
             SD_Call(AUDIO_CURSOR_MOVE);
             entity->selection = (u16)entity->selection - 1;
-        } else if (((input->pressed_buttons) & 0x4000) &&
+        } else if (((input->pressed_buttons) & PAD_DOWN) &&
                    (entity->selection < 5)) {
             SD_Call(AUDIO_CURSOR_MOVE);
             entity->selection = (u16)entity->selection + 1;
         }
-        if ((input->pressed_buttons) & 0x20) {
+        if ((input->pressed_buttons) & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             set_resident_bit(0x592);
             set_resident_bit(0x593);
             entity->state = 0x100;
             return;
         }
-        if ((input->pressed_buttons) & 0x40) {
+        if ((input->pressed_buttons) & PAD_CROSS) {
             s32 *money = &town_money;
 
             s16 *quantity_field = &entity->quantity;
@@ -149,7 +150,7 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
             entity->timer = (u16)entity->timer - 1;
             return;
         }
-        if ((input->buttons & 0x2000) &&
+        if ((input->buttons & PAD_RIGHT) &&
             (entity->quantity < 10) &&
             ((u32)GAME_STATE->town_money >= 100U)) {
             SD_Call(AUDIO_CURSOR_MOVE);
@@ -163,7 +164,7 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
             entity->state = (u16)entity->state - 1;
             return;
         }
-        if ((input->buttons & 0x8000) &&
+        if ((input->buttons & PAD_LEFT) &&
             (entity->quantity >= 2)) {
             s32 *money = &town_money;
 
@@ -178,7 +179,7 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
             entity->state = (u16)entity->state - 1;
             return;
         }
-        if ((input->pressed_buttons) & 0x40) {
+        if ((input->pressed_buttons) & PAD_CROSS) {
             KeimaFactorPair *selected_pair;
 
             do {
@@ -198,7 +199,7 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
             set_advance_inner_value_callback(keima_panel_object);
             entity->state = 0x100;
         }
-        if ((input->pressed_buttons) & 0x20) {
+        if ((input->pressed_buttons) & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             GAME_STATE->town_money += entity->quantity * 100;
             set_advance_inner_value_callback(keima_panel_object);
@@ -214,8 +215,7 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
         entity->state = (u16)entity->state + 1;
         return;
     case 0x101:
-        NODE_HEADER(entity)->flags |= 0x8000;
-        object_flag_block.flags |= 0x8000;
+        NODE_MARK_REMOVE(entity);
         return;
     case 0x200:
         if (test_resident_bit(0x592) == 0) {

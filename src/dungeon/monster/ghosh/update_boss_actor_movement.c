@@ -17,6 +17,7 @@
 #include "engine/texture/select_indirect_table_entry_api.h"
 #include "slus.h"
 #include "engine/texture.h"
+#include "shared/actor_status_flags.h"
 
 
 
@@ -89,9 +90,9 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
     }
 
     sprite_flags = sprite->flags;
-    updated_flags = sprite_flags & 0x8000;
+    updated_flags = sprite_flags & SPRITE_OFFSCREEN;
     if (updated_flags == 0) {
-        old_direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+        old_direction = VIEW_DIRECTION(actor->facing);
         previous_direction = entity->sprite_direction;
         direction_value = old_direction;
         direction_copy = old_direction;
@@ -108,25 +109,25 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
 
         tile_slot = dir_sprite_flag + direction_copy;
         if (*tile_slot != 0) {
-            sprite->flags |= 1;
+            sprite->flags |= SPRITE_FLIP_X;
         } else {
-            sprite->flags &= 0xFFFE;
+            sprite->flags &= ~SPRITE_FLIP_X;
         }
-        if (!(actor->flags1C & 0x20)) {
+        if (!(actor->flags1C & ACTOR_PARALYZED)) {
             if (!(sprite->flags & 0x40)) {
                 advance_sprite_animation_and_textures(sprite);
             }
         } else {
-            sprite->flags |= 0x7000;
+            sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
         }
 
         apply_monster_koyaw_data(actor->flags1C, &sprite->color.c.r);
     } else {
-        updated_flags = sprite_flags & 0x0800;
+        updated_flags = sprite_flags & SPRITE_ANIM_PAUSED;
         if (updated_flags != 0) {
-            updated_flags = sprite_flags & 0x8FFF;
+            updated_flags = sprite_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
         } else {
-            updated_flags = sprite_flags | 0x7000;
+            updated_flags = sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
         }
         sprite->flags = updated_flags;
     }
@@ -149,7 +150,7 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
         if ((s16)floor_height < 0x200) {
             actor_height = actor->ground_height;
             if (entity->height_offset.parts.high + actor_height < (s16)floor_height) {
-                actor->flags1C &= 0xF7FFFFFF;
+                actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
             } else {
                 if ((s16)floor_height >= actor_height) {
                     entity->height_offset.value = 0;
@@ -157,12 +158,12 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
                     entity->height_offset.parts.high = floor_height - actor_height;
                 }
                 motion->velocity_z.v = 0;
-                actor->flags1C |= 0x08000000;
+                actor->flags1C |= ACTOR_GROUNDED;
                 entity->fall_ticks = 0;
             }
 
-            if (actor->flags1C & 0x40000000) {
-                actor->flags1C &= 0xBFFFFFFF;
+            if (actor->flags1C & ACTOR_REFRESH_GROUND) {
+                actor->flags1C &= ACTOR_REFRESH_GROUND_CLEAR_MASK;
                 floor_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
                                       (sprite->tile_y << 6) | 0x20,
                                       actor->ground_height - 0x20);
@@ -170,10 +171,10 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
                 actor->ground_height = floor_height;
             }
         } else {
-            actor->flags1C &= 0xF7FFFFFF;
+            actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         }
     } else {
-        actor->flags1C &= 0xF7FFFFFF;
+        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
     }
     motion->z.w.i = actor->ground_height + entity->height_offset.parts.high;
     sprite->flags |= 0x40;

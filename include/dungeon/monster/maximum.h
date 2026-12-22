@@ -18,4 +18,6 @@ void *spawn_maximum(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void maximum_action_continuation_address(ActorRecord *body, ObjectPosition *position,
                                          SpriteFrameState *sprite, ActorRecord *actor);
 
+void choose_maximum_move(ActorRecord *move_state, ObjectPosition *caller_context, SpriteFrameState *position_arg, ActorRecord *actor_arg);
+
 #endif

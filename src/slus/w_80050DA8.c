@@ -4,6 +4,7 @@
 #include "engine/effect.h"
 #include "engine/menu/selection_menu.h"
 #include "engine/runtime.h"
+#include "shared/object_node_flags.h"
 
 extern s32 D_800814A0_abs __attribute__((section(".data")));
 /* Starts the fade callback, releases the attachment, and sets global and child flags. */
@@ -22,7 +23,7 @@ void begin_selection_menu_teardown_and_fade(ObjectNodeHeader *object)
         destroy_animated_selection_menu(attachment);
         child = state->owner;
         D_800814A0_abs |= 0x8000;
-        child->flags |= 0x8000;
+        child->flags |= NODE_REMOVE;
         state->attachment = 0;
     }
 }

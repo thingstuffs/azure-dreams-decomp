@@ -1,10 +1,10 @@
-/* first_pass: swept 49 configs, best 2.7.2-cdk '-fno-delayed-branch' 89 words off — do NOT re-sweep by hand */
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "shared/entity.h"
 #include "shared/game_work.h"
 #include "engine/menu.h"
 #include "slus.h"
+#include "shared/pad_state.h"
 
 /* Update menu selection from directional and side-switch input, with key repeat and sound. */
 void handle_animated_selection_menu_input(AnimatedSelectionMenuBody *menu) {
@@ -17,12 +17,12 @@ void handle_animated_selection_menu_input(AnimatedSelectionMenuBody *menu) {
     input = &g_game_work;
     index_delta = 0;
     if ((input->buttons != 0) && (menu->count >= 2)) {
-        if (input->buttons & 0xA000) {
-            if ((input->pressed_buttons) & 0x2000) {
+        if (input->buttons & (PAD_RIGHT | PAD_LEFT)) {
+            if ((input->pressed_buttons) & PAD_RIGHT) {
                 index_delta = 1;
                 menu->repeat_ticks = 0;
                 menu->transition_frames = 4;
-            } else if ((input->pressed_buttons) & 0x8000) {
+            } else if ((input->pressed_buttons) & PAD_LEFT) {
                 index_delta = -1;
                 menu->repeat_ticks = 0;
                 menu->transition_frames = 4;
@@ -31,10 +31,10 @@ void handle_animated_selection_menu_input(AnimatedSelectionMenuBody *menu) {
                 if (repeat_ticks >= 9) {
                     menu->repeat_ticks = (s32) (repeat_ticks - 2);
                     held_buttons = input->buttons;
-                    if (held_buttons & 0x2000) {
+                    if (held_buttons & PAD_RIGHT) {
                         index_delta = 1;
                         menu->transition_frames = 3;
-                    } else if (held_buttons & 0x8000) {
+                    } else if (held_buttons & PAD_LEFT) {
                         index_delta = -1;
                         menu->transition_frames = 3;
                     }
@@ -44,13 +44,13 @@ void handle_animated_selection_menu_input(AnimatedSelectionMenuBody *menu) {
             }
         }
         if (index_delta == 0) {
-            if ((input->pressed_buttons) & 1) {
+            if ((input->pressed_buttons) & PAD_L2) {
                 if (primary_actor_record->tail.player.familiars[1] != 0) {
                     next_index = find_resolved_selection_menu_index(menu, 1);
                     menu->transition_frames = 4;
                     index_delta = next_index - menu->selected_index;
                 }
-            } else if ((input->pressed_buttons) & 2) {
+            } else if ((input->pressed_buttons) & PAD_R2) {
                 if (primary_actor_record->tail.player.familiars[0] != 0) {
                     next_index = find_resolved_selection_menu_index(menu, 0);
                     menu->transition_frames = 4;

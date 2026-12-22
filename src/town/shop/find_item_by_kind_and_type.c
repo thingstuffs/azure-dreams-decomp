@@ -1,4 +1,3 @@
-/* Recovered retail twin. */
 #include "common.h"
 #include "town/shop/item_lookup.h"
 #include "shared/game_state.h"

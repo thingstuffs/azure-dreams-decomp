@@ -272,9 +272,10 @@ def write_headers(root, plan, headers, saved=None):
     written = []
     hand = getattr(plan, 'existing', set()) | getattr(plan, 'hand_written', set())
     headers = [h for h in sorted(headers) if h not in hand]
+    generated = P.read_generated(root)
     for h in headers:      # refuse before writing anything: an abort must not leave a half-written tree
         p = Path(root) / h
-        if p.exists() and P.GENERATED_MARK not in p.read_text()[:400]:
+        if p.exists() and h not in generated:
             raise SystemExit(f'refusing to overwrite hand-written header {h}')
     for h in headers:
         p = Path(root) / h
@@ -288,6 +289,7 @@ def write_headers(root, plan, headers, saved=None):
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(txt)
         written.append(h)
+    P.record_generated(root, headers)
     return written
 
 
@@ -384,6 +386,7 @@ def cmd_apply(a):
     for h in sorted(created_before - used):
         (root / h).unlink()
         removed.append(h)
+    P.record_generated(root, ())
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / 'edited.txt').write_text(''.join(e + '\n' for e in edited))

@@ -20,6 +20,7 @@
 #include "shared/game_work.h"
 #include "slus.h"
 #include "engine/graphics.h"
+#include "shared/pad_state.h"
 
 /* Call the action for the selected row and return its completion result. */
 CachedPagedActionResult dispatch_paged_menu_action(CachedPagedMenu *menu)
@@ -43,13 +44,13 @@ void style_paged_rows(CachedPagedMenu *menu)
     index = 0;
     if (menu->entry_count > 0) {
         do {
-            menu->rows->text[index]->data->x = 52;
-            menu->rows->text[index]->data->red = 0x68;
-            menu->rows->text[index]->data->green = 0x68;
-            menu->rows->text[index]->data->blue = 0x60;
-            menu->rows->left[index]->data->x = 9;
-            menu->rows->middle[index]->data->x = 97;
-            menu->rows->right[index]->data->x = 143;
+            menu->parts[ITEM_ROW_TEXT + index]->position->x = 52;
+            menu->parts[ITEM_ROW_TEXT + index]->position->color.c.r = 0x68;
+            menu->parts[ITEM_ROW_TEXT + index]->position->color.c.g = 0x68;
+            menu->parts[ITEM_ROW_TEXT + index]->position->color.c.b = 0x60;
+            menu->parts[ITEM_ROW_LEFT + index]->position->x = 9;
+            menu->parts[ITEM_ROW_MIDDLE + index]->position->x = 97;
+            menu->parts[ITEM_ROW_RIGHT + index]->position->x = 143;
             index++;
         } while (index < menu->entry_count);
     }
@@ -59,7 +60,7 @@ void style_paged_rows(CachedPagedMenu *menu)
 void release_paged_menu(CachedPagedMenu *menu)
 {
     if (menu != 0) {
-        remove_item_menu_entry_objects((ItemMenuPart **)menu->rows, menu->entry_count);
+        remove_item_menu_entry_objects(menu->parts, menu->entry_count);
         release_null_terminated_entries(menu->resources);
         NODE_HEADER(menu)->flags |= OBJECT_REMOVE_PENDING;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
@@ -343,33 +344,33 @@ void poll_paged_menu_input(CachedPagedMenu *menu)
     GameWork *input = &g_game_work;
 
     if (input->buttons != 0) {
-        if (input->pressed_buttons & 0x20) {
+        if (input->pressed_buttons & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             release_paged_menu(menu);
             resume_paged_menu_owner(menu);
-        } else if (input->pressed_buttons & 0x40) {
+        } else if (input->pressed_buttons & PAD_CROSS) {
             SD_Call(AUDIO_MENU_CONFIRM);
             if (!dispatch_paged_menu_action(menu)) {
                 NODE_HEADER(menu)->update_callback = run_paged_menu_action;
             }
             release_paged_menu(menu);
-        } else if (input->buttons & 0x5000) {
+        } else if (input->buttons & (PAD_UP | PAD_DOWN)) {
             s32 direction = 0;
 
-            if (input->pressed_buttons & 0x4000) {
+            if (input->pressed_buttons & PAD_DOWN) {
                 direction = 1;
                 menu->repeat_ticks = 0;
                 menu->row_transition_duration = 3;
-            } else if (input->pressed_buttons & 0x1000) {
+            } else if (input->pressed_buttons & PAD_UP) {
                 direction = -1;
                 menu->repeat_ticks = 0;
                 menu->row_transition_duration = 3;
             } else if (menu->repeat_ticks >= 3) {
                 menu->repeat_ticks--;
-                if (input->buttons & 0x4000) {
+                if (input->buttons & PAD_DOWN) {
                     direction = 1;
                     menu->row_transition_duration = 2;
-                } else if (input->buttons & 0x1000) {
+                } else if (input->buttons & PAD_UP) {
                     direction = -1;
                     menu->row_transition_duration = 2;
                 }
@@ -429,7 +430,7 @@ void update_cached_paged_row_motion(CachedPagedMenu *menu)
     cursor_row = menu->previous_row;
     delta_y = ((menu->selected_row - cursor_row) * (menu->row_transition_progress << 4)) /
               menu->row_transition_duration + 10;
-    menu->rows->cursor->data->y = cursor_row * 16 + delta_y;
+    menu->parts[ITEM_ROW_CURSOR]->position->y = cursor_row * 16 + delta_y;
     index = 0;
     if (index < menu->entry_count) {
         do {
@@ -437,7 +438,7 @@ void update_cached_paged_row_motion(CachedPagedMenu *menu)
             s32 next_highlight;
             /* BYTES: shade slot row_highlight[index] as byte address + row + member offset 0x5C; indexing the member, or adding the offset before the row, grows the function by a word. */
             u8 *highlight_slot = (u8 *)menu + index + 0x5C;
-            ItemMenuRowDisplay *text_row;
+            ItemMenuPart *text_row;
             s32 display_shade;
 
             if (index == menu->selected_row) {
@@ -447,15 +448,15 @@ void update_cached_paged_row_motion(CachedPagedMenu *menu)
                 next_highlight = fade_cached_menu_highlight(highlight);
             }
             *highlight_slot = next_highlight;
-            text_row = menu->rows->text[index];
+            text_row = menu->parts[ITEM_ROW_TEXT + index];
             display_shade = menu->row_highlight[index];
-            text_row->data->x = display_shade + 52;
-            menu->rows->right[index]->data->x = display_shade + 143;
-            menu->rows->left[index]->data->x = display_shade + 9;
-            menu->rows->middle[index]->data->x = display_shade + 97;
-            menu->rows->text[index]->data->red = menu->row_highlight[index] * 3 + 104;
-            menu->rows->text[index]->data->green = menu->row_highlight[index] * 3 + 104;
-            menu->rows->text[index]->data->blue = menu->row_highlight[index] * 4 + 96;
+            text_row->position->x = display_shade + 52;
+            menu->parts[ITEM_ROW_RIGHT + index]->position->x = display_shade + 143;
+            menu->parts[ITEM_ROW_LEFT + index]->position->x = display_shade + 9;
+            menu->parts[ITEM_ROW_MIDDLE + index]->position->x = display_shade + 97;
+            menu->parts[ITEM_ROW_TEXT + index]->position->color.c.r = menu->row_highlight[index] * 3 + 104;
+            menu->parts[ITEM_ROW_TEXT + index]->position->color.c.g = menu->row_highlight[index] * 3 + 104;
+            menu->parts[ITEM_ROW_TEXT + index]->position->color.c.b = menu->row_highlight[index] * 4 + 96;
             index++;
         } while (index < menu->entry_count);
     }
@@ -472,19 +473,15 @@ void initialize_paged_rows(CachedPagedMenu *menu)
         s32 label_y = 10;
 
         do {
-            /* The indexed offset is the first operand of the address addition. */
-            ((ItemMenuRowDisplay **)((slot - 14) * sizeof(*menu->rows->text) +
-                                     (unsigned long)menu->rows->text))[0]->data->y = label_y;
-            /* The indexed offset is the first operand of the address addition. */
-            ((ItemMenuRowDisplay **)((slot - 14) * sizeof(*menu->rows->text) +
-                                     (unsigned long)menu->rows->text))[0]->handler = menu->panel_packets;
+            menu->parts[slot]->position->y = label_y;
+            menu->parts[slot]->handler = menu->panel_packets;
             slot++;
             label_y += 16;
         } while (slot < menu->entry_count + 14);
     }
-    menu->rows->cursor->handler = menu_leaf_template_6;
-    menu->rows->count_display->handler = get_menu_count_template(menu->entry_count);
-    menu->rows->count_display->data->y = menu->entry_count * 8 + 2;
+    menu->parts[ITEM_ROW_CURSOR]->handler = menu_leaf_template_6;
+    menu->parts[ITEM_ROW_COUNT_DISPLAY]->handler = get_menu_count_template(menu->entry_count);
+    menu->parts[ITEM_ROW_COUNT_DISPLAY]->position->y = menu->entry_count * 8 + 2;
     slot = 0;
     if (slot < menu->entry_count) {
         u8 *left_template = cached_selection_row_left_template;
@@ -492,10 +489,10 @@ void initialize_paged_rows(CachedPagedMenu *menu)
         s32 marker_y = 10;
 
         do {
-            menu->rows->left[slot]->data->y = marker_y;
-            menu->rows->left[slot]->handler = left_template;
-            menu->rows->middle[slot]->data->y = marker_y;
-            menu->rows->middle[slot]->handler = middle_template;
+            menu->parts[ITEM_ROW_LEFT + slot]->position->y = marker_y;
+            menu->parts[ITEM_ROW_LEFT + slot]->handler = left_template;
+            menu->parts[ITEM_ROW_MIDDLE + slot]->position->y = marker_y;
+            menu->parts[ITEM_ROW_MIDDLE + slot]->handler = middle_template;
             slot++;
             marker_y += 16;
         } while (slot < menu->entry_count);
@@ -508,12 +505,8 @@ void initialize_paged_rows(CachedPagedMenu *menu)
             const char *text = get_paged_item_action_label(menu->entry_ids[slot - 20]);
             void *label = create_label_glyph_entries((char *)text, 1);
 
-            /* The indexed offset is the first operand of the address addition. */
-            ((ItemMenuRowDisplay **)((slot - 20) * sizeof(*menu->rows->right) +
-                                     (unsigned long)menu->rows->right))[0]->handler = label;
-            /* The indexed offset is the first operand of the address addition. */
-            ((ItemMenuRowDisplay **)((slot - 20) * sizeof(*menu->rows->right) +
-                                     (unsigned long)menu->rows->right))[0]->data->y = action_y;
+            menu->parts[slot]->handler = label;
+            menu->parts[slot]->position->y = action_y;
             slot++;
             action_y += 16;
         } while (slot < menu->entry_count + 20);
@@ -534,7 +527,7 @@ void initialize_paged_request(CachedPagedMenu *menu, s32 item_index, s32 selecte
     menu->source_mode = source_mode;
     menu->item = item;
     if (item->kind == ITEM_KIND_FAMILIAR) {
-        menu->actor_index = get_menu_actor_index((ActorRecord *)(unsigned long)(u32)resolve_item_record_slot_value(item));
+        menu->actor_index = get_menu_actor_index(resolve_item_record_slot_value(item));
     }
     build_item_action_options(menu);
     initialize_paged_panel_packets(menu->panel_packets);
@@ -559,14 +552,14 @@ s32 prepare_paged_parts(CachedPagedMenu *menu, s32 count)
     s32 ready = 0;
     u16 **resources = menu->resources;
 
-    menu->rows = (ItemMenuRows *)rebuild_pointer_pool((s32 *)resources, count, 8);
-    if (menu->rows != 0) {
-        menu->panel_packets = append_allocated_node_body((s32 *)resources, 8);
+    menu->parts = rebuild_pointer_pool(resources, count, 8);
+    if (menu->parts != 0) {
+        menu->panel_packets = append_allocated_node_body(resources, 8);
         if (menu->panel_packets != 0) {
             menu->part_vectors.words.unk0 = display_vector_defaults.unk0;
             menu->part_vectors.words.unk4 = display_vector_defaults.unk4;
             menu->part_vectors.words.unk8 = display_vector_defaults.unk8;
-            set_menu_part_vectors((ItemMenuPart **)menu->rows, &menu->part_vectors, 26);
+            set_menu_part_vectors(menu->parts, &menu->part_vectors, 26);
             ready = 1;
         }
     }
@@ -626,7 +619,7 @@ ObjectNodeHeader *create_paged_menu_node(ObjectNodeHeader *owner, s32 item_index
 
         if (prepare_paged_parts(menu, 26) != 0) {
             node->sprite = (SpriteFrameState *)&menu->links;
-            menu->draw_chain = link_item_menu_display_entries(menu->rows);
+            menu->draw_chain = link_item_menu_display_entries(menu->parts);
             node->update_callback = invoke_menu_motion_handler;
             setup_paged_menu(menu, item_index, selected_row, owner, x, y, item, owner_action, source_mode);
             register_node(node, draw_tinted_node_sprites_scratch);
@@ -671,7 +664,7 @@ CachedPagedActionResult view_paged_item(CachedPagedMenu *menu)
     return open_paged_item_view(menu);
 }
 
-void initialize_paged_panel_packets(void *packets)
+void initialize_paged_panel_packets(struct OutlinedGradientCommands *packets)
 {
     init_packet_pair_and_gradient(packets, &cached_paged_panel_rectangle);
 }

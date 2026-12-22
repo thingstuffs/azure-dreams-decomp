@@ -2,7 +2,6 @@
 #define TOWN_MAP_OBJECT_CLEAR_OBJECT_LINK_AND_MARK_COMPLETE_G01169_H
 struct LitMeshSprite;
 /* Clear object link and mark complete. Shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_800BDDA8, CL:town/func_800BDE1C. */
 
 #include "common.h"
 #include "town/scene/list_setup.h"
@@ -15,12 +14,12 @@ struct LitMeshSprite;
 #include "engine/node.h"
 #include "shared/town_object.h"
 #include "engine/graphics/lit_mesh_callback_data.h"
-extern u8 town_lit_mesh_collision_bounds[];
+extern struct CollisionBounds town_lit_mesh_collision_bounds[];
 
 /* Shared import declarations; data casts preserve each measured view. */
 
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 #include "town/map/object.h"
 void init_lit_mesh_object(TownObjectRecord *object, ObjectPosition *position, struct LitMeshSprite *sprite);
 

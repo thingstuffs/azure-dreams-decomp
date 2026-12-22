@@ -68,7 +68,7 @@ spawn:
         sprite->source = angular_effect_sprite_source;
         sprite->tpage_abr = 0x20;
         sprite->color.word = (s32)data;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect_state->fade_ticks = 0xC;
         effect_state->facing = facing;
     }

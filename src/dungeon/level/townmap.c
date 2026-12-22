@@ -7,6 +7,7 @@ struct ObjectNodeHeader;
 #include "dungeon/level/townmap.h"
 #include "engine/cd.h"
 #include "engine/script.h"
+#include "shared/pad_state.h"
 #include "dungeon/level.h"
 
 
@@ -148,7 +149,7 @@ void initialize_town_map_object_state(s32 mode, TownMapBody *parent, ObjectNodeH
 
 
     context->update_callback = run_map_object_callback;
-    register_node(context, &town_map_tag);
+    register_node(context, town_map_tag);
     transform = context->position;
     display = context->sprite;
 
@@ -158,7 +159,7 @@ void initialize_town_map_object_state(s32 mode, TownMapBody *parent, ObjectNodeH
         parent_model = parent->context;
     }
     init_unit_scale_record(object, parent_model);
-    mode_table = D_800CFB74;
+    mode_table = town_map_window_parameters;
     record->context = object;
     object->ordering_depth = 2;
     record->unk_04 = 0;
@@ -188,7 +189,7 @@ void initialize_town_map_object_state(s32 mode, TownMapBody *parent, ObjectNodeH
     }
     record->update = advance_town_map_countdown_callback;
     record->timer = (s16)(s8)town_map_countdown_ticks[mode];
-    record->next_update = D_800CFC44[mode];
+    record->next_update = town_map_next_updates[mode];
     if (mode == 9) {
         unlink_node_if_registered(record);
     }
@@ -299,12 +300,12 @@ void handle_town_map_input(TownMapBody *object, ObjectPosition *view_params, Spr
                 view_params->z.w.i -= 0x10;
             }
             buttons = (input->pressed_buttons);
-            if (buttons & 0x40) {
+            if (buttons & PAD_CROSS) {
                 town_map_status = 1;
                 call_script(town_map_confirm_script);
                 return;
             }
-            if (buttons & 0x20) {
+            if (buttons & PAD_CIRCLE) {
                 town_map_status = 1;
                 call_script(town_map_cancel_script);
                 return;
@@ -337,14 +338,14 @@ void handle_town_map_input(TownMapBody *object, ObjectPosition *view_params, Spr
 
         advance_sprite_animation_and_textures(update_context);
         buttons = (input->pressed_buttons);
-        if (buttons & 0x6000) {
+        if (buttons & (PAD_RIGHT | PAD_DOWN)) {
             selection_index = object->selection + 1;
             object->selection = selection_index;
             if (selection_index >= object->entry_count) {
                 object->selection = 0;
             }
             write_town_map_resource_command(selection_ids[object->selection]);
-        } else if (buttons & 0x9000) {
+        } else if (buttons & (PAD_UP | PAD_LEFT)) {
             selection_index_2 = object->selection - 1;
             object->selection = selection_index_2;
             if (selection_index_2 < 0) {
@@ -394,8 +395,8 @@ void restore_town_map_input_state(TownMapBody *state) {
 void release_town_map_record(TownMapBody *body) {
     int global_flags;
     clear_word(&body->context->unk_00);
-    NODE_HEADER(body)->flags |= 0x8000;
+    NODE_HEADER(body)->flags |= NODE_REMOVE;
     global_flags = object_flag_block.flags;
     NODE_HEADER(body)->update_callback = 0;
-    object_flag_block.flags = global_flags | 0x8000;
+    object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
 }

@@ -36,7 +36,7 @@ struct SceneTileObject;
 void fade_panel_after_linked_flag(struct SceneTileObject *panel);
 
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 void set_current_entry_script_flag(void);
 
 void clear_indexed_flag_unless_identifier(s32 flag_id);

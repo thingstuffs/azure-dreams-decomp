@@ -74,7 +74,7 @@ s32 update_thrown_actor_travel(ActorRecord *move_state, ObjectPosition *motion, 
                 contact_x = tile_pos->tile_x;
                 contact_y = tile_pos->tile_y;
                 contact_tile_mask = 0x3000;
-                if (contact_flags & 0x2000) {
+                if (contact_flags & ACTOR_PLAYER_SIDE) {
                     contact_tile_mask = 0x300;
                 }
                 cycle_map_cell_flags(contact_x, contact_y, contact_tile_mask);
@@ -85,7 +85,7 @@ s32 update_thrown_actor_travel(ActorRecord *move_state, ObjectPosition *motion, 
                 return 1;
             }
         }
-        if ((check_neighbor_tile_blocking((actor->movement_facing), motion, tile_pos) << 0x10) != 0 && --actor->unk_8A > 0) {
+        if (check_neighbor_tile_blocking((actor->movement_facing), motion, tile_pos) != 0 && --actor->unk_8A > 0) {
             tile_pos->tile_x = (u8) (tile_pos->tile_x + dir_step_x[actor->movement_facing >> 9 & 7]);
             tile_pos->tile_y = (u8) (tile_pos->tile_y + dir_step_y[actor->movement_facing >> 9 & 7]);
             move_state->action_timer = 2;
@@ -119,7 +119,7 @@ s32 update_thrown_actor_travel(ActorRecord *move_state, ObjectPosition *motion, 
                 stop_x = tile_pos->tile_x;
                 stop_y = tile_pos->tile_y;
                 stop_tile_mask = 0x3000;
-                if (stop_flags & 0x2000) {
+                if (stop_flags & ACTOR_PLAYER_SIDE) {
                     stop_tile_mask = 0x300;
                 }
                 cycle_map_cell_flags(stop_x, stop_y, stop_tile_mask);

@@ -20,7 +20,7 @@ extern u8 *target_countdown_direction_frames[];
 extern u8 *reset_countdown_direction_frames[];
 extern u8 *target_action_direction_frames[];
 
-extern u8 *D_800D00C0[];
+extern u8 *type_six_action_handler_table[];
 extern u8 *periodic_action_direction_frames[];
 extern u8 *player_reset_direction_frames[2];
 

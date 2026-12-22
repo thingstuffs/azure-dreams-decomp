@@ -41,7 +41,7 @@ typedef struct ShopRecordResetObject {
     ItemMenuPart **record_resources;
 } ShopRecordResetObject;
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 s32 is_map_state_in_special_range(void);
 
 struct ObjectNodeHeader;
@@ -93,16 +93,16 @@ struct ObjectPosition;
 struct TownActor;
 struct TownObjectRecord;
 struct SpriteFrameState;
-void move_toward_view_reference(struct TownObjectRecord *actor, void *context, struct ObjectPosition *motion, struct SpriteFrameState *extra);
+void move_toward_view_reference(struct TownObjectRecord *actor, struct TownObjectRecord *context, struct ObjectPosition *motion, struct SpriteFrameState *extra);
 void update_entity_until_countdown_ends(struct TownObjectRecord *state, struct MovingCollider *update_ctx, struct ObjectPosition *position, s32 finish_ctx);
 
 void advance_item_menu_object_animation(struct ItemMenuTransition *object);
 u8 *clear_bytes(void *data, s32 length);
-void install_slot_record_with_extra_data(s32 entry_index, void *source);
+void install_slot_record_with_extra_data(s32 entry_index, const struct DungeonItemEntry *source);
 void format_and_display_entity_stats(struct ActorRecord *stats, ItemMenuPart **panels);
 void initialize_storage_cursor(struct StorageOwner *object);
 void initialize_storage_display_links(struct ItemMenuDisplayLinks *state, union StorageDisplayBlock *primary, ItemMenuDisplayPosition *secondary);
-void *link_shop_nodes_in_configured_order(struct ShopWindowWidgets *node_table);
+ItemMenuPart *link_shop_nodes_in_configured_order(struct ShopWindowWidgets *node_table);
 void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display);
 s32 set_shop_target_to_entry(s32 entryIndex);
 void set_storage_entry_text(ItemMenuPart *entry, char *text, s32 style, s16 x, s32 y);
@@ -140,7 +140,6 @@ struct TownShopHandle *open_shop_with_goods_entries(void);
 
 extern u16 shop_entry_107_guard_flag[];
 extern u16 shop_entry_278_guard_flag[];
-extern s32 D_80018810;
 extern u8 town_monster_capacity_building_ids[];
 extern s8 home_rank_storage_capacities[];
 extern char player_name_title_separator[];
@@ -160,7 +159,7 @@ void build_display_entry_string(struct ActorRecord *actor, ItemMenuPart **parts)
 void update_storage_page_indicators(StorageOwner *control);
 void forward_record_fields_to_page_loader(ItemMenuPart **outputs, StorageOwner *object);
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void *format_gauge_text(void *output, void *object);
 
 void spawn_queued_item_object(struct ObjectPosition *position);
@@ -179,4 +178,8 @@ s32 queue_monster_status_reload(struct ShopFirstCallbackObject *);
 void draw_formatted_monster_status_text(ActorRecord *entry, ItemMenuPart **display);
 s32 normalize_monster_status_species_code(s32 value);
 
+void del_t_item_w_ptr(DungeonItemEntry *item_ptr);
+
+#include "shared/game_state.h"
+void itm_mon_koyaw_set(s32 slot, u8 *entry_flags, TownSlotSnapshot *record, s8 record_byte);
 #endif

@@ -5,6 +5,7 @@
 #include "dungeon/system.h"
 
 #include "dungeon/data.h"
+#include "shared/actor_status_flags.h"
 
 /* Attempt to apply a status effect and display the result. */
 s32 try_apply_blind_effect(ActorRecord *entity, s16 chance, s16 effect_value) {
@@ -15,7 +16,7 @@ s32 try_apply_blind_effect(ActorRecord *entity, s16 chance, s16 effect_value) {
         }
         return 1;
     }
-    if ((entity->flags1C & 0x10) == 0) {
+    if ((entity->flags1C & ACTOR_BLIND) == 0) {
         adjust_source_value_and_finalize(entity, blind_failed_message);
     }
     return 0;

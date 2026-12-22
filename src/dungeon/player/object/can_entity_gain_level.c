@@ -18,7 +18,6 @@
 #include "shared/actor_status_ids.h"
 #include "shared/sprite_frame_state.h"
 #include "engine/entity/experience_data.h"
-/* Complete native TU in retail file order. Review pending. */
 #include "dungeon/player/object/action_state.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
@@ -30,7 +29,6 @@
 #include "dungeon/data.h"
 #include "dungeon/actor/pending_marked_actor_count_data.h"
 #include "engine/entity.h"
-extern u8 D_800E0000[];
 /* Checks whether an entity can level up with its current experience. */
 s32 can_entity_gain_level(struct ActorRecord *entity) {
     s16 can_level_up = 0;
@@ -58,19 +56,18 @@ s32 can_entity_gain_level(struct ActorRecord *entity) {
         return can_level_up;
     }
     if (actor->species == 0) {
-        /* BYTES: native module import inventory pins D_800E0000 as base symbol for dungeon_actor_ring_anchor (+0x3D7C). */
-        if (((DungeonActorPage *)D_800E0000)->player->actor.action_id == 0x22) {
+        if (dungeon_actor_ring_anchor->action_id == 0x22) {
             return can_level_up;
         }
     }
     if (actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
         return can_level_up;
     }
-         /* Required for byte-exact code generation. */
+         /* The threshold is read through separate locals because the direct index does not match. */
     level = actor->level;
     exp_table = entity_level_thresholds;
     exp_entry = &exp_table[level];
-         /* Required for byte-exact code generation. */
+         /* The threshold is read through separate locals because the direct index does not match. */
     if ((u32)*exp_entry <= (u32)actor->experience) {
         can_level_up++;
     }
@@ -368,7 +365,7 @@ loop_0:
                 g_dungeon_status.activity_counts.parts.pending_action_count++;
             }
             stat_gain_m = 0x8003;
-            if ((actor->flags14 & 0x2000) != 0) {
+            if ((actor->flags14 & ACTOR_CLASS_ENABLED) != 0) {
                 stat_gain_m = 0x8002;
             }
             create_actor_value_popup(stat_gain_m, actor, -2, 1);
@@ -381,7 +378,7 @@ loop_0:
             text_end = format_fullwidth_decimal(actor->level, text_end);
             text_end = expand_text_control_codes(fullwidth_period, text_end);
 
-            if (actor->species != 0 && ((actor->flags14 & 0x4000) != 0)) {
+            if (actor->species != 0 && ((actor->flags14 & ACTOR_PARTY_MEMBER) != 0)) {
                 u8 *ability_slot;
                 DefEntry *ability_table;
                 slot = 0;
@@ -677,7 +674,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     message_end = format_fullwidth_decimal(body->level, message_end);
     message_end = expand_text_control_codes(fullwidth_period, message_end);
 
-    if (body->species != 0 && ((body->flags14 & 0x4000) != 0)) {
+    if (body->species != 0 && ((body->flags14 & ACTOR_PARTY_MEMBER) != 0)) {
         entity = (u8 *)body;
         spell_index = 0;
         do {
@@ -768,7 +765,7 @@ s32 has_pending_actor_or_turn_action(ActorRecord *unused_actor) {
 }
 
 /* Returns whether either state field at offset 0x0A or 0x0C is nonzero. */
-s32 has_active_actor_or_pending_action(ActorRecord *body) {
+s16 has_active_actor_or_pending_action(ActorRecord *body) {
     s32 has_value;
 
     has_value = 0;
@@ -779,7 +776,7 @@ s32 has_active_actor_or_pending_action(ActorRecord *body) {
 }
 
 /* Checks whether the record's byte at offset 0x25 is below 0x40. */
-s32 has_low_actor_mp(ActorRecord *record) {
+s16 has_low_actor_mp(ActorRecord *record) {
     return record->mp < 0x40U;
 }
 
@@ -787,7 +784,9 @@ s32 has_low_actor_mp(ActorRecord *record) {
 
 
 /* Checks entity status and shared flags against another entity. */
-u32 check_entity_interaction_compatibility(ActorRecord *entity, ActorRecord *other_entity) {
+s16 check_entity_interaction_compatibility(ActorRecord *entity, ActorRecord *other_entity) {
+    s32 side_differs;
+
     if (other_entity == NULL) {
         return 0;
     }
@@ -798,12 +797,12 @@ u32 check_entity_interaction_compatibility(ActorRecord *entity, ActorRecord *oth
         (entity->action_state_flags & 0x8000)) {
         return 1;
     }
-    if ((other_entity->flags14 & 0x4000) &&
+    if ((other_entity->flags14 & ACTOR_PARTY_MEMBER) &&
         (entity->flags14 & ACTOR_PARTY_MEMBER)) {
         return ((u16)get_entity_effect_value(entity, STATUS_BRAINWASH) << 16) != 0;
     }
-    return (((entity->flags1C ^
-              other_entity->flags1C) & 0x2000) << 16) >> 16;
+    side_differs = (entity->flags1C ^ other_entity->flags1C) & ACTOR_PLAYER_SIDE;
+    return side_differs;
 }
 #include "shared/dungeon_floor.h"
 
@@ -884,7 +883,7 @@ s32 distribute_experience_awards(ActorRecord *source)
         if (target->flags14 & ACTOR_PARTY_MEMBER) {
             member_index = 1;
             do {
-                member = ((ActorRecord *)((u8 *)dungeon_actor_ring_anchor + member_index * 4))->tail.scratch.common.unk_AC.address;
+                member = dungeon_actor_ring_anchor->tail.player.familiars[member_index];
                 if ((member != NULL) && (member->hp != 0)) {
                     level_delta = member->level - source->level;
                     award = experience;
@@ -1017,7 +1016,7 @@ void mark_owned_linked_actor_actions(ActorRecord *owner_entity) {
     u32 incremented_count;
 
     if (owner_entity->species == 0x1E) {
-        if (owner_entity->flags14 & 0x4000) {
+        if (owner_entity->flags14 & ACTOR_PARTY_MEMBER) {
             if (owner_entity->tail.scratch.common.unk_AA != 0) {
                 sentinel = dungeon_actor_ring_anchor;
                 node = NODE_BODY(sentinel->next_actor_header);
@@ -1047,7 +1046,7 @@ void mark_owned_linked_actor_actions(ActorRecord *owner_entity) {
 typedef struct S_800A32A4_1 {
     u8 pad_00[0x14A8];
     PlayerRecord *unk_14A8;
-} S_800A32A4_1;   /* page_base in detach_record_and_update_slot_state */
+} S_800A32A4_1;
 
 extern void *familiar_record_slots[];
 

@@ -18,10 +18,6 @@ void create_returning_sprite_effect(
     ReturningSpriteEffect *work;
     SpriteFrameState *sprite;
     u16 sprite_flags;
-    s32 step_x;
-    s32 step_y;
-    s32 step_z;
-    s32 t;
 
     node = allocate_flagged_object_node(0x212);
     if (node != 0) {
@@ -38,20 +34,12 @@ void create_returning_sprite_effect(
         work->origin_x = (u16)origin->position->x.w.i;
         work->origin_y = (u16)origin->position->y.w.i;
         work->origin_z = (u16)origin->position->z.w.i;
-        step_x = -(offset_x << 16) / (duration / 8);
-        work->step[0] = step_x / 2;
-        step_y = -(offset_y << 16) / (duration / 8);
-        work->step[1] = step_y / 2;
-        step_z = -(offset_z << 16) / (duration / 8);
-        t = step_z / 2;
-        work->step[2] = t;
-        t = step_x;
-        if (t < 0) {
-            t += 3;
-        }
-        work->step_delta[0] = t >> 2;
-        work->step_delta[1] = step_y / 4;
-        work->step_delta[2] = step_z / 4;
+        work->step[0] = -(offset_x << 16) / (duration / 8) / 2;
+        work->step[1] = -(offset_y << 16) / (duration / 8) / 2;
+        work->step[2] = -(offset_z << 16) / (duration / 8) / 2;
+        work->step_delta[0] = -(offset_x << 16) / (duration / 8) / 4;
+        work->step_delta[1] = -(offset_y << 16) / (duration / 8) / 4;
+        work->step_delta[2] = -(offset_z << 16) / (duration / 8) / 4;
 
         work->effect_id = effect_id;
         work->fade = duration;
@@ -66,7 +54,7 @@ void create_returning_sprite_effect(
         sprite->color.c.b = 0;
         sprite->color.c.g = 0;
         sprite->color.c.r = 0;
-        sprite->flags = sprite_flags | 0xC;
+        sprite->flags = sprite_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         work->color.word = effect_value;
         work->effect_value = effect_value;
         select_record_entry_and_value(sprite, shared_sprite_entries, 0);

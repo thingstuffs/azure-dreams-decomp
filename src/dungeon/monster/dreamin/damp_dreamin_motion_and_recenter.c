@@ -25,8 +25,6 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
     s32 velocity_y;
     s32 direction;
     s32 velocity_x;
-    s32 rounded_velocity_x;
-    s32 rounded_velocity_y;
     s32 target_x;
     s32 position_x;
     s32 target_y;
@@ -47,13 +45,14 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
             begin_actor_display_action(body, motion, sprite, dreamin_frame_set_1);
             return;
         }
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0;
             body->action_phase = 3;
             return;
         }
         body->action_timer = 12;
         body->action_phase++;
+    /* fallthrough */
     case 1:
         timer_or_state = body->action_timer - 1;
         body->action_timer = timer_or_state;
@@ -63,7 +62,7 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
 
         sprite->frameTable = dreamin_frame_set_1;
         select_sprite_entry(sprite,
-            dreamin_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            dreamin_frame_set_1[VIEW_DIRECTION(entity->facing)],
             0);
 
         direction_x_table = dir_step_x;
@@ -78,15 +77,8 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
         }
         body->action_timer = duration;
 
-        velocity_x = motion->velocity_x.v;
-        rounded_velocity_x = velocity_x;
-        if (velocity_x < 0) {
-            rounded_velocity_x = velocity_x + 3;
-        }
-        velocity_y = motion->velocity_y.v;
-        motion->velocity_x.v = velocity_x - (rounded_velocity_x >> 2);
-        rounded_velocity_y = velocity_y;
-        motion->velocity_y.v = velocity_y - (rounded_velocity_y / 4);
+        motion->velocity_x.v -= motion->velocity_x.v / 4;
+        motion->velocity_y.v -= motion->velocity_y.v / 4;
         timer_or_state = body->action_phase + 1;
         body->action_phase = timer_or_state;
         return;
@@ -99,7 +91,7 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
 
         if (body->action_timer > 0) {
             body->action_timer--;
-        } else if (sprite->flags & 0x6000) {
+        } else if (sprite->flags & SPRITE_ANIM_DONE) {
             body->action_timer = 0;
         }
         if (body->action_timer != 0) {

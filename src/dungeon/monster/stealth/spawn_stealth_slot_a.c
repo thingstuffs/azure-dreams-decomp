@@ -72,7 +72,7 @@ void *spawn_stealth_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c) 
             obj_alt = NODE_HEADER(work_copy);
             work_copy->unk_A4.halves.high = 1;
             part_b->tpage_abr = 0x60;
-            part_b->flags = (u16) (part_b->flags | 0xC);
+            part_b->flags = (u16) (part_b->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
             part_b->clut = (u16) (part_b->clut - 0x80);
             unlink_node(obj_alt);
             retire_tracked_effect_by_id(obj_alt);

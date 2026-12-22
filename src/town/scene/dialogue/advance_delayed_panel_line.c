@@ -35,6 +35,7 @@ void advance_delayed_panel_line(SceneTileObject *panel) {
             *node_flags |= 0x8000;
             scene_object_flags |= 0x8000;
         }
+    /* fallthrough */
     default:
         return;
     }

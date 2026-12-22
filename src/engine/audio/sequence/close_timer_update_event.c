@@ -3,12 +3,10 @@
 #include "sdk/libapi.h"
 #include "slus/data.h"
 
-/* S_800737C0: critical-section guard; the shared compiler view retains
- * hi/lo addressing across this event family. */
-/* S_80085F9C: single s32 event handle (as returned by OpenEvent),
- * forced hi/lo access via size > 8. */
-/* single s32 "mode" flag, forced hi/lo access via size > 8 (shared with
- * sibling functions in this family, e.g. sound_tick_guarded_periodic_update/sound_run_guarded_sequence_update). */
+/* audio_timer_setup_guard guards the critical section. */
+/* audio_timer_event_handle is the event handle returned by OpenEvent. */
+/* audio_update_guard is the mode flag, also used by sound_tick_guarded_periodic_update and
+ * sound_run_guarded_sequence_update. */
 
 
 /* Stops the periodic-update counter, closes its event, and clears the mode and critical-section flags. */

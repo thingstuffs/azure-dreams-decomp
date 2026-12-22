@@ -24,7 +24,7 @@ void interpolate_catalog_grid_cursor(CatalogDisplay *obj) {
         obj->parts->entries[sprite_slot]->handler = catalog_normal_digits[entry_number % 10];
     }
     obj->parts->cursor->position->y =
-        (s16) (catalog_cursor_columns[obj->previous_row_index & 7]
-        + (((s32) (catalog_cursor_columns[obj->row_index & 7]
-        - catalog_cursor_columns[obj->previous_row_index & 7]) / (s16) obj->transition_duration) * (s16)obj->transition_frame));
+        (s16) (catalog_cursor_row_y[obj->previous_row_index & 7]
+        + (((s32) (catalog_cursor_row_y[obj->row_index & 7]
+        - catalog_cursor_row_y[obj->previous_row_index & 7]) / (s16) obj->transition_duration) * (s16)obj->transition_frame));
 }

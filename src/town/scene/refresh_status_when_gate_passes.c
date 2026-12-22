@@ -11,7 +11,7 @@ s32 refresh_status_when_gate_passes(s32 entry)
     if ((check_devkit_secondary_condition_8070021c(2) != 0) &&
         (*(*(ValueHolder **)0xA0700F5C)->value > 0)) {
         forward_indexed_table_value(2);
-        state = *(void **)0xA0700F40;
+        state = devkit_state_block_pointer;
         state->status = state->status;
         return dispatch_first_failed_entry_b();
     }

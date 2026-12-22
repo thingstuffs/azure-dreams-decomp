@@ -21,8 +21,9 @@
 #include "dungeon/actor.h"
 #include "slus.h"
 #include "slus/animation_tick_data.h"
-extern s32 alternate_spell_audio_cues[];
+#include "dungeon/data.h"
 #include "shared/dungeon_floor.h"
+#include "shared/actor_action_flags.h"
 
 
 /* Advance an item action through targeting, audio playback, and animation cleanup. */
@@ -55,7 +56,7 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
     }
     switch (state) {
     case 0:
-    switch (actor->action_flags & 0x3FFF) {
+    switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
     case 7:
         item_or_audio_base = 1;
         /* fallthrough */
@@ -114,10 +115,10 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
         kewne_effect_item_id = *item_addr;
         actor->species |= 0x80;
     }
-    direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+    direction = VIEW_DIRECTION(actor->facing);
     facing_frames = sprite->frameTable;
     select_sprite_entry(sprite, facing_frames[direction], 2);
-    sprite->flags |= 0x800;
+    sprite->flags |= SPRITE_ANIM_PAUSED;
     if (item_or_audio_base != 0 && !(actor->species & 0x80)) {
         create_linked_source_object(actor);
         create_linked_child_object(actor);
@@ -128,6 +129,7 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
         create_actor_linked_effect(actor);
         body->action_phase++;
     }
+    /* fallthrough */
     case 1:
     if (kewne_item_action_choice & 0x80) {
         s32 slot;
@@ -150,7 +152,7 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
     case 2:
     body->action_timer -= animation_tick_scale;
     if (body->action_timer < 3) {
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
     }
     if (body->action_timer > 0) {
         return;
@@ -167,25 +169,27 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
     Control_CD(0x15, cd_param, 0);
     body->action_phase++;
 
+    /* fallthrough */
     case 3:
     if (get_cd_command_queue_depth() != 0) {
-        sprite->flags |= 0x800;
+        sprite->flags |= SPRITE_ANIM_PAUSED;
         return;
     }
-    sprite->flags &= 0xF7FF;
+    sprite->flags &= ~SPRITE_ANIM_PAUSED;
     body->action_phase++;
 
+    /* fallthrough */
     case 4:
     if (!(body->action_state_flags & 0x80)) {
         sprite->frame_ticks--;
     }
 
-    if (!((sprite->frame_index == 4 && (sprite->flags & 0x1000)) ||
-          (sprite->flags & 0xE000))) {
+    if (!((sprite->frame_index == 4 && (sprite->flags & SPRITE_ANIM_STEPPED)) ||
+          (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))) {
         return;
     }
     body->action_state_flags |= 0x80;
-    if (!(sprite->flags & 0xE000)) {
+    if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
         return;
     }
     motion->velocity_z.v = 0;
@@ -195,7 +199,7 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
     resource = kewne_direction_frames;
     if (sprite->frameTable != resource) {
         (sprite->frameTable) = resource;
-        direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+        direction = VIEW_DIRECTION(actor->facing);
         select_sprite_entry(sprite, kewne_direction_frames[direction], 0);
     }
     if ((g_dungeon_status.active_actor) != 0) {
@@ -205,7 +209,7 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
     body->unk_8C.handler = kewne_action_resume_address;
     advance_status_timers(actor);
     actor->pending_turn_updates--;
-    actor->action_flags &= 0x7FFF;
+    actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     body->action_state_flags &= 0xFFBF;
     actor->target_tile_y = 0;
     actor->target_tile_x = 0;

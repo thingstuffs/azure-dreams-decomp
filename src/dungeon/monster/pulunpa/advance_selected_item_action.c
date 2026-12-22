@@ -20,6 +20,7 @@
 #include "sdk/libc.h"
 #include "dungeon/system.h"
 #include "dungeon/data.h"
+#include "shared/actor_action_flags.h"
 
 
 
@@ -38,7 +39,7 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
     switch (body->action_phase) {
     case 0:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            switch (((actor->action_flags) & 0x3FFF)) {
+            switch (((actor->action_flags) & ACTOR_ACTION_CODE_MASK)) {
             case 7:
                 special = 1;
                 /* fallthrough */
@@ -62,7 +63,7 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
                 break;
             }
         } else {
-            switch ((actor->action_flags) & 0x3FFF) {
+            switch ((actor->action_flags) & ACTOR_ACTION_CODE_MASK) {
             case 3:
                 selection = &actor->abilities[2].id;
                 break;
@@ -132,22 +133,23 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
             body->unk_8C.handler = pulunpa_action_resume_address;
             actor->target_tile_y = 0;
             actor->target_tile_x = 0;
-            (actor->action_flags) &= 0x7FFF;
+            (actor->action_flags) &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
 
     case 1:
         if (get_cd_command_queue_depth()) {
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         body->action_phase++;
 
+    /* fallthrough */
     case 2:
         if ((sprite->frame_index == 7 &&
-             (sprite->flags & 0x1000)) ||
-            (sprite->flags & 0xE000)) {
-            sprite->flags |= 0x800;
+             (sprite->flags & SPRITE_ANIM_STEPPED)) ||
+            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 1;
             body->action_state_flags |= 0x80;
         }
@@ -156,9 +158,9 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_timer = timer;
         if (timer <= 0) {
             body->action_timer = 0;
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_z.v = 0;
@@ -171,7 +173,7 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
 
             anim_table = pulunpa_frame_set_1;
             sprite->frameTable = anim_table;
-            direction = ((g_game_work.view.camera_rotation.parts.viewAngle + (actor->facing) + 0x100) >> 9) & 7;
+            direction = VIEW_DIRECTION(actor->facing);
             select_sprite_entry(sprite, anim_table[direction], 0);
         }
         scratch_pointer = &g_dungeon_status;
@@ -184,7 +186,7 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         actor->pending_turn_updates--;
-        (actor->action_flags) &= 0x7FFF;
+        (actor->action_flags) &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
 
         return;

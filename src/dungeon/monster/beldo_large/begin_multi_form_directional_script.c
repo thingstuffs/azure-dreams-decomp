@@ -15,7 +15,7 @@
 /* Set up the active object's handler and direction, then update its two linked entries. */
 void begin_multi_form_directional_script(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
 {
-    u8 **direction_table;
+    EncounterScriptStep **direction_table;
     u16 unused_result;
     s32 slot;
     u16 direction;
@@ -28,12 +28,10 @@ void begin_multi_form_directional_script(s32 unused_0, s32 unused_1, s32 unused_
     void *entry;
     u32 handler_index;
     u8 **handler_table;
-    u32 high_bit;
 
     slot = 0;
     work_page = (u8 *)0x800E0000;
     sys_work = GAME_STATE;
-    high_bit = 0x80000000;
     control = NODE_BODY(beldo_actor_nodes);
     control->script_active = 1;
     sys_work->log.head.cursor = 0;
@@ -56,7 +54,7 @@ void begin_multi_form_directional_script(s32 unused_0, s32 unused_1, s32 unused_
 
     direction_table = beldo_directional_action_scripts;
     direction &= 0x1C;
-    encounter_script_cursor = *(u8 **)((u8 *)direction_table + direction);
+    encounter_script_cursor = *(EncounterScriptStep **)((u8 *)direction_table + direction);
 
     do {
         entry = *(void **)(*(u8 **)(work_page + 0x3D7C) + slot * 4 + 0xAC);
@@ -65,21 +63,12 @@ void begin_multi_form_directional_script(s32 unused_0, s32 unused_1, s32 unused_
             func_80164BA4(entry);
             unlink_entity_node(*(void **)(*(u8 **)(work_page + 0x3D7C) + slot * 4 + 0xAC));
             entry_header = NODE_HEADER(*(void **)(*(u8 **)(work_page + 0x3D7C) + slot * 4 + 0xAC));
-            *(u32 *)&entry_header->update_callback |= high_bit;
+            *(u32 *)&entry_header->update_callback |= 0x80000000;
         }
         slot++;
     } while (slot < 2);
     upload_encounter_texture();
 }
 
-/* MECHANISM (stock 2.7.2-cdk -O2 -G0, no bridge):
-   - D_80175D50 is a plain pointer variable (non-struct MEM) while every page
-     store goes through a struct pointer (in-struct MEM): gcc 2.x's
-     true/anti_dependence struct-vs-scalar rule then frees the second load
-     of D_80175D50 from all page stores and sched2 floats it to retail's slot.
-   - The table pointer is parked in `handler_table` between the `>> 7` and the `& 0x1C`
-     so its lui/addiu pair is scheduled inside the index chain; that lengthens
-     the pair's qty (QTY_CMP_PRI 1.33 < 1.5) so the index chain is coloured
-     first and takes $v0, the pair $v1 (retail's roles).
-   - The 0x800e page is held across the loop while the high-bit literal stays
-     live across calls; a five-argument call owns the 0x18 stack local. */
+/* In begin_multi_form_directional_script the table pointer is kept in the local handler_table to match the
+ * original. */

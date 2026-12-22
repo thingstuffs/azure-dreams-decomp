@@ -43,10 +43,6 @@ typedef struct NoiseDriftingPointBody {
 #include "shared/position_views.h"
 struct ObjectNodeHeader;
 
-   /* obj in func_80171190 */
-
-   /* part_a in func_80171190 */
-
 
 extern s32 generate_random_value(void);
 void D_80171358(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);

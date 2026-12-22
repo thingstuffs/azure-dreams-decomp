@@ -8,8 +8,6 @@
 
 
 
-   /* position in resolve_saber_hits_on_target_tile */
-
 
 
 

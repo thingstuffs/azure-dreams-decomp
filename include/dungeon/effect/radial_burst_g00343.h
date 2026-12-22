@@ -26,11 +26,9 @@ typedef struct DungeonEffect {
     u16 flags;
 } DungeonEffect;
 
-/* sub in spawn_randomized_radial_burst */
-
 #include "dungeon/effect/sprite/directional_entries.h"
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void spawn_randomized_radial_burst(ObjectPosition *origin);
 
 #endif

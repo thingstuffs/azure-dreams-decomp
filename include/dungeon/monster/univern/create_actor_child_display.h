@@ -12,10 +12,6 @@
 
 typedef unsigned long uptr;
 
-   /* object in func_8014C89C */
-
-
-   /* item in func_8014C89C */
 
 
 

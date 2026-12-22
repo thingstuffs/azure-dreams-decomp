@@ -3,6 +3,8 @@
 #include "shared/gpu_packets.h"
 #include "common.h"
 #include "shared/vector.h"
+#include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 #include "sdk/libc.h"
 /* Timed target effects, jittered intermediate points, and linked trail quad rendering. */
 #include "modules/dungeon_ovl_19c6800.h"
@@ -32,9 +34,8 @@
 extern u32 D_800814A0[];
 
 
-/* The module's entry pointer: the first word of its read-only data, at the row's own address
- * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The state table of the switch below follows
- * it at 0x80024008 (gcc's .align 3 for jump tables), and the code starts after the table. */
+/* The module's entry pointer, the first word of its read-only data. The state table of the switch below
+ * follows it, and then the code. */
 
 void (*const dungeon_19c6800_entry)(AttackSequenceController *, ObjectPosition *) = run_jittered_point_sequence;
 
@@ -97,6 +98,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
         }
 
         sequence->spell.phase++;
+    /* fallthrough */
     case 1:
         if ((*sequence->spell.context & 0x80) == 0) {
             return;
@@ -134,7 +136,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
             sprite->scale_y = 0x1000;
             sprite->scale_x = 0x1000;
             sprite->tpage_abr = 0x20;
-            sprite->flags |= 0x0C;
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             sprite->frame_entry = moving_sprite_entries;
             sprite->source = moving_sprite_entries[0].source;
             sprite->frame_index = 0;
@@ -195,7 +197,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
                           owner,
                           2);
         }
-        if ((reference_tile_object.flags & 0x8000) == 0 &&
+        if ((reference_tile_object.flags & SPRITE_OFFSCREEN) == 0 &&
             sequence->phase_timer >= 0) {
             return;
         }
@@ -221,7 +223,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
         }
         g_dungeon_status.active_actor = 0;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        NODE_HEADER(sequence)->flags |= 0x8000;
+        NODE_HEADER(sequence)->flags |= NODE_REMOVE;
         D_800814A0[0] |= 0x8000;
 
         return;
@@ -311,7 +313,7 @@ void advance_target_chasing_emitter(JitteredPointSequenceBody *object, ObjectPos
                 - position->z.w.i) << 0xF));
         }
         if ((s16) object->stage_ticks <= 0) {
-            NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | 0x8000);
+            NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | NODE_REMOVE);
             object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
         }
         break;
@@ -384,7 +386,7 @@ void update_jittered_effect_points(SpriteTrailBody *effect) {
         break;
     case 2:
         if ((s16) effect->anim_frame >= 8) {
-            NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | 0x8000);
+            NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | NODE_REMOVE);
             object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
         }
         break;
@@ -472,13 +474,7 @@ s32 draw_chained_trail_quads(SpriteTrailBody *node)
             mid_otz = (s32) ((otz[i] + otz[i + 1]) >> 1);
             p = mid_otz;
             if (((u32) mid_otz) < 0x1E0U) {
-                u32 low_mask = 0xFFFFFF;
-                u32 high_mask = 0xFF000000;
-                poly->tag = (s32)((poly->tag & high_mask)
-                    | ((base->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE)[mid_otz] & low_mask));
-                (base->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE)[mid_otz] =
-                    (s32)(((base->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE)[mid_otz] & high_mask)
-                        | ((s32)poly & low_mask));
+                addPrim(&(base->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE)[mid_otz], poly);
             }
         }
 
@@ -539,6 +535,7 @@ void update_randomized_intermediate_points(SpriteTrailBody *self)
         message = draw_chained_trail_quads;
 
         register_node(object_base, message);
+    /* fallthrough */
     case 1:
         self->anim_frame = (rand() & 3) + 2;
         self->color += 0xFFF7F7F8;
@@ -546,8 +543,7 @@ void update_randomized_intermediate_points(SpriteTrailBody *self)
         self->phase = (s16)((u16)self->phase + 1);
         return;
     case 2:
-        NODE_HEADER(self)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(self);
         break;
     }
 }

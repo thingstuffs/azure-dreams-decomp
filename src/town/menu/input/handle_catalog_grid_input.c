@@ -73,8 +73,7 @@ void handle_catalog_grid_input(CatalogDisplay *object)
             }
             object->owner->flags |= 0x2000;
             release_null_terminated_entries(object->allocations);
-            NODE_HEADER(object)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(object);
             remove_scene_runtime_callback();
             animation_tick_scale = 2;
             return;

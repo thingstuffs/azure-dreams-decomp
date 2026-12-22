@@ -67,7 +67,7 @@ void *spawn_naplass(s16 spawn_flags, s16 part_b_value_24, s16 part_b_value_25, s
         actor->action_id = 0xFF;
         actor->route_room = -1;
         actor->unk_8C.address = &naplass_slot_f_action_callback;
-        part_b->flags |= 0xC;
+        part_b->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

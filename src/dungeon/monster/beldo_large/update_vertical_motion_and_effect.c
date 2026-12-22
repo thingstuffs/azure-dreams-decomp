@@ -81,7 +81,6 @@ void update_vertical_motion_and_effect(LinkedObjectPositionBody *motion, ObjectP
         place_item_at_valid_floor_position(motion->tile_x, (s8)tile_z,
             position->z.w.i, effect->source, &effect_args);
 
-        NODE_HEADER(motion)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(motion);
     }
 }

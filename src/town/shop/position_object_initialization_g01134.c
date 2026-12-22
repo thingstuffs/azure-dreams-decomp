@@ -1,7 +1,6 @@
-/* Position object initialization g01134.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_800A2ACC, CL:town/func_800A2B1C, CL:town/func_800A2CA4, CL:town/func_800A2D54, PD:town/engine:80100AA0.
- */
+/* Position object initialization g01134. */
 #include "town/shop/position_object_initialization_g01134.h"
+#include "sdk/libgpu.h"
 #include "town/scene/collision.h"
 #include "town/shop.h"
 #include "town/scene.h"
@@ -11,7 +10,7 @@
 
 /* Initialize the record and active flag, then install the object handler. */
 void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *state, ObjectPosition *position, struct SpriteFrameState *unused_render) {
-    state->scene_active = 1;
+    state->collider.head.active = 1;
     position->velocity_x.v = 0;
     position->velocity_y.v = 0;
     position->velocity_z.v = 0xFFF20000;
@@ -41,22 +40,22 @@ ObjectNodeHeader *create_item_object_at(DungeonItemEntry *config, ObjectPosition
     render->scale_x = 0x1000;
     render->color.word = 0x808080;
     state->creation_argument = 0;
-    state->spawn_active = 0;
+    state->spawn_entry = 0;
     state->shared_animation = 0;
-    state->item_subtype = config->subtype;
-    state->item_kind = config->kind;
-    state->unk_4E = (u8)config->amount;
-    state->unk_4F = config->flags;
-    init_scene_node_mode_4(state, coords, &item_object_bounds);
-    initialize_optional_object_state(state, coords, render, &item_object_state_handlers);
-    type = state->item_kind;
+    state->item.subtype = config->subtype;
+    state->item.kind = config->kind;
+    state->item.amount = config->amount;
+    state->item.flags = config->flags;
+    init_scene_node_mode_4(&state->collider.head, coords, &item_object_bounds);
+    initialize_optional_object_state(state, coords, render, item_object_state_handlers);
+    type = state->item.kind;
     if (type == 0x12) {
-        ((SceneCollider *)state)->bounds = &tall_item_object_bounds;
+        state->collider.head.bounds = &tall_item_object_bounds;
     }
-    if (type == 0x12 && type == state->item_kind) {
+    if (type == 0x12 && type == state->item.kind) {
         render->source = item_effect_descriptor;
     } else {
-        render->source = lookup_item_category_mapped_value(state->item_kind, state->item_subtype);
+        render->source = lookup_item_category_mapped_value(state->item.kind, state->item.subtype);
     }
     object->update_callback = &dispatch_object_or_switch_alternate_state;
     start_item_object_motion(state, state, coords, render);
@@ -66,17 +65,11 @@ ObjectNodeHeader *create_item_object_at(DungeonItemEntry *config, ObjectPosition
 
 /* Clears all 20 shop_record_queue words in reverse order. */
 void clear_shop_record_queue(void) {
-    s32 *entry;
     s32 index;
 
-    index = 19;
-    entry = (s32 *)shop_record_queue;
-    entry += 19;
-    do {
-        *entry = 0;
-        index--;
-        entry--;
-    } while (index >= 0);
+    for (index = 19; index >= 0; index--) {
+        ((s32 *)shop_record_queue)[index] = 0;
+    }
 }
 
 /* Inserts a record into the first free slot, discarding the first record if full. */
@@ -165,8 +158,8 @@ void enqueue_unlinked_item_entries(void)
     do {
         TownObjectRecord *object = (TownObjectRecord *)link;
 
-        if (link->mode == 4 && object->state_index != -1 && object->spawn_active == 0) {
-            enqueue_shop_record((DungeonItemEntry *)&object->item_subtype);
+        if (link->mode == 4 && object->state_index != -1 && object->spawn_entry == 0) {
+            enqueue_shop_record(&object->item);
         }
         link = link->next;
     } while (link != sentinel);

@@ -13,6 +13,6 @@ typedef struct MenuBackdropNode {
 extern MenuBackdropNode menu_backdrop_node_storage;
 
 /* The sixteen-byte tag the backdrop node registers under. */
-extern u8 menu_backdrop_tag[16];
+s32 menu_backdrop_tag(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #endif

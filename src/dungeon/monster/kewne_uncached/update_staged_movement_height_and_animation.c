@@ -30,13 +30,14 @@ void update_staged_movement_height_and_animation(ActorRecord *motion, ObjectPosi
     switch (state) {
 
     case 0:
-        if (!(sprite->flags & 0x8000)) {
+        if (!(sprite->flags & SPRITE_OFFSCREEN)) {
             play_sound_if_enabled(0x80E);
         }
         motion->action_phase++;
 
+    /* fallthrough */
     case 1:
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             motion->action_timer = 0x100;
             motion->action_phase = 5;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
@@ -49,15 +50,16 @@ void update_staged_movement_height_and_animation(ActorRecord *motion, ObjectPosi
             (s32)dir_step_x[direction_offset >> 1] << 16;
         velocity->velocity_y.v -=
             (s32)dir_step_y[direction_offset >> 1] << 16;
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             sprite->frameTable = kewne_uncached_ellipse_attack_rise_direction_frames;
             select_sprite_entry(
                 sprite,
-                kewne_uncached_ellipse_attack_rise_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                kewne_uncached_ellipse_attack_rise_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
             motion->action_phase++;
         }
 
+    /* fallthrough */
     case 2:
         height = motion->unk_A0.parts.high + 0x10;
 
@@ -67,7 +69,7 @@ void update_staged_movement_height_and_animation(ActorRecord *motion, ObjectPosi
             velocity->velocity_y.v = 0;
             velocity->velocity_x.v = 0;
         }
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
         velocity->velocity_z.v = 0;
@@ -110,7 +112,7 @@ void update_staged_movement_height_and_animation(ActorRecord *motion, ObjectPosi
         sprite->frameTable = kewne_uncached_ellipse_attack_strike_direction_frames;
         select_sprite_entry(
             sprite,
-            kewne_uncached_ellipse_attack_strike_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            kewne_uncached_ellipse_attack_strike_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
 
         velocity->velocity_x.v =
@@ -131,11 +133,12 @@ void update_staged_movement_height_and_animation(ActorRecord *motion, ObjectPosi
         motion->unk_A0.value =
             rsin((motion->action_timer) * 146) * 160 + 0x100000;
 
+    /* fallthrough */
     case 5:
         frame_2 = motion->action_timer + 1;
 
         motion->action_timer = frame_2;
-        if ((s16)frame_2 < 7 && !(sprite->flags & 0x8000)) {
+        if ((s16)frame_2 < 7 && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         velocity->velocity_z.v = 0;

@@ -1,6 +1,4 @@
-/* prepend scene list node g01118
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_80091840.
- */
+/* prepend scene list node g01118 */
 #include "town/scene/object/prepend_scene_list_node_g01118.h"
 #include "town/scene/object.h"
 
@@ -41,8 +39,7 @@ s32 append_scene_list_node(TownSceneListNode *node) {
  * On successful scene-list insertion, stores the two supplied values, marks byte 0x15 present, and
  * clears mode byte 0x14.
  */
-void init_scene_list_node(void *record, struct ObjectPosition *position, struct CollisionBounds *bounds) {
-    SceneCollider *node = record;
+void init_scene_list_node(struct SceneCollider *node, struct ObjectPosition *position, struct CollisionBounds *bounds) {
     if (prepend_scene_list_node(node) != 0) {
         node->position = position;
         node->bounds = bounds;

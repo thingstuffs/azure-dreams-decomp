@@ -4,6 +4,7 @@
 #include "town/shop/item.h"
 #include "town.h"
 #include "town/shop/item_menu_actions.h"
+#include "shared/pad_state.h"
 
 
 extern void SD_Call();
@@ -28,27 +29,27 @@ void handle_item_menu_input(ItemMenuInput *menu)
     }
 
     pressed_buttons = pad_state->pressed_buttons;
-    if (pressed_buttons & 0x20) {
+    if (pressed_buttons & PAD_CIRCLE) {
         SD_Call(AUDIO_CANCEL, pad_state);
         set_item_menu_secondary_handler(menu->owner);
         return;
     }
 
-    if (pressed_buttons & 0x40) {
+    if (pressed_buttons & PAD_CROSS) {
         SD_Call(AUDIO_MENU_CONFIRM, pad_state);
         dispatch_item_menu_request_result(menu);
         return;
     }
 
-    if (!(held_buttons & 0x5000)) {
+    if (!(held_buttons & (PAD_UP | PAD_DOWN))) {
         return;
     }
 
-    if (pressed_buttons & 0x4000) {
+    if (pressed_buttons & PAD_DOWN) {
         menu->repeat_ticks = 0;
         move_mode = 4;
         direction = 1;
-    } else if (pressed_buttons & 0x1000) {
+    } else if (pressed_buttons & PAD_UP) {
         menu->repeat_ticks = 0;
         move_mode = 4;
         direction = -1;
@@ -57,10 +58,10 @@ void handle_item_menu_input(ItemMenuInput *menu)
         if (repeat_ticks >= 5) {
             menu->repeat_ticks = repeat_ticks - 3;
             repeat_buttons = pad_state->buttons;
-            if (repeat_buttons & 0x4000) {
+            if (repeat_buttons & PAD_DOWN) {
                 direction = 1;
                 move_mode = 4;
-            } else if (repeat_buttons & 0x1000) {
+            } else if (repeat_buttons & PAD_UP) {
                 direction = -1;
                 move_mode = 4;
             }

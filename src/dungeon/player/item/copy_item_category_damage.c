@@ -4,8 +4,8 @@
 #include "dungeon/player/item.h"
 
 
-/* Copy the current entry attribute and set damage from the item category damage table. */
-void copy_item_category_damage(u8 *entry, DungeonItemEntry *item) {
-    entry[3] = primary_actor_record->luck;
-    entry[0x26] = item_kind_damage_values[item->kind];
+/* Gives a thrown item's body the player's luck and the attack value of the item's kind. */
+void copy_item_category_damage(ActorRecord *actor, DungeonItemEntry *item) {
+    actor->luck = primary_actor_record->luck;
+    actor->current_attack = item_kind_damage_values[item->kind];
 }

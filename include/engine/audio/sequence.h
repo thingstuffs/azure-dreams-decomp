@@ -1,7 +1,7 @@
 #ifndef ENGINE_AUDIO_SEQUENCE_H
 #define ENGINE_AUDIO_SEQUENCE_H
 #include "engine/audio/sequence_control.h"
-/* Prototypes of the functions defined in src/engine/audio/sequence/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/audio/sequence/. */
 
 #include "common.h"
 #include "engine/audio/channel_voice.h"
@@ -278,7 +278,8 @@ void close_timer_2_update_event(void);
 s32 compare_byte_span(u8 *p1, u8 *p2, s32 n);
 
 /* decode_note_text.c */
-void *decode_fullwidth_text(void *entries, u8 *text, s32 initial_style);
+struct SpritePartTexture;
+void *decode_fullwidth_text(struct SpritePartTexture *entries, const char *text, s32 initial_style);
 
 /* entry_compare_byte_span.c */
 s32 find_sequence_magic_after_offset(s32 start_index);

@@ -1,15 +1,9 @@
 #include "shared/record_ptrs.h"
-#include "shared/game_work.h"
+#include "shared/town_pointees.h"
+#include "shared/resident_resources.h"
 
-typedef unsigned char u8;
-typedef signed char s8;
-typedef unsigned short u16;
-typedef short s16;
-typedef unsigned int u32;
-typedef int s32;
-
-/* Writes 0x61 through the pointer at offset 0x1C of D_80016000's first entry. */
+/* Sets the first script variable to 0x61. */
 void write_selected_entry_word(void)
 {
-    **(s32 **)((s8 *)(town_scene_root) + 0x1C) = 0x61;
+    town_scene_root->position->script_var_0 = 0x61;
 }

@@ -15,7 +15,7 @@ void card_boot_update_object_state_and_callback(CardChooserBody *object)
     s32 table_offset;
     void (*next_callback)(CardChooserBody *);
 
-    if ((boot_pad_state.held != 0) && ((boot_pad_state.pressed & 0x40) != 0)) {
+    if ((boot_pad_state.held != 0) && ((boot_pad_state.pressed & PAD_CROSS) != 0)) {
         toggle_card_selection_state();
         object->wait_notice_state = 0;
         NODE_HEADER(object)->update_callback = card_boot_handle_menu_selection_input;

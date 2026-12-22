@@ -32,22 +32,14 @@ struct ObjectNodeHeader;
 /* Advance the effect motion, fade its color, and flag it near its target or when faded out. */
 /* Advance and damp motion; scale the current color by the remaining lifetime. */
 
-   /* obj in func_80170D28 */
-
-   /* saved_arg0 in func_80170D28 */
-
-   /* tail in func_80170D28 */
-
 
 
 
 
 extern struct ObjectNodeHeader *allocate_list_node(s32, void *);
-extern s32 register_node(struct ObjectNodeHeader *entry, void *registration_id);
+#include "engine/node/registration.h"
 
 /* Creates an offset effect and initializes its motion back toward the parent. */
-
-   /* held_arg0 in func_80170F2C */
 
 
 

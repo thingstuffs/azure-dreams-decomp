@@ -116,4 +116,6 @@ extern ActorActionHandler barong_callbacks[];
 
 void create_randomized_item_object(ActorRecord *owner, ObjectPosition *source_pos, SpriteFrameState *unused, ActorRecord *object);
 s32 select_random_replacement_item(DungeonItemEntry *selection, ActorRecord *actor);
+void start_barong_facing_pose(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *object, ActorRecord *angle_source);
+
 #endif

@@ -6,8 +6,6 @@
 #include "town/map/position.h"
 #include "town/person.h"
 
-   /* arg1 in start_raised_position_pair */
-
 /* Sets the record's pointer and state and copies its signed byte to the output's high half. */
 void start_raised_position_pair(TownObjectRecord *record_data, ObjectPosition *placement, struct SpriteFrameState *unused_sprite) {
     ObjectPosition *output = placement;

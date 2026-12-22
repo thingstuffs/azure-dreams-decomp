@@ -47,6 +47,7 @@ typedef struct FivePointProjectionBody {
 
 /* The effect's own record; the 0x20-byte ObjectNodeHeader sits right before it. */
 typedef struct EffectRecord {
+    /* PAD: Bytes 0x04-0x47 keep the body layout. Nothing uses them after the node is cleared. */
     FadingProjectileSpellBody *owner;
     u8 pad_04[0x44];
     u16 timer;       /* 0x48: frames to wait in state 0 */

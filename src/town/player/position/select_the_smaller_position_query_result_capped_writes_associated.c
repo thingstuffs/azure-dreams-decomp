@@ -38,7 +38,4 @@ s16 query_capped_surface_height(ObjectPosition *position, struct TownVec **out_v
     return result;
 }
 
-/* MECHANISM: A 24-byte escaping record at sp+0x18 followed by the sibling
-   output local at sp+0x30 creates retail's 0x50 frame.  The global height
-   base and output-local address remain live across both external calls.
-   A kept named return value prevents the final sign extension sinking. */
+/* min_result is copied into result before it is returned, to match the original. */

@@ -10,7 +10,7 @@
 #include "frontend/settings/owner_linked_body.h"
 
 /* Creates a type 0x136 object and initializes its position and rendering state. */
-ObjectNodeHeader *create_settings_sprite_object(SettingsPositionPair *position, void *update_callback, void *render_source, SettingsScreenBody *owner) {
+ObjectNodeHeader *create_settings_sprite_object(SettingsPositionPair *position, void (*update_callback)(), void *render_source, SettingsScreenBody *owner) {
     ObjectNodeHeader *object;
     SpriteFrameState *render_state;
 

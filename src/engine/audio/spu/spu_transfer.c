@@ -6,7 +6,7 @@
 
 
 /* Write data to sound RAM at the current transfer address, capping the size at 0x7EFF0 and returning it. */
-s32 write_spu_transfer_data(s32 data, u32 size)
+s32 write_spu_transfer_data(void *data, u32 size)
 {
     u32 clamped_size = size;
 

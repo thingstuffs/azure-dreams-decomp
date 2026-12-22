@@ -1,3 +1,4 @@
+#include "town/data.h"
 #include "town/scene.h"
 #include "town/scene/map_entry_responses.h"
 #include "town/player/script_flags.h"
@@ -16,10 +17,10 @@ s32 apply_entry_selfi_rescued(TownObjectSet *entry, s32 entry_index) {
 
 /* Complete choice array, including its terminal fallback record. */
 TownSceneChoice square_progress_choices[6] = {
-    { set_record_flag_on_query_failure, select_response_setting_nico_and_ghosh, D_8001E240, 3431, 0 },
-    { apply_entry_selfi_rescued, get_shared_entry_buffer, D_8001C33C, 3432, 0 },
-    { forward_context_request_to_handler, select_response_checking_free_slots, D_8001E27C, 3433, 0 },
-    { dispatch_entry_for_active_flags, get_shared_entry_buffer, D_8001C33C, 3434, 0 },
-    { func_80017410, select_sero_end_response, D_8001E2E0, 3435, 0 },
-    { return_zero_fn, get_shared_entry_buffer, D_8001C33C, 0, 0 },
+    { set_record_flag_on_query_failure, select_response_setting_nico_and_ghosh, town_map_nico_ghosh_spawn_entries, 3431, 0 },
+    { apply_entry_selfi_rescued, get_shared_entry_buffer, town_map_default_spawn_entries, 3432, 0 },
+    { forward_context_request_to_handler, select_response_checking_free_slots, town_map_free_slots_spawn_entries, 3433, 0 },
+    { dispatch_entry_for_active_flags, get_shared_entry_buffer, town_map_default_spawn_entries, 3434, 0 },
+    { func_80017410, select_sero_end_response, town_map_sero_end_spawn_entries, 3435, 0 },
+    { return_zero_fn, get_shared_entry_buffer, town_map_default_spawn_entries, 0, 0 },
 };

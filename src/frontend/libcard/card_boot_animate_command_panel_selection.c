@@ -3,8 +3,6 @@
 #include "frontend/libcard.h"
 #include "frontend/libcard/message.h"
 
-   /* initial_data in card_boot_animate_command_panel_selection */
-
 /* Animate the selection marker and entry offsets, then advance the frame counter. */
 s32 card_boot_animate_command_panel_selection(CardCommandPanelBody *state)
 {

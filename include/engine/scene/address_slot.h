@@ -1,10 +1,8 @@
 #ifndef SLUS_ADDRESS_SLOT_H
 #define SLUS_ADDRESS_SLOT_H
 
-/* Present C interface; historical filename and TU boundary remain inferred. */
 #include "common.h"
 
-/* Regular (>8B) globals accessed via %hi/%lo. */
 extern unsigned char cd_resource_primary_buffer[0x10];
 extern unsigned char cd_resource_secondary_buffer[0x10];
 

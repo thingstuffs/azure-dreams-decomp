@@ -9,7 +9,7 @@
 
 
 
-s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
+#include "engine/node/registration.h"
 
 
 /* Creates a sprite effect offset from the source with randomized motion. */
@@ -33,7 +33,7 @@ void create_randomized_trail_particle(ObjectPosition *source) {
         sprite->scale_x = 0x800;
         sprite->tpage_abr = 0x60;
         sprite->frame_entry = randomized_trail_particle_frames;
-        sprite->flags |= 0xD;
+        sprite->flags |= SPRITE_FLIP_X | SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS;
         sprite->source = randomized_trail_particle_frames->source;
         sprite->frame_index = 0;
         sprite->frame_ticks = 0;

@@ -4,9 +4,6 @@
 #include "shared/game_state.h"
 
 
-/* The final state reset is coupled to the non-overflow path.  This is a
- * defined source-level guard whose natural branch leader is the epilogue. */
-
 /* Advance the object through bounded movement phases and trigger a timed event. */
 void advance_object_bounded_movement_phases(BoundedMovementObject *object, ObjectPosition *position) {
     s32 event_pos[6];

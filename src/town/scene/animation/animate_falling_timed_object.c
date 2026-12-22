@@ -4,11 +4,12 @@
 #include "shared/object_node.h"
 #include "town/scene/animation.h"
 #include "town/data.h"
+#include "town/map/variant_data.h"
 #define AZ_FOREIGN_LOCAL_FUNC_80071494
 #include "town/devkit/old_minigame_imports.h"
 #undef AZ_FOREIGN_LOCAL_FUNC_80071494
 
-extern s32 func_80071494(); /* Unprototyped: JP identity rand(void); the surplus source arguments preserve the retail instruction stream. */
+extern s32 func_80071494(); /* func_80071494 is rand(). It is declared without a prototype because the extra arguments some calls pass are needed to match. */
 
 /* The selected entry starts at falling_timed_object_frames. Its next word supplies the sprite source. */
 extern struct {
@@ -29,7 +30,7 @@ void animate_falling_timed_object(FallingTimedSceneObject *obj, ObjectPosition *
     s32 state;
     s16 phase_u16;
     u16 mode;
-    s8 *ptr;
+    TownSpawnEntry *spawn_entry;
 
     aux = obj->owner;
     __builtin_memcpy(table, falling_timed_object_hit_scale_x_table, 12);
@@ -82,7 +83,7 @@ state0_finish:
         obj->step_duration = a0;
         motion->velocity_y.v = (s32)0xFFC00000 / ((s16)(obj->timer));
         if (obj->phase < 2)
-            out->flags |= 1;
+            out->flags |= SPRITE_FLIP_X;
         if (((u16)(obj->phase)) & 1) {
             out->depth_bias = -256;
             motion->velocity_y.v = 0 - motion->velocity_y.v;
@@ -149,7 +150,7 @@ state0_finish:
             out->frame_ticks = 0;
             if (func_80071494() & 7) {
                 u16 phase3;
-                /* BYTES: Redundant store retail really emits; the A6 load between the two A2 stores keeps cse from deleting the first store. */
+                /* BYTES: obj->timer is stored twice as in the original; the read between the stores keeps the first one. */
                 obj->timer = 16;
                 phase3 = obj->step_duration;
                 obj->timer = phase3;
@@ -179,7 +180,7 @@ state0_finish:
             out->depth_bias = 0;
             obj->unk_48 = D_805266D8;
             obj->flags |= 2;
-            func_8023FA58(obj, motion, D_8053013C);
+            func_8023FA58(obj, motion, falling_timed_object_collision_bounds);
             aux->level += 1;
         }
         if (((s16)(obj->timer)) == 3) {
@@ -249,9 +250,9 @@ state0_finish:
     case 8:
         if (((s16)(obj->timer)) <= 0) {
             func_8023FB18(obj);
-            ptr = obj->active_flag;
-            if (ptr != 0)
-                *ptr = 0;
+            spawn_entry = obj->spawn_entry;
+            if (spawn_entry != 0)
+                spawn_entry->active = 0;
             func_80050D68(obj);
             {
                 u16 *flags = &NODE_HEADER(obj)->flags;
@@ -282,7 +283,7 @@ state0_finish:
     }
 
     func_8003EA54(out);
-    if ((obj->flags & 2) && func_80252550(D_8053013C, motion) != 0) {
+    if ((obj->flags & 2) && func_80252550(falling_timed_object_collision_bounds, motion) != 0) {
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;

@@ -16,6 +16,7 @@
 #include "dungeon/system/util.h"
 #include "dungeon/actor/effect.h"
 #include "dungeon/player/object.h"
+#include "engine/runtime.h"
 
 /* Searches all 64 ground-item slots for a nonempty item at X/Y, excluding the supplied slot. */
 s32 is_floor_item_tile_occupied(s32 excluded_slot, s16 x, s16 y)
@@ -298,6 +299,7 @@ void init_random_floor_item_parameters(DungeonItemEntry *entity_data) {
         if (entity->subtype == ITEM_DARK_SWORD) {
             output_flags |= 0x40;
         }
+    /* fallthrough */
     case ITEM_KIND_SHIELD:
         if (!(generate_random_value() & 3)) {
             adjusted_value = (generate_random_value() & 3) - 1;
@@ -306,6 +308,7 @@ void init_random_floor_item_parameters(DungeonItemEntry *entity_data) {
                 output_flags |= 0x40;
             }
         }
+    /* fallthrough */
     case ITEM_KIND_WAND:
         minus_128 = -0x80;
         combined_flags = output_flags | minus_128;
@@ -360,6 +363,7 @@ void build_cumulative_item_weights(void)
             if ((item_flags & 0x40) && GAME_STATE->dungeon_mode_state != 2) {
                 continue;
             }
+            /* BYTES: the record is read a second time here; an indexed category reuses the first read. */
             weight_group = (ItemCategory *)((u8 *)item_category_groups +
                 ((category_index << 3) + (category_index << 1)) * 2);
             records = weight_group->records;
@@ -525,15 +529,13 @@ void generate_random_dungeon_item_drops(void)
     s32 scaled;
     u8 *mode_page;
     s32 entry_state;
-    DungeonItemEntry *entry;
-    DungeonItemPosition *cell;
     DungeonItemEntry *entry_scan;
     DungeonItemPosition *cell_scan;
     DungeonItemEntry *entry_base;
     DungeonActorPage *cell_page;
     DungeonItemPosition *cell_base = 0;
 
-    mode_page = D_80010000;
+    mode_page = D_80010000.save_image;
     if (*(s32 *)(mode_page + 0x2090) == 2) {
         mode_page = (u8 *)current_dungeon_floor;
         scaled = ((s32)mode_page) * 25;
@@ -555,7 +557,7 @@ void generate_random_dungeon_item_drops(void)
     }
     if (budget >= 0) {
         entry_base = dungeon_ground_items;
-        /* BYTES: Using the position array changes drop placement (B20-228a). */
+        /* BYTES: Using the position array changes drop placement. */
         cell_page = (DungeonActorPage *)0x800E0000;
         do {
         cell_index = (s16)find_first_empty_floor_item_slot();
@@ -594,20 +596,17 @@ void generate_random_dungeon_item_drops(void)
         }
 
         if (index == 64) {
-            entry = (DungeonItemEntry *)((cell_index << 2) + (unsigned long)entry_base);
             cell_base = cell_page->ground_item_positions;
-            entry->subtype = type;
-            entry->kind = ITEM_KIND_COIN;
-            entry->flags = flag;
-            entry->amount = amount;
-            cell = (DungeonItemPosition *)((cell_index * 12) +
-                                            (unsigned long)cell_base);
-            cell->x = x;
-            cell->y = y;
-            cell->ground_height = get_surface_height_at_coordinates((x << 6) | 32, (y << 6) | 32);
-            cell->field_07 = 0;
+            entry_base[cell_index].subtype = type;
+            entry_base[cell_index].kind = ITEM_KIND_COIN;
+            entry_base[cell_index].flags = flag;
+            entry_base[cell_index].amount = amount;
+            cell_base[cell_index].x = x;
+            cell_base[cell_index].y = y;
+            cell_base[cell_index].ground_height = get_surface_height_at_coordinates((x << 6) | 32, (y << 6) | 32);
+            cell_base[cell_index].field_07 = 0;
             cycle_map_cell_flags(x, y, TILE_HAS_ITEM);
-            cell->sprite_source_word = get_item_sprite_source(entry);
+            cell_base[cell_index].sprite_source_word = get_item_sprite_source(&entry_base[cell_index]);
         }
 
         budget -= decrement;
@@ -802,7 +801,7 @@ void create_floor_label_sprite(s16 x, s16 y, s16 tinted, s32 render_param)
         flags = render_state->flags;
         render_state->tpage_abr = 0x20;
         transition = NODE_BODY(object);
-        render_state->flags = flags | 0xC;
+        render_state->flags = flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         transition->ticks_left = 0x18;
         transition->target_x = x;
     }
@@ -835,7 +834,7 @@ void draw_dungeon_value_and_label(void)
     }
 
     create_floor_label_sprite(0xAA, 0x78, draw_mode, floor_label_sprite_source);
-    /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers. */
+    /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */
     do {
         digit_ptr = digits;
     } while (0);

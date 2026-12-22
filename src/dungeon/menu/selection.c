@@ -8,6 +8,7 @@
 #include "engine/graphics.h"
 #include "engine/resource.h"
 #include "engine/text.h"
+#include "shared/pad_state.h"
 #include "engine/texture.h"
 
 
@@ -42,7 +43,7 @@ void update_menu_selection_from_input(TextEditorChild *menu) {
     s32 selection;
 
     if (g_game_work.buttons != 0) {
-        if ((g_game_work.pressed_buttons) & 0xC) {
+        if ((g_game_work.pressed_buttons) & (PAD_L1 | PAD_R1)) {
             menu->repeat_ticks = 0;
             buttons = (g_game_work.pressed_buttons);
             if (buttons & 4) {
@@ -50,7 +51,7 @@ void update_menu_selection_from_input(TextEditorChild *menu) {
             } else if (buttons & 8) {
                 direction = 1;
             }
-        } else if (g_game_work.buttons & 0xC) {
+        } else if (g_game_work.buttons & (PAD_L1 | PAD_R1)) {
             repeat_ticks = menu->repeat_ticks;
             if (repeat_ticks >= 9) {
                 menu->repeat_ticks = repeat_ticks - 1;
@@ -113,7 +114,7 @@ void write_text_and_advance_selection(ObjectNodeHeader *node, char *text) {
     TextEditorChild *state;
 
     state = NODE_BODY(node);
-    write_char_pair((u8 *)state->text, text, state->selection);
+    write_char_pair(state->text, text, state->selection);
     rebuild_label_glyphs(state->parts, state->text);
     updatedValue = wrap_text_editor_selection(1, state->selection, state->list_index);
     state->selection = updatedValue;
@@ -188,12 +189,12 @@ void set_descriptor_fields_and_flag(ColorCommand *packet)
  * Calls build_reverse_indexed_chain with the selection widget's part table, menu_selection_chain_indices, 4
  * and returns its result.
  */
-S_800491F4 *build_menu_selection_chain(struct ItemMenuPart **parts) {
+struct ItemMenuPart *build_menu_selection_chain(struct ItemMenuPart **parts) {
     return build_reverse_indexed_chain(parts, menu_selection_chain_indices, 4);
 }
 
 /* Copies default display records into a selection widget and sets its position, depth, and flags. */
-void copy_display_defaults_to_menu_parts(void *unused, MenuDisplayNode *owner, MenuDisplayBlock *patch_data,
+void copy_display_defaults_to_menu_parts(void *unused, MenuPartsDrawRoot *owner, MenuDisplayBlock *patch_data,
                    StorageVector *aux_data) {
     MenuDisplayBlock *patch_defaults = &display_block_defaults;
     DisplayPositionWords *aux_defaults = &display_vector_defaults;
@@ -286,12 +287,12 @@ ObjectNodeHeader *create_selection_child_object(ObjectNodeHeader *parent_object,
     if (object != 0) {
         if (allocate_menu_part_handle(state) != 0) {
             object->sprite =((u8*)object )  + 0x80;
-            state->display.next = (MenuDisplayNode *)build_menu_selection_chain(state->parts); /* the chain builder returns the tail node through the shared selection view */
+            state->display.next = build_menu_selection_chain(state->parts);
             initialize_selection_child_state(state, parent_object, type_code, text);
             register_node(object, draw_tinted_node_sprites_scratch);
         } else {
             flag_object_for_removal(state->part_pool);
-            object ->flags |= 0x8000;
+            object ->flags |= NODE_REMOVE;
             object = 0;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
@@ -322,7 +323,7 @@ void remove_selection_child_object(ObjectNodeHeader *object)
         cleanup = NODE_BODY(object);
         release_menu_part_handle(cleanup->parts);
         flag_object_for_removal(cleanup->part_pool);
-        object->flags |= 0x8000;
+        object->flags |= NODE_REMOVE;
         D_800814A0 |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -367,7 +368,7 @@ s32 has_text_editor_content(ObjectNodeHeader *object) {
             default_pair = text_editor_empty_pair;
             compare_space = 0x20;
             loop_bound = byte_count;
-            pair_data = (const u8 *)editor->text;
+            pair_data = editor->text;
             default_first = text_editor_empty_pair[0];
 next_pair:
             pair = pair_data + byte_offset;

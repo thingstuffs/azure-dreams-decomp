@@ -13,6 +13,7 @@
 #include "shared/menu_display.h"
 #include "slus.h"
 #include "slus/item_menu_primary_page_data.h"
+#include "shared/pad_state.h"
 
 static const u8 cached_storage_draw_order[] = {1, 3, 0, 4, 5, 6, 7, 8, 9, 2, 10, 11};
 
@@ -24,7 +25,7 @@ const RECT cached_storage_panel_rectangles[] = {
 /* Build the draw chain for the eleven storage-display parts. */
 ItemMenuPart *link_storage_display_entries(ItemMenuPart **entries)
 {
-    return (ItemMenuPart *)build_reverse_indexed_chain(entries, cached_storage_draw_order, 11);
+    return build_reverse_indexed_chain(entries, cached_storage_draw_order, 11);
 }
 
 /* Copy the display defaults and set the storage panel position. */
@@ -83,7 +84,7 @@ s32 prepare_storage_parts(CachedStoragePanel *panel, s32 count)
 {
     s32 ready = 0;
 
-    panel->parts = (ItemMenuPart **)rebuild_pointer_pool((s32 *)panel->resources, count, 8);
+    panel->parts = rebuild_pointer_pool(panel->resources, count, 8);
     if (panel->parts != 0) {
         panel->part_common.words.unk0 = display_vector_defaults.unk0;
         panel->part_common.words.unk4 = display_vector_defaults.unk4;
@@ -121,7 +122,7 @@ void advance_storage_panel_resume(CachedStoragePanel *panel)
 void reopen_display_from_storage_panel(CachedStoragePanel *panel)
 {
     CachedItemList *list;
-    void *previous_update;
+    void (*previous_update)();
 
     release_menu_pair_active_panel(panel->owner);
     list = panel->list;
@@ -161,34 +162,34 @@ void poll_storage_panel_input(CachedStoragePanel *panel)
     input = &g_game_work;
     delta = 0;
     if (input->buttons && panel->enabled) {
-        if (input->pressed_buttons & 0x40) {
+        if (input->pressed_buttons & PAD_CROSS) {
             if (!is_familiar_item(panel->extra_entries[panel->selected_extra_index])) {
                 SD_Call(AUDIO_ACCEPT);
             }
             confirm_storage_selection(panel);
-        } else if (input->pressed_buttons & 0x20) {
+        } else if (input->pressed_buttons & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             cancel_storage_selection(panel);
-        } else if (input->buttons & 0xf000) {
-            if (input->pressed_buttons & 0xf000) {
+        } else if (input->buttons & PAD_DIRECTIONS) {
+            if (input->pressed_buttons & PAD_DIRECTIONS) {
                 panel->repeat_ticks = 0;
-                if (input->pressed_buttons & 0x8000) {
+                if (input->pressed_buttons & PAD_LEFT) {
                     delta = -5;
-                } else if (input->pressed_buttons & 0x2000) {
+                } else if (input->pressed_buttons & PAD_RIGHT) {
                     delta = 5;
-                } else if (input->pressed_buttons & 0x1000) {
+                } else if (input->pressed_buttons & PAD_UP) {
                     delta = -1;
-                } else if (input->pressed_buttons & 0x4000) {
+                } else if (input->pressed_buttons & PAD_DOWN) {
                     delta = 1;
                 }
             } else if (panel->repeat_ticks >= 5) {
-                if (input->buttons & 0x8000) {
+                if (input->buttons & PAD_LEFT) {
                     delta = -5;
-                } else if (input->buttons & 0x2000) {
+                } else if (input->buttons & PAD_RIGHT) {
                     delta = 5;
-                } else if (input->buttons & 0x1000) {
+                } else if (input->buttons & PAD_UP) {
                     delta = -1;
-                } else if (input->buttons & 0x4000) {
+                } else if (input->buttons & PAD_DOWN) {
                     delta = 1;
                 }
                 panel->repeat_ticks--;
@@ -270,7 +271,7 @@ void populate_storage_panel_rows(CachedStoragePanel *panel)
 
         do {
             s32 mode;
-            char *text = (char *)(unsigned long)(u32)select_item_data(panel->extra_entries[index], &mode);
+            const char *text = select_item_data(panel->extra_entries[index], &mode);
             DungeonItemEntry *item = panel->extra_entries[index];
             const ItemRecord *records = categories[item->kind].records;
 
@@ -313,11 +314,11 @@ void initialize_storage_parts(CachedStoragePanel *panel)
 
         do {
             s32 glyph_style;
-            char *text;
+            const char *text;
 
             panel->parts[index + 4]->handler = lookup_item_category_mapped_value(
                 panel->extra_entries[index]->kind, panel->extra_entries[index]->subtype);
-            text = (char *)(unsigned long)(u32)select_item_data(panel->extra_entries[index], &glyph_style);
+            text = select_item_data(panel->extra_entries[index], &glyph_style);
             panel->parts[index + 6]->handler = create_label_glyph_entries(text, glyph_style);
             if (panel->extra_entries[index]->kind != ITEM_KIND_FAMILIAR &&
                 get_item_category_flags(panel->extra_entries[index]) == 0) {
@@ -373,7 +374,7 @@ void confirm_storage_selection(CachedStoragePanel *panel)
 {
     if (panel->list->script_pending == 0) {
         if (open_storage_selection_action(panel) == 0) {
-            void *previous_update;
+            void (*previous_update)();
 
             panel->resume = open_storage_selection_action;
             previous_update = NODE_HEADER(panel)->update_callback;

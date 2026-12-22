@@ -28,6 +28,7 @@
 #include "town/shop/object.h"
 #include "town/minigame/effect.h"
 #include "town/player/state.h"
+#include "shared/pad_state.h"
 
 /* Updates the betting effect, handling input, animation, payouts, and refunds. */
 void update_betting_effect(TownEffect *input)
@@ -106,7 +107,7 @@ void update_betting_effect(TownEffect *input)
                 object->position->z.v = 0xFE000000;
                 object_child->scale_x =
                     object_child->scale_y = 0x1000;
-                object_child->flags |= 0x000C;
+                object_child->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 object_child->source = betting_column_sprite_sources[column];
                 object_child->frame_index = 0;
                 object_child->frame_ticks = 0;
@@ -151,20 +152,20 @@ void update_betting_effect(TownEffect *input)
     case 2:
     {
         s32 pressed_buttons;
-        if ((controls->buttons & 0x5000) != 0) {
+        if ((controls->buttons & (PAD_UP | PAD_DOWN)) != 0) {
             if (effect->timer-- < 0) {
                 effect->timer = 0;
             }
         } else {
             effect->timer = 5;
         }
-        if ((((controls->pressed_buttons) & 0x1000) != 0 || ((controls->buttons & 0x1000) != 0 && effect->timer <= 0))
+        if ((((controls->pressed_buttons) & PAD_UP) != 0 || ((controls->buttons & PAD_UP) != 0 && effect->timer <= 0))
             && effect->amount < 10000 && (u32)GAME_STATE->town_money >= 100) {
             SD_Call(AUDIO_CURSOR_MOVE);
             GAME_STATE->town_money -= 100;
             effect->amount = effect->amount + 100;
         } else {
-            if (((controls->pressed_buttons) & 0x4000) != 0 || ((controls->buttons & 0x4000) != 0 && effect->timer <= 0)) {
+            if (((controls->pressed_buttons) & PAD_DOWN) != 0 || ((controls->buttons & PAD_DOWN) != 0 && effect->timer <= 0)) {
                 if (effect->amount >= 100) {
                     SD_Call(AUDIO_CURSOR_MOVE);
                     GAME_STATE->town_money += 100;
@@ -178,7 +179,7 @@ void update_betting_effect(TownEffect *input)
         } else {
             pressed_buttons = (controls->pressed_buttons);
         }
-        if ((pressed_buttons & 0x40) != 0) {
+        if ((pressed_buttons & PAD_CROSS) != 0) {
             if (effect->amount > 0) {
                 effect->state = 3;
                 effect->timer = 9;
@@ -187,7 +188,7 @@ void update_betting_effect(TownEffect *input)
             }
             break;
         }
-        if ((pressed_buttons & 0x20) == 0) {
+        if ((pressed_buttons & PAD_CIRCLE) == 0) {
             break;
         }
         if (child->phase != 0) {
@@ -223,13 +224,9 @@ void update_betting_effect(TownEffect *input)
 
     case 11:
     {
-        u16 *timer_ptr;
-        s32 timer_left;
-        timer_ptr = (u16 *)&effect->timer;
         primitive->facing = (primitive->facing + 0x200) & 0xFFF;
-        timer_left = *timer_ptr - 1;
-        *timer_ptr = (s16)timer_left;
-        if ((s16)timer_left <= 0) {
+        effect->timer--;
+        if (effect->timer <= 0) {
             view_reference_entity.x.v = 0x03600000;
             view_reference_entity.y.v = 0x02A00000;
             view_reference_entity.velocity_y.v = 0;
@@ -260,7 +257,7 @@ void update_betting_effect(TownEffect *input)
     case 4:
     {
         ObjectPosition *motion;
-        if (((controls->pressed_buttons) & 0x40) == 0 ||
+        if (((controls->pressed_buttons) & PAD_CROSS) == 0 ||
             child->phase != 2) {
             break;
         }
@@ -395,6 +392,7 @@ void update_betting_effect(TownEffect *input)
         case 18:
             SD_Call(0x508);
             view_reference_entity.velocity_z.v = (s32)0xFFFD0000;
+        /* fallthrough */
         case 26:
             apply_global_scene_value(town_scene_record_handlers);
             break;
@@ -516,7 +514,7 @@ void update_betting_effect(TownEffect *input)
                 digit_count = frame.digits[digit_index];
                 digit_count_raw = ((u16)frame.digits[digit_index]);
             } while (digit_count <= 0);
-            /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: town/func_8081E9A4). */
+            /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
             do {
                 frame.digits[digit_index] = digit_count_raw - 1;
             } while (0);

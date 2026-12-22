@@ -23,6 +23,7 @@
 #include "sdk/libc.h"
 #include "dungeon/system.h"
 #include "dungeon/monster/death_frames.h"
+#include "shared/actor_action_flags.h"
 
 /* Advances an actor's item-use sequence, animation, and particle effects. */
 /* Starts a targeted spell, emits returning particles and a 20-particle burst, then restores the actor's
@@ -43,20 +44,23 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             u32 kind_index;
 
-            kind_index = ((actor->action_flags) & 0x3FFF) - 1;
+            kind_index = ((actor->action_flags) & ACTOR_ACTION_CODE_MASK) - 1;
             switch (kind_index) {
             case 6:
                 special = 1;
+            /* fallthrough */
             case 2:
                 item_slot = &actor->abilities[2].id;
                 break;
             case 5:
                 special = 1;
+            /* fallthrough */
             case 1:
                 item_slot = &actor->abilities[1].id;
                 break;
             case 4:
                 special = 1;
+            /* fallthrough */
             case 0:
                 item_slot = &actor->abilities[0].id;
                 break;
@@ -67,7 +71,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         } else {
             s32 action_kind;
 
-            action_kind = (actor->action_flags) & 0x3FFF;
+            action_kind = (actor->action_flags) & ACTOR_ACTION_CODE_MASK;
             switch (action_kind) {
             case 3:
                 item_slot = &actor->abilities[2].id;
@@ -145,33 +149,34 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         body->unk_8C.handler = death_action_resume_address;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
-        (actor->action_flags) &= 0x7FFF;
+        (actor->action_flags) &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
     case 1:
         if (get_cd_command_queue_depth()) {
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         body->action_phase++;
         play_sound_if_enabled(0x703);
 
+    /* fallthrough */
     case 2:
     {
         u16 flags;
         s16 timer;
 
         flags = sprite->flags;
-        if (flags & 0x8000) {
+        if (flags & SPRITE_OFFSCREEN) {
             next_state = body->action_phase;
             body->action_timer = 0;
             next_state++;
             body->action_phase = next_state;
             return;
         }
-        if (sprite->frame_index == 2 && (flags & 0x1000)) {
-            sprite->flags = flags | 0x800;
+        if (sprite->frame_index == 2 && (flags & SPRITE_ANIM_STEPPED)) {
+            sprite->flags = flags | SPRITE_ANIM_PAUSED;
             body->action_timer = 0x16;
         }
         if (sprite->frame_index < 2) {
@@ -182,7 +187,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         if (timer <= 0) {
             body->action_timer = 0;
             body->action_phase++;
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         if (body->action_timer >= 7) {
             i = 0;
@@ -237,7 +242,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
             display->depth_bias = 0x64;
             display->color.word = 0;
             flags = display->flags;
-            display->flags = flags | 0xC;
+            display->flags = flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
             object_base->base_blue = 0x80;
             object_base->base_green = 0x80;
             object_base->base_red = 0x80;
@@ -246,9 +251,9 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
 
     case 3:
         if ((sprite->frame_index == 5 &&
-             (sprite->flags & 0x1000)) ||
-            (sprite->flags & 0xE000)) {
-            sprite->flags |= 0x800;
+             (sprite->flags & SPRITE_ANIM_STEPPED)) ||
+            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 0x14;
             body->action_state_flags |= 0x80;
             body->action_phase++;
@@ -278,11 +283,11 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         }
         timer = body->action_timer - 1;
         body->action_timer = timer;
-        if (timer > 0 && !(sprite->flags & 0xE000)) {
+        if (timer > 0 && !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         body->action_timer = 0;
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         next_state = body->action_phase;
         next_state++;
         body->action_phase = next_state;
@@ -290,7 +295,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
     }
 
     case 5:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_z.v = 0;
@@ -304,7 +309,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
 
             anim_table = death_direction_frames;
             sprite->frameTable = anim_table;
-            direction = ((g_game_work.view.camera_rotation.parts.viewAngle + (actor->facing) + 0x100) >> 9) & 7;
+            direction = VIEW_DIRECTION(actor->facing);
             select_sprite_entry(sprite, anim_table[direction], 2);
             sprite->frame_ticks = 1;
             saved_a4 = body->unk_A4.value;
@@ -325,7 +330,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
             actor->target_tile_y = 0;
             actor->target_tile_x = 0;
             actor->pending_turn_updates--;
-            (actor->action_flags) &= 0x7FFF;
+            (actor->action_flags) &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         }
 

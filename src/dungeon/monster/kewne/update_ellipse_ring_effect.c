@@ -64,7 +64,7 @@ void update_ellipse_ring_effect(KewneEllipseEffect *actor, ObjectPosition *outpu
         rect_page = DUNGEON_FROM_PAGE;
         rect_packet = rect_page->packetCursor;
         rect_page->packetCursor = rect_packet + 1;
-        /* BYTES: Separate channel and command stores change the rectangle setup (bytes-20261220-603, bytes-20261220-604). */
+        /* BYTES: Separate channel and command stores change the rectangle setup. */
         *(u32 *)&rect_packet->r0 = 0x60000000;
         setlen(rect_packet, 3);
         rect_packet->x0 = draw_region.area.x;
@@ -72,10 +72,10 @@ void update_ellipse_ring_effect(KewneEllipseEffect *actor, ObjectPosition *outpu
         if (adjust_y != 0) {
             draw_y -= 0xE0;
         }
-        /* BYTES: Reading the dimensions separately changes the size transfer (bytes-20261220-606-74, bytes-20261220-611). */
+        /* BYTES: Reading the dimensions separately changes the size transfer. */
         packed_size = *(s32 *)&draw_region.area.w;
         rect_packet->y0 = draw_y;
-        /* BYTES: Separate width and height stores change the packet write (bytes-20261220-605, bytes-20261220-606-76). */
+        /* BYTES: Separate width and height stores change the packet write. */
         *(s32 *)&rect_packet->w = packed_size;
         AddPrim(packet_list, rect_packet);
 
@@ -94,8 +94,7 @@ void update_ellipse_ring_effect(KewneEllipseEffect *actor, ObjectPosition *outpu
             decay_level -= 8;
             sprite->color.c.r = decay_level;
             if (decay_level == 0) {
-                NODE_HEADER(actor)->flags |= NODE_REMOVE;
-                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                NODE_MARK_REMOVE(actor);
             }
         }
     } else {
@@ -183,8 +182,7 @@ void advance_directional_effect_motion(KewneMotionSprite *state, ObjectPosition 
     speed = state->speed - 8;
     state->speed = speed;
     if (speed <= 0) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
 }
 

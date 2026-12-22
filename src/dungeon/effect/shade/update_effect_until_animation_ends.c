@@ -10,7 +10,7 @@ void update_effect_until_animation_ends(void *dataAfterFlags, ObjectPosition *un
     u16 retainedFlags;
 
     advance_sprite_animation_and_textures(object);
-    retainedFlags = object->flags & 0x6000;
+    retainedFlags = object->flags & SPRITE_ANIM_DONE;
     object->flags = retainedFlags;
     if (retainedFlags != 0) {
         NODE_HEADER(dataAfterFlags)->flags |= NODE_REMOVE;

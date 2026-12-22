@@ -5,6 +5,7 @@
 #include "shared/game_work.h"
 #include "town/person/position.h"
 #include "sdk/libc.h"
+#include "engine/item.h"
 #include "town/map.h"
 #include "town/data.h"
 #include "town/scene.h"
@@ -61,9 +62,11 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
     case 15:
         entry_index++;
 
+    /* fallthrough */
     case 14:
         entry_index++;
 
+    /* fallthrough */
     case 13:
         direction = tile_data[3];
         if (direction < 2) {
@@ -85,6 +88,7 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
     case 5:
         entry_index++;
 
+    /* fallthrough */
     case 6:
         part_index = 1;
         position.w[0] = x << 22;
@@ -139,15 +143,19 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
     case 19:
         entry_index++;
 
+    /* fallthrough */
     case 18:
         entry_index++;
 
+    /* fallthrough */
     case 21:
         entry_index++;
 
+    /* fallthrough */
     case 4:
         entry_index++;
 
+    /* fallthrough */
     case 2:
         position.w[0] = (x << 22) + 0x200000;
         position.w[1] = (y_or_state << 22) + 0x200000;
@@ -161,13 +169,14 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
             display_data = object->sprite;
             display_flags = display_data->flags;
             display_data->tpage_abr = 0;
-            display_data->flags = display_flags | 0xC;
+            display_data->flags = display_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         }
         break;
 
     case 20:
         entry_index++;
 
+    /* fallthrough */
     case 22:
         position.w[0] = (x << 22) + 0x200000;
         position.w[1] = (y_or_state << 22) + 0x200000;
@@ -182,7 +191,7 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
             display_data = object->sprite;
             alt_display_flags = display_data->flags;
             display_data->tpage_abr = 0x20;
-            display_data->flags = alt_display_flags | 0xC;
+            display_data->flags = alt_display_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         }
         break;
 
@@ -201,12 +210,13 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
     }
 
     name_buffer = yorozu_prop_name_buffers + (object_type * 0x82);
-    strcpy(name_buffer, *((s32 *) ((yorozu_item_record_table_ptr[0] + (object_type * 0x14)) + 8)));
+    strcpy(name_buffer, yorozu_item_record_table_ptr[0][object_type].text_08);
     entry_index = strlen(name_buffer);
     name_buffer[entry_index] = 0x11;
     entry_index++;
     name_buffer[entry_index] = 1;
-    y_or_state = (s32)body;
-    *((void **) (y_or_state + 0x48)) = name_buffer;
+    /* Every prop record keeps its script at the same place. */
+    mesh_prop = body;
+    mesh_prop->interaction_script = name_buffer;
     init_scene_node_mode_1(body, object->position, &yorozu_prop_collision_bounds[yorozu_prop_bounds_indices[object_type]]);
 }

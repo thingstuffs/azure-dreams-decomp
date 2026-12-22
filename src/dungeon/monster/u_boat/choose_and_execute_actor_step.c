@@ -23,6 +23,8 @@ extern s32 check_directional_move_and_terrain(u32, void *, ActorRecord *, u16);
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/item/actor_target.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_status_flags.h"
 
 
 
@@ -71,8 +73,8 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
     update_actor_proximity_flag(position, actor, 3, 6, &work_data->route_room);
     movement_flags = actor->flags1C;
 
-    if (movement_flags & 0x410) {
-        if (movement_flags & 0x400) {
+    if (movement_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
+        if (movement_flags & ACTOR_CONFUSED) {
             node = find_adjacent_actor(actor, position->tile_x, position->tile_y);
             if (node != NULL) {
                 s32 history_index;
@@ -103,9 +105,9 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
                 return;
             }
         }
-    } else if (movement_flags & 0x2000) {
-        if (!(actor->action_flags & 0x8000)) {
-            if (movement_flags & 0x20000) {
+    } else if (movement_flags & ACTOR_PLAYER_SIDE) {
+        if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
+            if (movement_flags & ACTOR_PLAYER_AWARE) {
             s16 path_angle;
             SpriteFrameState *path_center;
 
@@ -154,10 +156,10 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
         if (tile_type >= 0 && (tile_records = dungeon_rooms, tile_record = tile_records + tile_type,
             tile_record->flags & 2)) {
             select_actor_route_target(position, work_data->route_room, actor, &work_data->action_state_flags);
-        } else if (!(actor->action_flags & 0x8000)) {
+        } else if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
             node = probe_directional_neighbor(actor, position->tile_x, position->tile_y,
                                  actor->facing);
-            if ((node != NULL) && (node->flags1C & 0x2000) &&
+            if ((node != NULL) && (node->flags1C & ACTOR_PLAYER_SIDE) &&
                 (get_actor_height_difference(node, actor) < 0x81) &&
                 ((check_diagonal_side_height(
                       ((actor->facing >> 9) & 0xFFFF),
@@ -167,7 +169,7 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
                 return;
             }
 
-            if (actor->flags1C & 0x20000) {
+            if (actor->flags1C & ACTOR_PLAYER_AWARE) {
                 SpriteFrameState *move_center;
 
                 move_center = &reference_tile_object;
@@ -235,7 +237,7 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
                 old_x = position->tile_x;
                 old_y = position->tile_y;
                 tile_mask = 0x3000;
-                if (actor->flags1C & 0x2000) {
+                if (actor->flags1C & ACTOR_PLAYER_SIDE) {
                     tile_mask = 0x300;
                 }
                 update_map_cell_flags_with_item_limit(old_x, old_y, tile_mask);
@@ -256,7 +258,7 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
                 new_x = position->tile_x;
                 new_y = position->tile_y;
                 tile_mask = 0x3000;
-                if (actor->flags1C & 0x2000) {
+                if (actor->flags1C & ACTOR_PLAYER_SIDE) {
                     tile_mask = 0x300;
                 }
                 cycle_map_cell_flags(new_x, new_y, tile_mask);
@@ -276,12 +278,12 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
     } while (attempt < 8);
     if (attempt >= 8) {
         actor->movement_queue_state &= 0x7F;
-        actor->action_flags &= 0x7FFF;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         update_actor_status_and_mp(actor);
         return;
     }
 
-    actor->action_flags &= 0x7FFF;
+    actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     work_data->route_room = position->room_index;
     actor->pending_turn_updates--;
     g_dungeon_status.activity_counts.parts.pending_movement_count++;

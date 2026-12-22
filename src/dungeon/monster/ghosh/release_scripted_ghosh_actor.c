@@ -11,7 +11,7 @@ void release_scripted_ghosh_actor(void) {
     if (entryData != 0) {
         entryData = NODE_BODY(entryData);
         detach_record_and_update_slot_state(entryData);
-        NODE_HEADER(entryData)->flags |= 0x8000;
+        NODE_HEADER(entryData)->flags |= NODE_REMOVE;
         ghosh_scripted_actor = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

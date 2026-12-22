@@ -22,15 +22,16 @@
 #include "dungeon/level.h"
 
 #include "dungeon/level/floor_object_positions.h"
+#include "shared/actor_status_flags.h"
 
 
 struct DroppedObjectMotionBody;
 /* Apply an item to a target, or when the floor flag is set flatten the floor: zero entity heights and reset tiles. */
 s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *effect_arg, s16 effect_id,
     struct DroppedObjectMotionBody *context) {
-    s32 *dungeon_state = ((s32 *)(&g_game_work));
+    GameWork *work = &g_game_work;
     MapGrid *grid_info;
-    s32 grid_base;
+    TerrainMapCell *cells;
     ActorRecord *entity;
     ActorRecord *first_entity;
     DungeonFloorObjectPosition *entry_data;
@@ -42,11 +43,9 @@ s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *effect_arg, s16
     s32 clear_mask;
     s32 effect_counter;
     s32 effect_code;
-    TerrainMapCell *cell;
 
     grid_info = &g_game_work.map;
-    /* the map's cells pointer is read as an integer word: each cell address adds it after the index product */
-    grid_base = dungeon_state[119];
+    cells = work->map.cells;
     effect_code = effect_id;
     if (effect_code == 13) {
         return resolve_item_attack(effect_arg, context);
@@ -69,7 +68,7 @@ s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *effect_arg, s16
         first_entity = entity;
         do {
             entity->ground_height = 0;
-            entity->flags1C = entity->flags1C | 0x40000000;
+            entity->flags1C = entity->flags1C | ACTOR_REFRESH_GROUND;
             entity = NODE_BODY(entity->next_actor_header);
         } while (entity != first_entity);
         for (effect_counter = 0; effect_counter < 0x40; effect_counter++) {
@@ -89,16 +88,13 @@ s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *effect_arg, s16
         do {
             x = 1;
             do {
-                cell = (TerrainMapCell *) ((x + (y << grid_info->shiftX)) * 6 + grid_base);
-                if (cell->face_index >= 0xBU) {
-                    cell->face_index = cleared_tile;
-                    cell = (TerrainMapCell *) ((x + (y << grid_info->shiftX)) * 6 + grid_base);
-                    cell->flags = cell->flags & 0x7B32;
+                if (cells[x + (y << grid_info->shiftX)].face_index >= 0xBU) {
+                    cells[x + (y << grid_info->shiftX)].face_index = cleared_tile;
+                    cells[x + (y << grid_info->shiftX)].flags = cells[x + (y << grid_info->shiftX)].flags & 0x7B32;
                 }
                 cell_index = x + (y << grid_info->shiftX);
                 x += 1;
-                cell = (TerrainMapCell *) (cell_index * 6 + grid_base);
-                cell->height_offset = 0;
+                cells[cell_index].height_offset = 0;
             } while (x < 0x3F);
             y += 1;
         } while (y < 0x3F);

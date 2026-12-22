@@ -1,7 +1,6 @@
 #ifndef TOWN_PERSON_PERSON_OBJECT_LIFECYCLE_G00659_H
 #define TOWN_PERSON_PERSON_OBJECT_LIFECYCLE_G00659_H
 /* Person object lifecycle. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800C5ABC, CL:town/func_800C6064, PD:town/engine:800D5028. */
 
 #include "common.h"
 #include "town/scene/list_setup.h"
@@ -32,7 +31,6 @@ typedef struct {
     s32 **table78;
 } TargetObj;
 
-typedef void (*FuncPtr)(void *, void *, void *);
 
 
 
@@ -44,7 +42,7 @@ extern struct CollisionBounds person_fallback_collision_bounds;
 #include "engine/object.h"
 #include "town/person/state_updates.h"
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void update_object_position_or_cleanup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *motion);
 void update_object_motion_and_flags(TownObjectRecord *obj, ObjectPosition *callback_arg, SpriteFrameState *motion);
 void initialize_person_object(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *animation);

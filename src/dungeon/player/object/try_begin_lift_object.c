@@ -13,10 +13,11 @@
 #include "dungeon/player/object.h"
 #include "dungeon/system.h"
 
-extern s32 get_lift_target_at_tile(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+#include "dungeon/level.h"
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 #include "shared/object_node.h"
+#include "shared/pad_state.h"
 
 
 
@@ -25,7 +26,7 @@ extern s32 get_lift_target_at_tile(); /* Unprototyped: uses the value as a point
 /* Find a target ahead of the actor and initialize the interaction state. */
 s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused, SpriteFrameState *position, ActorRecord *actor) {
     ActorRecord *target;
-    s32 target_result;
+    ActorRecord *lifted;
     s32 direction_offset;
     s32 result;
     s32 tail_result;
@@ -33,23 +34,24 @@ s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused, SpriteFr
     register s32 target_kind;
 
     direction_offset = (actor->facing >> 8) & 0xE;
-    target_result = get_lift_target_at_tile(
+    lifted = get_lift_target_at_tile(
         actor,
         (s16)(position->tile_x + dir_step_x[direction_offset >> 1]),
         (s16)(position->tile_y + dir_step_y[direction_offset >> 1]));
-    action->unk_124 = (void *)target_result;
-    if (target_result != 0) {
+    action->unk_124 = lifted;
+    if (lifted != 0) {
         result = -1;
-        if (target_result <= 0) {
-            if (!(((ActorRecord *)target_result)->flags14 & 0x80000)) {
+        /* BYTES: The result is compared as a signed word. Comparing with LIFT_TARGET_NOT_CREATED changes the generated code. */
+        if ((s32)lifted <= 0) {
+            if (!(lifted->flags14 & 0x80000)) {
                 action->message_actor = action->unk_124;
                 action->unk_124 = 0;
             } else {
                 mode = GAME_STATE->dungeon_mode_state;
                 if (mode == 1) {
-                    target_kind = ((ActorRecord *)target_result)->species;
+                    target_kind = lifted->species;
                     if ((target_kind == 0x39) || (target_kind == 2)) {
-                        if ((g_game_work.pressed_buttons) & 0x40) {
+                        if ((g_game_work.pressed_buttons) & PAD_CROSS) {
                             play_sound_if_enabled(0x506);
                             adjust_source_value_and_finalize(action->unk_124, &dungeon_lift_floor_forbidden_tail_message);
                             tail_result = 0;
@@ -63,7 +65,7 @@ s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused, SpriteFr
                     }
                 }
                 target = action->unk_124;
-                target->flags1C |= 0x80000;
+                target->flags1C |= ACTOR_LIFTED;
                 actor->flags1C |= ACTOR_CARRYING;
                 ((ActorRecord *)action->unk_124)->target = actor;
                 append_packed_action_record(actor, 0x20, 0, 0);
@@ -75,8 +77,7 @@ s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused, SpriteFr
             position->frameTable = player_lift_frames;
             set_sprite_animation_frame(
                 position,
-                player_lift_frames[((s32)(g_game_work.view.camera_rotation.parts.viewAngle +
-                                  actor->facing + 0x100) >> 9) & 7],
+                player_lift_frames[VIEW_DIRECTION(actor->facing)],
                 0, 1);
             tail_result = 1;
             return tail_result;

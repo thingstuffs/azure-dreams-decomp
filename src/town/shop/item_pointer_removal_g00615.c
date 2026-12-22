@@ -1,5 +1,4 @@
 /* Item pointer removal. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B4A30, CL:town/func_800B4AB4. */
 #include "town/shop/item_pointer_removal_g00615.h"
 #include "town/shop.h"
 #include "shared/game_state.h"

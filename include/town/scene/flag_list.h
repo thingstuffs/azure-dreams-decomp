@@ -5,7 +5,7 @@
 
 typedef DevkitShopFlagLink SceneFlagListLink;
 
-extern SceneFlagListLink D_00000F28[];
+extern SceneFlagListLink scene_flag_list_links[];
 
 void shift_index_and_add_offset(void);
 

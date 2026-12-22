@@ -25,10 +25,11 @@ extern s16 check_movement_clearance_and_height(s16, void *, void *, s32);
 extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/item/actor_target.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_status_flags.h"
 
 extern s16 sample_terrain_surface_height(s32, s32, s16);
 
-extern u16 reference_tile_position_alias;
 
 
 /*
@@ -62,8 +63,8 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
 
     update_actor_proximity_flag(sprite, movement, 3, 6, &body->route_room);
     flags = movement->flags1C;
-    if (flags & 0x410) {
-        if (flags & 0x400) {
+    if (flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
+        if (flags & ACTOR_CONFUSED) {
             s32 turn_flags;
 
             target = find_adjacent_actor(movement, sprite->tile_x, sprite->tile_y);
@@ -86,9 +87,9 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
             movement->movement_queue_state &= 0x7F;
             return;
         }
-    } else if (flags & 0x2000) {
-        if (!(movement->action_flags & 0x8000)) {
-            if (!(flags & 0x20000)) {
+    } else if (flags & ACTOR_PLAYER_SIDE) {
+        if (!(movement->action_flags & ACTOR_ACTION_PENDING)) {
+            if (!(flags & ACTOR_PLAYER_AWARE)) {
                 select_actor_route_target(sprite, body->route_room, movement, &body->action_state_flags);
             } else {
                 s32 dir;
@@ -118,7 +119,7 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
         if (mode >= 0 && (dungeon_rooms[mode].flags & 2)) {
             select_actor_route_target(sprite, body->route_room, movement, &body->action_state_flags);
         } else {
-            if (!(movement->action_flags & 0x8000)) {
+            if (!(movement->action_flags & ACTOR_ACTION_PENDING)) {
                 target = probe_directional_neighbor(movement, sprite->tile_x, sprite->tile_y,
                     movement->facing);
                 if (target != 0 && (((ActorRecord *)target)->flags1C & 0x2000)
@@ -131,7 +132,7 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
                     }
                 }
             }
-            if (movement->flags1C & 0x20000) {
+            if (movement->flags1C & ACTOR_PLAYER_AWARE) {
                 void *first_master;
                 void *second_master;
                 body->unk_A4.bytes[2] = 0;
@@ -230,14 +231,14 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
                 sprite->tile_y;
             movement->movement_queue_state = movement->movement_queue_state + 1;
             update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-                          (movement->flags1C & 0x2000) ? 0x300 : 0x3000);
+                          (movement->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
             step_offset = (movement->facing >> 9) & 7;
             x_steps = dir_step_x;
             x_steps += step_offset;
             sprite->tile_x = sprite->tile_x + *x_steps;
             sprite->tile_y = sprite->tile_y + dir_step_y[step_offset];
             cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
-                          (movement->flags1C & 0x2000) ? 0x300 : 0x3000);
+                          (movement->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
             break;
         }
         if (move_index == 0 && reference_tile_position_alias != SPRITE_TILE_PAIR(sprite)) {
@@ -249,11 +250,11 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
 
     if (move_index >= 8) {
         movement->movement_queue_state &= 0x7F;
-        movement->action_flags &= 0x7FFF;
+        movement->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         update_actor_status_and_mp(movement);
         return;
     }
-    movement->action_flags &= 0x7FFF;
+    movement->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     body->route_room = sprite->room_index;
     movement->pending_turn_updates = movement->pending_turn_updates - 1;
     g_dungeon_status.activity_counts.parts.pending_movement_count = ((u16)g_dungeon_status.activity_counts.parts.pending_movement_count) + 1;

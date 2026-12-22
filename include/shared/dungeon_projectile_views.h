@@ -41,15 +41,15 @@ typedef struct ProjectileSprite {
  * Actor/effect constructors install the update callback at +0x10; work begins at node +0x20. */
 typedef struct ProjectileObject {
     u8 pad_00[8];
-    void *position; /* position/motion part pointer, assigned by the node allocator */
-    void *sprite; /* sprite/frame part pointer, assigned by the node allocator */
-    void *update_callback; /* object update callback installed by the actor or effect constructor */
+    void *position; /* position/motion part pointer, set when the node is allocated */
+    void *sprite; /* sprite/frame part pointer, set when the node is allocated */
+    void (*update_callback)(); /* object update callback installed by the actor or effect constructor */
 } ProjectileObject;
 
 /* Particle work at node +0x20, initialized by func_80024020 after allocate_list_node.
  * update_timed_sprite_effect handles its registration delay, fade and final animation. */
 typedef struct ProjectileParticle {
-    /* PAD: Bytes 0x08-0x47, 0x4E-0x4F keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x08-0x47, 0x4E-0x4F keep the body layout. Nothing uses them after the node is cleared. */
     struct TimedSpriteSpellBody *parent; /* parent projectile work; the child sets bit 0x8000 of its child flag word */
     s16 target_tile_x; /* target tile column; reaching both tile coordinates stops particle motion */
     s16 target_tile_y; /* target tile row; reaching both tile coordinates stops particle motion */

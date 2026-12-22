@@ -47,7 +47,7 @@ void choose_kewne_uncached_action(ActorRecord *actor, ObjectPosition *context, S
         anim_table = kewne_uncached_slot_f_reset_direction_frames;
         (sprite->frameTable) = anim_table;
         select_sprite_entry(sprite,
-            anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            anim_table[VIEW_DIRECTION(entity->facing)],
             0);
         return;
     }
@@ -83,12 +83,12 @@ void choose_kewne_uncached_action(ActorRecord *actor, ObjectPosition *context, S
         }
         current_anim = sprite->frameTable;
         if (current_anim == kewne_uncached_slot_f_turn_direction_frames) {
-            if (sprite->flags & 0xE000) {
-                u8 *idle_anim; /* MATCH: form the jump arm anim_table address in a1. */
+            if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
+                u8 *idle_anim; /* idle_anim is a separate local to match the original. */
                 idle_anim = kewne_uncached_slot_f_idle_direction_frames;
                 (sprite->frameTable) = idle_anim;
                 select_sprite_entry(sprite,
-                    idle_anim[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                    idle_anim[VIEW_DIRECTION(entity->facing)],
                     0);
                 sprite->frame_ticks = 1;
                 actor->unk_A0.parts.high = 0;
@@ -99,7 +99,7 @@ void choose_kewne_uncached_action(ActorRecord *actor, ObjectPosition *context, S
             if (current_anim != anim_table) {
                 (sprite->frameTable) = anim_table;
                 select_sprite_entry(sprite,
-                    anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                    anim_table[VIEW_DIRECTION(entity->facing)],
                     0);
                 sprite->frame_ticks = 1;
                 actor->unk_A0.parts.high = 0;
@@ -157,7 +157,7 @@ void choose_kewne_uncached_action(ActorRecord *actor, ObjectPosition *context, S
                     return;
                 }
             }
-            if ((relink_hikewne_path(actor, context, sprite, 0) << 16) == 0) {
+            if (relink_hikewne_path(actor, context, sprite, 0) == 0) {
                 return;
             }
             action = entity->action_flags | 0x4000;
@@ -169,7 +169,7 @@ void choose_kewne_uncached_action(ActorRecord *actor, ObjectPosition *context, S
             switch (action) {
             case 8:
             case 9:
-                if ((try_kewne_attack(actor, context, sprite, entity) << 16) != 0) {
+                if (try_kewne_attack(actor, context, sprite, entity) != 0) {
                     return;
                 }
                 start_kewne_attack_action(actor, context, sprite, entity);
@@ -194,6 +194,7 @@ void choose_kewne_uncached_action(ActorRecord *actor, ObjectPosition *context, S
                 }
             }
 
+            /* fallthrough */
             case 12:
                 update_actor_status_and_mp(entity);
                 return;

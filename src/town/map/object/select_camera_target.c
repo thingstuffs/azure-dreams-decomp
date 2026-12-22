@@ -11,7 +11,7 @@
 void select_camera_target(TownCameraState *object) {
     ScriptController *controller;
     ObjectNodeHeader *selected;
-    IntVector3 *value;
+    ObjectPosition *value;
     s32 idle_count;
     u8 state_index;
 
@@ -29,7 +29,7 @@ void select_camera_target(TownCameraState *object) {
         if ((u32)(state_index - 2) < 0x53U) {
             selected = object_index_slots[controller->camera_target_slot].object;
             if (selected != 0) {
-                object->target = (IntVector3 *)selected->position;
+                object->target = selected->position;
                 return;
             }
         } else if (state_index == 0) {

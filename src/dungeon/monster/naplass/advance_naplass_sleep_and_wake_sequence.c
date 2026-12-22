@@ -61,19 +61,18 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
     default:
         return;
     case 0:
-        if (!(sprite->flags & 0xE000))
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))
             return;
         sprite->frameTable = naplass_frame_set;
-        select_sprite_entry(sprite, naplass_frame_set[((g_game_work.view.camera_rotation.parts.viewAngle + actor_state->facing + 0x100)
-            >> 9) & 7], 0);
+        select_sprite_entry(sprite, naplass_frame_set[VIEW_DIRECTION(actor_state->facing)], 0);
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         body->action_phase = (u8)(body->action_phase + 1);
         return;
     case 1:
         sprite_flags = sprite->flags;
-        if (!(sprite_flags & 0x8000)) {
-            if (sprite_flags & 0x6000) {
-                sprite->flags = (u16)(sprite_flags & 0x9FFF);
+        if (!(sprite_flags & SPRITE_OFFSCREEN)) {
+            if (sprite_flags & SPRITE_ANIM_DONE) {
+                sprite->flags = (u16)(sprite_flags & ~SPRITE_ANIM_DONE);
                 count = body->action_timer + 1;
                 body->action_timer = count;
                 if (count & 1) {
@@ -85,9 +84,8 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
             return;
         if ((get_entity_effect_value(actor_state, STATUS_SLEEP) << 0x10) == 0) {
             sprite->frameTable = naplass_frame_set_5;
-            select_sprite_entry(sprite, naplass_frame_set_5[((g_game_work.view.camera_rotation.parts.viewAngle + actor_state->facing + 0x100)
-                >> 9) & 7], 0);
-            if (sprite->flags & 0x8000) {
+            select_sprite_entry(sprite, naplass_frame_set_5[VIEW_DIRECTION(actor_state->facing)], 0);
+            if (sprite->flags & SPRITE_OFFSCREEN) {
                 if (body->action_state_flags & 0x8000) {
                     count = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
                     g_dungeon_status.activity_counts.parts.pending_action_count = count;
@@ -125,11 +123,11 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
         if ((has_pending_actor_or_turn_action(actor_state) << 0x10) != 0)
             return;
         action_flags = actor_state->flags1C;
-        if (action_flags & 0x100) {
+        if (action_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(body, transform, sprite, actor_state);
             return;
         }
-        if (action_flags & 0x80000) {
+        if (action_flags & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(body, transform, sprite, actor_state);
             advance_clown_cd_cue_effect(body, transform, sprite, actor_state);
             return;
@@ -161,9 +159,8 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
         if ((get_entity_effect_value(actor_state, STATUS_SLEEP) << 0x10) != 0)
             return;
         sprite->frameTable = naplass_frame_set_5;
-        select_sprite_entry(sprite, naplass_frame_set_5[((g_game_work.view.camera_rotation.parts.viewAngle + actor_state->facing + 0x100)
-            >> 9) & 7], 0);
-        if (sprite->flags & 0x8000) {
+        select_sprite_entry(sprite, naplass_frame_set_5[VIEW_DIRECTION(actor_state->facing)], 0);
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             if (!(body->action_state_flags & 0x8000)) {
                 actor_state->flags1C = (actor_state->flags1C & ~ACTOR_ASLEEP);
                 body->unk_8C.handler = naplass_action_continuation_address;
@@ -179,19 +176,17 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
         body->action_phase = (u8)(body->action_phase + 1);
         return;
     case 2:
-        if (!(sprite->flags & 0xE000))
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))
             return;
         sprite->frameTable = naplass_wake_mid_direction_frames;
-        select_sprite_entry(sprite, naplass_wake_mid_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor_state->facing + 0x100)
-            >> 9) & 7], 0);
+        select_sprite_entry(sprite, naplass_wake_mid_direction_frames[VIEW_DIRECTION(actor_state->facing)], 0);
         body->action_phase = (u8)(body->action_phase + 1);
         return;
     case 3:
-        if (!(sprite->flags & 0xE000))
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))
             return;
         sprite->frameTable = naplass_wake_finish_direction_frames;
-        select_sprite_entry(sprite, naplass_wake_finish_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor_state->facing + 0x100)
-            >> 9) & 7], 0);
+        select_sprite_entry(sprite, naplass_wake_finish_direction_frames[VIEW_DIRECTION(actor_state->facing)], 0);
         body->action_phase = (u8)(body->action_phase + 1);
         new_effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
         body->unk_A0.effect_node = new_effect;
@@ -215,11 +210,10 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
         effect_sprite->clut = (u16)sprite->clut;
         effect_sprite->color.word = (s32)sprite->color.word;
         effect_sprite->frameTable = naplass_wake_effect_direction_frames;
-        select_sprite_entry(effect_sprite, naplass_wake_effect_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor_state->facing
-            + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(effect_sprite, naplass_wake_effect_direction_frames[VIEW_DIRECTION(actor_state->facing)], 0);
         return;
     case 4:
-        if (!(sprite->flags & 0xE000))
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))
             return;
         active_effect = body->unk_A0.effect_node;
         if (active_effect != NULL) {

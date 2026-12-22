@@ -72,8 +72,7 @@
         "include/common.h",
         "include/game.h",
         "include/globals.h",
-        "include/include_asm.h",
-        "include/engine/menu/entry_words.h"
+        "include/include_asm.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",

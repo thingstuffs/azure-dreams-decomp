@@ -9,5 +9,5 @@ void initialize_item_menu_record_fields(ItemMenuTransition *record, ObjectNodeHe
     record->unk_34 = value_34;
     record->entry_count = value_28;
     record->entry_ids = entry_ids;
-    init_item_menu_sub_record_pair(&record->row_data);
+    init_item_menu_sub_record_pair(&record->row_panel);
 }

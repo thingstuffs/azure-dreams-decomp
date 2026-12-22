@@ -1,8 +1,6 @@
 #include "frontend/libcard/message_dialog.h"
 #include "frontend/libcard/display_node.h"
-/* Card boot measure dialog choice word g01029.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:main/func_8000F25C, CL:main/func_8000F300, CL:main/func_8000F33C, CL:main/func_8000F3B4.
- */
+/* Card boot measure dialog choice word g01029. */
 #include "frontend/libcard/message/card_boot_measure_dialog_choice_word_g01029.h"
 #include "frontend/libcard/message.h"
 #include "shared/sprite_part_command.h"

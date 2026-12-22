@@ -9,14 +9,14 @@
 
 /* Allocate a 0x100-byte object holding a label's glyph display commands (the list an item menu part draws),
  * freeing it if the text yields none. */
-void *create_label_glyph_entries(char *text, s32 glyph_style)
+SpritePartTexture *create_label_glyph_entries(const char *text, s32 glyph_style)
 {
-    void *entries;
+    SpritePartTexture *entries;
 
     entries = allocate_node_body(0x100);
     if (entries != 0) {
         if (decode_fullwidth_text(entries, text, glyph_style) != 0) {
-            if (count_tagged_records((SpritePartTexture *)entries) < 0x16) {
+            if (count_tagged_records(entries) < 0x16) {
                 return entries;
             }
             puts(text);

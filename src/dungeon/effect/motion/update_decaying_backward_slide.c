@@ -8,6 +8,7 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/level/unlink_entity_node_api.h"
+#include "shared/actor_status_flags.h"
 
 /* actor_render_callbacks[7] receives the same actor in both body slots. */
 /* Initializes and slows entity motion, then stops it or moves it to the target tile. */
@@ -16,8 +17,6 @@ void update_decaying_backward_slide(ActorRecord *motion_state, ObjectPosition *m
     s16 initial_delay;
     s32 velocity_x;
     s32 velocity_y;
-    s32 biased_dx;
-    s32 biased_dy;
     u16 delay_2;
     s16 frames_left;
 
@@ -28,7 +27,7 @@ void update_decaying_backward_slide(ActorRecord *motion_state, ObjectPosition *m
         motion->velocity_x.v = (-dir_step_x[(entity->movement_facing >> 9) & 7]) << 0xf;
         motion->velocity_y.v = (-dir_step_y[(entity->movement_facing >> 9) & 7]) << 0xf;
         motion_state->action_phase++;
-        if (params->flags & 0x8000) {
+        if (params->flags & SPRITE_OFFSCREEN) {
             void *body;
             DungeonGlobalStatus *shared_state;
 
@@ -46,30 +45,22 @@ void update_decaying_backward_slide(ActorRecord *motion_state, ObjectPosition *m
         }
         shared_state->activity_counts.parts.pending_action_count++;
         unlink_entity_node(body);
-        NODE_HEADER(motion_state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(motion_state);
         return;
         }
         initial_delay = -1;
-        if (entity->flags1C & 0x228) {
+        if (entity->flags1C & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY)) {
             initial_delay = 8;
         }
         motion_state->action_timer = initial_delay;
                 /* fallthrough */
     case 1:
-        velocity_x = motion->velocity_x.v;
-        biased_dx = velocity_x;
-        if (velocity_x < 0) {
-            biased_dx = velocity_x + 3;
-        }
-        velocity_y = motion->velocity_y.v;
-        motion->velocity_x.v = velocity_x - (biased_dx >> 2);
-        biased_dy = velocity_y;
-        motion->velocity_y.v = velocity_y - (biased_dy / 4);
+        motion->velocity_x.v -= motion->velocity_x.v / 4;
+        motion->velocity_y.v -= motion->velocity_y.v / 4;
         if (motion_state->action_timer > 0) {
             u16 delay = motion_state->action_timer;
             motion_state->action_timer = delay - 1;
-        } else if (params->flags & 0x6000) {
+        } else if (params->flags & SPRITE_ANIM_DONE) {
             motion_state->action_timer = 0;
         }
         if (motion_state->action_timer != 0) {
@@ -86,8 +77,7 @@ void update_decaying_backward_slide(ActorRecord *motion_state, ObjectPosition *m
         }
         shared_state->activity_counts.parts.pending_action_count++;
         unlink_entity_node(body);
-        NODE_HEADER(motion_state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(motion_state);
         return;
         }
         motion_state->action_timer = 8;

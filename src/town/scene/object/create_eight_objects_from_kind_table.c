@@ -33,7 +33,7 @@ void create_eight_objects_from_kind_table(TownCollectionSequence *owner)
             sprite->color.word = 0;
             sprite->scale_y = 0x1000;
             sprite->scale_x = 0x1000;
-            sprite->flags |= 0xC;
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             func_80034A1C(sprite, kind_table_target_initial_frames, 0);
         }
     }

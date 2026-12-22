@@ -106,17 +106,6 @@
       "map": "slus_load",
       "evidence": "docs/evidence/dungeon_resource06_slot0.imports.json"
     },
-    "D_80080000": {
-      "symbol": "D_80080000",
-      "kind": "data",
-      "vma": 2148007936,
-      "foff": 342016,
-      "view_bytes": 4,
-      "owner": "retail_asset:baserom/slus_006.14",
-      "asset": "baserom/slus_006.14",
-      "map": "slus_load",
-      "evidence": "docs/evidence/dungeon_resource06_slot0.imports.json"
-    },
     "D_800D71A8": {
       "symbol": "D_800D71A8",
       "kind": "data",

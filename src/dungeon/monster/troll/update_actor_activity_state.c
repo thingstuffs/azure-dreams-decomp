@@ -9,6 +9,7 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/monster/troll.h"
 #include "dungeon/level.h"
+#include "dungeon/actor/state.h"
 
 /* Updates actor state, directional animations, and the shared activity count. */
 void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, SpriteFrameState *sprite_in, ActorRecord *actor_in) {
@@ -25,25 +26,22 @@ void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, Spr
     state = task->action_phase;
     switch (state) {
     case 0:
-        if (!(sprite_in->flags & 0xE000)) {
+        if (!(sprite_in->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         kind = actor->carried_item.subtype;
         switch (kind) {
         case 13:
             sprite_in->frameTable = troll_kind13_direction_frames;
-            select_sprite_entry(sprite_in, troll_kind13_direction_frames[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
-                + 0x100) >> 9) & 7)], 0);
+            select_sprite_entry(sprite_in, troll_kind13_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
             break;
         case 14:
             sprite_in->frameTable = troll_kind14_direction_frames;
-            select_sprite_entry(sprite_in, troll_kind14_direction_frames[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
-                + 0x100) >> 9) & 7)], 0);
+            select_sprite_entry(sprite_in, troll_kind14_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
             break;
         case 15:
             sprite_in->frameTable = troll_kind15_direction_frames;
-            select_sprite_entry(sprite_in, troll_kind15_direction_frames[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
-                + 0x100) >> 9) & 7)], 0);
+            select_sprite_entry(sprite_in, troll_kind15_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
             break;
         }
         starting_task = task;
@@ -60,8 +58,7 @@ void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, Spr
             next_anim_table = troll_kind13_direction_frames;
             if (old_anim_table != next_anim_table) {
                 sprite_in->frameTable = next_anim_table;
-                select_sprite_entry(sprite_in, next_anim_table[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
-                    + 0x100) >> 9) & 7)], 0);
+                select_sprite_entry(sprite_in, next_anim_table[VIEW_DIRECTION(actor->facing)], 0);
             }
             break;
         case 14:
@@ -69,8 +66,7 @@ void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, Spr
             next_anim_table = troll_kind14_direction_frames;
             if (old_anim_table != next_anim_table) {
                 sprite_in->frameTable = next_anim_table;
-                select_sprite_entry(sprite_in, next_anim_table[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
-                    + 0x100) >> 9) & 7)], 0);
+                select_sprite_entry(sprite_in, next_anim_table[VIEW_DIRECTION(actor->facing)], 0);
             }
             break;
         case 15:
@@ -78,8 +74,7 @@ void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, Spr
             next_anim_table = troll_kind15_direction_frames;
             if (old_anim_table != next_anim_table) {
                 sprite_in->frameTable = next_anim_table;
-                select_sprite_entry(sprite_in, next_anim_table[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
-                    + 0x100) >> 9) & 7)], 0);
+                select_sprite_entry(sprite_in, next_anim_table[VIEW_DIRECTION(actor->facing)], 0);
             }
             break;
         }
@@ -89,18 +84,15 @@ void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, Spr
             switch (kind) {
             case 13:
                 sprite_in->frameTable = troll_kind13_recovery_frames;
-                select_sprite_entry(sprite_in, troll_kind13_recovery_frames[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
-                    + 0x100) >> 9) & 7)], 0);
+                select_sprite_entry(sprite_in, troll_kind13_recovery_frames[VIEW_DIRECTION(actor->facing)], 0);
                 break;
             case 14:
                 sprite_in->frameTable = troll_kind13_recovery_frames + 8;
-                select_sprite_entry(sprite_in, troll_kind13_recovery_frames[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
-                    + 0x100) >> 9) & 7) + 8], 0);
+                select_sprite_entry(sprite_in, troll_kind13_recovery_frames[VIEW_DIRECTION(actor->facing) + 8], 0);
                 break;
             case 15:
                 sprite_in->frameTable = troll_kind15_recovery_frames;
-                select_sprite_entry(sprite_in, troll_kind15_recovery_frames[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
-                    + 0x100) >> 9) & 7)], 0);
+                select_sprite_entry(sprite_in, troll_kind15_recovery_frames[VIEW_DIRECTION(actor->facing)], 0);
                 break;
             }
         } else {
@@ -121,11 +113,11 @@ void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, Spr
                 return;
             }
             flags = actor->flags1C;
-            if (flags & 0x100) {
+            if (flags & ACTOR_PUSH_PENDING) {
                 begin_pushed_actor_move(task, task_id, sprite_in, actor);
                 return;
             }
-            if (flags & 0x80000) {
+            if (flags & ACTOR_LIFTED) {
                 begin_actor_move_to_target_facing(task, task_id, sprite_in, actor);
                 update_directional_action_display(task, task_id, sprite_in, actor);
                 return;
@@ -158,23 +150,20 @@ void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, Spr
             switch (kind) {
             case 13:
                 sprite_in->frameTable = troll_kind13_recovery_frames;
-                select_sprite_entry(sprite_in, troll_kind13_recovery_frames[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
-                    + 0x100) >> 9) & 7)], 0);
+                select_sprite_entry(sprite_in, troll_kind13_recovery_frames[VIEW_DIRECTION(actor->facing)], 0);
                 break;
             case 14:
                 sprite_in->frameTable = troll_kind14_recovery_frames;
-                select_sprite_entry(sprite_in, troll_kind14_recovery_frames[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
-                    + 0x100) >> 9) & 7)], 0);
+                select_sprite_entry(sprite_in, troll_kind14_recovery_frames[VIEW_DIRECTION(actor->facing)], 0);
                 break;
             case 15:
                 sprite_in->frameTable = troll_kind15_recovery_frames;
-                select_sprite_entry(sprite_in, troll_kind15_recovery_frames[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
-                    + 0x100) >> 9) & 7)], 0);
+                select_sprite_entry(sprite_in, troll_kind15_recovery_frames[VIEW_DIRECTION(actor->facing)], 0);
                 break;
             }
         }
 
-        if (sprite_in->flags & 0x8000) {
+        if (sprite_in->flags & SPRITE_OFFSCREEN) {
             task->unk_8C.handler = update_troll_behavior;
             return;
         }
@@ -184,7 +173,7 @@ void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, Spr
         return;
 
     case 2:
-        if (sprite_in->flags & 0xE000) {
+        if (sprite_in->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             task->unk_8C.handler = update_troll_behavior;
         }
@@ -207,7 +196,7 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
 
     switch (controller->action_phase) {
     case 0:
-        if (!(animation->flags & 0xE000)) {
+        if (!(animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -217,7 +206,7 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
             break;
         case 13:
             (animation->frameTable) = troll_kind13_direction_frames;
-            frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+            frame_index = VIEW_DIRECTION(actor->facing);
             frame = frame_index + troll_kind13_direction_frames;
             select_sprite_entry(animation,
                 *frame,
@@ -225,7 +214,7 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
             break;
         case 14:
             (animation->frameTable) = troll_kind14_direction_frames;
-            frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+            frame_index = VIEW_DIRECTION(actor->facing);
             frame = frame_index + troll_kind14_direction_frames;
             select_sprite_entry(animation,
                 *frame,
@@ -233,7 +222,7 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
             break;
         case 15:
             (animation->frameTable) = troll_kind15_direction_frames;
-            frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+            frame_index = VIEW_DIRECTION(actor->facing);
             frame = frame_index + troll_kind15_direction_frames;
             select_sprite_entry(animation,
                 *frame,
@@ -252,7 +241,7 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
             dir_table = troll_kind13_direction_frames;
             if (current_table != dir_table) {
                 (animation->frameTable) = dir_table;
-                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+                frame_index = VIEW_DIRECTION(actor->facing);
                 frame = frame_index + dir_table;
                 select_sprite_entry(animation,
                     *frame,
@@ -264,7 +253,7 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
             dir_table = troll_kind14_direction_frames;
             if (current_table != dir_table) {
                 (animation->frameTable) = dir_table;
-                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+                frame_index = VIEW_DIRECTION(actor->facing);
                 frame = frame_index + dir_table;
                 select_sprite_entry(animation,
                     *frame,
@@ -276,7 +265,7 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
             dir_table = troll_kind15_direction_frames;
             if (current_table != dir_table) {
                 (animation->frameTable) = dir_table;
-                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+                frame_index = VIEW_DIRECTION(actor->facing);
                 frame = frame_index + dir_table;
                 select_sprite_entry(animation,
                     *frame,
@@ -289,7 +278,7 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
             switch (actor->carried_item.subtype) {
             case 13:
                 (animation->frameTable) = troll_kind13_recovery_frames;
-                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+                frame_index = VIEW_DIRECTION(actor->facing);
                 frame = frame_index + troll_kind13_recovery_frames;
                 select_sprite_entry(animation,
                     *frame,
@@ -297,7 +286,7 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
                 break;
             case 14:
                 (animation->frameTable) = troll_kind14_recovery_frames;
-                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+                frame_index = VIEW_DIRECTION(actor->facing);
                 frame = frame_index + troll_kind14_recovery_frames;
                 select_sprite_entry(animation,
                     *frame,
@@ -305,7 +294,7 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
                 break;
             case 15:
                 (animation->frameTable) = troll_kind15_recovery_frames;
-                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+                frame_index = VIEW_DIRECTION(actor->facing);
                 frame = frame_index + troll_kind15_recovery_frames;
                 select_sprite_entry(animation,
                     *frame,
@@ -328,11 +317,11 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
             }
             actor_flags = actor->flags1C;
 
-            if (actor_flags & 0x100) {
+            if (actor_flags & ACTOR_PUSH_PENDING) {
                 begin_pushed_actor_move(controller, context, animation, actor);
                 return;
             }
-            if (actor_flags & 0x80000) {
+            if (actor_flags & ACTOR_LIFTED) {
                 begin_actor_move_to_target_facing(controller, context, animation, actor);
                 update_directional_action_display(controller, context, animation, actor);
                 return;
@@ -354,7 +343,7 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
             switch (actor->carried_item.subtype) {
             case 13:
                 (animation->frameTable) = troll_kind13_recovery_frames;
-                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+                frame_index = VIEW_DIRECTION(actor->facing);
                 frame = frame_index + troll_kind13_recovery_frames;
                 select_sprite_entry(animation,
                     *frame,
@@ -362,7 +351,7 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
                 break;
             case 14:
                 (animation ->frameTable) = troll_kind14_recovery_frames;
-                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+                frame_index = VIEW_DIRECTION(actor->facing);
                 frame = frame_index + troll_kind14_recovery_frames;
                 select_sprite_entry(animation,
                     *frame,
@@ -370,7 +359,7 @@ void update_actor_action_animation_state(ActorRecord *controller, ObjectPosition
                 break;
             case 15:
                 (animation ->frameTable) = troll_kind15_recovery_frames;
-                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+                frame_index = VIEW_DIRECTION(actor->facing);
                 frame = frame_index + troll_kind15_recovery_frames;
                 select_sprite_entry(animation,
                     *frame,
@@ -386,7 +375,7 @@ increment_state:
         return;
 
     case 2:
-        if (!(animation->flags & 0xE000)) {
+        if (!(animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -454,7 +443,7 @@ void update_directional_action_display(ActorRecord *actor, ObjectPosition *conte
         if (current_table != selected_table) {
             display->frameTable = selected_table;
             direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
-            select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)selected_table), 0); /* BYTES: the integer sum keeps the addu operand order; table index spellings swap it (bytes-20261221-m15) */
+            select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)selected_table), 0); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
         }
         break;
 
@@ -463,7 +452,7 @@ void update_directional_action_display(ActorRecord *actor, ObjectPosition *conte
     }
 
     if (update_actor_transform_from_parent(actor, context, display, state) != 0) {
-        if ((check_actor_floor_trap(display, state) << 16) > 0) {
+        if (check_actor_floor_trap(display, state) > 0) {
             actor->unk_8C.handler = update_troll_behavior;
         }
         return;

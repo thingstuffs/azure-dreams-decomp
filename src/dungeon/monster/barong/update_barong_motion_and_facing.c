@@ -15,11 +15,10 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
+#include "shared/actor_status_flags.h"
 extern s16 sample_terrain_surface_height(u16, u16, s16);
 
 
-
-   /* monster in update_barong_motion_and_facing */
 
 /* Updates actor behavior, facing, movement, and floor contact. */
 void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)
@@ -69,7 +68,7 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *motion, 
     }
 
     monster_flags = sprite->flags;
-    if (!(monster_flags & 0x8000)) {
+    if (!(monster_flags & SPRITE_OFFSCREEN)) {
         s32 angle_sector;
 
         angle_sector =
@@ -88,23 +87,23 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *motion, 
         }
 
         if (dir_sprite_flag[direction_copy] != 0) {
-            sprite->flags |= 1;
+            sprite->flags |= SPRITE_FLIP_X;
         } else {
-            sprite->flags &= 0xFFFE;
+            sprite->flags &= ~SPRITE_FLIP_X;
         }
 
-        if (!(actor->flags1C & 0x20)) {
+        if (!(actor->flags1C & ACTOR_PARALYZED)) {
             if (!(sprite->flags & 0x40)) {
                 advance_sprite_animation_and_textures(sprite);
             }
         } else {
-            sprite->flags |= 0x7000;
+            sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
         }
 
         apply_monster_koyaw_data(actor->flags1C, &sprite->color.c.r);
     } else {
         sprite->flags =
-            (monster_flags & 0x0800) ? (monster_flags & 0x8FFF) : (monster_flags | 0x7000);
+            (monster_flags & SPRITE_ANIM_PAUSED) ? (monster_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED))) : (monster_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
     }
 
     motion->x.v += motion->velocity_x.v;
@@ -124,20 +123,20 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *motion, 
                               (s16)(actor->ground_height - 0x20))) < 0x200) {
         actor_height = actor->ground_height;
         if (body->height_offset.parts.high + actor_height < floor_height) {
-            actor->flags1C &= 0xF7FFFFFF;
+            actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         } else if (floor_height >= actor_height) {
             body->height_offset.value = 0;
             motion->velocity_z.v = 0;
-            actor->flags1C |= 0x08000000;
+            actor->flags1C |= ACTOR_GROUNDED;
             body->fall_ticks = 0;
         } else {
             body->height_offset.parts.high = floor_height - actor->ground_height;
             motion->velocity_z.v = 0;
-            actor->flags1C |= 0x08000000;
+            actor->flags1C |= ACTOR_GROUNDED;
             body->fall_ticks = 0;
         }
-        if (actor->flags1C & 0x40000000) {
-            actor->flags1C &= 0xBFFFFFFF;
+        if (actor->flags1C & ACTOR_REFRESH_GROUND) {
+            actor->flags1C &= ACTOR_REFRESH_GROUND_CLEAR_MASK;
             floor_height = sample_terrain_surface_height(
                 (sprite->tile_x << 6) | 0x20,
                 (sprite->tile_y << 6) | 0x20,
@@ -147,7 +146,7 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *motion, 
             actor->ground_height = floor_height;
         }
     } else {
-        actor->flags1C &= 0xF7FFFFFF;
+        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
     }
     motion->z.w.i =
         actor->ground_height + body->height_offset.parts.high;

@@ -2,7 +2,7 @@
 #define TOWN_SCENE_HOOKS_H
 struct CatalogDisplay;
 struct TownObjectSet;
-/* Prototypes of the functions defined in src/town/scene/hooks/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/scene/hooks/. */
 
 #include "common.h"
 
@@ -46,7 +46,8 @@ s32 forward_pair_to_handler(struct TownObjectSet *object, s32 entry_index);
 s32 forward_pair_to_handler_b(struct TownObjectSet *object, s32 entry_index);
 
 /* match_request_input_to_state.c */
-s32 match_request_input_to_state(void *request_value);
+struct TownInput;
+s32 match_request_input_to_state(struct TownInput *request_value);
 
 /* forward_request_with_local_words.c */
 void *dispatch_scene_request_with_local_words(struct TownObjectSet *request, s32 unused, s32 value);
@@ -140,13 +141,10 @@ void set_saved_choice_entry_flag(void);
 
 void *dispatch_scene_request_with_flag_20_template(struct TownObjectSet *request, s32 unused, s32 value);
 
-extern u8 D_80016094[];
-extern void *D_80016DC8;
 struct InputRecord;
 extern s16 devkit_clearable_flag_bits[];
 
 extern u8 scene_template_required_flags[];
-extern u8 D_80016CDC[];
-extern u8 D_80018F50[];
+extern u8 scene_shared_buffer_l[];
 
 #endif

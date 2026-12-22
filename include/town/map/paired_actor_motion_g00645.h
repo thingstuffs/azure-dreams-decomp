@@ -8,7 +8,6 @@ struct SpriteFrameState;
 
 struct SpriteFrameState;
 /* Paired actor motion. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D20CC, PD:town/engine:800E9E14, PD:town/engine:800E9E34, PD:town/engine:800E9E7C. */
 
 #include "common.h"
 #include "shared/sprite_frame_state.h"
@@ -26,7 +25,7 @@ struct SpriteFrameState;
 /* Each of the two child nodes stores the origin's integer coordinates and
  * advances its animation on the eighth tick. */
 typedef struct EventToriChildBody {
-    /* PAD: Bytes 0x00-0x0B, 0x12-0x47 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x0B, 0x12-0x47 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x0C];
     u16 origin_x, origin_y, origin_z;
     u8 pad_12[0x36];
@@ -58,7 +57,6 @@ typedef struct MotionSource {
     Copy8 motion;
 } MotionSource;
 
-/* arg1 in update_randomized_actor_movement */
 #include "town/person.h"
 #include "engine/node.h"
 extern s32 tori_descend_sprite_entries[];

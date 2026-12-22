@@ -6,7 +6,7 @@
 /* Selects the body's next action by its flag after both update checks succeed. */
 void finish_pulunpa_linked_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *entity, ActorRecord *actor) {
     if ((update_linked_actor_motion(body, motion, entity, actor) != 0) &&
-        ((check_actor_floor_trap(entity, actor) << 0x10) > 0)) {
+        (check_actor_floor_trap(entity, actor) > 0)) {
         if (body->unk_A4.bytes[3] != 0) {
             body->unk_8C.handler = pulunpa_variant_action_address;
         } else {

@@ -37,13 +37,13 @@ behavior from the address.
 
 ## State and a reading route
 
-[`Rec_D_80016000`](../../include/shared/town_root.h), reached through the
+[`TownResourceContext`](../../include/shared/resident_resources.h), reached through the
 `town_scene_root` pointer ([record_ptrs.h](../../include/shared/record_ptrs.h)), contains service and state pointers typed as
 [`TownServiceTable`](../../include/shared/town_services.h) and
-[`TownStateRecord`](../../include/shared/town_state.h). Those headers document
+[`GameState`](../../include/shared/game_state.h). Those headers document
 observed fields; many remain unknown. In
 [`has_money_at_least`](../../src/town/scene/money/has_money_at_least.c), follow
-`town_scene_root->town_state->money` (the word at +0x2D5C); in
+`town_scene_root->town_state->town_money` (the word at +0x2D5C); in
 [`select_next_dialogue_line`](../../src/town/scene/dialogue/select_next_dialogue_line.c),
 compare the tested flags from [`script_symbols.h`](../../include/script_symbols.h)
 with [`TownEventState`](../../include/shared/town_event_state.h).

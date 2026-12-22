@@ -1,6 +1,5 @@
 #include "shared/town_handler.h"
 #include "town/player/action_initializers.h"
-/* Recovered retail twin. */
 #include "common.h"
 #include "shared/town_object.h"
 

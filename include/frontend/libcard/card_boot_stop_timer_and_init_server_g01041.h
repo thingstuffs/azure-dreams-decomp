@@ -2,7 +2,6 @@
 #define FRONTEND_LIBCARD_CARD_BOOT_STOP_TIMER_AND_INIT_SERVER_G01041_H
 struct ObjectNodeHeader;
 /* Card boot stop timer and init server. Shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:main/func_80014C60. */
 
 #include "common.h"
 #include "frontend/libcard/interfaces.h"
@@ -14,13 +13,11 @@ struct ObjectNodeHeader;
 #include "sdk/libgte.h"
 
 #include "slus/animation_tick_data.h"
-extern void configure_shared_fade_primitive(void);
 extern s32 D_800814A0;
-void save_and_clear_actor_blind_flag(void);
 
 /* Shared import declarations; data casts preserve each measured view. */
 
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 
 #endif

@@ -1,6 +1,4 @@
-/* Initialize object resources.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_800C7AB4.
- */
+/* Initialize object resources. */
 #include "town/person/object/initialize_object_resources_g01178.h"
 #include "shared/object_node.h"
 #include "town/person/object.h"
@@ -20,7 +18,7 @@ void initialize_camera_chase_object(TownObjectRecord *object, ObjectPosition *po
     object->descriptor->entries[1] = camera_chase_heading_entries;
     NODE_HEADER(object)->update_callback = &set_camera_chase_data;
     display_state->tpage_abr = 0;
-    display_state->flags = (u16) (display_state->flags | 0xC);
+    display_state->flags = (u16) (display_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
     create_gray_sprite_user_object(NODE_HEADER(object));
     create_resource_display_object(0);
     create_resource_display_object(1);
@@ -36,15 +34,15 @@ void initialize_camera_chase_object(TownObjectRecord *object, ObjectPosition *po
 
 /* Set camera chase data and the object handler when the request succeeds. */
 void set_camera_chase_data(TownObjectRecord *object, ObjectPosition *chase_data, SpriteFrameState *request_param, s32 check_param) {
-    IntVector3 *chase_fix;
+    ObjectPosition *chase_fix;
     s32 second_value;
 
     if (service_script_controller() != 0) {
-        camera_chase_override_target.x = chase_data->x.v;
+        camera_chase_override_target.x.v = chase_data->x.v;
         second_value = chase_data->y.v;
         chase_fix = &camera_chase_override_target;
-        chase_fix->z = 0;
-        chase_fix->y = second_value;
+        chase_fix->z.v = 0;
+        chase_fix->y.v = second_value;
         tcame_chase_fix(chase_fix);
         NODE_HEADER(object)->update_callback = update_object_motion_and_flags;
     }

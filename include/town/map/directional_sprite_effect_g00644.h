@@ -8,7 +8,6 @@
 
 struct SpriteFrameState;
 /* Directional sprite effect. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800F15E4. */
 
 #include "common.h"
 #include "shared/entity.h"
@@ -21,8 +20,6 @@ struct SpriteFrameState;
 #include "records/Rec_D_80082E80.h"
 #include "shared/object_links.h"
 #include "sdk/libgte.h"
-
-/* copy_dst in create_directional_sprite_effect */
 
 struct Dst;
 

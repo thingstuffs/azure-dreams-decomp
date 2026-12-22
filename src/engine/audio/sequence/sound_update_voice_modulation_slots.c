@@ -2,11 +2,6 @@
 #include "slus/audio_voice_data.h"
 #include "engine/audio/sequence.h"
 
-/* Element of D_80084960 stat/entity table, stride 0x9C (156) bytes.
-   Layout reconciled with src/w_80056A08.c (same TU family). */
-
-/* Element of D_80085458 table, stride 0x78 (120) bytes.
-   Layout reconciled with src/w_80056A08.c (same TU family). */
 extern AudioChannelControl audio_channel_controls[16];
 
 

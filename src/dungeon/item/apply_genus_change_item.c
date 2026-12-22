@@ -95,7 +95,7 @@ s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *event, s16 mo
             }
         }
 
-        if (target->flags14 & 0x4000) {
+        if (target->flags14 & ACTOR_PARTY_MEMBER) {
             u8 *message_start;
             message_end = get_unused_text_buffer();
             message_start = message_end;

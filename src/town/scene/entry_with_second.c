@@ -3,11 +3,9 @@
 #include "shared/town_scene_image.h"
 
 
-/* Initialized data at the tail of the 2-sector scene image TOWN [0x8D0000,0x8D1000), at
- * 0x80016CC0..0x80017000 under its 0x80016000 link base.  Words [15..16] are the record named by the
- * image's exit descriptor (0x8001606C: area 0xB, room 0x16): {0x00016000, D_80016124 = the st.bin
- * path}, a zero-sector development path record; words [134..138] spawn the exit door actor with
- * that descriptor.  Owner unresolved. */
+/* Initialized data at the end of a scene image. Words [15..16] are the record named by the image's exit
+ * descriptor (area 0xB, room 0x16): {0x00016000, vivian_scene_dev_asset_path = the st.bin path}, a zero-sector development
+ * path record; words [134..138] spawn the exit door actor with that descriptor. */
 const TownStoredWord D_80016CC0[208] __attribute__((aligned(4))) = {
     { .value = 0x00008000 },
     { .value = 0x00000000 },
@@ -25,7 +23,7 @@ const TownStoredWord D_80016CC0[208] __attribute__((aligned(4))) = {
     { .value = 0x000003F0 },
     { .value = 0x00000000 },
     { .value = 0x00016000 },
-    { .address = D_80016124 },
+    { .address = vivian_scene_dev_asset_path },
     { .value = 0x00000000 },
     { .value = 0x00000000 },
     { .value = 0x00000000 },
@@ -145,7 +143,7 @@ const TownStoredWord D_80016CC0[208] __attribute__((aligned(4))) = {
     { .value = 0x00000000 },
     { .value = 0x00014000 },
     { .value = 0x00000001 },
-    { .address = D_8001606C },
+    { .address = vivian_scene_exit_map_change_input },
     { .value = 0x00000050 },
     { .value = 0x01A000E0 },
     { .value = 0x00014000 },

@@ -67,7 +67,7 @@ void animate_paired_threshold_indicators(PairedIndicators *hud, struct ObjectPos
         for (i = 1; i >= 0; i--) {
             obj = func_800373DC(0x136);
             if (obj != NULL) {
-                obj->update_callback = D_8052E40C;
+                obj->update_callback = (void (*)())D_8052E40C;
                 func_8003BC18(obj, score_sprite_draw_callback_address);
                 part = obj->sprite;
                 part->scale_y = 0x800;
@@ -83,6 +83,7 @@ void animate_paired_threshold_indicators(PairedIndicators *hud, struct ObjectPos
         }
         hud->state = 1;
         /* State zero continues with the per-frame update. */
+    /* fallthrough */
     case 1:
         break;
     default:

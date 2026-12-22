@@ -2,5 +2,5 @@
 #include "town/scene/script_hooks.h"
 #include "town/scene.h"
 
-/* Stores D_80017800 in D_800178D0. */
-void *bind_scene_pointer(void) { return D_800178D0 = D_80017800; }
+/* Stores uncle_house_object_set_data in uncle_house_active_sets. */
+void *bind_scene_pointer(void) { return uncle_house_active_sets = uncle_house_object_set_data; }

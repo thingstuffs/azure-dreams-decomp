@@ -3,6 +3,7 @@
 #include "shared/object_index_slots.h"
 #include "shared/town_handler.h"
 #include "slus.h"
+#include "slus/data.h"
 #include "town/player/object.h"
 #include "town/data.h"
 #include "town/player/motion.h"

@@ -15,6 +15,7 @@
 #include "dungeon/data.h"
 
 #include "dungeon/actor/spend_actor_mp_api.h"
+#include "shared/actor_action_flags.h"
 
 /* Advance the action phases, updating movement and directional animation. */
 void advance_nyuel_attack_lunge(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -29,11 +30,11 @@ void advance_nyuel_attack_lunge(ActorRecord *action, ObjectPosition *motion, Spr
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             action->action_phase = 5U;
             action->action_timer = 0U;
             sprite->flags = (u16) (sprite->flags
-                | 0x6000);
+                | SPRITE_ANIM_DONE);
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
@@ -44,29 +45,27 @@ void advance_nyuel_attack_lunge(ActorRecord *action, ObjectPosition *motion, Spr
     case 1:
         motion->velocity_x.v = ((s32) motion->velocity_x.v >> 1);
         motion->velocity_y.v = ((s32) motion->velocity_y.v >> 1);
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         sprite->frameTable = nyuel_frame_set_9;
-        select_sprite_entry(sprite, nyuel_frame_set_9[(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
-            >> 9) & 7)], 0);
+        select_sprite_entry(sprite, nyuel_frame_set_9[VIEW_DIRECTION(actor->facing)], 0);
         action->action_phase++;
         return;
     case 2:
         motion->velocity_x.v = ((s32) motion->velocity_x.v >> 1);
         motion->velocity_y.v = ((s32) motion->velocity_y.v >> 1);
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         play_sound_if_enabled(0x808);
         sprite->frameTable = nyuel_frame_set_10;
-        select_sprite_entry(sprite, nyuel_frame_set_10[(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
-            >> 9) & 7)], 0);
+        select_sprite_entry(sprite, nyuel_frame_set_10[VIEW_DIRECTION(actor->facing)], 0);
         action->action_phase++;
         return;
     case 3:
         if (sprite->frame_index == 2) {
-            if (sprite->flags & 0x1000) {
+            if (sprite->flags & SPRITE_ANIM_STEPPED) {
                 u16 move_duration;
 
                 resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
@@ -76,11 +75,11 @@ void advance_nyuel_attack_lunge(ActorRecord *action, ObjectPosition *motion, Spr
                 return;
             }
         }
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         sprite->frameTable = nyuel_frame_set_4;
-        select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)
+        select_sprite_entry(sprite, *(VIEW_DIRECTION(actor->facing)
             + nyuel_frame_set_4), 0);
         resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
         action->action_phase = 5U;
@@ -106,12 +105,11 @@ void advance_nyuel_attack_lunge(ActorRecord *action, ObjectPosition *motion, Spr
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
         }
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         sprite->frameTable = nyuel_frame_set_4;
-        select_sprite_entry(sprite, nyuel_frame_set_4[(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
-            >> 9) & 7)], 0);
+        select_sprite_entry(sprite, nyuel_frame_set_4[VIEW_DIRECTION(actor->facing)], 0);
         action->action_phase++;
         return;
     case 5:
@@ -134,7 +132,7 @@ void advance_nyuel_attack_lunge(ActorRecord *action, ObjectPosition *motion, Spr
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
         }
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
@@ -145,7 +143,7 @@ void advance_nyuel_attack_lunge(ActorRecord *action, ObjectPosition *motion, Spr
         spend_actor_mp(actor, 0x100);
         action->unk_8C.handler = update_nyuel_behavior;
         g_dungeon_status.active_actor = 0;
-        actor->action_flags = (u16) ((actor->action_flags) & 0x7FFF);
+        actor->action_flags = (u16) ((actor->action_flags) & ACTOR_ACTION_CLEAR_PENDING_MASK);
         advance_status_timers(actor);
         return;
     default:

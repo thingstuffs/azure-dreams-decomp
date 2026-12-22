@@ -13,6 +13,6 @@ void select_sprite_entry(void *object_data, s16 table_index, s16 entry_index)
     select_indirect_table_entry(object, table_index, entry_index);
     frame = object->frame_entry;
     object->frame_ticks = frame->value / animation_tick_scale;
-    object->flags &= 0x9FFF;
+    object->flags &= ~SPRITE_ANIM_DONE;
     upload_entry_textures(object);
 }

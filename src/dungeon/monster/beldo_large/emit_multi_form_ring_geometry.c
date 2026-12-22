@@ -80,7 +80,7 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
         break;
 
     case 5:
-        (NODE_HEADER(animation)->flags) |= 0x8000;
+        (NODE_HEADER(animation)->flags) |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }

@@ -69,8 +69,7 @@ void update_settings_effect_object(SettingsEffectObjectBody *object, ObjectPosit
         break;
     case 255:
     {
-        NODE_HEADER(object)->flags |= 0x8000;
-        object_flag_block.flags |= 0x8000;
+        NODE_MARK_REMOVE(object);
     }
         break;
     }

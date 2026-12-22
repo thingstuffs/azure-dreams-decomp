@@ -10,7 +10,6 @@
 #include "dungeon/monster/weadog.h"
 
 
-extern FlagBlock D_800814A0;
 
 
 /* Advance motion, resolve tile collisions, and settle at the landing position. */
@@ -124,11 +123,10 @@ interpolate:
             place_item_at_valid_floor_position(position->velocity_x.w.i, position->velocity_y.w.i,
                           position->velocity_z.w.i, sprite->source, &command);
             motion->owner->unk_A4.halves.low = 0;
-            NODE_HEADER(motion)->flags |= 0x8000;
-            D_800814A0.value |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(motion);
             return;
         }
-        if (sprite->flags & 0x8000)
+        if (sprite->flags & SPRITE_OFFSCREEN)
             goto interpolate;
     }
 fall:
@@ -149,14 +147,13 @@ fall:
                 (u16)position->z.w.i - 0x20);
             position->z.w.frac = 0;
             motion->owner->unk_A4.halves.low = 0;
-            NODE_HEADER(motion)->flags |= 0x8000;
-            D_800814A0.value |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(motion);
             return;
         }
-        if (sprite->flags & 0x8000)
+        if (sprite->flags & SPRITE_OFFSCREEN)
             goto fall;
     }
-    for (first_pass = 1; first_pass || (sprite->flags & 0x8000); first_pass = 0) {
+    for (first_pass = 1; first_pass || (sprite->flags & SPRITE_OFFSCREEN); first_pass = 0) {
         s32 coord;
         s32 world_coord;
         SignedPair16 *step;
@@ -172,7 +169,7 @@ fall:
         world_coord = motion->acceleration_y;
         interp_goal = motion->direction;
         interp_goal <<= 2;
-        step = (SignedPair16 *)((u8 *)step_table + interp_goal); /* BYTES: the byte-offset sum keeps the shifted offset in its own register; table index spellings reallocate it (bytes-20261221-m31) */
+        step = (SignedPair16 *)((u8 *)step_table + interp_goal); /* BYTES: the offset is added to the table address by hand; indexing the table does not match. */
         interp_goal = motion->spawner_tile_x;
         coord += world_coord;
         motion->velocity_y = coord;
@@ -193,8 +190,8 @@ fall:
                 world_coord += 0x3F;
             coord = world_coord >> 6;
             if (interp_goal == coord) {
-                if ((check_left_tile_and_center_height((u16)position->x.w.i, ((u16)position->y.w.i),
-                    position->z.w.i) << 16) != 0 ||
+                if (check_left_tile_and_center_height((u16)position->x.w.i, ((u16)position->y.w.i),
+                    position->z.w.i) != 0 ||
                     (s16)sample_terrain_surface_height((u16)position->x.w.i, ((u16)position->y.w.i),
                                       position->z.w.i) >= 0x200) {
                     position->x.v -= motion->velocity_x;
@@ -227,10 +224,10 @@ fall:
             motion->acceleration_x = 0;
             motion->velocity_x = 0;
             motion->phase = (s16)((u16)motion->phase + 1);
-            if ((find_valid_floor_item_position(motion->spawner_tile_x, motion->spawner_tile_y,
+            if (find_valid_floor_item_position(motion->spawner_tile_x, motion->spawner_tile_y,
                                (s16)((u16)position->z.w.i - 0x20),
                                &position->velocity_x.w.i, &position->velocity_y.w.i,
-                               &position->velocity_z.w.i) << 16) != 0)
+                               &position->velocity_z.w.i) != 0)
             return;
             motion->phase = 2;
             motion->velocity_z = (s32)0xFFF80000;

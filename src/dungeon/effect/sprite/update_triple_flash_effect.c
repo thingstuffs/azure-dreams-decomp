@@ -18,11 +18,11 @@ void update_triple_flash_effect(ChannelTintedFlashBody *state, ObjectPosition *u
     state->ticks++;
     advance_sprite_animation_and_textures(primitive);
 
-    if (primitive->flags & 0x6000) {
+    if (primitive->flags & SPRITE_ANIM_DONE) {
         cycle_count = state->flash_count + 1;
         state->flash_count = cycle_count;
         if ((s16)cycle_count >= 3) {
-            NODE_HEADER(state)->flags |= 0x8000;
+            NODE_HEADER(state)->flags |= NODE_REMOVE;
             object_flag_block.flags = (u32)(object_flag_block.flags | OBJECT_REMOVE_PENDING);
             return;
         }

@@ -9,8 +9,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/monster/weadog.h"
 
-   /* arg0 in advance_actor_timed_transition */
-
 
 /* Advance a timed entity state transition, clearing motion and updating its handler. */
 void advance_actor_timed_transition(ActorRecord *controller, ObjectPosition *motion, SpriteFrameState *actor, ActorRecord *entity_data) {
@@ -35,7 +33,7 @@ void advance_actor_timed_transition(ActorRecord *controller, ObjectPosition *mot
             begin_actor_display_action(controller, motion, actor, 0);
             return;
         }
-        if (actor->flags & 0x8000) {
+        if (actor->flags & SPRITE_OFFSCREEN) {
             controller->action_timer = 0;
             controller->action_phase = 2;
             return;
@@ -46,12 +44,13 @@ void advance_actor_timed_transition(ActorRecord *controller, ObjectPosition *mot
             timer_init = 8;
         }
         controller->action_timer = timer_init;
+    /* fallthrough */
     case 1:
         timer_signed = controller->action_timer;
         timer_unsigned = (u16)controller->action_timer;
         if (timer_signed > 0) {
             controller->action_timer = timer_unsigned - 1;
-        } else if (actor->flags & 0x6000) {
+        } else if (actor->flags & SPRITE_ANIM_DONE) {
             controller->action_timer = 0;
         }
 

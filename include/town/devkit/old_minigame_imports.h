@@ -1,14 +1,14 @@
 #ifndef TOWN_DEVKIT_OLD_MINIGAME_IMPORTS_H
 #define TOWN_DEVKIT_OLD_MINIGAME_IMPORTS_H
 /*
- * Imports of the stale casino / betting / collection-round minigame image: TOWN 0x78B800-0x796000, built with
- * gcc 2.6.3 and linked at the devkit address 0x80526400 (docs/evidence/town_prototypes_run7/owner_audit.md).
- * Nothing loads it on retail; the same sectors sit unreferenced in the JP TOWN file.  Its absolute calls target
- * the devkit memory map it was linked against (a devkit executable at 0x8003xxxx-0x8007xxxx and an older town
- * engine linked high at 0x8023xxxx-0x8025xxxx): those addresses are mid-function, data or nothing in the retail
- * images, so no C body can own these names.  Each import is declared once here with its address spelling, so the
- * call keeps its bytes; a comment names the current function where the JP twin chain proves the identity.
- *
+ * Imports of the stale casino, betting and collection-round minigame image in the TOWN file, built by an
+ * older version of the compiler, and linked at the development-kit address 0x80526400. Nothing loads it in
+ * the released game, and the same sectors sit unused in the Japanese TOWN file. Its absolute calls target the
+ * memory map of the development kit (a development executable at 0x8003xxxx to 0x8007xxxx and an older town
+ * engine linked high at 0x8023xxxx to 0x8025xxxx). In the released game those addresses are in the middle of
+ * functions, in data or nothing, so no C body can own these names. Each import is declared once here under
+ * its address name so that the call keeps its bytes, and a comment names the current function where the
+ * Japanese version proves which it is.
  * foreign-program: town 0x78B800-0x796000
  */
 #include "common.h"
@@ -42,7 +42,7 @@ void func_800351A8(s32, s32);
 #ifndef AZ_FOREIGN_LOCAL_FUNC_800373DC
 void *func_800373DC(s32);
 #endif
-void *func_800374FC(s32, void *);   /* current allocate_list_node (0x8003FD64; JP twin chain, town_prototypes_run7 owner audit) */
+void *func_800374FC(s32, void *);   /* now allocate_list_node at 0x8003FD64 */
 void func_8003B0B8(void *, void *);
 void func_8003BC18(void *, void *);
 void func_8003EA54(void *);
@@ -57,7 +57,7 @@ s32 func_80052374(s32);
 void func_80058588(s32, s32, char *);
 void func_8005888C(void);
 #ifndef AZ_FOREIGN_LOCAL_FUNC_80058F88
-void func_80058F88(s32);   /* current SD_Call (0x80053DA8; JP twin chain, town_prototypes_run7 owner audit) */
+void func_80058F88(s32);   /* now SD_Call at 0x80053DA8 */
 #endif
 s32 func_8006AB90(s32);
 s32 func_8006BC50(void *, void *, s32 *, s32 *);
@@ -72,9 +72,9 @@ void func_8006E854(struct RECT *, u8 *);
 void func_8006E8B8(struct RECT *, void *);
 void func_8006E91C(void *, s32, s32);
 void func_8006F49C(void *, s32, s32, s32, s32);
-s32 func_80071424(char *);   /* current strlen (0x80069E98; JP twin chain, town_prototypes_run7 owner audit) */
+s32 func_80071424(char *);   /* now strlen at 0x80069E98 */
 #ifndef AZ_FOREIGN_LOCAL_FUNC_80071494
-s32 func_80071494(void);   /* current rand (0x80069EF8; JP twin chain, town_prototypes_run7 owner audit) */
+s32 func_80071494(void);   /* now rand at 0x80069EF8 */
 #endif
 s32 func_80232868(s32, s32, s32);
 void func_80232A08(s32);

@@ -4,9 +4,6 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-/* Rodata owner: the row's switch emits its jump table(s) into this object's .rodata,
- * placed at the retail address by config/slus_modules.json (assets/800.bin carve). */
-
 #include "engine/effect.h"
 #include "engine/effect/cd_sequence.h"
 #include "engine/graphics.h"

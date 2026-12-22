@@ -33,7 +33,7 @@ void update_decaying_movement_and_alignment(ActorRecord *action, ObjectPosition 
             begin_actor_display_action(action, motion, tile_state, nyuel_frame_set);
             return;
         }
-        if (tile_state->flags & 0x8000) {
+        if (tile_state->flags & SPRITE_OFFSCREEN) {
             action->action_timer = 0;
             action->action_phase = 2;
             return;
@@ -53,7 +53,7 @@ void update_decaying_movement_and_alignment(ActorRecord *action, ObjectPosition 
         motion->velocity_y.v = velocity_y_2 - velocity_y_2 / 4;
         if (action->action_timer > 0) {
             action->action_timer = action->action_timer - 1;
-        } else if (tile_state->flags & 0x6000) {
+        } else if (tile_state->flags & SPRITE_ANIM_DONE) {
             action->action_timer = 0;
         }
         if (action->action_timer != 0) {
@@ -92,7 +92,7 @@ void update_decaying_movement_and_alignment(ActorRecord *action, ObjectPosition 
         if ((s32)(timer << 16) > 0) {
             return;
         }
-        if ((tile_state->flags & 0x6000) &&
+        if ((tile_state->flags & SPRITE_ANIM_DONE) &&
             actor_data->hp == 0) {
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;

@@ -1,10 +1,12 @@
 #include "common.h"
 #include "shared/object_node.h"
 #include "town/person.h"
+#include "town/player/record.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/town_object.h"
 #include "shared/object_index_slots.h"
 #include "town/data.h"
+#include "slus/data.h"
 #include "town/person/person_object_lifecycle_g00659.h"
 
 
@@ -31,7 +33,9 @@ void trget_psn_ang_set(s32 object_slot, s32 angle_index)
             if (object_index == 1) {
                 object_kind = entry->update_callback;
                 if (object_kind != update_object_position_or_cleanup && object_kind != update_object_motion_and_flags) {
-                    object_data->player_facing = angle;
+                    TownPlayerRecord *player = NODE_BODY(object);
+
+                    player->facing = angle;
                     return;
                 }
             }

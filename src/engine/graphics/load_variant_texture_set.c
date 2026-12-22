@@ -46,7 +46,7 @@ void load_variant_texture_set(void)
     case 0:
     case 1:
     default:
-        switch (GAME_STATE->map_variant) {
+        switch (GAME_STATE->goods_history[TOWN_MAP_GOODS_GROUP][0]) {
         default:
             command = 6;
             resource = scene_variant_texture_resource_0;
@@ -70,7 +70,7 @@ void load_variant_texture_set(void)
         resource = scene_variant_texture_resource_4;
         break;
     case 3:
-        switch (GAME_STATE->map_variant) {
+        switch (GAME_STATE->goods_history[TOWN_MAP_GOODS_GROUP][0]) {
         default:
             command = 6;
             resource = scene_variant_texture_resource_5;
@@ -96,5 +96,5 @@ void load_variant_texture_set(void)
     drain_cd_command_queue();
     run_image_load_commands(0x80020000, gpu_scratch_write_pointer);
     DrawSync(0);
-    runtime_load_packed_resource_chunks(town_map_variants[town_map_variant].entry_kind, town_map_resource_stream);
+    runtime_load_packed_resource_chunks(town_map_variants[town_map_variant].tile_entry, town_map_resource_stream);
 }

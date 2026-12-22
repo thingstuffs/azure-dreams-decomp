@@ -21,7 +21,7 @@ typedef struct SceneCollider {
     /* 0x10 */ struct SceneCollider *selected; /* the collider in contact */
     /* 0x14 */ unsigned char mode;
     /* 0x15 */ unsigned char active;
-    /* 0x16 */ unsigned char pad_16[2];
+    /* 0x16 */ short angle; /* facing used to pick the bounds of a turning object */
 } SceneCollider;
 
 /* A moving collider: the head, then the per-face contact state the overlap
@@ -32,7 +32,7 @@ typedef struct MovingCollider {
     /* 0x00 */ SceneCollider head;
     /* 0x18 */ int selected_face;
     /* 0x1C */ SceneCollider *slots[6];
-    /* 0x34 */ unsigned char response_flags[6];
+    /* 0x34 */ unsigned char response_flags[6]; /* by face: 2 and 3 stop x (low, high), 4 and 5 stop y (low, high) */
     /* 0x3A */ unsigned char pending_flags[6];
 } MovingCollider;
 
@@ -71,5 +71,7 @@ void apply_collision_entry_adjustment(MovingCollider *collider, ObjectPosition *
 void apply_collider_y_response(MovingCollider *collider, ObjectPosition *position, CollisionScratch *entry);
 
 void apply_collider_z_response(MovingCollider *collider, ObjectPosition *position, CollisionScratch *entry);
+
+extern CollisionBounds view_reference_bounds;
 
 #endif

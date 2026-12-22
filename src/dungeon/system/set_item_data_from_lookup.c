@@ -2,6 +2,7 @@
 #include "engine/item.h"
 #include "dungeon/menu/state.h"
 #include "shared/dungeon_item_entries.h"
+#include "shared/entity.h"
 #include "sdk/libc.h"
 
 /* Sets item data from the supplied pointer or a lookup, copying fallback text when needed. */
@@ -15,10 +16,7 @@ void set_item_data_from_lookup(ItemViewBody *result, ItemViewDescriptor *item, c
     }
 
     if (item->category == 19) {
-        s32 data_addr;
-
-        data_addr = resolve_item_record_slot_value((DungeonItemEntry *)item) + 52;
-        item_data = (char *)(unsigned long)data_addr;
+        item_data = resolve_item_record_slot_value((DungeonItemEntry *)item)->name;
     } else {
         ItemDataSlotRecord *slot = get_item_data_record(item->category, item->index);
 

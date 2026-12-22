@@ -5,6 +5,7 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/actor/state.h"
 #include "shared/entity.h"
+#include "shared/actor_status_flags.h"
 
 
 /* Resets actor action state and selects a sprite frame for its facing direction. */
@@ -15,7 +16,7 @@ s32 reset_actor_action_state(ActorRecord *actor, ObjectPosition *unused, SpriteF
         actor->action_id = 0xE;
         return 1;
     }
-    if (actor->flags1C & 0x20) {
+    if (actor->flags1C & ACTOR_PARALYZED) {
         actor->action_id = 0xE;
         actor->flags1C &= ~0x200;
         return 0;
@@ -27,7 +28,7 @@ s32 reset_actor_action_state(ActorRecord *actor, ObjectPosition *unused, SpriteF
     if (direction_frames != 0) {
         sprite->frameTable = direction_frames;
         select_sprite_entry(sprite,
-            direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
     }
     g_dungeon_status.activity_counts.parts.pending_action_count++;

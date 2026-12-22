@@ -1,4 +1,4 @@
-/* Relinked copy of town/func_800B0DB0 (func_800B0DB0.c); retail differs only at relocation sites. */
+/* The same code as func_800B0DB0, linked at another address. */
 #include "common.h"
 #include "town/scene/hooks.h"
 

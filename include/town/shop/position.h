@@ -1,6 +1,6 @@
 #ifndef TOWN_SHOP_POSITION_H
 #define TOWN_SHOP_POSITION_H
-/* Prototypes of the functions defined in src/town/shop/position/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/shop/position/. */
 
 #include "common.h"
 #include "shared/town_object.h"
@@ -25,7 +25,7 @@ void position_shop_child_elements(struct ShopWindow *window);
 void position_shop_row_widgets(struct ShopWindow *menu);
 
 /* set_display_entry_text_and_position.c */
-void set_display_entry_text_and_position(ItemMenuPart *entry, s32 text, s32 text_style, s16 x, s32 y);
+void set_display_entry_text_and_position(ItemMenuPart *entry, const char *text, s32 text_style, s16 x, s32 y);
 
 /* set_monster_status_display_position.c */
 void set_monster_status_display_position(ItemMenuPart *display, s16 x, s16 y);

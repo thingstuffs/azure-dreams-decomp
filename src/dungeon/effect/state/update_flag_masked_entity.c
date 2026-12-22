@@ -29,6 +29,5 @@ void update_flag_masked_entity(ActorRecord *unused_0, ObjectPosition *unused_1, 
     }
     update_map_cell_flags_with_item_limit(source_24, source_25, update_mask);
     unlink_entity_node(entity);
-    NODE_HEADER(entity)->flags |= NODE_REMOVE;
-    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    NODE_MARK_REMOVE(entity);
 }

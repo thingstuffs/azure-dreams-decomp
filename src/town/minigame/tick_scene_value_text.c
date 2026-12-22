@@ -32,8 +32,7 @@ void tick_scene_value_text(TownCollectionText *message)
 
     case 1:
         if (owner->flags & TOWN_COLLECTION_FINISHED) {
-            NODE_HEADER(message)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(message);
         }
         break;
     }

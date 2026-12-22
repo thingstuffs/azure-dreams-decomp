@@ -3,9 +3,7 @@
 #include "slus.h"
 
 struct ObjectNodeHeader;
-/* Town map set.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_8008E0B8.
- */
+/* Town map set. */
 #include "town/map/town_map_set_g01113.h"
 #include "town/map.h"
 #include "engine/window.h"
@@ -107,7 +105,7 @@ void initialize_town_map_object_state(s32 type_id, TownMapBody *parent, ObjectNo
     TownMapUpdate *value_table;
     const WindowParameters **type_entry;
     object->update_callback = run_map_object_callback;
-    register_node(object, &town_map_tag);
+    register_node(object, town_map_tag);
     parent_model = 0;
     transform = object->position;
     render_data = object->sprite;
@@ -117,7 +115,7 @@ void initialize_town_map_object_state(s32 type_id, TownMapBody *parent, ObjectNo
     }
     init_unit_scale_record(context, parent_model);
     context_mode = 2;
-    type_table = D_800CFB74;
+    type_table = town_map_window_parameters;
     state->context = context;
     context->ordering_depth = context_mode;
     state->unk_04 = 0;
@@ -149,7 +147,7 @@ void initialize_town_map_object_state(s32 type_id, TownMapBody *parent, ObjectNo
         town_map_selection = (s32) (*state->entries);
     }
     state->update = advance_town_map_countdown_callback;
-    value_table_base = D_800CFC44;
+    value_table_base = town_map_next_updates;
     value_table = value_table_base;
     state->timer = (s16) ((s8) town_map_countdown_ticks[type_id]);
     state->next_update = value_table[type_id];

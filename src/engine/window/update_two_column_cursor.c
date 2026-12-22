@@ -5,6 +5,7 @@
 #include "engine/window/choice_info.h"
 #include "engine/window.h"
 #include "slus.h"
+#include "shared/pad_state.h"
 
 /* Move the two-column menu cursor and handle confirmation input. */
 void handle_two_column_menu_input(WindowOverlayBody *menu, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -18,7 +19,7 @@ void handle_two_column_menu_input(WindowOverlayBody *menu, ObjectPosition *posit
     input_state = &g_game_work;
     cursor = menu->cursor_state[WINDOW_CHOICE_CURSOR];
     buttons = ((u32)input_state->pressed_buttons);
-    if ((buttons & 0x2000) ? 1 : (buttons & 0x8000) != 0) {
+    if ((buttons & PAD_RIGHT) ? 1 : (buttons & PAD_LEFT) != 0) {
         next_cursor = cursor + 1;
         if (cursor & 1) {
             cursor -= 1;
@@ -28,7 +29,7 @@ void handle_two_column_menu_input(WindowOverlayBody *menu, ObjectPosition *posit
         buttons = ((u32)input_state->pressed_buttons);
     }
 
-    if (buttons & 0x4000) {
+    if (buttons & PAD_DOWN) {
         next_cursor = cursor + 2;
         if (next_cursor < menu->message->choice_count) {
             cursor = next_cursor;
@@ -36,7 +37,7 @@ void handle_two_column_menu_input(WindowOverlayBody *menu, ObjectPosition *posit
             cursor %= 2;
         }
     } else {
-        if (buttons & 0x1000) {
+        if (buttons & PAD_UP) {
             prev_cursor = cursor - 2;
             if (prev_cursor >= 0) {
                 cursor = prev_cursor;
@@ -57,7 +58,7 @@ void handle_two_column_menu_input(WindowOverlayBody *menu, ObjectPosition *posit
         SD_Call(AUDIO_CURSOR_MOVE);
         menu->cursor_state[WINDOW_CHOICE_CURSOR] = cursor;
     }
-    if (((u32)input_state->pressed_buttons) & 0x40) {
+    if (((u32)input_state->pressed_buttons) & PAD_CROSS) {
         confirm_list_menu_choice(menu, position, sprite);
     }
 }

@@ -22,6 +22,7 @@ void step_tile_column_animation(SlotReelBody *reel)
             }
         }
 
+    /* fallthrough */
     case 3:
         reel->angle -= reel->step;
         while (reel->angle < 0) {
@@ -40,6 +41,7 @@ void step_tile_column_animation(SlotReelBody *reel)
 
         draw_wrapped_tile_column_vertical(reel->index, reel->symbol, reel->angle);
 
+    /* fallthrough */
     case 1:
         break;
     }

@@ -31,11 +31,12 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
         body->action_phase = 1;
         sprite->tpage_abr = 0x20;
         sprite->clut -= 0x80;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         entity->flags1C |= 0x10000000;
         play_sound_if_enabled(0x805);
         sprite->color.word = 0x00808080;
         body->action_timer = 0xC;
+    /* fallthrough */
     case 1:
         break;
     default:
@@ -54,7 +55,7 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
     frames_left = body->action_timer - 1;
     body->action_timer = frames_left;
     if (((s32)frames_left << 16) > 0) {
-        if ((sprite->flags & 0x8000) == 0) {
+        if ((sprite->flags & SPRITE_OFFSCREEN) == 0) {
             return;
         }
     }
@@ -85,8 +86,7 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
             update_map_cell_flags_with_item_limit(effect_color_0, effect_color_1, effect_mask);
         }
         unlink_entity_node(entity);
-        NODE_HEADER(entity)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(entity);
         return;
     }
 
@@ -106,7 +106,6 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
         update_map_cell_flags_with_item_limit(effect_color_0, effect_color_1, effect_mask);
     }
     unlink_entity_node(entity);
-    NODE_HEADER(entity)->flags |= NODE_REMOVE;
-    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    NODE_MARK_REMOVE(entity);
     play_sound_if_enabled(0x609);
 }

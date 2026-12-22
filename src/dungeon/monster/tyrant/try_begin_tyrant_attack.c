@@ -25,7 +25,7 @@ s32 try_begin_tyrant_attack(ActorRecord *action_state, ObjectPosition *action_id
 
     if ((action_state->action_state_flags & 0x8000)
         ? target == 0
-        : (check_entity_interaction_compatibility(actor, target) << 0x10) == 0) {
+        : check_entity_interaction_compatibility(actor, target) == 0) {
         return 0;
     }
 
@@ -56,13 +56,13 @@ s32 try_begin_tyrant_attack(ActorRecord *action_state, ObjectPosition *action_id
     actor->accuracy = 0x7C;
     actor->attack_bonus = 0;
     state_flag = action_state->action_state_flags & 0x8000;
-    /* BYTES: retail evidence: the test's operands survive (the arm compiled away); reconstructed as a conditional update of a local nothing reads in the retail build - any dead local set reproduces the bytes (decision 45, docs/evidence/r97_decisions.md) */
+    /* BYTES: the original tests this value but the branch left no code; the assignment inside is a stand-in that nothing reads. */
     if (state_flag) {
         target = 0;
     }
     (sprite->frameTable) = tyrant_direction_frames;
     select_sprite_entry(sprite,
-        tyrant_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+        tyrant_direction_frames[VIEW_DIRECTION(actor->facing)],
         0);
     actor->pending_turn_updates = actor->pending_turn_updates - 1;
     prepare_directional_attack(actor, sprite, actor->facing, 1, 0);

@@ -2,7 +2,6 @@
 
 
 
-/* numeric; owner-unresolved. */
 const u32 noise_slot_c_constants[8] __attribute__((aligned(4))) = {
     0x00000001,
     0x00010001,

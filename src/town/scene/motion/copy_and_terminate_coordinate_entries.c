@@ -9,20 +9,20 @@
 DungeonItemEntry *copy_and_terminate_coordinate_entries(DungeonItemEntry *buffer)
 {
     ItemCategory *categories;
-    void **entry_ptr;
+    DungeonItemEntry **entry_ptr;
     DungeonItemEntry *write_ptr;
-    TownStateRecord *entry_list;
-    Rec_D_80016000 *state;
+    GameState *entry_list;
+    TownResourceContext *state;
     u8 kind;
     u8 subtype;
 
     state = town_scene_root;
-    categories = state->unk_24->item_categories;
+    categories = state->links->item_categories;
     *buffer = coordinate_entry_list_header;
 
     state = town_scene_root;
     entry_list = state->town_state;
-    entry_ptr = entry_list->entries;
+    entry_ptr = entry_list->item_list;
     write_ptr = buffer + 1;
     if (*entry_ptr != 0) {
         do {

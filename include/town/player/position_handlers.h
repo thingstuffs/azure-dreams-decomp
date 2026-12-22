@@ -10,7 +10,6 @@ struct Struct_func_8009BDDC_arg0;
 struct TownObjectRecord;
 
 void update_actor_and_select_ground_handler(struct TownPlayerRecord *context, struct ObjectPosition *record, struct SpriteFrameState *action_data);
-void update_actor_movement_actions(struct TownPlayerRecord *action, struct ObjectPosition *actor, struct SpriteFrameState *sprite);
 void update_ground_countdown_action(struct TownPlayerRecord *state, struct ObjectPosition *object, struct SpriteFrameState *context);
 /* Placed copies of update_ground_countdown_action, installed by address. */
 void D_80091AF0(struct TownPlayerRecord *state, struct ObjectPosition *object, struct SpriteFrameState *context);

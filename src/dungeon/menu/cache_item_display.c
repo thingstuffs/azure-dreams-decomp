@@ -21,6 +21,7 @@
 #include "town/shop/item.h"
 #include "town/shop/position.h"
 #include "engine/graphics.h"
+#include "shared/pad_state.h"
 
 
 static const u8 cached_item_marker_parts[4] = {36, 37};
@@ -147,7 +148,7 @@ s32 prepare_item_parts(MenuPanelState *display, s32 count)
 {
     s32 ready = 0;
 
-    display->parts = (ItemMenuPart **)rebuild_pointer_pool((s32 *)display->part_resources, count, 12);
+    display->parts = rebuild_pointer_pool(display->part_resources, count, 12);
     if (display->parts != 0) {
         display->part_common.words.unk0 = display_vector_defaults.unk0;
         display->part_common.words.unk4 = display_vector_defaults.unk4;
@@ -261,14 +262,14 @@ void populate_item_page_text(MenuPanelState *display)
     do {
         s32 mode;
         DungeonItemEntry *entry;
-        char *text;
+        const char *text;
         void *label;
         const ItemRecord *records;
 
         if (index >= display->visible_count) {
             break;
         }
-        text = (char *)(unsigned long)(u32)select_item_data(display->list->entries[index], &mode);
+        text = select_item_data(display->list->entries[index], &mode);
         entry = display->list->entries[index];
         records = categories[entry->kind].records;
         if ((records[entry->subtype].flags & 0x800) && (entry->flags & 0x40)) {
@@ -291,13 +292,11 @@ void populate_item_page_indicators(ItemMenuPart **parts, MenuPanelState *display
 {
     s32 row;
     s32 index;
-    const u8 *marker_parts;
 
     parts[36]->handler = 0;
     parts[37]->handler = 0;
     row = 0;
     index = display->list->page * 10;
-    marker_parts = cached_item_marker_parts;
     do {
         DungeonItemEntry *entry;
         s32 slot;
@@ -307,15 +306,13 @@ void populate_item_page_indicators(ItemMenuPart **parts, MenuPanelState *display
         }
         entry = display->list->entries[index];
         if (entry->kind == ITEM_KIND_FAMILIAR && (entry->flags & 0x20)) {
-            slot = get_menu_actor_index((ActorRecord *)(unsigned long)(u32)resolve_item_record_slot_value(entry));
+            slot = get_menu_actor_index(resolve_item_record_slot_value(entry));
             if (slot != 2) {
                 SpritePartCommand *marker = get_assigned_familiar_marker(slot);
-                /* The indexed offset is the first operand of the address addition. */
-                const u8 *marker_part = (const u8 *)(slot + (unsigned long)marker_parts);
 
-                parts[*marker_part]->handler = marker;
-                parts[*marker_part]->position->x = (row / 5) * 128 + 56;
-                parts[*marker_part]->position->y = (row % 5) * 16 + 22;
+                parts[cached_item_marker_parts[slot]]->handler = marker;
+                parts[cached_item_marker_parts[slot]]->position->x = (row / 5) * 128 + 56;
+                parts[cached_item_marker_parts[slot]]->position->y = (row % 5) * 16 + 22;
             }
         }
         row++;
@@ -394,7 +391,7 @@ void confirm_item_selection(MenuPanelState *display)
 
     if (list->script_pending == 0) {
         if (open_item_display_selection_action(display) == 0) {
-            void *previous_update;
+            void (*previous_update)();
 
             display->resume = open_item_display_selection_action;
             previous_update = NODE_HEADER(display)->update_callback;
@@ -418,46 +415,46 @@ void poll_item_display_input(MenuPanelState *display)
     s32 position = 0;
 
     if (input->buttons != 0 && display->enabled != 0) {
-        if (display->visible_count == 0 && (input->pressed_buttons & 0x20)) {
+        if (display->visible_count == 0 && (input->pressed_buttons & PAD_CIRCLE)) {
             SD_Call(AUDIO_CANCEL);
             cancel_item_selection(display);
         }
 
-        if (input->pressed_buttons & 0x20) {
+        if (input->pressed_buttons & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             cancel_item_selection(display);
-        } else if (input->pressed_buttons & 0x40) {
+        } else if (input->pressed_buttons & PAD_CROSS) {
             if (display->visible_count != 0) {
                 SD_Call(AUDIO_ACCEPT);
                 confirm_item_selection(display);
             }
-        } else if (input->pressed_buttons & 0x10) {
+        } else if (input->pressed_buttons & PAD_TRIANGLE) {
             if (display->visible_count != 0) {
                 SD_Call(AUDIO_MENU_CONFIRM);
                 sort_entries_by_category(GAME_STATE->item_list);
                 refresh_item_page(display);
                 get_item_name(display->list->entries[display->list->position]);
             }
-        } else if (input->buttons & 0xf000) {
-            if (input->pressed_buttons & 0xf000) {
+        } else if (input->buttons & PAD_DIRECTIONS) {
+            if (input->pressed_buttons & PAD_DIRECTIONS) {
                 display->repeat_delay = 0;
-                if (input->pressed_buttons & 0x8000) {
+                if (input->pressed_buttons & PAD_LEFT) {
                     position = -5;
-                } else if (input->pressed_buttons & 0x2000) {
+                } else if (input->pressed_buttons & PAD_RIGHT) {
                     position = 5;
-                } else if (input->pressed_buttons & 0x1000) {
+                } else if (input->pressed_buttons & PAD_UP) {
                     position = -1;
-                } else if (input->pressed_buttons & 0x4000) {
+                } else if (input->pressed_buttons & PAD_DOWN) {
                     position = 1;
                 }
             } else if (display->repeat_delay >= 5) {
-                if (input->buttons & 0x8000) {
+                if (input->buttons & PAD_LEFT) {
                     position = -5;
-                } else if (input->buttons & 0x2000) {
+                } else if (input->buttons & PAD_RIGHT) {
                     position = 5;
-                } else if (input->buttons & 0x1000) {
+                } else if (input->buttons & PAD_UP) {
                     position = -1;
-                } else if (input->buttons & 0x4000) {
+                } else if (input->buttons & PAD_DOWN) {
                     position = 1;
                 }
                 display->repeat_delay--;
@@ -473,7 +470,7 @@ void poll_item_display_input(MenuPanelState *display)
                 display->list->position = display->visible_count;
                 release_menu_pair_active_panel(display->owner);
                 if (reopen_menu_pair(display->owner) == 0) {
-                    void *previous_update;
+                    void (*previous_update)();
 
                     display->resume = retry_item_pair_open;
                     previous_update = NODE_HEADER(display)->update_callback;

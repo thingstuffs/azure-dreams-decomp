@@ -3,12 +3,13 @@
 #include "engine/menu/animated_selection_body.h"
 struct DungeonItemEntry;
 struct ObjectNodeHeader;
-/* Prototypes of the functions defined in src/engine/menu/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/menu/. */
 
 #include "common.h"
 #include "engine/menu/selection_menu.h"
 #include "shared/gpu_packets.h"
 #include "sdk/libgpu_types.h"
+#include "slus/display_commands.h"
 #include "engine/menu/animated_panel.h"
 #include "engine/menu/backdrop.h"
 
@@ -41,9 +42,9 @@ typedef struct AnimatedSelectionMenuOwnerBody {
 typedef struct SevenEntryMenuBackdropBody {
     /* 0x00 */ struct ObjectNodeHeader *owner;
     /* 0x04 */ s32 *selection;
-    /* 0x008 */ u8 ellipse_commands[0x78];
-    /* 0x080 */ u8 upper_commands[0x78];
-    /* 0x0F8 */ u8 lower_commands[0x78];
+    /* 0x008 */ EllipseGlowBuffer ellipse_glow;
+    /* 0x080 */ EllipseGlowBuffer upper_glow;
+    /* 0x0F8 */ EllipseGlowBuffer lower_glow;
     /* 0x170 */ Prim12 tile_page_commands[4];
     /* 0x1A0 */ u8 pad_1A0[0x48];
     /* 0x1E8 */ MenuDisplayBlock template_block;
@@ -110,7 +111,7 @@ void handle_selection_menu_input(MenuSelectionBody *object);
 void *init_paired_packet_records(struct ColorCommand *line, const RECT *rect);
 
 /* init_packet_pair_and_gradient.c */
-void init_packet_pair_and_gradient(u8 *packets, const RECT *rect);
+void init_packet_pair_and_gradient(struct OutlinedGradientCommands *commands, const RECT *rect);
 
 /* initialize_menu_backdrop_display_nodes.c */
 void initialize_menu_backdrop_display_nodes(SevenEntryMenuBackdropBody *body, s32 node_count);
@@ -164,7 +165,7 @@ void update_menu_backdrop_variant(SevenEntryMenuBackdropBody *object);
 /* Data declarations. */
 extern u8 menu_element_order[ 4 ];
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 struct AnimatedMenuPanelBody;
 void init_menu_panel_blocks(struct AnimatedMenuPanelBody *object, s32 x, s32 y, s16 extent);
 

@@ -33,7 +33,7 @@ void settle_actor_directional_movement(ActorRecord *controller, ObjectPosition *
             begin_actor_display_action(controller, motion, entity, 0);
             return;
         }
-        if (entity->flags & 0x8000) {
+        if (entity->flags & SPRITE_OFFSCREEN) {
             controller->action_timer = 0;
             controller->action_phase = 2;
             return;
@@ -55,7 +55,7 @@ void settle_actor_directional_movement(ActorRecord *controller, ObjectPosition *
             dir_step_y[direction] << 14;
         if (controller->action_timer > 0) {
             controller->action_timer = controller->action_timer - 1;
-        } else if (entity->flags & 0x6000) {
+        } else if (entity->flags & SPRITE_ANIM_DONE) {
             controller->action_timer = 0;
         }
         if (controller->action_timer != 0) {

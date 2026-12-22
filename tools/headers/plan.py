@@ -21,6 +21,7 @@ from __future__ import annotations
 import re
 from collections import defaultdict
 from dataclasses import dataclass, field
+from pathlib import Path
 
 try:
     from . import cscan, model as M
@@ -439,15 +440,33 @@ def _header_type_closure(plan, h):
     return files
 
 
-GENERATED_MARK = 'maintained by tools/headers'
+# The headers this tool generated, one path a line. Nothing in the header itself says so.
+GENERATED_LIST = 'config/generated_headers.txt'
+_LIST_HEAD = '# Headers written by tools/headers: they repeat the definitions in src/ and are not independent declarations.\n'
+
+
+def read_generated(root):
+    """Paths in the list of `root` (a missing list is an empty one)."""
+    p = Path(root) / GENERATED_LIST
+    if not p.exists():
+        return set()
+    return {l.strip() for l in p.read_text().splitlines() if l.strip() and not l.startswith('#')}
+
+
+def record_generated(root, headers):
+    """Add new `headers` to the list and drop the paths that no longer exist; True when the list changed."""
+    root, old = Path(root), read_generated(root)
+    new = {h for h in old | set(headers) if (root / h).exists()}
+    if new == old:
+        return False
+    p = root / GENERATED_LIST
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(_LIST_HEAD + ''.join(h + '\n' for h in sorted(new)))
+    return True
 
 
 def generated_headers(corpus):
-    out = set()
-    for h in corpus.h_files:
-        if GENERATED_MARK in corpus.text(h)[:400]:
-            out.add(h)
-    return out
+    return read_generated(corpus.root) & set(corpus.h_files)
 
 
 def _mentions(corpus, rel):

@@ -36,6 +36,6 @@ void create_random_angle_sprite_effect(ObjectNodeHeader *object_value, u16 *spel
         child->angle_z = random_value % 0x1000;
         child->clut = 0x7DCF;
         child->tpage_abr |= 0x20;
-        child->flags |= 0x10C;
+        child->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
     }
 }

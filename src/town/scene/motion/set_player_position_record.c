@@ -7,7 +7,7 @@
 
 /* Builds a record with two 16.16 values and a zero third value, then invokes the context callbacks. */
 void set_player_position_record(void) {
-    Rec_D_80016000 *context;
+    TownResourceContext *context;
     IntVector3 *output;
     s32 source_value2;
 

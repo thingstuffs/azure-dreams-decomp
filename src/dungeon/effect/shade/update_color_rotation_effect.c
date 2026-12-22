@@ -104,9 +104,8 @@ void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, struct 
         effect->phase = burst_phase + 1;
         return;
     case 3:
-        if (visual->flags & 0x6000) {
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        if (visual->flags & SPRITE_ANIM_DONE) {
+            NODE_MARK_REMOVE(effect);
         }
         return;
     }

@@ -26,7 +26,6 @@ void advance_effect_positions_and_fade(AngularSegmentBody *effect, ObjectPositio
     ticks_left = (u16)effect->fade_ticks - 1;
     effect->fade_ticks = ticks_left;
     if ((ticks_left << 16) <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

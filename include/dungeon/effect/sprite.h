@@ -38,7 +38,7 @@ typedef struct SpriteDecayState {
 
 /* Owner and saved angle for the sprite that follows its source node. */
 typedef struct OwnerPositionedSpriteBody {
-    /* PAD: Bytes 0x00-0x07, 0x0C-0x35 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x07, 0x0C-0x35 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x8];
     ObjectNodeHeader *owner;
     u8 pad_0C[0x2A];
@@ -54,7 +54,7 @@ typedef struct FixedTileEffectIfAvailableBody {
 
 /* Timer, duration, and anchor used by the Baloon directional template callbacks. */
 typedef struct AnchoredDirectionalObjectBody {
-    /* PAD: Bytes 0x00-0x95, 0x98-0xA9, 0xAC-0xAF keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x95, 0x98-0xA9, 0xAC-0xAF keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x96];
     u16 remaining;
     u8 pad_98[0x12];
@@ -65,6 +65,7 @@ typedef struct AnchoredDirectionalObjectBody {
 
 /* Body of the jittered point sequence spell (installed by its module entry); its children point back to it. */
 typedef struct AttackSequenceController {
+    /* PAD: Bytes 0x0C-0x4F keep the body layout. Nothing uses them after the node is cleared. */
     SpellEffectHeader spell;
     u8 pad_0C[0x44];
     s16 phase_timer;
@@ -115,14 +116,15 @@ typedef struct OffsetColorEffectBody {
 
 /* Packed color and fading brightness for the jittered point tile. */
 typedef struct JitteredCountdownParticleBody {
+    /* PAD: Bytes 0x00-0x07, 0x0C-0x13, 0x16-0x31, 0x34-0x4F, 0x54-0xD3 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x8];
     SpriteColor color;
     u8 pad_0C[0x8];
-    s16 unk_14;
+    s16 direction; /* the spell's direction from the creator; not read by the update or the draw */
     u8 pad_16[0x1C];
     s16 brightness;
     u8 pad_34[0x1C];
-    s32 unk_50;
+    s32 rise_step; /* -0x2000 (16.16, upwards) from the creator; not read by the update or the draw */
     u8 pad_54[0x80];
 } JitteredCountdownParticleBody;
 
@@ -177,7 +179,7 @@ s32 create_channel_tinted_effect(ColorCyclingShrinkEffect *source, ObjectPositio
 
 /* Owner, phase counters, and lifetime for the tinted sprite updater. */
 typedef struct OwnerTintedEffectBody {
-    /* PAD: Bytes 0x04-0x0F, 0x12-0x13, 0x16-0xC7 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x04-0x0F, 0x12-0x13, 0x16-0xC7 keep the body layout. Nothing uses them after the node is cleared. */
     FacingTravelSpell *owner;
     u8 pad_04[0xC];
     s16 elapsed_ticks;
@@ -272,7 +274,7 @@ typedef struct RadialEffectBody {
 
 /* Rotating sprite state initialized by create_scaled_rotation_effect. */
 typedef struct ScaledRotationEffectBody {
-    /* PAD: Bytes 0x04-0x0F, 0x12-0x13, 0x16-0xC7 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x04-0x0F, 0x12-0x13, 0x16-0xC7 keep the body layout. Nothing uses them after the node is cleared. */
     struct DirectedMovementSpell *owner;
     u8 pad_04[0xC];
     u16 elapsed_ticks;
@@ -382,7 +384,7 @@ typedef struct OrbitingEffectParticleBody {
 } OrbitingEffectParticleBody;
 void update_effect_controller(RotatingEffectBody *controller);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 s32 draw_shaded_textured_cylinder(struct OrbitBurstSpell *spell, MovingPosition *center, s32 unused_value, s16 rotation, s32 height, s16 radius, u8 blend_mode, u8 brightness);
 
 struct EffectColor;
@@ -391,7 +393,7 @@ void create_falling_fading_sprite(s16 x, s16 y, s16 z);
 
 /* Body of the falling, fading sprite: its update counts the lifetime down and retires the node at zero. */
 typedef struct FallingFadingSpriteBody {
-    /* PAD: Bytes 0x00-0x19 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x19 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x1A];
     u16 ticks_left;
 } FallingFadingSpriteBody;
@@ -476,6 +478,7 @@ typedef struct RisingReplaySpriteBody {
 
 /* Spell state for spawned target effects and their delayed attack. */
 typedef struct TimedTargetHitSpellBody {
+    /* PAD: Bytes 0x0C-0x4F keep the body layout. Nothing uses them after the node is cleared. */
     SpellEffectHeader spell;
     u8 pad_0C[0x44];
     s16 ticks_left;
@@ -504,14 +507,14 @@ typedef struct TargetFragmentEmitterBody {
 
 /* Animated child emitted by the target visual. */
 typedef struct FragmentSpawningEffectBody {
-    /* PAD: Bytes 0x04-0x4B, 0x4E-0x4F keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x04-0x4B, 0x4E-0x4F keep the body layout. Nothing uses them after the node is cleared. */
     TimedTargetHitSpellBody *spell;
     u8 pad_04[0x48];
     s16 state;
 } FragmentSpawningEffectBody;
 
-extern u8 D_800250B4[];
-extern u8 D_80025AC4[12];
+void D_800250B4(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void D_80025AC4(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 paired_random_effect_sprite_commands[12];
 extern u8 owner_positioned_sprite_ellipse_parameters[12];
 extern u8 owner_positioned_sprite_offset_ellipse_parameters[12];
@@ -522,8 +525,6 @@ extern SignedPair16 damped_projectile_direction_steps[8];
 s32 has_active_dungeon_cell_key(s32 key_high, s32 key_low);
 s32 has_saved_entry_key(s32 key, s32 key_low);
 
-extern u8 D_800250B4[];
-extern u8 D_80025AC4[12];
 extern u8 paired_random_effect_sprite_commands[12];
 extern u8 owner_positioned_sprite_ellipse_parameters[12];
 extern u8 owner_positioned_sprite_offset_ellipse_parameters[12];
@@ -531,7 +532,7 @@ extern u8 owner_positioned_sprite_offset_ellipse_parameters[12];
 s32 create_offset_color_effect(ColorCyclingShrinkEffect *source_effect, ObjectPosition *source_data, s16 offset);
 void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPosition *source_coords, s32 phase_index, s32 effect_param);
 void D_80024088(OffsetColorEffectBody *);
-extern u8 D_800241CC[];
+s32 D_800241CC(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void D_80024BB0(PhaseColoredOrbitBody *, ObjectPosition *, SpriteFrameState *);
 void D_80024F4C(ColorCyclingShrinkEffect *, ObjectPosition *, SpriteFrameState *);
 extern u8 radial_sequence_ellipse_parameters[];
@@ -539,7 +540,7 @@ extern SpritePartCommand radial_sequence_sprite_commands[];
 extern s16 radial_emitter_target_height;
 void D_800D7A78(RadialEffectState *);
 
-extern SpriteSourceEntry D_800263F8[];
+extern SpriteSourceEntry falling_fading_sprite_entries[];
 extern LinkedSpriteSource linked_object_chain_sprite_sources[];
 
 void create_damped_directional_projectile(ObjectPosition *position, s16 x_offset, s16 y_offset, s16 z_offset);
@@ -565,5 +566,11 @@ void update_orbital_motion_effect(PhaseColoredOrbitBody *motion, ObjectPosition 
 void update_ring_effect(FollowingColorBlendEffectBody *state, ObjectPosition *values, SpriteFrameState *parameters);
 void update_speed_damped_effect(struct MotionRecord *motion, ObjectPosition *position);
 void update_triple_flash_effect(ChannelTintedFlashBody *state, ObjectPosition *unused, SpriteFrameState *primitive);
+
+void apply_randomized_effect_near_center(s16 center_x, s16 center_y, ActorRecord *source, s32 power);
+void create_owner_positioned_sprite(ObjectNodeHeader *owner, s16 angle);
+void initialize_destination_from_vector(MATRIX *dest, LinkedSpriteFrame *source);
+void set_sprite_animation_entry(SpriteFrameState *sprite, s16 entry_index);
+void spawn_paired_random_effects(ObjectNodeHeader *source, s16 effect_param, s32 render_param);
 
 #endif

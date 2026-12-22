@@ -81,13 +81,12 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
         scratch->position.vy = position->y.w.i;
         scratch->position.vz = position->z.w.i;
         scratch->ordering_depth = RotTransPers(&scratch->position, (s32 *)&scratch->screen_origin, &scratch->depth_cue, &scratch->gte_flag);
-        render_state->flags |= 0x8000;
+        render_state->flags |= SPRITE_OFFSCREEN;
         /* sprite_scaled_depth_word aliases sprite_projection_matrix.t[2]. */
         sprite_scaled_depth_word[0] = (scaled_depth = scratch->ordering_depth << 2);
         copy_matrix_b->t[2] = scaled_depth;
         copy_matrix_a->t[2] = scaled_depth;
-        /* read through a plain s16 pointer: retail schedules this load as a scalar access, after the matrix
-         * stores above, which the member spelling would let it move ahead of */
+        /* read through a plain s16 pointer, because a member read moves ahead of the matrix stores above */
         depth_bias = &render_state->depth_bias;
         depth_value = scratch->ordering_depth - *depth_bias;
         scratch->ordering_depth = depth_value;
@@ -241,7 +240,7 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
                     }
                     if (visible_012 | visible_3) {
                         setlen(prim, 9); /* packet length in words */
-                        render_state->flags &= 0x7FFF;
+                        render_state->flags &= ~SPRITE_OFFSCREEN;
                         u_end = scratch->uv_u_extent + scratch->uv_u_start;
                         scratch->uv_u_extent = u_end;
                         if (u_end & 0x100) {

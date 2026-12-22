@@ -20,10 +20,6 @@
 
 
 
-   /* record2 in apply_monster_egg_reversion_item */
-
-   /* state_base2 in apply_monster_egg_reversion_item */
-
 #include "dungeon/player/item.h"
 #include "dungeon/player/object.h"
 
@@ -133,8 +129,7 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *sour
         }
 
         unlink_entity_node(entity);
-        NODE_HEADER(entity)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(entity);
     } else {
         place_actor_item(entity, source);
         return 1;
@@ -144,4 +139,3 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *sour
     return 1;
 }
 
-/* 2.7.2-cdk-G0: symbols by name; the cdk cell splits each address itself. */

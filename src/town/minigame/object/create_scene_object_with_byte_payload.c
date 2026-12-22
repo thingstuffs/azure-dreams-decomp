@@ -18,6 +18,6 @@ void create_text_sprite_object(TownCollectionTextUpdate update_callback, TownTex
 
         *label = *init_data;
         obj->update_callback = update_callback;
-        register_node(obj, &text_sprite_builder_address);
+        register_node(obj, text_sprite_builder_address);
     }
 }

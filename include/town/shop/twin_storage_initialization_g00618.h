@@ -1,7 +1,6 @@
 #ifndef TOWN_SHOP_TWIN_STORAGE_INITIALIZATION_G00618_H
 #define TOWN_SHOP_TWIN_STORAGE_INITIALIZATION_G00618_H
 /* Twin storage initialization declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B5270, CL:town/func_800B52D8, CL:town/func_800B5400, CL:town/func_800B550C. */
 
 #include "common.h"
 #include "shared/object_node.h"
@@ -23,6 +22,6 @@ void handle_item_move_menu_input(ItemMenuInputObject *menu);
 
 #include "town/map.h"
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 
 #endif

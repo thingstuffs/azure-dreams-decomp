@@ -1,9 +1,8 @@
-/* gcc 2.7.2 -O2 — own TU (read_spu_register_pair: caller-extern + D_80079958 multi-view conflict) */
 #include "engine/audio/spu.h"
 
 typedef struct {
     u16 *ptr;
-    u32 pad2[2]; /* keep total size > 8 bytes so hi/lo addressing (not gp_rel) is used */
+    u32 pad2[2]; /* pad2 only makes the type larger on purpose; without it the access to spu_registers does not match. */
 } D_80079958_t;
 
 extern D_80079958_t spu_registers;

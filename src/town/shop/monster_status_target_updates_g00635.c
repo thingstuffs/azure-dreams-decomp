@@ -1,6 +1,6 @@
 /* Release handled entries and change the monster status target. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B93B0, CL:town/func_800B97F4. */
 #include "town/shop/monster_status_target_updates_g00635.h"
+#include "engine/item.h"
 #include "shared/object_flags.h"
 #include "town/shop.h"
 #include "town/shop/state.h"
@@ -41,7 +41,7 @@ void destroy_monster_status_object(ObjectNodeHeader *object)
         release_null_terminated_entries(objectState->allocations);
         release_monster_status_entries(objectState->parts);
         release_monster_status_request_handles(objectState);
-        object->flags |= 0x8000;
+        object->flags |= NODE_REMOVE;
         D_800814A0 |= OBJECT_REMOVE_PENDING;
     }
 }

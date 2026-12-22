@@ -20,9 +20,7 @@
 #include "town/event/motion.h"
 #include "town.h"
 
-typedef void (*DispatchFn)(TownObjectRecord *, MovingCollider *, ObjectPosition *, s32);
 
-extern CollisionBounds view_reference_bounds;
 
 #include "town/data.h"
 
@@ -35,8 +33,8 @@ void track_player_and_dispatch_handler(TownObjectRecord *context, MovingCollider
     TownObjectRecord *dispatch_context;
     MovingCollider *dispatch_owner;
     ObjectPosition *dispatch_pos;
-    DispatchFn *handlers;
-    DispatchFn handler;
+    TownStateHandler *handlers;
+    TownStateHandler handler;
     TownPlayerRecord *state = &scene_object_payload_alias;
     CollisionBounds *offset = &view_reference_bounds;
     void *previous_owner = state->carried_object;
@@ -65,21 +63,21 @@ void track_player_and_dispatch_handler(TownObjectRecord *context, MovingCollider
         dispatch_context = context;
         dispatch_owner = owner;
         handlers = context->state_handlers;
-        handler = handlers[2];
+        handler = handlers[MOVABLE_INTERACTION];
         dispatch_pos = adjusted_pos;
         handler(dispatch_context, dispatch_owner, dispatch_pos, dispatch_param);
     } else if (current == update_input_motion_and_action) {
         dispatch_context = context;
         dispatch_owner = owner;
         handlers = context->state_handlers;
-        handler = handlers[5];
+        handler = handlers[MOVABLE_INPUT_MOTION];
         dispatch_pos = adjusted_pos;
         handler(dispatch_context, dispatch_owner, dispatch_pos, dispatch_param);
     } else if (current == update_entity_and_dispatch_timed_state) {
         dispatch_context = context;
         dispatch_owner = owner;
         handlers = context->state_handlers;
-        handler = handlers[3];
+        handler = handlers[MOVABLE_TIMED_STATE];
         dispatch_pos = adjusted_pos;
         handler(dispatch_context, dispatch_owner, dispatch_pos, dispatch_param);
     } else if (current == dispatch_fallback_request) {
@@ -92,13 +90,13 @@ void track_player_and_dispatch_handler(TownObjectRecord *context, MovingCollider
         dispatch_context = context;
         dispatch_owner = owner;
         handlers = context->state_handlers;
-        handler = handlers[4];
+        handler = handlers[MOVABLE_OTHER_ACTION];
         dispatch_pos = adjusted_pos;
         handler(dispatch_context, dispatch_owner, dispatch_pos, dispatch_param);
     } else {
         dispatched = 0;
     }
-    if (dispatched != 0 && check_object_type_and_data_tag(&context->item_subtype) != 0) {
+    if (dispatched != 0 && check_object_type_and_data_tag(&context->item) != 0) {
         retry_sound_sequence_when_ready();
     }
 }

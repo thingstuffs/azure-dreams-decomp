@@ -15,8 +15,8 @@ void *get_scene_result_or_fallback(TownObjectSet *entry, s32 unused, s32 result_
     }
 
     if (get_script_flag_mask(F_sbs07_pad24) != 0) {
-        return D_8001BE29;
+        return library_pad24_response;
     }
 
-    return D_8001B749;
+    return library_entry_flag_set_response;
 }

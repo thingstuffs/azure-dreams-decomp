@@ -14,7 +14,7 @@ void populate_display_row(DungeonItemEntry *entry, ItemMenuPart **parts, s32 row
     s32 entry_info[2];
     s32 row_offset;
     s32 text_y;
-    s32 entry_value;
+    const char *entry_value;
     s32 *info_out;
     ItemMenuPart **widgets;
 
@@ -33,5 +33,3 @@ void populate_display_row(DungeonItemEntry *entry, ItemMenuPart **parts, s32 row
         (s16)(row_offset + 0x66);
 }
 
-/* MECHANISM: Sibling detail_info/entry_info arrays produce the retail 0x48 frame; keeping the
-   entry_info pointer live hoists sp+0x28 and lets the $s2 save fill the first jal slot. */

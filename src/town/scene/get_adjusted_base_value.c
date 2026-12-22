@@ -1,4 +1,4 @@
-/* Relinked copy of town/func_808B82AC (func_808B82AC.c); retail differs only at relocation sites. */
+/* The same code as func_808B82AC, linked at another address. */
 #include "town/scene/selection_adjustments.h"
 #include "common.h"
 #include "town/scene.h"

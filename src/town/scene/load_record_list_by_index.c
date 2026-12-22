@@ -1,4 +1,4 @@
-/* Relinked copy of town/func_80880298 (func_80880298.c); its callback table puts the two entries at +0x64/+0x70 (twin +0x68/+0x74), otherwise retail differs only at relocation sites. */
+/* This function exists twice. The other copy has its two callbacks at offsets +0x68 and +0x74, this one at +0x64 and +0x70. */
 #include "town/scene/list_setup.h"
 #include "common.h"
 #include "town/devkit.h"

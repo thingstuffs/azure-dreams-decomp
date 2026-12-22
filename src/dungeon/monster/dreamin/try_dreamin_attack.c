@@ -30,7 +30,7 @@ s32 try_dreamin_attack(ActorRecord *state, ObjectPosition *action_id, SpriteFram
     }
     target = probe_directional_neighbor(actor, sprite->tile_x,
                            sprite->tile_y, actor->facing);
-    if ((check_entity_interaction_compatibility(actor, target) << 16) == 0) {
+    if (check_entity_interaction_compatibility(actor, target) == 0) {
         return transitioned;
     }
     status_flags = status->flags;
@@ -68,7 +68,7 @@ s32 try_dreamin_attack(ActorRecord *state, ObjectPosition *action_id, SpriteFram
 
     sprite->frameTable = dreamin_direction_frames;
     select_sprite_entry(sprite,
-                  dreamin_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                  dreamin_direction_frames[VIEW_DIRECTION(actor->facing)],
                   0);
     actor->pending_turn_updates--;
     if (state->action_id != 0x11) {

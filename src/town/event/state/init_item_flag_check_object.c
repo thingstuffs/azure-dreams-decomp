@@ -8,8 +8,6 @@
 #include "town/player/object.h"
 
 
-   /* arg1 in init_item_flag_check_object */
-
 /* Initialize the record's pointers and clear the associated state field. */
 void init_item_flag_check_object(TownObjectRecord *record_data, ObjectPosition *placement, struct SpriteFrameState *unused_sprite) {
     ObjectPosition *state = placement;

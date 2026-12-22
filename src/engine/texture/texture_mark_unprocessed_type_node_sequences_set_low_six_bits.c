@@ -32,7 +32,7 @@ void stamp_sprite_part_chain_values(SpritePartList *entries) {
                     do {
                         value = *value_ptr;
                         masked_value = value & value_mask;
-                        /* BYTES: Loop note = full sched barrier: the second store is not ready one tick, so the add wins the sched2 hazard tie as in retail. */
+                        /* BYTES: the loop that runs once makes the add come before the second store, as in the original. */
                         do { *value_ptr = masked_value; } while (0);
                         *value_ptr = masked_value + 0xE;
                         value_ptr += sizeof(SpritePartCommand) / sizeof(*value_ptr);

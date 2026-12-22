@@ -1,3 +1,4 @@
+#include "town/data.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "town/scene.h"
@@ -11,5 +12,5 @@ s32 store_scene_service_response(void) {
 
     callback_args[1] = 0x17;
     callback_args[0] = 0x12;
-    return D_80017788 = town_scene_root->services->get_item_buy_money(callback_args);
+    return scene_item_buy_price = town_scene_root->services->get_item_buy_money(callback_args);
 }

@@ -1,6 +1,6 @@
 #ifndef FRONTEND_CARD_MESSAGE_H
 #define FRONTEND_CARD_MESSAGE_H
-/* Prototypes of the functions defined in src/frontend/card/message/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/frontend/card/message/. */
 
 #include "common.h"
 #include "slus/display_commands.h"

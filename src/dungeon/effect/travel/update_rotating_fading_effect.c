@@ -115,14 +115,14 @@ void update_rotating_fading_effect(RandomizedTargetEffectBody *effect, ObjectPos
 
     case 3:
         advance_sprite_animation_and_textures(sprite);
-        if (!((sprite->flags) & 0x6000)) {
+        if (!((sprite->flags) & SPRITE_ANIM_DONE)) {
             break;
         }
 
+    /* fallthrough */
     case 4:
     default:
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
         break;
     }
 }
@@ -203,9 +203,9 @@ ObjectNodeHeader *create_randomized_target_effect(TargetTravelStatusBody *source
         sprite->angle_z = rand() % 0x1000;
         sprite->clut = 0x7E06;
         sprite->source = randomized_target_effect_sprite_source;
-        sprite->flags |= 0x100;
+        sprite->flags |= SPRITE_OWN_CLUT;
         sprite->tpage_abr |= 0x60;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
         position = obj->position;
         position->x.v = start->x.v;
@@ -253,11 +253,12 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
         effect->spell.phase++;
         effect->direction = (u16) (((u16) source->facing >> 9) & 7);
         appearance->color.word = 0x808080;
+    /* fallthrough */
     case 1:
         source_record = NODE_HEADER(source);
         source_info = source_record->sprite;
         if (resolve_record_orientation_or_fallback(source_info->source, source_info, &offset.orientation, 0) == 0) {
-            if (!(source_record->sprite->flags & 0x8000)) {
+            if (!(source_record->sprite->flags & SPRITE_OFFSCREEN)) {
                 effect->active_children = 0;
                 return;
             }
@@ -268,7 +269,7 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
         motion->y.w.i = (u16) source_pos->y.w.i;
         source_z = source_pos->z.w.i;
         motion->z.w.i = source_z;
-        if (!(source_record->sprite->flags & 0x8000)) {
+        if (!(source_record->sprite->flags & SPRITE_OFFSCREEN)) {
             motion->x.w.i = (u16) (motion->x.w.i + offset.distance[0]);
             motion->y.w.i = (u16) (motion->y.w.i + offset.distance[1]);
             motion->z.w.i = (u16) (motion->z.w.i + offset.distance[2]);
@@ -451,6 +452,7 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
         }
         effect->spell.phase = 4;
         effect->phase_ticks = 0U;
+    /* fallthrough */
     default:
         break;
     }

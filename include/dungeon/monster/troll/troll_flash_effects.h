@@ -13,12 +13,13 @@
 
 struct SpriteFrameState;
 #include "common.h"
+#include "dungeon/monster/troll/draw_segmented_motion_lines.h"
 #include "dungeon/entity_spawn_variant_data.h"
 #include "dungeon/monster/u_boat.h"
 #include "shared/object_flags.h"
 
 typedef struct ActorActionEffectBody {
-    /* PAD: Bytes 0x00-0x93, 0x98-0x9D keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x93, 0x98-0x9D keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x94];
     s16 facing;
     s16 remaining_count;
@@ -28,42 +29,24 @@ typedef struct ActorActionEffectBody {
 
 
 
-
-/* Body of the color burst particle: spawn_random_color_burst_particle fills it and installs
- * update_saved_rgb_fade, which fades the sprite from the start color over the remaining ticks. */
-typedef struct ColorBurstFadeBody {
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 pad_03[0x15];
-    u16 remaining;
-    s16 divisor;
-    u8 pad_1C[0x3C];
-    s16 unk_58;
-    s16 unk_5A;
-    s16 unk_5C;
-    s16 unk_5E;
-    s16 unk_60;
-    s16 unk_62;
-} ColorBurstFadeBody;
-
-
 #include "records/Rec_D_80082E80.h"
 
-typedef struct T_80170F94_S_80170F94_1 {
+/* Body of the growing particle update_growing_bouncing_effect moves: it stops at walls, rests on the ground and is
+ * removed when its ticks run out or its animation ends. */
+typedef struct GrowingBouncingEffectBody {
     u8 pad_00[0xE];
-    s16 unk_0E;
+    s16 landed; /* set on the first contact with the ground, which also clears ticks_left */
     u8 pad_10[0x8];
-    s16 unk_18;
-    u16 unk_1A;
+    s16 ticks_left;
+    u16 updates;
     u8 pad_1C[0x24];
-    s32 unk_40;
-    s32 unk_44;
-    s32 unk_48;
-    s32 unk_4C;
-    s32 unk_50;
-    s32 unk_54;
-} T_80170F94_S_80170F94_1;
+    s32 velocity_x; /* 16.16, added to the position on every update */
+    s32 velocity_y;
+    s32 velocity_z;
+    s32 acceleration_x; /* added to the velocity after each move */
+    s32 acceleration_y;
+    s32 acceleration_z;
+} GrowingBouncingEffectBody;
 
 #include "shared/object_node.h"
 #include "shared/entity_height_offsets.h"
@@ -74,23 +57,6 @@ void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFr
 
 #endif
 
-/* Body of the targeted flash: create_targeted_motion_effect fills it and installs update_stepped_rgb_flash,
- * which steps the sprite color down from these bytes until the remaining count runs out. */
-typedef struct TargetedFlashEffectBody {
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 pad_03[0x15];
-    s16 remaining;
-    s16 unk_1A;
-    u8 pad_1C[0x3C];
-    s16 unk_58;
-    s16 unk_5A;
-    s16 unk_5C;
-    s16 unk_5E;
-    s16 unk_60;
-    s16 unk_62;
-} TargetedFlashEffectBody;
 
 
 
@@ -134,11 +100,11 @@ void D_801720B4(ActorRecord *body, ObjectPosition *position, SpriteFrameState *s
 
 
 
-void update_stepped_rgb_flash(TargetedFlashEffectBody *fade_state, ObjectPosition *unused, SpriteFrameState *sprite);
+void update_stepped_rgb_flash(FlashLineBody *fade_state, ObjectPosition *unused, SpriteFrameState *sprite);
 void update_normalized_gray_fade(ActorActionEffectBody *countdownState, ObjectPosition *unused, SpriteFrameState *output);
-void update_saved_rgb_fade(ColorBurstFadeBody *fade, ObjectPosition *unused, SpriteFrameState *output);
+void update_saved_rgb_fade(FlashLineBody *fade, ObjectPosition *unused, SpriteFrameState *output);
 void update_growing_rotating_flash(GrowingRotatingFlashBody *effect, ObjectPosition *unused, SpriteFrameState *visual);
-void update_growing_bouncing_effect(T_80170F94_S_80170F94_1 *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_growing_bouncing_effect(GrowingBouncingEffectBody *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
 #include "dungeon/monster/troll.h"
 void update_tracked_attachment_sprite(TrackedAttachmentSpriteBody *object, ObjectPosition *position, SpriteFrameState *part_state);
 void * create_actor_entity(s16 spawn_flags, s32 sprite_x, s32 sprite_y, s32 initial_height);

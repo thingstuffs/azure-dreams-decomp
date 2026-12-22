@@ -11,17 +11,16 @@ typedef void (*Callback)(TownObjectRecord *, ObjectPosition *, struct SpriteFram
 /* Clears and flags the object when the check succeeds, or invokes its callback. */
 void finalize_transform_object_or_callback(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
     Callback callback;
-    u8 *status_byte;
+    TownSpawnEntry *spawn_entry;
 
     if (classify_object_against_bounds(object, position) != 0) {
         unlink_scene_list_node(object);
-        status_byte = object->spawn_active;
-        if (status_byte != 0) {
-            *status_byte = 0;
+        spawn_entry = object->spawn_entry;
+        if (spawn_entry != 0) {
+            spawn_entry->active = 0;
         }
         unlink_node_if_registered(object);
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
     } else {
         callback = object->state_callback;
         callback(object, position, sprite);

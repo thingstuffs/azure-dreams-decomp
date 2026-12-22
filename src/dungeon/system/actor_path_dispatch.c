@@ -14,6 +14,7 @@ static void advance_actor_along_path_points(ActorRecord *body, s32 unused, Sprit
 #include "shared/actor_status.h"
 #include "dungeon/item.h"
 #include "dungeon.h"
+#include "shared/actor_status_flags.h"
 /* Routes actor updates through path movement, defeat or level checks, and pending action selection. */
 void dispatch_actor_behavior_state(ActorRecord *actor_state, s32 context, SpriteFrameState *sprite, ActorRecord *entity) {
 
@@ -79,7 +80,7 @@ static void advance_actor_along_path_points(ActorRecord *body_arg, s32 unused, S
     actor->facing =
         get_rounded_facing_and_rounding_flag(old_x, old_y, sprite->tile_x,
                       sprite->tile_y, &body->action_state_flags);
-    actor->flags1C |= 0x40000000;
+    actor->flags1C |= ACTOR_REFRESH_GROUND;
     body->action_id = 0xF;
     body->unk_8C.handler = 0;
 

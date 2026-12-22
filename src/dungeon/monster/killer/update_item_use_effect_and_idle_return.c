@@ -34,25 +34,6 @@ typedef struct ActionState {
     struct EffectObject *effect;
 } ActionState;
 
-typedef struct ActorSprite {
-    u8 pad_00[0x04];
-    s8 frame;
-    u8 pad_05[0x07];
-    s32 spriteLink;
-    u8 pad_10[0x02];
-    u16 renderParam;
-    u16 flags;
-    u8 pad_16[0x06];
-    u16 scaleX;
-    u16 scaleY;
-    u8 pad_20[0x04];
-    u8 tileX;
-    u8 tileY;
-    u8 pad_26[0x02];
-    s32 renderFlags;
-    u8 *directionFrames;
-} ActorSprite;
-
 typedef struct CreatureState {
     u8 pad_00[0x08];
     u8 item1;
@@ -76,18 +57,15 @@ typedef struct CreatureState {
 } CreatureState;
 
 typedef struct EffectObject {
-    u8 pad_00[0x08];
-    ObjectPosition *motion;
-    void *sprite;
-    void *updateData;
-    u8 pad_14[0x36];
+    ObjectNodeHeader header;
+    u8 pad_20[0x2A];
     u16 facing;
     u8 pad_4C[0x6F];
     u8 phase;
 } EffectObject;
 
 
-extern void register_node(void *, void *);
+#include "engine/node/registration.h"
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
 #include "dungeon/effect/particle.h"
 
@@ -101,7 +79,7 @@ void update_item_use_effect_and_idle_return(ActionState *actor, ObjectPosition *
     EffectObject *effect = 0;
     void *target;
     u8 *item_slot;
-    ActorSprite *effect_sprite;
+    SpriteFrameState *effect_sprite;
     Vec3s sound_pos;
     u8 phase;
     u32 kind_index;
@@ -179,8 +157,8 @@ void update_item_use_effect_and_idle_return(ActionState *actor, ObjectPosition *
                     target = actor_data->target;
                     if (target != 0) {
                         selected_item_or_sprite = NODE_HEADER(target)->sprite;
-                        actor_data->targetX = ((ActorSprite *)selected_item_or_sprite)->tileX;
-                        actor_data->targetY = ((ActorSprite *)selected_item_or_sprite)->tileY;
+                        actor_data->targetX = ((SpriteFrameState *)selected_item_or_sprite)->tile_x;
+                        actor_data->targetY = ((SpriteFrameState *)selected_item_or_sprite)->tile_y;
                     }
                 } else {
                     s32 abs_x;
@@ -215,40 +193,40 @@ void update_item_use_effect_and_idle_return(ActionState *actor, ObjectPosition *
                     s32 sprite_flags;
                     ObjectPosition *effect_motion;
 
-                    register_node(effect, project_sprite_chain);
-                    effect->updateData = effect_update_tag;
-                    effect_motion = effect->motion;
+                    register_node(&effect->header, project_sprite_chain);
+                    effect->header.update_callback = effect_update_tag;
+                    effect_motion = effect->header.position;
                     *effect_motion = *motion;
                     effect->phase = 0;
                     effect->facing = ((u16)actor_data->facing);
                     sprite_flags = sprite->animation_resource;
-                    effect_sprite = effect->sprite;
+                    effect_sprite = effect->header.sprite;
 
-                    effect_sprite->scaleY = 0x1000;
-                    effect_sprite->scaleX = 0x1000;
-                    effect_sprite->renderFlags = sprite_flags;
+                    effect_sprite->scale_y = 0x1000;
+                    effect_sprite->scale_x = 0x1000;
+                    effect_sprite->animation_resource = sprite_flags;
                     effect_sprite->flags = sprite->flags;
-                    effect_sprite->renderParam = sprite->clut;
+                    effect_sprite->clut = sprite->clut;
                     sprite_link = sprite->color.word;
 
-                    effect_sprite->directionFrames = killer_slot_f_item_use_effect_direction_frames;
-                    effect_sprite->spriteLink = sprite_link;
+                    effect_sprite->frameTable = killer_slot_f_item_use_effect_direction_frames;
+                    effect_sprite->color.word = sprite_link;
                 }
                 actor->flags |= 0x2000;
             }
 
             /* BUG: The allocation above is not checked. With the node pool exhausted, retail reads through the null effect node
              * here; the low 64 KB is mapped on the console, so the load does not fault. */
-            effect_sprite = actor->effect->sprite;
-            animations = effect_sprite->directionFrames;
-            direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7;
+            effect_sprite = actor->effect->header.sprite;
+            animations = effect_sprite->frameTable;
+            direction = VIEW_DIRECTION(actor_data->facing);
             select_sprite_entry(effect_sprite, animations[direction], 0);
             if (create_actor_spell_effect(actor_data, item_slot, use_player,
                               &actor->flags) == 0) {
                 return;
             }
             actor->flags &= 0xDFFF;
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(0x703);
             create_two_row_object_group(&sound_pos, (*item_slot - 1) % 3);
             actor->phase++;
@@ -270,25 +248,25 @@ void update_item_use_effect_and_idle_return(ActionState *actor, ObjectPosition *
 
     case 1:
         if (get_cd_command_queue_depth() != 0) {
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         actor->phase++;
         /* fall through */
 
     case 2:
         if (actor->effect != 0) {
             effect = actor->effect;
-            *effect->motion = *motion;
+            *effect->header.position = *motion;
         }
         if ((sprite->frame_index != 4 ||
-             !(sprite->flags & 0x1000)) &&
-            !(sprite->flags & 0xE000)) {
+             !(sprite->flags & SPRITE_ANIM_STEPPED)) &&
+            !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         actor->flags |= 0x80;
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         if (actor->effect != 0) {
@@ -298,7 +276,7 @@ void update_item_use_effect_and_idle_return(ActionState *actor, ObjectPosition *
         sprite->frameTable = killer_slot_f_default_frames;
         select_sprite_entry(
             sprite,
-            killer_slot_f_default_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7],
+            killer_slot_f_default_frames[VIEW_DIRECTION(actor_data->facing)],
             0);
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
@@ -308,7 +286,7 @@ void update_item_use_effect_and_idle_return(ActionState *actor, ObjectPosition *
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         actor->handler = update_dungeon_entity_action_and_facing;
         advance_status_timers(actor_data);
         if (((s8)actor_data->actionsLeft) > 0) {

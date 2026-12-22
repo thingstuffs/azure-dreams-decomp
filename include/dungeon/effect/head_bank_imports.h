@@ -1,14 +1,11 @@
 #ifndef DUNGEON_EFFECT_HEAD_BANK_IMPORTS_H
 #define DUNGEON_EFFECT_HEAD_BANK_IMPORTS_H
 /*
- * Imports of the effect code at the head of the DUNGEON file (+0x0..+0x15000; check-only rows registered at the
- * 0x7FFE0000 placeholder, func_7FFExxxx).  It was linked against another build: its calls into the executable
- * (spelled func_7003xxxx / func_7006xxxx / func_7007xxxx, the jal target's low 28 bits under the placeholder's
- * upper nibble, and func_8003xxxx) are mid-function or data in the retail SLUS, and the calls spelled 0x7010xxxx
- * below reach sector-local copies of initialize_source_position_object.
- * The sector header points to the constructor. Its installed callback calls
- * the initializer immediately before that constructor. Keep the encoded names.
- *
+ * Imports of the effect code at the start of the DUNGEON file. It was linked against another build: its calls
+ * into the main executable (the names func_7003xxxx, func_7006xxxx, func_7007xxxx and func_8003xxxx) land in
+ * the middle of functions or in data of the released game, and the calls named 0x7010xxxx below reach local
+ * copies of initialize_source_position_object. The sector header points to the constructor, and the callback
+ * it installs calls the initializer just before that constructor. Keep the encoded names.
  * foreign-program: dungeon 0x0-0x15000
  */
 #include "common.h"

@@ -10,7 +10,7 @@
 
 /* Resets menu state and switches handlers when the input flags request it. */
 void reset_menu_state(TownObjectRecord *menu, ObjectPosition *update_arg, SpriteFrameState *input) {
-    if (input->flags & 0x6000) {
+    if (input->flags & SPRITE_ANIM_DONE) {
         initialize_object_entries(menu, input, person_menu_object_entries);
         object_index_slots[menu->slot].motion_id = 0;
         menu->state_handlers = town_actor_response_state_handlers;

@@ -1,6 +1,6 @@
 #ifndef ENGINE_MESSAGE_STATE_H
 #define ENGINE_MESSAGE_STATE_H
-/* Prototypes of the functions defined in src/engine/message/state/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/message/state/. */
 
 #include "common.h"
 

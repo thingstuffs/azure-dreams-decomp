@@ -33,7 +33,6 @@ typedef struct RisingPointEffectBody {
 typedef struct PointPacket { u32 tag; /* DMA chain address/count word; point tiles contain two command words */ u8 r; /* tile red modulation byte after brightness scaling */ u8 g; /* tile green modulation byte after brightness scaling */ u8 b; /* tile blue modulation byte after brightness scaling */ u8 code; /* tile GPU command byte; point renderers set 0x6A */ s32 data; /* packed projected screen X/Y for tiles; draw-mode form uses this word as command data */ } PointPacket;
 
 
-/* Exact access views shared across registered binary consumers. */
 /* Signed lifetime word at +8 of the fading resident effect. */
 /* Lifetime slice borrowed from the resident fading effect work.
  * fade_effect_parts decrements it and releases the linked parts on expiry. */

@@ -9,8 +9,7 @@
 
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
-
-   /* arg0 in rotate_actor_movement_queue */
+#include "shared/actor_status_flags.h"
 
 /* Rotates queued coordinates into the current position and updates tile flags. */
 void rotate_actor_movement_queue(SpriteFrameState *position, ActorRecord *state) {
@@ -31,7 +30,7 @@ void rotate_actor_movement_queue(SpriteFrameState *position, ActorRecord *state)
             tile_x = position->tile_x;
             tile_y = position->tile_y;
             clear_mask = 0x3000;
-            if (flags & 0x2000) {
+            if (flags & ACTOR_PLAYER_SIDE) {
                 clear_mask = 0x300;
             }
             update_map_cell_flags_with_item_limit(tile_x, tile_y, clear_mask);
@@ -54,7 +53,7 @@ void rotate_actor_movement_queue(SpriteFrameState *position, ActorRecord *state)
             tile_x = position->tile_x;
             tile_y = position->tile_y;
             set_mask = 0x3000;
-            if (flags & 0x2000) {
+            if (flags & ACTOR_PLAYER_SIDE) {
                 set_mask = 0x300;
             }
             cycle_map_cell_flags(tile_x, tile_y, set_mask);

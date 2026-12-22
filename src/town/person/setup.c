@@ -29,6 +29,6 @@ void * create_owner_following_sprite(TownObjectRecord *linked_object) {
     render_data->color.word = 0x808080;
     render_data->source = lookup_item_category_mapped_value(0xD, 3);
     register_node(object, project_sprite_chain);
-    ((s32 (*)(void *, s32, void *))object->update_callback)(state, callback_arg, render_data);
+    object->update_callback(state, callback_arg, render_data);
     return object;
 }

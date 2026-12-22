@@ -35,6 +35,7 @@ typedef struct MotionState {
 
 /* Spell state for projectile travel, impact particles, and the delayed attack. */
 typedef struct ProjectileBurstImpactBody {
+    /* PAD: Bytes 0x0C-0x77, 0x7C-0x7D, 0x80-0x81, 0x88-0xA1 keep the body layout. Nothing uses them after the node is cleared. */
     SpellEffectHeader spell;
     u8 pad_0C[0x6C];
     u16 target_height;
@@ -70,7 +71,7 @@ void grow_timed_sprite_effect(TimedSpriteImpactBody *state, ObjectPosition *unus
 
 /* State, animation phase, and lifetime for the counter-driven moving effect. */
 typedef struct CyclingOffsetParticleBody {
-    /* PAD: Bytes 0x00-0x01, 0x04-0x1B, 0x2C-0x5F keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x01, 0x04-0x1B, 0x2C-0x5F keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x2];
     u16 frames_left;
     u8 pad_04[0x18];

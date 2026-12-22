@@ -13,6 +13,6 @@
 /* Initializes the state value and sets up the context using common_object_bounds. */
 void initialize_reaction_context(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *state) {
     state->source = lookup_item_category_mapped_value(4, 1);
-    init_scene_node_mode_3(object, position, &common_object_bounds);
+    init_scene_node_mode_3(&object->collider.head, position, &common_object_bounds);
     initialize_optional_object_state(object, position, state, 0);
 }

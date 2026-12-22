@@ -6,6 +6,8 @@
 #include "slus/map_state.h"
 #include "slus/data.h"
 #include "common.h"
+#include "shared/object_node.h"
+#include "engine/menu/selection_menu.h"
 #include "shared/game_work.h"
 #include "engine/item.h"
 #include "engine/texture.h"
@@ -15,11 +17,11 @@
 #include "engine/resource.h"
 #include "engine/scene/cd_cohort_types.h"
 #include "slus/display_resource_cache_keys_data.h"
+#include "slus/audio_sequence_state_data.h"
+#include "engine/audio/ram_block.h"
 
-/* g_game_work.view declared on its own: func_8004D0C8 / func_8004D110 form their base at 0x80083178 (as g_game_work the
- * offsets and the schedule change: cc1 listing differs). */
-
-/* The remainder and its extracted owners use their registered TU recipes. */
+/* game_view_state_alias is g_game_work.view declared on its own. bind_view_triplet_source and
+ * bind_global_triplet_source do not match when they go through g_game_work. */
 
 
 
@@ -94,7 +96,6 @@ int audio_enable_mono_mix(void) {
     return enabled;
 }
 
-extern int audio_sequence_track_count[3];
 
 /* Sets both tempo step fields at offsets 0x20 and 0x24 in every active audio_sequence_tracks entry. */
 void audio_set_all_track_tempo_steps(int unused, int value) {
@@ -112,22 +113,13 @@ void audio_set_all_track_tempo_steps(int unused, int value) {
     }
 }
 
-/* --- wave-60 (gcc 2.8.1) --- */
+/* Makes value both the current and the previous selection of the menu. */
+void set_current_and_previous_menu_selection(ObjectNodeHeader *object, s32 value) {
+    MenuSelectionBody *menu = NODE_BODY(object);
 
-typedef struct {
-    u8 pad[0x18];
-    s32 unk18;
-    s32 unk1C;
-} Struct_80050F74;
-
-/* Stores the value at offsets 0x38 and 0x3C of the object. */
-void set_current_and_previous_menu_selection(void *object, s32 value) {
-    Struct_80050F74 *fields = (Struct_80050F74 *)((u8 *)object + 0x20);
-    fields->unk1C = value;
-    fields->unk18 = value;
+    menu->selected_entry = value;
+    menu->previous_selection = value;
 }
-
-/* extern data: force %hi/%lo addressing (not $gp-relative) by giving it size > 8 bytes */
 
 /* Sets the playback state's pending selection to -1 and returns -1. */
 int cancel_pending_sound_selection(void) {
@@ -147,11 +139,11 @@ void invalidate_four_sprite_resource_slots(void) {
 }
 
 /* Species records share the twenty-byte item-category layout. ID zero is a
- * special sentinel; retain the integer-return interface used by existing code. */
-int monster_get_species_name_text(int index)
+ * special sentinel. */
+const char *monster_get_species_name_text(int index)
 {
     ItemRecord *entries = monster_species_table[0];
-    return (int)entries[index].text_04;
+    return entries[index].text_04;
 }
 
 
@@ -164,7 +156,6 @@ void clear_vram_row_upload_cache(void) {
     }
 }
 
-/* --- v6 (LEAD 1: maspsx un-fills jr-delay sp-restore at 2+ callee-saved) --- */
 struct Target_827C { char pad[0x28]; void *entry; };
 struct Source_827C { char pad[0xC]; struct Target_827C *target; };
 
@@ -176,8 +167,6 @@ struct Source_827C *bind_sprite_resource_slot_record(struct Source_827C *source,
     source->target->entry = &sprite_resource_slots[find_sprite_resource_slot_by_id(entry_id)];
     return source;
 }
-
-/* --- v6 (maspsx LEAD 2 %lo-fold) --- */
 
 typedef struct { short a, b; } TableValuePair;
 
@@ -216,7 +205,6 @@ void scene_save_previous_mode_and_reset_callbacks(void)
     load_scene_resource_and_clear_views();
 }
 
-extern u8 indexed_count_byte_table[16];
 
 /*
  * Caches count plus five and twice count plus five, then returns the indexed byte from
@@ -245,7 +233,6 @@ u8 get_previous_cd_command(void) {
     return cd_command_records[(cd_command_read_index + 0x1F) & 0x1F].unk00;
 }
 
-extern unsigned char sound_ram_reserve_mode[9];
 
 /* Clears sound_ram_reserve_mode and disables both SPU reverb and its reserved work area. */
 void audio_disable_reverb(void)
@@ -268,9 +255,7 @@ int audio_get_channel_pitch_bend(int unused, short index) {
 
 /*
  * Stores the low seven bits of value in the indexed audio_channel_controls entry.
- *
- * audio_channel_controls is an array of structs, each 0x9C (156) bytes; offset 0x1C holds a 32-bit
- * field (getter audio_get_channel_pitch_bend does a plain lw from +0x1C).
+ * Each entry is 0x9C (156) bytes; the 32-bit field at 0x1C is read back by audio_get_channel_pitch_bend.
  */
 void audio_set_channel_pitch_bend_value(s32 unused, s16 index, s32 value) {
     audio_channel_controls[index].unk1C = value & 0x7F;

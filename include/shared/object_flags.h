@@ -21,7 +21,6 @@ typedef struct ObjectFlagBlock {
 extern ObjectFlagBlock object_flag_block;
 
 
-/* Exact access views shared across registered binary consumers. */
 /* Source/target identifiers passed to copy_flag_state_to_target. */
 typedef struct FlagTestTargetPair16 {
     short source_flag;
@@ -33,5 +32,9 @@ typedef struct FlagTestTargetPair16 {
 
 /* update_active_nodes tests this summary bit before removing marked nodes. */
 #define OBJECT_REMOVE_PENDING 0x8000
+
+/* Asks update_active_nodes to remove the object whose body is `body`: marks its node and the shared flag word.
+ * Use it as a statement of its own inside braces. Needs shared/object_node.h. */
+#define NODE_MARK_REMOVE(body) { NODE_HEADER(body)->flags |= NODE_REMOVE; object_flag_block.flags |= OBJECT_REMOVE_PENDING; }
 
 #endif

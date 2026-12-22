@@ -13,7 +13,6 @@ struct MessageWindowImage;
 extern struct MessageWindowImage message_window_object_template;
 extern u8 message_motion_type_a[];
 extern u8 message_motion_type_b[];
-extern u8 person_motion_tag[];
 extern u8 *message_control_string_table[];
 
 #endif

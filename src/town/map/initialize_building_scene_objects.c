@@ -28,7 +28,7 @@ void initialize_building_scene_objects(u16 *draw_param) {
         s32 final_y;
 
         draw_x = draw_state[0];
-        entry_kind = town_map_variants[draw_state[6]].entry_kind;
+        entry_kind = town_map_variants[draw_state[6]].tile_entry;
         draw_kind = entry_kind;
         blit_indexed_tile_block_with_origin(draw_x, draw_state[1], draw_kind, draw_param);
         if (draw_kind == 0x26) {
@@ -76,7 +76,7 @@ void initialize_building_scene_objects(u16 *draw_param) {
         final_y = town_map_selection_state[1];
         row_index = town_map_selection_state[6];
         append_scaled_rect_to_script_list(final_x, final_y,
-                      town_map_variants[row_index].rect_width, town_map_variants[row_index].rect_height,
+                      town_map_variants[row_index].slot_width, town_map_variants[row_index].slot_height,
                       &town_map_variants[row_index].position_entry);
     }
     create_entry_builder_controller();

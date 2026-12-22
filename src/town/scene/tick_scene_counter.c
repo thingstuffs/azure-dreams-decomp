@@ -11,9 +11,9 @@ s32 tick_scene_counter(void) {
     s32 result;
 
     if (get_script_flag_mask(F_sbs11_pad37) != 0) {
-        Rec_D_80016000 *context;
+        TownResourceContext *context;
         TownEntryStatus *entry;
-        Rec_D_80016000 *context_2;
+        TownResourceContext *context_2;
         TownEntryStatus *entry_2;
 
         context = town_scene_root;

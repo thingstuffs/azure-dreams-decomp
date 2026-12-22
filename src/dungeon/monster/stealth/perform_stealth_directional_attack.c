@@ -13,6 +13,7 @@
 
 
 #include "dungeon/actor/spend_actor_mp_api.h"
+#include "shared/actor_action_flags.h"
 
 /*
  * Starts Stealth's directional attack, resolves damage after two ticks, then recenters, spends MP,
@@ -27,10 +28,11 @@ void perform_stealth_directional_attack(ActorRecord *action, ObjectPosition *mot
     switch (state) {
     case 0:
         action->action_phase = 1;
+    /* fallthrough */
     case 1:
-        if (animation->flags & 0x8000) {
+        if (animation->flags & SPRITE_OFFSCREEN) {
             action->action_phase = 3;
-            animation->flags |= 0x6000;
+            animation->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
             return;
         }
@@ -39,7 +41,7 @@ void perform_stealth_directional_attack(ActorRecord *action, ObjectPosition *mot
         motion->velocity_x.v = 0;
         animation->frameTable = stealth_attack_direction_frames;
         select_sprite_entry(animation,
-            stealth_attack_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            stealth_attack_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         action->action_timer = 0;
         action->action_phase++;
@@ -55,7 +57,7 @@ void perform_stealth_directional_attack(ActorRecord *action, ObjectPosition *mot
         action->action_phase++;
         return;
     case 3:
-        if (!(animation->flags & 0xE000)) {
+        if (!(animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         set_record_integer_tile_center(motion, animation->tile_x, animation->tile_y);
@@ -64,7 +66,7 @@ void perform_stealth_directional_attack(ActorRecord *action, ObjectPosition *mot
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         if (actor->pending_turn_updates == 0) {
-            actor->action_flags &= 0x7FFF;
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
         }
         actor_update_node_cursor = NODE_HEADER(actor);

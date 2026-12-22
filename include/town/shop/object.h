@@ -1,6 +1,6 @@
 #ifndef TOWN_SHOP_OBJECT_H
 #define TOWN_SHOP_OBJECT_H
-/* Prototypes of the functions defined in src/town/shop/object/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/shop/object/. */
 
 #include "common.h"
 #include "shared/item_menu.h"
@@ -78,7 +78,7 @@ ItemMenuPart *link_item_menu_object_entries(ItemMenuPart **parts);
 void clear_shop_object_and_link(DungeonItemEntry *object_ref);
 void release_lshop_entry(s32 slotIndex);
 void compact_lshop_entry_list(void);
-DungeonItemEntry *find_unused_item_slot(void **slot_list);
+DungeonItemEntry *find_unused_item_slot(DungeonItemEntry **slot_list);
 void append_town_item(const DungeonItemEntry *input);
 
 /* apply_shop_object_slot_colors.c */
@@ -97,13 +97,12 @@ void set_shop_fade_out_callback(ObjectNodeHeader *object);
 void set_shop_object_ready(struct S_800B1730_0 *object);
 
 
-extern u8 D_800891F8[0x29];
 
 void func_800B2F88(void *ptr);
 
 void func_800B331C(void *ptr);
 
 /* The value a released shop object slot holds. */
-#define SHOP_ITEM_SLOT_EMPTY ((void *)-1)
+#define SHOP_ITEM_SLOT_EMPTY ((DungeonItemEntry *)-1)
 
 #endif

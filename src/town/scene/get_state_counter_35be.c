@@ -5,5 +5,5 @@
 #include "town/scene.h"
 
 s16 get_scene_value_35be(void) {
-    return town_scene_root->town_state->unk_35BE;
+    return town_scene_root->town_state->tako_best_score;
 }

@@ -49,7 +49,7 @@ void update_saber_behavior(ActorRecord *actor_in, ObjectPosition *context_in, Sp
         }
         (sprite->frameTable) = saber_frame_set_11;
         select_sprite_entry(sprite,
-            saber_frame_set_11[((g_game_work.view.camera_rotation.parts.viewAngle + creature_in->facing + 0x100) >> 9) & 7],
+            saber_frame_set_11[VIEW_DIRECTION(creature_in->facing)],
             0);
         return;
     }
@@ -81,7 +81,7 @@ void update_saber_behavior(ActorRecord *actor_in, ObjectPosition *context_in, Sp
             if (sprite->frameTable != anim_table) {
                 (sprite->frameTable) = anim_table;
                 select_sprite_entry(sprite,
-                    anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + creature_in->facing + 0x100) >> 9) & 7],
+                    anim_table[VIEW_DIRECTION(creature_in->facing)],
                     0);
             }
             actor_in->unk_9E = 0;
@@ -101,7 +101,7 @@ void update_saber_behavior(ActorRecord *actor_in, ObjectPosition *context_in, Sp
             func_801743E8(actor_in, context_in, sprite, creature_in);
             (sprite->frameTable) = saber_direction_frames;
             select_sprite_entry(sprite,
-                saber_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + creature_in->facing + 0x100) >> 9) & 7],
+                saber_direction_frames[VIEW_DIRECTION(creature_in->facing)],
                 0);
             actor_in->height_offset.value = 0;
             return;
@@ -136,12 +136,12 @@ void update_saber_behavior(ActorRecord *actor_in, ObjectPosition *context_in, Sp
                     return;
                 }
             }
-            if ((relink_hikewne_path(actor_in, context_in, sprite, 0) << 16) == 0) {
+            if (relink_hikewne_path(actor_in, context_in, sprite, 0) == 0) {
                 return;
             }
             action_flags = creature_in->action_flags | 0x4000;
             creature_in->action_flags = action_flags;
-            if (!(action_flags & 0x8000)) {
+            if (!(action_flags & ACTOR_ACTION_PENDING)) {
                 choose_griffon_move(actor_in, context_in, sprite, creature_in);
                 return;
             }
@@ -150,7 +150,7 @@ void update_saber_behavior(ActorRecord *actor_in, ObjectPosition *context_in, Sp
         action_flags = creature_in->action_flags & ACTOR_ACTION_CODE_MASK;
         switch (action_flags) {
         case 8:
-            if ((try_dragon_attack(actor_in, context_in, sprite, creature_in) << 16) != 0) {
+            if (try_dragon_attack(actor_in, context_in, sprite, creature_in) != 0) {
                 return;
             }
             begin_dragon_attack(actor_in, context_in, sprite, creature_in);
@@ -179,6 +179,7 @@ void update_saber_behavior(ActorRecord *actor_in, ObjectPosition *context_in, Sp
                 }
             }
 
+        /* fallthrough */
         case 12:
             update_actor_status_and_mp(creature_in);
             return;
@@ -227,6 +228,6 @@ void update_saber_behavior(ActorRecord *actor_in, ObjectPosition *context_in, Sp
     }
     (sprite->frameTable) = anim_table;
     select_sprite_entry(sprite,
-        *(((((g_game_work.view.camera_rotation.parts.viewAngle + creature_in->facing + 0x100) >> 9) & 7)) + anim_table),
+        *(VIEW_DIRECTION(creature_in->facing) + anim_table),
         0);
 }

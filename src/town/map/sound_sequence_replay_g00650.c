@@ -1,5 +1,4 @@
 /* Sound sequence replay. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800C3E80. */
 #include "slus/map_state.h"
 #include "town/map/sound_sequence_replay_g00650.h"
 #include "town/map.h"
@@ -18,7 +17,7 @@ s32 town_sd_sq_callagain_sub(s32 sequence_flags) {
     u16 *fallback_entries;
     u16 *fallback_entry;
     s32 fallback_index;
-        /* MATCH: Keep the merged sequence argument in a0 through each arm. */
+        /* Both branches build the SD_Call argument in the same variable, sequence, to match the original. */
     s32 sequence;
 
     entry_index = find_sound_entry_or_terminator_index(map_runtime_state.map_index);
@@ -52,7 +51,7 @@ s32 town_sd_sq_callagain_sub(s32 sequence_flags) {
         town_saved_sound[3] = fallback_sequence;
         sequence = fallback_sequence | sequence_flags;
         sequence = (u16)sequence;
-                /* MATCH: Complete argument preparation before the shared call. */
+                /* The argument is fully prepared before the shared call, to match the original. */
     }
     SD_Call(sequence);
     return 1;

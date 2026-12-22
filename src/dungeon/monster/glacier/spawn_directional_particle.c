@@ -11,8 +11,6 @@
 #include "engine/node.h"
 #include "sdk/libc.h"
 
-   /* coords in spawn_directional_particle */
-
 
 #include "dungeon/effect/sprite/shared_entries.h"
 
@@ -35,7 +33,7 @@ void spawn_directional_particle(GlacierPushEffectBody *source, ObjectPosition *o
 
         sprite = effect->sprite;
         sprite->tpage_abr = 0x20;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->angle_z = (rand() & 7) << 9;
         sprite->depth_bias = 0;
 
@@ -63,7 +61,7 @@ void spawn_directional_particle(GlacierPushEffectBody *source, ObjectPosition *o
         sprite->color.c.b = 0x80;
         sprite->color.c.g = 0x80;
         sprite->color.c.r = 0x80;
-        sprite->flags |= 0x100;
+        sprite->flags |= SPRITE_OWN_CLUT;
         sprite->clut = 0x7DCE;
         select_record_entry_and_value(sprite, shared_sprite_entries, 0);
     }

@@ -23,7 +23,6 @@ s32 queue_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vertex_colo
     s32 *screen_xy1;
     s32 *screen_xy2;
     void *depth_cue_out;
-    u32 ordering_link;
 
     state = g_game_work.draw_buffer;
     scratch->ordering_table = &state->orderTag[GPU_ORDER_DEPTH_BASE];
@@ -80,12 +79,7 @@ s32 queue_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vertex_colo
     packet->y2 = scratch->screen[2].parts.y;
 
     if (scratch->ot_index < 0x1E0U) {
-        ordering_link = scratch->ordering_table[scratch->ot_index];
-        packet->tag = (packet->tag & 0xFF000000) |
-                        (ordering_link & 0x00FFFFFF);
-        scratch->ordering_table[scratch->ot_index] =
-            (scratch->ordering_table[scratch->ot_index] & 0xFF000000) |
-            ((u32)packet & 0x00FFFFFF);
+        addPrim(&scratch->ordering_table[scratch->ot_index], packet);
     }
 
     return 0;

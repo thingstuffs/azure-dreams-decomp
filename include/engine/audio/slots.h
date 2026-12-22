@@ -1,6 +1,6 @@
 #ifndef ENGINE_AUDIO_SLOTS_H
 #define ENGINE_AUDIO_SLOTS_H
-/* Prototypes of the functions defined in src/engine/audio/slots/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/audio/slots/. */
 
 #include "common.h"
 
@@ -10,7 +10,7 @@ struct VabHdr;
 extern u32 audio_staging_spu_offsets[4];
 
 /* transfer_sound_slot_body_to_spu.c */
-s16 transfer_sound_slot_body_to_spu(s32 owner, s16 entry_id);
+s16 transfer_sound_slot_body_to_spu(void *body, s16 entry_id);
 
 /* copy_sound_slot_info.c */
 s16 copy_sound_slot_info(s16 idx, u8 *dst);
@@ -25,7 +25,7 @@ s32 init_sound_slot_from_header(struct VabHdr *header, s16 requested_slot, u32 s
 s32 init_sound_slot(struct VabHdr *sound, s16 requested_slot);
 
 /* read_sound_slot_chunk.c */
-s32 read_sound_slot_chunk(s32 dest, u32 read_size, s16 entry_id);
+s32 read_sound_slot_chunk(void *source, u32 read_size, s16 entry_id);
 
 /* release_sound_ram_block.c */
 void release_sound_ram_block(u32 addr);
@@ -46,7 +46,7 @@ int set_audio_entry_count(int level_index);
 void apply_scaled_sound_slot_volume(void);
 
 /* upload_sample_to_sound_slot.c */
-s32 upload_sample_to_sound_slot(s32 src_addr, s32 sound_addr, s32 size, s16 requested_slot);
+s32 upload_sample_to_sound_slot(void *samples, s32 sound_addr, s32 size, s16 requested_slot);
 
 void sound_load_pending_bank_slot(s16 entry_id);
 #endif

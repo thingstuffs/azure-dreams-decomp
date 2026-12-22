@@ -23,6 +23,8 @@
 #include "dungeon/monster/grineut/path_motion.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/monster/manoeva/direction_frames.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_status_flags.h"
 
 
 /* Update dungeon actor behavior, facing, and directional animation. */
@@ -50,12 +52,12 @@ void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update
         (map_object->frameTable) = manoeva_frame_set_3;
         select_sprite_entry(
             map_object,
-            manoeva_frame_set_3[((g_game_work.view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7],
+            manoeva_frame_set_3[VIEW_DIRECTION(actor_data->facing)],
             0);
         return;
     }
 
-    if (actor_data->flags1C & 0x200) {
+    if (actor_data->flags1C & ACTOR_ASLEEP) {
         if (map_object->frameTable == manoeva_sleep_frames) {
             actor_state_in->action_id = 13;
             actor_state_in->action_phase = 1;
@@ -71,7 +73,7 @@ void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update
     if ((g_dungeon_status.flags & 0x2000) == 0) {
         u8 default_state;
 
-        if (actor_data->flags1C & 0x100) {
+        if (actor_data->flags1C & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor_state_in, update_context_in, map_object, actor_data);
             return;
         }
@@ -82,7 +84,7 @@ void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update
                 (map_object->frameTable) = manoeva_frame_set_1;
                 select_sprite_entry(
                     map_object,
-                    manoeva_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7],
+                    manoeva_frame_set_1[VIEW_DIRECTION(actor_data->facing)],
                     0);
             }
             actor_state_in->action_id = default_state;
@@ -96,7 +98,7 @@ void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update
             }
         }
 
-        if (actor_data->flags1C & 0x80000) {
+        if (actor_data->flags1C & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(actor_state_in, update_context_in, map_object, actor_data);
             func_801737B8(actor_state_in, update_context_in, map_object, actor_data);
             return;
@@ -112,7 +114,7 @@ void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update
     map_object->room_index = tile_index;
 
     if (actor_data->pending_turn_updates > 0) {
-        if (actor_data->flags1C & 0x20) {
+        if (actor_data->flags1C & ACTOR_PARALYZED) {
             update_actor_status_and_mp(actor_data);
             return;
         }
@@ -121,7 +123,7 @@ void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update
             return;
         }
         action_flags = actor_data->action_flags;
-        if ((action_flags & 0x8000) == 0) {
+        if ((action_flags & ACTOR_ACTION_PENDING) == 0) {
             if (g_dungeon_status.flags & 0x2000) {
                 void *previous_body;
                 ActorRecord *previous_actor;
@@ -138,13 +140,13 @@ void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update
             }
             action_flags = actor_data->action_flags | 0x4000;
             actor_data->action_flags = action_flags;
-            if ((action_flags & 0x8000) == 0) {
+            if ((action_flags & ACTOR_ACTION_PENDING) == 0) {
                 advance_actor_turn_path(actor_state_in, update_context_in, map_object, actor_data);
                 return;
             }
         }
 
-        switch (actor_data->action_flags & 0x3FFF) {
+        switch (actor_data->action_flags & ACTOR_ACTION_CODE_MASK) {
         case 8:
             if ((s16)try_dragon_attack(actor_state_in, update_context_in, map_object, actor_data) != 0) {
                 return;
@@ -173,6 +175,7 @@ void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update
                 return;
             }
 
+        /* fallthrough */
         case 12:
             update_actor_status_and_mp(actor_data);
             return;
@@ -191,10 +194,10 @@ void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update
     }
 
     status_flags = actor_data->flags1C;
-    if (!(status_flags & 0x2000)) {
+    if (!(status_flags & ACTOR_PLAYER_SIDE)) {
         if ((tile_index < 0) ||
             !(dungeon_rooms[tile_index].flags & 2)) {
-            if (!(status_flags & 0x430)) {
+            if (!(status_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
                 if ((s16)test_neighbor_position_relation(
                         map_object->tile_x, map_object->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
@@ -219,6 +222,6 @@ void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update
     (map_object->frameTable) = animation_table;
     select_sprite_entry(
         map_object,
-        *((((g_game_work.view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7) + animation_table),
+        *(VIEW_DIRECTION(actor_data->facing) + animation_table),
         0);
 }

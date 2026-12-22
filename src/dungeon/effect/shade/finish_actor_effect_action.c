@@ -6,6 +6,7 @@
 #include "dungeon/effect/shade.h"
 #include "dungeon/player/object.h"
 #include "engine/entity.h"
+#include "shared/actor_action_flags.h"
 
 struct ActorRecord;
 
@@ -15,7 +16,7 @@ void finish_actor_effect_action(ActorRecord *action_state, ObjectPosition *unuse
     if (!(g_dungeon_status.flags & 0x2000) && (try_claim_dungeon_action_slot(actor) << 0x10) == 0 &&
         (try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
         if ((set_or_clear_actor_status_slot(actor, STATUS_NO_TILE_OCCUPANCY, 0) << 0x10) < 0) {
-            actor->action_flags &= 0x7FFF;
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
         }
         action_state->unk_8C.handler = 0;

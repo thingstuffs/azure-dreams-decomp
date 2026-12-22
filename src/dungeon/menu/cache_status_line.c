@@ -19,8 +19,7 @@ void build_actor_status_line(ActorRecord *actor, ItemMenuPart **parts)
     strcat(text, cached_status_label[0]);
     strcat(text, cached_status_separator);
     strcat(text, select_status_text(actor));
-    /* The text setter receives the string address as a word. */
-    set_display_entry_text_and_position(parts[3], (s32)(unsigned long)text, 0, 0x47, 0x88);
+    set_display_entry_text_and_position(parts[3], text, 0, 0x47, 0x88);
 }
 
 /* Initialize the party actor display and populate its alternate entry rows. */

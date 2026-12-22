@@ -394,10 +394,7 @@ void draw_wave_sprite_in_draw_area(ParticleState *wave, void *context, GpuRect *
     clear_enabled = clear_area;
 
     SetDrawArea(packet, &g_game_work.draw_buffer->draw.clip);
-    packet->tag = (packet->tag & 0xFF000000) |
-                     (state->orderTag[528] & 0x00FFFFFF);
-    state->orderTag[528] = (state->orderTag[528] & 0xFF000000) |
-                            ((u32)packet & 0x00FFFFFF);
+    addPrim(&state->orderTag[528], packet);
 
     pos.x = draw_pos->x;
     y = draw_pos->y;
@@ -426,19 +423,14 @@ void draw_wave_sprite_in_draw_area(ParticleState *wave, void *context, GpuRect *
         }
         clear_packet->y = y;
         clear_packet->size = restore_area->data.word4;
-        clear_packet->tag.addr = state->orderTag[528];
-        state->orderTag[528] = (state->orderTag[528] & 0xFF000000) |
-                                ((u32)clear_packet & 0x00FFFFFF);
+        addPrim(&state->orderTag[528], clear_packet);
     }
 
     tail_state = state_ptr[0];
     packet = tail_state->packetCursor;
     tail_state->packetCursor = packet + 1;
     SetDrawArea(packet, restore_area);
-    packet->tag = (packet->tag & 0xFF000000) |
-                     (*ordering_table & 0x00FFFFFF);
-    *ordering_table = (*ordering_table & 0xFF000000) |
-                      ((u32)packet & 0x00FFFFFF);
+    addPrim(ordering_table, packet);
 }
 
 #include "shared/dungeon_effect_views.h"
@@ -486,37 +478,23 @@ s32 draw_linked_brightness_points(PointRecord *start_node, ObjectPosition *start
             s32 color_or_tpage;
             PointPacket *mode_packet;
 
-            *(u32 *)&packet->r = node->color; /* BYTES: Channel stores change brightness scaling (B20-30a). */
-            color_or_tpage = packet->r * node->brightness;
-            if (color_or_tpage < 0) {
-                color_or_tpage += 0xFF;
-            }
-            packet->r = color_or_tpage >> 8;
+            *(u32 *)&packet->r = node->color; /* BYTES: Channel stores change brightness scaling. */
+            packet->r = packet->r * node->brightness / 256;
 
-            color_or_tpage = packet->g * node->brightness;
-            if (color_or_tpage < 0) {
-                color_or_tpage += 0xFF;
-            }
-            packet->g = color_or_tpage >> 8;
+            packet->g = packet->g * node->brightness / 256;
 
-            color_or_tpage = packet->b * node->brightness;
-            if (color_or_tpage < 0) {
-                color_or_tpage += 0xFF;
-            }
-            packet->b = color_or_tpage >> 8;
+            packet->b = packet->b * node->brightness / 256;
             setlen(packet, 2);
             packet->code = 0x6A;
 
-            setaddr(packet, getaddr(&scratch->ot[scratch->index]));
-            scratch->ot[scratch->index] = (scratch->ot[scratch->index] & 0xFF000000) | ((u32)packet & 0x00FFFFFF);
+            addPrim(&scratch->ot[scratch->index], packet);
 
             mode_packet = scratch->cursor;
             scratch->cursor = mode_packet + 1;
             color_or_tpage = GetTPage(0, 1, 0, 0);
             SetDrawMode(mode_packet, 0, 0, (u16)color_or_tpage, 0);
 
-            setaddr(mode_packet, getaddr(&scratch->ot[scratch->index]));
-            scratch->ot[scratch->index] = (scratch->ot[scratch->index] & 0xFF000000) | ((u32)mode_packet & 0x00FFFFFF);
+            addPrim(&scratch->ot[scratch->index], mode_packet);
         }
 
         prev_entry = NODE_HEADER(node)->chain_next;
@@ -563,8 +541,7 @@ void raise_entity_to_ground(PointRecord *state, ObjectPosition *position)
     countdown = state->brightness - 8;
     state->brightness = countdown;
     if ((s32)(countdown << 16) <= 0) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
 }
 
@@ -638,8 +615,7 @@ void tick_wave_effect_countdown(CountdownRecord *record)
     counter--;
     record->counter = counter;
     if ((counter << 16) <= 0) {
-        NODE_HEADER(record)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(record);
     }
 }
 
@@ -738,8 +714,7 @@ void update_expanding_wave_impact_effect(ParticleState *effect, ObjectPosition *
     next_frame = (u16)effect->frame + 1;
     effect->frame = next_frame;
     if (next_frame == effect->unk_02) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -771,8 +746,7 @@ void advance_grayscale_fade(ParticleState *state, s32 unused, SpriteFrameState *
     next_step = (u16)state->frame + 1;
     state->frame = next_step;
     if (next_step >= state->unk_02) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
 }
 
@@ -839,7 +813,7 @@ void update_timed(ParticleState *state, ObjectPosition *position_out, SpriteFram
     state->phase = (u16) ((u16) state->phase + 1);
     effect_flags = effect_arg->flags & 0xFF7F;
     effect_arg->flags = effect_flags;
-    effect_arg->flags = effect_flags | (motion->flags & 0xC);
+    effect_arg->flags = effect_flags | (motion->flags & (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
     effect_arg->tpage_abr = motion->tpage_abr;
     effect_arg->color.c.r = motion->color.c.r;
     effect_arg->color.c.g = motion->color.c.g;
@@ -871,8 +845,7 @@ void update_timed(ParticleState *state, ObjectPosition *position_out, SpriteFram
         state->phase = (u16) ((u16) state->phase + 1);
         motion->flags &= 0xFF7F;
         state->source->timed_wave_done = one;
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
 }
 
@@ -945,6 +918,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         self->effect.phase = phase + 1;
     }
 
+    /* fallthrough */
     case 1:
     {
         ActorRecord *target;
@@ -960,14 +934,14 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
 
         step_result = get_sprite_attachment_vector(parent_base->sprite->source,
             parent_base->sprite, &out_pair.attachment, 0);
-        if (step_result == 0 && !(parent_base->sprite->flags & 0x8000)) {
+        if (step_result == 0 && !(parent_base->sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         position->x.w.i = origin->x.w.i;
         position->y.w.i = origin->y.w.i;
         origin_z = (u16)origin->z.w.i;
         position->z.w.i = origin_z;
-        if (!(parent_base->sprite->flags & 0x8000)) {
+        if (!(parent_base->sprite->flags & SPRITE_OFFSCREEN)) {
             position->x.w.i += out_pair.attachment.vx;
             position->y.w.i += out_pair.attachment.vy;
             position->z.w.i += out_pair.attachment.vz;
@@ -982,11 +956,11 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
             render_data->tpage_abr = 0x20;
             render_data->color.c.b = 0x20;
             render_data->color.c.r = 0x20;
-            render_data->flags |= 0x0C;
+            render_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             render_data->color.c.g = 0xE0;
             render_data->scale_y = 2000;
             render_data->scale_x = 2000;
-            render_data->flags &= 0xFFFC;
+            render_data->flags &= (~(SPRITE_FLIP_X | SPRITE_FLIP_Y));
             self->flags |= 4;
             target = parent->target;
         } else {
@@ -1112,7 +1086,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                     flash->update_callback = tick_wave_effect_countdown;
                     register_node(flash, project_sprite_chain);
                     flash_data = flash->sprite;
-                    flash_data->flags |= 0x0C;
+                    flash_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                     flash_data->tpage_abr = 0;
                     flash_data->depth_bias = 0;
                     flash_data->flags |= 0x80;
@@ -1216,7 +1190,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
             impact->update_callback = update_timed;
             register_node(impact, project_sprite_chain);
             flash_data = impact->sprite;
-            render_flags = flash_data->flags & 0xFFF3;
+            render_flags = flash_data->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
             flash_data->flags = render_flags;
             flash_data->tpage_abr = 0x20;
             flash_data->flags = render_flags | 0x80;
@@ -1269,7 +1243,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                 register_node(impact, project_sprite_chain);
                 particle_data = impact->sprite;
                 particle_data->tpage_abr = 0x20;
-                particle_data->flags |= 0x0C;
+                particle_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 target_pos = NODE_HEADER(parent->target)->position;
                 flash_pos = impact->position;
                 offset_radius = rand();

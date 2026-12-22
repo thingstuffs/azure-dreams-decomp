@@ -9,7 +9,7 @@
 void apply_position_offset_pair(void *data)
 {
     const SignedPair16 *offsets = data;
-    Rec_D_80016000 *root;
+    TownResourceContext *root;
     u16 second_offset;
 
     town_scene_root->services->callback_258(1);

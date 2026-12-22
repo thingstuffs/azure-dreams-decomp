@@ -45,7 +45,7 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
     TownScoreCounterBody *data1;
     TownScoreCounterBody *spawn_data;
     SpriteFrameState *child_sprite;
-    u32 *money;
+    SpriteColor *money;
     s32 delta;
 
     root = obj_held->root;
@@ -67,7 +67,7 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
                 } while (count >= 0);
                 break;
             case 1:
-                sprite->flags |= 0xC;
+                sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 count = 2;
                 do {
                     spawn_scattered_seed_effect(state_held);
@@ -110,8 +110,8 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
         if (sum <= 0x0427FFFF) {
             obj_held->timer = 6;
             money = &score_minigame_tint_color;
-            if (*(u8 *)money >= 9U) {
-                *money += 0xFFF7F7F8;
+            if (money->c.r >= 9U) {
+                money->word += 0xFFF7F7F8;
             }
             sprite->flags |= 0x80;
             func_80058F88(0x506);

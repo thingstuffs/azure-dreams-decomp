@@ -16,7 +16,7 @@ void update_growing_sprite_effect(GrowingSparkBody *spark, ObjectPosition *unuse
     state->scale_y = next_value;
     state->scale_x = next_value;
     advance_sprite_animation_and_textures(state);
-    if (state->flags & 0x6000) {
+    if (state->flags & SPRITE_ANIM_DONE) {
         NODE_HEADER(spark)->flags |= NODE_REMOVE;
         object_flag_block.flags = (s32)(object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }

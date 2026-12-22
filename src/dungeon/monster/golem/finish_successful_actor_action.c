@@ -13,7 +13,7 @@ void finish_successful_actor_action(ActorRecord *action_entity, ObjectPosition *
     if (update_actor_movement_to_tile(action_entity, action, source_actor, target_actor) != 0) {
         spend_actor_mp(actor, 5);
         advance_status_timers(actor);
-        if ((check_actor_floor_trap(source, actor) << 16) > 0) {
+        if (check_actor_floor_trap(source, actor) > 0) {
             entity->unk_8C.handler = update_golem_actor_behavior;
             entity->height_offset.value = 0;
         }

@@ -23,6 +23,7 @@ struct SpriteFrameState;
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/player/familiar_frames.h"
+#include "shared/pad_state.h"
 
 
 /* Attempts a move and updates the actor position, animation, and movement state. */
@@ -53,7 +54,7 @@ void try_move_carrying_player(ActorRecord *controller, ObjectPosition *motion, S
         if (move_result != 4) {
             if (GAME_STATE->log.head.flags & 2) {
                 g_dungeon_status.flags |= 0x80;
-            } else if ((dungeon_state->buttons & 0x20) && check_action_available_without_nearby_actor()) {
+            } else if ((dungeon_state->buttons & PAD_CIRCLE) && check_action_available_without_nearby_actor()) {
                 g_dungeon_status.flags |= 0x80;
             }
         }
@@ -61,7 +62,7 @@ void try_move_carrying_player(ActorRecord *controller, ObjectPosition *motion, S
         if ((g_dungeon_status.flags & 0x80) || (move_result == 1)) {
             if (actor->frameTable != player_carry_move_frames) {
                 actor->frameTable = player_carry_move_frames;
-                direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7;
+                direction_index = VIEW_DIRECTION(actor_data->facing);
                 set_sprite_animation_frame(actor, player_carry_move_frames[direction_index], 0, 1);
             }
             process_unflagged_linked_entries_alt(actor_data->next_actor_header);
@@ -70,7 +71,7 @@ void try_move_carrying_player(ActorRecord *controller, ObjectPosition *motion, S
             controller->action_id = 0x1D;
         } else {
             controller->action_state_flags |= 0xC;
-            actor->flags |= 0x4000;
+            actor->flags |= SPRITE_ANIM_ENDED;
             check_tile_entry_at_adjusted_height(controller, motion, actor, actor_data);
             if (move_result == 2) {
                 controller->action_phase = 8;

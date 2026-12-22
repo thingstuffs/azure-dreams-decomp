@@ -21,8 +21,7 @@ void tick_object_motion_and_expire(ActorImpactEffectBody *object_data, ObjectPos
     timer = object->lifetime - 1;
     object->lifetime = timer;
     if (timer <= 0) {
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
     }
 
     advance_sprite_animation_and_textures(work);

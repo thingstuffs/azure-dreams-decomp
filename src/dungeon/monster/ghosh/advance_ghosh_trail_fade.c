@@ -14,7 +14,6 @@ void advance_ghosh_trail_fade(GhoshTrailFade *fade, ObjectPosition *position) {
     fade->steps = steps_left;
     fade->color = fade->scaled.word;
     if ((steps_left << 16) <= 0) {
-        NODE_HEADER(fade)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(fade);
     }
 }

@@ -25,7 +25,7 @@ s32 initialize_casino_minigame(void)
 {
     TownEffect *display = 0;
     RECT rect = casino_palette_rect_init;
-    void *callback_data = D_80020014;
+    void *callback_data = casino_minigame_callback_data;
     ObjectNodeHeader *node;
     SpinPhaseWork *main;
     MinigameTransitionObject *digit;
@@ -77,7 +77,7 @@ s32 initialize_casino_minigame(void)
         position->z.v = 0;
         main->target = *position;
         main->callback_data = callback_data;
-        init_scene_node_mode_3(main->mode_record, &main->target, casino_main_model_bounds);
+        init_scene_node_mode_3(&main->scene, &main->target, casino_main_model_bounds);
     }
 
     index = 2;

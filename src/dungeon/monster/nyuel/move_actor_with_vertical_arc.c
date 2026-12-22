@@ -35,8 +35,8 @@ void move_actor_with_vertical_arc(ActorRecord *action, ObjectPosition *motion, S
     switch (phase) {
     case 0:
         if (!((sprite->frame_index == 1 &&
-               (sprite->flags & 0x1000)) ||
-              (sprite->flags & 0xE000))) {
+               (sprite->flags & SPRITE_ANIM_STEPPED)) ||
+              (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))) {
             break;
         }
         action->action_state_flags |= 8;
@@ -84,7 +84,7 @@ void move_actor_with_vertical_arc(ActorRecord *action, ObjectPosition *motion, S
             sprite->frameTable = nyuel_frame_set_2;
             select_sprite_entry(
                 sprite,
-                nyuel_frame_set_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                nyuel_frame_set_2[VIEW_DIRECTION(actor->facing)],
                 0);
             action->action_phase++;
         }
@@ -109,18 +109,18 @@ void move_actor_with_vertical_arc(ActorRecord *action, ObjectPosition *motion, S
         }
 
         actor_flags = actor->flags1C;
-        if (actor_flags & 0x2000) {
+        if (actor_flags & ACTOR_PLAYER_SIDE) {
             if (actor->action_flags & ACTOR_ACTION_PENDING) {
                 actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             }
-        } else if (!(actor_flags & 0x410)) {
-            if (actor_flags & 0x20000) {
+        } else if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+            if (actor_flags & ACTOR_PLAYER_AWARE) {
                 actor->facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_aux);
             }
         }
-        if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
+        if (check_actor_floor_trap(sprite, actor) > 0) {
             action->unk_8C.handler = nyuel_action_resume_address;
             on_actor_status_updated(actor);
         }

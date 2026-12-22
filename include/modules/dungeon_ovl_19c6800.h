@@ -3,9 +3,7 @@
 #include "modules/dungeon_native_abi.h"
 #include "sdk/libgpu.h"
 struct SpriteTrailBody;
-void update_jittered_effect_points(struct SpriteTrailBody *);
 s32 draw_chained_trail_quads(struct SpriteTrailBody *);
-void update_randomized_intermediate_points(struct SpriteTrailBody *);
 /* Texture-page and palette identifiers are 16-bit values; both signed and
  * unsigned caller views preserve the same low halfword stored by retail. */
 #endif

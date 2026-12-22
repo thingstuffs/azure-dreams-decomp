@@ -34,7 +34,7 @@ void advance_actor_animation_pose(YorozuPoseProp *actor, ObjectPosition *pose, S
         }
         break;
     case 0x20:
-        if (!(animation->flags & 0x6000))
+        if (!(animation->flags & SPRITE_ANIM_DONE))
             return;
         select_record_entry_and_value(animation, animations.entries[0], 0);
         actor->pose_ticks = 0;
@@ -43,7 +43,7 @@ void advance_actor_animation_pose(YorozuPoseProp *actor, ObjectPosition *pose, S
         actor->state = 0x60;
         break;
     case 0x23:
-        if (!(animation->flags & 0x6000))
+        if (!(animation->flags & SPRITE_ANIM_DONE))
             return;
         actor->pose_ticks = 6;
         actor->animation_index = 8;
@@ -51,14 +51,14 @@ void advance_actor_animation_pose(YorozuPoseProp *actor, ObjectPosition *pose, S
         actor->state = 0x40;
         break;
     case 0x24:
-        if (!(animation->flags & 0x6000))
+        if (!(animation->flags & SPRITE_ANIM_DONE))
             return;
         select_record_entry_and_value(animation, yorozu_pose_return_sprite_source, 0);
         next_state = 0x20;
         actor->state = next_state;
         break;
     case 0x25:
-        if (!(animation->flags & 0x6000))
+        if (!(animation->flags & SPRITE_ANIM_DONE))
             return;
         select_record_entry_and_value(animation, yorozu_pose_return_sprite_source, 0);
         actor->state = 0x20;
@@ -67,7 +67,7 @@ void advance_actor_animation_pose(YorozuPoseProp *actor, ObjectPosition *pose, S
     case 0x22:
     case 0x26:
     case 0x27:
-        if (!(animation->flags & 0x6000))
+        if (!(animation->flags & SPRITE_ANIM_DONE))
             return;
         actor->state = 0x60;
         break;
@@ -86,7 +86,7 @@ void advance_actor_animation_pose(YorozuPoseProp *actor, ObjectPosition *pose, S
         break;
     }
 
-    if (animation->flags & 0x6000) {
+    if (animation->flags & SPRITE_ANIM_DONE) {
         select_record_entry_and_value(animation, animations.entries[actor->animation_index], 0);
     }
 }

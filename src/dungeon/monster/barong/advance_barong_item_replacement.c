@@ -12,6 +12,7 @@
 
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/monster/barong_action_frames.h"
+#include "shared/actor_action_flags.h"
 
 
 /*
@@ -53,23 +54,23 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
         body->action_phase++;
         (sprite->frameTable) = barong_item_replacement_start_frames;
         select_sprite_entry(sprite,
-            barong_item_replacement_start_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            barong_item_replacement_start_frames[VIEW_DIRECTION(actor->facing)],
             0);
         play_sound_if_enabled(0x51E);
         return;
     }
 
     case 1:
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
         body->action_timer = 0;
         body->action_phase++;
         (sprite->frameTable) = barong_frame_set_3;
         select_sprite_entry(sprite,
-            barong_frame_set_3[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            barong_frame_set_3[VIEW_DIRECTION(actor->facing)],
             0);
-        sprite->flags |= 0x0800;
+        sprite->flags |= SPRITE_ANIM_PAUSED;
         return;
 
     case 2:
@@ -82,7 +83,7 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
         }
         body->action_timer = 0;
         body->action_phase++;
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         return;
     }
 
@@ -137,7 +138,7 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
         sprite->scale_x = 0x1000;
         (sprite->frameTable) = barong_item_replacement_restored_scale_frames;
         select_sprite_entry(sprite,
-            barong_item_replacement_restored_scale_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            barong_item_replacement_restored_scale_frames[VIEW_DIRECTION(actor->facing)],
             0);
         play_sound_if_enabled(0x509);
         create_randomized_item_object(body, direction_data, sprite, actor);
@@ -163,12 +164,12 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         (sprite->frameTable) = barong_frame_set_1;
         select_sprite_entry(sprite,
-            barong_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            barong_frame_set_1[VIEW_DIRECTION(actor->facing)],
             0);
         spend_actor_mp(actor, 0x1000);
         body->unk_8C.handler = barong_action_resume_address;
         g_dungeon_status.active_actor = 0;
-        actor->action_flags &= 0x7FFF;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     }
     }
 

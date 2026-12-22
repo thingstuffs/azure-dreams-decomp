@@ -11,7 +11,6 @@ void retire_text_when_linked_removed(TownTextSpriteInit *record) {
 
     if (record->state == 0 &&
         (menu->flags & 0x8000) != 0) {
-        NODE_HEADER(record)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(record);
     }
 }

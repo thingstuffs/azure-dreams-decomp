@@ -1,6 +1,8 @@
 #include "modules/dungeon_ovl_18a0800/endpoint_creation.h"
 #include "shared/audio_commands.h"
 #include "dungeon/effect/shade.h"
+#include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 #include "dungeon/effect/travel_callbacks_api.h"
 
 /* Staged effect travel and impact with timed fading and owner completion tracking. */
@@ -16,9 +18,8 @@
 #include "dungeon/system.h"
 #include "shared/dungeon_height_query.h"
 
-/* The module's entry pointer: the first word of its read-only data, at the row's own address
- * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The state table of the switch below follows
- * it at 0x80024008 (gcc's .align 3 for jump tables), and the code starts after the table. */
+/* The module's entry pointer, the first word of its read-only data. The state table of the switch below
+ * follows it, and then the code. */
 void (*const dungeon_18ac800_entry)(FollowBrightenEffect *, ObjectPosition *, SpriteFrameState *) = follow_brighten;
 
 /* Scales the coordinate by 64, adds the cell-center offset 32, and masks the result with 0xFFE0. */
@@ -75,8 +76,8 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
         part->scale_y = 0x555;
         part->scale_x = 0x555;
         part->source = D_80026490;
-        *(u16 *)radial_effect_colors = 0;
-        *(u16 *)D_80026474 = 0;
+        *(u16 *)&radial_effect_colors = 0;
+        path_effect_release_flag = 0;
         particle_quad_count = 0;
         row_quad_top_color = 0;
         row_quad_bottom_color = 0;
@@ -88,16 +89,17 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
         rect.words[1] = init_size;
         draw_textured_ellipse(effect_params - 12, &rect.rect, 1, 0);
         self->spell.phase++;
+    /* fallthrough */
     case 1:
         if (get_sprite_attachment_vector(base->sprite->source,
                           base->sprite, &offset, 0) == 0) {
-            if (!(base->sprite->flags & 0x8000)) {
+            if (!(base->sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
             }
         }
         motion->x.w.i = record->x.w.i;
         motion->y.w.i = record->y.w.i;
-        if (base->sprite->flags & 0x8000) {
+        if (base->sprite->flags & SPRITE_OFFSCREEN) {
             u16 height = record->z.w.i - 64;
             motion->z.w.i = height;
             self->height.w.i = height;
@@ -115,7 +117,7 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
             part->color.c.b = 128;
             part->color.c.g = 128;
             part->color.c.r = 128;
-            part->flags |= 0xC;
+            part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             self->flags |= 4;
         }
         target_2 = owner->target;
@@ -256,7 +258,7 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
             s32 height = self->height.w.i;
             s32 y;
             y = align_effect_coord(self->current_tile.tile.y);
-            if ((check_left_tile_and_center_height(x, y, height) << 16) == 0) {
+            if (check_left_tile_and_center_height(x, y, height) == 0) {
                 break;
             }
         }
@@ -277,6 +279,7 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         }
         self->spell.phase++;
+    /* fallthrough */
     case 4:
         part->color.c.r -= part->color.c.r >> 2;
         part->color.c.g -= part->color.c.g >> 2;
@@ -289,8 +292,7 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
                 owner);
         }
         g_dungeon_status.active_actor = 0;
-        NODE_HEADER(self)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(self);
         break;
 
     case 16:
@@ -314,8 +316,7 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
             break;
         }
         g_dungeon_status.active_actor = 0;
-        NODE_HEADER(self)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(self);
     }
     frame = self->frame_count;
     staged_fade_count = 0;

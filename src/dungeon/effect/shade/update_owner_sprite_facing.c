@@ -11,6 +11,7 @@
 
 #include "modules/dungeon_ovl_7f43f800_p01.h"
 #include "dungeon/effect/sprite/fading_entries.h"
+#include "shared/actor_status_flags.h"
 
 /* Updates entity appearance, position, and facing from its owner and effect state. */
 void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPosition *position_data, SpriteFrameState *entity)
@@ -21,6 +22,7 @@ void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPositio
     SpriteFrameState *appearance;
     ObjectPosition *coords;
     GameWork *angle_table;
+    u8 *frames;
 
     s32 facing_check;
     ActorRecord *saved_actor;
@@ -34,10 +36,10 @@ void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPositio
     appearance = record->sprite;
     coords = record->position;
 
-    apply_monster_koyaw_data(effect->flags1C, (s8 *)&entity->color);
+    apply_monster_koyaw_data(effect->flags1C, &entity->color.c.r);
 
     saved_actor = effect;
-    if ((effect->flags1C & 0x20) == 0) {
+    if ((effect->flags1C & ACTOR_PARALYZED) == 0) {
         advance_sprite_animation_and_textures(entity);
     }
 
@@ -50,9 +52,10 @@ void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPositio
     effect_angle = effect->facing;
     if (owner_data->facing != effect_angle) {
         owner_data->facing = facing_check;
+        frames = entity->frameTable;
         select_sprite_entry(
             entity,
-            ((u8 *)entity->frameTable)[(g_game_work.view.camera_rotation.parts.viewAngle + effect_angle + 0x100) >> 9 & 7],
+            frames[(g_game_work.view.camera_rotation.parts.viewAngle + effect_angle + 0x100) >> 9 & 7],
             0);
     }
 
@@ -82,7 +85,7 @@ void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPositio
     entity->scale_y = appearance->scale_y;
     entity->clut = appearance->clut;
 
-    if ((record->flags & 0x8000) == 0) {
+    if ((record->flags & NODE_REMOVE) == 0) {
         appearance_type = appearance->frameTable;
         if (appearance_type == uboat_ready_frames ||
             appearance_type == uboat_aura_cancel_frames ||
@@ -93,8 +96,7 @@ void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPositio
             appearance_type == uboat_timed_motion_frames_alt ||
             appearance_type == uboat_aura_later_frames ||
             appearance_type == uboat_aura_start_frames) {
-            NODE_HEADER(owner_data)->flags |= 0x8000;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(owner_data);
             saved_actor->tail.scratch.u_boat.state--;
             return;
         }
@@ -103,6 +105,5 @@ void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPositio
         }
     }
 
-    NODE_HEADER(owner_data)->flags |= 0x8000;
-    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    NODE_MARK_REMOVE(owner_data);
 }

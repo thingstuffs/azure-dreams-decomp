@@ -17,6 +17,8 @@
 #include "engine/graphics/sprite_scratch.h"
 #include "dungeon/effect.h"
 #include "dungeon/system.h"
+#include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 #include "dungeon/data.h"
 
 void (*const dungeon_18a0800_entry)(TrackingEffect *, ObjectPosition *, SpriteFrameState *) = update_accelerating_condition_projectile;
@@ -29,7 +31,7 @@ void (*const dungeon_18a0800_entry)(TrackingEffect *, ObjectPosition *, SpriteFr
 
 
 #include "dungeon/effect/screen.h"
-extern s16 get_byte_coordinate_chebyshev_distance(s32 start_x, s32 start_y, s32 end_x, s32 end_y);
+#include "dungeon.h"
 
 /* Updates a moving effect through initialization, target tracking, fading, and cleanup. */
 void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPosition *motion, SpriteFrameState *part)
@@ -83,17 +85,18 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
         draw_textured_ellipse(condition_projectile_ellipse_parameters, &texture_init.rect, 1, 0);
         self->spell.phase++;
 
+    /* fallthrough */
     case 1:
         if (get_sprite_attachment_vector(owner_base->sprite->source,
                           owner_base->sprite, attach_offset, 0) == 0) {
-            if ((owner_base->sprite->flags & 0x8000) == 0) {
+            if ((owner_base->sprite->flags & SPRITE_OFFSCREEN) == 0) {
                 break;
             }
         }
 
         motion->x.w.i = (u16)owner_motion->x.w.i;
         motion->y.w.i = (u16)owner_motion->y.w.i;
-        if (owner_base->sprite->flags & 0x8000) {
+        if (owner_base->sprite->flags & SPRITE_OFFSCREEN) {
             motion->z.w.i = (u16)owner_motion->z.w.i - 0x40;
         } else {
             motion->z.w.i = (u16)owner_motion->z.w.i + attach_offset[2];
@@ -108,7 +111,7 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
             part->color.c.b = 0x80;
             part->color.c.g = 0x80;
             part->color.c.r = 0x80;
-            part->flags |= 0xC;
+            part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             self->flags |= 4;
         }
 
@@ -217,16 +220,9 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
         motion->z.v = z_pos;
         create_effect_from_endpoints(motion, part);
 
-        coord = motion->x.w.i;
-        if (coord < 0) {
-            coord += 0x3F;
-        }
-        self->current_tile.tile.x = coord >> 6;
-        coord = motion->y.w.i;
-        if (coord < 0) {
-            coord += 0x3F;
-        }
-        self->current_tile.tile.y = coord >> 6;
+        coord = motion->x.w.i / 64;
+        self->current_tile.tile.x = coord;
+        self->current_tile.tile.y = motion->y.w.i / 64;
         if (self->previous_tile.packed == self->current_tile.packed) {
             break;
         }
@@ -283,6 +279,7 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
         state_step++;
         self->spell.phase = state_step;
 
+    /* fallthrough */
     case 4:
         if ((self->child->flags & NODE_REMOVE) == 0) {
             break;
@@ -319,8 +316,7 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
     case 17:
         if ((s16)tint_effect_update_count[0] == 0) {
             g_dungeon_status.active_actor = 0;
-            NODE_HEADER(self)->flags |= 0x8000;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(self);
         }
     }
     tint_effect_update_count[0] = 0;
@@ -344,6 +340,7 @@ void tint_effect_and_advance_motion(BrighteningFollowerEffectBody *effect, Objec
         object->flags1C |= 0x10000000;
         effect->state++;
 
+    /* fallthrough */
     case 1:
         sprite = NODE_HEADER(effect->target)->sprite;
 
@@ -392,8 +389,7 @@ void tint_effect_and_advance_motion(BrighteningFollowerEffectBody *effect, Objec
 
         if (tint_effect_phase_counts[0] == 0) {
             effect->target->flags1C &= ~0x10000000;
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
         break;
     }
@@ -433,18 +429,13 @@ void advance_sprite_every_other_tick(SparkBurstEffectBody *effect, ObjectPositio
     tint_effect_update_count[0] = tint_effect_update_count[0] + 1;
     if (ticks & 1) {
         advance_sprite_animation_and_textures(target);
-        if (target->flags & 0x4000) {
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        if (target->flags & SPRITE_ANIM_ENDED) {
+            NODE_MARK_REMOVE(effect);
         }
     }
     effect->animation_ticks++;
 }
 #include "shared/sprite_frame_state.h"
-
-   /* coords in create_spark_burst_effect */
-
-   /* arg0 in create_spark_burst_effect */
 
 /* Creates a visual node at the supplied coordinates with 16 evenly spaced radial effects. */
 void *create_spark_burst_effect(ObjectPosition *source_coords)
@@ -469,7 +460,7 @@ void *create_spark_burst_effect(ObjectPosition *source_coords)
         part->color.word = 0x808080;
         select_record_entry_and_value(part, spark_sprite_entries, 0);
         part->tpage_abr = 0x20;
-        part->flags |= 0xC;
+        part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect_index = 0;
         angle = (s16)rand();
         do {
@@ -528,8 +519,6 @@ void advance_rising_fading_emitter(RisingFadingEmitterBody *effect, ObjectPositi
         create_spark_effect(motion, (effect->effect_value << 24) >> 16, 0x10, 0);
 }
 
-
-   /* saved_arg0 in spawn_ring_effects */
 
 /* Spawns sixteen effects in a ring around the source position. */
 void *spawn_ring_effects(ObjectPosition *source_pos, s16 effect_param) {
@@ -607,8 +596,6 @@ void move_and_fade_effect(TravelSpriteEffectBody *effect, ObjectPosition *positi
     visual->scale_y = (u16)(decay_value - (decay_value >> 7));
     visual->scale_x = (u16)(visual->scale_x + 8);
 }
-
-   /* arg0 in create_tinted_travel_sprite */
 
 /* Creates a render object at the supplied position and initializes its effect state. */
 void *create_tinted_travel_sprite(ObjectPosition *source_pos, s16 effect_param, s16 size)
@@ -709,7 +696,7 @@ void update_spark_effect(JitteredSparkEffectBody *effect, ObjectPosition *motion
     life_left = (u16)effect->remaining_steps - 1;
     effect->remaining_steps = life_left;
     if ((life_left << 16) <= 0 ||
-        (owner->flags & 0x8000)) {
+        (owner->flags & SPRITE_OFFSCREEN)) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
@@ -717,22 +704,14 @@ void update_spark_effect(JitteredSparkEffectBody *effect, ObjectPosition *motion
 #include "shared/game_work.h"
 
 
-extern u8 resident_globals_page[];
 
 /* Queue projected point primitives from a linked list into the ordering table. */
 s32 queue_projected_point_primitives(JitteredSparkEffectBody *node_data, ObjectPosition *position, SpriteFrameState *appearance) {
     GpuContext *render_state;
     void *packet_cursor_2;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
-    GpuContext **render_slot = (GpuContext **)(resident_globals_page + 0x3160);
-    u32 addr_mask = 0x00FFFFFF;
-    u32 length_mask = 0xFF000000;
+    GpuContext **render_slot = &g_game_work.draw_buffer;
     ProjectedPointPacket *packet;
-    /* UNION: queue_projected_point_primitives addresses the ordering-table entry at scratch->sort_depth
-     * through the pointer view to link the point packet, then rebuilds the same entry's address in the
-     * integer view to link the draw-mode packet. Byte trials: one unsigned long local with casts, and one
-     * u32 pointer local with casts, both compile differently. */
-    union { u32 *pointer; unsigned long value; } ot_entry;
 
     render_state = *render_slot;
     packet_cursor_2 = render_state->packetCursor;
@@ -750,29 +729,16 @@ s32 queue_projected_point_primitives(JitteredSparkEffectBody *node_data, ObjectP
         scratch->sort_depth = RotTransPers(
             &scratch->position, &packet->xy, &scratch->depth_cue, &scratch->gte_flag);
         if (scratch->sort_depth < 0x1E0) {
-            u32 depth_index;
             DR_MODE *mode;
             s32 color = appearance->color.word;
             setlen(packet, 2);
             packet->color.word = color;
             packet->color.c.code = 0x6A;
-            packet->tag = (packet->tag & length_mask) |
-                (scratch->ordering_table[scratch->sort_depth] & addr_mask);
-            depth_index = scratch->sort_depth;
-            /* BYTES: The link updates keep the scaled depth and table base separate. */
-            ot_entry.pointer = (u32 *)((depth_index << 2) +
-                          (unsigned long)scratch->ordering_table);
-            *ot_entry.pointer = (*ot_entry.pointer & length_mask) | ((unsigned long)packet & addr_mask);
+            addPrim(&scratch->ordering_table[scratch->sort_depth], packet);
             mode = scratch->packet_cursor;
             scratch->packet_cursor = mode + 1;
             SetDrawMode(mode, 0, 0, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
-            mode->tag = (mode->tag & length_mask) |
-                (scratch->ordering_table[scratch->sort_depth] & addr_mask);
-            ot_entry.value = scratch->sort_depth;
-            ot_entry.value = (ot_entry.value << 2) +
-                       (unsigned long)scratch->ordering_table;
-            *(u32 *)ot_entry.value = (*(u32 *)ot_entry.value & length_mask) |
-                               ((unsigned long)mode & addr_mask);
+            addPrim(&scratch->ordering_table[scratch->sort_depth], mode);
         }
         next_node = NODE_HEADER(node_data)->chain_next;
         if (next_node == NULL) {
@@ -785,10 +751,6 @@ s32 queue_projected_point_primitives(JitteredSparkEffectBody *node_data, ObjectP
         appearance = next_node->sprite;
     }
 }
-
-   /* payload in create_spark_effect */
-
-   /* source in create_spark_effect */
 
 /* Allocates a node, copies or jitters its source values, and initializes its fields. */
 void create_spark_effect(ObjectPosition *source_data, s16 initial_1a, s16 initial_1c, s16 spawn_mode) {
@@ -850,8 +812,7 @@ void fade_effect_color_below_eight(void *effect, ObjectPosition *unused, SpriteF
     color->color.c.b = blue - (blue >> 3);
 
     if (color->color.c.r < 8) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 

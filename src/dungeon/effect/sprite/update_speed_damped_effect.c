@@ -27,7 +27,6 @@ void update_speed_damped_effect(MotionRecord *motion, ObjectPosition *position)
     next_speed = (u16)motion->speed - 8;
     motion->speed = next_speed;
     if ((next_speed << 16) <= 0) {
-        NODE_HEADER(motion)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(motion);
     }
 }

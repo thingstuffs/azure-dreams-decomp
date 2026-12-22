@@ -1,6 +1,6 @@
 #ifndef ENGINE_SCRIPT_H
 #define ENGINE_SCRIPT_H
-/* Prototypes of the functions defined in src/engine/script/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/script/. */
 
 #include "common.h"
 #include "engine/message.h"

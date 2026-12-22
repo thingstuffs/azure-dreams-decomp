@@ -14,7 +14,7 @@ void update_actor_target_after_check(ActorRecord *state, ObjectPosition *motion,
     if (update_actor_movement_to_tile(state, motion, sprite, target) != 0) {
         spend_actor_mp(target, 4);
         advance_status_timers(target);
-        if ((check_actor_floor_trap(sprite, target) << 0x10) <= 0) {
+        if (check_actor_floor_trap(sprite, target) <= 0) {
             return;
         }
         state->unk_8C.handler = &update_actor_facing_animation;

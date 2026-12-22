@@ -26,7 +26,7 @@ void begin_player_damage_reaction(void *action, ObjectPosition *unused, SpriteFr
         direction_table = player_damage_frames;
     }
     sprite->frameTable = direction_table;
-    direction_entry = direction_table + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7);
+    direction_entry = direction_table + VIEW_DIRECTION(actor->facing);
     set_sprite_animation_frame(sprite, *direction_entry, 0, 1);
     record = action;
     record->action_id = 7;

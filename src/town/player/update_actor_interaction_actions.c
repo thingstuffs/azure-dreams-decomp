@@ -11,12 +11,9 @@
 #include "town/player/state.h"
 #include "town/shop.h"
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
-
-   /* target in update_actor_interaction_actions */
+#include "shared/pad_state.h"
 
    /* &D_800CFCEF in update_actor_interaction_actions */
-
-   /* self in update_actor_interaction_actions */
 
 
 /* Updates the target and dispatches actions based on its value, a countdown, and state flags. */
@@ -48,11 +45,11 @@ void update_actor_interaction_actions(TownPlayerRecord *self_arg, ObjectPosition
         countdown = self->timer - 1;
         self->timer = countdown;
         if ((s16) countdown >= 0) {
-            if (state->buttons & 0xF000) {
+            if (state->buttons & PAD_DIRECTIONS) {
                 initialize_motion_action(self, target_arg, context);
                 return;
             }
-            if ((state->pressed_buttons) & 0x10) {
+            if ((state->pressed_buttons) & PAD_TRIANGLE) {
                 initialize_actor_action_state(self, target_arg, context);
                 return;
             }

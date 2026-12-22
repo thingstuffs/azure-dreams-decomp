@@ -16,7 +16,7 @@ void interpolate_selection_menu_entry_shade(AnimatedSelectionMenuBody *state)
 
     for (entry_index = 0; entry_index < state->count; entry_index++) {
         entry = state->entries[entry_index];
-        row = selection_menu_animation_keys + entry_index * 3;
+        row = selection_menu_animation_keys[entry_index];
         start_value = selection_menu_shade_keys[row[state->previous_index] * 4];
         end_value = selection_menu_shade_keys[row[state->selected_index] * 4];
         value_delta = (end_value - start_value) * state->transition_tick / state->transition_frames;

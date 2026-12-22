@@ -8,7 +8,7 @@ typedef struct S_80047054_0 {
     s32 unk_00;
     s32 unk_04;
     u32 unk_08;
-} S_80047054_0;   /* header in offset_sprite_part_chains */
+} S_80047054_0;
 
 /* Offsets the texture page and palette words of unprocessed kind-2 part chains and marks them processed. */
 void offset_sprite_part_chains(void *data, s32 flagged_x_offset, s32 y_offset, s32 x_offset)

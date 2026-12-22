@@ -1,11 +1,12 @@
 #ifndef TOWN_MINIGAME_POSITION_H
 #define TOWN_MINIGAME_POSITION_H
-/* Prototypes of the functions defined in src/town/minigame/position/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/minigame/position/. */
 
 #include "common.h"
 #include "engine/menu.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
+#include "town/scene/collision.h"
 
 struct TownEffect;
 
@@ -16,7 +17,8 @@ typedef struct SpinPhaseWork {
     /* 0x00 */ struct TownEffect *owner; /* the display root */
     /* 0x04 */ s32 previous_x;
     /* 0x08 */ s32 previous_y;
-    /* 0x0C */ u8 mode_record[0x48]; /* scene node record of init_scene_node_mode_3 */
+    /* 0x0C */ SceneCollider scene;
+    /* 0x24 */ u8 pad_24[0x30];
     /* 0x54 */ void *callback_data;
     /* 0x58 */ ObjectPosition target; /* the position handed to init_scene_node_mode_3 */
     /* 0x70 */ s16 phase;

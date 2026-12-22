@@ -1,6 +1,4 @@
-/* Set lshop special flag.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_8032E634, CL:town/func_8032E6A8, CL:town/func_8032E9EC.
- */
+/* Set lshop special flag. */
 #include "town/shop/state/set_lshop_special_flag_g00699.h"
 #include "shared/item_ids.h"
 #include "town/player/script_flags.h"
@@ -15,7 +13,7 @@ void set_water_medal_sold_flag(DungeonItemEntry *record) {
 }
 
 /* Processes flagged four-byte entries according to the mode, skipping type 0x18. */
-void apply_shop_transaction(void *entries, s32 entry_mode)
+void apply_shop_transaction(DungeonItemEntry *entries, s32 entry_mode)
 {
     s32 mode_or_kind;
     DungeonItemEntry *entry;

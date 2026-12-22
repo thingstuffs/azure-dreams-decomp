@@ -7,7 +7,6 @@ struct SpriteFrameState;
 
 struct ObjectPosition;
 /* Initialize effect and adjust value. Shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_800A7E6C, CL:town/func_800A8134. */
 
 #include "common.h"
 #include "town/scene/collision.h"
@@ -44,10 +43,8 @@ extern s32 effect_init_height_offset[];
 
 
 #include "town/data.h"
-extern u8 town_position_reference_state[];
 #include "engine/texture.h"
 #include "sdk/abs.h"
-/* arg0 in update_object_view_transition */
 #include "town/map/position.h"
 
 extern u8 D_800D0000[];

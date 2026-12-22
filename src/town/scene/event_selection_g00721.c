@@ -1,7 +1,4 @@
-/* Initialize and resolve event selection with a fallback entry.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_8046AC60, CL:town/func_8046AC98.
- * Only the two strong CL gaps are included; complete file edges remain unknown.
- */
+/* Initialize and resolve event selection with a fallback entry. */
 #include "town/scene/event_selection_g00721.h"
 #include "town/scene.h"
 #include "town/player/state.h"
@@ -33,7 +30,7 @@ s32 start_event_or_init_selection(s32 fallback_first, s32 fallback_second) {
     s32 second_or_base;
 
     second_or_base = fallback_second;
-    indexed_values = D_80019164;
+    indexed_values = event_selection_service_values;
     if (get_script_flag_mask(F_end_ending_step0) != 0) {
         if (get_script_flag_mask(F_sbs01_pad19) == 0) {
             town_event_state->dispatchState = 1;
@@ -52,8 +49,8 @@ s32 start_event_or_init_selection(s32 fallback_first, s32 fallback_second) {
 
         page->scene_root->services->callback_2F8(0x27, 0x200);
 
-        /* BYTES: Reading the named root member changes the script store (bytes-20261220-650). */
-        (((Rec_D_80016000 *)((*(void * *)((u8 *)page + 0x6000))))->position)->default_script = home_default_script;
+        /* BYTES: Reading the named root member changes the script store. */
+        (((TownResourceContext *)((*(void * *)((u8 *)page + 0x6000))))->position)->default_script = home_default_script;
 
         if (page->scene_root->services->callback_2D4(0) == 2) {
             *page->scene_root->services->callback_314(0xC20, 0x4A0) = 0x25;

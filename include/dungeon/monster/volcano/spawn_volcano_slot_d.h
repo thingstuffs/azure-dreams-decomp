@@ -14,10 +14,6 @@ struct ObjectNodeHeader;
 struct S_80170A98_2;
 
 
-   /* work in func_8015E854 */
-
-   /* part_b in func_8015E854 */
-
 
 extern s32 generate_random_value(void);
 

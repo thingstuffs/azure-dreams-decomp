@@ -32,19 +32,20 @@ void update_picket_jump_to_tile(ActorRecord *jump_state, ObjectPosition *motion,
     state = jump_state->action_phase;
     switch (state) {
     case 0:
-        if (!(map_entity->flags & 0x6000)) {
+        if (!(map_entity->flags & SPRITE_ANIM_DONE)) {
             break;
         }
         map_entity->frameTable = picket_jump_start_frames;
         select_sprite_entry(
             map_entity,
-            picket_jump_start_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            picket_jump_start_frames[VIEW_DIRECTION(actor->facing)],
             0);
         jump_state->action_state_flags |= 8;
         motion->velocity_z.v = 0xFFEE0000;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         jump_state->unk_A0.value = 0;
         jump_state->action_phase++;
+    /* fallthrough */
     case 1:
         frames_left = jump_state->action_timer;
         jump_state->height_offset.value -= jump_state->unk_A0.value;
@@ -73,6 +74,7 @@ void update_picket_jump_to_tile(ActorRecord *jump_state, ObjectPosition *motion,
             actor->flags1C |= ACTOR_GROUNDED;
             jump_state->action_phase++;
         }
+    /* fallthrough */
     case 2:
         if ((actor->flags1C) & ACTOR_GROUNDED) {
             jump_state->action_state_flags &= 0xFFF7;
@@ -83,7 +85,7 @@ void update_picket_jump_to_tile(ActorRecord *jump_state, ObjectPosition *motion,
             map_entity->frameTable = picket_frame_set_5;
             select_sprite_entry(
                 map_entity,
-                picket_frame_set_5[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                picket_frame_set_5[VIEW_DIRECTION(actor->facing)],
                 0);
             jump_state->action_phase++;
         }
@@ -104,12 +106,12 @@ void update_picket_jump_to_tile(ActorRecord *jump_state, ObjectPosition *motion,
         }
 
         actor_flags = (actor->flags1C);
-        if (actor_flags & 0x2000) {
+        if (actor_flags & ACTOR_PLAYER_SIDE) {
             if (actor->action_flags & ACTOR_ACTION_PENDING) {
                 actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             }
-        } else if (!(actor_flags & 0x410)) {
-            if (actor_flags & 0x20000) {
+        } else if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+            if (actor_flags & ACTOR_PLAYER_AWARE) {
 
                 actor->facing = get_rounded_facing_and_rounding_flag(
                     map_entity->tile_x, map_entity->tile_y,
@@ -117,7 +119,7 @@ void update_picket_jump_to_tile(ActorRecord *jump_state, ObjectPosition *motion,
             }
         }
 
-        if ((check_actor_floor_trap(map_entity, actor) << 16) > 0) {
+        if (check_actor_floor_trap(map_entity, actor) > 0) {
             jump_state->unk_8C.handler = update_picket_behavior;
             on_actor_status_updated(actor);
         }

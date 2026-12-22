@@ -10,8 +10,6 @@
 #include "town/menu/fading_triangle_effect.h"
 #include "town/menu/flickering_triangle_packet.h"
 
-   /* state in draw_fading_flickering_triangle */
-
 /* Advance the effect lifetime and draw a fading, flickering triangle. */
 #include "town/menu_callbacks_api.h"
 #include "shared/object_node.h"
@@ -54,8 +52,7 @@ void draw_fading_flickering_triangle(FadingTriangleEffectBody *effect)
     phase_y = base_phase_y + effect->phase_y_offset;
 
     if ((ticks_left << 16) <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     } else {
         render_state = g_game_work.draw_buffer;
         triangle = render_state->packetCursor;

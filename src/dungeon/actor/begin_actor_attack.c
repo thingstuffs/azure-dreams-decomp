@@ -5,6 +5,7 @@
 #include "dungeon/item.h"
 #include "dungeon/level.h"
 #include "dungeon/actor.h"
+#include "shared/actor_status_flags.h"
 
 typedef struct Ent Ent;
 typedef struct Pos Pos;
@@ -14,7 +15,7 @@ extern ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameSt
 s32 begin_actor_attack(ActorRecord *body, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor) {
     body->action_state_flags |= 0x2000;
     prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
-    if (actor->flags1C & 0x400) {
+    if (actor->flags1C & ACTOR_CONFUSED) {
         actor->facing = actor->facing + (generate_random_value() & 0xE00);
     }
     body->action_id = 0x37;

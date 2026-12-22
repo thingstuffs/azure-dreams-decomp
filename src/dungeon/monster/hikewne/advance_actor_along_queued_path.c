@@ -9,14 +9,13 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 
-   /* cell in advance_actor_along_queued_path */
-
 
    /* (u8 *)arg3 + ((S_80171A18_0 *)arg3)->unk_8A.s in advance_actor_along_queued_path */
 
 #include "dungeon/monster/hikewne.h"
 #include "engine/graphics.h"
 #include "dungeon/item.h"
+#include "shared/actor_status_flags.h"
 
 /* Advances the actor along its queued path and updates movement timing. */
 void advance_actor_along_queued_path(ActorRecord *motion, ObjectPosition *unused, SpriteFrameState *actor, ActorRecord *move_state) {
@@ -42,7 +41,7 @@ void advance_actor_along_queued_path(ActorRecord *motion, ObjectPosition *unused
         (actor->frameTable) = hikewne_direction_frames;
         select_sprite_entry(
             actor,
-            hikewne_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + move_state->facing + 0x100) >> 9) & 7],
+            hikewne_direction_frames[VIEW_DIRECTION(move_state->facing)],
             0);
     }
 
@@ -57,7 +56,7 @@ void advance_actor_along_queued_path(ActorRecord *motion, ObjectPosition *unused
         old_x = actor->tile_x;
         old_y = actor->tile_y;
         occupancy_mask = 0x3000;
-        if (move_state->flags1C & 0x2000) {
+        if (move_state->flags1C & ACTOR_PLAYER_SIDE) {
             occupancy_mask = 0x300;
         }
         update_map_cell_flags_with_item_limit(old_x, old_y, occupancy_mask);
@@ -69,7 +68,7 @@ void advance_actor_along_queued_path(ActorRecord *motion, ObjectPosition *unused
         new_x = actor->tile_x;
         new_y = actor->tile_y;
         occupancy_mask = 0x3000;
-        if (move_state->flags1C & 0x2000) {
+        if (move_state->flags1C & ACTOR_PLAYER_SIDE) {
             occupancy_mask = 0x300;
         }
         cycle_map_cell_flags(new_x, new_y, occupancy_mask);
@@ -80,7 +79,7 @@ void advance_actor_along_queued_path(ActorRecord *motion, ObjectPosition *unused
     }
     motion->action_id = 0xF;
     motion->unk_8C.handler = 0;
-    move_state->flags1C = (move_state->flags1C | (0x40000000));
+    move_state->flags1C = (move_state->flags1C | (ACTOR_REFRESH_GROUND));
 
     if (g_dungeon_status.flags & 0x80) {
         motion->action_timer = 0;

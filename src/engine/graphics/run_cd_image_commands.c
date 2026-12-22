@@ -1,9 +1,6 @@
 #include "engine/graphics/image_commands.h"
 #include "common.h"
 
-/* Rodata owner: the row's switch emits its jump table into this object's .rodata,
- * placed at the retail address by config/slus_modules.json (assets/800.bin carve). */
-
 #include "engine/graphics.h"
 #include "sdk/libc.h"
 #include "sdk/libgpu.h"
@@ -25,7 +22,7 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
     
     s32 item_count;
     s32 command_idx;
-    s32 src_addr;
+    u8 *src_addr;
     s32 vram_offset;
     s32 tile_count;
     u8 *buffer_base;
@@ -83,7 +80,7 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
             tile_count = cmd->y;
             source_offset = header->source;
             flags = cmd->flags;
-            src_addr = (s32)(base + source_offset);
+            src_addr = base + source_offset;
             upload_vram_row_and_cache(src_addr, vram_offset, tile_count, flags);
             DrawSync(0);
             break;
@@ -92,15 +89,15 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
         item_count = (u16)cmd->flags;
         vram_offset = cmd->x;
         tile_count = cmd->y;
-        src_addr = header->source;
         item_count |= 2;
-        tile_src = base + src_addr;
-        src_addr = (s32)tile_src;
+        src_addr = (u8 *)header->source;
+        tile_src = base + (s32)src_addr;
+        src_addr = tile_src;
         goto convert_flags;
 
         case 6:
         tile_src = base + header->source;
-        src_addr = (s32)tile_src;
+        src_addr = tile_src;
         item_count = (s32)cmd->y << 4;
         color = (u16 *)tile_src + 1;
         item_idx = 1;
@@ -113,7 +110,7 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
 
         case 7:
         tile_src = base + header->source;
-        src_addr = (s32)tile_src;
+        src_addr = tile_src;
         item_count = cmd->y;
         color = tile_src;
         item_idx = 0;

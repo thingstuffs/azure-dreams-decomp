@@ -8,7 +8,7 @@
 /* Initializes the object and positions its four components. */
 void card_boot_initialize_save_heading_layout(CardHeadingDrawState *object) {
     format_save_heading_text(object);
-    func_80027080(object->value_text, 0x36, 0x10);
+    func_80027080(&object->highlight_packets, 0x36, 0x10);
     card_boot_bind_save_heading(object);
     object->links[SAVE_HEADING_TITLE]->block->fields.x = 0x8E;
     object->links[SAVE_HEADING_TITLE]->block->fields.y = 0x82;

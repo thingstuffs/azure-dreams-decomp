@@ -1,7 +1,6 @@
 #ifndef TOWN_PLAYER_SOURCE_BYTE_FORWARDING_G00536_H
 #define TOWN_PLAYER_SOURCE_BYTE_FORWARDING_G00536_H
 /* shared declarations for source byte forwarding. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_80097264, CL:town/func_80097300. */
 
 #include "common.h"
 #include "shared/town_handler.h"
@@ -9,6 +8,6 @@
 
 #include "slus/animation_tick_data.h"
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 
 #endif

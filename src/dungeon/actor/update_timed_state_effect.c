@@ -6,7 +6,7 @@
 typedef struct S_800251E8_1 {
     u8 pad_00[0x1A];
     u16 unk_1A;
-} S_800251E8_1;   /* linked in func_800251E8 */
+} S_800251E8_1;
 
 /* Advances the object's timed state and updates its 30 entries. */
 void update_timed_particle_arrays(ShadedVertexStripRecord *object)
@@ -55,8 +55,7 @@ void update_timed_particle_arrays(ShadedVertexStripRecord *object)
         object->type++;
         break;
     case 4:
-        NODE_HEADER(object)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
         return;
     }
 

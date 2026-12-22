@@ -15,6 +15,7 @@ struct TownPlayerRecord;
 #include "town/player/position.h"
 #include "town/event/target_record_angles_g00590.h"
 #include "town/player/ground_input_fallback_g00532.h"
+#include "shared/pad_state.h"
 struct TownObj;
 struct TownVec;
 
@@ -42,34 +43,34 @@ void update_input_motion_and_action(TownPlayerRecord *controller, ObjectPosition
         set_height_and_slope_velocity(object, angle, &position_query_scratch);
     }
 
-    if (((buttons->pressed_buttons) & 0x40) && town_orbit_radius >= 0x800) {
+    if (((buttons->pressed_buttons) & PAD_CROSS) && town_orbit_radius >= 0x800) {
         initialize_record_with_pointer_and_code(controller, object, saved_arg);
         town_saved_motion_pointer = 0;
         return;
     }
 
-    if (buttons->buttons & 0x2000) {
+    if (buttons->buttons & PAD_RIGHT) {
         if (town_motion_x_step < 0x100) {
             town_motion_x_step = (u16)town_motion_x_step + 8;
         } else {
             town_motion_x_step = 0x100;
         }
     }
-    if (buttons->buttons & 0x8000) {
+    if (buttons->buttons & PAD_LEFT) {
         if (town_motion_x_step < -0xFF) {
             town_motion_x_step = -0x100;
         } else {
             town_motion_x_step = (u16)town_motion_x_step - 8;
         }
     }
-    if (buttons->buttons & 0x4000) {
+    if (buttons->buttons & PAD_DOWN) {
         if (town_motion_y_step < 0x100) {
             town_motion_y_step = (u16)town_motion_y_step + 8;
         } else {
             town_motion_y_step = 0x100;
         }
     }
-    if (buttons->buttons & 0x1000) {
+    if (buttons->buttons & PAD_UP) {
         if (town_motion_y_step < -0xFF) {
             town_motion_y_step = -0x100;
         } else {

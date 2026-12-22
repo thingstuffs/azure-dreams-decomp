@@ -4,7 +4,6 @@
 #include "sdk/libc.h"
 #include "dungeon/effect/particle.h"
 #include "dungeon/effect/particle/group_callback_bodies.h"
-/* One native TU; source order follows the complete ledger cohort. */
 #include "dungeon/effect/particle/create_two_row_object_group.h"
 #include "shared/object_node.h"
 #include "common.h"
@@ -50,12 +49,7 @@ s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad) {
     GameWork *render_state;
     s32 scratch;
     s32 depth;
-    /* The bucket address and next node share a register. */
-    register void *link;
-    /* Frame offset 0x70 starts orderTag. The first drawable bucket is 16 words later. */
-    enum { FIRST_BUCKET = 0x70 / sizeof(u32) + GPU_ORDER_DEPTH_BASE };
-    u32 *depth_base;
-    register s32 link_addr;
+    ObjectNodeHeader *link;
     s32 tile_index;
     s32 u_offset;
     s8 u_left;
@@ -63,13 +57,9 @@ s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad) {
     s32 v_offset;
     s8 v_top;
     s8 v_bottom;
-    u32 addr_mask;
-    u32 tag_mask;
 
     quad_data = first_quad;
     render_state = &g_game_work;
-    addr_mask = 0x00FFFFFF;
-    tag_mask = 0xFF000000;
 
     do {
         packet = render_state->draw_buffer->packetCursor;
@@ -113,21 +103,15 @@ s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad) {
             packet->v3 = v_bottom;
             packet->v1 = v_bottom;
 
-            link_addr = depth << 2;
-            depth_base = (u32 *)((u32)link_addr + (unsigned long)render_state->draw_buffer);
-            packet->tag = (packet->tag & tag_mask) |
-                (depth_base[FIRST_BUCKET] & addr_mask);
-            link_addr += (s32)render_state->draw_buffer;
-            link = (u32 *)link_addr;
-            depth_base = link;
-            depth_base[FIRST_BUCKET] =
-                (depth_base[FIRST_BUCKET] & tag_mask) |
-                ((u32)packet & addr_mask);
+            addPrim(&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth], packet);
         }
 
         link = NODE_HEADER(quad_data)->chain_next;
+        if (link == 0) {
+            break;
+        }
         quad_data = NODE_BODY(link);
-    } while (link != 0);
+    } while (1);
 
     return 0;
 }
@@ -200,6 +184,7 @@ void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data) {
         effect_data->unk_04 = GetTPage(0, 1, 0x2C0, 0x100);
         effect_data->color_step = 0x242424;
         effect_data->unk_00 = (effect_data->unk_00 + 1);
+    /* fallthrough */
     case 1:
         effect_data->color.at00.v = effect_data->color.at00.v
             + effect_data->color_step;
@@ -244,7 +229,7 @@ void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data) {
         }
         if (effect_data->color.at00.v < 0) {
             effect_data->color.at00.v = 0;
-            NODE_HEADER(effect_data)->flags = (u16)(NODE_HEADER(effect_data)->flags | 0x8000);
+            NODE_HEADER(effect_data)->flags = (u16)(NODE_HEADER(effect_data)->flags | NODE_REMOVE);
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
         break;
@@ -343,11 +328,11 @@ void spawn_scattered_timed_objects(ScatteredObjectSpawnerBody *owner, ObjectPosi
             height_delta -= owner->ground_height << 16;
             object->position->velocity_z.v = height_delta / divisor;
 
-            node->flags |= 0xC;
+            node->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             node->scale_x = 0x1000;
             node->scale_y = 0x200;
             if (rand() & 1) {
-                node->flags |= 1;
+                node->flags |= SPRITE_FLIP_X;
             }
             node->tpage_abr = 0x60;
             node->color.word = 0xC06060;
@@ -366,8 +351,7 @@ void spawn_scattered_timed_objects(ScatteredObjectSpawnerBody *owner, ObjectPosi
     timer = owner->ticks_left - 1;
     owner->ticks_left = timer;
     if ((timer << 16) <= 0) {
-        NODE_HEADER(owner)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(owner);
     }
 
 }
@@ -463,7 +447,7 @@ void create_two_effect_groups(ObjectPosition *position, SpriteFrameState *source
                 visual->flags = visual_flags;
                 source_offset = source_visual->clut;
                 visual->color.word = 0x808080;
-                visual->flags = (u16)(visual_flags | 0xC);
+                visual->flags = (u16)(visual_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
                 visual->clut =
                     (s16)(source_offset - 0x80);
                 effect_state = NODE_BODY(effect);
@@ -501,7 +485,7 @@ void advance_jittered_effect_modes(JitteredGroupEffectBody *state, ObjectPositio
     case 1:
         register_node(NODE_HEADER(state), project_sprite_chain);
         frames = effect->frameTable;
-        select_sprite_entry(effect, frames[((g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(effect, frames[VIEW_DIRECTION(state->facing)], 0);
         state->mode += 1;
         return;
     case 2:
@@ -512,6 +496,7 @@ void advance_jittered_effect_modes(JitteredGroupEffectBody *state, ObjectPositio
             NODE_HEADER(state)->flags |= NODE_REMOVE;
             object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         }
+    /* fallthrough */
     default:
         return;
     }
@@ -528,8 +513,7 @@ void expire_node_when_counter_below_limit(ViperTrailBody *trail) {
         trail->color = current - limit;
         return;
     }
-    NODE_HEADER(trail)->flags |= NODE_REMOVE;
-    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    NODE_MARK_REMOVE(trail);
 }
 
 typedef struct {
@@ -665,7 +649,7 @@ s32 draw_fading_linked_quads(ViperTrailBody *item)
                     context = *context_slot;
                     chain_tag = (primitive->tag & 0xFF000000) |
                         ((&context->orderTag[GPU_ORDER_DEPTH_BASE])[ordering_index] & address_mask);
-                    *(u32 *)&primitive->tag = chain_tag; /* BYTES: Writing the tag directly changes the link update (B20-39a). */
+                    *(u32 *)&primitive->tag = chain_tag; /* BYTES: Writing the tag directly changes the link update. */
                     draw_context = *context_slot;
                     ordering_context = draw_context;
                     (&ordering_context->orderTag[GPU_ORDER_DEPTH_BASE])[ordering_index] =
@@ -712,9 +696,6 @@ void transform_rotated_vertices(void *transform_data) {
         s32 output_z;
     } scratch;
     s32 column_index;
-    s16 *matrix_row;
-    s16 *row_start;
-    s16 *matrix_cell;
     s32 index;
     s32 last_column_index;
     s32 diagonal_value;
@@ -735,21 +716,13 @@ void transform_rotated_vertices(void *transform_data) {
         if (transform->rotation_mode != 0x8000) {
             last_column_index = index;
             diagonal_value = 0x1000;
-            matrix_row = scratch.matrix.m[2];
             do {
                 column_index = last_column_index;
-                row_start = matrix_row;
                 do {
-                    matrix_cell = (s16 *) ((column_index << 1) + (unsigned long)row_start);
-                    if (index == column_index) {
-                        *matrix_cell = diagonal_value;
-                    } else {
-                        *matrix_cell = 0;
-                    }
+                    scratch.matrix.m[index][column_index] = (index == column_index) ? diagonal_value : 0;
                     column_index--;
                 } while (column_index >= 0);
                 index--;
-                matrix_row -= 3;
             } while (index >= 0);
             if (transform->rotation_mode == 1) {
                 RotMatrixX(transform->rotation.vx, &scratch.matrix, diagonal_value, last_column_index);

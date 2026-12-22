@@ -11,6 +11,7 @@
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 #include "dungeon/monster/beldo_large_frames.h"
+#include "shared/actor_action_flags.h"
 
 /*
  * Installs the supplied sprite table and selects its eight-way entry using the input facing
@@ -20,8 +21,8 @@ static __inline__ void set_direction_table(SpriteFrameState *object, ActorRecord
     u32 direction_index;
 
     object->frameTable = table;
-    direction_index = ((s32)(g_game_work.view.camera_rotation.parts.viewAngle + input->facing + 0x100) >> 9) & 7;
-    select_sprite_entry(object, *((u8 *)((u32)direction_index + (unsigned long)table)), 0); /* BYTES: the integer sum keeps the addu operand order; table index spellings swap it (bytes-20261221-m23) */
+    direction_index = VIEW_DIRECTION(input->facing);
+    select_sprite_entry(object, *((u8 *)((u32)direction_index + (unsigned long)table)), 0); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
 }
 
 /* Advance the timed dungeon object sequence and update its direction table. */
@@ -60,7 +61,7 @@ void advance_beldo_large_pose_sequence(ActorRecord *state, ObjectPosition *work,
 
         timer = state->action_timer - 1;
         state->action_timer = timer;
-        if ((timer << 16) <= 0 || (object->flags & 0xE000))
+        if ((timer << 16) <= 0 || (object->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))
             goto case0;
         return;
     }
@@ -94,7 +95,7 @@ void advance_beldo_large_pose_sequence(ActorRecord *state, ObjectPosition *work,
         u8 *direction_table;
         u8 *previous_table;
 
-        if (!(object->flags & 0xE000))
+        if (!(object->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))
             return;
         work->velocity_z.v = 0;
         work->velocity_y.v = 0;
@@ -146,7 +147,7 @@ case0:
         input->target_tile_x = 0;
         state->unk_8C.handler = beldo_large_action_resume_address;
         g_dungeon_status.active_actor = 0;
-        input->action_flags = input->action_flags & 0x7FFF;
+        input->action_flags = input->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
 
         return;
     }

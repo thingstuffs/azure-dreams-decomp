@@ -8,7 +8,7 @@
 #include "town/shop/position.h"
 
 typedef struct S_800B6094_2 {
-    s32 unk_00;
+    const char *unk_00;
     u8 pad_04[0xC];
     u8 unk_10;
 } S_800B6094_2;
@@ -20,17 +20,15 @@ void populate_action_display_row(ActorAbility *entry, ItemMenuPart **parts, s32 
     s32 icon_id;
     s32 text_y;
     s32 display_value;
-    ItemMenuPart **row_data;
     S_800B6094_2 *entry_info;
     ItemMenuPartPosition *position;
 
     text_y = (row_index * 0x10) + 0xD8;
-    row_data = (ItemMenuPart **)(row_index * 4 + (unsigned long)parts);
     entry_info = (S_800B6094_2 *)((entry->id * 0x14) + ((u8 *)item_action_definitions));
-    set_display_entry_text_and_position(row_data[8], entry_info->unk_00, 0, 0x58, text_y);
-    set_storage_entry_text(row_data[11], build_encoded_display_sequence(entry->effective_level, text_buffer), 0, 0xA0, text_y);
+    set_display_entry_text_and_position(parts[row_index + 8], entry_info->unk_00, 0, 0x58, text_y);
+    set_storage_entry_text(parts[row_index + 11], build_encoded_display_sequence(entry->effective_level, text_buffer), 0, 0xA0, text_y);
     icon_id = get_low_flag_priority(entry_info->unk_10);
-    icon = row_data[14];
+    icon = parts[row_index + 14];
     if (test_item_action_pattern(entry->id) != 0) {
         display_value = lookup_patterned_display_icon(icon_id);
     } else {

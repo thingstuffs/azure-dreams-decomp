@@ -99,7 +99,7 @@ void build_item_action_options(CachedPagedMenu *menu)
         }
     } else if (format == 3) {
         if (menu->source_mode == 0) {
-            ActorRecord *actor = (ActorRecord *)(unsigned long)(u32)resolve_item_record_slot_value(menu->item);
+            ActorRecord *actor = resolve_item_record_slot_value(menu->item);
             if (menu->owner_action == 1) {
                 menu->entry_ids[index++] = OPTION_CHANGE_FAMILIAR_SLOT;
             } else {

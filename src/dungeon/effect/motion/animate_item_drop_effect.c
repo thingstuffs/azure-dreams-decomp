@@ -17,12 +17,13 @@ void animate_item_drop_effect(ItemDropEffectBody *object, ObjectPosition *motion
     state = object->state;
     switch (state) {
     case 0:
-        if (display->flags & 0x8000) {
+        if (display->flags & SPRITE_OFFSCREEN) {
             object->state = 2;
             return;
         }
         object->frames_left = 12;
         object->state = (u16)((u16)object->state + 1);
+    /* fallthrough */
     case 1:
         velocity = motion->velocity_z.v + 0x30000;
         motion->velocity_z.v = velocity;
@@ -46,8 +47,7 @@ void animate_item_drop_effect(ItemDropEffectBody *object, ObjectPosition *motion
                       (s16)(((u16) motion->z.w.i) - 0x20),
                       item_effect_descriptor,
                       &object->item);
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
         return;
     }
 }

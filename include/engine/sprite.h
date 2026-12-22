@@ -1,7 +1,7 @@
 #ifndef ENGINE_SPRITE_H
 #define ENGINE_SPRITE_H
 struct DungeonItemEntry;
-/* Prototypes of the functions defined in src/engine/sprite/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/sprite/. */
 
 #include "common.h"
 
@@ -28,13 +28,13 @@ typedef struct SpritePackTile {
 void process_sprite_scroll_and_texture_uploads(SpritePackTile *records, struct SpriteBundle **image_ref, s32 operation_flags);
 
 /* allocate_entry_slots.c */
-s32 *allocate_entry_slots(s32 *entries, u32 size, s32 skip_limit);
+union StorageVector **allocate_entry_slots(u16 **entries, u32 size, s32 skip_limit);
 
 /* get_item_name_with_fallback_pair.c */
 void get_item_name_with_fallback_pair(struct DungeonItemEntry *object);
 
 /* count_nonzero_word_prefix.c */
-void *append_allocated_node_body(s32 *values, s32 lookup_key);
+void *append_allocated_node_body(u16 **values, s32 lookup_key);
 
 /* allocate_selection_menu_entry_buffers.c */
 s32 allocate_selection_menu_entry_buffers(struct MenuSelectionBody *state, s32 allocation_arg);

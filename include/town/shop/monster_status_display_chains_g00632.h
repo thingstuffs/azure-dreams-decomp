@@ -1,7 +1,6 @@
 #ifndef TOWN_SHOP_MONSTER_STATUS_DISPLAY_CHAINS_G00632_H
 #define TOWN_SHOP_MONSTER_STATUS_DISPLAY_CHAINS_G00632_H
 /* Build and join monster status display chains: shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B8D04, CL:town/func_800B8D2C. */
 
 #include "town/shop/object.h"
 #include "common.h"
@@ -13,8 +12,8 @@ void initialize_display_entry(struct ActorRecord *, ItemMenuPart **, SpritePartC
 
 void func_800B640C(struct ActorRecord *, ItemMenuPart **, SpritePartCommand *);
 
-/* Functions defined in this translation unit. */
-void *link_monster_status_main_entries(ItemMenuPart **nodes);
+/* Functions defined in this file. */
+ItemMenuPart *link_monster_status_main_entries(ItemMenuPart **nodes);
 void join_monster_status_display_chains(ItemMenuPart *owner, ItemMenuPart **source);
 void build_monster_status_display(ShopFirstCallbackObject *object);
 

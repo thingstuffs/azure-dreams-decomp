@@ -1,5 +1,6 @@
 #include "shared/actor_status_flags.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/actor_action_flags.h"
 #include "dungeon/monster/unicorn/advance_unicorn_attack.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor.h"
@@ -31,9 +32,9 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
 
     switch (state) {
     case 0:
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = 0xFF;
-            sprite->flags |= 0x6000;
+            sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
@@ -42,7 +43,7 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         select_sprite_entry(
             sprite,
             *(unicorn_attack_launch_direction_frames +
-              (((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)),
+              VIEW_DIRECTION(actor->facing)),
             0);
         shifted_x = direction_x << 19;
         motion->velocity_x.v = (direction_x << 17) - shifted_x;
@@ -66,7 +67,7 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         select_sprite_entry(
             sprite,
             *(unicorn_attack_strike_direction_frames +
-              (((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)),
+              VIEW_DIRECTION(actor->facing)),
             0);
         next_state = body->action_phase;
         body->action_timer = 8;
@@ -109,14 +110,14 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
 
     case 4:
         body->height_offset.value += 0xC0000;
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         (sprite->frameTable) = unicorn_attack_landing_direction_frames;
         select_sprite_entry(
             sprite,
             *(unicorn_attack_landing_direction_frames +
-              (((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)),
+              VIEW_DIRECTION(actor->facing)),
             0);
         motion->velocity_z.v = 0;
         body->height_offset.value = 0;
@@ -132,7 +133,7 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         tile_y_2 = sprite->tile_y << 6;
         position_y = motion->y.w.i - 0x20;
         motion->velocity_y.v = ((tile_y_2 - position_y) << 15) >> 1;
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_y.v = 0;
@@ -143,7 +144,7 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         if (actor->pending_turn_updates == 0) {
-            actor->action_flags &= 0x7FFF;
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         } else {
             actor_update_node_cursor = NODE_HEADER(actor);
         }

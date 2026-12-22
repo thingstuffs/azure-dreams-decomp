@@ -4,8 +4,8 @@
 #include "shared/town_root.h"
 
 void give_and_equip_event15_kewne(void) {
-    TownListEntry *item;
-    Rec_D_80016000 *root;
+    DungeonItemEntry *item;
+    TownResourceContext *root;
     TownServiceTable *services;
     unsigned char slot;
 
@@ -15,10 +15,10 @@ void give_and_equip_event15_kewne(void) {
     slot = item->flags & 0x3F;
     services = root->services;
     item->flags = slot;
-    /* BYTES: Keeping a separate state pointer changes the load after the flag write (bytes-20261220-649-19). */
-    root = (Rec_D_80016000 *)root->town_state;
-    /* BYTES: Keeping a separate state pointer changes the load after the flag write (bytes-20261220-649-21). */
-    services->copy_monster_to_slot(0, item, &((TownStateRecord *)root)->saved_monsters[slot], 1);
+    /* BYTES: Keeping a separate state pointer changes the load after the flag write. */
+    root = (TownResourceContext *)root->town_state;
+    /* BYTES: Keeping a separate state pointer changes the load after the flag write. */
+    services->copy_monster_to_slot(0, item, &((GameState *)root)->item_monsters[slot], 1);
     town_scene_root->services->equip_item(MONSTER_KEWNE, 0x13);
     town_scene_root->services->set_packed_flag(2, 1);
 }

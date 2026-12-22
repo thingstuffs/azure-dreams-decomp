@@ -91,7 +91,7 @@ void start_fusion_close(CachedFusionMenu *menu)
 {
     release_fusion_children(menu);
     if (ensure_fusion_close(menu) == 0) {
-        NODE_HEADER(menu)->update_callback = ensure_fusion_close;
+        NODE_HEADER(menu)->update_callback = (void (*)())ensure_fusion_close;
     }
 }
 

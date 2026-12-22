@@ -3,7 +3,7 @@
 #include "town/player/record.h"
 struct SpriteFrameState;
 struct SpriteFrameState;
-/* Prototypes of the functions defined in src/town/player/input/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/player/input/. */
 
 #include "common.h"
 #include "shared/entity.h"
@@ -22,7 +22,7 @@ void dispatch_actor_input_actions(struct TownPlayerRecord *actor, ObjectPosition
 
 void update_actor_input_and_interaction(struct TownPlayerRecord *action_state, ObjectPosition *actor, struct SpriteFrameState *sprite);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 void update_town_object_from_input(struct TownPlayerRecord *player, ObjectPosition *object, struct SpriteFrameState *sprite);
 
 #endif

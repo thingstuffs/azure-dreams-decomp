@@ -70,7 +70,7 @@ void advance_timed_destination_motion(PlayerRecord *action, ObjectPosition *moti
         action->actor.unk_8C.handler = update_actor_commands_and_facing;
         return;
     case 12:
-        if (destination->flags & 0x6000) {
+        if (destination->flags & SPRITE_ANIM_DONE) {
             g_dungeon_status.movement_frames_left = 0;
             if (action->trap_index >= 0) {
                 begin_player_trap_trigger(action, motion, destination, actor);

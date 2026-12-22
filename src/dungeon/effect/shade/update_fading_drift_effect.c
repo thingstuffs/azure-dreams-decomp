@@ -34,7 +34,6 @@ void update_fading_drift_effect(DimmedCopyBody *state, ObjectPosition *position,
         return;
     }
 
-    NODE_HEADER(state)->flags |= NODE_REMOVE;
-    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    NODE_MARK_REMOVE(state);
     return;
 }

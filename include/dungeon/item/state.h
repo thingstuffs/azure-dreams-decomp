@@ -1,6 +1,6 @@
 #ifndef DUNGEON_ITEM_STATE_H
 #define DUNGEON_ITEM_STATE_H
-/* Prototypes of the functions defined in src/dungeon/item/state/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/dungeon/item/state/. */
 
 #include "common.h"
 #include "shared/dungeon_item_entries.h"

@@ -13,7 +13,7 @@ extern s16 actor_action_reset_value;
 /* Body shared by the monster replacement sprites. Once animation ends, the timer counts down the
  * view's return to neutral tint. Flame, Clown and Arachne also count ticks during animation. */
 typedef struct MonsterTintTransition {
-    /* PAD: Bytes 0x00-0x95, 0x98-0x99, 0x9B keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x95, 0x98-0x99, 0x9B keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x96];
     s16 ticks;
     u8 pad_98[2];

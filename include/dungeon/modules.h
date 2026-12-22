@@ -15,7 +15,7 @@ void expand_then_shrink_effect(ExpandShrinkEffectBody *effect, ObjectPosition *u
  * fade_timed_primitive_effect (the modules' spin_and_fade_gray_sprite_slot_*) scales the gray into the sprite colour
  * by ticks / 5 each update and removes the node when ticks reaches zero. */
 typedef struct TimedPrimitiveFade {
-    /* PAD: Bytes 0x03-0x23, 0x26-0x79 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x03-0x23, 0x26-0x79 keep the body layout. Nothing uses them after the node is cleared. */
     u8 red, green, blue;
     u8 pad_03[0x21];
     s16 ticks;
@@ -57,7 +57,7 @@ void update_block_attack_slot_c(ActorRecord *action, ObjectPosition *motion, Spr
 void update_block_attack_slot_d(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_block_attack_slot_f(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 #include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/tile_object.h"
 void choose_block_move_slot_a(ActorRecord *move_data, ObjectPosition *context, SpriteFrameState *position_data, ActorRecord *actor_data);

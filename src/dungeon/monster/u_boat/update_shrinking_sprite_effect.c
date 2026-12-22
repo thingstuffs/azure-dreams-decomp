@@ -110,8 +110,7 @@ void update_u_boat_aura_effect(UBoatAuraEffectBody *effect, ObjectPosition *posi
         if (effect->ticks > 0) {
             break;
         }
-        NODE_HEADER(effect)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
         break;
 
     case 4:
@@ -146,6 +145,7 @@ void update_u_boat_aura_effect(UBoatAuraEffectBody *effect, ObjectPosition *posi
         effect->ticks = 0;
         effect->duration = 20;
 
+    /* fallthrough */
     default:
         break;
     }

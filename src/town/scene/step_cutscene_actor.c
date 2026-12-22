@@ -40,7 +40,7 @@ void step_cutscene_actor(SnowballTargetBody *obj, ObjectPosition *motion, Sprite
         part->color.word = (s32)(part->color.word + 0x101010);
         if ((u8)part->color.word >= 0xA0U) {
             part->color.word = 0x808080;
-            part->flags = (u16)(part->flags & 0xFFF3);
+            part->flags = (u16)(part->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS)));
             obj->mode = (s16)((u16)obj->mode + 1);
         }
         break;
@@ -51,7 +51,7 @@ void step_cutscene_actor(SnowballTargetBody *obj, ObjectPosition *motion, Sprite
             motion->velocity_x.v = (((func_80071494() & 0x7F) - 0x40) << 0xF);
             motion->velocity_z.v = ((0 - ((func_80071494() & 0xF) + 8)) << 0x10);
             if (motion->velocity_x.v > 0) {
-                part->flags = (u16)(part->flags | 1);
+                part->flags = (u16)(part->flags | SPRITE_FLIP_X);
             }
             motion->velocity_y.v = target->velocity_y.v;
             obj->mode = 0x20;
@@ -78,11 +78,11 @@ void step_cutscene_actor(SnowballTargetBody *obj, ObjectPosition *motion, Sprite
             motion->z.v = (s32)floor_y;
             motion->velocity_z.v = ((s32)(0 - motion->velocity_z.v) >> 3);
         }
-        if (part->flags & 0x6000) {
+        if (part->flags & SPRITE_ANIM_DONE) {
             obj->timer = 0xA;
             if (part->frame_entry == scene_snowball_target_terminal_hit_frames) {
                 part->color.word = 0xA0A0A0;
-                part->flags = (u16)(part->flags | 0xC);
+                part->flags = (u16)(part->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
                 obj->mode = 0x22;
                 break;
             }
@@ -122,8 +122,8 @@ void step_cutscene_actor(SnowballTargetBody *obj, ObjectPosition *motion, Sprite
         vel_x -= pos_x;
         motion->velocity_y.v = vel_x;
         count = part->flags;
-        if (count & 0x6000) {
-            part->flags = (u16)(count | 0xC);
+        if (count & SPRITE_ANIM_DONE) {
+            part->flags = (u16)(count | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
             part->color.word = 0xA0A0A0;
             obj->mode = (s16)((u16)obj->mode + 1);
         }
@@ -145,7 +145,7 @@ void step_cutscene_actor(SnowballTargetBody *obj, ObjectPosition *motion, Sprite
         break;
     case 0x100:
         part->color.word = 0xA0A0A0;
-        part->flags = (u16)(part->flags | 0xC);
+        part->flags = (u16)(part->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         obj->mode = (s16)((u16)obj->mode + 1);
                         /* fall through */
     case 0x101:
@@ -169,6 +169,6 @@ void step_cutscene_actor(SnowballTargetBody *obj, ObjectPosition *motion, Sprite
 
     if (flag != 0) {
         func_80034A1C(part, flag, 0);
-        part->flags = (u16)(part->flags & 0x9FFF);
+        part->flags = (u16)(part->flags & ~SPRITE_ANIM_DONE);
     }
 }

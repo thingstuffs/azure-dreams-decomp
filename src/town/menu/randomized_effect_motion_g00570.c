@@ -1,6 +1,4 @@
 /* Initializes randomized effect motion and resets appearance when its countdown expires. */
-/* inferred-strong randomized_effect_motion_g00570; joins PD:town/engine:800D0B20; no crossing cuts. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D0B20. */
 #include "town/menu/randomized_effect_motion_g00570.h"
 #include "shared/object_node.h"
 #include "town/player/position.h"
@@ -51,11 +49,7 @@ void initialize_randomized_motion_vector(RandomizedEffectMotionBody *obj, Object
         scale_numerator = scale_sample + 0x101F;
     }
     scale = (s32)scale_numerator >> 5;
-    product = rsin(direction_angle) * rsin(tilt_angle);
-    if (product < 0) {
-        product += 0xFFF;
-    }
-    position->velocity_x.v = product >> 12;
+    position->velocity_x.v = rsin(direction_angle) * rsin(tilt_angle) / 4096;
 
     direction_term = rcos(direction_angle);
     product = direction_term * rsin(tilt_angle);

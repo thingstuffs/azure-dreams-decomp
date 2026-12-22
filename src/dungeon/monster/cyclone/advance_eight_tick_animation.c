@@ -16,8 +16,7 @@ void advance_eight_tick_animation(DirectionalClutEffectBody *anim, ObjectPositio
     frame_bits = frame_bits << 16;
     frame_index = frame_bits >> 16;
     if (frame_index >= 8) {
-        NODE_HEADER(anim)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(anim);
         return;
     }
     if (frame_index >= 6) {
@@ -36,7 +35,7 @@ void advance_eight_tick_animation(DirectionalClutEffectBody *anim, ObjectPositio
         motion->y.v += motion->velocity_y.v;
     }
     advance_sprite_animation_and_textures(sprite);
-    if (sprite->flags & 0x6000) {
+    if (sprite->flags & SPRITE_ANIM_DONE) {
         select_sprite_entry(sprite, 0x30, 0);
     }
 }

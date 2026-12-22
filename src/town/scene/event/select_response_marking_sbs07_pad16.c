@@ -14,7 +14,7 @@ void *select_response_marking_sbs07_pad16(TownObjectSet *first_input, s32 second
     set_indexed_entry_flag(first_input, second_input);
     if (get_script_flag_mask(F_sbs07_pad16) == 0) {
         set_script_flag_bit(F_sbs07_pad16);
-        result = D_80019950;
+        result = library_pad16_first_response;
     } else {
         result = D_80019A10;
     }

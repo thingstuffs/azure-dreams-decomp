@@ -114,12 +114,26 @@ def module_sources(root):
 
 
 def partition_sources(root):
-    """Partition-only owners have no row. Read just the routing fields, without expanding data."""
+    """Owners that receive partitions of a parent source, partition-only or beside member files.  They have no
+    row.  Read just the routing fields, without expanding data."""
     path = root / 'config/slus_modules.json'
     if not path.is_file():
         return {}
+    plan = root / 'config/slus_partitions.json'
+    routed = {part['module'] for parent in json.loads(plan.read_text())['parents'] for part in parent['parts']} \
+        if plan.is_file() else set()
     return {source_layout.slus_source(m['source'], root).relative_to(root).as_posix(): m['name']
-            for m in json.loads(path.read_text())['modules'] if m.get('partition_only')}
+            for m in json.loads(path.read_text())['modules'] if m.get('partition_only') or m['name'] in routed}
+
+
+def owner_sources(root):
+    """Checked-in SLUS module sources that only include their members and hold the module's data."""
+    path = root / 'config/slus_modules.json'
+    if not path.is_file():
+        return {}
+    owners = {source_layout.slus_source(m['source'], root).relative_to(root).as_posix(): m['name']
+              for m in json.loads(path.read_text())['modules']}
+    return {source: name for source, name in owners.items() if (root / source).is_file()}
 
 
 def partition_consumers(root, sources):
@@ -190,6 +204,9 @@ def units(root):
             result[source] = ids
     for source, name in partition_sources(root).items():
         result[source].append('partition:' + name)
+    for source, name in owner_sources(root).items():
+        if source not in result:
+            result[source] = ['module:' + name]
     return dict(sorted(result.items()))
 
 
@@ -440,6 +457,9 @@ def main(argv=None):
         source, mode, phase = task
         command = ['nice', '-n', '10', args.cc, '-' + mode, *flags]
         command += ['-fsyntax-only'] if phase == 'syntax' else ['-S', '-o', os.devnull]
+        if source in inputs:
+            # The rendered wrapper stands in a temporary directory; its member files stay beside the original.
+            command += ['-iquote', (root / source).parent]
         result = subprocess.run([*command, inputs.get(source, source)], cwd=root, env=environment,
                                 capture_output=True, text=True)
         return task, result.returncode, result.stderr

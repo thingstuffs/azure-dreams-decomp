@@ -52,7 +52,7 @@ void update_effect_motion_size_and_brightness(TownBurstParticleBody *body, Objec
         return;
 
     case 0xFF:
-        NODE_HEADER(body)->flags = (u16) (NODE_HEADER(body)->flags | 0x8000);
+        NODE_HEADER(body)->flags = (u16) (NODE_HEADER(body)->flags | NODE_REMOVE);
         global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         object_flag_block.flags = global_flags;
         return;

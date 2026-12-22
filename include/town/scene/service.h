@@ -23,7 +23,7 @@ s32 call_scene_service_54_2(void);
 s32 call_scene_service_238_f_201(void);
 s32 run_scene_service_26c_with_state(void);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 void run_service_callback_1(s32 unused_value, s32 unused_context);
 
 void call_scene_service_2f4_fixed(void);
@@ -37,14 +37,12 @@ s32 get_item_buy_money_from_scene_record(void);
 
 void call_service_2cc_with_zero(void);
 
-extern u8 D_80017AD0;
 extern struct InputRecord town_overlay_map_change_input;
 
 typedef struct SceneCommandWords {
     s32 values[3];
 } SceneCommandWords;
 
-extern SceneCommandWords D_80019158;
 
 extern struct InputRecord town_scene_map_change_input;
 

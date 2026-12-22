@@ -1,5 +1,4 @@
 /* Initialize player effect handlers from prior state. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800A7DDC. */
 #include "town/player/effect_handlers_g00576.h"
 #include "town/player/record.h"
 #include "town/player.h"

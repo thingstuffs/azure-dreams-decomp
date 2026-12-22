@@ -3,6 +3,7 @@
 #include "shared/record_ptrs.h"
 #include "shared/entity.h"
 #include "dungeon/actor.h"
+#include "shared/actor_property_flags.h"
 
 
 
@@ -12,7 +13,7 @@ s32 check_entity_flag_4000(ActorRecord *entity) {
     s32 slot_index;
     ActorRecord *linked_entity;
 
-    if (entity->flags14 & 0x4000) {
+    if (entity->flags14 & ACTOR_PARTY_MEMBER) {
         slot_index = 1;
         do {
             linked_entity = dungeon_actor_ring_anchor->tail.player.familiars[slot_index];

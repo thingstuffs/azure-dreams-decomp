@@ -28,7 +28,7 @@ void damp_death_motion_and_recenter(ActorRecord *action, ObjectPosition *motion,
             begin_actor_display_action(action, motion, action_info, death_frame_set);
             return;
         }
-        if (action_info->flags & 0x8000) {
+        if (action_info->flags & SPRITE_OFFSCREEN) {
             action->action_timer = 0;
             action->action_phase = 2;
             return;
@@ -46,7 +46,7 @@ void damp_death_motion_and_recenter(ActorRecord *action, ObjectPosition *motion,
         motion->velocity_x.v = 0;
         if (action->action_timer > 0) {
             action->action_timer = action->action_timer - 1;
-        } else if (action_info->flags & 0x6000) {
+        } else if (action_info->flags & SPRITE_ANIM_DONE) {
             action->action_timer = 0;
         }
         if (action->action_timer != 0) {

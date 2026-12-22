@@ -5,21 +5,21 @@
 
 
 /* Gets an entry by its masked key and initializes its offset slot if empty. */
-TownCdHeaderEntry *get_or_init_masked_entry(TownCdHeaderEntry *entries, TownObjectSet *descriptor) {
+PackedResourceEntry *get_or_init_masked_entry(PackedResourceEntry *entries, TownObjectSet *descriptor) {
     s32 entry_key;
     s32 *slot_addr;
-    TownCdHeaderEntry *result;
-    TownCdHeaderEntry *entry;
+    PackedResourceEntry *result;
+    PackedResourceEntry *entry;
 
     entry_key = descriptor->flags & 0x3FFF0000;
     entry = find_entry_by_paired_key(entries, entry_key);
     result = entry;
-    if (entry->header_address == NULL) {
+    if (entry->descriptor == NULL) {
         *descriptor->cd_header = (descriptor->data - scene_cd_header_offset_base) + 4;
         slot_addr = descriptor->cd_header;
-        entry->key = entry_key;
-        entry[1].header_address = 0;
-        entry->header_address = slot_addr;
+        entry->packed_key = entry_key;
+        entry[1].descriptor = 0;
+        entry->descriptor = slot_addr;
     }
     return result;
 }

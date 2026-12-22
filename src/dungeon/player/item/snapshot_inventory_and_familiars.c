@@ -18,9 +18,6 @@ void snapshot_inventory_and_familiars(void *input_state) {
     s32 *record_table;
     D_800E3E48_Entry *record_buffer;
     D_800E3E48_Entry *copy_src;
-    D_800E3E48_Entry *copy_dst;
-    unsigned long record_offset;
-    s32 *record_slot;
     GameState *globals;
     u8 *saved_source;
     u8 *index_cursor;
@@ -47,12 +44,9 @@ void snapshot_inventory_and_familiars(void *input_state) {
                 if ((get_entity_effect_value(src_cursor, STATUS_FROG) << 0x10) != 0) {
                     src_cursor->species = src_cursor->tail.scratch.common.unk_A8;
                 }
-                record_offset = record_index * 0x8C;
-                copy_dst = (D_800E3E48_Entry *)(record_offset + (unsigned long)record_buffer);
                 copy_src = (D_800E3E48_Entry *)src_cursor;
-                *copy_dst = *copy_src;
-                record_slot = (s32 *)((record_index << 2) + (unsigned long)record_table);
-                *record_slot = (s32)((record_index * 0x8C) + (unsigned long)record_buffer);
+                record_buffer[record_index] = *copy_src;
+                record_table[record_index] = (s32)((record_index * 0x8C) + (unsigned long)record_buffer);
             }
         }
         slot_index -= 1;

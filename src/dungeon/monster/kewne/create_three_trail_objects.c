@@ -13,7 +13,7 @@
 
 /* Creates three linked objects and initializes their shared palette data. */
 void create_three_trail_objects(ObjectNodeHeader *source, s16 *source_facing) {
-    u16 palette_rect[4];                                    /* compiler-managed */
+    u16 palette_rect[4];
     s16 next_palette_x;
     s32 object_index;
     u16 first_component;
@@ -84,5 +84,5 @@ void create_three_trail_objects(ObjectNodeHeader *source, s16 *source_facing) {
     } while (object_index < 3);
 }
 
-/* The external palette symbol lets the compiler keep its upper half in s3 and
-   form the complete call argument in the original delay slot. */
+/* In create_three_trail_objects the palette is referred to through the external symbol kewne_palette_colors
+ * to match the original. */

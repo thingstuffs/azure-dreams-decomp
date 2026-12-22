@@ -26,8 +26,9 @@ void run_actor_timed_step_action(ActorRecord *actor, ObjectPosition *motion, Spr
             actor->action_timer = 1;
         }
         actor->action_phase = actor->action_phase + 1;
+    /* fallthrough */
     case 1:
-        part->flags = part->flags | 0x800;
+        part->flags = part->flags | SPRITE_ANIM_PAUSED;
         actor->action_phase = actor->action_phase + 1;
         return;
     case 2:
@@ -35,9 +36,9 @@ void run_actor_timed_step_action(ActorRecord *actor, ObjectPosition *motion, Spr
         actor->action_timer = countdown;
         if (((s32)(countdown << 16) <= 0) &&
             ((value = part->flags,
-              part->flags = value & 0xF7FF,
-              (value & 0xE000) != 0) ||
-             ((has_action_input_without_modifier() << 16) != 0))) {
+              part->flags = value & ~SPRITE_ANIM_PAUSED,
+              (value & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) != 0) ||
+             (has_action_input_without_modifier() != 0))) {
             actor->unk_8C.handler = update_actor_commands_and_facing;
         }
         return;

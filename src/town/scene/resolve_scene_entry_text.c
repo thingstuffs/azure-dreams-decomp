@@ -1,3 +1,4 @@
+#include "town/data.h"
 #include "town/scene/position_entries.h"
 #include "common.h"
 #include "town/scene.h"
@@ -16,16 +17,16 @@ char *resolve_scene_entry_text(TownObjectSet *context, s32 unused, s32 selection
     if (resolve_entry_flag(entries, context, selection)) {
         switch (selection) {
         case 52:
-            return D_8001857B;
+            return gym_selection_52_override_response;
         case 41:
         case 42:
-            return D_80018898;
+            return gym_selection_41_42_override_response;
         case 16:
-            return D_80017AB4;
+            return gym_selection_16_override_response;
         case 45:
-            return D_80018042;
+            return gym_selection_45_override_response;
         case 69:
-            return D_800182CA;
+            return gym_selection_69_override_response;
         }
     }
     return result;

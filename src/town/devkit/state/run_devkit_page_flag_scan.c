@@ -8,6 +8,3 @@ void run_devkit_page_3_flag_scan(void) {
     dispatch_devkit_callback_by_run_length();
 }
 
-/* MECHANISM: The seed already had retail's 24-byte frame, sole $ra save, and two-call CFG. Zero | (3);
-   }) prevents li/addiu folding and emits retail's ori $a0,$zero,3 in the first jal delay slot; every
-   other word stays unchanged. */

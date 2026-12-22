@@ -17,6 +17,7 @@ s32 card_dev_write_file_units_128(const void *filename, void *buffer, s32 block_
             break;
         }
         close_8007CA98(fd);
+    /* fallthrough */
     default:
         fd = open_8007CA58(filename, 2);
         if (fd != -1) {

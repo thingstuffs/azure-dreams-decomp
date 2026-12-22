@@ -18,7 +18,7 @@ void *select_response_if_entry_flag_set(TownObjectSet *context, s32 unused, s32 
     result = apply_entry_position(&hal_house_entry_flag_response_entries, hal_house_entry_required_flags, context, mode);
     if (query_referenced_flag_for_table_entry(&hal_house_entry_flag_response_entries, context, mode) != 0) {
         if (get_script_flag_mask(context->entry_flag) != 0) {
-            result = D_80018AE5;
+            result = hal_house_entry_flag_set_response;
         }
     }
     return result;

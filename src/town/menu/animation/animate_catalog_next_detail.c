@@ -27,7 +27,7 @@ void animate_catalog_next_detail(CatalogDisplay *obj)
         ItemMenuPart *entry;
         ItemMenuDisplayPosition *inner;
 
-        /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers (ledger/onetrip_loadbearing.jsonl: town/func_8096DE1C). */
+        /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */
         do {
             entry_index = 14;
         } while (0);
@@ -55,6 +55,7 @@ void animate_catalog_next_detail(CatalogDisplay *obj)
             entry_index++;
         } while (entry_index < 28);
 
+        /* fallthrough */
         case 11:
         case 12:
         case 13:

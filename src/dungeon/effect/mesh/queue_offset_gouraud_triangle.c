@@ -77,11 +77,7 @@ s32 queue_offset_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vert
     packet->y2 = scratch->screen[2].parts.y;
 
     if (scratch->ot_index < 0x1E0U) {
-        u32 ordering_link = scratch->ordering_table[scratch->ot_index];
-        packet->tag = (packet->tag & 0xFF000000) | (ordering_link & 0x00FFFFFF);
-        scratch->ordering_table[scratch->ot_index] =
-            (scratch->ordering_table[scratch->ot_index] & 0xFF000000) |
-            ((u32)packet & 0x00FFFFFF);
+        addPrim(&scratch->ordering_table[scratch->ot_index], packet);
     }
 
     return 0;

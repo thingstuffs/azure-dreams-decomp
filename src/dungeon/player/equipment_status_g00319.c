@@ -2,6 +2,7 @@
 #include "dungeon/player/object.h"
 #include "dungeon/player.h"
 #include "dungeon/system.h"
+#include "shared/actor_status_flags.h"
 #include "dungeon/item.h"
 
 /* Changes equipped items unless blocked, displays the result, and updates actor sprites and palettes. */
@@ -66,7 +67,7 @@ void equip_item_and_update_status(ActorRecord *context, DungeonItemEntry *item) 
         actor_direction_sprites = equipped_actor_sprite_sources;
         tail_index = 0x70A;
         if (selected_item->flags & 0x40) {
-            context->flags1C |= 0x800;
+            context->flags1C |= ACTOR_CURSED;
             play_sound_if_enabled(tail_index);
             result_value = get_unused_text_buffer();
             clear_byte_and_advance(expand_text_control_codes(weapon_cursed_equip_suffix_text, append_item_name_with_value(selected_item, result_value)));
@@ -171,7 +172,7 @@ void change_equipped_item_and_notify(ActorRecord *actor, DungeonItemEntry *reque
         display_text_with_fullwidth_adjustment(state);
 
         if (item->flags & 0x40) {
-            actor->flags1C |= 0x800;
+            actor->flags1C |= ACTOR_CURSED;
             play_sound_if_enabled(0x70A);
             state = get_unused_text_buffer();
             text_end = append_item_name_with_value(item, state);

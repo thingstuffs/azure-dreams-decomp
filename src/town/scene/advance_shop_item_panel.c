@@ -54,7 +54,7 @@ void advance_shop_item_panel(RisingScorePanel *object, ObjectPosition *position,
         }
     }
 
-    if (sprite->flags & 0x6000) {
+    if (sprite->flags & SPRITE_ANIM_DONE) {
         func_80034A1C(sprite, shop_panel_sprite_entries, 0);
     }
 

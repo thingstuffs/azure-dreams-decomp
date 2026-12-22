@@ -3,6 +3,6 @@
 
 #include "common.h"
 
-s32 return_zero_variadic(s32 unused, ...);
+s32 return_zero_variadic(const char *format, ...);
 
 #endif

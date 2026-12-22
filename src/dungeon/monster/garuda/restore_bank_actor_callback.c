@@ -25,6 +25,8 @@ typedef struct DirectionStep {
 #include "dungeon/monster/spawn_slots.h"
 #include "dungeon/data.h"
 #include "dungeon.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_status_flags.h"
 
 /* Updates paired actor movement, tile placement, animations, and restored flags. */
 void restore_bank_actor_callback(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
@@ -124,7 +126,7 @@ void restore_bank_actor_callback(ActorRecord *actor, ObjectPosition *motion, Spr
             partner_flags = partner->flags1C;
             partner_sprite = NODE_HEADER(partner)->sprite;
         }
-        partner_flags &= 0x2000;
+        partner_flags &= ACTOR_PLAYER_SIDE;
         partner_x = partner_sprite->tile_x;
         partner_y = partner_sprite->tile_y;
         partner_tile_mask = 0x3000;
@@ -134,7 +136,7 @@ void restore_bank_actor_callback(ActorRecord *actor, ObjectPosition *motion, Spr
         update_map_cell_flags_with_item_limit(partner_x, partner_y, partner_tile_mask);
         sprite_x = sprite->tile_x;
         entity_flags = entity->flags1C;
-        entity_flags &= 0x2000;
+        entity_flags &= ACTOR_PLAYER_SIDE;
         tile_mask = 0x3000;
         sprite_y = sprite->tile_y;
         if (entity_flags) {
@@ -152,11 +154,11 @@ void restore_bank_actor_callback(ActorRecord *actor, ObjectPosition *motion, Spr
         angle >>= 9;
         actor->action_state_flags = actor_flags;
         sprite_grounded = sprite->flags;
-        sprite_grounded &= 0x8000;
+        sprite_grounded &= SPRITE_OFFSCREEN;
         direction = angle & 7;
         if (!sprite_grounded) {
             actor->action_timer = 0xC;
-        } else if (!(partner_sprite->flags & 0x8000)) {
+        } else if (!(partner_sprite->flags & SPRITE_OFFSCREEN)) {
             actor->action_timer = 0xC;
         } else {
             actor->action_timer = 0;
@@ -181,6 +183,7 @@ void restore_bank_actor_callback(ActorRecord *actor, ObjectPosition *motion, Spr
         launch_anim = anim_table0 + (((s32) (*angle_or_count + entity->facing + 0x100) >> 9) & 7);
         select_sprite_entry(sprite, *launch_anim, 0);
         actor->action_phase = (u8) (actor->action_phase + 1);
+    /* fallthrough */
     case 1:
         launch_ticks = (u16) actor->action_timer - 1;
         actor->action_timer = launch_ticks;
@@ -205,9 +208,7 @@ void restore_bank_actor_callback(ActorRecord *actor, ObjectPosition *motion, Spr
         actor->action_timer = fall_anim;
         angle_or_count = &g_game_work.view.camera_rotation.parts.viewAngle;
         sprite->frameTable = anim_table1;
-        fall_anim = ((s32) (*angle_or_count + entity->facing + 0x100) >> 9) & 7;
-        fall_anim = fall_anim + (u32) anim_table1;
-        select_sprite_entry(sprite, ((AnimationFrame *) fall_anim)->frame, 0);
+        select_sprite_entry(sprite, anim_table1[((s32) (*angle_or_count + entity->facing + 0x100) >> 9) & 7], 0);
         actor->action_phase = actor->action_phase + 1;
         return;
     case 2:
@@ -217,7 +218,7 @@ void restore_bank_actor_callback(ActorRecord *actor, ObjectPosition *motion, Spr
         fall_ticks = (u16) actor->action_timer - 1;
         actor->action_timer = fall_ticks;
         if ((fall_ticks << 0x10) > 0) {
-            if (!(partner_sprite->flags & 0x8000)) {
+            if (!(partner_sprite->flags & SPRITE_OFFSCREEN)) {
                 return;
             }
         }
@@ -302,7 +303,7 @@ commit_tile_positions:
             if ((rise_ticks << 0x10) > 0) {
                 return;
             }
-            if (!(sprite->flags & 0x8000)) {
+            if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 return;
             }
         }
@@ -317,8 +318,8 @@ commit_tile_positions:
         if (!(actor->action_state_flags & 0x2000)) {
             partner_actor->action_state_flags = (u16) (partner_actor->action_state_flags & 0xFFFB);
         }
-        entity->flags1C = (entity->flags1C | 0x40000000);
-        partner->flags1C = (partner->flags1C | 0x40000000);
+        entity->flags1C = (entity->flags1C | ACTOR_REFRESH_GROUND);
+        partner->flags1C = (partner->flags1C | ACTOR_REFRESH_GROUND);
 
         angle_or_duration = (u16)entity->facing;
         motion->velocity_z.v = 0;
@@ -336,7 +337,7 @@ commit_tile_positions:
         return_ticks = (u16) actor->action_timer - 1;
         actor->action_timer = return_ticks;
         if ((return_ticks << 0x10) > 0) {
-            if (!(partner_sprite->flags & 0x8000)) {
+            if (!(partner_sprite->flags & SPRITE_OFFSCREEN)) {
                 return;
             }
         }
@@ -365,7 +366,7 @@ commit_tile_positions:
         restore_mask = 0x40000;
         restore_flags |= restore_mask;
         entity->flags1C = restore_flags;
-        restore_flags &= 0x2000;
+        restore_flags &= ACTOR_PLAYER_SIDE;
         restore_x = sprite->tile_x;
         restore_y = sprite->tile_y;
         restore_tile_mask = 0x3000;
@@ -377,7 +378,7 @@ commit_tile_positions:
         restore_flags_2 = partner->flags1C;
         restore_x_2 = partner_sprite->tile_x;
         restore_y_2 = partner_sprite->tile_y;
-        restore_flags_2 &= 0x2000;
+        restore_flags_2 &= ACTOR_PLAYER_SIDE;
         restore_partner_mask = 0x3000;
         if (restore_flags_2) {
             restore_partner_mask = 0x300;
@@ -389,8 +390,9 @@ commit_tile_positions:
         idle_anim = anim_table3 + (((s32) (*angle_or_count + entity->facing + 0x100) >> 9) & 7);
         select_sprite_entry(sprite, *idle_anim, 0);
         entity->pending_turn_updates = 0;
-        entity->action_flags = (u16) (entity->action_flags & 0x7FFF);
+        entity->action_flags = (u16) (entity->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK);
         actor->action_phase = actor->action_phase + 1;
+    /* fallthrough */
     default:
         return;
     }

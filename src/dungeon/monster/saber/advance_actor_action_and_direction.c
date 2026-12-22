@@ -23,6 +23,7 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
 #include "dungeon/monster/viper.h"
+#include "shared/actor_status_flags.h"
 
 
 /* Advances the actor_in action state and updates its directional animation. */
@@ -35,12 +36,12 @@ void advance_actor_action_and_direction(ActorRecord *action, ObjectPosition *con
     state = action->action_phase;
     switch (state) {
     case 0:
-        if (!(sprite_in->flags & 0xE000)) {
+        if (!(sprite_in->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         (sprite_in->frameTable) = saber_direction_frames_2;
         select_sprite_entry(sprite_in,
-            saber_direction_frames_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor_in->facing + 0x100) >> 9) & 7],
+            saber_direction_frames_2[VIEW_DIRECTION(actor_in->facing)],
             0);
 
         g_dungeon_status.activity_counts.parts.pending_action_count =
@@ -70,11 +71,11 @@ void advance_actor_action_and_direction(ActorRecord *action, ObjectPosition *con
                 return;
             }
             actor_flags = actor_in->flags1C;
-            if (actor_flags & 0x100) {
+            if (actor_flags & ACTOR_PUSH_PENDING) {
                 begin_pushed_actor_move(action, context, sprite_in, actor_in);
                 return;
             }
-            if (actor_flags & 0x80000) {
+            if (actor_flags & ACTOR_LIFTED) {
                 begin_actor_move_to_target_facing(action, context, sprite_in, actor_in);
                 update_timed_effect_size_and_position(action, context, sprite_in, actor_in);
                 return;
@@ -124,9 +125,9 @@ void advance_actor_action_and_direction(ActorRecord *action, ObjectPosition *con
 
             (sprite_in->frameTable) = saber_action_direction_frames;
             select_sprite_entry(sprite_in,
-                saber_action_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor_in->facing + 0x100) >> 9) & 7],
+                saber_action_direction_frames[VIEW_DIRECTION(actor_in->facing)],
                 0);
-            if (sprite_in->flags & 0x8000) {
+            if (sprite_in->flags & SPRITE_OFFSCREEN) {
                 action->unk_8C.handler = saber_behavior_entry;
                 return;
             }
@@ -137,9 +138,9 @@ void advance_actor_action_and_direction(ActorRecord *action, ObjectPosition *con
         }
         (sprite_in->frameTable) = saber_action_direction_frames;
         select_sprite_entry(sprite_in,
-            saber_action_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor_in->facing + 0x100) >> 9) & 7],
+            saber_action_direction_frames[VIEW_DIRECTION(actor_in->facing)],
             0);
-        if (sprite_in->flags & 0x8000) {
+        if (sprite_in->flags & SPRITE_OFFSCREEN) {
             action->unk_8C.handler = saber_behavior_entry;
             return;
         }
@@ -149,7 +150,7 @@ void advance_actor_action_and_direction(ActorRecord *action, ObjectPosition *con
         return;
 
     case 2:
-        if (!(sprite_in->flags & 0xE000)) {
+        if (!(sprite_in->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;

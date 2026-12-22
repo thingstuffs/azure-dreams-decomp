@@ -11,10 +11,10 @@
 #include "dungeon/system.h"
 #include "dungeon/monster/glacier/direction_frames.h"
 
-extern u8 resident_globals_page[];
 
 
 #include "dungeon/actor/spend_actor_mp_api.h"
+#include "shared/actor_action_flags.h"
 
 
 /* Advances a timed actor animation sequence and resets its action on completion. */
@@ -31,9 +31,9 @@ void advance_attack_animation(ActorRecord *action, ObjectPosition *motion, Sprit
     actor = actor_ptr;
     switch (state) {
     case 0:
-        if (animation->flags & 0x8000) {
+        if (animation->flags & SPRITE_OFFSCREEN) {
             action->action_phase = 3;
-            animation->flags |= 0x6000;
+            animation->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
             return;
         }
@@ -47,12 +47,12 @@ void advance_attack_animation(ActorRecord *action, ObjectPosition *motion, Sprit
     case 1:
         timer = action->action_timer + 1;
         action->action_timer = timer;
-        if (((s16)timer == 4) || (animation->flags & 0x8000)) {
+        if (((s16)timer == 4) || (animation->flags & SPRITE_OFFSCREEN)) {
             animation->frameTable = glacier_attack_direction_frames;
             work = g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100;
             work = ((s32)work >> 9) & 7;
             work += (u32)glacier_attack_direction_frames;
-            select_sprite_entry(animation, *(u8 *)work, 0); /* BYTES: the integer sum keeps the addu operand order; table index spellings swap it (bytes-20261221-m26) */
+            select_sprite_entry(animation, *(u8 *)work, 0); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
             play_sound_if_enabled(0x809);
             current_state = action->action_phase;
             action->action_timer = 0;
@@ -63,7 +63,7 @@ void advance_attack_animation(ActorRecord *action, ObjectPosition *motion, Sprit
     case 2:
         timer = action->action_timer + 1;
         action->action_timer = timer;
-        if (((s16)timer == 4) || (animation->flags & 0x8000)) {
+        if (((s16)timer == 4) || (animation->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
             current_state = action->action_phase;
             action->action_timer = 0;
@@ -72,13 +72,13 @@ void advance_attack_animation(ActorRecord *action, ObjectPosition *motion, Sprit
         }
         return;
     case 3:
-        if (animation->flags & 0xE000) {
+        if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             spend_actor_mp(actor, 0x140);
             call_actor = actor;
             action->unk_8C.handler = update_glacier_actor_behavior;
-            ((DungeonGlobalStatus *)(resident_globals_page + 0x3460))->active_actor = 0;
+            g_dungeon_status.active_actor = 0;
             advance_status_timers(call_actor);
-            actor->action_flags &= 0x7FFF;
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
         return;
     default:

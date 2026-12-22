@@ -30,8 +30,6 @@ struct Owner_800A48F0;
 
 
 
-   /* data in update_actor_callbacks_and_motion */
-
 
 /* Updates actor callbacks, facing, movement, and terrain height. */
 void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)
@@ -110,7 +108,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
     }
 
     status = sprite->flags;
-    if (!(status & 0x8000)) {
+    if (!(status & SPRITE_OFFSCREEN)) {
         u16 frame_status;
         u16 cleared_status;
         state_bits = (u32)(g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100);
@@ -125,7 +123,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
         }
 
         frame_status = sprite->flags;
-        cleared_status = frame_status & 0xFFFE;
+        cleared_status = frame_status & ~SPRITE_FLIP_X;
         sprite->flags = cleared_status;
         if (!(actor->flags1C & ACTOR_PARALYZED)) {
             if (!(frame_status & 0x40)) {
@@ -136,8 +134,8 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
         }
         apply_monster_koyaw_data(actor->flags1C, &sprite->color.c.r);
     } else {
-        sprite->flags = (status & 0x800) ?
-                                (status & 0x8FFF) : (status | 0x7000);
+        sprite->flags = (status & SPRITE_ANIM_PAUSED) ?
+                                (status & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED))) : (status | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
     }
 
     motion->x.v += motion->velocity_x.v;
@@ -171,8 +169,8 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
             body->fall_ticks = 0;
         }
         actor_flags = actor->flags1C;
-        if (actor_flags & 0x40000000) {
-            actor->flags1C = actor_flags & 0xBFFFFFFF;
+        if (actor_flags & ACTOR_REFRESH_GROUND) {
+            actor->flags1C = actor_flags & ACTOR_REFRESH_GROUND_CLEAR_MASK;
             terrain_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
                                    (sprite->tile_y << 6) | 0x20,
                                    actor->ground_height - 0x20);

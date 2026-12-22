@@ -5,9 +5,8 @@
 
 /*
  * Clears the task state and registers task 6 and its follow-up callback.
- *
- * opaque global buffer registered as a task/timer entry; size unknown but must be >8 bytes to
- * force %hi/%lo addressing (matches gp-vs-hilo rule)
+ * transition_texture_resource is a global buffer of unknown size, registered as the task's entry. Its
+ * declared size matters for matching.
  */
 void begin_transition_texture_read(unsigned char *task_state)
 {

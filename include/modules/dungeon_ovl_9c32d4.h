@@ -23,7 +23,7 @@ typedef struct EllipseRingRadii {
     u16 outer_x;
     u16 outer_y;
 } EllipseRingRadii;
-extern s32 register_node(ObjectNodeHeader *entry, void *registration_id);
+#include "engine/node/registration.h"
 void emit_concentric_ellipse_quads(u16 radius_a_x, u16 radius_a_y, u16 radius_b_x, u16 radius_b_y,
                    u16 center_x, s16 center_y, s32 *color_b_ptr, s32 *color_a_ptr,
                    u32 *draw_bucket, s32 start_segment, s32 end_segment);

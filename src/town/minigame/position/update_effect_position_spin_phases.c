@@ -153,6 +153,7 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
         }
         display->timer = 0;
 
+    /* fallthrough */
     case 4:
         if (display->phase == 2) {
             dx = 6;
@@ -187,6 +188,7 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
         state_arg->phase = 7;
         state_arg->phase_value = 0;
 
+    /* fallthrough */
     case 7:
         for (dx = 0; dx < 3; dx++) {
             point.x = 122 + dx * 16;

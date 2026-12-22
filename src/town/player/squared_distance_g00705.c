@@ -1,6 +1,4 @@
-/* Squared distance.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_80330320.
- */
+/* Squared distance. */
 #include "town/player/squared_distance_g00705.h"
 #include "town/player.h"
 #include "shared/town_root.h"
@@ -38,7 +36,7 @@ SVECTOR *find_nearest_point_3s(SVECTOR *entries, SVECTOR *eval_context, s32 entr
         entries += 1;
     }
     if (best_entry == 0) {
-        town_scene_root->services->callback_168(D_80016130, D_80016158, 0x40);
+        town_scene_root->services->callback_168(player_assert_format, player_assert_filename, 0x40);
         town_scene_root->services->callback_174(1);
     }
     return best_entry;

@@ -1,4 +1,5 @@
 #include "shared/object_node.h"
+#include "engine/entity.h"
 #include "common.h"
 #include "shared/tile_object.h"
 #include "shared/dungeon_status.h"
@@ -11,8 +12,8 @@
 
 
 
-extern s32 get_entity_class(ActorRecord *);
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/actor_status_flags.h"
 
 /* Creates a relocation task and updates the object's tile and height. */
 void *teleport_familiar_near_player(ActorRecord *object, s16 action_arg) {
@@ -40,7 +41,7 @@ void *teleport_familiar_near_player(ActorRecord *object, s16 action_arg) {
         task_data = NODE_BODY(task);
         old_x = position->tile_x;
         old_y = position->tile_y;
-        if (object->flags1C & 0x2000) {
+        if (object->flags1C & ACTOR_PLAYER_SIDE) {
             tile_mask = 0x300;
         }
         update_map_cell_flags_with_item_limit(old_x, old_y, tile_mask);
@@ -71,7 +72,7 @@ void *teleport_familiar_near_player(ActorRecord *object, s16 action_arg) {
         task_object = task_data->target;
         task_data->tile_y = position->tile_y;
         cycle_map_cell_flags(position->tile_x, position->tile_y,
-                      (task_object->flags1C & 0x2000) ? 0x300 : 0x3000);
+                      (task_object->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
     }
     return task;
 }

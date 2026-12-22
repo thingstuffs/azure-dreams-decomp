@@ -11,7 +11,7 @@ A *family* lists the generated views that census evidence identifies as views of
 
     {"groups": [{"type": "TownPositionState", "header": "shared/town_pointees.h",
                  "views": ["src/town/scene/toggle.c:S_8077DC0C_1", "include/town/bar.h:S_800B0000_2"]}],
-     "retype_fields": [{"header": "shared/town_root.h", "struct": "Rec_D_80016000", "field": "position",
+     "retype_fields": [{"header": "shared/resident_resources.h", "struct": "TownResourceContext", "field": "position",
                         "type": "TownPositionState *"}],
      "pointer_locals": true,                    (plain local copying a pointer between records)
      "pointer_sinks": true,                     (word loaded directly into a data pointer)

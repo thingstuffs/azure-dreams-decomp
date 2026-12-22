@@ -18,6 +18,7 @@ struct ObjectPosition;
 
 /* This spell follows its spawned projectile until the child requests removal. */
 typedef struct AttachedProjectileSpellBody {
+    /* PAD: Bytes 0x0C-0x7D, 0x80-0x81, 0x8A-0x9F, 0xA2-0xA7 keep the body layout. Nothing uses them after the node is cleared. */
     SpellEffectHeader spell;
     u8 pad_0C[0x72];
     s16 direction;
@@ -53,7 +54,7 @@ typedef struct ParticleSpawningEffectBody {
 /* Body of the accelerating particle update_particle_spawning_effect spawns in its first two phases: updates
  * left to live, an update counter, and a per-update offset that grows by its own step. */
 typedef struct AcceleratingParticleBody {
-    /* PAD: Bytes 0x00-0x01, 0x06-0x57 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x01, 0x06-0x57 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad0[2];
     u16 life;
     u16 timer;
@@ -68,7 +69,7 @@ typedef struct AcceleratingParticleBody {
 /* Body of the expanding particle update_particle_spawning_effect spawns in its second phase: updates left to
  * live and a fixed per-update offset. */
 typedef struct ExpandingParticleBody {
-    /* PAD: Bytes 0x00-0x01, 0x04-0x57 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x01, 0x04-0x57 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad0[2];
     u16 life;
     u8 pad4[0x58 - 4];

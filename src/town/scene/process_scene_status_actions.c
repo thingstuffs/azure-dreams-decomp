@@ -22,6 +22,3 @@ s32 process_scene_status_actions(TownObjectSet *row, s32 entry_index)
     return 0;
 }
 
-/* MECHANISM: A 24-byte frame holds arg0 in the sole saved register s0 across
-   set_global_entry_pair; explicit jump blocks preserve retail's nonzero-first layout.
-   The two arms merge at one literal-zero epilogue, with no phantom tail call. */

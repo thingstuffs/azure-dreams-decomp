@@ -1,4 +1,5 @@
 #include "dungeon/effect.h"
+#include "engine/entity.h"
 #include "dungeon/effect/mesh.h"
 #include "dungeon/data.h"
 #include "shared/scratchpad.h"
@@ -15,7 +16,9 @@
 struct ObjectPosition;
 #include "shared/sprite_frame_state.h"
 #include "sdk/libc.h"
-/* One native TU; source order follows the complete ledger cohort. */
+#include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
+#include "shared/pad_state.h"
 #include "dungeon/effect/dispatch.h"
 #include "dungeon/effect/special_floor_callbacks.h"
 #include "dungeon/effect/screen/timed_tile_effect.h"
@@ -44,8 +47,6 @@ struct ObjectPosition;
 #include "dungeon/player/camera_pitch_index_data.h"
 #include "engine/node/registration.h"
 
-
-   /* root in transform_mesh_and_append_draw_packets */
 
    /* The mesh renderer gets its draw buffer from g_game_work. */
 
@@ -126,7 +127,7 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
     scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
     prim = render_state->packetCursor;
     packet_code = prim + 7;
-    sprite->flags |= 0x8000;
+    sprite->flags |= SPRITE_OFFSCREEN;
 
     for (;;) {
         s32 depth;
@@ -237,7 +238,7 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
                 AddPrim(scratch->ordering_table + scratch->unk_C0, packet);
 
                 packet_code += 0xC;
-                sprite->flags &= 0x7FFF;
+                sprite->flags &= ~SPRITE_OFFSCREEN;
                 SetDrawMode(prim, 0, 0, 0, 0);
                 packet = prim;
                 prim += 0xC;
@@ -284,8 +285,7 @@ void damp_effect_motion_and_fade(DampedParticleBurstBody *body, ObjectPosition *
             (body->skip_action_release == 0)) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
     }
 }
 #include "shared/object_node.h"
@@ -337,7 +337,7 @@ void *spawn_randomized_particle_burst(s16 x, s16 y, s16 z, s32 sprite_data, u16 
                 sprite->scale_x = 0x1000;
                 sprite->tpage_abr = sprite_id;
                 sprite->clut = 3;
-                sprite->flags = (u16) (sprite->flags | 0xC);
+                sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
                 particle_state = NODE_BODY(particle);
                 particle_state->remaining_ticks = (s16) ((rand() & 0xF) | 0x10);
                 particle_state->effect_index = particle_index;
@@ -375,7 +375,7 @@ void advance_effect_motion_and_fade(VerticalParticleBurstBody *effect_data, Obje
 
             g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         }
-        (NODE_HEADER(effect_data)->flags) |= 0x8000;
+        (NODE_HEADER(effect_data)->flags) |= NODE_REMOVE;
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }
@@ -431,7 +431,7 @@ void spawn_vertical_particle_burst(s16 x, s16 y, s16 z, s32 sprite_id, s16 play_
             sprite->scale_x = scale;
             effect_state = NODE_BODY(effect);
             sprite->tpage_abr = size;
-            sprite_flags |= 0xC;
+            sprite_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             sprite->flags = sprite_flags;
             effect_state->remaining_ticks = size;
             effect_state->effect_index = effect_index;
@@ -448,7 +448,6 @@ void spawn_vertical_particle_burst(s16 x, s16 y, s16 z, s32 sprite_id, s16 play_
 #include "shared/entity.h"
 
 
-s32 get_entity_class();
 
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
@@ -471,7 +470,6 @@ void dispatch_action_callback_by_opcode(FloorCollapseWork *w) {
     DungeonRoom *rm;
     ActorRecord *e;
     SpriteFrameState *ep;
-    void *o;
     ActorRecord *q;
     ActorRecord *p;
     s16 *tbl;
@@ -507,7 +505,7 @@ void dispatch_action_callback_by_opcode(FloorCollapseWork *w) {
         if (!(a & 0x200)) {
             return;
         }
-        if ((((u32)ctx->buttons) & 0x800) && !(GAME_STATE->log.head.flags & 8)) {
+        if ((((u32)ctx->buttons) & PAD_START) && !(GAME_STATE->log.head.flags & 8)) {
             return;
         }
         if (status->active_actor != 0) {
@@ -685,7 +683,7 @@ L_zero:
                         create_orbiting_teleport_effect(q, tbl[get_entity_class(q)], 1, 0);
                     }
                     w->player_in_room = 1;
-                } else if (e->flags14 & 0x4000) {
+                } else if (e->flags14 & ACTOR_PARTY_MEMBER) {
                     if (w->player_in_room == 0) {
                         teleport_familiar_near_player(e, dungeon_actor_ring_anchor->tail.player.familiars[0] != e);
                     }
@@ -694,22 +692,21 @@ L_zero:
                         /* BYTES: Both adjacent action bytes are cleared with one halfword store. Separate members produce two byte stores. */
                         *(s16 *)&e->turn_fraction = 0;
                     }
-                    o = e;
+                    q = e;
                     ea = ep->tile_x;
                     eb = ep->tile_y;
                     mode = 0x3000;
                     e = NODE_BODY(e->previous_actor_header);
-                    if (*(u32 *)(o + 28) & 0x2000) {
+                    if (q->flags1C & ACTOR_PLAYER_SIDE) {
                         mode = 0x300;
                     }
                     update_map_cell_flags_with_item_limit(ea, eb, mode);
-                    if ((*(u32 *)(o + 20) & 0x20000000) && *(u8 *)(o + 19) == 30) {
+                    if ((q->flags14 & 0x20000000) && q->species == 30) {
                         g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
                     }
-                    detach_record_and_update_slot_state(o);
-                    unlink_entity_node(o);
-                    NODE_HEADER(o)->flags|= NODE_REMOVE;
-                    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                    detach_record_and_update_slot_state(q);
+                    unlink_entity_node(q);
+                    NODE_MARK_REMOVE(q);
                 }
             }
             e = NODE_BODY(e->next_actor_header);
@@ -794,9 +791,7 @@ L_zero:
         w->phase = w->phase + 1;
         return;
     }
-    /* BYTES: The game state block is reached through a local page base; naming its members through GAME_STATE changes the compiled unit. */
-    o = (u8 *)0x80010000;
-    if (*(u16 *)(o + 0x3714) & 4) {
+        if (GAME_STATE->log.head.flags & 4) {
         request_scene_dispatch_state(3);
         return;
     }
@@ -804,16 +799,15 @@ L_zero:
     snapshot_inventory_familiar_records();
     check_action_boundary_and_set_flag();
 
-    ch = *(u32 *)(o + 0x234);
+    ch = GAME_STATE->dungeon_floor;
     code = scene_mode_code;
     ch++;
-    *(u32 *)(o + 0x234) = ch;
+    GAME_STATE->dungeon_floor = ch;
     ch = code;
-    current_dungeon_floor = *(u16 *)(o + 0x234);
+    current_dungeon_floor = GAME_STATE->dungeon_floor;
     request_scene_dispatch_state(ch);
     mark_sprite_resources_for_purge();
-    NODE_HEADER(w)->flags |= NODE_REMOVE;
-    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    NODE_MARK_REMOVE(w);
 }
 
 
@@ -841,8 +835,6 @@ s32 process_linked_states_mode_zero(ActorRecord *initial_state, ObjectPosition *
     }
 }
 
-
-   /* arg2 in draw_sprite_parts_as_quad_grid */
 
 /* Draws sprite parts as a 4-by-4 grid of textured quads, invoking custom part callbacks. */
 void draw_sprite_parts_as_quad_grid(ActorRecord *context, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
@@ -931,7 +923,7 @@ void draw_sprite_parts_as_quad_grid(ActorRecord *context, ObjectPosition *positi
     /* The projection and the later U coordinate share a register. */
     matrix_or_u = (s32)&sprite_projection_matrix;
     projection = (MATRIX *)matrix_or_u;
-    sprite->flags = (u16)(sprite->flags | 0x8000);
+    sprite->flags = (u16)(sprite->flags | SPRITE_OFFSCREEN);
     depth = scratch->sort_depth;
     projection->t[2] = (s32)(depth * 4);
     depth -= 8;
@@ -944,7 +936,7 @@ void draw_sprite_parts_as_quad_grid(ActorRecord *context, ObjectPosition *positi
         scratch->input.vx = render_globals->view.camera_rotation.parts.camera_rotation_x;
         scratch->input.vy = render_globals->view.camera_rotation.parts.camera_rotation_y;
         scratch->input.vz = render_globals->view.camera_rotation.parts.viewAngle;
-    /* MATCH: retain these views for production byte identity. */
+    /* Written this way to match the original; the simpler form does not. */
         scratch->angles.vx = (u16)sprite->angle_x;
         scratch->angles.vz = (s16)(sprite->angle_z - (u16)scratch->input.vy);
         scratch->angles.vy = (s16)((((u16)scratch->input.vz + 0x100) & 0x1FF)
@@ -952,12 +944,12 @@ void draw_sprite_parts_as_quad_grid(ActorRecord *context, ObjectPosition *positi
         origin_x = sprite->offset_x;
         scratch->matrix_D0.t[0] = origin_x;
         scratch->extent_x = origin_x;
-    /* MATCH: retain these views for production byte identity. */
+    /* Written this way to match the original; the simpler form does not. */
         origin_y = sprite->offset_y;
         scratch->matrix_D0.t[1] = origin_y;
         scratch->extent_y = origin_y;
         RotMatrix(&scratch->angles, &scratch->matrix_D0);
-    /* MATCH: retain these views for production byte identity. */
+    /* Written this way to match the original; the simpler form does not. */
         scratch->input.vx = sprite->scale_x;
         scratch->input.vy = sprite->scale_y;
         scratch->input.vz = 0;
@@ -1119,7 +1111,7 @@ void draw_sprite_parts_as_quad_grid(ActorRecord *context, ObjectPosition *positi
                             packet_next->v3 = (s8)v_end;
                             ((GpuLinkTag *)&packet_next->tag)->len = 9;
                             clut = sprite->clut;
-                            sprite->flags = (u16)(sprite->flags & 0x7FFF);
+                            sprite->flags = (u16)(sprite->flags & ~SPRITE_OFFSCREEN);
                             clut += part->clut;
                             packet_next->clut = (s16)clut;
                             if (sprite->tpage_abr != 0) {
@@ -1216,7 +1208,7 @@ ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z
         render->offset_y = 0xFFFB;
         render->color.word = color;
         render->offset_x = 0xFFFF;
-        render->flags = (u16) (render->flags | 0xC);
+        render->flags = (u16) (render->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         frame = 0x37;
         state->mode = tile_x;
         state_limit = 0x14;

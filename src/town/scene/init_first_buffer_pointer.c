@@ -5,7 +5,7 @@
 extern u8 D_80016034[16];
 extern u8 *D_80016D08[3];
 
-/* The PS1 link places this initialized block before the leaf in its retail text slot. */
+/* This initialized block stands before the function in the original, in the same section. */
 #ifdef __mips__
 typedef struct OverlayInitData {
     u32 field_000;
@@ -49,9 +49,9 @@ typedef struct OverlayInitData {
 const OverlayInitData func_8094ECC4
 __attribute__((section(".text.func_8094ECC4"))) = {
     0x8000, { 0 }, 1, 0x8000, { 0 },
-    0x101, 0x3F0, 0, 0x16000, D_80016128,
+    0x101, 0x3F0, 0, 0x16000, mia_scene_dev_asset_path,
     0, 0x626F2064, { 0 },
-    0x14000, 1, D_80016070, 0x50, 0x02600180,
+    0x14000, 1, mia_scene_exit_map_change_input, 0x50, 0x02600180,
     0x14000, 1, 0, 0x66, 0x01200180,
     0x14000, 1, 0, 0x67, 0x01400140,
     0x8000, { 0 }, 0x4C070707, D_80016AF0, 1,
@@ -64,7 +64,7 @@ void init_first_buffer_pointer(void) {
     D_80016D08[0] = D_80016034;
 }
 
-/* The PS1 link needs the retail extent of the initialized block and following leaf. */
+/* The symbol's size covers the initialized block and the function after it, as in the original. */
 #ifdef __mips__
 __asm__(".size func_8094ECC4, 880");
 #endif

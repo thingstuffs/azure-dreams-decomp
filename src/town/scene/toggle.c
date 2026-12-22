@@ -14,7 +14,7 @@ extern s32 *D_80017760;
 /* Flip the current slot's toggle byte, point the dispatcher at the matching handler and raise two events. */
 void toggle_active_scene_event(void) {
     u8 *toggle;
-    Rec_D_80016000 *state;
+    TownResourceContext *state;
     s32 event;
     TownPositionState *dispatch_base;
     TownPositionState *dispatch_base_2;

@@ -13,27 +13,26 @@
 #include "town/person/object.h"
 #include "engine/node.h"
 
-typedef void (*PersonStateUpdate)(TownObjectRecord *, TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 
 /* Updates an object and its display state, or removes it when requested. */
 void update_person_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *display) {
     s32 frame_index;
-    u8 *active_flag;
+    TownSpawnEntry *spawn_entry;
 
     if (classify_object_against_bounds(object, position) != 0) {
         unlink_scene_list_node(object);
-        active_flag = object->spawn_active;
-        if (active_flag != 0) {
-            *active_flag = 0;
+        spawn_entry = object->spawn_entry;
+        if (spawn_entry != 0) {
+            spawn_entry->active = 0;
         }
         unlink_node_if_registered(object);
-        NODE_HEADER(object)->flags |= 0x8000;
+        NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         return;
     }
     update_state_when_active(position);
-    ((PersonStateUpdate)object->state_callback)(object, object, position, display);
-    if (!(NODE_HEADER(object)->flags & 0x8000)) {
+    object->state_callback(object, object, position, display);
+    if (!(NODE_HEADER(object)->flags & NODE_REMOVE)) {
         s32 display_flags;
         s16 *direction_index = (s16 *)&object->direction_index;
 
@@ -43,10 +42,10 @@ void update_person_object(TownObjectRecord *object, ObjectPosition *position, Sp
             *direction_index = frame_index;
         }
 
-        if ((check_heading_past_half_sector(object->heading, object->direction_count) << 0x10) != 0) {
-            display_flags = display->flags | 1;
+        if (check_heading_past_half_sector(object->heading, object->direction_count) != 0) {
+            display_flags = display->flags | SPRITE_FLIP_X;
         } else {
-            display_flags = display->flags & 0xFFFE;
+            display_flags = display->flags & ~SPRITE_FLIP_X;
         }
         display->flags = (u16) display_flags;
         advance_sprite_animation_and_textures(display);

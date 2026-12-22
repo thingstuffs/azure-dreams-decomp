@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "shared/entity.h"
+#include "town/scene/collision.h"
 #include "sdk/libgpu_types.h"
 
 struct ObjectNodeHeader;
@@ -97,9 +98,8 @@ enum { TOWN_COLLECTION_FINISHED = 1 };
  * switches on +0x68, decrements +0x6C, and sets/clears flag bit 0 at +0xA8 on
  * contact. This callback layout is distinct from the stat-bearing ActorRecord. */
 typedef struct TownCollectionActor {
-    /* 0x00 */ u8 pad_00[0x15];
-    /* 0x15 */ s8 scene_active;
-    /* 0x16 */ u8 pad_16[0x52];
+    /* 0x00 */ SceneCollider scene;
+    /* 0x18 */ u8 pad_18[0x50];
     /* 0x68 */ s16 state;
     /* 0x6A */ u8 pad_6A[2];
     /* 0x6C */ u16 timer;
@@ -148,7 +148,7 @@ void create_object_pair_word(TownCollectionLineUpdate callback, const Collection
 
 extern char collection_round_score_texts[][2];
 extern u32 scene_value_total_base_alias[4];
-extern u8 D_802483B8[];
+extern u8 betting_fall_sprite_animation[];
 extern u8 betting_result_sprite_animation[];
 extern u8 betting_launch_sprite_animation[];
 extern u8 betting_bounce_sprite_animation_a[];

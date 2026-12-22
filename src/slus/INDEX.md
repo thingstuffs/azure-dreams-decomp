@@ -678,7 +678,7 @@ Files named `w_<address>.c` hold one executable row each whose code has no featu
 | ../engine/effect/start_gauge_ramp.c | w_80050640 | 720 | 2.7.2-cdk | 3 | object_data.c | 0 |
 | ../engine/menu/reset_six_object_leaf_records_second.c | w_800506BC | 620 | 2.7.2-cdk | 3 | menu_draw.c | 0 |
 | ../engine/effect/init_gauge_blocks.c | w_8005084C | 272 | 2.7.2-cdk | 3 | object_data.c | 0 |
-| ../engine/graphics/fill_primitive_pair.c | w_800508F0 | 140 | 2.7.2-cdk | 5 | object_data.c | 0 |
+| ../engine/graphics/fill_primitive_pair.c | w_800508F0 | 140 | 2.7.2-cdk | 3 | object_data.c | 0 |
 | ../engine/effect/set_gauge_context.c | w_800509C4 | 216 | 2.7.2-cdk | 3 | object_data.c | 0 |
 | ../engine/effect/init_gauge_object.c | w_80050A00 | 712 | 2.7.2-cdk | 3 | object_data.c | 0 |
 | ../engine/menu/assign_menu_object_data_pointers.c | w_80050A58 | 152 | 2.7.2-cdk | 3 | object_data.c | 0 |

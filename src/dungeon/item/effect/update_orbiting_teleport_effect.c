@@ -29,7 +29,6 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
     s32 target_y;
     s32 target_x;
     s32 orbit_offset;
-    s32 x_delta;
     u16 grow_scale;
     u16 grown_scale;
     u16 grow_height;
@@ -90,11 +89,7 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
         orbit_center = &view_reference_entity;
         target_x = orbit_center->x.w.i + (orbit_offset >> 6);
         target_y = orbit_center->y.w.i + (rsin(orbit_state->orbit_angle) >> 6);
-        x_delta = target_x - position->x.w.i;
-        if (x_delta < 0) {
-            x_delta += 3;
-        }
-        position->x.w.i = (s16) ((u16) position->x.w.i + (x_delta >> 2));
+        position->x.w.i = (s16) ((u16) position->x.w.i + ((target_x - position->x.w.i) / 4));
         position->y.w.i = (s16) ((u16) position->y.w.i + ((s32) (target_y - position->y.w.i) / 4));
         orbit_offset = (rsin(orbit_state->orbit_offset_phase << 5, target_y) >> 6) + 0x40;
         height_delta = orbit_center->z.w.i - position->z.w.i;
@@ -187,7 +182,7 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
         }
         owner = shrink_state->owner;
         owner->flags14 = (s32) (owner->flags14 & 0xFFEFFFFF);
-        NODE_HEADER(anim)->flags = (u16) (NODE_HEADER(anim)->flags | 0x8000);
+        NODE_HEADER(anim)->flags = (u16) (NODE_HEADER(anim)->flags | NODE_REMOVE);
         (*&object_flag_block.flags) = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
         return;
     }
@@ -204,7 +199,7 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
         }
         owner = rise_state->owner;
         owner->flags14 = (s32) (owner->flags14 & 0xFFEFFFFF);
-        NODE_HEADER(anim)->flags = (u16) (NODE_HEADER(anim)->flags | 0x8000);
+        NODE_HEADER(anim)->flags = (u16) (NODE_HEADER(anim)->flags | NODE_REMOVE);
         (*&object_flag_block.flags) = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
         return;
     }

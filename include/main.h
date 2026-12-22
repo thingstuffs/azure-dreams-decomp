@@ -1,6 +1,6 @@
 #ifndef MAIN_H
 #define MAIN_H
-/* Prototypes of the functions defined in src/main/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/main/. */
 
 #include "common.h"
 
@@ -12,7 +12,6 @@ struct S_80025B38_0;
 void card_boot_select_channel_mode(s32 mode_enabled);
 
 /* func_8000D984.c */
-void card_boot_recheck_selected_channel(void);
 
 /* func_8000D9C4.c */
 void card_boot_toggle_channel(void);

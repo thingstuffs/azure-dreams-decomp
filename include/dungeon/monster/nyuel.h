@@ -1,7 +1,7 @@
 #ifndef DUNGEON_MONSTER_NYUEL_H
 #define DUNGEON_MONSTER_NYUEL_H
 
-/* Function contracts owned by src/dungeon/monster/nyuel/ (decision 74; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/dungeon/monster/nyuel/. */
 #include "common.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
@@ -55,7 +55,7 @@ extern u8 func_80174ED8[];
 extern u8 func_80174F00[];
 void nyuel_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
-extern u8 D_801740B4[];
+s32 D_801740B4(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 struct FlameStripPiece;
 void D_80174108(struct FlameStripPiece *effect);
 

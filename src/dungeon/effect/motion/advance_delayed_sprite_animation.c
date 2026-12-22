@@ -41,8 +41,8 @@ void advance_delayed_sprite_animation(DelayedSpellSprite *state_data, ObjectPosi
             advance_sprite_animation_and_textures(target);
             state_data->delay = (u16) state_data->interval;
         }
-        if (target->flags & 0x6000) {
-            NODE_HEADER(state_data)->flags |= 0x8000;
+        if (target->flags & SPRITE_ANIM_DONE) {
+            NODE_HEADER(state_data)->flags |= NODE_REMOVE;
             object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
         }
         break;

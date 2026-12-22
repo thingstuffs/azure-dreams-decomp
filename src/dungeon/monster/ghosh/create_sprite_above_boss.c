@@ -26,7 +26,7 @@ void create_sprite_above_boss(void) {
         sprite = effect->sprite;
         sprite->tpage_abr = 0x20;
         sprite->depth_bias = 0;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect_pos = effect->position;
         effect_pos->x.v = source_pos->x.v;
         effect_pos->y.v = source_pos->y.v;

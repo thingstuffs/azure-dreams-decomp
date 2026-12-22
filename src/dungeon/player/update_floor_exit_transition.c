@@ -16,33 +16,21 @@
 #include "engine/texture.h"
 #include "engine/resource.h"
 #include "slus.h"
+#include "sdk/memory.h"
 #include "dungeon/item/effect.h"
 #include "dungeon/player.h"
 #include "dungeon/data.h"
 #include "dungeon/actor/actor_page.h"
 #include "dungeon/menu.h"
+#include "shared/actor_status_flags.h"
 extern M2C_UNK D_80021268;
-
-extern u8 resident_globals_page[];
-
-typedef struct S_800930F0_9 {
-    u8 pad_00[0x2E76];
-    u16 unk_2E76;
-} S_800930F0_9;   /* store_base in update_floor_exit_transition */
-
-s32 get_entity_class();
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-} __attribute__((packed)) UnalignedCopy3;
 
 /* Advances the dungeon transition through its delay, setup, and completion phases. */
 void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused,
                                   SpriteFrameState *tile, ActorRecord *actor)
 {
     DungeonActorPage *transition_base;
+    RuntimeDispatchState *dispatch;
     s32 slot_index;
     ActorRecord *slot_object;
     void *load_status;
@@ -51,13 +39,10 @@ void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused,
     DungeonMenuAction *menu_action;
     ObjectNodeHeader *created_object;
     s16 *type_values;
-    UnalignedCopy3 *copy_src;
-    UnalignedCopy3 *copy_dst;
     s32 command;
     s32 zero_arg_1;
     s32 zero_arg_2;
     u32 zero_arg_3;
-    S_800930F0_9 *flags_base;
     u16 flags_2;
 
     phase = state->actor.action_phase;
@@ -67,7 +52,7 @@ void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused,
         state->actor.action_timer = 0U;
         create_map_position_object((tile->tile_x << 6) | 0x20, (tile->tile_y << 6) | 0x20);
         type_values = &actor_event_values;
-        actor->flags1C = (actor->flags1C | 0x40000000);
+        actor->flags1C = (actor->flags1C | ACTOR_REFRESH_GROUND);
         do {
             slot_object = state->actor.tail.player.familiars[slot_index];
             if (slot_object != 0) {
@@ -76,6 +61,7 @@ void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused,
             slot_index -= 1;
         } while (slot_index >= 0);
         state->actor.action_phase = (u8) (state->actor.action_phase + 1);
+    /* fallthrough */
     case 1:
         wait_ticks = state->actor.action_timer + 1;
         state->actor.action_timer = wait_ticks;
@@ -94,9 +80,7 @@ void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused,
         snapshot_inventory_and_familiars(state);
         snapshot_inventory_familiar_records();
 
-        copy_src = (UnalignedCopy3 *)&GAME_STATE->log.head;
-        copy_dst = (UnalignedCopy3 *)&GAME_STATE->saved_log_header;
-        *copy_dst = *copy_src;
+        memcpy(&GAME_STATE->saved_log_header, &GAME_STATE->log.head, sizeof(GAME_STATE->saved_log_header));
         GAME_STATE->log.head.flags = 0;
         GAME_STATE->log.head.length = 0;
         GAME_STATE->log.head.repeat = 0;
@@ -114,7 +98,7 @@ void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused,
             GAME_STATE->dungeon_floor = GAME_STATE->dungeon_floor + 1;
         }
         play_sound_if_enabled(0x514);
-        menu_action = (DungeonMenuAction *)dungeon_menu_action_state;
+        menu_action = &dungeon_menu_action_state;
         menu_action->open = (void *)&D_80021268;
         selected_item_record_alias.request = 0;
         dungeon_floor_flags |= 0x2000;
@@ -129,16 +113,17 @@ void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused,
         state->actor.action_phase = (u8) (state->actor.action_phase + 1);
         break;
     case 3:
-        menu_action = (DungeonMenuAction *)dungeon_menu_action_state;
+        menu_action = &dungeon_menu_action_state;
         created_object = menu_action->open(menu_action->owner, menu_action->argument);
         state->wait_object = created_object;
         if (created_object == NULL) {
             return;
         }
         state->actor.action_phase = (u8) (state->actor.action_phase + 1);
+    /* fallthrough */
     case 4:
         created_object = state->wait_object;
-        if (!(created_object->flags & 0x8000)) {
+        if (!(created_object->flags & NODE_REMOVE)) {
             break;
         }
         request_scene_dispatch_state(scene_mode_code);
@@ -163,11 +148,12 @@ void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused,
         zero_arg_1 = 0;
         zero_arg_2 = zero_arg_1;
         zero_arg_3 = zero_arg_1;
-        flags_base = (S_800930F0_9 *)resident_globals_page;
+        dispatch = &runtime_dispatch_state;
         flags_2 = 0x8000;
-        flags_base->unk_2E76 = flags_2;
+        dispatch->flags16 = flags_2;
         request_scene_state_with_parameters(command, zero_arg_1, zero_arg_2, zero_arg_3, 0x8000);
         state->actor.action_phase = (u8) (state->actor.action_phase + 1);
+    /* fallthrough */
     case 17:
     default:
         break;

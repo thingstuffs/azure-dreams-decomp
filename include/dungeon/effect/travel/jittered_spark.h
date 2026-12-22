@@ -5,7 +5,7 @@
 
 /* Body allocated by create_spark_effect and advanced by update_spark_effect. */
 typedef struct JitteredSparkEffectBody {
-    /* PAD: Bytes 0x00-0x19, 0x1E-0x25 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x19, 0x1E-0x25 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x1A];
     s16 heading;
     s16 remaining_steps;

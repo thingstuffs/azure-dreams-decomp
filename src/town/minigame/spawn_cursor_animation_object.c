@@ -46,8 +46,7 @@ void spawn_cursor_animation_object(TownObjectRecord *caller_data, ObjectPosition
         transform_value = cursor_animation_interaction_script_pointer[0];
         position->z.v = 0xFFC00000;
         transform->setup_value = transform_value;
-        init_scene_node_mode_1(transform, position, cursor_animation_object_bounds);
+        init_scene_node_mode_1(&transform->scene, position, cursor_animation_object_bounds);
     }
-    NODE_HEADER(caller_data)->flags |= 0x8000;
-    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    NODE_MARK_REMOVE(caller_data);
 }

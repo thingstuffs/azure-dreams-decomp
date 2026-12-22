@@ -24,7 +24,3 @@ s32 select_table_for_selector(s32 unused_a, s32 unused_b, s32 selector) {
     return result;
 }
 
-/* MECHANISM: The 0x18 ra-only frame and the single-exit `result` shape are retail's:
-   the row's two `j 0x80017284` words are jumps to its own epilogue (true base
-   0x80017208, target row+0x7C = `lw ra`), each with the arm's value for the common
-   `move v0,v1` in the delay slot. */

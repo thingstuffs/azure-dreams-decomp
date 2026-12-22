@@ -2,14 +2,11 @@
 #include "shared/object_node.h"
 #include "engine/node.h"
 
-/* Linked-list node with a next pointer at offset 0x0, two callback-argument
- * fields at 0x8/0xC, a raw (possibly-null) function-pointer value at 0x10,
- * and a 16-bit flags field at 0x1E. */
-
 /* head of the active node list (8 bytes to D_800814A0; only the head word is read) */
 extern ObjectNodeHeader *active_node_list_head;
 
-/* Invokes negative-address callbacks on nodes in active_node_list_head whose flags omit bit 0x400. */
+/* Calls the update routine of every active node, except while flag 0x400 is set or bit 31 of the routine's address is
+ * clear: a suspended node keeps its routine with that bit off. */
 void run_active_node_callbacks(void)
 {
     ObjectNodeHeader *node;
@@ -24,7 +21,7 @@ void run_active_node_callbacks(void)
             if (callback_address >= 0 || (node->flags & NODE_SKIP_CALLBACK)) {
                 ;
             } else {
-                ((void (*)(void *, void *, void *))callback_address)(NODE_BODY(node), node->position, node->sprite);
+                node->update_callback(NODE_BODY(node), node->position, node->sprite);
             }
             node = next_node;
         } while (node != 0);

@@ -1,4 +1,4 @@
-/* Relinked copy of town/func_808834DC (func_808834DC.c); retail differs only at relocation sites. */
+/* The same code as func_808834DC, linked at another address. */
 #include "town/scene/event_buffer_data.h"
 #include "town/devkit/scene_copy.h"
 #include "common.h"

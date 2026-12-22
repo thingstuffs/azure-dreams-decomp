@@ -18,10 +18,10 @@ ObjectNodeHeader *create_save_heading(ObjectNodeHeader *owner)
     work_state = NODE_BODY(card_save_heading_object);
     if (find_active_list_node(object) == 0) {
         object = initialize_scene_object_in_buffer(0, object, 0x68);
-        register_node(object, card_boot_render_panel_hierarchy);
+        register_node(object, (s32 (*)())card_boot_render_panel_hierarchy);
     } else {
         card_boot_destroy_command_panel(object);
-        object->flags &= 0x7FFF;
+        object->flags &= ~NODE_REMOVE;
         bzero(work_state, 0x180);
     }
 

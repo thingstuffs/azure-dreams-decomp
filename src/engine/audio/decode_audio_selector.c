@@ -4,7 +4,7 @@
 
 /* Decode a packed selector and dispatch its index and offset if its code is available. */
 void decode_audio_selector(s32 selector) {
-    /* Pin keeps andi a0,a0 (not CSE-from-saved_selector) and value temps in $v0. */
+    /* type_bits is a separate s32 copy of selector on purpose; the simpler form does not match. */
     s32 type_bits = selector;
     s16 selected_code;
     s16 saved_selector;
@@ -15,7 +15,7 @@ void decode_audio_selector(s32 selector) {
     saved_selector = type_bits;
     type_bits = type_bits & 0xF00;
     switch (type_bits) {
-    case 0x500: /* BYTES: code 0x500 (the dispatcher w_800542BC sends 0x500-0x800 here); retail's tree needs one label below 0x600 sharing default, any value < 0x600 compiles identically (decision 66) */
+    case 0x500: /* BYTES: case 0x500 (the dispatcher sends 0x500 to 0x800 here) shares default to match the original; any label below 0x600 would do. */
     default:
         selected_code = 1;
         break;
@@ -31,7 +31,7 @@ void decode_audio_selector(s32 selector) {
     }
     dispatch_code = selected_code;
 
-    if ((test_sound_channel_availability(dispatch_code) << 0x10) != 0) {
+    if (test_sound_channel_availability(dispatch_code) != 0) {
         entry_index = (dispatch_code << 8) | ((u32)(saved_selector & 0xFF) >> 4);
         entry_offset = ((saved_selector & 0xF) << 0xA) + 0x1C00;
         if (dispatch_code == 0) {

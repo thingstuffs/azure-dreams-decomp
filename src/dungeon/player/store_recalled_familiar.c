@@ -9,10 +9,11 @@
 #include "dungeon/system.h"
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/actor_status_flags.h"
 extern void *familiar_record_slots[];
 
 /* Copy the indexed record into storage, clear its owner slot, and trigger an effect. */
-void store_recalled_familiar(s32 slot_table, ObjectPosition *unused_arg1, void *unused_arg2, ActorRecord *owner) {
+void store_recalled_familiar(PlayerRecord *player, ObjectPosition *unused_arg1, void *unused_arg2, ActorRecord *owner) {
     s32 cleared_flags;
     u8 flags_index;
     DungeonItemEntry *slot_entry;
@@ -35,7 +36,7 @@ void store_recalled_familiar(s32 slot_table, ObjectPosition *unused_arg1, void *
     void *unused_ptr2;
     void *unused_ptr3;
 
-    slot_entry = ((PlayerRecord *)slot_table)->familiar_items[owner->unk_8A];
+    slot_entry = player->familiar_items[owner->unk_8A];
     flags_index = slot_entry->flags;
     cleared_flags = flags_index & 0xDF;
     flags_index &= 0x1F;
@@ -55,7 +56,7 @@ void store_recalled_familiar(s32 slot_table, ObjectPosition *unused_arg1, void *
     record_table = familiar_record_slots;
     stored_record = record_table[saved_index];
     stored_record->flags14 = (s32) (stored_record->flags14 & ~0x4000);
-    ((PlayerRecord *)slot_table)->familiar_items[owner->unk_8A] = 0;
+    player->familiar_items[owner->unk_8A] = 0;
     owner_state = owner->target;
     owner_state->flags1C = (s32) (owner_state->flags1C | 0x400000);
     owner_record = owner->target;
@@ -63,7 +64,7 @@ void store_recalled_familiar(s32 slot_table, ObjectPosition *unused_arg1, void *
     effect_x = position->tile_x;
     effect_y = position->tile_y;
     effect_mask = 0x3000;
-    if (owner_record->flags1C & 0x2000) {
+    if (owner_record->flags1C & ACTOR_PLAYER_SIDE) {
         effect_mask = 0x300;
     }
     /*

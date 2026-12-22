@@ -2,13 +2,14 @@
 #include "slus/runtime_directory.h"
 #include "shared/item_ids.h"
 #include "shared/entity.h"
+#include "shared/sprite_part_command.h"
 #include "engine/item.h"
 #include "engine/text.h"
 #include "engine/util.h"
 #include "sdk/libc.h"
 
 /* Formats and displays item modifiers and status markers. */
-s32 format_item_name(u8 *text_target, DungeonItemEntry *item)
+s32 format_item_name(SpritePartTexture *glyphs, DungeonItemEntry *item)
 {
     u8 text[0x20];
     s32 category;
@@ -79,5 +80,5 @@ s32 format_item_name(u8 *text_target, DungeonItemEntry *item)
         }
     }
 
-    return build_positioned_text_glyphs(text_target, text, 0);
+    return build_positioned_text_glyphs(glyphs, text, 0);
 }

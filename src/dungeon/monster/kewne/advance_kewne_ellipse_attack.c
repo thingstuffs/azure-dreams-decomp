@@ -15,6 +15,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 #include "sdk/libgte.h"
+#include "shared/actor_action_flags.h"
 
 
 
@@ -30,13 +31,14 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *movement, S
     state = body->action_phase;
     switch (state) {
     case 0:
-        if (!(sprite->flags & 0x8000)) {
+        if (!(sprite->flags & SPRITE_OFFSCREEN)) {
             play_sound_if_enabled(0x80E);
         }
         body->action_phase++;
 
+    /* fallthrough */
     case 1:
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0x100;
             body->action_phase = 5;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
@@ -49,15 +51,16 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *movement, S
             (s32)dir_step_x[direction_offset >> 1] << 16;
         movement->velocity_y.v -=
             (s32)dir_step_y[direction_offset >> 1] << 16;
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             sprite->frameTable = kewne_ellipse_attack_rise_direction_frames;
             select_sprite_entry(
                 sprite,
-                kewne_ellipse_attack_rise_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                kewne_ellipse_attack_rise_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
             body->action_phase++;
         }
 
+    /* fallthrough */
     case 2:
         height = body->unk_A0.parts.high + 0x10;
 
@@ -67,7 +70,7 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *movement, S
             movement->velocity_y.v = 0;
             movement->velocity_x.v = 0;
         }
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
         movement->velocity_z.v = 0;
@@ -110,7 +113,7 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *movement, S
         sprite->frameTable = kewne_ellipse_attack_strike_direction_frames;
         select_sprite_entry(
             sprite,
-            kewne_ellipse_attack_strike_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            kewne_ellipse_attack_strike_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
 
         movement->velocity_x.v =
@@ -131,11 +134,12 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *movement, S
         body->unk_A0.value =
             rsin(body->action_timer * 146) * 160 + 0x100000;
 
+    /* fallthrough */
     case 5:
         timer_2 = body->action_timer + 1;
 
         body->action_timer = timer_2;
-        if ((s16)timer_2 < 7 && !(sprite->flags & 0x8000)) {
+        if ((s16)timer_2 < 7 && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         movement->velocity_z.v = 0;
@@ -145,7 +149,7 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *movement, S
         spend_actor_mp(actor, 0x100);
         body->unk_8C.handler = kewne_action_resume_address;
         g_dungeon_status.active_actor = 0;
-        actor->action_flags &= 0x7FFF;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         body->action_state_flags &= 0xFFF7;
         advance_status_timers(actor);
     }

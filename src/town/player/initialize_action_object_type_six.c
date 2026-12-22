@@ -1,4 +1,3 @@
-/* Recovered retail twin. */
 #include "shared/town_handler_entries.h"
 #include "common.h"
 #include "town/player/record.h"
@@ -11,7 +10,7 @@
 
 /* Selects the slot-six direction frames and installs update_countdown_and_fallback with count six. */
 void initialize_action_object_type_six(TownPlayerRecord *record, ObjectPosition *ptr, SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(D_800D00C0, record, sprite);
+    dispatch_selected_entry_if_nonzero(type_six_action_handler_table, record, sprite);
     record->action_callback = update_countdown_and_fallback;
     record->timer = 6;
 }

@@ -14,6 +14,7 @@
 #include "dungeon/data.h"
 
 #include "dungeon/monster/metal.h"
+#include "shared/actor_action_flags.h"
 
 struct SpriteFrameState;
 
@@ -29,7 +30,7 @@ void hop_metal_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameS
     phase = action->action_phase;
     switch (phase) {
     case 0:
-        if ((actor->flags & 0x6000) == 0) {
+        if ((actor->flags & SPRITE_ANIM_DONE) == 0) {
             break;
         }
         actor->frameTable = metal_movement_frames;
@@ -103,19 +104,19 @@ void hop_metal_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameS
     }
 
     entity_flags = entity->flags1C;
-    if ((entity_flags & 0x2000) != 0) {
-        if ((entity->action_flags & 0x8000) != 0) {
-            entity->action_flags &= 0x7FFF;
+    if ((entity_flags & ACTOR_PLAYER_SIDE) != 0) {
+        if ((entity->action_flags & ACTOR_ACTION_PENDING) != 0) {
+            entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
-    } else if ((entity_flags & 0x410) == 0) {
-        if ((entity_flags & 0x20000) != 0) {
+    } else if ((entity_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) == 0) {
+        if ((entity_flags & ACTOR_PLAYER_AWARE) != 0) {
             entity->facing = get_rounded_facing_and_rounding_flag(
                 actor->tile_x, actor->tile_y, reference_tile_object.tile_x,
                 reference_tile_object.tile_y, direction_work);
         }
     }
 
-    if ((check_actor_floor_trap(actor, entity) << 16) > 0) {
+    if (check_actor_floor_trap(actor, entity) > 0) {
         action->unk_8C.address = metal_action_resume_address;
         on_actor_status_updated(entity);
     }

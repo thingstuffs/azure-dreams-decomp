@@ -5,6 +5,7 @@
 
 
 #include "dungeon/data.h"
+#include "shared/actor_status_flags.h"
 
 extern s16 sample_terrain_surface_height(u16, u16, s16);
 
@@ -73,11 +74,11 @@ void update_actor_gravity(ActorRecord *object, ObjectPosition *motion, SpriteFra
                     object->height_offset.parts.high = ground_height - base_height_u;
                 }
                 motion->velocity_z.v = 0;
-                update_obj->flags1C |= 0x08000000;
+                update_obj->flags1C |= ACTOR_GROUNDED;
                 object->fall_ticks = 0;
             }
 
-            if ((update_obj->flags1C) & 0x40000000) {
+            if ((update_obj->flags1C) & ACTOR_REFRESH_GROUND) {
                 s32 tile_x;
                 s32 tile_y;
                 update_obj->flags1C &= ~0x40000000;
@@ -95,5 +96,5 @@ void update_actor_gravity(ActorRecord *object, ObjectPosition *motion, SpriteFra
 
     motion->z.w.i = (update_obj->ground_height) + object->height_offset.parts.high;
     ent->flags |= 0x40;
-    update_obj->flags1C |= 0x200;
+    update_obj->flags1C |= ACTOR_ASLEEP;
 }

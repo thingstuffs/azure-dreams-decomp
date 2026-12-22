@@ -19,6 +19,7 @@ struct SpriteFrameState;
 
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
+#include "shared/actor_status_flags.h"
 
 /* Run entity callbacks and update motion, facing, and ground height. */
 /* Runs Death state callbacks from death_slot_d_callbacks, updates sprite facing and height offsets, and resolves
@@ -89,8 +90,8 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
     entity->height_offset.value += motion->velocity_z.v;
     initial_flags = sprite->flags;
 
-    if (!(initial_flags & 0x8000)) {
-        direction = ((g_game_work.view.camera_rotation.parts.viewAngle + entity_base->facing + 0x100) >> 9) & 7;
+    if (!(initial_flags & SPRITE_OFFSCREEN)) {
+        direction = VIEW_DIRECTION(entity_base->facing);
         if (entity->sprite_direction != direction) {
             u8 *facing_frames = sprite->frameTable;
             select_indirect_table_entry(sprite,
@@ -99,21 +100,21 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
             entity->sprite_direction = direction;
         }
         if (dir_sprite_flag[direction] != 0) {
-            sprite->flags |= 1;
+            sprite->flags |= SPRITE_FLIP_X;
         } else {
-            sprite->flags &= 0xFFFE;
+            sprite->flags &= ~SPRITE_FLIP_X;
         }
         apply_monster_koyaw_data(entity_base->flags1C, &sprite->color.c.r);
-        if (!(entity_base->flags1C & 0x20)) {
+        if (!(entity_base->flags1C & ACTOR_PARALYZED)) {
             if (!(sprite->flags & 0x40)) {
                 advance_sprite_animation_and_textures(sprite);
             }
         } else {
-            sprite->flags |= 0x7000;
+            sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
             entity_base->flags1C &= 0xFFFBFFFF;
         }
 
-        entity_base->flags1C &= 0xF7FFFFFF;
+        entity_base->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         flags = entity_base->flags1C;
         if (flags & 0x40000) {
             sprite_flags = sprite->flags;
@@ -121,7 +122,7 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
                 u8 *direction_frames = sprite->frameTable;
 
                 if (direction_frames == death_slot_d_direction_frames) {
-                    if (sprite->frame_index == 3 && (sprite_flags & 0x1000)) {
+                    if (sprite->frame_index == 3 && (sprite_flags & SPRITE_ANIM_STEPPED)) {
                         entity->tail.scratch.death.velocity = 0x60000;
                         entity->tail.scratch.death.acceleration = -0xD000;
                     }
@@ -170,17 +171,17 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
                     entity->height_offset.parts.high = ground_height;
                     entity->fall_ticks = 0;
                     motion->velocity_z.v = 0;
-                    entity_base->flags1C |= 0x08000000;
+                    entity_base->flags1C |= ACTOR_GROUNDED;
                 }
             }
         }
     } else {
-        if (initial_flags & 0x800) {
-            sprite->flags = initial_flags & 0x8FFF;
+        if (initial_flags & SPRITE_ANIM_PAUSED) {
+            sprite->flags = initial_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
         } else {
-            sprite->flags = initial_flags | 0x7000;
+            sprite->flags = initial_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
         }
-        entity_base->flags1C &= 0xF7FFFFFF;
+        entity_base->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         flags = entity_base->flags1C;
 
         if (!(flags & 0x40000)) {
@@ -199,7 +200,7 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
                     entity->height_offset.parts.high = ground_height;
                     entity->fall_ticks = 0;
                     motion->velocity_z.v = 0;
-                    entity_base->flags1C |= 0x08000000;
+                    entity_base->flags1C |= ACTOR_GROUNDED;
                 }
             }
         } else {

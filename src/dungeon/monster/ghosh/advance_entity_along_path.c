@@ -11,6 +11,7 @@
 #include "dungeon/monster/ghosh.h"
 #include "dungeon/monster/ghosh_frames.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/actor_status_flags.h"
 
 extern s32 check_movement_clearance_and_height(u32, void *, void *, s16);
 
@@ -49,14 +50,14 @@ void advance_entity_along_path(ActorRecord *actor, ObjectPosition *position, Spr
         (sprite->frameTable) = ghosh_frame_set_7;
         select_sprite_entry(
             sprite,
-            ghosh_frame_set_7[((g_game_work.view.camera_rotation.parts.viewAngle + path->facing + 0x100) >> 9) & 7],
+            ghosh_frame_set_7[VIEW_DIRECTION(path->facing)],
             0);
     }
 
     old_tile_flags = path->flags1C;
     tile_x = sprite->tile_x;
     tile_y = sprite->tile_y;
-    old_tile_flags = old_tile_flags & 0x2000;
+    old_tile_flags = old_tile_flags & ACTOR_PLAYER_SIDE;
     update_map_cell_flags_with_item_limit(tile_x, tile_y, old_tile_flags ? 0x300 : 0x3000);
 
     heading = get_rounded_facing_and_rounding_flag(tile_x, tile_y,
@@ -71,21 +72,21 @@ void advance_entity_along_path(ActorRecord *actor, ObjectPosition *position, Spr
     step = path->path_y;
     step += path->unk_8A;
     move_result = raw_result >> 16;
-    /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: dungeon/func_81324514). */
+    /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
     do {
         sprite->tile_y = *step;
         step_index = (u16)path->unk_8A;
     } while (0);
     new_tile_flags = path->flags1C;
     step_index = step_index + 1;
-    new_tile_flags = new_tile_flags & 0x2000;
+    new_tile_flags = new_tile_flags & ACTOR_PLAYER_SIDE;
     path->unk_8A = step_index;
     cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
                   new_tile_flags ? 0x300 : 0x3000);
     path->facing = heading;
 
     if (move_result == 3) {
-        if (!(g_dungeon_status.flags & 0x80) && !(sprite->flags & 0x8000)) {
+        if (!(g_dungeon_status.flags & 0x80) && !(sprite->flags & SPRITE_OFFSCREEN)) {
             func_8016C698(actor, position, sprite, path);
         } else {
             actor->action_id = 15;
@@ -95,7 +96,7 @@ void advance_entity_along_path(ActorRecord *actor, ObjectPosition *position, Spr
     }
 
     actor->unk_8C.handler = 0;
-    path->flags1C |= 0x40000000;
+    path->flags1C |= ACTOR_REFRESH_GROUND;
     if (g_dungeon_status.flags & 0x80) {
         actor->action_timer = 0;
         return;

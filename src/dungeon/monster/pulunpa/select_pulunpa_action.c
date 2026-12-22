@@ -5,6 +5,7 @@
 #include "shared/sprite_frame_state.h"
 
 #include "dungeon/monster/pulunpa.h"
+#include "shared/actor_action_flags.h"
 
 /* Checks an object action, dispatches its update, and clears flags as needed. */
 s32 select_pulunpa_action(ActorRecord *object, ObjectPosition *position, SpriteFrameState *sprite, s32 action_override) {
@@ -34,7 +35,7 @@ s32 select_pulunpa_action(ActorRecord *object, ObjectPosition *position, SpriteF
     }
     saved_object->movement_queue_state &= 0x7F;
     if (g_dungeon_status.flags & 8) {
-        saved_object->action_flags &= 0x7FFF;
+        saved_object->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return 0;
     }
     return 1;

@@ -1,6 +1,6 @@
 #ifndef DUNGEON_ITEM_EFFECT_H
 #define DUNGEON_ITEM_EFFECT_H
-/* Prototypes of the functions defined in src/dungeon/item/effect/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/dungeon/item/effect/. */
 
 #include "common.h"
 #include "dungeon/monster/direction_offset.h"
@@ -62,7 +62,7 @@ typedef struct PairedParticleEmitterState {
  * animate_orbiting_effect_particle updates it. */
 typedef struct OrbitingParticleBody {
     s16 type;
-    u16 count;
+    s16 count;
     u8 pad_04[8];
     u16 source_x;
     u16 source_y;

@@ -1,4 +1,3 @@
-/* Recovered retail twin. */
 #include "town/player/turn_actions.h"
 #include "common.h"
 #include "town/player/scene_action_setup.h"

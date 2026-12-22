@@ -21,7 +21,7 @@ void start_picket_action_if_idle(ActorRecord *entity, ObjectPosition *position, 
         entity->action_phase = 0;
         sprite->frameTable = picket_frame_set_4;
         select_sprite_entry(sprite,
-                      picket_frame_set_4[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                      picket_frame_set_4[VIEW_DIRECTION(actor->facing)],
                       0);
         actor->pending_turn_updates--;
         flags->activity_counts.parts.pending_action_count++;

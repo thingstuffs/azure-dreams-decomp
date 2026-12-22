@@ -20,7 +20,7 @@ void apply_selected_values_for_matching_flags(void) {
     TownSpawnEntry **entry_page;
     TownResidentPage *root_page;
     s32 condition_result;
-    Rec_D_80016000 *context;
+    TownResourceContext *context;
     TownServiceTable *callbacks;
     void (*apply_value)(int, int);
 

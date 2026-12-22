@@ -17,6 +17,7 @@ struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 
 #include "dungeon/actor.h"
+#include "shared/actor_status_flags.h"
 
 
 
@@ -69,7 +70,7 @@ void update_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *motion
     body->height_offset.value += motion->velocity_z.v;
 
     part_flags = part->flags;
-    adjusted_flags = part_flags & 0x8000;
+    adjusted_flags = part_flags & SPRITE_OFFSCREEN;
     if (!adjusted_flags) {
         direction = ((g_game_work.view.camera_rotation.parts.viewAngle + secondary->facing + 0x100) >> 9);
         direction &= 7;
@@ -82,21 +83,21 @@ void update_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *motion
         }
 
         if (dir_sprite_flag[direction_index] != 0) {
-            adjusted_flags = part->flags | 1;
+            adjusted_flags = part->flags | SPRITE_FLIP_X;
             part->flags = adjusted_flags;
             apply_monster_koyaw_data(secondary->flags1C, &part->color.c.r);
         } else {
-            adjusted_flags = part->flags & 0xFFFE;
+            adjusted_flags = part->flags & ~SPRITE_FLIP_X;
             part->flags = adjusted_flags;
             apply_monster_koyaw_data(secondary->flags1C, &part->color.c.r);
         }
 
-        if (!(secondary->flags1C & 0x20)) {
+        if (!(secondary->flags1C & ACTOR_PARALYZED)) {
             if (!(part->flags & 0x40)) {
                 advance_sprite_animation_and_textures(part);
             }
         } else {
-            part->flags |= 0x7000;
+            part->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
             secondary->flags1C &= 0xFFFBFFFF;
         }
 
@@ -142,18 +143,18 @@ void update_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *motion
             }
         }
     } else {
-        adjusted_flags = part_flags & 0x800;
+        adjusted_flags = part_flags & SPRITE_ANIM_PAUSED;
         if (adjusted_flags) {
-            adjusted_flags = part_flags & 0x8FFF;
+            adjusted_flags = part_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
         } else {
-            adjusted_flags = part_flags | 0x7000;
+            adjusted_flags = part_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
         }
         part->flags = adjusted_flags;
     }
 
     object_flags = secondary->flags1C;
-    if (object_flags & 0x40000000) {
-        adjusted_flags = object_flags & 0xBFFFFFFF;
+    if (object_flags & ACTOR_REFRESH_GROUND) {
+        adjusted_flags = object_flags & ACTOR_REFRESH_GROUND_CLEAR_MASK;
         secondary->flags1C = adjusted_flags;
         target_height = sample_terrain_surface_height(
             (part->tile_x << 6) | 0x20,

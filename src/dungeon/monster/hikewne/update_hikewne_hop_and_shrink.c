@@ -1,5 +1,6 @@
 
 #include "common.h"
+#include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
 #include "dungeon/monster/hikewne.h"
 

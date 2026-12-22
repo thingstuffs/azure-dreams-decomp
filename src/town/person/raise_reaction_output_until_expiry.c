@@ -18,5 +18,3 @@ void raise_reaction_output_until_expiry(TownObjectRecord *object, ObjectPosition
     object->heading = output_value;
 }
 
-/* MECHANISM: The seed's 24-byte frame and s0-held object base were already exact. The live output RMW
-   uses +0x100. */

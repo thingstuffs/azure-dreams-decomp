@@ -37,7 +37,7 @@ void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosi
             if (resolve_record_orientation_or_fallback(source->source, source,
                               &effect->attachment_offset, 0) != 0) {
                 effect->offset_ready = 1;
-            } else if (source->flags & 0x8000) {
+            } else if (source->flags & SPRITE_OFFSCREEN) {
                 effect->offset_ready = 1;
                 effect->attachment_offset.vz = -0x40;
             }
@@ -68,8 +68,7 @@ void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosi
     } else if (phase == 2) {
         color->color.word += 0xFFFBFBFC;
         if ((u8)color->color.word == 0) {
-            NODE_HEADER(effect)->flags |= 0x8000;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
     }
 }

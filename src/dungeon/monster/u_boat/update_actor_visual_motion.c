@@ -19,8 +19,7 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
-
-   /* part in update_actor_visual_motion */
+#include "shared/actor_status_flags.h"
 
 
 /* Update object callbacks, motion, facing, and ground-relative height. */
@@ -97,10 +96,10 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion_arg, S
     body->height_offset.value += motion_arg->velocity_z.v;
     part_flags = sprite->flags;
 
-    if (!(part_flags & 0x8000)) {
+    if (!(part_flags & SPRITE_OFFSCREEN)) {
         u16 facing_flags;
 
-        direction = ((g_game_work.view.camera_rotation.parts.viewAngle + base->facing + 0x100) >> 9) & 7;
+        direction = VIEW_DIRECTION(base->facing);
         state_or_dir = direction;
         if (body->sprite_direction != state_or_dir) {
             u8 *facing_frames = sprite->frameTable;
@@ -112,23 +111,23 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion_arg, S
 
         if (dir_sprite_flag[state_or_dir] != 0) {
             facing_flags = sprite->flags;
-            facing_flags |= 1;
+            facing_flags |= SPRITE_FLIP_X;
         } else {
-            facing_flags = sprite->flags & 0xFFFE;
+            facing_flags = sprite->flags & ~SPRITE_FLIP_X;
         }
         sprite->flags = facing_flags;
 
         apply_monster_koyaw_data((base->flags1C), &sprite->color.c.r);
-        if (!((base->flags1C) & 0x20)) {
+        if (!((base->flags1C) & ACTOR_PARALYZED)) {
             if (!(sprite->flags & 0x40)) {
                 advance_sprite_animation_and_textures(sprite);
             }
         } else {
-            sprite->flags |= 0x7000;
+            sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
             base->flags1C &= 0xFFFBFFFF;
         }
 
-        normal_flags = (base->flags1C) & 0xF7FFFFFF;
+        normal_flags = (base->flags1C) & ACTOR_GROUNDED_CLEAR_MASK;
         base->flags1C = normal_flags;
         if (normal_flags & 0x40000) {
             if (!(sprite->flags & 0x40) &&
@@ -167,19 +166,19 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion_arg, S
                     body->height_offset.parts.high = ground_height;
                     body->fall_ticks = 0;
                     motion_arg->velocity_z.v = 0;
-                    base->flags1C |= 0x08000000;
+                    base->flags1C |= ACTOR_GROUNDED;
                 }
             }
         }
     } else {
-        new_part_flags = part_flags & 0x800;
+        new_part_flags = part_flags & SPRITE_ANIM_PAUSED;
         if (new_part_flags) {
-            sprite->flags = part_flags & 0x8FFF;
+            sprite->flags = part_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
         } else {
-            sprite->flags = part_flags | 0x7000;
+            sprite->flags = part_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
         }
 
-        special_flags = (base->flags1C) & 0xF7FFFFFF;
+        special_flags = (base->flags1C) & ACTOR_GROUNDED_CLEAR_MASK;
         base->flags1C = special_flags;
         if (!(special_flags & 0x40000)) {
             s32 bob_offset = body->unk_A0.value;
@@ -195,7 +194,7 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion_arg, S
                     body->height_offset.parts.high = ground_height;
                     body->fall_ticks = 0;
                     motion_arg->velocity_z.v = 0;
-                    base->flags1C |= 0x08000000;
+                    base->flags1C |= ACTOR_GROUNDED;
                 }
             }
         } else {
@@ -227,8 +226,8 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion_arg, S
     }
 
     flags = (base->flags1C);
-    if (flags & 0x40000000) {
-        base->flags1C = flags & 0xBFFFFFFF;
+    if (flags & ACTOR_REFRESH_GROUND) {
+        base->flags1C = flags & ACTOR_REFRESH_GROUND_CLEAR_MASK;
         ground_height = sample_terrain_surface_height(
             (sprite->tile_x << 6) | 0x20,
             (sprite->tile_y << 6) | 0x20,

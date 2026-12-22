@@ -11,6 +11,7 @@
 #include "dungeon/player/held_item_kind_data.h"
 
 #include "dungeon/player/input.h"
+#include "shared/actor_status_flags.h"
 
 /* Advances an actor's timed animation state and selects its next behavior. */
 void update_player_landing_recovery(PlayerRecord *player, ObjectPosition *action, SpriteFrameState *sprite, ActorRecord *entity) {
@@ -31,15 +32,15 @@ void update_player_landing_recovery(PlayerRecord *player, ObjectPosition *action
         action->velocity_z.v = 0;
         if ((entity->ground_height - entity->unk_8A) >= 0x41) {
             initialize_timed_motion_step(8, 0x10);
-            if (entity->flags1C & 0x100000) {
+            if (entity->flags1C & ACTOR_CARRYING) {
                 linked_object = player->unk_124;
                 saved_status = *(s32 *)&held_item_record;
                 object_flags = linked_object->flags1C;
                 *(s32 *)&held_item_record = 0;
-                linked_object->flags1C = object_flags & 0xFFF7FFFF;
+                linked_object->flags1C = object_flags & ACTOR_LIFTED_CLEAR_MASK;
                 entity_flags = entity->flags1C;
                 saved_held_item_word = saved_status;
-                entity->flags1C = entity_flags & 0xFFEFFFFF;
+                entity->flags1C = entity_flags & ACTOR_CARRYING_CLEAR_MASK;
             }
             state_or_ticks = 0xC;
             player->actor.action_timer = state_or_ticks;
@@ -49,15 +50,15 @@ void update_player_landing_recovery(PlayerRecord *player, ObjectPosition *action
         player->actor.action_phase = (u8)(player->actor.action_phase + 1);
                 /* fall through */
     case 1:
-        if (entity->flags1C & 0x100000) {
+        if (entity->flags1C & ACTOR_CARRYING) {
             player->actor.unk_8C.handler = handle_carrying_player_input;
             return;
         }
         sprite->frameTable = player_landing_frame_set;
         set_sprite_animation_frame(sprite,
-            player_landing_frame_set[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            player_landing_frame_set[VIEW_DIRECTION(entity->facing)],
             0, 1);
-        sprite->flags = (u16)(sprite->flags | 0x800);
+        sprite->flags = (u16)(sprite->flags | SPRITE_ANIM_PAUSED);
         player->actor.action_phase = (u8)(player->actor.action_phase + 1);
         return;
 
@@ -68,8 +69,8 @@ void update_player_landing_recovery(PlayerRecord *player, ObjectPosition *action
             return;
         }
         sprite_flags = sprite->flags;
-        sprite->flags = (u16)(sprite_flags & 0xF7FF);
-        if ((sprite_flags & 0xE000) != 0 || ((has_action_input_without_modifier() << 0x10) != 0)) {
+        sprite->flags = (u16)(sprite_flags & ~SPRITE_ANIM_PAUSED);
+        if ((sprite_flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) != 0 || (has_action_input_without_modifier() != 0)) {
             player->actor.unk_8C.handler = handle_player_input;
         }
         return;

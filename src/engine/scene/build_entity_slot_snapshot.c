@@ -5,6 +5,7 @@
 #include "slus.h"
 #include "engine/entity.h"
 #include "engine/util.h"
+#include "shared/actor_status_flags.h"
 
 /* Prepare source slot state and copy it into a snapshot with resolved slot indices. */
 void build_entity_slot_snapshot(TownSlotSnapshot *snapshot, ActorRecord *source)
@@ -16,7 +17,7 @@ void build_entity_slot_snapshot(TownSlotSnapshot *snapshot, ActorRecord *source)
 
     if (source->mp == 0) {
         if (source->species != 0) {
-            source->flags1C |= 8;
+            source->flags1C |= ACTOR_MP_EMPTY;
         }
     }
 

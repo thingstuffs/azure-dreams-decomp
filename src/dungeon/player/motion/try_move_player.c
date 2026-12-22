@@ -15,10 +15,6 @@
 #include "dungeon/data.h"
 
 
-   /* callback_obj in try_move_player */
-
-   /* callback_obj_f0 in try_move_player */
-
 
 extern u8 active_actor_command_code[];
 
@@ -27,6 +23,7 @@ extern u8 active_actor_command_code[];
 #include "dungeon/player/motion.h"
 #include "dungeon/player/position.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/pad_state.h"
 
 /* Update movement state, position, and animation from the movement result. */
 void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -61,7 +58,7 @@ void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFram
 
         if (move_result != 4) {
             if ((system_update_flags & 2) ||
-                (((dungeon_state->buttons & 0x20) != 0) &&
+                (((dungeon_state->buttons & PAD_CIRCLE) != 0) &&
                  ((move_state->unk_A0.parts.high & 0x100) == 0) &&
                  check_action_available_without_nearby_actor())) {
                 flags->flags |= 0x80;
@@ -88,8 +85,7 @@ void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFram
                     sprite->frameTable = player_push_start_frames;
                     set_sprite_animation_frame(
                         anim_sprite,
-                        player_push_start_frames[((s32)(g_game_work.view.camera_rotation.parts.viewAngle +
-                                          actor->facing + 0x100) >> 9) & 7],
+                        player_push_start_frames[VIEW_DIRECTION(actor->facing)],
                         0, 1);
                 }
             }
@@ -107,14 +103,13 @@ void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFram
             check_tile_entry_at_adjusted_height(move_state, motion, sprite, actor);
             dungeon_status_movement_frames_alias[0] = 8;
             if (sprite->frameTable == player_push_start_frames) {
-                sprite->flags |= 0x6000;
+                sprite->flags |= SPRITE_ANIM_DONE;
                 update_player_height_step(move_state, motion, sprite, actor);
             } else {
                 sprite->frameTable = actor_attack_frames;
                 set_sprite_animation_frame(
                     sprite,
-                    actor_attack_frames[((s32)(g_game_work.view.camera_rotation.parts.viewAngle + actor->facing +
-                                      0x100) >> 9) & 7],
+                    actor_attack_frames[VIEW_DIRECTION(actor->facing)],
                     0, 1);
             }
             move_state->action_id = 0x10;
@@ -174,8 +169,7 @@ void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFram
         set_sprite_animation_frame(
             turn_sprite,
             *(player_move_frames +
-                    (((s32)(g_game_work.view.camera_rotation.parts.viewAngle +
-                            actor->facing + 0x100) >> 9) & 7)),
+                    VIEW_DIRECTION(actor->facing)),
             0, 1);
         flags_2->movement_frames_left = (s16)flags_2->movement_frames_left >> 1;
         return;
@@ -192,8 +186,7 @@ void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFram
         sprite->frameTable = alt_anim;
         set_sprite_animation_frame(
             sprite,
-            alt_anim[((s32)(g_game_work.view.camera_rotation.parts.viewAngle + actor->facing +
-                                 0x100) >> 9) & 7],
+            alt_anim[VIEW_DIRECTION(actor->facing)],
             0, 1);
         flags_2->movement_frames_left = (s16)flags_2->movement_frames_left >> 1;
         return;
@@ -203,8 +196,7 @@ void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFram
         sprite->frameTable = player_damage_frames;
         set_sprite_animation_frame(
             sprite,
-            player_damage_frames[((s32)(g_game_work.view.camera_rotation.parts.viewAngle + actor->facing +
-                              0x100) >> 9) & 7],
+            player_damage_frames[VIEW_DIRECTION(actor->facing)],
             1, 1);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, 0x300);
         direction_index = ((u16)actor->facing >> 8) & 0xE;
@@ -221,8 +213,7 @@ void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFram
         sprite->frameTable = player_put_down_frames;
         set_sprite_animation_frame(
             sprite,
-            player_put_down_frames[((s32)(g_game_work.view.camera_rotation.parts.viewAngle + actor->facing +
-                              0x100) >> 9) & 7],
+            player_put_down_frames[VIEW_DIRECTION(actor->facing)],
             1, 1);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, 0x300);
         direction_index = ((u16)actor->facing >> 8) & 0xE;

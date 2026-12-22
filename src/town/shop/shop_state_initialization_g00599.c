@@ -1,5 +1,4 @@
 /* Shop state initialization. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B0888, CL:town/func_800B0994, CL:town/func_800B09E8, CL:town/func_800B0B44. */
 #include "engine/message.h"
 #include "engine/message/data.h"
 #include "engine/script/vm.h"
@@ -55,7 +54,7 @@ void *open_shop(s32 unused, s32 primary_param, s32 secondary_param, DungeonItemE
 /* Marks the shop record for cleanup, updates its child handlers, and restores shared shop state. */
 void close_shop(ShopMenu *shop) {
     ObjectNodeHeader *firstUpdateValue;
-    NODE_HEADER(shop)->flags |= 0x8000;
+    NODE_HEADER(shop)->flags |= NODE_REMOVE;
     firstUpdateValue = shop->grid.subrecord;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     set_shop_fade_out_callback(firstUpdateValue);

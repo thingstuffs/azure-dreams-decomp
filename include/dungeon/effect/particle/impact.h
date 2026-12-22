@@ -15,6 +15,7 @@ struct ObjectPosition;
 #include "dungeon/effect/screen/transform_shade_and_queue_model_quads.h"
 #include "shared/sprite_frame_state.h"
 #include "sdk/libgte.h"
+#include "dungeon/effect/motion.h"
 extern const SpriteDirectionSteps impact_direction_steps;
 struct S_80024BF4_1;
 struct S_80024BF4_2;
@@ -33,7 +34,6 @@ typedef struct ImpactFadeSpell {
 } ImpactFadeSpell;
 
 Primitive *find_impact_surface_polygon(s32, s32, s16);
-s32 random_below_limit(s32);
 void create_shrinking_entry_particle_effect(struct ObjectNodeHeader *target, ObjectPosition *position);
 void project_visible_textured_quad(struct ImpactParticleWork *quad, struct ObjectPosition *position, struct SpriteFrameState *render_state, s16 depth_bias);
 /* The leading transform receives the expanded sprite entry for the owner-following effect. */
@@ -63,7 +63,7 @@ void step_entry_index_clamped(SpriteFrameState *sprite, s16 *index_step, s32 min
 void select_mesh_entry(SpriteFrameState *sprite, s16 entry_index);
 void create_impact_particle_at_offset(struct ObjectNodeHeader *,s32,s32,s32,s32,s32,s32,s32,s32,s32);
 void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect);
-s32 register_node(void *, void *, ...);
+#include "engine/node/registration.h"
 extern s16 impact_effect_update_flag;
 extern ObjectPosition *D_80028630;
 

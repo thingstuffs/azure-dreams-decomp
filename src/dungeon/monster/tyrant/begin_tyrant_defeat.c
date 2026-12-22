@@ -1,6 +1,8 @@
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
 #include "dungeon/monster/tyrant/begin_tyrant_defeat.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/system.h"
@@ -33,11 +35,11 @@ void begin_tyrant_defeat(ActorRecord *work_in, ObjectPosition *part_a, SpriteFra
         work->action_timer = 0;
         if (!(work->action_state_flags & 0x8000)) {
             work->unk_A4.halves.high = part_b->clut;
-            work->tail.scratch.tyrant.element = (s16) (actor->flags14 & 7);
+            work->tail.scratch.tyrant.element = (s16) (actor->flags14 & ACTOR_ELEMENT_MASK);
         }
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count + 1);
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
-        call_flags = actor->flags1C & 0x2000;
+        call_flags = actor->flags1C & ACTOR_PLAYER_SIDE;
         call_a0 = part_b->tile_x;
         call_a1 = part_b->tile_y;
         burst = 0x3000;
@@ -48,8 +50,7 @@ void begin_tyrant_defeat(ActorRecord *work_in, ObjectPosition *part_a, SpriteFra
         actor->flags1C = (actor->flags1C & ~0x2000);
         cycle_map_cell_flags(part_b->tile_x, part_b->tile_y, 0x3000);
         (part_b->frameTable) = tyrant_frame_set_1;
-        select_sprite_entry(part_b, tyrant_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
-            >> 9) & 7], 0);
+        select_sprite_entry(part_b, tyrant_frame_set_1[VIEW_DIRECTION(actor->facing)], 0);
         msg = get_unused_text_buffer();
         msg_actor = actor;
         msg_handle = msg;

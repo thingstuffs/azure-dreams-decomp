@@ -12,6 +12,7 @@ struct ObjectPosition;
 
 /* Motion and lifetime fields shared by lingering terrain-colliding sprites. */
 typedef struct LingeringBallisticSpriteBody {
+    /* PAD: Bytes 0x00-0x2B, 0x2E-0x8B keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x2C];
     u16 ticks_left;
     u8 pad_2E[0x5E];
@@ -118,7 +119,7 @@ void create_randomized_paletted_sprite(void *unused_0, void *unused_1, void *unu
 
 /* Collision state, countdown, and motion for a randomized paletted sprite. */
 typedef struct RandomizedPalettedSpriteBody {
-    /* PAD: Bytes 0x00-0x29, 0x30-0x33, 0x36-0x8B keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x29, 0x30-0x33, 0x36-0x8B keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x2A];
     s16 bounced;
     s16 remaining_ticks;

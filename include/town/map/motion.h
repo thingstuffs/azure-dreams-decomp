@@ -1,6 +1,6 @@
 #ifndef TOWN_MAP_MOTION_H
 #define TOWN_MAP_MOTION_H
-/* Prototypes of the functions defined in src/town/map/motion/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/map/motion/. */
 
 #include "common.h"
 #include "shared/entity.h"

@@ -34,7 +34,7 @@ void update_attached_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
 
     parent = effect->owner;
     if (parent != NULL) {
-        if (parent->flags & 0x8000) {
+        if (parent->flags & NODE_REMOVE) {
             effect->owner = NULL;
             effect->anchor_position = NULL;
         }
@@ -62,9 +62,10 @@ void update_attached_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
         effect->bounce_velocity.at00.v = 0x200000;
         sprite->scale_y = 0x1000U;
         sprite->scale_x = 0x1000U;
-        register_node(NODE_HEADER(effect), &attached_fade_draw_address);
+        register_node(NODE_HEADER(effect), attached_fade_draw_address);
         effect->phase_ticks = 0x10U;
         effect->phase = (s16) ((u16) effect->phase + 1);
+    /* fallthrough */
     case 1:
         fade_frames = effect->phase_ticks - 1;
         effect->phase_ticks = fade_frames;
@@ -99,7 +100,7 @@ void update_attached_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
             sprite->scale_x = next_scale;
             motion->z.w.i = ((u16)motion->z.w.i + 6);
         } else {
-            NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | 0x8000);
+            NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | NODE_REMOVE);
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
         break;

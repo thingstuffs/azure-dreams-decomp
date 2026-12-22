@@ -9,8 +9,6 @@
 #include "dungeon/monster/glacier.h"
 #include "sdk/libgte.h"
 
-   /* arg1 in apply_relative_projected_depth */
-
 
 
 
@@ -44,13 +42,13 @@ void apply_relative_projected_depth(GlacierProjectedDepthBody *entity_arg, Objec
     coords.x1 = base_position->y.w.i;
     coords.x2 = base_position->z.w.i;
     depth_delta = depth_delta - RotTransPers(&coords.x0, screen_xy, &depth_cue, &projection_flags);
-    depth_bias = view_direction_depth_biases[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + (s16)entity->facing + 0x100) >> 9) & 7] * 2;
+    depth_bias = view_direction_depth_biases[VIEW_DIRECTION((s16)entity->facing)] * 2;
     depth_delta = depth_delta + depth_bias;
     result->flags = (u16) (result->flags & 0xFF7F);
     result->depth_bias = depth_delta;
     advance_sprite_animation_and_textures(result);
-    if (result->flags & 0x6000) {
-        NODE_HEADER(entity)->flags |= 0x8000;
+    if (result->flags & SPRITE_ANIM_DONE) {
+        NODE_HEADER(entity)->flags |= NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
 }

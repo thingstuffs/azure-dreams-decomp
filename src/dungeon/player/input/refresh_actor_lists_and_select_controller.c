@@ -3,6 +3,7 @@
 #include "common.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/level.h"
+#include "shared/actor_status_flags.h"
 
 /* Install the player controller selected by the carrying flag and return it to the caller. */
 ActorActionHandler refresh_actor_lists_and_select_controller(
@@ -11,7 +12,7 @@ ActorActionHandler refresh_actor_lists_and_select_controller(
     process_unflagged_linked_entries_alt(actor->next_actor_header);
     process_unflagged_linked_entries(actor->next_actor_header);
     g_dungeon_status.flags |= 0x812;
-    if (actor->flags1C & 0x100000) {
+    if (actor->flags1C & ACTOR_CARRYING) {
         next_ptr = handle_carrying_player_input;
     } else {
         next_ptr = handle_player_input;

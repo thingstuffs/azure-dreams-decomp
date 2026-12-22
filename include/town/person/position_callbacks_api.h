@@ -3,7 +3,7 @@
 #include "common.h"
 struct ObjectPosition;
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 #include "shared/sprite_frame_state.h"
 #include "shared/vector.h"
 struct ObjectNodeHeader;
@@ -11,7 +11,7 @@ struct ObjectNodeHeader;
  * stores the owner node and installs place_at_owner_sprite_offset, which places it at the owner's
  * position and sprite offset. */
 typedef struct GraySpriteUserBody {
-    /* PAD: Bytes 0x00-0x9B keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x9B keep the body layout. Nothing uses them after the node is cleared. */
     /* 0x00 */ u8 pad_00[0x9C];
     /* 0x9C */ struct ObjectNodeHeader *owner;
 } GraySpriteUserBody;

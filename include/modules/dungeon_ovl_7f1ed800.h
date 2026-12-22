@@ -10,12 +10,6 @@
 struct R03_80170A28_S_80170A28_2;
 struct ObjectNodeHeader;
 
-   /* work in func_80158894 */
-
-   /* part_a in func_80158894 */
-
-   /* part_b in func_80158894 */
-
 extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 extern ObjectNodeHeader *func_8003FD64(s32 flags, ObjectNodeHeader **list_head);
 extern s32 generate_random_value(); /* Unprototyped: zero or one ignored argument; retail overwrites a0. */

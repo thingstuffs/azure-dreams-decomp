@@ -1,7 +1,6 @@
 #ifndef SLUS_OWNED_8004713C_H
 #define SLUS_OWNED_8004713C_H
 
-/* Present C interface; historical filename and TU boundary remain inferred. */
 #include "common.h"
 #include "sdk/libgpu.h"
 
@@ -9,15 +8,11 @@
 #include "sdk/libgpu_types.h"
 
 
-/* Dual-access global: halfword stores via $gp scalars; LoadImage's rect
- * pointer is the absolute address of D_80080B08 (D_80080B00 declared at its
- * 8-byte extent: a view of <= 8 bytes keeps the unsplit la, one past it lands
- * on D_80080B08). */
+/* Accessed in two ways: halfwords are stored one by one, and LoadImage takes the address of D_80080B08 as its
+ * rectangle. sound_idle_vsync_frame_alias is declared as exactly 8 bytes on purpose, ending where D_80080B08
+ * begins; a larger declaration does not match. */
 extern s16 sound_idle_vsync_frame_alias[4];
 
-/* Register pins force retail's saved-reg map: s3=full num_blocks (re-andi each
- * use), s2=tile, s4=tile<<4, s5=&rect. Without pins, 2.7.2 CSEs
- * (num_blocks & 0xFFFF) into a2 early and LICM-hoists tile<<6 into s3. */
 /* Upload image blocks to VRAM at offsets selected by the tile and block indices. */
 
 #include "engine/graphics.h"

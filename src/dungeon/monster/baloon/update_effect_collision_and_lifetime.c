@@ -98,7 +98,6 @@ void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect, Object
     life_left = effect->lifetime - 1;
     effect->lifetime = life_left;
     if ((life_left << 16) <= 0) {
-        NODE_HEADER(effect)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

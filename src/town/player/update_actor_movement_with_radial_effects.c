@@ -1,6 +1,5 @@
 #include "shared/town_handler.h"
 #include "town/player/position_handlers.h"
-/* Recovered retail twin. */
 #include "shared/position_query.h"
 #include "common.h"
 #include "town/scene/collision.h"
@@ -17,6 +16,7 @@
 #include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"
 #include "town/player.h"
 #include "town/player/position.h"
+#include "shared/pad_state.h"
 
 /* Resolves actor movement, handles button 0x40, and starts an action with radial effects at a surface. */
 void update_actor_movement_with_radial_effects(TownPlayerRecord *object_id, ObjectPosition *object, SpriteFrameState *sprite) {
@@ -27,7 +27,7 @@ void update_actor_movement_with_radial_effects(TownPlayerRecord *object_id, Obje
     resolve_collision_axis_order(object);
     store_input_angle(object_id);
     accelerate_toward_input_keep_speed(object);
-    if ((town_state->pressed_buttons) & 0x40) {
+    if ((town_state->pressed_buttons) & PAD_CROSS) {
         init_sound_threshold_action(object_id, object, sprite);
     }
     update_threshold = query_capped_surface_height(object, &position_query_scratch);

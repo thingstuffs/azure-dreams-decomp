@@ -6,6 +6,7 @@
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
+#include "dungeon/effect/motion.h"
 
 struct ObjectNodeHeader;
 void spawn_directional_random_velocity_effect(struct ObjectNodeHeader *source, s32 angle);
@@ -59,7 +60,6 @@ void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect,
     ObjectPosition *position, SpriteFrameState *visual);
 
 void start_baloon_facing_pose(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *target, ActorRecord *angleSource);
-s32 random_below_limit(s32 limit);
 
 void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *object);
 
@@ -93,7 +93,7 @@ void update_baloon_motion_and_facing(ActorRecord *, ObjectPosition *, SpriteFram
 
 extern ActorActionHandler baloon_callbacks[];
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 void create_anchored_directional_object(ActorRecord *unused, ObjectPosition *anchor, SpriteFrameState *object_template, ActorRecord *facing_source, s32 initial_value);
 
 void begin_baloon_attack(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *entity);

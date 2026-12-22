@@ -16,6 +16,8 @@
 
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
 
 
 
@@ -51,10 +53,11 @@ s32 update_actor_defeat_removal(ActorRecord *state, ObjectPosition *position, st
             return 0;
         }
         state->action_phase = 1U;
+    /* fallthrough */
     case 1:
         sprite->tpage_abr = 0x20;
         sprite->clut = (u16) (sprite->clut - 0x80);
-        sprite->flags = (u16) (sprite->flags | 0xC);
+        sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         entity->flags1C = (entity->flags1C | 0x10000000);
         entity_type = entity->species;
         if ((entity_type == 5) || (sound_id = 0x805, (entity_type == 0x1E))) {
@@ -64,6 +67,7 @@ s32 update_actor_defeat_removal(ActorRecord *state, ObjectPosition *position, st
         sprite->color.word = 0x808080;
         state->action_timer = 0x10;
         state->action_phase = (u8) (state->action_phase + 1);
+    /* fallthrough */
     case 2:
         red = (u8) sprite->color.word;
         sprite->color.c.r = (s8) (red + ((s32) (0x20
@@ -76,7 +80,7 @@ s32 update_actor_defeat_removal(ActorRecord *state, ObjectPosition *position, st
             - blue) / state->action_timer));
         fade_ticks = state->action_timer - 1;
         state->action_timer = fade_ticks;
-        if (((fade_ticks << 0x10) <= 0) || (finished = 0, ((sprite->flags & 0x8000) != 0))) {
+        if (((fade_ticks << 0x10) <= 0) || (finished = 0, ((sprite->flags & SPRITE_OFFSCREEN) != 0))) {
             if (!(entity->flags14 & 0x20000000)) {
                 DungeonGlobalStatus *shared_state = &g_dungeon_status;
                 if ((shared_state->pending_display_owner) == NODE_HEADER(entity)) {
@@ -84,7 +88,7 @@ s32 update_actor_defeat_removal(ActorRecord *state, ObjectPosition *position, st
                 }
             }
             entity_flags = entity->flags14;
-            if (!(entity_flags & 0x4000)) {
+            if (!(entity_flags & ACTOR_PARTY_MEMBER)) {
                 distribute_experience_and_report_gains(entity);
                 detach_record_and_update_slot_state(entity);
                 if (entity->carried_item.kind != 0 && !(entity->carried_item.flags & 0x20)) {
@@ -103,14 +107,13 @@ s32 update_actor_defeat_removal(ActorRecord *state, ObjectPosition *position, st
                 tile_x = sprite->tile_x;
                 tile_y = sprite->tile_y;
                 special_tile_mask = 0x3000;
-                if (effect_flags & 0x2000) {
+                if (effect_flags & ACTOR_PLAYER_SIDE) {
                     special_tile_mask = 0x300;
                 }
                 update_map_cell_flags_with_item_limit(tile_x, tile_y, special_tile_mask);
             }
             unlink_entity_node(entity);
-            NODE_HEADER(entity)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(entity);
             play_sound_if_enabled(0x609);
             return 1;
         }
@@ -158,7 +161,7 @@ s32 update_actor_defeat_removal(ActorRecord *state, ObjectPosition *position, st
         tile_x = sprite->tile_x;
         tile_y = sprite->tile_y;
         tile_mask = 0x3000;
-        if (effect_flags & 0x2000) {
+        if (effect_flags & ACTOR_PLAYER_SIDE) {
             tile_mask = 0x300;
         }
         update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);

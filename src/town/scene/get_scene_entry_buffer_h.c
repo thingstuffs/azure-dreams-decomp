@@ -1,4 +1,5 @@
+#include "town/data.h"
 #include "common.h"
 #include "town.h"
 
-void *get_scene_entry_buffer_h(void) { return D_80017524; }
+void *get_scene_entry_buffer_h(void) { return scene_entry_h_buffer; }

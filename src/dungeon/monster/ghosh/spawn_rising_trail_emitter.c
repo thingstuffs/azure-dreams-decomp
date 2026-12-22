@@ -14,7 +14,7 @@ struct Elem;
 
 
 
-extern s32 rand(); /* Unprototyped: retail supplies an ignored argument; dropping it changes this TU. */
+extern s32 rand(); /* rand is declared without a prototype because the original passes it an argument that it ignores; dropping the argument does not match. */
 
 /* Spawn and initialize an effect at a random offset from the source position. */
 void spawn_rising_trail_emitter(void)

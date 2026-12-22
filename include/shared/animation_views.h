@@ -1,13 +1,12 @@
 #ifndef SHARED_ANIMATION_VIEWS_H
 #define SHARED_ANIMATION_VIEWS_H
 #include "common.h"
-/* Byte-matching workaround: retain the packed four-word copy for animation
- * entries with a 0x16 stride and only two-byte alignment. A naturally
- * two-aligned spelling remains a follow-up; this is not a final game layout. */
+/* An animation entry is copied as four packed words: entries are 0x16 bytes apart, so they are only two-byte
+ * aligned. This is not a layout of the game's own. */
 typedef struct { s32 words[4]; } __attribute__((packed)) PackedWords4;
 /* One animation entry; the explicit tail byte preserves its measured stride. */
-/* Borrowed 22-byte animation table entry; copy_anim_entry_and_widen_fields expands it into a current-frame block.
- * The animation owner supplies the table; its allocator is not established here. */
+/* Borrowed 22-byte animation table entry; copy_anim_entry_and_widen_fields expands it into a current-frame
+ * block. The animation owner supplies the table; how it is allocated is not known. */
 typedef struct AnimEntry {
     PackedWords4 words;
     s16 m22;

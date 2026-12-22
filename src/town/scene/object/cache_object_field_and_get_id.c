@@ -8,6 +8,6 @@
 s32 cache_object_field_and_get_id(void) {
     TownShopHandle *handle = (TownShopHandle *)scene_registered_data_handle;
 
-    D_80018BEC = handle->cached_value;
+    weapon_shop_cached_value = handle->cached_value;
     return handle->result_id;
 }

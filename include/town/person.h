@@ -59,8 +59,14 @@ void call_owner_callback(TownObjectRecord *owner, ObjectPosition *motion, Sprite
 extern s32 moving_reaction_entries[];
 
 /* Person data in registration order. */
-extern u8 bunny_state_handlers[], bunny_script_action_handlers[], bunny_animation_lists[], bunny_descriptor[];
-extern u8 barten_state_handlers[], barten_script_action_handlers[], barten_animation_lists[], barten_descriptor[];
+extern TownStateHandler bunny_state_handlers[];
+extern TownIndexedHandler bunny_script_action_handlers[];
+extern s32 *bunny_animation_lists[];
+extern PersonDescriptor bunny_descriptor[];
+extern TownStateHandler barten_state_handlers[];
+extern TownIndexedHandler barten_script_action_handlers[];
+extern s32 *barten_animation_lists[];
+extern PersonDescriptor barten_descriptor[];
 
 void reset_person_heading_three_quarter_turn(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *output);
 void step_person_y_up(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *output);
@@ -88,10 +94,10 @@ void *create_owner_following_sprite(TownObjectRecord *linked_object);
 void begin_mother_event_pause(TownObjectRecord *object, ObjectPosition *unused, SpriteFrameState *context);
 void start_reaction_countdown(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 s32 advance_person_sine_offset(TownObjectRecord *record);
 void allocate_variant_object(s32 variant, s32 x, s32 y);
-s32 check_heading_past_half_sector(s32 angle, s16 divisions);
+s16 check_heading_past_half_sector(s32 angle, s16 divisions);
 s32 get_map_cell_step_size(ObjectPosition *coordinates);
 void load_position_history_entry(Fixed1616 *destination, s32 entry_index);
 s32 map_angle_to_cardinal_direction(s16 angle);
@@ -136,13 +142,13 @@ void choose_random_movement_direction(TownObjectRecord *entity, ObjectPosition *
 
 void animate_scale_and_restore(TownObjectRecord *state, ObjectPosition *position, SpriteFrameState *scale);
 
-extern u8 slot_81_first_source_table[];
+extern s32 *slot_81_first_source_table[];
 
-extern u8 slot_81_second_source_table[];
+extern PersonDescriptor slot_81_second_source_table[];
 
-extern u8 slot_81_first_registration_table[];
+extern TownStateHandler slot_81_first_registration_table[];
 
-extern u8 slot_81_second_registration_table[];
+extern TownIndexedHandler slot_81_second_registration_table[];
 
 void init_person_slot_81(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
@@ -160,7 +166,7 @@ void forward_mother_event_update(TownObjectRecord *object, ObjectPosition *param
 void *create_bouncing_effect_object(ObjectPosition *source_pos);
 void count_down_and_select_next_setup(TownObjectRecord *object, ObjectPosition *request_data, SpriteFrameState *request_param, s32 check_param);
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void turn_object_after_timeout(TownObjectRecord *object, s32 unused, SpriteFrameState *updateContext);
 
 struct TownObjectRecord;
@@ -169,5 +175,7 @@ struct TownObjectRecord;
 void func_800C8644(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
 void apply_setup_on_timeout_variant_3(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
+
+void replace_object_entry_and_apply_setup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 #endif

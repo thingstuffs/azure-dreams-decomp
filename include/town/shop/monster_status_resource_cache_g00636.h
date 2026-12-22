@@ -1,7 +1,6 @@
 #ifndef TOWN_SHOP_MONSTER_STATUS_RESOURCE_CACHE_G00636_H
 #define TOWN_SHOP_MONSTER_STATUS_RESOURCE_CACHE_G00636_H
 /* Initialize and refresh monster status resource cache: shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B956C, CL:town/func_800B958C, CL:town/func_800B95F4, CL:town/func_800B9634, CL:town/func_800B97F4. */
 
 #include "town/shop/object.h"
 #include "shared/sprite_part_command.h"
@@ -19,7 +18,7 @@ extern s32 Control_CD(s32 event_code, void *event_data, void *payload);
 #include "slus/display_resource_cache_keys_data.h"
 
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void fill_cd_read_descriptor(s32 mode, s32 value_base, MonsterStatusCdDescriptor *entry, s32 data_base);
 s32 get_monster_status_species_code(ActorRecord *object);
 void set_monster_status_cd_read_target(ShopFirstCallbackObject *object);

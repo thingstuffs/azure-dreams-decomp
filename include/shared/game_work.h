@@ -23,27 +23,26 @@ typedef struct ViewSlot {
     /* 0x01C */ int interpolation_step; /* interpolation step: 0x400 / duration when nonzero, otherwise 0x1000; duration is not a direct frame count */
     /* 0x020 */ unsigned char pad_20[0x4];
     /* 0x024 */ void * position_source; /* position source read at +2/+6/+0xA by copy_camera_position_from_object */
-    /* 0x028 */ short transition_frames_left;        /* lh 1, sh 4 (4 rows, slot 0) */
-    /* 0x02A */ short target_view_offset_z;        /* sh 4 (4 rows, slot 0) */
-    /* 0x02C */ int unk_2C;          /* sw 3 (3 rows, slot 0) */
+    /* 0x028 */ short transition_frames_left;
+    /* 0x02A */ short target_view_offset_z;
+    /* 0x02C */ int unk_2C;
     /* 0x030 */ unsigned char pad_30[0x8];
     /* 0x038 */ struct ObjectNodeHeader *tracked_node; /* node followed by target tracking */
     /* 0x03C */ unsigned char pad_3C[0x8];
 } ViewSlot;
 
-/* GameView: gameWork+0x018..0x1DB (0x1C4 bytes; r78 phase 8, OPEN_ITEMS #2).  A real sub-object: retail keeps its
- * address (%hi(D_80083160+24)) in a register across calls and passes it to func_800997FC / func_80042900
- * (dungeon/func_800C6654, func_800C1E70, func_800B2614: flat gameWork fields miss by 19-63 words), and
- * slus/w_8004D5D0's TU declares it on its own at 0x80083178 (it keeps that local extern, D_80083178).
- * "View": 0x094..0x0B3 are four x,y,z,pad short vectors (8 bytes each; slus/w_80044724 copies them as 8-byte
- * aggregates into D_80083CE8, SavedViewVectors in shared/saved_view_vectors.h) from which slus/w_8004D4AC builds the GTE view
- * transform (RotMatrix of 0x09C and 0x0AC, RotTrans of 0x094 and of -0x0A4..0x0A8, CompMatrix, SetRotMatrix /
- * SetTransMatrix); w_8004D294 sets position (0x0A4) and rotation (0x0AC, 12-bit angles) targets through the
- * slots; w_8004D5D0 loads 0x0A4..0x0A8 from D_80083780's integer x/y/z.
- *   viewAngle (0x0B0 = vector 3's z = gameWork+0xC8): read-only in C (lh 1,134 sites):
- *   `(viewAngle + obj->angle + 0x100) >> 9 & 7` picks an object's 8-way directional sprite (0x1000 = one turn).
- *   0x090..0x092: three bytes read as an r, g, b triple into primitives and faded in/out by +-2/4 (unnamed).
- * gcc 2.7.2 has no anonymous structs, so every field here is spelled gameWork.view.<field>. */
+/* GameView: g_game_work+0x018..0x1DB (0x1C4 bytes). It is a real sub-object: the original keeps its address
+ * in a register across calls and passes it to display_formatted_context_message and get_entity_effect_value,
+ * and flat fields of the work block do not match.
+ * "View": 0x094..0x0B3 are four x,y,z,pad short vectors (8 bytes each; sync_saved_view_vectors copies them as
+ * 8-byte aggregates into D_80083CE8, SavedViewVectors in shared/saved_view_vectors.h), from which
+ * compose_and_install_camera_transform builds the GTE view transform (RotMatrix of 0x09C and 0x0AC, RotTrans
+ * of 0x094 and of -0x0A4..0x0A8, CompMatrix, SetRotMatrix and SetTransMatrix). set_camera_targets sets the
+ * position (0x0A4) and rotation (0x0AC, 12-bit angles) targets through the slots, and copy_camera_rotation
+ * loads 0x0A4..0x0A8 from the integer x/y/z of D_80083780.
+ * viewAngle (0x0B0, the z of vector 3, g_game_work+0xC8) is only read by the C: `(viewAngle + obj->angle +
+ * 0x100) >> 9 & 7` picks an object's 8-way directional sprite (0x1000 = one turn). 0x090..0x092 are three
+ * bytes read as an r, g, b triple into primitives and faded in or out by +-2 or 4. */
 /* Camera/projection/lighting work embedded in resident GameWork, reused across scene setup.
  * init_dungeon_view sets render defaults; reset_camera_transition_fields clears transitions and binds the position source. */
 typedef struct GameView {
@@ -54,12 +53,12 @@ typedef struct GameView {
     /* 0x008 */ SVECTOR outline[6]; /* Four corners, a copy of corner 0, and the transformed camera origin. */
     /* 0x038 */ MATRIX light_matrix; /* Psy-Q 3x3 light matrix plus translation words, passed to SetLightMatrix */
     /* 0x058 */ MATRIX color_matrix; /* Psy-Q 3x3 color matrix plus translation words, passed to SetColorMatrix */
-    /* 0x078 */ int far_color_r;             /* sw 3 (3 rows) */
-    /* 0x07C */ int far_color_g;             /* sw 3 (3 rows) */
-    /* 0x080 */ int far_color_b;             /* sw 3 (3 rows) */
+    /* 0x078 */ int far_color_r;
+    /* 0x07C */ int far_color_g;
+    /* 0x080 */ int far_color_b;
     /* 0x084 */ int fog_far; /* far depth-cue parameter; dungeon initialization sets 0x1000 */
     /* 0x088 */ int projection_distance; /* GTE projection distance; dungeon initialization sets 0x200 */
-    /* 0x08C */ short unk_08C;           /* sh 1 (1 rows) */
+    /* 0x08C */ short unk_08C;
     /* 0x08E */ unsigned char pad_08E[0x2];
     /* UNION: initialize_floor_generation_state stores the whole tint word of g_game_work.view, and
      * advance_paired_object_sequence reads and steps its red byte (parts.tint_r) on the same view while
@@ -113,13 +112,20 @@ typedef struct GameView {
     /* 0x0B4 */ ViewSlot slot[4]; /* position active/queued pair [0,1] and rotation active/queued pair [2,3]; runner restores queued work when active is idle */
 } GameView;
 
-/* MapGrid: gameWork+0x1DC..0x1FB (0x20 bytes; r78 phase 10), the current map's cell grid.  A real sub-object like
- * `view`: retail forms its address (0x8008333C) as a base register in dungeon, town and SLUS code (func_800A0548,
- * func_80017EBC, ...), and several TUs declared it on their own (`extern ... D_8008333C;`).  The map loader
- * func_80018464 sets shiftX / shiftY from the map data, maskX = (1 << shiftX) - 1, spanX = 64 << shiftX (the same
- * for y); cells are 6 bytes and cell (x, y) is cells + (x + (y << shiftX)) * 6 (func_80017EBC counts free cells,
- * the cell's flags word is at +4); func_800A0548 bounds-checks x < 1 << shiftX and y < 1 << shiftY.  World
- * coordinates are 64 units per cell (EntityRec: tile * 64 + 32), so span is the map size in world units. */
+/* MapGrid vertices pack the signed X and Y coordinates into the low and high halves. */
+typedef struct MapVertex {
+    int xy;
+    unsigned short z;
+    unsigned short pad_06;
+} MapVertex;
+
+/* MapGrid: g_game_work+0x1DC..0x1FB (0x20 bytes), the cell grid of the current map. It is a real sub-object
+ * like `view`: the original forms its address as a base in dungeon, town and SLUS code. load_dungeon_layout
+ * sets shiftX and shiftY from the map data, maskX = (1 << shiftX) - 1 and spanX = 64 << shiftX (the same for
+ * y). Cells are 6 bytes and cell (x, y) is cells + (x + (y << shiftX)) * 6;
+ * count_unblocked_cells_in_generation_region counts free cells (the cell's flags word is at +4).
+ * is_map_coordinate_out_of_bounds checks x < 1 << shiftX and y < 1 << shiftY. World coordinates are 64 units
+ * per cell (EntityRec: tile * 64 + 32), so span is the map size in world units. */
 /* Current map descriptor embedded in GameWork; scene setup binds its borrowed cell/geometry data.
  * Width/height shifts give cell bounds; cells span 64 world units and use a six-byte stride. */
 typedef struct MapGrid {
@@ -136,17 +142,15 @@ typedef struct MapGrid {
     /* 0x1E */ short spanY; /* map height in world units, 64 << shiftY */
 } MapGrid;
 
-/* gameWork: the global work block at 0x80083160 (SLUS .bss), used by every binary (1,095 rows reference an address
- * in 0x80083160..0x8008335F).  ONE object: rows reach offsets 0x000..0x1FC from one lui/addiu base of 0x80083160
- * (census/g83160w.jsonl, r78 phase 3).  Field widths/signs are the retail access widths (lh => signed; an lhu-only
- * slot is unsigned; store-only slots default to signed).  Fields stay unk_ until their meaning is proven.
- *   0x000: draw-context pointer (slus/w_80045340 follows it to +0x8D0).
- *   0x008/0x00C/0x010: held, previous and newly pressed controller words.
- *   0x018..0x1DB: `view` (GameView above; game.h's old struct S_80083178 described the same bytes).
- *   0x1DC..0x1FB: `map` (MapGrid above); 0x1FC: randSeed.
- *   Union sites (a wider or narrower access than the field; reached through a view at the use): 0x004 (2 lbu),
- *   0x008 (1 lhu), view.0x090 (lw/sw over the three bytes), view.0x094/0x098/0x0AC/0x0B0 (a word copy).
- * Size: at least 0x200 (last access 0x1FC); never small data at any -G. */
+/* g_game_work: the global work block, used by every program. It is one object: code reaches offsets
+ * 0x000..0x1FC from one base address. Field widths and signs follow the accesses (a halfword only read
+ * unsigned is unsigned; fields only stored default to signed). Fields stay unk_ until their meaning is known.
+ * 0x000 is the draw context pointer (project_sprite_chain follows it to +0x8D0). 0x008, 0x00C and 0x010 are
+ * the held, previous and newly pressed controller words. 0x018..0x1DB is `view` (GameView above).
+ * 0x1DC..0x1FB is `map` (MapGrid above). 0x1FC is randSeed.
+ * A few uses access a field wider or narrower than declared, through a view at the use: 0x004 as bytes, 0x008
+ * as a halfword, view.0x090 as a word over three bytes, view.0x094/0x098/0x0AC/0x0B0 as a word copy. The size
+ * is at least 0x200. */
 /* Resident singleton shared by overlays; scene setup rebinds its draw/map pointers and embedded view.
  * Controller polling replaces input samples, frame rendering selects the current draw context. */
 typedef struct GameWork {
@@ -164,5 +168,9 @@ typedef struct GameWork {
 } GameWork;
 
 extern GameWork g_game_work;
+extern MapGrid scene_geometry; /* g_game_work.map, reached by its own address */
+
+/* Which of the eight directions the camera sees for something that faces `facing` (0x1000 is a full turn). */
+#define VIEW_DIRECTION(facing) (((g_game_work.view.camera_rotation.parts.viewAngle + (facing) + 0x100) >> 9) & 7)
 
 #endif

@@ -1,4 +1,5 @@
 #include "shared/town_handler.h"
+#include "dungeon/actor/object.h"
 #include "shared/position_query.h"
 struct TownPlayerRecord;
 #include "town/scene/collision.h"
@@ -19,14 +20,13 @@ struct TownPlayerRecord;
 #include "town/shop.h"
 
 void submit_object_resource_data();
-void init_radial_effects_action(struct TownPlayerRecord *record, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
-void initialize_busy_checked_countdown_action(struct TownPlayerRecord *state, ObjectPosition *argument, struct SpriteFrameState *sprite);
 #include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"
 #include "town/player/move_both_components_toward_zero_direction_dependent_steps_clamping_zero_api.h"
 #include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"
 #include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"
 #include "town/player/action_initializers.h"
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
+#include "shared/pad_state.h"
 
 /* Updates the actor's position and dispatches town actions from input and interaction state. */
 void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPosition *body, struct SpriteFrameState *context) {
@@ -37,7 +37,7 @@ void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPositi
     s32 input_flags;
     u8 *response_script;
     TownObjectRecord *entity;
-    void *handler;
+    TownStateHandler handler;
 
     input_state = &g_game_work;
     resolve_collision_axis_order(body);
@@ -55,11 +55,11 @@ void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPositi
     }
 
     input_flags = (input_state->pressed_buttons);
-    if (input_flags & 0x10) {
+    if (input_flags & PAD_TRIANGLE) {
         initialize_input_driven_scene_object((actor), (body), context);
         return;
     }
-    if (input_flags & 0x40) {
+    if (input_flags & PAD_CROSS) {
         initialize_busy_checked_countdown_action(actor, body, context);
         return;
     }
@@ -89,7 +89,7 @@ void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPositi
         return;
     }
 
-    if (input_state->buttons & 0xF000) {
+    if (input_state->buttons & PAD_DIRECTIONS) {
         position = actor->step_sound_timer - 1;
         actor->step_sound_timer = position;
         play_periodic_sound(position, 0xC);

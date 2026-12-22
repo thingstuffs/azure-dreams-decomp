@@ -37,7 +37,7 @@ s32 try_baloon_attack(ActorRecord *action_state, ObjectPosition *action_param, S
                          sprite->tile_y,
                          actor->facing);
     result = 0;
-    if ((check_entity_interaction_compatibility(actor, neighbor) << 16) == 0) {
+    if (check_entity_interaction_compatibility(actor, neighbor) == 0) {
         return 0;
     }
 
@@ -83,7 +83,7 @@ s32 try_baloon_attack(ActorRecord *action_state, ObjectPosition *action_param, S
         anim_table = baloon_attack_frames;
         sprite->frameTable = anim_table;
         select_sprite_entry(sprite,
-                      anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                      anim_table[VIEW_DIRECTION(actor->facing)],
                       0);
         actor->pending_turn_updates--;
         prepare_directional_attack(actor, sprite, actor->facing, 1, 0);

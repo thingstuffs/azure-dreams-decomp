@@ -1,5 +1,4 @@
 /* Initialize and update enabled player scene objects. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800A8BC8, CL:town/func_800A9234, CL:town/func_800A9334, CL:town/func_800A9410, PD:town/engine:800D0C78, PD:town/engine:800D0D54, PD:town/engine:80100E24, PD:town/engine:80100E28. */
 #include "town/player/scene_object_updates_g00578.h"
 #include "town/player/state_fields.h"
 #include "town/player/effect.h"
@@ -61,7 +60,7 @@ void initialize_enabled_scene_object(void) {
             position_y = position->y.v;
             state->unk_A4 = position_y;
             state->unk_A0 = position_y;
-            init_scene_list_node(state, position, &bicycle_collision_bounds);
+            init_scene_list_node(&state->collider.head, position, &bicycle_collision_bounds);
             initialize_optional_object_state(state, position, object_resource, bicycle_object_state_handlers);
             initialize_object_entries(state, object_resource, bicycle_update_entries_read_alias);
             NODE_HEADER(state)->update_callback = D_800A6684;
@@ -77,8 +76,8 @@ void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *
     s32 frame_index;
     s32 height_or_shade;
 
-    ((EntityCallback)entity->state_callback)(entity, entity, position, sprite);
-    if (!(NODE_HEADER(entity)->flags & 0x8000)) {
+    entity->state_callback(entity, entity, position, sprite);
+    if (!(NODE_HEADER(entity)->flags & NODE_REMOVE)) {
         set_state_bytes_from_flags(update_object_and_clear_status_fields(position), entity);
 
         frame_index = quantize_heading_to_sector(entity->heading, (s16)entity->direction_count);
@@ -87,12 +86,12 @@ void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *
             entity->direction_index = frame_index;
         }
 
-        if ((check_heading_past_half_sector(entity->heading, (s16)entity->direction_count) << 0x10) != 0) {
-            sprite->flags |= 1;
+        if (check_heading_past_half_sector(entity->heading, (s16)entity->direction_count) != 0) {
+            sprite->flags |= SPRITE_FLIP_X;
         } else {
-            sprite->flags &= 0xFFFE;
+            sprite->flags &= ~SPRITE_FLIP_X;
         }
-                   /* MATCH: keep the flags store before call argument setup. */
+                   /* The sprite flags are stored before the next call is set up, to match the original. */
         advance_sprite_animation_and_textures(sprite);
 
         if (position->y.v <= 0x06500000 && entity->unk_A0 > 0x06500000) {
@@ -131,7 +130,7 @@ void start_bicycle_at_view_reference(TownObjectRecord *object, TownObjectRecord 
 {
     s32 *entries;
 
-    state->scene_active = 0;
+    state->collider.head.active = 0;
     entries = bicycle_start_entries[0];
     motion->velocity_x.v = 0;
     motion->velocity_y.v = 0;

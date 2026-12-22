@@ -14,4 +14,3 @@ s32 get_cycled_four_entry_value(void) {
     return table.values[read_script_flag_range(F_sbs34_pad16, 2)];
 }
 
-/* MECHANISM: The selector operates on a stack copy of the four choice words. */

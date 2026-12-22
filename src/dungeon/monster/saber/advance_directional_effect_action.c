@@ -10,6 +10,7 @@
 #include "dungeon/actor/spell_resource_ids_g01008.h"
 #include "engine/graphics.h"
 #include "dungeon/system.h"
+#include "shared/actor_action_flags.h"
 
 
 
@@ -31,7 +32,7 @@ void advance_directional_effect_action(ActorRecord *action, ObjectPosition *moti
 
     case 1:
         if (((--action->action_timer) == 0x12) ||
-            (sprite->flags & 0x8000)) {
+            (sprite->flags & SPRITE_OFFSCREEN)) {
             SignedPair16 *offset;
             u16 flags;
             s32 height;
@@ -43,7 +44,7 @@ void advance_directional_effect_action(ActorRecord *action, ObjectPosition *moti
 
             flags = sprite->flags;
             effect_actor = actor;
-            sprite->flags = flags | 0x0800;
+            sprite->flags = flags | SPRITE_ANIM_PAUSED;
             height = motion->z.w.i;
             tile_x = sprite->tile_x;
             offset = &offsets.entries[(actor->facing >> 9) & 7];
@@ -55,12 +56,12 @@ void advance_directional_effect_action(ActorRecord *action, ObjectPosition *moti
             saber_attack_actors_on_target_tile(effect_actor, x_sum, coord_value & 0xFFFF, height);
         }
         if ((action->action_timer == 0x0A) ||
-            (sprite->flags & 0x8000)) {
-            sprite->flags &= 0xF7FF;
+            (sprite->flags & SPRITE_OFFSCREEN)) {
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(0x605);
         }
         if ((action->action_timer == 9) ||
-            (sprite->flags & 0x8000)) {
+            (sprite->flags & SPRITE_OFFSCREEN)) {
             SignedPair16 *offset;
             u16 angle;
             s32 height;
@@ -81,14 +82,14 @@ void advance_directional_effect_action(ActorRecord *action, ObjectPosition *moti
             resolve_saber_hits_on_target_tile(actor, x, coord_value & 0xFFFF, height);
         }
         if ((action->action_timer <= 0) ||
-            (sprite->flags & 0x8000)) {
+            (sprite->flags & SPRITE_OFFSCREEN)) {
             action->action_timer = 0;
             action->action_phase++;
         }
         break;
 
     case 2:
-        if (sprite->flags & 0xE000) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
@@ -98,11 +99,10 @@ void advance_directional_effect_action(ActorRecord *action, ObjectPosition *moti
                 u8 *facing_frames;
 
                 sprite->frameTable = saber_direction_frames;
-                sprite->flags &= 0xF7FF;
+                sprite->flags &= ~SPRITE_ANIM_PAUSED;
                 facing_frames = sprite->frameTable;
                 select_sprite_entry(sprite,
-                    facing_frames[((g_game_work.view.camera_rotation.parts.viewAngle +
-                        actor->facing + 0x100) >> 9) & 7],
+                    facing_frames[VIEW_DIRECTION(actor->facing)],
                     0);
                 action->action_phase++;
             }
@@ -113,7 +113,7 @@ void advance_directional_effect_action(ActorRecord *action, ObjectPosition *moti
         spend_actor_mp(actor, 0x400);
         action->unk_8C.handler = saber_behavior_entry;
         g_dungeon_status.active_actor = 0;
-        actor->action_flags &= 0x7FFF;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         break;
     }
 }

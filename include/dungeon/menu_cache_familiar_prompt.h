@@ -3,7 +3,6 @@
 
 #include "dungeon/menu_cache_close.h"
 #include "dungeon/menu_cache_selection.h"
-#include "engine/menu/entry_words.h"
 #include "sdk/libgpu_types.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_part_command.h"
@@ -33,7 +32,7 @@ typedef struct CachedFamiliarPrompt {
     ItemMenuPart *draw_chain;
     ItemMenuPart **parts;
     u16 *resources[9];
-    void *previous_update;
+    void (*previous_update)();
 } CachedFamiliarPrompt;
 
 typedef struct CachedFamiliarPromptFlow {
@@ -88,16 +87,11 @@ typedef struct CachedFamiliarCursorShape {
     u8 height;
 } CachedFamiliarCursorShape;
 
-typedef struct CachedFamiliarBackdrop {
-    PrimitivePairEntry lines[2];
-    GradientRectCommands gradient;
-} CachedFamiliarBackdrop;
-
 void initialize_familiar_cursor_shape(CachedFamiliarCursorShape *shape);
 void set_familiar_previous_page(ItemMenuPart **parts, s32 show);
 void set_familiar_next_page(ItemMenuPart **parts, s32 show);
 void position_familiar_prompt_cursors(ItemMenuPart **parts, s32 index);
-void build_familiar_backdrop(CachedFamiliarBackdrop *backdrop);
+void build_familiar_backdrop(OutlinedGradientCommands *backdrop);
 void update_familiar_prompt_page(ItemMenuPart **parts, CachedFamiliarPrompt *prompt);
 extern u8 cached_familiar_fainted_text[];
 extern SpritePartTexture cached_familiar_slot_one_button[];
@@ -120,7 +114,7 @@ s32 select_familiar_assignment_slot(ActorRecord *actor, s32 requested_slot, s32 
 struct CachedFamiliarPromptPackets {
     u8 pad_00[0x48];
     CachedFamiliarCursorShape cursor;
-    CachedFamiliarBackdrop backdrop;
+    OutlinedGradientCommands backdrop;
     u8 pad_B4[0x0C];
     SpritePartTexture fainted_marker[1];
 };

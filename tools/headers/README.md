@@ -32,12 +32,12 @@ the complete-TU proof of the physical TUs that see them.
 Existing owning headers are append-only. Hand-written headers and the headers
 this tool once generated (since edited by hand: types, comments, data) are
 never regenerated: a needed name the header lacks is appended after an
-`APPEND_MARK` comment before the include guard's `#endif`, with its type
+`APPEND_MARK` comment (`Functions and data declared for other files.`) before the include guard's `#endif`, with its type
 includes and tag forward declarations. A name the header (or its closure)
 declares with a different type is a TU hold (`hand_written_header_differs`);
 an appended name that another consumer of the header declares incompatibly is
 a TU hold (`consumer_conflict`). Only headers that do not exist are generated
-whole. New includes go after the last include that precedes the first removed
+whole; they are listed in `config/generated_headers.txt`. New includes go after the last include that precedes the first removed
 declaration, function definition, initialised object or included code fragment.
 
 `python3 tools/headers/census.py --out <dir> [--data] [--verdicts verdicts.jsonl]`

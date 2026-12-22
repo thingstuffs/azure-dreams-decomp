@@ -11,7 +11,7 @@ void advance_object_by_velocity(void *body, ObjectPosition *movement, SpriteFram
     movement->y.v += movement->velocity_y.v;
     movement->z.v += movement->velocity_z.v;
     func_8003EA54(sprite);
-    if (sprite->flags & 0x6000) {
+    if (sprite->flags & SPRITE_ANIM_DONE) {
         u16 *flags = &NODE_HEADER(body)->flags;
         *flags |= 0x8000;
         scene_object_flags |= 0x8000;

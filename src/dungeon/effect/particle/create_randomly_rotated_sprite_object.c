@@ -13,6 +13,7 @@
 #include "dungeon/effect/particle.h"
 #include "sdk/libc.h"
 #include "dungeon/data.h"
+#include "slus.h"
 void (*const dungeon_18b2800_entry)(LaunchedProjectileSpellBody *, ObjectPosition *, SpriteFrameState *) = update_launched_projectile_effect;
 #include "shared/object_flags.h"
 
@@ -31,13 +32,10 @@ void advance_accelerating_spin_effect(AcceleratingSpinSpriteBody *spin, ObjectPo
     timer = (u16)spin->timer + 1;
     spin->timer = timer;
     if (spin->limit < timer) {
-        NODE_HEADER(spin)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(spin);
     }
 }
 #include "shared/slus_callbacks.h"
-
-   /* fields in create_randomly_rotated_sprite_object */
 
 
 /* Create an object with a randomly rotated sprite and initialize its copied data. */
@@ -101,8 +99,7 @@ void accelerate_and_expire_animated_sprite(VerticalAccelerationSpriteBody *step_
     advance_sprite_animation_and_textures(target);
 
     if (step_state->update_count > step_state->update_limit) {
-        NODE_HEADER(step_state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(step_state);
     }
 }
 
@@ -154,21 +151,7 @@ void expire_counted_child_effect(TimedTransformCopyEffectBody *counter_state) {
 }
 #include "shared/game_work.h"
 
-   /* scratch in draw_red_triangle_fan */
-
    /* the 0x8 bytes before arg0 in draw_red_triangle_fan, addressed as arg0[-1] */
-
-   /* arg0 in draw_red_triangle_fan */
-
-   /* arg1 in draw_red_triangle_fan */
-
-   /* context in draw_red_triangle_fan */
-
-   /* prim in draw_red_triangle_fan */
-
-   /* context2 in draw_red_triangle_fan */
-
-   /* next in draw_red_triangle_fan */
 
 
 /* Draw a red ring around the effect center using eight projected polylines. */
@@ -344,7 +327,7 @@ void step_sprite_height_and_animation(AnimatedSpriteBurstBody *entry, ObjectPosi
     counter_state->active_children = (u16) (counter_state->active_children + 1);
     source->z.w.i = (u16) (source->z.w.i - 4);
     advance_sprite_animation_and_textures(target);
-    if (target->flags & 0x6000) {
+    if (target->flags & SPRITE_ANIM_DONE) {
         NODE_HEADER(entry)->flags |= NODE_REMOVE;
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
@@ -394,7 +377,7 @@ void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPos
             select_record_entry_and_value(sprite, &animated_sprite_burst_frames, 0);
             sprite->scale_y = 0x800;
             sprite->scale_x = 0x800;
-            sprite->flags = (u16) (sprite->flags | 0xC);
+            sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
             sprite->tpage_abr = (u16) (sprite->tpage_abr | 0x60);
             register_node(effect, project_sprite_chain);
             payload = effect->position;
@@ -461,11 +444,12 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
         state->status = 0;
         part->color.word = 0x00808080;
 
+    /* fallthrough */
     case 1:
         owner_data = NODE_HEADER(owner);
         owner_node = owner_data->sprite;
         if (resolve_record_orientation_or_fallback(owner_node->source, owner_node, scratch.probe, 0) == 0) {
-            if (!(owner_data->sprite->flags & 0x8000)) {
+            if (!(owner_data->sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
             }
         }
@@ -474,7 +458,7 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
         motion->y.w.i = (u16)owner_motion->y.w.i;
         source_z = (u16)owner_motion->z.w.i;
         motion->z.w.i = source_z;
-        if (!(owner_data->sprite->flags & 0x8000)) {
+        if (!(owner_data->sprite->flags & SPRITE_OFFSCREEN)) {
             motion->x.w.i += scratch.probe[0];
             motion->y.w.i += scratch.probe[1];
             motion->z.w.i += scratch.probe[2];
@@ -517,8 +501,8 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
         get_offset_map_cell_value_and_flags(state->x - 1, state->y, 0, &scratch.map_flags);
         if ((scratch.map_flags & 0x3300) != 0 ||
             (target_z = target_pos->z.w.i) > 0x200 ||
-            (check_left_tile_and_center_height((u16)target_pos->x.w.i, (u16)target_pos->y.w.i, target_z) << 16) != 0 ||
-            (increment_bounded_counter() << 16) == 0) {
+            check_left_tile_and_center_height((u16)target_pos->x.w.i, (u16)target_pos->y.w.i, target_z) != 0 ||
+            increment_bounded_counter() == 0) {
             state->spell.phase = 7;
         } else {
             /* BUG: `|` where `&` was meant, so the test is always false and the flag is never
@@ -617,8 +601,7 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
             break;
         }
         g_dungeon_status.active_actor = 0;
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
         break;
 
     case 7:

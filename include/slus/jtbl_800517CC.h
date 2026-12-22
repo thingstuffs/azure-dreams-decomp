@@ -1,7 +1,6 @@
 #ifndef SLUS_JTBL_800517CC_H
 #define SLUS_JTBL_800517CC_H
 
-/* Present C interface; historical filename and TU boundary remain inferred. */
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 extern int D_800814A0;

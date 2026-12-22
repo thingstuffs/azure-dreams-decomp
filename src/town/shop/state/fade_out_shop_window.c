@@ -20,9 +20,8 @@ void fade_out_shop_window(ShopWindow *window) {
     counter_state = window->links.display;
     counter_state->scale_x = (u16) (counter_state->scale_x - 0x100);
     if (window->links.display->ramp < 0x11) {
-        release_null_terminated_entries((u16 **)window->part_buffers);
+        release_null_terminated_entries(window->part_buffers);
         reset_five_shop_slots(window);
-        NODE_HEADER(window)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(window);
     }
 }

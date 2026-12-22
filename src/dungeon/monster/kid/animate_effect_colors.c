@@ -32,17 +32,9 @@ void animate_effect_colors(RandomlyRotatedOffsetEffectBody *effect_state, Object
             state->blue = color;
             primitive->color.c.b = color;
         } else if (state->lifetime >= 8) {
-            scaled_color = state->red * (state->lifetime - 8);
-            if (scaled_color < 0) {
-                scaled_color += 7;
-            }
-            primitive->color.c.r = scaled_color >> 3;
+            primitive->color.c.r = (state->red * (state->lifetime - 8)) / 8;
 
-            scaled_color = state->green * (state->lifetime - 8);
-            if (scaled_color < 0) {
-                scaled_color += 7;
-            }
-            primitive->color.c.g = scaled_color >> 3;
+            primitive->color.c.g = (state->green * (state->lifetime - 8)) / 8;
 
             scaled_color = state->blue * (state->lifetime - 8);
             primitive->color.c.b = scaled_color / 8;
@@ -54,7 +46,6 @@ void animate_effect_colors(RandomlyRotatedOffsetEffectBody *effect_state, Object
     frames_left = state->lifetime - 1;
     state->lifetime = frames_left;
     if ((frames_left << 16) <= 0) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
 }

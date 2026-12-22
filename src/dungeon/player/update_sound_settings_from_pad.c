@@ -17,6 +17,7 @@
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/player.h"
 #include "engine/camera.h"
+#include "shared/pad_state.h"
 /* Config-screen input step: apply the pad's sound-setting changes and report whether input is still accepted. */
 s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_motion,
     SpriteFrameState *unused_sprite, ActorRecord *unused_stats)
@@ -49,19 +50,19 @@ s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_mo
     }
     if (stopped == 0) {
         if (g_game_work.view.slot[2].callback == 0) {
-            if (((base->buttons) & 0x10) == 0) {
-                if ((base->buttons) & 8) {
+            if (((base->buttons) & PAD_TRIANGLE) == 0) {
+                if ((base->buttons) & PAD_R1) {
                     changed = 1;
                     dungeon_camera_targets.rotation.z = dungeon_camera_targets.rotation.z - 0x200;
                 }
                 else
-                    if ((base->buttons) & 4) {
+                    if ((base->buttons) & PAD_L1) {
                         changed = 1;
                         dungeon_camera_targets.rotation.z = dungeon_camera_targets.rotation.z + 0x200;
                     }
             }
-            if ((base->buttons) & 0x10) {
-                if ((base->pressed_buttons) & 1) {
+            if ((base->buttons) & PAD_TRIANGLE) {
+                if ((base->pressed_buttons) & PAD_L2) {
                     changed = 1;
                     value = (u16) ((GAME_STATE->camera_pitch_index + 1) & 3);
                     GAME_STATE->camera_pitch_index = value;
@@ -74,16 +75,16 @@ s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_mo
                 set_camera_targets(0, &dungeon_camera_targets.rotation, 1);
             }
         }
-        if ((base->buttons) & 0x10) {
-            if ((base->pressed_buttons) & 4) {
+        if ((base->buttons) & PAD_TRIANGLE) {
+            if ((base->pressed_buttons) & PAD_L1) {
                 value = (s16) ((GAME_STATE->camera_depth_index + 1) & 3);
                 GAME_STATE->camera_depth_index = value;
                 dungeon_floor_flags |= 0x40;
                 camera_depth_target[0] = camera_depth_presets[(u16) value];
             }
         }
-        if ((base->buttons) & 0x10) {
-            if ((base->pressed_buttons) & 2) {
+        if ((base->buttons) & PAD_TRIANGLE) {
+            if ((base->pressed_buttons) & PAD_R2) {
                 advance_wrapped_cycle_index();
             }
         }

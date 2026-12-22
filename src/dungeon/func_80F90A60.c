@@ -1,5 +1,5 @@
 #include "dungeon/effect/motion.h"
-/* Relink of matched dungeon/func_80F8AA60; every changed retail word is a paired relocation. */
+/* A second copy of other code. Only the symbols it refers to differ. */
 #define zu_timed_effect_scale_x_steps zu_slot_f_timed_effect_scale_x_steps
 #define zu_timed_effect_scale_y_steps zu_slot_f_timed_effect_scale_y_steps
 #define zu_object_callback D_8016E688
@@ -19,9 +19,8 @@
 #include "dungeon/actor/timed_visual_scale_steps.h"
 
 #include "engine/scene.h"
+#include "shared/actor_action_flags.h"
 
-extern const ParameterRecord5 zu_slot_f_timed_effect_scale_x_steps;
-extern const ParameterRecord5 zu_slot_f_timed_effect_scale_y_steps;
 extern u8 D_8016E688[];
 
 /* Updates a timed effect sequence and restores the actor animation when it finishes. */
@@ -45,7 +44,7 @@ void update_actor_timed_visual(ActorRecord *state_input, ObjectPosition *motion_
     switch (state) {
     case 0:
         animation_flags = animation_input->flags;
-        if (animation_flags & 0x8000) {
+        if (animation_flags & SPRITE_OFFSCREEN) {
             effect_data = actor_input->target;
             if (effect_data != 0) {
                 advance_eligible_actor_or_perform_action(effect_data, 0x10, 0x10);
@@ -56,7 +55,7 @@ void update_actor_timed_visual(ActorRecord *state_input, ObjectPosition *motion_
             return;
         }
 
-        if (!(animation_flags & 0x6000)) {
+        if (!(animation_flags & SPRITE_ANIM_DONE)) {
             return;
         }
 
@@ -71,9 +70,9 @@ void update_actor_timed_visual(ActorRecord *state_input, ObjectPosition *motion_
             func_8004491C(effect_object, D_8016E688);
             effect_object->update_callback = func_8016E5E0;
             spawned_data = (CylindricalEffectWork *)(effect_object + 1);
-            spawned_data->origin_x = (u16)motion->x.w.i + spawn_offset.distance[0];
-            spawned_data->origin_y = (u16)motion->y.w.i + spawn_offset.distance[1];
-            spawned_data->origin_z = (u16)motion->z.w.i + spawn_offset.distance[2];
+            spawned_data->origin.vx = (u16)motion->x.w.i + spawn_offset.distance[0];
+            spawned_data->origin.vy = (u16)motion->y.w.i + spawn_offset.distance[1];
+            spawned_data->origin.vz = (u16)motion->z.w.i + spawn_offset.distance[2];
             spawned_data->shade = 0x80;
             spawned_data->timer = active_state;
         }
@@ -89,7 +88,7 @@ void update_actor_timed_visual(ActorRecord *state_input, ObjectPosition *motion_
         if (effect_data != 0) {
             timer = (state_input->action_timer);
             if (timer >= 0x12) {
-                effect_object = (ObjectNodeHeader *)((u8 *)(long)effect_data - 0x20);
+                effect_object = NODE_HEADER(effect_data);
                 if (timer < 0x17) {
                     effect_object->sprite->scale_x = effect_values_1c.value[timer - 0x12];
                     effect_object->sprite->scale_y = effect_values_1e.value[(state_input->action_timer)
@@ -113,25 +112,25 @@ void update_actor_timed_visual(ActorRecord *state_input, ObjectPosition *motion_
 
         animation_input->frameTable = timed_visual_slot_f_wait_frames;
         select_sprite_entry(animation_input,
-            timed_visual_slot_f_wait_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor_input->facing + 0x100) >> 9) & 7],
+            timed_visual_slot_f_wait_frames[VIEW_DIRECTION(actor_input->facing)],
             0);
         next_state = state_input->action_phase;
         state_input->action_phase = next_state + 1;
         return;
     case 2:
-        if (animation_input->flags & 0xE000) {
+        if (animation_input->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
 
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
             spend_actor_mp(actor_input, 0x800);
             animation_input->frameTable = timed_visual_slot_f_return_frames;
             select_sprite_entry(animation_input,
-                timed_visual_slot_f_return_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor_input->facing + 0x100) >> 9) & 7],
+                timed_visual_slot_f_return_frames[VIEW_DIRECTION(actor_input->facing)],
                 0);
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             advance_status_timers(actor_input);
             actor_input->pending_turn_updates = 0;
-            actor_input->action_flags &= 0x7FFF;
+            actor_input->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             state_input->unk_8C.address = func_8016B138;
         }
         break;

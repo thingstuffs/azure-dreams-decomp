@@ -1,5 +1,4 @@
 /* Stand-in declarations for the Psy-Q SDK library libgpu. The SDK is copyrighted and not distributed here; builders who own it can replace this file with the SDK header. */
-/* Generated call contracts; maintained by tools/headers. */
 #ifndef SDK_LIBGPU_H
 #define SDK_LIBGPU_H
 
@@ -60,7 +59,7 @@ void SetPolyG3(struct POLY_G3 *);
 void SetPolyGT4(void *);
 void SetDrawArea(void *, struct RECT *);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 void SetTexWindow(void *, struct RECT *);
 
 #endif

@@ -1,7 +1,7 @@
 #ifndef DUNGEON_H
 #define DUNGEON_H
 struct ActorRecord;
-/* Prototypes of the functions defined in src/dungeon/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/dungeon/. */
 
 #include "common.h"
 #include "shared/entity.h"

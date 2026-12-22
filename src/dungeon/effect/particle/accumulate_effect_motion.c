@@ -49,11 +49,11 @@ void accumulate_effect_motion(SparkMotionBody *state, ObjectPosition *position, 
     }
 
     if (state->remaining_ticks <= 0) {
-        NODE_HEADER(state)->flags = NODE_HEADER(state)->flags | 0x8000;
+        NODE_HEADER(state)->flags = NODE_HEADER(state)->flags | NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
-    if (sprite->flags & 0x8000) {
-        NODE_HEADER(state)->flags = NODE_HEADER(state)->flags | 0x8000;
+    if (sprite->flags & SPRITE_OFFSCREEN) {
+        NODE_HEADER(state)->flags = NODE_HEADER(state)->flags | NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
 }

@@ -1,19 +1,19 @@
 #ifndef DUNGEON_MENU_STATE_H
 #define DUNGEON_MENU_STATE_H
 
-/* Function contracts owned by src/dungeon/menu/state/ (decision 74; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/dungeon/menu/state/. */
 #include "common.h"
 struct DungeonItemEntry;
 
-/* Setup supplies the player node and the second argument. The selected menu
+/* Setup supplies the player node; the input paths store the second argument. The selected menu
  * or exit callback returns the node whose removal the player waits for. */
 typedef struct DungeonMenuAction {
-    void *(*open)(void *, void *);
+    struct ObjectNodeHeader *(*open)(struct ObjectNodeHeader *owner, s32 argument);
     struct ObjectNodeHeader *owner;
-    void *argument;
+    s32 argument; /* second argument of open: 2, or the familiar slot index of a familiar command */
 } DungeonMenuAction;
 
-extern void *dungeon_menu_action_state[];
+extern DungeonMenuAction dungeon_menu_action_state;
 
 /* Item selection at the tail of the reference tile object. Request 12 uses
  * the item word to pass a familiar slot index to the player dispatcher. */
@@ -63,4 +63,5 @@ void clear_dungeon_menu_flag(void);
 void set_dungeon_menu_flag_if_idle(void);
 
 
+extern u8 menu_cursor_marker_widget_resource[9];
 #endif

@@ -1,7 +1,6 @@
 #ifndef DUNGEON_EFFECT_ORIENTED_MESH_QUADS_G00367_H
 #define DUNGEON_EFFECT_ORIENTED_MESH_QUADS_G00367_H
 /* Oriented mesh quads shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:dungeon/func_800C9858. */
 
 #include "common.h"
 #include "slus/data.h"
@@ -12,10 +11,6 @@
 #include "sdk/libgte_matrix.h"
 #include "shared/entity.h"
 
-
-/* arg2_hold in draw_mesh_quads_with_orientation_mode */
-
-/* arg1 in draw_mesh_quads_with_orientation_mode */
 
 /* (s32 *)end_depth in draw_mesh_quads_with_orientation_mode */
 typedef struct OrientedMeshScratch {
@@ -85,7 +80,7 @@ s32 RotTransPers4(void *, void *, void *, void *, void *, void *, void *, void *
 s32 RotMatrix(void *, void *);
 s32 ratan2(s32, s32);
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 struct ObjectPosition;
 s32 draw_linked_oriented_mesh_quads(void *initial_state, struct ObjectPosition *position, SpriteFrameState *data);
 void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoints, SpriteFrameState *sprite, s16 depth_bias, s16 orient_mode);

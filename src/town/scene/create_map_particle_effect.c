@@ -15,8 +15,6 @@
 #include "town/map/state_callbacks_api.h"
 #include "town/map/object/clear_object_link_and_mark_complete_g01169.h"
 
-extern u8 clipped_sprite_renderer_address[];
-
 void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
     void *part_callback;
@@ -30,7 +28,7 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
     s32 initial_angle;
     s32 angle_sector;
     s32 sector_multiple;
-    u8 *active_flag;
+    TownSpawnEntry *spawn_entry;
     s32 scale;
     s32 angle_offset;
     s32 depth;
@@ -46,7 +44,7 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
     s32 blue;
     s32 quadrant;
     s32 part_index;
-    void **part_params;
+    CollisionBounds **part_params;
     SpriteFrameState *sprite;
     LitMeshSprite *mesh;
     ObjectNodeHeader **child_list;
@@ -76,12 +74,12 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
         if (node != 0) {
             node->update_callback = part_callback;
             register_node(node, lit_mesh_renderer_address);
-            active_flag = parent->spawn_active;
+            spawn_entry = parent->spawn_entry;
             child = NODE_BODY(node);
             child->parent = parent;
             child->unk_66 = 0;
             child->work_97 = part_index;
-            child->spawn_active = active_flag;
+            child->spawn_entry = spawn_entry;
             sprite = node->sprite;
             sprite->scale_x = 0x1000;
             sprite->scale_y = 0x1000;
@@ -103,7 +101,7 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
             } else {
                 motion->z.v = 0;
             }
-            init_scene_node_mode_3(child, motion, *part_params);
+            init_scene_node_mode_3(&child->collider.head, motion, *part_params);
         }
         part_index++;
         part_params++;
@@ -118,11 +116,11 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
         if (node != 0) {
             node->update_callback = sprite_callback;
             register_node(node, clipped_sprite_renderer_address);
-            active_flag = parent->spawn_active;
+            spawn_entry = parent->spawn_entry;
             child = NODE_BODY(node);
             child->parent = parent;
             child->work_97 = part_index;
-            child->spawn_active = active_flag;
+            child->spawn_entry = spawn_entry;
             sprite = node->sprite;
             sprite->source = sprite_texture;
             sprite->color.c.b = brightness;
@@ -155,10 +153,10 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
     if (node != 0) {
         node->update_callback = spin_object_until_flag_clears;
         register_node(node, clipped_sprite_renderer_address);
-        active_flag = parent->spawn_active;
+        spawn_entry = parent->spawn_entry;
         child = NODE_BODY(node);
         child->parent = parent;
-        child->spawn_active = active_flag;
+        child->spawn_entry = spawn_entry;
         sprite = node->sprite;
         sprite->source = map_particle_second_sprite_entries;
         sprite->color.c.b = 0x80;
@@ -186,10 +184,10 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
     if (node != 0) {
         node->update_callback = map_particle_child_update_address;
         register_node(node, lit_mesh_renderer_address);
-        active_flag = parent->spawn_active;
+        spawn_entry = parent->spawn_entry;
         child = NODE_BODY(node);
         child->parent = parent;
-        child->spawn_active = active_flag;
+        child->spawn_entry = spawn_entry;
         mesh = (LitMeshSprite *)node->sprite;
         mesh->scale[0] = 0x1000;
         mesh->scale[1] = 0x1000;

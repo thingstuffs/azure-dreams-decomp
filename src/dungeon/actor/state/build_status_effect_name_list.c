@@ -3,7 +3,7 @@
 #include "dungeon/actor/state.h"
 #include "dungeon/data.h"
 /* Build the status-effect name list for the actor's status flag word, comma-separated; returns the fallback when no flag is set. */
-void *build_status_effect_name_list(ActorRecord *actor, void *fallback)
+void *build_status_effect_name_list(ActorRecord *actor, u8 *fallback)
 {
     u8 *text;
     s32 count;

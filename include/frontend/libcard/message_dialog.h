@@ -1,5 +1,6 @@
 #ifndef FRONTEND_LIBCARD_MESSAGE_DIALOG_H
 #define FRONTEND_LIBCARD_MESSAGE_DIALOG_H
+#include "shared/sprite_part_command.h"
 #include "common.h"
 #include "shared/menu_display.h"
 #include "frontend/libcard/display_node.h"
@@ -22,12 +23,12 @@ typedef struct CardMessageDialogBody {
     ColorCommand window_packets[16];
     ColorCommand marker_packet;
     u8 pad_F0[0x24];
-    u8 text_buffers[5][0x180];
+    SpritePartTexture text_buffers[5][32];
     MenuDisplayBlock frame_block;
     StorageVector frame_vector;
     DisplayPositionWords vector;
     u8 display_data[0xC];
-    struct S_800491F4 *chain;
+    struct ItemMenuPart *chain;
     CardChoiceDisplayNode *entries[7];
     CardChoiceDisplayNode nodes[7];
     MenuDisplayBlock blocks[7];

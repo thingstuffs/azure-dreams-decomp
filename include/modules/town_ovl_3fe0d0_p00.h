@@ -23,7 +23,7 @@ extern PointerRecord birth_step_data_slot;
 #include "town/data.h"
 
 extern s32 birth_rain_step_default_script;
-extern u8 D_80010000[];
+extern TownResidentPage D_80010000;
 extern s32 birth_active_position_default_script;
 extern u8 scene_event_data[];
 /* Placed copy of clear_script_flag_bit. */

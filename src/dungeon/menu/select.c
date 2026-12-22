@@ -4,6 +4,7 @@
 #include "engine/graphics/sprite_scratch.h"
 #include "shared/object_links.h"
 #include "shared/gpu_packets.h"
+#include "engine/entity.h"
 /* Direction-selection menu animation, preview objects, and terrain rendering. */
 
 enum SelectionMenuState {
@@ -29,6 +30,7 @@ enum SelectionShadeState {
 };
 #include "dungeon/level.h"
 #include "dungeon/menu.h"
+#include "shared/pad_state.h"
 #include "dungeon/menu/select.h"
 #include "dungeon/item.h"
 #include "slus/animation_tick_data.h"
@@ -100,13 +102,13 @@ ObjectNodeHeader *create_selection_blink_sprite(Objects *owner) {
     object = allocate_flagged_object_node(0x12);
     if (object != NULL) {
         sprite = object->sprite;
-        object->update_callback = (void *)follow_selection_and_blink_sprite;
+        object->update_callback = follow_selection_and_blink_sprite;
         select_record_entry_and_value(sprite, &menu_effect_sprite_entries, 0);
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
         sprite->color.word = 0x2C808080;
         sprite->tpage_abr = 0x20;
-        sprite->flags = (u16) (sprite->flags | 0xC);
+        sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         blink = NODE_BODY(object);
         blink->owner = owner;
     }
@@ -202,13 +204,14 @@ void update_selection_menu_animation(Objects *menu_in, ObjectPosition *motion_in
             appearance->color.c.r = 0x80U;
             menu->unk_22 = 0;
             menu->unk_1C = (s16) ((u16) menu->unk_1C + 1);
+            /* fallthrough */
             case SELECTION_MENU_INPUT:
         }
         if (selection_blink_timer[0] == 0) {
             SpriteFrameState *cell;
             input_angle = resolve_player_input_facing((appearance->angle_z >> 9) & 7,
                 &dungeon_actor_ring_anchor->unk_A0.parts.high, 0) & 0xFFFF;
-            if ((input_angle != 0xFFF) && ((state_base->pressed_buttons) & 0xF000)) {
+            if ((input_angle != 0xFFF) && ((state_base->pressed_buttons) & PAD_DIRECTIONS)) {
                 s32 step_value;
                 s32 cell_coord;
                 s32 step;
@@ -229,7 +232,7 @@ void update_selection_menu_animation(Objects *menu_in, ObjectPosition *motion_in
                 side_data = NODE_BODY(side_object);
                 cell = NODE_HEADER(side_data)->sprite;
 
-                x_step_ptr = (s16 *)(step + (u8 *)dir_step_x);
+                x_step_ptr = &dir_step_x[step >> 1];
                 step_value = (u16)*x_step_ptr;
                 cell_coord = cell->tile_x;
                 base_x = cell_coord + step_value;
@@ -291,7 +294,7 @@ void update_selection_menu_animation(Objects *menu_in, ObjectPosition *motion_in
                     cell->tile_y = (u8) target_y;
                 }
             }
-            if ((state_base->pressed_buttons) & 0x40) {
+            if ((state_base->pressed_buttons) & PAD_CROSS) {
                 s32 side_index;
                 ActorRecord *player_2;
                 s32 turned_dir;
@@ -349,10 +352,10 @@ void update_selection_menu_animation(Objects *menu_in, ObjectPosition *motion_in
                 preview = NODE_BODY(menu->extra[menu->unk_26]);
                 preview->move_ticks = 1;
             }
-            if ((state_base->pressed_buttons) & 8) {
+            if ((state_base->pressed_buttons) & PAD_R1) {
                 menu->unk_20 = (u16) (menu->unk_20 - 0x200);
             }
-            if ((state_base->pressed_buttons) & 4) {
+            if ((state_base->pressed_buttons) & PAD_L1) {
                 menu->unk_20 = (u16) (menu->unk_20 + 0x200);
             }
         }
@@ -428,7 +431,7 @@ void update_selection_menu_animation(Objects *menu_in, ObjectPosition *motion_in
                     ((S_8002520C_17 *)side_ptr)->unk_14A0 = object_or_flags;
                     if (main_node != 0) {
                         main_node->flags =
-                            (u16) (main_node->flags | 0x8000);
+                            (u16) (main_node->flags | NODE_REMOVE);
                     }
                     side_count = 0;
                     side_data = side_ptr;
@@ -477,6 +480,7 @@ void update_directional_object_fade(DirectionalPreview *state_arg, ObjectPositio
     s16 unit_scale;
     s16 direction;
     SpriteFrameState *owner;
+    u8 *frames;
 
     update_count = selection_animation_counters[0];
     state = state_arg;
@@ -495,7 +499,7 @@ void update_directional_object_fade(DirectionalPreview *state_arg, ObjectPositio
         obj->color.c.g = 0;
         obj->color.c.r = 0;
         obj->animation_resource = reference_tile_object.animation_resource;
-        obj->flags = reference_tile_object.flags & 0xFFFC;
+        obj->flags = reference_tile_object.flags & (~(SPRITE_FLIP_X | SPRITE_FLIP_Y));
         obj->frameTable = player_camera_reset_frames;
         obj->flags |= 0x200;
         state->fade_ticks = 8;
@@ -553,14 +557,15 @@ void update_directional_object_fade(DirectionalPreview *state_arg, ObjectPositio
     direction = ((owner->angle_z + 0x500) >> 9) & 7;
     if (state->direction != direction) {
         state->direction = direction;
-        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags((struct S_800489F4_Obj *)obj, ((u8 *)obj->frameTable)[direction],
+        frames = obj->frameTable;
+        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags((struct S_800489F4_Obj *)obj, frames[direction],
                       obj->frame_index, 2);
     }
     step_actor_animation(obj, 2);
     if (dir_sprite_flag[direction] != 0) {
-        render_flags = obj->flags | 1;
+        render_flags = obj->flags | SPRITE_FLIP_X;
     } else {
-        render_flags = obj->flags & 0xFFFE;
+        render_flags = obj->flags & ~SPRITE_FLIP_X;
     }
     obj->flags = render_flags;
     return;
@@ -619,6 +624,7 @@ void update_preview_monster_fade(SelectionPreview *object_arg, ObjectPosition *p
         sprite->tile_x = (u8) (dir_step_x[direction] + 1);
         sprite->tile_y = (u8) (dir_step_y[direction] + 1);
         object->phase = object->phase + 1;
+    /* fallthrough */
     case PREVIEW_FADE_IN:
         fade_in_ticks = object->fade_ticks;
         if (fade_in_ticks != 0) {
@@ -637,6 +643,7 @@ void update_preview_monster_fade(SelectionPreview *object_arg, ObjectPosition *p
             object->fade_ticks = 0U;
             object->phase = object->phase + 1;
         }
+    /* fallthrough */
     case PREVIEW_FADE_HOLD:
         if (selection_menu_closing != 0) {
             object->fade_ticks = 8U;
@@ -787,8 +794,9 @@ void update_selection_menu_controller(SelectionController *owner)
     ObjectNodeHeader *spawn_child;
     ObjectNodeHeader *spawn_resource;
     MonsterFactory factory;
-    S_80026190_17 *entity;
+    ActorRecord *entity;
     void *entity_arg;
+    SelectionPreview *preview;
     DirectionalPreview *directional;
 
     status = &g_game_work;
@@ -796,14 +804,13 @@ void update_selection_menu_controller(SelectionController *owner)
     stop_state = 2;
     if (state == stop_state) {
         if ((*selection_animation_counters) == 0) {
-            NODE_HEADER(owner)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(owner);
         }
         selection_animation_counters[0] = 0;
         return;
     }
 
-    if (status->buttons & 0x20) {
+    if (status->buttons & PAD_CIRCLE) {
         main_child = owner->menu;
         if (main_child != NULL) {
             main_child->unk_1C = SELECTION_MENU_WAIT_CHILDREN;
@@ -837,10 +844,10 @@ void update_selection_menu_controller(SelectionController *owner)
     if (child_object == NULL) {
         alloc_container = owner->menu;
         alloc_bits = NODE_HEADER(alloc_container)->flags;
-        (NODE_HEADER(alloc_container)->flags) = alloc_bits | 0x8000;
+        (NODE_HEADER(alloc_container)->flags) = alloc_bits | NODE_REMOVE;
         alloc_flags = object_flag_block.flags;
         owner->menu = NULL;
-        alloc_flags |= 0x8000;
+        alloc_flags |= OBJECT_REMOVE_PENDING;
         object_flag_block.flags = alloc_flags;
         return;
     }
@@ -852,12 +859,12 @@ void update_selection_menu_controller(SelectionController *owner)
     if ((child->sprite = create_selection_blink_sprite(child)) == NULL) {
         setup_container = owner->menu;
         owner_bits = NODE_HEADER(setup_container)->flags;
-        NODE_HEADER(setup_container)->flags = owner_bits | 0x8000;
+        NODE_HEADER(setup_container)->flags = owner_bits | NODE_REMOVE;
         owner->menu = NULL;
         mask_work = (s32)(child->main);
         cleanup_flags = object_flag_block.flags;
         child_bits = ((ObjectNodeHeader *)mask_work)->flags;
-        cleanup_flags |= 0x8000;
+        cleanup_flags |= OBJECT_REMOVE_PENDING;
         object_flag_block.flags = cleanup_flags;
         ((ObjectNodeHeader *)mask_work)->flags = child_bits | 0x8000;
         child->main = NULL;
@@ -903,11 +910,11 @@ void update_selection_menu_controller(SelectionController *owner)
             owner->menu = NULL;
 
             spawn_child = child->main;
-            spawn_child->flags |= 0x8000;
+            spawn_child->flags |= NODE_REMOVE;
             child->main = NULL;
 
             spawn_resource = child->sprite;
-            spawn_resource->flags |= 0x8000;
+            spawn_resource->flags |= NODE_REMOVE;
 
             parent_value = flag_page->unk_14A0.s;
             other = child->extra[0];
@@ -917,31 +924,31 @@ void update_selection_menu_controller(SelectionController *owner)
             if (other != NULL) {
                 spawn_bits = other->flags;
                 flag_page->unk_14A0.s = flags_mask;
-                other->flags = spawn_bits | 0x8000;
+                other->flags = spawn_bits | NODE_REMOVE;
                 child->extra[0] = NULL;
             }
             return;
         }
 
         func_80042640(entity, (s16)object_or_kind);
-        entity->unk_14 = 0;
-        entity->unk_1C = 0;
+        entity->flags14 = 0;
+        entity->flags1C = 0;
         copy_entity_record(entity, source);
 
-        entity->unk_13 = object_or_kind;
+        entity->species = object_or_kind;
         for (clear_pairs_left = 3; clear_pairs_left >= 0; clear_pairs_left--) {
-            ((u8 *)entity)[clear_pairs_left * 2 + 0x2C] = 0;
-            ((u8 *)entity)[clear_pairs_left * 2 + 0x2D] = 0;
+            entity->status[clear_pairs_left].type = 0;
+            entity->status[clear_pairs_left].value = 0;
         }
 
         mask_work = 0xBFFFFFFF;
         entity_arg = entity;
         entity_flags = 0x64;
-        entity->unk_25 = entity_flags;
-        entity->unk_88 = 0;
-        entity->unk_1C &= ~0x1EF8;
-        entity->unk_1C &= mask_work;
-        entity->unk_1C |= 0x40000;
+        entity->mp = entity_flags;
+        entity->ground_height = 0;
+        entity->flags1C &= ~0x1EF8;
+        entity->flags1C &= mask_work;
+        entity->flags1C |= 0x40000;
         unlink_entity_node(entity_arg);
 
         flags_mask = source->flags14;
@@ -956,11 +963,11 @@ void update_selection_menu_controller(SelectionController *owner)
         }
 
         node = NODE_HEADER(entity);
-        object_or_kind = (s32)entity - 0x20;
+        preview = (SelectionPreview *)entity;
         child->extra[source_slot] = node;
-        entity->unk_5C = (unsigned long)((ObjectNodeHeader *)((void *)object_or_kind))->update_callback | 0x80000000;
-        entity->unk_58 = owner->menu;
-        entity->unk_6A = source_slot;
+        preview->draw = (void *)((unsigned long)node->update_callback | 0x80000000);
+        preview->owner = owner->menu;
+        preview->slot = source_slot;
         unlink_node(node);
         retire_tracked_effect_by_id(node);
         update_map_cell_flags_with_item_limit(parent->tile_x, parent->tile_y, 0x300);
@@ -995,7 +1002,7 @@ void update_selection_menu_shade(MenuFadeRect *effect, ObjectPosition *control)
     state = effect->state;
     switch (state) {
     case SELECTION_SHADE_INIT:
-        register_node((u8 *)effect - 0x20, &queue_four_shaded_quadrants);
+        register_node(NODE_HEADER(effect), queue_four_shaded_quadrants);
         effect->x = 0x50;
         effect->extent_x = 0xA0;
         effect->y = 0x58;
@@ -1042,8 +1049,7 @@ void update_selection_menu_shade(MenuFadeRect *effect, ObjectPosition *control)
         if ((dark_frames_left << 0x10) > 0) {
             return;
         }
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
         break;
     default:
         return;
@@ -1116,7 +1122,7 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
     u32 height_bias;
     s32 vert3_y;
 
-    geometry = (MapGrid *)scene_geometry;
+    geometry = &scene_geometry;
     vertices = geometry->vertices;
     materials = (SVECTOR *)geometry->surface_planes;
     PushMatrix();
@@ -1192,13 +1198,13 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
                         y0_high.value = (cell_y.value + vert0_y) << 0x10;
                         packed0.value = packed0.value | y0_high.value;
                         *(s32 *)&scratch->vertices[0].xy = packed0.value; /* BYTES: Direct XY member stores move the face-index reads. */
-                        /* BYTES: Raw offset loads preserve gcc 2.7.2 face-index scheduling. */
+                        /* BYTES: the face indices are read at raw offsets to match the original; member reads change the order. */
                         vert2_ref.value = *(u16 *)((u8 *)face + 4);
                         vert3_ref_y = *(u16 *)((u8 *)face + 6);
                         vert0_ref = *(u16 *)face;
                         index1_xy.value = face->i1;
                         vert1_ref_y = index1_xy.value * 8 + (u32)vertices;
-                        x1.value = *(u16 *)vert1_ref_y; /* BYTES: Member load changes register scheduling. */
+                        x1.value = *(u16 *)vert1_ref_y; /* BYTES: read through a u16 cast; reading the member changes the order of the reads. */
                         vert1_ref_y = ((Vert *)vert1_ref_y)->y;
                         vert2_ref.value = vert2_ref.value << 3;
                         vert2_ref.value = vert2_ref.value + (u32)vertices;
@@ -1218,7 +1224,7 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
                         height_bias = menu_mesh_cells[cell_index].bias;
                         height0 = height0 - height_bias;
                         vert3_ref_y += 2;
-                        vert3_y = *(s16 *)vert3_ref_y; /* BYTES: Displaced member load changes register allocation. */
+                        vert3_y = *(s16 *)vert3_ref_y; /* BYTES: vert3_y is read through a moved pointer to match the original; a plain member read does not. */
                         packed2 = packed2 + cell_x;
                         packed2 = packed2 & 0xFFFF;
                         y2_high = (cell_y.value + vert2_y) << 0x10;
@@ -1229,12 +1235,12 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
                         index1.value = face->i1;
                         vert1_addr.value = index1.value * 8 + (u32)vertices;
                         y3_high = (cell_y.value + vert3_y) << 0x10;
-                        height1 = *(u16 *)((u8 *)vert1_addr.value + 4); /* BYTES: Member load changes register scheduling. */
+                        height1 = *(u16 *)((u8 *)vert1_addr.value + 4); /* BYTES: read through a u16 cast; reading the member changes the order of the reads. */
                         /* BYTES: Direct XY member store moves surrounding face-index reads. */
                         *(s32 *)&scratch->vertices[1].xy = packed1.value;
                         height1 = height1 - menu_mesh_cells[cell_index].bias;
                         scratch->vertices[1].z = height1;
-                        index2.value = *(u16 *)((u8 *)face + 4); /* BYTES: Member load moves face-index scheduling. */
+                        index2.value = *(u16 *)((u8 *)face + 4); /* BYTES: read at a raw offset; reading the member moves the face index reads. */
                         vert2_addr.value = index2.value * 8 + (u32)vertices;
                         height2 = ((Vert *)vert2_addr.value)->w;
                         /* BYTES: Direct XY member store moves surrounding face-index reads. */

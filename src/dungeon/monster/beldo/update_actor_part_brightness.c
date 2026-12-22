@@ -68,7 +68,7 @@ void update_actor_part_brightness(AttachedSpriteWithOffsetBody *root_data, Objec
             output_part->color.c.g = brightness;
             output_part->color.c.r = brightness;
         }
-        if (!(source_part->flags & 0x8000) &&
+        if (!(source_part->flags & SPRITE_OFFSCREEN) &&
             source_part->frame_index == 0xC && source_part->frame_ticks == 1) {
             play_sound_if_enabled(0x709);
         }
@@ -89,16 +89,15 @@ void update_actor_part_brightness(AttachedSpriteWithOffsetBody *root_data, Objec
             output_part->color.c.g = brightness;
             output_part->color.c.r = brightness;
         }
-        if (!(source_part->flags & 0x8000) &&
+        if (!(source_part->flags & SPRITE_OFFSCREEN) &&
             source_part->frame_index == 0x4 && source_part->frame_ticks == 1) {
             play_sound_if_enabled(0x709);
         }
     }
 
     advance_sprite_animation_and_textures(output_part);
-    if (owner->flags & 0x8000) {
-        NODE_HEADER(root_data)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (owner->flags & NODE_REMOVE) {
+        NODE_MARK_REMOVE(root_data);
     }
 }
 

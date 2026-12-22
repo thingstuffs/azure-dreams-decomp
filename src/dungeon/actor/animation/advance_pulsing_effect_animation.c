@@ -25,13 +25,14 @@ void advance_pulsing_effect_animation(State *state, ObjectPosition *position, Sp
 
     switch (state->state_9b) {
     case 0:
-        if ((has_active_actor_or_pending_action(object) << 16) != 0) {
+        if (has_active_actor_or_pending_action(object) != 0) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
         state->value_b2 = 4;
         state->value_96 = 0;
         state->state_9b = state->state_9b + 1;
+    /* fallthrough */
     case 1:
         counter = state->value_96 + 1;
         state->value_96 = counter;

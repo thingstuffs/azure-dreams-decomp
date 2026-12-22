@@ -3,7 +3,7 @@
 #include "dungeon/monster/troll.h"
 
 /* Draw the registered chain of motion line effects in mode zero. */
-s32 draw_segmented_motion_line_chain(struct SegmentedLineState *state, ObjectPosition *position, SpriteFrameState *sprite) {
+s32 draw_segmented_motion_line_chain(struct FlashLineBody *state, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectNodeHeader *next;
 
     for (;;) {

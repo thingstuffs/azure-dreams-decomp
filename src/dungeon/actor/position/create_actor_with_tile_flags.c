@@ -56,7 +56,7 @@ void *create_actor_with_tile_flags(s16 variant, u16 tile_x, u16 tile_y, s16 spaw
         sprite->tile_x = saved_tile_x;
         sprite->tile_y = saved_tile_y;
         sprite->clut = 0x7E40;
-        sprite->flags |= 0x100;
+        sprite->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(sprite, &wall_of_ice_sprite_sources, 0);
         object->update_callback = &D_800D4158;
         entity->unk_8C.address = &actor_default_action_address;
@@ -71,7 +71,7 @@ void *create_actor_with_tile_flags(s16 variant, u16 tile_x, u16 tile_y, s16 spaw
         entity->height_offset.value = 0;
         entity->height_offset.parts.high = spawn_height - ground_height;
         sprite->color.word = 0x2C808080;
-        sprite->flags |= 0x8000;
+        sprite->flags |= SPRITE_OFFSCREEN;
         insert_node_before_primary_actor(object);
         sprite_tile_x = sprite->tile_x;
         sprite_tile_y = sprite->tile_y;

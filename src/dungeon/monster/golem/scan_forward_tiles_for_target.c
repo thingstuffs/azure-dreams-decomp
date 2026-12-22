@@ -13,6 +13,7 @@ struct ObjectPosition;
 #include "dungeon/actor.h"
 #include "dungeon/effect.h"
 #include "dungeon/player/object/action_state.h"
+#include "shared/actor_action_flags.h"
 
 
 extern ActorRecord *prepare_directional_attack(ActorRecord *, SpriteFrameState *, u32, s32, ActorRecord *);
@@ -42,7 +43,7 @@ s32 scan_forward_tiles_for_target(ActorRecord *action_state, ObjectPosition *pos
     if (g_dungeon_status.flags & 0x2000) {
         return -1;
     }
-    if (!(actor->action_flags & 0x8000) && (g_dungeon_status.flags & 8)) {
+    if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (g_dungeon_status.flags & 8)) {
         return -1;
     }
     if ((try_claim_dungeon_action_slot(actor) << 16) != 0) {
@@ -74,14 +75,14 @@ s32 scan_forward_tiles_for_target(ActorRecord *action_state, ObjectPosition *pos
         world_x = (signed_x << 6) & 0xFFC0;
         signed_y = (s16)tile_y;
         world_y = (signed_y << 6) & 0xFFC0;
-        if ((check_layer_offset_height(world_x,
+        if (check_layer_offset_height(world_x,
                            world_y,
-                           actor->ground_height, direction << 9) << 16) != 0) {
+                           actor->ground_height, direction << 9) != 0) {
             break;
         }
 
         next_world_x = (((signed_x + *delta_x) << 6) + 0x20) & 0xFFE0;
-        delta_y = (s16 *)((u8 *)dir_step_y + direction_offset); /* BYTES: the byte-offset sum keeps the unit; both table index spellings change it (bytes-20261221-m33) */
+        delta_y = (s16 *)((u8 *)dir_step_y + direction_offset); /* BYTES: the byte-offset sum keeps the unit; both table index spellings change it */
         next_height = sample_terrain_surface_height(
             next_world_x,
             (((signed_y + *delta_y) << 6) + 0x20) & 0xFFE0,

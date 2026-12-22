@@ -1,7 +1,6 @@
 #ifndef TOWN_PERSON_PERSON_RECORD_HISTORY_G00592_H
 #define TOWN_PERSON_PERSON_RECORD_HISTORY_G00592_H
 /* Person record history. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800AD79C, CL:town/func_800AD7FC, PD:town/engine:80100E40. */
 
 #include "common.h"
 #include "shared/entity_objects.h"
@@ -18,7 +17,7 @@ typedef struct TownPositionHistoryEntry {
 extern s16 D_800834C8;
 
 extern TownPositionHistoryEntry town_position_history[8];
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 #include "town/person.h"
 void copy_history_entry_heading(struct TownObjectRecord *record, s32 entry_index);
 

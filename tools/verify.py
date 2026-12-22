@@ -41,6 +41,9 @@ VENV_PY = ROOT / ".venv/bin/python"
 CCPROC = ROOT / "tools/build/ccproc.py"
 COMPILERS = ROOT / "toolchain/compilers"
 
+execute = subprocess.run          # tools/typing/compile_memo.py puts its remembered steps here
+
+
 def _env():
     env = dict(os.environ)
     env.pop("AZURE_MASPSX", None); env.pop("AZURE_MASPSX_COMPANION", None)
@@ -353,7 +356,7 @@ def postprocess_slus(assembly, names_only=False, root=None):
     cmd = [sys.executable, str(CCPROC), "--names-tsv", str(Path(ROOT if root is None else root) / "config/names.tsv")]
     if names_only:
         cmd.append("--names-only")
-    r = subprocess.run(cmd, input=assembly, capture_output=True, text=True, env=_env())
+    r = execute(cmd, input=assembly, capture_output=True, text=True, env=_env())
     if r.returncode:
         raise ValueError("ccproc: " + (r.stderr or r.stdout)[-300:])
     return r.stdout
@@ -397,7 +400,7 @@ def _compile_slus_source(row, cfile, outdir, inc, root=ROOT):
     cc_dir = COMPILERS / f"gcc-{row['cell']}"
     s_path = outdir / "a.s"; o_path = outdir / "a.o"
     gcc = [str(cc_dir / "gcc"), f"-B{cc_dir}/", "-S", "-O2", "-I", str(inc)] + row["flags"].split() + ["-w", cfile.name, "-o", str(s_path)]
-    r = subprocess.run(NICE + gcc, capture_output=True, text=True, cwd=cfile.parent, env=_env())
+    r = execute(NICE + gcc, capture_output=True, text=True, cwd=cfile.parent, env=_env())
     if r.returncode != 0:
         return None, "gcc: " + (r.stderr or r.stdout)[-300:]
     asflags = (row.get("row_asflags") or "").split()
@@ -409,7 +412,7 @@ def _compile_slus_source(row, cfile, outdir, inc, root=ROOT):
     command = [str(VENV_PY), str(MASPSX), "--aspsx-version=2.79", "--dont-force-G0",
                "--run-assembler", "--gnu-as-path=mipsel-linux-gnu-as", f"-I{root / 'include'}", f"-I{inc}",
                "-EL", "-march=r3000", "-G8", *asflags, "-o", str(o_path)]
-    r = subprocess.run(command, input=processed, capture_output=True, text=True, cwd=root, env=_env())
+    r = execute(command, input=processed, capture_output=True, text=True, cwd=root, env=_env())
     if r.returncode != 0 or not o_path.exists():
         return None, "as: " + (r.stderr or r.stdout)[-300:]
     return o_path, None

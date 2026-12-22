@@ -11,6 +11,7 @@
 #include "engine/scene.h"
 #include "slus.h"
 #include "frontend/settings/initialization.h"
+#include "shared/pad_state.h"
 
 
 extern u8 animation_tick_scale[];
@@ -87,12 +88,12 @@ void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *posit
         if (input->buttons != 0) {
             obj->counter = 1800;
         }
-        if ((input->pressed_buttons) & 0x1000) {
+        if ((input->pressed_buttons) & PAD_UP) {
             obj->selected_item = (s16) ((obj->selected_item + 2) % 3);
-        } else if ((input->pressed_buttons) & 0x4000) {
+        } else if ((input->pressed_buttons) & PAD_DOWN) {
             obj->selected_item = (s16) ((obj->selected_item + 1) % 3);
         }
-        if ((input->pressed_buttons) & 0x840) {
+        if ((input->pressed_buttons) & (PAD_CROSS | PAD_START)) {
             SD_Call(obj->selected_item == 2 ? 1314 : 1306);
             obj->counter = 96;
             obj->state = 32;
@@ -182,8 +183,7 @@ void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *posit
 
     case 253:
         animation_tick_scale[0] = 2;
-        NODE_HEADER(obj)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(obj);
         return;
 
     case 254:

@@ -22,6 +22,7 @@
 
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/actor_action_flags.h"
 
 /* Advances the entity animation sequence and relocates it to a distant tile. */
 /* Animates Baloon's rising effect, tries to relocate at least 33 tile steps from the player, then spends
@@ -47,9 +48,9 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         position->velocity_z.v = 0;
         position->velocity_y.v = 0;
         position->velocity_x.v = 0;
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = 7;
-            sprite->flags |= 0x6000;
+            sprite->flags |= SPRITE_ANIM_DONE;
             return;
         }
         if (body->unk_A0.value <= 0x6FFFF) {
@@ -67,7 +68,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     case 1:
         (sprite->frameTable) = baloon_teleport_start_direction_frames;
         select_sprite_entry(sprite,
-            baloon_teleport_start_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + object->facing + 0x100) >> 9) & 7],
+            baloon_teleport_start_direction_frames[VIEW_DIRECTION(object->facing)],
             0);
         body->action_timer = 0;
         body->action_phase++;
@@ -79,7 +80,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         }
         (sprite->frameTable) = baloon_teleport_burst_direction_frames;
         select_sprite_entry(sprite,
-            baloon_teleport_burst_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + object->facing + 0x100) >> 9) & 7],
+            baloon_teleport_burst_direction_frames[VIEW_DIRECTION(object->facing)],
             0);
         body->action_timer = 0;
         body->action_phase++;
@@ -217,14 +218,15 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         if (sprite->frameTable != animations) {
             (sprite->frameTable) = animations;
             select_sprite_entry(sprite,
-                animations[((g_game_work.view.camera_rotation.parts.viewAngle + object->facing + 0x100) >> 9) & 7],
+                animations[VIEW_DIRECTION(object->facing)],
                 0);
             sprite->frame_ticks = 1;
             body->unk_A0.parts.high = 0;
             body->unk_9E = 0;
         }
-        object->action_flags &= 0x7FFF;
+        object->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
 
+    /* fallthrough */
     default:
         return;
     }

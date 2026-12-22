@@ -61,6 +61,7 @@ void update_placed_effect_animation(PlacedEffectSpellBody *state, ObjectPosition
             ((PlayerRecord *)init_page)->trail_sprite_source = 0;
             func_800243C0(NODE_HEADER(self->spell.caster), self->spell.context);
         }
+    /* fallthrough */
     case 1:
         {
             ActorRecord *player_state;
@@ -129,8 +130,8 @@ void update_placed_effect_animation(PlacedEffectSpellBody *state, ObjectPosition
                     target_pos->z.w.i = player->ground_height;
                 }
 
-                if ((check_left_tile_and_center_height((u16)target_pos->x.w.i, (u16)target_pos->y.w.i,
-                                    target_pos->z.w.i) << 16) != 0) {
+                if (check_left_tile_and_center_height((u16)target_pos->x.w.i, (u16)target_pos->y.w.i,
+                                    target_pos->z.w.i) != 0) {
                     ActorRecord *player;
 
                     player = primary_actor_record;
@@ -201,7 +202,7 @@ void update_placed_effect_animation(PlacedEffectSpellBody *state, ObjectPosition
             }
         }
 
-        if ((reference_tile_object.flags & 0x8000) == 0) {
+        if ((reference_tile_object.flags & SPRITE_OFFSCREEN) == 0) {
             timer = self->timer;
             timer--;
             self->timer = timer;
@@ -233,8 +234,7 @@ void update_placed_effect_animation(PlacedEffectSpellBody *state, ObjectPosition
         }
         g_dungeon_status.active_actor = 0;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        NODE_HEADER(self)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(self);
         return;
 
     case 5:
@@ -244,8 +244,7 @@ void update_placed_effect_animation(PlacedEffectSpellBody *state, ObjectPosition
 
         g_dungeon_status.active_actor = 0;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        NODE_HEADER(self)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(self);
         return;
     }
     self->line_activity = 0;

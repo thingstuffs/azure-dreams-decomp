@@ -4,8 +4,8 @@
 
 #include "engine/message.h"
 #include "slus.h"
+#include "slus/utility_hooks.h"
 
-extern s32 return_zero_variadic(void *, ...);
 
 /* Synchronize changed data, consume the pending value, and run the state callback. */
 void sync_message_window_data(MessageWindow *window)

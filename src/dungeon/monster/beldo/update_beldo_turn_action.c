@@ -21,6 +21,8 @@
 #include "dungeon/monster/beldo_frames.h"
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_status_flags.h"
 
 
 /* Updates object animation, dispatches its action, and adjusts its facing. */
@@ -44,7 +46,7 @@ void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFr
         return;
     }
 
-    if (state->flags1C & 0x200) {
+    if (state->flags1C & ACTOR_ASLEEP) {
         if (part->frameTable == beldo_sleep_direction_frames) {
             obj->action_id = 13;
             obj->action_phase = 1;
@@ -58,7 +60,7 @@ void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFr
     }
 
     if ((g_dungeon_status.flags & 0x2000) == 0) {
-        if (state->flags1C & 0x100) {
+        if (state->flags1C & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(obj, motion, part, state);
             return;
         }
@@ -70,7 +72,7 @@ void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFr
             (part->frameTable) = beldo_frame_set_1;
             select_sprite_entry(
                 part,
-                beldo_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7],
+                beldo_frame_set_1[VIEW_DIRECTION(state->facing)],
                 0);
             part->frame_ticks = 1;
             obj->unk_A0.parts.high = 0;
@@ -86,7 +88,7 @@ void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFr
             }
         }
 
-        if (state->flags1C & 0x80000) {
+        if (state->flags1C & ACTOR_LIFTED) {
             u16 previous_amount;
             u16 pending_amount;
 
@@ -109,7 +111,7 @@ void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFr
     part->room_index = query_result;
 
     if (state->pending_turn_updates > 0) {
-        if (state->flags1C & 0x20) {
+        if (state->flags1C & ACTOR_PARALYZED) {
             update_actor_status_and_mp(state);
             return;
         }
@@ -119,7 +121,7 @@ void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFr
             return;
         }
 
-        if ((state->action_flags & 0x8000) == 0) {
+        if ((state->action_flags & ACTOR_ACTION_PENDING) == 0) {
             if (g_dungeon_status.flags & 0x2000) {
                 if ((s16)check_entity_relation(
                         state, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
@@ -136,7 +138,7 @@ void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFr
                 callback_flags &= 0x7F;
                 state->movement_queue_state = callback_flags;
                 update_actor_status_and_mp(callback_state);
-                state->action_flags &= 0x7FFF;
+                state->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
                 return;
             }
 
@@ -144,13 +146,13 @@ void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFr
                 return;
             }
             state->action_flags |= 0x4000;
-            if ((state->action_flags & 0x8000) == 0) {
+            if ((state->action_flags & ACTOR_ACTION_PENDING) == 0) {
                 func_80171BE0(obj, motion, part, state);
                 return;
             }
         }
 
-        action_kind = state->action_flags & 0x3FFF;
+        action_kind = state->action_flags & ACTOR_ACTION_CODE_MASK;
         jump_index = action_kind - 1;
         switch (jump_index) {
         case 11:
@@ -165,7 +167,7 @@ void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFr
             callback_state = state;
             obj->unk_8C.handler = update_beldo_turn_action;
             update_actor_status_and_mp(callback_state);
-            state->action_flags &= 0x7FFF;
+            state->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
 
         case 0:
@@ -184,7 +186,7 @@ void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFr
     }
 
     state_flags = state->flags1C;
-    if ((state_flags & 0x2000) == 0) {
+    if ((state_flags & ACTOR_PLAYER_SIDE) == 0) {
         entry_index = (s8)query_result;
         if (entry_index >= 0) {
             entry_base = dungeon_rooms;
@@ -193,7 +195,7 @@ void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFr
                 return;
             }
         }
-        if ((state_flags & 0x430) == 0) {
+        if ((state_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED)) == 0) {
             if ((s16)test_neighbor_position_relation(
                     part->tile_x, part->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {

@@ -28,8 +28,8 @@ void initialize_building_scene_assets(void) {
     s32 limit;
     s32 seven;
     u16 *asset_data;
-    TownMapVariantRecord *scene_table;
-    TownMapVariantRecord *kind_table;
+    TownBuildingRecord *scene_table;
+    TownBuildingRecord *kind_table;
     GameWork *state_base;
     MapGrid *asset_state;
     RuntimeDispatchState *shared_state;
@@ -60,7 +60,7 @@ void initialize_building_scene_assets(void) {
 
     single_row = 1;
     kind_table = town_map_variants;
-    kind = kind_table[town_map_variant].entry_kind;
+    kind = kind_table[town_map_variant].tile_entry;
     special_scene = 0x21;
     if (kind != special_scene) {
         if (!scene_below(kind, 0x21) && (s32)kind < 0x29) {
@@ -90,7 +90,7 @@ void initialize_building_scene_assets(void) {
     asset_state->cells = asset_data;
     clear_and_initialize_building_grid(asset_data);
     scene_table = town_map_variants;
-    if (scene_table[town_map_variant].entry_kind != 0x29) {
-        runtime_load_packed_resource_chunks(scene_table[town_map_variant].entry_kind, town_map_resource_stream);
+    if (scene_table[town_map_variant].tile_entry != 0x29) {
+        runtime_load_packed_resource_chunks(scene_table[town_map_variant].tile_entry, town_map_resource_stream);
     }
 }

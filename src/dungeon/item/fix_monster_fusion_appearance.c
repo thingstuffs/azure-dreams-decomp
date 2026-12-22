@@ -21,6 +21,7 @@ struct ObjectNodeHeader;
 struct DungeonItemEntry;
 
 #include "shared/dungeon_floor.h"
+#include "shared/actor_property_flags.h"
 
 
 /* Applies data to an entity and handles the resulting update or fallback. */
@@ -65,7 +66,7 @@ s32 fix_monster_fusion_appearance(ActorRecord *entity, DungeonItemEntry *data, s
                     entity->status_flags |= 0x800000;
                     create_colored_effect_with_event(NODE_HEADER(entity), 0x20A0A0, 0x702);
                     stored = 1;
-                    if (entity->flags14 & 0x4000) {
+                    if (entity->flags14 & ACTOR_PARTY_MEMBER) {
                         adjust_source_value_and_finalize(entity, fusion_appearance_fix_message);
                     }
                 }

@@ -1,4 +1,5 @@
 #include "dungeon/player/object.h"
+#include "dungeon/item.h"
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/item/actor_target.h"
 #include "common.h"
@@ -32,7 +33,7 @@ s32 try_actor_attack(ActorRecord *action_state, ObjectPosition *action_id, Sprit
         target->tile_y,
         actor->facing);
 
-    if ((check_entity_interaction_compatibility(actor, nearby_actor) << 16) == 0) {
+    if (check_entity_interaction_compatibility(actor, nearby_actor) == 0) {
         return 0;
     }
 

@@ -91,9 +91,9 @@ void update_turning_fade_effect_and_model(ActorRecord *sequence, ObjectPosition 
         sequence->tail.scratch.common.unk_A8 = 0;
         sequence->action_phase = (u8) (sequence->action_phase + 1);
         target->unk_8A = target->facing;
+    /* fallthrough */
     case 2:
-        direction = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + target->facing + 0x100)
-            >> 9) & 7;
+        direction = VIEW_DIRECTION(target->facing);
         if (nyuel_image_load_done[0] == 0 || direction != 2) {
             if (direction == 2) {
                 return;
@@ -110,6 +110,7 @@ void update_turning_fade_effect_and_model(ActorRecord *sequence, ObjectPosition 
         select_nearby_target_and_initialize_slot(NODE_HEADER(target), position, 8, 0x300);
         sequence->action_timer = 0x10U;
         sequence->action_phase = (u8) (sequence->action_phase + 1);
+    /* fallthrough */
     case 3:
         fade_timer = sequence->action_timer;
         fade_ticks = fade_timer - 1;
@@ -164,6 +165,7 @@ void update_turning_fade_effect_and_model(ActorRecord *sequence, ObjectPosition 
         if (object->unk_14 & 0xE000) {
             sequence->action_phase = (u8) (sequence->action_phase + 1);
         }
+    /* fallthrough */
     case 6:
         if (sequence->action_phase != 6) {
             return;
@@ -193,9 +195,9 @@ void update_turning_fade_effect_and_model(ActorRecord *sequence, ObjectPosition 
         replacement = target->target;
         sprite = NODE_HEADER(replacement)->sprite;
         facing_frames = sprite->frameTable;
-        select_indirect_table_entry(sprite, facing_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
-            + (s16) replacement->facing + 0x100) >> 9) & 7], sprite->frame_index);
-        sprite->flags = (u16) (sprite->flags & 0xFFFE);
+        select_indirect_table_entry(sprite, facing_frames[VIEW_DIRECTION((s16) replacement->facing)], sprite->frame_index);
+        sprite->flags = (u16) (sprite->flags & ~SPRITE_FLIP_X);
+    /* fallthrough */
     case 8:
         ticks_left = sequence->action_timer - 1;
         sequence->action_timer = ticks_left;
@@ -204,7 +206,7 @@ void update_turning_fade_effect_and_model(ActorRecord *sequence, ObjectPosition 
         }
         target->target->facing =
             (u16) target->unk_8A;
-        NODE_HEADER(sequence)->flags |= 0x8000;
+        NODE_HEADER(sequence)->flags |= NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         target->pending_turn_updates = 0;

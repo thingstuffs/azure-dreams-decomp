@@ -44,6 +44,7 @@ void update_caster_sprite_copy_spell(TintedSpriteCopySpell *action, ObjectPositi
         saved_position->y.v = owner->position->y.v;
         saved_position->z.v = owner->position->z.v;
         action->effect.phase++;
+    /* fallthrough */
     case 1:
         if ((*action->effect.context & 0x80) == 0) {
             return;
@@ -72,7 +73,7 @@ void update_caster_sprite_copy_spell(TintedSpriteCopySpell *action, ObjectPositi
             source_part = NODE_HEADER(owner_work)->sprite;
             effect_part = effect->sprite;
             effect_part->animation_resource = source_part->animation_resource;
-            effect_part->flags = source_part->flags & 0x97FF;
+            effect_part->flags = source_part->flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_PAUSED));
             colors = source_part->frameTable;
             effect_part->frameTable = colors;
             color_index = ((g_game_work.view.camera_rotation.parts.viewAngle + owner_work->facing) + 0x100) >> 9;
@@ -84,7 +85,7 @@ void update_caster_sprite_copy_spell(TintedSpriteCopySpell *action, ObjectPositi
             effect_work = NODE_BODY(effect);
             effect_part->tpage_abr = 0x20;
             effect_part->clut -= 0x80;
-            effect_part->flags |= 0xC;
+            effect_part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             position = owner->position;
             effect_work->x.v = (position->x.v) + (offsets.vx << 16);
             position = owner->position;
@@ -125,7 +126,7 @@ void update_caster_sprite_copy_spell(TintedSpriteCopySpell *action, ObjectPositi
         action->effect.phase++;
         return;
     case 3:
-        if (((reference_tile_object.flags & 0x8000) == 0) && (((s32) (timer << 16)) >= 0)) {
+        if (((reference_tile_object.flags & SPRITE_OFFSCREEN) == 0) && (((s32) (timer << 16)) >= 0)) {
             return;
         }
 
@@ -137,7 +138,6 @@ void update_caster_sprite_copy_spell(TintedSpriteCopySpell *action, ObjectPositi
         shared_state = &g_dungeon_status;
         shared_state->active_actor = 0;
         shared_state->activity_counts.parts.pending_action_count--;
-        NODE_HEADER(action)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(action);
     }
 }

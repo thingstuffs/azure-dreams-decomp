@@ -16,9 +16,9 @@ void randomize_color(struct FallingParticleImpactBody *action, ObjectPosition *u
     render->color.c.r = (rand() & 0x7F) + 0x20;
     render->color.c.g = (rand() & 0x7F) + 0x20;
     render->color.c.b = (rand() & 0x7F) + 0x20;
-    if (render->flags & 0x6000) {
+    if (render->flags & SPRITE_ANIM_DONE) {
         ObjectFlagBlock *status = &object_flag_block;
-        NODE_HEADER(action)->flags |= 0x8000;
+        NODE_HEADER(action)->flags |= NODE_REMOVE;
         status->flags |= OBJECT_REMOVE_PENDING;
     }
 }

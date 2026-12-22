@@ -2,7 +2,7 @@
 #define TOWN_SHOP_CALLBACKS_API_H
 #include "common.h"
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 #include "shared/entity.h"
 struct ShopWindow;
 struct MovingCollider;

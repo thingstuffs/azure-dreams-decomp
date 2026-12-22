@@ -59,16 +59,19 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
             switch (effect_kind) {
             case 7:
                 is_special = 1;
+            /* fallthrough */
             case 3:
                 effect_id = &actor->abilities[2].id;
                 break;
             case 6:
                 is_special = 1;
+            /* fallthrough */
             case 2:
                 effect_id = &actor->abilities[1].id;
                 break;
             case 5:
                 is_special = 1;
+            /* fallthrough */
             case 1:
                 effect_id = &actor->abilities[0].id;
                 break;
@@ -153,13 +156,14 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
 
     case 1:
         if (get_cd_command_queue_depth() != 0) {
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         anim->tail.scratch.cyclone.timer = 8;
         anim->action_phase++;
 
+    /* fallthrough */
     case 2:
         timer = anim->tail.scratch.cyclone.timer - 1;
         anim->tail.scratch.cyclone.timer = timer;
@@ -177,7 +181,7 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
         frame_groups = *(void **)&sprite->animation_resource;
         frame_table = **frame_groups;
         selected_frame =
-            frame_table[cyclone_view_direction_entries[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)]];
+            frame_table[cyclone_view_direction_entries[VIEW_DIRECTION(actor->facing)]];
 
         sprite->frame_entry = selected_frame;
 
@@ -200,7 +204,7 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
         anim->action_state_flags |= 8;
         actor->flags1C &= ACTOR_REFRESH_GROUND_CLEAR_MASK;
         sprite->frameTable = cyclone_fade_direction_frames;
-        frame = cyclone_fade_direction_frames[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)];
+        frame = cyclone_fade_direction_frames[VIEW_DIRECTION(actor->facing)];
         select_sprite_entry(sprite, frame, 0);
         sprite->scale_y = 0x800;
         sprite->scale_x = 0x800;
@@ -254,7 +258,7 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
             return;
         }
         actor->flags1C |= 0x10000000;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr |= 0x20;
         sprite->color.c.r -= sprite->color.c.r / anim->tail.scratch.cyclone.timer;
         sprite->color.c.g -= sprite->color.c.g / anim->tail.scratch.cyclone.timer;
@@ -273,7 +277,7 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
     case 6:
         timer = anim->tail.scratch.cyclone.timer - 1;
         anim->tail.scratch.cyclone.timer = timer;
-        if ((s16)timer > 0 && !(sprite->flags & 0x8000)) {
+        if ((s16)timer > 0 && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         child = anim->unk_A0.effect_node;
@@ -310,7 +314,7 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
             s32 direction;
 
             (sprite->frameTable) = cyclone_move_direction_frames;
-            direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+            direction = VIEW_DIRECTION(actor->facing);
             select_sprite_entry(sprite, cyclone_move_direction_frames[direction], 0);
         }
 
@@ -327,6 +331,7 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
         actor->pending_turn_updates--;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
+    /* fallthrough */
     default:
         return;
     }

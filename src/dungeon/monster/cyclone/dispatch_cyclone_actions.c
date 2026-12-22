@@ -26,6 +26,8 @@
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
 #include "dungeon/actor/state.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_status_flags.h"
 
 
 /* Updates actor animation, status, and behavior according to dungeon state. */
@@ -53,12 +55,12 @@ void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_ar
         (sprite_arg->frameTable) = animations;
         select_sprite_entry(
             sprite_arg,
-            animations[((g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7],
+            animations[VIEW_DIRECTION(stats->facing)],
             0);
         return;
     }
 
-    if (stats->flags1C & 0x200) {
+    if (stats->flags1C & ACTOR_ASLEEP) {
         if (sprite_arg->frameTable == cyclone_direction_frames) {
             actor_arg->action_id = 13;
             actor_arg->action_phase = 1;
@@ -75,7 +77,7 @@ void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_ar
         u32 flags;
         u16 actor_flags;
 
-        if (stats->flags1C & 0x100) {
+        if (stats->flags1C & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor_arg, context_arg, sprite_arg, stats);
             return;
         }
@@ -89,7 +91,7 @@ void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_ar
             (sprite_arg->frameTable) = animations;
             select_sprite_entry(
                 sprite_arg,
-                animations[((g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7],
+                animations[VIEW_DIRECTION(stats->facing)],
                 0);
             sprite_arg->frame_ticks = 1;
             actor_arg->unk_A4.halves.high = 0;
@@ -98,7 +100,7 @@ void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_ar
 
         flags = stats->flags1C;
 
-        if (flags & 0x20) {
+        if (flags & ACTOR_PARALYZED) {
             stats->flags1C = flags & ~0x40000;
             actor_flags = actor_arg->action_state_flags | 8;
         } else {
@@ -113,7 +115,7 @@ void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_ar
             }
         }
 
-        if (stats->flags1C & 0x80000) {
+        if (stats->flags1C & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(actor_arg, context_arg, sprite_arg, stats);
             actor_arg->height_offset.parts.high -= actor_arg->unk_A4.halves.high;
             actor_arg->unk_A4.halves.high = 0;
@@ -131,7 +133,7 @@ void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_ar
     sprite_arg->room_index = tile_id;
 
     if (stats->pending_turn_updates > 0) {
-        if (stats->flags1C & 0x20) {
+        if (stats->flags1C & ACTOR_PARALYZED) {
             update_actor_status_and_mp(stats);
             return;
         }
@@ -140,7 +142,7 @@ void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_ar
             return;
         }
         action_flags = stats->action_flags;
-        if ((action_flags & 0x8000) == 0) {
+        if ((action_flags & ACTOR_ACTION_PENDING) == 0) {
             if (g_dungeon_status.flags & 0x2000) {
                 void *previous_body;
                 ActorRecord *previous_actor;
@@ -157,13 +159,13 @@ void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_ar
             }
             action_flags = stats->action_flags | 0x4000;
             stats->action_flags = action_flags;
-            if ((action_flags & 0x8000) == 0) {
+            if ((action_flags & ACTOR_ACTION_PENDING) == 0) {
                 update_actor_movement_and_tile_position(actor_arg, context_arg, sprite_arg, stats);
             return;
             }
         }
 
-        switch (stats->action_flags & 0x3FFF) {
+        switch (stats->action_flags & ACTOR_ACTION_CODE_MASK) {
         case 8:
             if ((s16)check_movement_and_initialize_action(actor_arg, context_arg, sprite_arg, stats) != 0) {
                 return;
@@ -171,7 +173,7 @@ void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_ar
             begin_cyclone_attack(actor_arg, context_arg, sprite_arg, stats);
             return;
         case 9:
-            if (stats->flags1C & 0x400) {
+            if (stats->flags1C & ACTOR_CONFUSED) {
                 s32 behavior_state;
                 behavior_state = stats->flags14;
                 if ((behavior_state & 0x80000000) == 0) {
@@ -226,12 +228,12 @@ void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_ar
 
     flags_2 = stats->flags1C;
 
-    if (!(flags_2 & 0x2000)) {
+    if (!(flags_2 & ACTOR_PLAYER_SIDE)) {
         s32 tile_index = (s8)tile_id;
 
         if ((tile_index < 0) ||
             !(dungeon_rooms[tile_index].flags & 2)) {
-            if (!(flags_2 & 0x430)) {
+            if (!(flags_2 & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
                 if ((s16)test_neighbor_position_relation(
                         sprite_arg->tile_x, sprite_arg->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {

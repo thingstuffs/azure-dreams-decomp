@@ -3,6 +3,8 @@
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
 #include "modules/dungeon_ovl_bbd094.h"
 
 /* Creates a Nyuel actor at the supplied tile and height, then initializes mode flags, status, and
@@ -36,18 +38,18 @@ ActorRecord *spawn_nyuel_slot_f(s16 flags, s16 tile_x, u16 tile_y, s16 spawn_hei
 
         if ((flags & 3) == 1) {
             result->unk_8C.address = func_8016AE9C;
-            result->flags14 |= 0x6000;
+            result->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
             result->flags1C |= 0x6000;
             part_b->frameTable = func_8016EED8;
         } else {
             if ((flags & 3) >= 2) {
                 result->unk_8C.address = func_8016AE9C;
-                result->flags14 |= 0x2000;
-                result->flags1C |= 0x2000;
+                result->flags14 |= ACTOR_CLASS_ENABLED;
+                result->flags1C |= ACTOR_PLAYER_SIDE;
                 part_b->frameTable = func_8016EED8;
             } else {
                 if ((s16)(flags & -4) == 0) {
-                    if ((result->flags14 & 0x200) == 0) {
+                    if ((result->flags14 & ACTOR_RESIST_SLEEP) == 0) {
                         if ((generate_random_value() & 1) != 0) {
                             set_or_clear_actor_status_slot(result, STATUS_SLEEP,
                                           (generate_random_value() & 0x3F) | 0x20);

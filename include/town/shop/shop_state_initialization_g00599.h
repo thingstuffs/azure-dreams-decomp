@@ -1,7 +1,6 @@
 #ifndef TOWN_SHOP_SHOP_STATE_INITIALIZATION_G00599_H
 #define TOWN_SHOP_SHOP_STATE_INITIALIZATION_G00599_H
 /* Shop state initialization declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B0888, CL:town/func_800B0994, CL:town/func_800B09E8, CL:town/func_800B0B44. */
 
 #include "common.h"
 #include "engine/message/controller.h"
@@ -21,7 +20,7 @@ typedef struct ShopMenu {
     ScriptReturnStack returns;
 } ShopMenu;
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void save_shop_script_state(struct ShopMenu *shop);
 void restore_shop_script_state(struct ShopMenu *shop);
 void *open_shop(s32 unused, s32 primary_param, s32 secondary_param, DungeonItemEntry *items);

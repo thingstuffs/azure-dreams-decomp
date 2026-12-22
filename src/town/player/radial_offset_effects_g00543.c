@@ -1,5 +1,4 @@
 /* Create randomized radial offset effects. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_8009A1CC. */
 #include "engine/graphics/sprite_animation.h"
 #include "town/player/radial_offset_effects_g00543.h"
 #include "shared/entity.h"
@@ -39,7 +38,7 @@ ObjectNodeHeader *create_randomized_offset_effect(ReverseMotionSource *source, u
         appearance->scale_y = 0x1000;
         appearance->scale_x = 0x1000;
         appearance->tpage_abr = 0x60;
-        appearance->flags |= 0xC;
+        appearance->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect_params->ticks_left = scale_random_by_limit(7) + scale_random_by_limit(7);
     }
     return effect;

@@ -2,7 +2,6 @@
 #define SLUS_RENDER_WORDS_H
 #include "shared/sprite_part_command.h"
 
-/* Present C interface; historical filename and TU boundary remain inferred. */
 #include "common.h"
 #include "engine/window/attached_message_window.h"
 #include "engine/node/allocation.h"

@@ -22,6 +22,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
 #include "dungeon/actor/state.h"
+#include "shared/actor_action_flags.h"
 
 /* Updates actor behavior, animation, and facing from its status and current tile. */
 void update_hikewne_actor_behavior(ActorRecord *actor_arg, ObjectPosition *context_arg, SpriteFrameState *sprite_arg, ActorRecord *stats_arg) {
@@ -55,7 +56,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
         (sprite->frameTable) = hikewne_frame_set_1;
         select_sprite_entry(
             sprite,
-            hikewne_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7],
+            hikewne_frame_set_1[VIEW_DIRECTION(stats->facing)],
             0);
         return;
     }
@@ -88,7 +89,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
             (sprite->frameTable) = hikewne_direction_frames;
             select_sprite_entry(
                 sprite,
-                hikewne_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7],
+                hikewne_direction_frames[VIEW_DIRECTION(stats->facing)],
                 0);
             sprite->frame_ticks = 1;
             actor_arg->unk_A0.parts.high = 0;
@@ -134,7 +135,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
             return;
         }
         action_flags = stats->action_flags;
-        if ((action_flags & 0x8000) == 0) {
+        if ((action_flags & ACTOR_ACTION_PENDING) == 0) {
             if (g_dungeon_status.flags & 0x2000) {
                 void *previous_body;
                 ActorRecord *previous_actor;
@@ -151,13 +152,13 @@ void update_hikewne_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
             }
             action_flags = stats->action_flags | 0x4000;
             stats->action_flags = action_flags;
-            if ((action_flags & 0x8000) == 0) {
+            if ((action_flags & ACTOR_ACTION_PENDING) == 0) {
                 choose_hikewne_move(actor_arg, context_arg, sprite, stats);
                 return;
             }
         }
 
-        action_index = (stats->action_flags & 0x3FFF) - 1;
+        action_index = (stats->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
         switch (action_index) {
         case 7:
         case 8:
@@ -182,6 +183,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
                 return;
             }
 
+        /* fallthrough */
         case 11:
             update_actor_status_and_mp(stats);
             return;
@@ -201,7 +203,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
     }
 
     flags = (stats->flags1C);
-    if (flags & 0x2000) {
+    if (flags & ACTOR_PLAYER_SIDE) {
         return;
     }
     if (tile_index >= 0) {
@@ -209,7 +211,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
             return;
         }
     }
-    if (flags & 0x430) {
+    if (flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED)) {
         return;
     }
 

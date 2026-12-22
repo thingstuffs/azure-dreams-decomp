@@ -19,6 +19,8 @@ changing a name, type or compilation boundary.
 | Shared layouts | `include/shared/`, `include/records/`, [type consolidation](TYPE_CONSOLIDATION.md) | Field offsets and accesses; unknown field names remain honest limits. |
 | Per-unit data declarations | `ledger/sized_declarations.tsv`, [type consolidation](TYPE_CONSOLIDATION.md) | Which unit keeps its own declaration of a data object and the compile trial that requires it. |
 | Unused padding | `ledger/pad_records.tsv`, [type consolidation](TYPE_CONSOLIDATION.md#unused-padding) | Which byte ranges preserve the layout and what the source and recorded accesses show. |
+| Routines with no reference found | `ledger/unreferenced_routines.tsv` | Where each routine was searched for by name and address, with no reference found and no entry in the recorded play sessions. An address the game computes by other arithmetic would not be seen, so this records an attempt and does not prove the routine unused. Each row also says how much of its scene was played, whether its image can be loaded on the console, whether copies of its code are called, and its own risk; rows whose scene was never entered, or that cannot be loaded, are weaker evidence. |
+| Routines called under another name | `ledger/placed_call_names.tsv` | Each caller whose compiled call lands on the routine although its source spells another routine's name; both names declare the same signature. |
 
 The script-table investigation retains its original chronology and corrections.
 Do not copy the superseded entry-number offset from an early paragraph or an old

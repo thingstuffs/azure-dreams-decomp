@@ -10,7 +10,7 @@
 
 /* Selects a town event from flag checks or invokes the default town callback. */
 s32 check_hospital_nurse_prerequisites(void) {
-    Rec_D_80016000 *town;
+    TownResourceContext *town;
 
     clear_script_flag_bit(F_hos_first_cheriru);
     clear_script_flag_bit(F_hos_first_hush);

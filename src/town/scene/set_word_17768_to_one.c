@@ -1,5 +1,6 @@
+#include "town/data.h"
 #include "common.h"
 #include "town/scene.h"
 
-/* Stores 1 in D_80017768. */
-void set_word_17768_to_one(void) { D_80017768 = 1; }
+/* Stores 1 in scene_toggle_rescan_requested. */
+void set_word_17768_to_one(void) { scene_toggle_rescan_requested = 1; }

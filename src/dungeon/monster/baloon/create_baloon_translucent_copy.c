@@ -34,12 +34,12 @@ void create_baloon_translucent_copy(void *unused, ObjectPosition *anchor,
         sprite->tpage_abr = 0x20;
         sprite->clut = 0xFF80;
         sprite->depth_bias = -6;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         register_node(object, project_sprite_chain);
         frames = baloon_translucent_effect_direction_frames;
         sprite->frameTable = frames;
         select_sprite_entry(sprite,
-            frames[((g_game_work.view.camera_rotation.parts.viewAngle + facing_source->facing + 0x100) >> 9) & 7], 0);
+            frames[VIEW_DIRECTION(facing_source->facing)], 0);
         position = object->position;
         position->x.w.i = anchor->x.w.i;
         position->y.w.i = anchor->y.w.i;

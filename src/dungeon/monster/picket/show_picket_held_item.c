@@ -34,13 +34,14 @@ void show_picket_held_item(ActorRecord *action, ObjectPosition *context, SpriteF
         entity->carried_item.subtype = 0;
         entity->carried_item.kind = 0;
         action->action_phase++;
+    /* fallthrough */
     case 1:
         break;
     default:
         return;
     }
 
-    if (!(animation->flags & 0x8000)) {
+    if (!(animation->flags & SPRITE_OFFSCREEN)) {
         ticks_left = action->action_timer;
         action->action_timer = ticks_left - 1;
         if ((s16)ticks_left > 0) {
@@ -54,7 +55,7 @@ void show_picket_held_item(ActorRecord *action, ObjectPosition *context, SpriteF
     spend_actor_mp(entity_arg, 0x200);
     facing_frames = animation->frameTable;
     select_sprite_entry(animation,
-        facing_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+        facing_frames[VIEW_DIRECTION(entity->facing)],
         0);
     action->unk_8C.handler = update_picket_behavior;
     advance_status_timers(entity);

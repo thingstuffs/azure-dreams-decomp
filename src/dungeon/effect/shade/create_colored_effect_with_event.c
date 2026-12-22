@@ -36,7 +36,7 @@ void create_colored_effect_with_event(ObjectNodeHeader *source, s32 color, unsig
         effect_data->lifetime = 0x32;
         render_setup = effect->sprite;
         render_setup->tpage_abr = 0x20;
-        render_setup->flags = (u16) (render_setup->flags | 0xC);
+        render_setup->flags = (u16) (render_setup->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         position = effect->position;
         position->x.w.i = (u16) source->position->x.w.i;
         position->y.w.i = (u16) source->position->y.w.i;
@@ -52,7 +52,7 @@ void create_colored_effect_with_event(ObjectNodeHeader *source, s32 color, unsig
         effect_data->color = effect_color;
         render_data->clut = 0x7DCE;
         render_params = fading_sprite_entries;
-        render_data->flags = (u16) (render_data->flags | 0x100);
+        render_data->flags = (u16) (render_data->flags | SPRITE_OWN_CLUT);
         select_record_entry_and_value(render_data, render_params, 0);
         event_code = event_id & 0xFFFF;
         if (event_code != 0) {

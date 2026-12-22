@@ -1,6 +1,6 @@
 #ifndef ENGINE_UTIL_H
 #define ENGINE_UTIL_H
-/* Prototypes of the functions defined in src/engine/util/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/util/. */
 
 #include "common.h"
 #include "engine/camera/interpolation.h"
@@ -17,8 +17,8 @@ void reset_sequence_track_state(void);
 void add_byte_pair_and_copy_byte_pair(struct S_8004DA24_dst *destination, struct S_8004DA24_src *source);
 
 /* alloc_object.c */
-void *create_label_glyph_entries(char *text, s32 glyph_style);
-void *func_8004DC14(char *text, s32 glyph_style);
+struct SpritePartTexture *create_label_glyph_entries(const char *text, s32 glyph_style);
+void *func_8004DC14(const char *text, s32 glyph_style);
 
 /* alloc_pointer_pool.c */
 void *alloc_pointer_pool(void **pool, s32 record_count);
@@ -71,7 +71,7 @@ void decrement_and_flag_removal_if_nonzero(void *body, struct NodeRemovalCounter
 char *func_8004E634(u32 num, char *buf);
 char *uint_to_dec_str(u32 num, char *buf);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 #include "shared/entity.h"
 s32 take_status_slot_value(ActorRecord *slots, s8 type);
 

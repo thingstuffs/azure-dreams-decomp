@@ -51,7 +51,7 @@ void advance_eight_tick_animation(struct DirectionalClutEffectBody *anim, Object
 s32 request_random_slot_effect(ActorRecord *actor);
 void *create_randomized_motion_object(ActorRecord *owner, ObjectPosition *initial_state);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 void advance_path_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void update_radial_motion_or_complete(RandomizedMotionObjectBody *motion, ObjectPosition *position, SpriteFrameState *object);
@@ -83,10 +83,10 @@ extern u8 dungeon_cyclone_exclamation_message[];
 extern u8 cyclone_hurt_direction_frames[];
 extern u8 cyclone_palette_row[];
 
-extern u8 D_800E1F65[9];
+extern u8 cyclone_primary_entity_message[9];
 extern u8 cyclone_anorexia_inflicted_suffix_text[];
 extern u8 cyclone_anorexia_resisted_lead_text[];
-extern u8 D_800E1FB9[9];
+extern u8 cyclone_alternate_entity_message[9];
 void D_80170AE8(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 void D_801751C4(DirectionalClutEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void D_80175480(DirectionalClutEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);

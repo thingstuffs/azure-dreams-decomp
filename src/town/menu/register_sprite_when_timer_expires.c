@@ -4,6 +4,7 @@
 #include "engine/node.h"
 #include "town/menu.h"
 #include "town/menu/effect.h"
+#include "shared/slus_callbacks.h"
 
 
 

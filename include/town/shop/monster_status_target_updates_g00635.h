@@ -1,7 +1,6 @@
 #ifndef TOWN_SHOP_MONSTER_STATUS_TARGET_UPDATES_G00635_H
 #define TOWN_SHOP_MONSTER_STATUS_TARGET_UPDATES_G00635_H
 /* Release handled entries and change the monster status target: shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B93B0, CL:town/func_800B97F4. */
 
 #include "town/shop/object.h"
 #include "common.h"
@@ -14,10 +13,9 @@
  * Declared as a plain `extern int` so the address is recomputed separately
  * for the load and the store, matching this function's tail. */
 extern int D_800814A0;
-extern void release_null_terminated_entries(u16 **a0);
 #include "town/shop/monster_status_display_chains_g00632.h"
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void release_monster_status_entries(ItemMenuPart **entries);
 void change_monster_status_display_target(s32 objectAddress, struct ActorRecord *actor, s16 field08Value);
 

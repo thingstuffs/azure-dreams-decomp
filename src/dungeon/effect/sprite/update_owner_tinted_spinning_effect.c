@@ -23,7 +23,6 @@ void update_owner_tinted_spinning_effect(OwnerTintedEffectBody *effect, ObjectPo
     motion->z.v += motion->velocity_z.v;
 
     if (effect->elapsed_ticks > effect->lifetime) {
-        NODE_HEADER(effect)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

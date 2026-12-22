@@ -39,7 +39,7 @@ void initialize_gauge_menu_display_rows(MenuSelectionWidgets *widgets, MenuSelec
     body->animation_tick = 1;
     reset_menu_slot_leaf_records(widgets);
 
-    /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence). */
+    /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
     do {
         shared_index = 0xA;
     } while (0);

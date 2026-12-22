@@ -10,7 +10,7 @@ typedef struct CardChoiceDisplayNode {
     union { void *data; s32 word; } payload;
     MenuDisplayBlock *block;
     DisplayPositionWords *vector;
-    struct S_800491F4 *next;
+    struct ItemMenuPart *next;
 } CardChoiceDisplayNode;
 
 /* card_boot_create_choice_panel clears 0xF0 bytes and initializes four display nodes. */

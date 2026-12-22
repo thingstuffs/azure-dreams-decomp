@@ -4,8 +4,8 @@
 #include "slus/text_pattern_data.h"
 
 /* Fills a field, appends two pattern bytes, and returns the appended position. */
-char *fill_wide_string_tail(u8 *dst, s32 field_width) {
-    char *field_end = (char *)dst;
+char *fill_wide_string_tail(char *dst, s32 field_width) {
+    char *field_end = dst;
     s32 width = field_width;
 
     fill_string_tail_and_detect_zero(dst, field_width);

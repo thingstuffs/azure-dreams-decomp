@@ -1,6 +1,6 @@
 #ifndef ENGINE_ITEM_H
 #define ENGINE_ITEM_H
-/* Prototypes of the functions defined in src/engine/item/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/item/. */
 
 #include "common.h"
 #include "shared/game_state.h"
@@ -8,7 +8,8 @@
 struct DungeonItemEntry;
 struct ObjectNodeHeader;
 
-s32 select_item_data(struct DungeonItemEntry *item, s32 *out_mode);
+struct ActorRecord;
+const char *select_item_data(struct DungeonItemEntry *item, s32 *out_mode);
 
 /* Twenty-byte category record. Category 19 uses text_04 as the species name
  * and text_08 as its description; other categories select their text by state.
@@ -29,7 +30,7 @@ typedef struct ItemRecord {
 typedef struct ShortItemRecord {
     u16 unk_00;
     s16 icon_index;
-    s32 text_address;
+    const char *text_04;
     const char *text_08;
 } ShortItemRecord;
 
@@ -58,8 +59,8 @@ extern ItemCategory itemCategoryTable[];
 /* item_category_groups: the dungeon name for the same resident table (0x80073414); readers index it by category
  * and use .records/.count/.name_format. Only categories using the long record format index as ItemRecord arrays. */
 extern ItemCategory item_category_groups[];
-/* Element zero holds the category-19 records. [4] preserves the resident
- * pointer object's non-small-data addressing; it is not a species count. */
+/* Element zero holds the category-19 records. The size [4] is on purpose, without it the access does not
+ * match; it is not a species count. */
 extern ItemRecord *monster_species_table[4];
 
 /* ItemDataSlotRecord (resident item-data slot, 19-byte stride) is declared in shared/game_state.h. */
@@ -127,7 +128,7 @@ void release_counted_entries(u16 **entries, s32 count);
 void release_null_terminated_entries(u16 **entries);
 
 /* resolve_familiar_slot_value.c */
-int resolve_familiar_slot_value(int index);
+struct ActorRecord *resolve_familiar_slot_value(int index);
 
 /* selection_sort_elements.c */
 void selection_sort_elements(u8 *base, s32 count, s32 size, s32 (*compar)(u8 *, u8 *));
@@ -138,11 +139,12 @@ void shuffle_category_item_data(s32 category);
 /* shuffle_enabled_item_categories.c */
 void shuffle_enabled_item_categories(void);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 #include "shared/dungeon_item_entries.h"
-int resolve_item_record_slot_value(DungeonItemEntry *record);
+struct ActorRecord *resolve_item_record_slot_value(DungeonItemEntry *record);
 
-s32 format_item_name(u8 *text_target, DungeonItemEntry *item);
+struct SpritePartTexture;
+s32 format_item_name(struct SpritePartTexture *glyphs, DungeonItemEntry *item);
 
 extern char item_name_suffix_buffer[0x40];
 

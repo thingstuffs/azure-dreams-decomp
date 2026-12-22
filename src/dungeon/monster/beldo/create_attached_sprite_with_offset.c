@@ -31,8 +31,6 @@ void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition 
     SpriteFrameState *sprite;
     AttachedSpriteWithOffsetBody *object_data;
     ObjectNodeHeader *object;
-    SpriteCopyChunk *copy_dst;
-    SpriteCopyChunk *copy_src;
 
     saved_offset_id = offset_id;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
@@ -42,20 +40,13 @@ void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition 
         object_data->offset_id = offset_id;
         object_data->owner = NODE_HEADER(owner_data);
         object_data->unk_94 = owner_data->facing;
-        copy_src = (SpriteCopyChunk *)sprite_template;
         object_data->facing = owner_data->facing;
         sprite = object->sprite;
-        copy_dst = (SpriteCopyChunk *)sprite;
-        do {
-            *copy_dst = *copy_src;
-            copy_src++;
-            copy_dst++;
-        } while (copy_src != (SpriteCopyChunk *)(sprite_template + 1));
-        register_node(object, project_sprite_chain, copy_dst, copy_src);
+        *sprite = *sprite_template;
+        register_node(object, project_sprite_chain);
         sprite->frameTable = beldo_frame_set_3;
-        select_sprite_entry(sprite, *(beldo_frame_set_3 + ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle
-            + owner_data->facing + 0x100) >> 9) & 7))), 0);
-        sprite_flags = sprite->flags | 0xC;
+        select_sprite_entry(sprite, *(beldo_frame_set_3 + VIEW_DIRECTION(owner_data->facing)), 0);
+        sprite_flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         sprite->flags = sprite_flags;
         sprite->tpage_abr = 0x20;
         sprite->flags |= 0x80;

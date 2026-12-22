@@ -1,16 +1,16 @@
 /* State entry processing. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800A2608, CL:town/func_800A265C, CL:town/func_800A2724. */
 #include "town/shop/state_entry_processing_g00562.h"
+#include "engine/town.h"
 #include "town/shop.h"
 #include "engine/object.h"
 #include "engine/scene.h"
 #include "shared/game_state.h"
 
 /* Load a record into the shared buffer, process it, and write it back. */
-void refresh_entity_slot_snapshot(s32 record_ref) {
-    restore_actor_stats_from_snapshot(&town_actor_scratch, record_ref);
+void refresh_entity_slot_snapshot(TownSlotSnapshot *snapshot) {
+    restore_actor_stats_from_snapshot(&town_actor_scratch, snapshot);
     reset_person_object_entries(&town_actor_scratch);
-    build_entity_slot_snapshot(record_ref, &town_actor_scratch);
+    build_entity_slot_snapshot(snapshot, &town_actor_scratch);
 }
 
 /* Processes entries in state 19 and triggers their associated sounds. */
@@ -26,8 +26,7 @@ void refresh_active_slot_snapshots(void) {
         state = state_page->town_monster_entries[entry_index].kind;
         if (state != 0) {
             if (state == 19) {
-                refresh_entity_slot_snapshot((s32)(0x80010A80 +
-                    (state_page->town_monster_entries[entry_index].flags & 0x3F) * sizeof(TownSlotSnapshot)));
+                refresh_entity_slot_snapshot(&GAME_STATE->town_monsters[state_page->town_monster_entries[entry_index].flags & 0x3F]);
                 set_resident_bitmap_bit(paired_scene_flag_ids[entry_index]);
             }
         }
@@ -53,7 +52,7 @@ void refresh_item_list_snapshots(void) {
         do {
             object = *object_entry;
             if (object->kind == object_type) {
-                refresh_entity_slot_snapshot((s32)((object->flags & 0x1F) * sizeof(TownSlotSnapshot) + table_base));
+                refresh_entity_slot_snapshot((TownSlotSnapshot *)((object->flags & 0x1F) * sizeof(TownSlotSnapshot) + table_base));
             }
             object_entry++;
         } while (*object_entry != 0);

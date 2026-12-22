@@ -28,6 +28,7 @@ typedef u32 az_uptr;
 
 
 #include "dungeon/data.h"
+#include "shared/actor_action_flags.h"
 
 /* Updates an actor's staged movement, particle effects, and return to its tile. */
 /* Animates a backward leap and forward strike with particle trails, resolves damage, then recenters and
@@ -72,7 +73,7 @@ void update_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, S
     heading_byte = (u32)heading_raw >> 8;
     direction_offset = heading_byte & 0xE;
     x_step_base = x_step_entry;
-    x_step = *(s16 *)(direction_offset + x_step_base); /* BYTES: the integer sum keeps the addu operand order; table index spellings change the unit (bytes-20261221-m35) */
+    x_step = *(s16 *)(direction_offset + x_step_base); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
     y_step = dir_step_y[direction_offset >> 1];
     action->action_timer--;
 
@@ -119,7 +120,7 @@ void update_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, S
                 sprite->tpage_abr = 0x60;
                 sprite_data = directional_effect_entries;
                 sprite->frame_entry = sprite_data;
-                sprite->flags |= 0xC;
+                sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 sprite_source = sprite_data->source;
                 color |= 0xC0C0;
                 sprite->frame_index = 0;
@@ -135,13 +136,13 @@ void update_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, S
     switch (state) {
     case 0:
         flags = tile->flags;
-        if (flags & 0x8000) {
+        if (flags & SPRITE_OFFSCREEN) {
             action->action_phase = 0xFF;
-            tile->flags |= 0x6000;
+            tile->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, tile, actor->facing, 1);
             return;
         }
-        if (flags & 0xE000) {
+        if (flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             move_frames = kid_backward_leap_direction_frames;
             (tile->frameTable) = move_frames;
             move_angle = g_game_work.view.camera_rotation.parts.viewAngle + actor->facing;
@@ -224,7 +225,7 @@ void update_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, S
         } else {
             motion->velocity_z.v = -action->height_offset.parts.high << 0xD;
         }
-        if (action->action_timer > 0 && !(tile->flags & 0x8000)) {
+        if (action->action_timer > 0 && !(tile->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         motion->velocity_y.v = 0;
@@ -245,7 +246,7 @@ void update_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, S
         idle_direction = ((idle_angle + 0x100) >> 9) & 7;
         select_sprite_entry(tile, idle_frames[idle_direction], 2);
         if (actor->pending_turn_updates == 0) {
-            actor->action_flags &= 0x7FFF;
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         } else {
             actor_update_node_cursor = NODE_HEADER(actor);
         }

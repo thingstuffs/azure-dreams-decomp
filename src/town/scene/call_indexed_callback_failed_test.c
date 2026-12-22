@@ -1,4 +1,4 @@
-/* Relinked copy of town/func_80875404 (func_80875404.c); retail differs only at relocation sites. */
+/* The same code as func_80875404, linked at another address. */
 #include "town/scene/entry_conditions.h"
 #include "town/scene.h"
 #include "town/scene/flags.h"
@@ -11,7 +11,7 @@ s32 call_indexed_callback_failed_test(void)
     EntryConditionCallbacks callbacks;
     s32 choice_index;
 
-    table = (const EntryConditionTable *)(D_80700018 + 0xBD4);
+    table = &indexed_failed_test_conditions;
     test_values = table->tests;
     callbacks = table->branches;
     choice_index = 0;

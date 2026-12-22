@@ -16,6 +16,8 @@
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 #include "dungeon/actor/status.h"
+#include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
 
 typedef struct T_80170AA4_S_80170AA4_2 T_80170AA4_S_80170AA4_2;
 typedef struct ActorSpriteView ActorSpriteView;
@@ -59,20 +61,20 @@ typedef struct ActorSpriteView ActorSpriteView;
         placement->tile_x = saved_x;
         if (mode_or_roll == 1) {
             state_flags = object_state->action_state_flags;
-            object_state->flags14 = (s32) (object_state->flags14 | 0x6000);
+            object_state->flags14 = (s32) (object_state->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER));
             object_state->action_state_flags = (u16) (state_flags | 0x4000);
             object_state->flags1C = (object_state->flags1C | 0x6000);
         } else if (mode_or_roll >= 2) {
             state_flags = object_state->action_state_flags;
-            object_state->flags14 = (s32) (object_state->flags14 | 0x2000);
+            object_state->flags14 = (s32) (object_state->flags14 | ACTOR_CLASS_ENABLED);
             object_state->action_state_flags = (u16) (state_flags | 0x4000);
-            object_state->flags1C = (object_state->flags1C | 0x2000);
+            object_state->flags1C = (object_state->flags1C | ACTOR_PLAYER_SIDE);
         } else if (((spawn_flags & ~3) << 0x10) == 0) {
-            if (!(object_state->flags14 & 0x200)) {
+            if (!(object_state->flags14 & ACTOR_RESIST_SLEEP)) {
                 init_config = config;
                 mode_or_roll = generate_random_value();
                 if (mode_or_roll & 1) {
-                    object_state->flags1C = (object_state->flags1C | 0x200);
+                    object_state->flags1C = (object_state->flags1C | ACTOR_ASLEEP);
                     set_or_clear_actor_status_slot(object_state, 1, (generate_random_value() & 0x3F) | 0x20);
                     placement->frameTable = tyrant_slot_c_sleep_direction_frames;
                 }
@@ -82,8 +84,8 @@ typedef struct ActorSpriteView ActorSpriteView;
         behavior->action_id = 0xFF;
         behavior->route_room = -1;
         behavior->unk_8C.handler = &update_a_dungeon_actor_s_behavior_facing_animation_state;
-        placement->flags = (u16) (placement->flags | 0xC);
-        behavior->tail.scratch.tyrant.element = (s16) ((u16) object_state->flags14 & 7);
+        placement->flags = (u16) (placement->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+        behavior->tail.scratch.tyrant.element = (s16) ((u16) object_state->flags14 & ACTOR_ELEMENT_MASK);
         try_move_actor_to_valid_position(behavior, config, placement, object_state);
     }
     return object_state;

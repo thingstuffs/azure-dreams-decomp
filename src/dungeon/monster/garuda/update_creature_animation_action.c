@@ -27,6 +27,8 @@
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/callback.h"
 #include "dungeon/monster/garuda/actor_status_events_g00019.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_status_flags.h"
 
 /* Update creature animation and dispatch its dungeon action. */
 void update_creature_animation_action(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite_arg, ActorRecord *creature) {
@@ -52,7 +54,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
         return;
     }
     sprite = sprite_arg;
-    if (creature->flags1C & 0x200) {
+    if (creature->flags1C & ACTOR_ASLEEP) {
         if ((sprite->frameTable) == garuda_frame_set_2) {
             actor->action_id = 0xD;
             actor->action_phase = 1;
@@ -65,7 +67,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
         }
     }
     if (!(g_dungeon_status.flags & 0x2000)) {
-        if (creature->flags1C & 0x100) {
+        if (creature->flags1C & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor, context, sprite, creature);
             return;
         }
@@ -99,7 +101,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
                 return;
             }
         }
-        if (creature->flags1C & 0x80000) {
+        if (creature->flags1C & ACTOR_LIFTED) {
             s16 adjusted_offset;
             begin_actor_move_to_target_facing(actor, context, sprite, creature);
             adjusted_offset = actor->height_offset.parts.high - actor->unk_A4.halves.high;
@@ -116,7 +118,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
     room_id = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
     sprite->room_index = room_id;
     if (creature->pending_turn_updates > 0) {
-        if (creature->flags1C & 0x20) {
+        if (creature->flags1C & ACTOR_PARALYZED) {
             update_actor_status_and_mp(creature);
             return;
         }
@@ -124,7 +126,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
             choose_block_move_slot_a(actor, context, sprite, creature);
             return;
         }
-        if (!(creature->action_flags & 0x8000)) {
+        if (!(creature->action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & 0x2000) {
                 void *previous_body;
                 ActorRecord *previous_actor;
@@ -135,17 +137,17 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
                     return;
                 }
             }
-            if ((relink_hikewne_path(actor, context, sprite, 0) << 16) == 0) {
+            if (relink_hikewne_path(actor, context, sprite, 0) == 0) {
                 return;
             }
             action = creature->action_flags | 0x4000;
             creature->action_flags = action;
-            if (!(action & 0x8000)) {
+            if (!(action & ACTOR_ACTION_PENDING)) {
                 choose_block_move_slot_a(actor, context, sprite, creature);
                 return;
             }
         }
-        action = creature->action_flags & 0x3FFF;
+        action = creature->action_flags & ACTOR_ACTION_CODE_MASK;
         if (((u32) (action - 1)) >= 12) {
             choose_block_move_slot_a(actor, context, sprite, creature);
             return;
@@ -171,7 +173,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
             return;
         }
         case 7:
-            if ((try_dragon_attack(actor, context, sprite, creature) << 16) != 0) {
+            if (try_dragon_attack(actor, context, sprite, creature) != 0) {
                 return;
             }
             begin_flame_attack(actor, context, sprite, creature);
@@ -192,6 +194,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
                 return;
             }
         }
+        /* fallthrough */
         case 11:
             update_actor_status_and_mp(creature);
             return;
@@ -208,10 +211,10 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
             return;
         }
     }
-    if (!(creature->flags1C & 0x2000)) {
+    if (!(creature->flags1C & ACTOR_PLAYER_SIDE)) {
         s32 room_index = room_id;
         if ((room_index < 0) || (!(dungeon_rooms[room_index].flags & 2))) {
-            if (!(creature->flags1C & 0x430)) {
+            if (!(creature->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
                 SpriteFrameState *player_pos = &reference_tile_object;
                 if ((test_neighbor_position_relation(sprite->tile_x, sprite->tile_y,
                     player_pos->tile_x, player_pos->tile_y) << 16) != 0) {

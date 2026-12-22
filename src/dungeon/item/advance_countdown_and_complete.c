@@ -15,7 +15,6 @@ void advance_countdown_and_complete(CompletionCountdownBody *state)
 {
     state->ticks_elapsed++;
     if (--state->ticks_left <= 0) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
 }

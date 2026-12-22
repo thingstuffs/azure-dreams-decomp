@@ -21,7 +21,7 @@ void tick_paired_particle_emitter(PairedParticleEmitterState *source) {
     ObjectPosition *effect_pos;
     ObjectPosition *source_pos;
     ActorRecord *source_meta;
-    u8 *effect_def;
+    void (*effect_def)();
     u8 *height_offsets;
     u8 *tile_data;
     u16 x;
@@ -71,7 +71,7 @@ void tick_paired_particle_emitter(PairedParticleEmitterState *source) {
     remaining = source->count - 1;
     source->count = remaining;
     if ((remaining << 0x10) <= 0) {
-        NODE_HEADER(source)->flags |= 0x8000;
+        NODE_HEADER(source)->flags |= NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
     }

@@ -21,15 +21,14 @@ void decrement_effect_counter_by_twelve(JitteredCountdownParticleBody *object)
     counter -= 12;
     object->brightness = counter;
     if ((counter << 16) <= 0) {
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
     }
 }
 
 /* Creates a shaded particle at a jittered source offset and stores the supplied countdown and
    rendering values. */
 void create_jittered_countdown_effect(
-    ObjectNodeHeader *source, s16 field_14_value, u32 color, s16 field_32_value,
+    ObjectNodeHeader *source, s16 direction, u32 color, s16 brightness,
     s16 x_offset, s16 y_offset, s16 z_offset)
 {
     s16 held_x_offset = x_offset;
@@ -69,10 +68,10 @@ void create_jittered_countdown_effect(
         z_dest = object->position;
         z_pos += z_jitter;
         z_dest->z.w.i = (s16)z_pos + (s16)(held_z_offset - 0x10);
-        state->unk_14 = field_14_value;
-        state->brightness = field_32_value;
+        state->direction = direction;
+        state->brightness = brightness;
         register_node(object, draw_linked_shaded_tiles);
-        state->unk_50 = -0x2000;
+        state->rise_step = -0x2000;
         state->color.word = color;
     }
 }

@@ -11,6 +11,6 @@
  */
 void initialize_scene_slot_45(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)
 {
-    register_object_slot_with_tables(object, 45, D_800D759C, D_800D75A0, D_800D756C, D_800D7574);
+    register_object_slot_with_tables(object, 45, town_scene_slot_45_state_handlers, town_scene_slot_45_indexed_handlers, town_scene_slot_45_animation_tables, town_scene_slot_45_descriptor);
     context->clut = 0x40;
 }

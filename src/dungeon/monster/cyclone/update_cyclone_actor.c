@@ -16,6 +16,7 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
+#include "shared/actor_status_flags.h"
 
 /* Updates actor direction, callbacks, motion, and ground height. */
 /* Runs Cyclone's callbacks, updates table-dependent sprite mirroring and idle bobbing, and resolves ground
@@ -54,7 +55,7 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
     if (!(entity_flags & 0x8000)) {
         u16 updated_flags;
 
-        direction = ((g_game_work.view.camera_rotation.parts.viewAngle + input_actor->facing + 0x100) >> 9) & 7;
+        direction = VIEW_DIRECTION(input_actor->facing);
         direction_index = direction;
 
         if (input_actor->sprite_direction != direction) {
@@ -66,18 +67,18 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
         }
 
         if (input_entity->frameTable == cyclone_fade_direction_frames && dir_sprite_flag[direction_index] != 0) {
-            updated_flags = input_entity->flags | 1;
+            updated_flags = input_entity->flags | SPRITE_FLIP_X;
         } else {
-            updated_flags = input_entity->flags & 0xFFFE;
+            updated_flags = input_entity->flags & ~SPRITE_FLIP_X;
         }
         input_entity->flags = updated_flags;
-        apply_monster_koyaw_data(subject->flags1C, (u8 *)&input_entity->color);
-        if (!(subject->flags1C & 0x20)) {
+        apply_monster_koyaw_data(subject->flags1C, &input_entity->color.c.r);
+        if (!(subject->flags1C & ACTOR_PARALYZED)) {
             if (!(input_entity->flags & 0x40)) {
                 advance_sprite_animation_and_textures(input_entity);
             }
         } else {
-            input_entity->flags |= 0x7000;
+            input_entity->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
             subject->flags1C &= 0xFFFBFFFF;
         }
     } else {
@@ -109,9 +110,9 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
     }
     input_actor->height_offset.value += input_motion->velocity_z.v;
 
-    if (!(input_entity->flags & 0x8000)) {
+    if (!(input_entity->flags & SPRITE_OFFSCREEN)) {
         actor_flags = subject->flags1C;
-        actor_flags &= 0xF7FFFFFF;
+        actor_flags &= ACTOR_GROUNDED_CLEAR_MASK;
         subject->flags1C = actor_flags;
         actor_flags &= 0x00040000;
         if (actor_flags) {
@@ -151,13 +152,13 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
                     input_actor->height_offset.parts.high = ground;
                     input_actor->fall_ticks = 0;
                     input_motion->velocity_z.v = 0;
-                    subject->flags1C |= 0x08000000;
+                    subject->flags1C |= ACTOR_GROUNDED;
                 }
             }
         }
     } else {
         actor_flags = subject->flags1C;
-        actor_flags &= 0xF7FFFFFF;
+        actor_flags &= ACTOR_GROUNDED_CLEAR_MASK;
         subject->flags1C = actor_flags;
         actor_flags &= 0x00040000;
         if (!actor_flags) {
@@ -174,7 +175,7 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
                     input_actor->height_offset.parts.high = ground;
                     input_actor->fall_ticks = 0;
                     input_motion->velocity_z.v = 0;
-                    subject->flags1C |= 0x08000000;
+                    subject->flags1C |= ACTOR_GROUNDED;
                 }
             }
         } else {
@@ -202,8 +203,8 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
     }
 
     actor_flags = subject->flags1C;
-    if (actor_flags & 0x40000000) {
-        subject->flags1C = actor_flags & 0xBFFFFFFF;
+    if (actor_flags & ACTOR_REFRESH_GROUND) {
+        subject->flags1C = actor_flags & ACTOR_REFRESH_GROUND_CLEAR_MASK;
         ground = sample_terrain_surface_height((input_entity->tile_x << 6) | 0x20,
                                (input_entity->tile_y << 6) | 0x20,
                                subject->ground_height - 0x20);

@@ -12,8 +12,7 @@
 void fade_sprite_until_animation_ends(void *flags_end, ObjectPosition *unused, SpriteFrameState *state) {
     advance_sprite_animation_and_textures(state);
     state->color.word += 0xFFEFEFF0;
-    if (state->flags & 0x6000) {
-        NODE_HEADER(flags_end)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (state->flags & SPRITE_ANIM_DONE) {
+        NODE_MARK_REMOVE(flags_end);
     }
 }

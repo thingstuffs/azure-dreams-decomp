@@ -43,7 +43,7 @@ void update_phased_jitter_effect(FadingMotionParticleBody *effect, ObjectPositio
     life_left = (u16)effect->remaining_ticks - 1;
     effect->remaining_ticks = life_left;
     if ((life_left << 0x10) <= 0) {
-        NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | 0x8000);
+        NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | NODE_REMOVE);
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

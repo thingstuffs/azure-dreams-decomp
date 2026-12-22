@@ -4,6 +4,9 @@
 #include "shared/gpu_packets.h"
 #include "slus.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/actor_status_flags.h"
+#include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 #include "sdk/libgte.h"
 #include "shared/object_node.h"
 #include "shared/tile_object.h"
@@ -25,14 +28,13 @@ typedef struct S_81988800_4 {
     u8 pad_00[0xA6];
     u16 unk_A6;
     u8 unk_A8;
-} S_81988800_4;   /* global in update_fragment_grid_area_strike_spell */
+} S_81988800_4;
 
 
-extern M2C_UNK D_80024D58;
+s32 D_80024D58(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
-/* The module's entry pointer: the first word of its read-only data, at the row's own address
- * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The phase table of the switch below follows
- * it at 0x80024008 (gcc's .align 3 for jump tables), and the code starts after the table. */
+/* The module's entry pointer, the first word of its read-only data. The phase table of the switch below
+ * follows it, and then the code. */
 void (*const dungeon_19a8800_entry)(TimedTargetHitSpellBody *, ObjectPosition *) = update_fragment_grid_area_strike_spell;
 
 /* Advance a timed effect sequence, spawning objects and applying the effect to targets. */
@@ -63,6 +65,7 @@ void update_fragment_grid_area_strike_spell(TimedTargetHitSpellBody *state_data,
         position_data->z.v =
             caster_node->position->z.v;
         state_data->spell.phase++;
+    /* fallthrough */
     case 1:
     {
         TargetFragmentEmitterBody *spawn_data;
@@ -128,7 +131,7 @@ void update_fragment_grid_area_strike_spell(TimedTargetHitSpellBody *state_data,
             object = allocate_list_node(0x302, &scene_object_list_anchor.next);
             if (object != 0) {
                 object->update_callback = update_directional_grid_segments;
-                register_node(object, &D_80024D58);
+                register_node(object, D_80024D58);
                 actor_or_sprite = &reference_tile_object;
                 tile = actor_or_sprite;
                 offset.vx = (primary_actor_record->facing >> 9) & 7;
@@ -161,7 +164,7 @@ loop:
                 target = find_eligible_nearby_entry(((SpriteFrameState *)grid_or_sprite)->tile_x,
                     ((SpriteFrameState *)grid_or_sprite)->tile_y, list_head, target);
                 if (target != 0) {
-                    if (!(target->flags1C & 0x2000)) {
+                    if (!(target->flags1C & ACTOR_PLAYER_SIDE)) {
                         apply_attack_power_and_element_effects(target, 0x10, state_data->spell.variant, 10,
                                       source->facing, source, 2);
                     }
@@ -170,14 +173,13 @@ loop:
             }
         }
 
-        if ((reference_tile_object.flags & 0x8000) || state_data->ticks_left < 0) {
+        if ((reference_tile_object.flags & SPRITE_OFFSCREEN) || state_data->ticks_left < 0) {
             if (state_data->child_active_flags & 0x8000) {
                 state_data->child_active_flags &= 0x7FFF;
             } else {
                 g_dungeon_status.active_actor = 0;
                 g_dungeon_status.activity_counts.parts.pending_action_count--;
-                NODE_HEADER(state_data)->flags |= NODE_REMOVE;
-                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                NODE_MARK_REMOVE(state_data);
             }
         }
         break;
@@ -331,6 +333,7 @@ void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *obj)
         obj->age = 0;
         obj->angle = 0x30;
         obj->phase++;
+    /* fallthrough */
     case 1:
         state_count = 14;
         if (resolve_record_orientation_or_fallback(reference_tile_object.source, &reference_tile_object, &hit, 0)) {
@@ -366,8 +369,7 @@ void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *obj)
     case 3:
         state_count = 5;
         if (obj->age == 15) {
-            NODE_HEADER(obj)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(obj);
         }
         break;
     }
@@ -402,7 +404,7 @@ void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *obj)
             child->scale_x = 0x1000;
             child->tpage_abr = 0x60;
             child->frame_entry = resource;
-            child->flags |= 0xC;
+            child->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             child->source = resource->source;
             child->frame_index = 0;
             child->frame_ticks = 0;
@@ -421,7 +423,7 @@ void mark_referenced_object_and_update_flags(FragmentSpawningEffectBody *entry, 
     object->child_active_flags =
         (u16)(object->child_active_flags | 0x8000);
     advance_sprite_animation_and_textures(target);
-    if (target->flags & 0x6000) {
+    if (target->flags & SPRITE_ANIM_DONE) {
         NODE_HEADER(entry)->flags |= NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
@@ -499,8 +501,7 @@ void update_directional_grid_segments(DirectionalGridEffectBody *effect) {
         }
         return;
     case 3:
-        NODE_HEADER(effect)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
         return;
     default:
         return;

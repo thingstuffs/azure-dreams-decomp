@@ -38,7 +38,7 @@ s32 begin_familiar_summoning(ActorRecord *record, ObjectPosition *unused_positio
     }
     clear_player_linked_action_flags();
     pointer_data->frameTable = familiar_summon_frames;
-    set_sprite_animation_frame(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + record->facing + 0x100) >> 9) & 7)
+    set_sprite_animation_frame(sprite, *(VIEW_DIRECTION(record->facing)
         + familiar_summon_frames), 0, 1);
     selected_item_record_alias.item = item;
     direction_index = (record->facing >> 8) & 0xE;

@@ -11,7 +11,7 @@ void refresh_vram_blocks_on_flag(void *sub_obj)
 {
     if (NODE_HEADER(sub_obj)->flags & 0x2000) {
         NODE_HEADER(sub_obj)->flags &= 0xDFFF;
-        NODE_HEADER(sub_obj)->update_callback = &D_800212DC;
+        NODE_HEADER(sub_obj)->update_callback = D_800212DC;
         read_vram_blocks_to_buffer();
     }
 }

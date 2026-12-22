@@ -114,8 +114,8 @@ s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecor
     }
     case 5:
     {
-        s32 low; /* MATCH: merge random-range bounds in the retail argument registers. */
-        s32 high; /* MATCH: preserve the range-bound delay slots. */
+        s32 low; /* The random range bounds are kept in the separate locals low and high to match the original. */
+        s32 high;
         if (!blocked) {
             return 0;
         }

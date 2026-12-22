@@ -1,56 +1,28 @@
 #include "common.h"
-
-
 #include "engine/menu/animated_panel.h"
+#include "engine/menu.h"
 
 typedef struct {
     u32 words[4];
 } Copy16;
 
-typedef struct {
-    u32 words[4];
-} __attribute__((packed)) UnalignedCopy16;
-
-#include "engine/menu.h"
-
 /* Copies the default template and fills five byte pairs with the value and its negated half. */
 void init_menu_record_from_template(AnimatedMenuPanelBody *panel, Template96 *dst, u32 value, u32 unused_word) {
-    Template96 *base = dst;
-    u8 *src_bytes;
-    u8 *dst_bytes;
-    u8 *src_end;
     u32 half_value;
 
-    dst_bytes = base->bytes;
-    src_bytes = menu_record_default_template.bytes;
-    if (((u32)base | (u32)src_bytes) & 3) {
-        src_end = src_bytes + sizeof(menu_record_default_template);
-        do {
-            *(UnalignedCopy16 *)dst_bytes = *(UnalignedCopy16 *)src_bytes;
-            src_bytes += sizeof(UnalignedCopy16);
-            dst_bytes += sizeof(UnalignedCopy16);
-        } while (src_bytes != src_end);
-    } else {
-        src_end = src_bytes + sizeof(menu_record_default_template);
-        do {
-            *(Copy16 *)dst_bytes = *(Copy16 *)src_bytes;
-            src_bytes += sizeof(Copy16);
-            dst_bytes += sizeof(Copy16);
-        } while (src_bytes != src_end);
-    }
-
+    *dst = menu_record_default_template;
     half_value = (value & 0xFFFF) >> 1;
 
-    base->bytes[0x0A] = value;
-    base->bytes[0x16] = value;
-    base->bytes[0x22] = value;
-    base->bytes[0x3A] = value;
-    base->bytes[0x46] = value;
+    dst->bytes[0x0A] = value;
+    dst->bytes[0x16] = value;
+    dst->bytes[0x22] = value;
+    dst->bytes[0x3A] = value;
+    dst->bytes[0x46] = value;
 
     value = -half_value;
-    base->bytes[0x02] = value;
-    base->bytes[0x0E] = value;
-    base->bytes[0x1A] = value;
-    base->bytes[0x32] = value;
-    base->bytes[0x3E] = value;
+    dst->bytes[0x02] = value;
+    dst->bytes[0x0E] = value;
+    dst->bytes[0x1A] = value;
+    dst->bytes[0x32] = value;
+    dst->bytes[0x3E] = value;
 }

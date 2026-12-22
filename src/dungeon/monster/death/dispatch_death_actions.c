@@ -21,6 +21,8 @@
 #include "dungeon/monster/death_frames.h"
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_status_flags.h"
 
 
 
@@ -49,12 +51,12 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
         anim_table = death_frame_set_1;
         (entity_in->frameTable) = anim_table;
         select_sprite_entry(entity_in,
-            anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor_in->facing + 0x100) >> 9) & 7],
+            anim_table[VIEW_DIRECTION(actor_in->facing)],
             0);
         return;
     }
 
-    if (actor_in->flags1C & 0x200) {
+    if (actor_in->flags1C & ACTOR_ASLEEP) {
         if (entity_in->frameTable == death_frame_set_2) {
             motion_in->action_id = 0xD;
             motion_in->action_phase = 1;
@@ -73,7 +75,7 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
         u8 *anim_table;
         s32 motion_value_3;
 
-        if (actor_in->flags1C & 0x100) {
+        if (actor_in->flags1C & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(motion_in, context_in, entity_in, actor_in);
             return;
         }
@@ -85,8 +87,7 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
             if (current_anim != anim_table) {
                 (entity_in->frameTable) = anim_table;
                 select_sprite_entry(entity_in,
-                    anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor_in->facing + 0x100)
-                        >> 9) & 7],
+                    anim_table[VIEW_DIRECTION(actor_in->facing)],
                     1);
                 entity_in->frame_ticks = 1;
                 motion_value_3 = motion_in->unk_A4.value;
@@ -108,7 +109,7 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
             }
         }
 
-        if (actor_in->flags1C & 0x80000) {
+        if (actor_in->flags1C & ACTOR_LIFTED) {
             u16 base_offset;
             u16 offset_delta;
             s32 motion_value;
@@ -136,7 +137,7 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
     entity_in->room_index = room_id;
 
     if (actor_in->pending_turn_updates > 0) {
-        if (actor_in->flags1C & 0x20) {
+        if (actor_in->flags1C & ACTOR_PARALYZED) {
             update_actor_status_and_mp(actor_in);
             return;
         }
@@ -144,7 +145,7 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
             choose_hikewne_move(motion_in, context_in, entity_in, actor_in);
             return;
         }
-        if (!(actor_in->action_flags & 0x8000)) {
+        if (!(actor_in->action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & 0x2000) {
                 void *previous_body;
                 ActorRecord *previous_actor;
@@ -156,18 +157,18 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
                     return;
                 }
             }
-            if ((relink_hikewne_path(motion_in, context_in, entity_in, 0) << 16) == 0) {
+            if (relink_hikewne_path(motion_in, context_in, entity_in, 0) == 0) {
                 return;
             }
             action_state = actor_in->action_flags | 0x4000;
             actor_in->action_flags = action_state;
-            if (!(action_state & 0x8000)) {
+            if (!(action_state & ACTOR_ACTION_PENDING)) {
                 choose_hikewne_move(motion_in, context_in, entity_in, actor_in);
                 return;
             }
         }
 
-        action_state = actor_in->action_flags & 0x3FFF;
+        action_state = actor_in->action_flags & ACTOR_ACTION_CODE_MASK;
         switch (action_state - 1) {
 
         case 7:
@@ -197,6 +198,7 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
             }
         }
 
+        /* fallthrough */
         case 11:
             update_actor_status_and_mp(actor_in);
             return;
@@ -216,12 +218,12 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
         }
     }
 
-    if (!(actor_in->flags1C & 0x2000)) {
+    if (!(actor_in->flags1C & ACTOR_PLAYER_SIDE)) {
         s32 room_index = room_id;
 
         if ((room_index < 0) ||
             !(dungeon_rooms[room_index].flags & 2)) {
-            if (!(actor_in->flags1C & 0x430)) {
+            if (!(actor_in->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
                 if ((test_neighbor_position_relation(
                         entity_in->tile_x, entity_in->tile_y,
@@ -246,7 +248,7 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
     if (entity_in->frameTable != anim_table_2) {
         (entity_in->frameTable) = anim_table_2;
         select_sprite_entry(entity_in,
-            anim_table_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor_in->facing + 0x100) >> 9) & 7],
+            anim_table_2[VIEW_DIRECTION(actor_in->facing)],
             1);
         entity_in->frame_ticks = 1;
         motion_value_2 = motion_in->unk_A4.value;

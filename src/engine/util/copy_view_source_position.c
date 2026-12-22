@@ -1,4 +1,3 @@
-/* gcc 2.8.1 -O2 — own TU (copy_view_source_position: callback fwd-decl conflict) */
 /* Registers/copies a 3-short position (x,y,z) from a nested pointer into the
  * global state table D_80083160 at offsets 0xBC/0xBE/0xC0. Sibling of
  * copy_camera_position_from_object (same D_80083160 fields):
@@ -11,7 +10,7 @@ struct S_Src {
     struct Vec3s *ptr; /* offset 0x0 */
 };
 
-/* declared >8 bytes to force %hi/%lo addressing (not $gp-relative) */
+/* g_game_work is declared here with its own local layout and size on purpose; without it the access does not match. */
 extern struct {
     char pad[0xBC];
     short field_BC;

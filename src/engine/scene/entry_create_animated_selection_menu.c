@@ -12,11 +12,7 @@
 
 /*
  * Creates an owner and its companion object, flagging failed setup for cleanup.
- *
- * Retail materializes a fresh %hi(D_800814A0) for the store after the |= load destroyed the
- * address register; cdk cc1 otherwise CSEs the address across load+store. The absolute-bound
- * section alias (LEAD-24 idiom, same cohort as w_80050DA8/w_80051F58, same global) forces
- * per-access lui.
+ * The flags word is set through D_800814A0_abs on purpose; the plain form does not match.
  */
 void *create_gauge_with_selection_menu(s32 context)
 {
@@ -44,12 +40,12 @@ void *create_gauge_with_selection_menu(s32 context)
             state->attachment = resource;
             if (resource != 0) {
                 enqueue_script_message_command();
-                register_node(object, (void *) draw_tinted_node_sprites_scratch);
+                register_node(object, draw_tinted_node_sprites_scratch);
                 return owner;
             }
         }
         release_null_terminated_entries(state->buffers);
-        object->flags |= 0x8000;
+        object->flags |= NODE_REMOVE;
         D_800814A0_abs |= 0x8000;
     }
     return owner;

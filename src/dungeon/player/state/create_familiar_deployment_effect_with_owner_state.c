@@ -36,8 +36,8 @@ void create_familiar_deployment_effect_with_owner_state(void *owner_body, Object
         flags = sprite->flags;
         sprite->flags = (u16) (flags | 0x200);
         sprite->depth_bias = 4;
-        if (reference_tile_object.flags & 1) {
-            sprite->flags = (u16) (sprite->flags | 1);
+        if (reference_tile_object.flags & SPRITE_FLIP_X) {
+            sprite->flags = (u16) (sprite->flags | SPRITE_FLIP_X);
         }
         set_sprite_animation_frame(sprite, 0xCE, 0, 3);
         register_node(effect, project_sprite_chain);

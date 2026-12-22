@@ -1,7 +1,5 @@
 #include "town/scene.h"
-/* Apply global delta record j.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - PR:town/ll34_3e5000_80016000:80017B9C.
- */
+/* Apply global delta record j. */
 #include "town/scene/apply_global_delta_record_j_g01235.h"
 
 /* Pass the global object town_scene_delta_words_b to apply_signed_stat_deltas. */

@@ -12,6 +12,7 @@
 #include "sdk/libgte.h"
 #include "sdk/memory.h"
 #include "slus.h"
+#include "shared/object_flags.h"
 #include "dungeon/system.h"
 
 void (* const dungeon_1990800_entry)(FadingSpriteSequenceBody *, ObjectPosition *, SpriteFrameState *) = run_fading_sprite_sequence;
@@ -45,7 +46,7 @@ void project_and_queue_visible_shaded_quad(FadingSequenceChildBody *quad, Object
     scratch->local_matrix.t[0] = position->x.w.i;
     scratch->local_matrix.t[1] = position->y.w.i;
     scratch->local_matrix.t[2] = position->z.w.i;
-    object->flags |= 0x8000;
+    object->flags |= SPRITE_OFFSCREEN;
 
     PushMatrix();
 
@@ -68,11 +69,7 @@ void project_and_queue_visible_shaded_quad(FadingSequenceChildBody *quad, Object
     mode = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = mode + 1;
     SetDrawMode(mode, 0, 0, GetTPage(0, 0, 0, 0) & 0xFFFF, 0);
-    mode->tag = (mode->tag & 0xFF000000) |
-        (g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] & 0x00FFFFFF);
-    g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] =
-        (g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] & 0xFF000000) |
-        ((u32)mode & 0x00FFFFFF);
+    addPrim(&g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], mode);
 
     render_context = g_game_work.draw_buffer;
     packet = render_context->packetCursor;
@@ -107,7 +104,7 @@ void project_and_queue_visible_shaded_quad(FadingSequenceChildBody *quad, Object
              ((u16)(packet->xy2.parts.y + 0x20) < 0x121)) |
             (((u16)(packet->xy3.parts.x + 0x20) < 0x181) &&
              ((u16)(packet->xy3.parts.y + 0x20) < 0x121))) {
-            object->flags &= 0x7FFF;
+            object->flags &= ~SPRITE_OFFSCREEN;
             tex_flags = texture->code;
             object->color.c.code = tex_flags;
             draw_flags = scratch->render_flags;
@@ -123,20 +120,12 @@ void project_and_queue_visible_shaded_quad(FadingSequenceChildBody *quad, Object
             setlen(packet, 8);
             packet->color0.c.code = 0x3A;
 
-            packet->tag = (packet->tag & 0xFF000000) |
-                (scratch->ordering_table[scratch->ot_index] & 0x00FFFFFF);
-            scratch->ordering_table[scratch->ot_index] =
-                (scratch->ordering_table[scratch->ot_index] & 0xFF000000) |
-                ((u32)packet & 0x00FFFFFF);
+            addPrim(&scratch->ordering_table[scratch->ot_index], packet);
 
             mode = render_state_ptr->draw_buffer->packetCursor;
             render_state_ptr->draw_buffer->packetCursor = mode + 1;
             SetDrawMode(mode, 0, 0, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
-            mode->tag = (mode->tag & 0xFF000000) |
-                (scratch->ordering_table[scratch->ot_index] & 0x00FFFFFF);
-            scratch->ordering_table[scratch->ot_index] =
-                (scratch->ordering_table[scratch->ot_index] & 0xFF000000) |
-                ((u32)mode & 0x00FFFFFF);
+            addPrim(&scratch->ordering_table[scratch->ot_index], mode);
         }
     }
 
@@ -210,15 +199,13 @@ s32 project_scaled_colored_point(RisingPointEffectBody *record, ObjectPosition *
             packet->color.c.code = 0x6A;
             packet->color.c.b = blue;
 
-            setaddr(packet, getaddr(&scratch->ordering_table[scratch->sort_depth]));
-            scratch->ordering_table[scratch->sort_depth] = (scratch->ordering_table[scratch->sort_depth] & 0xFF000000) | ((u32)packet & 0x00FFFFFF);
+            addPrim(&scratch->ordering_table[scratch->sort_depth], packet);
 
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
             SetDrawMode(mode_packet, 0, 0, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
 
-            setaddr(mode_packet, getaddr(&scratch->ordering_table[scratch->sort_depth]));
-            scratch->ordering_table[scratch->sort_depth] = (scratch->ordering_table[scratch->sort_depth] & 0xFF000000) | ((u32)mode_packet & 0x00FFFFFF);
+            addPrim(&scratch->ordering_table[scratch->sort_depth], mode_packet);
         }
 
         node = NODE_HEADER(record)->chain_next;
@@ -250,8 +237,7 @@ void advance_rising_quad_countdown(RisingPointEffectBody *state, ObjectPosition 
     countdown = (u16)state->scale - 4;
     state->scale = countdown;
     if ((countdown << 16) <= 0) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
 }
 
@@ -355,8 +341,7 @@ void update_fading_quad_effect(QuarterColorFadeBody *effect, ObjectPosition *mot
     render_data->color.c.r = intensity;
     motion->z.v += motion->velocity_z.v;
     if (effect->timer <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -384,8 +369,7 @@ void fade_timed_quad_vertices(FadingSequenceChildBody *fade)
             fade->duration;
     }
     if (fade->ticks_left <= 0) {
-        NODE_HEADER(fade)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(fade);
     }
 }
 
@@ -408,8 +392,7 @@ void fade_and_spin_sprite_until_expired(void *effect, s32 unused, void *packet)
     fade->sprite_source.offset_x--;
     sprite->angle_z += fade->angle_step;
     if (fade->ticks_left <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -488,7 +471,7 @@ void create_fading_jittered_sprite(FadingSpriteSequenceBody *source, ObjectPosit
         sprite = object->sprite;
         sprite->tpage_abr = 0x20;
         sprite->depth_bias = 0;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         position = object->position;
         position->x.w.i = base_x;
         position->y.w.i = base_y;
@@ -519,7 +502,7 @@ void create_fading_jittered_sprite(FadingSpriteSequenceBody *source, ObjectPosit
         render_sprite->color.c.g = 0x80;
         render_sprite->color.c.r = 0x80;
         render_sprite->clut = 0x7DCE;
-        render_sprite->flags |= 0x100;
+        render_sprite->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render_sprite, fading_sprite_entries, 0);
     }
 }
@@ -556,7 +539,7 @@ void create_origin_following_fade_sprite(FadingSpriteSequenceBody *unused_0, Obj
         render_data = effect->sprite;
         render_data->tpage_abr = 0x20;
         render_data->depth_bias = 6;
-        render_data->flags |= 0xC;
+        render_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         offset_x = (s32)effect->position;
         random_value = rand();
         coord = effect_state->offset_x;
@@ -636,6 +619,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
         coord_z = origin->z.w.i;
         fading_quad_effect_updated = 1;
         effect->origin_z = coord_z;
+    /* fallthrough */
     case 1:
         if ((*effect->spell.context & 0x80) == 0) {
             return;
@@ -701,7 +685,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
                     sprite = effect_obj->sprite;
                     world_pos = &view_reference_entity;
                     sprite->tpage_abr = 0x60;
-                    sprite->flags = sprite->flags | 0x0C;
+                    sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                     position = effect_obj->position;
                     position->x.w.i = effect->attachment.x +
                                           ((u16)world_pos->x.w.i);
@@ -802,7 +786,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
                 register_node(effect_obj, draw);
                 sprite = effect_obj->sprite;
                 sprite->tpage_abr = 0x20;
-                sprite->flags = sprite->flags | 0x0C;
+                sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                 effect_data->vertices[0].x = effect->points[2].x;
                 effect_data->vertices[0].y = effect->points[2].y;
                 effect_data->vertices[0].z = effect->points[2].z;
@@ -854,7 +838,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
                 register_node(effect_obj, draw);
                 sprite = effect_obj->sprite;
                 sprite->tpage_abr = 0x20;
-                sprite->flags = sprite->flags | 0x0C;
+                sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                 effect_data->vertices[0].x = effect->points[4].x;
                 effect_data->vertices[0].y = effect->points[4].y;
                 effect_data->vertices[0].z = effect->points[4].z;
@@ -904,7 +888,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
                 register_node(effect_obj, draw);
                 sprite = effect_obj->sprite;
                 sprite->tpage_abr = 0x20;
-                sprite->flags = sprite->flags | 0x0C;
+                sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                 effect_data_m->vertices[0].x = effect->points[6].x;
                 effect_data_m->vertices[0].y = effect->points[6].y;
                 effect_data_m->vertices[0].z = effect->points[6].z;
@@ -1020,8 +1004,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
         }
         }
         next_state = 4;
-        /* Retail reads this word through the page 0x80080000 + 0x2E94: the same lui/lhu bytes as this named access. */
-        if ((reference_tile_object.flags & 0x8000) == 0) {
+        if ((reference_tile_object.flags & SPRITE_OFFSCREEN) == 0) {
             effect->countdown = effect->countdown - 1;
             if ((s16)effect->countdown >= 0) {
                 return;
@@ -1039,7 +1022,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
             g_dungeon_status.active_actor = 0;
             reference_tile_object.depth_bias = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count = cleanup_count - 1;
-            NODE_HEADER(effect)->flags = NODE_HEADER(effect)->flags | 0x8000;
+            NODE_HEADER(effect)->flags = NODE_HEADER(effect)->flags | NODE_REMOVE;
             object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
             return;
         }

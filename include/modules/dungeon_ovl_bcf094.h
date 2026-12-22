@@ -8,7 +8,7 @@
    /* (void *)part_ptr in func_80158894 */
 
 extern ObjectNodeHeader *allocate_list_node(s32, void *);
-extern void register_node(void *, void *);
+#include "engine/node/registration.h"
 extern s32 generate_random_value(void);
 struct ObjectNodeHeader;
 struct ObjectPosition;

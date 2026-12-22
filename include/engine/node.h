@@ -3,7 +3,7 @@
 struct ObjectPosition;
 struct FadeManagerBody;
 struct SpriteFrameState;
-/* Prototypes of the functions defined in src/engine/node/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/node/. */
 
 #include "common.h"
 #include "shared/object_node.h"
@@ -27,7 +27,7 @@ void integrate_active_node_vectors(void);
 s32 func_8004491C(struct ObjectNodeHeader *entry, void *registration_id);
 
 /* register_node_if_unregistered.c */
-void register_node_if_unregistered(void *block_data, void *registration_id);
+void register_node_if_unregistered(void *block_data, s32 (*draw_callback)());
 
 /* run_active_node_callbacks.c */
 void run_active_node_callbacks(void);

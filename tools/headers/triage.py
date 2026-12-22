@@ -14,6 +14,7 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import cscan as C
 import model as M
+import plan as P
 from extra import alias_groups
 
 
@@ -37,7 +38,8 @@ def analyze(root, source_overrides=None):
     corpus._text.update(source_overrides or {})
     # Generated declarations repeat the current definition; they are not
     # independent caller evidence for correcting that definition.
-    corpus.h_files=[h for h in corpus.h_files if 'maintained by tools/headers' not in corpus.text(h)[:400]]
+    generated=P.read_generated(corpus.root)
+    corpus.h_files=[h for h in corpus.h_files if h not in generated]
     ti=M.TypeIndex(corpus); M._TINDEX[0]=ti
     defs,sites,_=M.collect(corpus,ti)
     aliases,resident_aliases=alias_groups(corpus.root,defs)

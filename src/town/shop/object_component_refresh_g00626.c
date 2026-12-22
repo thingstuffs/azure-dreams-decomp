@@ -1,6 +1,6 @@
 /* Refresh paired object components and their high flags. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B6EE8. */
 #include "town/shop/object_component_refresh_g00626.h"
+#include "engine/item.h"
 #include "shared/object_flags.h"
 #include "town/shop.h"
 
@@ -27,7 +27,7 @@ void release_storage_item_menu(ObjectNodeHeader *object)
         menu = NODE_BODY(object);
         release_paired_entry_objects(menu);
         release_null_terminated_entries(menu->allocations);
-        object_flags = object->flags | 0x8000;
+        object_flags = object->flags | NODE_REMOVE;
         global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         object->flags = object_flags;
         object_flag_block.flags = global_flags;

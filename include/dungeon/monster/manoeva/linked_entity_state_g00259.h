@@ -14,8 +14,6 @@ struct ObjectNodeHeader;
 #include "shared/entity.h"
 #include "shared/game_work.h"
 
-/* arg0 in reset_linked_entity_state */
-
 extern void copy_entity_record(void *, void *);
 extern u8 *find_monster_entry_by_type_and_id(s32, s32); /* Unprototyped: this call retains its local argument widths */
 
@@ -23,7 +21,7 @@ extern u8 *find_monster_entry_by_type_and_id(s32, s32); /* Unprototyped: this ca
 #include "shared/sprite_frame_state.h"
 extern u8 manoeva_action_23_direction_frames[16];
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 #include "dungeon/monster/manoeva.h"
 void reset_linked_entity_state(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *flag_record, ActorRecord *record);
 

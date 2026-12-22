@@ -13,13 +13,8 @@
 #include "engine/node.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/monster/killer.h"
-#if 0 /* rowbase_rename_reverify precondition marker: dead declaration, never
-seen by the real compiler;
-satisfies the tool's textual defines()
-check for the proven-region rename of create_randomized_flagged_object_2. */
-    void create_randomized_flagged_object_2(void);
-#endif
-
+#include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
 
 /* Allocate and initialize a dungeon node with the supplied setup and placement. */
 /* Creates Killer with default frames at killer_slot_d_direction_frames, applies spawn flags, and attempts valid tile
@@ -59,17 +54,17 @@ void *spawn_killer_slot_d(s16 setup_bits, s32 grid_x, s32 grid_y, s16 placement_
         placement->frameTable = killer_slot_d_direction_frames;
         placement->tile_x = saved_grid_x;
         if (mode == 1) {
-            state->flags14 |= 0x6000;
+            state->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
             state->flags1C |= 0x6000;
         } else if (mode >= 2) {
-            state->flags14 |= 0x2000;
-            state->flags1C |= 0x2000;
+            state->flags14 |= ACTOR_CLASS_ENABLED;
+            state->flags1C |= ACTOR_PLAYER_SIDE;
         } else {
             flags = setup_bits & ~3;
             if ((flags << 0x10) == 0) {
-                if (!(state->flags14 & 0x200)) {
+                if (!(state->flags14 & ACTOR_RESIST_SLEEP)) {
                     if (generate_random_value() & 1) {
-                        state->flags1C |= 0x200;
+                        state->flags1C |= ACTOR_ASLEEP;
                         set_or_clear_actor_status_slot(state, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
                         placement->frameTable = killer_slot_d_sleep_direction_frames;
                     }

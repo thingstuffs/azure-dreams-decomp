@@ -57,10 +57,9 @@ void fade_sprite_and_replay_once(RisingReplaySpriteBody *state, ObjectPosition *
     effect->color.c.r = brightness;
     advance_sprite_animation_and_textures(effect);
 
-    if (effect->flags & 0x6000) {
+    if (effect->flags & SPRITE_ANIM_DONE) {
         if (state->replayed != 0) {
-            NODE_HEADER(state)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(state);
             return;
         } else {
             select_record_entry_and_value(effect, rising_sprite_entries, 4);
@@ -98,7 +97,7 @@ void spawn_rising_sprite_at_source(LinkedTargetEffectBody *owner, ObjectPosition
         render->scale_x = 0x1000;
         render->clut = 0x7E0B;
         render->tpage_abr = (u16) (render->tpage_abr | 0x60);
-        render->flags = (u16) (render->flags | 0x10C);
+        render->flags = (u16) (render->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT));
         register_node(obj, project_sprite_chain);
         component = obj->position;
         rand();
@@ -124,7 +123,7 @@ void animate_and_spawn_rising_sprite(RadiusDirectionalEffectsBody *state, Object
     if ((s16) update_count == 0xA) {
         spawn_rising_sprite_at_source(state->owner, context);
     }
-    if (target->flags & 0x6000) {
+    if (target->flags & SPRITE_ANIM_DONE) {
         NODE_HEADER(state)->flags |= NODE_REMOVE;
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
@@ -162,7 +161,7 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
             effect_data->scale_y = 0x3000;
             effect_data->clut = 0x7E0B;
             effect_data->tpage_abr |= 0x20;
-            effect_data->flags |= 0x10C;
+            effect_data->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
             register_node(effect, project_sprite_chain);
             position = effect->position;
             position->x.w.i = origin_arg->x.w.i;
@@ -179,7 +178,7 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
                 origin_z = origin_arg->z.w.i;
                 target_x = ((tile_x << 0x10) >> 0xA) + 0x20;
                 target_y = ((tile_dy << 0x10) >> 0xA) + 0x20;
-                if ((check_left_tile_and_center_height(target_x & 0xFFE0, target_y & 0xFFE0, origin_z) << 0x10) != 0) {
+                if (check_left_tile_and_center_height(target_x & 0xFFE0, target_y & 0xFFE0, origin_z) != 0) {
                     blocked_dirs[direction] = 1;
                     continue;
                 }
@@ -198,7 +197,7 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
                     effect_data->scale_y = 0x1800;
                     effect_data->clut = 0x7E0B;
                     effect_data->tpage_abr |= 0x20;
-                    effect_data->flags |= 0x10C;
+                    effect_data->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
                     register_node(effect, project_sprite_chain);
                     position = effect->position;
                     position->x.w.i = target_x;
@@ -395,26 +394,10 @@ s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState
     packet->x1 = scratch->screen[1].parts.x;
     packet->y1 = scratch->screen[1].parts.y;
 
-    depth_sum = scratch->start_depth;
-    depth_sum += scratch->end_depth;
-    depth_or_tag = (s32)(depth_sum + ((u32)depth_sum >> 31)) >> 1;
-    scratch->ot_index = depth_or_tag;
-    if ((u32)depth_or_tag < 0x1E0U) {
-        s32 entry_offset;
-        u32 *ot_base;
-        s32 low_mask;
-        low_mask = 0x00FFFFFF;
-        entry_offset = depth_or_tag << 2;
-        ot_base = scratch->ordering_table;
-        depth_or_tag = 0xFF000000;
-        /* The byte offset is kept until the load, so the shift precedes the table lookup. */
-        setaddr(packet, ot_base[entry_offset >> 2] & low_mask);
+    scratch->ot_index = (scratch->start_depth + scratch->end_depth) / 2;
+    if ((u32)scratch->ot_index < 0x1E0) {
 
-        phase_or_depth = scratch->ot_index;
-        ordering_table = scratch->ordering_table;
-        ordering_table[phase_or_depth] =
-            (ordering_table[phase_or_depth] & depth_or_tag) |
-            ((unsigned long)packet & low_mask);
+        addPrim(&scratch->ordering_table[scratch->ot_index], packet);
     }
 
     return 0;
@@ -465,11 +448,12 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
         } while (step >= 0);
         render_data->color.word = 0x00808080;
 
+    /* fallthrough */
     case 1:
         source = NODE_HEADER(root);
         if (resolve_record_orientation_or_fallback(source->sprite->source,
                                                    source->sprite, &delta, 0) == 0) {
-            if (!(source->sprite->flags & 0x8000)) {
+            if (!(source->sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
             }
         }
@@ -479,7 +463,7 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
         motion->y.w.i = root_motion->y.w.i;
         start_z = root_motion->z.w.i;
         motion->z.w.i = start_z;
-        if (!(source->sprite->flags & 0x8000)) {
+        if (!(source->sprite->flags & SPRITE_OFFSCREEN)) {
             motion->x.w.i += delta.vx;
             motion->y.w.i += delta.vy;
             motion->z.w.i += delta.vz;
@@ -634,10 +618,10 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
     case 5:
         if (ctrl->active == 0) {
             g_dungeon_status.active_actor = 0;
-            NODE_HEADER(ctrl)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(ctrl);
         }
 
+    /* fallthrough */
     default:
         break;
     }

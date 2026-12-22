@@ -1,22 +1,12 @@
 #ifndef DUNGEON_LEVEL_TERRAIN_SURFACE_HEIGHT_G00351_H
 #define DUNGEON_LEVEL_TERRAIN_SURFACE_HEIGHT_G00351_H
 /* Terrain surface height shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:dungeon/func_800B771C. */
 
 #include "common.h"
 #include "shared/scratchpad.h"
 #include "shared/game_work.h"
 #include "sdk/libgte.h"
 #include "dungeon/level.h"
-
-/* Signed three-component map vertex or surface-normal entry.
- * The map loader supplies the geometry tables; the terrain-height query reads both through this layout. */
-typedef struct {
-    s16 x; /* X vertex or normal component, according to the selected table */
-    s16 y; /* Y vertex or normal component, according to the selected table */
-    s16 z; /* height or Z normal component, according to the selected table */
-    s16 pad;
-} Vertex;
 
 /* Map face record used by the terrain-height query, separate from a GPU command packet.
  * The loaded cell face list owns the record. */
@@ -56,7 +46,7 @@ typedef struct S_800BCE7C_0 {
     ScratchQuadTurnOutput turn;
 } Work;
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 /* The result is the sign-extended terrain-height halfword. */
 s32 is_point_in_quad(Work *poly);
 

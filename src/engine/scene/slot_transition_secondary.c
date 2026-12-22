@@ -14,11 +14,9 @@ s16 secondary_transition_slot_index = 0;
  */
 void load_object_scene_dispatch_resources(void)
 {
-    unsigned int source_value;
     struct SlotTransitionState *state;
 
-    source_value = gpu_scratch_buffer_base;
-    gpu_scratch_write_pointer = source_value;
+    gpu_scratch_write_pointer = gpu_scratch_buffer_base;
     update_controller_buttons_and_triggers();
 
     state = &runtime_dispatch_state;

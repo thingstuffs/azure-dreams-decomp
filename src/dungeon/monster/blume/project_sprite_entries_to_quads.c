@@ -25,8 +25,6 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
     s16 flipped_top_y;
     s32 first_three_visible;
     s32 first_two_visible;
-    u32 *ot_entry;
-    u32 packet_addr;
     s32 corner2_visible;
     s32 corner0_visible;
     s32 corner1_visible;
@@ -69,7 +67,7 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
     packet = state->packetCursor;
     render_state = &g_game_work;
     scratch_page->ot_index = RotTransPers(&scratch_page->position, (s32 *)&scratch_page->screen_origin, &scratch_page->depth_cue, &scratch_page->gte_flag);
-    sprite->flags = (u16)(sprite->flags | 0x8000);
+    sprite->flags = (u16)(sprite->flags | SPRITE_OFFSCREEN);
     depth = scratch_page->ot_index;
     depth_scaled = depth * 4;
     depth -= 0xA;
@@ -205,7 +203,7 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
                 u32 texel_count_2;
 
                 packet->unk_03 = 9;
-                sprite->flags = (u16)(sprite->flags & 0x7FFF);
+                sprite->flags = (u16)(sprite->flags & ~SPRITE_OFFSCREEN);
                 texel_count = scratch_page->uv_u_extent;
                 texel_count -= 1;
                 uv_right = texel_count + scratch_page->uv_u_start;
@@ -261,18 +259,9 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
                     }
                     sprite->color.c.code = blend_code;
                 }
-                packet_addr = (unsigned long)packet & 0xFFFFFF;
                 packet->unk_04 = (s32)sprite->color.word;
-                /* BYTES: Preserve the depth scale before each bucket address. */
-                {
-                    u32 *ot = (u32 *)((scratch_page->ot_index * sizeof(*scratch_page->ordering_table)) +
-                                      (unsigned long)scratch_page->ordering_table);
-                    setaddr(packet, getaddr(ot));
-                }
-                ot_entry = (u32 *)((scratch_page->ot_index * sizeof(*scratch_page->ordering_table)) +
-                                      (unsigned long)scratch_page->ordering_table);
+                addPrim(&scratch_page->ordering_table[scratch_page->ot_index], packet);
                 packet = (T_80170874_S_80DB9000_9 *)((u8 *)packet + 0x28);
-                *ot_entry = (*ot_entry & 0xFF000000) | packet_addr;
             }
         } else {
             draw_callback = render_data->data.callback;

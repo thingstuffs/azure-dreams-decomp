@@ -7,7 +7,7 @@ void step_heading_turn_sequence_reversed(TownObjectRecord *sequence)
     s32 value;
     s32 state;
 
-    /* BYTES: The state dispatch uses the signed lh at the entry. */
+    /* BYTES: the s16 cast reads the state as a signed value for the switch, as in the original. */
     state = (s16)sequence->sequence_step;
     switch (state) {
     case 0:

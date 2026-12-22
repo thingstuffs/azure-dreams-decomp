@@ -53,7 +53,7 @@ typedef struct {
     u8 pad52[2];
     s16 step;
 } State;
-/* ABI view of the transition target coordinates updated by this overlay. */
+/* View of the transition target coordinates updated by this overlay. */
 typedef struct {
     u8 pad0[2];
     s16 cur_x;
@@ -69,13 +69,13 @@ typedef struct {
     u8 pad14[2];
     s16 z;
 } Target;
-/* ABI view of one packed screen coordinate and depth entry in Quad. */
+/* View of one packed screen coordinate and depth entry in Quad. */
 typedef struct QuadVertex {
     u32 xy;
     u16 z;
     u16 pad;
 } QuadVertex;
-/* ABI view of the semitransparent quad callback's vertex data. */
+/* View of the semitransparent quad callback's vertex data. */
 typedef struct Quad {
     u8 pad_00[0x10];
     QuadVertex v[4];
@@ -104,7 +104,7 @@ typedef struct TerrainQuadPacket {
     ScratchPair xy3;
     Word uv3;
 } TerrainQuadPacket;
-/* ABI view of the origin and indexed quad inputs for shaded quad construction. */
+/* View of the origin and indexed quad inputs for shaded quad construction. */
 typedef struct {
     u16 index0;
     u16 index1;
@@ -198,7 +198,7 @@ typedef struct S_8195FB34_3 {
     u8 pad_06[0x46];
     s16 unk_4C;
 } S_8195FB34_3;
-/* ABI view of the scratchpad workspace for height-grid quad construction. */
+/* View of the scratchpad workspace for height-grid quad construction. */
 typedef struct HeightGridQuadScratch {
     u8 pad_00[8];
     s32 texture_u;
@@ -293,7 +293,6 @@ extern u16 bright_effect_height_samples[];
 extern u8 bright_effect_center_column[9];
 extern u8 bright_effect_center_row[9];
 struct ObjectPosition;
-s32 draw_linked_lit_meshes(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 struct MATRIX *CompMatrix(void *, void *, void *);
 void PushMatrix();
 #include "sdk/libgte_matrix.h"
@@ -310,7 +309,6 @@ s32 rsin(s32);
 s32 rcos(s32);
 #include "dungeon/level/tile_flags.h"
 s32 is_point_in_quad(void *);
-void initialize_timed_motion_step(u16, u32);
 s32 func_80069EF8(void);
 s16 calculate_planar_heading(s32, s32, s32, s32);
 void SetDrawArea(void *, void *, ...);

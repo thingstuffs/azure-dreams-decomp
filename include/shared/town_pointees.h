@@ -8,11 +8,12 @@
  * +10/+14 also receive position copies, so no universal velocity name is used. */
 /* Position/auxiliary state owned through the town root at +0x1C.
  * Scene coordinate setters write x/y; the allocation initializer remains unproven. */
+/* The resource context publishes the script controller's sixteen variables and the default script after them here. */
 typedef struct TownPositionState {
     /* 0x00 */ int script_var_0;
     /* 0x04 */ int x; /* town X position; tile-based setters scale coordinates by 64 before adding offsets */
     /* 0x08 */ int y; /* town Y position; tile-based setters scale coordinates by 64 before adding offsets */
-    /* 0x0C */ unsigned char pad_0C[4];
+    /* 0x0C */ int script_var_3;
     /* 0x10 */ int script_var_4; /* auxiliary X word; movement adds it to x, other callbacks store position copies */
     /* 0x14 */ int script_var_5; /* auxiliary Y word; movement adds it to y, other callbacks store position copies */
     /* 0x18 */ int script_var_6;
@@ -27,16 +28,18 @@ typedef struct TownPositionState {
 struct ObjectNodeHeader;
 struct ItemCategory;
 struct GameWork;
+struct MapRuntimeState;
 
-/* Resource/table graph reached through the town scene root at +0x24: initialize_town_resource_context publishes
- * the static town_resource_links table there (src/town/menu/window.c).  The members below are typed from that
- * table's words in TOWN_TOWN.BIN (foff 0x568BC, vma 0x800D401C). */
+/* Resource and table graph reached through the town scene root at +0x24: initialize_town_resource_context
+ * publishes the static town_resource_links table there (src/town/menu/window.c). The members below are typed
+ * from the words of that table. */
 typedef struct TownResourceLinks {
     /* 0x00 */ unsigned char pad_00[0x68];
     /* 0x68 */ struct ObjectNodeHeader *scene_anchor; /* 0x80083498 = scene_object_list_anchor; readers take its position */
     /* 0x6C */ struct ItemCategory *item_categories; /* 0x80073414 = item_category_groups (0x14-byte ItemCategory
                                                        * entries; entry +0x0C points to the category's item records) */
     /* 0x70 */ struct GameWork *game_work; /* 0x80083160 = g_game_work; the blit reads its map grid */
+    /* 0x74 */ struct MapRuntimeState *map_state; /* 0x8006ADBC = map_runtime_state; the Mia scene tests the map left */
 } TownResourceLinks;
 
 /* The scene root points to eight-byte progress entries. Some scenes use
@@ -46,7 +49,7 @@ typedef struct TownResourceLinks {
 typedef struct TownProgressEntry {
     int value;
     unsigned char state;
-    unsigned char pad_05;
+    unsigned char shop_value; /* entry 1: the shop entry fill_shop_slot_and_redraw shows; its position is in state */
     unsigned char event_index; /* selector modulo seven at entry 13 */
     unsigned char event_countdown;
 } TownProgressEntry;

@@ -2,7 +2,7 @@
 #define DUNGEON_MONSTER_DEATH_H
 #include "shared/sprite_part_command.h"
 
-/* Function contracts owned by src/dungeon/monster/death/ (decision 74; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/dungeon/monster/death/. */
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
@@ -74,7 +74,7 @@ void initialize_object_and_clear_state(ActorRecord *object, ObjectPosition *posi
 /* Directional frame entries; the full allocation extent is not inferred. */
 extern u8 death_frame_set[];
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 struct ObjectNodeHeader;
 void create_parent_return_effect(struct ObjectNodeHeader *parent_obj, s16 effect_param, s32 initial_value, s16 duration, s16 offset_x, s16 offset_y, s16 offset_z);
 void spawn_parent_offset_random_motion_effect(struct ObjectNodeHeader *parent_arg, register s16 effect_param_arg, register s32 state_value_arg, register s32 unused_arg, register s32 offset_x_arg, register s32 offset_y_arg, register s32 offset_z_arg);

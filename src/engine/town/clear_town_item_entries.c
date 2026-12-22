@@ -3,8 +3,8 @@
 #include "town/shop/item_pointer_removal_g00615.h"
 
 #include "engine/town.h"
+#include "town/shop.h"
 
-void itm_mon_koyaw_set(s32 slot, u8 *entry_flags, TownSlotSnapshot *record, s8 record_byte);
 
 /* Processes type-0x13 entries whose associated record code is nonnegative. */
 void clear_town_item_entries(void)

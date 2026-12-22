@@ -55,8 +55,7 @@ void update_minigame_approach_motion(ApproachMotionObject *motion_state, ObjectP
         if ((s32)0xFE000000 < position) {
             return;
         }
-        NODE_HEADER(motion_state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(motion_state);
         return;
     }
     }

@@ -6,6 +6,7 @@
 #include "town/player/object.h"
 #include "town/player/state.h"
 #include "shared/entity.h"
+#include "shared/pad_state.h"
 
 
 
@@ -20,7 +21,7 @@ void update_entity_countdown_transition(TownPlayerRecord *record_arg, ObjectPosi
     saved_action = record_arg->action_callback;
     dispatch_actor_interaction_actions(record_arg, position, sprite);
     if ((saved_action == record_arg->action_callback) &&
-        (state_words->buttons & 0x80)) {
+        (state_words->buttons & PAD_SQUARE)) {
         clear_object_velocity(position);
         sync_collision_motion_xyz(position);
         if (create_item_menu_unless_minigame(&NODE_HEADER(record_arg)->next) != 0) {

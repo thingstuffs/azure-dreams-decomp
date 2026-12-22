@@ -13,11 +13,7 @@
 struct ObjectNodeHeader;
 
 
-   /* part_a in spawn_kraken */
 
-
-
-   /* elem in spawn_kraken */
 
 
 extern ObjectNodeHeader *func_8003FD64(s32 flags, ObjectNodeHeader **list_head);

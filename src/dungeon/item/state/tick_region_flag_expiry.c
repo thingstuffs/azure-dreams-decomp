@@ -17,12 +17,11 @@ void tick_region_flag_expiry(RegionFlagExpiryBody *state)
         state->ticks_remaining = countdown;
         if ((countdown << 16) <= 0) {
             if (state->item_id == ITEM_HOLY_BELL) {
-                display_formatted_context_message(&holy_bell_expiry_message);
+                display_formatted_context_message(holy_bell_expiry_message);
                 entry_index = state->room_index;
                 dungeon_rooms[entry_index].flags = dungeon_rooms[entry_index].flags & ROOM_HOLY_BEAM_CLEAR_MASK;
             }
-            NODE_HEADER(state)->flags |= 0x8000;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(state);
         }
     }
 }

@@ -1,3 +1,4 @@
+#include "town/data.h"
 #include "common.h"
 #include "town/shop/display_template_data.h"
 #include "town/person/entity_display_owner_g00624.h"
@@ -7,6 +8,6 @@ void copy_display_template_blocks(SpritePartTexture *commands)
 {
     ShopDisplayLongList *target = (ShopDisplayLongList *)commands;
 
-    target->strip = D_800D16FC;
+    target->strip = shop_long_strip_sprite_commands;
     target->end = shop_second_display_template;
 }

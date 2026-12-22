@@ -1,5 +1,4 @@
-/* Slot detail refresh; G00388; inferred-strong; CL/PD joins as listed below, no proven or weak cut crossed */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:main/func_800112D8, CL:main/func_80011390, CL:main/func_80011818, CL:main/func_800119B4, PD:main/image_25c800:800283EC. */
+/* Slot detail refresh. */
 #include "frontend/libcard/slot_detail_refresh_g00388.h"
 #include "engine/audio/sequence.h"
 #include "engine/town.h"
@@ -19,8 +18,8 @@ void card_boot_format_empty_slot_guidance(CardFileListPanel *context)
     s32 selection;
     s32 entry_index;
     s32 node_count;
-    void *first_buffer;
-    void *text_buffer;
+    SpritePartTexture *first_buffer;
+    SpritePartTexture *text_buffer;
 
     selection = context->mode;
     mode_one = selection == 1;
@@ -35,7 +34,7 @@ void card_boot_format_empty_slot_guidance(CardFileListPanel *context)
         first_buffer = context->text_buffers[0];
         if (below_three != 0) {
             u8 **table;
-            void *message_buffer;
+            SpritePartTexture *message_buffer;
 
             decode_fullwidth_text(first_buffer, card_low_space_heading_message, 1);
             message_buffer = context->text_buffers[1];
@@ -48,11 +47,11 @@ void card_boot_format_empty_slot_guidance(CardFileListPanel *context)
             table = card_available_space_guidance_lines;
             entry_index = mode_one;
             decode_fullwidth_text(first_buffer, table[entry_index], 1);
-            format_fullwidth_decimal(state / 3, (u8 *)number_buf);
+            format_fullwidth_decimal(state / 3, number_buf);
             strcpy(text_buf, number_buf);
             strcat(text_buf, card_available_slots_suffix_text);
             text_buffer = context->text_buffers[1];
-            decode_fullwidth_text(text_buffer, (u8 *)text_buf, 1);
+            decode_fullwidth_text(text_buffer, text_buf, 1);
             node_count = 2;
         }
     }

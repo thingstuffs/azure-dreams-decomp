@@ -30,7 +30,7 @@ void * create_large_animation_effect(ActorRecord *unused, ObjectPosition *positi
         prim->scale_y = 0x2000;
         prim->scale_x = 0x2000;
         prim->depth_bias = 1;
-        prim->flags |= 0xC;
+        prim->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         prim->tpage_abr |= 0x20;
         select_sprite_entry(prim, 0x39, 0);
 

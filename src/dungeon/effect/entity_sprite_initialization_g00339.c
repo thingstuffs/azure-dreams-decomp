@@ -1,7 +1,6 @@
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
-/* Entity sprite initialization (G00339). */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:dungeon/func_800ACB90. */
+/* Entity sprite initialization. */
 #include "dungeon/effect/entity_sprite_initialization_g00339.h"
 #include "dungeon/effect.h"
 #include "shared/sprite_frame_state.h"
@@ -23,15 +22,15 @@ void initialize_entity_sprite_effect(ObjectNodeHeader *node, ObjectPosition *pos
     sprite->scale_y = 0x1000;
     sprite->scale_x = 0x1000;
     sprite->color.word = 0x2C808080;
-    sprite->flags |= 0x8000;
+    sprite->flags |= SPRITE_OFFSCREEN;
     insert_node_before_primary_actor(node);
 
     cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
-                  (state->flags1C & 0x2000) ? 0x300 : 0x3000);
+                  (state->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
     state->tail.scratch.common.unk_AC.parts.action_marker = 1;
     state->movement_queue_state = 0;
-    state->flags1C |= 0x40000000;
+    state->flags1C |= ACTOR_REFRESH_GROUND;
     create_tracked_effect(node, 0, &sprite->frameTable, &state->facing);
 }
 

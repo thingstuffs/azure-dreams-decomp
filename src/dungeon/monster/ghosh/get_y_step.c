@@ -1,5 +1,6 @@
 /* Ghosh direction-step lookup and queued path movement. */
 #include "common.h"
+#include "dungeon/item.h"
 #include "dungeon/monster/ghosh/entries.h"
 #include "dungeon/level/tile_flags.h"
 #include "dungeon/level.h"
@@ -25,7 +26,6 @@
 struct ActorRecord;
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 s32 check_movement_clearance_and_height(u32, void *, void *, s16);
-s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/item/position.h"
 s32 update_actor_proximity_flag(struct SpriteFrameState *, ActorRecord *, s32, s32, s8 *);
@@ -43,7 +43,7 @@ static __inline__ u8 get_y_step(s16 byte_offset) {
 void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFrameState *position, ActorRecord *actor) {
     s32 turn_index;
     s32 near_target;
-    u8 *x_offsets;
+    short *x_offsets;
     s32 old_tile_mask;
     s32 new_tile_mask;
     s32 target_y;
@@ -54,7 +54,6 @@ void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFram
     s16 target_angle;
     s16 actor_distance;
     u16 tile_x_or_offset;
-    u8 *x_offset_ptr;
     s32 player_side;
     s32 move_value;
     ActorRecord *blocker;
@@ -102,8 +101,8 @@ void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFram
     if (state_flags & 0x2000) {
         update_actor_proximity_flag(position, actor, 3, 6, &motion->route_room);
         actor_flags = actor->flags1C;
-        if (actor_flags & 0x410) {
-            if (actor_flags & 0x400) {
+        if (actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
+            if (actor_flags & ACTOR_CONFUSED) {
                 blocker = find_adjacent_actor(actor, position->tile_x, position->tile_y);
                 if (blocker != NULL) {
                     source_x = position->tile_x;
@@ -134,7 +133,7 @@ void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFram
             }
         } else if (motion->tail.scratch.ghosh.script_active != 0) {
             if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
-                if (actor_flags & 0x20000) {
+                if (actor_flags & ACTOR_PLAYER_AWARE) {
                     direction_offset = ((actor->approach_direction + (primary_actor_record->facing >> 9)) & 7) * 2;
                     world_x = reference_tile_object.tile_x;
                     world_y = reference_tile_object.tile_y;
@@ -213,7 +212,7 @@ void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFram
             }
         }
         turn_index = 0;
-        x_offsets = (u8 *)dir_step_x;
+        x_offsets = dir_step_x;
         do {
             current_angle = actor->facing;
             if (motion->action_state_flags & 2) {
@@ -247,8 +246,7 @@ void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFram
                 }
                 update_map_cell_flags_with_item_limit(tile_x_or_offset, first_tile_y, old_tile_mask);
                 tile_x_or_offset = (actor->facing >> 8) & 0xE;
-                x_offset_ptr = (u8 *)((u32) tile_x_or_offset + (u32) x_offsets);
-                position->tile_x = (u8) (position->tile_x + *x_offset_ptr);
+                position->tile_x = (u8) (position->tile_x + x_offsets[tile_x_or_offset >> 1]);
                 current_y = position->tile_y;
                 step_y = get_y_step(tile_x_or_offset);
                 next_x = position->tile_x;

@@ -69,7 +69,7 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *moti
             prim->x0 = prim->x1;
             y_offset = rand() & 0x3F;
             prim->y0 = 0x180 - y_offset;
-            /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: dungeon/func_800BACA4). */
+            /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
             do {
                 bottom_y = 0x1BF - y_offset;
             } while (0);
@@ -129,15 +129,12 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *moti
         node_position->z.v = motion->z.v;
         motion->velocity_z.v = motion->velocity_z.v + 0xFFFC0000;
         if (obj->owner->species == 0 &&
-            (NODE_HEADER(dungeon_actor_ring_anchor)->sprite->flags & 0x6000)) {
+            (NODE_HEADER(dungeon_actor_ring_anchor)->sprite->flags & SPRITE_ANIM_DONE)) {
             s16 entry_index = reserve_transition_slot(6, 0x20);
-            u8 *entry_table = (u8 *)runtime_transition_slots;
-            s16 *entry_flag;
             void *active_dungeon;
             transition_runtime_slot_index = entry_index;
-            entry_flag = (s16 *)(entry_table + (((s32)(entry_index << 16)) >> 0xD) + 6);
             active_dungeon = dungeon_actor_ring_anchor;
-            *entry_flag = index_or_phase;
+            runtime_transition_slots[entry_index].blend_mode = index_or_phase;
             snapshot_inventory_and_familiars(active_dungeon);
             snapshot_inventory_familiar_records();
             runtime_dispatch_state.flags16 = 0x8000;

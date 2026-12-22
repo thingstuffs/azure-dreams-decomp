@@ -26,8 +26,7 @@ void render_shaded_object_primitive(DoorProjectionChild *object, ObjectPosition 
     render_state = object->parent;
     scratch = (DoorProjectionScratch *)0x1F800000;
     if (render_state->finished != 0) {
-        NODE_HEADER(object)->flags |= 0x8000;
-        object_flag_block.flags |= 0x8000;
+        NODE_MARK_REMOVE(object);
         return;
     }
     object->update(object, coords, primitive);

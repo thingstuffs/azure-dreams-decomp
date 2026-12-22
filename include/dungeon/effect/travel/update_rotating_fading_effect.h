@@ -35,7 +35,7 @@ typedef struct TargetTravelStatusBody {
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
 #include "engine/graphics/sprite_animation.h"
-extern void register_node(void *, void *);
+#include "engine/node/registration.h"
 #include "shared/sprite_source.h"
 extern u8 randomized_target_effect_sprite_source[];
 void apply_large_random_value_gain(ActorRecord *target, s32 amount_input, ActorRecord *owner);

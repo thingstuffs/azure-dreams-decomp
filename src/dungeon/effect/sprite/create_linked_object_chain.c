@@ -9,10 +9,6 @@
 #include "engine/scene.h"
 
 
-   /* header in create_linked_object_chain */
-
-   /* node in create_linked_object_chain */
-
 
 
 extern void func_80025B5C();
@@ -48,7 +44,7 @@ void *create_linked_object_chain(s16 x, s16 y, s16 z, s16 angle)
             node->scale_x = 0x1000;
             node->source = &linked_object_chain_sprite_sources[i];
             node->tpage_abr = 0x20;
-            node->flags |= 0xC;
+            node->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             object_state = NODE_BODY(objects[i]);
             if (i != 0) {
                 object_state->head = objects[0];
@@ -60,7 +56,7 @@ void *create_linked_object_chain(s16 x, s16 y, s16 z, s16 angle)
             for (i--; i >= 0; i--) {
                 obj = objects[i];
                 D_800814A0 |= OBJECT_REMOVE_PENDING;
-                obj->flags |= 0x8000;
+                obj->flags |= NODE_REMOVE;
             }
             return NULL;
         }

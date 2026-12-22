@@ -13,6 +13,7 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 s32 check_movement_clearance_and_height(u32, void *, void *, s16);
 #include "dungeon/item/position.h"
+#include "shared/actor_status_flags.h"
 
 /* Advance the entity along its stored path and update its heading and movement timing. */
 void advance_path_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -31,13 +32,12 @@ void advance_path_motion(ActorRecord *body, ObjectPosition *position, SpriteFram
         > state->unk_8A)) {
         if (sprite->frameTable != cyclone_move_direction_frames) {
             (sprite->frameTable) = cyclone_move_direction_frames;
-            select_sprite_entry(sprite, cyclone_move_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100)
-                >> 9) & 7], 0);
+            select_sprite_entry(sprite, cyclone_move_direction_frames[VIEW_DIRECTION(state->facing)], 0);
         }
         old_x = sprite->tile_x;
         old_y = sprite->tile_y;
         old_cell_mask = 0x3000;
-        if (state->flags1C & 0x2000) {
+        if (state->flags1C & ACTOR_PLAYER_SIDE) {
             old_cell_mask = 0x300;
         }
         update_map_cell_flags_with_item_limit(old_x, old_y, old_cell_mask);
@@ -47,7 +47,7 @@ void advance_path_motion(ActorRecord *body, ObjectPosition *position, SpriteFram
         sprite->tile_x = (u8) state->path_x[state->unk_8A];
         sprite->tile_y = (u8) state->path_y[state->unk_8A];
         state->unk_8A = state->unk_8A + 1;
-        move_flag = state->flags1C & 0x2000;
+        move_flag = state->flags1C & ACTOR_PLAYER_SIDE;
         next_x = sprite->tile_x;
         next_y = sprite->tile_y;
         new_cell_mask = 0x3000;
@@ -60,7 +60,7 @@ void advance_path_motion(ActorRecord *body, ObjectPosition *position, SpriteFram
         state->facing = heading;
         body->action_id = 0xF;
         body->unk_8C.handler = 0;
-        (state->flags1C) = (s32) (state->flags1C | 0x40000000);
+        (state->flags1C) = (s32) (state->flags1C | ACTOR_REFRESH_GROUND);
         if (g_dungeon_status.flags & 0x80) {
             body->action_timer = 0;
             return;

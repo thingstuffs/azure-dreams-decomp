@@ -82,6 +82,7 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
         pickup->kind = 2;
     }
 
+    /* fallthrough */
     case 2:
         advance_sprite_animation_and_textures(sprite);
         motion->x.v += motion->velocity_x.v;

@@ -21,7 +21,7 @@ char *select_message_text_marking_pad09(struct TownObjectSet *entry, s32 entry_i
         return dialogue_close_default_script;
     case 6:
         set_script_flag_bit(F_sbs32_pad09);
-        return D_80021484;
+        return bar_pad09_message;
     case 40:
     case 41:
     case 42:

@@ -1,5 +1,6 @@
 /* Packed resource lookup, cache reordering and loading, and object script submission. */
 #include "dungeon/system/resource.h"
+#include "shared/town_object.h"
 #include "dungeon/system.h"
 #include "engine/script.h"
 #include "town/scene/resource/resource_install_g00520.h"
@@ -200,8 +201,8 @@ void ensure_resource_at_front(s32 resource_flag, s32 resource_group, s32 resourc
 
 /* Resolves tagged object resource data through the cache, or uses the direct data pointer, then runs
    its script. */
-void submit_object_resource_data(ScriptedSceneObject *object) {
-    ScriptedSpawnKey *item;
+void submit_object_resource_data(TownObjectRecord *object) {
+    TownSpawnEntry *item;
     u32 tag_mask;
     u32 extra_flags;
     s32 option_bit;
@@ -211,26 +212,26 @@ void submit_object_resource_data(ScriptedSceneObject *object) {
     u32 data_base;
     u32 data_offset;
 
-    item = object->item98;
-    if ((item != 0) && (tag_mask = item->flags0 & 0xC0000000, tag_mask == 0xC0000000)) {
-        town_resource_context.slot = object->value60;
-        option_bit = (item->flags0 >> 23) & 1;
+    item = object->spawn_entry;
+    if ((item != 0) && (tag_mask = item->creation_argument & 0xC0000000, tag_mask == 0xC0000000)) {
+        town_resource_context.slot = object->slot;
+        option_bit = (item->creation_argument >> 23) & 1;
         town_resource_context.bank = option_bit;
-        high_field = (item->flags0 & 0x3F000000) >> 24;
+        high_field = (item->creation_argument & 0x3F000000) >> 24;
         town_resource_context.entry_index = high_field;
-        middle_field = (item->flags0 & 0x007F0000) >> 16;
+        middle_field = (item->creation_argument & 0x007F0000) >> 16;
         town_resource_context.resource_id = middle_field;
-        extra_flags = item->flags1;
+        extra_flags = item->callback_id;
         if ((extra_flags & tag_mask) == tag_mask) {
             town_resource_context.extra_group = (extra_flags & 0x3F000000) >> 24;
-            town_resource_context.extra_id = (item->flags1 & 0x007F0000) >> 16;
+            town_resource_context.extra_id = (item->callback_id & 0x007F0000) >> 16;
         }
         ensure_resource_at_front(option_bit, high_field, middle_field);
         data_base = 0x80016000;
-        data_offset = (u16)item->flags0;
+        data_offset = (u16)item->creation_argument;
         data = (u8 *)(data_base + data_offset);
     } else {
-        data = object->script;
+        data = (u8 *)object->creation_argument;
     }
     call_script(data);
 }

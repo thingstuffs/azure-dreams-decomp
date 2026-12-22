@@ -4,7 +4,6 @@
 
 struct ObjectNodeHeader;
 /* Town map set. Shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_8008E0B8. */
 
 #include "common.h"
 #include "town/map/body.h"
@@ -21,15 +20,12 @@ struct WindowModel;
 #include "engine/scene.h"
 #include "engine/node.h"
 #include "town/map/state_data.h"
-extern u8 D_80037714;
 
 extern s32 D_8008BA00;
-extern const WindowParameters *D_800CFB74[];
-extern TownMapUpdate D_800CFC44[];
 
 /* Shared import declarations; data casts preserve each measured view. */
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 s32 town_map_set(u8 *entries, s32 entry_count);
 s32 town_map_del(void);
 s32 clear_town_map_status(void);

@@ -23,7 +23,7 @@ extern s32 familiar_turn_counters_alias[2];
 /* Eight camera-relative facing entries, ending at player_push_start_frames. */
 extern u8 player_wait_frames[8];
 
-s32 has_action_input_without_modifier(void);
+s16 has_action_input_without_modifier(void);
 
 void handle_carrying_player_input(ActorRecord *object, ObjectPosition *aux_entity, SpriteFrameState *sprite, ActorRecord *entity);
 
@@ -31,7 +31,7 @@ void handle_carrying_player_input(ActorRecord *object, ObjectPosition *aux_entit
 s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_motion,
     SpriteFrameState *unused_sprite, ActorRecord *unused_stats);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 #include "shared/dungeon_actor_callbacks.h"
 
 void handle_sleeping_player_input(PlayerRecord *controller, ObjectPosition *move_state,

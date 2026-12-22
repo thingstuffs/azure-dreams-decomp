@@ -42,8 +42,7 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *object, ObjectPos
         entity_data->frameTable = town_minigame_directional_frames;
         entity_data->animation_resource = initial_magnitude;
         select_sprite_entry(entity_data,
-            town_minigame_directional_frames[((g_game_work.view.camera_rotation.parts.viewAngle +
-                caller_obj->facing + 0x100) >> 9) & 7],
+            town_minigame_directional_frames[VIEW_DIRECTION(caller_obj->facing)],
             0);
         object->state++;
         /* fallthrough */
@@ -51,8 +50,7 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *object, ObjectPos
         if (state_base->state == 2) {
             entity_data->frameTable = minigame_motion_frames;
             select_sprite_entry(entity_data,
-                minigame_motion_frames[((g_game_work.view.camera_rotation.parts.viewAngle +
-                    caller_obj->facing + 0x100) >> 9) & 7],
+                minigame_motion_frames[VIEW_DIRECTION(caller_obj->facing)],
                 0);
             object->state++;
         }
@@ -64,7 +62,7 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *object, ObjectPos
         if (0xFFFF >= magnitude) {
             entity_data->frameTable = town_minigame_directional_frames;
             select_sprite_entry(entity_data,
-                town_minigame_directional_frames[((g_game_work.view.camera_rotation.parts.viewAngle + caller_obj->facing + 0x100) >> 9) & 7],
+                town_minigame_directional_frames[VIEW_DIRECTION(caller_obj->facing)],
                 0);
             object->state++;
         }
@@ -77,7 +75,7 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *object, ObjectPos
             direction_table = minigame_motion_frames;
             entity_data->frameTable = direction_table;
             select_sprite_entry(entity_data,
-                direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + caller_obj->facing + 0x100) >> 9) & 7],
+                direction_table[VIEW_DIRECTION(caller_obj->facing)],
                 0);
             object->state--;
         }

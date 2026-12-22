@@ -10,7 +10,7 @@ extern s32 D_80019A30;
 
 /* Updates shared state and increments the current table entry if the selector-10 check returns zero. */
 s32 *apply_entry_values_and_count_entry(TownObjectSet *value, s32 unused, s32 selector) {
-    Rec_D_80016000 *context;
+    TownResourceContext *context;
     u8 *entries;
 
     apply_entry_keyed_values(&library_entry_count_response_entries, value, selector);

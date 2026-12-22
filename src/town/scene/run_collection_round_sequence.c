@@ -16,7 +16,7 @@
 #undef AZ_FOREIGN_LOCAL_FUNC_802441A4
 #undef AZ_FOREIGN_LOCAL_FUNC_80058F88
 
-void func_80058F88();         /* Unprototyped: JP identity SD_Call(int); the surplus source arguments preserve the retail instruction stream. */
+void func_80058F88();         /* func_80058F88 is SD_Call(int). It is declared without a prototype because the extra arguments passed to it are needed to match. */
 void func_802441A4();                        /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
 extern u8 D_80095AA0[];
 typedef struct CollectionLineSpawnData {
@@ -85,6 +85,7 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
         work->animation = (s32) &func_802483B8;
         work->update = advance_accumulator_reset_lowering_stored;
 
+    /* fallthrough */
     case 1:
         work->angle = (work->angle + 0x200) & 0xFFF;
         start_ticks = sequence->timer_or_angle - 1;

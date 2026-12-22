@@ -9,7 +9,7 @@ struct ObjectPosition;
 struct SpriteFrameState;
 struct ActorRecord;
 
-/* Contracts owned by src/dungeon/modules/ovl_cb9000.c. */
+/* Functions defined in src/dungeon/modules/ovl_cb9000.c. */
 #include "modules/dungeon_ovl_cb9000.h"
 
 void update_block_motion_and_facing_slot_f(ActorRecord *entity, struct ObjectPosition *motion, SpriteFrameState *sprite);

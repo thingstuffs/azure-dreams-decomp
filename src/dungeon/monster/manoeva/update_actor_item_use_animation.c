@@ -19,6 +19,7 @@
 #include "sdk/libc.h"
 #include "dungeon/system.h"
 #include "dungeon/monster/manoeva/direction_frames.h"
+#include "shared/actor_action_flags.h"
 
 typedef __SIZE_TYPE__ uptr;
 
@@ -48,7 +49,7 @@ void update_actor_item_use_animation(ActorRecord *action, ObjectPosition *positi
 
         ability = 0;
         if ((act->flags1C) & ACTOR_PLAYER_SIDE) {
-            switch (act->action_flags & 0x3FFF) {
+            switch (act->action_flags & ACTOR_ACTION_CODE_MASK) {
             case 7:
                 use_global_source = 1;
                 /* fallthrough */
@@ -71,7 +72,7 @@ void update_actor_item_use_animation(ActorRecord *action, ObjectPosition *positi
                 break;
             }
         } else {
-            item_kind = act->action_flags & 0x3FFF;
+            item_kind = act->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (item_kind) {
             case 3:
                 ability = &act->abilities[2];
@@ -126,50 +127,51 @@ void update_actor_item_use_animation(ActorRecord *action, ObjectPosition *positi
 
     case 1:
         if (get_cd_command_queue_depth()) {
-            sprite->flags |= 0x0800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         action->action_phase++;
 
+    /* fallthrough */
     case 2:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         (sprite->frameTable) = manoeva_item_use_direction_frames;
         select_sprite_entry(sprite,
             manoeva_item_use_direction_frames[
-                ((g_game_work.view.camera_rotation.parts.viewAngle + act->facing + 0x100) >> 9) & 7],
+                VIEW_DIRECTION(act->facing)],
             0);
         action->action_phase++;
         return;
 
     case 3:
-        if (sprite->frame_index == 6 && (sprite->flags & 0x1000)) {
+        if (sprite->frame_index == 6 && (sprite->flags & SPRITE_ANIM_STEPPED)) {
             action->action_state_flags |= 0x80;
-        } else if (sprite->flags & 0xE000) {
+        } else if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             action->action_state_flags |= 0x80;
         }
         if (!(action->action_state_flags & 0x80)) {
             return;
         }
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
 
         (sprite->frameTable) = manoeva_frame_set_2;
         select_sprite_entry(sprite,
             manoeva_frame_set_2[
-                ((g_game_work.view.camera_rotation.parts.viewAngle + act->facing + 0x100) >> 9) & 7],
+                VIEW_DIRECTION(act->facing)],
             0);
         action->action_phase++;
         return;
 
     case 4:
-        if (sprite->flags & 0xE000) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             (sprite->frameTable) = manoeva_frame_set_1;
             select_sprite_entry(sprite,
-                manoeva_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + act->facing + 0x100) >> 9) & 7],
+                manoeva_frame_set_1[VIEW_DIRECTION(act->facing)],
                 0);
         }
         position->velocity_z.v = 0;
@@ -186,7 +188,7 @@ void update_actor_item_use_animation(ActorRecord *action, ObjectPosition *positi
         act->target_tile_y = 0;
         act->target_tile_x = 0;
         act->pending_turn_updates = act->pending_turn_updates - 1;
-        act->action_flags &= 0x7FFF;
+        act->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         return;
     default:

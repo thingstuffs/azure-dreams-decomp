@@ -26,12 +26,9 @@
 #include "dungeon/monster/glacier.h"
 
 #include "dungeon/monster/glacier_frames.h"
+#include "shared/actor_action_flags.h"
 
 
-
-   /* work in update_action_and_check_forward_tile */
-
-   /* transform in update_action_and_check_forward_tile */
 
 /* Update the action sequence, spawning particles and checking the tile ahead. */
 /* Emits particles, checks the tile ahead before creating a moving effect, spins while it runs, then spends
@@ -60,9 +57,9 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
 
     switch (actor->action_phase) {
     case 0:
-        if (animation->flags & 0x8000) {
+        if (animation->flags & SPRITE_OFFSCREEN) {
             actor->action_phase = 2;
-            animation->flags |= 0x6000;
+            animation->flags |= SPRITE_ANIM_DONE;
             return;
         }
         motion->velocity_z.v = 0;
@@ -86,9 +83,9 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
                 register_node(particle, project_sprite_chain);
 
                 sprite = particle->sprite;
-                sprite->flags |= 0x0C;
+                sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 sprite->tpage_abr = 0x60;
-                sprite->flags |= 2;
+                sprite->flags |= SPRITE_FLIP_Y;
 
                 owner = NODE_HEADER(actor)->sprite;
                 particle_transform = particle->position;
@@ -119,14 +116,14 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
                 sprite->color.c.g = 0x80;
                 sprite->color.c.r = 0x80;
                 sprite->clut = 0x7DCF;
-                sprite->flags |= 0x100;
+                sprite->flags |= SPRITE_OWN_CLUT;
                 select_record_entry_and_value(sprite, effect_sprite_sources, 0);
             }
         }
 
         timer = actor->action_timer - 1;
         actor->action_timer = timer;
-        if (timer > 0 && !(animation->flags & 0x8000)) {
+        if (timer > 0 && !(animation->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         actor->action_timer = 0x78;
@@ -135,20 +132,20 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
 
     case 2:
         if ((animation->frame_index == 2 &&
-             (animation->flags & 0x1000)) ||
-            (animation->flags & 0x8000)) {
-            animation->flags |= 0x800;
+             (animation->flags & SPRITE_ANIM_STEPPED)) ||
+            (animation->flags & SPRITE_OFFSCREEN)) {
+            animation->flags |= SPRITE_ANIM_PAUSED;
             actor->action_timer = 0x23;
         }
 
         timer = actor->action_timer - 1;
         actor->action_timer = timer;
-        if (timer <= 0 || (animation->flags & 0x8000)) {
+        if (timer <= 0 || (animation->flags & SPRITE_OFFSCREEN)) {
             actor->action_timer = 0;
-            animation->flags &= 0xF7FF;
+            animation->flags &= ~SPRITE_ANIM_PAUSED;
         }
 
-        if (!(actor->action_timer != 0x0A && !(animation->flags & 0x8000))) {
+        if (!(actor->action_timer != 0x0A && !(animation->flags & SPRITE_OFFSCREEN))) {
             directions = glacier_direction_offsets;
             actor->tail.scratch.glacier.action_marker = 0;
             x = motion->x.w.i +
@@ -194,7 +191,7 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
                 create_facing_offset_object(actor, motion, animation);
             }
         }
-        if (!(animation->flags & 0xE000)) {
+        if (!(animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_z.v = 0;
@@ -206,11 +203,11 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
             u8 *facing_frames;
 
             (animation->frameTable) = glacier_direction_frames;
-            animation->flags &= 0xF7FF;
+            animation->flags &= ~SPRITE_ANIM_PAUSED;
             facing_frames = animation->frameTable;
             select_sprite_entry(animation,
                 facing_frames
-                    [((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                    [VIEW_DIRECTION(entity->facing)],
                 0);
         }
         actor->action_timer = 0;
@@ -245,22 +242,22 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
     case 4:
         timer = actor->action_timer + 1;
         actor->action_timer = timer;
-        if (timer < 0x0A && !(animation->flags & 0x8000)) {
+        if (timer < 0x0A && !(animation->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         actor->action_timer = 0;
         actor->action_phase++;
         (animation->frameTable) = glacier_frame_set_1;
         select_sprite_entry(animation,
-            glacier_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            glacier_frame_set_1[VIEW_DIRECTION(entity->facing)],
             0);
         return;
 
     case 5:
-        if (animation->flags & 0xE000) {
+        if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             (animation->frameTable) = glacier_direction_frames;
             select_sprite_entry(animation,
-                glacier_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                glacier_direction_frames[VIEW_DIRECTION(entity->facing)],
                 0);
             actor->action_timer = 0;
             actor->action_phase++;
@@ -270,7 +267,7 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
     case 6:
         timer = actor->action_timer + 1;
         actor->action_timer = timer;
-        if (timer < 0x14 && !(animation->flags & 0x8000)) {
+        if (timer < 0x14 && !(animation->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         actor->action_timer = 0;
@@ -310,8 +307,9 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
         spend_actor_mp(entity, 0x800);
         actor->unk_8C.handler = update_glacier_actor_behavior;
         g_dungeon_status.active_actor = 0;
-        (entity->action_flags) &= 0x7FFF;
+        (entity->action_flags) &= ACTOR_ACTION_CLEAR_PENDING_MASK;
 
+    /* fallthrough */
     case 16:
         timer = actor->action_timer + 1;
         actor->action_timer = timer;

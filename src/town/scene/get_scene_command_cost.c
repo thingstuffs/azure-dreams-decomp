@@ -12,5 +12,5 @@ u32 get_scene_command_cost(s32 unused_query, s32 unused_param) {
 }
 
 s32 can_afford_scene_command(s32 query_input, s32 query_param) {
-    return (u32) town_scene_root->town_state->money >= get_scene_command_cost(query_input, query_param);
+    return town_scene_root->town_state->town_money >= get_scene_command_cost(query_input, query_param);
 }

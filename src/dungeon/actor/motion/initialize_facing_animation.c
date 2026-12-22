@@ -16,7 +16,7 @@ void initialize_facing_animation(ActorRecord *actor, ObjectPosition *unused, Spr
     actor->unk_8C.handler = 0;
     anim->frameTable = actor_alternate_frames;
     select_record_entry_and_value(anim,
-        actor_alternate_frames[((g_game_work.view.camera_rotation.parts.viewAngle + facing_source->facing + 0x100) >> 9) & 7], 0);
+        actor_alternate_frames[VIEW_DIRECTION(facing_source->facing)], 0);
     play_sound_if_enabled(0x50A);
     actor->action_timer = 2;
     actor->unk_A0.parts.high = (u16) (actor->unk_A0.parts.high & 0xFFEF);

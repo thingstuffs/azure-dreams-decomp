@@ -11,19 +11,19 @@
 s32 find_entry_index_by_grid_bytes(s32 match_byte_1, s32 match_byte_0) {
     s32 result;
     s32 entry_index;
-    void **entry_slot;
-    TownStateRecord *list_owner;
-    TownListEntry *entry;
+    DungeonItemEntry **entry_slot;
+    GameState *list_owner;
+    DungeonItemEntry *entry;
 
     result = -1;
     list_owner = town_scene_root->town_state;
-    entry_slot = list_owner->entries;
+    entry_slot = list_owner->item_list;
     entry_index = 0;
-    if (list_owner->entries[0] != 0) {
+    if (list_owner->item_list[0] != 0) {
         while (1) {
             entry = *entry_slot;
-            if ((entry->gridY == match_byte_1) &&
-                (entry->gridX == match_byte_0)) {
+            if ((entry->kind == match_byte_1) &&
+                (entry->subtype == match_byte_0)) {
                 result = entry_index;
                 break;
             }

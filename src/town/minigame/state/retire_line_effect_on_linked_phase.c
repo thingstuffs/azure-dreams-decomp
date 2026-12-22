@@ -9,7 +9,7 @@
 void retire_line_effect_on_linked_phase(TownCollectionLine *record) {
     if (record->sequence->state == 8) {
         NODE_HEADER(record)->flags = (u16) (NODE_HEADER(record)->flags
-            | 0x8000);
+            | NODE_REMOVE);
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }

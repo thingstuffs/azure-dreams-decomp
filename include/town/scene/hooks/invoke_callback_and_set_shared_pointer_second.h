@@ -4,8 +4,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 #include "m2c_compat.h"
-extern M2C_UNK D_80017500;
 #include "town/data.h"
-extern M2C_UNK *D_800175B8;
 void init_sbs12_scene(void);
 #endif

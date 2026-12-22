@@ -20,6 +20,7 @@ struct SpriteFrameState;
 
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
+#include "shared/actor_status_flags.h"
 
 
 /* Runs entity callbacks and updates motion, directional animation, and ground height. */
@@ -91,10 +92,10 @@ void run_entity_callbacks_and_update_ground(ActorRecord *body, ObjectPosition *m
     body->height_offset.value += motion->velocity_z.v;
     initial_flags = sprite->flags;
 
-    if (!(initial_flags & 0x8000)) {
+    if (!(initial_flags & SPRITE_OFFSCREEN)) {
         u32 facing_flags;
 
-        direction = ((g_game_work.view.camera_rotation.parts.viewAngle + entity_base->facing + 0x100) >> 9) & 7;
+        direction = VIEW_DIRECTION(entity_base->facing);
         if (body->sprite_direction != direction) {
             u8 *facing_frames = sprite->frameTable;
             select_indirect_table_entry(sprite,
@@ -104,22 +105,22 @@ void run_entity_callbacks_and_update_ground(ActorRecord *body, ObjectPosition *m
         }
 
         if (dir_sprite_flag[direction] != 0) {
-            facing_flags = sprite->flags | 1;
+            facing_flags = sprite->flags | SPRITE_FLIP_X;
         } else {
-            facing_flags = sprite->flags & 0xFFFE;
+            facing_flags = sprite->flags & ~SPRITE_FLIP_X;
         }
         sprite->flags = facing_flags;
         apply_monster_koyaw_data(entity_base->flags1C, &sprite->color.c.r);
-        if (!(entity_base->flags1C & 0x20)) {
+        if (!(entity_base->flags1C & ACTOR_PARALYZED)) {
             if (!(sprite->flags & 0x40)) {
                 advance_sprite_animation_and_textures(sprite);
             }
         } else {
-            sprite->flags |= 0x7000;
+            sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
             entity_base->flags1C &= 0xFFFBFFFF;
         }
 
-        entity_base->flags1C &= 0xF7FFFFFF;
+        entity_base->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         entity_flags = entity_base->flags1C;
         if (entity_flags & 0x40000) {
             sprite_flags = sprite->flags;
@@ -127,7 +128,7 @@ void run_entity_callbacks_and_update_ground(ActorRecord *body, ObjectPosition *m
                 u8 *frame_table = sprite->frameTable;
 
                 if (frame_table == death_slot_e_direction_frames) {
-                    if (sprite->frame_index == 3 && (sprite_flags & 0x1000)) {
+                    if (sprite->frame_index == 3 && (sprite_flags & SPRITE_ANIM_STEPPED)) {
                         body->tail.scratch.death.velocity = 0x60000;
                         body->tail.scratch.death.acceleration = -0xD000;
                     }
@@ -180,17 +181,17 @@ void run_entity_callbacks_and_update_ground(ActorRecord *body, ObjectPosition *m
                     body->height_offset.parts.high = ground_height;
                     body->fall_ticks = 0;
                     motion->velocity_z.v = 0;
-                    entity_base->flags1C |= 0x08000000;
+                    entity_base->flags1C |= ACTOR_GROUNDED;
                 }
             }
         }
     } else {
-        if (initial_flags & 0x800) {
-            sprite->flags = initial_flags & 0x8FFF;
+        if (initial_flags & SPRITE_ANIM_PAUSED) {
+            sprite->flags = initial_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
         } else {
-            sprite->flags = initial_flags | 0x7000;
+            sprite->flags = initial_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
         }
-        entity_base->flags1C &= 0xF7FFFFFF;
+        entity_base->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         entity_flags = entity_base->flags1C;
 
         if (!(entity_flags & 0x40000)) {
@@ -211,7 +212,7 @@ void run_entity_callbacks_and_update_ground(ActorRecord *body, ObjectPosition *m
                     body->height_offset.parts.high = ground_height;
                     body->fall_ticks = 0;
                     motion->velocity_z.v = 0;
-                    entity_base->flags1C |= 0x08000000;
+                    entity_base->flags1C |= ACTOR_GROUNDED;
                 }
             }
         } else {
@@ -250,8 +251,8 @@ void run_entity_callbacks_and_update_ground(ActorRecord *body, ObjectPosition *m
         }
     }
     entity_flags = entity_base->flags1C;
-    if (entity_flags & 0x40000000) {
-        entity_base->flags1C = entity_flags & 0xBFFFFFFF;
+    if (entity_flags & ACTOR_REFRESH_GROUND) {
+        entity_base->flags1C = entity_flags & ACTOR_REFRESH_GROUND_CLEAR_MASK;
         ground_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
                               (sprite->tile_y << 6) | 0x20,
                               entity_base->ground_height - 0x20);

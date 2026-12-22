@@ -1,4 +1,5 @@
 #include "common.h"
+#include "engine/camera.h"
 #include "shared/game_work.h"
 #include "sdk/libgte.h"
 #include "shared/vec3s.h"

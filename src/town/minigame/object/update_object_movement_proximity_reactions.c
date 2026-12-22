@@ -51,7 +51,7 @@ loop_0:
                 goto loop_0;
             break;
         case 1:
-            sprite->flags |= 0xC;
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             remaining = 2;
             do {
                 create_brief_randomized_particle(position);
@@ -194,8 +194,7 @@ common_countdown:
 
     case 0xFF:
         object->flags &= 0xFFFE;
-        NODE_HEADER(state)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
         break;
     }
 }

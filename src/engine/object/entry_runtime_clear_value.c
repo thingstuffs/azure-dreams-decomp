@@ -8,7 +8,7 @@ void clear_object_pool_records(void) {
     WindowModel *record;
     s32 record_index;
 
-    record = (WindowModel *)runtime_object_pool;
+    record = runtime_object_pool;
     record_index = 0;
     do {
         clear_word(&record->unk_00);

@@ -74,7 +74,7 @@ void *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tint_b, PO
         offset_y_2 = (rsin(0) * radius_y) >> 12;
         edge_pos.vy = offset_y_2 + center_y;
         ((POLY_FT4 *)shaded_tri)->x0 = (s8)style->extent + center_x;
-        ((POLY_FT4 *)shaded_tri)->y0 = /* BYTES: Extracting the signed Y offset from the extent changes the vertex setup (B20-186a). */
+        ((POLY_FT4 *)shaded_tri)->y0 = /* BYTES: Extracting the signed Y offset from the extent changes the vertex setup. */
             ((s8 *)&style->extent)[1] + center_y;
         if (shaded == 0) {
             setlen(shaded_tri, 4);

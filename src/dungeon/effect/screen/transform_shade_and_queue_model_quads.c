@@ -1,4 +1,4 @@
-/* One native TU; source order follows the complete ledger cohort. */
+#include "shared/sprite_frame_state.h"
 #include "dungeon/effect/screen/transform_shade_and_queue_model_quads.h"
 #include "shared/gpu_packets.h"
 #include "common.h"
@@ -38,8 +38,6 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
     u32 z_index;
     u16 vertex_z;
     u16 vertex3_z;
-    PackedQuadVertex *vertex2_pos;
-    PackedQuadVertex *vertex3_pos;
     s32 depth;
     s32 winding;
     volatile s32 *winding_slot;
@@ -76,10 +74,10 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
     RotMatrixZ(sprite->angle_z, &scratch->matrix_50);
     RotMatrixY(sprite->angle_y, &scratch->matrix_50);
 
-    if (sprite->flags & 1) {
+    if (sprite->flags & SPRITE_FLIP_X) {
         scratch->input.vx = -scratch->input.vx;
     }
-    if (sprite->flags & 2) {
+    if (sprite->flags & SPRITE_FLIP_Y) {
         scratch->input.vy = -scratch->input.vy;
     }
 
@@ -94,7 +92,7 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
     base_color = (CVECTOR *)&sprite->color;
     scratch->ordering_table = &state->orderTag[GPU_ORDER_DEPTH_BASE];
     packet = state->packetCursor;
-    sprite->flags |= 0x8000;
+    sprite->flags |= SPRITE_OFFSCREEN;
 
     descriptor = sprite->source;
     face = descriptor->quads;
@@ -107,16 +105,13 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
     vertex_index = indices[1];
     *(s32 *)&scratch->vertices[0] = vertex_xy;
     vertex_xy = positions[vertex_index].xy;
-    /* Preserve the scaled offsets for the final two positions to keep the vertex load order. */
-    vertex2_pos = (PackedQuadVertex *)(indices[2] * 8 + (unsigned long)positions);
     *(s32 *)&scratch->vertices[1] = vertex_xy;
     /* Reading indices[3] here changes the order of the vertex loads. */
     last_index = *(u16 *)((u8 *)indices + 6);
-    vertex2_xy = vertex2_pos->xy;
-    vertex3_pos = (PackedQuadVertex *)(last_index * 8 + (unsigned long)positions);
+    vertex2_xy = positions[indices[2]].xy;
     *(s32 *)&scratch->vertices[2] = vertex2_xy;
     z_index = indices[0];
-    vertex3_xy = vertex3_pos->xy;
+    vertex3_xy = positions[last_index].xy;
 
     vertex_z = positions[z_index].z;
     scratch->vertices[0].vz = vertex_z;
@@ -144,7 +139,7 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
                           &scratch->depth_cue, &scratch->gte_flag);
     scratch->sort_depth = depth;
 
-    flags = sprite->flags & 3;
+    flags = sprite->flags & (SPRITE_FLIP_X | SPRITE_FLIP_Y);
     switch (flags) {
     case 0:
         screen_xy0 = packet->xy0;
@@ -196,15 +191,15 @@ void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *
 
             SetPolyGT4(packet);
             flags = sprite->flags;
-            if (flags & 8) {
-                if (flags & 4) {
+            if (flags & SPRITE_SET_SEMI_TRANS) {
+                if (flags & SPRITE_SEMI_TRANS) {
                     packet->color0.cd |= 2;
                 }
             }
             AddPrim(scratch->ordering_table + scratch->sort_depth,
                           packet);
             packet++;
-            sprite->flags &= 0x7FFF;
+            sprite->flags &= ~SPRITE_OFFSCREEN;
         }
     }
 
@@ -278,7 +273,6 @@ typedef struct {
     u16 h;
 } S_Stack;
 
-extern u8 resident_globals_page[];
 extern void func_80066890(u8 *dst, S_Stack *rect, s32 x, s32 y);
 
 /* Queue a rectangle copy when both source and destination fit on screen. */
@@ -288,7 +282,7 @@ void queue_visible_rectangle_copy(RectangleCopy *copy_rect, SpriteQuadScratch *s
     s32 dest_y, second_buffer, dest_x, buffer_y;
     u8 *packet;
     u8 *cursor;
-    GameWork *work = (GameWork *)(resident_globals_page + 0x3160);
+    GameWork *work = &g_game_work;
 
     cursor = work->draw_buffer->packetCursor;
     second_buffer = work->draw_buffer != upper_draw_context;

@@ -5,6 +5,10 @@
 /* Transfers state between linked objects and initializes or resets Manoeva's action state. */
 #include "dungeon/monster/manoeva/linked_entity_state_g00259.h"
 #include "dungeon/monster/manoeva.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
+#include "shared/object_node_flags.h"
 #include "dungeon/level.h"
 
 /* Copies linked object data and transfers or releases its state. */
@@ -30,12 +34,12 @@ void transfer_linked_object_state(ActorRecord *owner, ObjectPosition *object_id,
     set_record_integer_tile_center(object_id, dest_object->tile_x, dest_object->tile_y);
 
     linked_object = owner->unk_A4.address;
-    if (linked_object->flags & 0x8000) {
+    if (linked_object->flags & NODE_REMOVE) {
         if ((linked_state->species == 0x1E) && (linked_state->hp != 0)) {
             dest_state->pending_turn_updates = 1;
         }
         /* BUG: A missing slot returns -1. Both stores use it unchecked, writing before their arrays. */
-        if (dest_state->flags14 & 0x4000) {
+        if (dest_state->flags14 & ACTOR_PARTY_MEMBER) {
             call_result = find_linked_object_slot_index(linked_state);
             state_table = dungeon_actor_ring_anchor;
             state_slot = (PlayerRecord *)state_table;
@@ -63,7 +67,7 @@ void transfer_linked_object_state(ActorRecord *owner, ObjectPosition *object_id,
         dest_state->flags14 = (u32)(dest_state->flags14 & (0xDFFFFFFF));
         call_result = get_entity_effect_value(dest_state, STATUS_SLEEP);
         if ((call_result << 16) != 0) {
-            dest_state->flags1C = (dest_state->flags1C | (0x200));
+            dest_state->flags1C = (dest_state->flags1C | (ACTOR_ASLEEP));
         } else {
             dest_state->flags1C = (dest_state->flags1C & (~0x200));
         }
@@ -131,13 +135,13 @@ void begin_manoeva_action_23(ActorRecord *action, ObjectPosition *unused, Sprite
         action->unk_8C.handler = 0;
         animation->frameTable = manoeva_action_23_direction_frames;
 
-        direction = ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
+        direction = VIEW_DIRECTION(entity->facing);
         select_sprite_entry(animation, manoeva_action_23_direction_frames[direction], 0);
 
         action->action_timer = 0;
         entity->flags1C |= 0x10000000;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
-        entity->action_flags &= 0x7FFF;
+        entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     }
 }
 
@@ -146,7 +150,7 @@ void reset_linked_entity_state(ActorRecord *state, ObjectPosition *unused, Sprit
     state->action_id = 0x19;
     state->action_phase = 0;
     state->unk_8C.handler = 0;
-    flag_record->flags = (u16) (flag_record->flags & 0xF7FF);
+    flag_record->flags = (u16) (flag_record->flags & ~SPRITE_ANIM_PAUSED);
     state->action_timer = 0;
     record->flags1C = (record->flags1C | 0x10000000);
 }

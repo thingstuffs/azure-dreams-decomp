@@ -1,4 +1,5 @@
 #include "town/player/position_handlers.h"
+#include "dungeon/actor/object.h"
 struct TownPlayerRecord;
 #include "town/player/position.h"
 #include "town/player/interaction_updates.h"
@@ -19,8 +20,6 @@ struct TownPlayerRecord;
 
 struct SpriteFrameState;
 void submit_object_resource_data();
-void init_radial_effects_action(struct TownPlayerRecord *record, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
-void initialize_busy_checked_countdown_action(struct TownPlayerRecord *state, ObjectPosition *argument, struct SpriteFrameState *sprite);
 #include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"
 #include "town/player/move_both_components_toward_zero_direction_dependent_steps_clamping_zero_api.h"
 #include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"
@@ -31,6 +30,7 @@ void initialize_busy_checked_countdown_action(struct TownPlayerRecord *state, Ob
 #include "town/event/motion.h"
 #include "town/player/action_initializers.h"
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
+#include "shared/pad_state.h"
 
 /* Update the actor and dispatch town movement and interaction input. */
 void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPosition *position, struct SpriteFrameState *context) {
@@ -38,7 +38,7 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
     s16 ground_height;
     u8 *response_script;
     TownObjectRecord *carried;
-    void *target_handler;
+    TownStateHandler target_handler;
 
     resolve_collision_axis_order(position);
     store_input_angle(actor);
@@ -54,11 +54,11 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
             set_height_and_slope_velocity((position), ground_height, &position_query_scratch);
         }
     }
-    if ((input->pressed_buttons) & 0x10) {
+    if ((input->pressed_buttons) & PAD_TRIANGLE) {
         initialize_input_driven_scene_object(actor, (position), context);
         return;
     }
-    if ((input->pressed_buttons) & 0x80) {
+    if ((input->pressed_buttons) & PAD_SQUARE) {
         if ((town_actor_control.collider.head.selected != NULL) && (town_actor_control.collider.head.selected->mode == 4)) {
             sync_collision_motion_xyz(position);
             init_timed_dispatch_action(actor, position, context);
@@ -73,7 +73,7 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
             return;
         }
     } else {
-        if ((input->pressed_buttons) & 0x40) {
+        if ((input->pressed_buttons) & PAD_CROSS) {
             initialize_busy_checked_countdown_action(actor, position, context);
             return;
         }
@@ -98,7 +98,7 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
             town_player_action_callback = &begin_town_actor_interaction;
             return;
         }
-        if (input->buttons & 0xF000) {
+        if (input->buttons & PAD_DIRECTIONS) {
             initialize_actor_position_interaction_action(actor, (position), context);
         }
     }

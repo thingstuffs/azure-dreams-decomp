@@ -19,11 +19,11 @@ void load_scene_data_block(s32 scene, s32 mode)
     scale_stored_value_and_base();
 
     if (mode == 2) {
-        D_807030AC[0]->rows = devkit_block_override_scene_rows;
+        devkit_scene_list_owner[0]->rows = devkit_block_override_scene_rows;
     } else {
-        D_807030AC[0]->rows = devkit_block_scene_row_tables[scene];
+        devkit_scene_list_owner[0]->rows = devkit_block_scene_row_tables[scene];
     }
-    rows = D_807030AC[0]->rows;
+    rows = devkit_scene_list_owner[0]->rows;
     first = rows->tag;
     sentinel = 0x80;
     if (first != sentinel) {

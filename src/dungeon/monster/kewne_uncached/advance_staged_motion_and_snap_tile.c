@@ -24,7 +24,7 @@ void advance_staged_motion_and_snap_tile(ActorRecord *motion_state, ObjectPositi
         if (actor->hp == 0) {
             actor->hp = (u8)active_flag;
         }
-        if (target->flags & 0x8000) {
+        if (target->flags & SPRITE_OFFSCREEN) {
             motion_state->action_timer = 0;
             motion_state->action_phase = 2;
             return;
@@ -32,6 +32,7 @@ void advance_staged_motion_and_snap_tile(ActorRecord *motion_state, ObjectPositi
         motion->velocity_x.v = (-(dir_step_x[((u16)actor->movement_facing >> 9) & 7])) << 0xF;
         motion->velocity_y.v = (-(dir_step_y[((u16)actor->movement_facing >> 9) & 7])) << 0xF;
         motion_state->action_timer = 8;
+    /* fallthrough */
     case 1:
         motion->velocity_x.v += (dir_step_x[((u16)actor->movement_facing >> 9) & 7]) << 0xA;
         motion->velocity_y.v += (dir_step_y[((u16)actor->movement_facing >> 9) & 7]) << 0xA;

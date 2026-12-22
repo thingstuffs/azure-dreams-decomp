@@ -7,7 +7,7 @@
 
 /* Run both callbacks and advance the object value when its status is zero. */
 s32 advance_position_x_when_clear(void) {
-    Rec_D_80016000 **context_ref;
+    TownResourceContext **context_ref;
     TownPositionState *object_state;
 
     context_ref = &town_scene_root;

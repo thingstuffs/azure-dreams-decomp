@@ -24,7 +24,7 @@ void clear_player_linked_action_flags(void) {
         rootFlags = root->flags1C;
         savedGlobalValue = *(s32 *)&held_item_record;
         *(s32 *)&held_item_record = 0;
-        root->flags1C = rootFlags & 0xFFEFFFFF;
+        root->flags1C = rootFlags & ACTOR_CARRYING_CLEAR_MASK;
         saved_held_item_word = savedGlobalValue;
     }
 }

@@ -55,7 +55,6 @@ void update_timed_value_ramp_effect(OrbChildEffect *effect)
     }
 
     if (effect->ticks <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

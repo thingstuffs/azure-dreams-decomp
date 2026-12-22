@@ -24,7 +24,7 @@ struct RadialEffectSegmentBody;
 int build_sorted_effect_quads(struct RotatingFadeQuadBody *quad_entry);
 void advance_damped_effect_and_expire(struct FadeEffect *effect, ObjectPosition *motion);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 short check_forward_collision_and_height(ObjectPosition *position, ActorRecord *orientation);
 
 #include "shared/object_node.h"
@@ -112,7 +112,7 @@ typedef struct SourceColorEffect {
     u8 pad_00[8];
     ObjectPosition *position;
     SpriteFrameState *render;
-    void *update_callback;
+    void (*update_callback)();
     u8 pad_14[0x18];
     u32 color;
     u8 pad_30[0xE];
@@ -124,7 +124,7 @@ void create_parent_particle_color_effect(struct ColorEffectSource *source, u32 c
 void create_periodic_source_color_effect(struct ColorEffectSource *source, u32 color);
 void create_alternating_tick_color_effect(struct ColorEffectSource *source, u32 color);
 
-extern u8 D_800241D4[9];
+s32 D_800241D4(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 D_80025098[9];
 extern u8 conditional_status_message[9];
 

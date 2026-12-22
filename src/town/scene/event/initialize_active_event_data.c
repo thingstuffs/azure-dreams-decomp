@@ -1,3 +1,4 @@
+#include "town/data.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "town/player/script_flags.h"
@@ -15,6 +16,6 @@ void initialize_active_event_data(void) {
     if (get_script_flag_mask(Ftt_pad01) == 0) {
         select_status_code_from_callback();
     }
-    D_8001ED72 = get_script_flag_mask(F_s24_door_open) == 0;
-    D_8001F092 = get_script_flag_mask(F_sakaba_close) != 0;
+    town_map_door_closed = get_script_flag_mask(F_s24_door_open) == 0;
+    town_map_bar_closed = get_script_flag_mask(F_sakaba_close) != 0;
 }

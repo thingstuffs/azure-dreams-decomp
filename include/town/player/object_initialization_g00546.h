@@ -3,7 +3,6 @@
 struct TownPlayerRecord;
 struct ObjectPosition;
 /* Initialize player object counters and fields. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D01E0. */
 
 #include "common.h"
 #include "shared/position_views.h"
@@ -16,7 +15,7 @@ struct ObjectPosition;
 #include "town/player/action_reset_data.h"
 /* Registered code-address alias for tick_countdown_and_initialize_target. */
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void begin_target_init_countdown(struct TownPlayerRecord *object, struct ObjectPosition *setupValue, struct SpriteFrameState *sprite);
 void begin_target_action_update(struct TownPlayerRecord *object, struct ObjectPosition *setupContext, struct SpriteFrameState *sprite);
 

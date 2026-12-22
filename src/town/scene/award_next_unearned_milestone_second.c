@@ -9,20 +9,15 @@
 /* Award the first unearned 5/10/20 milestone for one of the three counters and return its reward. */
 void *award_next_unearned_milestone(s32 counter_id)
 {
-    s32 row_offset;
-    s32 *fresh_base;
-    s32 reward;
     s32 index;
     s32 count;
     s32 less;
     s16 result;
     s32 *base;
     MilestoneFlags *award_base;
-    MilestoneResponses *reward_base;
     s32 *slot;
     MilestoneFlags *event_base;
     s16 *events;
-    MilestoneResponses *result_base;
 
     index = counter_id;
     if (index == 0x34) {
@@ -71,14 +66,6 @@ void *award_next_unearned_milestone(s32 counter_id)
         }
     }
 
-    reward_base = milestone_response_table;
-    row_offset = index * sizeof(MilestoneResponses);
-    fresh_base = bar_milestone_award_levels;
-    reward = fresh_base[index];
-    result_base = (MilestoneResponses *)((u8 *)reward_base + row_offset);
-    return result_base->rewards[reward - 1];
+    return milestone_response_table[index].rewards[bar_milestone_award_levels[index] - 1];
 }
 
-/* MECHANISM: The true-space function uses local CFG joins, not phantom calls.
-   Four long-lived roles map naturally to s1=index, s3=slot, s2=count, s0=events;
-   halfword event rows and sibling global arrays preserve the retail address math. */

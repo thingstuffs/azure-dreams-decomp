@@ -15,7 +15,7 @@ struct LinkedParticleEffectBody;
 
 struct S_807AFC9C_4;
 struct S_807B09A0_0;
-/* ABI view of this overlay's packed unit direction table. */
+/* View of this overlay's packed unit direction table. */
 typedef struct DirectionOffsets {
     u16 x0;
     u16 y0;
@@ -47,13 +47,13 @@ void lift_scripted_map_boundary(void *owner);
 void create_boundary_lift_updater(void);
 void mark_scripted_map_boundary(void);
 s32 draw_linked_particle_effect_primitives(struct LinkedParticleEffectBody *object, u16 *origin);
-void create_linked_particle_controller(void *sourceData);
+void create_linked_particle_controller(struct ActorRecord *source_actor);
 struct ConvergingColorParticleBody;
 void converge_particle_position_and_color(struct ConvergingColorParticleBody *transition, ObjectPosition *position, SpriteFrameState *color);
-void create_converging_color_particle(struct ObjectNodeHeader *spawn_arg, ObjectPosition *origin, struct S_807AFC9C_4 *source);
+void create_converging_color_particle(struct ObjectNodeHeader *spawn_arg, ObjectPosition *origin, struct ActorRecord *source);
 struct OwnerAttachedColorBody;
 void update_owner_attached_color_effect(struct OwnerAttachedColorBody *effect, ObjectPosition *position, SpriteFrameState *tint);
-void create_owner_attached_color_effect(void *parent_data);
+void create_owner_attached_color_effect(struct ActorRecord *owner);
 struct ReverseDirectionParticleBody;
 void advance_reverse_direction_particle(struct ReverseDirectionParticleBody *motion, ObjectPosition *position);
 void create_reverse_direction_particle(EntityRec *source, s16 state_value, s32 render_value);
@@ -65,7 +65,7 @@ void reset_active_object_action(void);
 void emit_scattered_animated_particles(struct S_807B09A0_0 *emitter);
 s32 render_particle_effect_object(struct S_807B09A0_0 *object, s32 caller_a1, SpriteFrameState *caller_a2);
 void move_sprite_until_animation_finishes(u16 *object_data, ObjectPosition *motion, SpriteFrameState *update_state);
-/* ABI view of the local projection word passed to the GTE helper. */
+/* View of the local projection word passed to the GTE helper. */
 typedef struct {
     s32 projection_flag;
 } ParticleProjectionWork;

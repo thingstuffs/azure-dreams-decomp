@@ -30,8 +30,7 @@ void update_copied_render_object(CopiedRenderObjectBody *state, ObjectPosition *
     u16 target_flags;
 
     if (state->render_data->frameTable != golem_frame_set_3) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
         return;
     }
 
@@ -56,7 +55,7 @@ void update_copied_render_object(CopiedRenderObjectBody *state, ObjectPosition *
     case 0:
         advance_sprite_animation_and_textures(target);
         target_flags = target->flags;
-        if ((target_flags & 0x6000) == 0) {
+        if ((target_flags & SPRITE_ANIM_DONE) == 0) {
             return;
         }
         target->flags = target_flags | 0x80;

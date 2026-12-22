@@ -62,7 +62,7 @@ void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosit
             render_data->source = effect_entry;
             render_data->scale_y = 0x1000;
             render_data->scale_x = 0x1000;
-            render_data->flags = render_data->flags | 0xC;
+            render_data->flags = render_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
             effect_data->target = (TrailVector *)target_pos;
             effect_data->owner = actor;
             effect_data->timer.s = 0x20;

@@ -1,7 +1,7 @@
 #ifndef TOWN_MAP_STATE_CALLBACKS_API_H
 #define TOWN_MAP_STATE_CALLBACKS_API_H
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 struct TownObjectRecord;
 struct ObjectPosition;
 struct SpriteFrameState;

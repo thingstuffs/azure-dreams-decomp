@@ -40,12 +40,10 @@ void drift_and_grow_particle(ExpandingParticleBody *state, ObjectPosition *posit
     life = state->life - 1;
     state->life = life;
     if ((life << 16) <= 0) {
-        NODE_HEADER(state)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
-    if (object->flags & 0x8000) {
-        NODE_HEADER(state)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (object->flags & SPRITE_OFFSCREEN) {
+        NODE_MARK_REMOVE(state);
     }
 }
 
@@ -75,12 +73,10 @@ void advance_accelerating_particle(AcceleratingParticleBody *effect, ObjectPosit
     life = effect->life - 1;
     effect->life = life;
     if ((life << 16) <= 0) {
-        NODE_HEADER(effect)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
-    if (object->flags & 0x8000) {
-        NODE_HEADER(effect)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (object->flags & SPRITE_OFFSCREEN) {
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -124,7 +120,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
             register_node(particle, project_sprite_chain);
             sprite = particle->sprite;
             sprite->tpage_abr = 0x60;
-            sprite->flags |= 0xC;
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             particle_pos = particle->position;
             random_value = rand();
             coord = position->x.w.i;
@@ -149,7 +145,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
             sprite->color.c.g = 0x80;
             sprite->color.c.r = 0x80;
             sprite->clut = 0x7DCF;
-            sprite->flags |= 0x100;
+            sprite->flags |= SPRITE_OWN_CLUT;
             select_record_entry_and_value(sprite, effect_sprite_sources, 0);
         }
         remaining_ticks = effect->ticks - 1;
@@ -160,7 +156,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
                 effect->ticks = 0;
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             } else {
-                NODE_HEADER(effect)->flags |= 0x8000;
+                NODE_HEADER(effect)->flags |= NODE_REMOVE;
                 object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
             }
         }
@@ -169,7 +165,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
             position->y.v += effect->step_y;
             position->z.v += effect->step_z;
         } else {
-            NODE_HEADER(effect)->flags |= 0x8000;
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
             return;
         }
@@ -189,7 +185,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
                 register_node(particle, project_sprite_chain);
                 sprite = particle->sprite;
                 sprite->tpage_abr = 0x60;
-                sprite->flags |= 0xC;
+                sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 particle_pos = particle->position;
                 target_position = NODE_HEADER(effect->target)->position;
                 random_value = rand();
@@ -218,7 +214,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
                 sprite->color.c.g = 0x80;
                 sprite->color.c.r = 0x80;
                 sprite->clut = 0x7DCF;
-                sprite->flags |= 0x100;
+                sprite->flags |= SPRITE_OWN_CLUT;
                 select_record_entry_and_value(sprite, effect_sprite_sources, 0);
             }
         }
@@ -232,7 +228,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
                 register_node(particle, project_sprite_chain);
                 sprite = particle->sprite;
                 sprite->tpage_abr = 0;
-                sprite->flags |= 0xC;
+                sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 particle_pos = particle->position;
                 target_position = NODE_HEADER(effect->target)->position;
                 random_value = rand();
@@ -259,7 +255,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
                 sprite->color.c.g = 0x80;
                 sprite->color.c.r = 0x80;
                 sprite->clut = 0x7DC0;
-                sprite->flags |= 0x100;
+                sprite->flags |= SPRITE_OWN_CLUT;
                 select_record_entry_and_value(sprite, directional_sprite_entries, 0);
             }
         }
@@ -287,7 +283,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
         fade_ticks = effect->ticks + 1;
         effect->ticks = fade_ticks;
         if (fade_ticks >= 0x15) {
-            NODE_HEADER(effect)->flags |= 0x8000;
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         }
     }
@@ -333,6 +329,7 @@ void update_attached_effect_motion(AttachedProjectileSpellBody *state, ObjectPos
         moving_particle_effect_updated = one;
         state->direction = (angle >> 9) & 7;
         state->spell.phase++;
+    /* fallthrough */
     case 1:
         {
             SpriteFrameState *owner_part;
@@ -343,13 +340,13 @@ void update_attached_effect_motion(AttachedProjectileSpellBody *state, ObjectPos
             owner_part = owner_node->sprite;
 
             if ((get_sprite_attachment_vector(owner_part->source, owner_part, &delta, 0) != 0) ||
-                (owner_node->sprite->flags & 0x8000)) {
+                (owner_node->sprite->flags & SPRITE_OFFSCREEN)) {
                 output_pos->x.w.i = owner_pos->x.w.i;
                 output_pos->y.w.i = owner_pos->y.w.i;
                 position_z = owner_pos->z.w.i;
                 output_pos->z.w.i = position_z;
 
-                if (!(owner_node->sprite->flags & 0x8000)) {
+                if (!(owner_node->sprite->flags & SPRITE_OFFSCREEN)) {
                     output_pos->x.w.i += (u16)delta.vx;
                     output_pos->y.w.i += (u16)delta.vy;
                     final_z = output_pos->z.w.i;
@@ -465,7 +462,7 @@ void update_attached_effect_motion(AttachedProjectileSpellBody *state, ObjectPos
             effect_node = state->child;
             effect_pos = state->child_position;
 
-            if (effect_node->flags & 0x8000) {
+            if (effect_node->flags & NODE_REMOVE) {
                 state->tracking_state = 0;
             } else {
                 output_pos->x.v = effect_pos->x.v;
@@ -488,8 +485,7 @@ void update_attached_effect_motion(AttachedProjectileSpellBody *state, ObjectPos
         state->timer = old_timer;
         if (active_flag == 0) {
             g_dungeon_status.active_actor = 0;
-            NODE_HEADER(state)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(state);
             return;
         } else {
             moving_particle_effect_updated = 0;

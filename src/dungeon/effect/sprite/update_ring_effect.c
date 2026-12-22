@@ -82,8 +82,7 @@ void update_ring_effect(FollowingColorBlendEffectBody *state, ObjectPosition *va
         timerNextSecond = (u16)state->stage_ticks - 1;
         state->stage_ticks = timerNextSecond;
         if ((timerNextSecond << 0x10) <= 0) {
-            NODE_HEADER(state)->flags |= 0x8000;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(state);
         }
         break;
     }

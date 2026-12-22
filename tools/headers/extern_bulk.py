@@ -780,6 +780,10 @@ def main(argv=None):
             if f in changed:
                 rows.append((f, b, n))
         patch = []
+        listed = EW.read(root, P.GENERATED_LIST)
+        if not a.dry_run and P.record_generated(root, [f for f in changed if f.endswith('.h') and originals[f] is None]):
+            originals[P.GENERATED_LIST], final[P.GENERATED_LIST] = listed, EW.read(root, P.GENERATED_LIST)
+            changed.append(P.GENERATED_LIST)
         for f in changed:
             patch.extend(difflib.unified_diff((originals[f] or '').splitlines(True), (final[f] or '').splitlines(True),
                                               'a/' + f if originals[f] is not None else '/dev/null', 'b/' + f))

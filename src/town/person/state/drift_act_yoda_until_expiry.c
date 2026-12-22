@@ -8,8 +8,6 @@
 
 #include "town/scene/object/unlink_scene_list_node_api.h"
 
-   /* arg1 in drift_act_jorda_until_expiry */
-
 /* Adjust the two state values and run completion actions when the countdown expires. */
 void drift_act_jorda_until_expiry(TownObjectRecord *object, ObjectPosition *state) {
     u16 ticks_left;

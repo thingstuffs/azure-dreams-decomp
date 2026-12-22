@@ -16,7 +16,7 @@ void advance_particle_until_timeout(BriefRandomParticleBody *record_data, Object
     ticks_left = record_data->ticks_left - 1;
     record_data->ticks_left = ticks_left;
     if ((ticks_left << 0x10) <= 0) {
-        NODE_HEADER(record_data)->flags = (u16) (NODE_HEADER(record_data)->flags | 0x8000);
+        NODE_HEADER(record_data)->flags = (u16) (NODE_HEADER(record_data)->flags | NODE_REMOVE);
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }

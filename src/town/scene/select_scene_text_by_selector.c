@@ -17,9 +17,9 @@ char *select_scene_text_by_selector(struct TownObjectSet *entry, s32 entry_index
     saved_selector = selector_id;
     switch (case_index) {
     case 7:
-        return D_8001B9E8;
+        return bar_pad06_message;
     case 6:
-        return D_80021386;
+        return bar_selector_18_message;
     case 40:
     case 41:
     case 42:

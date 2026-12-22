@@ -15,8 +15,8 @@ struct Subject;
 
 /* Set the object flag, assign the context handler, and run object setup. */
 void initialize_moving_object(TownObjectRecord *context, TownObjectRecord *object) {
-    object->scene_active = 1;
+    object->collider.head.active = 1;
     context->state_callback = update_actor_with_controlled_motion;
     unlink_scene_list_node(object);
-    append_scene_list_node((struct SceneCollider *)object);
+    append_scene_list_node(&object->collider.head);
 }

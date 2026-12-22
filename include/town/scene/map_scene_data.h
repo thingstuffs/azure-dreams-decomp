@@ -11,7 +11,5 @@ extern u8 town_map_theater_build_repeat_response[16];
 
 /* Each placed callback supplies its own source array and rectangle. */
 void blit_nonzero_u16_rectangle(u16 *source, RECT *rect);
-extern u16 D_8001F2DC[];
-extern RECT D_8001F2F4;
 
 #endif

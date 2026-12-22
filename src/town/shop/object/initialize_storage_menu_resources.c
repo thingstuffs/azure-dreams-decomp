@@ -12,7 +12,7 @@ s32 initialize_storage_menu_resources(StorageMenuObject *menu, s32 resource_id) 
     void *buffer;
     s32 success = 0;
 
-    if ((menu->parts = (ItemMenuPart **)rebuild_pointer_pool((s32 *)&menu->allocations[0], resource_id, 0xC)) != 0) {
+    if ((menu->parts = rebuild_pointer_pool(menu->allocations, resource_id, 0xC)) != 0) {
         default_values = &display_vector_defaults;
         menu->vector.words.unk0 = display_vector_defaults.unk0;
         menu->vector.words.unk4 = default_values->unk4;

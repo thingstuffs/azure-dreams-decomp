@@ -31,7 +31,7 @@ void begin_player_pickup_animation(ActorRecord *actor, ObjectPosition *target_po
 
     target->frameTable = &player_carry_frames[0];
 
-    direction = ((g_game_work.view.camera_rotation.parts.viewAngle + source->facing + 0x100) >> 9) & 7;
+    direction = VIEW_DIRECTION(source->facing);
     set_sprite_animation_frame(target, player_carry_frames[direction], 0, 1);
 
     effect = create_item_render_object(NODE_HEADER(actor), player->held_item, 0, 0, 0);

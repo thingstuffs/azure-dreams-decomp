@@ -28,6 +28,6 @@ void init_double_buffered_gpu_environments(void)
 
     /* Enable clearing and set the adjacent RGB bytes to zero in one store. */
     lower_background_flag[0] = 1;
-    /* BYTES: Clearing the three channels separately changes the draw environment setup (B20-187a, B20-187b). */
+    /* BYTES: Clearing the three channels separately changes the draw environment setup. */
     *(s32 *)&env_base[0].draw.isbg = 1;
 }

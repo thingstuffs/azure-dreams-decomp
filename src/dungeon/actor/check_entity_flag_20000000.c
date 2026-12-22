@@ -2,6 +2,7 @@
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "dungeon/actor.h"
+#include "shared/actor_property_flags.h"
 
 
 /* Checks the entity or its two linked objects for the 0x20000000 state flag. */
@@ -10,7 +11,7 @@ s32 check_entity_flag_20000000(ActorRecord *entity) {
     u32 state_mask;
     ActorRecord *candidate;
 
-    if (entity->flags14 & 0x4000) {
+    if (entity->flags14 & ACTOR_PARTY_MEMBER) {
         slot_index = 1;
         state_mask = 0x20000000;
         while (slot_index >= 0) {

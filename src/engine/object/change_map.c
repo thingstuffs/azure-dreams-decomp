@@ -31,7 +31,7 @@ void change_map(struct InputRecord *input)
     entry_index = input->map_index;
     map_change_state.map_index = entry_index;
     town_map_variant = entry_index;
-    /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence). */
+    /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
     do {
     } while (0);
 

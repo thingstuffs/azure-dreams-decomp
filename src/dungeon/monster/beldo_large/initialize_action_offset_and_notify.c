@@ -14,7 +14,7 @@ void initialize_action_offset_and_notify(ActionOffsetObjectBody *action, ObjectP
     ObjectPosition *object_position = object->position;
     ActorRecord *actor = NODE_BODY(object);
 
-    if (action->unk_12 == 0) {
+    if (action->phase == 0) {
         s16 *direction_offsets = beldo_large_direction_offsets;
 
         position->x.v = object_position->x.v;
@@ -26,7 +26,7 @@ void initialize_action_offset_and_notify(ActionOffsetObjectBody *action, ObjectP
             direction_offsets[(((u16)actor->facing >> 9) & 7) * 2 + 1] * 6;
     }
 
-    if (action->unk_12 == 3) {
+    if (action->phase == 3) {
         u8 *message;
 
         beldo_script_equip_item_record[0] = 11;
@@ -35,7 +35,6 @@ void initialize_action_offset_and_notify(ActionOffsetObjectBody *action, ObjectP
         message[2] = 0;
         message[3] = 0;
         equip_item_and_update_status((dungeon_actor_ring_anchor), message);
-        NODE_HEADER(action)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(action);
     }
 }

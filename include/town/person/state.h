@@ -1,7 +1,7 @@
 #ifndef TOWN_PERSON_STATE_H
 #define TOWN_PERSON_STATE_H
 struct SpriteFrameState;
-/* Prototypes of the functions defined in src/town/person/state/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/person/state/. */
 
 #include "common.h"
 #include "shared/town_object.h"
@@ -120,7 +120,7 @@ void set_person_status_and_code(TownObjectRecord *context, struct S_800AAE00_0 *
 void switch_actor_state(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* tick_counter_and_enter_state_three.c */
-void tick_counter_and_enter_state_three(TownObjectRecord *object, ObjectPosition *context_a, void *context_b, s32 check_arg);
+void tick_counter_and_enter_state_three(TownObjectRecord *object, ObjectPosition *context_a, struct SpriteFrameState *context_b, s32 check_arg);
 
 /* update_object_state_and_lookup.c */
 void update_object_state_and_lookup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
@@ -135,10 +135,10 @@ extern s32 flag_bits_reset_heading_entries[];
 extern s32 update_after_flag_clear_heading_entries[];
 extern s32 actor_state_switch_heading_entries[];
 extern s32 mother_event_object_state_heading_entries[];
-extern u8 town_slot_2_animation_tables[];
-extern u8 town_slot_2_descriptor[];
-extern u8 town_slot_2_state_handlers[];
-extern u8 town_slot_2_indexed_handlers[];
+extern s32 *town_slot_2_animation_tables[];
+extern PersonDescriptor town_slot_2_descriptor[];
+extern TownStateHandler town_slot_2_state_handlers[];
+extern TownIndexedHandler town_slot_2_indexed_handlers[];
 extern s32 reaction_object_heading_entries[];
 extern s32 entity_action_state_heading_entries[];
 extern u16 town_saved_motion_heading;

@@ -5,6 +5,6 @@
 
 struct ObjectNodeHeader;
 
-s32 register_node(struct ObjectNodeHeader *entry, void *registration_id);
+s32 register_node(struct ObjectNodeHeader *entry, s32 (*draw_callback)());
 
 #endif

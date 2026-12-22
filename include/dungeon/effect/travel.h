@@ -69,7 +69,7 @@ typedef struct BrighteningFollowerEffectBody {
 
 /* The spark burst advances its sprite on every other update. */
 typedef struct SparkBurstEffectBody {
-    /* PAD: Bytes 0x00-0x1B keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x1B keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x1C];
     u16 animation_ticks;
 } SparkBurstEffectBody;
@@ -93,7 +93,7 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
 
 void advance_rising_fading_emitter(RisingFadingEmitterBody *effect, ObjectPosition *motion, SpriteFrameState *primitive);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 #include "shared/dungeon_moving_views.h"
 void *create_tinted_travel_sprite(ObjectPosition *source_pos, s16 effect_param, s16 size);
 
@@ -109,7 +109,7 @@ extern u8 warp_piece_link_parents[];
 extern SpritePartCommand warp_scatter_sprite_source[1];
 extern u8 condition_projectile_ellipse_parameters[];
 extern SpritePartCommand condition_projectile_sprite_source[];
-extern s16 D_800287A0;
+extern s16 warp_effect_active_flag;
 
 typedef struct WarpTrailMotion {
     u8 pad0[0x14];
@@ -133,6 +133,7 @@ typedef struct WarpTrailMotion {
 
 /* Body of the trail sprite node created by spawn_warp_trail_sprites. */
 typedef struct WarpTrailSpriteBody {
+    /* PAD: Bytes 0x00-0x2F keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x30];
     s16 fade_parameter;
 } WarpTrailSpriteBody;
@@ -142,6 +143,7 @@ void fade_warp_color_by_quarter(WarpTrailSpriteBody *record, ObjectPosition *unu
 
 /* Work initialized by create_tinted_travel_sprite for its motion and fade callback. */
 typedef struct TravelSpriteEffectBody {
+    /* PAD: Bytes 0x00-0x13, 0x16-0x1D, 0x20-0x23 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x14];
     s16 height_limit;
     u8 pad_16[0x8];

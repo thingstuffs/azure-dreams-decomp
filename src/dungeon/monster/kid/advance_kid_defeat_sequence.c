@@ -14,6 +14,8 @@
 
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
 
    /* the 0x2 bytes before arg3 in advance_kid_defeat_sequence, addressed as arg3[-1] */
 
@@ -61,25 +63,28 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
         play_sound_if_enabled(0x805);
         body->action_phase = body->action_phase + 1;
     }
+    /* fallthrough */
     case 1:
         (motion->velocity_z.v) += 0x1C000;
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
         body->action_phase = body->action_phase + 1;
+    /* fallthrough */
     case 2:
         status_flags = entity->flags14;
-        if (status_flags & 0x4000) {
+        if (status_flags & ACTOR_PARTY_MEMBER) {
             if (!(status_flags & 0x20000000)) {
                 announce_familiar_defeat(entity);
             }
         }
         sprite->tpage_abr = 0x60;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         body->action_phase = body->action_phase + 1;
+    /* fallthrough */
     case 3:
         motion->velocity_z.v += 0x1C000;
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
         body->action_timer = 0x80U;
@@ -107,13 +112,12 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
         sound_x = sprite->tile_x;
         sound_y = sprite->tile_y;
         sound_flags = 0x3000;
-        if (entity_view->flags1C & 0x2000) {
+        if (entity_view->flags1C & ACTOR_PLAYER_SIDE) {
             sound_flags = 0x300;
         }
         update_map_cell_flags_with_item_limit(sound_x, sound_y, sound_flags);
         unlink_entity_node(entity);
-        NODE_HEADER(entity)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(entity);
         return;
     }
     default:

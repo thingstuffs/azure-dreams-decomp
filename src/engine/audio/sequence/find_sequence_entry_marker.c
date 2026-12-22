@@ -2,17 +2,14 @@
 #include "engine/audio/sequence.h"
 #include "slus/data.h"
 
-/* D_80085FA4: accessed via %hi/%lo (not gp_rel) in this and sibling funcs
- * (read_sequence_byte, func_800599B0, func_80058850, init_sequence_playback) -> declare size > 8 bytes.
- * Holds a byte-pointer value (base address of a working buffer). */
+/* audio_sequence_data_base holds the base address of a working buffer. */
 
 /*
- * Compares audio_sequence_entry_marker at successive offsets through the unsigned stream limit,
- * returning the offset just past the three-byte match or -1.
- *
- * audio_sequence_stream_limit and audio_sequence_entry_marker are declared larger than eight bytes
- * to retain hi/lo addressing rather than gp-relative accesses. The former holds the unsigned scan
- * limit; the latter supplies the three marker bytes.
+ * Compares audio_sequence_entry_marker at successive offsets through the unsigned stream limit, returning the
+ * offset just past the three-byte match or -1.
+ * audio_sequence_stream_limit holds the unsigned scan limit and audio_sequence_entry_marker supplies the
+ * three marker bytes.
+ * audio_sequence_entry_marker is declared larger than those three bytes on purpose.
  */
 s32 find_sequence_entry_marker(s32 offset)
 {

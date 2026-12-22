@@ -16,6 +16,5 @@ void brighten_encounter_view_color(EncounterDarkenerBody *effect, ObjectPosition
         return;
     }
 
-    NODE_HEADER(effect)->flags |= NODE_REMOVE;
-    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    NODE_MARK_REMOVE(effect);
 }

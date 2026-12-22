@@ -31,7 +31,6 @@ typedef struct TownScriptBuffer {
     u8 payload[1];
 } TownScriptBuffer;
 
-typedef void (*func_8009FE60_InitCallback)(void *, s32, s32);
 
 /* The corner builder adds the two unsigned offsets before applying width and height. */
 typedef struct TownWindowRectangle {
@@ -46,7 +45,6 @@ typedef struct TownWindowRectangle {
 typedef struct TownWindowItemRecord { u8 pad_00[0x14]; u8 unk_14; u8 pad_15[0x37]; u8 kind; u8 type; s8 value; u8 monster_index; } TownWindowItemRecord;
 
 #define TOWN_SYSTEM_SCRATCH ((TownScriptBuffer *)0x80016000U)
-#define TB(idx, off) (D_80010000[(idx) * 4 + (off)])
 
 void update_entry_builder(void);
 void update_script_entry_lists(void);
@@ -77,7 +75,6 @@ void update_object_pulse_brightness(TownObjectRecord *object, ObjectPosition *po
 void init_pulsing_item_entity(TownObjectRecord *entity, ObjectPosition *placement, struct SpriteFrameState *state);
 
 #include "engine/node/registration.h"
-void *initialize_scene_object_in_buffer(s32 flags_or_addr, void *buffer, s16 word_count);
 #include "town/map.h"
 #include "engine/object.h"
 s32 check_four_vector_half_turn_gaps();
@@ -86,10 +83,9 @@ extern ObjectNodeHeader *allocate_list_node(s32 size, ObjectNodeHeader **list_he
 #include "town/player/state.h"
 struct MovingCollider;
 #include "town/event/object.h"
-extern void del_t_item_w_ptr(DungeonItemEntry *entry);
 struct ActorRecord;
-struct S_800422DC_Self; /* TownSlotSnapshot (shared/game_state.h) */
-void restore_actor_stats_from_snapshot(struct ActorRecord *dst, struct S_800422DC_Self *src);
+struct TownSlotSnapshot; /* TownSlotSnapshot (shared/game_state.h) */
+void restore_actor_stats_from_snapshot(struct ActorRecord *dst, struct TownSlotSnapshot *src);
 struct ObjectNodeHeader;
 #include "engine/item.h"
 #include "town/shop/resource_entry_initialization_g01156.h"
@@ -100,8 +96,8 @@ extern s32 entry_builder_controller_buffer;
 extern TownRectangle *town_overlap_slots[];
 typedef void (*TownObjectCallback)(TownObjectRecord *state, ObjectPosition *position, SpriteFrameState *sprite);
 extern TownObjectCallback town_object_callbacks[172];
-extern u16 town_facing_angles[];
-extern TownSceneBanks town_scene_bucket_banks;
+/* The building records, then the map variants; reached through the scene root as banks. */
+extern TownBuildingRecord *town_scene_bucket_banks[2];
 extern TownServiceTable town_scene_service_callbacks;
 extern TownResourceLinks town_resource_links;
 extern void *window_sprites[];
@@ -109,9 +105,8 @@ extern s16 shared_animation_sprite_table_index;
 struct CollisionBounds;
 extern struct CollisionBounds item_object_bounds;
 extern struct CollisionBounds tall_item_object_bounds;
-extern u8 item_object_state_handlers[];
-extern u8 alternate_item_object_state_handlers[];
-extern s32 D_80100B0C;
+extern TownStateHandler item_object_state_handlers[];
+extern TownStateHandler alternate_item_object_state_handlers[];
 extern TownWindowItemRecord *town_target_record;
 extern s32 item_kind_script_words[];
 #include "town/data.h"
@@ -119,7 +114,6 @@ extern void *monster_status_window;
 /* Each window opener returns the allocated node. Closing sets its removal flag. */
 extern ObjectNodeHeader *active_item_view;
 extern ObjectNodeHeader *storage_window_handle;
-extern u8 D_80010000[];
 
 void func_800C65C8(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 void initialize_scene_slot_12_context(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);

@@ -64,7 +64,7 @@ void select_kind_display_entry(ActorRecord *owner, ObjectPosition *context, Spri
         if (current_table != selected_table) {
             display->frameTable = selected_table;
             direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
-            select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)selected_table), 0); /* BYTES: the integer sum keeps the addu operand order; table index spellings swap it (bytes-20261221-m19) */
+            select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)selected_table), 0); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
         }
         break;
     default:
@@ -72,7 +72,7 @@ void select_kind_display_entry(ActorRecord *owner, ObjectPosition *context, Spri
     }
 
     if (update_actor_transform_from_parent(owner, context, display, state) != 0) {
-        if ((check_actor_floor_trap(display, state) << 16) > 0) {
+        if (check_actor_floor_trap(display, state) > 0) {
             owner->unk_8C.handler = troll_slot_c_action_callback;
         }
         return;

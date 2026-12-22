@@ -38,14 +38,13 @@ void advance_cyclone_bobbing_effect(CycloneBobbingMotionBody *motion, ObjectPosi
         if ((s16)frame_count < 4) {
             break;
         }
-        NODE_HEADER(motion)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(motion);
         return;
     }
     object = NODE_HEADER(motion);
     select_nearby_target_and_initialize_slot(object, position, 8, 0x300);
     advance_sprite_animation_and_textures(output);
-    if (output->flags & 0x6000) {
+    if (output->flags & SPRITE_ANIM_DONE) {
         select_sprite_entry(output, 0x47, 0);
     }
 

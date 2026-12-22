@@ -1,7 +1,11 @@
 /* Actor action initializers that select handlers, counters, facing values, and sounds. */
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
+#include "town/player.h"
+#include "town/player/state.h"
+#include "town/player/object.h"
 #include "dungeon/actor/object.h"
 #include "town/player/record.h"
+#include "town/player/input.h"
 
 
 /*
@@ -32,9 +36,9 @@ void initialize_threshold_interaction_action(TownPlayerRecord *record, ObjectPos
     record->timer = 0;
 }
 
-/* Selects D_800D00C0, installs update_countdown_and_fallback, and sets the action count to 6. */
+/* Selects type_six_action_handler_table, installs update_countdown_and_fallback, and sets the action count to 6. */
 void initialize_action_object_type_six(TownPlayerRecord *record, ObjectPosition *ptr, SpriteFrameState *sprite) {
-    dispatch_selected_entry_if_nonzero(D_800D00C0, record, sprite);
+    dispatch_selected_entry_if_nonzero(type_six_action_handler_table, record, sprite);
     record->action_callback = update_countdown_and_fallback;
     record->timer = 6;
 }

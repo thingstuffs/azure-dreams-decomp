@@ -7,8 +7,6 @@
 
 
 
-   /* arg1 in update_effect_countdown */
-
 
 
 
@@ -26,7 +24,7 @@ void update_effect_countdown(AnchoredDirectionalObjectBody *object, ObjectPositi
     remaining = object->remaining - 1;
     object->remaining = remaining;
     if ((remaining << 0x10) <= 0) {
-        NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | 0x8000);
+        NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | NODE_REMOVE);
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }

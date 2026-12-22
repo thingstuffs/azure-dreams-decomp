@@ -44,9 +44,9 @@ ObjectNodeHeader *create_expanding_spiral_effect(SpiralEffectController *owner, 
         sprite->scale_y = 0x1800;
         sprite->scale_x = 0x1800;
         sprite->clut = 0x7E0B;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr |= 0x20;
-        sprite->flags |= 0x100;
+        sprite->flags |= SPRITE_OWN_CLUT;
         register_node(effect, project_sprite_chain);
         effect_position = effect->position;
         effect_position->x.w.i = state->center_x +

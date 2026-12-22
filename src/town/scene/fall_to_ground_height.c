@@ -19,6 +19,4 @@ void fall_to_ground_height(s32 unused, ObjectPosition *position) {
     }
 }
 
-/* MECHANISM: The unused first parameter puts the object pointer in $a1, held in $s0
-   across func_8025E01C; this restores both the pre-save move and call-slot a0 copy.
-   The seed's 24-byte frame, signed halfword compare, and RMW body were already exact. */
+/* The unused first argument and the copy of position into object are needed to match the original. */

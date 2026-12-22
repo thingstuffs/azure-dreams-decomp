@@ -11,8 +11,6 @@
 #include "town/map.h"
 #include "town/map/motion.h"
 
-   /* origin in spawn_burst_particles_around_origin */
-
 
 /* Spawns particles around the origin, emits a burst, then marks the effect finished. */
 void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, ObjectPosition *origin)
@@ -27,7 +25,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
     TownBurstParticleBody *motion;
     ObjectPosition *position;
     ObjectPosition *velocity;
-    u8 *object_type_2;
+    void (*object_type_2)();
     SpriteSourceEntry *sprite_type_2;
 
     timer = self->timer - 1;
@@ -62,7 +60,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
             sprite->scale_y = 0x100;
             sprite->scale_x = 0x100;
             sprite->tpage_abr = 0x20;
-            sprite->flags |= 0xC;
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             motion->ticks_left = 6;
             sprite->frame_entry = sprite_type_2;
             sprite->source = sprite_type_2->source;
@@ -81,7 +79,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
 
     case 1:
     {
-        u8 *object_type;
+        void (*object_type)();
         SpriteSourceEntry *sprite_type;
         spawn_count = 0x64;
         object_type = update_effect_motion_size_and_brightness;
@@ -116,7 +114,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
                 sprite->scale_y = 0x200;
                 sprite->scale_x = 0x200;
                 sprite->tpage_abr = 0x20;
-                sprite->flags |= 0xC;
+                sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 motion->ticks_left = 0xF;
                 motion->phase = 1;
                 sprite->frame_entry = sprite_type;
@@ -135,8 +133,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
     }
     case 2:
     if ((s16)timer < 0) {
-        NODE_HEADER(self)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(self);
     }
 
     return;

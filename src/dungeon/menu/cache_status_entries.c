@@ -22,8 +22,7 @@ ItemMenuPart *join_status_display_entries(ItemMenuPart **entries, ShopFirstCallb
     ItemMenuPart *head;
 
     head = link_cached_monster_display_entries(entries);
-    append_linked_chain((struct Struct_C_next *)head,
-                        (struct Struct_C_next *)link_menu_entries(entries));
+    append_linked_chain(head, link_menu_entries(entries));
     return head;
 }
 
@@ -77,7 +76,7 @@ void layout_cached_opening_icons(ItemMenuPart **parts, s32 display_mode) {
         if ((entry_index == 0) && (mode == 4)) {
             entry_id -= 1;
         }
-        entry->handler = (void *)(unsigned long)(u32)read_display_spacing_word(entry_id);
+        entry->handler = read_display_spacing_word(entry_id);
         spacing = read_display_spacing_byte(entry_id);
         if (spacing == 0x10) {
             entry->position->y = 0;

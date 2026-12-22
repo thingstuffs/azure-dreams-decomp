@@ -16,8 +16,6 @@
 #include "engine/node/registration.h"
 
 
-   /* prim in create_minigame_display_objects */
-
 extern u8 D_80020224[];
 
 
@@ -34,7 +32,7 @@ void create_minigame_display_objects(void)
     ObjectPosition *prim;
     SpriteFrameState *draw_state;
     MinigameGaugeBody *gauge;
-    u8 *child_script;
+    void (*child_script)();
     u32 neutral_color;
 
     parent_state = NULL;
@@ -52,7 +50,7 @@ void create_minigame_display_objects(void)
         prim->x.v = 0x04600000;
         prim->y.v = 0x03600000;
         parent_state->parent = callback;
-        init_scene_node_mode_3(parent_state, prim, slot_machine_trigger_bounds);
+        init_scene_node_mode_3(&parent_state->scene, prim, slot_machine_trigger_bounds);
     }
 
     child_index = 2;

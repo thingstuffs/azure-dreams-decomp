@@ -23,7 +23,7 @@ void fade_timed_primitive(TimedPrimitiveBody *body, struct ObjectPosition *unuse
     ticks_left = body->ticks_left - 1;
     body->ticks_left = ticks_left;
     if ((ticks_left << 0x10) <= 0) {
-        NODE_HEADER(body)->flags = (u16) (NODE_HEADER(body)->flags | 0x8000);
+        NODE_HEADER(body)->flags = (u16) (NODE_HEADER(body)->flags | NODE_REMOVE);
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
 }

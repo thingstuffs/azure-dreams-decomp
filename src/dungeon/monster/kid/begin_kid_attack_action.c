@@ -27,7 +27,7 @@ void begin_kid_attack_action(ActorRecord *action_state, ObjectPosition *motion_p
             action_state->action_phase = 0;
             facing_frames = sprite->frameTable;
             select_sprite_entry(sprite,
-                          facing_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                          facing_frames[VIEW_DIRECTION(entity->facing)],
                           0);
             entity->pending_turn_updates--;
             prepare_directional_attack(entity, sprite, entity->facing, 1, 0);

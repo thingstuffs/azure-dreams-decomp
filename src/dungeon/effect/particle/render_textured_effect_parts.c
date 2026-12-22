@@ -40,8 +40,7 @@ void animate_sprite_until_countdown_expires(OffsetPalettedSpriteBody *record_dat
     record_data->remaining = remaining;
     advance_sprite_animation_and_textures(update_data);
     if (record_data->remaining <= 0) {
-        NODE_HEADER(record_data)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(record_data);
     }
 }
 
@@ -67,7 +66,7 @@ void create_offset_paletted_sprite(ProjectileBurstImpactBody *unused_context, Ob
         asset = object->sprite;
         asset->tpage_abr = asset_param;
         asset->depth_bias = 0;
-        asset->flags = (s16) (asset->flags | 0xC);
+        asset->flags = (s16) (asset->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         position = object->position;
         position->x.w.i = offset_x;
         position->y.w.i = (s16) offset_y;
@@ -82,7 +81,7 @@ void create_offset_paletted_sprite(ProjectileBurstImpactBody *unused_context, Ob
         asset->color.c.g = 0x80;
         asset->color.c.r = 0x80;
         asset->clut = 0x7DCF;
-        asset->flags = (u16) (asset->flags | 0x100);
+        asset->flags = (u16) (asset->flags | SPRITE_OWN_CLUT);
         select_record_entry_and_value(asset, effect_sprite_sources, setup_mode);
     }
 }
@@ -105,7 +104,6 @@ s32 draw_shaded_point_chain(PointRecord *first_point, ObjectPosition *first_posi
     PointPacket *tile;
     PointPacket *draw_mode;
     GpuContext *final_render_ctx;
-    s32 color_value;
     s32 draw_page;
     ObjectNodeHeader *next_node;
 
@@ -123,25 +121,13 @@ s32 draw_shaded_point_chain(PointRecord *first_point, ObjectPosition *first_posi
                                        &scratch->xy, &scratch->depth);
 
         if (scratch->index < 0x1E0U) {
-            *(u32 *)&tile->r = point->color; /* BYTES: Channel stores change brightness scaling (B20-57a). */
+            *(u32 *)&tile->r = point->color; /* BYTES: Channel stores change brightness scaling. */
 
-            color_value = (s32)tile->r * point->brightness;
-            if (color_value < 0) {
-                color_value += 0xFF;
-            }
-            tile->r = color_value >> 8;
+            tile->r = tile->r * point->brightness / 256;
 
-            color_value = (s32)tile->g * point->brightness;
-            if (color_value < 0) {
-                color_value += 0xFF;
-            }
-            tile->g = color_value >> 8;
+            tile->g = tile->g * point->brightness / 256;
 
-            color_value = (s32)tile->b * point->brightness;
-            if (color_value < 0) {
-                color_value += 0xFF;
-            }
-            tile->b = color_value >> 8;
+            tile->b = tile->b * point->brightness / 256;
 
             setlen(tile, 2);
             tile->code = 0x6A;
@@ -216,12 +202,10 @@ void move_and_animate_sprite_until_expired(MotionState *state, ObjectPosition *p
     }
 
     if ((s16) state->frames_left <= 0) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
-    if (flags->flags & 0x8000) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (flags->flags & SPRITE_OFFSCREEN) {
+        NODE_MARK_REMOVE(state);
     }
 }
 
@@ -250,8 +234,7 @@ void advance_scattered_directional_particle(PointRecord *object, ObjectPosition 
     speed = (u16)object->brightness - 8;
     object->brightness = speed;
     if ((speed << 16) <= 0) {
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
     }
 }
 
@@ -346,13 +329,11 @@ void cycle_moving_effect_phase(CyclingOffsetParticleBody *object_arg, ObjectPosi
     position->z.v += object->rise_speed;
 
     if ((s16)object->frames_left <= 0) {
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
     }
 
-    if (sprite->flags & 0x8000) {
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (sprite->flags & SPRITE_OFFSCREEN) {
+        NODE_MARK_REMOVE(object);
     }
 }
 
@@ -373,7 +354,7 @@ void create_cycling_offset_particle(ObjectNodeHeader *source, s32 offset_x, s32 
         effect->update_callback = &cycle_moving_effect_phase;
         register_node(effect, project_sprite_chain);
         render = effect->sprite;
-        render->flags = (u16) (render->flags | 0xC);
+        render->flags = (u16) (render->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         position = effect->position;
         position->x.w.i = (s16) (source->position->x.w.i + offset_x);
         position->y.w.i = (s16) (source->position->y.w.i + offset_y);
@@ -402,12 +383,10 @@ void grow_timed_sprite_effect(TimedSpriteImpactBody *state, ObjectPosition *unus
         target->scale_y = (s16)state->timer * 204;
     }
     if ((s16)state->timer >= 120) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
-    if (target->flags & 0x8000) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (target->flags & SPRITE_OFFSCREEN) {
+        NODE_MARK_REMOVE(state);
     }
 }
 
@@ -452,7 +431,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
         sprite->scale_y = 0x400;
         sprite->scale_x = 0x400;
         sprite->clut = 0x7DCF;
-        sprite->flags |= 0x100;
+        sprite->flags |= SPRITE_OWN_CLUT;
         effect->animation_tick = 0;
         select_record_entry_and_value(sprite, effect_sprite_sources, 2);
         source_flags = source->facing;
@@ -460,16 +439,17 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
         effect->direction_index = (source_flags >> 9) & 7;
         effect->spell.phase++;
 
+    /* fallthrough */
     case 1:
         source_sprite = node_or_sprite->sprite;
         if ((get_sprite_attachment_vector(source_sprite->source, source_sprite, offset, 0) != 0) ||
-            (node_or_sprite->sprite->flags & 0x8000)) {
+            (node_or_sprite->sprite->flags & SPRITE_OFFSCREEN)) {
             motion->x.w.i = node_position->x.w.i;
             motion->y.w.i = node_position->y.w.i;
             origin_height = node_position->z.w.i;
             motion->z.w.i = origin_height;
 
-            if (!(node_or_sprite->sprite->flags & 0x8000)) {
+            if (!(node_or_sprite->sprite->flags & SPRITE_OFFSCREEN)) {
                 motion->x.w.i = (u16)((u16)(motion->x.w.i) + (offset[0]));
                 motion->y.w.i = (u16)((u16)(motion->y.w.i) + (offset[1]));
                 motion->z.w.i = (u16)((u16)(motion->z.w.i) + (offset[2]));
@@ -481,7 +461,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
                 if (!(effect->render_flags & 4)) {
                     register_node(NODE_HEADER(effect), project_sprite_chain);
                     sprite->tpage_abr = 0x60;
-                    sprite->flags |= 0xC;
+                    sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                     effect->render_flags |= 4;
                 }
 
@@ -588,7 +568,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
                     node_or_sprite = (ObjectNodeHeader *)impact->sprite;
                     impact_sprite = (SpriteFrameState *)node_or_sprite;
                     impact_sprite->tpage_abr = 0;
-                    impact_sprite->flags |= 0xC;
+                    impact_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                     node_position = impact->position;
                     node_position->x.w.i = ((u16) motion->x.w.i);
                     node_position->y.w.i = ((u16) motion->y.w.i);
@@ -602,7 +582,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
                     impact_sprite->color.c.r = random_intensity;
                     impact_sprite->scale_y = 1;
                     impact_sprite->scale_x = 1;
-                    impact_sprite->flags ^= 0xC;
+                    impact_sprite->flags ^= (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                     height_target = source->target;
                     node_position->z.w.i =
                         height_target->ground_height;
@@ -745,7 +725,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
             register_node(impact, project_sprite_chain);
             particle_sprite = impact->sprite;
             particle_sprite->tpage_abr = 0;
-            particle_sprite->flags |= 0xC;
+            particle_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             node_position = impact->position;
             jitter = rand() & 0xF;
             coord = ((u16) motion->x.w.i);
@@ -758,7 +738,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
             coord += jitter;
             node_position->y.w.i = coord;
             if (rand() & 1) {
-                particle_sprite->flags |= 1;
+                particle_sprite->flags |= SPRITE_FLIP_X;
             }
 
             switch (particle_index) {

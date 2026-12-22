@@ -23,6 +23,8 @@ extern Rect ifrit_texture_rects;
 
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
 
 
 /* Updates an entity's particles, projectile, and fade-out sequence before removing it. */
@@ -51,7 +53,7 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
 
     rect = ifrit_texture_rects;
 
-    if (!(sprite->flags & 0x8000) &&
+    if (!(sprite->flags & SPRITE_OFFSCREEN) &&
         body->action_phase == 1) {
         particles_left = 3;
         particle_callback = tick_object_motion_and_expire;
@@ -102,7 +104,7 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
                 draw_param = sprite->clut;
                 particle_render->tpage_abr = 0x20;
                 particle_render->color.word = particle_color;
-                particle_render->flags |= 0xC;
+                particle_render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 particle_render->clut = draw_param;
                 select_sprite_entry(particle_render, draw_command, draw_zero);
             }
@@ -115,7 +117,7 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             break;
         }
-        if (entity->flags14 & 0x4000) {
+        if (entity->flags14 & ACTOR_PARTY_MEMBER) {
             if (!(entity->flags14 & 0x20000000)) {
                 announce_familiar_defeat(entity);
             }
@@ -123,7 +125,7 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
         body->action_phase++;
                         /* fallthrough */
     case 1:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             break;
         }
         body->tail.scratch.ifrit.scatter_radius = 0;
@@ -139,7 +141,7 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
         entity->flags1C |= 0x10000000;
         sprite->tpage_abr = 0x60;
         sprite->color.word = 0x00C0C0C0;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->clut -= 0x80;
         body->action_phase++;
         play_sound_if_enabled(0x806);
@@ -186,10 +188,9 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
         distribute_experience_and_report_gains(entity);
         detach_record_and_update_slot_state(entity);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-            (entity->flags1C & 0x2000) ? 0x300 : 0x3000);
+            (entity->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
         unlink_entity_node(entity);
-        NODE_HEADER(entity)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(entity);
         break;
     }
 }

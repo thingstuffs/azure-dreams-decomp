@@ -144,11 +144,11 @@ void advance_item_interaction_and_save_creature(
         if ((sound_timer << 0x10) == 0) {
             play_sound_if_enabled(0x701);
         }
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         sprite->frameTable = item_interaction_followup_direction_frames;
-        set_sprite_animation_frame(sprite, item_interaction_followup_direction_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0, 1);
+        set_sprite_animation_frame(sprite, item_interaction_followup_direction_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
         action->actor.action_phase = (u8) (action->actor.action_phase + 1);
         if (!(GAME_STATE->log.head.flags & 1)) {
             build_floating_number_widget(0x22, 0xF2, 0xBA, 0x105, 0, 8);
@@ -164,11 +164,11 @@ void advance_item_interaction_and_save_creature(
         return;
     case 2:
         sprite_flags = sprite->flags;
-        if (!(sprite_flags & 0xE000)) {
+        if (!(sprite_flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             DungeonGlobalStatus *control_state = &g_dungeon_status;
             control_state->flags = (u16) (control_state->flags | 4);
         } else {
-            sprite->flags = sprite_flags | 0x6800;
+            sprite->flags = sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_PAUSED);
         }
         if (g_dungeon_status.flags & 4) {
             return;
@@ -186,9 +186,9 @@ void advance_item_interaction_and_save_creature(
             if (command != 0x60) {
                 read_monster_script_entry();
                 sprite->frameTable = familiar_save_alt_frames;
-                set_sprite_animation_frame(sprite, familiar_save_alt_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                set_sprite_animation_frame(sprite, familiar_save_alt_frames[VIEW_DIRECTION(actor->facing)],
                     0, 1);
-                sprite->flags = sprite->flags & 0xF7FF;
+                sprite->flags = sprite->flags & ~SPRITE_ANIM_PAUSED;
                 action->actor.unk_8C.handler = NULL;
                 action->actor.action_phase = 4U;
                 return;
@@ -201,7 +201,7 @@ void advance_item_interaction_and_save_creature(
         if (use_item_test != 0) {
             append_packed_action_record(actor, 0x60, 0, 0);
             play_sound_if_enabled(0x500);
-            sprite->flags = sprite->flags & 0x97FF;
+            sprite->flags = sprite->flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_PAUSED));
             action->actor.action_phase = 3U;
             wear = (generate_random_value() & 3) + 1;
             used_item = action->held_item;
@@ -210,9 +210,9 @@ void advance_item_interaction_and_save_creature(
             if (worn_item->amount <= 0) {
                 worn_item->amount = 0U;
                 sprite->frameTable = familiar_save_alt_frames;
-                set_sprite_animation_frame(sprite, familiar_save_alt_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                set_sprite_animation_frame(sprite, familiar_save_alt_frames[VIEW_DIRECTION(actor->facing)],
                     0, 1);
-                sprite->flags = sprite->flags & 0xF7FF;
+                sprite->flags = sprite->flags & ~SPRITE_ANIM_PAUSED;
                 action->actor.action_phase = 5U;
                 actor->unk_8A = find_table_value_index(action->held_item);
             }
@@ -229,14 +229,14 @@ void advance_item_interaction_and_save_creature(
         }
         append_packed_action_record(actor, 0xA8, 0, 0);
         sprite->frameTable = familiar_save_alt_frames;
-        set_sprite_animation_frame(sprite, familiar_save_alt_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0, 1);
-        sprite->flags = sprite->flags & 0xF7FF;
+        set_sprite_animation_frame(sprite, familiar_save_alt_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
+        sprite->flags = sprite->flags & ~SPRITE_ANIM_PAUSED;
         play_sound_if_enabled(0x515);
         action->actor.unk_8C.handler = NULL;
         action->actor.action_phase = 4U;
         return;
     case 3:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         global_state = (S_func_800B1364_7 *)&g_dungeon_status.turn_scale;
@@ -248,7 +248,7 @@ void advance_item_interaction_and_save_creature(
         action->actor.action_phase = 2U;
         return;
     case 4:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         clear_item_slot(&held_item_record);
@@ -268,7 +268,7 @@ void advance_item_interaction_and_save_creature(
         action->actor.action_phase = 6U;
         return;
     case 6:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         if (resolve_record_orientation_or_fallback(sprite->source, sprite, &spawn_offset, 0) == 0) {
@@ -366,23 +366,23 @@ void advance_item_interaction_and_save_creature(
         wait_timer = action->actor.action_timer - 1;
         action->actor.action_timer = wait_timer;
         if ((wait_timer << 0x10) > 0) {
-            if (!(sprite->flags & 0x8000)) {
+            if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 if (global_state->unk_10 == 0) {
                     return;
                 }
             }
         }
         sprite->frameTable = familiar_summon_frames;
-        direction_anim = familiar_summon_frames + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7);
+        direction_anim = familiar_summon_frames + VIEW_DIRECTION(actor->facing);
         set_sprite_animation_frame(sprite, *direction_anim, 0, 1);
         action->actor.action_phase = (u8) (action->actor.action_phase + 1);
         return;
     case 9:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         sprite->frameTable = familiar_save_restore_frames;
-        set_sprite_animation_frame(sprite, familiar_save_restore_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0, 1);
+        set_sprite_animation_frame(sprite, familiar_save_restore_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
         sprite->flags = sprite->flags | 0x200;
         create_familiar_deployment_effect_with_owner_state(action, position, sprite);
         create_familiar_deployment_overlay(action, position, sprite);
@@ -414,17 +414,17 @@ void advance_item_interaction_and_save_creature(
         saved_creature->flags14 = (s32) (saved_creature->flags14 & ~0x4000);
         release_value = actor->target;
         NODE_HEADER(release_value)->flags =
-            (u16) (NODE_HEADER(release_value)->flags | 0x8000);
+            (u16) (NODE_HEADER(release_value)->flags | NODE_REMOVE);
         D_800814A0 |= OBJECT_REMOVE_PENDING;
         sprite->frameTable = familiar_save_frames;
-        direction_anim = familiar_save_frames + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7);
+        direction_anim = familiar_save_frames + VIEW_DIRECTION(actor->facing);
         set_sprite_animation_frame(sprite, *direction_anim, 0, 1);
 read_next_state:
         action->actor.action_phase = (u8) (action->actor.action_phase + 1);
         return;
     case 11:
         final_flags = sprite->flags;
-        if (!(final_flags & 0xE000)) {
+        if (!(final_flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         sprite->flags = final_flags & 0xFDFF;

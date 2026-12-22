@@ -113,7 +113,7 @@ typedef struct ItemMenuDisplayLinks {
 /* Item-menu object: the payload of the node create_item_menu_child_object allocates. */
 typedef struct ItemMenuObject {
     /* 0x00 */ ItemMenuState *menu; /* owning menu's state (owner node + 0x20) */
-    /* 0x04 */ void *saved_update; /* node update callback saved while the selected-entry check runs */
+    /* 0x04 */ void (*saved_update)(); /* node update callback saved while the selected-entry check runs */
     /* 0x08 */ int open_step; /* opening ramp step, 0..6 (advance_item_menu_open_ramp) */
     /* 0x0C */ int repeat_delay; /* held-direction repeat counter */
     /* 0x10 */ int enabled;

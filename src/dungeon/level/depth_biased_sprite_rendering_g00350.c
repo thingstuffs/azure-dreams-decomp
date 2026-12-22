@@ -1,6 +1,5 @@
 #include "shared/sprite_frame_state.h"
-/* Depth biased sprite rendering (G00350). */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:dungeon/func_800B6D74. */
+/* Depth biased sprite rendering. */
 #include "dungeon/level/depth_biased_sprite_rendering_g00350.h"
 #include "dungeon/level.h"
 #include "shared/game_work.h"
@@ -24,7 +23,7 @@ s32 traverse_nodes_and_render_unflagged(TrackedSpriteEffect *node) {
         ObjectNodeHeader *object = node->owner;
         SpriteFrameState *primitive = object->sprite;
 
-        if (!(primitive->flags & 0x8000)) {
+        if (!(primitive->flags & SPRITE_OFFSCREEN)) {
             ObjectPosition *coord = object->position;
             u16 world_x = coord->x.w.i;
             u16 world_y = coord->y.w.i;

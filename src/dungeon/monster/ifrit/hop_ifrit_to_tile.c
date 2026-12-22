@@ -87,7 +87,7 @@ void hop_ifrit_to_tile(ActorRecord *motion, ObjectPosition *position, SpriteFram
             sprite->frameTable = ifrit_direction_frames;
             select_sprite_entry(
                 sprite,
-                ifrit_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                ifrit_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
             phase_value = motion->action_phase;
             motion->action_phase = phase_value + 1;
@@ -111,19 +111,19 @@ void hop_ifrit_to_tile(ActorRecord *motion, ObjectPosition *position, SpriteFram
         }
 
         actor_flags = actor->flags1C;
-        if (actor_flags & 0x2000) {
+        if (actor_flags & ACTOR_PLAYER_SIDE) {
             if (actor->action_flags & ACTOR_ACTION_PENDING) {
                 actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             }
-        } else if (!(actor_flags & 0x410)) {
-            if (actor_flags & 0x20000) {
+        } else if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+            if (actor_flags & ACTOR_PLAYER_AWARE) {
                 actor->facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y,
                     &facing_result);
             }
         }
 
-        if ((check_actor_floor_trap(sprite, actor) << 16) <= 0) {
+        if (check_actor_floor_trap(sprite, actor) <= 0) {
             return;
         }
         motion->unk_8C.address = ifrit_action_resume_address;

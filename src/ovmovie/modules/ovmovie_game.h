@@ -32,7 +32,7 @@ extern u8 movie_cd_status[8];
 extern MovieState *active_movie;
 #include "slus/data.h"
 extern u8 movie_work_buffer[];
-extern s32 movie_start_sector, movie_volume;
+extern s32 movie_volume;
 
 extern s32 Control_CD(s32, s32, s32);
 #include "engine/cd.h"

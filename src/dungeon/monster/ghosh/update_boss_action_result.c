@@ -8,6 +8,7 @@
 
 
 #include "dungeon/player/object/action_state.h"
+#include "shared/actor_action_flags.h"
 
 /* Updates an entity's state and flags according to its action result. */
 s32 update_boss_action_result(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s16 force_action) {
@@ -40,7 +41,7 @@ s32 update_boss_action_result(ActorRecord *body, ObjectPosition *position, Sprit
     case 1:
         entity_data->movement_queue_state &= 0x7F;
         if ((s16)has_pending_dungeon_activity(entity_data) != 0) {
-            entity_data->action_flags &= 0x7FFF;
+            entity_data->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return 0;
         }
                         /* fallthrough */
@@ -49,7 +50,7 @@ s32 update_boss_action_result(ActorRecord *body, ObjectPosition *position, Sprit
         if (!(g_dungeon_status.flags & 8)) {
             return 1;
         }
-        entity_data->action_flags &= 0x7FFF;
+        entity_data->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return 0;
     }
 }

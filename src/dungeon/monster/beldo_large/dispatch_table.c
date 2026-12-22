@@ -17,7 +17,7 @@
 static __inline__ void dispatch_table(SpriteFrameState *sprite, ActorRecord *actor, u8 *direction_table) {
     u32 direction_entry;
     sprite->frameTable = direction_table;
-    direction_entry = (((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7);
+    direction_entry = VIEW_DIRECTION(actor->facing);
     select_sprite_entry(sprite, direction_table[direction_entry], 0);
 }
 

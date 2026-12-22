@@ -45,7 +45,7 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *c
         sprite->color.word = 0x08000000;
         sprite->tpage_abr = 0x20;
         sprite->clut -= 0x80;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         actor_data->flags1C = ((actor_data->flags1C) | (ACTOR_REFRESH_GROUND));
         actor_state->action_phase++;
                         /* fall through */
@@ -76,7 +76,7 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *c
         sprite->color.word = 0x00808080;
         sprite->tpage_abr = 0;
         sprite->clut += 0x80;
-        sprite->flags &= 0xFFF3;
+        sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         create_terrain_scaled_actor_effect(actor_base, &actor_data->facing,
                       &actor_state->action_id, &actor_state->action_state_flags);
         actor_state->action_phase++;
@@ -90,7 +90,7 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *c
             tile_x = sprite->tile_x;
             tile_y = sprite->tile_y;
             tile_mask = 0x3000;
-            if (actor_flags & 0x2000) {
+            if (actor_flags & ACTOR_PLAYER_SIDE) {
                 tile_mask = 0x300;
             }
             cycle_map_cell_flags(tile_x, tile_y, tile_mask);
@@ -109,7 +109,7 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *c
             }
             resolve_familiar_deployment_request(dungeon_actor_ring_anchor, &view_reference_entity,
                     &reference_tile_object,
-                    ((DungeonItemEntry **)((u8 *)dungeon_actor_ring_anchor + 0xD0))[entry_index]);
+                    ((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_items[entry_index]);
             actor_data->flags1C &= 0xFFFEFFFF;
             break;
         }

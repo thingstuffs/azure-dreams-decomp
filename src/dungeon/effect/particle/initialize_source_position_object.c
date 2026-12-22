@@ -18,7 +18,7 @@ void initialize_source_position_object(EmitterParticleNode *object, TimedParticl
     func_70040A18(object, &D_8004136C);
     display_flags = object->header.sprite;
     display_flags->tpage_abr = 0x20;
-    display_flags->flags = display_flags->flags | 0xC;
+    display_flags->flags = display_flags->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
     object_position = object->header.position;
     object_position->x.w.i = position->x.w.i;
     object_position->y.w.i = position->y.w.i;
@@ -30,6 +30,6 @@ void initialize_source_position_object(EmitterParticleNode *object, TimedParticl
     source_value = source->color;
     display_state->clut = 0x7DCF;
     display_state->color.word = source_value;
-    display_state->flags |= 0x100;
+    display_state->flags |= SPRITE_OWN_CLUT;
     func_7003A7C4(display_state, positioned_effect_source, 0);
 }

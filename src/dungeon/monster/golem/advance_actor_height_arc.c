@@ -17,6 +17,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 #include "sdk/libgte.h"
+#include "shared/actor_action_flags.h"
 
 
 /* Advances the actor's movement state, height arc, and return to its tile. */
@@ -32,9 +33,9 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
     {
         s32 direction;
 
-        if (record->flags & 0x8000) {
+        if (record->flags & SPRITE_OFFSCREEN) {
             action->action_phase = 4;
-            record->flags |= 0x6000;
+            record->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, record, actor->facing, 1);
             return;
         }
@@ -67,6 +68,7 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
         action->action_phase++;
     }
 
+    /* fallthrough */
     case 1:
     {
         s16 timer;
@@ -172,8 +174,8 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
         s32 direction;
 
         if (((record->frame_index == 0xC) &&
-             (record->flags & 0x1000)) ||
-            (record->flags & 0xE000)) {
+             (record->flags & SPRITE_ANIM_STEPPED)) ||
+            (record->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             if (resolve_attack_damage_and_effects(actor, record, actor->facing, 1) != 0) {
                 play_sound_if_enabled(0x809);
                 create_large_animation_effect(action, motion, record);
@@ -181,8 +183,8 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
         }
 
         if (((record->frame_index == 0x14) &&
-             (record->flags & 0x1000)) ||
-            (record->flags & 0xE000)) {
+             (record->flags & SPRITE_ANIM_STEPPED)) ||
+            (record->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             if (action->tail.scratch.golem.action.parts.motion_flag == 0) {
                 direction = (actor->facing >> 8) & 0xE;
                 motion->velocity_x.v =
@@ -260,7 +262,7 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
         }
 
         action->height_offset.value += action->unk_A0.value;
-        if (record->flags & 0xE000) {
+        if (record->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
@@ -269,7 +271,7 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
             spend_actor_mp(actor, 0x200);
             action->unk_8C.handler = golem_action_continuation_address;
             g_dungeon_status.active_actor = 0;
-            (actor->action_flags) &= 0x7FFF;
+            (actor->action_flags) &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             action->action_state_flags &= 0xFFF3;
             actor->flags1C = ((actor->flags1C) | (ACTOR_GROUNDED));
             advance_status_timers(actor);

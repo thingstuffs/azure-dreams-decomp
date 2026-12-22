@@ -1,6 +1,4 @@
-/* Dispatch indexed handler g01154.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_800B47B0, CL:town/func_800B47E8.
- */
+/* Dispatch indexed handler g01154. */
 #include "town/shop/dispatch_indexed_handler_g01154.h"
 #include "town/shop/resource_entry_initialization_g01156.h"
 #include "town/shop.h"

@@ -40,7 +40,7 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
     u32 state;
     u8 *selector;
     s32 special;
-    s32 tail_state; /* MATCH: the shared state store receives its value in v0. */
+    s32 tail_state; /* The value stored by the shared state store is held in the local tail_state to match the original. */
     u16 position[3];
 
     dir_x_table = dir_step_x;
@@ -65,16 +65,19 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
             switch (action_index) {
             case 6:
                 special = 1;
+            /* fallthrough */
             case 2:
                 selector = &actor->abilities[2].id;
                 break;
             case 5:
                 special = 1;
+            /* fallthrough */
             case 1:
                 selector = &actor->abilities[1].id;
                 break;
             case 4:
                 special = 1;
+            /* fallthrough */
             case 0:
                 selector = &actor->abilities[0].id;
                 break;
@@ -146,7 +149,7 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
             if (!move_result) {
                 return;
             }
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(0x703);
             create_two_effect_groups(motion, sprite, actor, 10);
             action->height_offset.value = 0;
@@ -192,7 +195,7 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
         return;
 
     case 1:
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             action->action_phase = 16;
             action->action_state_flags |= 0x80;
             return;
@@ -215,16 +218,17 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
 
     case 2:
         if (get_cd_command_queue_depth()) {
-            sprite->flags |= 0x0800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         action->action_phase++;
 
+    /* fallthrough */
     case 3:
         motion->velocity_z.v += 0x30000;
-        if (!((sprite->frame_index == 4 && (sprite->flags & 0x1000)) ||
-              (sprite->flags & 0xE000))) {
+        if (!((sprite->frame_index == 4 && (sprite->flags & SPRITE_ANIM_STEPPED)) ||
+              (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))) {
             return;
         }
         {
@@ -254,7 +258,7 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
             effect = picket_frame_set_1;
             sprite->frameTable = effect;
             select_sprite_entry(sprite,
-                effect[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                effect[VIEW_DIRECTION(actor->facing)],
                 0);
             action->action_state_flags &= 0xFFF7;
             action->action_phase++;
@@ -277,7 +281,7 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
         }
         sprite->frameTable = picket_frame_set_2;
         select_sprite_entry(sprite,
-            picket_frame_set_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            picket_frame_set_2[VIEW_DIRECTION(actor->facing)],
             0);
         action->action_timer = 10;
         action->action_phase = action->action_phase + 1;
@@ -315,14 +319,14 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
-        sprite->flags |= 0x6000;
+        sprite->flags |= SPRITE_ANIM_DONE;
         action->action_phase = 16;
         return;
 
     case 16:
     {
 
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_z.v = 0;
@@ -332,14 +336,14 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
         if (sprite->frameTable != picket_frame_set_1) {
             sprite->frameTable = picket_frame_set_1;
             select_sprite_entry(sprite,
-                picket_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                picket_frame_set_1[VIEW_DIRECTION(actor->facing)],
                 0);
         }
         if ((g_dungeon_status.active_actor) != 0) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         action->unk_8C.handler = update_picket_behavior;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {
@@ -350,6 +354,7 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
     }
+    /* fallthrough */
     default:
         return;
     }

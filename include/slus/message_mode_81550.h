@@ -5,7 +5,6 @@
 
 typedef void (*MessageModeHandler)(char *buffer);
 
-extern s32 message_handler_mode;
 extern MessageModeHandler message_mode_handlers[];
 extern char *strrchr(const char *str, s32 ch);
 

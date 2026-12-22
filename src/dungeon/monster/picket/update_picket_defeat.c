@@ -22,6 +22,7 @@ void update_picket_defeat(ActorRecord *action, ObjectPosition *context, SpriteFr
             return;
         }
         action->action_phase = (u8)one;
+    /* fallthrough */
     case 1:
         if (entity->carried_item.kind != 0) {
             create_picket_held_item_sprite(context, sprite, entity);
@@ -31,7 +32,7 @@ void update_picket_defeat(ActorRecord *action, ObjectPosition *context, SpriteFr
 
         sprite->tpage_abr = 0x20;
         sprite->clut = (u16)(sprite->clut - 0x80);
-        sprite->flags = (u16)(sprite->flags | 0xC);
+        sprite->flags = (u16)(sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         entity->flags1C = entity->flags1C | 0x10000000;
         sprite->color.word = 0x808080;
         action->action_timer = 0x10;

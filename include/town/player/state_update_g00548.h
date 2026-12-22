@@ -4,7 +4,6 @@
 struct ObjectPosition;
 struct SpriteFrameState;
 /* Advance and update the player state. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_8009D728, PD:town/engine:800D0620. */
 
 #include "common.h"
 #include "shared/action_handler_tables_data.h"
@@ -25,7 +24,7 @@ extern u8 *timed_action_direction_frames[];
 extern u8 *player_interaction_handler_entries[];
 #include "town/data.h"
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void update_player_global_state(struct TownPlayerRecord *entity, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void advance_player_state_table(struct TownPlayerRecord *state, struct ObjectPosition *update_arg, struct SpriteFrameState *shared_arg);
 struct SpriteFrameState;

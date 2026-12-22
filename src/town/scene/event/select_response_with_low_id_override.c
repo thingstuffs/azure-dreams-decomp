@@ -17,10 +17,10 @@ void *select_response_with_low_id_override(struct TownObjectSet *context, s32 un
         return result;
     }
 
-    entry_table = D_800189FC;
+    entry_table = nico_house_low_id_override_entries;
     result = apply_entry_position(entry_table, nico_house_low_id_required_flags, context, entry_type);
     if ((entry_type == 0xB) && (resolve_entry_flag(entry_table, context, 0xB) != 0)) {
-        return D_8001ABA0;
+        return nico_house_low_id_entry_11_override_response;
     }
     return result;
 }

@@ -17,10 +17,6 @@
 #include "dungeon/monster/picket.h"
 #include "dungeon/monster/picket_movement_data.h"
 
-   /* arg0 in advance_picket_status_action */
-
-   /* arg2 in advance_picket_status_action */
-
 
 extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
@@ -29,6 +25,7 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/monster/picket_frames.h"
 
 #include "dungeon/actor/state.h"
+#include "shared/actor_status_flags.h"
 
 
 /* Advances an actor's action state, updating directional animations and status transitions. */
@@ -44,14 +41,14 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
     state = in_action->action_phase;
     switch (state) {
     case 0:
-        if (in_sprite->flags & 0xE000) {
+        if (in_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             u8 *anim_table;
             DungeonGlobalStatus *system_state;
 
             anim_table = picket_status_action_frames;
             (in_sprite->frameTable) = anim_table;
             select_sprite_entry(in_sprite,
-                anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                anim_table[VIEW_DIRECTION(actor->facing)],
                 0);
             system_state = &g_dungeon_status;
             system_state->activity_counts.parts.pending_action_count--;
@@ -60,13 +57,13 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
         }
         return;
     case 1:
-        if (in_sprite->flags & 0xE000) {
+        if (in_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             u8 *anim_table;
 
             anim_table = picket_frame_set_6;
             (in_sprite->frameTable) = anim_table;
             select_sprite_entry(in_sprite,
-                anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                anim_table[VIEW_DIRECTION(actor->facing)],
                 0);
         }
 
@@ -76,10 +73,10 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
             anim_table = picket_status_action_frames;
             (in_sprite->frameTable) = anim_table;
             select_sprite_entry(in_sprite,
-                anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                anim_table[VIEW_DIRECTION(actor->facing)],
                 0);
 
-            if (in_sprite->flags & 0x8000) {
+            if (in_sprite->flags & SPRITE_OFFSCREEN) {
                 break;
             }
 
@@ -112,12 +109,12 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
         }
 
         actor_flags = actor->flags1C;
-        if (actor_flags & 0x100) {
+        if (actor_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(in_action, context, in_sprite, actor);
             return;
         }
 
-        if (actor_flags & 0x80000) {
+        if (actor_flags & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(in_action, context, in_sprite, actor);
             func_80174060(in_action, context, in_sprite, actor);
             return;
@@ -163,10 +160,10 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
         anim_table_2 = picket_status_action_frames;
         (in_sprite->frameTable) = anim_table_2;
         select_sprite_entry(in_sprite,
-            anim_table_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            anim_table_2[VIEW_DIRECTION(actor->facing)],
             0);
 
-        if (in_sprite->flags & 0x8000) {
+        if (in_sprite->flags & SPRITE_OFFSCREEN) {
             break;
         }
 
@@ -176,20 +173,20 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
         in_action->action_phase++;
         return;
     case 2:
-        if (in_sprite->flags & 0xE000) {
+        if (in_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             u8 *anim_table;
 
             anim_table = picket_frame_set_3;
             (in_sprite->frameTable) = anim_table;
             select_sprite_entry(in_sprite,
-                anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                anim_table[VIEW_DIRECTION(actor->facing)],
                 0);
             in_action->action_phase++;
             return;
         }
         return;
     case 3:
-        if (!(in_sprite->flags & 0xE000)) {
+        if (!(in_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
 

@@ -35,7 +35,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
     base = *motion->owner_position;
     work.offset.distance[0] = work.offset.distance[1] = work.offset.distance[2] = 0;
     sprite_2 = motion->owner_sprite;
-    if ((sprite_2->flags & 0x9FFF) == 0 &&
+    if ((sprite_2->flags & ~SPRITE_ANIM_DONE) == 0 &&
         resolve_record_orientation_or_fallback(sprite_2->source, sprite_2, &work.offset.orientation, 3) != 0) {
         base.x.w.i += work.offset.distance[0];
         base.y.w.i += work.offset.distance[1];
@@ -199,35 +199,25 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
     case 2:
     {
         s32 random_angle;
-        s32 biased_angle;
         s32 base_angle;
         s32 quotient;
         s32 remainder;
         s32 random_angle_2;
-        s32 biased_angle_2;
         s32 base_angle_2;
         s32 quotient_2;
         s32 remainder_2;
         s32 elevation_factor;
         s32 azimuth_factor;
         random_angle = rand();
-        biased_angle = random_angle;
         base_angle = (u16)motion->elevation_angle + 0x400;
 
-        if (random_angle < 0) {
-            biased_angle = random_angle + 0x7FF;
-        }
-        quotient = biased_angle >> 11;
+        quotient = random_angle / 2048;
         remainder = random_angle - (quotient << 11);
         motion->elevation_angle = base_angle + remainder;
         random_angle_2 = rand();
-        biased_angle_2 = random_angle_2;
         base_angle_2 = (u16)motion->azimuth_angle + 0x400;
 
-        if (random_angle_2 < 0) {
-            biased_angle_2 = random_angle_2 + 0x7FF;
-        }
-        quotient_2 = biased_angle_2 >> 11;
+        quotient_2 = random_angle_2 / 2048;
         remainder_2 = random_angle_2 - (quotient_2 << 11);
         motion->azimuth_angle = base_angle_2 + remainder_2;
 
@@ -275,23 +265,23 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
         trajectory->z.v = base.z.v;
         sprite = motion->owner_sprite;
         flags = sprite->flags;
-        if (!(flags & 0x800)) {
+        if (!(flags & SPRITE_ANIM_PAUSED)) {
             break;
         }
-        sprite->flags = flags & 0xF7FF;
+        sprite->flags = flags & ~SPRITE_ANIM_PAUSED;
         motion->phase++;
         motion->phase_ticks = 0;
     }
 
+    /* fallthrough */
     case 4:
     {
         SpriteFrameState *sprite = motion->owner_sprite;
         if (sprite->frameTable != golem_frame_set_1) {
-            NODE_HEADER(motion)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(motion);
             return;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         trajectory->x.v = base.x.v;
         trajectory->y.v = base.y.v;
         trajectory->z.v = base.z.v;

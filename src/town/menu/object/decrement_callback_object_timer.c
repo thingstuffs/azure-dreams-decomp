@@ -9,7 +9,7 @@
 /* Decrement the counter and handle expiry or invoke the callback. */
 void decrement_callback_object_timer(TownObjectRecord *self, ObjectPosition *expiry_arg)
 {
-    void (*callback)(TownObjectRecord *self);
+    TownStateHandler callback;
     u16 counter;
 
     counter = self->timer - 1;
@@ -22,7 +22,7 @@ void decrement_callback_object_timer(TownObjectRecord *self, ObjectPosition *exp
         return;
     }
 
-    callback = (void (*)(TownObjectRecord *))self->state_callback;
+    callback = self->state_callback;
     if (callback != 0) {
         callback(self);
     }

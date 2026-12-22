@@ -7,15 +7,14 @@
 /* Shared 16-byte context passed to town scene entry lookups. */
 extern u8 scene_event_lookup_context[16];
 
-extern ScenePositionEntry D_800189FC[2];
-extern u8 D_8001ABA0[16];
-extern u8 D_8001B333[];
-extern u8 D_8001B3D2[];
-extern u8 D_80020F85[];
-extern u8 D_80020FC7[];
-extern u8 D_80022E7E[];
-extern u8 D_800188AC[];
-extern u8 D_800189CC[16];
+extern ScenePositionEntry nico_house_low_id_override_entries[2];
+extern u8 nico_house_low_id_entry_11_override_response[16];
+extern u8 nico_house_gated_cycle_override_response[];
+extern u8 nico_house_event_1_response[];
+extern u8 home_entry_4_three_enabled_response[];
+extern u8 home_entry_4_default_event_response[];
+extern u8 home_mode_one_event_response[];
+extern u8 carpenter_fixed_response[];
 
 extern ScenePositionEntry nico_house_event_position_entries[2];
 extern ScenePositionEntry scene_override_fallback_response_entries;

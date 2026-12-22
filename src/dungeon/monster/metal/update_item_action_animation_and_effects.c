@@ -20,6 +20,7 @@
 #include "dungeon/monster/metal.h"
 #include "dungeon/system.h"
 #include "dungeon/data.h"
+#include "shared/actor_action_flags.h"
 
 
 
@@ -45,7 +46,7 @@ void update_item_action_animation_and_effects(ActorRecord *action, ObjectPositio
     switch (state) {
     case 0:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            switch (actor->action_flags & 0x3FFF) {
+            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
             case 7:
                 special = 1;
                 /* fallthrough */
@@ -69,7 +70,7 @@ void update_item_action_animation_and_effects(ActorRecord *action, ObjectPositio
                 break;
             }
         } else {
-            switch (actor->action_flags & 0x3FFF) {
+            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
             case 3:
                 item_slot = &actor->abilities[2].id;
                 break;
@@ -137,28 +138,29 @@ void update_item_action_animation_and_effects(ActorRecord *action, ObjectPositio
         action->unk_8C.address = metal_action_resume_address;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
-        actor->action_flags &= 0x7FFF;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
     case 1:
         if (get_cd_command_queue_depth()) {
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         action->action_phase++;
         play_sound_if_enabled(0x703);
 
+    /* fallthrough */
     case 2:
         flags_2 = sprite->flags;
-        if (flags_2 & 0x8000) {
+        if (flags_2 & SPRITE_OFFSCREEN) {
             next_state = action->action_phase + 1;
             action->action_timer = 0;
             action->action_phase = next_state;
             return;
         }
-        if (sprite->frame_index == 2 && (flags_2 & 0x1000)) {
-            sprite->flags = flags_2 | 0x800;
+        if (sprite->frame_index == 2 && (flags_2 & SPRITE_ANIM_STEPPED)) {
+            sprite->flags = flags_2 | SPRITE_ANIM_PAUSED;
             action->action_timer = 0x16;
         }
         if (sprite->frame_index < 2) {
@@ -169,7 +171,7 @@ void update_item_action_animation_and_effects(ActorRecord *action, ObjectPositio
         if (timer_2 <= 0) {
             action->action_timer = 0;
             action->action_phase++;
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         if (action->action_timer < 7) {
             return;
@@ -177,34 +179,26 @@ void update_item_action_animation_and_effects(ActorRecord *action, ObjectPositio
 
         count = 0;
         do {
-            register s32 x;
-            register s32 y;
+            s32 angle;
+            s32 x;
+            s32 y;
             s16 z;
 
             count++;
-            sprite = (void *)(rand() & 0xFF);
-            sprite = (void *)((u32)sprite | 0x80);
-            x = rand();
-            x &= 0x7F;
-            x -= 0x40;
-            x <<= 16;
-            x >>= 16;
-            y = rand();
-            y &= 0x7F;
-            y -= 0x40;
-            y <<= 16;
-            y >>= 16;
+            angle = (rand() & 0xFF) | 0x80;
+            x = (s16)((rand() & 0x7F) - 0x40);
+            y = (s16)((rand() & 0x7F) - 0x40);
             z = (rand() & 0x7F) - 0x40;
             create_parent_return_effect(NODE_HEADER(action), 0, 0x00C0C0C0,
-                          (s32)sprite, x, y, z);
+                          angle, x, y, z);
         } while ((u16)count < 5);
         return;
 
     case 3:
         if ((sprite->frame_index == 4 &&
-             (sprite->flags & 0x1000)) ||
-            (sprite->flags & 0xE000)) {
-            sprite->flags |= 0x800;
+             (sprite->flags & SPRITE_ANIM_STEPPED)) ||
+            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             action->action_timer = 0x20;
             action->action_state_flags |= 0x80;
             action->action_phase++;
@@ -218,6 +212,7 @@ void update_item_action_animation_and_effects(ActorRecord *action, ObjectPositio
                               brightness, 0, 0, 0);
             } while ((u16)count < 20);
         }
+    /* fallthrough */
     case 4:
         {
             s16 timer;
@@ -229,9 +224,9 @@ void update_item_action_animation_and_effects(ActorRecord *action, ObjectPositio
             action->action_timer = timer;
             if (timer <= 0) {
                 action->action_timer = 0;
-                sprite->flags &= 0xF7FF;
+                sprite->flags &= ~SPRITE_ANIM_PAUSED;
             }
-            if (!(sprite->flags & 0xE000)) {
+            if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
                 return;
             }
             movement->velocity_z.v = 0;
@@ -244,7 +239,7 @@ void update_item_action_animation_and_effects(ActorRecord *action, ObjectPositio
 
                 animation_table = metal_frame_set_1;
                 sprite->frameTable = animation_table;
-                direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+                direction = VIEW_DIRECTION(actor->facing);
                 select_sprite_entry(sprite, animation_table[direction], 0);
             }
             if ((g_dungeon_status.active_actor) != 0) {
@@ -256,7 +251,7 @@ void update_item_action_animation_and_effects(ActorRecord *action, ObjectPositio
             actor->target_tile_y = 0;
             actor->target_tile_x = 0;
             actor->pending_turn_updates = actor->pending_turn_updates - 1;
-            actor->action_flags &= 0x7FFF;
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         }
     }

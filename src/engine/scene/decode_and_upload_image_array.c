@@ -24,7 +24,7 @@ void decode_and_upload_image_array(DispatchImage *images)
             DrawSync(0);
         }
         decompress_lz(entry->data, gpu_scratch_write_pointer);
-        LoadImage(&entry->rect, (u32 *)gpu_scratch_write_pointer);
+        LoadImage(&entry->rect, gpu_scratch_write_pointer);
         width = entry->rect.w;
         column_bytes = entry->rect.h * 2;
         image_bytes = width * column_bytes;

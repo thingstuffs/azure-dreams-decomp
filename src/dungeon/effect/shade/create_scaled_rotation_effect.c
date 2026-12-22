@@ -43,9 +43,9 @@ s32 create_scaled_rotation_effect(DirectedMovementSpell *owner, ObjectPosition *
         sprite->color.c.g = 0x80;
         sprite->color.c.r = 0x80;
         sprite->clut = 0x7DCF;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr |= 0x20;
-        sprite->flags |= 0x100;
+        sprite->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(sprite, effect_name, call_zero);
 
         biased_random = rand();

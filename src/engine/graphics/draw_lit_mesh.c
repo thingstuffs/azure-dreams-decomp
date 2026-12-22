@@ -16,7 +16,7 @@ void draw_lit_mesh(void *unused, ObjectPosition *position_arg, SpriteFrameState 
     ObjectPosition *position = position_arg;
     MATRIX view_matrix;
     GameWork *render_globals;
-    Vertex *vertex_table;
+    MapVertex *vertex_table;
     SVECTOR *normal_table;
     GpuContext *render_state;
     LitMeshFace *face;
@@ -65,10 +65,10 @@ void draw_lit_mesh(void *unused, ObjectPosition *position_arg, SpriteFrameState 
     vertex_1 = (void *)((unsigned long)vertex_1 | 0x50);
     RotMatrix(vertex_0, vertex_1);
 
-    if (sprite->flags & 1) {
+    if (sprite->flags & SPRITE_FLIP_X) {
         scratch->scale[0] = -scratch->scale[0];
     }
-    if (sprite->flags & 2) {
+    if (sprite->flags & SPRITE_FLIP_Y) {
         scratch->scale[1] = -scratch->scale[1];
     }
 
@@ -81,27 +81,27 @@ void draw_lit_mesh(void *unused, ObjectPosition *position_arg, SpriteFrameState 
     render_state = g_game_work.draw_buffer;
     scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
     prim = render_state->packetCursor;
-    sprite->flags |= 0x8000;
+    sprite->flags |= SPRITE_OFFSCREEN;
 
     face = render_globals->map.cell_faces[object->mesh_index];
 
     for (;;) {
-        vertex_data = vertex_table[face->vertex_indices[0]].value;
+        vertex_data = vertex_table[face->vertex_indices[0]].xy;
         index_b = face->vertex_indices[1];
         scratch->vertices[0].xy = vertex_data;
-        vertex_data = vertex_table[index_b].value;
+        vertex_data = vertex_table[index_b].xy;
         index_c = face->vertex_indices[2];
         scratch->vertices[1].xy = vertex_data;
         vertex_data = face->vertex_indices[3];
         vertex_data = (vertex_data << 3) + (unsigned long)vertex_table;
-        scratch->vertices[2].xy = vertex_table[index_c].value;
-        vertex_data = ((Vertex *)vertex_data)->value;
-        scratch->vertices[0].z = vertex_table[face->vertex_indices[0]].depth;
-        scratch->vertices[1].z = vertex_table[face->vertex_indices[1]].depth;
-        scratch->vertices[2].z = vertex_table[face->vertex_indices[2]].depth;
+        scratch->vertices[2].xy = vertex_table[index_c].xy;
+        vertex_data = ((MapVertex *)vertex_data)->xy;
+        scratch->vertices[0].z = vertex_table[face->vertex_indices[0]].z;
+        scratch->vertices[1].z = vertex_table[face->vertex_indices[1]].z;
+        scratch->vertices[2].z = vertex_table[face->vertex_indices[2]].z;
         vertex_index = face->vertex_indices[3];
         scratch->vertices[3].xy = vertex_data;
-        vertex_data = vertex_table[vertex_index].depth;
+        vertex_data = vertex_table[vertex_index].z;
         scratch->vertices[3].z = vertex_data;
 
         scratch->depth = RotAverage4(
@@ -116,7 +116,7 @@ void draw_lit_mesh(void *unused, ObjectPosition *position_arg, SpriteFrameState 
             &scratch->depth_cue,
             &scratch->gte_flag);
 
-        flip_flags = sprite->flags & 3;
+        flip_flags = sprite->flags & (SPRITE_FLIP_X | SPRITE_FLIP_Y);
         switch (flip_flags) {
         case 0:
             clip_xy_0 = prim->xy0;
@@ -167,15 +167,15 @@ void draw_lit_mesh(void *unused, ObjectPosition *position_arg, SpriteFrameState 
                 SetPolyFT4(prim);
 
                 flags = sprite->flags;
-                if (flags & 8) {
-                    if (flags & 4) {
+                if (flags & SPRITE_SET_SEMI_TRANS) {
+                    if (flags & SPRITE_SEMI_TRANS) {
                         prim->color.c.code |= 2;
                     }
                 }
 
                 AddPrim(&scratch->ordering_table[scratch->depth], prim);
                 prim++;
-                sprite->flags &= 0x7FFF;
+                sprite->flags &= ~SPRITE_OFFSCREEN;
             }
         }
 

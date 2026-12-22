@@ -14,8 +14,6 @@
 
 
 
-   /* position in create_anchored_directional_object */
-
 
 
 #include "dungeon/monster/baloon.h"
@@ -52,14 +50,14 @@ void create_anchored_directional_object(ActorRecord *unused, ObjectPosition *anc
         object_data->tpage_abr = 0x20;
         object_data->clut = 0xFF80;
         object_data->depth_bias = -6;
-        object_data->flags |= 0xC;
+        object_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         register_node(object, project_sprite_chain);
 
         direction_table = baloon_anchored_frames;
 
         object_data->frameTable = direction_table;
         select_sprite_entry(object_data,
-            direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + facing_source->facing + 0x100) >> 9) & 7],
+            direction_table[VIEW_DIRECTION(facing_source->facing)],
             0);
 
         position = object->position;

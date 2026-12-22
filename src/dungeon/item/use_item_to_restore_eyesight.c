@@ -35,16 +35,10 @@ s32 use_item_to_restore_eyesight(ActorRecord *entity_arg, DungeonItemEntry *item
     }
 
     if ((u32)entity_arg <= 0x9FFFFFFF) {
-        void *lookup_entity;
-        u16 *type_table;
-        s32 entity_type;
 
         display_item_status_message(entity_arg, item, effect_arg);
-        lookup_entity = entity_arg;
-        entity_type = entity_arg->species;
-        type_table = (u16 *)&entity_action_selectors;
-        if (feed_actor_restore_mp(lookup_entity,
-                          (type_table[entity_type] >> 6) & 3,
+        if (feed_actor_restore_mp(entity_arg,
+                          (entity_action_selectors[entity_arg->species] >> 6) & 3,
                           0) == 0) {
             place_actor_item(entity_arg, item);
             return 1;

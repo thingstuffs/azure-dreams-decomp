@@ -7,12 +7,14 @@
 struct MenuSelectionBody;
 struct AnimatedSelectionMenuBody;
 struct ObjectNodeHeader;
-/* Prototypes of the functions defined in src/slus/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/slus/. */
 
 #include "common.h"
 #include "shared/sound_volume.h"
 
 struct DungeonItemEntry;
+struct ColorCommand;
+struct RECT;
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
@@ -23,7 +25,7 @@ struct MessageWindow;
 struct ScriptController;
 struct FrameNode;
 struct FrameState;
-struct Struct_C_next;
+struct ItemMenuPart;
 struct VtableObj;
 struct SpriteBundle;
 struct AnimatedPanelLink;
@@ -36,8 +38,6 @@ void copy_words_forward(int *dst, int *src, int count);
 void swap_int_values(int *left, int *right);
 #include "shared/slus_cd_callback.h"
 int identity_int(int value);
-int read_sound_payload_slot(void);
-void set_sound_payload_slot(int value);
 void wait_512_vertical_syncs(void);
 void pack_tagged_resource_descriptor(int tag, int id, int *record, int value);
 void push_node_onto_free_list(struct ObjectNodeHeader *node);
@@ -50,7 +50,7 @@ int draw_linked_lit_meshes(void *body, struct ObjectPosition *position, struct S
 short draw_linked_sprites_and_narrow_result(void *payload, struct ObjectPosition *coords, struct SpriteFrameState *record);
 void clear_sprite_work_table(void);
 void *get_sprite_resource_slot_buffer(s32 index);
-int get_image_palette_address(int value);
+u16 *get_image_palette_address(u16 *image);
 s32 get_resource_block_index_from_address(struct SpriteBundle *address);
 void load_default_object_palette(short index);
 int load_wand_palette(short index);
@@ -58,17 +58,17 @@ void load_equipment_change_palette(short index);
 int load_dungeon_sprite_bundle(void);
 int load_town_sprite_bundle(void);
 int load_alternate_town_sprite_bundle(void);
-int read_display_spacing_word(int index);
+void *read_display_spacing_word(int index);
 s32 read_display_spacing_byte(s32 index);
-s32 count_nonzero_word_prefix(s32 *entries, s32 limit);
-void append_linked_chain(struct Struct_C_next *tail, struct Struct_C_next *node);
+s32 count_nonzero_word_prefix(u16 **entries, s32 limit);
+void append_linked_chain(struct ItemMenuPart *tail, struct ItemMenuPart *node);
 int is_type_twenty(int type);
 s32 get_enabled_record_flag_priority(struct ActorRecord *record);
 void get_item_name(struct DungeonItemEntry *object);
 int read_item_category_flag_ten(struct DungeonItemEntry *item);
 int get_low_flag_priority(int flags);
 int set_flag_and_return_success(int *flag);
-void initialize_packet_pair_from_record(void *packets, void *record);
+void initialize_packet_pair_from_record(struct ColorCommand *line, const struct RECT *rect);
 int advance_index_with_single_wrap(int index, int delta, int limit);
 #include "slus/menu_count_template.h"
 int read_second_argument_scaled_byte(s32 unused_value, struct DungeonItemEntry *item);
@@ -76,16 +76,17 @@ s32 get_item_sell_money(struct DungeonItemEntry *item);
 s32 get_item_buy_money(struct DungeonItemEntry *item);
 void clear_floor_resource_state_table(void);
 int compare_int_values(int *left, int *right);
-s32 count_pointer_list_entries(void **entries);
+s32 count_pointer_list_entries(struct DungeonItemEntry **entries);
 int compare_mapped_leading_bytes(unsigned char **left, unsigned char **right);
-void sort_with_comparator(u8 *base, s32 count, s32 size, s32 (*compar)(u8 *, u8 *));
+void sort_with_comparator(void *base, s32 count, s32 size, s32 (*compar)(u8 *, u8 *));
 void create_single_callback_payload(void *object);
 struct ObjectNodeHeader *find_active_list_node(struct ObjectNodeHeader *target);
 void submit_global_cd_command_six(void);
 void load_bin_nametwin(void);
 void *create_item_view_without_event(int object, int value);
 void initialize_scaled_entry_cursor(FrameState *state, FrameNode *entry, void **cursor);
-void *advance_packed_record_by_type(void *object);
+struct DisplayCommand;
+struct DisplayCommand *advance_packed_record_by_type(struct DisplayCommand *command);
 void glyph_id_to_rect(u32 value, u8 *record);
 void set_descriptor_grid_byte_coordinates(struct SpritePartTexture *glyph, int width, int height, int column, int row);
 void set_message_mode(int value);
@@ -182,10 +183,10 @@ struct Vec3s;
 void bind_global_triplet_source(struct Vec3s *state);
 int audio_enable_mono_mix(void);
 void audio_set_all_track_tempo_steps(int unused, int value);
-void set_current_and_previous_menu_selection(void *object, s32 value);
+void set_current_and_previous_menu_selection(struct ObjectNodeHeader *object, s32 value);
 int cancel_pending_sound_selection(void);
 void invalidate_four_sprite_resource_slots(void);
-int monster_get_species_name_text(int index);
+const char *monster_get_species_name_text(int index);
 void clear_vram_row_upload_cache(void);
 void item_clear_recorded_category_pair(int first_value, int second_value);
 void scene_save_previous_mode_and_reset_callbacks(void);
@@ -296,20 +297,17 @@ s32 read_sound_mode_blocking_status(s32 mode);
 void drain_ready_sound_voice_flags(void);
 
 /* w_8005AE08.c */
-s16 allocate_sequence_bank_slot(void *header, s32 sequence_id);
+s16 allocate_sequence_bank_slot(u32 *header, s32 sequence_id);
 
 /* Data declarations. */
 #include "engine/scene/cd_state.h"
 #include "slus/sort_rank_81540.h"
 extern u8 indexed_byte_table_count_plus_five;
 extern u8 indexed_byte_table_double_count_plus_five;
-extern s32 message_command_start_index;
-extern s32 message_command_write_index;
 extern s32 message_handler_mode;
 extern s32 message_output_control_word;
 extern s32 runtime_directory_entry_count;
 #include "slus/saved_value_b98.h"
-extern int sound_payload_buffer;
 
 int main(void);
 

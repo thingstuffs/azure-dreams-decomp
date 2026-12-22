@@ -17,6 +17,4 @@ void submit_position_with_service_258(void) {
     town_scene_root->services->callback_208(0);
 }
 
-/* MECHANISM: Declaring D_80016000 as a wide array holds its 0x80010000 page in s0,
-   producing the 0x18 frame with only s0/ra saved and repeated 0x6000 page loads.
-   Storing the shifted +4 field before zeroing +8 lets a0 become the record pointer in retail order. */
+/* y and z are written through fixed_coords to match the original. */

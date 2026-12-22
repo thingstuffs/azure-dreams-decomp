@@ -26,8 +26,7 @@ void update_effect_fade_and_history(SpriteTrailHistory *effect, ObjectPosition *
     } else if (primitive->color.c.r != 0) {
         primitive->color.word += -0x80808;
     } else {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 
     position->x.w.i = effect->x_history[0];

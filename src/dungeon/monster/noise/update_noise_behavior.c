@@ -49,7 +49,7 @@ void update_noise_behavior(ActorRecord *motion, ObjectPosition *render_ctx, Spri
         if (map_entity->frameTable != noise_frame_set) {
             (map_entity->frameTable) = noise_frame_set_3;
             select_sprite_entry(map_entity,
-                noise_frame_set_3[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                noise_frame_set_3[VIEW_DIRECTION(actor->facing)],
                 0);
             return;
         }
@@ -83,7 +83,7 @@ void update_noise_behavior(ActorRecord *motion, ObjectPosition *render_ctx, Spri
             if (map_entity->frameTable != anim_table) {
                 (map_entity->frameTable) = anim_table;
                 select_sprite_entry(map_entity,
-                    anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                    anim_table[VIEW_DIRECTION(actor->facing)],
                     0);
             }
             motion->unk_9E = 0;
@@ -132,7 +132,7 @@ void update_noise_behavior(ActorRecord *motion, ObjectPosition *render_ctx, Spri
                         return;
                     }
                 }
-                if ((relink_hikewne_path(motion, render_ctx, map_entity, 0) << 16) == 0) {
+                if (relink_hikewne_path(motion, render_ctx, map_entity, 0) == 0) {
                     return;
                 }
                 action_state = actor->action_flags | 0x4000;
@@ -143,7 +143,7 @@ void update_noise_behavior(ActorRecord *motion, ObjectPosition *render_ctx, Spri
                 action_state = actor->action_flags & ACTOR_ACTION_CODE_MASK;
                 switch (action_state) {
                 case 8:
-                    if ((try_dragon_attack(motion, render_ctx, map_entity, actor) << 16) != 0) {
+                    if (try_dragon_attack(motion, render_ctx, map_entity, actor) != 0) {
                         return;
                     }
                     begin_dragon_attack(motion, render_ctx, map_entity, actor);
@@ -172,6 +172,7 @@ void update_noise_behavior(ActorRecord *motion, ObjectPosition *render_ctx, Spri
                     }
                 }
 
+                /* fallthrough */
                 case 12:
                     update_actor_status_and_mp(actor);
                     return;
@@ -221,6 +222,6 @@ void update_noise_behavior(ActorRecord *motion, ObjectPosition *render_ctx, Spri
     }
     (map_entity->frameTable) = anim_table;
     select_sprite_entry(map_entity,
-        *((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + anim_table),
+        *(VIEW_DIRECTION(actor->facing) + anim_table),
         0);
 }

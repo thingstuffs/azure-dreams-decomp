@@ -89,12 +89,12 @@ void advance_jump_to_target_tile(ActorRecord *motion, ObjectPosition *position, 
         }
 
         entity_flags = entity->flags1C;
-        if (entity_flags & 0x2000) {
+        if (entity_flags & ACTOR_PLAYER_SIDE) {
             if (entity->action_flags & ACTOR_ACTION_PENDING) {
                 entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             }
-        } else if (!(entity_flags & 0x410)) {
-            if (entity_flags & 0x20000) {
+        } else if (!(entity_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+            if (entity_flags & ACTOR_PLAYER_AWARE) {
 
                 entity->facing = get_rounded_facing_and_rounding_flag(
                     target_tile->tile_x, target_tile->tile_y,
@@ -102,7 +102,7 @@ void advance_jump_to_target_tile(ActorRecord *motion, ObjectPosition *position, 
             }
         }
 
-        if ((check_actor_floor_trap(target_tile, entity) << 16) > 0) {
+        if (check_actor_floor_trap(target_tile, entity) > 0) {
             motion->unk_8C.address = maximum_action_continuation_address;
             on_actor_status_updated(entity);
         }

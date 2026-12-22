@@ -9,7 +9,7 @@ s32 select_status_code_from_callback(void) {
     s32 *statusCodePtr;
     s32 statusCode;
 
-    statusCodePtr = &town_scene_root->town_state->unk_3188;
+    statusCodePtr = &town_scene_root->town_state->town_progress[0].value;
     if (town_scene_root->services->rand_sn(2) & 1) {
         statusCode = 0x15;
     } else {

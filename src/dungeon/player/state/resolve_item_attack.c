@@ -9,16 +9,16 @@ typedef struct Ent Ent;
 
 
 /* Processes a record and updates its linked state on success. */
-s32 resolve_item_attack(DungeonItemEntry *request, void *record_data) {
+s32 resolve_item_attack(DungeonItemEntry *request, struct DroppedObjectMotionBody *thrown) {
     SpriteFrameState *record_id;
     ActorRecord *linked_record;
     ActorRecord *actor;
 
     g_dungeon_status.activity_counts.parts.pending_action_count--;
-    actor = (ActorRecord *)record_data;
-    record_id = NODE_HEADER(record_data)->sprite;
-    copy_item_category_damage(record_data, request);
-    prepare_directional_attack(record_data, record_id, actor->facing, 0, 0);
+    actor = (ActorRecord *)thrown;
+    record_id = NODE_HEADER(actor)->sprite;
+    copy_item_category_damage(actor, request);
+    prepare_directional_attack(actor, record_id, actor->facing, 0, 0);
     if (resolve_attack_damage_and_effects(actor, record_id, actor->facing, 0) == 0) {
         return 0;
     }

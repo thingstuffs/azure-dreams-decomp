@@ -19,7 +19,7 @@ s32 *lookup_slot_record_with_substitute(TownObjectSet *slot, s32 unused, s32 con
     result = record;
     if (resolve_entry_flag(&weapon_shop_gym_build_response_entries, slot, context) != 0) {
         if (town_pair_table_has_first(8) != 0) {
-            result = &D_8001A0A1;
+            result = &weapon_shop_gym_build_skipped_response;
         } else {
             set_script_flag_bit(F_gym_build);
             result = &weapon_shop_gym_build_response;

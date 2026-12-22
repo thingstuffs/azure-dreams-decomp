@@ -18,8 +18,7 @@ void advance_cyclone_frame_effect(DirectionalClutEffectBody *anim_state, ObjectP
     step_bits = step_bits << 16;
     frame = step_bits >> 16;
     if (frame >= 8) {
-        NODE_HEADER(anim_state)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(anim_state);
         return;
     }
     if (frame >= 6) {
@@ -38,7 +37,7 @@ void advance_cyclone_frame_effect(DirectionalClutEffectBody *anim_state, ObjectP
         motion->y.v += motion->velocity_y.v;
     }
     advance_sprite_animation_and_textures(sprite);
-    if (sprite->flags & 0x6000) {
+    if (sprite->flags & SPRITE_ANIM_DONE) {
         select_sprite_entry(sprite, 0x31, 0);
     }
 }

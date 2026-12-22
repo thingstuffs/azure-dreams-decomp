@@ -30,11 +30,11 @@ void try_begin_put_down_carried_object(ActorRecord *state, ObjectPosition *targe
         s32 animate_result = check_movement_clearance_and_height(actor->facing, sprite, actor, 0x20);
         animate_result <<= 0x10;
         can_put_down = animate_result > 0;
-    } else if ((check_layer_offset_height(((u16)target->x.w.i), ((u16)target->y.w.i), actor->ground_height, actor->facing) << 0x10) == 0) {
+    } else if (check_layer_offset_height(((u16)target->x.w.i), ((u16)target->y.w.i), actor->ground_height, actor->facing) == 0) {
         direction_offset = ((u16) actor->facing >> 8) & 0xE;
-        if ((find_valid_floor_item_position((s16) (sprite->tile_x + dir_step_x[direction_offset >> 1]),
+        if (find_valid_floor_item_position((s16) (sprite->tile_x + dir_step_x[direction_offset >> 1]),
             (s16) (sprite->tile_y + dir_step_y[direction_offset >> 1]), actor->ground_height,
-            &probe_a, &probe_b, &probe_c) << 0x10) != 0) {
+            &probe_a, &probe_b, &probe_c) != 0) {
             can_put_down = 1;
         }
     }

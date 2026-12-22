@@ -1,4 +1,4 @@
-/* Relinked copy of town/func_808813CC (func_808813CC.c); retail differs only at relocation sites. */
+/* The same code as func_808813CC, linked at another address. */
 #include "town/shop/state.h"
 #include "town/scene/entry_flag_queries.h"
 #include "common.h"

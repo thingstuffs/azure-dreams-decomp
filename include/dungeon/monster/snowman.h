@@ -67,7 +67,7 @@ typedef DirectionOffsetTable SnowmanDirectionTable;
 
 /* Motion, phase, sprite source, and radial extent for oscillating particles. */
 typedef struct RandomizedOscillatingEffectBody {
-    /* PAD: Bytes 0x00-0x17, 0x1C-0x27, 0x34-0x61 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x17, 0x1C-0x27, 0x34-0x61 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x18];
     s16 heading;
     s16 age;
@@ -86,7 +86,6 @@ struct ActorRecord;
 #include "dungeon/actor/lifecycle.h"
 s16 sample_terrain_surface_height();
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-void update_actor_status_and_mp(ActorRecord *entity);
 s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
 void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
@@ -95,11 +94,10 @@ s32 update_actor_proximity_flag(struct SpriteFrameState *source, ActorRecord *st
 s16 get_actor_height_difference(ActorRecord *left_record, ActorRecord *right_record);
 s16 check_diagonal_side_height(s32 direction, s16 tile_x, s16 tile_y, s16 height);
 ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
-u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
+s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
 struct ObjectNodeHeader;
-s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition *motion, void *target_tile, ActorRecord *actor);
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
 #include "engine/cd.h"
@@ -109,9 +107,6 @@ s32 func_80042900(ActorRecord *entry, s32 effect_id);
 s32 get_tile_chebyshev_distance(void *, void *);
 
 s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *target_tile, ActorRecord *height_state);
-void initialize_timed_motion_step(unsigned short countdown, unsigned int amount);
-void project_sprite_commands(void *context, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
-void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
 #include "engine/graphics.h"
 s32 lookup_masked_byte_table(ActorRecord *actor);
 #include "dungeon/level/unlink_entity_node_api.h"
@@ -137,7 +132,6 @@ extern u8 snowman_attack_direction_frames[];
 extern s16 snowman_sprite_vertex_y_offset;
 extern SpritePartTexture snowman_particle_sprite_source;
 extern void *snowman_transition_sprite_source[];
-extern u8 resource_completion_callback_address[];
 extern u8 dungeon_resource_buffer[];
 extern u32 snowman_image_commands[];
 extern s32 snowman_cd_effect_resource_offsets[];
@@ -157,7 +151,7 @@ void choose_snowman_move(ActorRecord *move_data, ObjectPosition *context, Sprite
 void begin_snowman_step_animation(ActorRecord *actor_state, struct ObjectPosition *action_state, SpriteFrameState *sprite, ActorRecord *orientation);
 s32 try_snowman_attack(ActorRecord *action_state, ObjectPosition *motion_param, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_snowman_attack(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor);
-s32 relink_snowman_path(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, s32 force_state_arg);
+s16 relink_snowman_path(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, s32 force_state_arg);
 void move_snowman_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void hop_snowman_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_snowman_linked_motion(ActorRecord *state, ObjectPosition *entity, SpriteFrameState *position, ActorRecord *graphic);

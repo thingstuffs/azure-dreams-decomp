@@ -1,9 +1,10 @@
 #ifndef TOWN_MINIGAME_OBJECT_H
 #define TOWN_MINIGAME_OBJECT_H
 #include "shared/sprite_part_command.h"
-/* Prototypes of the functions defined in src/town/minigame/object/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/minigame/object/. */
 
 #include "common.h"
+#include "town/map/variant_data.h"
 #include "town/scene/collision.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/entity.h"
@@ -44,7 +45,7 @@ typedef struct MoleActorBody {
     u8 pad4C[0x68 - 0x4C];
     s16 phase; /* the switch in update_actor_movement_animation_collision: 0 starts the rise, 8 retires the node */
     u8 pad6A[0x98 - 0x6A];
-    u8 *active_flag; /* cleared on retirement when set (the same slot as TownObjectRecord.spawn_active) */
+    TownSpawnEntry *spawn_entry; /* its active byte is cleared on retirement when set (the same slot as TownObjectRecord.spawn_entry) */
     u8 pad9C[0xA0 - 0x9C];
     s16 hole; /* hole index 0-3 (the controller's phase at spawn): bit 0 selects the horizontal frames */
     s16 ticks; /* counts down each update; a phase ends when it reaches zero */
@@ -93,6 +94,7 @@ typedef struct MinigameTextValueObject {
 
 /* Body of the object advanced through bounded horizontal and vertical phases. */
 typedef struct BoundedMovementObject {
+    /* PAD: Bytes 0x00-0x67, 0x6A-0x9F keep the body layout. Nothing uses them after the node is cleared. */
     /* 0x00 */ u8 pad_00[0x68];
     /* 0x68 */ s16 movement_state;
     /* 0x6A */ u8 pad_6A[0x36];
@@ -194,7 +196,7 @@ extern SpritePartCommand proximity_reaction_negative_y_sprite_source[];
 extern SpritePartCommand proximity_reaction_positive_y_sprite_source[];
 extern u8 spawn_controller_actor_frames[];
 
-extern u8 minigame_display_callback_a[];
+void minigame_display_callback_a(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 spawn_survival_label[];
 void D_80024B48(MoleActorBody *, ObjectPosition *, SpriteFrameState *);
 void D_80026748(void *, ObjectPosition *, SpriteFrameState *);

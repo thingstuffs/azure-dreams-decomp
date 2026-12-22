@@ -1,6 +1,6 @@
 #ifndef ENGINE_MESSAGE_H
 #define ENGINE_MESSAGE_H
-/* Prototypes of the functions defined in src/engine/message/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/message/. */
 
 #include "common.h"
 #include "engine/object/runtime_linked_node.h"
@@ -118,7 +118,7 @@ void wait_message_voice_idle(MessageWindow *window);
 /* Data declarations. */
 extern MessageWindow *current_message_window_state;
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 void read_message_byte(MessageWindow *window);
 
 #endif

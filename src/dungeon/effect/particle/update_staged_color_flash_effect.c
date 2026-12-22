@@ -12,7 +12,7 @@
 #include "dungeon/system.h"
 
 #include "shared/dungeon_sprite_data.h"
-/* Normal selector 9: ordinary typed entry pointer; gcc emits the state table. */
+/* The module's entry pointer. The state table of its switch comes after it. */
 void (*const dungeon_1864800_entry)(FadingProjectileSpellBody *, ObjectPosition *, SpriteFrameState *) = run_fading_target_projectile;
 
 /*
@@ -72,7 +72,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                     sprite->scale_x = 0x1000;
                     sprite->tpage_abr = 0x40;
                     sprite->frame_entry = sprite_page;
-                    sprite->flags = flags | 0xC;
+                    sprite->flags = flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                     texture_page = sprite_page->source;
                     sprite->frame_index = 0;
                     sprite->frame_ticks = 0;
@@ -107,8 +107,8 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
             owner->target_tile_y = owner_sprite->tile_y;
         } else {
             sprite = NODE_HEADER(target)->sprite;
-            if ((sprite->flags & 0x8000) != 0) {
-                if ((source_render->flags & 0x8000) != 0) {
+            if ((sprite->flags & SPRITE_OFFSCREEN) != 0) {
+                if ((source_render->flags & SPRITE_OFFSCREEN) != 0) {
                     apply_attack_power_and_element_effects(
                         owner->target,
                         10,
@@ -243,7 +243,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                 sprite->scale_x = 0x1000;
                 sprite->tpage_abr = 0x60;
                 sprite->frame_entry = fading_sprite_entries;
-                sprite->flags = flags | 0xC;
+                sprite->flags = flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                 texture_page = fading_sprite_entries->source;
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
@@ -283,8 +283,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
             return;
         }
         g_dungeon_status.active_actor = 0;
-        NODE_HEADER(effect)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
 
         return;
     }
@@ -388,7 +387,7 @@ s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *first_node)
     u32 tag_mask;
     node = first_node;
     render_state = &g_game_work;
-    /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: dungeon/func_81845068). */
+    /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
     do {
         uv_choices[0] = 0xA0;
         uv_choices[1] = 0x80;
@@ -556,14 +555,13 @@ void fade_effect_sprite_to_black(FadingProjectileEffectBody *effect, ObjectPosit
 
     case 1:
         advance_sprite_animation_and_textures(sprite);
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
         }
         if (sprite->color.c.r <= effect->brightness_step) {
             sprite->color.word = 0;
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
             return;
         }
         brightness = sprite->color.c.b - effect->brightness_step;

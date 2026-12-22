@@ -47,8 +47,7 @@ void update_randomized_motion_and_completion(PointRecord *state, ObjectPosition 
     }
     speed = (u16)state->brightness - 8;
     state->brightness = speed;
-    if (((speed << 16) <= 0) || (linked_state->flags & 0x8000)) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (((speed << 16) <= 0) || (linked_state->flags & SPRITE_OFFSCREEN)) {
+        NODE_MARK_REMOVE(state);
     }
 }

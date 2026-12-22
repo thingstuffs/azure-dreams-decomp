@@ -85,8 +85,7 @@ void fade_scene_for_message(GhoshFadeMessageBody *effect_arg) {
         fade_colors->view.tint.parts.tint_g = 0x80;
         fade_colors->view.tint.parts.tint_r = 0x80;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
         return;
 
     default:

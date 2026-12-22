@@ -22,8 +22,6 @@
 
 
 
-   /* arg2 in advance_actor_motion_action */
-
 
 
 #include "dungeon/data.h"
@@ -119,7 +117,7 @@ void advance_actor_motion_action(ActorRecord *action_state, ObjectPosition *posi
             if (position == 0) {
                 return;
             }
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(0x703);
             create_two_row_object_group(saved_position, (*motion - 1) % 3);
             action_state->action_phase = action_state->action_phase + 1;
@@ -142,16 +140,16 @@ void advance_actor_motion_action(ActorRecord *action_state, ObjectPosition *posi
 
     case 1:
         if (get_cd_command_queue_depth() != 0) {
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         action_state->action_phase = action_state->action_phase + 1;
                                 /* fallthrough */
     case 2:
-        if ((sprite->frame_index == 14 && (sprite->flags & 0x1000)) ||
-            (sprite->flags & 0xE000)) {
-            sprite->flags |= 0x800;
+        if ((sprite->frame_index == 14 && (sprite->flags & SPRITE_ANIM_STEPPED)) ||
+            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             action_state->action_timer = 0x3;
             action_state->action_state_flags |= 0x80;
         }
@@ -159,9 +157,9 @@ void advance_actor_motion_action(ActorRecord *action_state, ObjectPosition *posi
         action_state->action_timer = wait_ticks;
         if ((s16)wait_ticks <= 0) {
             action_state->action_timer = 0;
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
-        if ((sprite->flags & 0xE000) == 0) {
+        if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
         position->velocity_z.v = 0;
@@ -173,7 +171,7 @@ void advance_actor_motion_action(ActorRecord *action_state, ObjectPosition *posi
         if (sprite->frameTable != direction_frames) {
             (sprite->frameTable) = direction_frames;
             select_sprite_entry(sprite,
-                direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
         }
         action_globals = &g_dungeon_status;
@@ -181,7 +179,7 @@ void advance_actor_motion_action(ActorRecord *action_state, ObjectPosition *posi
             return;
         }
         action_globals->activity_counts.parts.pending_action_count--;
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         action_state->unk_8C.handler = ashra_action_continuation_address;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {

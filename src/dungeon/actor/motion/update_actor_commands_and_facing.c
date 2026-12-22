@@ -28,6 +28,7 @@ struct SpriteFrameState;
 #include "dungeon/player/motion.h"
 #include "dungeon/player/input.h"
 #include "dungeon/player/menu_action_data.h"
+#include "shared/pad_state.h"
 
 
 extern void (*actor_command_handlers[])();
@@ -59,7 +60,7 @@ void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion
     ActionLogEntry *command;
     GameWork *input = &g_game_work;
     s32 command_flags;
-    s32 idle_state = 0x32; /* MATCH: preserve retail register allocation after sharing the internal tails. */
+    s32 idle_state = 0x32; /* The constant is held in the local idle_state because the original's register use does not match otherwise. */
     s32 command_state;
 
     if (actor->action_id != idle_state) {
@@ -69,7 +70,7 @@ void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion
                                    actor_data->facing + 0x100) >> 9) & 7], 0);
         actor->action_id = idle_state;
         actor->unk_A0.parts.high &= 0xFEFF;
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         actor->action_phase = 0;
         actor->action_timer = 0;
         select_position_data_and_update_owner(sprite, actor_data);
@@ -97,13 +98,13 @@ void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion
     }
 
     status_flags = actor_data->flags1C;
-    if (status_flags & 0x200) {
+    if (status_flags & ACTOR_ASLEEP) {
         finish_paralyzed_actor_action(actor, motion, sprite, actor_data);
         return;
     }
 
     if (!(g_dungeon_status.flags & 4)) {
-        if (status_flags & 0x20) {
+        if (status_flags & ACTOR_PARALYZED) {
             begin_action_33_and_dispatch(actor, motion, sprite, actor_data);
             return;
         }
@@ -194,23 +195,23 @@ void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion
                 return;
             }
 
-            if ((has_action_input_without_modifier() << 16) != 0) {
+            if (has_action_input_without_modifier() != 0) {
                 actor->unk_A4.halves.low = 0;
             }
 
             if ((actor->unk_A0.parts.high & 0x200) &&
                 ((has_pending_actor_or_turn_action(actor_data) << 16) == 0) &&
                 !(g_dungeon_status.flags & 4) &&
-                ((lookup_definition_pair_value(sprite->tile_x,
-                    sprite->tile_y) << 16) != 0)) {
+                (lookup_definition_pair_value(sprite->tile_x,
+                    sprite->tile_y) != 0)) {
                 actor->unk_A0.parts.high &= 0xFDFF;
                 begin_player_menu_action(actor, motion, sprite, &player_menu_action_data);
                 return;
             }
 
-            if (input->buttons & 0x80) {
+            if (input->buttons & PAD_SQUARE) {
                 actor_data->unk_8A = 2;
-                menu_action_argument = 2;
+                dungeon_menu_action_state.argument = 2;
                 begin_player_menu_action(actor, motion, sprite, D_8004F5F4);
                 selected_item_record_alias.item = NULL;
                 ((PlayerRecord *)actor)->wait_object = 0;
@@ -219,7 +220,7 @@ void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion
             }
 
             flags_ptr = &actor->unk_A0.parts.high;
-            if (input->buttons & 3) {
+            if (input->buttons & (PAD_L2 | PAD_R2)) {
                 play_sound_if_enabled(0x506);
                 return;
             }
@@ -228,7 +229,7 @@ void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion
                 flags_ptr, &actor_data->facing);
             if (input_angle != 0xFFF) {
                 actor_data->facing = input_angle;
-                if (!(input->buttons & 0x10)) {
+                if (!(input->buttons & PAD_TRIANGLE)) {
                     move_flags = actor->unk_A0.parts.high;
                     if (!(move_flags & 0x400)) {
                         actor->unk_A0.parts.high = move_flags & 0xFFFE;
@@ -250,7 +251,7 @@ void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion
             }
 
             input_flags = ((u32)input->buttons);
-            if ((input_flags & 0x30) == 0x30) {
+            if ((input_flags & (PAD_TRIANGLE | PAD_CIRCLE)) == 0x30) {
                 actor->unk_A0.parts.high &= 0xFFFE;
                 begin_action_33_and_dispatch(actor, motion, sprite, actor_data);
                 return;
@@ -259,12 +260,12 @@ void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion
             tail_flags = actor->unk_A0.parts.high;
             action_bit = tail_flags & 0x40;
             if (action_bit != 0) {
-                action_bit = input_flags & 0x40;
+                action_bit = input_flags & PAD_CROSS;
                 if (action_bit == 0) {
                     actor->unk_A0.parts.high = tail_flags & 0xFFBF;
                 }
             } else {
-                action_bit = input_flags & 0x40;
+                action_bit = input_flags & PAD_CROSS;
                 if (action_bit != 0) {
                     actor->unk_A0.parts.high = tail_flags & 0xFFFE;
                     if ((begin_actor_attack(actor, motion, sprite, actor_data) << 16) != 0) {
@@ -279,7 +280,6 @@ void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion
         actor->unk_A0.parts.high = tail_flags & 0xFFFE;
         sprite->frameTable = actor_default_frames;
         select_record_entry_and_value(sprite,
-            actor_default_frames[((g_game_work.view.camera_rotation.parts.viewAngle +
-                                   actor_data->facing + 0x100) >> 9) & 7], 0);
+            actor_default_frames[VIEW_DIRECTION(actor_data->facing)], 0);
     }
 }

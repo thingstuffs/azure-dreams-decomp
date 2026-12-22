@@ -26,9 +26,8 @@
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
 #include "dungeon/system.h"
+#include "shared/actor_action_flags.h"
 
-
-   /* target in advance_actor_item_action */
 
 /* Advances an actor's item action, spawning its visual effect and restoring idle state. */
 /* Starts a targeted spell, creates a directional sprite copy at frame 3, signals it at frame 19, then
@@ -45,20 +44,23 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             u32 kind_index;
 
-            kind_index = (actor->action_flags & 0x3FFF) - 1;
+            kind_index = (actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
             switch (kind_index) {
             case 6:
                 use_player = 1;
+            /* fallthrough */
             case 2:
                 item_id = &actor->abilities[2].id;
                 break;
             case 5:
                 use_player = 1;
+            /* fallthrough */
             case 1:
                 item_id = &actor->abilities[1].id;
                 break;
             case 4:
                 use_player = 1;
+            /* fallthrough */
             case 0:
                 item_id = &actor->abilities[0].id;
                 break;
@@ -67,7 +69,7 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
                 break;
             }
         } else {
-            switch (actor->action_flags & 0x3FFF) {
+            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
             case 3:
                 item_id = &actor->abilities[2].id;
                 break;
@@ -142,15 +144,15 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
         actor_state->unk_8C.handler = update_actor_turn_and_action;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
-        actor->action_flags &= 0x7FFF;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
     case 1:
         if (get_cd_command_queue_depth() != 0) {
-            sprite->flags |= 0x0800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         actor_state->action_phase++;
         play_sound_if_enabled(0x703);
                         /* fall through */
@@ -190,12 +192,11 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
 
                 anim_table = u_boat_item_action_effect_direction_frames;
                 effect_sprite->frameTable = anim_table;
-                anim_entry = &anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7];
+                anim_entry = &anim_table[VIEW_DIRECTION(actor->facing)];
                 select_sprite_entry(effect_sprite, *anim_entry, 0);
-                effect_sprite->flags &= 0xFFF3;
+                effect_sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
 
-                direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle +
-                          actor_state->facing + 0x100) >> 9) & 7;
+                direction_index = VIEW_DIRECTION(actor_state->facing);
                 height_offsets = view_direction_depth_biases;
                 effect_sprite->depth_bias = -(height_offsets[direction_index] * 4);
                 effect_state->direction_index =
@@ -215,7 +216,7 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
 
             anim_table = uboat_default_frames;
             sprite->frameTable = anim_table;
-            direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+            direction_index = VIEW_DIRECTION(actor->facing);
             select_sprite_entry(sprite, anim_table[direction_index], 3);
             if (actor_state->tail.scratch.u_boat.state == 0) {
                 create_owner_linked_directional_object(actor_state, motion, sprite);
@@ -223,13 +224,13 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
         }
 
         if (actor_state->action_timer == 0x13 ||
-            (sprite->flags & 0xE000)) {
+            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             actor_state->action_state_flags |= 0x80;
             play_sound_if_enabled(0x81B);
         }
 
         if (actor_state->action_timer < 0x19 &&
-            !(sprite->flags & 0xE000)) {
+            !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         actor_state->action_phase++;
@@ -254,7 +255,7 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
-        actor->action_flags &= 0x7FFF;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         return;
     }

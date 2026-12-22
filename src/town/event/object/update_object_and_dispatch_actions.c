@@ -11,6 +11,7 @@ struct TownPlayerRecord;
 #include "town/player/ground_input_fallback_g00532.h"
 #include "town/player.h"
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
+#include "shared/pad_state.h"
 
 struct TownObj;
 struct TownVec;
@@ -43,12 +44,12 @@ void update_object_and_dispatch_actions(TownPlayerRecord *timer_obj, ObjectPosit
         return;
     }
 
-    if (((u32)state->buttons) & 0xF000) {
+    if (((u32)state->buttons) & PAD_DIRECTIONS) {
         initialize_motion_action(timer_obj, object, sprite);
         return;
     }
 
-    if (((u32)state->pressed_buttons) & 0x10) {
+    if (((u32)state->pressed_buttons) & PAD_TRIANGLE) {
         initialize_actor_action_state(timer_obj, object, sprite);
         return;
     }

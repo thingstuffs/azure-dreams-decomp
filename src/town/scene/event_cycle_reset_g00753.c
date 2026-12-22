@@ -1,8 +1,5 @@
 #include "town/data.h"
-/* Reset the event buffer and advance the eight step counter.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/ll34_657800_80016000:80019114.
- * Only the strong PD gap is included; complete file edges remain unknown.
- */
+/* Reset the event buffer and advance the eight step counter. */
 #include "town/scene/event_cycle_reset_g00753.h"
 #include "town/scene.h"
 #include "town/player/state.h"

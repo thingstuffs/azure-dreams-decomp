@@ -68,7 +68,7 @@ void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition
             target_part->color.c.g = shade_a;
             target_part->color.c.r = shade_a;
         }
-        if (!(position_data->flags & 0x8000) &&
+        if (!(position_data->flags & SPRITE_OFFSCREEN) &&
             position_data->frame_index == 0xC && position_data->frame_ticks == 1) {
             play_sound_if_enabled(0x709);
         }
@@ -90,16 +90,15 @@ void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition
         target_part->color.c.b = shade;
         target_part->color.c.g = shade;
         target_part->color.c.r = shade;
-        if (!(position_data->flags & 0x8000) &&
+        if (!(position_data->flags & SPRITE_OFFSCREEN) &&
             position_data->frame_index == 0x4 && position_data->frame_ticks == 1) {
             play_sound_if_enabled(0x709);
         }
     }
 
     advance_sprite_animation_and_textures(target_part);
-    if (owner->flags & 0x8000) {
-        NODE_HEADER(root)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (owner->flags & NODE_REMOVE) {
+        NODE_MARK_REMOVE(root);
     }
 }
 

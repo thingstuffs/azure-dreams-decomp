@@ -24,7 +24,7 @@ void update_dual_variant_burst_emitter(GhoshOverheadBurstBody *record_data, Obje
     remaining = record_data->countdown.remaining_ticks - 1;
     record_data->countdown.remaining_ticks = remaining;
     if ((remaining << 0x10) <= 0) {
-        NODE_HEADER(record_data)->flags |= 0x8000;
+        NODE_HEADER(record_data)->flags |= NODE_REMOVE;
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }

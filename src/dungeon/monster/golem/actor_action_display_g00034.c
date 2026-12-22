@@ -1,4 +1,6 @@
 #include "engine/graphics/select_sprite_entry_api.h"
+#include "dungeon/player/object.h"
+#include "dungeon/item.h"
 #include "shared/entity.h"
 /* Handles actor action attempts and starts the directional display on success. */
 #include "dungeon/monster/golem/actor_action_display_g00034.h"
@@ -6,6 +8,7 @@
 #include "dungeon/item/actor_target.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect.h"
+#include "shared/actor_action_flags.h"
 #include "dungeon/player/object/action_state.h"
 
 /* Attempts an actor action and initializes its output and directional display on success. */
@@ -25,7 +28,7 @@ s32 attempt_actor_action_and_display(ActorRecord *action_out, ObjectPosition *ac
 
     target_actor = probe_directional_neighbor(acting_actor, actor_info->tile_x,
         actor_info->tile_y, acting_actor->facing);
-    if ((check_entity_interaction_compatibility(((acting_actor)), target_actor) << 16) == 0) {
+    if (check_entity_interaction_compatibility(((acting_actor)), target_actor) == 0) {
         result = 0;
         return result;
     }
@@ -35,7 +38,7 @@ s32 attempt_actor_action_and_display(ActorRecord *action_out, ObjectPosition *ac
         result = -1;
         return result;
     }
-    if (!(acting_actor->action_flags & 0x8000)) {
+    if (!(acting_actor->action_flags & ACTOR_ACTION_PENDING)) {
         if (state_flags & 8) {
             result = -1;
             return result;
@@ -64,7 +67,7 @@ s32 attempt_actor_action_and_display(ActorRecord *action_out, ObjectPosition *ac
         direction_table = golem_frame_set;
         (actor_info->frameTable) = direction_table;
         select_sprite_entry(actor_info,
-            direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + acting_actor->facing + 0x100) >> 9) & 7],
+            direction_table[VIEW_DIRECTION(acting_actor->facing)],
             0);
         acting_actor->pending_turn_updates--;
         prepare_directional_attack(acting_actor, actor_info, acting_actor->facing, 1, 0);
@@ -83,7 +86,7 @@ void begin_golem_attack(ActorRecord *action_state, ObjectPosition *action_contex
             action_state->action_phase = 0;
             action_state->unk_8C.handler = 0;
             (sprite->frameTable) = golem_frame_set;
-            select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)
+            select_sprite_entry(sprite, *(VIEW_DIRECTION(actor->facing)
                 + golem_frame_set), 0);
             actor->accuracy = 0x7C;
             actor->attack_bonus = 4;

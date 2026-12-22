@@ -30,7 +30,7 @@ void update_spiral_effect(RadialEffectBody *effect, ObjectPosition *motion, Spri
     switch (state) {
     case 0:
         advance_sprite_animation_and_textures(sprite);
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
         }
@@ -63,7 +63,7 @@ void update_spiral_effect(RadialEffectBody *effect, ObjectPosition *motion, Spri
         sprite->color.c.g = green - (green >> 4);
         blue = sprite->color.c.b;
         sprite->color.c.b = blue - (blue >> 4);
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
         }
@@ -74,8 +74,7 @@ void update_spiral_effect(RadialEffectBody *effect, ObjectPosition *motion, Spri
         break;
     case 1:
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
         break;
     }
 }

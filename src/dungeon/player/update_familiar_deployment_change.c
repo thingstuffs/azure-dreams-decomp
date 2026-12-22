@@ -68,12 +68,11 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
     state = actor->action_phase;
     switch (state) {
     case 0:
-        if (!(entity->flags & 0x6000)) {
+        if (!(entity->flags & SPRITE_ANIM_DONE)) {
             return;
         }
         entity->frameTable = familiar_save_restore_frames;
-        set_sprite_animation_frame(entity, familiar_save_restore_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + context->facing + 0x100)
-            >> 9) & 7], 0, 1);
+        set_sprite_animation_frame(entity, familiar_save_restore_frames[VIEW_DIRECTION(context->facing)], 0, 1);
         create_familiar_deployment_effect_with_owner_state(actor, map, entity);
         create_familiar_deployment_overlay(actor, map, entity);
         entity_flags = entity->flags;
@@ -93,7 +92,7 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
             return;
         }
         if (context->target != NULL) {
-            store_recalled_familiar(actor, map, entity, context);
+            store_recalled_familiar((PlayerRecord *)actor, map, entity, context);
             actor->action_phase++;
             return;
         }
@@ -121,7 +120,7 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
         unlink_entity_node(context->target);
         removed_object = context->target;
         NODE_HEADER(removed_object)->flags = (u16) (NODE_HEADER(removed_object)->flags
-            | 0x8000);
+            | NODE_REMOVE);
         (*&object_flag_block.flags) = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
         if (selected_item_record_alias.item == NULL) {
             actor->action_timer = 0U;
@@ -211,12 +210,11 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
             return;
         }
         entity->frameTable = familiar_save_frames;
-        set_sprite_animation_frame(entity, familiar_save_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + context->facing + 0x100)
-            >> 9) & 7], 0, 1);
+        set_sprite_animation_frame(entity, familiar_save_frames[VIEW_DIRECTION(context->facing)], 0, 1);
         actor->action_phase++;
         return;
     case 8:
-        if (!(entity->flags & 0x6000)) {
+        if (!(entity->flags & SPRITE_ANIM_DONE)) {
             return;
         }
         actor->unk_8C.handler = handle_player_input;
@@ -224,6 +222,7 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
         process_unflagged_linked_entries(context->next_actor_header);
         g_dungeon_status.flags = (u16) (g_dungeon_status.flags | 0x812);
         entity->flags = (u16) (entity->flags & 0xFDFF);
+    /* fallthrough */
     case 6:
         actor->action_phase++;
         return;

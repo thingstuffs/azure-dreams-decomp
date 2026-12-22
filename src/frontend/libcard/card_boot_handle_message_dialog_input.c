@@ -7,6 +7,7 @@
 #include "frontend/libcard/message.h"
 #include "slus.h"
 #include "frontend/libcard/message_dialog.h"
+#include "shared/pad_state.h"
 
 
 /* Handles menu exit buttons and repeated left/right selection changes. */
@@ -27,7 +28,7 @@ void card_boot_handle_message_dialog_input(CardMessageDialogBody *menu)
         return;
     }
     pressed_buttons = input->pressed_buttons;
-    if (pressed_buttons & 0x20) {
+    if (pressed_buttons & PAD_CIRCLE) {
         s32 *exit_status;
 
         SD_Call(AUDIO_CANCEL);
@@ -36,7 +37,7 @@ void card_boot_handle_message_dialog_input(CardMessageDialogBody *menu)
         if (exit_status != 0) {
             *exit_status = 1;
         }
-    } else if (pressed_buttons & 0x40) {
+    } else if (pressed_buttons & PAD_CROSS) {
         s32 *exit_status;
         s32 *updated_status;
         s32 exit_result;
@@ -50,22 +51,22 @@ void card_boot_handle_message_dialog_input(CardMessageDialogBody *menu)
         } else {
             card_boot_close_message_dialog(1);
         }
-    } else if ((held_buttons & 0xA000) != 0 && (pressed_buttons & 0xA000) != 0) {
+    } else if ((held_buttons & (PAD_RIGHT | PAD_LEFT)) != 0 && (pressed_buttons & (PAD_RIGHT | PAD_LEFT)) != 0) {
         menu->repeat_delay = 0;
         pressed_buttons = input->pressed_buttons;
-        if (pressed_buttons & 0x8000) {
+        if (pressed_buttons & PAD_LEFT) {
             direction = -1;
         } else {
-            if (pressed_buttons & 0x2000) {
+            if (pressed_buttons & PAD_RIGHT) {
                 direction = 1;
             }
         }
-    } else if (held_buttons & 0xA000) {
+    } else if (held_buttons & (PAD_RIGHT | PAD_LEFT)) {
         repeat_delay = menu->repeat_delay;
         if (repeat_delay >= 3) {
-            if (held_buttons & 0x8000) {
+            if (held_buttons & PAD_LEFT) {
                 direction = -1;
-            } else if (held_buttons & 0x2000) {
+            } else if (held_buttons & PAD_RIGHT) {
                 direction = 1;
             }
         } else {

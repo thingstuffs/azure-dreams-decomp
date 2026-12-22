@@ -15,6 +15,7 @@ struct ObjectPosition;
 #include "dungeon/actor.h"
 #include "dungeon/effect.h"
 #include "dungeon/player/object.h"
+#include "shared/actor_action_flags.h"
 
 
 struct ActorRecord;
@@ -38,7 +39,7 @@ void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, Spri
 
     if (!(input_flags & 0x2008)) {
         if ((object->flags1C & ACTOR_PLAYER_SIDE) &&
-            ((((s16)object->action_flags) & 0x3FFF) >= 5)) {
+            ((((s16)object->action_flags) & ACTOR_ACTION_CODE_MASK) >= 5)) {
             special_action = 1;
             if (((*(s32 *)&dungeon_actor_ring_anchor->action_state_flags & 0x3000) == 0x2000) &&
                 ((unsigned short)dungeon_actor_ring_anchor->unk_A4.halves.high == 0)) {
@@ -105,10 +106,10 @@ void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, Spri
             (target->frameTable) = direction_table;
             select_sprite_entry(
                 target,
-                direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + object->facing + 0x100) >> 9) & 7],
+                direction_table[VIEW_DIRECTION(object->facing)],
                 0);
         }
-        target->flags |= 0x800;
+        target->flags |= SPRITE_ANIM_PAUSED;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
 

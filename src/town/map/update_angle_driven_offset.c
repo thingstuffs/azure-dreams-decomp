@@ -8,8 +8,6 @@
 #include "town/map.h"
 #include "town/scene/object.h"
 
-   /* arg1 in update_angle_driven_offset */
-
 
 /* Updates an angle-driven offset and handles inactive objects. */
 void update_angle_driven_offset(TownObjectRecord *object, ObjectPosition *offset_state)
@@ -19,11 +17,10 @@ void update_angle_driven_offset(TownObjectRecord *object, ObjectPosition *offset
     s32 sector;
     s32 phase_value;
 
-    if (*object->spawn_active == 0) {
+    if (object->spawn_entry->active == 0) {
         unlink_scene_list_node(object);
         unlink_node_if_registered(object);
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
         return;
     }
 

@@ -57,14 +57,12 @@ void advance_fading_effect(GrayscaleFadeSpriteBody *effect, ObjectPosition *posi
     render_data->color.c.g = intensity;
     render_data->color.c.r = intensity;
     if (intensity == 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
     position->z.w.i -= 8;
     advance_sprite_animation_and_textures(render_data);
-    if (render_data->flags & 0x6000) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (render_data->flags & SPRITE_ANIM_DONE) {
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -90,7 +88,7 @@ void create_randomized_grayscale_effect(LinkedPathEffectBody *owner, ObjectPosit
         render_state->scale_x = 0x1800;
         render_state->clut = 0x7E0B;
         render_state->tpage_abr = (u16) (render_state->tpage_abr | 0x60);
-        render_state->flags = (u16) (render_state->flags | 0x10C);
+        render_state->flags = (u16) (render_state->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT));
         register_node(effect, project_sprite_chain);
         effect_pos = effect->position;
         effect_pos->x.w.i = (u16) source_pos->x.w.i;
@@ -150,9 +148,9 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
                 >> 4) * (s16) effect->radius;
             position->y.w.i =
                 (position->velocity_y.w.i + (radial_product >> 8));
-            if ((check_left_tile_and_center_height((u16)position->x.w.i,
+            if (check_left_tile_and_center_height((u16)position->x.w.i,
                 (u16)position->y.w.i,
-                position->z.w.i) << 0x10) == 0) {
+                position->z.w.i) == 0) {
                 create_randomized_grayscale_effect(effect->owner, position, effect->brightness);
             }
             grow_angle_fixed += 0x05550000;
@@ -181,9 +179,9 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
                 >> 4) * (s16) effect->radius;
             position->y.w.i =
                 (position->velocity_y.w.i + (radial_product >> 8));
-            if ((check_left_tile_and_center_height((u16)position->x.w.i,
+            if (check_left_tile_and_center_height((u16)position->x.w.i,
                 (u16)position->y.w.i,
-                position->z.w.i) << 0x10) == 0) {
+                position->z.w.i) == 0) {
                 create_randomized_grayscale_effect(effect->owner, position, effect->brightness);
             }
             fade_angle_fixed += 0x05550000;
@@ -201,9 +199,9 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
     case 3:
 
         effect->owner->ready = 1;
-        NODE_HEADER(effect)->flags |= 0x8000;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         global_flags = &object_flag_block;
-        global_flags->flags |= 0x8000;
+        global_flags->flags |= OBJECT_REMOVE_PENDING;
         return;
     default:
         effect->phase = 3;
@@ -263,10 +261,9 @@ void shrink_and_brighten_effect(DelayAndFadeParticleBody *state_ref, ObjectPosit
     effect->color.c.g = brightness;
     effect->color.c.r = brightness;
     advance_sprite_animation_and_textures(effect);
-    if (effect->flags & 0x6000) {
+    if (effect->flags & SPRITE_ANIM_DONE) {
         state_ref->owner->ready = 1;
-        NODE_HEADER(state_ref)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state_ref);
     }
 }
 
@@ -292,7 +289,7 @@ void create_shrinking_brightening_gray_sprite(LinkedPathEffectBody *owner, Objec
         sprite->scale_x = 0x4000;
         sprite->clut = 0x7E0B;
         sprite->tpage_abr |= 0x60;
-        sprite->flags |= 0x10C;
+        sprite->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
         register_node(obj, project_sprite_chain);
         dst = obj->position;
         src = source_data;
@@ -490,22 +487,10 @@ s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFram
     packet->x1 = scratch->screen[1].parts.x;
     packet->y1 = scratch->screen[1].parts.y;
 
-    depth_sum = scratch->start_depth;
-    depth_sum += scratch->end_depth;
-    depth = (s32)(depth_sum + ((u32)depth_sum >> 31)) >> 1;
-    scratch->ot_index = depth;
-    if ((u32)depth < 0x1E0U) {
-        u32 *ot_base;
-        s32 low_mask;
-        low_mask = 0x00FFFFFF;
-        ot_base = scratch->ordering_table;
-        setaddr(packet, ot_base[depth] & low_mask);
+    scratch->ot_index = (scratch->start_depth + scratch->end_depth) / 2;
+    if ((u32)scratch->ot_index < 0x1E0) {
 
-        index = scratch->ot_index;
-        ordering_table = scratch->ordering_table;
-        ordering_table[index] =
-            (ordering_table[index] & 0xFF000000) |
-            ((unsigned long)packet & low_mask);
+        addPrim(&scratch->ordering_table[scratch->ot_index], packet);
     }
 
     result = 0;
@@ -552,10 +537,11 @@ void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosit
         input_ctrl->ready = 0;
         render_data->color.word = 0x00808080;
 
+    /* fallthrough */
     case 1:
         root_prefix = NODE_HEADER(root);
         if (resolve_record_orientation_or_fallback(root_prefix->sprite->source, root_prefix->sprite, &offsets, 0) == 0) {
-            if (!(root_prefix->sprite->flags & 0x8000)) {
+            if (!(root_prefix->sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
             }
         }
@@ -565,7 +551,7 @@ void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosit
         input_motion->y.w.i = source_motion->y.w.i;
         source_z = source_motion->z.w.i;
         input_motion->z.w.i = source_z;
-        if (!(root_prefix->sprite->flags & 0x8000)) {
+        if (!(root_prefix->sprite->flags & SPRITE_OFFSCREEN)) {
             input_motion->x.w.i += offsets.vx;
             input_motion->y.w.i += offsets.vy;
             input_motion->z.w.i += offsets.vz;
@@ -719,10 +705,10 @@ advance:
     case 5:
         if (input_ctrl->active == 0) {
             g_dungeon_status.active_actor = 0;
-            NODE_HEADER(input_ctrl)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(input_ctrl);
         }
 
+    /* fallthrough */
     default:
         break;
     }

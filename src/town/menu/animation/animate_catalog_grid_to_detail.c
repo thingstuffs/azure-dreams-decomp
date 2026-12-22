@@ -62,6 +62,7 @@ void animate_catalog_grid_to_detail(CatalogDisplay *request)
             entry_slot += 1;
         } while (entry_index < 0x62);
     }
+    /* fallthrough */
     case 11:
     case 12:
     case 13:
@@ -112,6 +113,7 @@ void animate_catalog_grid_to_detail(CatalogDisplay *request)
             entry_2->handler = 0;
             entry_slot_2 += 1;
         } while (entry_index_2 < 0x1E);
+    /* fallthrough */
     case 19:
     default:
         break;

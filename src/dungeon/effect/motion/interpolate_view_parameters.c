@@ -105,7 +105,7 @@ void update_decelerating_sprite_effect(DeceleratingSpriteEffect *effect, ObjectP
     motion_state = effect;
     transform->y.v = (s32) ((transform->y.v) + y_step);
     if ((motion_state->elapsed_ticks) > (motion_state->lifetime)) {
-        NODE_HEADER(motion_state)->flags = (u16) (NODE_HEADER(motion_state)->flags | 0x8000);
+        NODE_HEADER(motion_state)->flags = (u16) (NODE_HEADER(motion_state)->flags | NODE_REMOVE);
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -134,9 +134,9 @@ void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition
         visual->color.c.r = 0x30;
         visual->color.c.b = 0xC0;
         visual->clut = 0x7DCF;
-        visual->flags |= 0xC;
+        visual->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         visual->tpage_abr |= 0x20;
-        visual->flags |= 0x100;
+        visual->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(visual, &shared_sprite_entries, 0);
         visual->scale_y = 0x1000;
         visual->scale_x = 0x1000;
@@ -180,8 +180,7 @@ void queue_screen_flash_tile(ScreenFlashBody *flash, ObjectPosition *unused, Spr
     remaining = sprite->frame_ticks - 1;
     sprite->frame_ticks = remaining;
     if ((remaining << 24) == 0) {
-        NODE_HEADER(flash)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(flash);
     }
 }
 
@@ -208,17 +207,17 @@ void update_completion_counting_particle(TargetCompletionEffectBody *object_slot
     pre_object = object_slot->owner;
     pre_object->active_child_count += 1;
     advance_sprite_animation_and_textures(target);
-    if (target->flags & 0x6000) {
+    if (target->flags & SPRITE_ANIM_DONE) {
         u16 object_count;
         u16 slot_flags;
         s32 global_flags;
 
         slot_flags = NODE_HEADER(object_slot)->flags;
         post_object = object_slot->owner;
-        NODE_HEADER(object_slot)->flags = slot_flags | 0x8000;
+        NODE_HEADER(object_slot)->flags = slot_flags | NODE_REMOVE;
         global_flags = object_flag_block.flags;
         object_count = post_object->completed_b;
-        object_flag_block.flags = global_flags | 0x8000;
+        object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
         post_object->completed_b = object_count + 1;
     }
 }
@@ -243,9 +242,9 @@ void *create_rotating_particle_sprite(OrbitProjectileBody *projectile, ObjectPos
         body->owner = owner;
         render_state->color.word = 0x808080;
         render_state->clut = 0x7DCF;
-        render_state->flags = (u16) (render_state->flags | 0xC);
+        render_state->flags = (u16) (render_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         render_state->tpage_abr = (u16) (render_state->tpage_abr | 0x60);
-        render_state->flags = (u16) (render_state->flags | 0x100);
+        render_state->flags = (u16) (render_state->flags | SPRITE_OWN_CLUT);
         select_record_entry_and_value(render_state, &rotating_particle_sprite_entries, 0);
         render_state->scale_y = 0x1000;
         render_state->scale_x = 0x1000;
@@ -309,9 +308,9 @@ ObjectNodeHeader *create_radial_effect_from_source(OrbitProjectileBody *source, 
         part->clut = 0x7DCF;
         part->source = &orbit_projectile_trail_commands;
 
-        part->flags |= 0x000C;
+        part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         part->tpage_abr |= 0x0020;
-        part->flags |= 0x0100;
+        part->flags |= SPRITE_OWN_CLUT;
 
         random_value = rand();
         part->angle_z = random_value % 0x1000;
@@ -369,7 +368,7 @@ void burst_orbit_projectile(OrbitProjectileBody *object, ObjectPosition *positio
             s32 global_flags;
             node_flags = node->flags;
             global_flags = flags_base[0x528];
-            node_flags |= 0x8000;
+            node_flags |= NODE_REMOVE;
             global_flags = global_flags | 0x8000;
             node->flags = node_flags;
             flags_base[0x528] = global_flags;
@@ -382,7 +381,7 @@ void burst_orbit_projectile(OrbitProjectileBody *object, ObjectPosition *positio
     visual->color.c.r = 0xC0;
     visual->scale_y = 0x800;
     visual->scale_x = 0x800;
-    visual->flags = (u16) (visual->flags | 0xC);
+    visual->flags = (u16) (visual->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
     visual->tpage_abr = (u16) (visual->tpage_abr | 0x20);
     rotation_quotient = rand();
     rotation_rand = rotation_quotient;
@@ -475,12 +474,12 @@ void update_orbit_projectile(OrbitProjectileBody *motion, ObjectPosition *positi
         effect->scale_x = size;
         advance_sprite_animation_and_textures(effect);
         advance_sprite_animation_and_textures(effect);
-        if (effect->flags & 0x6000) {
+        if (effect->flags & SPRITE_ANIM_DONE) {
             object = motion->owner;
             object->completed_a++;
             global_flags = &object_flag_block;
-            NODE_HEADER(motion)->flags |= 0x8000;
-            global_flags->flags |= 0x8000;
+            NODE_HEADER(motion)->flags |= NODE_REMOVE;
+            global_flags->flags |= OBJECT_REMOVE_PENDING;
         }
         break;
     }
@@ -514,7 +513,7 @@ void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, ObjectPositi
         render->color.c.r = 0x80;
         render->clut = 0x7DCF;
         render->source = orbit_projectile_sprite_source;
-        render->flags |= 0x100;
+        render->flags |= SPRITE_OWN_CLUT;
 
         random_angle = rand();
         render->angle_z = random_angle % 0x1000;
@@ -587,6 +586,7 @@ void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, ObjectPo
         visual->scale_x = scale;
         transform->z.w.i =
             (u16) (transform->z.w.i - 2);
+    /* fallthrough */
     case 1:
         if (effect->timer >= 0x20) {
             effect->timer = 0U;
@@ -598,8 +598,7 @@ void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, ObjectPo
         if (effect->timer >=
             effect->launch_delay) {
             create_orbit_projectile(effect, transform);
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
             return;
         }
         break;
@@ -642,17 +641,17 @@ void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, 
         state->target_x = src_transform->velocity_x.v;
         state->target_y = src_transform->velocity_y.v;
         state->target_z = src_transform->velocity_z.v;
-        /* The spell and then the sprite occupy the same saved register. */
+        /* The local object is used again for the sprite on purpose, to match the original. */
         object = effect->sprite;
         sprite = object;
         sprite->color.c.b = 0x20;
         sprite->color.c.g = 0x20;
         sprite->color.c.r = 0x20;
         sprite->clut = 0x7DCF;
-        sprite->flags = (u16) (sprite->flags | 0xC);
+        sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         sprite->tpage_abr = sprite->tpage_abr | 0x20;
-        sprite->flags = (u16) (sprite->flags | 0x100);
-        select_record_entry_and_value(sprite, D_800DEB70, 0);
+        sprite->flags = (u16) (sprite->flags | SPRITE_OWN_CLUT);
+        select_record_entry_and_value(sprite, shared_effect_sprite_entries, 0);
         adjusted_random = rand();
         random_value = adjusted_random;
         if (random_value < 0) {
@@ -705,18 +704,19 @@ void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, Objec
         visual->color.word = 0x808080;
         begin_view_parameter_transition(NODE_HEADER(actor), motion, 8, 0x300);
         /* The initial movement work is shared with phase 1. */
+    /* fallthrough */
     case 1:
         node = NODE_HEADER(actor);
         actor_visual = node->sprite;
         if (!resolve_record_orientation_or_fallback(actor_visual->source, actor_visual, &offset, 0)) {
-            if (!( node->sprite->flags & 0x8000))
+            if (!( node->sprite->flags & SPRITE_OFFSCREEN))
                 break;
         }
         actor_motion = node->position;
         motion->x.w.i = actor_motion->x.w.i;
         motion->y.w.i = actor_motion->y.w.i;
         motion->z.w.i = actor_motion->z.w.i;
-        if (!(node->sprite->flags & 0x8000)) {
+        if (!(node->sprite->flags & SPRITE_OFFSCREEN)) {
             motion->x.w.i += offset.vx;
             motion->y.w.i += offset.vy;
             motion->z.w.i += offset.vz;
@@ -826,8 +826,7 @@ void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, Objec
     case 6:
         if (!action->active_child_count) {
             g_dungeon_status.active_actor = 0;
-            NODE_HEADER(action)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(action);
         }
         break;
     }

@@ -1,7 +1,6 @@
 #ifndef SLUS_OWNED_80047338_H
 #define SLUS_OWNED_80047338_H
 
-/* Present C interface; historical filename and TU boundary remain inferred. */
 #include "engine/graphics/texture_decode.h"
 #include "common.h"
 #include "shared/game_work.h"

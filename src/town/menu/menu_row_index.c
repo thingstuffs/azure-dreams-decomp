@@ -11,10 +11,10 @@ extern u8 D_80127E4C[16];
 extern u8 D_80127F48[16];
 extern u8 D_801289EC[16];
 
-/* Returns eight times the signed row plus the entry index. */
-static __inline__ s32 menu_row_index(s16 row, s16 index)
+/* Returns the number of an entry on the page: each column holds eight rows. */
+static __inline__ s32 menu_row_index(s16 column, s16 row)
 {
-    return (row << 3) + index;
+    return (column << 3) + row;
 }
 
 /* Updates the numbered menu entries and selection sprite. */
@@ -74,8 +74,8 @@ void refresh_catalog_entry_grid(CatalogDisplay *menu)
             entry_number++;
         } while (entry_index < 2);
 
-        obj->parts->cursor->position->x = catalog_cursor_rows[obj->column_index];
-        obj->parts->cursor->position->y = catalog_cursor_columns[0];
+        obj->parts->cursor->position->x = catalog_cursor_column_x[obj->column_index];
+        obj->parts->cursor->position->y = catalog_cursor_row_y[0];
         if (obj->column_index != 0) {
             obj->parts->entries[30]->handler = catalog_detail_fallback;
         }
@@ -110,8 +110,8 @@ void refresh_catalog_entry_grid(CatalogDisplay *menu)
             entry_number++;
         } while (entry_index < 16);
 
-        obj->parts->cursor->position->x = catalog_cursor_rows[obj->column_index];
-        obj->parts->cursor->position->y = catalog_cursor_columns[obj->row_index];
+        obj->parts->cursor->position->x = catalog_cursor_column_x[obj->column_index];
+        obj->parts->cursor->position->y = catalog_cursor_row_y[obj->row_index];
     }
 
     display_sprite = obj->parts->cursor->position;

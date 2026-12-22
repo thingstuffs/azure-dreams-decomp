@@ -9,8 +9,6 @@
 #include "engine/node.h"
 
 
-   /* arg0 in create_timed_paired_particle_emitter */
-
    /* (void *)temp in create_timed_paired_particle_emitter */
 
 #include "dungeon/effect/screen.h"

@@ -52,7 +52,7 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
     PushMatrix();
 
     parts = sprite->source;
-    flags = sprite->flags | 0x8000;
+    flags = sprite->flags | SPRITE_OFFSCREEN;
     sprite->flags = flags;
     scratch->sprite_flags = flags;
     part = &parts->code;
@@ -153,17 +153,17 @@ next_part:
         gte_stsv(&prim->x3);
 
         packet[-1] = 9;
-        sprite->flags &= 0x7FFF;
+        sprite->flags &= ~SPRITE_OFFSCREEN;
         scratch->uv_u_extent += scratch->uv_u_start;
         scratch->uv_v_extent += scratch->uv_v_start;
         scratch->uv_v_extent <<= 8;
         scratch->uv_v_start <<= 8;
 
         if (scratch->sprite_flags & 0x100) {
-            /* BYTES: shifted +4 packet cursor required for register allocation. */
+            /* BYTES: accessed through packet, which points 4 bytes into the primitive; plain member access does not match. */
             *(u16 *)(packet + 0xA) = sprite->clut;
         } else {
-            /* BYTES: shifted +4 packet and +1 part cursors required for register allocation. */
+            /* BYTES: packet points 4 bytes into the primitive and part 1 byte into the command; plain member access does not match. */
             *(u16 *)(packet + 0xA) = sprite->clut + *(u16 *)(part + 5);
         }
         /* BYTES: packed UV halfword store via shifted +4 packet cursor. */
@@ -173,13 +173,13 @@ next_part:
 
         page_or_flags = sprite->tpage_abr;
         if (page_or_flags != 0) {
-            /* BYTES: shifted +1 part cursor required for register allocation. */
+            /* BYTES: read through part, which points at the command's code byte; plain member access does not match. */
             tpage = page_or_flags + (*(u16 *)(part + 3) & 0xFF9F);
         } else {
-            /* BYTES: shifted +1 part cursor required for register allocation. */
+            /* BYTES: read through part, which points at the command's code byte; plain member access does not match. */
             tpage = *(u16 *)(part + 3);
         }
-        /* BYTES: shifted +4 packet cursor required for register allocation. */
+        /* BYTES: accessed through packet, which points 4 bytes into the primitive; plain member access does not match. */
         *(u16 *)(packet + 0x12) = tpage;
         /* BYTES: packed UV halfword store via shifted +4 packet cursor. */
         *(s16 *)(packet + 0x18) = (u16)scratch->uv_v_extent + (u16)scratch->uv_u_start;
@@ -196,13 +196,13 @@ next_part:
             packet[0x21] = edge_v + 0xFF;
             packet[0x19] = edge_v;
         }
-        /* BYTES: shifted +4 packet cursor required for register allocation. */
+        /* BYTES: accessed through packet, which points 4 bytes into the primitive; plain member access does not match. */
         if (*(s16 *)(packet + 4) > *(s16 *)(packet + 0x1C)) {
             u8 edge_u = packet[0x20];
             packet[0x20] = edge_u + 0xFF;
             packet[0x10] = edge_u;
         }
-        /* BYTES: shifted +4 packet cursor required for register allocation. */
+        /* BYTES: accessed through packet, which points 4 bytes into the primitive; plain member access does not match. */
         if (*(s16 *)(packet + 6) > *(s16 *)(packet + 0x1E)) {
             u8 edge_v = packet[0x21];
             packet[0x21] = edge_v + 0xFF;

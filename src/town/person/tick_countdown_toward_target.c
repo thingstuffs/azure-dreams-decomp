@@ -5,8 +5,6 @@
 
 
 
-   /* arg1 in tick_countdown_toward_target */
-
 
 #include "town/person/object_setup.h"
 #include "town/person.h"

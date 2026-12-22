@@ -113,7 +113,7 @@ void advance_action_through_recovery(ActorRecord *action_state, ObjectPosition *
             if (create_actor_spell_effect(actor, motion, use_global_target, &action_state->action_state_flags) == 0) {
                 return;
             }
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(0x703);
             create_two_effect_groups(transform, sprite, actor, 0x10);
             action_state->action_phase = action_state->action_phase + 1;
@@ -136,17 +136,17 @@ void advance_action_through_recovery(ActorRecord *action_state, ObjectPosition *
 
     case 1:
         if (get_cd_command_queue_depth() != 0) {
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         action_state->action_phase = action_state->action_phase + 1;
                                         /* fallthrough */
     case 2:
-        if ((sprite->frame_index == 3 && (sprite->flags & 0x1000))
+        if ((sprite->frame_index == 3 && (sprite->flags & SPRITE_ANIM_STEPPED))
             ||
-            (sprite->flags & 0xE000)) {
-            sprite->flags |= 0x800;
+            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             action_state->action_timer = 0xE;
             action_state->action_state_flags |= 0x80;
         }
@@ -154,9 +154,9 @@ void advance_action_through_recovery(ActorRecord *action_state, ObjectPosition *
         action_state->action_timer = ticks_left;
         if ((s16)ticks_left <= 0) {
             action_state->action_timer = 0;
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
-        if ((sprite->flags & 0xE000) == 0) {
+        if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
         transform->velocity_z.v = 0;
@@ -168,14 +168,14 @@ void advance_action_through_recovery(ActorRecord *action_state, ObjectPosition *
         if (sprite->frameTable != direction_table) {
             sprite->frameTable = direction_table;
             select_sprite_entry(sprite,
-                direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                direction_table[VIEW_DIRECTION(actor->facing)],
                 0);
         }
         if ((g_dungeon_status.active_actor) != 0) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         action_state->unk_8C.handler = update_mandara_behavior;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {

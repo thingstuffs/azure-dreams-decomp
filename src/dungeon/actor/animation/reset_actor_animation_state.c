@@ -32,9 +32,9 @@ void *reset_actor_animation_state(ActorRecord *body)
     child = parent->sprite;
     if (body->species == 0) {
         clear_player_linked_action_flags();
-        child->flags |= 0x8000;
+        child->flags |= SPRITE_OFFSCREEN;
         child->clut = 0;
-        child->flags &= 0xFFF3;
+        child->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         return body;
     } else {
         if (body->species == MONSTER_TYRANT) {
@@ -53,7 +53,8 @@ void *reset_actor_animation_state(ActorRecord *body)
         bzero(&object->unk_8C, 0x24);
 
         object->tail.scratch.common.unk_AC.address = parent->update_callback;
-        parent->update_callback = (void *)((s32)D_800D8728 & 0x7FFFFFFF);
+        parent->update_callback = D_800D8728;
+        *(u32 *)&parent->update_callback &= 0x7FFFFFFF;
         object->tail.scratch.common.unk_A8 = body->species;
         body->species = MONSTER_FROG;
         object->action_id = 0xFF;
@@ -65,9 +66,9 @@ void *reset_actor_animation_state(ActorRecord *body)
         select_record_entry_and_value(child,
                       actor_action_frames[(frame_index >> 2) & 7], 0);
         object->unk_A0.parts.low = 0x14;
-        child->flags |= 0x8000;
+        child->flags |= SPRITE_OFFSCREEN;
         child->clut = 0;
-        child->flags &= 0xFFF3;
+        child->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         return body;
     }
 }

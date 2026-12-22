@@ -6,6 +6,7 @@
 #include "sdk/libc.h"
 #include "shared/audio_commands.h"
 /* Targeted moving effects, radial color animation, shaded lines, and fragment creation. */
+#include "shared/object_flags.h"
 #include "dungeon/effect/sprite/create_radial_effect_from_source.h"
 #include "shared/entity.h"
 #include "modules/dungeon_native_abi.h"
@@ -101,24 +102,25 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
     radial_ring_active_effect_count[0] = 0;
     radial_emitter_ring_ready_flag[0] = 0;
     radial_glow_quad_count = 0;
-    ((SpriteColor *)radial_effect_colors)->word = 0;
+    radial_effect_colors.word = 0;
     owner_flags = owner->facing;
-    ((SpriteColor *)D_80026474)->word = 0;
+    D_80026474.word = 0;
     effect->unk_16 = (owner_flags >> 9) & 7;
     effect->spell.phase++;
 
+    /* fallthrough */
     case 1:
     if (get_sprite_attachment_vector(
             owner_base->sprite->source,
             owner_base->sprite, &surface_pos, 0) == 0) {
-        if ((owner_base->sprite->flags & 0x8000) == 0) {
+        if ((owner_base->sprite->flags & SPRITE_OFFSCREEN) == 0) {
             break;
         }
     }
 
     motion->x.w.i = owner_motion->x.w.i;
     motion->y.w.i = owner_motion->y.w.i;
-    if (owner_base->sprite->flags & 0x8000) {
+    if (owner_base->sprite->flags & SPRITE_OFFSCREEN) {
         motion->z.w.i = owner_motion->z.w.i - 64;
         effect->height.w.i = motion->z.w.i;
     } else {
@@ -136,7 +138,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
         sprite->color.c.b = 0x80;
         sprite->color.c.g = 0x80;
         sprite->color.c.r = 0x80;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect->unk_12 |= 4;
     }
 
@@ -300,6 +302,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
         break;
     }
     effect->spell.phase++;
+    /* fallthrough */
     case 4:
     {
         sprite->color.c.r -= sprite->color.c.r >> 2;
@@ -338,12 +341,11 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
     }
 
     case 17:
-    if (*(s16 *)&radial_sequence_frame_activity_count != 0) {
+    if (radial_sequence_frame_activity_count != 0) {
         break;
     }
     g_dungeon_status.active_actor = 0;
-    NODE_HEADER(effect)->flags |= NODE_REMOVE;
-    object_flag_block.flags |= 0x8000;
+    NODE_MARK_REMOVE(effect);
 
     }
     frame_count = effect->unk_18;
@@ -361,8 +363,8 @@ void create_radial_effect_from_source(RadialColorEffectBody *effect, ObjectPosit
     s32 burst_index;
     s32 state;
     s32 channel_value;
-    u8 *primary_rgb_2;
-    u8 *secondary_rgb_2;
+    SpriteColor *primary_rgb_2;
+    SpriteColor *secondary_rgb_2;
     s32 neutral_level;
     s32 effect_count;
     u32 flags;
@@ -377,6 +379,7 @@ void create_radial_effect_from_source(RadialColorEffectBody *effect, ObjectPosit
         object->flags1C |= 0x10000000;
         effect->state++;
 
+    /* fallthrough */
     case 1:
         color = NODE_HEADER(effect->target)->sprite;
         channel_value = color->color.c.r - 1;
@@ -401,18 +404,18 @@ void create_radial_effect_from_source(RadialColorEffectBody *effect, ObjectPosit
 
     case 2:
     {
-        u8 *primary_rgb;
-        u8 *secondary_rgb;
+        SpriteColor *primary_rgb;
+        SpriteColor *secondary_rgb;
 
         effect->timer++;
-        radial_effect_colors[0] = effect->timer * 2;
-        primary_rgb = radial_effect_colors;
-        primary_rgb[1] = effect->timer * 4;
-        primary_rgb[2] = effect->timer * 14;
-        D_80026474[0] = effect->timer * 10;
-        secondary_rgb = D_80026474;
-        secondary_rgb[1] = effect->timer * 11;
-        secondary_rgb[2] = effect->timer * 14;
+        radial_effect_colors.c.r = effect->timer * 2;
+        primary_rgb = &radial_effect_colors;
+        primary_rgb->c.g = effect->timer * 4;
+        primary_rgb->c.b = effect->timer * 14;
+        D_80026474.c.r = effect->timer * 10;
+        secondary_rgb = &D_80026474;
+        secondary_rgb->c.g = effect->timer * 11;
+        secondary_rgb->c.b = effect->timer * 14;
 
         for (burst_index = 0; burst_index < 4; burst_index++) {
             create_falling_fading_sprite(pos->x.w.i, pos->y.w.i, pos->z.w.i);
@@ -426,11 +429,11 @@ void create_radial_effect_from_source(RadialColorEffectBody *effect, ObjectPosit
 
     case 3:
     {
-        u8 *random_rgb;
+        SpriteColor *random_rgb;
 
-        D_80026474[0] = (rand() % 0x3F) - 0x80;
-        random_rgb = D_80026474;
-        random_rgb[1] = (rand() % 0x3F) - 0x80;
+        D_80026474.c.r = (rand() % 0x3F) - 0x80;
+        random_rgb = &D_80026474;
+        random_rgb->c.g = (rand() % 0x3F) - 0x80;
         effect->timer -= last_frame_ticks;
         if (effect->timer <= 0) {
             create_quad_fragment_effects();
@@ -441,14 +444,14 @@ void create_radial_effect_from_source(RadialColorEffectBody *effect, ObjectPosit
     }
 
     case 4:
-        radial_effect_colors[0] += -(s32)radial_effect_colors[0] / effect->timer;
-        primary_rgb_2 = radial_effect_colors;
-        primary_rgb_2[1] += -(s32)primary_rgb_2[1] / effect->timer;
-        primary_rgb_2[2] += -(s32)primary_rgb_2[2] / effect->timer;
-        D_80026474[0] += -(s32)D_80026474[0] / effect->timer;
-        secondary_rgb_2 = D_80026474;
-        secondary_rgb_2[1] += -(s32)secondary_rgb_2[1] / effect->timer;
-        secondary_rgb_2[2] += -(s32)secondary_rgb_2[2] / effect->timer;
+        radial_effect_colors.c.r += -(s32)radial_effect_colors.c.r / effect->timer;
+        primary_rgb_2 = &radial_effect_colors;
+        primary_rgb_2->c.g += -(s32)primary_rgb_2->c.g / effect->timer;
+        primary_rgb_2->c.b += -(s32)primary_rgb_2->c.b / effect->timer;
+        D_80026474.c.r += -(s32)D_80026474.c.r / effect->timer;
+        secondary_rgb_2 = &D_80026474;
+        secondary_rgb_2->c.g += -(s32)secondary_rgb_2->c.g / effect->timer;
+        secondary_rgb_2->c.b += -(s32)secondary_rgb_2->c.b / effect->timer;
 
         color = NODE_HEADER(effect->target)->sprite;
         neutral_level = 0x80;
@@ -468,8 +471,7 @@ void create_radial_effect_from_source(RadialColorEffectBody *effect, ObjectPosit
             radial_ring_active_effect_count[0] = effect_count;
             flags &= clear_effect_mask;
             fade_object->flags1C = flags;
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
         break;
     }
@@ -531,8 +533,7 @@ void update_mesh_fade_color(void *effect, ObjectPosition *unused, SpriteFrameSta
     color->color.c.b = blue - (blue >> 3);
 
     if (color->color.c.r < 8) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 #include "shared/sprite_frame_state.h"
@@ -550,7 +551,7 @@ ObjectNodeHeader *create_mesh_fade_effect(ObjectPosition *position, SpriteFrameS
     object = allocate_flagged_object_node(0x202);
     if (object != NULL) {
         object->update_callback = update_mesh_fade_color;
-        register_node(object, &linked_mesh_processor_address);
+        register_node(object, linked_mesh_processor_address);
         transition = object->position;
         transition->x.w.i = position->x.w.i;
         transition->y.w.i = position->y.w.i;
@@ -656,22 +657,22 @@ s32 queue_glow_grid_quads(void)
 
                     if ((quad_index % 32) < 16) {
                         /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-                        *(u32 *)&quad->red1 = (*(u32 *)radial_effect_colors);
+                        *(u32 *)&quad->red1 = *(u32 *)&radial_effect_colors;
                         /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-                        *(u32 *)&quad->red0 = (*(u32 *)radial_effect_colors);
+                        *(u32 *)&quad->red0 = *(u32 *)&radial_effect_colors;
                         /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-                        *(u32 *)&quad->red3 = (*(u32 *)D_80026474);
+                        *(u32 *)&quad->red3 = *(u32 *)&D_80026474;
                         /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-                        *(u32 *)&quad->red2 = (*(u32 *)D_80026474);
+                        *(u32 *)&quad->red2 = *(u32 *)&D_80026474;
                     } else {
                         /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-                        *(u32 *)&quad->red3 = (*(u32 *)radial_effect_colors);
+                        *(u32 *)&quad->red3 = *(u32 *)&radial_effect_colors;
                         /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-                        *(u32 *)&quad->red2 = (*(u32 *)radial_effect_colors);
+                        *(u32 *)&quad->red2 = *(u32 *)&radial_effect_colors;
                         /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-                        *(u32 *)&quad->red1 = (*(u32 *)D_80026474);
+                        *(u32 *)&quad->red1 = *(u32 *)&D_80026474;
                         /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
-                        *(u32 *)&quad->red0 = (*(u32 *)D_80026474);
+                        *(u32 *)&quad->red0 = *(u32 *)&D_80026474;
                     }
 
                     SetPolyG4(quad);
@@ -695,7 +696,7 @@ s32 queue_glow_grid_quads(void)
     return 0;
 }
 
-/* Absolute page read of radial_emitter_ring_ready_flag. The named global adds a relocation. */
+/* ring_ready is radial_emitter_ring_ready_flag, read through the fixed page on purpose; naming the global does not match. */
 typedef struct S_80025160_2 {
     u8 pad_00[0x6328];
     s16 ring_ready;
@@ -767,8 +768,7 @@ void update_offset_particle_emitter(GradientLineParticleBody *effect, ObjectPosi
         value = visual->depth_bias + 0x80;
         visual->depth_bias = value;
         if ((value << 16) >= 0) {
-            NODE_HEADER(effect)->flags |= 0x8000;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
         break;
     default:
@@ -967,7 +967,7 @@ void *create_offset_particle_emitter(ObjectPosition *origin, s16 angle, s16 radi
  */
 void update_falling_fading_sprite(FallingFadingSpriteBody *body, ObjectPosition *motion, SpriteFrameState *color)
 {
-    u16 *counter = &radial_sequence_frame_activity_count;
+    s16 *counter = &radial_sequence_frame_activity_count;
     u16 timer;
     u8 red;
     u8 green;
@@ -994,8 +994,7 @@ void update_falling_fading_sprite(FallingFadingSpriteBody *body, ObjectPosition 
     timer = body->ticks_left - 1;
     body->ticks_left = timer;
     if ((s16)timer <= 0) {
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
     }
 }
 #include "shared/slus_callbacks.h"
@@ -1025,11 +1024,11 @@ void create_falling_fading_sprite(s16 x, s16 y, s16 z) {
         transform->velocity_z.w.i = (s16) (rand() & 7);
         sprite = effect->sprite;
         sprite->color.word = 0x808080;
-        select_record_entry_and_value(sprite, &D_800263F8, 0);
+        select_record_entry_and_value(sprite, &falling_fading_sprite_entries, 0);
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
         sprite->tpage_abr = 0x20;
-        sprite->flags = (u16) (sprite->flags | 0xC);
+        sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         body = NODE_BODY(effect);
         body->ticks_left = 0x10;
     }
@@ -1127,8 +1126,7 @@ void update_rotating_quad_effect(RadialQuadBody *effect, ObjectPosition *motion_
     ticks_test = ticks_left << 16;
 
     if (ticks_test <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -1265,11 +1263,11 @@ void create_quad_fragment_effects(void) {
 
             /* BYTES: Direct member assignment changes the alternating packed color stores. */
             if ((quad_index % 32) < 0x10) {
-                *(s32 *)((u8 *)quad + 0x50) = (*(s32 *)radial_effect_colors);
-                quad->colors[1].word = (*(s32 *)D_80026474);
+                *(s32 *)((u8 *)quad + 0x50) = radial_effect_colors.word;
+                quad->colors[1].word = D_80026474.word;
             } else {
-                *(s32 *)((u8 *)quad + 0x54) = (*(s32 *)radial_effect_colors);
-                quad->colors[0].word = (*(s32 *)D_80026474);
+                *(s32 *)((u8 *)quad + 0x54) = radial_effect_colors.word;
+                quad->colors[0].word = D_80026474.word;
             }
         }
     }

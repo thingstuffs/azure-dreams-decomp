@@ -1,3 +1,4 @@
+#include "town/data.h"
 #include "script_symbols.h"
 #include "shared/town_event_state.h"
 #include "common.h"
@@ -27,7 +28,7 @@ s8 *select_next_dialogue_line(void) {
     }
 
     if (get_script_flag_mask(initial) == 0 && get_town_state_count() != 0) {
-        Rec_D_80016000 *root;
+        TownResourceContext *root;
         TownEventState *state;
 
         if (get_town_state_count() >= 5) {
@@ -52,14 +53,14 @@ s8 *select_next_dialogue_line(void) {
             }
         }
 
-        if ((u32)((s32)(town_scene_root->town_state->unk_2D68)) >= 10000U) {
+        if (town_scene_root->town_state->unk_2D68 >= 10000U) {
             if (get_script_flag_mask(F_sb22_goods_first) == 0) {
                 return home_goods_first_response;
             }
         }
 
         root = town_scene_root;
-        if ((u32)((s32)(root->town_state->unk_2D68)) >= 20000U) {
+        if (root->town_state->unk_2D68 >= 20000U) {
             if ((root->services->callback_2D4)(0) == 0) {
                 return D_8001688A;
             }
@@ -67,8 +68,8 @@ s8 *select_next_dialogue_line(void) {
 
         value = town_scene_root->services->callback_2D4(0);
         if (value > 0) {
-            u8 *town = ((u8 *)(town_scene_root->town_state));
-            if (town[0x33A8] != 0x12 && town[0x33A9] != 0x12) {
+            GameState *town = town_scene_root->town_state;
+            if (town->building_slots[2][0] != 0x12 && town->building_slots[2][1] != 0x12) {
                 if (get_script_flag_mask(F_ie_otera_no_sasoi_once) == 0) {
                     set_script_flag_bit(F_ie_otera_no_sasoi_once);
                     return home_temple_first_response;
@@ -93,16 +94,16 @@ s8 *select_next_dialogue_line(void) {
                             phase = town_event_state;
                             value = phase->selected_entry;
                             if (value == state_one) {
-                                return D_80016BCF;
+                                return home_selected_entry_1_response;
                             }
                             if (value == state_five) {
-                                return D_80016C77;
+                                return home_selected_entry_2_response;
                             }
                             if (value == 3) {
-                                return D_80016C24;
+                                return home_selected_entry_3_response;
                             }
                             if (value == 6) {
-                                return D_80016CCE;
+                                return home_selected_entry_6_response;
                             }
                         }
                     } else {
@@ -111,16 +112,16 @@ s8 *select_next_dialogue_line(void) {
                         phase = town_event_state;
                         value = phase->selected_entry;
                         if (value == state_one) {
-                            return D_80016BCF;
+                            return home_selected_entry_1_response;
                         }
                         if (value == state_five) {
-                            return D_80016C77;
+                            return home_selected_entry_2_response;
                         }
                         if (value == 3) {
-                            return D_80016C24;
+                            return home_selected_entry_3_response;
                         }
                         if (value == 6) {
-                            return D_80016CCE;
+                            return home_selected_entry_6_response;
                         }
                     }
                 }

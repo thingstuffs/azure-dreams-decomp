@@ -24,7 +24,6 @@ void advance_particle_motion_with_floor_collision(SalamParticleBody *object, Obj
     lifetime = object->lifetime - 8;
     object->lifetime = lifetime;
     if ((lifetime << 16) <= 0) {
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
     }
 }

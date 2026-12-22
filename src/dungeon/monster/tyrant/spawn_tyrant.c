@@ -14,6 +14,7 @@
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 #include "dungeon/actor/status.h"
+#include "shared/actor_status_flags.h"
 
 /* Creates a Tyrant actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
@@ -53,19 +54,19 @@ void *spawn_tyrant_in_slot_a(s16 input0, s16 input1, s16 input2, s16 input3) {
         child_0C->tile_x = saved_input1;
         if (value == 1) {
             flags98 = record->action_state_flags;
-            record->flags14 = (s32) (record->flags14 | 0x6000);
+            record->flags14 = (s32) (record->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER));
             record->action_state_flags = (u16) (flags98 | 0x4000);
             record->flags1C = (record->flags1C | 0x6000);
         } else if (value >= 2) {
             flags98 = record->action_state_flags;
-            record->flags14 = (s32) (record->flags14 | 0x2000);
+            record->flags14 = (s32) (record->flags14 | ACTOR_CLASS_ENABLED);
             record->action_state_flags = (u16) (flags98 | 0x4000);
-            record->flags1C = (record->flags1C | 0x2000);
+            record->flags1C = (record->flags1C | ACTOR_PLAYER_SIDE);
         } else if (((input0 & ~3) << 0x10) == 0) {
-            if (!(record->flags14 & 0x200)) {
+            if (!(record->flags14 & ACTOR_RESIST_SLEEP)) {
                 value = generate_random_value();
                 if (value & 1) {
-                    record->flags1C = (record->flags1C | 0x200);
+                    record->flags1C = (record->flags1C | ACTOR_ASLEEP);
                     set_or_clear_actor_status_slot(record, 1, (generate_random_value() & 0x3F) | 0x20);
                     child_0C->frameTable = tyrant_slot_a_sleep_direction_frames;
                 }
@@ -76,7 +77,7 @@ void *spawn_tyrant_in_slot_a(s16 input0, s16 input1, s16 input2, s16 input3) {
         record_alias->action_id = 0xFF;
         record_alias->route_room = -1;
         record_alias->unk_8C.handler = D_8014CF68;
-        child_0C->flags = (u16) (child_0C->flags | 0xC);
+        child_0C->flags = (u16) (child_0C->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         record_alias->tail.scratch.tyrant.element = (s16) ((u16) record->flags14 & ACTOR_ELEMENT_MASK);
         try_move_actor_to_valid_position(record_alias, child_08, child_0C, record);
     }

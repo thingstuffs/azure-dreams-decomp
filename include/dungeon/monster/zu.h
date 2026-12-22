@@ -19,13 +19,11 @@ struct ObjectNodeHeader;
 struct SpriteFrameState;
 extern ActorActionHandler zu_callbacks[];
 extern u8 zu_default_frames[];
-s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);
 /* This retail bank used the signed-halfword declaration. */
 s16 sample_terrain_surface_height();
 void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 s16 get_actor_height_difference(ActorRecord *left_record, ActorRecord *right_record);
-void *probe_directional_neighbor(void *entity, s32 x, s32 y, u32 direction);
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
 void *spawn_zu_actor(s16 flags, s16 kind_id, s16 variant, s16 spawn_value);
@@ -34,7 +32,7 @@ void update_zu_behavior(ActorRecord *actor, ObjectPosition *context, struct Spri
 void advance_zu_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 s32 try_begin_zu_directional_action(ActorRecord *action_state, ObjectPosition *motion_param, struct SpriteFrameState *sprite, ActorRecord *actor);
 void begin_zu_action(ActorRecord *action_state, ObjectPosition *motion_param, SpriteFrameState *sprite, ActorRecord *entity);
-s32 check_zu_action_ready(struct ActorRecord *actor, ObjectPosition *primary_context, SpriteFrameState *secondary_context, s32 force_move);
+s16 check_zu_action_ready(struct ActorRecord *actor, ObjectPosition *primary_context, SpriteFrameState *secondary_context, s32 force_move);
 void select_zu_tile_movement_callback(ActorRecord *state, ObjectPosition *motion, struct SpriteFrameState *source, ActorRecord *target);
 void select_zu_linked_motion_callback(ActorRecord *state, ObjectPosition *action, struct SpriteFrameState *source, ActorRecord *target);
 void update_zu_windup_strike(ActorRecord *body, ObjectPosition *motion,struct SpriteFrameState *sprite, ActorRecord *actor);
@@ -83,7 +81,7 @@ void func_8016B138(struct ActorRecord *, struct ObjectPosition *, struct SpriteF
 
 #endif
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 void *create_actor_kind_object(s16 flags, s16 field24_input, s16 field25_input, s16 field0A_input);
 void *create_configured_overlay_actor_third(s16 flags, s16 kind_id, s16 variant, s16 spawn_value);
 void *spawn_zu_slot_f(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c);

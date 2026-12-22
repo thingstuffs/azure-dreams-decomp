@@ -1,7 +1,7 @@
 #ifndef DUNGEON_MONSTER_BELDO_LARGE_H
 #define DUNGEON_MONSTER_BELDO_LARGE_H
 
-/* Function contracts owned by src/dungeon/monster/beldo_large/ (decision 74; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/dungeon/monster/beldo_large/. */
 #include "common.h"
 #include "dungeon/monster/direction_offset.h"
 #include "shared/object_node.h"
@@ -31,7 +31,7 @@ typedef struct EncounterOverlayBody {
 
 /* create_encounter_view_darkener attaches the copied command to its sprite. */
 typedef struct EncounterDarkenerBody {
-    /* PAD: Bytes 0x00-0x27 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x27 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x28];
     SpritePartTexture command;
 } EncounterDarkenerBody;
@@ -54,8 +54,9 @@ typedef struct MultiFormSegmentRingBody {
 
 /* Callback state initialized by create_action_offset_object. */
 typedef struct ActionOffsetObjectBody {
+    /* PAD: Bytes 0x00-0x11, 0x14-0x23, 0x28-0x57 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x12];
-    s16 unk_12;
+    s16 phase; /* 0: follow the script node; 3: send the message and retire */
     u8 pad_14[0x10];
     void *source_data;
     u8 pad_28[0x30];
@@ -81,7 +82,7 @@ typedef struct LinkedObjectPositionBody {
 
 /* Phase and frame counter for the secondary encounter blink callback. */
 typedef struct SecondaryEncounterObjectBody {
-    /* PAD: Bytes 0x00-0x11, 0x14-0x17 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x11, 0x14-0x17 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x12];
     s16 phase;
     u8 pad_14[0x4];
@@ -103,7 +104,7 @@ typedef struct PlayerCenteredSequenceEffectBody {
 /* Body of the burst effect that create_encounter_actor_object starts (allocate_flagged_object_node(0x112), the
  * update callback update_beldo_particle_burst, drawn through project_sprite_chain). */
 typedef struct EncounterBurstBody {
-    /* PAD: Bytes 0x00-0x11, 0x14-0x17 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x11, 0x14-0x17 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x12];
     s16 phase; /* 0 waits for the ring anchor actor's action 0x11, 1 brightens the reference tile and ramps the particle
                 * emission, 2 emits the projectile bursts and fades the tile back, 3 removes the node; each of 0, 1 and
@@ -160,7 +161,6 @@ s32 resolve_actor_movement_action(ActorRecord *entity, ObjectPosition *action_ct
 void advance_multi_form_turn_path(ActorRecord *actor, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *movement);
 void start_actor_attack(ActorRecord *action_state, ObjectPosition *check_arg, SpriteFrameState *sprite, ActorRecord *entity);
 
-extern u8 D_80175DC0;
 struct RadialEffectSegmentBody;
 s32 D_8016E450(struct RadialEffectSegmentBody *, struct ObjectPosition *, struct SpriteFrameState *);
 struct RibbonSegmentBody;
@@ -176,7 +176,8 @@ extern u8 beldo_final_form_defeat_direction_frames[];
 extern u8 beldo_final_transform_direction_frames[];
 extern u8 beldo_initial_transform_direction_frames[];
 extern u8 timed_offset_motion_effect_commands[];
-extern u8 *beldo_directional_action_scripts[8];
+struct EncounterScriptStep;
+extern struct EncounterScriptStep *beldo_directional_action_scripts[8];
 extern u8 *beldo_directional_log_scripts[8];
 extern u8 beldo_script_slide_direction_frames[16];
 extern u8 beldo_first_update_pool_script[];
@@ -198,7 +199,7 @@ void D_801717A8(struct EncounterCameraBody *camera);
 
 extern ActorActionHandler beldo_large_callbacks[];
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 s32 get_player_relative_point_octant(ObjectPosition *target);
 
 void advance_multi_form_ring_phase(void);

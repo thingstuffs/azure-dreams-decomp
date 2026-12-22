@@ -6,12 +6,9 @@
 
 struct ObjectPosition;
 /* spell resource ids g01008. Shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - group G01008 - CL:dungeon/func_800A3C30, CL:dungeon/func_800A40CC, PD:dungeon/engine:800DD8E7. */
 
-/* Spell resource ids (G00331). */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:dungeon/func_800A3C30, PD:dungeon/engine:800DD8E7. */
+/* Spell resource ids. */
 /* Spell resource ids shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:dungeon/func_800A3C30, PD:dungeon/engine:800DD8E7. */
 #include "common.h"
 #include "dungeon/level/direction_offsets.h"
 #include "shared/record_ptrs.h"
@@ -36,7 +33,6 @@ typedef struct SpellResourceWeaponView {
 
 
 #include "dungeon/actor/spell_resource_ids_data.h"
-/* *D_800E3D7C in create_actor_spell_effect */
 extern u8 active_spell_parameters[];
 s16 get_tile_chebyshev_distance();
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
@@ -47,13 +43,11 @@ extern u8 spell_cast_verb_text[12];
 #include "modules/control_cd.h"
 extern void sound_set_cd_cue_parameters(s32, s32, s32, s32);
 extern void pack_tagged_resource_descriptor(s32, void *, void *, s32);
-extern s8 spell_effect_selector_cache;
 extern u8 spell_resource_load_state;
 extern s32 spell_audio_cues[];
-extern s32 alternate_spell_audio_cues[];
 extern s32 spell_effect_module_read_descriptor[];
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 s32 resolve_spell_effect_resource_id(s16 index);
 s32 load_spell_effect_code(s32 selection_id, s32 alternate_table, s32 unused);
 

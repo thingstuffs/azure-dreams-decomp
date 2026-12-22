@@ -1,4 +1,5 @@
 #include "dungeon/player/object.h"
+#include "dungeon/item.h"
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/item/actor_target.h"
 #include "shared/sprite_frame_state.h"
@@ -38,7 +39,7 @@ s32 try_death_attack(ActorRecord *action_state, ObjectPosition *effect_arg, Spri
         target->tile_y,
         actor->facing);
 
-    if ((check_entity_interaction_compatibility(actor, neighbor) << 16) == 0) {
+    if (check_entity_interaction_compatibility(actor, neighbor) == 0) {
         return 0;
     }
 

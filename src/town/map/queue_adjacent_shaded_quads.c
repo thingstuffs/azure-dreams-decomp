@@ -29,22 +29,18 @@ void queue_adjacent_shaded_quads(TownRingProjection *strip)
         poly = poly_state->packetCursor;
         poly_state->packetCursor = poly + 1;
 
-        /* BYTES: retail stores each vertex colour word (red, green, blue and the next byte) with one sw; member stores compile to sb sequences */
+        /* BYTES: red, green, blue and the byte after them are stored as one word; storing the members does not match. */
         *(u32 *)&poly->red0 = 0x383838;
-        /* BYTES: retail stores each vertex colour word (red, green, blue and the next byte) with one sw; member stores compile to sb sequences */
+        /* BYTES: red, green, blue and the byte after them are stored as one word; storing the members does not match. */
         *(u32 *)&poly->red1 = strip->color.unsigned_word;
-        /* BYTES: retail stores each vertex colour word (red, green, blue and the next byte) with one sw; member stores compile to sb sequences */
+        /* BYTES: red, green, blue and the byte after them are stored as one word; storing the members does not match. */
         *(u32 *)&poly->red2 = 0x383838;
-        /* BYTES: retail stores each vertex colour word (red, green, blue and the next byte) with one sw; member stores compile to sb sequences */
+        /* BYTES: red, green, blue and the byte after them are stored as one word; storing the members does not match. */
         *(u32 *)&poly->red3 = strip->previous_color.unsigned_word;
         SetPolyG4(poly);
         SetSemiTrans(poly, 1);
 
-        poly->tag = (poly->tag & 0xFF000000) |
-                    (strip->ordering_table[strip->depth_index] & 0x00FFFFFF);
-        strip->ordering_table[strip->depth_index] =
-            (strip->ordering_table[strip->depth_index] & 0xFF000000) |
-            ((u32)poly & 0x00FFFFFF);
+        addPrim(&strip->ordering_table[strip->depth_index], poly);
 
         poly->x0 = strip->inner_xy;
         poly->y0 = (u32)strip->inner_xy >> 16;
@@ -77,22 +73,18 @@ void queue_adjacent_shaded_quads(TownRingProjection *strip)
         poly = poly_state->packetCursor;
         poly_state->packetCursor = poly + 1;
 
-        /* BYTES: retail stores each vertex colour word (red, green, blue and the next byte) with one sw; member stores compile to sb sequences */
+        /* BYTES: red, green, blue and the byte after them are stored as one word; storing the members does not match. */
         *(u32 *)&poly->red0 = strip->color.unsigned_word;
-        /* BYTES: retail stores each vertex colour word (red, green, blue and the next byte) with one sw; member stores compile to sb sequences */
+        /* BYTES: red, green, blue and the byte after them are stored as one word; storing the members does not match. */
         *(u32 *)&poly->red1 = 0;
-        /* BYTES: retail stores each vertex colour word (red, green, blue and the next byte) with one sw; member stores compile to sb sequences */
+        /* BYTES: red, green, blue and the byte after them are stored as one word; storing the members does not match. */
         *(u32 *)&poly->red2 = strip->previous_color.unsigned_word;
-        /* BYTES: retail stores each vertex colour word (red, green, blue and the next byte) with one sw; member stores compile to sb sequences */
+        /* BYTES: red, green, blue and the byte after them are stored as one word; storing the members does not match. */
         *(u32 *)&poly->red3 = 0;
         SetPolyG4(poly);
         SetSemiTrans(poly, 1);
 
-        poly->tag = (poly->tag & 0xFF000000) |
-                    (strip->ordering_table[strip->depth_index] & 0x00FFFFFF);
-        strip->ordering_table[strip->depth_index] =
-            (strip->ordering_table[strip->depth_index] & 0xFF000000) |
-            ((u32)poly & 0x00FFFFFF);
+        addPrim(&strip->ordering_table[strip->depth_index], poly);
 
         poly->x0 = strip->middle_xy;
         poly->y0 = (u32)strip->middle_xy >> 16;

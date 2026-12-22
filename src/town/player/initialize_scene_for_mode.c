@@ -9,6 +9,8 @@
 #include "script_symbols.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
+#include "town/map/camera.h"
+#include "shared/pad_state.h"
 #include "town/player/initialize_scene_for_mode.h"
 #include "slus/window_node_list_data.h"
 #include "town/player/state_fields.h"
@@ -58,7 +60,7 @@ void initialize_scene_for_mode(void)
     initialize_circular_list_head();
 
     bounds = &view_reference_bounds;
-    init_scene_list_node(&town_actor_control.collider, scene, bounds);
+    init_scene_list_node(&town_actor_control.collider.head, scene, bounds);
     init_town_motion_list();
     init_secondary_list_record(&town_motion_list, scene, bounds);
 
@@ -80,7 +82,7 @@ void initialize_scene_for_mode(void)
         scene->x.w.i = state->x_offset + position_entry->origin_x;
         scene->y.w.i = state->y_offset + position_entry->origin_y;
         scene->z.w.i = 0;
-        copy_object_position_and_velocity(town_position_reference_state, scene);
+        copy_object_position_and_velocity(&town_position_reference_state, scene);
         return;
     }
 
@@ -130,7 +132,7 @@ void initialize_scene_for_mode(void)
 void synchronize_mode_and_pending_callback(void) {
     s32 disabled_flag;
     s32 enabled_flag;
-    s32 mode_result; /* MATCH: Keep the merged call result in v0 for the shared stores. */
+    s32 mode_result; /* One mode_result local serves both branches, to match the original. */
     ObjectPosition *work_state = &view_reference_entity;
     SpriteFrameState *update_state = &reference_tile_object;
     TownPlayerRecord *handler_state = &scene_object_payload_alias;
@@ -232,7 +234,7 @@ void rebuild_menu_node_list(TownPlayerRecord *owner, ObjectPosition *node_in, Sp
         submit_object_resource_data(work->overlap);
 
         object = &window_node_list_storage.task.header;
-        ((func_80092C9C_ObjectCallback)object->update_callback)(NODE_BODY(object), 0, 0);
+        object->update_callback(NODE_BODY(object), 0, 0);
 
         if (service_script_controller() != 0) {
             base = &town_actor_control.collider;
@@ -264,9 +266,8 @@ void rebuild_menu_node_list(TownPlayerRecord *owner, ObjectPosition *node_in, Sp
     process_scene_record_update(owner, node_in, sprite);
 }
 
-/* MECHANISM: The 0x28 frame and s2/s1/s3 argument holds preserve the retail prologue.
-   A block-local update_work separates D_800FE488 from the earlier work lifetime.
-   GCC coalesces both to s0 and emits the two-edge lui/addiu held base. */
+/* In rebuild_menu_node_list, update_work is a separate local in its own block on purpose, to match the
+ * original. */
 
 /* Updates camera rotation and facing after collision adjustment, then saves the reference position. */
 void process_scene_record_update(TownPlayerRecord *context, ObjectPosition *input, SpriteFrameState *sprite) {
@@ -285,7 +286,6 @@ void process_scene_record_update(TownPlayerRecord *context, ObjectPosition *inpu
         }
 
         callback = context->action_callback;
-                /* garbage-passthru: a1/a2/a3 are caller-saved residue after clear_blocked_motion. */
         if (callback == invoke_object_state_callback || callback == &noop_player_scene_action ||
             service_script_controller() != 0) {
             if (map_runtime_state.scene_selector == 12) {
@@ -295,12 +295,12 @@ void process_scene_record_update(TownPlayerRecord *context, ObjectPosition *inpu
             }
         } else if (map_runtime_state.scene_selector == 12) {
             initial_flags = work->buttons;
-            if (initial_flags & 8) {
+            if (initial_flags & PAD_R1) {
                 work->view.camera_rotation.parts.viewAngle -= 0x20;
                 if (work->view.camera_rotation.parts.viewAngle < -0x1E0) {
                     work->view.camera_rotation.parts.viewAngle = -0x1E0;
                 }
-            } else if (initial_flags & 4) {
+            } else if (initial_flags & PAD_L1) {
                 work->view.camera_rotation.parts.viewAngle += 0x20;
                 if (work->view.camera_rotation.parts.viewAngle > 0x1E0) {
                     work->view.camera_rotation.parts.viewAngle = 0x1E0;
@@ -319,10 +319,10 @@ void process_scene_record_update(TownPlayerRecord *context, ObjectPosition *inpu
             }
             movement /= 0x10000;
             flags = work->buttons;
-            if (flags & 8) {
+            if (flags & PAD_R1) {
                 work->view.camera_rotation.parts.viewAngle -= 0x10 + movement;
             }
-            if (flags & 4) {
+            if (flags & PAD_L1) {
                 work->view.camera_rotation.parts.viewAngle += 0x10 + movement;
             }
         }
@@ -348,35 +348,30 @@ void process_scene_record_update(TownPlayerRecord *context, ObjectPosition *inpu
     {
 
         if (town_scene_effect_flips[index] != 0) {
-            sprite->flags |= 1;
+            sprite->flags |= SPRITE_FLIP_X;
         } else {
-            sprite->flags &= 0xFFFE;
+            sprite->flags &= ~SPRITE_FLIP_X;
         }
     }
     dispatch_fallback_position(context, input, sprite);
     step_actor_animation(sprite, 0);
 
     {
-        u8 *state = town_position_reference_state;
+        ObjectPosition *state = &town_position_reference_state;
 
         copy_object_position_and_velocity(state, input);
         if (camera_height_mode[0] == 0) {
-            *(s32 *)(state + 8) = 0;
+            state->z.v = 0;
             return;
         }
         if (camera_height_mode[0] == 2) {
-            *(s32 *)(state + 8) /= 2;
+            state->z.v /= 2;
         }
     }
 }
 
 /*
  * to_camera_zero_00: Moves the camera offset toward zero in steps of 16.
- *
- * MECHANISM: The three arguments stay in s1/s2/s3 and g_game_work in s0, yielding the retail 0x28
- * frame. A one-sided schedule barrier preserves both clamp tails; ASM_TAILSLOT_PIN sinks the dead
- * OR into its j slot. Memory fences retain the clear/store call sequence and force the post-store
- * signed-halfword reload.
  */
 s32 to_camera_zero_00(void) {
     GameWork *camera_state = &g_game_work;

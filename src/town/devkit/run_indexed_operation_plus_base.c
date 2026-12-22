@@ -8,4 +8,3 @@ s32 run_indexed_operation_plus_base(s32 table_index, s32 call_input, s32 call_pa
     return *(s32 *)0xA0700B38 + devkit_indexed_operation_offsets[table_index];
 }
 
-/* MECHANISM: Preserve the seed's 24-byte frame and s0-held index across the call. */

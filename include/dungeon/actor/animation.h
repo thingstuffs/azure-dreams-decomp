@@ -1,7 +1,7 @@
 #ifndef DUNGEON_ACTOR_ANIMATION_H
 #define DUNGEON_ACTOR_ANIMATION_H
 
-/* Function contracts owned by src/dungeon/actor/animation/ (decision 74; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/dungeon/actor/animation/. */
 #include "common.h"
 #include "dungeon/actor/motion.h"
 #include "shared/sprite_part_command.h"

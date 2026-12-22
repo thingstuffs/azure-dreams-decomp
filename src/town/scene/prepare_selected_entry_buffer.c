@@ -10,7 +10,7 @@
 
 // Prepares and returns the shared buffer using the selected entry's value.
 TownSpawnEntry *prepare_selected_entry_buffer(s32 entryIndex) {
-    TownSpawnEntry *sharedBuffer = D_80017BD8;
+    TownSpawnEntry *sharedBuffer = home_selected_entry_spawn_entries;
 
     sharedBuffer[1].callback_id = town_selection_records[entryIndex].value;
     copy_callback_value_to_destination(sharedBuffer, home_leading_component_values);

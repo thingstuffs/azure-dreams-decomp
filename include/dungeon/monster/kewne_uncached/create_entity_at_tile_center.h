@@ -35,7 +35,6 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
 #include "engine/graphics/sprite_animation.h"
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
-void update_actor_status_and_mp(ActorRecord *entity);
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
@@ -53,9 +52,9 @@ extern u8 kewne_script_flag_bit_9_pool_script[16];
 extern u8 kewne_script_flag_bit_10_pool_script[16];
 extern u8 kewne_script_flag_bit_11_pool_script[16];
 extern u8 kewne_script_flag_bit_12_pool_script[16];
-extern u8 D_800FB3C8[16];
-extern u8 D_800FB8DF[16];
-extern u8 D_800FBAD7[16];
+extern u8 kewne_script_flag_bit_13_pool_script[16];
+extern u8 kewne_script_flag_bit_14_pool_script[16];
+extern u8 kewne_script_flag_bit_15_pool_script[16];
 extern u8 kewne_uncached_near_pulunpa_script[16];
 /* The script caches two consecutive action IDs and the node selected by find_pulunpa_in_ring. */
 extern s16 script_motion_phase;

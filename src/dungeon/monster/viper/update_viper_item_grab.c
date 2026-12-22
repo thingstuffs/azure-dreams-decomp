@@ -26,6 +26,7 @@
 
 extern s32 find_floor_item_at_world_position(s16, s16, s16); /* Unprototyped: this call retains its local argument widths */
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/actor_action_flags.h"
 
 /* Moves the entity forward, then returns it to its saved position and restores its callback. */
 void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *effect, ActorRecord *actor)
@@ -64,7 +65,7 @@ void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteF
             record->kind = 0;
             update_map_cell_flags_with_item_limit(tile->x, tile->y, TILE_HAS_ITEM);
         }
-        if (effect->flags & 0x8000) {
+        if (effect->flags & SPRITE_OFFSCREEN) {
             entity->action_phase = 3;
             entity->action_timer = 0;
             break;
@@ -72,14 +73,14 @@ void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteF
         motion->velocity_x.v = (dir_step_x[direction] << 16) + (dir_step_x[direction] << 15);
         motion->velocity_y.v = (dir_step_y[direction] << 16) + (dir_step_y[direction] << 15);
         effect->frameTable = viper_frame_set_1;
-        select_sprite_entry(effect, viper_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(effect, viper_frame_set_1[VIEW_DIRECTION(actor->facing)], 0);
         play_sound_if_enabled(0x51E);
         entity->action_timer = 2000;
         entity->action_phase++;
         break;
 
     case 1:
-        if ((effect->flags & 0x6000) && entity->action_timer >= 1001) {
+        if ((effect->flags & SPRITE_ANIM_DONE) && entity->action_timer >= 1001) {
             motion->velocity_x.v = 0;
             motion->velocity_y.v = 0;
             entity->action_timer = 10;
@@ -89,13 +90,13 @@ void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteF
             break;
         }
         effect->frameTable = viper_frame_set_5;
-        select_sprite_entry(effect, viper_frame_set_5[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(effect, viper_frame_set_5[VIEW_DIRECTION(actor->facing)], 0);
         entity->action_timer = 2000;
         entity->action_phase++;
         break;
 
     case 2:
-        if ((effect->flags & 0x6000) && entity->action_timer >= 1001) {
+        if ((effect->flags & SPRITE_ANIM_DONE) && entity->action_timer >= 1001) {
             entity->action_timer = 12;
         }
         entity->action_timer--;
@@ -106,7 +107,7 @@ void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteF
         motion->velocity_x.v = -dir_step_x[index] << 16;
         motion->velocity_y.v = -dir_step_y[index] << 16;
         effect->frameTable = viper_item_grab_return_frames;
-        select_sprite_entry(effect, viper_item_grab_return_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(effect, viper_item_grab_return_frames[VIEW_DIRECTION(actor->facing)], 0);
         direction = abs(entity->tail.scratch.viper.origin_y - motion->y.w.i);
         distance = abs(entity->tail.scratch.viper.origin_x - motion->x.w.i);
         if (distance < direction) {
@@ -130,7 +131,7 @@ void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteF
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         advance_status_timers(actor);
         if (actor->pending_turn_updates == 0) {
-            actor->action_flags &= 0x7FFF;
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         } else {
             actor_update_node_cursor = NODE_HEADER(actor);
         }

@@ -9,6 +9,7 @@
 
 /* Lifetime, facing, and reference position for selected-item effects. */
 typedef struct SelectedItemActionEffectBody {
+    /* PAD: Bytes 0x00-0x93, 0x98-0xA7 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x94];
     s16 facing;
     u16 ticks_remaining;
@@ -131,4 +132,6 @@ void update_saber_effect_depth_and_lifetime(SelectedItemActionEffectBody *effect
                                             SpriteFrameState *sprite);
 void D_80171020(SelectedItemActionEffectBody *effect, struct MovingPosition *position, SpriteFrameState *sprite);
 
+#include "shared/object_node.h"
+void create_returning_sprite_effect(ObjectNodeHeader *origin, s16 effect_id, s32 effect_value, s16 duration, s32 offset_x, s32 offset_y, s32 offset_z);
 #endif

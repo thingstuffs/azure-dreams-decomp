@@ -1,4 +1,3 @@
-/* Complete resident-engine cohort contract. Review pending. */
 #ifndef DUNGEON_ENGINE_SCREEN_EFFECTS_H
 #define DUNGEON_ENGINE_SCREEN_EFFECTS_H
 #include "common.h"
@@ -17,6 +16,7 @@ typedef struct RectangleCopy {
 } RectangleCopy;
 
 typedef struct MotionRecord {
+    /* PAD: Bytes 0x08-0x2F, 0x32-0x35 keep the body layout. Nothing uses them after the node is cleared. */
     RectangleCopy copy;
     u8 pad_08[0x28];
     s16 speed;          /* 0x30 */
@@ -27,6 +27,7 @@ typedef struct MotionRecord {
 /* Body of a ring spark (spawn_ring_sparks): the copy rectangle the drawer queues, and the updates left before
  * its damped motion removes it. */
 typedef struct RingSparkBody {
+    /* PAD: Bytes 0x08-0x2F keep the body layout. Nothing uses them after the node is cleared. */
     RectangleCopy copy;
     u8 pad_08[0x28];
     u16 ticks_left;

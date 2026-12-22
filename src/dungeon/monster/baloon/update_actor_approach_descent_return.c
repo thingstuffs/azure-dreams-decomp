@@ -1,4 +1,5 @@
 #include "engine/graphics/select_sprite_entry_api.h"
+#include "engine/entity.h"
 #include "shared/dungeon_floor.h"
 #include "shared/game_state.h"
 #include "dungeon/monster/baloon_frames.h"
@@ -26,11 +27,11 @@
 
 
 
-extern s32 dungeon_mode_state;
 
 
-extern s32 get_entity_class(ActorRecord *);
 #include "dungeon/actor/spend_actor_mp_api.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_status_flags.h"
 
 /* Updates the actor's approach, descent, and return sequence. */
 /* Spends MP to descend with the player, then saves party state for a scene change or returns with a
@@ -54,7 +55,7 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
     ActorRecord *scene_2;
     ObjectNodeHeader *scene_base;
     u16 height;
-    /* MATCH: retain the raw action views and argument views for retail scheduling. */
+    /* Written this way to match the original; the simpler form does not. */
     s32 slot;
     s32 companion_type;
     s32 facing;
@@ -120,6 +121,7 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
             }
         }
 
+    /* fallthrough */
     case 1:
         target_x = ((reference_tile_object.tile_x << 6) + 0x20) << 16;
         target_y = ((reference_tile_object.tile_y << 6) + 0x20) << 16;
@@ -237,7 +239,7 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
         motion->velocity_x.v = 0;
         action->action_timer = 0;
         action->action_phase = 0x14;
-        actor->action_flags &= 0x7FFF;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         break;
 
     case 7:
@@ -250,7 +252,7 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
         height = ((u16)view_reference_entity.z.w.i) - ((u16)scene_2->ground_height);
         player_2->height_offset.parts.high = height;
         scene_2->ground_height = height;
-        scene_2->flags1C |= 0x40000000;
+        scene_2->flags1C |= ACTOR_REFRESH_GROUND;
         {
             s16 *timer = &action->action_timer;
             *timer = 0x28;
@@ -273,6 +275,7 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
         clear_byte_and_advance(text_end);
         display_text_with_fullwidth_adjustment(text_start);
 
+    /* fallthrough */
     case 8:
         target_x = ((sprite->tile_x << 6) + 0x20) << 16;
         target_y = ((sprite->tile_y << 6) + 0x20) << 16;
@@ -341,8 +344,9 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
         motion->z.w.i = actor->ground_height +
             action->height_offset.parts.high - action->unk_A0.parts.high;
 
-        actor->action_flags &= 0x7FFF;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
 
+    /* fallthrough */
     case 20:
     default:
         break;

@@ -6,7 +6,6 @@
 typedef unsigned char EntityHeightOffset;
 extern EntityHeightOffset entity_height_offsets[];
 
-/* Exact access views shared across registered binary consumers. */
 /* The Town actor selects one of three resident sprite sources by height band. */
 typedef struct HeightBandValues {
     void *sources[3];

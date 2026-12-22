@@ -1,25 +1,25 @@
 #ifndef FRONTEND_CARD_SERVER_ALIASES_H
 #define FRONTEND_CARD_SERVER_ALIASES_H
 /*
- * Devkit memory-card server (MAIN +0x269000, linked at 0x80400000): functions whose C row is still linked at its
- * 0x8001xxxx placeholder row id, reached by the server's callers at the true address. The aliases in
- * config/names.tsv bind those calls to the server placement.
+ * Development-kit memory-card server: the prototypes here are other names for server functions. The comment
+ * above each gives the function's own name where it has one, and the address at which the server's callers
+ * reach it.
  */
 #include "common.h"
 #include "frontend/card/service/selected_channel_data.h"
 struct ObjectNodeHeader;
 struct CardDevMenu4;
 
-/* row main/func_8001C25C at 0x8040325C */
+/* at 0x8040325C */
 void initialize_card_message_object_with_code_0xb(void *object);
 
-/* card_dev_run_temp_slot_operation (row main/func_8001B3C4) at 0x804023C4 */
+/* card_dev_run_temp_slot_operation at 0x804023C4 */
 void run_slot_operation_code_five(void);
 
-/* clear_global_if_value_zero (row main/func_8001B93C) at 0x8040293C */
+/* clear_global_if_value_zero at 0x8040293C */
 struct CardDevDialogDisplay;
 void call_handler_with_zero_if_field_is_zero(struct CardDevDialogDisplay *object);
-/* refresh_card_message_object (row main/func_8001C43C) at 0x8040343C */
+/* refresh_card_message_object at 0x8040343C */
 s32 process_global(s32 flag_linked_object);
 
 /* release_card_screen_parts at 0x80406720 */

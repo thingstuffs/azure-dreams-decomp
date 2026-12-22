@@ -20,18 +20,15 @@ struct ObjectPosition;
 
 #define D_801764A0_OFF 0x2C4A0
 
-/* arg2 in face_target_and_start_action */
-
 
 
 extern u8 cyclone_frame_set_2[];
-/* arg0 in search_ahead_and_start_action */
-extern u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
+extern s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 
 /* Shared import declarations; data casts preserve each measured view. */
 #include "engine/graphics/select_sprite_entry_api.h"
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void face_target_and_start_action(ActorRecord *action_state, ObjectPosition *event_context, SpriteFrameState *sprite, ActorRecord *actor);
 
 #include "shared/object_node.h"

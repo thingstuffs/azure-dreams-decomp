@@ -85,6 +85,12 @@ typedef struct GradientRectCommands {
     /* 0x3C */ DrawModeCommand end;
 } GradientRectCommands;
 
+/* A rectangle's two outline lines, then its gradient fill (init_packet_pair_and_gradient, init_panel_prims). */
+typedef struct OutlinedGradientCommands {
+    /* 0x00 */ ColorCommand outline[2];
+    /* 0x18 */ GradientRectCommands fill;
+} OutlinedGradientCommands;
+
 /* A semi-transparent flat quad (0x2A) and the draw mode that ends the list
  * (initialize_shop_display_records). */
 typedef struct FlatQuadCommands {
@@ -103,5 +109,11 @@ typedef struct EllipseGlowCommands {
     /* 0x00 */ EllipseFanCommand fan;
     /* 0x18 */ DrawModeCommand draw_mode;
 } EllipseGlowCommands;
+
+/* A backdrop reserves 0x78 bytes for each of its three glow lists. */
+typedef struct EllipseGlowBuffer {
+    EllipseGlowCommands commands;
+    u8 pad_24[0x78 - 0x24];
+} EllipseGlowBuffer;
 
 #endif

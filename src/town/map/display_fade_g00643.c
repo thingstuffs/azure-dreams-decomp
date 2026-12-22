@@ -1,5 +1,4 @@
 /* Display fade. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800BEA7C, PD:town/engine:80111FB0. */
 #include "shared/object_node.h"
 #include "town/map/display_fade_g00643.h"
 #include "shared/object_flags.h"
@@ -44,8 +43,7 @@ void fade_timed_color_object(TimedColorFadeObject *fade_state, s32 unused, Sprit
     }
 
     case 2:
-        NODE_HEADER(fade_state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(fade_state);
         break;
     }
 }
@@ -91,7 +89,7 @@ void decay_timed_display_object(TimedDisplayDecayBody *object)
 }
 
 /* Builds two display entries and initializes a display object. */
-void create_two_text_display_entries(void *data_id, s32 position_offset)
+void create_two_text_display_entries(const char *text, s32 position_offset)
 {
     TownBannerPositions layout;
     ObjectNodeHeader *display_obj;
@@ -101,14 +99,14 @@ void create_two_text_display_entries(void *data_id, s32 position_offset)
     noop_display_setup_hook();
     layout.text.x += (s32)(position_offset << 16) >> 14;
     create_positioned_callback_object(&layout.text, D_800BC290,
-                  decode_fullwidth_text(banner_decoded_glyph_buffer, data_id, 0));
+                  decode_fullwidth_text(banner_decoded_glyph_buffer, text, 0));
     create_positioned_callback_object(&layout.sprite, D_800BC290, banner_sprite_commands);
 
     display_obj = allocate_flagged_object_node(1);
     if (display_obj != 0) {
         display_obj->update_callback = decay_timed_display_object;
         display_data = NODE_BODY(display_obj);
-        register_node(display_obj, &display_registration_tag);
+        register_node(display_obj, display_registration_tag);
         display_data->panel.x = 0x64;
         display_data->panel.y = 0x34;
         display_data->panel.width = 0x7C;

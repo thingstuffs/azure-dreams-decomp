@@ -9,7 +9,7 @@
 
 /* Sets the town owner's data pointer and invokes a town callback if the 0x939 check returns zero. */
 s32 set_town_pointer_town_callback(void) {
-    Rec_D_80016000 *town;
+    TownResourceContext *town;
     TownPositionState *townOwner;
     TownServiceTable *callbackTable;
     int (*callback)();
@@ -21,7 +21,7 @@ s32 set_town_pointer_town_callback(void) {
 
     town = town_scene_root;
     townOwner = town->position;
-    townOwner->default_script = D_8001C921;
+    townOwner->default_script = bar_pad15_clear_default_script;
     callbackTable = town->services;
     callback = callbackTable->callback_2F8;
     callback(0xF, 0x200);

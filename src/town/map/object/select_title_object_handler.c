@@ -10,9 +10,7 @@
 #include "town/map/object.h"
 #include "town/data.h"
 
-#include "records/Rec_D_80100D98.h"
-
-extern Rec_D_80100D98 town_position_reference_state;
+#include "town/map/camera.h"
 
 /* Pick the title-screen object's next handler and timing from the current scene and progress flags. */
 void select_title_object_handler(MapSecondaryCallbackState *obj)
@@ -29,8 +27,8 @@ void select_title_object_handler(MapSecondaryCallbackState *obj)
         return;
     }
 
-    if ((estimate_vector_length(town_position_reference_state.unk_0C,
-                       town_position_reference_state.unk_10) > 0xDFFFF) &&
+    if ((estimate_vector_length(town_position_reference_state.velocity_x.v,
+                       town_position_reference_state.velocity_y.v) > 0xDFFFF) &&
         (map_runtime_state.scene_selector != 0xC)) {
         obj->current_z = 0x448;
         obj->select_title = (MapSecondaryCallback)&D_800A549C;

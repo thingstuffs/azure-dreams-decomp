@@ -29,7 +29,7 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
     s32 initial_angle;
     s32 angle_sector;
     s32 sector_multiple;
-    u8 *active_flag;
+    TownSpawnEntry *spawn_entry;
     s32 scale;
     s32 angle_offset;
     s32 depth;
@@ -45,7 +45,7 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
     s32 blue;
     s32 quadrant;
     s32 part_index;
-    void **part_params;
+    CollisionBounds **part_params;
     SpriteFrameState *sprite;
     LitMeshSprite *mesh;
     ObjectNodeHeader **child_list;
@@ -74,12 +74,12 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
         if (node != 0) {
             node->update_callback = part_callback;
             register_node(node, draw_linked_lit_meshes);
-            active_flag = parent->spawn_active;
+            spawn_entry = parent->spawn_entry;
             entity = NODE_BODY(node);
             entity->parent = parent;
             entity->unk_66 = 0;
             entity->work_97 = part_index;
-            entity->spawn_active = active_flag;
+            entity->spawn_entry = spawn_entry;
             sprite = node->sprite;
             sprite->scale_x = 0x1000;
             sprite->scale_y = 0x1000;
@@ -100,7 +100,7 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
             } else {
                 obj->z.v = 0;
             }
-            init_scene_node_mode_3(entity, obj, *part_params);
+            init_scene_node_mode_3(&entity->collider.head, obj, *part_params);
         }
         part_index++;
         part_params++;
@@ -115,11 +115,11 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
         if (node != 0) {
             node->update_callback = sprite_callback;
             register_node(node, draw_linked_sprites_clipped);
-            active_flag = parent->spawn_active;
+            spawn_entry = parent->spawn_entry;
             entity = NODE_BODY(node);
             entity->parent = parent;
             entity->work_97 = part_index;
-            entity->spawn_active = active_flag;
+            entity->spawn_entry = spawn_entry;
             sprite = node->sprite;
             sprite->source = sprite_texture;
             sprite->color.c.b = brightness;
@@ -152,10 +152,10 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
     if (node != 0) {
         node->update_callback = spin_object_until_flag_clears;
         register_node(node, draw_linked_sprites_clipped);
-        active_flag = parent->spawn_active;
+        spawn_entry = parent->spawn_entry;
         entity = NODE_BODY(node);
         entity->parent = parent;
-        entity->spawn_active = active_flag;
+        entity->spawn_entry = spawn_entry;
         sprite = node->sprite;
         sprite->source = map_particle_second_sprite_entries;
         sprite->color.c.b = 0x80;
@@ -183,10 +183,10 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
     if (node != 0) {
         node->update_callback = map_particle_child_update_address;
         register_node(node, draw_linked_lit_meshes);
-        active_flag = parent->spawn_active;
+        spawn_entry = parent->spawn_entry;
         entity = NODE_BODY(node);
         entity->parent = parent;
-        entity->spawn_active = active_flag;
+        entity->spawn_entry = spawn_entry;
         mesh = (LitMeshSprite *)node->sprite;
         mesh->scale[0] = 0x1000;
         mesh->scale[1] = 0x1000;

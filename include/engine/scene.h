@@ -2,7 +2,7 @@
 #define ENGINE_SCENE_H
 struct ObjectNodeHeader;
 struct SceneLoadBody;
-/* Prototypes of the functions defined in src/engine/scene/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/scene/. */
 
 #include "common.h"
 #include "engine/scene/scene_load.h"
@@ -15,7 +15,7 @@ struct SceneLoadBody;
 struct SpriteFrameState;
 struct SpriteAttachmentEntry;
 struct ActorRecord;
-struct S_800422DC_Self; /* TownSlotSnapshot (shared/game_state.h) */
+struct TownSlotSnapshot; /* TownSlotSnapshot (shared/game_state.h) */
 
 /* Callback body for a deferred resource transition task. */
 typedef struct ScheduleDeferredResourceTransitionBody {
@@ -27,7 +27,7 @@ typedef struct ScheduleDeferredResourceTransitionBody {
 } ScheduleDeferredResourceTransitionBody;
 
 /* build_entity_slot_snapshot.c */
-void build_entity_slot_snapshot(struct S_800422DC_Self *snapshot, struct ActorRecord *source);
+void build_entity_slot_snapshot(struct TownSlotSnapshot *snapshot, struct ActorRecord *source);
 
 /* change_map_by_home_rank.c */
 void change_map_by_home_rank(void);
@@ -95,7 +95,7 @@ void load_scene_resource_group(s16 entry_index);
 void load_movie_overlay_once(void);
 
 /* flag_nodes_with_callback_for_removal.c */
-void flag_nodes_with_callback_for_removal(void *update_callback);
+void flag_nodes_with_callback_for_removal(void (*update_callback)());
 
 /* play_scene_movie.c */
 void play_scene_movie(void);
@@ -131,7 +131,7 @@ void reset_transition_state(void);
 struct SpriteAttachmentEntry *resolve_record_orientation_or_fallback(struct SpriteAttachmentEntry *records, struct SpriteFrameState *actor, SVECTOR *out_vec, s16 record_id);
 
 /* restore_actor_stats_from_snapshot.c */
-void restore_actor_stats_from_snapshot(struct ActorRecord *dst, struct S_800422DC_Self *src);
+void restore_actor_stats_from_snapshot(struct ActorRecord *dst, struct TownSlotSnapshot *src);
 
 /* run_deferred_callbacks.c */
 struct MovieListNode;
@@ -187,11 +187,8 @@ void update_deferred_resource_transition_task(ScheduleDeferredResourceTransition
 void upload_dispatch_entry_images(u16 index);
 
 /* upload_image_tiles.c */
-void *func_80047AB0(void *object, u16 texture_page, s32 clut_id, s32 alternate_page, s32 image_addr);
-void *upload_image_tiles(void *object, u16 texture_page, s32 clut_id, s32 alternate_page, s32 image_addr);
-
-/* zero_words.c */
-ObjectNodeHeader *allocate_flagged_object_node(s32 flags);
+void *func_80047AB0(void *object, u16 texture_page, s32 clut_id, s32 alternate_page, u16 *image);
+void *upload_image_tiles(void *object, u16 texture_page, s32 clut_id, s32 alternate_page, u16 *image);
 
 /* Data declarations. */
 extern u16 scene_sprite_cached_mode;
@@ -200,7 +197,7 @@ extern u8 scene_sprite_last_field;
 extern s16 secondary_transition_slot_index;
 extern s16 transition_runtime_slot_index;
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 void transform_vector_with_saved_matrix(MATRIX *matrix, SVECTOR *input_vec, VECTOR *output_vec);
 
 /* Default records copied by the scene session reset. */

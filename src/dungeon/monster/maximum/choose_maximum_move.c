@@ -22,10 +22,11 @@
 
 #include "dungeon/monster/dragon/transition_effect.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "dungeon/monster/maximum.h"
+#include "dungeon/actor/effect.h"
 
 extern s16 check_movement_clearance_and_height(s16, void *, void *, s32);
 #include "dungeon/item/get_actor_height_difference_api.h"
-extern u32 find_nearest_floor_item_in_room(SpriteFrameState *sprite, s32 filter, s16 *out_x, s16 *out_y);
 #include "dungeon/actor/state.h"
 #include "dungeon/item/actor_target.h"
 

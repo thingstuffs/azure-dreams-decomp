@@ -17,8 +17,6 @@
 #include "sdk/libc.h"
 
 
-   /* arg2 in cast_dreamin_targeted_spell */
-
 
 
 #include "dungeon/monster/dreamin.h"
@@ -110,7 +108,7 @@ void cast_dreamin_targeted_spell(ActorRecord *action_state, ObjectPosition *posi
             if (position == 0) {
                 return;
             }
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(0x703);
             action_state->action_phase = action_state->action_phase + 1;
             return;
@@ -132,16 +130,16 @@ void cast_dreamin_targeted_spell(ActorRecord *action_state, ObjectPosition *posi
 
     case 1:
         if (get_cd_command_queue_depth() != 0) {
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         action_state->action_phase = action_state->action_phase + 1;
                         /* fallthrough */
     case 2:
-        if ((sprite->frame_index == 5 && (sprite->flags & 0x1000)) ||
-            (sprite->flags & 0xE000)) {
-            sprite->flags |= 0x800;
+        if ((sprite->frame_index == 5 && (sprite->flags & SPRITE_ANIM_STEPPED)) ||
+            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             action_state->action_timer = 0x20;
             action_state->action_state_flags |= 0x80;
         }
@@ -149,9 +147,9 @@ void cast_dreamin_targeted_spell(ActorRecord *action_state, ObjectPosition *posi
         action_state->action_timer = wait_frames;
         if ((s16)wait_frames <= 0) {
             action_state->action_timer = 0;
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
-        if ((sprite->flags & 0xE000) == 0) {
+        if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
         position->velocity_z.v = 0;
@@ -163,7 +161,7 @@ void cast_dreamin_targeted_spell(ActorRecord *action_state, ObjectPosition *posi
         if (sprite->frameTable != direction_anims) {
             (sprite->frameTable) = direction_anims;
             select_sprite_entry(sprite,
-                direction_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                direction_anims[VIEW_DIRECTION(actor->facing)],
                 0);
         }
         action_counters = &g_dungeon_status;
@@ -171,7 +169,7 @@ void cast_dreamin_targeted_spell(ActorRecord *action_state, ObjectPosition *posi
             return;
         }
         action_counters->activity_counts.parts.pending_action_count--;
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         action_state->unk_8C.handler = dreamin_action_continuation_address;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {

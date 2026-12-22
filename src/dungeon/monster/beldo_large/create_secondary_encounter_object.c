@@ -35,7 +35,7 @@ void create_secondary_encounter_object(s32 unused_0, s32 unused_1, s32 unused_2,
         render_data->frameTable = encounter_overlay_work + 0x3A80;
         select_sprite_entry(render_data, data_index, 0);
         render_data->depth_bias = 6;
-        render_data->flags &= 0xFFF3;
+        render_data->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         position = object->position;
         position->x.w.i = ((u16)view_reference_entity.x.w.i);
         position->y.w.i = ((u16)view_reference_entity.y.w.i) - 0x400;

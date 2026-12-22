@@ -15,6 +15,6 @@ void create_settings_color_effect(void (*update)(ColorEffect *), const ColorEffe
         effect = NODE_BODY(record);
         *effect = *data;
         record->update_callback = update;
-        register_node(record, &text_sprite_builder_address);
+        register_node(record, text_sprite_builder_address);
     }
 }

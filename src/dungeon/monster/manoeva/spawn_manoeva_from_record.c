@@ -12,6 +12,8 @@
 #include "dungeon/monster/manoeva.h"
 #include "engine/entity.h"
 #include "dungeon/menu/select.h"
+#include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
 
 
 /* Create an entity from spawn data and update its tracked reference. */
@@ -61,7 +63,7 @@ ObjectNodeHeader *spawn_manoeva_from_record(ActorRecord *body, ObjectPosition *u
         create_entity = load_monster_code_module(source_entity->species, type_data, 1);
         drain_cd_command_queue();
         spawn_mode = 4;
-        if (spawn_data->flags1C & 0x2000) {
+        if (spawn_data->flags1C & ACTOR_PLAYER_SIDE) {
             spawn_mode = 7;
         }
         entity = create_entity(spawn_mode, position->tile_x, position->tile_y, spawn_data->ground_height);
@@ -78,7 +80,7 @@ ObjectNodeHeader *spawn_manoeva_from_record(ActorRecord *body, ObjectPosition *u
             entity->flags1C = (entity->flags1C | 0x02000000) & 0xFFFEFFFF;
         }
     }
-    if (spawn_data->flags14 & 0x4000) {
+    if (spawn_data->flags14 & ACTOR_PARTY_MEMBER) {
         table_offset = find_linked_object_slot_index(spawn_data);
         table_base = (PlayerRecord *)dungeon_actor_ring_anchor;
         previous_entity = table_base->actor.tail.player.familiars[(s16)table_offset];

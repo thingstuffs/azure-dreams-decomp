@@ -12,7 +12,7 @@ void reset_tagged_entry_states(void) {
     s32 new_state;
     u32 record_index;
 
-    /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers. */
+    /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */
     do {
         slot = 0x3F;
     } while (0);
@@ -42,7 +42,7 @@ void reset_tagged_entry_states(void) {
             packed_index = state->carry.items[slot].flags;
             state->carry.items[slot].subtype = new_state;
             record_index = packed_index & 0x1F;
-            ((u8 *)state->carry.familiar_records)[record_index * sizeof(state->carry.familiar_records[0]) + 0x13] = new_state;
+            (&state->carry.familiar_records[record_index])->species = new_state;
         }
     }
 }

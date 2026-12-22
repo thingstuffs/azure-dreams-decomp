@@ -3,7 +3,7 @@
 struct ActorRecord;
 struct ObjectPosition;
 
-/* Function contracts owned by src/dungeon/actor/state/ (decision 74; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/dungeon/actor/state/. */
 #include "common.h"
 #include "shared/entity.h"
 
@@ -32,7 +32,7 @@ struct SpriteFrameState;
 
 void refresh_actor_proximity_state(struct ActorRecord *context);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 s32 try_apply_confusion_status(struct ActorRecord *ptr, s32 threshold_input, s32 kind_input);
 
 void *merge_creature_abilities_and_state(void *first, void *second, void *destination);
@@ -68,7 +68,7 @@ extern u8 poisoned_message[];
 extern u8 species_default_ability[];
 extern s8 loaded_resource_package_index;
 
-void *build_status_effect_name_list(struct ActorRecord *actor, void *fallback);
+void *build_status_effect_name_list(struct ActorRecord *actor, u8 *fallback);
 
 extern s8 loaded_resource_package_index;
 

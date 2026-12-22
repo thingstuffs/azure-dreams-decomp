@@ -1,7 +1,6 @@
 #ifndef TOWN_SHOP_STATE_ENTRY_PROCESSING_G00562_H
 #define TOWN_SHOP_STATE_ENTRY_PROCESSING_G00562_H
 /* State entry processing declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800A2608, CL:town/func_800A265C, CL:town/func_800A2724. */
 
 #include "common.h"
 
@@ -9,12 +8,11 @@
 #include "town/person/object.h"
 
 #include "town/data.h"
-extern s32 town_record_capacities[];
+#include "slus/data.h"
 #include "town/scene/paired_value_dispatch_g00647.h"
-extern void *town_item_list; /* BYTES: the typed form changes the compiled bytes; the pointer view keeps the load the retail code uses. */
 
-/* Functions defined in this translation unit. */
-void refresh_entity_slot_snapshot(s32 record_ref);
+/* Functions defined in this file. */
+void refresh_entity_slot_snapshot(struct TownSlotSnapshot *snapshot);
 void refresh_active_slot_snapshots(void);
 void refresh_item_list_snapshots(void);
 void refresh_all_snapshots(void);

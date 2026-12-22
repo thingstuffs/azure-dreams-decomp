@@ -144,7 +144,7 @@ void update_dragon_motion_and_facing(ActorRecord *entity, ObjectPosition *motion
     }
 
     part_flags = part->flags;
-    if (!(part_flags & 0x8000)) {
+    if (!(part_flags & SPRITE_OFFSCREEN)) {
         rounded_angle = g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100;
         state_or_direction = (rounded_angle >> 9) & 7;
         direction_index = state_or_direction;
@@ -161,23 +161,23 @@ void update_dragon_motion_and_facing(ActorRecord *entity, ObjectPosition *motion
 
         direction_flag = dir_sprite_flag[direction_index];
         if (direction_flag != 0) {
-            part->flags |= 1;
+            part->flags |= SPRITE_FLIP_X;
         } else {
-            part->flags &= 0xFFFE;
+            part->flags &= ~SPRITE_FLIP_X;
         }
-        if (!(entity_base->flags1C & 0x20)) {
+        if (!(entity_base->flags1C & ACTOR_PARALYZED)) {
             if (!(part->flags & 0x40)) {
                 advance_sprite_animation_and_textures(part);
             }
         } else {
-            part->flags |= 0x7000;
+            part->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
         }
         apply_monster_koyaw_data(entity_base->flags1C, &part->color.c.r);
     } else {
-        if (part_flags & 0x800) {
-            new_part_flags = part_flags & 0x8FFF;
+        if (part_flags & SPRITE_ANIM_PAUSED) {
+            new_part_flags = part_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
         } else {
-            new_part_flags = part_flags | 0x7000;
+            new_part_flags = part_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
         }
         part->flags = new_part_flags;
     }
@@ -200,22 +200,22 @@ void update_dragon_motion_and_facing(ActorRecord *entity, ObjectPosition *motion
         if (ground_height < 0x200) {
             base_height = entity_base->ground_height;
             if (entity->height_offset.parts.high + base_height < ground_height) {
-                entity_base->flags1C &= 0xF7FFFFFF;
+                entity_base->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
             } else if (ground_height >= base_height) {
                 entity->height_offset.value = 0;
                 motion->velocity_z.v = 0;
-                entity_base->flags1C |= 0x08000000;
+                entity_base->flags1C |= ACTOR_GROUNDED;
                 entity->fall_ticks = 0;
             } else {
                 motion->velocity_z.v = 0;
-                entity_base->flags1C |= 0x08000000;
+                entity_base->flags1C |= ACTOR_GROUNDED;
                 entity->fall_ticks = 0;
                 entity->height_offset.parts.high = ground_height - entity_base->ground_height;
             }
 
             entity_flags = entity_base->flags1C;
-            if (entity_flags & 0x40000000) {
-                entity_base->flags1C = entity_flags & 0xBFFFFFFF;
+            if (entity_flags & ACTOR_REFRESH_GROUND) {
+                entity_base->flags1C = entity_flags & ACTOR_REFRESH_GROUND_CLEAR_MASK;
                 ground_height = ((s16)sample_terrain_surface_height(
                     (part->tile_x << 6) | 0x20,
                     (part->tile_y << 6) | 0x20,
@@ -225,10 +225,10 @@ void update_dragon_motion_and_facing(ActorRecord *entity, ObjectPosition *motion
                 entity_base->ground_height = ground_height;
             }
         } else {
-            entity_base->flags1C &= 0xF7FFFFFF;
+            entity_base->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         }
     } else {
-        entity_base->flags1C &= 0xF7FFFFFF;
+        entity_base->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
     }
 
     motion->z.w.i = entity_base->ground_height + entity->height_offset.parts.high;
@@ -258,7 +258,7 @@ void dispatch_dragon_actions(ActorRecord *controller, ObjectPosition *context, S
             entity = (u8 *)entity + 0x2C;
             entity->frame_entry = early_table;
             select_sprite_entry(record,
-                early_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor_state->facing + 0x100) >> 9) & 7],
+                early_table[VIEW_DIRECTION(actor_state->facing)],
                 0);
             return;
         }
@@ -291,7 +291,7 @@ void dispatch_dragon_actions(ActorRecord *controller, ObjectPosition *context, S
             if (entity->frameTable != anim_table) {
                 (entity->frameTable) = anim_table;
                 select_sprite_entry(entity,
-                    anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor_state->facing + 0x100) >> 9) & 7],
+                    anim_table[VIEW_DIRECTION(actor_state->facing)],
                     0);
             }
             controller->action_id = control_state;
@@ -414,7 +414,7 @@ void dispatch_dragon_actions(ActorRecord *controller, ObjectPosition *context, S
     }
     (entity->frameTable) = anim_table;
     select_sprite_entry(entity,
-        *((u32)(((g_game_work.view.camera_rotation.parts.viewAngle + actor_state->facing + 0x100) >> 9) & 7) + anim_table),
+        *((u32)VIEW_DIRECTION(actor_state->facing) + anim_table),
         0);
 }
 
@@ -446,14 +446,14 @@ void advance_stored_entity_path(ActorRecord *body, ObjectPosition *position, Spr
         sprite->frameTable = dragon_frame_set_5;
         select_sprite_entry(
             sprite,
-            dragon_frame_set_5[((g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7],
+            dragon_frame_set_5[VIEW_DIRECTION(state->facing)],
             0);
     }
 
     x = sprite->tile_x;
     y = sprite->tile_y;
     move_flags = 0x3000;
-    if (state->flags1C & 0x2000) {
+    if (state->flags1C & ACTOR_PLAYER_SIDE) {
         move_flags = 0x300;
     }
     update_map_cell_flags_with_item_limit(x, y, move_flags);
@@ -476,14 +476,14 @@ void advance_stored_entity_path(ActorRecord *body, ObjectPosition *position, Spr
     next_x = sprite->tile_x;
     next_y = sprite->tile_y;
 
-    if (state->flags1C & 0x2000) {
+    if (state->flags1C & ACTOR_PLAYER_SIDE) {
         move_flags = 0x300;
     }
     cycle_map_cell_flags(next_x, next_y, move_flags);
 
     state->facing = direction;
     if (move_result == 3) {
-        if (!(g_dungeon_status.flags & 0x80) && !(sprite->flags & 0x8000)) {
+        if (!(g_dungeon_status.flags & 0x80) && !(sprite->flags & SPRITE_OFFSCREEN)) {
             begin_dragon_directional_animation(body, position, sprite, state);
         } else {
             body->action_id = 0xF;
@@ -495,7 +495,7 @@ void advance_stored_entity_path(ActorRecord *body, ObjectPosition *position, Spr
         body->action_state_flags = control_flags;
     }
     body->unk_8C.handler = 0;
-    state->flags1C |= 0x40000000;
+    state->flags1C |= ACTOR_REFRESH_GROUND;
     if (g_dungeon_status.flags & 0x80) {
         body->action_timer = 0;
         return;
@@ -540,8 +540,8 @@ void choose_dragon_move(ActorRecord *move_data, ObjectPosition *context, SpriteF
 
     update_actor_proximity_flag(position_data, actor_data, 3, 6, &move_data->route_room);
     actor_flags = actor_data->flags1C;
-    if (actor_flags & 0x410) {
-        if (actor_flags & 0x400) {
+    if (actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
+        if (actor_flags & ACTOR_CONFUSED) {
             blocker = find_adjacent_actor(actor_data,(u8)(position_data->tile_x),(u8)(position_data->tile_y));
             if (blocker != 0) {
                 SpriteFrameState *blocker_sprite = NODE_HEADER(blocker)->sprite;
@@ -562,9 +562,9 @@ void choose_dragon_move(ActorRecord *move_data, ObjectPosition *context, SpriteF
                 return;
             }
         }
-    } else if (actor_flags & 0x2000) {
+    } else if (actor_flags & ACTOR_PLAYER_SIDE) {
         if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
-            if (actor_flags & 0x20000) {
+            if (actor_flags & ACTOR_PLAYER_AWARE) {
                 s16 target_angle;
                 s32 target_x;
                 s32 target_y;
@@ -732,12 +732,12 @@ void begin_dragon_directional_animation(ActorRecord *body, ObjectPosition *posit
     body->action_phase = 0;
     directionTable = dragon_path_step_direction_frames;
     sprite->frameTable = directionTable;
-    directionIndex = ((g_game_work.view.camera_rotation.parts.viewAngle + orientation->facing + 0x100) >> 9) & 7;
+    directionIndex = VIEW_DIRECTION(orientation->facing);
     select_sprite_entry(sprite, directionTable[directionIndex], 0);
 }
 
 /* Checks target compatibility, height, and action availability; starts an adjacent attack when allowed. */
-s32 try_dragon_attack(ActorRecord *action_state, ObjectPosition *motion_param, SpriteFrameState *sprite_arg, ActorRecord *actor) {
+s16 try_dragon_attack(ActorRecord *action_state, ObjectPosition *motion_param, SpriteFrameState *sprite_arg, ActorRecord *actor) {
     ActorRecord *neighbor;
     u16 status_flags;
     u8 actor_flags;
@@ -752,7 +752,7 @@ s32 try_dragon_attack(ActorRecord *action_state, ObjectPosition *motion_param, S
 
     neighbor = probe_directional_neighbor(actor, sprite_arg->tile_x,
                            sprite_arg->tile_y, actor->facing);
-    if ((check_entity_interaction_compatibility(actor, neighbor) << 16) == 0) {
+    if (check_entity_interaction_compatibility(actor, neighbor) == 0) {
         return 0;
     }
 
@@ -778,7 +778,7 @@ s32 try_dragon_attack(ActorRecord *action_state, ObjectPosition *motion_param, S
         actor->accuracy = 0x7C;
         actor->attack_bonus = 0;
         sprite_arg->frameTable = dragon_direction_frames;
-        select_sprite_entry(sprite_arg, dragon_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(sprite_arg, dragon_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
         actor->pending_turn_updates--;
         prepare_directional_attack(actor, sprite_arg, actor->facing, 1, 0);
         return 1;
@@ -797,7 +797,7 @@ void begin_dragon_attack(ActorRecord *action_state, ObjectPosition *action_conte
             action_state->unk_8C.handler = 0;
             action_state->action_phase = 0;
             sprite->frameTable = dragon_direction_frames;
-            select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)
+            select_sprite_entry(sprite, *(VIEW_DIRECTION(actor->facing)
                 + dragon_direction_frames), 0);
             actor->pending_turn_updates = actor->pending_turn_updates - 1;
             prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
@@ -845,7 +845,7 @@ s32 relink_dragon_path(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         break;
     }
     result = 0;
-    entity->action_flags = (u16) (entity->action_flags & 0x7FFF);
+    entity->action_flags = (u16) (entity->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK);
     return result;
 }
 
@@ -858,7 +858,7 @@ void finish_dragon_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFr
     if (update_actor_movement_to_tile(body, motion, sprite, actor) != 0) {
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);
-        if ((check_actor_floor_trap(sprite, actor) << 0x10) > 0) {
+        if (check_actor_floor_trap(sprite, actor) > 0) {
             body->unk_8C.handler = dispatch_dragon_actions;
             if (g_dungeon_status.flags & 0x80) {
                 body->height_offset.parts.high = 0;
@@ -884,13 +884,13 @@ void complete_dragon_jump_to_destination(ActorRecord *jump, ObjectPosition *moti
     state = jump->action_phase;
     switch (state) {
     case 0:
-        if (!(map_entity->flags & 0x6000)) {
+        if (!(map_entity->flags & SPRITE_ANIM_DONE)) {
             break;
         }
         map_entity->frameTable = dragon_frame_set_2;
         select_sprite_entry(
             map_entity,
-            dragon_frame_set_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            dragon_frame_set_2[VIEW_DIRECTION(actor->facing)],
             0);
         jump->action_state_flags |= 8;
         motion->velocity_z.v = 0xFFF20000;
@@ -898,6 +898,7 @@ void complete_dragon_jump_to_destination(ActorRecord *jump, ObjectPosition *moti
         jump->unk_A0.value = 0;
         jump->action_phase++;
 
+    /* fallthrough */
     case 1:
         frames_left = jump->action_timer;
         jump->height_offset.value -= jump->unk_A0.value;
@@ -927,6 +928,7 @@ void complete_dragon_jump_to_destination(ActorRecord *jump, ObjectPosition *moti
             jump->action_phase++;
         }
 
+    /* fallthrough */
     case 2:
         if (actor->flags1C & ACTOR_GROUNDED) {
             jump->action_state_flags &= 0xFFF7;
@@ -937,10 +939,11 @@ void complete_dragon_jump_to_destination(ActorRecord *jump, ObjectPosition *moti
             map_entity->frameTable = dragon_frame_set_3;
             select_sprite_entry(
                 map_entity,
-                dragon_frame_set_3[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                dragon_frame_set_3[VIEW_DIRECTION(actor->facing)],
                 0);
             jump->action_phase++;
         }
+    /* fallthrough */
     default:
         break;
     }
@@ -966,12 +969,12 @@ void complete_dragon_jump_to_destination(ActorRecord *jump, ObjectPosition *moti
         }
 
         actor_flags = actor->flags1C;
-        if (actor_flags & 0x2000) {
+        if (actor_flags & ACTOR_PLAYER_SIDE) {
             if (actor->action_flags & ACTOR_ACTION_PENDING) {
                 actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             }
-        } else if (!(actor_flags & 0x410)) {
-            if (actor_flags & 0x20000) {
+        } else if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+            if (actor_flags & ACTOR_PLAYER_AWARE) {
 
                 actor->facing = ((s16)get_rounded_facing_and_rounding_flag(
                     map_entity->tile_x, map_entity->tile_y,
@@ -980,7 +983,7 @@ void complete_dragon_jump_to_destination(ActorRecord *jump, ObjectPosition *moti
         }
 
 finish:
-        if ((check_actor_floor_trap(map_entity, actor) << 16) > 0) {
+        if (check_actor_floor_trap(map_entity, actor) > 0) {
             jump->unk_8C.handler = dispatch_dragon_actions;
             on_actor_status_updated(actor);
         }
@@ -992,7 +995,7 @@ finish:
  * succeeds and the signed floor-trap check returns positive.
  */
 void finish_dragon_linked_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    if ((update_linked_actor_motion(body, position, sprite, actor) != 0) && ((check_actor_floor_trap(sprite, actor) << 0x10) > 0)) {
+    if ((update_linked_actor_motion(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
         body->unk_8C.address = &dispatch_dragon_actions;
     }
 }
@@ -1011,9 +1014,9 @@ void advance_dragon_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
     state = body->action_phase;
     switch (state) {
     case 0:
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = 0xFF;
-            sprite->flags |= 0x6000;
+            sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite,actor->facing,(s16)(1));
             return;
         }
@@ -1026,21 +1029,21 @@ void advance_dragon_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
             facing_frames = sprite->frameTable;
             select_sprite_entry(sprite,
                 facing_frames
-                    [((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                    [VIEW_DIRECTION(actor->facing)],
                 0);
             body->action_phase = 3;
             return;
         }
         sprite->frameTable = dragon_frame_set_1;
         select_sprite_entry(sprite,
-            dragon_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            dragon_frame_set_1[VIEW_DIRECTION(actor->facing)],
             0);
         body->action_phase++;
         return;
 
     case 1:
         if ((sprite->frame_index == 2) &&
-            (sprite->flags & 0x1000)) {
+            (sprite->flags & SPRITE_ANIM_STEPPED)) {
             allocated_effect = (SentinelSpriteNode *)allocate_list_node(0x112, &scene_object_list_anchor.next);
             body->unk_A4.address = allocated_effect;
             effect = allocated_effect;
@@ -1066,28 +1069,28 @@ void advance_dragon_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
                 effect_sprite->frameTable = dragon_attack_effect_direction_frames;
                 effect_sprite->color.word = sprite_data;
                 select_sprite_entry(effect_sprite,
-                    dragon_attack_effect_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                    dragon_attack_effect_direction_frames[VIEW_DIRECTION(actor->facing)],
                     0);
             }
         }
 
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         sprite->frameTable = dragon_attack_during_effect_direction_frames;
         select_sprite_entry(sprite,
-            dragon_attack_during_effect_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            dragon_attack_during_effect_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         body->action_phase++;
         return;
 
     case 2:
-        if (sprite->flags & 0xE000) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             SentinelSpriteNode *active_effect;
 
             sprite->frameTable = dragon_frame_set_4;
             select_sprite_entry(sprite,
-                dragon_frame_set_4[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                dragon_frame_set_4[VIEW_DIRECTION(actor->facing)],
                 0);
             active_effect = body->unk_A4.address;
             if (active_effect != 0) {
@@ -1097,10 +1100,11 @@ void advance_dragon_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
             body->action_phase++;
         }
 
+    /* fallthrough */
     case 3:
         if (((sprite->frame_index == 2) &&
-             (sprite->flags & 0x1000)) ||
-            (sprite->flags & 0x8000)) {
+             (sprite->flags & SPRITE_ANIM_STEPPED)) ||
+            (sprite->flags & SPRITE_OFFSCREEN)) {
             play_sound_if_enabled(0x808);
             resolve_attack_damage_and_effects(actor, sprite,actor->facing,(s16)(1));
             body->action_phase = 0xFF;
@@ -1108,7 +1112,7 @@ void advance_dragon_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         return;
 
     case 0xFF:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         set_record_integer_tile_center(position,(u8)sprite->tile_x,(u8)sprite->tile_y);
@@ -1212,7 +1216,7 @@ void cast_dragon_targeted_spell(ActorRecord *body, ObjectPosition *transform, Sp
             if (transform == 0) {
                 return;
             }
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(0x703);
             create_two_row_object_group(position,(s16)((*motion - 1) % 3));
             body->action_phase = body->action_phase + 1;
@@ -1235,17 +1239,17 @@ void cast_dragon_targeted_spell(ActorRecord *body, ObjectPosition *transform, Sp
 
     case 1:
         if (get_cd_command_queue_depth() != 0) {
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         body->action_phase = body->action_phase + 1;
                                 /* fallthrough */
     case 2:
-        if ((sprite->frame_index == 4 && (sprite->flags & 0x1000))
+        if ((sprite->frame_index == 4 && (sprite->flags & SPRITE_ANIM_STEPPED))
             ||
-            (sprite->flags & 0xE000)) {
-            sprite->flags |= 0x800;
+            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 0x3;
             body->action_state_flags |= 0x80;
         }
@@ -1253,9 +1257,9 @@ void cast_dragon_targeted_spell(ActorRecord *body, ObjectPosition *transform, Sp
         body->action_timer = delay;
         if ((s16)delay <= 0) {
             body->action_timer = 0;
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
-        if ((sprite->flags & 0xE000) == 0) {
+        if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
         transform->velocity_z.v = 0;
@@ -1267,14 +1271,14 @@ void cast_dragon_targeted_spell(ActorRecord *body, ObjectPosition *transform, Sp
         if (sprite->frameTable != direction_table) {
             sprite->frameTable = direction_table;
             select_sprite_entry(sprite,
-                direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                direction_table[VIEW_DIRECTION(actor->facing)],
                 0);
         }
         if (g_dungeon_status.active_actor != 0) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         body->unk_8C.handler = dispatch_dragon_actions;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {
@@ -1320,7 +1324,7 @@ void damp_dragon_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, 
             begin_actor_display_action(body, motion, sprite, dragon_defeat_direction_frames);
             return;
         }
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0;
             body->action_phase = 2;
             return;
@@ -1360,7 +1364,7 @@ void damp_dragon_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, 
         if (body->action_timer > 0) {
             body->action_timer = body->action_timer - 1;
         } else {
-            if (sprite->flags & 0x6000) {
+            if (sprite->flags & SPRITE_ANIM_DONE) {
                 body->action_timer = 0;
             }
 
@@ -1475,14 +1479,14 @@ void wait_dragon_status_and_animate(ActorRecord *in_controller, ObjectPosition *
     state = in_controller->action_phase;
     switch (state) {
     case 0:
-        if (sprite->flags & 0xE000) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             u8 *direction_anims;
             DungeonGlobalStatus *system_base;
 
             direction_anims = dragon_alt_direction_frames;
             sprite->frameTable = direction_anims;
             select_sprite_entry(sprite,
-                direction_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                direction_anims[VIEW_DIRECTION(actor->facing)],
                 0);
             system_base = &g_dungeon_status;
             system_base->activity_counts.parts.pending_action_count--;
@@ -1518,12 +1522,12 @@ void wait_dragon_status_and_animate(ActorRecord *in_controller, ObjectPosition *
             }
 
             actor_flags = actor->flags1C;
-            if (actor_flags & 0x100) {
+            if (actor_flags & ACTOR_PUSH_PENDING) {
                 begin_pushed_actor_move(in_controller, context, sprite, actor);
                 return;
             }
 
-            if (actor_flags & 0x80000) {
+            if (actor_flags & ACTOR_LIFTED) {
                 begin_actor_move_to_target_facing(in_controller, context, sprite, actor);
                 update_dragon_parent_motion(in_controller, context, sprite, actor);
                 return;
@@ -1565,7 +1569,7 @@ void wait_dragon_status_and_animate(ActorRecord *in_controller, ObjectPosition *
         direction_anims_2 = dragon_wake_direction_frames;
         sprite->frameTable = direction_anims_2;
         select_sprite_entry(sprite,
-            direction_anims_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            direction_anims_2[VIEW_DIRECTION(actor->facing)],
             0);
 
         sprite = (SpriteFrameState *)((u8 *)sprite + 0x14);
@@ -1579,7 +1583,7 @@ void wait_dragon_status_and_animate(ActorRecord *in_controller, ObjectPosition *
         break;
 
     case 2:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -1603,7 +1607,7 @@ void wait_for_dragon_mp(ActorRecord *controller, ObjectPosition *context, Sprite
     {
         u8 *direction_anims;
 
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
 
@@ -1611,7 +1615,7 @@ void wait_for_dragon_mp(ActorRecord *controller, ObjectPosition *context, Sprite
         direction_anims = dragon_alt_direction_frames;
         sprite->frameTable = direction_anims;
         select_sprite_entry(sprite,
-            direction_anims[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            direction_anims[VIEW_DIRECTION(entity->facing)],
             0);
         controller->action_phase++;
         return;
@@ -1624,7 +1628,7 @@ void wait_for_dragon_mp(ActorRecord *controller, ObjectPosition *context, Sprite
 
             sprite->frameTable = dragon_reset_frames;
             select_sprite_entry(sprite,
-                dragon_reset_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                dragon_reset_frames[VIEW_DIRECTION(entity->facing)],
                 0);
             entity->flags1C |= 0x40000;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -1647,12 +1651,12 @@ void wait_for_dragon_mp(ActorRecord *controller, ObjectPosition *context, Sprite
         }
 
         entity_flags = (entity->flags1C);
-        if (entity_flags & 0x100) {
+        if (entity_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(controller, context, sprite, entity);
             return;
         }
 
-        if (entity_flags & 0x80000) {
+        if (entity_flags & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(controller, context, sprite, entity);
             update_dragon_parent_motion(controller, context, sprite, entity);
             return;
@@ -1676,7 +1680,7 @@ void wait_for_dragon_mp(ActorRecord *controller, ObjectPosition *context, Sprite
 
         sprite->frameTable = dragon_reset_frames;
         select_sprite_entry(sprite,
-            dragon_reset_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            dragon_reset_frames[VIEW_DIRECTION(entity->facing)],
             0);
         entity->flags1C |= 0x40000;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -1684,7 +1688,7 @@ void wait_for_dragon_mp(ActorRecord *controller, ObjectPosition *context, Sprite
     }
         break;
     case 2:
-        if (sprite->flags & 0xE000) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
 
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             entity->flags1C &= ~0x208;
@@ -1702,10 +1706,10 @@ void wait_for_dragon_mp(ActorRecord *controller, ObjectPosition *context, Sprite
  */
 void update_dragon_parent_motion(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
  if(update_actor_transform_from_parent(state,motion,sprite,actor)!=0) {
-  if((check_actor_floor_trap(sprite,actor)<<16)>0) state->unk_8C.handler=dispatch_dragon_actions;
- } else if(sprite->frameTable==dragon_alt_direction_frames && !(actor->flags1C&0x208)) {
+  if(check_actor_floor_trap(sprite,actor)>0) state->unk_8C.handler=dispatch_dragon_actions;
+ } else if(sprite->frameTable==dragon_alt_direction_frames && !(actor->flags1C&(ACTOR_MP_EMPTY | ACTOR_ASLEEP))) {
   sprite->frameTable=dragon_frame_set_5;
-  select_sprite_entry(sprite,dragon_frame_set_5[((g_game_work.view.camera_rotation.parts.viewAngle+actor->facing+0x100)>>9)&7],0);
+  select_sprite_entry(sprite,dragon_frame_set_5[VIEW_DIRECTION(actor->facing)],0);
  }
 }
 
@@ -1714,7 +1718,7 @@ void update_dragon_parent_motion(ActorRecord *state, ObjectPosition *motion, Spr
  * succeeds and the signed floor-trap check returns positive.
  */
 void finish_dragon_thrown_travel(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    if ((update_thrown_actor_travel(body, position, sprite, actor) != 0) && ((check_actor_floor_trap(sprite, actor) << 0x10) > 0)) {
+    if ((update_thrown_actor_travel(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
         body->unk_8C.address = &dispatch_dragon_actions;
     }
 }

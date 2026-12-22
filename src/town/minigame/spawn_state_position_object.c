@@ -38,8 +38,7 @@ void spawn_state_position_object(TownObjectRecord *caller_data, ObjectPosition *
         position->y.v = 0x02300000;
         position->z.v = 0;
         setup->setup_value = proximity_triggered_interaction_script_pointer;
-        init_scene_node_mode_1(setup, position, proximity_triggered_object_bounds);
+        init_scene_node_mode_1(&setup->scene, position, proximity_triggered_object_bounds);
     }
-    NODE_HEADER(caller_data)->flags |= NODE_REMOVE;
-    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    NODE_MARK_REMOVE(caller_data);
 }

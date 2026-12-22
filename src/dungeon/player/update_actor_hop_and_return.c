@@ -13,6 +13,7 @@
 #include "dungeon/player/object.h"
 #include "dungeon/system.h"
 #include "dungeon/data.h"
+#include "shared/actor_status_flags.h"
 
 /* Animate a hop and return to the entity's tile, then restore its facing and behavior. */
 void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -39,8 +40,7 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
             return;
         }
         sprite->frameTable = player_hop_frames;
-        set_sprite_animation_frame(sprite, player_hop_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
-            >> 9) & 7], 0, 1);
+        set_sprite_animation_frame(sprite, player_hop_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
         player->actor.action_state_flags = (u16) (player->actor.action_state_flags | 0xC);
         player->actor.action_phase = (u8) (player->actor.action_phase + 1);
         play_sound_if_enabled(0x701);
@@ -58,8 +58,7 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
             return;
         }
         sprite->frameTable = player_landing_frame_set;
-        set_sprite_animation_frame(sprite, player_landing_frame_set[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
-            >> 9) & 7], 0, 1);
+        set_sprite_animation_frame(sprite, player_landing_frame_set[VIEW_DIRECTION(actor->facing)], 0, 1);
         player->actor.height_offset.parts.high = 0;
         player->actor.action_phase++;
         return;
@@ -68,8 +67,7 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
             return;
         }
         sprite->frameTable = player_hop_frames;
-        set_sprite_animation_frame(sprite, player_hop_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
-            >> 9) & 7], 0, 1);
+        set_sprite_animation_frame(sprite, player_hop_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
         return_duration = 8U;
         player->actor.action_timer = return_duration;
         player->actor.action_phase++;
@@ -103,13 +101,12 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
         player->actor.height_offset.parts.high = 0;
         player->actor.action_phase = (u8) (player->actor.action_phase + 1);
         sprite->frameTable = player_landing_frame_set;
-        set_sprite_animation_frame(sprite, player_landing_frame_set[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
-            >> 9) & 7], 0, 1);
+        set_sprite_animation_frame(sprite, player_landing_frame_set[VIEW_DIRECTION(actor->facing)], 0, 1);
         return;
     case 4:
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         actor->facing = player->saved_facing;
-        if (actor->flags1C & 0x100000) {
+        if (actor->flags1C & ACTOR_CARRYING) {
             next_behavior = &handle_carrying_player_input;
         } else {
             next_behavior = handle_player_input;

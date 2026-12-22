@@ -22,7 +22,7 @@ void play_reset_pose_until_player_input(ActorRecord *actor, ObjectPosition *moti
     phase = actor_state->action_phase;
     switch (phase) {
     case 0:
-        if (sprite->flags & 0xE000) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             animation->frameTable = player_camera_reset_frames;
             set_sprite_animation_frame(animation,
                 player_camera_reset_frames[((camera->view.camera_rotation.parts.viewAngle +
@@ -62,7 +62,7 @@ void play_reset_pose_until_player_input(ActorRecord *actor, ObjectPosition *moti
             }
         }
 
-        if (animation->flags & 0xE000) {
+        if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             actor->action_id = 0xE;
             actor->unk_A4.halves.low = 0;
             actor->unk_8C.handler = handle_player_input;

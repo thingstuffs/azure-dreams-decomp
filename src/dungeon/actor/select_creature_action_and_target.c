@@ -23,8 +23,6 @@
 #include "dungeon/item/state.h"
 #include "sdk/libc.h"
 
-/* ---- globals (declared array-style so every access stays %hi/%lo, never $gp) ---- */
-
 /* ---- ordinary callees ---- */
 #include "dungeon/player/state.h"
 #include "dungeon/item.h"
@@ -37,7 +35,6 @@ extern s32 get_tile_chebyshev_distance();
 #include "dungeon/item/actor_target.h"
 #include "dungeon/player/object.h"
 #include "shared/dungeon_height_query.h"
-extern u32 find_nearest_floor_item_in_room(SpriteFrameState *sprite, s32 filter, s16 *out_x, s16 *out_y);
 
 /* Look up the actor on the tile immediately ahead of the creature's current facing. */
 static __inline__ ActorRecord *find_forward_neighbor(ActorRecord *creature, SpriteFrameState *pos, u16 *dir_out) {
@@ -135,8 +132,8 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
         default_action = 0;
         goto return_default;
     }
-    if ((has_low_actor_mp(creature) << 16) != 0) {
-        if ((find_nearest_floor_item_in_room(position, 0x60C, &tile_x, &tile_y) << 16) != 0) {
+    if (has_low_actor_mp(creature) != 0) {
+        if (find_nearest_floor_item_in_room(position, 0x60C, &tile_x, &tile_y) != 0) {
             if (creature->species != MONSTER_WEADOG) {
                 if ((has_pending_actor_or_turn_action(creature) << 16) != 0) {
                     return -1;
@@ -209,7 +206,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
                         idle_player_dist = get_tile_chebyshev_distance(position, idle_player_pos);
                         idle_player_range = get_action_slot_range(creature, slot_or_distance);
                         if ((idle_player_dist << 16) < (idle_player_range << 16)) {
-                            if ((check_scaled_value_threshold(dungeon_actor_ring_anchor) << 16) != 0) {
+                            if (check_scaled_value_threshold(dungeon_actor_ring_anchor) != 0) {
                                 s32 result;
                                 register ActorRecord *player_target;
                                 creature->action_flags = ((u16)slot_or_distance + 1) | 0x8000;
@@ -234,7 +231,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
                             distance_scaled = idle_ally_dist << 16;
                             distance = (s32)distance_scaled < (idle_ally_range << 16);
                             if (distance) {
-                                if ((check_scaled_value_threshold(primary_actor_record->tail.player.familiars[ally_index]) << 16) != 0) {
+                                if (check_scaled_value_threshold(primary_actor_record->tail.player.familiars[ally_index]) != 0) {
                                     {
                                         s32 slot_action;
                                         slot_index = (u16)slot_or_distance;
@@ -288,7 +285,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
                         follow_player_dist = get_tile_chebyshev_distance(position, follow_player_pos);
                         follow_player_range = get_action_slot_range(creature, slot_or_distance);
                         if ((follow_player_dist << 16) < (follow_player_range << 16)) {
-                            if ((check_scaled_value_threshold(primary_actor_record) << 16) != 0) {
+                            if (check_scaled_value_threshold(primary_actor_record) != 0) {
                                 ActorRecord *player_target;
                                 register s32 target_direction;
                                 creature->action_flags = ((u16)slot_or_distance + 1) | 0x8000;
@@ -311,7 +308,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
                             follow_ally_dist = get_tile_chebyshev_distance(position, target_pos);
                             follow_ally_range = get_action_slot_range(creature, slot_or_distance);
                             if ((follow_ally_dist << 16) < (follow_ally_range << 16)) {
-                                if ((check_scaled_value_threshold(primary_actor_record->tail.player.familiars[ally_index]) << 16) != 0) {
+                                if (check_scaled_value_threshold(primary_actor_record->tail.player.familiars[ally_index]) != 0) {
                                     {
                                         s32 slot_action;
                                         slot_index = (u16)slot_or_distance;
@@ -362,7 +359,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
                         assist_player_dist = get_tile_chebyshev_distance(position, assist_player_pos);
                         assist_player_range = get_action_slot_range(creature, slot_or_distance);
                         if ((assist_player_dist << 16) < (assist_player_range << 16)) {
-                            if ((check_scaled_value_threshold(primary_actor_record) << 16) != 0) {
+                            if (check_scaled_value_threshold(primary_actor_record) != 0) {
                                 if ((has_pending_actor_or_turn_action(creature) << 16) != 0) {
                                     return -1;
                                 }
@@ -390,7 +387,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
                             assist_ally_dist = get_tile_chebyshev_distance(position, target_pos);
                             assist_ally_range = get_action_slot_range(creature, slot_or_distance);
                             if ((assist_ally_dist << 16) < (assist_ally_range << 16)) {
-                                if ((check_scaled_value_threshold(primary_actor_record->tail.player.familiars[ally_index]) << 16) != 0) {
+                                if (check_scaled_value_threshold(primary_actor_record->tail.player.familiars[ally_index]) != 0) {
                                     if ((has_pending_actor_or_turn_action(creature) << 16) != 0) {
                                         return -1;
                                     }
@@ -491,7 +488,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
         s32 found_slot = find_slot_by_definition_kind(creature, 0x1E);
         slot_or_distance = found_slot;
         if ((found_slot << 16) >= 0) {
-            if ((check_scaled_value_threshold(creature) << 16) != 0) {
+            if (check_scaled_value_threshold(creature) != 0) {
                 slot_index = (u16)slot_or_distance;
                 creature->target = creature;
                 creature->action_flags = (slot_index + 1) | 0x8000;
@@ -511,7 +508,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     if (neighbor->species != 0) {
         break;
     }
-    if ((check_scaled_value_threshold(creature) << 16) == 0) {
+    if (check_scaled_value_threshold(creature) == 0) {
         break;
     }
     creature->action_flags = 0x800A;
@@ -562,7 +559,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
         break;
     }
     target_actor = scan_actor_along_heading(creature, position->tile_x, position->tile_y, creature->facing, (s16)ranged_distance);
-    if ((check_entity_interaction_compatibility(creature, target_actor) << 16) == 0) {
+    if (check_entity_interaction_compatibility(creature, target_actor) == 0) {
         break;
     }
     if (check_tile_path_clear(creature, target_actor) == 0) {
@@ -610,7 +607,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     do {
         ally = dungeon_actor_ring_anchor->tail.player.familiars[scan_index];
         if (ally != NULL) {
-            if ((has_low_actor_mp(ally) << 16) != 0) {
+            if (has_low_actor_mp(ally) != 0) {
                 creature->action_flags = 0x8009;
                 (creature->facing) = get_rounded_facing_and_rounding_flag(
                     position->tile_x, position->tile_y,
@@ -634,7 +631,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
             s32 height_delta = (s16)get_actor_height_difference(creature, scan_target);
             height_delta = abs(height_delta);
             if (height_delta < 0x21) {
-                if ((check_entity_eligibility(scan_target) << 16) != 0) {
+                if (check_entity_eligibility(scan_target) != 0) {
                     target_pos = NODE_HEADER(scan_target)->sprite;
                     if ((s16)get_tile_chebyshev_distance(target_pos, position) == 1) {
                         if (check_global_or_linked_flag_20000(scan_target) == 0) {
@@ -674,7 +671,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     if (neighbor == NULL) {
         break;
     }
-    if ((check_entity_interaction_compatibility(creature, neighbor) << 16) == 0) {
+    if (check_entity_interaction_compatibility(creature, neighbor) == 0) {
         break;
     }
     if ((get_entity_effect_value(neighbor, STATUS_SLEEP) << 16) != 0) {
@@ -731,7 +728,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     if (target == NULL) {
         break;
     }
-    if ((check_entity_interaction_compatibility(creature, neighbor) << 16) == 0) {
+    if (check_entity_interaction_compatibility(creature, neighbor) == 0) {
         break;
     }
     if ((get_entity_effect_value(neighbor, STATUS_CONFUSION) << 16) != 0) {
@@ -782,7 +779,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     if (creature->carried_item.kind != 0) {
         break;
     }
-    if ((find_nearest_floor_item_in_room(position, 0x12, &tile_x, &tile_y) << 16) == 0) {
+    if (find_nearest_floor_item_in_room(position, 0x12, &tile_x, &tile_y) == 0) {
         break;
     }
     action_result = get_rounded_facing_and_rounding_flag(position->tile_x, position->tile_y, tile_x, tile_y, &creature->action_state_flags);
@@ -889,7 +886,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
             next_y = (u16)tile_y + y_step;
             tile_x = next_x;
             tile_y = next_y;
-            if ((check_left_tile_and_center_height((next_x << 6) & 0xFFC0, (next_y << 6) & 0xFFC0, (s16)(height + 0x20)) << 16) != 0) {
+            if (check_left_tile_and_center_height((next_x << 6) & 0xFFC0, (next_y << 6) & 0xFFC0, (s16)(height + 0x20)) != 0) {
                 step_limit = (s16)distance;
                 break;
             }
@@ -927,7 +924,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
             s32 height_delta = (s16)get_actor_height_difference(creature, scan_target);
             height_delta = abs(height_delta);
             if (height_delta < 0x21) {
-                if ((check_entity_eligibility(scan_target) << 16) != 0) {
+                if (check_entity_eligibility(scan_target) != 0) {
                     target_actor = scan_target;
                     if ((get_entity_effect_value(target_actor, STATUS_BRAINWASH) << 16) == 0) {
                         target_pos = NODE_HEADER(scan_target)->sprite;
@@ -969,7 +966,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     if (neighbor == NULL) {
         break;
     }
-    if (!(neighbor->flags14 & 0x4000)) {
+    if (!(neighbor->flags14 & ACTOR_PARTY_MEMBER)) {
         break;
     }
     if (neighbor == dungeon_actor_ring_anchor) {
@@ -1016,7 +1013,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     if (target_actor == NULL) {
         break;
     }
-    if (!(target_actor->flags14 & 0x4000)) {
+    if (!(target_actor->flags14 & ACTOR_PARTY_MEMBER)) {
         break;
     }
     neighbor_check = target_actor->species;
@@ -1044,6 +1041,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
             }
         }
     }
+    /* fallthrough */
     default:
         break;
     }

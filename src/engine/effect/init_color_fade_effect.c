@@ -11,29 +11,29 @@ struct ObjectPosition;
 struct SpriteFrameState;
 
 /* Initialize object state, callbacks, settings, and vector values. */
-void init_color_fade_effect(CdCueEffectNode *object, struct Controller *context)
+void init_color_fade_effect(ObjectNodeHeader *object, struct Controller *context)
 {
     CdCueEffectBody *state;
     SpriteFrameState *settings;
     ObjectPosition *vector;
 
-    object->header.update_callback = update_color_fade_effect;
-    state = &object->body;
+    object->update_callback = update_color_fade_effect;
+    state = NODE_BODY(object);
     state->owner = context;
     state->state = 0;
     state->timer = 0;
     state->index = 0;
     state->completion = 0;
 
-    settings = object->header.sprite;
+    settings = object->sprite;
     settings->source = color_fade_visual_data;
     settings->color.word = 0;
     settings->scale_y = 0x1000;
     settings->scale_x = 0x1000;
 
-    register_node(&object->header, draw_linked_sprites);
+    register_node(object, draw_linked_sprites);
 
-    vector = object->header.position;
+    vector = object->position;
     vector->x.v = 0x980000;
     vector->y.v = 0x800000;
     vector->z.v = 0xA00000;

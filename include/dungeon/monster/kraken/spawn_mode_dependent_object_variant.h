@@ -12,11 +12,7 @@
 struct ObjectNodeHeader;
 
 
-   /* part_a in func_8015886C */
 
-
-
-   /* elem in func_8015886C */
 
 
 extern s32 generate_random_value(void);

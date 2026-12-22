@@ -19,7 +19,7 @@ void move_picket_to_tile_and_check_trap(ActorRecord *body, ObjectPosition *posit
     if (update_actor_movement_to_tile(body, position, sprite, actor) != 0) {
         spend_actor_mp(actor, 3);
         advance_status_timers(actor);
-        if ((check_actor_floor_trap(sprite, actor) << 0x10) <= 0) {
+        if (check_actor_floor_trap(sprite, actor) <= 0) {
             return;
         }
         body->unk_8C.handler = &update_picket_behavior;

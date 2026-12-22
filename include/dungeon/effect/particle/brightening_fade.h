@@ -8,7 +8,7 @@
 /* Body allocated by create_brightening_fading_effect and updated by
  * update_brightening_fading_effect. The source node supplies its position and sprite. */
 typedef struct BrighteningFadeBody {
-    /* PAD: Bytes 0x00-0x0B, 0x10-0x3F, 0x46-0x47 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x0B, 0x10-0x3F, 0x46-0x47 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x0C];
     struct ObjectNodeHeader *source_node;
     u8 pad_10[0x30];
@@ -20,7 +20,7 @@ typedef struct BrighteningFadeBody {
 
 /* A tile fragment carries its texture part and the time left before it fades. */
 typedef struct BallisticTileFragmentBody {
-    /* PAD: Bytes 0x0C-0x4B keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x0C-0x4B keep the body layout. Nothing uses them after the node is cleared. */
     SpritePartTexture part;
     u8 pad_0C[0x40];
     s16 ticks_left;

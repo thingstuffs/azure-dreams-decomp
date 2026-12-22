@@ -26,7 +26,7 @@ void create_color_cycling_pulse(ObjectPosition *origin)
         control = object->sprite;
 
         control->tpage_abr = 0x20;
-        control->flags = control->flags | 0xC;
+        control->flags = control->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
 
         position = object->position;
         position->x.v = origin->x.v;

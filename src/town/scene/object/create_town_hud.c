@@ -28,7 +28,7 @@ void create_town_hud(void) {
     s32 case_value;
     RECT rect;
     u8 *common_value;
-    u8 *child_handler;
+    void (*child_handler)();
 
     parent = NULL;
     object = func_800373DC(0x32);
@@ -65,8 +65,7 @@ void create_town_hud(void) {
     object = func_800373DC(0x136);
     i = 4;
     if (object != NULL) {
-        /* Codegen-matching initializer (owner trade 10-12, cleanup candidate): at 2.6.3 only a NON-constant
-         * initializer emits the CLOBBER that makes rgb a global allocno; the value is overwritten below. */
+        /* rgb is initialized from i only to match the original; the value is overwritten below. */
         /* UNION: The initialized rgb local receives the color copied to the new display state. */
         union { s32 v; } rgb = { i };
 
@@ -100,7 +99,7 @@ void create_town_hud(void) {
             position->z.v = 0;
             gauge->mode_data = common_value;
             func_8023FA58(gauge->mode_record,
-                          object->position, D_80530184, position);
+                          object->position, town_hud_gauge_collision_bounds, position);
         }
     }
 

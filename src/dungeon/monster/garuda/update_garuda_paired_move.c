@@ -20,6 +20,8 @@
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/level/room_count_data.h"
 #include "dungeon/data.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_status_flags.h"
 
 /* Updates paired actor movement, tile placement, animations, and restored flags. */
 /* Relocates Garuda and its partner to adjacent tiles of equal height, restores occupancy, and spends MP. */
@@ -125,7 +127,7 @@ void update_garuda_paired_move(ActorRecord *actor, ObjectPosition *motion, Sprit
             partner_flags = partner->flags1C;
             partner_sprite = NODE_HEADER(partner)->sprite;
         }
-        partner_flags &= 0x2000;
+        partner_flags &= ACTOR_PLAYER_SIDE;
         partner_x = partner_sprite->tile_x;
         partner_y = partner_sprite->tile_y;
         partner_tile_mask = 0x3000;
@@ -135,7 +137,7 @@ void update_garuda_paired_move(ActorRecord *actor, ObjectPosition *motion, Sprit
         update_map_cell_flags_with_item_limit(partner_x, partner_y, partner_tile_mask);
         sprite_x = sprite->tile_x;
         entity_flags = entity->flags1C;
-        entity_flags &= 0x2000;
+        entity_flags &= ACTOR_PLAYER_SIDE;
         tile_mask = 0x3000;
         sprite_y = sprite->tile_y;
         if (entity_flags) {
@@ -153,11 +155,11 @@ void update_garuda_paired_move(ActorRecord *actor, ObjectPosition *motion, Sprit
         angle >>= 9;
         actor->action_state_flags = actor_flags;
         sprite_grounded = sprite->flags;
-        sprite_grounded &= 0x8000;
+        sprite_grounded &= SPRITE_OFFSCREEN;
         direction = angle & 7;
         if (!sprite_grounded) {
             actor->action_timer = 0xC;
-        } else if (!(partner_sprite->flags & 0x8000)) {
+        } else if (!(partner_sprite->flags & SPRITE_OFFSCREEN)) {
             actor->action_timer = 0xC;
         } else {
             actor->action_timer = 0;
@@ -187,6 +189,7 @@ void update_garuda_paired_move(ActorRecord *actor, ObjectPosition *motion, Sprit
         launch_anim = ((s32) (*angle_or_count + entity->facing + 0x100) >> 9) & 7;
         select_sprite_entry(sprite, anim_table0[launch_anim], 0);
         actor->action_phase = (u8) (actor->action_phase + 1);
+    /* fallthrough */
     case 1:
         launch_ticks = actor->action_timer - 1;
         actor->action_timer = launch_ticks;
@@ -222,7 +225,7 @@ void update_garuda_paired_move(ActorRecord *actor, ObjectPosition *motion, Sprit
         fall_ticks = actor->action_timer - 1;
         actor->action_timer = fall_ticks;
         if ((fall_ticks << 0x10) > 0) {
-            if (!(partner_sprite->flags & 0x8000)) {
+            if (!(partner_sprite->flags & SPRITE_OFFSCREEN)) {
                 return;
             }
         }
@@ -306,7 +309,7 @@ place_actors:
             if ((rise_ticks << 0x10) > 0) {
                 return;
             }
-            if (!(sprite->flags & 0x8000)) {
+            if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 return;
             }
         }
@@ -321,8 +324,8 @@ place_actors:
         if (!(actor->action_state_flags & 0x2000)) {
             partner_actor->action_state_flags = (u16) (partner_actor->action_state_flags & 0xFFFB);
         }
-        entity->flags1C = (entity->flags1C | 0x40000000);
-        partner->flags1C = (s32) (partner->flags1C | 0x40000000);
+        entity->flags1C = (entity->flags1C | ACTOR_REFRESH_GROUND);
+        partner->flags1C = (s32) (partner->flags1C | ACTOR_REFRESH_GROUND);
 
         angle_or_duration = entity->facing;
         motion->velocity_z.v = 0;
@@ -340,7 +343,7 @@ place_actors:
         return_ticks = actor->action_timer - 1;
         actor->action_timer = return_ticks;
         if ((return_ticks << 0x10) > 0) {
-            if (!(partner_sprite->flags & 0x8000)) {
+            if (!(partner_sprite->flags & SPRITE_OFFSCREEN)) {
                 return;
             }
         }
@@ -369,7 +372,7 @@ place_actors:
         restore_mask = 0x40000;
         restore_flags |= restore_mask;
         entity->flags1C = restore_flags;
-        restore_flags &= 0x2000;
+        restore_flags &= ACTOR_PLAYER_SIDE;
         restore_x = sprite->tile_x;
         restore_y = sprite->tile_y;
         restore_tile_mask = 0x3000;
@@ -381,7 +384,7 @@ place_actors:
         restore_flags_2 = partner->flags1C;
         restore_x_2 = partner_sprite->tile_x;
         restore_y_2 = partner_sprite->tile_y;
-        restore_flags_2 &= 0x2000;
+        restore_flags_2 &= ACTOR_PLAYER_SIDE;
         restore_partner_mask = 0x3000;
         if (restore_flags_2) {
             restore_partner_mask = 0x300;
@@ -393,8 +396,9 @@ place_actors:
         idle_anim = ((s32) (*angle_or_count + entity->facing + 0x100) >> 9) & 7;
         select_sprite_entry(sprite, anim_table3[idle_anim], 0);
         entity->pending_turn_updates = 0;
-        entity->action_flags = (u16) (entity->action_flags & 0x7FFF);
+        entity->action_flags = (u16) (entity->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK);
         actor->action_phase = actor->action_phase + 1;
+    /* fallthrough */
     default:
         return;
     }

@@ -20,6 +20,8 @@
 #include "shared/object_node.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/player.h"
+#include "engine/resource.h"
+#include "engine/runtime.h"
 
 /* Writes opposing (x, y, x) and (-x, -y, -x) light vectors and clears the third vector. */
 static __inline__ void set_light_vectors(GameView *view_state, s16 x, s16 y)
@@ -80,7 +82,7 @@ void init_dungeon_view(void) {
     render_data->view.clip_y = -0x88;
     render_data->view.clip_width = 0x172;
     render_data->view.clip_height = 0x19A;
-    g_dungeon_status.monster_spawn_table = &monster_spawn_records;
+    g_dungeon_status.monster_spawn_table = monster_spawn_records;
 }
 
 /* Sets map dimensions and cell storage, generates the floor, and resets camera transition state. */
@@ -372,13 +374,12 @@ retry_position:
     entity_mask = 0xFFEFFFFF;
     entity->flags14 &= entity_mask;
     do {
-        dungeon_setup_802835B8_S_800165B8_3 *sprite = (dungeon_setup_802835B8_S_800165B8_3 *)state;
         texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(state, player_attack_frame_groups[entry_index], 0, 0);
-        equipped_actor_sprite_sources[entry_index] = sprite->unk_08;
+        equipped_actor_sprite_sources[entry_index] = state->source;
         texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(state, player_attack_frame_groups_alt[entry_index], 0, 0);
-        unequipped_actor_sprite_sources[entry_index] = sprite->unk_08;
+        unequipped_actor_sprite_sources[entry_index] = state->source;
         texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(state, player_attack_followup_frames[entry_index], 0, 0);
-        attack_followup_actor_sprite_sources[entry_index] = sprite->unk_08;
+        attack_followup_actor_sprite_sources[entry_index] = state->source;
         entry_index--;
     } while (entry_index >= 0);
     actor_direction_sprites = unequipped_actor_sprite_sources;
@@ -386,7 +387,7 @@ retry_position:
     if ((get_entity_effect_value(entity, STATUS_FROG) << 16) != 0) {
         state->frameTable = actor_default_frames;
         select_record_entry_and_value(state,
-            actor_default_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            actor_default_frames[VIEW_DIRECTION(entity->facing)],
             0);
     } else {
         texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(state, 0xB0, 0, 1);
@@ -403,7 +404,7 @@ retry_position:
     player->actor.action_id = 0xFF;
     entity->flags1C &= clear_flag_mask;
     restore_player_control_callback(player, entity);
-    state->flags |= 0x8000;
+    state->flags |= SPRITE_OFFSCREEN;
     for (entry_index = 0; entry_index < 2; entry_index++) {
         tile = GAME_STATE->carry_player_FA[entry_index];
         player->familiar_slot_state[entry_index] = tile;
@@ -433,10 +434,10 @@ retry_position:
     display_state = &dungeon_camera_targets;
     display_state->rotation.z = 0;
     display_state->rotation.y = ((u16)table_base->view.camera_rotation.parts.camera_rotation_y);
-    dungeon_menu_action_state[0] = 0;
+    dungeon_menu_action_state.open = 0;
     final_flags = bind_state->flags;
-    *(void **)&dungeon_menu_action_state[1] = allocation;
-    dungeon_menu_action_state[2] = 0;
+    dungeon_menu_action_state.owner = allocation;
+    dungeon_menu_action_state.argument = 0;
     final_flags |= 2;
     bind_state->flags = final_flags;
     display_state->depth = lift_height;
@@ -482,7 +483,7 @@ void apply_tile_flags_to_rectangle(s16 start_x, s16 start_y, s16 width, s16 heig
     flag_table = map->tile_kind_flags;
     if (flag_table != 0) {
         row = 0;
-        tiles_base = (DungeonGenerationCell *)state->map.cells;
+        tiles_base = state->map.cells;
         tile_flags = flag_table;
         if ((height << 0x10) > 0) {
             do {
@@ -555,10 +556,7 @@ void apply_state_index_tile_masks(void)
 }
 
 /*
- * Initializes seven resource cache slots with four kind-1 entries, two kind-3 entries, and one
- * kind-2 entry.
- *
- * MECHANISM: Keep the natural 24-byte call frame with only $ra saved at 0x10.
+ * Initializes seven resource cache slots with four kind-1 entries, two kind-3 entries, and one kind-2 entry.
  */
 void initialize_dungeon_record_kinds(void)
 {
@@ -683,7 +681,6 @@ void init_koh_properties_and_entry_tables(void)
     GameState *state_2;
     s32 slot_index;
     volatile u8 *clear_ptr;
-    s32 source_offset;
     ActorRecord *init_entry;
     ActorRecord **table_slot;
     int entry_page_offset;
@@ -725,8 +722,7 @@ void init_koh_properties_and_entry_tables(void)
     /* A saved familiar entry is the first 0x8C bytes of its actor; it is restored in place as an actor. */
     init_entry = (ActorRecord *)&familiar_record_storage[slot_index * sizeof(D_800E3E48_Entry)];
     table_slot = &((ActorRecord **)familiar_record_slots)[slot_index];
-    source_offset = slot_index * 0x54;
-    restore_actor_stats_from_snapshot(init_entry, (TownSlotSnapshot *) (0x800102F0 + source_offset));
+    restore_actor_stats_from_snapshot(init_entry, &GAME_STATE->item_monsters[slot_index]);
 
     *table_slot = init_entry;
     } while ((--slot_index) >= 0);

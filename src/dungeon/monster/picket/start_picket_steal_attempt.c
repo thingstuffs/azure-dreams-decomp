@@ -12,9 +12,6 @@
 
 typedef struct S_80047784 S_80047784;
 
-/* owner in start_picket_steal_attempt */
-/* part in start_picket_steal_attempt */
-
 /* the counter block at g_dungeon_status */
 
 
@@ -22,6 +19,7 @@ typedef struct S_80047784 S_80047784;
 #include "shared/sprite_frame_state.h"
 #include "dungeon/data.h"
 #include "dungeon/monster/picket.h"
+#include "shared/actor_status_flags.h"
 
 /*
  * Starts Picket's steal attempt: clears the busy bit, latches the link flag with a random facing
@@ -36,7 +34,7 @@ void start_picket_steal_attempt(ActorRecord *owner, ObjectPosition *unused, Spri
 
     actor->movement_queue_state = (u8) (actor->movement_queue_state & 0x7F);
     if (!(g_dungeon_status.flags & 0x2000) && ((has_pending_dungeon_activity(actor) << 0x10) == 0)) {
-        if (actor->flags1C & 0x400) {
+        if (actor->flags1C & ACTOR_CONFUSED) {
             link_flags = actor->flags14;
             if (!(link_flags & 0x80000000)) {
                 link_flags |= 0x80000000;
@@ -63,8 +61,8 @@ void start_picket_steal_attempt(ActorRecord *owner, ObjectPosition *unused, Spri
         owner->action_id = 0x17;
         owner->unk_8C.handler = 0;
         owner->action_phase = 0;
-        part->frameTable = picket_frame_set_8;   /* the struct-member form `part->unk_2C = ...` is NOT byte-exact here: reorder-only 4 (same-multiset, one addiu+sw pair drifts) */
-        select_sprite_entry(part, picket_frame_set_8[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        part->frameTable = picket_frame_set_8;
+        select_sprite_entry(part, picket_frame_set_8[VIEW_DIRECTION(actor->facing)], 0);
         actor->pending_turn_updates = (u8) (actor->pending_turn_updates - 1);
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count + 1);
     }

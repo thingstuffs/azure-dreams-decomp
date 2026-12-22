@@ -7,8 +7,6 @@
 #include "engine/node/allocation.h"
 #include "dungeon/monster/manoeva.h"
 
-   /* arg0 in create_terrain_scaled_actor_effect */
-
 
    /* ((S_80174B90_6 *)arg0)->unk_08 in create_terrain_scaled_actor_effect */
 

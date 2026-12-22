@@ -23,6 +23,7 @@ void update_staged_particle_emitter(PlayerCenteredSequenceEffectBody *effect)
         effect->phase += 1;
         effect->launch_velocity = (s32)0xFFE80000;
 
+    /* fallthrough */
     case 1:
     {
         s32 jitter_x_2;
@@ -153,8 +154,7 @@ void update_staged_particle_emitter(PlayerCenteredSequenceEffectBody *effect)
         within_duration = (s16)frame < 0xA;
         effect->frame = next_frame;
         if (!within_duration) {
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
         return;
     }

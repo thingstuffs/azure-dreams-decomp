@@ -22,8 +22,7 @@ void fade_completed_race_track_color(KeimaFadeState *effect) {
         color = effect->color + 0xFFF7F7F8;
         effect->color = color;
         if (color <= 0x80808) {
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
         break;
     }

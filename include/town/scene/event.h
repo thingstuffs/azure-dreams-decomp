@@ -30,7 +30,7 @@ s32 get_script_flag_sbs14_pad22(void);
 s32 get_script_flag_sbs20_pad07(void);
 s32 invoke_callback_event_11(void);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 u8 *select_event_data_table(s32 unused, s32 selector);
 
 /* Each scene selects one initializer between the dependency and object list updates. */
@@ -73,8 +73,6 @@ s32 query_priority_event_state(void);
 void *advance_event_state_and_get_resource(void);
 void *reset_event_entry_and_get_resource(void);
 
-extern s8 D_8001ED72;
-extern s8 D_8001F092;
 struct ObjectPosition;
 struct SpriteFrameState;
 struct TownObjectRecord;

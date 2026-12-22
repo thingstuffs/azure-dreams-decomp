@@ -12,12 +12,12 @@ void submit_player_position_record(void) {
     s32 *fixed_values;
     s32 second_value;
 
-    D_800190C0[0] =
+    cherrl_house_player_position[0] =
         town_scene_root->position->x
     << 16;
     second_value =
         town_scene_root->position->y;
-    fixed_values = D_800190C0;
+    fixed_values = cherrl_house_player_position;
     fixed_values[2] = 0;
     fixed_values[1] = second_value << 16;
     town_scene_root->services->callback_208(0);

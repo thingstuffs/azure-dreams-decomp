@@ -65,7 +65,7 @@ s32 draw_actor_effect_points(ReturningParticleBody *object, ObjectPosition *posi
             &scratch->xy, &scratch->depth);
 
         if (scratch->index < 0x1E0U) {
-            *(u32 *)&tile_prim->r = object->color; /* BYTES: Channel stores change brightness scaling (B20-58a). */
+            *(u32 *)&tile_prim->r = object->color; /* BYTES: Channel stores change brightness scaling. */
 
             tile_prim->r = (tile_prim->r * object->intensity) / 0x100;
             tile_prim->g = (tile_prim->g * object->intensity) / 0x100;
@@ -114,14 +114,12 @@ void accelerate_particle_toward_source(ReturningParticleBody *motion, ObjectPosi
     updated_value = updated_value < 0x10;
     actor_effect_particle_update_flag[0] = 1;
     if (updated_value) {
-        NODE_HEADER(motion)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(motion);
     }
 
     motion->intensity -= 8;
     if (motion->intensity <= 0) {
-        NODE_HEADER(motion)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(motion);
     }
 }
 
@@ -199,7 +197,7 @@ void fade_and_rotate_timed_effect(TimedEffectBody *body, ObjectPosition *unused,
         object_flag_block.flags = (s32)(object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 
-    if (effect->flags & 0x8000) {
+    if (effect->flags & SPRITE_OFFSCREEN) {
         NODE_HEADER(body)->flags |= NODE_REMOVE;
         object_flag_block.flags = (s32)(object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
@@ -251,15 +249,16 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
         actor_effect_particle_update_flag[0] = 1;
         actor->direction = (direction_bits >> 9) & 7;
         actor->spell.phase++;
+    /* fallthrough */
     case 1:
         if (get_sprite_attachment_vector(owner->sprite->source, owner->sprite, &position_delta, 0) == 0 &&
-            !(owner->sprite->flags & 0x8000)) {
+            !(owner->sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         motion->x.w.i = owner_motion->x.w.i;
         motion->y.w.i = owner_motion->y.w.i;
         motion->z.w.i = owner_motion->z.w.i;
-        if (!(owner->sprite->flags & 0x8000)) {
+        if (!(owner->sprite->flags & SPRITE_OFFSCREEN)) {
             motion->x.w.i += (u16)position_delta.vx;
             motion->y.w.i += (u16)position_delta.vy;
             motion->z.w.i = (motion->z.w.i) + ((u16)position_delta.vz);
@@ -278,7 +277,7 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
             render->color.c.r = 0x80;
             render->scale_y = 0x800;
             render->scale_x = 0x800;
-            render->flags |= 0xC;
+            render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             actor->flags7A |= 4;
         }
         if (entity->target != 0) {
@@ -338,7 +337,7 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
             register_node(task, project_sprite_chain);
             task_render = task->sprite;
             task_render->tpage_abr = 0x40;
-            task_render->flags |= 0xC;
+            task_render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             task_motion = task->position;
             task_motion->x.w.i = motion->x.w.i;
             task_motion->y.w.i = motion->y.w.i;
@@ -510,8 +509,7 @@ state1_cleanup:
                 actor->timer82 = old_timer;
                 if (active_flag == 0) {
                     g_dungeon_status.active_actor = 0;
-                    NODE_HEADER(actor)->flags|= NODE_REMOVE;
-                    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                    NODE_MARK_REMOVE(actor);
                     return;
                 }
                 actor_effect_particle_update_flag[0] = 0;

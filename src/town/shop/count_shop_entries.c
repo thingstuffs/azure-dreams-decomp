@@ -5,14 +5,14 @@
 
 /* Count entries in the zero-terminated table. */
 s32 count_town_items(void) {
-    void **entry;
+    DungeonItemEntry **entry;
     s32 count;
-    TownStateRecord *table;
+    GameState *table;
 
     table = town_scene_root->town_state;
-    entry = table->entries;
+    entry = table->item_list;
     count = 0;
-    if (*table->entries != 0) {
+    if (*table->item_list != 0) {
         do {
             entry++;
             count++;

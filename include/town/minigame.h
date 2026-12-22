@@ -29,7 +29,7 @@ typedef struct BouncingPickupAfterHitObject {
 
 /* Body of a timed-sound node, created by create_timed_sound behind the node header. */
 typedef struct TimedSoundObject {
-    /* PAD: Bytes 0x00-0x4F keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x4F keep the body layout. Nothing uses them after the node is cleared. */
     /* 0x00 */ u8 pad_00[0x50];
     /* 0x50 */ s16 state;
     /* 0x52 */ u16 timer;
@@ -170,7 +170,6 @@ void update_betting_effect(TownEffect *effect);
 void update_minigame_transition(MinigameTransitionObject *digit, ObjectPosition *position, LitMeshSprite *display);
 /* Mode-three record setup (town/scene/configure_set_mode_n_d.c) as the minigame constructors call it. */
 #include "town/data.h"
-extern u8 D_80020014[];             /* callback data word shared by the casino models */
 extern RECT casino_palette_rect_init;   /* initializer of the casino palette rectangle (112, 449, 48, 1) */
 extern SpritePartTexture casino_banner_glyph_buffer[];
 extern CollisionBounds casino_main_model_bounds[]; /* bounds of the betting model's scene node */
@@ -181,7 +180,7 @@ struct KeimaPathActor;
 struct KeimaPathActor;
 void update_directional_record(struct KeimaPathActor *orientation, struct KeimaPathActor *state_ptr, SpriteFrameState *record);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 void create_timed_sound(s16 value);
 void draw_scrolling_column(s16 column, s16 tile_index, s16 scroll_y);
 
@@ -201,7 +200,7 @@ void load_town_resource(void);
 void load_minigame_module(void);
 void update_motion_spawn_particles(struct EffectPhaseTimer16 *state, ObjectPosition *motion, SpriteFrameState *sprite_data);
 
-/* The retail dispatch wrappers initialize all four incoming argument registers. */
+/* The callers pass four arguments to each of these, but none is used. */
 s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
 s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
 s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
@@ -237,12 +236,12 @@ void D_8002241C(struct TownCollectionLine *);
 void D_80022454(struct TownCollectionLine *);
 void D_80022698(struct SnowballTargetBody *, ObjectPosition *, SpriteFrameState *);
 void D_80022768(SlotMachineState *, struct ObjectPosition *);
-extern u8 D_80022B80[];
+void D_80022B80(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void D_80022F60(struct GymState *);
 struct KeimaExitState;
 void D_80022FD8(struct KeimaExitState *);
 void D_80023260(struct KeimaPathActor *, ObjectPosition *, SpriteFrameState *);
-extern u8 D_80023404[];
+void D_80023404(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void D_80023A00(struct KeimaPathActor *, ObjectPosition *, SpriteFrameState *);
 void D_80023C80(SceneTileObject *);
 void D_80023DE0(MinigameGaugeBody *, ObjectPosition *, struct LitMeshSprite *);

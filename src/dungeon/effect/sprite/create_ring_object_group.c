@@ -40,7 +40,7 @@ void *create_ring_object_group(s16 center_x, s16 center_y, s16 center_z, s16 rad
         }
         object = allocate_flagged_object_node(object_flags);
         if (object != 0) {
-            object->update_callback = &D_800250B4;
+            object->update_callback = D_800250B4;
             register_node(object, draw_linked_sprites_clipped);
             angle = ring_index << 8;
             position = object->position;

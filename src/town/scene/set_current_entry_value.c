@@ -7,7 +7,7 @@
 
 /* Store the value in the first word of the current state entry. */
 void set_current_entry_value(s32 value, s32 unused_1, s32 unused_2, s32 unused_3) {
-    Rec_D_80016000 *root = town_scene_root;
+    TownResourceContext *root = town_scene_root;
 
     root->event_data[root->entry_index].value = value;
 }

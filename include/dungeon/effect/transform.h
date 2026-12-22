@@ -49,10 +49,10 @@ typedef struct TransformGrowthSpriteBody {
     TransformSpellState *owner;
 } TransformGrowthSpriteBody;
 
-extern u8 D_80024020[];
+void D_80024020(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern SpritePartCommand transform_effect_sprite_source[];
 void D_80024264(TransformGrowthSpriteBody *, ObjectPosition *, struct SpriteFrameState *);
-extern s32 transform_effect_tag;
+s32 transform_effect_tag(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern SpriteSourceEntry ice_wall_sprite_source[];
 ObjectNodeHeader *allocate_display_object_and_copy_state(TransformSpellState *owner, ObjectPosition *input, s16 duration);
 void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, ObjectPosition *unused, struct SpriteFrameState *record);

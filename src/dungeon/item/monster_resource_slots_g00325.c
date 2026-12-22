@@ -1,7 +1,7 @@
 #include "dungeon/item/monster_resource_slots_g00325.h"
 #include "dungeon/item.h"
 
-/* BYTES: this caller passes the promoted key; a narrow prototype changes its register allocation. */
+/* BYTES: the key is passed as a full s32; a prototype with a narrower parameter does not match. */
 extern void mark_sprite_resource_for_purge(s32 lookup_key); /* Unprototyped: param_width */
 
 /* Return whether one of six entries matches the ID, treating 0x39 as 2. */

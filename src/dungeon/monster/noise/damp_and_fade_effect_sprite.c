@@ -50,13 +50,13 @@ void damp_and_fade_effect_sprite(NoiseAttackParticleBody *effect, ObjectPosition
     projection.position.vz = anchor->z.w.i;
     sprite->depth_bias = effect_depth -
         RotTransPers(&projection.position, &projection.screen_xy, &projection.depth_cue, &projection.gte_flag) -
-        view_direction_depth_biases[((g_game_work.view.camera_rotation.parts.viewAngle + effect->facing + 0x100) >> 9) & 7] * 2;
+        view_direction_depth_biases[VIEW_DIRECTION(effect->facing)] * 2;
 
     life = effect->remaining;
     if (life < 10) {
         sprite->tpage_abr = 0x20;
         sprite->clut = 0xFF80;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render_value = (life << 7) / 10;
         sprite->color.c.b = render_value;
         sprite->color.c.g = render_value;
@@ -67,7 +67,6 @@ void damp_and_fade_effect_sprite(NoiseAttackParticleBody *effect, ObjectPosition
     next_life = effect->remaining - 1;
     effect->remaining = next_life;
     if ((next_life << 16) <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

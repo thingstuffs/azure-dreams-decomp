@@ -18,10 +18,10 @@ ObjectNodeHeader *card_boot_create_command_panel(ObjectNodeHeader *owner)
     state = NODE_BODY(object);
     if (find_active_list_node(object) == 0) {
         object = initialize_scene_object_in_buffer(0, object, 0x112);
-        register_node(object, card_boot_render_panel_hierarchy);
+        register_node(object, (s32 (*)())card_boot_render_panel_hierarchy);
     } else {
         card_boot_destroy_command_panel(object);
-        object->flags &= 0x7FFF;
+        object->flags &= ~NODE_REMOVE;
         bzero(state, 0x428);
     }
 
@@ -29,7 +29,7 @@ ObjectNodeHeader *card_boot_create_command_panel(ObjectNodeHeader *owner)
     object->sprite = state->sprite;
     state->chain = card_boot_link_command_panel_nodes(state->entries);
     card_boot_init_command_panel(state, owner);
-    object->update_callback = card_boot_animate_command_panel_selection;
+    object->update_callback = (void (*)())card_boot_animate_command_panel_selection;
     card_boot_animate_command_panel_selection(state);
     return object;
 }

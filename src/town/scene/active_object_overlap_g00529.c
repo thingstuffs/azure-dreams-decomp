@@ -1,6 +1,4 @@
-/* Active object overlap.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_8009263C.
- */
+/* Active object overlap. */
 #include "town/scene/active_object_overlap_g00529.h"
 #include "town/scene.h"
 

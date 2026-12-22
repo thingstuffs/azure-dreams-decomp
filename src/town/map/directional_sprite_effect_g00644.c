@@ -1,5 +1,4 @@
 /* Directional sprite effect. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800F15E4. */
 #include "engine/graphics/sprite_animation.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
@@ -23,8 +22,8 @@ s32 create_directional_sprite_effect(void *position, s16 angle) {
         s16 angle_short;
         s32 init_value;
         s32 init_value_2;
-        IntVector3 *sprite_table;
-        s32 table_word;
+        SpriteSourceEntry *sprite_table;
+        void *table_word;
 
         saved_angle = angle;
         effect->update_callback = &D_800BC6CC;
@@ -49,11 +48,11 @@ s32 create_directional_sprite_effect(void *position, s16 angle) {
         sprite->scale_x = init_value_2;
         init_value = effect->position->velocity_x.v;
         if (init_value > 0) {
-            sprite->flags = (u16) (sprite->flags | 1);
+            sprite->flags = (u16) (sprite->flags | SPRITE_FLIP_X);
         }
-        sprite_table = (IntVector3 *)&town_directional_sprite_entries;
+        sprite_table = town_directional_sprite_entries;
         sprite->frame_entry = sprite_table;
-        table_word = sprite_table->y;
+        table_word = sprite_table->source;
         sprite->frame_index = 0;
         sprite->frame_ticks = 0;
         sprite->color.word = 0x808080;
@@ -67,9 +66,8 @@ void move_directional_sprite_effect(void *object_data, ObjectPosition *motion, S
     advance_sprite_animation_and_textures(status);
     motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
     motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
-    if (status->flags & 0x6000) {
-        NODE_HEADER(object_data)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (status->flags & SPRITE_ANIM_DONE) {
+        NODE_MARK_REMOVE(object_data);
     }
 }
 
@@ -83,6 +81,7 @@ void update_directional_sprite_loop(TownObjectRecord *object, ObjectPosition *un
     case 0:
         object->timer = 0x3CU;
         object->phase = (s16) ((u16) object->phase + 1);
+    /* fallthrough */
     case 1:
         ticks_left = object->timer - 1;
         object->timer = ticks_left;
@@ -93,7 +92,7 @@ void update_directional_sprite_loop(TownObjectRecord *object, ObjectPosition *un
         return;
     case 2:
         advance_sprite_animation_and_textures(sprite);
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             select_record_entry_and_value(sprite, &town_directional_sprite_entries, 0);
             object->phase = 0;
         }
@@ -108,5 +107,5 @@ void init_directional_sprite_loop(TownObjectRecord *record, ObjectPosition *init
     register_node(NODE_HEADER(record), project_sprite_chain);
     record->creation_argument = (s32) directional_sprite_loop_interaction_script_pointer;
     select_record_entry_and_value(resource_target, &town_directional_sprite_entries, 0);
-    init_scene_node_mode_1(record, init_context, town_map_motion_defaults);
+    init_scene_node_mode_1(&record->collider.head, init_context, town_map_motion_defaults);
 }

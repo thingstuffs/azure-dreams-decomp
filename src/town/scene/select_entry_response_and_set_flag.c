@@ -15,10 +15,10 @@ void *select_entry_response_and_set_flag(TownObjectSet *object, s32 action_arg) 
         return library_first_entry_response;
     }
     if (check_callback_record_bytes(13, 5) == 0) {
-        response = D_8001ADE7;
+        response = library_record_check_fail_response;
     } else {
         set_indexed_entry_flag(object, action_arg);
-        response = D_8001AE39;
+        response = library_record_check_pass_response;
     }
     return response;
 }

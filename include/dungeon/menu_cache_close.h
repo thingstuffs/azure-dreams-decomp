@@ -83,7 +83,7 @@ typedef struct CachedStoragePanel {
     u16 *resources[8];
     ObjectNodeHeader *owner;
     CachedItemList *list;
-    void *saved_update;
+    void (*saved_update)();
     CachedMenuRetryResult (*resume)(struct CachedStoragePanel *panel);
 } CachedStoragePanel;
 

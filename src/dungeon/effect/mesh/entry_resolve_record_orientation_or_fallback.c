@@ -15,12 +15,6 @@
 
 
 
-   /* coords in func_81976850 */
-
-
-typedef struct S_81976850_7 {
-    void * unk_00;
-} S_81976850_7;   /* (void *)index in func_81976850 */
 
 
 
@@ -37,7 +31,7 @@ void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition
     ActorRecord *scene;
     void *object;
     s32 z_offset;
-    s32 table_entry;
+    s32 direction;
     s16 state;
     s16 frames_left;
     u16 source_z;
@@ -53,7 +47,7 @@ void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition
 
     case 1:
         source = effect->source_node->sprite;
-        if ((source->flags & 0x8000) ||
+        if ((source->flags & SPRITE_OFFSCREEN) ||
             resolve_record_orientation_or_fallback(source->source, source, &delta, 0)) {
             source_pos = effect->source_node->position;
             motion->x.w.i = source_pos->x.w.i;
@@ -61,7 +55,7 @@ void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition
             source_z = source_pos->z.w.i;
             motion->z.w.i = source_z;
 
-            if (!(source->flags & 0x8000)) {
+            if (!(source->flags & SPRITE_OFFSCREEN)) {
                 motion->x.w.i = (u16)((u16)(motion->x.w.i) + (delta.vx));
                 motion->y.w.i = (u16)((u16)(motion->y.w.i) + (delta.vy));
                 motion->z.w.i = (u16)((u16)(motion->z.w.i) + (delta.vz));
@@ -90,10 +84,9 @@ void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition
         motion->velocity_z.v =
             (scene->ground_height - 0x50) << 16;
 
-        table_entry = ((g_game_work.view.camera_rotation.parts.viewAngle + scene->facing + 0x100) >> 7) & 0x1C;
-        table_entry += (s32)actor_direction_sprites;
+        direction = VIEW_DIRECTION(scene->facing);
         if (resolve_record_orientation_or_fallback(
-                ((S_81976850_7 *)((void *)table_entry))->unk_00,
+                actor_direction_sprites[direction],
                 &reference_tile_object,
                 &delta,
                 0) != 0) {
@@ -121,8 +114,7 @@ void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition
             motion->x.v = motion->velocity_x.v;
             motion->y.v = motion->velocity_y.v;
             motion->z.v = motion->velocity_z.v;
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
             return;
         }
 

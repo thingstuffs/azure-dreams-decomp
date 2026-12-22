@@ -60,7 +60,7 @@ continue_update:
             sprite->frameTable = player_tile_motion_frames;
             set_sprite_animation_frame(
                 sprite,
-                player_tile_motion_frames[((g_game_work.view.camera_rotation.parts.viewAngle + stats_actor->facing + 0x100) >> 9) & 7],
+                player_tile_motion_frames[VIEW_DIRECTION(stats_actor->facing)],
                 0,
                 1);
         }
@@ -79,7 +79,7 @@ continue_update:
     motion->velocity_x.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
-    sprite->flags |= 0x4000;
+    sprite->flags |= SPRITE_ANIM_ENDED;
     if ((s16)collect_ground_item(entity, motion, sprite, stats_actor) > 0) {
         entity->actor.unk_8C.handler = handle_player_input;
     }

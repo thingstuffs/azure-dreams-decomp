@@ -10,7 +10,7 @@ s32 town_pair_table_has_first(s32 target_value) {
     s32 entry_index;
     u8 (*entry)[2];
 
-    entry = ((GameState *)town_scene_root->town_state)->building_slots;
+    entry = town_scene_root->town_state->building_slots;
     for (entry_index = 0; entry_index < 34; entry_index++) {
         if ((*entry)[0] == target_value) {
             return 1;

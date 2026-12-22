@@ -31,7 +31,7 @@ u8 *select_response_buffer(struct TownObjectSet *entry, s32 entry_index, s32 req
     }
 
     if (request == 4) {
-        return D_8001EEA7;
+        return home_mode_four_response;
     }
     if (request == 5) {
         return scene_mode_response_data;

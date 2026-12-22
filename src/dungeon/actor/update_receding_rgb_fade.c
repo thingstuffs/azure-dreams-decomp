@@ -17,7 +17,6 @@ void update_receding_scaled_rgb_fade(GhoshTrailFade *fade, struct ObjectPosition
     fade->steps = steps_left;
     fade->color = fade->scaled.word;
     if ((steps_left << 16) <= 0) {
-        NODE_HEADER(fade)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(fade);
     }
 }

@@ -774,6 +774,45 @@ class EndToEndTest(unittest.TestCase):
         self.assertIn('src/slus/collector.c:2:', findings)
         self.assertFalse((root / 'src/build').exists())
 
+    def test_owner_with_members_and_a_partition_is_linted(self):
+        root, port = self.module_tree()
+        (root / 'src/slus').mkdir()
+        owner, plain = 'src/slus/view_owned.c', 'src/slus/table_owned.c'
+        (root / owner).write_text('int state = 0;\n#include "member.c"\n'
+                                  '#include "../build/partition_sources/collector__view.c"\n')
+        (root / plain).write_text('int table = 0;\n#include "member.c"\n')
+        (root / 'src/slus/member.c').write_text('int member(void) { return 1; }\n')
+        (root / 'src/slus/collector.c').write_text('int moved(void) { return 0; }\nint kept(void) { return 2; }\n')
+        with (root / 'ledger/rows.jsonl').open('a') as rows:
+            for name in ('collector', 'member'):
+                rows.write(json.dumps(dict(id='slus/' + name, container='slus', c_path=name + '.c')) + '\n')
+        members = [dict(id='slus/member', source='src/member.c')]
+        (root / 'config/slus_modules.json').write_text(json.dumps(dict(version=1, modules=[
+            dict(name='view', source='src/view_owned.c', members=members),
+            dict(name='table', source='src/table_owned.c', members=members),
+            dict(name='absent', source='src/absent_owned.c', members=members)])))
+        ids = ['func_' + digit * 8 for digit in '12']
+        (root / 'config/names.tsv').write_text(f'x\t{ids[0]}\tmoved\nx\t{ids[1]}\tkept\n')
+        spec = dict(id='slus/collector', source='src/collector.c', raw_sha256='0' * 64,
+                    recipe=dict(ccver='test', ccflags='', asflags=''), functions=ids,
+                    parts=[dict(module='view', functions=ids[:1])])
+        (root / 'config/slus_partitions.json').write_text(json.dumps(dict(version=1, parents=[spec])))
+        git(root, 'add', 'src', 'config', 'ledger')
+        git(root, 'commit', '-qm', 'Add 1 owner with members')
+        units = C.lint_build.units(root)
+        self.assertEqual((units[owner], units[plain]), (['partition:view'], ['module:table']))
+        self.assertNotIn('src/slus/absent_owned.c', units)
+        for path in (owner, plain):
+            text = (root / path).read_text()
+            (root / path).write_text(text.replace('= 0;', '= 0;\nint *bad = 5;', 1))
+        with redirect_stdout(io.StringIO()) as out:
+            code = C.main(['HEAD', '--root', str(root), '--port', str(port), '--out', str(root / 'out')])
+        self.assertEqual(code, 1, out.getvalue())
+        for path in (owner, plain):
+            self.assertIn('NEW -Wint-conversion ' + path, out.getvalue())
+        self.assertNotIn('no registered TU compiles', out.getvalue())
+        self.assertNotIn('COMPILE FAILURE', out.getvalue())
+
     def test_changed_module_copy_is_linted(self):
         root, port = self.module_tree()
         (root / 'src/town/system/copy.c').write_text('int copy(int *p) { int *q = 5; return *p + *q; }\n')

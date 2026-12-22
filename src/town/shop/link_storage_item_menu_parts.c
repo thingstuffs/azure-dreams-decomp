@@ -4,7 +4,7 @@
 
 
 /* Links the indexed parts with limit 33 and returns the chain head. */
-void *link_storage_item_menu_parts(ItemMenuPart **parts)
+ItemMenuPart *link_storage_item_menu_parts(ItemMenuPart **parts)
 {
     return build_reverse_indexed_chain(parts, storage_item_chain_indices, 33);
 }

@@ -22,8 +22,6 @@ void update_battnel_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFr
     s32 direction;
     s32 velocity_x;
     s32 velocity_y;
-    s32 biased_velocity_x;
-    s32 biased_velocity_y;
     s32 target_x;
     s32 offset_x;
     s32 target_y;
@@ -49,7 +47,7 @@ void update_battnel_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFr
             begin_actor_display_action(action, motion, sprite, battnel_defeat_direction_frames);
             return;
         }
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             action->action_timer = 0;
             action->action_phase = 2;
             return;
@@ -61,15 +59,8 @@ void update_battnel_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFr
         }
         action->action_timer = timer;
 
-        velocity_x = motion->velocity_x.v;
-        biased_velocity_x = velocity_x;
-        if (velocity_x < 0) {
-            biased_velocity_x = velocity_x + 3;
-        }
-        velocity_y = motion->velocity_y.v;
-        motion->velocity_x.v = velocity_x - (biased_velocity_x >> 2);
-        biased_velocity_y = velocity_y;
-        motion->velocity_y.v = velocity_y - (biased_velocity_y / 4);
+        motion->velocity_x.v -= motion->velocity_x.v / 4;
+        motion->velocity_y.v -= motion->velocity_y.v / 4;
                         /* fall through */
 
     case 1:
@@ -81,7 +72,7 @@ void update_battnel_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFr
 
         if (action->action_timer > 0) {
             action->action_timer = action->action_timer - 1;
-        } else if (sprite->flags & 0x6000) {
+        } else if (sprite->flags & SPRITE_ANIM_DONE) {
             action->action_timer = 0;
         }
         if (action->action_timer != 0) {
@@ -121,7 +112,7 @@ void update_battnel_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFr
 
         sprite->frameTable = battnel_direction_frames;
         select_sprite_entry(sprite,
-            battnel_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            battnel_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
 
         actor_ref = ((s32)g_dungeon_status.pending_display_owner);

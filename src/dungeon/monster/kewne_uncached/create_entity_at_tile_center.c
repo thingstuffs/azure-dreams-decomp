@@ -4,10 +4,14 @@
 #include "dungeon/monster/kewne_uncached/create_entity_at_tile_center.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
+#include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
+#include "shared/pad_state.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/item.h"
 #include "engine/object.h"
 #include "dungeon/monster/kewne_uncached.h"
+#include "dungeon/actor/state.h"
 
 /* Creates the actor at a tile center and installs its script, movement, and animation callbacks. */
 void *create_kewne_actor_at_tile(s16 entity_id, s16 tile_x, u16 tile_y, u16 height) {
@@ -36,7 +40,7 @@ void *create_kewne_actor_at_tile(s16 entity_id, s16 tile_x, u16 tile_y, u16 heig
         position->z.w.i = height;
         entity->facing = (get_direction_toward_target_position(position) << 9);
         entity->species = 2;
-        entity->flags14 |= 0x6000;
+        entity->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
         entity->flags1C |= 0x6000;
         initialize_actor_sprite_and_animation(parent, position, tile_state, entity_id);
         entity->action_id = 0xFF;
@@ -190,7 +194,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                     (((event_0->tile_x << 6) + 0x20) == position_0->x.w.i))
                 && (((event_0->tile_y << 6) + 0x20) == position_0->y.w.i)) {
                 actor_kind = dungeon_actor_ring_anchor->action_id;
-                if ((actor_kind != 0x19) && (actor_kind != 0x1B) && !(entity->flags1C & 0x80000)) {
+                if ((actor_kind != 0x19) && (actor_kind != 0x1B) && !(entity->flags1C & ACTOR_LIFTED)) {
                     if ((actor_in->tail.scratch.kewne_uncached.event_started == 0) && !(system_update_flags & 1)) {
                         actor_in->tail.scratch.kewne_uncached.event_started = 1U;
                         queue_pool_service_script(&kewne_uncached_one_shot_script);
@@ -246,7 +250,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                     if (((event_x_2 <<= 6) + 0x20) == view_reference_entity.x.w.i) {
                                         if (((event_2->tile_y << 6) + 0x20)
                                             == view_reference_entity.y.w.i) {
-                                            queue_pool_service_script(&D_800FB8DF);
+                                            queue_pool_service_script(&kewne_script_flag_bit_14_pool_script);
                                             entity->pending_turn_updates = 0U;
                                             actor_in->action_phase = 0;
                                             actor_in->tail.scratch.kewne_uncached.event_state = 1U;
@@ -256,7 +260,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                     }
                                 }
                                 if (dungeon_actor_ring_anchor->action_id == 0x1C) {
-                                    queue_pool_service_script(&D_800FB8DF);
+                                    queue_pool_service_script(&kewne_script_flag_bit_14_pool_script);
                                     entity->pending_turn_updates = 0U;
                                     actor_in->action_phase = 0;
                                     actor_in->tail.scratch.kewne_uncached.event_state = 1U;
@@ -289,7 +293,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                             (((event_x_4 <<= 6) + 0x20) == position_4->x.w.i))
                                         && (((event_4->tile_y << 6) + 0x20)
                                             == position_4->y.w.i)) {
-                                        queue_pool_service_script(&D_800FBAD7);
+                                        queue_pool_service_script(&kewne_script_flag_bit_15_pool_script);
                                         entity->pending_turn_updates = 0U;
                                         actor_in->action_phase = 0;
                                         actor_in->tail.scratch.kewne_uncached.event_state = 1U;
@@ -314,7 +318,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                 }
                                             }
                                             if ((dungeon_actor_ring_anchor->action_id
-                                                 != 0x19) && ((flag_base->pressed_buttons) & 0x20)) {
+                                                 != 0x19) && ((flag_base->pressed_buttons) & PAD_CIRCLE)) {
                                                 queue_pool_service_script(&kewne_spawn_pool_script);
                                                 entity->pending_turn_updates = 0U;
                                                 actor_in->action_phase = 0;
@@ -341,7 +345,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                     }
                                                 }
                                                 if ((dungeon_actor_ring_anchor->action_id
-                                                     != 0x19) && (flag_base->buttons & 0x10)) {
+                                                     != 0x19) && (flag_base->buttons & PAD_TRIANGLE)) {
                                                     queue_pool_service_script(&kewne_script_flag_bit_2_pool_script);
                                                     entity->pending_turn_updates = 0U;
                                                     actor_in->action_phase = 0;
@@ -515,7 +519,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                                                 && (((event_11->tile_y
                                                                                 << 6) + 0x20)
                                                                                     == position_11->y.w.i)) {
-                                                                                queue_pool_service_script(&D_800FB3C8);
+                                                                                queue_pool_service_script(&kewne_script_flag_bit_13_pool_script);
                                                                                 entity->pending_turn_updates = 0U;
                                                                                 actor_in->action_phase = 0;
                                                                                 actor_in->tail.scratch.kewne_uncached.event_state = 1U;
@@ -622,7 +626,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
         }
         actor_in->height_offset.value = (s32) (actor_in->height_offset.value
             + motion_in->velocity_z.v);
-        facing = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
+        facing = VIEW_DIRECTION(entity->facing);
         sprite_facing = facing;
         if (actor_in->sprite_direction != sprite_facing) {
             u8 *facing_frames = sprite->frameTable;
@@ -632,25 +636,25 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
         }
         if (dir_sprite_flag[sprite_facing] != 0) {
             tail_value = sprite->flags;
-            tail_value |= 1;
+            tail_value |= SPRITE_FLIP_X;
             sprite->flags = tail_value;
         } else {
             first_flags = sprite->flags;
-            sprite->flags = first_flags & 0xFFFE;
+            sprite->flags = first_flags & ~SPRITE_FLIP_X;
         }
         sprite_flags = sprite->flags;
-        fixed_flags = sprite_flags & 0x8000;
+        fixed_flags = sprite_flags & SPRITE_OFFSCREEN;
         if (fixed_flags == 0) {
             apply_monster_koyaw_data(entity->flags1C, &sprite->color);
-            if (!(entity->flags1C & 0x20)) {
+            if (!(entity->flags1C & ACTOR_PARALYZED)) {
                 if (!(sprite->flags & 0x40)) {
                     advance_sprite_animation_and_textures(sprite);
                 }
             } else {
-                sprite->flags = (u16) (sprite->flags | 0x7000);
+                sprite->flags = (u16) (sprite->flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
                 entity->flags1C = (entity->flags1C & 0xFFFBFFFF);
             }
-            moving_flags = entity->flags1C & 0xF7FFFFFF;
+            moving_flags = entity->flags1C & ACTOR_GROUNDED_CLEAR_MASK;
             entity->flags1C = moving_flags;
             if (moving_flags & 0x40000) {
                 if (!(sprite->flags & 0x40)
@@ -701,21 +705,21 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                         actor_in->height_offset.parts.high = landing_delta;
                         actor_in->fall_ticks = 0;
                         motion_in->velocity_z.v = 0;
-                        entity->flags1C |= 0x08000000;
+                        entity->flags1C |= ACTOR_GROUNDED;
                     }
                 }
             
             }
         } else {
-            fixed_flags = sprite_flags & 0x800;
+            fixed_flags = sprite_flags & SPRITE_ANIM_PAUSED;
             if (fixed_flags != 0) {
-                fixed_flags = sprite_flags & 0x8FFF;
+                fixed_flags = sprite_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
                 sprite->flags = (u16) fixed_flags;
             } else {
-                fixed_flags = sprite_flags | 0x7000;
+                fixed_flags = sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
                 sprite->flags = (u16) fixed_flags;
             }
-            fixed_entity_flags = entity->flags1C & 0xF7FFFFFF;
+            fixed_entity_flags = entity->flags1C & ACTOR_GROUNDED_CLEAR_MASK;
             entity->flags1C = fixed_entity_flags;
             if (!(fixed_entity_flags & 0x40000)) {
                 bob_offset = actor_in->unk_A0.value;
@@ -731,7 +735,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                         actor_in->height_offset.parts.high = ground_delta;
                         actor_in->fall_ticks = 0;
                         motion_in->velocity_z.v = 0;
-                        entity->flags1C |= 0x08000000;
+                        entity->flags1C |= ACTOR_GROUNDED;
                     }
                 }
             } else {
@@ -769,8 +773,8 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
             }
         }
         entity_flags = entity->flags1C;
-        if (entity_flags & 0x40000000) {
-            entity->flags1C = (entity_flags & 0xBFFFFFFF);
+        if (entity_flags & ACTOR_REFRESH_GROUND) {
+            entity->flags1C = (entity_flags & ACTOR_REFRESH_GROUND_CLEAR_MASK);
             ground_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
                 (sprite->tile_y << 6) | 0x20, entity->ground_height - 0x20);
             if (ground_height < 0x200) {

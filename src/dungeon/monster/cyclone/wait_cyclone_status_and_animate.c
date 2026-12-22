@@ -24,6 +24,7 @@ extern s32 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
 #include "dungeon/monster/cyclone_frames.h"
+#include "shared/actor_status_flags.h"
 
 /* Updates actor behavior and directional animation through three states, then sets its next callback. */
 void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -37,7 +38,7 @@ void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position
     state = body->action_phase;
     switch (state) {
     case 0:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             create_randomized_motion_object(body, position);
             create_randomized_motion_object(body, position);
             create_randomized_motion_object(body, position);
@@ -46,7 +47,7 @@ void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position
         }
         sprite->frameTable = cyclone_direction_frames;
         select_sprite_entry(sprite,
-            cyclone_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            cyclone_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         body->action_phase++;
@@ -55,10 +56,10 @@ void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position
         if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) == 0) {
         sprite->frameTable = cyclone_frame_set_1;
         select_sprite_entry(sprite,
-            cyclone_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            cyclone_frame_set_1[VIEW_DIRECTION(actor->facing)],
             0);
         actor->flags1C = ((actor->flags1C) | (0x40000));
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             body->unk_8C.handler = dispatch_cyclone_actions;
             break;
         }
@@ -86,11 +87,11 @@ void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position
                 break;
             }
             actor_flags = actor->flags1C;
-            if (actor_flags & 0x100) {
+            if (actor_flags & ACTOR_PUSH_PENDING) {
                 begin_pushed_actor_move(body, position, sprite, actor);
                 break;
             }
-            if (actor_flags & 0x80000) {
+            if (actor_flags & ACTOR_LIFTED) {
                 begin_actor_move_to_target_facing(body, position, sprite, actor);
                 current_value = body->height_offset.parts.high;
                 value_adjustment = body->unk_A4.halves.high;
@@ -134,10 +135,10 @@ void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position
         }
         sprite->frameTable = cyclone_frame_set_1;
         select_sprite_entry(sprite,
-            cyclone_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            cyclone_frame_set_1[VIEW_DIRECTION(actor->facing)],
             0);
         actor->flags1C = ((actor->flags1C) | (0x40000));
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             body->unk_8C.handler = dispatch_cyclone_actions;
             break;
         }
@@ -145,7 +146,7 @@ void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         break;
     case 2:
-        if (sprite->flags & 0xE000) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             DungeonGlobalStatus *counter_base;
 
             counter_base = &g_dungeon_status;

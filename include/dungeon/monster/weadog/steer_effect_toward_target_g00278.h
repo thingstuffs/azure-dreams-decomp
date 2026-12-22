@@ -44,10 +44,10 @@ typedef struct SteeringEffectWork {
 } SteeringEffectWork;
 
 ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
-extern u8 D_80170ED8[];
+s32 D_80170ED8(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void D_801712C4(SteeringEffectWork *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void steer_effect_toward_target(SteeringEffectWork *motion, ObjectPosition *position, struct SpriteFrameState *sprite);
 void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
 

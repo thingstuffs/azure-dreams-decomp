@@ -7,6 +7,7 @@
 #include "town/player/object.h"
 #include "town/player/state.h"
 #include "shared/entity.h"
+#include "shared/pad_state.h"
 
 /* Updates the record, then handles a flagged action or countdown if its state is unchanged. */
 void update_entity_and_handle_flagged_action(TownPlayerRecord *record_arg, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -18,7 +19,7 @@ void update_entity_and_handle_flagged_action(TownPlayerRecord *record_arg, Objec
     previous_action = record_arg->action_callback;
     dispatch_actor_interaction_actions(record_arg, position, sprite);
     if (previous_action == record_arg->action_callback) {
-        if (global_state->buttons & 0x80) {
+        if (global_state->buttons & PAD_SQUARE) {
             clear_object_velocity(position);
             sync_collision_motion_xyz(position);
             if (create_item_menu_unless_minigame(&NODE_HEADER(record_arg)->next) != 0) {

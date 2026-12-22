@@ -35,7 +35,7 @@ void update_kewne_charge_counter(ActorRecord *actor_state, ObjectPosition *posit
             direction_frames = kewne_frame_set;
             sprite->frameTable = direction_frames;
             select_sprite_entry(sprite,
-                          direction_frames[((s32)(g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                          direction_frames[VIEW_DIRECTION(actor->facing)],
                           0);
             actor_state->tail.scratch.kewne.saved_facing = actor->facing;
             actor->flags1C = (actor->flags1C & 0xFFFBFFFF);

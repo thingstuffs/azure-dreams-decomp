@@ -5,6 +5,7 @@
 #include "shared/object_node.h"
 #include "dungeon/menu/state.h"
 
+struct OutlinedGradientCommands;
 /* The paged menu allocates 26 draw parts and uses four groups of six rows. */
 typedef struct CachedPagedMenu {
     void *motion_callback;
@@ -36,13 +37,13 @@ typedef struct CachedPagedMenu {
     u8 row_highlight[8];
     ObjectNodeHeader *owner;
     struct DungeonItemEntry *item;
-    void *panel_packets;
+    struct OutlinedGradientCommands *panel_packets;
     s32 position_words[4];
     s32 background_words[3];
     ItemMenuDisplayPosition part_vectors;
     ItemMenuDisplayLinks links;
     struct ItemMenuPart *draw_chain;
-    ItemMenuRows *rows;
+    ItemMenuPart **parts;
     u16 *resources[8];
 } CachedPagedMenu;
 
@@ -60,7 +61,7 @@ void release_paged_menu(CachedPagedMenu *menu);
 void cancel_paged_menu(CachedPagedMenu *menu);
 struct CachedStoragePanelPacket;
 void initialize_cached_compact_panel_rectangle(struct CachedStoragePanelPacket *packet);
-void initialize_paged_panel_packets(void *packets);
+void initialize_paged_panel_packets(struct OutlinedGradientCommands *packets);
 void initialize_paged_rows(CachedPagedMenu *menu);
 void initialize_paged_request(CachedPagedMenu *menu, s32 item_index, s32 selected_row,
                                      ObjectNodeHeader *owner, struct DungeonItemEntry *item,

@@ -1,4 +1,3 @@
-/* Recovered retail twin. */
 #include "common.h"
 #include "town.h"
 #include "shared/object_node.h"

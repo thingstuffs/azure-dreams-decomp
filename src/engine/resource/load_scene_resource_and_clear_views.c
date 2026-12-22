@@ -6,9 +6,6 @@
 
 /*
  * Saves and processes the state byte, then clears pending state and four shared table fields.
- *
- * g_game_work: shared state table; four u32 fields at these offsets are cleared here (declared >8
- * bytes to force %hi/%lo addressing).
  */
 void load_scene_resource_and_clear_views(void)
 {

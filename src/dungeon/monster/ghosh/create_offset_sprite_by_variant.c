@@ -31,7 +31,7 @@ void create_offset_sprite_by_variant(ObjectPosition *origin, s16 x_offset, s16 y
         setup_sub = node->sprite;
         setup_sub->tpage_abr = 0x20;
         setup_sub->depth_bias = 6;
-        setup_sub->flags |= 0xC;
+        setup_sub->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         position = node->position;
         position->x.v = origin->x.v;
         position->y.v = origin->y.v;

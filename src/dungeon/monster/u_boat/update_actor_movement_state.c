@@ -21,7 +21,7 @@ void update_actor_movement_state(ActorRecord *body, ObjectPosition *motion, Spri
         if (body->tail.scratch.u_boat.aura_active == 0) {
             spend_actor_mp(actor, 4);
             advance_status_timers(actor);
-            if ((check_actor_floor_trap(action_data, actor) << 16) <= 0) {
+            if (check_actor_floor_trap(action_data, actor) <= 0) {
                 return;
             }
         } else {

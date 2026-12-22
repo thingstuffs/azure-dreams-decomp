@@ -42,7 +42,7 @@ void create_multi_form_segment_ring(ObjectPosition *origin) {
             effect->update_callback = effect_handler;
             register_node(effect, project_sprite_chain);
             appearance = effect->sprite;
-            appearance->flags |= 0xC;
+            appearance->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             appearance->tpage_abr = 0x20;
             appearance->flags |= 0x80;
             position = effect->position;

@@ -10,9 +10,6 @@ void animate_catalog_detail_to_grid(CatalogDisplay *state)
 {
     s32 state_index;
     s32 object_index;
-    s32 initial_offset;
-    s8 *initial_base;
-    TownInitialPosition *initial_entry;
     ItemMenuPart *object;
     ItemMenuDisplayPosition *vector;
     void *initial_data;
@@ -22,16 +19,13 @@ void animate_catalog_detail_to_grid(CatalogDisplay *state)
     switch (state_index) {
     case 0:
         object_index = 0x1C;
-        initial_base = (s8 *)catalog_grid_layout;
-        initial_offset = 0;
         do {
-            initial_entry = (TownInitialPosition *)((u32)initial_offset + (unsigned long)initial_base);
-            initial_offset += 8;
             object = catalog_display_node_slots[object_index];
-            initial_data = initial_entry->data;
+            initial_data = catalog_grid_layout[object_index - 0x1C].data;
             object_index += 1;
             object->handler = initial_data;
         } while (object_index < 0x1E);
+    /* fallthrough */
     case 1:
     case 2:
     case 3:
@@ -46,6 +40,7 @@ void animate_catalog_detail_to_grid(CatalogDisplay *state)
     case 4:
         layout_catalog_entry_grid();
         refresh_catalog_entry_grid(state);
+    /* fallthrough */
     case 5:
     case 6:
     case 7:
@@ -56,11 +51,10 @@ void animate_catalog_detail_to_grid(CatalogDisplay *state)
             object_index += 1;
             vector->position.rotation_y = (u16)(data_value - 0x100);
         } while (object_index < 0x62);
+    /* fallthrough */
     case 12:
     default:
         break;
     }
 }
 
-/* MECHANISM: The true-space 0x801260D4 target is a local epilogue edge; a 13-way external-table
-   dispatch preserves the 0x18 frame and sole s0 hold. */

@@ -1,4 +1,3 @@
-/* Recovered retail twin. */
 #include "common.h"
 #include "town/map.h"
 #include "town/map/state.h"
@@ -10,7 +9,6 @@
 
 
 
-extern void* town_map_state_values[];
 
 /*
  * Subtracts 0x200 from the inner field at offset 8; once negative, clamps it to zero and restores

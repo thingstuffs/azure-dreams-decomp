@@ -69,7 +69,7 @@ void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectP
         render_part->color.c.b = intensity;
         render_part->color.c.g = intensity;
         render_part->color.c.r = intensity;
-        if (!(source_pos->flags & 0x8000) &&
+        if (!(source_pos->flags & SPRITE_OFFSCREEN) &&
             source_pos->frame_index == 0xC && source_pos->frame_ticks == 1) {
             play_sound_if_enabled(0x709);
         }
@@ -88,16 +88,15 @@ void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectP
         render_part->color.c.b = intensity;
         render_part->color.c.g = intensity;
         render_part->color.c.r = intensity;
-        if (!(source_pos->flags & 0x8000) &&
+        if (!(source_pos->flags & SPRITE_OFFSCREEN) &&
             source_pos->frame_index == 0x4 && source_pos->frame_ticks == 1) {
             play_sound_if_enabled(0x709);
         }
     }
 
     advance_sprite_animation_and_textures(render_part);
-    if (owner->flags & 0x8000) {
-        NODE_HEADER(root_data)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (owner->flags & NODE_REMOVE) {
+        NODE_MARK_REMOVE(root_data);
     }
 }
 

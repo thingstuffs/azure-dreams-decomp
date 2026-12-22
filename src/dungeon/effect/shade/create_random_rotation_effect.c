@@ -39,9 +39,9 @@ void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosit
         sprite->color.c.b = 0x80;
         sprite->color.c.g = 0x80;
         sprite->color.c.r = 0x80;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr |= 0x60;
-        sprite->flags |= 0x100;
+        sprite->flags |= SPRITE_OWN_CLUT;
 
         variant = (s16)source->color_step % 4;
 

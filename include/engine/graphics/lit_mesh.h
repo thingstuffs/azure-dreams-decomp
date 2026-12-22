@@ -35,12 +35,6 @@ typedef struct LitMeshQuadPacket {
     u8 pad_26[2];
 } LitMeshQuadPacket;
 
-typedef struct {
-    s32 value;
-    u16 depth;
-    u16 pad;
-} Vertex;
-
 typedef struct LitMeshDrawScratch {
     u8 pad00[0x20];
     u32 *ordering_table;

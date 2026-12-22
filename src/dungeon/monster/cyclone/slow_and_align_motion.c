@@ -14,8 +14,6 @@
 void slow_and_align_motion(ActorRecord *motion_state, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *entity) {
     s16 frames_left;
     s32 velocity_or_entity;
-    s32 y_velocity;
-    s32 division_bias;
     s32 state;
     s32 next_timer;
 
@@ -36,7 +34,7 @@ void slow_and_align_motion(ActorRecord *motion_state, ObjectPosition *motion, Sp
             begin_actor_display_action(motion_state, motion, tile, cyclone_defeat_direction_frames);
             return;
         }
-        if (tile->flags & 0x8000) {
+        if (tile->flags & SPRITE_OFFSCREEN) {
             motion_state->action_timer = 0;
             motion_state->action_phase = 2;
             return;
@@ -46,21 +44,14 @@ void slow_and_align_motion(ActorRecord *motion_state, ObjectPosition *motion, Sp
             frames_left = 8;
         }
         motion_state->action_timer = frames_left;
+    /* fallthrough */
     case 1:
-        velocity_or_entity = motion->velocity_x.v;
-        division_bias = velocity_or_entity;
-        if (velocity_or_entity < 0) {
-            division_bias = velocity_or_entity + 3;
-        }
-        y_velocity = motion->velocity_y.v;
-        motion->velocity_x.v = velocity_or_entity - (division_bias >> 2);
-
-        division_bias = y_velocity;
-        motion->velocity_y.v = y_velocity - (division_bias / 4);
+        motion->velocity_x.v -= motion->velocity_x.v / 4;
+        motion->velocity_y.v -= motion->velocity_y.v / 4;
 
         if (motion_state->action_timer > 0) {
             motion_state->action_timer = motion_state->action_timer - 1;
-        } else if (tile->flags & 0x6000) {
+        } else if (tile->flags & SPRITE_ANIM_DONE) {
             motion_state->action_timer = 0;
         }
 
@@ -113,6 +104,7 @@ void slow_and_align_motion(ActorRecord *motion_state, ObjectPosition *motion, Sp
             g_dungeon_status.pending_display_owner = velocity_or_entity & 0x7FFFFFFF;
         }
         motion_state->unk_8C.handler = dispatch_cyclone_actions;
+    /* fallthrough */
     default:
         return;
     }

@@ -12,8 +12,7 @@ void update_fading_intensity_effect(MotionCopyQuadBody *obj)
     timer = obj->timer;
 
     if (timer >= 0x30) {
-        NODE_HEADER(obj)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(obj);
         return;
     }
 

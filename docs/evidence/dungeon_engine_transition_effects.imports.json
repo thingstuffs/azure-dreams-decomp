@@ -185,6 +185,17 @@
       "map": "dungeon_resident",
       "evidence": "docs/evidence/dungeon_engine_transition_effects.imports.json"
     },
+    "D_800E0DD0": {
+      "symbol": "D_800E0DD0",
+      "kind": "data",
+      "vma": 2148404688,
+      "foff": 1029744,
+      "view_bytes": 4,
+      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "map": "dungeon_resident",
+      "evidence": "docs/evidence/dungeon_engine_transition_effects.imports.json"
+    },
     "D_800E0DDD": {
       "symbol": "D_800E0DDD",
       "kind": "data",

@@ -17,22 +17,15 @@ s32 draw_randomized_white_points(TownObjectRecord *object, ObjectPosition *coord
     TILE_1 *packet;
     s32 point_index;
     WhitePointScratch *scratch;
-    u32 addr_mask;
-    u32 tag_mask;
     GpuContext *arena;
     ObjectNodeHeader *next_node;
     s32 random_value;
     s32 x_scale;
-    u32 packet_tag;
-    u32 linked_tag;
-    unsigned long ot_link;
     GameWork *render_state;
 
     render_state = &g_game_work;
     scratch = WHITE_POINT_SCRATCH;
     scratch->ordering_table = &render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
-    addr_mask = 0x00FFFFFF;
-    tag_mask = 0xFF000000;
 
     while (1) {
         point_index = 0;
@@ -72,17 +65,8 @@ s32 draw_randomized_white_points(TownObjectRecord *object, ObjectPosition *coord
             packet->x0 = scratch->screen.x;
             packet->y0 = scratch->screen.y;
 
-            ot_link = scratch->ot_index;
-            if (ot_link < 0x1E0) {
-                packet_tag = packet->tag;
-                ot_link = scratch->ordering_table[ot_link];
-                ot_link &= addr_mask;
-                linked_tag = packet_tag & tag_mask;
-                linked_tag |= ot_link;
-                packet->tag = linked_tag;
-                scratch->ordering_table[scratch->ot_index] =
-                    (scratch->ordering_table[scratch->ot_index] & tag_mask) |
-                    ((u32)packet & addr_mask);
+            if ((u32)scratch->ot_index < 0x1E0) {
+                addPrim(&scratch->ordering_table[scratch->ot_index], packet);
             }
         } while (++point_index < 0x180);
 

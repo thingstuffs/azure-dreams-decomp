@@ -8,7 +8,7 @@
 #include "shared/monster_ids.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_status_ids.h"
-/* Complete native TU in retail file order. Review pending. */
+#include "shared/actor_action_flags.h"
 #include "dungeon/effect/screen/change.h"
 #include "dungeon/level.h"
 
@@ -237,13 +237,13 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     if (attacker_kind >= 0) {
         target_data = NODE_HEADER(target)->sprite;
         target_traits = ((SpriteFrameState *)target_data)->flags;
-        if (!(sprite->flags & target_traits & 0x8000)
+        if (!(sprite->flags & target_traits & SPRITE_OFFSCREEN)
             || ((kind_check == MONSTER_STEALTH) && (attacker->unk_A4.halves.high != 0) && !(target_traits & 0x8000))) {
             message_cursor = append_entity_display_text(attacker, message_start);
             message_cursor = expand_text_control_codes(dungeon_battle_attack_possessive_tail_message, message_cursor);
             message_cursor = write_text_byte_and_advance(0xA, message_cursor);
         } else {
-            attacker_blocked = attacker->flags14 & 0x4000;
+            attacker_blocked = attacker->flags14 & ACTOR_PARTY_MEMBER;
             if ((attacker_blocked != 0) || (message_state = -1, ((target->flags14 & ACTOR_PARTY_MEMBER) != 0))) {
                 blocked_actor = target;
                 if (attacker_blocked != 0) {
@@ -382,8 +382,8 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
         s32 display_damage;
 
         message_cursor = append_entity_display_text(target, message_cursor);
-        if (attacker->flags14 & 0x2000) {
-            message_cursor = expand_text_control_codes(D_800E0000 + 0xDD0, message_cursor);
+        if (attacker->flags14 & ACTOR_CLASS_ENABLED) {
+            message_cursor = expand_text_control_codes(dungeon_battle_damage_infix_message, message_cursor);
         } else {
             message_cursor = expand_text_control_codes(dungeon_battle_suffered_infix_message, message_cursor);
         }
@@ -407,7 +407,7 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     }
     effect_flags = 0xDFFFFFFF;
     target_flags = target->flags1C & effect_flags;
-    /* This use loads dungeon_actor_ring_anchor through the page base. */
+    /* BYTES: This use loads dungeon_actor_ring_anchor through the page base. Naming it here makes the later test share the address. */
     target_data = *(ActorRecord **)(D_800E0000 + 0x3D7C);
     target->flags1C = target_flags;
     if (target == target_data) {
@@ -430,13 +430,13 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     if (attacker->flags1C & 0x01000000) {
         play_sound_if_enabled(0x700);
         effect_flags = (u16)attacker->flags14;
-        effect_flags &= 0x2000;
+        effect_flags &= ACTOR_CLASS_ENABLED;
         effect_flags <<= 0x10;
         effect_flags >>= 0x10;
         create_fullscreen_fade(effect_flags, 4);
     }
     play_sound_if_enabled(0x601);
-    if (!(sprite->flags & 0x8000)) {
+    if (!(sprite->flags & SPRITE_OFFSCREEN)) {
         initialize_timed_motion_step(8, 0x10);
     }
     effect_elements = attack_elements << 0x10;
@@ -526,7 +526,7 @@ ActorRecord *prepare_directional_attack(ActorRecord *a, SpriteFrameState *b, u32
         }
     }
     ent2->movement_facing = a->facing;
-    if (ent2->species != 0 && (ent2->flags1C & (ACTOR_MP_EMPTY | ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_ASLEEP)) == 0 && (ent2->action_flags & 0x8000) == 0) {
+    if (ent2->species != 0 && (ent2->flags1C & (ACTOR_MP_EMPTY | ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_ASLEEP)) == 0 && (ent2->action_flags & ACTOR_ACTION_PENDING) == 0) {
         ent2->facing = a->facing + 0x800;
     }
     a->flags14 |= 0x4000000;
@@ -719,7 +719,7 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
         target->movement_facing = hit_angle;
         if ((target->species != 0)
             && !(target->flags1C & 0x238)
-            && !(target->action_flags & 0x8000)) {
+            && !(target->action_flags & ACTOR_ACTION_PENDING)) {
             target->facing = (u16) (hit_angle + 0x800);
         }
         target->defense_power = (u16) (target->current_defense
@@ -799,7 +799,7 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
         source_bits = (unsigned long)source;
         target->target = (ActorRecord *)source;
         g_dungeon_status.pending_display_owner = NODE_HEADER(target);
-        if (!(NODE_HEADER(target)->sprite->flags & 0x8000)) {
+        if (!(NODE_HEADER(target)->sprite->flags & SPRITE_OFFSCREEN)) {
             initialize_timed_motion_step(8, 0x10);
         }
         event_id = 0x601;
@@ -817,7 +817,7 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
     }
 }
 
-s32 generate_random_value(void); /* Retail RNG at 0x800A6D30 reads no argument registers, including $a3. */
+s32 generate_random_value(void);
 
 
 /*
@@ -850,38 +850,18 @@ s32 try_trigger_target_record_effect(ActorRecord *entity_in, s32 flags, void *re
             value_ptr = entity->shield;
             if (value_ptr != NULL) {
                 if ((value_ptr->subtype == 3) && (record->unk_13 >= 0) && (generate_random_value() & 3)) {
-                                            /* Duplicate return node #22. Try simplifying control flow for better match */
                     create_owner_linked_pulsing_effect(NODE_HEADER(entity)->position, entity, record);
                     return 1;
                 }
-                                    /* Duplicate return node #25. Try simplifying control flow for better match */
                 return 0;
             }
             return 0;
         }
-                    /* Duplicate return node #25. Try simplifying control flow for better match */
         return 0;
     }
     return 0;
 }
 
-/* MECHANISM (byte-exact @ 2.7.2, dungeon overlay)
- * 1. IMPLICIT $a0 PASSTHROUGH: the first get_entity_effect_value site is spelled
- *    get_entity_effect_value(entity, 0x16) like the other three -- NOT m2c's one-arg
- *    get_entity_effect_value((void*)0x16). It sits in the ENTRY extended basic block, so
- *    cse still knows $a0 == entity and deletes the `move a0,s0` copy; retail's
- *    jal delay slot therefore carries `addiu a1,zero,0x16` (word 13) while the
- *    three later sites (all branch targets, cse reset) keep their `move a0,s0`.
- * 2. LEAD-22 SHAPE-C TAIL: func_8009D368 is declared VOID and the arm is spelled
- *    as two plain calls + a bare `return 1;` (never `return func_8009D368();`).
- *    Both callees are in config/sibcall_syms.dungeon.txt, so maspsx rewrites the
- *    shared-epilogue jal->j and relocates `addiu v0,zero,1` into the converted
- *    `j func_8009D368` delay slot (word 82) -- the func_800C7C24 spelling.
- * 3. ONE-SIDED ASM_MEM_BARRIER after the FIRST `return func_8009D34C();` arm
- *    defeats -O2 cross-jump merging of the two identical `j 8009d34c; nop` tail
- *    sites (words 21 and 39) so both survive; the flags&4 arm's `bgez -> 7bec`
- *    keeps the two create_owner_linked_pulsing_effect/func_8009D368 tails legitimately merged.
- */
 #include "modules/dungeon_engine_transition_effects_fragment_b7c20.h"
 
 /* Process the 0x200-byte global buffer and run the follow-up routine. */
@@ -1071,7 +1051,6 @@ void pack_and_submit_cell_height_levels(void) {
     u8 *buffer;
     u8 *write_ptr;
     DungeonGenerationCell *cells;
-    DungeonGenerationCell *cell;
     s32 zero;
     s32 one;
     s32 width_shift;
@@ -1112,12 +1091,11 @@ void pack_and_submit_cell_height_levels(void) {
                     s32 odd_column_2;
 
                     row_offset += (s16) column;
-                    cell = (DungeonGenerationCell *)((long)(row_offset * 6) + (unsigned long)cells);
-                    cell_type = cell->kind;
+                    cell_type = cells[row_offset].kind;
                     if ((cell_type != 0) && (cell_type != 3)) {
                         s16 raw_level;
 
-                        value = (s16) (cell->value + 0x200) / 64;
+                        value = (s16) (cells[row_offset].value + 0x200) / 64;
                         stride_shift = value;
                         raw_level = value;
                         if (raw_level >= 0x10) {

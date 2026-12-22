@@ -1,6 +1,5 @@
-/* Call reset dispatch state flags.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_804686A4.
- */
+/* Call reset dispatch state flags. */
+#include "town/data.h"
 #include "town/scene/flags/call_reset_dispatch_state_flags_g01229.h"
 #include "town/scene/event/home_opcodes.h"
 #include "town/scene/flags.h"
@@ -34,7 +33,7 @@ void *query_event_state_or_reset(void)
     if ((get_script_flag_mask(F_veld_kill) == 0) ||
         (get_script_flag_mask(F_end_ending) != 0)) {
         index = town_scene_root->services->callback_2D4(0);
-        return D_80018448[index];
+        return home_event_state_responses[index];
     }
 
     reset_dispatch_state_and_flags();
@@ -44,7 +43,7 @@ void *query_event_state_or_reset(void)
 
 /* Return the table value selected by the callback at offset 0x2D4. */
 void *get_callback_selected_table_value(void) {
-    return D_800186A8[town_scene_root->services->callback_2D4(0)];
+    return home_callback_selected_values[town_scene_root->services->callback_2D4(0)];
 }
 
 /* Update script flags and dispatch opcodes until a handler returns a result. */

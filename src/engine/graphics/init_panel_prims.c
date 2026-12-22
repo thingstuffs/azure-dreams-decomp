@@ -1,15 +1,13 @@
 #include "common.h"
 #include "engine/graphics.h"
-#include "engine/menu/entry_words.h"
+#include "slus/display_commands.h"
 #include "slus/data.h"
 
 /*
- * Initializes the sub-objects at offsets 0 and 0x18 from shared templates.
- *
- * --- gcc 2.7.2 -O2 -fno-expensive-optimizations translation unit ---
+ * Fills the panel outline and its gradient from shared templates.
  */
-void init_panel_prims(PrimitivePairEntry *object)
+void init_panel_prims(OutlinedGradientCommands *commands)
 {
-    fill_primitive_pair(object, panel_primary_primitive_template);
-    build_tinted_gradient_rect((u8 *)(object + 2), panel_primary_primitive_template, panel_gradient_primitive_template);
+    fill_primitive_pair(commands->outline, panel_primary_primitive_template);
+    build_tinted_gradient_rect(&commands->fill.top.command, panel_primary_primitive_template, panel_gradient_primitive_template);
 }

@@ -7,6 +7,7 @@
 #include "dungeon/item/message.h"
 #include "dungeon/system.h"
 #include "dungeon/data.h"
+#include "shared/actor_property_flags.h"
 
 
 
@@ -57,7 +58,7 @@ s32 roll_actor_stack_split(ActorRecord *actor, s32 chance)
     handle = get_unused_text_buffer();
     text = expand_text_control_codes(stack_split_opening_text, handle);
 
-    named = actor->flags14 & 0x4000;
+    named = actor->flags14 & ACTOR_PARTY_MEMBER;
     msg = actor;
     if (named) {
         text = append_entity_display_text(msg, text);

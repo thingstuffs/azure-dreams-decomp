@@ -1,5 +1,4 @@
 /* Floating number widget. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B41D8, CL:town/func_800B4200, CL:town/func_800B4298, CL:town/func_800B43B0, CL:town/func_800B4410. */
 #include "town/shop/floating_number_widget_g00612.h"
 #include "shared/object_node.h"
 #include "town/shop/display_objects.h"
@@ -31,7 +30,7 @@ void initialize_panel_content_and_positions(FloatingNumberWidgetBody *widget)
     widget->parts[2]->position->y = 0x88;
 
     refresh_money_display(widget);
-    func_800B18F8(widget->text_buffer);
+    func_800B18F8(&widget->text_buffer->frame);
 }
 
 /* Stores the creator's node and the target x position in the widget body. */
@@ -91,16 +90,15 @@ ObjectNodeHeader *create_floating_number_widget(ObjectNodeHeader *owner, s32 x, 
         if (widget->text_buffer != 0 && second_buffer != 0) {
             object->sprite = (SpriteFrameState *)&widget->display_part;
             initialize_four_anchored_nodes(widget);
-            /* The chain linker (frontend file) returns its own record for the head part. */
-            widget->display_part.next = (ItemMenuPart *)link_save_heading_draw_nodes(widget->parts);
+            widget->display_part.next = link_save_heading_draw_nodes(widget->parts);
             initialize_floating_number_widget_part(widget, owner, x, y);
             register_node(object, dungeon_menu_tag);
             object->update_callback = lower_value_toward_target;
         } else {
             flag_object_for_removal(widget->text_buffer);
             flag_object_for_removal(widget->label_buffer);
-            object_flags = object->flags | 0x8000;
-            global_flags = ((u32)object_flag_block.flags) | 0x8000;
+            object_flags = object->flags | NODE_REMOVE;
+            global_flags = ((u32)object_flag_block.flags) | OBJECT_REMOVE_PENDING;
             object->flags = object_flags;
             object_flag_block.flags = global_flags;
         }

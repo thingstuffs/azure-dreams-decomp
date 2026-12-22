@@ -21,6 +21,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/system.h"
 #include "dungeon/data.h"
+#include "shared/actor_action_flags.h"
 
 
 
@@ -48,20 +49,23 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             u32 kind_index;
 
-            kind_index = (actor->action_flags & 0x3FFF) - 1;
+            kind_index = (actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
             switch (kind_index) {
             case 6:
                 flag = 1;
+            /* fallthrough */
             case 2:
                 item_slot = &actor->abilities[2].id;
                 break;
             case 5:
                 flag = 1;
+            /* fallthrough */
             case 1:
                 item_slot = &actor->abilities[1].id;
                 break;
             case 4:
                 flag = 1;
+            /* fallthrough */
             case 0:
                 item_slot = &actor->abilities[0].id;
                 break;
@@ -73,7 +77,7 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         } else {
             s32 action_kind;
 
-            action_kind = actor->action_flags & 0x3FFF;
+            action_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (action_kind) {
             case 3:
                 item_slot = &actor->abilities[2].id;
@@ -144,19 +148,20 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
             body->unk_8C.handler = update_baloon_turn_action;
             actor->target_tile_y = 0;
             actor->target_tile_x = 0;
-            actor->action_flags &= 0x7FFF;
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
         }
 
     case 1:
         if (get_cd_command_queue_depth()) {
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         body->action_phase++;
         play_sound_if_enabled(0x703);
 
+    /* fallthrough */
     case 2:
         body->action_phase++;
         body->action_state_flags &= 0xFFF7;
@@ -165,12 +170,13 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         sprite->tpage_abr = 0x20;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
+    /* fallthrough */
     case 3:
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = 7;
-            sprite->flags |= 0x6000;
+            sprite->flags |= SPRITE_ANIM_DONE;
             body->action_state_flags |= 0x80;
             return;
         }
@@ -187,17 +193,17 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         stage++;
         body->action_phase = stage;
         sprite->frameTable = baloon_spell_direction_frames;
-        select_sprite_entry(sprite, baloon_spell_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(sprite, baloon_spell_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
         return;
 
     case 4:
         timer = body->action_timer;
         body->action_timer = timer + 1;
-        if (timer < 12 && !(sprite->flags & 0xE000)) {
+        if (timer < 12 && !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         body->action_state_flags |= 0x80;
-        sprite->flags |= 0x800;
+        sprite->flags |= SPRITE_ANIM_PAUSED;
         body->action_timer = 0x12;
         body->action_phase++;
         effect_count = 0;
@@ -236,11 +242,11 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
 
         timer_2 = body->action_timer - 1;
         body->action_timer = timer_2;
-        if (timer_2 > 0 && !(sprite->flags & 0xE000)) {
+        if (timer_2 > 0 && !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         body->action_timer = 0;
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         state = body->action_state_flags;
         stage = body->action_phase;
         stage++;
@@ -248,7 +254,7 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         body->action_phase = stage;
         body->action_state_flags = state;
         sprite->frameTable = baloon_fall_frames;
-        select_sprite_entry(sprite, baloon_fall_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(sprite, baloon_fall_frames[VIEW_DIRECTION(actor->facing)], 0);
         return;
 
     case 6:
@@ -258,8 +264,9 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         }
         body->action_phase++;
 
+    /* fallthrough */
     case 7:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_z.v = 0;
@@ -270,13 +277,13 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
             sprite->frameTable = baloon_default_frames;
             select_sprite_entry(
                 sprite,
-                baloon_default_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                baloon_default_frames[VIEW_DIRECTION(actor->facing)],
                 0);
             body->unk_9E = 0;
             body->action_state_flags |= 8;
             actor->flags1C = (actor->flags1C | (0x40000));
             body->height_offset.parts.high = -0x20;
-            sprite->flags &= 0xFFF3;
+            sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         }
 
         if ((g_dungeon_status.active_actor) != 0) {
@@ -288,7 +295,7 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
-        actor->action_flags &= 0x7FFF;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
 
         return;

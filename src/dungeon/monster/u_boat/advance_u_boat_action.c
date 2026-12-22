@@ -24,6 +24,7 @@ extern s32 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/monster/u_boat.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
+#include "shared/actor_status_flags.h"
 
 /* Advances the entity action through animation, behavior, and callback transitions. */
 void advance_u_boat_action(ActorRecord *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {
@@ -36,12 +37,12 @@ void advance_u_boat_action(ActorRecord *action, ObjectPosition *context, SpriteF
     phase = action->action_phase;
     switch (phase) {
     case 0:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         sprite->frameTable = uboat_action_frames;
         select_sprite_entry(sprite,
-            uboat_action_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            uboat_action_frames[VIEW_DIRECTION(entity->facing)],
             0);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         action->action_phase++;
@@ -67,11 +68,11 @@ void advance_u_boat_action(ActorRecord *action, ObjectPosition *context, SpriteF
             return;
         }
         entity_flags = entity->flags1C;
-        if (entity_flags & 0x100) {
+        if (entity_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(action, context, sprite, entity);
             return;
         }
-        if (entity_flags & 0x80000) {
+        if (entity_flags & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(action, context, sprite, entity);
             action_value = action->height_offset.parts.high;
             value_offset = action->unk_A0.parts.high;
@@ -114,10 +115,10 @@ void advance_u_boat_action(ActorRecord *action, ObjectPosition *context, SpriteF
         }
         sprite->frameTable = u_boat_motion_frames;
         select_sprite_entry(sprite,
-            u_boat_motion_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            u_boat_motion_frames[VIEW_DIRECTION(entity->facing)],
             0);
         entity->flags1C = ((entity->flags1C) | (0x40000));
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             action->unk_8C.handler = update_actor_turn_and_action;
             return;
         }
@@ -125,7 +126,7 @@ void advance_u_boat_action(ActorRecord *action, ObjectPosition *context, SpriteF
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         return;
     case 2:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;

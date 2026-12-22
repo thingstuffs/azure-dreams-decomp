@@ -63,8 +63,8 @@ void advance_actor_turn_path(ActorRecord *move_data_in, ObjectPosition *context,
 
     update_actor_proximity_flag(tile_in, actor_in, 2, 4, &move_data_in->route_room);
     actor_flags = actor_in->flags1C;
-    if (actor_flags & 0x410) {
-        if (actor_flags & 0x400) {
+    if (actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
+        if (actor_flags & ACTOR_CONFUSED) {
             blocker = find_adjacent_actor(actor_in, tile_in->tile_x,
                                   tile_in->tile_y);
             if (blocker != 0) {
@@ -89,9 +89,9 @@ void advance_actor_turn_path(ActorRecord *move_data_in, ObjectPosition *context,
             actor_in->movement_queue_state &= 0x7F;
             return;
         }
-    } else if (actor_flags & 0x2000) {
+    } else if (actor_flags & ACTOR_PLAYER_SIDE) {
         if (!(actor_in->action_flags & ACTOR_ACTION_PENDING)) {
-            if (actor_flags & 0x20000) {
+            if (actor_flags & ACTOR_PLAYER_AWARE) {
                 s16 target_angle;
                 s32 target_x;
                 s32 target_y;

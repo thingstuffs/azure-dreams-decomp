@@ -20,7 +20,7 @@ ObjectNodeHeader *create_menu_backdrop(struct ObjectNodeHeader *owner, s32 *sele
         register_node(node, menu_backdrop_tag);
     } else {
         set_object_cleanup_flag(node);
-        node->flags &= 0x7FFF;
+        node->flags &= ~NODE_REMOVE;
         bzero(body, 0x31C);
     }
 

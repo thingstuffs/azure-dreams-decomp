@@ -17,6 +17,8 @@
 
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
 
 
 /* Advance an entity through motion, fading, and removal. */
@@ -58,6 +60,7 @@ void update_kraken_defeat(ActorRecord *state, ObjectPosition *motion, SpriteFram
         motion->velocity_z.v = 0xFFF40000;
         state->action_phase = state->action_phase + 1;
     }
+    /* fallthrough */
     case 1:
         motion->velocity_z.v += 0x1C000;
         if ((s16)sample_terrain_surface_height((u16)motion->x.w.i, (u16)motion->y.w.i, motion->z.w.i) >= 0x200) {
@@ -69,21 +72,23 @@ void update_kraken_defeat(ActorRecord *state, ObjectPosition *motion, SpriteFram
             return;
         }
         state->action_phase = state->action_phase + 1;
+    /* fallthrough */
     case 2:
         status_flags = entity->flags14;
-        if (status_flags & 0x4000) {
+        if (status_flags & ACTOR_PARTY_MEMBER) {
             if (!(status_flags & 0x20000000)) {
                 announce_familiar_defeat(entity);
             }
         }
         play_sound_if_enabled(0x805);
         sprite->tpage_abr = 0x20;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->clut -= 0x80;
         state->action_phase = state->action_phase + 1;
+    /* fallthrough */
     case 3:
         motion->velocity_z.v += 0x1C000;
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
         state->action_timer = 0x80U;
@@ -110,13 +115,12 @@ void update_kraken_defeat(ActorRecord *state, ObjectPosition *motion, SpriteFram
         sound_x = sprite->tile_x;
         sound_y = sprite->tile_y;
         sound_flags = 0x3000;
-        if (entity_view->flags1C & 0x2000) {
+        if (entity_view->flags1C & ACTOR_PLAYER_SIDE) {
             sound_flags = 0x300;
         }
         update_map_cell_flags_with_item_limit(sound_x, sound_y, sound_flags);
         unlink_entity_node(entity);
-        NODE_HEADER(entity)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(entity);
         return;
     }
     }

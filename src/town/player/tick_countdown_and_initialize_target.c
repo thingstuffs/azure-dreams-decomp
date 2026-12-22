@@ -6,8 +6,6 @@ struct TownPlayerRecord;
 
 
 
-   /* arg0 in tick_countdown_and_initialize_target */
-
 
 void initialize_target_and_handler_table(struct TownPlayerRecord *, ObjectPosition *);
 /* Decrement the countdown and call initialize_target_and_handler_table when it reaches zero. */

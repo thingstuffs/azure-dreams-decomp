@@ -1,6 +1,6 @@
 #ifndef ENGINE_OBJECT_H
 #define ENGINE_OBJECT_H
-/* Prototypes of the functions defined in src/engine/object/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/object/. */
 
 #include "common.h"
 #include "shared/entity.h"

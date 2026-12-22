@@ -1,6 +1,6 @@
 #ifndef TOWN_DEVKIT_H
 #define TOWN_DEVKIT_H
-/* Prototypes of the functions defined in src/town/devkit/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/devkit/. */
 
 #include "common.h"
 #include "town/scene/list_setup.h"
@@ -49,7 +49,7 @@ typedef struct OvWork {
 /* The uncached flag handlers read the status byte through the pointer at
  * 0xA0700F40 and the stage counter through the pointer at 0xA0700F5C. */
 typedef struct DevkitPageState {
-    u8 pad_00[0xE];
+    u8 flag_bits[0xE];
     u8 status;
 } DevkitPageState;
 
@@ -384,7 +384,7 @@ void propagate_devkit_flag_pair(s32 index);
 s32 check_devkit_secondary_condition_8070021c(s32 value_index);
 
 extern u8 D_807009BA[];
-extern u8 *devkit_state_block_pointer;
+extern DevkitPageState *devkit_state_block_pointer;
 extern s32 D_8008DAB0[4];
 extern s32 D_807006F8[3];
 extern s32 D_80701004;
@@ -392,7 +392,6 @@ extern u8 devkit_block_assert_format[];
 extern u8 devkit_block_assert_filename[];
 extern s32 D_80702C14[];
 /* The first slot is the list owner in the copied work record at +0x0C. */
-extern TownSceneListOwner *D_807030AC[];
 extern TownSceneListRow devkit_block_override_scene_rows[];
 extern TownSceneListRow *devkit_block_scene_row_tables[];
 extern s32 devkit_block_list_busy_flag;
@@ -412,8 +411,8 @@ typedef struct {
     s16 values[1];
 } InputTable;
 
-extern s16 D_80700BAC[];
-extern s16 D_A0700F2A;
+extern s16 devkit_page_target_flags[];
+extern s16 devkit_saved_selection_flag_id;
 extern s32 devkit_saved_selection_index;
 
 /* Linked copy of set_devkit_flag_by_index. */

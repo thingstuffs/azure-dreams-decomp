@@ -28,7 +28,7 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
     s32 random_value;
     s32 quotient;
     s32 child_index;
-    u8 *active_flag;
+    TownSpawnEntry *spawn_entry;
     s32 particle_y;
     s32 sprite_y;
     s32 center_sprite_y;
@@ -51,7 +51,7 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
 
     quotient <<= 12;
     quotient = random_value - quotient;
-    /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: town/func_800BD550). */
+    /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
     do {
         parent_core->unk_66 = quotient;
     } while (0);
@@ -62,12 +62,12 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
         if (child_obj != NULL) {
             child_obj->update_callback = retire_record_when_status_clear;
             register_node(child_obj, draw_linked_lit_meshes);
-            active_flag = parent_core->spawn_active;
+            spawn_entry = parent_core->spawn_entry;
             child_core = NODE_BODY(child_obj);
             child_core->parent = parent_core;
             child_core->unk_66 = 0;
             child_core->work_97 = child_index;
-            child_core->spawn_active = active_flag;
+            child_core->spawn_entry = spawn_entry;
             mesh = (LitMeshSprite *)child_obj->sprite;
             mesh->scale[0] = 0x1000;
             mesh->scale[1] = 0x1000;
@@ -82,7 +82,7 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
             particle_y = origin->y.v;
             child_pos->z.v = 0;
             child_pos->y.v = particle_y;
-            init_scene_node_mode_3(child_core, child_pos, map_particle_part_parameters[child_index]);
+            init_scene_node_mode_3(&child_core->collider.head, child_pos, map_particle_part_parameters[child_index]);
         }
         child_index += 1;
     } while (child_index < 4);
@@ -93,11 +93,11 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
         if (child_obj != NULL) {
             child_obj->update_callback = spin_object_until_flag_clears;
             register_node(child_obj, draw_linked_sprites_clipped);
-            active_flag = parent_core->spawn_active;
+            spawn_entry = parent_core->spawn_entry;
             child_core = NODE_BODY(child_obj);
             child_core->parent = parent_core;
             child_core->work_97 = child_index;
-            child_core->spawn_active = active_flag;
+            child_core->spawn_entry = spawn_entry;
             texture_prim = child_obj->sprite;
             texture_prim->source = map_particle_first_sprite_entries;
             texture_prim->color.c.b = 0x80;
@@ -123,10 +123,10 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
     if (child_obj != NULL) {
         child_obj->update_callback = spin_object_until_flag_clears;
         register_node(child_obj, draw_linked_sprites_clipped);
-        active_flag = parent_core->spawn_active;
+        spawn_entry = parent_core->spawn_entry;
         child_core = NODE_BODY(child_obj);
         child_core->parent = parent_core;
-        child_core->spawn_active = active_flag;
+        child_core->spawn_entry = spawn_entry;
         texture_prim = child_obj->sprite;
         texture_prim->source = map_particle_second_sprite_entries;
         texture_prim->color.c.b = 0x80;
@@ -149,10 +149,10 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
     if (child_obj != NULL) {
         child_obj->update_callback = map_particle_child_update_address;
         register_node(child_obj, draw_linked_lit_meshes);
-        active_flag = parent_core->spawn_active;
+        spawn_entry = parent_core->spawn_entry;
         child_core = NODE_BODY(child_obj);
         child_core->parent = parent_core;
-        child_core->spawn_active = active_flag;
+        child_core->spawn_entry = spawn_entry;
         mesh = (LitMeshSprite *)child_obj->sprite;
         mesh->scale[0] = 0x1000;
         mesh->scale[1] = 0x1000;

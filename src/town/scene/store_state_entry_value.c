@@ -9,7 +9,7 @@ s32 store_state_1_entry_value(TownObjectSet *object, s32 index) {
     if (town_event_state->selection_mode != 1) {
         return 1;
     }
-                    /* MATCH: Save store operands separately so call arguments retain their incoming registers. */
+                    /* object and index are copied into locals before the call, to match the original. */
     saved_object = object;
     saved_index = index;
     saved_object->choices[saved_index].value =

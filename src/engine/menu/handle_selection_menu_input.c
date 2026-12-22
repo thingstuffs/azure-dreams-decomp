@@ -6,6 +6,7 @@
 #include "engine/menu.h"
 #include "slus.h"
 #include "engine/effect.h"
+#include "shared/pad_state.h"
 
 
 /* Handles object state changes and directional index updates from global input flags. */
@@ -16,27 +17,27 @@ void handle_selection_menu_input(MenuSelectionBody *obj)
 
     if (g_game_work.buttons != 0) {
         action_flags = (g_game_work.pressed_buttons);
-        if (action_flags & 0x20) {
+        if (action_flags & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             begin_selection_menu_teardown_and_fade(NODE_HEADER(obj));
-        } else if (action_flags & 0x40) {
+        } else if (action_flags & PAD_CROSS) {
             SD_Call(AUDIO_ACCEPT);
             obj->result = resolve_selected_menu_entry(obj->attachment);
             if (call_menu_state_callback(obj) == 0) {
-                void *prev_callback = NODE_HEADER(obj)->update_callback;
+                void (*prev_callback)() = NODE_HEADER(obj)->update_callback;
 
-                NODE_HEADER(obj)->update_callback = run_state_callback_and_restore;
+                NODE_HEADER(obj)->update_callback = (void (*)())run_state_callback_and_restore;
                 obj->saved_callback = prev_callback;
             } else {
                 release_selection_menu_object(NODE_HEADER(obj));
             }
-        } else if (g_game_work.buttons & 0x5000) {
+        } else if (g_game_work.buttons & (PAD_UP | PAD_DOWN)) {
             direction = 0;
-            if (action_flags & 0x4000) {
+            if (action_flags & PAD_DOWN) {
                 direction = 1;
                 obj->repeat_ticks = 0;
                 obj->animation_frames = 3;
-            } else if (action_flags & 0x1000) {
+            } else if (action_flags & PAD_UP) {
                 direction = -1;
                 obj->repeat_ticks = 0;
                 obj->animation_frames = 3;
@@ -45,10 +46,10 @@ void handle_selection_menu_input(MenuSelectionBody *obj)
 
                 obj->repeat_ticks = obj->repeat_ticks - 1;
                 repeat_flags = g_game_work.buttons;
-                if (repeat_flags & 0x4000) {
+                if (repeat_flags & PAD_DOWN) {
                     direction = 1;
                     obj->animation_frames = 2;
-                } else if (repeat_flags & 0x1000) {
+                } else if (repeat_flags & PAD_UP) {
                     direction = -1;
                     obj->animation_frames = 2;
                 }

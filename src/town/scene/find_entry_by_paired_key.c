@@ -2,11 +2,11 @@
 #include "town/scene.h"
 
 /* Find a matching key in paired entries or return the terminating entry. */
-TownCdHeaderEntry *find_entry_by_paired_key(TownCdHeaderEntry *entries, s32 key) {
-    TownCdHeaderEntry *entry;
+PackedResourceEntry *find_entry_by_paired_key(PackedResourceEntry *entries, s32 key) {
+    PackedResourceEntry *entry;
 
     entry = entries;
-    while (entry->header_address != 0 && entry->key != key) {
+    while (entry->descriptor != 0 && entry->packed_key != key) {
         entry++;
     }
     return entry;

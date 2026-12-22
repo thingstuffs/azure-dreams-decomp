@@ -16,6 +16,7 @@ struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/monster/kewne_frames.h"
+#include "shared/actor_status_flags.h"
 
 /* Update actor callbacks, movement, facing, animation, and ground height. */
 void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite)
@@ -80,29 +81,29 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
         actor->sprite_direction = bob_step;
     }
     if (dir_sprite_flag[direction_index] != 0) {
-        sprite_flags = (sprite->flags) | 1;
+        sprite_flags = (sprite->flags) | SPRITE_FLIP_X;
         sprite->flags = sprite_flags;
     }
     else {
-        sprite_flags = (sprite->flags) & 0xFFFE;
+        sprite_flags = (sprite->flags) & ~SPRITE_FLIP_X;
         sprite->flags = sprite_flags;
     }
     anim_flags = sprite->flags;
     /* Select the animation path; afterwards physics_flags carries the flight bit. */
-    physics_flags = anim_flags & 0x8000;
+    physics_flags = anim_flags & SPRITE_OFFSCREEN;
     switch (physics_flags) {
     case 0:
         apply_monster_koyaw_data(actor_base->flags1C, &sprite->color.c.r);
-        if (!(actor_base->flags1C & 0x20)) {
+        if (!(actor_base->flags1C & ACTOR_PARALYZED)) {
             if (!((sprite->flags) & 0x40)) {
                 advance_sprite_animation_and_textures(sprite);
             }
         }
         else {
-            sprite->flags |= 0x7000;
+            sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
             actor_base->flags1C &= 0xFFFBFFFF;
         }
-        actor_base->flags1C &= 0xF7FFFFFF;
+        actor_base->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         physics_flags = actor_base->flags1C & 0x40000;
         if (physics_flags) {
             if ((!((sprite->flags) & 0x40))
@@ -136,7 +137,7 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
         /* Fall through with zero flags to share the ground-physics path. */
     default:
         if (physics_flags) {
-            sprite->flags = (anim_flags & 0x800) ? (anim_flags & 0x8FFF) : (anim_flags | 0x7000);
+            sprite->flags = (anim_flags & SPRITE_ANIM_PAUSED) ? (anim_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED))) : (anim_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
             clear_mask = 0xF7FFFFFF;
             actor_flags = actor_base->flags1C;
             actor_flags &= clear_mask;
@@ -158,7 +159,7 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
                     actor->height_offset.parts.high = ground_offset;
                     actor->fall_ticks = 0;
                     position->velocity_z.v = 0;
-                    actor_base->flags1C |= 0x08000000;
+                    actor_base->flags1C |= ACTOR_GROUNDED;
                 }
             }
         }
@@ -192,8 +193,8 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
     }
     actor_flags = actor_base->flags1C;
 
-    if (actor_flags & 0x40000000) {
-        actor_base->flags1C = actor_flags & 0xBFFFFFFF;
+    if (actor_flags & ACTOR_REFRESH_GROUND) {
+        actor_base->flags1C = actor_flags & ACTOR_REFRESH_GROUND_CLEAR_MASK;
         ground_height = sample_terrain_surface_height(((sprite->tile_x) << 6) | 0x20, ((sprite->tile_y) << 6) | 0x20, actor_base->ground_height - 0x20);
         if (((s16) ground_height) < 0x200) {
             height_adjust = (u16)actor_base->ground_height - ground_height;

@@ -8,19 +8,20 @@
 #include "shared/entity.h"
 #include "dungeon/player.h"
 #include "dungeon/system.h"
+#include "shared/pad_state.h"
 
 /* Initialize the actor action state or signal that the action is blocked. */
 void begin_player_menu_action(ActorRecord *actor, ObjectPosition *unused_1, SpriteFrameState *unused_2, void *action_value) {
     if (!(GAME_STATE->log.head.flags & 1)) {
         if (dungeon_floor_flags & 0x200000) {
-            if ((g_game_work.pressed_buttons) & 0x80) {
+            if ((g_game_work.pressed_buttons) & PAD_SQUARE) {
                 play_sound_if_enabled(0x506);
                 return;
             }
         } else {
             actor->action_id = 0x19;
             play_sound_if_enabled(0x514);
-            dungeon_menu_action_state[0] = action_value;
+            dungeon_menu_action_state.open = action_value;
             actor->action_phase = 0;
             actor->unk_8C.handler = 0;
             selected_item_record_alias.request = 0;

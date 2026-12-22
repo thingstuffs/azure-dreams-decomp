@@ -97,17 +97,6 @@
       "map": "dungeon_resident",
       "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
     },
-    "D_800E0000": {
-      "symbol": "D_800E0000",
-      "kind": "data",
-      "vma": 2148401152,
-      "foff": 1026208,
-      "view_bytes": 4,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "dungeon_resident",
-      "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
-    },
     "D_800E0458": {
       "symbol": "D_800E0458",
       "kind": "data",

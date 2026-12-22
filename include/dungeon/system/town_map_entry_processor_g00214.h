@@ -11,6 +11,6 @@
 
 #include "town/map/entry_processor_data.h"
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 
 #endif

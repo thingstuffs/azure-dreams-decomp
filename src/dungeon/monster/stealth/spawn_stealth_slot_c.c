@@ -65,7 +65,7 @@ void *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
             object_base = NODE_HEADER(actor);
             actor->unk_A4.halves.high = 1;
             part1->tpage_abr = 0x60;
-            part1->flags |= 0xC;
+            part1->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             part1->clut -= 0x80;
             unlink_node(object_base);
             retire_tracked_effect_by_id(object_base);

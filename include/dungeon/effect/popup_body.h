@@ -10,7 +10,7 @@
 /* create_actor_value_popup installs either fading callback on this body. */
 typedef struct ActorValuePopupBody {
     ObjectNodeHeader *owner;
-    /* UNION: src/dungeon/effect/update_anchored_fading_effect.c:56,116,119; src/dungeon/effect/update_attached_fading_effect.c:65,125,128 - the same velocity word is stored and read whole (lw/sw, >> 1) and read through its high halfword. */
+    /* UNION: update_anchored_fading_effect.c and update_attached_fading_effect.c store and read the velocity word whole and also read its high halfword. */
     union { struct { s32 v; } at00; struct { u8 pad[2]; s16 v; } at02; } bounce_velocity;
     s16 phase;
     u16 phase_ticks;

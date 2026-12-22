@@ -7,10 +7,11 @@
 #include "shared/object_node.h"
 #include "town/shop/storage_menu.h"
 
+struct OutlinedGradientCommands;
 typedef struct CachedSelectionPanel {
     u8 pad_00[4];
     ObjectNodeHeader *owner;
-    void *row_packets;
+    struct OutlinedGradientCommands *row_packets;
     s32 duration;
     s32 progress;
     s32 selected_row;
@@ -46,7 +47,7 @@ void update_selection_panel(CachedSelectionPanel *panel);
 void open_selection_panel(CachedSelectionPanel *panel);
 void slide_selection_panel_out(CachedSelectionPanel *panel);
 void initialize_selection_positions(CachedSelectionPanel *panel);
-void initialize_selection_panel_packets(void *packets);
+void initialize_selection_panel_packets(struct OutlinedGradientCommands *packets);
 void populate_selection_parts(CachedSelectionPanel *panel);
 void style_selection_rows(CachedSelectionPanel *panel);
 void initialize_selection_display(CachedSelectionPanel *panel, ItemMenuDisplayLinks *links,

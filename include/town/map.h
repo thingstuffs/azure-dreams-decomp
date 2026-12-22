@@ -6,7 +6,7 @@ struct TownWanderBody;
 
 #include "town/map/body.h"
 struct TownObjectRecord;
-/* Prototypes of the functions defined in src/town/map/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/map/. */
 
 #include "common.h"
 #include "shared/dungeon_delay_views.h"
@@ -140,7 +140,7 @@ struct TimedColorFadeObject;
 struct TimedDisplayDecayBody;
 void fade_timed_color_object(struct TimedColorFadeObject *fade_state, s32 unused, SpriteFrameState *visual);
 void decay_timed_display_object(struct TimedDisplayDecayBody *object);
-void create_two_text_display_entries(void *data_id, s32 position_offset);
+void create_two_text_display_entries(const char *text, s32 position_offset);
 
 /* door.c */
 void initialize_door_variant(TownObjectRecord *record_data, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
@@ -378,7 +378,7 @@ void follow_camera_target(struct TownCameraState *state);
 void interpolate_camera_to_target(struct TownCameraState *state);
 
 /* tcame_chase_fix.c */
-void tcame_chase_fix(IntVector3 *target);
+void tcame_chase_fix(ObjectPosition *target);
 
 /* tcame_chase_fix_reset.c */
 void tcame_chase_fix_reset(void);

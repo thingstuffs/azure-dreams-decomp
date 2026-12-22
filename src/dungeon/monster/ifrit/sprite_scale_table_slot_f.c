@@ -2,7 +2,6 @@
 
 
 
-/* numeric; owner-unresolved. */
 const u32 ifrit_slot_f_constants[8] __attribute__((aligned(4))) = {
     0x10001000,
     0x0DAC1194,

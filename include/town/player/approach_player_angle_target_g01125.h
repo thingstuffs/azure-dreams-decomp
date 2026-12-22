@@ -2,7 +2,6 @@
 #define TOWN_PLAYER_APPROACH_PLAYER_ANGLE_TARGET_G01125_H
 struct TownPlayerRecord;
 /* Approach player angle target. Shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_8009D150. */
 
 #include "common.h"
 #include "sdk/libgte.h"
@@ -15,7 +14,7 @@ struct TownPlayerRecord;
 /* Shared import declarations; data casts preserve each measured view. */
 
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void approach_player_angle_target(struct TownPlayerRecord *state, ObjectPosition *position);
 void update_player_countdown_values(struct TownPlayerRecord *state, ObjectPosition *values);
 void player_no_op(void);

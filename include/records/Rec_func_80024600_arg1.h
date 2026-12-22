@@ -1,8 +1,4 @@
-/* Rec_func_80024600_arg1: record class from the struct census (tools/gen_records.py).
- * Provenance: param:dungeon:func_80024600:arg1; 2 functions (dungeon 2); span 0x10.
- * Reached as a parameter in: func_80024A34:arg1 (1), func_80024C0C:arg1 (1)
- * Every view here is one some function reads the offset with; member names are offsets
- * until evidence names them.  Regenerate, never hand-edit: the census is the source. */
+/* Record read at the offsets below; a member is named by its offset until its meaning is known. */
 #ifndef REC_FUNC_80024600_ARG1_H
 #define REC_FUNC_80024600_ARG1_H
 

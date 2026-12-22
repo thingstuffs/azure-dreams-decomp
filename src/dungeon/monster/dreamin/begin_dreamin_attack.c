@@ -34,7 +34,7 @@ void begin_dreamin_attack(ActorRecord *action_state, ObjectPosition *update_arg,
         }
         (sprite->frameTable) = dreamin_direction_frames;
         select_sprite_entry(sprite,
-                      dreamin_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                      dreamin_direction_frames[VIEW_DIRECTION(actor->facing)],
                       0);
         actor->pending_turn_updates--;
 

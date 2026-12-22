@@ -12,8 +12,7 @@
 void advance_sprite_removing_on_sentinel(SentinelSpriteEffectBody *body, ObjectPosition *unused, SpriteFrameState *sprite)
 {
     if (body->removal_sentinel == 0xFF) {
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
     }
     advance_sprite_animation_and_textures(sprite);
 }

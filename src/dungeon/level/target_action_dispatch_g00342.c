@@ -5,6 +5,7 @@
 #include "dungeon/level/target_action_dispatch_g00342.h"
 #include "dungeon/level.h"
 #include "dungeon/item.h"
+#include "engine/entity/effect_slots.h"
 
 /* Selects and initializes an entry at the given position, returning its slot. */
 s32 place_floor_trap_at_tile(s16 x, s16 y, s16 z, s32 type_id, ObjectNodeHeader *attached_node) {
@@ -60,7 +61,7 @@ s32 clear_confusion_status(ActorRecord *object) {
 s32 call_slot_handler_and_update_status(s32 handler_id, ActorRecord *object, s32 slot_id, s8 update_state) {
     s32 result;
     DungeonFloorObjectPosition *status;
-    u8 *slot_base;
+    DungeonFloorObjectPosition *slot_base;
     s16 slot_index = slot_id;
 
     trap_request_blocked = update_state;
@@ -71,8 +72,8 @@ s32 call_slot_handler_and_update_status(s32 handler_id, ActorRecord *object, s32
             process_unflagged_linked_entries(object->next_actor_header);
             g_dungeon_status.flags |= 0x812;
         }
-        slot_base = (u8 *) dungeon_floor_object_positions;
-        status = (DungeonFloorObjectPosition *) (slot_base + slot_index * 0x18);
+        slot_base = dungeon_floor_object_positions;
+        status = &slot_base[slot_index];
         if (status->flags & 0x40) {
             select_record_entry_and_value(status, floor_object_sprite_sources[floor_objects[slot_index].subtype], 0);
             status->flags &= 0xF7FF;

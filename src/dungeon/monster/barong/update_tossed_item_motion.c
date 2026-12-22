@@ -95,11 +95,10 @@ settle:
             colors.flags = motion->item.flags;
             place_item_at_valid_floor_position(position->velocity_x.w.i, position->velocity_y.w.i,
                           position->velocity_z.w.i, object->source, &colors);
-            NODE_HEADER(motion)->flags |= 0x8000;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(motion);
             return;
         }
-        if (object->flags & 0x8000) {
+        if (object->flags & SPRITE_OFFSCREEN) {
             goto settle;
         }
     }
@@ -125,11 +124,10 @@ fall:
                 (motion->cell_y << 6) & 0xFFC0,
                 (u16)position->z.w.i - 0x20);
             position->z.w.frac = 0;
-            NODE_HEADER(motion)->flags |= 0x8000;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(motion);
             return;
         }
-        if (object->flags & 0x8000) {
+        if (object->flags & SPRITE_OFFSCREEN) {
             goto fall;
         }
     }
@@ -156,9 +154,9 @@ fall:
             next_cell_y = motion->cell_y + direction->y;
             y = position->y.w.i;
             if (next_cell_y == (y / 64)) {
-                if (((check_left_tile_and_center_height((u16)position->x.w.i,
+                if ((check_left_tile_and_center_height((u16)position->x.w.i,
                     (u16)position->y.w.i,
-                                   position->z.w.i) << 16) != 0) ||
+                                   position->z.w.i) != 0) ||
                     (s16)sample_terrain_surface_height((u16)position->x.w.i,
                         (u16)position->y.w.i,
                                   position->z.w.i) >= 0x200) {
@@ -192,14 +190,14 @@ fall:
             motion->acceleration_x = 0;
             motion->velocity_x = 0;
             motion->phase = motion->phase + 1;
-            if ((find_valid_floor_item_position(motion->cell_x, motion->cell_y,
+            if (find_valid_floor_item_position(motion->cell_x, motion->cell_y,
                                (s16)((u16)position->z.w.i - 0x20),
                                &position->velocity_x.w.i,
                                &position->velocity_y.w.i,
-                               &position->velocity_z.w.i) << 16) == 0) {
+                               &position->velocity_z.w.i) == 0) {
                 motion->phase = 2;
                 motion->velocity_z = 0xFFF80000;
             }
         }
-    } while (object->flags & 0x8000);
+    } while (object->flags & SPRITE_OFFSCREEN);
 }

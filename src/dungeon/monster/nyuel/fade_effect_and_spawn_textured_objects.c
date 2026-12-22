@@ -53,7 +53,7 @@ void fade_effect_and_spawn_textured_objects(NyuelEffectBody *state, ObjectPositi
 
             render = object->sprite;
             render->tpage_abr = 0x20;
-            render->flags |= 0xC;
+            render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             object_position = object->position;
             object_position->x.v = position->x.v;
             object_position->y.v = position->y.v;
@@ -113,7 +113,6 @@ void fade_effect_and_spawn_textured_objects(NyuelEffectBody *state, ObjectPositi
 
     state->lifetime--;
     if (state->lifetime <= 0) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
 }

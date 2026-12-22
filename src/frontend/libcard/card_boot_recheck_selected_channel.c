@@ -1,4 +1,5 @@
 #include "modules/main_server_ship.h"
+#include "frontend/libcard.h"
 #include "common.h"
 #include "main.h"
 

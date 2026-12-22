@@ -12,7 +12,7 @@
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 
-extern M2C_UNK salam_particle_sprite_source;
+#include "dungeon/data.h"
 
 /* Spawns two salam particles near the source with randomized positions and velocities. */
 void spawn_salam_particles(ObjectNodeHeader *source, s16 effect_param, s32 render_param) {

@@ -7,8 +7,9 @@
 typedef struct CatalogGlyphEntry {
     void *image;
     void **image_ref;
-    s16 detail_value; /* s16 by opposite-sign trial: both readers (refresh_catalog_primary_detail,
-                       * refresh_catalog_secondary_detail) load lh; as u16 each would need an (s16) cast */
+    s16 detail_value; /* s16 because both readers (refresh_catalog_primary_detail,
+                       * refresh_catalog_secondary_detail) read it signed; as u16 each would need an (s16)
+                       * cast */
     u16 label_width;
 } CatalogGlyphEntry;
 

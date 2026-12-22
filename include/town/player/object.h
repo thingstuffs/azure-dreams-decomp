@@ -2,7 +2,7 @@
 #define TOWN_PLAYER_OBJECT_H
 #include "town/player/record.h"
 struct SpriteFrameState;
-/* Prototypes of the functions defined in src/town/player/object/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/player/object/. */
 
 #include "common.h"
 #include "shared/town_object.h"
@@ -87,7 +87,7 @@ void D_80098104(struct TownPlayerRecord *state, ObjectPosition *context, s32 mod
 /* update_airborne_object_with_land_effects.c */
 void update_airborne_object_with_land_effects(struct TownPlayerRecord *player, ObjectPosition *object, struct SpriteFrameState *update_arg);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 #include "shared/sprite_frame_state.h"
 
 void update_object_and_countdown(struct TownPlayerRecord *state, ObjectPosition *object, SpriteFrameState *sprite);

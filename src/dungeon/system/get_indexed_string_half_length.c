@@ -1,7 +1,8 @@
 #include "common.h"
+#include "dungeon/system.h"
 #include "sdk/libc.h"
 
-extern char *name_entry_character_pages[];
+#include "dungeon/menu.h"
 
 /* Returns half the byte length of the indexed string. */
 u32 get_indexed_string_half_length(s32 string_index) {

@@ -16,9 +16,9 @@ s32 *select_response_by_selector(struct TownObjectSet *unused_0, s32 unused_1, s
     if (selector == 0x1B) {
         status = get_current_nested_record_value();
         if (status == -0x30 || (status = get_current_nested_record_value()) == -0x38) {
-            result = &D_8001A91D;
+            result = &town_selector_27_alternate_response;
         } else {
-            result = &D_8001A8BC;
+            result = &town_selector_27_default_response;
         }
     } else if (selector == 0x2C) {
         status = get_current_nested_record_value();

@@ -19,7 +19,7 @@ void *lookup_variant_with_flag_overrides(TownObjectSet *entry_id, s32 unused, s3
 
     if (variant_id == 45 && resolve_entry_flag(grandpa_house_flag_override_response_entries, entry_id, 45)) {
         clear_script_flag_bit(F_sbs35_pad03);
-        return D_8001A212;
+        return grandpa_variant_45_pad03_clear_response;
     }
     if (variant_id == 46 && resolve_entry_flag(grandpa_house_flag_override_response_entries, entry_id, 46)) {
         return D_8001ABCC;

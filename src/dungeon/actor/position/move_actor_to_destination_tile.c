@@ -36,7 +36,7 @@ void move_actor_to_destination_tile(PlayerRecord *player, ObjectPosition *motion
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, destination->tile_x, destination->tile_y);
-        destination->flags = (u16) (destination->flags | 0x4000);
+        destination->flags = (u16) (destination->flags | SPRITE_ANIM_ENDED);
         if (player->trap_index >= 0) {
             begin_player_trap_trigger(player, motion, destination, saved_context);
             return;

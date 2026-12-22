@@ -6,11 +6,10 @@
 #include "slus/data.h"
 
 /*
- * Copies the reference entity's integer X/Y/Z into the camera position and installs the composed
- * camera transform.
- *
- * g_game_work.view declared on its own: retail forms this TU's base at 0x80083178 itself (not
- * g_game_work + 0x18).
+ * Copies the reference entity's integer X/Y/Z into the camera position and installs the composed camera
+ * transform.
+ * game_view_state_alias is g_game_work.view declared on its own, because reaching it through g_game_work does
+ * not match.
  */
 void copy_camera_rotation(void)
 {

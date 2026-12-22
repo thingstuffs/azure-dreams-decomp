@@ -19,6 +19,3 @@ s32 get_mode_three_adjusted_value(void) {
     return entry_value + overlay_work_state.unk_00;
 }
 
-/* MECHANISM: Named overlay globals force the retail hi/lo address forms.
-   The table is word-indexed by index*8, emitting the byte stride sll 5.
-   Holding the table value across both calls naturally allocates only s0. */

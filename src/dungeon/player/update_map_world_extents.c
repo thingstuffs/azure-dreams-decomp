@@ -22,8 +22,6 @@
 #include "dungeon/player/familiar_frames.h"
 
 
-   /* callArg in func_800927E4 */
-
    /* (void *)coordUnsigned in func_800927E4 */
 
 
@@ -50,43 +48,41 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
     s32 signed_angle;
     s32 angle;
     s32 next_angle;
-    s32 tail_value; /* MATCH: keep the shared-tail store value in retail's v0. */
+    s32 tail_value; /* The value stored by the shared code at the end is held in the local tail_value to match the original. */
 
     state = body->actor.action_phase;
     switch (state) {
     case PLAYER_ITEM_ALIGN:
         if (body->actor.action_id == 0x2C) {
-            SpriteFrameState *anim_sprite = sprite;   /* Pin: removal reorders the instructions (same instructions, different order). */
+            SpriteFrameState *anim_sprite = sprite;   /* This local is needed to match the original. */
             u8 *anim_table = player_carry_frames;
 
-                           /* Pin: removal changes a delay-slot fill. */
+                           /* The locals here are needed to match the original. */
             anim_sprite->frameTable = anim_table;
             set_sprite_animation_frame(
                 anim_sprite,
-                anim_table[((g_game_work.view.camera_rotation.parts.viewAngle +
-                        actor->facing + 0x100) >> 9) & 7],
+                anim_table[VIEW_DIRECTION(actor->facing)],
                 0,
                 1);
             body->actor.action_phase = body->actor.action_phase + 1;
             return;
         }
 
-                   /* Pin: removal changes a delay-slot fill. */
+                   /* The locals here are needed to match the original. */
         base_angle = g_game_work.view.camera_rotation.parts.viewAngle;
         signed_angle = actor->facing;
 
-                       /* Pin: removal changes the callee-saved set / frame layout. */
+                       /* angle holds facing read as a u16 to match the original. */
         angle = ((u16)actor->facing);
         if ((((base_angle + signed_angle + 0x100) >> 9) & 7) == 2) {
             u8 *anim_table;
             SpriteFrameState *anim_sprite = sprite;
-            anim_table = player_carry_frames;   /* Pin: removal changes the instruction count (a copy retail keeps is dropped or added). */
+            anim_table = player_carry_frames;   /* anim_table is a separate local to match the original. */
 
             anim_sprite->frameTable = anim_table;
             set_sprite_animation_frame(
                 anim_sprite,
-                anim_table[((g_game_work.view.camera_rotation.parts.viewAngle +
-                        actor->facing + 0x100) >> 9) & 7],
+                anim_table[VIEW_DIRECTION(actor->facing)],
                 0,
                 1);
             body->actor.action_phase = body->actor.action_phase + 1;
@@ -98,15 +94,14 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
         return;
     case PLAYER_ITEM_DISPLAY:
         if (resolve_record_orientation_or_fallback(sprite->source, sprite, &offset, 0) == 0 &&
-            !(sprite->flags & 0x8000)) {
+            !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
 
         if (!(actor->flags1C & ACTOR_CARRYING)) {
             void *owner_obj = NODE_HEADER(body);
-            s32 zero = 0;   /* Pin: removal changes the whole function shape. */
-                           /* Pin: removal reorders the instructions (same instructions, different order). */
-                           /* Pin: removal changes the register colouring. */
+            s32 zero = 0;   /* Written this way to match the original; the simpler form does not. */
+                           /* This local is needed to match the original. */
             effect_obj = create_item_render_object(
                 owner_obj, body->pending_item_action, zero, zero, 0);
             if (effect_obj != 0) {
@@ -117,7 +112,7 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
                 effect_prim->y.w.i = (sprite->tile_y << 6) + 0x20;
 
                 effect = NODE_BODY(effect_obj);
-                if (sprite->flags & 0x8000) {
+                if (sprite->flags & SPRITE_OFFSCREEN) {
                     effect_prim->z.w.i = actor->ground_height - 0x50;
                 } else {
                     (effect_prim->x).w.i += (((u16)offset.vx));
@@ -157,7 +152,7 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
         body->actor.action_phase = body->actor.action_phase + 1;
         return;
     case PLAYER_ITEM_COMPLETE:
-        if ((sprite->flags & 0x8000) ||
+        if ((sprite->flags & SPRITE_OFFSCREEN) ||
             (timer = body->actor.action_timer - 1,
              body->actor.action_timer = timer,
              (s32)(timer << 16) <= 0)) {
@@ -167,7 +162,7 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
             }
             process_unflagged_linked_entries_alt(actor->next_actor_header);
             process_unflagged_linked_entries(actor->next_actor_header);
-                           /* Pin: removal changes the whole function shape. */
+                           /* Written this way to match the original; the simpler form does not. */
             g_dungeon_status.flags |= 0x812;
             body->actor.unk_8C.handler = handle_player_input;
         }

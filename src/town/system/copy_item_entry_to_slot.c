@@ -8,8 +8,8 @@
 #include "town.h"
 #include "town/data.h"
 #include "shared/game_state.h"
+#include "town/system.h"
 
-typedef struct S_800422DC_Self S_800422DC_Self;
 typedef struct S_800423C0_Obj S_800423C0_Obj;
 typedef struct S_800423C0_Src S_800423C0_Src;
 

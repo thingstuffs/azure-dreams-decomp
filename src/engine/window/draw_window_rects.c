@@ -70,13 +70,13 @@ void draw_window_rects(DRAW_DESC *desc) {
         tex_v += (u8)textured->texture_size.height;
         tex_quad->v2 = tex_quad->v3 = tex_v;
 
-        /* BYTES: retail copies the packed screen XY word with one lw/sw; member copies compile to two lh/sh */
+        /* BYTES: x and y are copied together as one word; copying the members separately does not match. */
         *(u32 *)&tex_quad->x0 = *(u32 *)&projected[0];
-        /* BYTES: retail copies the packed screen XY word with one lw/sw; member copies compile to two lh/sh */
+        /* BYTES: x and y are copied together as one word; copying the members separately does not match. */
         *(u32 *)&tex_quad->x1 = *(u32 *)&projected[1];
-        /* BYTES: retail copies the packed screen XY word with one lw/sw; member copies compile to two lh/sh */
+        /* BYTES: x and y are copied together as one word; copying the members separately does not match. */
         *(u32 *)&tex_quad->x2 = *(u32 *)&projected[2];
-        /* BYTES: retail copies the packed screen XY word with one lw/sw; member copies compile to two lh/sh */
+        /* BYTES: x and y are copied together as one word; copying the members separately does not match. */
         *(u32 *)&tex_quad->x3 = *(u32 *)&projected[3];
         AddPrim(&g_game_work.draw_buffer->orderTag[owner->ordering_depth], tex_quad);
     }
@@ -103,13 +103,13 @@ void draw_window_rects(DRAW_DESC *desc) {
             gradient_quad->red2 = gradient_quad->green2 = gradient_quad->blue2 = gradient_quad->red3 = gradient_quad->green3 = 0;
         gradient_quad->blue1 = gradient_quad->blue3 = 0x40;
 
-        /* BYTES: retail copies the packed screen XY word with one lw/sw; member copies compile to two lh/sh */
+        /* BYTES: x and y are copied together as one word; copying the members separately does not match. */
         *(u32 *)&gradient_quad->x0 = *(u32 *)&projected[0];
-        /* BYTES: retail copies the packed screen XY word with one lw/sw; member copies compile to two lh/sh */
+        /* BYTES: x and y are copied together as one word; copying the members separately does not match. */
         *(u32 *)&gradient_quad->x1 = *(u32 *)&projected[1];
-        /* BYTES: retail copies the packed screen XY word with one lw/sw; member copies compile to two lh/sh */
+        /* BYTES: x and y are copied together as one word; copying the members separately does not match. */
         *(u32 *)&gradient_quad->x2 = *(u32 *)&projected[2];
-        /* BYTES: retail copies the packed screen XY word with one lw/sw; member copies compile to two lh/sh */
+        /* BYTES: x and y are copied together as one word; copying the members separately does not match. */
         *(u32 *)&gradient_quad->x3 = *(u32 *)&projected[3];
         AddPrim(&displays[0]->orderTag[owner->ordering_depth], gradient_quad);
 

@@ -1,13 +1,9 @@
-/* Rec_func_8008ACDC_arg0: record class from the struct census (tools/gen_records.py).
- * Provenance: param:dungeon:func_8008ACDC:arg0; 27 functions (dungeon 27); span 0x128.
- * Reached as a parameter in: func_8008C4C8:arg0 (1), func_8008ACDC:arg0 (1), func_8008B870:arg0 (1), func_8008C468:arg0 (1), func_8008C514:arg0 (1), func_8008CAA0:arg0 (1), +21 more
- * Every view here is one some function reads the offset with; member names are offsets
- * until evidence names them.  Regenerate, never hand-edit: the census is the source. */
+/* Record read at the offsets below; a member is named by its offset until its meaning is known. */
 #ifndef REC_FUNC_8008ACDC_ARG0_H
 #define REC_FUNC_8008ACDC_ARG0_H
 
 #include "common.h"
-#include "m2c_compat.h"   /* M2C_UNK* views: rows that never needed the compat header still compile */
+#include "m2c_compat.h"
 
 typedef struct Rec_func_8008ACDC_arg0 {
     s32 unk_00;

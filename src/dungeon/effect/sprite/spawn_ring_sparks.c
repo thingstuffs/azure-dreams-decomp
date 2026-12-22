@@ -8,7 +8,7 @@
 #include "engine/node.h"
 #include "sdk/libgte.h"
 
-extern M2C_UNK D_80025528;
+void D_80025528(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* Spawn a ring of 32 spark objects around (x, y, z), each with the velocity of its angle step. */
 void *spawn_ring_sparks(s16 x, s16 y, s16 z) {
@@ -25,7 +25,7 @@ void *spawn_ring_sparks(s16 x, s16 y, s16 z) {
     do {
         obj = allocate_flagged_object_node(0x212);
         if (obj != NULL) {
-            obj->update_callback = &D_80025528;
+            obj->update_callback = D_80025528;
             register_node(obj, queue_linked_visible_rectangle_copies);
             part = obj->position;
             part->x.w.i = x;

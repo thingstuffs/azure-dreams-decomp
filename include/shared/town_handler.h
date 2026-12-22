@@ -1,6 +1,7 @@
 #ifndef SHARED_TOWN_HANDLER_H
 #define SHARED_TOWN_HANDLER_H
 struct TownPlayerRecord;
+extern struct TownPlayerRecord scene_object_payload_alias;
 struct ObjectPosition;
 struct SpriteFrameState;
 

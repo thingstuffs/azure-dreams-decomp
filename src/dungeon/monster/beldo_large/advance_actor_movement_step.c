@@ -80,8 +80,8 @@ void advance_actor_movement_step(ActorRecord *movement_in, ObjectPosition *actio
 
     update_actor_proximity_flag(position, actor, 3, 6, &movement_in->route_room);
     actor_flags = actor->flags1C;
-    if (actor_flags & 0x410) {
-        if (actor_flags & 0x400) {
+    if (actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
+        if (actor_flags & ACTOR_CONFUSED) {
             s32 object_status;
 
             found = find_adjacent_actor(actor, position->tile_x,
@@ -113,7 +113,7 @@ void advance_actor_movement_step(ActorRecord *movement_in, ObjectPosition *actio
         }
     } else if (movement_in->tail.scratch.beldo_large.script_active) {
         if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
-            if (actor_flags & 0x20000) {
+            if (actor_flags & ACTOR_PLAYER_AWARE) {
                 s32 direction;
                 s16 target_x;
                 s32 target_y;

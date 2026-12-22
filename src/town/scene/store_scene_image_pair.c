@@ -1,3 +1,4 @@
+#include "town/data.h"
 #include "common.h"
 #include "sdk/libgpu.h"
 #include "town/scene.h"
@@ -5,8 +6,8 @@
 
 /* Save both scene image rectangles, waiting for each VRAM transfer. */
 void sb01_over_pull(void) {
-    StoreImage(&D_800D43B0, SCENE_IMAGE_BUFFER_0);
+    StoreImage(&scene_image_rect_0, SCENE_IMAGE_BUFFER_0);
     DrawSync(0);
-    StoreImage(&D_800D43B8, SCENE_IMAGE_BUFFER_1);
+    StoreImage(&scene_image_rect_1, SCENE_IMAGE_BUFFER_1);
     DrawSync(0);
 }

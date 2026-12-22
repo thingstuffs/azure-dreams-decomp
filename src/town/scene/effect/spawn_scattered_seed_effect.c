@@ -38,6 +38,6 @@ void spawn_scattered_seed_effect(ObjectPosition *seed) {
         sprite->frame_index = 0;
         sprite->frame_ticks = 0;
         sprite->color.word = 0x808080;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
     }
 }

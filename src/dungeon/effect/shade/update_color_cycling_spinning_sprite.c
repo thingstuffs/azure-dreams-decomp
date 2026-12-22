@@ -49,8 +49,8 @@ void update_color_cycling_spinning_sprite(ScaledRotationEffectBody *effect, Obje
     motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
     motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
     if ((s16) effect->elapsed_ticks > effect->lifetime) {
-        NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | 0x8000);
+        NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | NODE_REMOVE);
         global_flags = &object_flag_block;
-        global_flags->flags = (s32) (global_flags->flags | 0x8000);
+        global_flags->flags = (s32) (global_flags->flags | OBJECT_REMOVE_PENDING);
     }
 }

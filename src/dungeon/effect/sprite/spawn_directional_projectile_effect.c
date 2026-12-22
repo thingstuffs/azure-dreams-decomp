@@ -10,6 +10,7 @@
 
 #include "dungeon/effect/sprite/shared_entries.h"
 #include "dungeon/effect/sprite/node_update_callbacks.h"
+#include "shared/slus_callbacks.h"
 
 
 typedef struct S_80921B2C_4 {
@@ -41,10 +42,10 @@ void create_damped_directional_projectile(ObjectPosition *position, s16 x_offset
         register_node(effect, project_sprite_chain);
 
         render_state = effect->sprite;
-        render_state->flags |= 0xC;
+        render_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render_state->tpage_abr = 0x20;
         render_state->depth_bias = 6;
-        render_state->flags |= 2;
+        render_state->flags |= SPRITE_FLIP_Y;
         motion = effect->position;
         motion->x.v = (s32) position->x.v;
         motion->y.v = (s32) position->y.v;

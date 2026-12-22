@@ -27,7 +27,7 @@ void create_action_sprite_effect(ObjectNodeHeader *source) {
         sprite->scale_x = 0x1000;
         sprite->color.word = 0x808080;
         sprite->clut = (u16) (sprite->clut - 0x80);
-        sprite->flags = (u16) (sprite->flags | 0xC);
+        sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         sprite->animation_resource = effect_data->source->animation_resource;
         select_sprite_entry(sprite, 0x44, 0);
         register_node(effect, project_sprite_chain);

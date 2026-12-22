@@ -34,6 +34,7 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
     case 0:
         effect->approach_ticks = 6;
         effect->phase = effect->phase + 1;
+    /* fallthrough */
     case 1:
         /* The orientation helper reads the resident tile sprite's display prefix. */
         source_sprite = effect->source_sprite;
@@ -76,8 +77,7 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
                 visual->scale_x = 0;
             } else if (state == 1) {
                 if (effect->pulse == 0) {
-                    NODE_HEADER(effect)->flags |= NODE_REMOVE;
-                    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                    NODE_MARK_REMOVE(effect);
                 }
             }
         }
@@ -109,17 +109,14 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
                 /* BYTES: Read the newly stored player link before setting the item's owner. */
                 ((DroppedObjectMotionBody *)target->unk_124)->source_actor = &target->actor;
                 target->actor.flags1C |= 0x100000;
-                NODE_HEADER(effect)->flags |= NODE_REMOVE;
-                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                NODE_MARK_REMOVE(effect);
             }
         } else if (expiry_mode == 2) {
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         } else if (expiry_mode == 0) {
             update_result = position_updated;
             if (update_result == 0) {
-                NODE_HEADER(effect)->flags |= NODE_REMOVE;
-                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                NODE_MARK_REMOVE(effect);
             }
         }
     }

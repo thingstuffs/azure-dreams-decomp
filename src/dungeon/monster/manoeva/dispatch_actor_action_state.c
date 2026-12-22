@@ -4,6 +4,7 @@
 
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor/state.h"
+#include "shared/actor_action_flags.h"
 
 
 
@@ -36,9 +37,10 @@ s32 dispatch_actor_action_state(ActorRecord *body, ObjectPosition *position, Spr
                     saved_actor->movement_queue_state & 0x7F;
             if ((has_pending_dungeon_activity(saved_actor) << 0x10) != 0) {
                 saved_actor->action_flags =
-                    (u16) (saved_actor->action_flags & 0x7FFF);
+                    (u16) (saved_actor->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK);
                 return 0;
             }
+        /* fallthrough */
         default:
             saved_actor->movement_queue_state =
                     saved_actor->movement_queue_state & 0x7F;
@@ -47,7 +49,7 @@ s32 dispatch_actor_action_state(ActorRecord *body, ObjectPosition *position, Spr
                 break;
             }
             saved_actor->action_flags =
-                (u16) (saved_actor->action_flags & 0x7FFF);
+                (u16) (saved_actor->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK);
             return 0;
         }
     }

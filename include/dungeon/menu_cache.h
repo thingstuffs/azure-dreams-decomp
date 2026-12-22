@@ -54,7 +54,6 @@ ItemMenuPart *link_menu_entries(ItemMenuPart **entries);
 void initialize_menu_entry(ShopFirstCallbackObject *state, ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z);
 void invoke_menu_callback(ShopFirstCallbackObject *state);
 struct CardDisplayNode;
-void release_null_terminated_entries(u16 **resources);
 ObjectNodeHeader *allocate_menu_entry_object(ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z);
 void release_menu_entry_object(ObjectNodeHeader *object);
 ObjectNodeHeader *allocate_menu_pair(ObjectNodeHeader *owner, s32 position, s32 mode);
@@ -82,7 +81,7 @@ typedef ObjectNodeHeader *CachedMenuRetryResult;
 
 /* The body of the node that allocates the 40 display parts. */
 typedef struct MenuPanelState {
-    void *saved_update;
+    void (*saved_update)();
     CachedMenuRetryResult (*resume)(struct MenuPanelState *display);
     s32 step;
     s32 repeat_delay;
@@ -116,7 +115,7 @@ void populate_item_page_text(MenuPanelState *display);
 void populate_item_page_indicators(ItemMenuPart **parts, MenuPanelState *display);
 void refresh_item_cursor_pair(MenuPanelState *display);
 void initialize_item_parts(MenuPanelState *display);
-/* The resident resource allocator appends the packet buffer to the same pointer pool. */
+/* The function that allocates resident resources appends the packet buffer to the same pointer pool. */
 
 void populate_item_labels(ItemMenuPart **parts, MenuPanelState *display);
 void position_item_cursors(MenuPanelState *display);

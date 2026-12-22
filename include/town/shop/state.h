@@ -24,7 +24,7 @@ struct ShopWindow;
 /* update_shop_page_edge_flags.c */
 void update_shop_page_edge_flags(struct ShopWindow *window);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 s32 count_equipped_entries(struct DungeonItemEntry *entries);
 struct StorageMenuObject;
 s32 initialize_storage_window_resources(struct StorageMenuObject *menu, s32 input);
@@ -32,7 +32,7 @@ void set_indexed_flag(s32 bit_index);
 void clear_indexed_flag(s32 bit_index);
 
 #include "shared/item_menu.h"
-void *link_monster_status_display_entries(ItemMenuPart **parts);
+ItemMenuPart *link_monster_status_display_entries(ItemMenuPart **parts);
 s32 release_monster_status_request_handles(ShopFirstCallbackObject *owner);
 void release_item_menu_child_object(ItemMenuObjectNode *object);
 
@@ -46,7 +46,7 @@ s32 test_linked_flag_80700dc0(s32 flag_index);
 /* Additional diagnostic copies recovered while resolving import floors. */
 s32 test_linked_flag_80000c6c(s32 index);
 
-void apply_shop_transaction(void *entries, s32 entry_mode);
+void apply_shop_transaction(struct DungeonItemEntry *entries, s32 entry_mode);
 void fade_out_shop_window(struct ShopWindow *window);
 
 /* set_indexed_flag at 0x80000B40. */

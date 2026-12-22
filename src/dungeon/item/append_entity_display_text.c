@@ -11,7 +11,7 @@
 typedef struct S_80099734_2 {
     u8 pad_00[0x359C];
     ItemRecord *species; /* monster_species_table[0] */
-} S_80099734_2;   /* table_page in append_entity_display_text */
+} S_80099734_2;
 
 #include "shared/dungeon_floor.h"
 #include "shared/object_node.h"
@@ -37,10 +37,10 @@ u8 *append_entity_display_text(void *record_arg, u8 *out)
                     src = unseen_actor_name_pointer;
                     break;
                 }
-                /* BYTES: Naming the species table changes the text lookup (B20-219a). */
+                /* BYTES: Naming the species table changes the text lookup. */
                 table_page = (S_80099734_2 *)0x80070000;
             } else {
-                /* BYTES: Naming the species table changes the text lookup (B20-219a). */
+                /* BYTES: Naming the species table changes the text lookup. */
                 table_page = (S_80099734_2 *)0x80070000;
             }
             src = (const u8 *)table_page->species[text_index].text_04;

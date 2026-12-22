@@ -52,7 +52,7 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
     scratch->sort_depth = RotTransPers(
         &scratch->position, (s32 *)&scratch->screen_origin, &scratch->depth_cue, &scratch->gte_flag);
 
-    sprite->flags |= 0x8000;
+    sprite->flags |= SPRITE_OFFSCREEN;
     depth = scratch->sort_depth;
     sort_depth_2 = (biased_depth = depth - 6, biased_depth - (s16)depth_bias);
     matrix = &sprite_projection_matrix;

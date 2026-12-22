@@ -1,5 +1,4 @@
 /* Stand-in declarations for the Psy-Q SDK library libetc. The SDK is copyrighted and not distributed here; builders who own it can replace this file with the SDK header. */
-/* Generated call contracts; maintained by tools/headers. */
 #ifndef SDK_LIBETC_H
 #define SDK_LIBETC_H
 

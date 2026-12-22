@@ -4,6 +4,7 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/level.h"
+#include "shared/actor_action_flags.h"
 
 extern s16 select_creature_action_and_target(ObjectPosition *, u8 *, ActorRecord *, s16, s16, s8 *); /* Unprototyped: this call retains its local argument widths */
 
@@ -22,7 +23,7 @@ s16 relink_entity_and_clear_high_flag(void *context, void *position, ActorRecord
         register s16 failure = -1;
 
         entity_flags = entity->action_flags;
-        entity_flags &= 0x7FFF;
+        entity_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         entity->action_flags = entity_flags;
         return failure;
     }

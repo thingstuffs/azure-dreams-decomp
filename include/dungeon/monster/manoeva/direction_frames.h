@@ -8,8 +8,8 @@ extern u8 manoeva_initial_direction_frames[9];
 extern u8 manoeva_item_use_direction_frames[8];
 extern u8 manoeva_spell_direction_frames[];
 
-extern u8 D_801765F0[];
-extern u8 D_801765F8[];
+extern u8 manoeva_hop_launch_frames[];
+extern u8 manoeva_hop_landing_frames[];
 extern u8 manoeva_frame_set_1[8];
 extern u8 manoeva_frame_set_2[8];
 extern u8 manoeva_sleep_frames[];

@@ -31,6 +31,7 @@ void advance_actor_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
         body->unk_A0.value = 0;
         body->action_phase++;
 
+    /* fallthrough */
     case 1:
         body->height_offset.value -= body->unk_A0.value;
         if (body->unk_A4.halves.low != 0) {
@@ -63,6 +64,7 @@ void advance_actor_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
             body->action_phase++;
         }
 
+    /* fallthrough */
     case 2:
         if ((actor->flags1C) & ACTOR_GROUNDED) {
             body->action_state_flags &= 0xFFF7;
@@ -73,6 +75,7 @@ void advance_actor_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
             body->action_phase++;
         }
 
+    /* fallthrough */
     default:
         break;
     }
@@ -94,13 +97,13 @@ void advance_actor_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
     }
 
     actor_flags = (actor->flags1C);
-    if (actor_flags & 0x2000) {
+    if (actor_flags & ACTOR_PLAYER_SIDE) {
         if (actor->action_flags & ACTOR_ACTION_PENDING) {
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
     } else {
-        if (!(actor_flags & 0x410)) {
-            if (actor_flags & 0x20000) {
+        if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+            if (actor_flags & ACTOR_PLAYER_AWARE) {
                 actor->facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y, &coord_result);
@@ -108,7 +111,7 @@ void advance_actor_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
         }
     }
 
-    if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
+    if (check_actor_floor_trap(sprite, actor) > 0) {
         body->unk_8C.handler = golem_action_continuation_address;
         on_actor_status_updated(actor);
     }

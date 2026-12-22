@@ -18,6 +18,7 @@
 
 #include "dungeon/monster/metal.h"
 #include "dungeon/data.h"
+#include "shared/actor_status_flags.h"
 
 /*
  * Spawns a Metal actor on its 0x112 node: sets its default frames, applies the side flags the low
@@ -58,15 +59,15 @@ void *spawn_metal_actor(s16 flags, s16 kind_id, s16 variant, s32 spawn_value)
         if (kind == 1) {
             flags0 = result->flags14;
             flags1 = result->flags1C;
-            flags0 |= 0x6000;
+            flags0 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
             flags1 |= 0x6000;
             result->flags14 = flags0;
             result->flags1C = flags1;
         } else if (kind >= 2) {
             flags0 = result->flags14;
             flags1 = result->flags1C;
-            flags0 |= 0x2000;
-            flags1 |= 0x2000;
+            flags0 |= ACTOR_CLASS_ENABLED;
+            flags1 |= ACTOR_PLAYER_SIDE;
             result->flags14 = flags0;
             result->flags1C = flags1;
         } else if (((flags & -4) << 16) == 0 &&

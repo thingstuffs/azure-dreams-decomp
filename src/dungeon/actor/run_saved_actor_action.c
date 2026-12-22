@@ -13,9 +13,9 @@ struct Elem;
    its facing. */
 void run_saved_actor_action(ActorRecord *object_arg, ObjectPosition *unused, SpriteFrameState *animation, ActorRecord *actor) {
         ActorRecord *object = object_arg;
-        /* MATCH: retain retail's a0 table base after the explicit argument call. */
+        /* The table is held in a local to match the original. */
     void **table;
-        /* MATCH: save a2 then a3 before loading the state-byte constant. */
+        /* animation and actor are copied to locals first, in this order, to match the original. */
     SpriteFrameState *saved2 = animation;
     ActorRecord *saved = actor;
     object->action_id = 0x39;
@@ -27,5 +27,5 @@ void run_saved_actor_action(ActorRecord *object_arg, ObjectPosition *unused, Spr
     table = actor_alternate_frames;
     saved2->frameTable = table;
     select_record_entry_and_value(saved2,
-        table[((g_game_work.view.camera_rotation.parts.viewAngle + saved->facing + 0x100) >> 9) & 7], 0);
+        table[VIEW_DIRECTION(saved->facing)], 0);
 }

@@ -28,9 +28,9 @@ void advance_actor_staged_animation(ActorRecord *action_data, ObjectPosition *mo
     phase = action->action_phase;
     switch (phase) {
     case 0:
-        if (animation->flags & 0x8000) {
+        if (animation->flags & SPRITE_OFFSCREEN) {
             action->action_phase = 3U;
-            animation->flags = (u16) (animation->flags | 0x6000);
+            animation->flags = (u16) (animation->flags | SPRITE_ANIM_DONE);
             resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
             return;
         }
@@ -45,11 +45,11 @@ void advance_actor_staged_animation(ActorRecord *action_data, ObjectPosition *mo
     case 1:
         elapsed_ticks = action->action_timer + 1;
         action->action_timer = elapsed_ticks;
-        if ((s16) elapsed_ticks != 4 && !(animation->flags & 0xE000)) {
+        if ((s16) elapsed_ticks != 4 && !(animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         animation->frameTable = blume_strike_direction_frames;
-        select_sprite_entry(animation, blume_strike_direction_frames[(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)], 0);
+        select_sprite_entry(animation, blume_strike_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
         play_sound_if_enabled(0x808);
         phase_value = action->action_phase;
         action->action_timer = 0U;
@@ -59,7 +59,7 @@ void advance_actor_staged_animation(ActorRecord *action_data, ObjectPosition *mo
     case 2:
         phase_value = action->action_timer + 1;
         action->action_timer = phase_value;
-        if ((s16) phase_value != 4 && !(animation->flags & 0xE000)) {
+        if ((s16) phase_value != 4 && !(animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
@@ -69,7 +69,7 @@ void advance_actor_staged_animation(ActorRecord *action_data, ObjectPosition *mo
         return;
 
     case 3:
-        if (animation->flags & 0xE000) {
+        if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             spend_actor_mp(actor, 0x100);
             action->unk_8C.handler = dispatch_blume_actions;
             g_dungeon_status.active_actor = 0;

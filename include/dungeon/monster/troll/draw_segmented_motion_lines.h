@@ -6,14 +6,21 @@
 #include "shared/gpu_packets.h"
 #include "shared/sprite_frame_state.h"
 
-/* Effect body drawn as a segmented line: the motion vector at +0x58 runs
- * from the effect origin; the renderer reads the integer half of each axis. */
-typedef struct SegmentedLineState {
-    u8 pad_00[0x58];
+/* Body of the flash lines: draw_segmented_motion_lines draws the vector from the effect's position at twice its size.
+ * update_saved_rgb_fade scales the start colour by the remaining ticks; update_stepped_rgb_flash steps it down. */
+typedef struct FlashLineBody {
+    /* PAD: Bytes 0x03-0x17, 0x1C-0x57 keep the body layout. Nothing uses them after the node is cleared. */
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 pad_03[0x15];
+    s16 remaining;
+    s16 total_ticks;
+    u8 pad_1C[0x3C];
     Fixed1616 vector_x;
     Fixed1616 vector_y;
     Fixed1616 vector_z;
-} SegmentedLineState;
+} FlashLineBody;
 
 /* Projection workspace in the scratchpad while the lines are built. */
 typedef struct SegmentedLineScratch {

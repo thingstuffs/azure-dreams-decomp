@@ -58,7 +58,7 @@ void update_gym_minigame(GymState *state_obj) {
             clear_resident_bit(0x524);
             state_obj->timer = 4;
             state_obj->flags = 0;
-            (*(u16 *)((u8 *)state_obj + 0))++;
+            state_obj->state++;
             motion = (&view_reference_entity);
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
@@ -215,7 +215,7 @@ loop_0:
         break;
 
     case 4:
-        if (reference_tile_object.flags & 0x6000) {
+        if (reference_tile_object.flags & SPRITE_ANIM_DONE) {
             apply_global_scene_value(movement_action_handler_table);
             state_obj->state++;
         }
@@ -235,7 +235,7 @@ loop_0:
         break;
 
     case 6:
-        if (reference_tile_object.flags & 0x6000) {
+        if (reference_tile_object.flags & SPRITE_ANIM_DONE) {
             state_obj->timer = 1;
             apply_global_scene_value(counted_action_handler_table);
             main_state->sub_callback = update_gym_lane_selection;

@@ -31,7 +31,7 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *action_ctx,
     {
         u8 *direction_anims;
 
-        if (!(anim->flags & 0xE000)) {
+        if (!(anim->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
 
@@ -39,7 +39,7 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *action_ctx,
         direction_anims = cyclone_direction_frames;
         (anim->frameTable) = direction_anims;
         select_sprite_entry(anim,
-            direction_anims[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            direction_anims[VIEW_DIRECTION(entity->facing)],
             0);
         actor->action_phase++;
         return;
@@ -50,7 +50,7 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *action_ctx,
 
             (anim->frameTable) = cyclone_frame_set_1;
             select_sprite_entry(anim,
-                cyclone_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                cyclone_frame_set_1[VIEW_DIRECTION(entity->facing)],
                 0);
             entity->flags1C |= 0x40000;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -73,12 +73,12 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *action_ctx,
         }
 
         entity_flags = (entity->flags1C);
-        if (entity_flags & 0x100) {
+        if (entity_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor, action_ctx, anim, entity);
             return;
         }
 
-        if (entity_flags & 0x80000) {
+        if (entity_flags & ACTOR_LIFTED) {
             u16 stat_value;
             u16 stat_delta;
 
@@ -115,7 +115,7 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *action_ctx,
 
         (anim->frameTable) = cyclone_frame_set_1;
         select_sprite_entry(anim,
-            cyclone_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            cyclone_frame_set_1[VIEW_DIRECTION(entity->facing)],
             0);
         entity->flags1C |= 0x40000;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -123,7 +123,7 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *action_ctx,
         actor->action_phase++;
         return;
     case 2:
-        if (anim->flags & 0xE000) {
+        if (anim->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
 
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             entity->flags1C &= ~ACTOR_MP_EMPTY;

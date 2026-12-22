@@ -15,6 +15,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 #include "sdk/libgte.h"
+#include "shared/actor_action_flags.h"
 
 
 
@@ -49,9 +50,9 @@ void update_jump_movement_and_landing(ActorRecord *jump, ObjectPosition *motion,
     }
     switch (state) {
     case 0:
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             jump->action_phase = 4;
-            sprite->flags |= 0x6000;
+            sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
@@ -64,7 +65,7 @@ void update_jump_movement_and_landing(ActorRecord *jump, ObjectPosition *motion,
         if (jump->unk_A0.parts.high >= 0x31) {
             jump->unk_A0.parts.high = 0x30;
         }
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
         motion->velocity_z.v = 0;
@@ -75,7 +76,7 @@ void update_jump_movement_and_landing(ActorRecord *jump, ObjectPosition *motion,
         }
         sprite->frameTable = kewne_uncached_trail_attack_leap_direction_frames;
         select_sprite_entry(sprite,
-            kewne_uncached_trail_attack_leap_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            kewne_uncached_trail_attack_leap_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         func_801753DC(NODE_HEADER(jump), &actor->facing);
         state = jump->action_phase;
@@ -86,9 +87,9 @@ void update_jump_movement_and_landing(ActorRecord *jump, ObjectPosition *motion,
     case 1:
         x_table = dir_step_x;
         y_entry = (s16 *)((actor->facing >> 8) & 0xE);
-        x_entry = (s16 *)((s32)y_entry + (u8 *)x_table); /* BYTES: the integer sum keeps the addu operand order; table index spellings swap it (bytes-20261221-m28) */
+        x_entry = (s16 *)((s32)y_entry + (u8 *)x_table); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
         y_table = dir_step_y;
-        y_entry = (s16 *)((s32)y_entry + (u8 *)y_table); /* BYTES: the integer sum keeps the addu operand order; table index spellings swap it (bytes-20261221-m29) */
+        y_entry = (s16 *)((s32)y_entry + (u8 *)y_table); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
         arc = *x_entry;
         y_entry = (s16 *)(*y_entry);
         step_x = arc << 16;
@@ -104,7 +105,7 @@ void update_jump_movement_and_landing(ActorRecord *jump, ObjectPosition *motion,
         }
         sprite->frameTable = kewne_uncached_trail_attack_strike_direction_frames;
         select_sprite_entry(sprite,
-            kewne_uncached_trail_attack_strike_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            kewne_uncached_trail_attack_strike_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         play_sound_if_enabled(0x808);
         state = jump->action_phase;
@@ -135,7 +136,7 @@ void update_jump_movement_and_landing(ActorRecord *jump, ObjectPosition *motion,
         }
         sprite->frameTable = kewne_uncached_trail_attack_recover_direction_frames;
         select_sprite_entry(sprite,
-            kewne_uncached_trail_attack_recover_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            kewne_uncached_trail_attack_recover_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
 
         velocity_x_2 = -x_table_2[(actor->facing >> 9) & 7] << 18;
@@ -159,8 +160,9 @@ void update_jump_movement_and_landing(ActorRecord *jump, ObjectPosition *motion,
         } else {
             jump->unk_A0.parts.high = 0;
         }
+    /* fallthrough */
     case 4:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_z.v = 0;
@@ -171,6 +173,6 @@ void update_jump_movement_and_landing(ActorRecord *jump, ObjectPosition *motion,
         jump->unk_8C.handler = dispatch_kewne_uncached_actions;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
-        actor->action_flags &= 0x7FFF;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     }
 }

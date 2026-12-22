@@ -22,8 +22,6 @@ typedef MonsterFactory SpawnFunc;
 #define floor_spawns_isolated_8028BF0C_PAGE_8008 ((u8 *)0x80080000)
 extern s32 generate_random_value(void);
 extern s32 find_first_empty_floor_item_slot(void);
-extern s32 test_resident_bit(s16 value);
-extern s32 func_80033BC0(s32);
 extern u16 spawn_category_weight_totals[];
 #include "modules/town_ovl_3fe0d0_p00.h"
 #include "engine/entity/experience_data.h"
@@ -34,7 +32,7 @@ extern u8 *dungeon_trap_definitions_pointer[];
 extern void func_80042640(void *, s32);
 extern void retain_spawn_resource(s32, s32); /* Unprototyped: this call retains its local argument widths */
 extern u8 *find_or_retain_sprite_resource_slot(s32, s32);
-extern s32 linked_sprite_renderer_address[3];
+s32 linked_sprite_renderer_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void D_800A5AF0(FloorLabelTransitionBody *, struct ObjectPosition *, struct SpriteFrameState *);
 extern void *floor_digit_sprite_sources[];
 extern u8 floor_label_sprite_source[];

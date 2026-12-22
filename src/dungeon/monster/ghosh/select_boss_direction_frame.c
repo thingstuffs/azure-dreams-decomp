@@ -22,12 +22,9 @@ void select_boss_direction_frame(void *record_data) {
     if (state_data->frame_index == 2) {
         u8 *facing_frames = state_data->frameTable;
         u8 direction_entry = facing_frames[
-                 (((s32) (g_game_work.view.camera_rotation.parts.viewAngle +
-                          active_object->facing +
-                          0x100) >> 9) & 7)];
+                 VIEW_DIRECTION(active_object->facing)];
         texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(state_data, direction_entry,
             4, 1);
-        NODE_HEADER(record_data)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(record_data);
     }
 }

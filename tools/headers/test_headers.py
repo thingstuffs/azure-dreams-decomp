@@ -231,6 +231,7 @@ class PlanTests(unittest.TestCase):
         for h in pl.headers:
             (self.root / h).parent.mkdir(parents=True, exist_ok=True)
             (self.root / h).write_text(R.header_text(pl, h))
+        P.record_generated(self.root, pl.headers)
         before = {rel: (self.root / rel).read_text() for rel in pl.tus}
         pl2 = P.build(self.root, scope=['src'])
         hof2 = lambda r: pl2.fn_for_def(r.definition).header  # noqa: E731
@@ -249,6 +250,7 @@ class PlanTests(unittest.TestCase):
         for h in pl.headers:
             (self.root / h).parent.mkdir(parents=True, exist_ok=True)
             (self.root / h).write_text(R.header_text(pl, h))
+        P.record_generated(self.root, pl.headers)
         # a newer HEAD moves one.c into engine/c/ (a merge/move by another lane)
         (self.root / 'src/engine/c').mkdir()
         os.rename(self.root / 'src/engine/a/one.c', self.root / 'src/engine/c/one.c')
@@ -332,6 +334,11 @@ class HandWrittenHeaderTests(unittest.TestCase):
         before = (self.root / 'include/engine/a.h').read_text()
         written = H.write_headers(self.root, pl, ['include/engine/a.h', 'include/dungeon/b.h'])
         self.assertEqual(written, ['include/dungeon/b.h'])
+        self.assertEqual(P.read_generated(self.root), {'include/dungeon/b.h'})
+        self.assertEqual(P.generated_headers(P.M.Corpus(self.root)), {'include/dungeon/b.h'})
+        (self.root / 'include/dungeon/b.h').unlink()
+        self.assertTrue(P.record_generated(self.root, ()))
+        self.assertEqual(P.read_generated(self.root), set())
         self.assertEqual((self.root / 'include/engine/a.h').read_text(), before)
 
 

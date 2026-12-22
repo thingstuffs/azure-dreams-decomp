@@ -23,10 +23,10 @@ ObjectNodeHeader *card_boot_create_or_reset_file_list_panel(ObjectNodeHeader *pa
     work = NODE_BODY(card_rotated_grid_object);
     if (find_active_list_node(base) == 0) {
         base = initialize_scene_object_in_buffer(0, base, 0x394);
-        register_node(base, card_boot_render_panel_hierarchy);
+        register_node(base, (s32 (*)())card_boot_render_panel_hierarchy);
     } else {
         func_80024EEC(base);
-        base->flags &= 0x7FFF;
+        base->flags &= ~NODE_REMOVE;
         bzero(work, 0xE30);
     }
 

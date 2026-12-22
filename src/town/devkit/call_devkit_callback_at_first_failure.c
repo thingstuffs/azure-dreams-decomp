@@ -3,8 +3,6 @@
 #include "town/devkit.h"
 #include "town/scene/entry_conditions.h"
 
-extern u8 devkit_globals_page[];
-
 /* Call the indexed callback at the first failed value test or the end of the list. */
 s32 call_devkit_callback_at_first_failure(void)
 {
@@ -13,7 +11,7 @@ s32 call_devkit_callback_at_first_failure(void)
     EntryConditionCallbacks callbacks;
     s32 choice_index;
 
-    table = (const EntryConditionTable *)(devkit_globals_page + 0xBD4);
+    table = &devkit_first_failure_conditions;
     test_values = table->tests;
     callbacks = table->branches;
     choice_index = 0;

@@ -26,9 +26,8 @@
 
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
+#include "shared/actor_action_flags.h"
 
-
-   /* coords in cast_blume_targeted_spell */
 
 /* Process item use, spawn its visual effect, and finish the action when ready. */
 /* Starts a targeted spell, emits randomly colored sprite particles during casting, then restores movement
@@ -48,7 +47,7 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
     switch (state) {
     case 0:
         if ((actor_body->flags1C) & ACTOR_PLAYER_SIDE) {
-            switch (actor_body->action_flags & 0x3FFF) {
+            switch (actor_body->action_flags & ACTOR_ACTION_CODE_MASK) {
             case 7:
                 use_player = 1;
                 /* fallthrough */
@@ -72,7 +71,7 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
                 break;
             }
         } else {
-            switch (actor_body->action_flags & 0x3FFF) {
+            switch (actor_body->action_flags & ACTOR_ACTION_CODE_MASK) {
             case 3:
                 item_slot = &actor_body->abilities[2].id;
                 break;
@@ -146,18 +145,19 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
         controller->unk_8C.handler = dispatch_blume_actions;
         actor_body->target_tile_y = 0;
         actor_body->target_tile_x = 0;
-        actor_body->action_flags &= 0x7FFF;
+        actor_body->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
     case 1:
         if (get_cd_command_queue_depth()) {
-            action_sprite->flags |= 0x800;
+            action_sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        action_sprite->flags &= 0xF7FF;
+        action_sprite->flags &= ~SPRITE_ANIM_PAUSED;
         controller->action_phase++;
         play_sound_if_enabled(0x703);
 
+    /* fallthrough */
     case 2:
         effect_count = 0;
         dim_channel = 0x20;
@@ -181,7 +181,7 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
 
                 sprite = effect_node->sprite;
                 sprite->tpage_abr = dim_channel;
-                sprite->flags |= 0x0C;
+                sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 effect_pos = effect_node->position;
                 effect_pos->x.w.i = ((u16)motion->x.w.i);
                 effect_pos->y.w.i = ((u16)motion->y.w.i);
@@ -214,7 +214,7 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
                 effect_data->initial_green = sprite->color.c.g;
                 effect_data->initial_blue = sprite->color.c.b;
                 sprite->clut = 0x7DCF;
-                sprite->flags |= 0x100;
+                sprite->flags |= SPRITE_OWN_CLUT;
                 effect_data->sprite_part = blume_spell_effect_commands;
                 sprite->source = &effect_data->sprite_part;
                 effect_data->height = 8;
@@ -223,14 +223,14 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
         }
 
         if ((action_sprite->frame_index == 6 &&
-             (action_sprite->flags & 0x1000)) ||
-            (action_sprite->flags & 0xE000)) {
+             (action_sprite->flags & SPRITE_ANIM_STEPPED)) ||
+            (action_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             controller->action_state_flags |= 0x80;
         }
         if ((action_sprite->frame_index == 9 &&
-             (action_sprite->flags & 0x1000)) ||
-            (action_sprite->flags & 0xE000)) {
-            action_sprite->flags |= 0x800;
+             (action_sprite->flags & SPRITE_ANIM_STEPPED)) ||
+            (action_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            action_sprite->flags |= SPRITE_ANIM_PAUSED;
             controller->action_timer = 0x14;
             controller->action_phase = controller->action_phase + 1;
             return;
@@ -245,9 +245,9 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
         controller->action_timer = timer;
         if (timer <= 0) {
             controller->action_timer = 0;
-            action_sprite->flags &= 0xF7FF;
+            action_sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
-        if (!(action_sprite->flags & 0xE000)) {
+        if (!(action_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_z.v = 0;
@@ -260,9 +260,9 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
 
             facing_frames = blume_direction_frames;
             action_sprite->frameTable = facing_frames;
-            facing_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor_body->facing + 0x100) >> 9) & 7;
+            facing_index = VIEW_DIRECTION(actor_body->facing);
             select_sprite_entry(action_sprite, facing_frames[facing_index], 0);
-            action_sprite->flags &= 0xF7FF;
+            action_sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         if ((g_dungeon_status.active_actor) != 0) {
             return;
@@ -273,7 +273,7 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
         actor_body->target_tile_y = 0;
         actor_body->target_tile_x = 0;
         actor_body->pending_turn_updates--;
-        actor_body->action_flags &= 0x7FFF;
+        actor_body->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
 
         return;

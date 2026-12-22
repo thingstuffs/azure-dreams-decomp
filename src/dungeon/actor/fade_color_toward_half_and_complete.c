@@ -35,8 +35,7 @@ void fade_color_toward_half_and_complete(PositionedGraphicEffectBody *effect, s3
         frames_left = (u16)effect->frames_left - 1;
         effect->frames_left = frames_left;
         if ((frames_left << 16) <= 0) {
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
         break;
 

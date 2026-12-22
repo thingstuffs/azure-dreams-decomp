@@ -4,11 +4,9 @@
 #include "shared/object_flags.h"
 #include "engine/runtime.h"
 
-/* Canonical global flags word shared by several sibling functions in this
- * TU family (code9.c, code10.c, code11.c, code5.c, w_8004F558.c, ...).
- * w_8004F558.c (same D_800814A0 |= 0x8000 tail as this function) declares
- * it as a plain `extern int` and matches with the address recomputed
- * TWICE (load then store, in different registers) -- follow that. */
+/* D_800814A0 is a global flags word shared by several functions.
+ * It is declared as a plain int so that the address is computed twice, once to load and once to store, as in
+ * the original. */
 extern int D_800814A0;
 
 /* Process a non-null entity's nonzero handles and set its flags and the global flags to include 0x8000. */
@@ -26,7 +24,7 @@ void destroy_animated_selection_menu(ObjectNodeHeader *entity)
             }
             entry++;
         }
-        entity->flags |= 0x8000;
+        entity->flags |= NODE_REMOVE;
         D_800814A0 |= OBJECT_REMOVE_PENDING;
     }
 }

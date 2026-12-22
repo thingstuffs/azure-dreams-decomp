@@ -1,7 +1,6 @@
 #ifndef SLUS_GP_AF3_PAIR_H
 #define SLUS_GP_AF3_PAIR_H
 
-/* Present C interface; historical filename and TU boundary remain inferred. */
 #include "common.h"
 #include "slus/gpu_scratch_data.h"
 #include "shared/sound_stream_resource.h"
@@ -13,31 +12,24 @@
  * idiom: (cat<<23) | (id & 0x7FFFFF)). */
 typedef SoundStreamResourceEntry S_8006E704;
 
-/* S_80080AF3 : a single scalar byte, gp-relative (<=8B). Kept a plain scalar
- * (not wrapped in a struct) because this function's only access is a bare
- * lb of the symbol itself, with no offset. */
-extern s8 sound_stream_state_index;
-/* D_80080AF4: 2-entry array of pointers into D_8006E704's entries, indexed by
- * the "current"/"toggled" slot selector D_80080AFC (0 or 1). Its TRUE finite
- * size (2, not an oversized/incomplete decl) is load-bearing for codegen --
- * see globals/learnings. */
+/* A single byte, kept a plain scalar and not wrapped in a struct because the code only reads the byte itself. */
+/* sound_stream_buffer_entries: a 2-entry array of pointers into the entries of sound_stream_resource_entries,
+ * indexed by the current or toggled slot selector sound_stream_buffer_index (0 or 1). The size of exactly 2
+ * matters; a larger or unsized declaration does not match. */
 #include "slus/data.h"
 
 extern void drain_audio_commands_and_service_channels(void);
 extern void wait_until_sound_idle(void);
-extern s32 load_sound_set(s16 state_index);
 
 /* Selects a buffered entry, registering it with the slot marker and applying the requested mode. */
 
-/* S_8006E6F4: array of 8-byte entries, indexed by state; forces %hi/%lo
- * addressing (accessed with a computed base + reused offsets). */
+/* Array of 8-byte entries, indexed by state. */
 typedef struct {
     void *field0; /* first sound-set CD descriptor */
     void *field4; /* companion sound-set CD descriptor */
 } SoundSetResourceEntry;
 extern SoundSetResourceEntry sound_set_resources[];
 
-extern s16 test_sound_channel_availability(s16 n);
 
 /* Register callbacks and complete a state transition, returning 1 if already current. */
 

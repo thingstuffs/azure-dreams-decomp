@@ -62,12 +62,12 @@ void emit_particle_then_wait_for_path_release(GradientLineParticleBody *effect, 
             break;
         }
         effect->phase++;
+    /* fallthrough */
     case 3:
         final_ramp = (u16) visual->depth_bias + 0x80;
         visual->depth_bias = final_ramp;
         if ((s16) final_ramp >= 0) {
-            NODE_HEADER(effect)->flags |= 0x8000;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
         break;
     default:

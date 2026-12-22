@@ -22,7 +22,7 @@ void update_timed_effect_size_and_position(ViperTimedEffectBody *effect, ObjectP
 
     switch (state) {
     case 0:
-        if (visual->flags & 0x8000) {
+        if (visual->flags & SPRITE_OFFSCREEN) {
             effect->state = 3;
             return;
         }
@@ -54,7 +54,7 @@ void update_timed_effect_size_and_position(ViperTimedEffectBody *effect, ObjectP
         return;
     case 3:
         flag_page = (DungeonObjectFlagPage *)0x80080000;
-        NODE_HEADER(effect)->flags |= 0x8000;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         flag_page->objects.flags |= OBJECT_REMOVE_PENDING;
         return;
     default:

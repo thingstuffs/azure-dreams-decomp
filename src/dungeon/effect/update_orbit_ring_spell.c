@@ -18,7 +18,7 @@
 
 /* The object completion word, declared as a plain word: the removal stores below are scheduled as retail has
  * them only against a scalar. */
-/* BYTES: Using the flag block changes the order of the removal updates (B20-292a). */
+/* BYTES: Using the flag block changes the order of the removal updates. */
 extern s32 D_800814A0;
 
 
@@ -53,7 +53,7 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
     case 1:
         caster_node = NODE_HEADER(caster);
         if (!resolve_record_orientation_or_fallback(caster_node->sprite->source, caster_node->sprite, &delta.orientation, 0) &&
-            !(caster_node->sprite->flags & 0x8000)) {
+            !(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
         source_2 = caster_node->position;
@@ -61,7 +61,7 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
         motion->x.w.i = source_2->x.w.i;
         motion->y.w.i = source_2->y.w.i;
         motion->z.w.i = source_2->z.w.i;
-        if (!(caster_node->sprite->flags & 0x8000)) {
+        if (!(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             motion->x.w.i += delta.orientation.vx;
             motion->y.w.i += delta.orientation.vy;
             motion->z.w.i += delta.orientation.vz;

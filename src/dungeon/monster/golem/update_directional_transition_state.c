@@ -18,7 +18,7 @@ void update_directional_transition_state(ActorRecord *entity, ObjectPosition *po
 
     switch (state) {
     case 0:
-        if (sprite->flags & 0xE000) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             sprite->frameTable = golem_alt_direction_frames;
             select_sprite_entry(sprite,
                 golem_alt_direction_frames[((scene_data->view.camera_rotation.parts.viewAngle +

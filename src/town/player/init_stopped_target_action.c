@@ -1,4 +1,3 @@
-/* Recovered retail twin. */
 #include "town/player/indexed_action_entries.h"
 #include "common.h"
 #include "town/player/object_initialization_g00546.h"

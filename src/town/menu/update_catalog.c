@@ -36,5 +36,3 @@ void update_catalog(CatalogDisplay *state) {
     catalog_callbacks[state->phase](state);
 }
 
-/* MECHANISM: The true-space body uses a 24-byte frame and a local join at 0x8012677C, not a phantom
-   call. Pointer-table declarations restore 4-byte indexing. */

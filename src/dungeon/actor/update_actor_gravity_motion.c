@@ -6,6 +6,7 @@
 
 
 #include "dungeon/data.h"
+#include "shared/actor_status_flags.h"
 
 extern s16 sample_terrain_surface_height(u16, u16, s16);
 
@@ -39,7 +40,7 @@ void dispatch_actor_actions_and_integrate_gravity(ActorRecord *body, ObjectPosit
     gravity_motion_callbacks[update_obj->action_id](update_obj, motion, ent, update_obj);
 
     render_flags = ent->flags;
-    if (!(render_flags & 0x8000)) {
+    if (!(render_flags & SPRITE_OFFSCREEN)) {
         if (!(render_flags & 0x40)) {
             advance_sprite_animation_and_textures(ent);
         }
@@ -79,11 +80,11 @@ void dispatch_actor_actions_and_integrate_gravity(ActorRecord *body, ObjectPosit
                     body->height_offset.parts.high = ground_height - base_height_u;
                 }
                 motion->velocity_z.v = 0;
-                update_obj->flags1C |= 0x08000000;
+                update_obj->flags1C |= ACTOR_GROUNDED;
                 body->fall_ticks = 0;
             }
 
-            if ((update_obj->flags1C) & 0x40000000) {
+            if ((update_obj->flags1C) & ACTOR_REFRESH_GROUND) {
                 s32 tile_x;
                 s32 tile_y;
                 update_obj->flags1C &= ~0x40000000;
@@ -100,5 +101,5 @@ void dispatch_actor_actions_and_integrate_gravity(ActorRecord *body, ObjectPosit
 
     motion->z.w.i = (update_obj->ground_height) + body->height_offset.parts.high;
     ent->flags |= 0x40;
-    update_obj->flags1C |= 0x200;
+    update_obj->flags1C |= ACTOR_ASLEEP;
 }

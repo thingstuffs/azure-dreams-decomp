@@ -57,7 +57,7 @@ void *create_dungeon_menu_object(void) {
             register_node(object, dungeon_menu_tag);
             return object;
         }
-        object->flags |= 0x8000;
+        object->flags |= NODE_REMOVE;
         object = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

@@ -53,8 +53,7 @@ void advance_shrinking_arc_effect(RandomAngleSpriteEffectBody *state, ObjectPosi
     elapsed = state->elapsed;
     duration = state->duration;
     if (elapsed > duration) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
 }
 
@@ -83,7 +82,7 @@ void * create_shrinking_arc_effect(ApproachingImpactSpellBody *owner, ObjectPosi
         sprite->color.c.r = 0x80;
         sprite->source = shrinking_arc_sprite_source;
         sprite->clut = 0x7E00;
-        sprite->flags |= 0x100;
+        sprite->flags |= SPRITE_OWN_CLUT;
         rounded_random = rand();
         random_value = rounded_random;
         if (random_value < 0) {
@@ -240,7 +239,6 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePo
     scratch->ordering_table = &gfx->orderTag[GPU_ORDER_DEPTH_BASE];
     do {
         u16 start_x;
-        GpuContext **gfx_pool = &gfx_slot->draw_buffer;
         POLY_G4 *packet;
         DR_MODE *mode_packet;
         s32 coord_delta;
@@ -248,8 +246,8 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePo
         u16 vertex_y;
         u32 depth;
 
-        packet = (*gfx_pool)->packetCursor;
-        (*gfx_pool)->packetCursor = packet + 1;
+        packet = gfx_slot->draw_buffer->packetCursor;
+        gfx_slot->draw_buffer->packetCursor = packet + 1;
 
         setlen(packet, 8);
         packet->code = 0x3A;
@@ -321,30 +319,16 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePo
 
         depth = scratch->ot_index;
         if (depth < 0x1E0) {
-            u32 packet_depth;
-            u32 mode_address;
-            u32 addr_mask = 0x00FFFFFF;
-            u32 length_mask = 0xFF000000;
 
-            setaddr(packet, getaddr(&scratch->ordering_table[depth]));
-            *(u32 *)((u8 *)scratch->ordering_table + scratch->ot_index * 4) =
-                (scratch->ordering_table[scratch->ot_index] & length_mask) |
-                ((u32)packet & addr_mask);
+            addPrim(&scratch->ordering_table[scratch->ot_index], packet);
 
-            gfx_pool = &gfx_slot->draw_buffer;
-            mode_packet = (*gfx_pool)->packetCursor;
-            (*gfx_pool)->packetCursor = mode_packet + 1;
+            mode_packet = gfx_slot->draw_buffer->packetCursor;
+            gfx_slot->draw_buffer->packetCursor = mode_packet + 1;
             SetDrawMode(mode_packet, 0, 0,
                 (u16)GetTPage(0, shape->blend_mode, 0, 0), 0);
 
-            mode_packet->tag = (mode_packet->tag & length_mask) |
-                (scratch->ordering_table[scratch->ot_index] & addr_mask);
-            packet_depth = scratch->ot_index;
 
-            mode_address = (u32)mode_packet & addr_mask;
-            scratch->ordering_table[packet_depth] =
-                (scratch->ordering_table[packet_depth] & length_mask) |
-                mode_address;
+            addPrim(&scratch->ordering_table[scratch->ot_index], mode_packet);
         }
 
         edge++;
@@ -628,8 +612,7 @@ void draw_screen_overlay_fade(ScreenOverlayFadeBody *effect, ObjectPosition *unu
     frames_left = (u8) fade_state->frame_ticks - 1;
     fade_state->frame_ticks = frames_left;
     if ((frames_left << 0x18) == 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -786,8 +769,7 @@ void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *
         return;
 
     case 6:
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
         return;
     }
 }
@@ -876,11 +858,12 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
         state->spell.phase++;
         state->direction = (u16) (((u16) owner->facing >> 9) & 7);
         appearance->color.word = 0x808080;
+    /* fallthrough */
     case 1:
         owner_links = NODE_HEADER(owner);
         source_sprite = owner_links->sprite;
         if (resolve_record_orientation_or_fallback(source_sprite->source, source_sprite, &offset.orientation, 0) == 0
-            && !(owner_links->sprite->flags & 0x8000)) {
+            && !(owner_links->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
         origin = owner_links->position;
@@ -888,7 +871,7 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
         motion->y.w.i = origin->y.w.i;
         origin_z = (u16)origin->z.w.i;
         motion->z.w.i = origin_z;
-        if (!(owner_links->sprite->flags & 0x8000)) {
+        if (!(owner_links->sprite->flags & SPRITE_OFFSCREEN)) {
             motion->x.w.i = (u16) (motion->x.w.i
                 + offset.distance[0]);
             motion->y.w.i = (u16) (motion->y.w.i
@@ -950,8 +933,8 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
             end_tile_x = tile_x;
             end_tile_y = tile_y;
             do {
-                if ((check_layer_offset_height(((s16) tile_x << 6) & 0xFFC0, ((s16) tile_y << 6) & 0xFFC0,
-                    owner->ground_height, (s16) (state->direction << 9)) << 0x10)
+                if (check_layer_offset_height(((s16) tile_x << 6) & 0xFFC0, ((s16) tile_y << 6) & 0xFFC0,
+                    owner->ground_height, (s16) (state->direction << 9))
                     != 0) {
                     goto grid_hit;
                 }

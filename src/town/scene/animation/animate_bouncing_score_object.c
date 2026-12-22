@@ -92,6 +92,7 @@ void animate_bouncing_score_object(BouncingScoreBody *st, ObjectPosition *mot, S
         st->state = 2;
     }
 
+/* fallthrough */
 case 2:
     func_8003EA54(act);
     mot->x.v += mot->velocity_x.v;

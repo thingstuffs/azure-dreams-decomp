@@ -25,16 +25,16 @@ void advance_killer_attack_animation(ActorRecord *action_state, ObjectPosition *
     phase = action_state->action_phase;
     switch (phase) {
     case 0:
-        if (animation->flags & 0x8000) {
+        if (animation->flags & SPRITE_OFFSCREEN) {
             action_state->action_phase = 1;
-            animation->flags |= 0x6000;
+            animation->flags |= SPRITE_ANIM_DONE;
             action_state->action_timer = 1;
             break;
         }
         action_state->action_timer = 7;
         animation->frameTable = killer_attack_direction_frames;
         select_sprite_entry(animation,
-                      killer_attack_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                      killer_attack_direction_frames[VIEW_DIRECTION(actor->facing)],
                       0);
         action_state->action_phase++;
         break;
@@ -42,11 +42,11 @@ void advance_killer_attack_animation(ActorRecord *action_state, ObjectPosition *
     case 1:
         ticks_left = action_state->action_timer - 1;
         action_state->action_timer = ticks_left;
-        if (((ticks_left << 16) == 0) || (animation->flags & 0x8000)) {
+        if (((ticks_left << 16) == 0) || (animation->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
             play_sound_if_enabled(0x804);
         }
-        if (animation->flags & 0xE000) {
+        if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             set_record_integer_tile_center(actor_id, animation->tile_x, animation->tile_y);
             spend_actor_mp(actor, 0x100);
             action_state->unk_8C.handler = killer_action_resume_address;

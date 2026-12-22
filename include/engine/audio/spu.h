@@ -6,9 +6,19 @@
 #include "shared/spu_voice.h"
 #include "engine/audio/spu/sound_reverb.h"
 
+/* Reverb request of SpuSetReverbModeParam: mask names the members to apply, zero applies them all. */
+typedef struct SpuReverbAttr {
+    /* 0x00 */ u32 mask;
+    /* 0x04 */ s32 mode;
+    /* 0x08 */ SpuVolume depth;
+    /* 0x0C */ s32 delay;
+    /* 0x10 */ s32 feedback;
+    /* 0x14 */ s32 unk_14;
+} SpuReverbAttr;
+
 /* Existing C interfaces with unresolved library attribution. */
-s32 SpuSetReverbModeParam(void *request);
-s32 write_spu_transfer_data(s32 data, u32 size);
+s32 SpuSetReverbModeParam(SpuReverbAttr *attributes);
+s32 write_spu_transfer_data(void *data, u32 size);
 void apply_spu_voice_attributes(SpuVoiceAttr_ *attr);
 s32 get_spu_voice_volume(s16 entry_index, s16 *out_first_value, s16 *out_second_value);
 s32 get_spu_voice_volume_7bit(s16 flags_index, s16 *out_first, s16 *out_second);

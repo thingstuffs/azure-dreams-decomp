@@ -76,8 +76,7 @@ void update_timed_movement_sequence(InterpolatedLineBody *entity)
         break;
 
     case 4:
-        NODE_HEADER(entity)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(entity);
         break;
     }
 }

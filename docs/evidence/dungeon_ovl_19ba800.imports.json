@@ -71,17 +71,6 @@
       "map": "bank_tail",
       "evidence": "docs/evidence/dungeon_ovl_19ba800.imports.json"
     },
-    "D_80024AE0": {
-      "symbol": "D_80024AE0",
-      "kind": "data",
-      "vma": 2147633888,
-      "foff": 26981088,
-      "view_bytes": 1,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "bank_tail",
-      "evidence": "docs/evidence/dungeon_ovl_19ba800.imports.json"
-    },
     "D_800E3D18": {
       "symbol": "D_800E3D18",
       "kind": "data",
@@ -95,15 +84,6 @@
     }
   },
   "runtime_views": {
-    "D_80080000": {
-      "symbol": "D_80080000",
-      "kind": "runtime_data",
-      "vma": 2148007936,
-      "view_bytes": 5292,
-      "owner": "resident_runtime:slus",
-      "evidence": "docs/evidence/dungeon_ovl_19ba800.imports.json",
-      "declaration": "src/dungeon/effect/mesh/update_directional_actor_effect.c"
-    },
     "D_800814A0": {
       "symbol": "D_800814A0",
       "kind": "runtime_data",
@@ -289,7 +269,7 @@
     "delta": "0x7e669800",
     "review": "pending"
   },
-  "view_scope": "Bounded external views and anchors, not new allocation or initialization claims. D_80024AE0 is an address sentinel; one byte binds the anchor, without a read claim. D_80080000 is a resident address anchor spanning through the referenced pointer at +0x14a8, not an array allocation claim.",
+  "view_scope": "Bounded external views and anchors, not new allocation or initialization claims.",
   "review": "pending",
   "reviewer": null
 }

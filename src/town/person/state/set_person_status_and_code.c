@@ -7,7 +7,7 @@
 typedef struct S_800AAE00_0 {
     u8 pad_00[0x15];
     s8 unk_15;
-} S_800AAE00_0;   /* arg1 in set_person_status_and_code */
+} S_800AAE00_0;
 
 
 /* Set the status flag and initialize the context's data pointer and code. */

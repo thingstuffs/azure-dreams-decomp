@@ -1,7 +1,6 @@
 #ifndef TOWN_PERSON_MOTHER_EVENT_MOTION_G00670_H
 #define TOWN_PERSON_MOTHER_EVENT_MOTION_G00670_H
 /* shared declarations for mother event motion. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/engine@4A4DC, CL:town/func_800CA30C, CL:town/func_800CA364, CL:town/func_800CA490, PD:town/engine:80113220. */
 
 #include "common.h"
 #include "town/scene/collision.h"
@@ -19,7 +18,7 @@ extern void D_800C78A8(TownObjectRecord *object, ObjectPosition *position, Sprit
 
 extern s32 mother_event_ticks; /* frames left in the mother event pause or step */
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void apply_mother_event_motion_offset(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *update_arg);
 void reset_mother_event_callback_on_expiry(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *init_data, s32 check_arg);
 void choose_mother_event_direction(TownObjectRecord *entity, ObjectPosition *bounds_arg, SpriteFrameState *context);

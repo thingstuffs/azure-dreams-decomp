@@ -10,8 +10,7 @@
 void advance_linked_object_counter(LinkedCounterSpriteBody *entry, ObjectPosition *unused, SpriteFrameState *target) {
     entry->owner->busy += 1;
     advance_sprite_animation_and_textures(target);
-    if (target->flags & 0x6000) {
-        NODE_HEADER(entry)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (target->flags & SPRITE_ANIM_DONE) {
+        NODE_MARK_REMOVE(entry);
     }
 }

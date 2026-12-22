@@ -1,4 +1,3 @@
-/* Complete resident-engine cohort contract. Review pending. */
 #ifndef DUNGEON_ENGINE_MENU_EFFECTS_H
 #define DUNGEON_ENGINE_MENU_EFFECTS_H
 #include "common.h"
@@ -76,7 +75,7 @@ typedef struct WrappedTextureScrollBody {
 
 /* Three channel enables packed by the tile-marker creator. */
 typedef struct PulsingTileSpriteBody {
-    /* PAD: Bytes 0x00-0x2F keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x2F keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x30];
     SpriteColor channels;
 } PulsingTileSpriteBody;
@@ -154,7 +153,7 @@ typedef struct FivePointEffectBody {
     u8 pad_5A[0x2];
     SpriteColor particle_color; /* colour of the orbiting particles (the creator's argument); each channel fades
                                  * by channel / phase_timer per update in the last phase */
-    s32 (*unk_60)();
+    s32 (*completion_routine)(void); /* the creator's argument, called until it returns nonzero */
     u16 phase_timer;
 } FivePointEffectBody;
 
@@ -179,7 +178,6 @@ void update_wrapped_texture_scroll(WrappedTextureScrollBody *scroll_state);
 s32 is_selectable_menu_target(ActorRecord *object);
 void create_timed_model_effect(ObjectNodeHeader *owner, u16 *context, SpritePartCommand *child, SpritePartCommand *tail);
 
-ObjectNodeHeader *allocate_flagged_object_node(int flags);
 extern void *screen_effect_target[];
 s32 draw_linked_menu_sprites(u8 *buffer, ObjectPosition *position, SpriteFrameState *data);
 s32 draw_linked_quad_chain(PulsingTileSpriteBody *node_payload, ObjectPosition *position, SpriteFrameState *sprite);

@@ -5,6 +5,7 @@
 #include "dungeon/level.h"
 #include "dungeon/player/object.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/actor_status_flags.h"
 
 /* Move the entity to a selected offset from the origin and update its cell flags. */
 void move_boss_to_tile_offset(s32 offset_index) {
@@ -32,7 +33,7 @@ void move_boss_to_tile_offset(s32 offset_index) {
     entity->flags = (u16) (entity->flags & 0xFF7F);
     old_x = entity->tile_x;
     old_y = entity->tile_y;
-    if (entity_state->flags1C & 0x2000) {
+    if (entity_state->flags1C & ACTOR_PLAYER_SIDE) {
         old_cell_mask = 0x300;
     }
     update_map_cell_flags_with_item_limit(old_x, old_y, old_cell_mask);
@@ -44,7 +45,7 @@ void move_boss_to_tile_offset(s32 offset_index) {
     new_x = entity->tile_x;
     new_y = entity->tile_y;
     new_cell_mask = 0x3000;
-    if (entity_state->flags1C & 0x2000) {
+    if (entity_state->flags1C & ACTOR_PLAYER_SIDE) {
         new_cell_mask = 0x300;
     }
     cycle_map_cell_flags(new_x, new_y, new_cell_mask);

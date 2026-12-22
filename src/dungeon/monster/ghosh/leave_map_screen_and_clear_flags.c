@@ -14,7 +14,7 @@ void leave_map_screen_and_clear_flags(void) {
     u16 *h = (&system_update_flags);
 
     actor = NODE_BODY(ghosh_actor_node);
-    /* BYTES: The halfword cast keeps the body address separate from the field displacement. (bytes-20261221-m10) */
+    /* BYTES: The halfword cast keeps the body address separate from the field displacement. */
     *(u16 *)&actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     dungeon_floor_flags &= 0xF7FFFFFF;
     h[0] &= 0xFFF6;

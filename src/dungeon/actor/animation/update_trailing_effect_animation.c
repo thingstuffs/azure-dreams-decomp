@@ -87,8 +87,7 @@ void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *tr
             render_data->color.c.r = fade_out_brightness;
 
             if (effect->brightness.s < 0x11) {
-                NODE_HEADER(effect)->flags |= NODE_REMOVE;
-                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                NODE_MARK_REMOVE(effect);
             }
         }
     } else {
@@ -112,8 +111,7 @@ void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *tr
         frames_left = effect->timer.u - 1;
         effect->timer.s = frames_left;
         if ((frames_left <= 0) && ((s16)brightness == 0)) {
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
         render_data->color.c.b = brightness;
         render_data->color.c.g = brightness;

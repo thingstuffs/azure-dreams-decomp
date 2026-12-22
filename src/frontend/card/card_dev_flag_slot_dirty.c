@@ -4,6 +4,7 @@
 #include "frontend/card.h"
 #include "frontend/card/server_aliases.h"
 #include "frontend/card/server_imports.h"
+#include "shared/object_node_flags.h"
 
 
 
@@ -19,7 +20,7 @@ void card_dev_flag_slot_dirty(ObjectNodeHeader *slot) {
     }
     slot_flags = slot->flags;
     global_flags = card_ui_dirty_flags;
-    slot_flags |= 0x8000;
+    slot_flags |= NODE_REMOVE;
     global_flags |= 0x8000;
     slot->flags = slot_flags;
     card_ui_dirty_flags = global_flags;

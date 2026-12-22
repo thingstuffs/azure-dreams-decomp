@@ -56,7 +56,7 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             return;
         }
         final_state = 3;
-        if (!(sprite->flags & 0x8000)) {
+        if (!(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         body->action_timer = 0;
@@ -73,17 +73,12 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             dir_step_x[(actor->movement_facing >> 9) & 7] << 20;
             motion->velocity_y.v =
             dir_step_y[(actor->movement_facing >> 9) & 7] << 20;
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
         if (timer >= 7) {
-            velocity_x = motion->velocity_x.v;
-            if (velocity_x < 0) {
-                velocity_x += 3;
-            }
-            velocity_y = motion->velocity_y.v;
-            motion->velocity_x.v = velocity_x >> 2;
-            motion->velocity_y.v = (velocity_y / 4);
+            motion->velocity_x.v /= 4;
+            motion->velocity_y.v /= 4;
             return;
         }
         timer_ending = timer < 2;
@@ -93,7 +88,7 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             return;
         }
         if (timer == state) {
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
             return;
         }
         if (timer != 0) {
@@ -159,7 +154,7 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             if (current_frames != anim_table) {
                 sprite->frameTable = anim_table;
                 facing = g_game_work.view.camera_rotation.parts.viewAngle + actor->facing;
-                select_sprite_entry(sprite, *(u8 *)((u32)(((facing + 0x100) >> 9) & 7) + (unsigned long)anim_table), 0); /* BYTES: the integer sum keeps the addu operand order; table index spellings swap it (bytes-20261221-m24) */
+                select_sprite_entry(sprite, *(u8 *)((u32)(((facing + 0x100) >> 9) & 7) + (unsigned long)anim_table), 0); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
             }
         }
         if ((g_dungeon_status.pending_display_owner) == NODE_HEADER(actor)) {

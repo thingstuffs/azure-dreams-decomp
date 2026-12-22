@@ -15,7 +15,7 @@ void apply_entry_keyed_values(ScenePositionEntry *entryTable, TownObjectSet *res
 
     selector = entryTable[find_eight_byte_entry_or_assert(entryTable, entryKey)].selector;
     table = resource->flag_dependencies;
-    /* BYTES: Keep the dependency base lw before the selector sll. */
+    /* BYTES: the record address is built with integer arithmetic so that table is read before selector is scaled. */
     valueRecord = (const TownFlagDependency *)(selector * 8 + (unsigned long)table);
     update_dependent_entry_ids(valueRecord->source_flag, valueRecord->clear_flag, valueRecord->target_flag);
 }

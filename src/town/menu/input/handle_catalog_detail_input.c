@@ -6,6 +6,7 @@
 #include "slus.h"
 #include "town/menu/catalog_detail_data.h"
 #include "dungeon/menu.h"
+#include "shared/pad_state.h"
 
 /* Handles selection navigation, scrolling, transitions, and the idle toggle timer. */
 void handle_catalog_detail_input(CatalogDisplay *state)
@@ -18,7 +19,7 @@ void handle_catalog_detail_input(CatalogDisplay *state)
     u8 side_choice;
     u16 toggle_timer;
 
-    if (((u32)g_game_work.pressed_buttons) & 0x20) {
+    if (((u32)g_game_work.pressed_buttons) & PAD_CIRCLE) {
         SD_Call(0x702);
         reset_catalog_scroll_indicators(state);
         state->phase = 9;
@@ -28,7 +29,7 @@ void handle_catalog_detail_input(CatalogDisplay *state)
     }
 
     buttons = ((u32)g_game_work.buttons);
-    if (buttons & 0x1000) {
+    if (buttons & PAD_UP) {
         u8 *selection = catalog_selection_state;
 
         if (selection[9] >= 4) {
@@ -42,7 +43,7 @@ void handle_catalog_detail_input(CatalogDisplay *state)
         return;
     }
 
-    if (buttons & 0x4000) {
+    if (buttons & PAD_DOWN) {
         u8 *selection;
 
         max_scroll = (catalog_detail_images[state->selected_entry].count - 3) << 4;
@@ -58,7 +59,7 @@ void handle_catalog_detail_input(CatalogDisplay *state)
         return;
     }
 
-    if (buttons & 0x8000) {
+    if (buttons & PAD_LEFT) {
         u8 index_count = 0x32;
         state->previous_entry = state->selected_entry;
         do {
@@ -119,7 +120,7 @@ void handle_catalog_detail_input(CatalogDisplay *state)
         return;
     }
 
-    if (buttons & 0x2000) {
+    if (buttons & PAD_RIGHT) {
         s32 wrap_limit = 0x32;
         state->previous_entry = state->selected_entry;
         do {

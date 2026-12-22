@@ -23,10 +23,11 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
-void * create_five_point_effect(u8, u8, s16, void *, s32, s32, void *); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+#include "dungeon/effect/screen.h"
 #include "dungeon/effect/tracked_sprite.h"
 extern s32 return_magic_begin_address(void);
 #include "dungeon/data.h"
+#include "shared/actor_status_flags.h"
 
 
 enum ReturnSacrificeState {
@@ -107,10 +108,11 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
         sprite->color.word = 0x808080;
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
-        sprite->flags = (u16) (sprite->flags | 0xC);
+        sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         effect->ticks_left = 0x10;
         play_sound_if_enabled(1);
         effect->phase = (s16) ((u16) effect->phase + 1);
+    /* fallthrough */
     case RETURN_SACRIFICE_FADE_OUT:
         shade = (u8) sprite->color.word;
         faded_shade = shade - ((s32) shade / (s16) effect->ticks_left);
@@ -138,7 +140,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
             release_object = effect->actor;
             release_status = release_object->flags1C;
             object_coords = NODE_HEADER(release_object)->sprite;
-            release_status &= 0x2000;
+            release_status &= ACTOR_PLAYER_SIDE;
             release_x = object_coords->tile_x;
             release_y = object_coords->tile_y;
             release_flags = 0x3000;
@@ -161,7 +163,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
             effect_object->ground_height, return_effect_sprite_source, 0x2800, 0x208020, &return_magic_begin_address) == 0) {
             return;
         }
-        /* BYTES: Naming the shared flags changes the removal code (B20-293a). */
+        /* BYTES: Naming the shared flags changes the removal code. */
         flags_page = (DungeonObjectFlagPage *)0x80080000;
         marked_object = effect->actor;
         NODE_HEADER(marked_object)->flags = (u16) (NODE_HEADER(marked_object)->flags
@@ -169,7 +171,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
         effect_flags = flags_page->objects.flags;
         effect_flags |= 0x8000;
         flags_page->objects.flags = effect_flags;
-        NODE_HEADER(effect)->flags |= 0x8000;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         flags_page->objects.flags = effect_flags;
         return;
     }
@@ -199,14 +201,14 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
             /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
             (*(u16 *)((u8 *)finished_object + -2)) = (u16) (NODE_HEADER(finished_object)->flags | NODE_REMOVE);
             final_object = return_magic_fade_object;
-            /* BYTES: Naming the shared flags changes the removal code (B20-294a). */
+            /* BYTES: Naming the shared flags changes the removal code. */
             flags_page = (DungeonObjectFlagPage *)0x80080000;
             effect_flags = flags_page->objects.flags;
         } else {
             expired_object = effect->actor;
             expired_status = expired_object->flags1C;
             object_coords = NODE_HEADER(expired_object)->sprite;
-            expired_status &= 0x2000;
+            expired_status &= ACTOR_PLAYER_SIDE;
             expired_x = object_coords->tile_x;
             expired_y = object_coords->tile_y;
             tile_flags = 0x3000;
@@ -219,7 +221,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
             /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
             (*(u16 *)((u8 *)finished_object + -2)) = (u16) (NODE_HEADER(finished_object)->flags | NODE_REMOVE);
             final_object = return_magic_fade_object;
-            /* BYTES: Naming the shared flags changes the removal code (B20-294a). */
+            /* BYTES: Naming the shared flags changes the removal code. */
             flags_page = (DungeonObjectFlagPage *)0x80080000;
             effect_flags = flags_page->objects.flags;
         }
@@ -227,8 +229,8 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
         final_flags = final_object->flags;
         effect_flags |= 0x8000;
         flags_page->objects.flags = effect_flags;
-        final_object->flags = (u16)(final_flags | 0x8000);
-        NODE_HEADER(effect)->flags |= 0x8000;
+        final_object->flags = (u16)(final_flags | NODE_REMOVE);
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         flags_page->objects.flags = effect_flags;
         return;
     default:

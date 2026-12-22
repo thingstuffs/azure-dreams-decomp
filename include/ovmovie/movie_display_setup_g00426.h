@@ -4,7 +4,7 @@
 
 #include "../../src/ovmovie/modules/ovmovie_game.h"
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void clear_movie_display_area(s32 useFullHeight);
 void set_movie_strip_offsets(s16 value_d8, s16 value_dc);
 void initialize_movie_decoder_and_start_stream(MovieState *movie, void (*playback_option)(void));

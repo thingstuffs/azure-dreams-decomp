@@ -44,7 +44,7 @@ void update_barong_recoil(ActorRecord *action_arg, ObjectPosition *motion_arg, S
             begin_actor_display_action(action, motion, sprite, barong_defeat_direction_frames);
             return;
         }
-        if (!(sprite->flags & 0x8000)) {
+        if (!(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         action->action_timer = 0;
@@ -119,8 +119,7 @@ void update_barong_recoil(ActorRecord *action_arg, ObjectPosition *motion_arg, S
         if (sprite->frameTable == barong_frame_set_4) {
             (sprite->frameTable) = barong_direction_frames;
             select_sprite_entry(sprite,
-                barong_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100)
-                    >> 9) & 7], 0);
+                barong_direction_frames[VIEW_DIRECTION(entity->facing)], 0);
         }
         display_owner_addr = ((s32)g_dungeon_status.pending_display_owner);
         if (display_owner_addr == (s32)NODE_HEADER(entity)) {

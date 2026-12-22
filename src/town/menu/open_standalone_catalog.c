@@ -40,7 +40,7 @@ void open_standalone_catalog(void) {
         release_null_terminated_entries(obj_data->allocations);
         global_flags = object_flag_block.flags;
         object_flags = obj->flags;
-        obj->flags = object_flags | 0x8000;
-        object_flag_block.flags = global_flags | 0x8000;
+        obj->flags = object_flags | NODE_REMOVE;
+        object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
     }
 }

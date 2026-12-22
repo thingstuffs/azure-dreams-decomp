@@ -3,6 +3,7 @@
 
 #include "dungeon/menu_cache_close.h"
 
+struct OutlinedGradientCommands;
 /* The factory stores these two children before installing the menu callbacks. */
 typedef struct CachedLinkedActorMenu {
     CachedMenuOwnerLink owner_link;
@@ -14,7 +15,7 @@ typedef struct CachedLinkedActorMenu {
 /* The 50-part command panel uses two controls and four groups of twelve rows. */
 typedef struct CachedLinkedActorPanel {
     ObjectNodeHeader *owner;
-    void *panel_packets;
+    struct OutlinedGradientCommands *panel_packets;
     u8 pad_08[3];
     /* The first slot stays zero for the disabled row. Choices start at one. */
     u8 action_ids[13];
@@ -53,7 +54,7 @@ extern const char cached_linked_actor_strings[];
 extern CachedActorActionText cached_linked_actor_action_text[28];
 
 void show_cached_linked_actor_notice(void);
-void initialize_linked_actor_panel_packets(void *packets);
+void initialize_linked_actor_panel_packets(struct OutlinedGradientCommands *packets);
 void poll_cached_linked_actor_cancel(CachedLinkedActorMenu *menu);
 void check_cached_linked_actor_close_signal(CachedLinkedActorMenu *menu);
 void release_cached_linked_actor_children(CachedLinkedActorMenu *menu);

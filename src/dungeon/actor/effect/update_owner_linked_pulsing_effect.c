@@ -108,6 +108,5 @@ void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosi
     }
 
     g_dungeon_status.activity_counts.parts.pending_action_count--;
-    NODE_HEADER(effect)->flags |= 0x8000;
-    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    NODE_MARK_REMOVE(effect);
 }

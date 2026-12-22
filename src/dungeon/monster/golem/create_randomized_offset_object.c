@@ -15,8 +15,6 @@
 
 
 
-   /* copy in create_randomized_offset_object */
-
 /* Creates an object with randomized initial state and source-derived offsets. */
 void *create_randomized_offset_object(ActorRecord *allocation_param, ObjectPosition *initial_data, SpriteFrameState *sprite)
 {
@@ -52,7 +50,7 @@ void *create_randomized_offset_object(ActorRecord *allocation_param, ObjectPosit
         node->color.c.r = 0x80;
         node->scale_y = 0x1000;
         node->scale_x = 0x1000;
-        node->flags |= 0xC;
+        node->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         node->tpage_abr |= 0x20;
         select_sprite_entry(node, 0x3F, 0);
 

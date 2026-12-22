@@ -10,6 +10,6 @@ void process_transform_object_on_zero(void *object, s32 value, s32 options, s32 
     if (service_script_controller() == 0) {
         unlink_scene_list_node(object);
         *((u16 *)object - 1) |= 0x8000;
-        object_flag_block.flags |= 0x8000;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

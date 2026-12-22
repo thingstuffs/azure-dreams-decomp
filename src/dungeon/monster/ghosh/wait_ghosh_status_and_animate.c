@@ -27,7 +27,7 @@ s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/monster/ghosh.h"
 #include "dungeon/monster/ghosh.h"
 #include "dungeon/actor.h"
-extern u8 resident_globals_page[];
+#include "shared/actor_status_flags.h"
 
 /* Advance the actor's action state, directional animation, and completion callback. */
 void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *actor_id, SpriteFrameState *sprite, ActorRecord *entity)
@@ -46,15 +46,14 @@ void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *actor_id,
     state = actor->action_phase;
     switch (state) {
     case 0:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         dir_table = ghosh_frame_set_12;
         sprite->frameTable = dir_table;
         select_sprite_entry(
             sprite,
-            dir_table[((g_game_work.view.camera_rotation.parts.viewAngle +
-                        entity->facing + 0x100) >> 9) & 7],
+            dir_table[VIEW_DIRECTION(entity->facing)],
             0);
         counter_base = &g_dungeon_status;
         counter_base->activity_counts.parts.pending_action_count--;
@@ -62,7 +61,7 @@ void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *actor_id,
         return;
     case 1:
         if ((get_entity_effect_value(entity, STATUS_SLEEP) << 0x10) != 0) {
-            if (((DungeonGlobalStatus *)(resident_globals_page + 0x3460))->flags & 0x1000) {
+            if (g_dungeon_status.flags & 0x1000) {
                 return;
             }
             if ((u8)actor->tail.scratch.ghosh.progress.value == 0 && !(GAME_STATE->log.head.flags & 8)) {
@@ -82,13 +81,13 @@ void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *actor_id,
                 return;
             }
             entity_flags = entity->flags1C;
-            action_flag = entity_flags & 0x100;
+            action_flag = entity_flags & ACTOR_PUSH_PENDING;
             action_actor = actor;
             if (action_flag) {
                 begin_pushed_actor_move(action_actor, actor_id, sprite, entity);
                 return;
             }
-            if (entity_flags & 0x80000) {
+            if (entity_flags & ACTOR_LIFTED) {
                 begin_actor_move_to_target_facing(action_actor, actor_id, sprite, entity);
                 finish_actor_parent_motion(actor, actor_id, sprite, entity);
                 return;
@@ -99,7 +98,7 @@ void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *actor_id,
             if ((has_pending_actor_or_turn_action(entity) << 0x10) != 0) {
                 if ((check_entity_relation(
                          entity,
-                         NODE_BODY((*(ActorRecord **)(resident_globals_page + 0x14A8))->previous_actor_header))
+                         NODE_BODY(primary_actor_record->previous_actor_header))
                      << 0x10) != 0) {
                     return;
                 }
@@ -123,10 +122,9 @@ void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *actor_id,
         sprite->frameTable = dir_table_2;
         select_sprite_entry(
             sprite,
-            dir_table_2[((g_game_work.view.camera_rotation.parts.viewAngle +
-                        entity->facing + 0x100) >> 9) & 7],
+            dir_table_2[VIEW_DIRECTION(entity->facing)],
             0);
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             actor->unk_8C.handler = ghosh_action_resume_address;
             return;
         }
@@ -134,7 +132,7 @@ void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *actor_id,
         actor->action_phase++;
         return;
     case 2:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;

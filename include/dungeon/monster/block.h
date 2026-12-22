@@ -112,8 +112,6 @@ struct SpriteFrameState;
 
 
 
-   /* state in func_801723DC */
-
 
 
 
@@ -240,7 +238,7 @@ typedef struct CB_80174D14_S_80C97514_7 {
     s16 unk_1E;
     u8 pad_20[0xC];
     u8 * unk_2C;
-} CB_80174D14_S_80C97514_7;   /* temp_s0 in func_80174D14 */
+} CB_80174D14_S_80C97514_7;
 
 
 
@@ -266,8 +264,6 @@ s32 Control_CD();
 /* Resume the action dispatcher after the resident action completes. */
 
 /* Resume the action dispatcher after the resident action completes. */
-extern u8 resource_completion_callback_address[];
-extern u16 reference_tile_position_alias;
 #include "dungeon/data.h"
 extern u8 dungeon_resource_buffer[];
 extern u8 block_frame_set_2[];
@@ -283,7 +279,7 @@ extern u8 block_frame_set[8];
 extern u8 block_frame_set_1[];
 extern u8 block_status_frames[];
 extern u32 block_image_commands;
-extern s16 D_80175314;
+extern s16 block_linked_effect_initial_state;
 extern s32 block_cd_effect_resource_offsets[];
 extern SpritePartTexture block_rotated_effect_sprite_source_template;
 extern u8 block_radial_band_sprite_source_template[12];
@@ -293,10 +289,8 @@ extern u8 block_image_load_done;
 extern u8 block_effect_load_done;
 extern void *block_transition_sprite_source;
 #include "engine/cd.h"
-extern void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
 extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 #include "engine/graphics.h"
-void initialize_timed_motion_step(unsigned short countdown, unsigned int amount);
 extern s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 extern s32 func_80042900(ActorRecord *entry, s32 effect_id);
 extern void unlink_node(ObjectNodeHeader *node);
@@ -317,21 +311,16 @@ s32 update_actor_proximity_flag(struct SpriteFrameState *source, ActorRecord *st
 extern s16 try_claim_dungeon_action_slot(ActorRecord *actor);
 #include "dungeon/player/object/action_state.h"
 
-extern u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
+extern s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 extern s32 generate_random_value(); /* Unprototyped: zero or one ignored argument; retail overwrites the first argument. */
-extern void update_actor_status_and_mp(ActorRecord *entity);
 struct ObjectNodeHeader;
 extern void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *node, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 init_flags);
 #include "dungeon/actor/lifecycle.h"
 extern void begin_pushed_actor_move(ActorRecord *state_in, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor_in);
 extern s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
-extern void begin_actor_move_to_target_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-extern s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition *motion, void *target_tile, ActorRecord *actor);
-extern s32 update_linked_actor_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-extern s32 update_actor_hop_and_shrink(struct ActorRecord *,struct ObjectPosition *,struct SpriteFrameState *,struct ActorRecord *);
+#include "dungeon/actor/motion.h"
 
 extern s32 interpolate_actor_to_terrain_tile(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
-extern s32 update_actor_transform_from_parent(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, ActorRecord *);
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
 #include "dungeon/actor/state/create_status_linked_render_effect_api.h"

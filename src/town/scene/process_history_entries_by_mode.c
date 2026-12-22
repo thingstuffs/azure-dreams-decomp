@@ -10,7 +10,7 @@
 #include "town/scene/flags/call_reset_dispatch_state_flags_g01229.h"
 
 void process_history_entries_by_mode(void) {
-    TownStateRecord *state;
+    GameState *state;
     s32 mode;
     s32 i;
     s32 j;
@@ -26,7 +26,7 @@ void process_history_entries_by_mode(void) {
     }
     for (i = 0; i < 16; i++) {
         for (j = 0; j < group_history_slots[i][mode].flag; j++) {
-            entry = state->history[i][j];
+            entry = state->goods_history[i][j];
             if (entry == 0) {
                 break;
             }

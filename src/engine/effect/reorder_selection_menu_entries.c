@@ -21,7 +21,7 @@ void reorder_selection_menu_entries(AnimatedSelectionMenuBody *list) {
         } while (index < list->count);
     }
 
-    sort_with_comparator((u8 *)sorted, list->count, sizeof(sorted[0]),
+    sort_with_comparator(sorted, list->count, sizeof(sorted[0]),
                          compare_selection_menu_entry_order);
 
     index = 0;

@@ -34,14 +34,14 @@ void advance_actor_action_controller(ActorRecord *controller, ObjectPosition *po
     state = controller->action_phase;
     switch (state) {
     case 0:
-        if (sprite->flags & 0xE000) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             SpriteSourceEntry **direction_table;
             DungeonGlobalStatus *system_base;
 
             direction_table = actor_action_frames;
             sprite->frameTable = direction_table;
             select_record_entry_and_value(sprite,
-                direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                direction_table[VIEW_DIRECTION(actor->facing)],
                 0);
             system_base = &g_dungeon_status;
             system_base->activity_counts.parts.pending_action_count--;
@@ -71,12 +71,12 @@ void advance_actor_action_controller(ActorRecord *controller, ObjectPosition *po
         }
 
         actor_flags = actor->flags1C;
-        if (actor_flags & 0x100) {
+        if (actor_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(controller, position, sprite, actor);
             return;
         }
 
-        if (actor_flags & 0x80000) {
+        if (actor_flags & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(controller, position, sprite, actor);
             finish_actor_parent_motion(controller, position, sprite, actor);
             return;
@@ -116,13 +116,13 @@ void advance_actor_action_controller(ActorRecord *controller, ObjectPosition *po
             direction_table = actor_action_frames;
             sprite->frameTable = direction_table;
             select_record_entry_and_value(sprite,
-                direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                direction_table[VIEW_DIRECTION(actor->facing)],
                 0);
         } else {
             return;
         }
 
-        if (!(sprite->flags & 0x8000)) {
+        if (!(sprite->flags & SPRITE_OFFSCREEN)) {
             DungeonGlobalStatus *system_base = &g_dungeon_status;
 
             system_base->activity_counts.parts.pending_action_count++;
@@ -131,7 +131,7 @@ void advance_actor_action_controller(ActorRecord *controller, ObjectPosition *po
         }
         break;
     case 2:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;

@@ -16,10 +16,6 @@ struct ObjectNodeHeader;
 
 
 
-   /* obj in func_80170870 */
-
-
-   /* part_a in func_80170870 */
 
 
 

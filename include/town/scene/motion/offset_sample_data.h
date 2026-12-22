@@ -3,7 +3,5 @@
 
 #include "town/scene/secondary_probe_samples_data.h"
 
-extern TownProbeSample D_800CFD58[2];
-extern TownProbeSample D_800CFD98[2];
 
 #endif

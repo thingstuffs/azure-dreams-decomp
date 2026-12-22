@@ -13,7 +13,7 @@ void advance_index_and_mark_completion(TownMapEntryProcessorBody *processor) {
     nextCounter = processor->current_index + 1;
     processor->current_index = nextCounter;
     if (nextCounter >= 0x80) {
-        NODE_HEADER(processor)->flags |= 0x8000;
+        NODE_HEADER(processor)->flags |= NODE_REMOVE;
         town_map_processor = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

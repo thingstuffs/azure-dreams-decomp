@@ -4,8 +4,6 @@
 #include "shared/dungeon_effect_views.h"
 
 
-   /* arg1 in initialize_timed_scale_object */
-
 #include "town/system/clear_object_status_and_dispatch_target_api.h"
 #include "town/menu/object.h"
 #include "engine/node.h"

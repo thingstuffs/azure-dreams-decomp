@@ -50,8 +50,8 @@ void step_beldo_old_toward_target(ActorRecord *move_state_arg, ObjectPosition *a
 
     func_800A06B4(position_arg, actor_arg, 3, 6, &move_state_arg->route_room);
     actor_flags = actor_arg->flags1C;
-    if (actor_flags & 0x410) {
-        if (actor_flags & 0x400) {
+    if (actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
+        if (actor_flags & ACTOR_CONFUSED) {
             blocker = func_8009F09C(actor_arg, position_arg->tile_x,
                                   position_arg->tile_y);
             if (blocker != 0) {
@@ -78,9 +78,9 @@ void step_beldo_old_toward_target(ActorRecord *move_state_arg, ObjectPosition *a
                 return;
             }
         }
-    } else if (actor_flags & 0x2000) {
+    } else if (actor_flags & ACTOR_PLAYER_SIDE) {
         if (!(actor_arg->action_flags & ACTOR_ACTION_PENDING)) {
-            if (actor_flags & 0x20000) {
+            if (actor_flags & ACTOR_PLAYER_AWARE) {
                 u8 *target_position;
                 s32 direction_offset;
                 s16 target_angle;

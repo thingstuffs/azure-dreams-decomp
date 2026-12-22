@@ -63,8 +63,8 @@ void update_path_with_alternate_directions(ActorRecord *move_ctx_in, ObjectPosit
 
     update_actor_proximity_flag(position_in, actor_in, 3, 6, &move_ctx_in->route_room);
     actor_flags = actor_in->flags1C;
-    if (actor_flags & 0x410) {
-        if (actor_flags & 0x400) {
+    if (actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
+        if (actor_flags & ACTOR_CONFUSED) {
             blocker = find_adjacent_actor(actor_in, position_in->tile_x,
                                   position_in->tile_y);
             if (blocker != 0) {
@@ -89,9 +89,9 @@ void update_path_with_alternate_directions(ActorRecord *move_ctx_in, ObjectPosit
             actor_in->movement_queue_state &= 0x7F;
             return;
         }
-    } else if (actor_flags & 0x2000) {
+    } else if (actor_flags & ACTOR_PLAYER_SIDE) {
         if (!(actor_in->action_flags & ACTOR_ACTION_PENDING)) {
-            if (actor_flags & 0x20000) {
+            if (actor_flags & ACTOR_PLAYER_AWARE) {
                 s16 target_angle;
                 s32 target_x;
                 s32 target_y;

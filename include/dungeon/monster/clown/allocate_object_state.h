@@ -10,7 +10,7 @@
 #include "dungeon/actor/status.h"
 struct ObjectNodeHeader;
 
-extern s32 clown_object_callback;
+void clown_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
@@ -20,8 +20,6 @@ extern u8 clown_slot_a_direction_frames[];
 extern u8 clown_slot_a_sleep_direction_frames[];
 
 extern s32 generate_random_value(void);
-
-   /* var_s0 in func_8014C878 */
 
 
 /* Allocates an object and initializes its state, placement, and callbacks. */

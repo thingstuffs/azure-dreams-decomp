@@ -169,6 +169,7 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
             work->result = (distance & 1) ? 1 : 2;
         }
         work->timer = 0;
+    /* fallthrough */
     case 4:
         dx = work->selection == 2 ? 6 : 5;
         value = (s16)ctrl->phase_value;
@@ -200,6 +201,7 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
     case 6:
         ctrl->phase = 7;
         ctrl->phase_value = 0;
+    /* fallthrough */
     case 7:
         dx = 0;
         dy = 0x7A;

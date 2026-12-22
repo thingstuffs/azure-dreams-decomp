@@ -76,12 +76,10 @@ void update_motion_and_grow_sprite(BarongGrowingSpriteBody *motion, ObjectPositi
     life_ticks = motion->life_ticks - 1;
     motion->life_ticks = life_ticks;
     if ((s16)life_ticks <= 0) {
-        NODE_HEADER(motion)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(motion);
     }
 
-    if (sprite->flags & 0x8000) {
-        NODE_HEADER(motion)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (sprite->flags & SPRITE_OFFSCREEN) {
+        NODE_MARK_REMOVE(motion);
     }
 }

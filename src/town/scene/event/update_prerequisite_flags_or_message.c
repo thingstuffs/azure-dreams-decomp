@@ -27,7 +27,7 @@ s32 update_prerequisite_flags_or_message(void) {
         return 1;
     }
     {
-        Rec_D_80016000 *context = town_scene_root;
+        TownResourceContext *context = town_scene_root;
         TownServiceTable *callback_table = context->services;
         int (*fallback_fn)() = callback_table->callback_2F8;
         fallback_fn(0xF, 0x200);

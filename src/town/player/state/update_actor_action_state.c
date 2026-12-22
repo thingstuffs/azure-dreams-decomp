@@ -25,9 +25,9 @@ void update_actor_action_state(TownPlayerRecord *state, ObjectPosition *motion, 
     if (state->timer == 19)
         dispatch_selected_entry_if_nonzero(timed_scene_handler_entries, state, sprite);
     if (state->timer == 15)
-        dispatch_selected_entry_if_nonzero(D_800D00F0, state, sprite);
+        dispatch_selected_entry_if_nonzero(timed_action_15_handler_entries, state, sprite);
     if (state->timer == 12)
-        dispatch_selected_entry_if_nonzero(D_800D00F8, state, sprite);
+        dispatch_selected_entry_if_nonzero(timed_action_12_handler_entries, state, sprite);
     ticks_left = (u16)state->timer - 1;
     state->timer = ticks_left;
     if ((s32)((u32)(u16)ticks_left << 16) <= 0) {

@@ -12,7 +12,7 @@ void create_accelerating_return_particle(ObjectNodeHeader *, s32, s32, s32, s32,
 extern const UnalignedDirectionSteps dungeon_18f4800_offsets;
 extern s16 actor_effect_particle_update_flag[5];
 /* Body installed by the timed particle creator. */
-/* ABI view of the allocated timed-effect body used by the fade callback. */
+/* View of the allocated timed-effect body used by the fade callback. */
 typedef struct TimedEffectBody {
     u8 pad_00[2];
     s16 ticks_left;

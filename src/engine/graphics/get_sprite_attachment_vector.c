@@ -23,7 +23,7 @@ SpriteAttachmentEntry *get_sprite_attachment_vector(SpriteAttachmentEntry *table
         out_vec->vx = vector.vx;
         out_vec->vy = vector.vy;
         out_vec->vz = vector.vz;
-    } else if (entity->flags & 0x6000) {
+    } else if (entity->flags & SPRITE_ANIM_DONE) {
         entry = table;
         out_vec->vy = 0;
         out_vec->vx = 0;

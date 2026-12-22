@@ -4,8 +4,8 @@
 #include "town/scene.h"
 
 /* Return the fallback pointer when the input check is below -47. */
-s32 *select_fallback_when_below_threshold(void *input) {
-    void *selected_ptr;
+s32 *select_fallback_when_below_threshold(s32 *input) {
+    s32 *selected_ptr;
 
     selected_ptr = input;
     if (get_current_nested_record_value() < -0x2F) {

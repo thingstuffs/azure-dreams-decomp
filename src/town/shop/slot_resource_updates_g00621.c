@@ -1,7 +1,7 @@
 /* Update slot countdowns, choices, and resource colors. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B6384, CL:town/func_800B63B8, CL:town/func_800B64A4. */
 #include "town/shop/slot_resource_updates_g00621.h"
 #include "town/shop.h"
+#include "shared/pad_state.h"
 #include "shared/item_menu.h"
 
 /* Move three channel values a quarter of the way toward 0x80, snapping when within four. */
@@ -68,11 +68,11 @@ s32 select_choice_from_input_flags(StorageMenuObject *menu)
     choice = -1;
     if (g_game_work.buttons != 0) {
         town_flags = (g_game_work.pressed_buttons);
-        if (town_flags & 0x40) {
+        if (town_flags & PAD_CROSS) {
             choice = 2;
-        } else if (town_flags & 0x10) {
+        } else if (town_flags & PAD_TRIANGLE) {
             choice = 3;
-        } else if (town_flags & 0x20) {
+        } else if (town_flags & PAD_CIRCLE) {
             choice = 4;
         }
     }
@@ -85,26 +85,13 @@ s32 select_choice_from_input_flags(StorageMenuObject *menu)
 
 /* Decrement countdowns for slots 2 through 4, processing resources whose countdown is zero. */
 void fade_choice_slot_colors(StorageMenuObject *menu) {
-    s32 countdown;
-    ItemMenuPart *part;
     s32 slot;
-    void *count_cursor;
-    u32 slot_offset;
 
-    slot = 2;
-    count_cursor = &menu->open_step;
-    do {
-        countdown = ((StorageChoiceCounter *)count_cursor)->ticks;
-        slot_offset = slot << 2;
-        if (countdown == 0) {
-            part = *((slot_offset >> 2) + menu->parts);
-            count_cursor += 4;
-            move_color_channels_toward_neutral(&part->position->color);
+    for (slot = 2; slot < 5; slot++) {
+        if (menu->choice_ticks[slot - 2] == 0) {
+            move_color_channels_toward_neutral(&menu->parts[slot]->position->color);
         } else {
-            countdown--;
-            ((StorageChoiceCounter *)count_cursor)->ticks = countdown;
-            count_cursor += 4;
+            menu->choice_ticks[slot - 2]--;
         }
-        slot++;
-    } while (slot < 5);
+    }
 }

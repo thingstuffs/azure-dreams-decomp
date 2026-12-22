@@ -4,7 +4,7 @@
 
 #include "engine/graphics/sprite_packet.h"
 
-/* Prototypes of the functions defined in src/engine/graphics/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/graphics/. */
 
 #include "engine/graphics/sprite_list.h"
 #include "engine/graphics/image_commands.h"
@@ -36,7 +36,9 @@ struct S_80047784;
 struct POLY_FT4;
 struct POLY_GT4;
 struct MenuSelectionBody;
-struct PrimitivePairEntry;
+struct ColorCommand;
+struct GradientRectCommands;
+struct OutlinedGradientCommands;
 struct CdCueSequenceFrame;
 
 /* advance_timed_tagged_stream.c */
@@ -105,8 +107,8 @@ s32 *build_sprite_metadata_read_descriptor(s16 record_id, s32 packed_value);
 
 /* build_tinted_gradient_rect.c */
 struct RECT;
-void *build_tinted_gradient_rect(u8 *cmd, const struct RECT *rect, const SpriteColor *tint);
-void *func_800499E8(u8 *cmd, const struct RECT *rect, const SpriteColor *tint);
+struct ColorCommand *build_tinted_gradient_rect(struct ColorCommand *command, const struct RECT *rect, const SpriteColor *tint);
+struct ColorCommand *func_800499E8(struct ColorCommand *command, const struct RECT *rect, const SpriteColor *tint);
 
 /* clear_alternate_texture_regions.c */
 void clear_alternate_texture_regions(s16 use_alt_rect);
@@ -163,7 +165,7 @@ struct DisplayCommand;
 void *emit_gpu_packets(u32 *ot, SpriteFrameState *source, struct DisplayCommand **anchor, u8 *entry);
 
 /* fill_primitive_pair.c */
-void *fill_primitive_pair(struct PrimitivePairEntry *entry, const struct RECT *rect);
+void *fill_primitive_pair(struct ColorCommand *line, const struct RECT *rect);
 
 /* fill_vram_rect.c */
 void fill_vram_rect(s16 x, s16 y, s16 width, s16 height, u8 red, u8 green, u8 blue);
@@ -188,7 +190,7 @@ void init_frame_buffers_for_scene(void);
 void init_graphics_state_fields(struct ScriptController *controller, s32 mode);
 
 /* init_panel_prims.c */
-void init_panel_prims(struct PrimitivePairEntry *object);
+void init_panel_prims(struct OutlinedGradientCommands *commands);
 
 /* init_sixteen_packed_templates.c */
 void init_sixteen_packed_templates(void);
@@ -277,7 +279,6 @@ void set_gauge_color_ratio(struct CardDisplayNode *outputs, s32 numerator, s32 d
 void advance_gauge_ramp_and_decay(struct MenuSelectionBody *state, struct ObjectPosition *position, struct CardDisplayNode *gauge);
 
 /* sprite_projection.c */
-s32 project_sprite_chain(void *group_data, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 unused);
 void project_sprite_commands(void *context, struct ObjectPosition *position, struct SpriteFrameState *entry, s16 depth_bias);
 
 /* update_tagged_record_flag.c */
@@ -299,7 +300,7 @@ void upload_entry_textures_narrow(struct SpritePartCommand *entries, struct Spri
 void upload_entry_textures_wide(struct SpritePartCommand *entries, struct SpriteBundle **bundle_slot);
 
 /* upload_image_blocks.c */
-void upload_tile_image_blocks(s32 image_addr, s32 tile_id, s32 num_blocks);
+void upload_tile_image_blocks(u16 *image, s32 tile_id, s32 num_blocks);
 
 /* upload_three_color_gradient_palette.c */
 void upload_three_color_gradient_palette(s32 palette_slot, u8 *rgb_start, u8 *rgb_mid, u8 *rgb_end, s32 blend_row, s32 semitrans_end);
@@ -308,7 +309,7 @@ void upload_three_color_gradient_palette(s32 palette_slot, u8 *rgb_start, u8 *rg
 void upload_vram_entry_array(struct DispatchVramRow *entries);
 
 /* upload_vram_row_and_cache.c */
-void upload_vram_row_and_cache(s32 src_addr, s32 vram_addr, s32 block_count, s32 skip_flags);
+void upload_vram_row_and_cache(void *colors, s32 vram_addr, s32 block_count, s32 skip_flags);
 
 /* Data declarations. */
 extern u16 cached_vsync_frame_id;
@@ -319,12 +320,11 @@ extern s32 primitive_pair_primary_color;
 extern s32 primitive_pair_secondary_color;
 extern s32 sprite_command_depth_scale;
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 void step_actor_animation(SpriteFrameState *entity, s32 slot_index);
 
-struct CdCueEffectNode;
 struct Controller;
-void init_arc_motion_sprite(struct CdCueEffectNode *object, struct Controller *sub_object);
+void init_arc_motion_sprite(struct ObjectNodeHeader *object, struct Controller *sub_object);
 
 
 extern SpritePartCommand shaded_line_render_templates[16];

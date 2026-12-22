@@ -24,7 +24,6 @@ struct ObjectPosition;
 #include "shared/position_query.h"
 #include "shared/tile_object.h"
 
-typedef void (*func_80092C9C_ObjectCallback)(void *, s32, s32);
 
 
 void initialize_scene_for_mode(void);
@@ -39,6 +38,7 @@ void clear_record_state_or_update(struct ObjectPosition *record);
 
 #include "engine/object.h"
 #include "slus.h"
+#include "slus/data.h"
 #include "engine/node/registration.h"
 #include "town/person/object.h"
 #include "town/map/position.h"
@@ -49,10 +49,8 @@ extern void submit_object_resource_data(void *owner);
 #include "engine/graphics.h"
 #include "town/player/fallback_handler_position_g00541.h"
 
-extern s32 loaded_sprite_bundle_attributes;
 
 
-extern u8 town_position_reference_state[];
 extern s32 camera_turn_lock[];
 extern s32 camera_height_mode[];
 

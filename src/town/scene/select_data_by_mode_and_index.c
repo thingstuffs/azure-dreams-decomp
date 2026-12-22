@@ -21,11 +21,9 @@ s32 select_data_by_mode_and_index(void *unused0, s32 unused1, s32 selector) {
             result = (s32)scene_selector_one_mode_three_data;
         }
     } else if (selector == 3) {
-        result = (s32)D_80020C9C;
+        result = (s32)restaurant_selector_three_response;
     }
 
     return result;
 }
 
-/* MECHANISM: The row's two tail targets (true base +0x94 / +0x98) are its own epilogue; the plain
-   `result` chain returning through one exit reproduces both entries. */

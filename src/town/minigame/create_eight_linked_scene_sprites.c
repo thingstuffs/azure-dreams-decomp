@@ -35,13 +35,10 @@ void create_eight_linked_scene_sprites(TownCollectionSequence *owner) {
             object_data->color.word = 0;
             object_data->scale_y = 0x1000;
             object_data->scale_x = 0x1000;
-            object_data->flags |= 0xC;
+            object_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             select_record_entry_and_value(object_data, snowball_target_sprite_sources, 0);
         }
         slot_index--;
     } while (slot_index >= 0);
 }
 
-/* MECHANISM: Two-u16 table records force one snowball_target_spawn_positions base and lhu offsets 0/2.
-   Array decay holds D_80022698 in s6; count-indexed slot access lets strength reduction
-   place s3 after both held bases, reproducing the -0x30 frame, save order, and loop CFG. */

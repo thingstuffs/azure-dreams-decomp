@@ -223,9 +223,9 @@ void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, Sprite
                         part_flags = part->flags;
                         flags_3 = quad->code;
                         part->color.c.code = flags_3;
-                        if (part_flags & 8) {
+                        if (part_flags & SPRITE_SET_SEMI_TRANS) {
                             u8 draw_flags;
-                            if (part_flags & 4) {
+                            if (part_flags & SPRITE_SEMI_TRANS) {
                                 draw_flags = flags_3 | 2;
                             }
                             else {

@@ -7,16 +7,13 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-/* Draw callbacks receive the chain head's body (after its 0x20-byte header), position and sprite slots. */
-typedef s32 (*Callback)(void *, ObjectPosition *, SpriteFrameState *);
-
 /* Runs active draw callbacks, clearing orphaned slots and stopping when the frame packet arena overflows. */
 void dispatch_registered_draw_callbacks(void)
 {
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        Callback callback = registered_draw_callbacks[i];
+        s32 (*callback)() = registered_draw_callbacks[i];
         if (callback != 0) {
             ObjectNodeHeader *entry = registered_draw_objects[i];
             if (entry != 0) {

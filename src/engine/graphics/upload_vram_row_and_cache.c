@@ -7,7 +7,7 @@
 #include "sdk/libgpu_types.h"
 
 /* Uploads a VRAM strip and records its source and width in the cache. */
-void upload_vram_row_and_cache(s32 src_addr, s32 vram_addr, s32 block_count, s32 skip_flags)
+void upload_vram_row_and_cache(void *colors, s32 vram_addr, s32 block_count, s32 skip_flags)
 {
     s32 slot;
     s32 flags;
@@ -23,10 +23,10 @@ void upload_vram_row_and_cache(s32 src_addr, s32 vram_addr, s32 block_count, s32
         rect.y = (slot & 0x3F) + 0x1C0;
         rect.w = width_blocks << 4;
         rect.h = 1;
-        LoadImage(&rect, (void *)src_addr);
+        LoadImage(&rect, colors);
     }
     if (!(flags & 2)) {
-        vram_row_upload_cache[slot] = (src_addr & 0xFFFFFF) | (width_blocks << 24);
+        vram_row_upload_cache[slot] = ((u32)colors & 0xFFFFFF) | (width_blocks << 24);
     }
     if (slot < 0x40 && width_blocks >= 0x11) {
         cache = vram_row_upload_cache;

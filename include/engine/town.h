@@ -1,6 +1,6 @@
 #ifndef ENGINE_TOWN_H
 #define ENGINE_TOWN_H
-/* Prototypes of the functions defined in src/engine/town/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/town/. */
 
 #include "common.h"
 
@@ -56,11 +56,13 @@ void queue_town_movie_third(void);
 void reset_town_items(void);
 
 /* reverse_town_movie_buffer_bytes.c */
-u8 *format_fullwidth_decimal(u32 value, u8 *out);
+char *format_fullwidth_decimal(u32 value, char *out);
 
 /* setup_town_scene.c */
 void setup_town_scene(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
 
 extern u32 D_800D1E7C[2];
 
+/* First pointer of the town item list. */
+extern struct DungeonItemEntry *town_item_list;
 #endif

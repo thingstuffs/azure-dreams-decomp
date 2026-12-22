@@ -15,6 +15,7 @@
 #include "dungeon/actor/effect.h"
 #include "dungeon/item.h"
 #include "dungeon/data.h"
+#include "shared/actor_status_flags.h"
 
 /* Turn the actor, spawn the action object and message, and handle completion. */
 void update_player_eating_action(ActorRecord *controller, ObjectPosition *target_position, SpriteFrameState *actor, ActorRecord *transform) {
@@ -32,13 +33,11 @@ void update_player_eating_action(ActorRecord *controller, ObjectPosition *target
     state = controller->action_phase;
     switch (state) {
     case 0:
-        if ((((g_game_work.view.camera_rotation.parts.viewAngle +
-               transform->facing + 0x100) >> 9) & 7) == 2) {
+        if (VIEW_DIRECTION(transform->facing) == 2) {
             animation_actor = actor;
             animation_table = player_eating_direction_frames;
             animation_actor->frameTable = animation_table;
-            animation_entry = (((g_game_work.view.camera_rotation.parts.viewAngle +
-                                 transform->facing + 0x100) >> 9) & 7) + animation_table;
+            animation_entry = VIEW_DIRECTION(transform->facing) + animation_table;
             set_sprite_animation_frame(
                 animation_actor,
                 *animation_entry,
@@ -56,7 +55,7 @@ void update_player_eating_action(ActorRecord *controller, ObjectPosition *target
         }
         if (player->pending_item_action == &held_item_record) {
             player->unk_124 = 0;
-            controller->flags1C &= 0xFFEFFFFF;
+            controller->flags1C &= ACTOR_CARRYING_CLEAR_MASK;
         }
         spawned = create_item_render_object(
             NODE_HEADER(controller), player->pending_item_action, 0, 0, 0);
@@ -93,7 +92,7 @@ void update_player_eating_action(ActorRecord *controller, ObjectPosition *target
         controller->action_phase++;
         break;
     case 2:
-        if ((actor->flags & 0xE000) == 0) {
+        if ((actor->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
         if (player->pending_item_action != 0) {

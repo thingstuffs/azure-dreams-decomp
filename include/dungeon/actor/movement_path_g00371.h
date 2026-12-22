@@ -21,12 +21,6 @@
 
 
 
-/* state in advance_actor_queued_path */
-
-/* arg3 in advance_actor_traversable_heading */
-/* *D_800814A8 in advance_actor_traversable_heading */
-
-/* arg2 in advance_actor_traversable_heading */
 /* (arg3 + ((u8) ((S_800D92C0_0 *)arg3)->unk_71 & 0x7F)) in advance_actor_traversable_heading */
 typedef struct {
     u8 pad0[0xC];
@@ -43,20 +37,19 @@ extern ActorActionHandler actor_contact_callbacks[];
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
 
-/* Load-bearing second view of D_80082E80: the asm label gives cc1 a distinct SYMBOL_REF ("*D_80082E80") so cse
- * does not share the base register with the plain D_80082E80 uses (retail rebuilds the address after the calls). */
+/* A second name for D_80082E80 on purpose: with one name, the register that holds its address is reused,
+ * while the original forms the address again after the calls. */
 extern SpriteFrameState reference_tile_object_initial __asm__("D_80082E80");
 s32 update_actor_proximity_flag(struct SpriteFrameState *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
 s32 generate_random_value(void);
 
 struct Dst; struct Elem;
 extern s16 sample_terrain_surface_height(s32, s32, s16);
-extern void update_actor_status_and_mp(ActorRecord *);
 extern void cycle_map_cell_flags(s16, s16, u16);
 extern void update_map_cell_flags_with_item_limit(s32, s32, u16);
 extern s32 check_movement_clearance_and_height(u32, SpriteFrameState *, ActorRecord *, s16);
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *monster);
 void advance_actor_queued_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_actor_traversable_heading(ActorRecord *body, ObjectPosition *context, SpriteFrameState *position, ActorRecord *actor);

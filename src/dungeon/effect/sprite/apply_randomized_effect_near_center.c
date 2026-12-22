@@ -24,7 +24,7 @@ void apply_randomized_effect_near_center(s16 center_x, s16 center_y, ActorRecord
     target = dungeon_actor_ring_anchor;
     base_value = (s16)(((u32)(power & 0xFF) >> 2) + 0x10);
     do {
-        if ((check_entity_interaction_compatibility(source, target) << 0x10) != 0) {
+        if (check_entity_interaction_compatibility(source, target) != 0) {
             position = NODE_HEADER(target)->sprite;
             distance_x = position->tile_x - center_x;
             if (distance_x < 0) {
@@ -36,7 +36,7 @@ void apply_randomized_effect_near_center(s16 center_x, s16 center_y, ActorRecord
                     distance_y = 0 - distance_y;
                 }
                 if (distance_y < 3) {
-                    if ((check_entity_eligibility(target) << 0x10) != 0) {
+                    if (check_entity_eligibility(target) != 0) {
                         effect_value = base_value + (generate_random_value() & 3);
                         effect_code = 0x20;
                         if (current_spell_effect_variant == 0xFF) {

@@ -58,7 +58,7 @@ void spawn_person_offset_effect(PersonRadialEffectSource *source, u32 angle)
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
         sprite->tpage_abr = 0x60;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect_state->ticks_left = (rand() & 3) | 4;
     }
 }

@@ -1,12 +1,13 @@
+#include "town/data.h"
 #include "common.h"
 #include "town/scene/position_entries.h"
 #include "town/scene.h"
 #include "town/scene/theater_scene_entries.h"
 
 
-/* Look up a key in D_80018D78 and return the entry value. */
+/* Look up a key in theater_entry_value_response_entries and return the entry value. */
 void *lookup_entry_value(struct TownObjectSet *unused_0, s32 unused_1, s32 lookup_key) {
-    ScenePositionEntry *table_base = D_80018D78;
+    ScenePositionEntry *table_base = theater_entry_value_response_entries;
     s32 entry_index = find_eight_byte_entry_or_assert(table_base, lookup_key);
 
     return table_base[entry_index].result;

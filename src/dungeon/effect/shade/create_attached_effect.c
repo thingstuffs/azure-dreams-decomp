@@ -34,7 +34,7 @@ void create_attached_effect(ResolvedItemProjectile *owner, ObjectPosition *unuse
         render_data = effect->sprite;
         render_data->tpage_abr = 0x60;
         render_data->depth_bias = 0;
-        render_data->flags = render_data->flags | 0xC;
+        render_data->flags = render_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         source_position = NODE_HEADER(owner->target)->position;
         position = effect->position;
         position->x.w.i = source_position->x.w.i;

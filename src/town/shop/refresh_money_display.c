@@ -14,5 +14,5 @@ void refresh_money_display(FloatingNumberWidgetBody *widget) {
     remap_flagged_string_bytes(text);
     strcat(text, town_money_display_gold_suffix_message);
     flag_optional_object_for_removal(widget->parts[2]->handler);
-    widget->parts[2]->handler = build_positioned_text_glyphs(widget->text_buffer + 0x48, text, 0);
+    widget->parts[2]->handler = build_positioned_text_glyphs(widget->text_buffer->money_text, text, 0);
 }

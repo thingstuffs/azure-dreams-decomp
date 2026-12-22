@@ -24,7 +24,7 @@ void update_effect_trajectory_and_sprite(KidTrailParticleBody *effect_arg, Movin
     switch (state) {
     case 0:
         advance_sprite_animation_and_textures(sprite);
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
         }
@@ -51,8 +51,7 @@ void update_effect_trajectory_and_sprite(KidTrailParticleBody *effect_arg, Movin
 
         break;
     case 1:
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
         break;
     }
 }

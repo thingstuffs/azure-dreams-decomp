@@ -4,7 +4,7 @@
 typedef struct S_800B1730_0 {
     u8 pad_00[0x24];
     s32 unk_24;
-} S_800B1730_0;   /* arg0 in set_shop_object_ready */
+} S_800B1730_0;
 
 /* Sets the object's field at offset 0x24 to one. */
 void set_shop_object_ready(S_800B1730_0 *object) {

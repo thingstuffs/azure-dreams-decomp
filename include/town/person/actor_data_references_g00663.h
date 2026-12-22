@@ -1,7 +1,6 @@
 #ifndef TOWN_PERSON_ACTOR_DATA_REFERENCES_G00663_H
 #define TOWN_PERSON_ACTOR_DATA_REFERENCES_G00663_H
 /* Actor data references. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D58B8. */
 
 #include "common.h"
 #include "shared/town_object.h"
@@ -21,7 +20,7 @@ extern s32 owner_followed_heading_entries[];
 
 struct SpriteFrameState;
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void set_linked_data_pointers_variant_1(TownObjectRecord *record, ObjectPosition *unused_context, struct SpriteFrameState *unused_sprite);
 void set_linked_data_pointers_variant_2(TownObjectRecord *object);
 void set_linked_data_field_pointer(TownObjectRecord *object);

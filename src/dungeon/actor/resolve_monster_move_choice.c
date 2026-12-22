@@ -3,12 +3,13 @@
 #include "dungeon/player/object/action_state.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/actor/state.h"
+#include "shared/actor_action_flags.h"
 
 /* func_80171854 keeps its address: bank_9bf000 places the Hikewne direction
  * selector there, but bank_10a3000 rebinds this address into a Grineut helper. */
 
 /* Ask the move selector for an action; force or retry a stored move, rest, or finish the turn. */
-s32 resolve_monster_move_choice(ActorRecord *initial, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move) {
+s16 resolve_monster_move_choice(ActorRecord *initial, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move) {
     ActorRecord *actor;
     s16 action;
     s32 result;
@@ -34,7 +35,7 @@ s32 resolve_monster_move_choice(ActorRecord *initial, ObjectPosition *position, 
         actor->movement_queue_state &= 0x7F;
         if ((has_pending_dungeon_activity(actor) << 16) != 0) {
             result = 0;
-            actor->action_flags &= 0x7FFF;
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return result;
         }
         break;
@@ -45,6 +46,6 @@ s32 resolve_monster_move_choice(ActorRecord *initial, ObjectPosition *position, 
         return result;
     }
     result = 0;
-    actor->action_flags &= 0x7FFF;
+    actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     return result;
 }

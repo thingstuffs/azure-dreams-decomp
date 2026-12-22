@@ -13,7 +13,7 @@ struct ObjectNodeHeader;
 #include "sdk/libgte.h"
 #include "dungeon/effect/particle/display_copy_records.h"
 typedef struct RotatingCountdownSpriteBody {
-    /* PAD: Bytes 0x00-0x29, 0x2C-0x71 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x29, 0x2C-0x71 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x2A];
     s16 ticks_remaining;
     u8 pad_2C[0x46];
@@ -24,12 +24,12 @@ typedef struct RotatingCountdownSpriteBody {
 typedef DisplaySpawnerEffectBody S_800243D8_0;
 
 typedef struct TintAnimationBody {
-    /* PAD: Bytes 0x00-0x29 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x29 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x2A];
     s16 timer;
 } TintAnimationBody;
 typedef struct PackedSpriteEffectBody {
-    /* PAD: Bytes 0x00-0x29, 0x2C-0x71 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x29, 0x2C-0x71 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x2A];
     s16 remaining;
     u8 pad_2C[0x46];

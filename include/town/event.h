@@ -1,7 +1,7 @@
 #ifndef TOWN_EVENT_H
 #define TOWN_EVENT_H
 struct TownPlayerRecord;
-/* Prototypes of the functions defined in src/town/event/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/event/. */
 
 #include "common.h"
 struct DungeonItemEntry;
@@ -44,7 +44,7 @@ s32 check_slot_threshold_or_fallback(s32 slot);
 s32 classify_item_check_result(s32 input);
 s32 classify_listed_entry_type(struct DungeonItemEntry *entry);
 s32 filter_entry_by_kind(s32 unused, struct DungeonItemEntry *entry);
-u8 *get_group_record_table_entry(s32 group_id, void *record);
+u8 *get_group_record_table_entry(s32 group_id, struct DungeonItemEntry *item);
 void increment_query_group_count_capped_at_three(s32 entry_index);
 s32 is_expected_movie_state(void);
 s32 test_nico_kenkatyu(void);
@@ -72,7 +72,7 @@ void resolve_owner_position_and_dispatch(struct TownObjectRecord *object, struct
 void queue_two_mesh_quad_sets(Fixed1616 target[3], ObjectPosition *setup_data);
 void update_positions_from_origin(ObjectPosition *origin);
 
-extern s32 town_object_alt_state_handlers[];
+extern TownStateHandler town_object_alt_state_handlers[];
 extern s32 town_object_animation_table[];
 extern s32 town_object_script_descriptor[];
 extern s32 town_object_default_sprite_commands[];

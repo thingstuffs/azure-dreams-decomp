@@ -23,4 +23,5 @@ void *spawn_stealth_slot_g(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
 /* Linked copy of update_entity_callbacks_and_floor. */
 void D_8014CA8C(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
+void start_actor_reaction_step(ActorRecord *owner, ObjectPosition *unused, struct SpriteFrameState *part, ActorRecord *actor);
 #endif

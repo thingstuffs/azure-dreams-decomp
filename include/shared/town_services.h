@@ -2,18 +2,15 @@
 #define SHARED_TOWN_SERVICES_H
 #include "shared/game_state.h"
 
-/* Indirect-call table reached through the town root at +0x20.
- * Observed extent: through the word at +0x350; total allocation size unknown.
- * callback_XXX names state only the demonstrated calling role and byte offset.
- * A member with a parameter list takes what every call through it passes: integers
- * as int (the routine behind the entry may declare fewer or narrower formals) and
- * pointers as passed. A member returns what the routine behind its entry returns,
- * and int where that routine is unknown, at +0x238, +0x2F8, +0x330 and +0x334 (a call
- * reads the result, or a local of type int (*)() holds the member) and at +0x230.
- * An empty parameter list remains where the calls through a member pass different
- * argument counts or different kinds of value at one position.
- * +0x74 returns a record pointer. Per-use casts may retain stricter prototypes
- * or a noreturn attribute where the caller needs it. See phase-12 DESIGN.md. */
+/* Indirect-call table reached through the town root at +0x20. Observed extent: through the word at +0x350;
+ * total allocation size unknown. callback_XXX names state only the demonstrated calling role and byte offset.
+ * A member with a parameter list takes what every call through it passes: integers as int (the routine behind
+ * the entry may take fewer or narrower ones) and pointers as passed. A member returns what the routine behind
+ * its entry returns, and int where that routine is unknown, at +0x238, +0x2F8, +0x330 and +0x334 (a call
+ * reads the result, or a local of type int (*)() holds the member) and at +0x230. An empty parameter list
+ * remains where the calls through a member pass different argument counts or different kinds of value at one
+ * position. +0x74 returns a record pointer. Per-use casts may retain stricter prototypes or a noreturn
+ * attribute where the caller needs it. */
 /* Town-scene engine service table reached through the scene root at +0x20.
  * Scene and event callbacks borrow these slots; the table initializer remains untraced. Slot offset / 4 is
  * the entry of the town script call table at 0x800D3CC8 (+0x280 play_sound is entry 160, SD_Call), so a
@@ -21,7 +18,7 @@
 struct DungeonItemEntry;
 struct InputRecord;
 struct Node;
-struct TownListEntry;
+struct DungeonItemEntry;
 
 typedef void (*TownChangeMapCallback)(struct InputRecord *input);
 
@@ -40,7 +37,7 @@ typedef struct TownServiceTable {
     /* 0x070 */ int (*callback_070)(int); /* CheckBuildBuildingLand */
     /* 0x074 */ void *(*callback_074)(int); /* plt_carry_on_chk_ext */
     /* 0x078 */ void (*callback_078)(int); /* plt_carry_item_del_ext */
-    /* 0x07C */ void (*copy_monster_to_slot)(int, struct TownListEntry *, TownSlotSnapshot *, signed char);
+    /* 0x07C */ void (*copy_monster_to_slot)(int, struct DungeonItemEntry *, TownSlotSnapshot *, signed char);
     /* 0x080 */ void (*load_name_window)(int);
     /* 0x084 */ void (*callback_084)(int); /* set_no_change_seq */
     /* 0x088 */ void (*callback_088)(int); /* mascot_anime_chg */
@@ -78,7 +75,7 @@ typedef struct TownServiceTable {
     /* 0x25C */ unsigned char pad_25C[0x8];
     /* 0x264 */ void (*callback_264)(int, int, int, int); /* mia_storker_set */
     /* 0x268 */ int (*callback_268)(int *, int); /* called with the address of the scene handler request word and 1; result unused */
-    /* 0x26C */ int (*callback_26C)(unsigned char *, unsigned char *);
+    /* 0x26C */ int (*callback_26C)(unsigned char *, char *);
     /* 0x270 */ int (*callback_270)(void *); /* event_tori_in */
     /* 0x274 */ unsigned char pad_274[0x4];
     /* 0x278 */ void (*fukidasi_set)(int, int, int, int);

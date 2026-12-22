@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "shared/town_object.h"
+#include "shared/resident_resources.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
@@ -55,13 +56,7 @@ typedef struct TownObjectSet {
 } TownObjectSet;
 
 
-/* A zero header address terminates the scene's CD header lookup table. */
-typedef struct TownCdHeaderEntry {
-    s32 key;
-    s32 *header_address; /* the matching object set supplies its CD header */
-} TownCdHeaderEntry;
-
-extern TownCdHeaderEntry scene_object_image_data[];
+extern PackedResourceEntry scene_object_image_data[];
 
 struct TownCollectionText;
 
@@ -79,16 +74,16 @@ void init_lit_mesh_sprite(TownObjectRecord *state, ObjectPosition *position, Lit
 /* Callback entry points. */
 void update_panel_aggregate_value(struct TownCollectionText *entry);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 void unlink_scene_list_node(void *record);
 
 void create_value_object(s16 object_value);
 
 void build_object_set_and_select_lists(struct TownObjectSet *records, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w);
 void build_object_set_and_select_lists_rev_b(struct TownObjectSet *entries, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w);
-TownCdHeaderEntry *find_entry_by_paired_key(TownCdHeaderEntry *entries, s32 key);
-TownCdHeaderEntry *find_masked_record_and_initialize(TownCdHeaderEntry *entries, TownObjectSet *source);
-TownCdHeaderEntry *get_or_init_masked_entry(TownCdHeaderEntry *entries, TownObjectSet *descriptor);
+PackedResourceEntry *find_entry_by_paired_key(PackedResourceEntry *entries, s32 key);
+PackedResourceEntry *find_masked_record_and_initialize(PackedResourceEntry *entries, TownObjectSet *source);
+PackedResourceEntry *get_or_init_masked_entry(PackedResourceEntry *entries, TownObjectSet *descriptor);
 
 void init_runtime_pointers_from_shared_buffer(void);
 
@@ -97,14 +92,11 @@ s32 check_object_callback_returns_two(void);
 struct SceneCollider;
 s32 append_scene_list_node(struct SceneCollider *node);
 
-extern s32 D_80018BEC;
-extern s32 D_80018FEC;
-extern s32 *D_800190D8;
-extern u8 D_8052FF84[];
+extern u8 collection_actor_collision_bounds[];
 extern s16 D_80530000[];
 extern char *collection_header_label_ptrs_tail[];
-extern u8 D_805300DC[];
-extern u8 D_80530184[];
+extern u8 collection_center_collision_bounds[];
+extern u8 town_hud_gauge_collision_bounds[];
 extern s32 falling_object_settled_sprite_sources[4];
 
 extern s16 collection_round_best_score;
@@ -133,47 +125,39 @@ extern u8 object_count_trace_format[];
 extern u8 object_select_count_expression_label[];
 extern u8 object_set_count_expression_label[];
 extern s16 repeat_entry_source_flag_id;
-extern TownCdHeaderEntry rev_b_keyed_entry_table[];
+extern PackedResourceEntry rev_b_keyed_entry_table[];
 extern s32 *D_80016FCC; /* first header address in rev_b_keyed_entry_table */
 extern TownSpawnEntry *scene_object_select_list[];
 extern TownSpawnEntry rev_b_object_set_records[];
-
-/* The two scene banks share this 32-byte layout for building the
- * selection lists. A group has a marker at +A and a list at +18. */
-typedef struct TownSpawnGroup {
-    u8 pad_00[0xA];
-    s16 marked;
-    TownRectangle rectangle;
-} TownSpawnGroup;
 
 /* The second builder gets a contiguous selection buffer followed by
  * the CD header directory, beginning at 0x80016FC8. */
 typedef struct TownSelectionBuffer {
     TownSpawnEntry *entries[16];
-    TownCdHeaderEntry headers[8];
+    PackedResourceEntry headers[8];
 } TownSelectionBuffer;
 
-extern u8 D_8001DCD0;
-extern u8 D_80527250[];
-extern u8 D_80527D5C[];
+extern u8 town_map_cache_buffer;
+void D_80527250(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void D_80527D5C(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 D_805286B8[];
-extern u8 D_80528B94[];
-extern u8 D_80529080[12];
-extern u8 D_8052A0A4[];
-extern u8 D_8052AE20[];
+void D_80528B94(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void D_80529080(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void D_8052A0A4(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void D_8052AE20(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 struct FallingSceneController;
 void D_8052B5A4(struct FallingSceneController *);
-extern u8 D_8052BAAC[];
-extern u8 D_8052BB00[];
+void D_8052BAAC(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void D_8052BB00(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 struct FallingScenePanel;
 void D_8052BB98(struct FallingScenePanel *);
-extern u8 D_8052D4B8[];
+void D_8052D4B8(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 struct SlotGaugeBody;
 void D_8052DE94(struct SlotGaugeBody *, ObjectPosition *, LitMeshSprite *);
 struct PairedIndicators;
 void D_8052DF68(struct PairedIndicators *);
 extern u8 D_8052E1E0[];
-extern u8 D_8052F210[];
+void D_8052F210(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 struct TimedSoundObject;
 void D_8052FEDC(struct TimedSoundObject *);
 

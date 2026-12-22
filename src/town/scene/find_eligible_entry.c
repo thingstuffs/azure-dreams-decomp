@@ -1,3 +1,4 @@
+#include "town/data.h"
 #include "common.h"
 #include "town/scene.h"
 #include "town/player/script_flags.h"
@@ -10,12 +11,12 @@ s32 find_eligible_entry(TownObjectSet *set, s32 unused_group_bits)
 
     process_town_records(set->flag_dependencies, set->flag_dependency_count);
     do {
-        D_8001C378 = 0;
+        town_map_rescan_requested = 0;
         entry_index = 0;
         while (get_script_flag_mask(set->choices[entry_index].script_flag) != 0 ||
                set->choices[entry_index].predicate(set, entry_index) != 0) {
             entry_index++;
         }
-    } while (D_8001C378 != 0);
+    } while (town_map_rescan_requested != 0);
     return entry_index;
 }

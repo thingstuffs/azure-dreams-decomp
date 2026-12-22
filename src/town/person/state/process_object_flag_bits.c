@@ -9,7 +9,7 @@
 
 /* Process the object when either of its 0x6000 flag bits is set. */
 void reset_object_entries_on_flag_bits(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    if (sprite->flags & 0x6000) {
+    if (sprite->flags & SPRITE_ANIM_DONE) {
         initialize_object_entries(object, sprite, flag_bits_reset_heading_entries);
         clear_record_indexed_byte(object, position, sprite);
     }

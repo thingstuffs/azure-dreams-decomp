@@ -150,15 +150,6 @@
     }
   },
   "runtime_views": {
-    "D_80080000": {
-      "symbol": "D_80080000",
-      "kind": "runtime_data",
-      "vma": 2148007936,
-      "view_bytes": 4,
-      "owner": "resident_runtime:slus",
-      "evidence": "docs/evidence/dungeon_ovl_18a0800.imports.json",
-      "declaration": "include/shared/game_work.h"
-    },
     "D_800814A0": {
       "symbol": "D_800814A0",
       "kind": "runtime_data",
@@ -167,6 +158,15 @@
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_ovl_18a0800.imports.json",
       "declaration": "include/shared/object_flags.h"
+    },
+    "D_80083160": {
+      "symbol": "D_80083160",
+      "kind": "runtime_data",
+      "vma": 2148020576,
+      "view_bytes": 512,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_ovl_18a0800.imports.json",
+      "declaration": "include/shared/game_work.h"
     },
     "D_80083460": {
       "symbol": "D_80083460",

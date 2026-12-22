@@ -11,15 +11,13 @@
 #include "slus.h"
 
 
-   /* arg0 in create_effect_sprite_at */
-
 
 /* Creates a type 0x212 object, initializes its appearance, and copies the supplied components. */
 void *create_effect_sprite_at(ObjectPosition *source) {
     SpriteFrameState *appearance;
     ObjectNodeHeader *object;
     ObjectPosition *components;
-    void *result; /* MATCH: Keep the merged return value in v0 for the shared epilogue. */
+    void *result; /* The return value is kept in the separate local result to match the original. */
 
     object = allocate_flagged_object_node(0x212);
     if (object != 0) {

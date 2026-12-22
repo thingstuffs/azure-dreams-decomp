@@ -10,6 +10,8 @@
 struct ObjectNodeHeader;
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/slus_callbacks.h"
+#include "shared/actor_status_flags.h"
 
 /* Create and initialize an object at the supplied coordinates and store it globally. */
 void create_ghosh_pulunpa_actor(u16 x, u16 y, s32 z) {
@@ -43,7 +45,7 @@ void create_ghosh_pulunpa_actor(u16 x, u16 y, s32 z) {
         sprite->tile_y = saved_y;
         sprite->depth_bias = -4;
         initialize_actor_sprite_and_animation(call_object, position, sprite, 0);
-        /* BYTES: Non-struct store preserves scheduling around select_sprite_entry. */
+        /* BYTES: the halfword is stored through a cast; a plain member store changes the order around select_sprite_entry. */
         *(s16 *)&state->facing = 0x200;
         facing_frames = sprite->frameTable;
         select_sprite_entry(sprite, facing_frames[((view_facing_angle_alias + 0x300) >> 9) & 7], 0);
@@ -54,7 +56,7 @@ void create_ghosh_pulunpa_actor(u16 x, u16 y, s32 z) {
         tile_x = sprite->tile_x;
         tile_y = sprite->tile_y;
         tile_mask = 0x3000;
-        if (state->flags1C & 0x2000)
+        if (state->flags1C & ACTOR_PLAYER_SIDE)
             tile_mask = 0x300;
         update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
         unlink_entity_node(state);

@@ -1,11 +1,7 @@
 #include "town/shop/object/lshop_g00008.h"
 #include "common.h"
 
-/* TOWN bank at file 0x400A38..0x4012C8 (link delta 0x7FC16000) is a copy of
- * the matched module at TOWN file 0x2AE364..0x2AEBF4 (delta 0x7FD6A800): the 2192 bytes
- * are identical except relocated fields, and 11 of 12 bank-local calls land on the
- * mirrored function starts at this delta.  This row mirrors refresh_lshop_entry_list
- * of the reference module.  Evidence: docs/evidence/r121_rem_escalation.md. */
+/* This function is a second copy of refresh_lshop_entry_list. */
 
 /* Release the object in the given slot and compact the slot list. */
 #include "town/scene/entry_requests.h"

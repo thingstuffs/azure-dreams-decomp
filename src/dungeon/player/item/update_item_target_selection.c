@@ -7,6 +7,8 @@
 #include "dungeon/menu/state.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/player/item.h"
+#include "shared/actor_status_flags.h"
+#include "shared/object_node_flags.h"
 
 
 enum ItemTargetPhase {
@@ -28,16 +30,17 @@ void update_item_target_selection(PlayerRecord *state, ObjectPosition *unused_1,
             break;
         }
         state->actor.action_phase++;
+    /* fallthrough */
     case ITEM_TARGET_WAIT:
         operation = state->wait_object;
-        if (operation->flags & 0x8000) {
+        if (operation->flags & NODE_REMOVE) {
             state->wait_object = 0;
             state->actor.action_phase++;
         }
         break;
     case ITEM_TARGET_RESTORE_INPUT:
         selected_item_record_alias.request = 0;
-        if (context->flags1C & 0x100000) {
+        if (context->flags1C & ACTOR_CARRYING) {
             state->actor.unk_8C.handler = handle_carrying_player_input;
         } else {
             state->actor.unk_8C.handler = handle_player_input;

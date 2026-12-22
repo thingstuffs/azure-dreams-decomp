@@ -18,31 +18,31 @@ struct SpriteFrameState;
 
 /* Common "Entity"/"Obj" object layout used across code.c: update_func at 0x10. */
 /* Initialize an object's update callback, sub-object, lookup defaults, and fixed-point vector. */
-void init_fade_in_out_effect(CdCueEffectNode *object, struct Controller *owner)
+void init_fade_in_out_effect(ObjectNodeHeader *object, struct Controller *owner)
 {
     CdCueEffectBody *sub_state;
     SpriteFrameState *render_state;
     ObjectPosition *render_vector;
     void *kind_value;
 
-    object->header.update_callback = update_fade_in_out_effect;
-    sub_state = &object->body;
+    object->update_callback = update_fade_in_out_effect;
+    sub_state = NODE_BODY(object);
     sub_state->owner = owner;
     sub_state->state = 0;
     sub_state->timer = 0;
     sub_state->index = 0;
     sub_state->completion = 0;
 
-    render_state = object->header.sprite;
+    render_state = object->sprite;
     render_state->color.word = 0;
     kind_value = fade_effect_visual_table[sub_state->index];
     render_state->scale_y = 0x1000;
     render_state->scale_x = 0x1000;
     render_state->source = kind_value;
 
-    register_node(&object->header, draw_linked_sprites);
+    register_node(object, draw_linked_sprites);
 
-    render_vector = object->header.position;
+    render_vector = object->position;
     render_vector->x.v = 0x380000;
     render_vector->y.v = 0x280000;
     render_vector->z.v = 0x900000;

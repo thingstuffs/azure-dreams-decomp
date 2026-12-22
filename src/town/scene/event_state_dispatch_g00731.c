@@ -1,7 +1,4 @@
-/* Reset event state and dispatch the next eligible event.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_8059E8A0, PD:town/ll34_51e000_80016000:80019088.
- * Only the two strong CL/PD gaps are included; complete file edges remain unknown.
- */
+/* Reset event state and dispatch the next eligible event. */
 #include "town/scene/event_state_dispatch_g00731.h"
 #include "town/scene.h"
 #include "town/player/state.h"
@@ -24,15 +21,12 @@ s32 are_pool_events_clear(void) {
 
 /* Passes seven table-selected event IDs and three fixed event flags to func_800188E4. */
 void reset_town_event_state(void) {
-    s16 *tableEntry;
     s32 entryCount;
 
     entryCount = 0;
-    tableEntry = (s16 *)pool_event_dispatch_rules;
     do {
-        s32 entryValue = *tableEntry;
+        s32 entryValue = pool_event_dispatch_rules[entryCount].event;
 
-        tableEntry += 4;
         entryCount += 1;
         clear_script_flag_bit(entryValue);
     } while (entryCount < 7);

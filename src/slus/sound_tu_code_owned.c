@@ -4,9 +4,8 @@
 #include "slus.h"
 #include "sdk/libetc.h"
 
-/* Partition owner: the seven slus/code functions that live inside the stock-2.7.2
- * sound TU (0x8005CA90-0x8005FA34, docs/evidence/sound_tu_code_partition.md).
- * Declarations transplanted unchanged from src/slus/code.c. */
+/* Seven functions of src/slus/code.c that are compiled as part of the sound code. The declarations are the
+ * same as there. */
 
 #include "slus/data.h"
 
@@ -18,7 +17,7 @@ typedef struct {
 
 typedef struct {
     TargetStruct *ptr;
-    u32 pad2[2]; /* keep total size > 8 bytes so hi/lo addressing (not gp_rel) is used */
+    u32 pad2[2]; /* pad2 only makes the type larger on purpose; without it the access to spu_registers does not match. */
 } D_80079958_t;
 
 extern D_80079958_t spu_registers;

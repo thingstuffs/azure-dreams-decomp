@@ -17,7 +17,6 @@ void copy_scene_effect_until_timer_expires(SceneEffectCopyObject *entry, ObjectP
     remaining = entry->timer - 1;
     entry->timer = remaining;
     if ((remaining << 16) <= 0) {
-        NODE_HEADER(entry)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(entry);
     }
 }

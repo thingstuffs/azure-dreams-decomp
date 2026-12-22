@@ -17,13 +17,6 @@
 #include "dungeon/actor/status.h"
 #include "dungeon/monster/killer.h"
 
-#if 0 /* rowbase_rename_reverify precondition marker: dead declaration, never
-seen by the real compiler;
-satisfies the tool's textual defines()
-check for the proven-region rename of func_80152800. */
-    void func_80152800(void);
-#endif
-
 
 /* Allocates an actor and initializes its parts, position, and spawn flags. */
 /* Creates Killer with default frames at killer_slot_b_direction_frames, applies spawn flags, and attempts valid tile

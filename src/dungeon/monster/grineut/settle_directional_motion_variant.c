@@ -36,7 +36,7 @@ void settle_directional_motion_variant(ActorRecord *action, ObjectPosition *moti
             begin_actor_display_action(action, motion, sprite, grineut_slot_f_defeat_direction_frames);
             return;
         }
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             action->action_timer = 0;
             action->action_phase = 3;
             return;
@@ -52,13 +52,14 @@ void settle_directional_motion_variant(ActorRecord *action, ObjectPosition *moti
         motion->velocity_x.v -= motion->velocity_x.v / 4;
         motion->velocity_y.v -= motion->velocity_y.v / 4;
 
+    /* fallthrough */
     case 1:
         motion->velocity_x.v -= dir_step_x[direction] << 14;
         motion->velocity_y.v -= dir_step_y[direction] << 14;
 
         if (action->action_timer > 0) {
             action->action_timer = action->action_timer - 1;
-        } else if (sprite->flags & 0x6000) {
+        } else if (sprite->flags & SPRITE_ANIM_DONE) {
             action->action_timer = 0;
         }
 
@@ -75,7 +76,7 @@ void settle_directional_motion_variant(ActorRecord *action, ObjectPosition *moti
             sprite->frameTable = grineut_frame_set_12;
             select_sprite_entry(
                 sprite,
-                grineut_frame_set_12[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                grineut_frame_set_12[VIEW_DIRECTION(actor->facing)],
                 0);
             action->action_phase++;
             return;
@@ -84,14 +85,14 @@ void settle_directional_motion_variant(ActorRecord *action, ObjectPosition *moti
     case 2:
         motion->velocity_x.v -= dir_step_x[direction] << 14;
         motion->velocity_y.v -= dir_step_y[direction] << 14;
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
 
         sprite->frameTable = grineut_frame_set_12;
         select_sprite_entry(
             sprite,
-            grineut_frame_set_12[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            grineut_frame_set_12[VIEW_DIRECTION(actor->facing)],
             0);
         action->action_timer = 8;
         action->action_phase++;

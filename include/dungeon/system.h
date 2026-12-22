@@ -1,7 +1,7 @@
 #ifndef DUNGEON_SYSTEM_H
 #define DUNGEON_SYSTEM_H
 
-/* Function contracts owned by src/dungeon/system/ (decision 74; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/dungeon/system/. */
 #include "common.h"
 s32 check_action_available_without_nearby_actor(void);
 void clear_pending_action_event(void);
@@ -31,7 +31,7 @@ struct ActorRecord;
 struct DungeonItemEntry;
 void display_item_status_message(struct ActorRecord *entity, struct DungeonItemEntry *item, s32 message_kind);
 void display_actor_item_status_message(void *actor, struct DungeonItemEntry *item);
-s32 increment_bounded_counter(void);
+s16 increment_bounded_counter(void);
 void restore_dungeon_random_seed(s32 saved_seed);
 void restore_marked_item_flags(void);
 void store_unique_text_record(char *text, s32 type, s32 value);
@@ -46,7 +46,7 @@ void place_actor_item(struct ActorRecord *actor, struct DungeonItemEntry *target
 s32 get_maximum_sampled_offset_value(s32 base_position, s32 offsets, s32 offset_count);
 s32 check_four_vector_half_turn_gaps(s16 x_a, s16 y_a, s16 x_b, s16 y_b, u16 x_c, u16 y_c, u16 x_d, u16 y_d);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 s32 display_text_with_fullwidth_adjustment(s8 *text);
 
 s32 find_and_clear_empty_item_slot(void);
@@ -101,8 +101,7 @@ void clear_fixed_item_mark_flag(void);
 
 struct TimedStatusObjectBody;
 void D_800A5D5C(struct TimedStatusObjectBody *);
-/* Named element imports share the table above. Their own relocations keep the
- * bindings used by the individual status handlers. */
+/* These name single elements of the table above. The individual status handlers use these separate names. */
 extern char *sleep_status_label;
 extern char *confusion_status_label[];
 extern char *blind_status_label;
@@ -123,4 +122,8 @@ s32 draw_fullscreen_grayscale_quad(GrayscaleRampBody *ramp);
 void restore_actor_blind_flag(void);
 void spawn_initial_floor_monsters(void);
 
+void configure_shared_fade_primitive(void);
+void *create_pulsing_effect_object(void);
+void save_and_clear_actor_blind_flag(void);
+u32 get_indexed_string_half_length(s32 string_index);
 #endif

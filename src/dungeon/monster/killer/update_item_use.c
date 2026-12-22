@@ -53,7 +53,7 @@ typedef struct S_func_80FDD1A0_2 {
 } S_func_80FDD1A0_2;
 
 
-extern void register_node(void *, void *);
+#include "engine/node/registration.h"
 
 #include "dungeon/monster/killer.h"
 #include "dungeon/item.h"
@@ -62,6 +62,7 @@ extern void register_node(void *, void *);
 
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
+#include "shared/actor_action_flags.h"
 
 /* Updates item use, its visual effect, and the actor's return to idle. */
 /* Starts a targeted spell with two effect rows, keeps its child at the actor's position, and releases it
@@ -81,20 +82,23 @@ void update_item_use(S_func_80FDD1A0_1 *actor, ObjectPosition *motion, SpriteFra
     switch (phase) {
     case 0:
         if (actor_data->flags1C & ACTOR_PLAYER_SIDE) {
-            kind_index = (actor_data->action_flags & 0x3FFF) - 1;
+            kind_index = (actor_data->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
             switch (kind_index) {
             case 6:
                 use_player = 1;
+            /* fallthrough */
             case 2:
                 item_slot = &actor_data->abilities[2].id;
                 break;
             case 5:
                 use_player = 1;
+            /* fallthrough */
             case 1:
                 item_slot = &actor_data->abilities[1].id;
                 break;
             case 4:
                 use_player = 1;
+            /* fallthrough */
             case 0:
                 item_slot = &actor_data->abilities[0].id;
                 break;
@@ -104,7 +108,7 @@ void update_item_use(S_func_80FDD1A0_1 *actor, ObjectPosition *motion, SpriteFra
                 break;
             }
         } else {
-            s32 action_kind = actor_data->action_flags & 0x3FFF;
+            s32 action_kind = actor_data->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (action_kind) {
             case 3:
                 item_slot = &actor_data->abilities[2].id;
@@ -212,14 +216,14 @@ void update_item_use(S_func_80FDD1A0_1 *actor, ObjectPosition *motion, SpriteFra
              * here; the low 64 KB is mapped on the console, so the load does not fault. */
             effect_sprite = effect_node->header.sprite;
             animations = effect_sprite->frameTable;
-            direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7;
+            direction = VIEW_DIRECTION(actor_data->facing);
             select_sprite_entry(effect_sprite, animations[direction], 0);
             if (create_actor_spell_effect(actor_data, item_slot, use_player,
                               &actor->unk_98) == 0) {
                 return;
             }
             actor->unk_98 &= 0xDFFF;
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(0x703);
             create_two_row_object_group(&sound_pos, (*item_slot - 1) % 3);
             actor->unk_9B++;
@@ -236,15 +240,15 @@ void update_item_use(S_func_80FDD1A0_1 *actor, ObjectPosition *motion, SpriteFra
         actor->unk_8C = killer_action_resume_address;
         actor_data->target_tile_y = 0;
         actor_data->target_tile_x = 0;
-        actor_data->action_flags &= 0x7FFF;
+        actor_data->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
     case 1:
         if (get_cd_command_queue_depth() != 0) {
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         actor->unk_9B++;
                         /* fallthrough */
 
@@ -254,12 +258,12 @@ void update_item_use(S_func_80FDD1A0_1 *actor, ObjectPosition *motion, SpriteFra
             *effect->header.position = *motion;
         }
         if ((sprite->frame_index != 4 ||
-             !(sprite->flags & 0x1000)) &&
-            !(sprite->flags & 0xE000)) {
+             !(sprite->flags & SPRITE_ANIM_STEPPED)) &&
+            !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         actor->unk_98 |= 0x80;
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         if (actor->unk_A8 != 0) {
@@ -269,7 +273,7 @@ void update_item_use(S_func_80FDD1A0_1 *actor, ObjectPosition *motion, SpriteFra
         sprite->frameTable = killer_direction_frames;
         select_sprite_entry(
             sprite,
-            killer_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7],
+            killer_direction_frames[VIEW_DIRECTION(actor_data->facing)],
             0);
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
@@ -279,7 +283,7 @@ void update_item_use(S_func_80FDD1A0_1 *actor, ObjectPosition *motion, SpriteFra
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         actor->unk_8C = killer_action_resume_address;
         advance_status_timers(actor_data);
         if (actor_data->pending_turn_updates > 0) {
@@ -287,7 +291,7 @@ void update_item_use(S_func_80FDD1A0_1 *actor, ObjectPosition *motion, SpriteFra
         }
         actor_data->target_tile_y = 0;
         actor_data->target_tile_x = 0;
-        actor_data->action_flags &= 0x7FFF;
+        actor_data->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         return;
 

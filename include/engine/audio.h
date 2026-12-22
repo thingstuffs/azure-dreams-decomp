@@ -1,6 +1,6 @@
 #ifndef ENGINE_AUDIO_H
 #define ENGINE_AUDIO_H
-/* Prototypes of the functions defined in src/engine/audio/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/audio/. */
 
 #include "engine/audio/slots.h"
 #include "common.h"
@@ -180,7 +180,7 @@ void set_spu_cd_or_ext_volume(s32 mode, s32 value_1, s32 value_2);
 void set_cd_ext_reverb_or_mix(u8 type_group, u8 type_variant, u8 value);
 
 /* test_sound_channel_availability.c */
-s32 test_sound_channel_availability(s16 bit_index);
+s16 test_sound_channel_availability(s16 bit_index);
 
 /* update_audio_fade.c */
 s32 update_audio_fade(struct SoundTask *gauge);

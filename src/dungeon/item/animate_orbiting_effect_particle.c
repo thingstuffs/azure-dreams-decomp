@@ -27,12 +27,12 @@ void animate_orbiting_effect_particle(OrbitingParticleBody *state, ObjectPositio
     switch (stage) {
     case 0:
         old_brightness = color->color.c.b;
-        brightness = old_brightness + (((state->mode != 0 ? 0xf0 : 0x40) - old_brightness) / ((s16 *)state)[1]);
+        brightness = old_brightness + (((state->mode != 0 ? 0xf0 : 0x40) - old_brightness) / state->count);
         old_pair_value = color->scale_y;
         color->color.c.b = brightness;
         color->color.c.g = brightness;
         color->color.c.r = brightness;
-        pair_value = old_pair_value + (((state->mode != 0 ? 0x100 : 0x400) - old_pair_value) / ((s16 *)state)[1]);
+        pair_value = old_pair_value + (((state->mode != 0 ? 0x100 : 0x400) - old_pair_value) / state->count);
         color->scale_y = pair_value;
         color->scale_x = pair_value;
         work->velocity_z.v -= 0x200;
@@ -74,8 +74,7 @@ void animate_orbiting_effect_particle(OrbitingParticleBody *state, ObjectPositio
             color->color.c.r = brightness_2;
         }
         if (((state->count = state->count - 1) << 16) <= 0) {
-            NODE_HEADER(state)->flags |= 0x8000;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(state);
         }
         break;
     }

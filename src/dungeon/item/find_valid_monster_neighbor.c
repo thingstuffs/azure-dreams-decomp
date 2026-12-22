@@ -1,10 +1,5 @@
-/* row func_8009AB4C, true base 0x800A02AC -- exemplar-seeded from landed
- * func_8009AC64 [true base 0x800A03C4] (MATCH @2.8.1-G0, gate_verified).
- * Opcode-sequence similarity 0.9655. Sole adaptation measured off the retail
- * stream: the check_entity_interaction_compatibility guard in the loop body is absent here (retail
- * drops the jal + its sll/beq test); register roles follow.
- * Ordinary code: no alias, no section attribute, no literal word arrays.
- */
+/* A second version of a neighbor search. This one does not call check_entity_interaction_compatibility in its
+ * loop. */
 #include "common.h"
 #include "shared/dungeon_height_query.h"
 #include "dungeon/item/actor_target.h"

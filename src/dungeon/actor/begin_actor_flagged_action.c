@@ -11,7 +11,7 @@ void begin_actor_flagged_action(ActorRecord *entity, ObjectPosition *unused, Spr
     entity->action_id = 0x14;
     entity->action_phase = 0;
     entity->unk_8C.handler = 0;
-    status->flags = (u16)(status->flags | 0x800);
+    status->flags = (u16)(status->flags | SPRITE_ANIM_PAUSED);
     entity->action_timer = 0;
     g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
     stats_actor->flags1C = (s32)(stats_actor->flags1C | 0x10000000);

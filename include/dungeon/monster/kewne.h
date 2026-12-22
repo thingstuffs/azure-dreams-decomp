@@ -40,7 +40,7 @@ typedef struct KewneEllipseEffect {
 
 /* The ellipse spawns these sprites with a direction and a decaying speed. */
 typedef struct KewneMotionSprite {
-    /* PAD: Bytes 0x00-0x13, 0x16-0x31 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x13, 0x16-0x31 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x14];
     s16 direction;
     u8 pad_16[0x1C];
@@ -90,7 +90,7 @@ void update_effect_fade_and_history(SpriteTrailHistory *effect, ObjectPosition *
 
 void update_kewne_charge_counter(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-extern u8 D_8015DEB0[];
+extern u8 kewne_slot_c_reset_direction_frames[];
 
 extern u8 kewne_defeat_direction_frames[];
 extern u8 kewne_ellipse_attack_rise_direction_frames[8];
@@ -126,11 +126,11 @@ void update_actor_behavior_from_position(ActorRecord *actor, ObjectPosition *con
 void update_creature_behavior_animation_and_facing(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
 
 extern u8 kewne_effect_item_id;
-extern u8 D_80175B1C[12];
+void D_80175B1C(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 kewne_spell_duration_table[];
 void kewne_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 void update_kewne_parent_motion(ActorRecord *actor, ObjectPosition *action, SpriteFrameState *entity, ActorRecord *map_object);
-s32 try_kewne_attack(ActorRecord *action_state, ObjectPosition *action_param, SpriteFrameState *visual_data, ActorRecord *actor);
+s16 try_kewne_attack(ActorRecord *action_state, ObjectPosition *action_param, SpriteFrameState *visual_data, ActorRecord *actor);
 
 struct ActorRecord;
 struct ObjectPosition;
@@ -163,7 +163,7 @@ void func_801743E8(struct ActorRecord *, struct ObjectPosition *, struct SpriteF
 void func_80173900(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 /* Linked copy of try_kewne_attack. */
-s32 func_8015FF9C(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+s16 func_8015FF9C(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 /* Linked copy of start_kewne_attack_action. */
 void func_80160234(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);

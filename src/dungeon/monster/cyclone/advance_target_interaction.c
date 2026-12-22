@@ -11,6 +11,7 @@
 #include "dungeon/actor/spell_resource_ids_g01008.h"
 #include "dungeon/system.h"
 #include "dungeon/monster/cyclone_frames.h"
+#include "shared/actor_action_flags.h"
 
 /* Advances the timed target interaction and updates the directional animation. */
 void advance_target_interaction(ActorRecord *action, ObjectPosition *scene, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -21,8 +22,8 @@ void advance_target_interaction(ActorRecord *action, ObjectPosition *scene, Spri
     switch (action->action_phase) {
     case 0:
         sprite_flags = sprite->flags;
-        if (sprite_flags & 0x8000) {
-            sprite->flags = sprite_flags | 0x6000;
+        if (sprite_flags & SPRITE_OFFSCREEN) {
+            sprite->flags = sprite_flags | SPRITE_ANIM_DONE;
             if (actor->flags14 & ACTOR_PARTY_MEMBER) {
                 target = actor->target;
                 if (clear_anorexia_if_present(target)) {
@@ -32,7 +33,7 @@ void advance_target_interaction(ActorRecord *action, ObjectPosition *scene, Spri
                 }
             } else {
                 target = actor->target;
-                if (target->flags14 & 0x4000) {
+                if (target->flags14 & ACTOR_PARTY_MEMBER) {
                     if (request_random_slot_effect(target)) {
                         show_entity_message_with_prefix(1, actor->target);
                     } else {
@@ -47,12 +48,12 @@ void advance_target_interaction(ActorRecord *action, ObjectPosition *scene, Spri
         }
 
         if (sprite->frame_index == 1) {
-            if (!(sprite_flags & 0x1000)) {
-                if (!(sprite_flags & 0x6000)) {
+            if (!(sprite_flags & SPRITE_ANIM_STEPPED)) {
+                if (!(sprite_flags & SPRITE_ANIM_DONE)) {
                     break;
                 }
             }
-        } else if (!(sprite_flags & 0x6000)) {
+        } else if (!(sprite_flags & SPRITE_ANIM_DONE)) {
             break;
         }
 
@@ -71,7 +72,7 @@ void advance_target_interaction(ActorRecord *action, ObjectPosition *scene, Spri
     case 1:
         timer = action->action_timer - 1;
         action->action_timer = timer;
-        if ((timer << 16) == 0 || (sprite->flags & 0x8000)) {
+        if ((timer << 16) == 0 || (sprite->flags & SPRITE_OFFSCREEN)) {
             if (actor->flags14 & ACTOR_PARTY_MEMBER) {
                 target = actor->target;
                 if (clear_anorexia_if_present(target)) {
@@ -81,7 +82,7 @@ void advance_target_interaction(ActorRecord *action, ObjectPosition *scene, Spri
                 }
             } else {
                 target = actor->target;
-                if (target->flags14 & 0x4000) {
+                if (target->flags14 & ACTOR_PARTY_MEMBER) {
                     if (request_random_slot_effect(target)) {
                         show_entity_message_with_prefix(1, actor->target);
                     } else {
@@ -99,17 +100,17 @@ void advance_target_interaction(ActorRecord *action, ObjectPosition *scene, Spri
     case 2:
         timer = action->action_timer - 1;
         action->action_timer = timer;
-        if ((timer << 16) == 0 || (sprite->flags & 0xE000)) {
+        if ((timer << 16) == 0 || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             spend_actor_mp(actor, 0x400);
             set_record_integer_tile_center(scene, sprite->tile_x, sprite->tile_y);
             action->unk_8C.handler = dispatch_cyclone_actions;
             g_dungeon_status.active_actor = 0;
-            (actor->action_flags) &= 0x7FFF;
+            (actor->action_flags) &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
         break;
     }
 
-    if (sprite->flags & 0xE000) {
+    if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
         s32 direction;
 
         sprite->frameTable = cyclone_move_direction_frames;

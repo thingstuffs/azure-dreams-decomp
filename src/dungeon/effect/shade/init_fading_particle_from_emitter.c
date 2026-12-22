@@ -26,7 +26,7 @@ void init_fading_particle_from_emitter(ObjectNodeHeader *object, TimedParticleEm
     register_node(object, project_sprite_chain);
     render_config = object->sprite;
     render_config->tpage_abr = 0x20;
-    render_config->flags = render_config->flags | 0xC;
+    render_config->flags = render_config->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
     object_position = object->position;
     object_position->x.w.i = position->x.w.i;
     object_position->y.w.i = position->y.w.i;
@@ -38,7 +38,7 @@ void init_fading_particle_from_emitter(ObjectNodeHeader *object, TimedParticleEm
     source_value = source->color;
     flags = render_data->flags;
     render_data->clut = 0x7DCF;
-    flags |= 0x100;
+    flags |= SPRITE_OWN_CLUT;
     render_data->color.word = source_value;
     render_data->flags = flags;
     select_record_entry_and_value(render_data, &fading_sprite_entries, 0);

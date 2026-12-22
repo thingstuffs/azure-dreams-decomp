@@ -105,7 +105,7 @@ void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, Object
 
             render_data = task->sprite;
             render_data->tpage_abr = 0x20;
-            render_data->flags |= 0xC;
+            render_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
             position = task->position;
             position->x.v = origin->x.v;
@@ -181,7 +181,6 @@ void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, Object
     ticks_left = effect->ticks_remaining - 1;
     effect->ticks_remaining = ticks_left;
     if ((ticks_left << 0x10) <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

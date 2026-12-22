@@ -1,18 +1,14 @@
 #ifndef DUNGEON_ACTOR_ACTION_CONTROL_DISPATCH_G00352_H
 #define DUNGEON_ACTOR_ACTION_CONTROL_DISPATCH_G00352_H
 /* Action control dispatch shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:dungeon/engine:800DCF4E. */
 
 #include "common.h"
 #include "shared/runtime_dispatch.h"
 #include "slus.h"
 #include "dungeon/level/sprite_bundle_data.h"
 
-/* Fixed 0x6000-byte memory-card image: the read/write wrappers use 0xC0
- * 128-byte units, and the checksum covers [0x208,0x6000). The resident
- * reset routine clears the two words at +0x208C/+0x2090. This is the
- * serialized object's base and extent, not an inferred address page.
- * See docs/evidence/r121_hardholds.md for the independent retail witnesses. */
+/* Fixed 0x6000-byte memory-card image: the read/write wrappers use 0xC0 128-byte units, and the checksum
+ * covers [0x208,0x6000). The resident reset routine clears the two words at +0x208C/+0x2090. */
 typedef struct SaveImage {
     u8 prefix[0x208C];
     s32 pending;
@@ -25,7 +21,7 @@ extern u8 level_module_read_descriptor_a[];
 #include "engine/cd.h"
 extern char level_module_read_descriptor_b[];
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void request_scene_or_reload_level_module_a(void);
 void request_ending_scene_or_load_floor_module_b(void);
 

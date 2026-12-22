@@ -1,7 +1,6 @@
 #ifndef TOWN_MAP_TEXTURED_RESOURCE_STRIPS_G00571_H
 #define TOWN_MAP_TEXTURED_RESOURCE_STRIPS_G00571_H
 /* Textured resource strips shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800A6420, CL:town/func_800A6A78, PD:town/engine:80100D88, PD:town/engine:80100D8A. */
 
 #include "common.h"
 #include "shared/game_work.h"
@@ -15,10 +14,6 @@
 #include "town/map/display_offset_data.h"
 
 
-/* town in emit_bidirectional_angular_segments */
-
-
-/* global_base in emit_bidirectional_angular_segments */
 
 
 /* Scratchpad shared by the angular-segment emitter and strip projector.
@@ -84,7 +79,6 @@ typedef struct TownStripScratch {
     u8 *texture_table;
 } TownStripScratch;
 
-/* state in project_visible_textured_strips */
 typedef struct S_800A41D8_2 {
     u8 pad_00[0x4];
     s8 unk_04;
@@ -110,9 +104,6 @@ typedef struct S_800A41D8_2 {
     s32 unk_48;
 } S_800A41D8_2;
 
-/* prim_buffer bytes in project_visible_textured_strips */
-
-/* arg1 in project_visible_textured_strips */
 typedef struct S_800A41D8_7 {
     u8 pad_00[0x4];
     s16 unk_04;
@@ -123,7 +114,6 @@ typedef struct S_800A41D8_7 {
     u8 unk_0B;
 } S_800A41D8_7;
 
-/* texture_entry in project_visible_textured_strips */
 extern s32 func_80065610();
 extern void AddPrim();
 
@@ -133,7 +123,7 @@ extern s32 town_strip_display_sources[];
 
 extern u16 town_display_offset_y;
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 struct MenuAnimationPhaseObject;
 struct ObjectPosition;
 struct SpriteFrameState;

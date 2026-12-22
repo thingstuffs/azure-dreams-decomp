@@ -5,7 +5,7 @@
 
 /* Body allocated by spawn_offset_motion_object and advanced by its update callback. */
 typedef struct OffsetMotionObjectBody {
-    /* PAD: Bytes 0x04-0x1F, 0x22-0x23 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x04-0x1F, 0x22-0x23 keep the body layout. Nothing uses them after the node is cleared. */
     s16 *facing_source;
     u8 pad_04[0x1C];
     u16 remaining_ticks;

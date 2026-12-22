@@ -9,6 +9,10 @@
 #include "dungeon/effect.h"
 #include "dungeon/item/actor_target.h"
 #include "shared/dungeon_height_query.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
+#include "dungeon/actor/state.h"
 
 /* Checks whether a directional step is in bounds and clear of obstacles. */
 s32 check_adjacent_step_clear(u32 action_flags, SpriteFrameState *sprite, ActorRecord *object, u16 height_offset) {
@@ -48,7 +52,7 @@ s32 check_adjacent_step_clear(u32 action_flags, SpriteFrameState *sprite, ActorR
     }
     if (sprite->room_index < 0) {
         room = find_active_rect_containing_point((sprite->tile_x + (u16)dir_step_x[direction]) & 0xFFFF, (sprite->tile_y + (u16)dir_step_y[direction]) & 0xFFFF);
-        if (room >= 0 && (dungeon_rooms[room].flags & ROOM_HOLY_BEAM) && !(object->flags1C & 0x2000)) {
+        if (room >= 0 && (dungeon_rooms[room].flags & ROOM_HOLY_BEAM) && !(object->flags1C & ACTOR_PLAYER_SIDE)) {
             return 0;
         }
     }
@@ -81,7 +85,7 @@ void step_actor_along_route(ActorRecord *body, s32 unused, SpriteFrameState *spr
     tile_type = sprite->room_index;
     if (tile_type >= 0 && (dungeon_rooms[tile_type].flags & ROOM_HOLY_BEAM)) {
         select_actor_route_target(sprite, body->route_room, actor, &body->action_state_flags);
-    } else if (!(actor->action_flags & 0x8000)) {
+    } else if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
         select_actor_route_target(sprite, body->route_room, actor, &body->action_state_flags);
     }
     scan_result = 0;
@@ -115,11 +119,11 @@ void step_actor_along_route(ActorRecord *body, s32 unused, SpriteFrameState *spr
 
     if (scan_result >= 8) {
         actor->movement_queue_state = actor->movement_queue_state & 0x7F;
-        actor->action_flags = (u16) (actor->action_flags & 0x7FFF);
+        actor->action_flags = (u16) (actor->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK);
         update_actor_status_and_mp(actor);
         return;
     }
-    actor->action_flags = (u16) (actor->action_flags & 0x7FFF);
+    actor->action_flags = (u16) (actor->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK);
     body->route_room = (s8) (u8) sprite->room_index;
     actor->pending_turn_updates = actor->pending_turn_updates - 1;
     g_dungeon_status.activity_counts.parts.pending_movement_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_movement_count) + 1);
@@ -154,8 +158,8 @@ s32 try_attack_target_tile(ActorRecord *object_ptr, void *action_context, Sprite
     if (!(g_dungeon_status.flags & 0x2000)) {
         target = target_ptr;
 
-        actor->flags14 |= 0x2000;
-        actor->flags1C |= 0x2000;
+        actor->flags14 |= ACTOR_CLASS_ENABLED;
+        actor->flags1C |= ACTOR_PLAYER_SIDE;
         target_actor = find_eligible_entry_at_coordinates(actor, target->tile_x, target->tile_y);
         clear_action_flag = ~0x2000;
         actor->flags14 &= clear_action_flag;
@@ -190,8 +194,8 @@ check_flag_8:
     actor->accuracy = 0x80;
     action_mode = 0;
     actor->attack_bonus = 0;
-    actor->flags14 |= 0x2000;
-    actor->flags1C |= 0x2000;
+    actor->flags14 |= ACTOR_CLASS_ENABLED;
+    actor->flags1C |= ACTOR_PLAYER_SIDE;
     prepare_directional_attack(actor, target, actor->facing, action_mode, 0);
     actor->flags14 &= clear_action_flag;
     actor->flags1C &= clear_action_flag;
@@ -208,8 +212,8 @@ s32 choose_best_eligible_entry_for_actor(ActorRecord *actor_arg, s32 action_arg,
     ActorRecord *target_entry;
 
     actor = actor_arg;
-    actor->flags14 |= 0x2000;
-    actor->flags1C |= 0x2000;
+    actor->flags14 |= ACTOR_CLASS_ENABLED;
+    actor->flags1C |= ACTOR_PLAYER_SIDE;
     actor->target = choose_best_eligible_entry(origin, actor, 4);
 
     clear_flag_mask = -0x2001;
@@ -218,8 +222,8 @@ s32 choose_best_eligible_entry_for_actor(ActorRecord *actor_arg, s32 action_arg,
     actor->flags1C &= clear_flag_mask;
     if (target_entry != 0) {
         target = NODE_HEADER(target_entry)->sprite;
-        actor->flags14 |= 0x2000;
-        actor->flags1C |= 0x2000;
+        actor->flags14 |= ACTOR_CLASS_ENABLED;
+        actor->flags1C |= ACTOR_PLAYER_SIDE;
         found_entry = find_eligible_entry_at_coordinates(
             actor,
             origin->tile_x,
@@ -236,7 +240,7 @@ s32 choose_best_eligible_entry_for_actor(ActorRecord *actor_arg, s32 action_arg,
             target->tile_x,
             target->tile_y,
             &actor->action_state_flags);
-        actor->action_flags |= 0x8000;
+        actor->action_flags |= ACTOR_ACTION_PENDING;
     }
 
     step_actor_along_route(actor_arg, action_arg, origin, actor);

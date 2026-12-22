@@ -1,7 +1,7 @@
 #ifndef INCLUDE_DUNGEON_MONSTER_DRAGON_SPAWN_VARIANT_SLOT_C_H
 #define INCLUDE_DUNGEON_MONSTER_DRAGON_SPAWN_VARIANT_SLOT_C_H
 
-/* Contracts owned by src/dungeon/monster/dragon/spawn_dragon.c. */
+/* Functions defined in src/dungeon/monster/dragon/spawn_dragon.c. */
 #include "modules/dungeon_ovl_a01054.h"
 #include "common.h"
 

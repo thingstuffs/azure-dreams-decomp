@@ -31,7 +31,7 @@ void create_collection_center_group(void)
     s32 unit_scale;
 
     game = 0;
-    /* BYTES: Removing the one-trip loop reschedules the rectangle copy (bytes-20261220-652). */
+    /* BYTES: Removing the one-trip loop reschedules the rectangle copy. */
     do {
         upload_rect = collection_center_upload_rectangles[0];
     } while (0);
@@ -58,7 +58,7 @@ void create_collection_center_group(void)
         center = NODE_BODY(object);
         setup_target = center->motion_work;
         saved_state = &center->saved_position;
-        setup_table = D_805300DC;
+        setup_table = collection_center_collision_bounds;
         object_state = object->position;
         render_part = (LitMeshSprite *)object->sprite;
         object->update_callback = animate_collection_center_sprite;

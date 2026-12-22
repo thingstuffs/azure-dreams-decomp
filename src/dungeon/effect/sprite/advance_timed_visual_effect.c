@@ -19,8 +19,7 @@ void expire_effect_at_unit_scale(ParticleCleanupEffectBody *state, ObjectPositio
     remaining_ticks = state->timer;
     particle_update_flag = 1;
     if (remaining_ticks <= 0) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
 }
 
@@ -45,8 +44,7 @@ void advance_timed_visual_effect(ParticleCleanupEffectBody *state, ObjectPositio
     object = state->target;
     particle_update_flag = 1;
     if ((u32)(object->species - 0x33) < 4U) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
         return;
     }
 
@@ -160,6 +158,7 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
         effect->unk_00++;
         render_state->flags &= 0xFF7F;
 
+    /* fallthrough */
     case 1:
         tile_rect.x = 0x340;
         tile_rect.y = 0x100;
@@ -193,8 +192,7 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
             effect->timer = 0;
             effect->unk_00++;
             effect->spawner->fade_done = 1;
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
         break;
     }
@@ -224,7 +222,7 @@ void create_owner_linked_mirrored_sprite(SpellEffectHeader *spell, ObjectPositio
         sprite = node->sprite;
         sprite->tpage_abr = 0x20;
         sprite->depth_bias = 0;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         position = node->position;
         position->x.v = source_position->x.v;
         position->y.v = source_position->y.v;

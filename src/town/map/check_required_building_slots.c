@@ -23,28 +23,28 @@ s32 check_required_building_slots(void)
 
     expected_value = 3;
     if (D_800133BA != expected_value) {
-        pair_base = D_80010000;
+        pair_base = D_80010000.save_image;
         if (pair_base[0x33BB] != expected_value) {
             return 0;
         }
     }
     expected_value = 0x29;
     if (D_800133E6 != expected_value) {
-        pair_base = D_80010000;
+        pair_base = D_80010000.save_image;
         if (pair_base[0x33E7] != expected_value) {
             goto return_zero;
         }
     }
     expected_value = 7;
     if (D_800133C8 != expected_value) {
-        pair_base = D_80010000;
+        pair_base = D_80010000.save_image;
         if (pair_base[0x33C9] != expected_value) {
             goto return_zero;
         }
     }
     expected_value = 10;
     if (D_800133A6 != expected_value) {
-        pair_base = D_80010000;
+        pair_base = D_80010000.save_image;
         if (pair_base[0x33A7] != expected_value) {
 return_zero:
             return 0;

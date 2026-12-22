@@ -102,10 +102,10 @@ void update_actor_motion_and_rendering(ActorRecord *actor, ObjectPosition *motio
         try_move_actor_to_valid_position(actor, motion, render, actor);
     }
 
-    if (!(render->flags & 0x8000)) {
-        apply_monster_koyaw_data(actor->flags1C, (s8 *)&render->color);
+    if (!(render->flags & SPRITE_OFFSCREEN)) {
+        apply_monster_koyaw_data(actor->flags1C, &render->color.c.r);
     }
-    render->flags |= 0x7000;
+    render->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
 
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
@@ -126,7 +126,7 @@ void update_actor_motion_and_rendering(ActorRecord *actor, ObjectPosition *motio
              (s16)((u16)actor_alias->ground_height - 0x20))) < 0x200) {
         old_height = actor_alias->ground_height;
         if ((actor->height_offset.parts.high + actor_alias->ground_height) < (s16)ground_height) {
-            actor_alias->flags1C &= 0xF7FFFFFF;
+            actor_alias->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         } else {
             if ((s16)ground_height >= actor_alias->ground_height) {
                 actor->height_offset.value = 0;
@@ -135,10 +135,10 @@ void update_actor_motion_and_rendering(ActorRecord *actor, ObjectPosition *motio
             }
             actor->fall_ticks = 0;
             motion->velocity_z.v = 0;
-            actor_alias->flags1C |= 0x08000000;
+            actor_alias->flags1C |= ACTOR_GROUNDED;
         }
-        if (actor_alias->flags1C & 0x40000000) {
-            actor_alias->flags1C &= 0xBFFFFFFF;
+        if (actor_alias->flags1C & ACTOR_REFRESH_GROUND) {
+            actor_alias->flags1C &= ACTOR_REFRESH_GROUND_CLEAR_MASK;
             ground_height = sample_terrain_surface_height(
                 (render->tile_x << 6) | 0x20,
                 (render->tile_y << 6) | 0x20,
@@ -147,7 +147,7 @@ void update_actor_motion_and_rendering(ActorRecord *actor, ObjectPosition *motio
             actor_alias->ground_height = ground_height;
         }
     } else {
-        actor_alias->flags1C &= 0xF7FFFFFF;
+        actor_alias->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
     }
 
     motion->z.w.i = (u16)actor_alias->ground_height + (u16)actor->height_offset.parts.high;

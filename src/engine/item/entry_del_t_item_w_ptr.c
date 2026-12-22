@@ -3,6 +3,7 @@
 #include "shared/item_ids.h"
 
 #include "engine/item.h"
+#include "town/shop.h"
 
 /* Process type-0x13 entries whose indexed status is negative. */
 void delete_negative_status_familiar_items(void)

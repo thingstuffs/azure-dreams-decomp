@@ -1,4 +1,3 @@
-/* Recovered retail twin. */
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
@@ -13,8 +12,7 @@ void fade_effect_and_mark_cleanup(TownObjectRecord *record, s32 unused, SpriteFr
     intensity = effect->color.c.b;
     intensity -= 0x10;
     if (intensity < 0) {
-        NODE_HEADER(record)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(record);
         return;
     }
 

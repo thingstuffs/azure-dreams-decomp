@@ -8,6 +8,7 @@
 #include "town/shop.h"
 #include "engine/message/data.h"
 #include "engine/message.h"
+#include "shared/pad_state.h"
 
 /* Handles grid menu navigation, confirmation, and cancellation. */
 void handle_grid_menu_input(GridMenuObject *menu) {
@@ -25,7 +26,7 @@ void handle_grid_menu_input(GridMenuObject *menu) {
     if (held_buttons == 0)
         return;
     if (menu->entry_count == 0) {
-        if ((pad_state->pressed_buttons) & 0x20) {
+        if ((pad_state->pressed_buttons) & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             runtime_script_state.variables[14] = 0;
             close_twin_shop(NODE_HEADER(menu));
@@ -33,13 +34,13 @@ void handle_grid_menu_input(GridMenuObject *menu) {
         return;
     }
     pressed_buttons = (pad_state->pressed_buttons);
-    if (pressed_buttons & 0x20) {
+    if (pressed_buttons & PAD_CIRCLE) {
         SD_Call(AUDIO_CANCEL);
         runtime_script_state.variables[14] = 0;
         close_twin_shop(NODE_HEADER(menu));
         return;
     }
-    if (pressed_buttons & 0x40) {
+    if (pressed_buttons & PAD_CROSS) {
         SD_Call(AUDIO_ACCEPT);
         runtime_script_state.variables[14] = 1;
         close_twin_shop(NODE_HEADER(menu));
@@ -47,28 +48,28 @@ void handle_grid_menu_input(GridMenuObject *menu) {
         selected_entry->flags |= 0x20;
         return;
     }
-    if (!(held_buttons & 0xF000))
+    if (!(held_buttons & PAD_DIRECTIONS))
         return;
-    if ((pad_state->pressed_buttons) & 0xF000) {
+    if ((pad_state->pressed_buttons) & PAD_DIRECTIONS) {
         menu->repeat_ticks = 0;
         pressed_buttons = pad_state->pressed_buttons;
-        if (pressed_buttons & 0x8000)
+        if (pressed_buttons & PAD_LEFT)
             selection_step = -5;
-        else if (pressed_buttons & 0x2000)
+        else if (pressed_buttons & PAD_RIGHT)
             selection_step = 5;
-        else if (pressed_buttons & 0x1000)
+        else if (pressed_buttons & PAD_UP)
             selection_step = -1;
-        else if (pressed_buttons & 0x4000)
+        else if (pressed_buttons & PAD_DOWN)
             selection_step = 1;
     } else {
         if (menu->repeat_ticks >= 9) {
-            if (held_buttons & 0x8000)
+            if (held_buttons & PAD_LEFT)
                 selection_step = -5;
-            else if (held_buttons & 0x2000)
+            else if (held_buttons & PAD_RIGHT)
                 selection_step = 5;
-            else if (held_buttons & 0x1000)
+            else if (held_buttons & PAD_UP)
                 selection_step = -1;
-            else if (held_buttons & 0x4000)
+            else if (held_buttons & PAD_DOWN)
                 selection_step = 1;
             repeat_ticks = menu->repeat_ticks;
             menu->repeat_ticks = repeat_ticks - 1;

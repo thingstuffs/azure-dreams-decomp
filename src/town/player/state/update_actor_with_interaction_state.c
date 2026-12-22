@@ -1,4 +1,5 @@
 #include "shared/town_handler.h"
+#include "town/player/state.h"
 #include "shared/position_query.h"
 struct TownPlayerRecord;
 #include "common.h"
@@ -11,6 +12,7 @@ struct TownPlayerRecord;
 #include "town/player/position.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
+#include "shared/pad_state.h"
 
 /* Update the entity and dispatch its next action from the sampled value, countdown, and global state. */
 void update_actor_with_interaction_state(TownPlayerRecord *controller, ObjectPosition *entity, SpriteFrameState *context) {
@@ -43,7 +45,7 @@ void update_actor_with_interaction_state(TownPlayerRecord *controller, ObjectPos
         initialize_actor_movement_interaction_action(controller, entity, context);
         return;
     }
-    if ((state->pressed_buttons) & 0x10) {
+    if ((state->pressed_buttons) & PAD_TRIANGLE) {
         initialize_actor_action_state(controller, entity, context);
     }
 }

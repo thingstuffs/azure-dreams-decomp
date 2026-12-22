@@ -1,4 +1,3 @@
-/* Recovered retail twin. */
 #include "common.h"
 #include "town/scene/list_setup.h"
 #include "shared/sprite_frame_state.h"
@@ -15,6 +14,6 @@
 void initialize_object_resources_and_state(TownObjectRecord *object, ObjectPosition *init_arg, SpriteFrameState *state) {
     state->source = town_resource_sprite_source;
     object->animation_tables.as_pv = town_resource_animation_tables;
-    init_scene_list_node(object, init_arg, &town_object_resource_table);
+    init_scene_list_node(&object->collider.head, init_arg, &town_object_resource_table);
     initialize_optional_object_state(object, init_arg, state, common_object_state_handlers);
 }

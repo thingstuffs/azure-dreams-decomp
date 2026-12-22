@@ -35,19 +35,20 @@ void finish_saber_tile_hop(ActorRecord *action, ObjectPosition *motion, SpriteFr
     phase = action->action_phase;
     switch (phase) {
     case 0:
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
         sprite->frameTable = saber_slot_c_hop_launch_frames;
         select_sprite_entry(
             sprite,
-            saber_slot_c_hop_launch_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            saber_slot_c_hop_launch_frames[VIEW_DIRECTION(entity->facing)],
             0);
         action->action_state_flags |= 8;
         entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         action->unk_9E = 5;
         action->unk_A4.value = 0;
         action->action_phase++;
+    /* fallthrough */
     case 1:
         frames_left = action->unk_9E;
         action->height_offset.value -= action->unk_A4.value;
@@ -78,6 +79,7 @@ void finish_saber_tile_hop(ActorRecord *action, ObjectPosition *motion, SpriteFr
             entity->flags1C |= ACTOR_GROUNDED;
             action->action_phase++;
         }
+    /* fallthrough */
     case 2:
         if (entity->flags1C & ACTOR_GROUNDED) {
             action->action_state_flags &= 0xFFF7;
@@ -88,7 +90,7 @@ void finish_saber_tile_hop(ActorRecord *action, ObjectPosition *motion, SpriteFr
             sprite->frameTable = saber_slot_c_hop_landing_frames;
             select_sprite_entry(
                 sprite,
-                saber_slot_c_hop_landing_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                saber_slot_c_hop_landing_frames[VIEW_DIRECTION(entity->facing)],
                 0);
             action->action_phase++;
         }
@@ -100,7 +102,7 @@ void finish_saber_tile_hop(ActorRecord *action, ObjectPosition *motion, SpriteFr
         sprite->frameTable = saber_frame_set_5;
         select_sprite_entry(
             sprite,
-            saber_frame_set_5[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            saber_frame_set_5[VIEW_DIRECTION(entity->facing)],
             0);
     }
     action_timer = (u16)action->action_timer - 1;
@@ -119,12 +121,12 @@ void finish_saber_tile_hop(ActorRecord *action, ObjectPosition *motion, SpriteFr
         shared_state->activity_counts.parts.pending_movement_count--;
     }
     entity_flags = entity->flags1C;
-    if (entity_flags & 0x2000) {
+    if (entity_flags & ACTOR_PLAYER_SIDE) {
         if (entity->action_flags & ACTOR_ACTION_PENDING) {
             entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
-    } else if (!(entity_flags & 0x410)) {
-        if (entity_flags & 0x20000) {
+    } else if (!(entity_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+        if (entity_flags & ACTOR_PLAYER_AWARE) {
             entity->facing = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x,
                 sprite->tile_y,
@@ -133,7 +135,7 @@ void finish_saber_tile_hop(ActorRecord *action, ObjectPosition *motion, SpriteFr
                 &target_distance);
         }
     }
-    if ((check_actor_floor_trap(sprite, entity) << 16) > 0) {
+    if (check_actor_floor_trap(sprite, entity) > 0) {
         action->unk_8C.handler = D_80159728;
         on_actor_status_updated(entity);
     }

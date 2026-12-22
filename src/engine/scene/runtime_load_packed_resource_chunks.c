@@ -9,8 +9,7 @@
 #include "slus.h"
 #include "slus/data.h"
 
-extern u8 *gpu_scratch_write_pointer;
-extern u8 *gpu_scratch_buffer_base[3];
+#include "slus/gpu_scratch_data.h"
 
 
 /* Processes the selected entry stream and updates the drawing buffer and mode mask. */
@@ -22,14 +21,14 @@ void runtime_load_packed_resource_chunks(s16 entry_id, u8 *stream)
     s32 data_offset;
     s32 remaining;
     ResourceTypeListLayout **table;
-    s32 index; /* BYTES: widening before the table lookup preserves the signed-index schedule. */
+    s32 index; /* BYTES: the index is widened to a full integer before the table lookup; indexing with it directly does not match. */
     ResourceTypeListLayout **entry_slot;
     ResourceTypeListLayout *entry;
     ResourceChunkRequest *entry_data;
 
     stream_start = stream;
-    gpu_scratch_write_pointer = gpu_scratch_buffer_base[0];
-    buffer_start = (long)gpu_scratch_buffer_base[0];
+    gpu_scratch_write_pointer = gpu_scratch_buffer_base;
+    buffer_start = (long)gpu_scratch_buffer_base;
     DrawSync(0);
 
     index = entry_id;
@@ -58,5 +57,5 @@ void runtime_load_packed_resource_chunks(s16 entry_id, u8 *stream)
     } else {
         gpu_scratch_ring_size = 0x4000;
     }
-    gpu_scratch_write_pointer = (u8 *)((buffer_start + 3) & ~3);
+    gpu_scratch_write_pointer = (void *)((buffer_start + 3) & ~3);
 }

@@ -21,15 +21,6 @@ typedef struct StorageEntry {
     void *text;
     StorageEntryPosition *position;
 } StorageEntry;
-/* Display record load_storage_display_resource fills (create_monster_status_object passes
- * the monster-status display body): the shared part vector, the part table and its buffer list. */
-typedef struct StorageWork {
-    u8 pad_00[0x7C];
-    ItemMenuDisplayPosition vector;
-    u8 pad_88[0x10];
-    ItemMenuPart **parts; /* +0x98: part table from rebuild_pointer_pool */
-    s32 buffer; /* +0x9C: first word of the buffer list rebuild_pointer_pool fills */
-} StorageWork;
 typedef struct StorageOwner {
     StorageSource *owner;
     u8 pad_04[8];
@@ -48,6 +39,7 @@ typedef union StorageDisplayBlock {
     SpriteColor color; /* The fade steps update the first display word by channel. */
 } StorageDisplayBlock;
 struct ItemMenuInputObject;
+struct ShopFirstCallbackObject;
 
 typedef struct StorageMenuObject {
     struct ItemMenuInputObject *owner_body;
@@ -70,11 +62,11 @@ typedef struct StorageMenuObject {
 
 void arrange_storage_item_columns(StorageEntry **objects);
 void refresh_storage_page(StorageOwner *object);
-void *link_storage_item_menu_parts(ItemMenuPart **parts);
-void *link_storage_owner_menu_parts(ItemMenuPart **parts);
+ItemMenuPart *link_storage_item_menu_parts(ItemMenuPart **parts);
+ItemMenuPart *link_storage_owner_menu_parts(ItemMenuPart **parts);
 ObjectNodeHeader *create_storage_item_menu(ObjectNodeHeader *owner);
 ObjectNodeHeader *create_storage_owner_menu(ObjectNodeHeader *owner);
-s32 load_storage_display_resource(StorageWork *work, s32 resource);
+s32 load_storage_display_resource(struct ShopFirstCallbackObject *work, s32 resource);
 
 void update_storage_display_node(ObjectNodeHeader *node);
 

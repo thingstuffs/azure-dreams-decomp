@@ -8,7 +8,6 @@
 #include "dungeon/level.h"
 
 struct ObjectNodeHeader;
-/* Complete native TU in retail file order. Review pending. */
 #include "dungeon/level/tile.h"
 #include "shared/object_node.h"
 #include "dungeon/level/outer_ring.h"
@@ -44,7 +43,7 @@ void process_unflagged_linked_entries(ObjectNodeHeader *first_node) {
     entry = NODE_BODY(first_node);
     if (entry != primary_actor_record) {
         do {
-            if (!(entry->flags14 & 0x4000)) {
+            if (!(entry->flags14 & ACTOR_PARTY_MEMBER)) {
                 apply_scaled_entity_velocity(entry);
             }
             entry = NODE_BODY(entry->next_actor_header);
@@ -59,7 +58,7 @@ void process_unflagged_linked_entries_alt(ObjectNodeHeader *first_node) {
     entry = NODE_BODY(first_node);
     if (entry != primary_actor_record) {
         do {
-            if (entry->flags14 & 0x4000) {
+            if (entry->flags14 & ACTOR_PARTY_MEMBER) {
                 apply_scaled_entity_velocity(entry);
             }
             entry = NODE_BODY(entry->next_actor_header);
@@ -75,7 +74,7 @@ void insert_node_before_primary_actor(ObjectNodeHeader *entry)
     ActorRecord *owner;
 
     owner = primary_actor_record;
-    entry->update_callback = *(s32 *)&entry->update_callback & 0x7FFFFFFF;
+    *(u32 *)&entry->update_callback &= 0x7FFFFFFF;
     neighbor_links = NODE_BODY(owner->previous_actor_header);
     entry_links = NODE_BODY(entry);
     entry_links->next_actor_header = neighbor_links->next_actor_header;
@@ -125,7 +124,7 @@ void remove_non_party_actors(void)
     do {
         node = entry->next_actor_header;
         next_entry = NODE_BODY(node);
-        if (!(entry->flags14 & 0x4000)) {
+        if (!(entry->flags14 & ACTOR_PARTY_MEMBER)) {
             node = NODE_HEADER(entry);
             node->flags = (u16)(node->flags | 0x1000);
             unlink_entity_node(entry);
@@ -140,8 +139,7 @@ void remove_non_party_actors(void)
  * flags/state field at offset 0x1E (shared shape with integrate_active_node_vectors's
  * D_80081498 view). */
 
-/* D_80081498 is accessed via %hi/%lo, so its containing symbol must be
- * larger than the -G8 small-data threshold; pad it out. */
+/* The struct is padded on purpose; without the extra size the access does not match. */
 extern struct {
     ObjectNodeHeader *head;
     int pad[2];
@@ -251,7 +249,7 @@ s32 is_neighbor_tile_blocked(s16 origin_x, s16 origin_y, s32 direction) {
     TerrainMapCell *tile;
 
     dungeon = &g_game_work;
-    /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence). */
+    /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
     do {
     } while (0);
     tile_index = origin_x + dir_step_x[(s16)direction];
@@ -280,16 +278,15 @@ s16 get_offset_map_cell_value_and_flags(s16 x, s16 y, s16 offset_index, u16 *fla
     s32 grid_y;
     s32 entry_index;
     GameWork *state;
-    TerrainMapCell *entry;
+    TerrainMapCell *cells;
 
     grid_x = x + dir_step_x[offset_index];
     state = &g_game_work;
     grid_y = y + dir_step_y[offset_index];
     entry_index = grid_x + (grid_y << state->map.shiftX);
-    entry = (TerrainMapCell *)((entry_index * sizeof(TerrainMapCell)) +
-                      (unsigned long)((TerrainMapCell *)state->map.cells));
-    *flags = entry->flags;
-    return entry->face_index;
+    cells = state->map.cells;
+    *flags = cells[entry_index].flags;
+    return cells[entry_index].face_index;
 }
 
 typedef struct {
@@ -418,7 +415,7 @@ s32 check_movement_clearance_and_height(u32 move_flags, SpriteFrameState *sprite
                       (u16)dir_step_y[call_direction]));
             if (monster_index >= 0 &&
                 (dungeon_rooms[monster_index].flags & ROOM_HOLY_BEAM) &&
-                !(actor->flags1C & 0x2000)) {
+                !(actor->flags1C & ACTOR_PLAYER_SIDE)) {
                 return 0;
             }
         }
@@ -561,7 +558,7 @@ s32 check_directional_move_and_terrain(u32 move_flags, SpriteFrameState *sprite,
                                                        (sprite->tile_y + (u16)*y_step) & 0xFFFF),
                          (monster_index < 0)) ||
                         !(dungeon_rooms[monster_index].flags & ROOM_HOLY_BEAM) ||
-                        (result = 0, ((body->flags1C & 0x2000) != 0)))) {
+                        (result = 0, ((body->flags1C & ACTOR_PLAYER_SIDE) != 0)))) {
                         return result;
                     }
                     if (collision.value & 0x3300) {
@@ -710,7 +707,7 @@ s32 can_push_adjacent_actor(ActorRecord *facing_state, ActorRecord *actor, s16 t
     s16 next_x;
     s16 next_y_sum;
     s16 next_y;
-    TerrainMapCell *next_cell;
+    s16 cell_index;
 
     map = g_game_work.map.cells;
     map_state = &g_game_work.map;
@@ -727,11 +724,10 @@ s32 can_push_adjacent_actor(ActorRecord *facing_state, ActorRecord *actor, s16 t
     next_x = tile_x + dir_step_x[direction];
     next_y_sum = tile_y + dir_step_y[direction];
     next_y = (s16)next_y_sum;
-    next_cell = (TerrainMapCell *)((uptr)((s16)(next_x +
-        (next_y << map_state->shiftX)) * 6) + (uptr)map);
+    cell_index = next_x + (next_y << map_state->shiftX);
 
-    if (!(next_cell->flags & 0xB300)) {
-        if (next_cell->face_index != 0) {
+    if (!(map[cell_index].flags & 0xB300)) {
+        if (map[cell_index].face_index != 0) {
             next_height = sample_terrain_surface_height(
                 (((next_x << 16) >> 10) + 0x20) & 0xFFE0,
                 ((next_y << 6) + 0x20) & 0xFFE0,
@@ -793,7 +789,7 @@ s32 measure_directional_stopping_distance(u32 direction_flags, ObjectPosition *o
                     occupant = tile_finder_words(world, tile_x & 0xFFFF, tile_y & 0xFFFF, world->ground_height);
                     if (occupant != NULL) {
                         if (occupant->species == 0x1F) {
-                            if (!(occupant->flags1C & 0x228)) {
+                            if (!(occupant->flags1C & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY))) {
                                 if (((S_8009AF18_4 *)(((PlayerRecord *)dungeon_actor_ring_anchor)->unk_124))->unk_13 < 0) {
                                     thrown_item_barong_catch = 1;
                                     occupant->flags14 |= 0x800000;
@@ -820,7 +816,7 @@ s32 measure_directional_stopping_distance(u32 direction_flags, ObjectPosition *o
 
 
 /* Checks the neighboring tile in the encoded direction for blocking flags and height. */
-s32 check_neighbor_tile_blocking(u32 direction_bits, ObjectPosition *motion, SpriteFrameState *sprite) {
+s16 check_neighbor_tile_blocking(u32 direction_bits, ObjectPosition *motion, SpriteFrameState *sprite) {
     u16 tile_flags;
     s32 direction;
     s32 next_x;
@@ -872,7 +868,7 @@ void *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in
             if (value_gap < 0) {
                 value_gap = -value_gap;
             }
-            if (value_gap < 0x40 && (check_entity_eligibility(actor) << 16) != 0) {
+            if (value_gap < 0x40 && check_entity_eligibility(actor) != 0) {
                 return actor;
             }
         }
@@ -912,7 +908,7 @@ ActorRecord *find_object_near_tile_height(s32 tile_x_in, s32 tile_y_in, s32 targ
                 height_delta = -height_delta;
             }
             if (height_delta < 0x40 &&
-                (check_entity_eligibility(object) << 16) != 0) {
+                check_entity_eligibility(object) != 0) {
                 return object;
             }
         }
@@ -940,7 +936,7 @@ ActorRecord *find_eligible_entry_at_coordinates(ActorRecord *entry, s32 input_x,
             do {
                 SpriteFrameState *entry_data = NODE_HEADER(entry)->sprite;
                 if (((entry_data->tile_x) == tile_x) && ((entry_data->tile_y) == tile_y)
-                    && ((check_entity_eligibility(entry) << 0x10) != 0)) {
+                    && (check_entity_eligibility(entry) != 0)) {
                     return entry;
                 }
                 entry = NODE_BODY(entry->next_actor_header);
@@ -991,7 +987,7 @@ void *get_lift_target_at_tile(ActorRecord *source, s16 target_x, s16 target_y) {
             held_item_record.subtype = spawned->species;
             held_item_record.kind = ITEM_KIND_FAMILIAR;
             state_code = 0x14;
-            if (spawned->flags14 & 0x4000) {
+            if (spawned->flags14 & ACTOR_PARTY_MEMBER) {
                 state_code = find_familiar_slot_index(spawned);
                 if ((s16)state_code < 0) {
                     state_code = 0x14;

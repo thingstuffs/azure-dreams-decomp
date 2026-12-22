@@ -1,14 +1,9 @@
-/* Service calls with saved player values
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/ll34_5db800_80016000:800183C8, PD:town/ll34_5db800_80016000:800183D0.
- * PD:town/ll34_5db800_80016000:800183C8
- * PD:town/ll34_5db800_80016000:800183D0
- */
+/* Service calls with saved player values */
 #include "town/scene/service.h"
 #include "town/scene/service/selected_building_data.h"
 
 /* Private declarations retained from the member sources. */
 /* Service calls with saved player values */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/ll34_5db800_80016000:800183C8, PD:town/ll34_5db800_80016000:800183D0. */
 
 #include "common.h"
 #include "shared/record_ptrs.h"

@@ -5,6 +5,7 @@
 #include "common.h"
 #include "shared/vector.h"
 #include "town/map/object.h"
+#include "slus.h"
 
 /* Creates an object at the supplied position and initializes its visual properties. */
 struct ObjectNodeHeader *create_positioned_visual_object(const s32 *source_pos, void (*update)(), s32 angle, s32 mesh_index) {

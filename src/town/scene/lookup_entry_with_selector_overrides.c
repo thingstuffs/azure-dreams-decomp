@@ -16,7 +16,7 @@ void *lookup_entry_with_selector_overrides(TownObjectSet *entry_id, s32 unused_a
     void *entry_data;
     u8 *entry_table;
 
-    entry_table = D_800189CC;
+    entry_table = nico_house_selector_override_entries;
     entry_data = apply_entry_position(entry_table, scene_event_lookup_context, entry_id, selector);
     if (selector == 0xB) {
         check_ready_or_run_followup();

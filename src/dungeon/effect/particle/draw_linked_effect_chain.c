@@ -33,7 +33,7 @@ void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectP
     scratch->local_matrix.t[0] = position->x.w.i;
     scratch->local_matrix.t[1] = position->y.w.i;
     scratch->local_matrix.t[2] = position->z.w.i;
-    render_state->flags |= 0x8000;
+    render_state->flags |= SPRITE_OFFSCREEN;
 
     PushMatrix();
 
@@ -56,11 +56,7 @@ void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectP
     mode = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = mode + 1;
     SetDrawMode(mode, 0, 1, GetTPage(0, 0, 0, 0) & 0xFFFF, 0);
-    mode->tag = (mode->tag & 0xFF000000) |
-        (g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] & 0x00FFFFFF);
-    g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] =
-        (g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] & 0xFF000000) |
-        ((u32)mode & 0x00FFFFFF);
+    addPrim(&g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], mode);
 
     render_context = g_game_work.draw_buffer;
     packet = render_context->packetCursor;
@@ -95,7 +91,7 @@ void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectP
              ((u16)(packet->xy2.parts.y + 0x20) < 0x121)) |
             (((u16)(packet->xy3.parts.x + 0x20) < 0x181) &&
              ((u16)(packet->xy3.parts.y + 0x20) < 0x121))) {
-            render_state->flags &= 0x7FFF;
+            render_state->flags &= ~SPRITE_OFFSCREEN;
             texture_flags = texture->code;
             render_state->color.c.code = texture_flags;
             render_flags = scratch->render_flags;
@@ -111,20 +107,12 @@ void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectP
             setlen(packet, 8);
             packet->color0.c.code = 0x3A;
 
-            packet->tag = (packet->tag & 0xFF000000) |
-                (scratch->ordering_table[scratch->ot_index] & 0x00FFFFFF);
-            scratch->ordering_table[scratch->ot_index] =
-                (scratch->ordering_table[scratch->ot_index] & 0xFF000000) |
-                ((u32)packet & 0x00FFFFFF);
+            addPrim(&scratch->ordering_table[scratch->ot_index], packet);
 
             mode = render_state_ptr->draw_buffer->packetCursor;
             render_state_ptr->draw_buffer->packetCursor = mode + 1;
             SetDrawMode(mode, 0, 1, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
-            mode->tag = (mode->tag & 0xFF000000) |
-                (scratch->ordering_table[scratch->ot_index] & 0x00FFFFFF);
-            scratch->ordering_table[scratch->ot_index] =
-                (scratch->ordering_table[scratch->ot_index] & 0xFF000000) |
-                ((u32)mode & 0x00FFFFFF);
+            addPrim(&scratch->ordering_table[scratch->ot_index], mode);
         }
     }
 
@@ -191,6 +179,7 @@ void update_effect_countdown_fields(EntityEffectSequenceBody *object)
         pair_offset = -8;
         object->sprite_source[0].offset_y = pair_offset;
         object->sprite_source[1].offset_y = pair_offset;
+    /* fallthrough */
     case 1:
     case 5:
     case 10:
@@ -201,8 +190,7 @@ void update_effect_countdown_fields(EntityEffectSequenceBody *object)
     remaining_steps = object->prefix.timer3A - 1;
     object->prefix.timer3A = remaining_steps;
     if (remaining_steps <= 0) {
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
     }
 }
 /* Eight direction pairs for unit motion and eight spawn offsets of radius five. */
@@ -235,8 +223,7 @@ void fade_moving_effect(RotatingDirectionalSpriteBody *effect, ObjectPosition *m
     motion->x.v = x + dx;
     motion->y.v = y + dy;
     if (effect->ticks_left <= 0) {
-        NODE_HEADER(effect)->flags |= 0x8000;
-        object_flag_block.flags |= 0x8000;
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -255,8 +242,7 @@ void fade_gray_sprite_by_remaining_life(Row_819A0FC0_S_func_819A0FC0_0 *fadeStat
     primitive->unk_0D = (s8)brightness;
     primitive->unk_0C = (s8)brightness;
     if ((s16)fadeState->unk_3A <= 0) {
-        NODE_HEADER(fadeState)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(fadeState);
     }
 }
 
@@ -283,8 +269,7 @@ void fade_quad_vertex_colors(EntityEffectSequencePrefix *fade)
             fade->timer3C;
     }
     if (fade->timer3A <= 0) {
-        NODE_HEADER(fade)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(fade);
     }
 }
 
@@ -328,8 +313,7 @@ void interpolate_quad_geometry_and_fade_colors(EntityEffectSequencePrefix *effec
             ((s32) (effect->initial_colors[color_index].c.b * effect->timer3A) / effect->timer3C);
     }
     if (effect->timer3A <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -351,8 +335,7 @@ void fade_and_rotate_effect_sprite(EntityEffectSequenceBody *effect, s32 unused,
     state->sprite_source[0].offset_x -= 1;
     primitive->angle_z += state->prefix.random40;
     if (state->prefix.timer3A <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -374,8 +357,7 @@ void rotate_and_fade_timed_sprite(EntityEffectSequencePrefix *work, ObjectPositi
     if (work->timer3A > 0) {
         return;
     }
-    NODE_HEADER(work)->flags |= NODE_REMOVE;
-    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    NODE_MARK_REMOVE(work);
 }
 
 /* Offset the sprite from the saved origin and give it the selected direction step. */
@@ -400,7 +382,7 @@ void create_rotating_directional_sprite(LinkedTrailSpellBody *source, ObjectPosi
 
         part = node->sprite;
         part->tpage_abr = 0x20;
-        part->flags |= 0xC;
+        part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         part->angle_z = (rand() & 7) << 9;
         part->depth_bias = 0;
 
@@ -475,6 +457,7 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
     entity->base[2] = start_origin->z.w.i;
     /* The update flag follows the pair of 12-byte sprite sources. */
     *(s16 *)(flag_base + 2) = 1;
+    /* fallthrough */
     case 1:
     if ((*entity->spell.context & 0x80) != 0) {
         u8 *hit_world_page = (u8 *)0x80080000;
@@ -530,7 +513,7 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                         register_node(task, project_sprite_chain);
                         sprite = task->sprite;
                         sprite->tpage_abr = 32;
-                        sprite->flags |= 0xC;
+                        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                         coord = task->position;
                         coord->x.w.i = entity->x + origin_loop->x.w.i;
                         coord->y.w.i = entity->y + origin_loop->y.w.i;
@@ -571,7 +554,7 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                     burst_flags = sprite->flags;
                     origin_second = &view_reference_entity;
                     sprite->tpage_abr = burst_size;
-                    sprite->flags = burst_flags | 0xC;
+                    sprite->flags = burst_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                     coord = task->position;
                     coord->x.w.i = entity->x + origin_second->x.w.i;
                     coord->y.w.i = entity->y + origin_second->y.w.i;
@@ -636,7 +619,7 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                                 register_node(task, draw_linked_effect_chain);
                                 sprite = task->sprite;
                                 sprite->tpage_abr = 32;
-                                sprite->flags |= 0xC;
+                                sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                                 effect->path[0] = entity->path[6];
                                 effect->path[1] = entity->path[7];
                                 effect->path[2] = entity->path[8];
@@ -686,7 +669,7 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                                 register_node(task, draw_linked_effect_chain);
                                 sprite = task->sprite;
                                 sprite->tpage_abr = 32;
-                                sprite->flags |= 0xC;
+                                sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                                 effect->path[0] = entity->path[12];
                                 effect->path[1] = entity->path[13];
                                 effect->path[2] = entity->path[14];
@@ -737,7 +720,7 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                                 register_node(task, draw_linked_effect_chain);
                                 sprite = task->sprite;
                                 sprite->tpage_abr = 32;
-                                sprite->flags |= 0xC;
+                                sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                                 effect->path[0] = entity->path[18];
                                 effect->path[1] = entity->path[19];
                                 effect->path[2] = entity->path[20];
@@ -785,7 +768,7 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                                     register_node(task, draw_linked_effect_chain);
                                     sprite = task->sprite;
                                     sprite->tpage_abr = 32;
-                                    sprite->flags |= 0xC;
+                                    sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                                     effect->path[0] = entity->path[12];
                                     effect->path[1] = entity->path[13];
                                     effect->path[2] = entity->path[14];
@@ -839,7 +822,7 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                                         register_node(task, draw_linked_effect_chain);
                                         sprite = task->sprite;
                                         sprite->tpage_abr = 32;
-                                        sprite->flags |= 0xC;
+                                        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                                         effect->path[0] = entity->path[18];
                                         effect->path[1] = entity->path[19];
                                         effect->path[2] = entity->path[20];
@@ -936,7 +919,7 @@ emit_interpolated_trail_sample:
                 register_node(task, project_sprite_chain);
                 sprite = task->sprite;
                 sprite->depth_bias = 6;
-                sprite->flags &= 0xFFF3;
+                sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
                 focus_coord = NODE_HEADER(focus)->position;
                 coord = task->position;
                 coord->x.w.i = focus_coord->x.w.i;
@@ -968,8 +951,7 @@ emit_interpolated_trail_sample:
             g_dungeon_status.active_actor = 0;
             linked_effect_chain_count[0] = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            NODE_HEADER(entity)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(entity);
             break;
         }
         linked_effect_update_flag[0] = 0;

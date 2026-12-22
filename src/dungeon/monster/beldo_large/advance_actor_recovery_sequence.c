@@ -1,3 +1,4 @@
+#include "dungeon/data.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/audio_commands.h"
 #include "common.h"
@@ -94,7 +95,7 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
             sprite->frameTable = anim_table;
             select_sprite_entry(
                 sprite,
-                anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                anim_table[VIEW_DIRECTION(actor->facing)],
                 0);
             return;
         case 1:
@@ -106,7 +107,7 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
             sprite->frameTable = anim_table;
             select_sprite_entry(
                 sprite,
-                anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                anim_table[VIEW_DIRECTION(actor->facing)],
                 0);
             return;
         case 2:
@@ -118,7 +119,7 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
             sprite->frameTable = anim_table;
             select_sprite_entry(
                 sprite,
-                anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                anim_table[VIEW_DIRECTION(actor->facing)],
                 0);
             return;
         case 3:
@@ -129,7 +130,7 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
             sprite->frameTable = anim_table;
             select_sprite_entry(
                 sprite,
-                anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                anim_table[VIEW_DIRECTION(actor->facing)],
                 0);
             return;
         default:
@@ -138,7 +139,7 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
 
     case 3:
         if (encounter_recovery_flag != 0) {
-            if (D_80175DC0 == 0) {
+            if (beldo_large_recovery_ready_flag == 0) {
                 return;
             }
             if (actor->hp == 0) {

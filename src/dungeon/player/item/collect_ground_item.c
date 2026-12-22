@@ -23,9 +23,10 @@
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "engine/item.h"
+#include "shared/pad_state.h"
 
 /* Picks up an item, applying special effects or moving it into inventory. */
-s32 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *stats_actor) {
+s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *stats_actor) {
     GameWork *sys;
     s32 item_lookup;
     s16 item_id;
@@ -73,7 +74,7 @@ s32 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
     free_slot = find_last_zero_entry_run_start();
     free_entry = find_and_clear_empty_item_slot();
     if ((GAME_STATE->log.head.flags & 1) == 0) {
-        if ((sys->buttons & 0x20) != 0) {
+        if ((sys->buttons & PAD_CIRCLE) != 0) {
             append_packed_action_record(stats_actor, 64, 0, 0);
             clear_byte_and_advance(expand_text_control_codes(dungeon_ground_item_underfoot_message_suffix, append_item_name_with_value(&dungeon_ground_items[item_id], expand_text_control_codes(dungeon_ground_item_you_are_on_second_lead_message,
                 message))));

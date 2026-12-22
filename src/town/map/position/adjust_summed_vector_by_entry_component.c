@@ -1,6 +1,5 @@
 #include "town/map/surface_queries.h"
 
-/* Recovered retail twin. */
 typedef unsigned long uptr;
 
 

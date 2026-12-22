@@ -25,8 +25,7 @@ void lift_particle_above_terrain_and_age(PointRecord *work, ObjectPosition *posi
     }
     work->brightness = (u16)work->brightness - 8;
     if (work->brightness <= 0) {
-        NODE_HEADER(work)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(work);
     }
 }
 
@@ -36,11 +35,11 @@ void spawn_linked_effect_particle(ObjectNodeHeader *owner, s32 direction, s32 co
     PointRecord *work;
     if (node != 0) {
         node->update_callback = lift_particle_above_terrain_and_age;
-        /* BYTES: The X source integer half is read by lhu. */
+        /* BYTES: only the integer half of the source X is read, as an unsigned 16-bit value, as the original does. */
         (*(ParticleVector * *)&node->position)->x = owner->position->x.w.i + (rand() & 31) + (dx - 16);
-        /* BYTES: The Y source integer half is read by lhu. */
+        /* BYTES: only the integer half of the source Y is read, as an unsigned 16-bit value, as the original does. */
         (*(ParticleVector * *)&node->position)->y = owner->position->y.w.i + (rand() & 31) + (dy - 16);
-        /* BYTES: The Z source integer half is read by lhu. */
+        /* BYTES: only the integer half of the source Z is read, as an unsigned 16-bit value, as the original does. */
         (*(ParticleVector * *)&node->position)->z = owner->position->z.w.i + (rand() & 31) + (dz - 16);
         work = NODE_BODY(node);
         work->direction = direction;

@@ -34,8 +34,6 @@ static __inline__ u8 direction_matches(DungeonRoomEntry *entry, u8 direction) {
 /* Select a different route point, store its coordinates and update the actor's facing. */
 s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *actor, u16 *out) {
     DungeonRoomEntry *s1;
-    DungeonRoomEntry *scan_entry;
-    DungeonRoomEntry *entry;
     s16 s0;
     s16 i;
     s16 count;
@@ -62,10 +60,9 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
             if (s1 != 0) {
                 count = dungeon_rooms[sprite->room_index].entry_count;
                 for (i = 0; i < count; i++) {
-                    scan_entry = (DungeonRoomEntry *)((unsigned long)(i * sizeof(DungeonRoomEntry)) + (unsigned long)s1);
-                    if (scan_entry->x != 0 && abs(sprite->tile_x - scan_entry->x) < 2 && abs(sprite->tile_y - scan_entry->y) < 2) {
+                    if (s1[i].x != 0 && abs(sprite->tile_x - s1[i].x) < 2 && abs(sprite->tile_y - s1[i].y) < 2) {
                         sprite->movement_index = i;
-                        actor->unk_67 = scan_entry->kind;
+                        actor->unk_67 = s1[i].kind;
                         break;
                     }
                 }
@@ -73,13 +70,11 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
                 s0 = generate_random_value();
                 if (c3 = dungeon_rooms[sprite->room_index].entry_count, type = sprite->room_index, c3 > 0) {
                     do {
-                        DungeonRoomEntry *cand_entry;
                         mod = s0 % dungeon_rooms[(s8)type].entry_count;
-                        cand_entry = (DungeonRoomEntry *)((unsigned long)(mod * sizeof(DungeonRoomEntry)) + (unsigned long)s1);
                         s0 = mod;
-                        if (cand_entry->x != 0) {
+                        if (s1[mod].x != 0) {
                             if (sprite->movement_index != (s16)mod) {
-                                match = direction_matches(cand_entry, actor->unk_67);
+                                match = direction_matches(&s1[mod], actor->unk_67);
                                 if (match) {
                                     goto L_BCB8;
                                 }
@@ -102,11 +97,10 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
                     i = 0;
                     do {
                         mod = s0 % dungeon_rooms[(s8)type].entry_count;
-                        entry = (DungeonRoomEntry *)((unsigned long)(mod * sizeof(DungeonRoomEntry)) + (unsigned long)s1);
                         s0 = mod;
-                        if (entry->x != 0) {
+                        if (s1[mod].x != 0) {
                             if (sprite->movement_index != (s16)mod) {
-                                match = direction_matches(entry, actor->unk_67);
+                                match = direction_matches(&s1[mod], actor->unk_67);
                                 if (match) {
                                     goto L_BCB8;
                                 }

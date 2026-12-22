@@ -18,7 +18,7 @@ void blend_position_and_trace(s32 first_input, s32 second_input, s32 blend_weigh
     SignedPair16 s0;
     SignedPair16 s1;
     SignedPair16 s;
-    Rec_D_80016000 *root;
+    TownResourceContext *root;
     const char *first_format;
     const char *second_format;
     const char *result_format;

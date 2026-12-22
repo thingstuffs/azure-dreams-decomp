@@ -11,7 +11,7 @@
 
 extern int D_800814A0;
 
-/* Sets bit 0x8000 in the object's preceding flags and global flags if non-NULL. */
+/* Marks the node that holds this body for removal; a null body is ignored. */
 void mark_object_removal_for_inner_release(void *body)
 {
     unsigned short *flags;
@@ -23,18 +23,14 @@ void mark_object_removal_for_inner_release(void *body)
 }
 
 /*
- * Adds the amount to the global accumulator.
- *
- * --- wave-60 ---
- *
- * Ring-buffer size accumulator.
+ * Adds the amount to the global accumulator, the size of the ring buffer in use.
  */
 void adjust_gpu_scratch_ring_size(int amount)
 {
     gpu_scratch_ring_size = gpu_scratch_ring_size + amount;
 }
 
-extern PackedLoc scene_texture_data_resource;
+extern PackedLoc scene_texture_data_resource[1];
 
 /* Passes the global buffer to file_load_com. */
 void load_scene_texture_resource(void)
@@ -44,12 +40,12 @@ void load_scene_texture_resource(void)
 
 extern int D_800814A0;
 
-/* Sets bit 0x8000 in the object's preceding flags and global flags if non-NULL. */
-void flag_object_for_removal(unsigned short *object)
+/* Marks the node that holds this body for removal; a null body is ignored. */
+void flag_object_for_removal(void *body)
 {
     unsigned short *flags;
-    if (object != 0) {
-        flags = object - 1;
+    if (body != 0) {
+        flags = &NODE_HEADER(body)->flags;
         *flags |= NODE_REMOVE;
         D_800814A0 |= OBJECT_REMOVE_PENDING;
     }

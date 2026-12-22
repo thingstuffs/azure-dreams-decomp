@@ -15,9 +15,6 @@ void LoadImage(void *, s32);
 #include "slus/display_resource_cache_keys_data.h"
 #include "engine/entity.h"
 #include "town/shop/display_element_layout_g00630.h"
-/* D_80082E6A: standalone byte global, declared >8B to force %hi/%lo
- * addressing (matches src/w_80047694.c sibling; same symbol, same form). */
-/* D_800D1790: declared >8B so a plain value load also uses %hi/%lo. */
 extern char *shop_mode_one_status_labels[2];
 extern s32 status_name_line_prefix_text[3];
 extern char *func_8004E5A0(s32 value, u16 width, char *dst);
@@ -27,7 +24,7 @@ extern u8 hp_mp_stat_line_separator[8];
 extern char *strcat(char *dst, const char *src);
 #include "town/shop/position.h"
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 #include "town/shop/stat_panel_callbacks_api.h"
 void initialize_three_display_entries(ActorRecord *actor, ItemMenuPart **entries, SpritePartCommand *entry_value);
 char *get_monster_status_label(ActorRecord *entry);

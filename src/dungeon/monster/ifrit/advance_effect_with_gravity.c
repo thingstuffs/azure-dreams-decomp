@@ -16,7 +16,6 @@ void advance_effect_with_gravity(IfritStripEffectBody *motion) {
     ticks_left = data->remaining_ticks - 1;
     data->remaining_ticks = ticks_left;
     if ((ticks_left << 16) <= 0) {
-        NODE_HEADER(data)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(data);
     }
 }

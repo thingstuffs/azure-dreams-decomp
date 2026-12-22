@@ -2,7 +2,7 @@
 #define TOWN_MAP_OBJECT_H
 struct TownPropAnimationActor;
 struct LitMeshSprite;
-/* Prototypes of the functions defined in src/town/map/object/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/map/object/. */
 
 #include "common.h"
 #include "shared/entity.h"

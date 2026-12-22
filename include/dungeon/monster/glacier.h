@@ -80,7 +80,7 @@ struct ObjectNodeHeader *find_eligible_actor_on_tile(ActorRecord *current, s32 w
 void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 void glacier_action_resume_address(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
-extern u8 glacier_object_callback_2[];
+void glacier_object_callback_2(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void D_801708D4(struct SelectedItemActionEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void D_80170B48(CollidingSpriteParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 

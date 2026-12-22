@@ -21,7 +21,7 @@ void *apply_entry_position(ScenePositionEntry *entries, void *object, TownObject
     entry_index = find_eight_byte_entry_or_assert(entries, selection);
     selector = entries[entry_index].selector;
     table = context->flag_dependencies;
-    /* BYTES: Keep the dependency base lw before the selector sll. */
+    /* BYTES: the record address is built with integer arithmetic so that table is read before selector is scaled. */
     position = (const TownFlagDependency *)(selector * 8 + (unsigned long)table);
     update_dependent_entry_ids(position->source_flag, position->clear_flag, position->target_flag);
 

@@ -142,7 +142,7 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
     scratch->unk_04 = position->z;
     packet = (POLY_GT4 *)render_root->packetCursor;
     scratch->unk_C0 = RotTransPers((void *)0x1F800000, (void *)0x1F8000B8, (void *)0x1F800090, (void *)0x1F800094);
-    sprite->flags |= 0x8000;
+    sprite->flags |= SPRITE_OFFSCREEN;
     depth = scratch->unk_C0;
     projection_matrix = &sprite_projection_matrix;
     projection_matrix->t[2] = (s32) (depth * 4);
@@ -280,7 +280,7 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                 }
                 any_visible = first_three_visible | vertex3_visible;
                 if (any_visible != 0) {
-                    sprite->flags = (u16) (sprite->flags & 0x7FFF);
+                    sprite->flags = (u16) (sprite->flags & ~SPRITE_OFFSCREEN);
                     scratch->unk_10 += scratch->unk_08;
                     scratch->texture_height += scratch->unk_0C;
                     scratch->texture_height <<= 8;
@@ -291,10 +291,10 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                         packet->clut =
                             (s16) (sprite->clut + part->clut);
                     }
-                    /* BYTES: A temporary changes the UV store (P20-5b). */
+                    /* BYTES: A temporary changes the UV store. */
                     *(u16 *)&packet->u0 =
                         (s16) ((u16) scratch->unk_0C + (u16) scratch->unk_08);
-                    /* BYTES: A temporary changes the UV store (P20-6b). */
+                    /* BYTES: A temporary changes the UV store. */
                     *(u16 *)&packet->u1 =
                         (s16) ((u16) scratch->unk_0C + (u16) scratch->unk_10);
                     if (sprite->tpage_abr != 0) {
@@ -304,10 +304,10 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                         packet->tpage =
                             (u16) part->tpage;
                     }
-                    /* BYTES: A temporary changes the UV store (P20-7b). */
+                    /* BYTES: A temporary changes the UV store. */
                     *(u16 *)&packet->u2 =
                         (s16) ((u16) scratch->texture_height | (u16) scratch->unk_08);
-                    /* BYTES: A temporary changes the UV store (P20-8b). */
+                    /* BYTES: A temporary changes the UV store. */
                     *(u16 *)&packet->u3 =
                         (s16) ((u16) scratch->texture_height | (u16) scratch->unk_10);
                     matrix_xx = scratch->composed_matrix.m[0][0];
@@ -336,17 +336,17 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                             (u8) (flipped_bottom_v + 0xFF);
                         packet->v2 = flipped_bottom_v;
                     }
-                    /* BYTES: Copying zero changes the color clear (P20-9b). */
+                    /* BYTES: Copying zero changes the color clear. */
                     *(u32 *)&packet->r0 = 0;
-                    /* BYTES: Copying zero changes the color clear (P20-10b). */
+                    /* BYTES: Copying zero changes the color clear. */
                     *(u32 *)&packet->r1 = 0;
                     color2 = sprite->color.word;
-                    /* BYTES: A word copy changes the color store (P20-11b). */
+                    /* BYTES: A word copy changes the color store. */
                     *(u32 *)&packet->r2 = color2;
                     color3 = sprite->color.word;
                     setlen(packet, 0xC);
                     packet->code = 0x3C;
-                    /* BYTES: A word copy changes the color store (P20-12b). */
+                    /* BYTES: A word copy changes the color store. */
                     *(u32 *)&packet->r3 = color3;
                     if ((scratch->unk_24.unk_24_u32 & 0xC) == 0xC) {
                         packet->code = 0x3E;

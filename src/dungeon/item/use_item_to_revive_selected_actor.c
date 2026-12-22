@@ -69,7 +69,7 @@ s32 use_item_to_revive_selected_actor(ActorRecord *entity, DungeonItemEntry *act
         }
     }
     if (target_updated == 0) {
-        display_formatted_context_message(&revive_fallback_message);
+        display_formatted_context_message(revive_fallback_message);
     }
     clear_item_slot(action);
 

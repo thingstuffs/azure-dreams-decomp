@@ -11,8 +11,7 @@ s32 check_active_transform_object(TownObjectRecord *other) {
 
     if (town_actor_control.collider.head.selected != 0) {
         result = 0;
-        if (*(s32 *)((u8 *)town_actor_control.collider.head.selected + 0x60) ==
-            other->slot) {
+        if (((TownObjectRecord *)town_actor_control.collider.head.selected)->slot == other->slot) {
             result = scene_object_payload_alias.action_callback == invoke_object_state_callback;
         }
         return result;

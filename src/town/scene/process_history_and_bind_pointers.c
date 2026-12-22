@@ -10,10 +10,10 @@ extern s32 *D_80019BB8;
 
 /* Call process_history_entries_by_mode, then set the global pointer and base-derived value. */
 void process_history_and_bind_pointers(void) {
-    Rec_D_80016000 *base;
+    TownResourceContext *base;
 
     process_history_entries_by_mode();
     base = town_scene_root;
     D_80019BB8 = &D_8001691C;
-    scene_progress_event_entry = (u8 *)base->event_data + 8;
+    scene_progress_event_entry = &base->event_data[1];
 }

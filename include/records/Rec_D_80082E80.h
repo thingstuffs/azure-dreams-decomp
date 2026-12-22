@@ -1,14 +1,8 @@
-/* Rec_D_80082E80: record class from the struct census (tools/gen_records.py).
- * Provenance: global:D_800848F8; 377 functions (dungeon 357, town 26); span 0xA9.
- * Rooted at: D_80082E80 (2), D_8008148C (1)
- * Reached as a parameter in: func_80172258:arg2 (2), func_80172620:arg2 (2), func_80172288:arg2 (2), func_80172CC0:arg2 (2), func_80172290:arg2 (2), func_801749A8:arg3 (2), +363 more
- * Every view here is one some function reads the offset with; member names are offsets
- * until evidence names them.  Regenerate, never hand-edit: the census is the source. */
+/* Record read at the offsets below; a member is named by its offset until its meaning is known. */
 #ifndef REC_D_80082E80_H
 #define REC_D_80082E80_H
 
 #include "common.h"
-                          /* M2C_UNK* views: rows that never needed the compat header still compile */
 
 typedef struct Rec_D_80082E80 {
     s32 unk_00;

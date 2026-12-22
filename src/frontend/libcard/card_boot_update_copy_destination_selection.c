@@ -12,6 +12,7 @@
 #include "frontend/libcard/message.h"
 #include "slus.h"
 #include "main.h"
+#include "shared/pad_state.h"
 
 
 /* Handle menu input, selection repeat, and transition completion. */
@@ -24,7 +25,7 @@ void card_boot_update_copy_destination_selection(CardSlotMenuState *menu)
 
     selection_delta = 0;
     if (g_game_work.buttons != 0) {
-        if ((g_game_work.pressed_buttons) & 0x20) {
+        if ((g_game_work.pressed_buttons) & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             (NODE_HEADER(menu))->update_callback = card_boot_resume_menu_after_slot_refresh;
         }
@@ -32,7 +33,7 @@ void card_boot_update_copy_destination_selection(CardSlotMenuState *menu)
         if (buttons & 0x40) {
             SD_Call(AUDIO_MENU_CONFIRM);
             card_boot_prepare_copy_destination_message(menu);
-        } else if (g_game_work.buttons & 0x5000) {
+        } else if (g_game_work.buttons & (PAD_UP | PAD_DOWN)) {
             if (buttons & 0x5000) {
                 menu->repeat_ticks = 0;
                 buttons = (g_game_work.pressed_buttons);

@@ -11,6 +11,4 @@ void process_entry_after_nonzero_level_step(TownObjectSet *target, s32 param)
     process_checked_entry(target, param);
 }
 
-/* MECHANISM: Preserve the 0x20 frame and the s0/s1 argument holds across all three calls.
-   Calling func_80016A78 with no source arguments reuses a0 from the branch delay slot,
-   leaving its jal delay slot nop; the following reload supplies func_80016B20. */
+/* func_80016A78 is called with no argument on purpose, so it sees a value left over from earlier code. */

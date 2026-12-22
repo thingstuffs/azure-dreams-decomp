@@ -26,8 +26,7 @@ void fade_linked_object_color(SceneTileObject *fade) {
         color = fade->panel.color + 0xFFF7F7F8U;
         fade->panel.color = color;
         if (color <= 0x80808) {
-            NODE_HEADER(fade)->flags |= 0x8000;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(fade);
         }
         break;
     }

@@ -29,11 +29,11 @@ typedef struct RadialQuadBody {
 void update_rotating_quad_effect(RadialQuadBody *, ObjectPosition *, SpriteFrameState *);
 s32 queue_linked_shaded_quads(RadialQuadBody *);
 extern u16 radial_ring_active_effect_count[];
-extern u16 radial_sequence_frame_activity_count;
+extern s16 radial_sequence_frame_activity_count;
 extern s16 radial_emitter_ring_ready_flag[];
 extern s16 radial_glow_quad_count;
 #include "dungeon/data.h"
-extern u8 D_80026474[];
+extern SpriteColor D_80026474; /* the second colour of the radial effect */
 
 /* Body of the node create_object_ring_effect allocates for its target: create_radial_effect_from_source runs it
  * through colour buildup, flicker and fade. */

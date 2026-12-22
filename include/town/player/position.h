@@ -4,7 +4,7 @@ struct TownPlayerRecord;
 struct TownObjectRecord;
 struct SpriteFrameState;
 struct SpriteFrameState;
-/* Prototypes of the functions defined in src/town/player/position/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/player/position/. */
 
 #include "common.h"
 #include "town/player/interaction_updates.h"

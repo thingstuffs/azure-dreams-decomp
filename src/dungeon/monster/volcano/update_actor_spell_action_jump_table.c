@@ -1,9 +1,8 @@
 #include "common.h"
 #include "dungeon/monster/volcano.h"
 
-/* Logical switch allocation owned by update_actor_spell_action.
- * This ledger projection is not included in the native TU. The complete
- * C switch owner independently emits every physical case relocation. */
+/* The jump table of the switch in update_actor_spell_action, listed on its own. This array is not in the file
+ * that holds the switch; the real table comes from the switch itself. */
 const void *const D_80170838[7]={
  ((u8 *)update_actor_spell_action+0x11C),
  ((u8 *)update_actor_spell_action+0x114),

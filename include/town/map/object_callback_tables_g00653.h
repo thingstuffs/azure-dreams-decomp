@@ -1,7 +1,5 @@
 #ifndef TOWN_MAP_OBJECT_CALLBACK_TABLES_G00653_H
 #define TOWN_MAP_OBJECT_CALLBACK_TABLES_G00653_H
-/* inferred-strong object_callback_tables_g00653; shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D4668. */
 
 #include "common.h"
 #include "shared/object_node.h"
@@ -10,7 +8,7 @@
 
 
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 #include "town/map.h"
 
 #endif

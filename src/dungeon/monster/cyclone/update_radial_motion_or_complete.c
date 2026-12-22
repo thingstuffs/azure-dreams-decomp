@@ -12,9 +12,8 @@ void update_radial_motion_or_complete(RandomizedMotionObjectBody *motion, Object
 
     motion->update_count++;
     advance_sprite_animation_and_textures(object);
-    if (object->flags & 0x6000) {
-        NODE_HEADER(motion)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (object->flags & SPRITE_ANIM_DONE) {
+        NODE_MARK_REMOVE(motion);
         return;
     }
 

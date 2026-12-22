@@ -1,5 +1,6 @@
 /* Samples nearby terrain and creates a copied-sprite travel effect for a reachable tile. */
 #include "dungeon/monster/manoeva/knockback_travel_g00260.h"
+#include "engine/camera.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "dungeon/monster/manoeva.h"
@@ -91,7 +92,7 @@ void create_knockback_travel_object(ActorRecord *owner_data, ObjectPosition *pos
 
     display = object->sprite;
     work = NODE_BODY(object);
-    object->update_callback = &manoeva_knockback_callback_address;
+    object->update_callback = manoeva_knockback_callback_address;
     work->source = source_arg;
     work->position = position_arg;
 

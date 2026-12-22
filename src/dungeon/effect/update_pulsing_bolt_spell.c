@@ -68,15 +68,16 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
         draw_textured_ellipse(&pulsing_bolt_ellipse_parameters, &rect.rect, 1, 0);
         pulsing_bolt_effect_updated = 1;
         spell->effect.phase++;
+    /* fallthrough */
     case 1:
         if (!get_sprite_attachment_vector(caster_node->sprite->source, caster_node->sprite, &offset, 0) &&
-            !(caster_node->sprite->flags & 0x8000)) {
+            !(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
         position->x.w.i = caster_position->x.w.i;
         position->y.w.i = caster_position->y.w.i;
         position->z.w.i = caster_position->z.w.i;
-        if (!(caster_node->sprite->flags & 0x8000)) {
+        if (!(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             position->x.w.i += offset.vx;
             position->y.w.i += offset.vy;
             position->z.w.i += offset.vz;
@@ -91,7 +92,7 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
             sprite->tpage_abr = 0x20;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
             sprite->scale_x = sprite->scale_y = 2000;
-            sprite->flags |= 12;
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             spell->flags |= 4;
         }
         if (caster->target) {
@@ -178,7 +179,7 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
                     burst_sprite = node->sprite;
                     burst_sprite->tpage_abr = 0x20;
                     burst_sprite->depth_bias = 0;
-                    burst_sprite->flags |= 12;
+                    burst_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                     target_position = NODE_HEADER(caster->target)->position;
                     burst_position = node->position;
                     burst_position->x.v = target_position->x.v;
@@ -258,8 +259,7 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
             spell->timer--;
             if (!pulsing_bolt_effect_updated) {
                 g_dungeon_status.active_actor = 0;
-                NODE_HEADER(spell)->flags |= NODE_REMOVE;
-                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                NODE_MARK_REMOVE(spell);
             } else {
                 pulsing_bolt_effect_updated = 0;
             }

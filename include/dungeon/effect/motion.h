@@ -36,7 +36,7 @@ typedef struct TrackedCameraWork {
 /* Body allocated by create_item_drop_effect and advanced until the item is
  * placed at its saved grid position. */
 typedef struct ItemDropEffectBody {
-    /* PAD: Bytes 0x00-0x97, 0x9C-0xA1, 0xA6-0xAF keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x97, 0x9C-0xA1, 0xA6-0xAF keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x98];
     DungeonItemEntry item; /* the dropped item; placed on the floor when the drop lands */
     u8 pad_9C[0x6];
@@ -53,9 +53,10 @@ void animate_item_drop_effect(ItemDropEffectBody *object, ObjectPosition *motion
  * relinks. create_cylindrical_effect decrements +0x48, advances +0x4C and
  * toggles +0x58. The spawner copies the attachment origin to +0x0C..+0x10. */
 typedef struct CylindricalEffectWork {
+    /* PAD: Bytes 0x00-0x0B, 0x14-0x47, 0x4A-0x4B, 0x4E-0x57 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0xC];
-    s16 origin_x, origin_y, origin_z;
-    u8 pad_12[0x36];
+    SVECTOR origin;
+    u8 pad_14[0x34];
     u16 timer;
     u8 pad_4A[2];
     s16 stage;
@@ -81,7 +82,7 @@ typedef struct SpiralingEffectObjectBody {
  * once a whole period passes with it still clear. */
 extern s16 particle_effect_active;
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 s32 draw_concentric_effect_layers(struct OrbitBurstSpell *spell, s32 position, s32 render_param);
 s32 draw_static_cylinder_pair(struct OrbitBurstSpell *spell, s32 position, s32 render_param);
 void update_spiral_spawner(SpiralingEffectObjectBody *effect_state);
@@ -90,7 +91,7 @@ void update_spiral_spawner(SpiralingEffectObjectBody *effect_state);
 struct OrbitBurstSpell;
 
 typedef struct LinkedCounterSpriteBody {
-    /* PAD: Bytes 0x00-0x0B keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x0B keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0xC];
     struct OrbitBurstSpell *owner;
 } LinkedCounterSpriteBody;
@@ -116,7 +117,7 @@ void advance_orbit_and_position(IndexedColorSpriteBody *orbit, ObjectPosition *p
 
 /* Target ownership marker written when the homing effect completes. */
 typedef struct RadialOffsetSpriteEffectBody {
-    /* PAD: Bytes 0x00-0x07 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x07 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x8];
     s16 angle;
 } RadialOffsetSpriteEffectBody;
@@ -161,8 +162,8 @@ extern u8 paired_sequence_ellipse_parameters[];
 extern u8 paired_sequence_link_text[];
 extern u8 paired_sequence_second_line_text[];
 extern u8 paired_sequence_target_suffix_text[];
-extern s32 D_8010CB64;
-extern s32 D_8010D648;
+void D_8010CB64(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void D_8010D648(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 shuffled_clear_column_order[48];
 extern s32 shuffled_clear_pixel_block[4];
 extern u8 shuffled_clear_row_order[44];

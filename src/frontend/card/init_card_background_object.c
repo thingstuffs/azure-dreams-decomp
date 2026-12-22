@@ -16,7 +16,7 @@ typedef struct {
 typedef struct CardDevBackgroundObject {
     u8 pad_00[0x0C];
     MenuDisplayNode *sprite;
-    void *update_callback;
+    void (*update_callback)();
     u8 pad_14[0x0A];
     u16 flags;
     Obj obj;

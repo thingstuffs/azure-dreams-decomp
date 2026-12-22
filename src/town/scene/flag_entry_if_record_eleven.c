@@ -23,5 +23,5 @@ TownSceneChoice square_record_choices[4] = {
     { func_8001822C, get_event_data_pointer, town_map_square_record_spawn_entries, 3473, 0 },
     { forward_data_and_value, select_context_data_with_flag_override, town_map_square_record_spawn_entries, 3474, 0 },
     { flag_entry_if_record_eleven, forward_values_to_fixed_data_handler, town_map_square_record_spawn_entries, 3475, 0 },
-    { return_zero_fn, get_shared_entry_buffer, D_8001C33C, 0, 0 },
+    { return_zero_fn, get_shared_entry_buffer, town_map_default_spawn_entries, 0, 0 },
 };

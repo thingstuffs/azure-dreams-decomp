@@ -1,4 +1,5 @@
 #include "dungeon/item/category.h"
+#include "engine/item.h"
 /* Inventory action menu input, item text editing, and widget allocation and layout. */
 #include "shared/audio_commands.h"
 #include "shared/object_node.h"
@@ -12,6 +13,7 @@
 #include "engine/texture.h"
 #include "engine/util/field_buffer.h"
 #include "sdk/strcpy.h"
+#include "shared/pad_state.h"
 #include "slus.h"
 
 
@@ -95,11 +97,11 @@ void handle_item_window_input(ItemWindowBody *menu) {
     s32 selection_step;
 
     if (input->buttons != 0 && menu->enabled != 0) {
-        if (input->pressed_buttons & 0x20) {
+        if (input->pressed_buttons & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             install_mode_gated_callback(menu->owner);
             restore_item_text_before_edit(menu);
-        } else if (input->pressed_buttons & 0x40) {
+        } else if (input->pressed_buttons & PAD_CROSS) {
             if (inventory_menu_returns_zero(menu) != 0 || is_final_action_text_empty(menu) != 0) {
                 SD_Call(0x506);
             } else {
@@ -110,24 +112,24 @@ void handle_item_window_input(ItemWindowBody *menu) {
                 }
                 dispatch_item_window_action(menu, menu->selected_action);
             }
-        } else if (input->pressed_buttons & 0x10) {
+        } else if (input->pressed_buttons & PAD_TRIANGLE) {
             menu->selected_action = 4;
             set_item_window_cursor_row(menu->parts, menu->selected_action);
-        } else if (input->buttons & 0x5000) {
+        } else if (input->buttons & (PAD_UP | PAD_DOWN)) {
             selection_step = 0;
-            if (input->pressed_buttons & 0x5000) {
+            if (input->pressed_buttons & (PAD_UP | PAD_DOWN)) {
                 menu->repeat_ticks = 0;
-                if (input->pressed_buttons & 0x1000) {
+                if (input->pressed_buttons & PAD_UP) {
                     selection_step = -1;
-                } else if (input->pressed_buttons & 0x4000) {
+                } else if (input->pressed_buttons & PAD_DOWN) {
                     selection_step = 1;
                 }
             } else {
                 if (menu->repeat_ticks >= 9) {
                     menu->repeat_ticks = menu->repeat_ticks - 1;
-                    if (input->buttons & 0x1000) {
+                    if (input->buttons & PAD_UP) {
                         selection_step = -1;
-                    } else if (input->buttons & 0x4000) {
+                    } else if (input->buttons & PAD_DOWN) {
                         selection_step = 1;
                     }
                 } else {
@@ -159,7 +161,7 @@ void step_inventory_open_animation(ItemWindowBody *entity) {
     entity->opening_step = next_state;
     if (next_state >= 5) {
         entity->opening_step = 0;
-        NODE_HEADER(entity)->update_callback = (void *)update_inventory_menu;
+        NODE_HEADER(entity)->update_callback = update_inventory_menu;
     }
     handle_item_window_input(entity);
 }
@@ -169,9 +171,9 @@ void clear_item_window_entry_data(struct ItemMenuPart **parts) {
     parts[1]->handler = 0;
 }
 
-/* Stores D_800789B8 through the destination field at offset 4. */
+/* Stores menu_cursor_marker_widget_resource through the destination field at offset 4. */
 void set_item_window_entry_default_data(struct ItemMenuPart **parts) {
-    parts[1]->handler = D_800789B8;
+    parts[1]->handler = menu_cursor_marker_widget_resource;
 }
 
 /* Initializes five 12-byte sprite entries at 16-pixel intervals and marks the last entry as the
@@ -234,13 +236,12 @@ void init_small_editor_descriptor(ColorCommand *packet) {
  * result.
  */
 struct ItemMenuPart *create_item_window_chain(struct ItemMenuPart **parts) {
-    return (ItemMenuPart *)build_reverse_indexed_chain(parts,
-                                                       item_window_chain_indices, 13);
+    return build_reverse_indexed_chain(parts, item_window_chain_indices, 13);
 }
 
 /* Copies default display records into the inventory widget and sets its position, depth, and flags. */
-void init_item_window_display_defaults(ItemWindowBody *unused, ItemWindowDrawRoot *owner, MenuDisplayBlock *patch,
-                                       DisplayPositionWords *state) {
+void init_item_window_display_defaults(ItemWindowBody *unused, MenuPartsDrawRoot *owner, MenuDisplayBlock *patch,
+                                       ItemMenuDisplayPosition *state) {
     MenuDisplayBlock *patch_defaults = &display_block_defaults;
     DisplayPositionWords *state_defaults = &display_vector_defaults;
     s32 *state_first_word;
@@ -251,9 +252,9 @@ void init_item_window_display_defaults(ItemWindowBody *unused, ItemWindowDrawRoo
     patch->words[2] = patch_defaults->words[2];
     patch->words[3] = patch_defaults->words[3];
 
-    state->unk0 = *state_first_word;
-    state->unk4 = state_defaults->unk4;
-    state->unk8 = state_defaults->unk8;
+    state->words.unk0 = *state_first_word;
+    state->words.unk4 = state_defaults->unk4;
+    state->words.unk8 = state_defaults->unk8;
 
     owner->block = patch;
     owner->vector = state;
@@ -274,7 +275,7 @@ void initialize_item_window_layout(ItemWindowBody *source, struct ItemMenuPart *
     owners[0]->handler = item_window_part_0_widget_resource;
     owners[0]->position->y = 0;
 
-    owners[1]->handler = D_800789B8;
+    owners[1]->handler = menu_cursor_marker_widget_resource;
     owners[1]->position->x = -20;
 
     owners[2]->handler = &source->commands[1];
@@ -332,7 +333,7 @@ void init_item_window_object(ItemWindowBody *state, ObjectNodeHeader *owner, s32
 s32 allocate_item_window_buffers(ItemWindowBody *state, s32 input)
 {
     s32 success = 0;
-    s32 *buffer = state->buffers;
+    u16 **buffer = state->buffers;
     void *call_result;
 
     call_result = rebuild_pointer_pool(buffer, input, 6);
@@ -367,8 +368,8 @@ ObjectNodeHeader *create_item_window(ObjectNodeHeader *parent, s32 initial_value
             register_node(obj, draw_tinted_node_sprites_scratch);
             enable_item_window(obj);
         } else {
-            release_null_terminated_entries((u16 **)state->buffers);
-            obj->flags |= 0x8000;
+            release_null_terminated_entries(state->buffers);
+            obj->flags |= NODE_REMOVE;
             obj = 0;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
@@ -396,11 +397,11 @@ void close_item_window(ObjectNodeHeader *object)
         ItemWindowBody *body = NODE_BODY(node);
 
         release_item_window_handle(body->parts);
-        release_null_terminated_entries((u16 **)body->buffers);
+        release_null_terminated_entries(body->buffers);
         object_flags = node->flags;
         global_flags = object_flag_block.flags;
-        node->flags = object_flags | 0x8000;
-        object_flag_block.flags = global_flags | 0x8000;
+        node->flags = object_flags | NODE_REMOVE;
+        object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
     }
 }
 

@@ -5,7 +5,7 @@
 #include "dungeon/effect/head_bank_imports.h"
 #include "dungeon/globals.h"
 
-extern s32 D_8010BA44;
+void D_8010BA44(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* Update the emitter position, spawn scattered particles, and retire it when its lifetime expires. */
 void spawn_scattered_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition *position, s32 spawn_context) {
@@ -32,7 +32,7 @@ void spawn_scattered_emitter_particles(TimedParticleEmitter *emitter, ObjectPosi
             particle_coords = particle->header.position;
             particle->body.remaining_ticks = 0x14;
             particle->body.initial_ticks = 0x14;
-            particle->header.update_callback = &D_8010BA44;
+            particle->header.update_callback = D_8010BA44;
             particle_coords->x.v = (s32)((((func_700750E0() & 0x7FFF) - 0x4000) << 7)
                 + particle_coords->x.v);
             particle_coords->y.v = (s32)((((func_700750E0() & 0x7FFF) - 0x4000) << 7)

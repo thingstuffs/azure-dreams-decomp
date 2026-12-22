@@ -10,6 +10,8 @@
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
 #include "dungeon/level.h"
+#include "shared/actor_status_flags.h"
+#include "dungeon/actor/state.h"
 
 /* Advance the actor action state, handle status flags, and update directional animation. */
 void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -22,13 +24,13 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
     state = body->action_phase;
     switch (state) {
     case 0:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         direction_anims_2 = death_frame_set_2;
         (sprite->frameTable) = direction_anims_2;
         select_sprite_entry(sprite,
-            direction_anims_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            direction_anims_2[VIEW_DIRECTION(actor->facing)],
             0);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         body->action_phase++;
@@ -66,12 +68,12 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
             }
 
             actor_flags = actor->flags1C;
-            if (actor_flags & 0x100) {
+            if (actor_flags & ACTOR_PUSH_PENDING) {
                 begin_pushed_actor_move(body, position, sprite, actor);
                 return;
             }
 
-            if (actor_flags & 0x80000) {
+            if (actor_flags & ACTOR_LIFTED) {
                 u16 current_amount;
                 u16 pending_amount;
                 u32 packed_adjustment;
@@ -128,10 +130,10 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
             direction_anims = death_frame_set_3;
             (sprite->frameTable) = direction_anims;
             select_sprite_entry(sprite,
-                direction_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                direction_anims[VIEW_DIRECTION(actor->facing)],
                 0);
             actor->flags1C |= 0x40000;
-            if (sprite->flags & 0x8000) {
+            if (sprite->flags & SPRITE_OFFSCREEN) {
                 body->unk_8C.handler = death_action_resume_address;
                 return;
             }
@@ -147,10 +149,10 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
             direction_anims = death_frame_set_3;
             (sprite ->frameTable) = direction_anims;
             select_sprite_entry(sprite,
-                direction_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                direction_anims[VIEW_DIRECTION(actor->facing)],
                 0);
             actor->flags1C |= 0x40000;
-            if (sprite->flags & 0x8000) {
+            if (sprite->flags & SPRITE_OFFSCREEN) {
                 body->unk_8C.handler = death_action_resume_address;
                 return;
             }
@@ -163,7 +165,7 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
         }
     }
     case 2:
-        if (sprite->flags & 0xE000) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             counter_value = g_dungeon_status.activity_counts.parts.pending_action_count;
             counter_value--;
             g_dungeon_status.activity_counts.parts.pending_action_count = counter_value;
@@ -187,7 +189,7 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *context, Spri
         DungeonGlobalStatus *dungeon_state;
         u8 *direction_frames;
 
-        if (!(animation->flags & 0xE000)) {
+        if (!(animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
 
@@ -196,7 +198,7 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *context, Spri
         direction_frames = death_frame_set_2;
         (animation->frameTable) = direction_frames;
         select_sprite_entry(animation,
-            direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            direction_frames[VIEW_DIRECTION(entity->facing)],
             0);
         actor->action_phase++;
         return;
@@ -207,7 +209,7 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *context, Spri
 
             (animation->frameTable) = death_frame_set_3;
             select_sprite_entry(animation,
-                death_frame_set_3[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                death_frame_set_3[VIEW_DIRECTION(entity->facing)],
                 0);
             entity->flags1C |= 0x40000;
             status_page = &g_dungeon_status;
@@ -231,12 +233,12 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *context, Spri
         }
 
         entity_flags = (entity->flags1C);
-        if (entity_flags & 0x100) {
+        if (entity_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor, context, animation, entity);
             return;
         }
 
-        if (entity_flags & 0x80000) {
+        if (entity_flags & ACTOR_LIFTED) {
             u16 actor_value;
             u16 value_delta;
             u32 packed_delta;
@@ -278,14 +280,14 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *context, Spri
 
         (animation->frameTable) = death_frame_set_3;
         select_sprite_entry(animation,
-            death_frame_set_3[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            death_frame_set_3[VIEW_DIRECTION(entity->facing)],
             0);
         entity->flags1C = ((entity->flags1C) | (0x40000));
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         actor->action_phase++;
         return;
     case 2:
-        if (animation->flags & 0xE000) {
+        if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             DungeonGlobalStatus *dungeon_state;
 
             dungeon_state = &g_dungeon_status;

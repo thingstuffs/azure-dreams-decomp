@@ -20,6 +20,7 @@
 #include "dungeon/monster/nyuel.h"
 #include "dungeon/system.h"
 #include "dungeon/data.h"
+#include "shared/actor_action_flags.h"
 
 
 
@@ -42,10 +43,11 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             u32 kind_index;
 
-            kind_index = actor->action_flags & 0x3FFF;
+            kind_index = actor->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (kind_index) {
             case 7:
                 is_special = 1;
+            /* fallthrough */
             case 3:
                 item_slot = &actor->abilities[2].id;
                 break;
@@ -68,7 +70,7 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
         } else {
             s32 item_kind;
 
-            item_kind = actor->action_flags & 0x3FFF;
+            item_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (item_kind) {
             case 3:
                 item_slot = &actor->abilities[2].id;
@@ -143,22 +145,23 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
         body->unk_8C.handler = nyuel_action_resume_address;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
-        actor->action_flags &= 0x7FFF;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
     case 1:
         if (get_cd_command_queue_depth()) {
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         body->action_phase++;
 
+    /* fallthrough */
     case 2:
         if ((sprite->frame_index == 3 &&
-            (sprite->flags & 0x1000)) ||
-            (sprite->flags & 0xE000)) {
-            sprite->flags |= 0x800;
+            (sprite->flags & SPRITE_ANIM_STEPPED)) ||
+            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 1;
             body->action_state_flags |= 0x80;
         }
@@ -167,9 +170,9 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
         body->action_timer = wait_ticks;
         if (wait_ticks <= 0) {
             body->action_timer = 0;
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_z.v = 0;
@@ -182,7 +185,7 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
 
             direction_frames = nyuel_frame_set_2;
             sprite->frameTable = direction_frames;
-            direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+            direction = VIEW_DIRECTION(actor->facing);
             select_sprite_entry(sprite, direction_frames[direction], 0);
         }
         scratch_pointer = &g_dungeon_status;
@@ -195,7 +198,7 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
-        actor->action_flags &= 0x7FFF;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
 
         return;

@@ -7,11 +7,11 @@ struct CardSaveImage;
 
 /* Runtime/storage views. This diagnostic header makes no allocation claim. */
 #include "modules/main_server_callbacks.h"
-/* ABI view of one five-entry card event callback table. */
+/* View of one five-entry card event callback table. */
 typedef struct CallbackSet { card_event_callback_fn value[5]; } CallbackSet;
-/* ABI view of the card dispatcher's two callback table copies and their intervening word. */
+/* View of the card dispatcher's two callback table copies and their intervening word. */
 typedef struct CallbackWork { CallbackSet first; s32 pad; CallbackSet second; } CallbackWork;
-/* ABI view of a boot card directory entry written by the card enumeration API. */
+/* View of a boot card directory entry written by the card enumeration API. */
 typedef struct MainCardDirectoryEntry { u8 name[0x18]; s32 size; u8 tail[0xC]; } MainCardDirectoryEntry;
 #include "frontend/card.h"
 extern const char card_event_error_format[];

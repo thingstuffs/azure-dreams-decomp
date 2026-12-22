@@ -13,6 +13,7 @@
 #include "engine/graphics.h"
 #include "dungeon/data.h"
 #include "dungeon/player/familiar_frames.h"
+#include "shared/actor_status_flags.h"
 
 
 
@@ -43,6 +44,7 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, Spr
     u32 entity_flags;
     DungeonObjectFlagPage *page;
     PlayerRecord *player;
+    u8 *frames;
 
     state = actor->action_phase;
     switch (state) {
@@ -51,9 +53,8 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, Spr
         motion->velocity_z.v = 0xFFEA0000;
         init_anim->frameTable = player_throw_frame_set;
 
-        init_entry = ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
+        init_entry = VIEW_DIRECTION(entity->facing);
         init_frame = player_throw_frame_set[init_entry];
-        /* MATCH: Keep the zero argument in the shared-call jump delay slot. */
         set_sprite_animation_frame(init_anim, init_frame, 0, 1);
         actor->action_phase++;
         return;
@@ -122,13 +123,13 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, Spr
             }
             motion->velocity_z.v = 0;
             next_anim = animation;
-            if (entity->flags1C & 0x100000) {
+            if (entity->flags1C & ACTOR_CARRYING) {
                 actor->action_phase++;
             return;
             }
             next_anim->frameTable = player_throw_followup_frames;
 
-            next_entry = ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
+            next_entry = VIEW_DIRECTION(entity->facing);
             set_sprite_animation_frame(next_anim, player_throw_followup_frames[next_entry], 0, 1);
             actor->action_phase++;
             return;
@@ -141,15 +142,16 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, Spr
         g_dungeon_status.flags |= 0x412;
         process_unflagged_linked_entries_alt(entity->next_actor_header);
         process_unflagged_linked_entries(entity->next_actor_header);
-        if (entity->flags1C & 0x100000) {
+        if (entity->flags1C & ACTOR_CARRYING) {
             actor->unk_8C.handler = handle_carrying_player_input;
             animation->frameTable = player_carry_frames;
         } else {
             actor->unk_8C.handler = handle_player_input;
             animation->frameTable = player_wait_frames;
         }
-        direction = ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
-        set_sprite_animation_frame(animation, ((u8 *)animation->frameTable)[direction], 0, 1);
+        direction = VIEW_DIRECTION(entity->facing);
+        frames = animation->frameTable;
+        set_sprite_animation_frame(animation, frames[direction], 0, 1);
         actor->action_phase++;
     }
 }

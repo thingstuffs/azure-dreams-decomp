@@ -39,7 +39,7 @@ void begin_killer_attack_action(ActorRecord *action_state, ObjectPosition *conte
             actor->attack_bonus = 8;
         }
         (sprite->frameTable) = killer_direction_frames;
-        select_sprite_entry(sprite, killer_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+        select_sprite_entry(sprite, killer_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
         prepare_directional_attack(actor, sprite, actor->facing, 1, 0);

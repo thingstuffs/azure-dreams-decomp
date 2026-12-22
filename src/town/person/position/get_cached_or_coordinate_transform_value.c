@@ -13,7 +13,7 @@ s16 get_cached_or_coordinate_transform_value(TownObjectRecord *object, ObjectPos
 {
     MovingCollider *state = &town_actor_control.collider;
 
-    if (object == (void *)state->head.selected &&
+    if (&object->collider.head == state->head.selected &&
         object == object_index_slots[object->slot].object + 0x20) {
         return selected_face_facing_angles[state->selected_face];
     }

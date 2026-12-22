@@ -18,7 +18,7 @@ void finish_saber_tile_move(ActorRecord *entity_arg, ObjectPosition *motion, Spr
     if (update_actor_movement_to_tile(entity, motion, check_value, actor_arg) != 0) {
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);
-        if ((check_actor_floor_trap(check_value, actor) << 16) > 0) {
+        if (check_actor_floor_trap(check_value, actor) > 0) {
             entity->unk_8C.handler = saber_behavior_entry;
             entity->height_offset.value = 0;
         }

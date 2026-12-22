@@ -15,6 +15,8 @@
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
 #include "dungeon/data.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_status_flags.h"
 
 
 
@@ -36,10 +38,10 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
         }
         sprite->frameTable = baloon_hop_frames;
         select_sprite_entry(sprite,
-            baloon_hop_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            baloon_hop_frames[VIEW_DIRECTION(actor->facing)],
             0);
         body->action_state_flags |= 8;
-        actor->flags1C &= 0xF7FFFFFF;
+        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         body->tail.scratch.baloon.timer = 5;
         body->unk_A4.value = 0;
         body->action_phase++;
@@ -64,12 +66,12 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
         if ((s16)timer_value < 0) {
             body->height_offset.parts.high = -0x10;
             body->action_state_flags &= 0xFFF7;
-            actor->flags1C |= 0x08000000;
+            actor->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
         }
                         /* fallthrough */
     case 2:
-        if (actor->flags1C & 0x08000000) {
+        if (actor->flags1C & ACTOR_GROUNDED) {
             body->action_state_flags &= 0xFFF7;
             position->velocity_z.v = 0;
             position->velocity_y.v = 0;
@@ -77,7 +79,7 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             sprite->frameTable = baloon_landing_direction_frames;
             select_sprite_entry(sprite,
-                baloon_landing_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                baloon_landing_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
             body->action_phase++;
         }
@@ -87,7 +89,7 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
         if (sprite->frameTable != baloon_default_frames) {
             sprite->frameTable = baloon_default_frames;
             select_sprite_entry(sprite,
-                baloon_default_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                baloon_default_frames[VIEW_DIRECTION(actor->facing)],
                 0);
             body->unk_9E = 0;
         }
@@ -109,13 +111,13 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
             g_dungeon_status.activity_counts.parts.pending_movement_count--;
         }
         actor_flags = actor->flags1C;
-        if (actor_flags & 0x2000) {
-            if (actor->action_flags & 0x8000) {
-                actor->action_flags &= 0x7FFF;
+        if (actor_flags & ACTOR_PLAYER_SIDE) {
+            if (actor->action_flags & ACTOR_ACTION_PENDING) {
+                actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             }
         } else {
-            if (!(actor_flags & 0x410)) {
-                if (actor_flags & 0x20000) {
+            if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+                if (actor_flags & ACTOR_PLAYER_AWARE) {
                     actor->facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_aux);
@@ -123,7 +125,7 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
             }
         }
 
-        if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
+        if (check_actor_floor_trap(sprite, actor) > 0) {
             body->unk_8C.handler = update_baloon_turn_action;
             on_actor_status_updated(actor);
         }

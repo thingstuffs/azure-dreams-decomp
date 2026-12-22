@@ -1,5 +1,4 @@
 /* Paired actor motion. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D20CC, PD:town/engine:800E9E14, PD:town/engine:800E9E34, PD:town/engine:800E9E7C. */
 #include "engine/graphics/sprite_animation.h"
 #include "town/map/paired_actor_motion_g00645.h"
 #include "shared/object_flags.h"
@@ -42,7 +41,7 @@ case 0:
         register s32 vx;
 
         motion->z.w.i = query_lowered_transform_position(motion);
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
         action_choice = rand();
@@ -61,7 +60,7 @@ case 0:
             s32 hop_vx;
 
             actor->phase = 0x20;
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             actor->timer = (rand() & 1) + 2;
             limit = 0x1FFFFF;
             motion->velocity_z.v = -0x30000;
@@ -83,9 +82,9 @@ case 0:
                 motion->velocity_x.v = hop_vx;
             }
             if (motion->velocity_x.v > 0) {
-                sprite->flags |= 1;
+                sprite->flags |= SPRITE_FLIP_X;
             } else {
-                sprite->flags &= 0xFFFE;
+                sprite->flags &= ~SPRITE_FLIP_X;
             }
             break;
         }
@@ -119,18 +118,20 @@ case 0:
                 motion->velocity_x.v = -vx;
             }
             if (motion->velocity_x.v > 0) {
-                sprite->flags |= 1;
+                sprite->flags |= SPRITE_FLIP_X;
             } else {
-                sprite->flags &= 0xFFFE;
+                sprite->flags &= ~SPRITE_FLIP_X;
             }
             motion->velocity_z.v = -0x20000;
             break;
         }
 
+        /* BUG: the choice is a remainder of 4, so it is never 4: this arm and phase 0x40 are never used, and a
+         * choice of 3 does nothing. */
         case 4:
             actor->phase = 0x40;
             actor->timer = 0x14;
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
         }
         break;
     }
@@ -139,7 +140,7 @@ case 0x10:
     {
         register u16 timer;
 
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             timer = actor->timer - 1;
             actor->timer = timer;
             if ((s16)timer <= 0) {
@@ -174,7 +175,7 @@ case 0x20:
             if ((s16)timer <= 0) {
                 motion->velocity_z.v = 0;
                 motion->velocity_x.v = 0;
-                sprite->flags &= 0xF7FF;
+                sprite->flags &= ~SPRITE_ANIM_PAUSED;
                 actor->phase = 0;
             } else {
                 motion->velocity_z.v = -0x30000;
@@ -197,7 +198,7 @@ case 0x30:
         y = motion->z.v;
         motion->z.v = y + vy;
         motion->velocity_z.v -= 0x4000;
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             sequence = tori_descend_sprite_entries;
             actor->phase = glide_state;
             actor->timer = 3;
@@ -219,7 +220,7 @@ case 0x31:
         vy = motion->velocity_z.v;
         motion->x.v = x + vx;
         motion->z.v = y + vy;
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             timer = actor->timer - 1;
             actor->timer = timer;
             if ((s16)timer <= 0) {
@@ -251,7 +252,7 @@ case 0x32:
         vy = motion->velocity_z.v;
         motion->x.v = x + vx;
         motion->z.v = y + vy;
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             timer = actor->timer - 1;
             actor->timer = timer;
             if ((s16)timer <= 0) {
@@ -259,9 +260,9 @@ case 0x32:
                 new_vx = -motion->velocity_x.v;
                 motion->velocity_x.v = new_vx;
                 if (new_vx > 0) {
-                    sprite->flags |= 1;
+                    sprite->flags |= SPRITE_FLIP_X;
                 } else {
-                    sprite->flags &= 0xFFFE;
+                    sprite->flags &= ~SPRITE_FLIP_X;
                 }
                 floor = query_lowered_transform_position(motion);
                 floor_fixed = (s32)floor << 16;
@@ -290,7 +291,7 @@ case 0x33:
         vy = motion->velocity_z.v;
         motion->x.v = x + vx;
         motion->z.v = y + vy;
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             sequence = tori_ascend_sprite_entries;
         }
         timer = actor->timer - 1;
@@ -312,7 +313,7 @@ case 0x34:
         floor = query_lowered_transform_position(motion);
         motion->z.w.i =
             (u16)motion->z.w.i + ((floor - motion->z.w.i) >> 1);
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             sequence = paired_actor_sprite_entries;
             actor->phase = 0;
         }
@@ -327,7 +328,7 @@ case 0x40:
         actor->timer = timer;
         if ((s16)timer <= 0) {
             actor->phase = 0;
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         break;
     }
@@ -363,7 +364,7 @@ void init_paired_actor_motion(TownObjectRecord *object, ObjectPosition *params, 
         return;
 
     case 0:
-        init_scene_node_mode_1(object, params, town_map_motion_defaults);
+        init_scene_node_mode_1(&object->collider.head, params, town_map_motion_defaults);
         select_record_entry_and_value((dispatch_context), (paired_actor_sprite_entries), 0);
         object->phase = 0;
         object->creation_argument = paired_actor_interaction_script_pointer;
@@ -456,7 +457,7 @@ void update_tori_pair_motion(EventToriInBody *pair) {
         break;
     case 1:
         flag_page = (s32 *)0x80080000;
-        NODE_HEADER(pair)->flags |= 0x8000;
+        NODE_HEADER(pair)->flags |= NODE_REMOVE;
         flag_page[0x14A0 / 4] |= 0x8000;
         break;
     }
@@ -481,8 +482,7 @@ void update_tori_child_sprite(EventToriChildBody *actor, ObjectPosition *motion,
         }
     }
     if (motion->velocity_x.v == 0) {
-        NODE_HEADER(actor)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(actor);
     }
 }
 
@@ -551,7 +551,7 @@ s32 event_tori_in(void *source) {
             render_state->scale_y = 0x1000;
             render_state->scale_x = 0x1000;
             render_state->color.word = color;
-            select_record_entry_and_value(render_state, (struct Elem *)(&tori_ascend_sprite_entries), 0);
+            select_record_entry_and_value(render_state, tori_ascend_sprite_entries, 0);
         }
         x_step += 0xFFD00000;
         child_index -= 1;

@@ -15,7 +15,7 @@ void start_barong_facing_pose(ActorRecord *state, ObjectPosition *unused, Sprite
     state->unk_9E = 2;
     object->frameTable = barong_jump_start_frames;
     select_sprite_entry(object,
-                  barong_jump_start_frames[((g_game_work.view.camera_rotation.parts.viewAngle + angle_source->facing + 0x100) >> 9) & 7],
+                  barong_jump_start_frames[VIEW_DIRECTION(angle_source->facing)],
                   0);
     object->scale_y = 0xC00;
 }

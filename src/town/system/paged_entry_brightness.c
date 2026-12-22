@@ -9,7 +9,7 @@
 /* Loads up to ten item displays for the current page, dimming entries of type 0x13. */
 static void populate_paged_entries_with_brightness(ItemMenuPart **entries, StoragePage *page_info, DungeonItemEntry **source_table) {
     s32 lookup_param;
-    s32 item_data;
+    const char *item_data;
     s32 page_index;
     s32 source_index;
     s32 entry_count;

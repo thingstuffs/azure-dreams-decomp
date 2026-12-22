@@ -53,8 +53,7 @@ void update_actor_animation_and_dispatch(ActorRecord *actor, ObjectPosition *con
             return;
         }
         sprite->frameTable = kraken_frame_set_6;
-        select_sprite_entry(sprite, *(kraken_frame_set_6 + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + status->facing + 0x100)
-            >> 9) & 7)), 0);
+        select_sprite_entry(sprite, *(kraken_frame_set_6 + VIEW_DIRECTION(status->facing)), 0);
         return;
     }
     if (status->flags1C & ACTOR_ASLEEP) {
@@ -87,8 +86,7 @@ void update_actor_animation_and_dispatch(ActorRecord *actor, ObjectPosition *con
         }
         if (sprite->frameTable != &kraken_frame_set_1) {
             sprite->frameTable = kraken_frame_set_1;
-            select_sprite_entry(sprite, *(kraken_frame_set_1 + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + status->facing + 0x100)
-                >> 9) & 7)), 0);
+            select_sprite_entry(sprite, *(kraken_frame_set_1 + VIEW_DIRECTION(status->facing)), 0);
             sprite->frame_ticks = 1;
             actor->tail.scratch.kraken.height_offset.halves.high = 0;
             actor->tail.scratch.kraken.unk_A8 = 0;
@@ -124,7 +122,7 @@ void update_actor_animation_and_dispatch(ActorRecord *actor, ObjectPosition *con
                         return;
                     }
                 }
-                if ((relink_hikewne_path(actor, context, sprite, 0) << 0x10) == 0) {
+                if (relink_hikewne_path(actor, context, sprite, 0) == 0) {
                     return;
                 }
                 action_flags = status->action_flags | 0x4000;
@@ -135,7 +133,7 @@ void update_actor_animation_and_dispatch(ActorRecord *actor, ObjectPosition *con
                 switch (action_id) {
                 case 8:
                 case 9:
-                    if ((try_dragon_attack(actor, context, sprite, status) << 0x10) != 0) {
+                    if (try_dragon_attack(actor, context, sprite, status) != 0) {
                         return;
                     }
                     begin_flame_attack(actor, context, sprite, status);
@@ -152,6 +150,7 @@ void update_actor_animation_and_dispatch(ActorRecord *actor, ObjectPosition *con
                         begin_actor_spell_action(actor, context, sprite, &kraken_spell_direction_frames, next_handler);
                         return;
                     }
+                /* fallthrough */
                 case 12:
                     update_actor_status_and_mp(status);
                     return;
@@ -173,7 +172,7 @@ void update_actor_animation_and_dispatch(ActorRecord *actor, ObjectPosition *con
         return;
     }
     status_flags = status->flags1C;
-    if (status_flags & 0x2000) {
+    if (status_flags & ACTOR_PLAYER_SIDE) {
         return;
     }
     if (room_id >= 0) {
@@ -181,7 +180,7 @@ void update_actor_animation_and_dispatch(ActorRecord *actor, ObjectPosition *con
             return;
         }
     }
-    if (status_flags & 0x430) {
+    if (status_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED)) {
         return;
     }
     if ((test_neighbor_position_relation(sprite->tile_x, sprite->tile_y,

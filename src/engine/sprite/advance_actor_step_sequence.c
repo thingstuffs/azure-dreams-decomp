@@ -14,8 +14,8 @@ void advance_actor_step_sequence(SpriteFrameState *sprite)
     AnimationFrameEntry *step;
 
     old_flags = sprite->flags;
-    flags = old_flags & 0xCFFF;
-    if (!(old_flags & 0x800)) {
+    flags = old_flags & (~(SPRITE_ANIM_STEPPED | SPRITE_ANIM_LOOPED));
+    if (!(old_flags & SPRITE_ANIM_PAUSED)) {
         u8 ticks_left = sprite->frame_ticks - 1;
         sprite->frame_ticks = ticks_left;
         if ((s8)ticks_left <= 0) {

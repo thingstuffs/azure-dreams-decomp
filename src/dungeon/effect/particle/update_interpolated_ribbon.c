@@ -76,7 +76,7 @@ void update_interpolated_ribbon(S_func_81331914_0 *state, s32 *position, S_func_
 
             sprite = object->sprite;
             sprite->tpage_abr = 0x20;
-            sprite->flags |= 0xC;
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
             object_position = object->position;
             object_position->x.v = position[0];
@@ -125,7 +125,6 @@ void update_interpolated_ribbon(S_func_81331914_0 *state, s32 *position, S_func_
     ticks_left = state->unk_18 - 1;
     state->unk_18 = ticks_left;
     if ((s16)ticks_left <= 0) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
 }

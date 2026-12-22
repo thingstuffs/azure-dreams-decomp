@@ -1,7 +1,4 @@
-/* Append flagged entries and follow four linked entries.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_8032EA2C.
- * Exclude the weaker left CL/CXP:10/8 join; right CXP:8/10 has no join.
- */
+/* Append flagged entries and follow four linked entries. */
 #include "town/scene/flagged_entry_followup_g00725.h"
 #include "town/scene.h"
 #include "shared/town_dispatch_data.h"

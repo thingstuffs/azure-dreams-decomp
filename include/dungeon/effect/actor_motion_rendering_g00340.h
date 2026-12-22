@@ -18,7 +18,7 @@
 extern ActorActionHandler actor_render_callbacks[];
 extern s16 sample_terrain_surface_height(u16, u16, s16);
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void update_pending_entity_action(ActorRecord *actor, ObjectPosition *update_arg1, SpriteFrameState *update_arg2, ActorRecord *entity);
 
 #endif

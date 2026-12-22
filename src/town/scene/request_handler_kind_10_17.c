@@ -17,5 +17,3 @@ s32 request_handler_kind_10_17(void)
     return scene_item_price_threshold[0] = town_scene_root->services->get_item_buy_money(args);
 }
 
-/* MECHANISM: The four-byte args array yields the 0x20 frame with only $ra saved.
-   gcc 2.7.2-cdk-G0 supplies retail's compiler-split hi/lo emission order. */

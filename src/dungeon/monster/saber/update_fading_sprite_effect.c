@@ -35,8 +35,7 @@ void update_fading_sprite_effect(Effect *effect, ObjectPosition *position) {
     effect->pos[2] += effect->vel[2];
 
     if (__builtin_abs(effect->x - position->x.w.i) < 0x10) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 
     effect->out.shade[0] = effect->color[0] * effect->scale / 256;
@@ -46,7 +45,6 @@ void update_fading_sprite_effect(Effect *effect, ObjectPosition *position) {
     effect->scale = next_scale;
     effect->saved_out = effect->out.word;
     if (next_scale <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

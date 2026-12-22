@@ -52,7 +52,7 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
     position_z = position->z.w.i;
     layout->matrix_D0.t[2] = position_z;
     packet = graphics->packetCursor;
-    state->flags = (u16)(state->flags | 0x8000);
+    state->flags = (u16)(state->flags | SPRITE_OFFSCREEN);
     depth_bias = depth_offset;
     PushMatrix();
     layout->input.vx = state->scale_x * 2;
@@ -272,7 +272,7 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
 
                             /* Only the packet length byte changes here. */
                             setlen(packet, 9);
-                            state->flags = (u16)(state->flags & 0x7FFF);
+                            state->flags = (u16)(state->flags & ~SPRITE_OFFSCREEN);
                             {
                                 s32 right_u, bottom_v;
                                 right_u = layout->uv_u_extent + layout->uv_u_start;
@@ -325,7 +325,7 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                             texture_value = (u16)layout->uv_u_extent;
                             column_or_x = packet->x0;
                             packed_uv = packed_uv + texture_value;
-                            /* BYTES: Separate U and V stores change the texture setup (B20-288a, B20-288b). */
+                            /* BYTES: Separate U and V stores change the texture setup. */
                             *(u16 *)&packet->u3 = packed_uv;
                             if ((s32)packet->x3 < column_or_x) {
                                 u8 edge_uv, corner_uv;
@@ -360,7 +360,7 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                                     state->color.c.code = (u8)opaque_command;
                                 }
                             }
-                            /* BYTES: Separate channels change the quad setup (B20-289a, B20-289b). */
+                            /* BYTES: Separate channels change the quad setup. */
                             *(s32 *)&packet->r0 = state->color.word;
                             ot_tag = layout->ordering_table[layout->sort_depth];
                             packet_tag = packet->tag & 0xFF000000;
@@ -449,19 +449,11 @@ s32 draw_linked_shaded_tiles(JitteredCountdownParticleBody *first_point, ObjectP
                                        &scratch->xy, &scratch->depth);
 
         if (scratch->index < 0x1E0U) {
-            *(u32 *)&tile->r = point->color.word; /* BYTES: Channel stores change brightness scaling (B20-81a, B20-81b). */
+            *(u32 *)&tile->r = point->color.word; /* BYTES: Channel stores change brightness scaling. */
 
-            color_value = (s32)tile->r * point->brightness;
-            if (color_value < 0) {
-                color_value += 0x7F;
-            }
-            tile->r = color_value >> 7;
+            tile->r = tile->r * point->brightness / 128;
 
-            color_value = (s32)tile->g * point->brightness;
-            if (color_value < 0) {
-                color_value += 0x7F;
-            }
-            tile->g = color_value >> 7;
+            tile->g = tile->g * point->brightness / 128;
 
             color_value = (s32)tile->b * point->brightness;
             tile->b = (color_value / 128);

@@ -1,7 +1,7 @@
 #ifndef ENGINE_RUNTIME_H
 #define ENGINE_RUNTIME_H
 #include "engine/menu/animated_selection_body.h"
-/* Prototypes of the functions defined in src/engine/runtime/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/runtime/. */
 
 #include "common.h"
 

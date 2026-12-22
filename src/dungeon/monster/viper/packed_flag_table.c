@@ -2,7 +2,6 @@
 
 
 
-/* numeric; owner-unresolved. */
 const u32 viper_slot_d_constants[10] __attribute__((aligned(4))) = {
     0x08000000,
     0x00200080,

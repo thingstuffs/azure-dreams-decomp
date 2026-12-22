@@ -34,16 +34,8 @@ void update_object_state_and_size(SceneTileObject *object) {
         s32 offset;
 
         coords_ref = obj->linked;
-        coord = (*coords_ref)->x.w.i;
-        if (coord < 0) {
-            coord += 0x1F;
-        }
-        obj->panel.x = (u16) ((coord >> 5) + 0x94);
-        coord = (*coords_ref)->y.w.i;
-        if (coord < 0) {
-            coord += 0x1F;
-        }
-        obj->panel.y = (u16) ((coord >> 5) + 0x75);
+        obj->panel.x = (u16) (((*coords_ref)->x.w.i / 32) + 0x94);
+        obj->panel.y = (u16) (((*coords_ref)->y.w.i / 32) + 0x75);
         coord = (*coords_ref)->z.w.i;
         coord = 0 - coord;
         offset = coord >> 6;
@@ -63,12 +55,8 @@ void update_object_state_and_size(SceneTileObject *object) {
         break;
     }
     case 2:
-        NODE_HEADER(obj)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(obj);
         break;
     }
 }
 
-/* MECHANISM: The signed 0/1/2 dispatch is laid out in retail block order and
-   joins the true-space epilogue at 0x80023D98, so the leaf stays frameless.
-   ABI $a0 holds the object; $v1/$v0 carry the two-level pointer loads. */

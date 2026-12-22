@@ -31,7 +31,7 @@ s32 validate_transition_and_update_action(ActorRecord *state, ObjectPosition *tr
     }
     neighbor = probe_directional_neighbor(actor, sprite->tile_x,
                            sprite->tile_y, actor->facing);
-    if ((check_entity_interaction_compatibility(actor, neighbor) << 16) == 0) {
+    if (check_entity_interaction_compatibility(actor, neighbor) == 0) {
         return 0;
     }
     if (g_dungeon_status.flags & 0x2000) {
@@ -67,7 +67,7 @@ s32 validate_transition_and_update_action(ActorRecord *state, ObjectPosition *tr
 
     (sprite->frameTable) = mandara_direction_frames;
     select_sprite_entry(sprite,
-                  mandara_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                  mandara_direction_frames[VIEW_DIRECTION(actor->facing)],
                   0);
     actor->pending_turn_updates--;
     prepare_directional_attack(actor, sprite, actor->facing, 1, 0);

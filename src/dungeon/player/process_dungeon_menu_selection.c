@@ -31,7 +31,8 @@
 #include "dungeon/data.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/player/familiar_frames.h"
-extern s8 spell_effect_selector_cache;
+#include "dungeon/actor/spell_effect_cache_data.h"
+#include "shared/actor_action_flags.h"
 extern void *familiar_record_slots[];
 enum DungeonItemMenuPhase {
     ITEM_MENU_INIT = 0,
@@ -65,13 +66,12 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
     case ITEM_MENU_INIT:
         spell_effect_selector_cache = -1;
         read_vram_blocks_to_buffer();
-        menu_action = (DungeonMenuAction *)dungeon_menu_action_state;
-        if (menu_action->open != (void *(*)(void *, void *))&D_8004F5F4) {
+        menu_action = &dungeon_menu_action_state;
+        if (menu_action->open != D_8004F5F4) {
             if ((get_entity_effect_value(actor, STATUS_FROG) << 0x10) != 0) {
                 sprite->frameTable = actor_default_frames;
                 select_record_entry_and_value(sprite,
-                    actor_default_frames[((g_game_work.view.camera_rotation.parts.viewAngle +
-                                           actor->facing + 0x100) >> 9) & 7], 0);
+                    actor_default_frames[VIEW_DIRECTION(actor->facing)], 0);
             } else {
                 if (actor->flags1C & ACTOR_CARRYING) {
                     anim_table = player_carry_frames;
@@ -79,13 +79,14 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
                     anim_table = player_wait_frames;
                 }
                 sprite->frameTable = anim_table;
-                set_sprite_animation_frame(sprite, *(anim_table + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)),
+                set_sprite_animation_frame(sprite, *(anim_table + VIEW_DIRECTION(actor->facing)),
                     0, 1);
             }
         }
         state->actor.action_phase = state->actor.action_phase + 1;
+    /* fallthrough */
     case ITEM_MENU_OPEN:
-        menu_action = (DungeonMenuAction *)dungeon_menu_action_state;
+        menu_action = &dungeon_menu_action_state;
         menu = menu_action->open(menu_action->owner, menu_action->argument);
         state->wait_object = menu;
         if (menu == NULL) {
@@ -96,13 +97,14 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
         selected_item_record_alias.secondary_item = 0;
         selected_item_record_alias.request = 0;
         state->actor.action_phase = state->actor.action_phase + 1;
+    /* fallthrough */
     case ITEM_MENU_WAIT:
         break;
     default:
         return;
     }
     menu = state->wait_object;
-    if (menu->flags & 0x8000) {
+    if (menu->flags & NODE_REMOVE) {
         update_selection_tile_markers(0, 0);
         ui_flags = dungeon_floor_flags;
         state->wait_object = NULL;
@@ -137,7 +139,7 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
         ActorRecord *action_owner = &state->actor;
 
         if (selected_item_record_alias.item->flags & 0x20) {
-            display_formatted_context_message(&dungeon_menu_give_equipped_item_refused_message);
+            display_formatted_context_message(dungeon_menu_give_equipped_item_refused_message);
             selected_item_action_alias = 0;
             break;
         }
@@ -146,7 +148,7 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
             initialize_action_state_29(&state->actor, position, sprite, actor);
             return;
         }
-        display_formatted_context_message(&dungeon_menu_give_no_familiar_message);
+        display_formatted_context_message(dungeon_menu_give_no_familiar_message);
         selected_item_action_alias = 0;
         break;
     }
@@ -215,13 +217,13 @@ void process_dungeon_menu_selection(PlayerRecord *state, ObjectPosition *positio
         if (!(selected_companion->flags1C & ACTOR_LIFTED)) {
             selected_companion->target = NULL;
         }
-        menu_action = (DungeonMenuAction *)dungeon_menu_action_state;
+        menu_action = &dungeon_menu_action_state;
         if (menu_action->open == (void *)&familiar_menu_action_data) {
             selected_item_action_alias = 0;
             break;
         }
         companion = state->actor.tail.player.familiars[(s32) selected_item_record_alias.item];
-        companion_value = companion->action_flags & 0x3FFF;
+        companion_value = companion->action_flags & ACTOR_ACTION_CODE_MASK;
         if ((u32) (companion_value - 5) < 3U) {
             selected_item_action_alias = 0;
             break;

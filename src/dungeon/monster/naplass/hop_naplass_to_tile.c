@@ -32,13 +32,13 @@ void hop_naplass_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
 
     switch (jump->action_phase) {
     case 0:
-        if (!(map_entity->flags & 0x6000)) {
+        if (!(map_entity->flags & SPRITE_ANIM_DONE)) {
             break;
         }
         (map_entity->frameTable) = naplass_frame_set_2;
         select_sprite_entry(
             map_entity,
-            naplass_frame_set_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            naplass_frame_set_2[VIEW_DIRECTION(actor->facing)],
             0);
         jump->action_state_flags |= 8;
         motion->velocity_z.v = 0xFFEE0000;
@@ -46,6 +46,7 @@ void hop_naplass_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
         jump->unk_A4.value = 0;
         jump->action_phase++;
 
+    /* fallthrough */
     case 1:
         jump_ticks = jump->action_timer;
         jump->height_offset.value -= jump->unk_A4.value;
@@ -75,6 +76,7 @@ void hop_naplass_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
             jump->action_phase++;
         }
 
+    /* fallthrough */
     case 2:
         if ((actor->flags1C) & ACTOR_GROUNDED) {
             jump->action_state_flags &= 0xFFF7;
@@ -85,11 +87,12 @@ void hop_naplass_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
             (map_entity->frameTable) = naplass_frame_set_3;
             select_sprite_entry(
                 map_entity,
-                naplass_frame_set_3[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                naplass_frame_set_3[VIEW_DIRECTION(actor->facing)],
                 0);
             jump->action_phase++;
         }
 
+    /* fallthrough */
     default:
         break;
     }
@@ -109,12 +112,12 @@ void hop_naplass_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
         }
 
         actor_flags = (actor->flags1C);
-        if (actor_flags & 0x2000) {
+        if (actor_flags & ACTOR_PLAYER_SIDE) {
             if (actor->action_flags & ACTOR_ACTION_PENDING) {
                 actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             }
-        } else if (!(actor_flags & 0x410)) {
-            if (actor_flags & 0x20000) {
+        } else if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+            if (actor_flags & ACTOR_PLAYER_AWARE) {
 
                 actor->facing = get_rounded_facing_and_rounding_flag(
                     map_entity->tile_x, map_entity->tile_y,
@@ -122,7 +125,7 @@ void hop_naplass_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
             }
         }
 
-        if ((check_actor_floor_trap(map_entity, actor) << 16) > 0) {
+        if (check_actor_floor_trap(map_entity, actor) > 0) {
             jump->unk_8C.handler = naplass_action_continuation_address;
             on_actor_status_updated(actor);
         }

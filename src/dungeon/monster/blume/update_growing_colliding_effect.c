@@ -29,8 +29,8 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
         position->x.v += effect->velocity_x;
         velocity_x = effect->velocity_x;
         effect->velocity_x = (velocity_x * 2) / 3;
-        if ((check_left_tile_and_center_height((u16)position->x.w.i, (u16)position->y.w.i,
-            position->z.w.i) << 0x10) != 0) {
+        if (check_left_tile_and_center_height((u16)position->x.w.i, (u16)position->y.w.i,
+            position->z.w.i) != 0) {
             position->x.v -= effect->velocity_x;
             effect->velocity_x = 0;
             effect->acceleration_x = 0;
@@ -38,8 +38,8 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
         position->y.v += effect->velocity_y;
         velocity_y = effect->velocity_y;
         effect->velocity_y = (velocity_y * 2) / 3;
-        if ((check_left_tile_and_center_height((u16)position->x.w.i, (u16)position->y.w.i,
-            position->z.w.i) << 0x10) != 0) {
+        if (check_left_tile_and_center_height((u16)position->x.w.i, (u16)position->y.w.i,
+            position->z.w.i) != 0) {
             position->y.v -= effect->velocity_y;
             effect->velocity_y = 0;
             effect->acceleration_y = 0;
@@ -80,8 +80,8 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
             effect->phase_latch = 0;
             effect->phase = (u16)effect->phase + 1;
         }
-        if (sprite->flags & 0x8000) {
-            (NODE_HEADER(effect)->flags) |= 0x8000;
+        if (sprite->flags & SPRITE_OFFSCREEN) {
+            (NODE_HEADER(effect)->flags) |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }
@@ -126,7 +126,7 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
         fade_ticks_left = effect->ticks_left - 1;
         effect->ticks_left = fade_ticks_left;
         if ((fade_ticks_left << 0x10) <= 0) {
-            (NODE_HEADER(effect)->flags) |= 0x8000;
+            (NODE_HEADER(effect)->flags) |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }

@@ -1,7 +1,6 @@
 #ifndef TOWN_PLAYER_SCENE_OBJECT_UPDATES_G00578_H
 #define TOWN_PLAYER_SCENE_OBJECT_UPDATES_G00578_H
 /* Initialize and update enabled player scene objects. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800A8BC8, CL:town/func_800A9234, CL:town/func_800A9334, CL:town/func_800A9410, PD:town/engine:800D0C78, PD:town/engine:800D0D54, PD:town/engine:80100E24, PD:town/engine:80100E28. */
 
 #include "common.h"
 #include "town/scene/list_setup.h"
@@ -28,12 +27,11 @@ typedef struct {
 } StackRecord;
 
 /* The bicycle dispatcher passes the same Town body in its first two slots, followed by the node position and sprite. */
-typedef void (*EntityCallback)(TownObjectRecord *, TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 
 #include "engine/object.h"
 void D_800A6684(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern s32 bike_default_position[];
-extern s8 bicycle_object_state_handlers[];
+extern TownStateHandler bicycle_object_state_handlers[];
 extern struct CollisionBounds bicycle_collision_bounds;
 extern s8 bicycle_slow_update_entries[];
 extern s8 bicycle_slow_start_entries[];
@@ -52,7 +50,7 @@ extern u32 bicycle_flagged_entry_lists[];
 extern void *bicycle_update_entries;
 extern void *bicycle_start_entries[1];
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void initialize_enabled_scene_object(void);
 void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite);
 void start_bicycle_at_view_reference(TownObjectRecord *object, TownObjectRecord *state, ObjectPosition *motion, SpriteFrameState *sprite);

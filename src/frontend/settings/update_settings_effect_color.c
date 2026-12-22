@@ -49,7 +49,6 @@ void update_settings_effect_color(ColorEffect *effect)
 
     state_bits = (s16)owner->flags;
     if ((state_bits & 0x8000) != 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

@@ -32,10 +32,10 @@ void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *moti
     switch (state) {
 
     case 0:
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             action->action_phase = 5;
             action->action_timer = 0;
-            sprite->flags |= 0x6000;
+            sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
@@ -47,7 +47,7 @@ void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *moti
         }
         sprite->frameTable = death_leap_windup_direction_frames;
         select_sprite_entry(sprite,
-            death_leap_windup_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            death_leap_windup_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         action->action_timer = 8;
         action->action_phase++;
@@ -57,12 +57,12 @@ void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *moti
         timer = action->action_timer;
 
         action->action_timer = timer - 1;
-        if ((s16)timer > 0 && !(sprite->flags & 0xE000)) {
+        if ((s16)timer > 0 && !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         sprite->frameTable = death_frame_set_4;
         select_sprite_entry(sprite,
-            death_frame_set_4[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            death_frame_set_4[VIEW_DIRECTION(actor->facing)],
             0);
         play_sound_if_enabled(0x707);
         action->action_timer = 6;
@@ -87,7 +87,7 @@ void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *moti
         timer_3 = action->action_timer;
 
         action->action_timer = timer_3 - 1;
-        if ((s16)timer_3 > 0 && !(sprite->flags & 0xE000)) {
+        if ((s16)timer_3 > 0 && !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
@@ -98,12 +98,12 @@ void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *moti
     case 3:
         action->unk_A4.value += action->tail.scratch.death.velocity;
         action->tail.scratch.death.velocity += action->tail.scratch.death.acceleration;
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         sprite->frameTable = death_frame_set_5;
         select_sprite_entry(sprite,
-            death_frame_set_5[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            death_frame_set_5[VIEW_DIRECTION(actor->facing)],
             0);
         action->action_phase++;
         motion->velocity_y.v = 0;
@@ -112,12 +112,12 @@ void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *moti
         return;
 
     case 4:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         sprite->frameTable = death_frame_set_6;
         select_sprite_entry(sprite,
-            death_frame_set_6[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            death_frame_set_6[VIEW_DIRECTION(actor->facing)],
             0);
         action->action_timer = 4;
         action->unk_A4.value = 0;
@@ -154,7 +154,7 @@ void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *moti
             / action->action_timer;
         }
         action->action_timer--;
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         spend_actor_mp(actor, 0x100);

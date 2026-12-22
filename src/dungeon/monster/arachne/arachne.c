@@ -28,6 +28,7 @@
 #include "dungeon/effect.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/item/actor_target.h"
+#include "slus.h"
 
 void * (*const resource12_slot0_entry0)(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c) = spawn_arachne_slot_g;
 void (*const resource12_slot0_entry1)(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *part) = update_arachne_motion_and_facing;
@@ -71,18 +72,18 @@ void *spawn_arachne_slot_g(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
         part_b->tile_x = saved_tile_x;
 
         if (kind == 1) {
-            left = work->flags14 | 0x6000;
+            left = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
             right = work->flags1C | 0x6000;
             work->flags14 = left;
             work->flags1C = right;
         } else if (kind >= 2) {
-            left = work->flags14 | 0x2000;
-            right = work->flags1C | 0x2000;
+            left = work->flags14 | ACTOR_CLASS_ENABLED;
+            right = work->flags1C | ACTOR_PLAYER_SIDE;
             work->flags14 = left;
             work->flags1C = right;
         } else {
             if (((spawn_flags & ~3) << 16) == 0) {
-                if (!(work->flags14 & 0x200)) {
+                if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                     left = generate_random_value();
                     if (left & 1) {
                         set_or_clear_actor_status_slot(work, 1,
@@ -155,7 +156,7 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
     }
 
     part_flags = part->flags;
-    if (!(part_flags & 0x8000)) {
+    if (!(part_flags & SPRITE_OFFSCREEN)) {
         rounded_angle = g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100;
         state_or_direction = (rounded_angle >> 9) & 7;
         direction_index = state_or_direction;
@@ -172,23 +173,23 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
 
         direction_flag = dir_sprite_flag[direction_index];
         if (direction_flag != 0) {
-            part->flags |= 1;
+            part->flags |= SPRITE_FLIP_X;
         } else {
-            part->flags &= 0xFFFE;
+            part->flags &= ~SPRITE_FLIP_X;
         }
-        if (!(entity_base->flags1C & 0x20)) {
+        if (!(entity_base->flags1C & ACTOR_PARALYZED)) {
             if (!(part->flags & 0x40)) {
                 advance_sprite_animation_and_textures(part);
             }
         } else {
-            part->flags |= 0x7000;
+            part->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
         }
         apply_monster_koyaw_data(entity_base->flags1C, &part->color.c.r);
     } else {
-        if (part_flags & 0x800) {
-            new_part_flags = part_flags & 0x8FFF;
+        if (part_flags & SPRITE_ANIM_PAUSED) {
+            new_part_flags = part_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
         } else {
-            new_part_flags = part_flags | 0x7000;
+            new_part_flags = part_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
         }
         part->flags = new_part_flags;
     }
@@ -211,22 +212,22 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
         if (ground_height < 0x200) {
             base_height = entity_base->ground_height;
             if (entity->height_offset.parts.high + base_height < ground_height) {
-                entity_base->flags1C &= 0xF7FFFFFF;
+                entity_base->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
             } else if (ground_height >= base_height) {
                 entity->height_offset.value = 0;
                 motion->velocity_z.v = 0;
-                entity_base->flags1C |= 0x08000000;
+                entity_base->flags1C |= ACTOR_GROUNDED;
                 entity->fall_ticks = 0;
             } else {
                 motion->velocity_z.v = 0;
-                entity_base->flags1C |= 0x08000000;
+                entity_base->flags1C |= ACTOR_GROUNDED;
                 entity->fall_ticks = 0;
                 entity->height_offset.parts.high = ground_height - entity_base->ground_height;
             }
 
             entity_flags = entity_base->flags1C;
-            if (entity_flags & 0x40000000) {
-                entity_base->flags1C = entity_flags & 0xBFFFFFFF;
+            if (entity_flags & ACTOR_REFRESH_GROUND) {
+                entity_base->flags1C = entity_flags & ACTOR_REFRESH_GROUND_CLEAR_MASK;
                 ground_height = ((s16)sample_terrain_surface_height(
                     ((u8)part->tile_x << 6) | 0x20,
                     (part->tile_y << 6) | 0x20,
@@ -236,10 +237,10 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
                 entity_base->ground_height = ground_height;
             }
         } else {
-            entity_base->flags1C &= 0xF7FFFFFF;
+            entity_base->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         }
     } else {
-        entity_base->flags1C &= 0xF7FFFFFF;
+        entity_base->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
     }
 
     motion->z.w.i = entity_base->ground_height + entity->height_offset.parts.high;
@@ -278,12 +279,12 @@ void update_arachne_turn_action(ActorRecord *entity, ObjectPosition *context, Sp
         effects = arachne_reset_frames;
         sprite->frameTable = effects;
         select_sprite_entry(
-            sprite,(u8)(effects[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7]),
+            sprite,(u8)(effects[VIEW_DIRECTION(actor->facing)]),
             0);
         return;
     }
 
-    if (actor->flags1C & 0x200) {
+    if (actor->flags1C & ACTOR_ASLEEP) {
         if (sprite->frameTable == arachne_alt_direction_frames) {
             entity->action_id = 13;
             entity->action_phase = 1;
@@ -297,7 +298,7 @@ void update_arachne_turn_action(ActorRecord *entity, ObjectPosition *context, Sp
     }
 
     if ((g_dungeon_status.flags & 0x2000) == 0) {
-        if (actor->flags1C & 0x100) {
+        if (actor->flags1C & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(entity, context, sprite, actor);
             return;
         }
@@ -310,7 +311,7 @@ void update_arachne_turn_action(ActorRecord *entity, ObjectPosition *context, Sp
             if (sprite->frameTable != effect) {
                 sprite->frameTable = effect;
                 select_sprite_entry(
-                    sprite,(u8)(effect[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7]),
+                    sprite,(u8)(effect[VIEW_DIRECTION(actor->facing)]),
                     0);
             }
             entity->action_id = next_state;
@@ -323,7 +324,7 @@ void update_arachne_turn_action(ActorRecord *entity, ObjectPosition *context, Sp
             }
         }
 
-        if (actor->flags1C & 0x80000) {
+        if (actor->flags1C & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(entity, context, sprite, actor);
             update_arachne_parent_motion(entity, context, sprite, actor);
             return;
@@ -340,7 +341,7 @@ void update_arachne_turn_action(ActorRecord *entity, ObjectPosition *context, Sp
     sprite->room_index = tile_id;
 
     if (actor->pending_turn_updates > 0) {
-        if (actor->flags1C & 0x20) {
+        if (actor->flags1C & ACTOR_PARALYZED) {
             update_actor_status_and_mp(actor);
             return;
         }
@@ -350,7 +351,7 @@ void update_arachne_turn_action(ActorRecord *entity, ObjectPosition *context, Sp
         }
 
         action_flags = actor->action_flags;
-        if ((action_flags & 0x8000) == 0) {
+        if ((action_flags & ACTOR_ACTION_PENDING) == 0) {
             if (g_dungeon_status.flags & 0x2000) {
                 if ((s16)check_entity_relation(
                         actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
@@ -362,13 +363,13 @@ void update_arachne_turn_action(ActorRecord *entity, ObjectPosition *context, Sp
             }
             action_flags = actor->action_flags | 0x4000;
             actor->action_flags = action_flags;
-            if ((action_flags & 0x8000) == 0) {
+            if ((action_flags & ACTOR_ACTION_PENDING) == 0) {
                 choose_arachne_move(entity, context, sprite, actor);
                 return;
             }
         }
 
-        action_index = (actor->action_flags & 0x3FFF) - 1;
+        action_index = (actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
         switch (action_index) {
         case 7:
         case 8:
@@ -391,6 +392,7 @@ void update_arachne_turn_action(ActorRecord *entity, ObjectPosition *context, Sp
                 return;
             }
 
+        /* fallthrough */
         case 11:
             update_actor_status_and_mp(actor);
             return;
@@ -408,10 +410,10 @@ void update_arachne_turn_action(ActorRecord *entity, ObjectPosition *context, Sp
     }
 
     actor_flags = actor->flags1C;
-    if ((actor_flags & 0x2000) == 0) {
+    if ((actor_flags & ACTOR_PLAYER_SIDE) == 0) {
         if ((tile_id < 0) ||
             ((dungeon_rooms[tile_id].flags & 2) == 0)) {
-            if ((actor_flags & 0x430) == 0) {
+            if ((actor_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED)) == 0) {
                 if ((s16)test_neighbor_position_relation((u8)sprite->tile_x,(u8)sprite->tile_y,(u8)(reference_tile_object.tile_x),(u8)(reference_tile_object.tile_y)) != 0) {
                     actor->facing = ((s16)get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
@@ -434,7 +436,7 @@ void update_arachne_turn_action(ActorRecord *entity, ObjectPosition *context, Sp
     effects_2 = effect_table;
     sprite->frameTable = effects_2;
     select_sprite_entry(
-        sprite,(u8)(effects_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7]),
+        sprite,(u8)(effects_2[VIEW_DIRECTION(actor->facing)]),
         0);
 }
 
@@ -465,14 +467,14 @@ void advance_actor_path_script_step(ActorRecord *controller, ObjectPosition *con
         entity->frameTable = arachne_move_direction_frames;
         select_sprite_entry(
             entity,
-            arachne_move_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7],
+            arachne_move_direction_frames[VIEW_DIRECTION(state->facing)],
             0);
     }
 
     x = entity->tile_x;
     y = entity->tile_y;
     move_flags = 0x3000;
-    if (state->flags1C & 0x2000) {
+    if (state->flags1C & ACTOR_PLAYER_SIDE) {
         move_flags = 0x300;
     }
     update_map_cell_flags_with_item_limit(x, y, move_flags);
@@ -495,14 +497,14 @@ void advance_actor_path_script_step(ActorRecord *controller, ObjectPosition *con
     next_x = entity->tile_x;
     next_y = entity->tile_y;
 
-    if (state->flags1C & 0x2000) {
+    if (state->flags1C & ACTOR_PLAYER_SIDE) {
         move_flags = 0x300;
     }
     cycle_map_cell_flags(next_x, next_y, move_flags);
 
     state->facing = direction;
     if (move_result == 3) {
-        if (!(g_dungeon_status.flags & 0x80) && !(entity->flags & 0x8000)) {
+        if (!(g_dungeon_status.flags & 0x80) && !(entity->flags & SPRITE_OFFSCREEN)) {
             begin_arachne_directional_animation(controller, context, entity, state);
         } else {
             controller->action_id = 0xF;
@@ -514,7 +516,7 @@ void advance_actor_path_script_step(ActorRecord *controller, ObjectPosition *con
         controller->action_state_flags = control_flags;
     }
     controller->unk_8C.handler = 0;
-    state->flags1C |= 0x40000000;
+    state->flags1C |= ACTOR_REFRESH_GROUND;
     if (g_dungeon_status.flags & 0x80) {
         controller->action_timer = 0;
         return;
@@ -559,8 +561,8 @@ void choose_arachne_move(ActorRecord *move_data, ObjectPosition *context, Sprite
 
     update_actor_proximity_flag(position_data, actor_data, 3, 6, &move_data->route_room);
     actor_flags = actor_data->flags1C;
-    if (actor_flags & 0x410) {
-        if (actor_flags & 0x400) {
+    if (actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
+        if (actor_flags & ACTOR_CONFUSED) {
             blocker = find_adjacent_actor(actor_data,position_data->tile_x,position_data->tile_y);
             if (blocker != 0) {
                 SpriteFrameState *blocker_sprite = NODE_HEADER(blocker)->sprite;
@@ -581,9 +583,9 @@ void choose_arachne_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                 return;
             }
         }
-    } else if (actor_flags & 0x2000) {
+    } else if (actor_flags & ACTOR_PLAYER_SIDE) {
         if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
-            if (actor_flags & 0x20000) {
+            if (actor_flags & ACTOR_PLAYER_AWARE) {
                 s16 target_angle;
                 s32 target_x;
                 s32 target_y;
@@ -750,7 +752,7 @@ void begin_arachne_directional_animation(ActorRecord *object, ObjectPosition *un
     object->action_phase = 0;
     directionTable = arachne_hop_start_direction_frames;
     display->frameTable = directionTable;
-    directionIndex = ((g_game_work.view.camera_rotation.parts.viewAngle + orientation->facing + 0x100) >> 9) & 7;
+    directionIndex = VIEW_DIRECTION(orientation->facing);
     select_sprite_entry(display, directionTable[directionIndex], 0);
 }
 
@@ -769,7 +771,7 @@ s32 try_arachne_attack(ActorRecord *action_state, ObjectPosition *motion_param, 
     }
 
     neighbor = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->facing);
-    if ((check_entity_interaction_compatibility(actor, neighbor) << 16) == 0) {
+    if (check_entity_interaction_compatibility(actor, neighbor) == 0) {
         return 0;
     }
 
@@ -795,7 +797,7 @@ s32 try_arachne_attack(ActorRecord *action_state, ObjectPosition *motion_param, 
         actor->accuracy = 0x7C;
         actor->attack_bonus = 0;
         sprite->frameTable = arachne_direction_frames;
-        select_sprite_entry(sprite, (arachne_direction_frames)[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(sprite, (arachne_direction_frames)[VIEW_DIRECTION(actor->facing)], 0);
         actor->pending_turn_updates--;
         prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
         return 1;
@@ -815,7 +817,7 @@ void begin_arachne_attack(ActorRecord *action_state, ObjectPosition *action_cont
             action_state->unk_8C.handler = 0;
             action_state->action_phase = 0;
             sprite->frameTable = arachne_direction_frames;
-            select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)
+            select_sprite_entry(sprite, *(VIEW_DIRECTION(actor->facing)
                 + arachne_direction_frames), 0);
             actor->pending_turn_updates = actor->pending_turn_updates - 1;
             prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
@@ -863,7 +865,7 @@ s32 relink_arachne_path(ActorRecord *entity_arg, ObjectPosition *primary_context
         break;
     }
     result = 0;
-    entity->action_flags = (u16) (entity->action_flags & 0x7FFF);
+    entity->action_flags = (u16) (entity->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK);
     return result;
 }
 
@@ -876,7 +878,7 @@ void finish_arachne_tile_move(ActorRecord *state, ObjectPosition *context, Sprit
     if (update_actor_movement_to_tile(state, context, source, target) != 0) {
         spend_actor_mp(target, 4);
         advance_status_timers(target);
-        if ((check_actor_floor_trap(source, target) << 0x10) <= 0) {
+        if (check_actor_floor_trap(source, target) <= 0) {
             return;
         }
         state->unk_8C.handler = update_arachne_turn_action;
@@ -898,13 +900,13 @@ void complete_arachne_arc_movement(ActorRecord *action, ObjectPosition *motion, 
     state = action->action_phase;
     switch (state) {
     case 0:
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
         sprite->frameTable = arachne_hop_direction_frames;
         select_sprite_entry(
             sprite,
-            arachne_hop_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            arachne_hop_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         action->action_state_flags |= 8;
         motion->velocity_z.v = 0xFFF00000;
@@ -951,7 +953,7 @@ void complete_arachne_arc_movement(ActorRecord *action, ObjectPosition *motion, 
             sprite->frameTable = arachne_landing_direction_frames;
             select_sprite_entry(
                 sprite,
-                arachne_landing_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                arachne_landing_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
             action->action_phase++;
         }
@@ -979,12 +981,12 @@ void complete_arachne_arc_movement(ActorRecord *action, ObjectPosition *motion, 
         }
 
         actor_flags = (actor->flags1C);
-        if (actor_flags & 0x2000) {
+        if (actor_flags & ACTOR_PLAYER_SIDE) {
             if (actor->action_flags & ACTOR_ACTION_PENDING) {
                 actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             }
-        } else if (!(actor_flags & 0x410)) {
-            if (actor_flags & 0x20000) {
+        } else if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+            if (actor_flags & ACTOR_PLAYER_AWARE) {
 
                 actor->facing = ((s16)get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
@@ -992,7 +994,7 @@ void complete_arachne_arc_movement(ActorRecord *action, ObjectPosition *motion, 
             }
         }
 
-        if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
+        if (check_actor_floor_trap(sprite, actor) > 0) {
             action->unk_8C.handler = update_arachne_turn_action;
             on_actor_status_updated(actor);
         }
@@ -1035,9 +1037,9 @@ void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteF
     switch (state) {
     case 0:
         action_actor = actor;
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = 0xFF;
-            sprite->flags |= 0x6000;
+            sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(action_actor, sprite,action_actor->facing,(s16)(1));
             return;
         }
@@ -1045,7 +1047,7 @@ void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteF
         position->velocity_y.v = (-dir_y) << 17;
         position->velocity_z.v = 0;
         sprite->frameTable = arachne_move_direction_frames;
-        select_sprite_entry(sprite,(u8)(arachne_move_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7]),
+        select_sprite_entry(sprite,(u8)(arachne_move_direction_frames[VIEW_DIRECTION(actor->facing)]),
             0);
         next_state = body->action_phase;
         timer = 8;
@@ -1060,7 +1062,7 @@ void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteF
         position->velocity_y.v = 0;
         position->velocity_x.v = 0;
         sprite->frameTable = arachne_frame_set;
-        select_sprite_entry(sprite,(u8)(arachne_frame_set[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7]),
+        select_sprite_entry(sprite,(u8)(arachne_frame_set[VIEW_DIRECTION(actor->facing)]),
             0);
         next_state = body->action_phase;
         next_state += 1;
@@ -1068,9 +1070,9 @@ void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteF
         return;
     case 2:
         if (((sprite->frame_index == 4) &&
-             (sprite->flags & 0x1000)) ||
-            (sprite->flags & 0x8000)) {
-            sprite->flags |= 0x800;
+             (sprite->flags & SPRITE_ANIM_STEPPED)) ||
+            (sprite->flags & SPRITE_OFFSCREEN)) {
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 0x10;
             if (resolve_record_orientation_or_fallback(sprite->source, sprite, effect_offset,(s16)(0)) == 0) {
                 effect_offset[2] = 0;
@@ -1107,7 +1109,7 @@ void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteF
         if (body->action_timer > 0)
             return;
         body->action_timer = 8;
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         next_state = body->action_phase;
         next_state += 1;
         body->action_phase = next_state;
@@ -1116,7 +1118,7 @@ void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteF
         if ((timer << 16) > 0)
             return;
         sprite->frameTable = arachne_move_direction_frames;
-        select_sprite_entry(sprite,(u8)(arachne_move_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7]),
+        select_sprite_entry(sprite,(u8)(arachne_move_direction_frames[VIEW_DIRECTION(actor->facing)]),
             0);
         body->action_timer = state;
         body->action_phase = 0xFF;
@@ -1128,7 +1130,7 @@ void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteF
         position->velocity_y.v =
             (s32)((((sprite->tile_y << 6) + 0x20) << 16) -
                   position->y.v) >> 1;
-        if ((sprite->flags & 0xE000) ||
+        if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) ||
             (body->action_timer <= 0)) {
             position->velocity_z.v = 0;
             position->velocity_y.v = 0;
@@ -1139,7 +1141,7 @@ void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteF
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
             if (actor->pending_turn_updates == 0) {
-                actor->action_flags &= 0x7FFF;
+                actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
                 return;
             }
             actor_update_node_cursor = NODE_HEADER(actor);
@@ -1237,7 +1239,7 @@ void advance_actor_motion_and_wait(ActorRecord *action, ObjectPosition *transfor
             if (transform == 0) {
                 return;
             }
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(0x703);
             create_two_row_object_group(saved_pos,(s16)((*motion - 1) % 3));
             action->action_phase = action->action_phase + 1;
@@ -1260,16 +1262,16 @@ void advance_actor_motion_and_wait(ActorRecord *action, ObjectPosition *transfor
 
     case 1:
         if (get_cd_command_queue_depth() != 0) {
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         action->action_phase = action->action_phase + 1;
                                 /* fallthrough */
     case 2:
-        if ((sprite->frame_index == 4 && (sprite->flags & 0x1000)) ||
-            (sprite->flags & 0xE000)) {
-            sprite->flags |= 0x800;
+        if ((sprite->frame_index == 4 && (sprite->flags & SPRITE_ANIM_STEPPED)) ||
+            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             action->action_timer = 0x20;
             action->action_state_flags |= 0x80;
         }
@@ -1277,9 +1279,9 @@ void advance_actor_motion_and_wait(ActorRecord *action, ObjectPosition *transfor
         action->action_timer = wait_ticks;
         if ((s16)wait_ticks <= 0) {
             action->action_timer = 0;
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
-        if ((sprite->flags & 0xE000) == 0) {
+        if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
         transform->velocity_z.v = 0;
@@ -1291,7 +1293,7 @@ void advance_actor_motion_and_wait(ActorRecord *action, ObjectPosition *transfor
         if (sprite->frameTable != idle_frames) {
             sprite->frameTable = idle_frames;
             select_sprite_entry(sprite,
-                idle_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                idle_frames[VIEW_DIRECTION(actor->facing)],
                 0);
         }
         action_state = &g_dungeon_status;
@@ -1299,7 +1301,7 @@ void advance_actor_motion_and_wait(ActorRecord *action, ObjectPosition *transfor
             return;
         }
         action_state->activity_counts.parts.pending_action_count--;
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         action->unk_8C.handler = update_arachne_turn_action;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {
@@ -1337,7 +1339,7 @@ void update_arachne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
             begin_actor_display_action(body, motion, entity, arachne_reset_frames);
             return;
         }
-        if (entity->flags & 0x8000) {
+        if (entity->flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0;
             body->action_phase = 2;
             return;
@@ -1359,7 +1361,7 @@ void update_arachne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
             dir_step_y[direction] << 14;
         if (body->action_timer > 0) {
             body->action_timer = body->action_timer - 1;
-        } else if (entity->flags & 0x6000) {
+        } else if (entity->flags & SPRITE_ANIM_DONE) {
             body->action_timer = 0;
         }
         if (body->action_timer != 0) {
@@ -1439,7 +1441,7 @@ void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, Spr
                         /* fallthrough */
     case 1:
         object_status = object->flags14;
-        if (object_status & 0x4000) {
+        if (object_status & ACTOR_PARTY_MEMBER) {
             status_mask = object_status & 0x20000000;
             if (status_mask == 0) {
                 announce_familiar_defeat(object);
@@ -1447,7 +1449,7 @@ void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, Spr
         }
         play_sound_if_enabled(0x805);
         sprite->tpage_abr = 0x20;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->clut -= 0x80;
         object->flags1C |= 0x10000000;
         sprite->color.word = 0x808080;
@@ -1455,14 +1457,14 @@ void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, Spr
         return;
     case 2:
         sprite->color.word += 0xFFF7F7F8;
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
         object->flags1C |= 0x10000000;
         sprite->frameTable = arachne_wake_and_fade_direction_frames;
         body->unk_A4.halves.low = 0x80;
         body->action_timer = 0;
-        direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + object->facing + 0x100) >> 9) & 7;
+        direction_index = VIEW_DIRECTION(object->facing);
         facing_frames_2 = sprite->frameTable;
         select_sprite_entry(sprite, facing_frames_2[direction_index], 0);
         body->action_phase++;
@@ -1478,17 +1480,17 @@ void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, Spr
         countdown = body->action_timer - 1;
         body->action_timer = countdown;
         if (countdown >= 0) {
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
         } else {
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
             timer = body->unk_A4.halves.low + 0x60;
             body->unk_A4.halves.low = timer;
             body->action_timer = (timer << 16) >> 24;
         }
-        if ((sprite->frame_index == 2) && (sprite->flags & 0x1000)) {
+        if ((sprite->frame_index == 2) && (sprite->flags & SPRITE_ANIM_STEPPED)) {
             u8 *facing_frames;
 
-            direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + object->facing + 0x100) >> 9) & 7;
+            direction_index = VIEW_DIRECTION(object->facing);
             facing_frames = sprite->frameTable;
             select_sprite_entry(sprite, facing_frames[direction_index], 0);
         }
@@ -1501,13 +1503,12 @@ void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, Spr
             x = sprite->tile_x;
             y = sprite->tile_y;
             strength = 0x3000;
-            if (object->flags1C & 0x2000) {
+            if (object->flags1C & ACTOR_PLAYER_SIDE) {
                 strength = 0x300;
             }
             update_map_cell_flags_with_item_limit((u8)(x),(u8)(y), strength);
             unlink_entity_node(object);
-            NODE_HEADER(object)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(object);
         }
         return;
     default:
@@ -1547,14 +1548,14 @@ void advance_arachne_status_action(ActorRecord *in_controller, ObjectPosition *i
     state = in_controller->action_phase;
     switch (state) {
     case 0:
-        if (sprite->flags & 0xE000) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             u8 *direction_anims;
             DungeonGlobalStatus *system_base;
 
             direction_anims = arachne_alt_direction_frames;
             sprite->frameTable = direction_anims;
             select_sprite_entry(sprite,
-                direction_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                direction_anims[VIEW_DIRECTION(actor->facing)],
                 0);
             system_base = &g_dungeon_status;
             system_base->activity_counts.parts.pending_action_count--;
@@ -1590,12 +1591,12 @@ void advance_arachne_status_action(ActorRecord *in_controller, ObjectPosition *i
             }
 
             actor_flags = actor->flags1C;
-            if (actor_flags & 0x100) {
+            if (actor_flags & ACTOR_PUSH_PENDING) {
                 begin_pushed_actor_move(in_controller, context, sprite, actor);
                 return;
             }
 
-            if (actor_flags & 0x80000) {
+            if (actor_flags & ACTOR_LIFTED) {
                 begin_actor_move_to_target_facing(in_controller, context, sprite, actor);
                 update_arachne_parent_motion(in_controller, context, sprite, actor);
                 return;
@@ -1637,7 +1638,7 @@ void advance_arachne_status_action(ActorRecord *in_controller, ObjectPosition *i
         direction_anims_2 = arachne_wake_and_fade_direction_frames;
         sprite->frameTable = direction_anims_2;
         select_sprite_entry(sprite,
-            direction_anims_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            direction_anims_2[VIEW_DIRECTION(actor->facing)],
             0);
 
         sprite = (SpriteFrameState *)((u8 *)sprite + 0x14);
@@ -1651,7 +1652,7 @@ void advance_arachne_status_action(ActorRecord *in_controller, ObjectPosition *i
         break;
 
     case 2:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -1675,7 +1676,7 @@ void resume_arachne_after_status_animation(ActorRecord *controller, ObjectPositi
     {
         u8 *direction_anims;
 
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
 
@@ -1683,7 +1684,7 @@ void resume_arachne_after_status_animation(ActorRecord *controller, ObjectPositi
         direction_anims = arachne_alt_direction_frames;
         sprite->frameTable = direction_anims;
         select_sprite_entry(sprite,
-            direction_anims[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            direction_anims[VIEW_DIRECTION(entity->facing)],
             0);
         controller->action_phase++;
         return;
@@ -1696,7 +1697,7 @@ void resume_arachne_after_status_animation(ActorRecord *controller, ObjectPositi
 
             sprite->frameTable = arachne_reset_frames;
             select_sprite_entry(sprite,
-                arachne_reset_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                arachne_reset_frames[VIEW_DIRECTION(entity->facing)],
                 0);
             entity->flags1C |= 0x40000;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -1719,12 +1720,12 @@ void resume_arachne_after_status_animation(ActorRecord *controller, ObjectPositi
         }
 
         entity_flags = (entity->flags1C);
-        if (entity_flags & 0x100) {
+        if (entity_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(controller, context, sprite, entity);
             return;
         }
 
-        if (entity_flags & 0x80000) {
+        if (entity_flags & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(controller, context, sprite, entity);
             update_arachne_parent_motion(controller, context, sprite, entity);
             return;
@@ -1748,7 +1749,7 @@ void resume_arachne_after_status_animation(ActorRecord *controller, ObjectPositi
 
         sprite->frameTable = arachne_reset_frames;
         select_sprite_entry(sprite,
-            arachne_reset_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            arachne_reset_frames[VIEW_DIRECTION(entity->facing)],
             0);
         entity->flags1C |= 0x40000;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -1756,7 +1757,7 @@ void resume_arachne_after_status_animation(ActorRecord *controller, ObjectPositi
     }
         break;
     case 2:
-        if (sprite->flags & 0xE000) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
 
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             entity->flags1C &= ~(ACTOR_MP_EMPTY | ACTOR_ASLEEP);
@@ -1774,14 +1775,14 @@ void resume_arachne_after_status_animation(ActorRecord *controller, ObjectPositi
  */
 void update_arachne_parent_motion(ActorRecord *actor, ObjectPosition *action, SpriteFrameState *entity, ActorRecord *map_object) {
     if (update_actor_transform_from_parent(actor, action, entity, map_object) != 0) {
-        if ((check_actor_floor_trap(entity, map_object) << 16) > 0) {
+        if (check_actor_floor_trap(entity, map_object) > 0) {
             actor->unk_8C.handler = update_arachne_turn_action;
             return;
         }
     } else if (entity->frameTable == arachne_alt_direction_frames &&
-               !(map_object->flags1C & 0x208)) {
+               !(map_object->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP))) {
         entity->frameTable = arachne_move_direction_frames;
-        select_sprite_entry(entity,(s16)(arachne_move_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + map_object->facing + 0x100) >> 9) & 7]),(s16)(0));
+        select_sprite_entry(entity,(s16)(arachne_move_direction_frames[VIEW_DIRECTION(map_object->facing)]),(s16)(0));
     }
 }
 
@@ -1848,7 +1849,7 @@ void dim_effect_after_delay(ArachneActionEffectBody *effect) {
             ObjectFlagBlock *flags = &object_flag_block;
 
             NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            flags->flags |= 0x8000;
+            flags->flags |= OBJECT_REMOVE_PENDING;
             return;
         } else {
             effect->color += 0xFFEFEFF0;
@@ -1907,7 +1908,7 @@ s32 build_linked_curved_wireframe_grid(ArachneActionEffectBody *node, ObjectPosi
         frame.transform.rotation.vy = 0;
         frame.transform.rotation.vz = node->facing - 0x400;
         effect = node;
-        /* BYTES: The bytes fix the test's shape (a scratchpad word, then next_node), not its meaning; the arm reconstructs a conditional update of a local nothing reads (decision 45). */
+        /* BYTES: the original makes this test but the branch left no code; the statement inside is a stand-in that nothing reads. */
         if (screen_xy[0] && next_node) {
             /* The original compilation reads
              * the scratch word
@@ -2110,7 +2111,7 @@ void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectP
     scratch->local_matrix.t[0] = position->x.w.i;
     scratch->local_matrix.t[1] = position->y.w.i;
     scratch->local_matrix.t[2] = position->z.w.i;
-    render_params->flags |= 0x8000;
+    render_params->flags |= SPRITE_OFFSCREEN;
 
     PushMatrix();
 
@@ -2190,16 +2191,14 @@ void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectP
         line_packet->color.c.code = line_code;
     }
 
-    line_packet->tag.addr = ((GpuLinkTag *)&scratch->ordering_table[scratch->ot_index])->addr;
-    ((GpuLinkTag *)&scratch->ordering_table[scratch->ot_index])->addr = (u32)line_packet;
+    addPrim(&scratch->ordering_table[scratch->ot_index], line_packet);
 
     draw_context = work_base->draw_buffer;
     draw_packet = draw_context->packetCursor;
     draw_context->packetCursor = draw_packet + 1;
     SetDrawMode(draw_packet, 0, 0, (u16)GetTPage(0, 1, 0, 0), 0);
 
-    ((GpuLinkTag *)draw_packet)->addr = ((GpuLinkTag *)&scratch->ordering_table[scratch->ot_index])->addr;
-    ((GpuLinkTag *)&scratch->ordering_table[scratch->ot_index])->addr = (u32)draw_packet;
+    addPrim(&scratch->ordering_table[scratch->ot_index], draw_packet);
 
     PopMatrix();
 }
@@ -2391,12 +2390,12 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
         if (meridian_object != NULL) {
             meridian_line = NODE_BODY(meridian_object);
             meridian_line->ticks = 1;
-            meridian_line->unk_1C = 1;
+            meridian_line->total_ticks = 1;
             meridian_object->update_callback = count_down_lifetime_and_flag_removal;
             register_node(meridian_object, &queue_line_packets_for_node_chain);
             meridian_render = meridian_object->sprite;
             meridian_render->tpage_abr = 0x20;
-            meridian_render->flags = (u16) (meridian_render->flags | 0xC);
+            meridian_render->flags = (u16) (meridian_render->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
             meridian_origin = meridian_object->position;
             meridian_origin->x.v = (s32) object_origin->x.v;
             meridian_origin->y.v = (s32) object_origin->y.v;
@@ -2422,13 +2421,9 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
         }
     }
     for (sector = 1; sector < 9; sector++) {
-        s32 signed_outer;
-        s32 scaled_outer;
 
         meridian = 0;
-        signed_outer = sector;
-        scaled_outer = (signed_outer << 3) + signed_outer;
-        vertex_base_or_offset = scaled_outer << 2;
+        vertex_base_or_offset = sector * 36;
         for (; meridian < 6; meridian++) {
             ring_object = allocate_flagged_object_node(0x212);
             if (ring_object != NULL) {
@@ -2437,14 +2432,14 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
 
                 meridian_line = NODE_BODY(ring_object);
                 meridian_line->ticks = 1;
-                meridian_line->unk_1C = 1;
+                meridian_line->total_ticks = 1;
                 ring_object->update_callback = count_down_lifetime_and_flag_removal;
                 register_node(ring_object, &queue_line_packets_for_node_chain);
                 ring_render = ring_object->sprite;
                 object_flags = ring_render->flags;
                 object_width = 0x20;
                 ring_render->tpage_abr = object_width;
-                object_flags |= 0xC;
+                object_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 ring_render->flags = object_flags;
                 ring_origin = ring_object->position;
                 ring_origin->x.v = (s32) object_origin->x.v;
@@ -2504,7 +2499,7 @@ void create_wireframe_sphere_effect(void *source_arg, ObjectPosition *spawn_pos,
         register_node(effect, source_arg);
         render_part = effect->sprite;
         render_flags = render_part->flags;
-        render_flags |= 0xC;
+        render_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render_part->flags = render_flags;
         render_part->tpage_abr = 0x20;
         render_flags |= 0x80;
@@ -2554,7 +2549,7 @@ void fade_effect_to_neutral(MonsterTintTransition *entity, ObjectPosition *unuse
         arachne_transition_sprite_source[0] = source->source;
         advance_sprite_animation_and_textures(source);
 
-        if (source->flags & 0xE000) {
+        if (source->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             unlink_node(NODE_HEADER(entity));
             entity->ticks = 0x10;
             entity->phase++;
@@ -2574,8 +2569,7 @@ void fade_effect_to_neutral(MonsterTintTransition *entity, ObjectPosition *unuse
         fade_ticks = entity->ticks - 1;
         entity->ticks = fade_ticks;
         if ((fade_ticks << 16) <= 0) {
-            NODE_HEADER(entity)->flags |= 0x8000;
-            object_flag_block.flags |= 0x8000;
+            NODE_MARK_REMOVE(entity);
         }
     }
 }
@@ -2616,7 +2610,7 @@ void advance_effect_sequence_and_restore_actor(ActorRecord *sequence, ObjectPosi
         return;
 
     case 2:
-        direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+        direction = VIEW_DIRECTION(actor->facing);
         if ((*arachne_image_load_done) == 0 || direction != 2) {
             if (direction == 2) {
                 return;
@@ -2627,14 +2621,15 @@ void advance_effect_sequence_and_restore_actor(ActorRecord *sequence, ObjectPosi
 
         run_cd_image_commands(arachne_image_commands, arachne_image_load_done, 1);
         sound_set_cd_cue_parameters(0, cd_cue_base, 0x04000AD4, 0x05000CC4);
-        Control_CD(0x15, read_stream_cue_start_offset(), 0);
+        Control_CD(0x15, (void *)read_stream_cue_start_offset(), 0);
         (*arachne_effect_load_done) = 0;
-        Control_CD(0xFF, ((s32 *)resource_completion_callback_address), arachne_effect_load_done);
+        Control_CD(0xFF, resource_completion_callback_address, arachne_effect_load_done);
         select_nearby_target_and_initialize_slot(NODE_HEADER(actor), position, 8, 0x300);
         sequence->action_timer = 0x10;
         sequence->action_phase++;
         create_wireframe_sphere_effect(sequence, position, record);
 
+    /* fallthrough */
     case 3:
         timer = sequence->action_timer;
         next_timer = timer - 1;
@@ -2693,7 +2688,7 @@ store_next_state:
     case 5:
         node = sequence->tail.scratch.arachne.effect;
         effect_sprite = node->sprite;
-        if (effect_sprite->flags & 0xE000) {
+        if (effect_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             sequence->action_timer = 0x10;
             sequence->action_phase++;
             decrement_monster_entry_count(actor->species, 3);
@@ -2703,6 +2698,7 @@ store_next_state:
             *(u32 *)&node->update_callback |= 0x80000000;
         }
 
+    /* fallthrough */
     case 6:
         if (sequence->action_phase != 6) {
             return;
@@ -2730,10 +2726,11 @@ store_next_state:
         effect_sprite = NODE_HEADER((actor->target))->sprite;
         facing_frames = effect_sprite->frameTable;
         select_indirect_table_entry(effect_sprite, facing_frames[
-                      ((g_game_work.view.camera_rotation.parts.viewAngle + actor->target->facing + 0x100) >> 9) & 7],
+                      VIEW_DIRECTION(actor->target->facing)],
                       effect_sprite->frame_index);
-        effect_sprite->flags &= 0xFFFE;
+        effect_sprite->flags &= ~SPRITE_FLIP_X;
 
+    /* fallthrough */
     case 8:
         next_timer = sequence->action_timer - 1;
         sequence->action_timer = next_timer;
@@ -2741,10 +2738,10 @@ store_next_state:
             return;
         }
         actor->target->facing = actor->unk_8A;
-        NODE_HEADER(sequence)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(sequence);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->pending_turn_updates = 0;
+    /* fallthrough */
     default:
         return;
     }

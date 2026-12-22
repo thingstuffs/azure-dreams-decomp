@@ -1,6 +1,6 @@
 #ifndef FRONTEND_CARD_H
 #define FRONTEND_CARD_H
-/* Prototypes of the functions defined in src/frontend/card/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/frontend/card/. */
 
 #include "common.h"
 struct CardDevCommandPanel;
@@ -61,20 +61,14 @@ typedef struct MainPacket12 {
     u8 a;
 } MainPacket12;
 
-/* The three fan lists occupy separate 0x78-byte display buffers. */
-typedef struct CardBackgroundGlow {
-    EllipseGlowCommands commands;
-    u8 pad_24[0x78 - 0x24];
-} CardBackgroundGlow;
-
 /* The background creator clears 0x304 bytes and binds its seven display rows.
  * The first, sixth and seventh rows draw distinct packet buffers. */
 typedef struct CardBackgroundBody {
     ObjectNodeHeader *owner;
     s32 *selection_flag;
-    CardBackgroundGlow first_packets;
-    CardBackgroundGlow alternate_packets;
-    CardBackgroundGlow selected_packets;
+    EllipseGlowBuffer first_packets;
+    EllipseGlowBuffer alternate_packets;
+    EllipseGlowBuffer selected_packets;
     MainPacket12 shared_packets[4];
     u8 pad_1A0[0x78 - 0x30];
     MenuDisplayBlock primary;
@@ -613,7 +607,7 @@ void card_boot_open_events(void);
 void card_boot_init_server(void);
 void card_boot_close_events(void);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 struct SettingsSyncObjectBody;
 void sync_settings_object_with_child(struct SettingsSyncObjectBody *object);
 

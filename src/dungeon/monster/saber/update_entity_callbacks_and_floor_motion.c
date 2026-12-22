@@ -16,8 +16,7 @@ extern s16 sample_terrain_surface_height();
 
 #include "dungeon/monster/saber.h"
 #include "slus.h"
-
-   /* monster in update_entity_callbacks_and_floor_motion */
+#include "shared/actor_status_flags.h"
 
 
 
@@ -64,7 +63,7 @@ void update_entity_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition 
     }
 
     monster_flags = sprite->flags;
-    if (!(monster_flags & 0x8000)) {
+    if (!(monster_flags & SPRITE_OFFSCREEN)) {
         direction_value = g_game_work.view.camera_rotation.parts.viewAngle + body->facing + 0x100;
         direction = (direction_value >> 9) & 7;
         direction_index = direction;
@@ -79,25 +78,25 @@ void update_entity_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition 
         }
 
         if (dir_sprite_flag[direction_copy] != 0) {
-            sprite->flags |= 1;
+            sprite->flags |= SPRITE_FLIP_X;
         } else {
-            sprite->flags &= 0xFFFE;
+            sprite->flags &= ~SPRITE_FLIP_X;
         }
 
-        if (!(actor->flags1C & 0x20)) {
+        if (!(actor->flags1C & ACTOR_PARALYZED)) {
             if (!(sprite->flags & 0x40)) {
                 advance_sprite_animation_and_textures(sprite);
             }
         } else {
-            sprite->flags |= 0x7000;
+            sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
         }
 
         apply_monster_koyaw_data(actor->flags1C, &sprite->color.c.r);
     } else {
-        if (monster_flags & 0x0800) {
-            sprite->flags = monster_flags & 0x8FFF;
+        if (monster_flags & SPRITE_ANIM_PAUSED) {
+            sprite->flags = monster_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
         } else {
-            sprite->flags = monster_flags | 0x7000;
+            sprite->flags = monster_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
         }
     }
 
@@ -120,7 +119,7 @@ void update_entity_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition 
         if (floor_height < 0x200) {
             actor_height = actor->ground_height;
             if (body->height_offset.parts.high + actor_height < floor_height) {
-                actor->flags1C &= 0xF7FFFFFF;
+                actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
             } else {
                 if (floor_height >= actor_height) {
                     body->height_offset.value = 0;
@@ -129,11 +128,11 @@ void update_entity_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition 
                 }
 
                 motion->velocity_z.v = 0;
-                actor->flags1C |= 0x08000000;
+                actor->flags1C |= ACTOR_GROUNDED;
                 body->fall_ticks = 0;
             }
-            if (actor->flags1C & 0x40000000) {
-                actor->flags1C &= 0xBFFFFFFF;
+            if (actor->flags1C & ACTOR_REFRESH_GROUND) {
+                actor->flags1C &= ACTOR_REFRESH_GROUND_CLEAR_MASK;
                 floor_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
                                       (sprite->tile_y << 6) | 0x20,
                                       (s16)(actor->ground_height - 0x20));
@@ -141,10 +140,10 @@ void update_entity_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition 
                 actor->ground_height = floor_height;
             }
         } else {
-            actor->flags1C &= 0xF7FFFFFF;
+            actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         }
     } else {
-        actor->flags1C &= 0xF7FFFFFF;
+        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
     }
 
     motion->z.w.i =

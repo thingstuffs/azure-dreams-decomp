@@ -32,7 +32,7 @@ void update_effect_motion_and_fade(ShortLivedParticleBody *effect, ObjectPositio
         phase_value = 0x60;
         if ((ticks_left << 0x10) <= 0) {
             display->tpage_abr = phase_value;
-            display->flags |= 0xC;
+            display->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             body->phase += 1;
         }
         break;
@@ -46,8 +46,7 @@ void update_effect_motion_and_fade(ShortLivedParticleBody *effect, ObjectPositio
         motion->velocity_y.v -= (motion->velocity_y.v >> 1);
         display->color.word += fade_step;
         if ((u8) display->color.word < 0x11U) {
-            NODE_HEADER(body)->flags |= 0x8000;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(body);
         }
         break;
     }

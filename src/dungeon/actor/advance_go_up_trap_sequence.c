@@ -7,6 +7,7 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/sys_flags.h"
 #include "shared/record_ptrs.h"
+#include "shared/runtime_dispatch.h"
 #include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
 #include "shared/dungeon_moving_views.h"
@@ -19,9 +20,9 @@
 #include "shared/object_node.h"
 #include "dungeon/player/object.h"
 
-extern u8 resident_globals_page[];
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/actor_status_flags.h"
 
 /* Updates go-up trap motion, then advances the player or removes the affected actor. */
 void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct ObjectPosition *motion_state_in, struct SpriteFrameState *animation_in) {
@@ -43,14 +44,13 @@ void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct Ob
     position->z.v += vertical_speed;
     elapsed_frames = trap_state->ticks_remaining + 1;
     trap_state->ticks_remaining = elapsed_frames;
-    if ((elapsed_frames >= 0x41) || ((animation_in = (void *)(u32)(animation->flags & 0x8000), (u32)animation_in) != 0)) {
+    if ((elapsed_frames >= 0x41) || ((animation_in = (void *)(u32)(animation->flags & SPRITE_OFFSCREEN), (u32)animation_in) != 0)) {
         s32 global_flags_2;
         u16 removal_flags;
 
         if (actor == dungeon_actor_ring_anchor) {
             DungeonFloorGenerationState *trap_counts;
             u8 transition_id;
-            u8 *transition_page;
             u32 floors_ascended;
             u16 go_up_trap_count;
 
@@ -60,9 +60,8 @@ void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct Ob
                 snapshot_inventory_and_familiars(actor);
                 snapshot_inventory_familiar_records();
                 check_action_boundary_and_set_flag();
-                transition_page = resident_globals_page;
                 trap_counts = &floor_generation_state;
-                transition_id = transition_page[0x2E6B];
+                transition_id = scene_mode_code;
                 floors_ascended = GAME_STATE->dungeon_floor + 1;
                 go_up_trap_count = trap_counts->floor_number;
                 go_up_trap_count++;
@@ -80,7 +79,7 @@ void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct Ob
             tile_x = actor_data->tile_x;
             tile_y = actor_data->tile_y;
             tile_mask = 0x3000;
-            if (actor->flags1C & 0x2000) {
+            if (actor->flags1C & ACTOR_PLAYER_SIDE) {
                 tile_mask = 0x300;
             }
             update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
@@ -97,9 +96,9 @@ void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct Ob
         }
 
         removal_flags = NODE_HEADER(trap_state)->flags;
-        NODE_HEADER(trap_state)->flags = removal_flags | 0x8000;
+        NODE_HEADER(trap_state)->flags = removal_flags | NODE_REMOVE;
         global_flags_2 = object_flag_block.flags;
-        global_flags_2 |= 0x8000;
+        global_flags_2 |= OBJECT_REMOVE_PENDING;
         object_flag_block.flags = global_flags_2;
     }
 }

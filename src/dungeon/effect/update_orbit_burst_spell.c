@@ -14,7 +14,7 @@
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
 
-/* BYTES: Using the flag block changes the order of the removal updates (B20-291a). */
+/* BYTES: Using the flag block changes the order of the removal updates. */
 extern s32 D_800814A0;
 
 void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -48,9 +48,9 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, Sp
         /* fall through */
     case 1:
         caster_node = NODE_HEADER(caster);
-        /* BYTES: A separate SVECTOR changes the 112-byte stack frame to 120 bytes. */
+        /* BYTES: delta is reused as the SVECTOR; a separate SVECTOR variable does not match. */
         if (!resolve_record_orientation_or_fallback(caster_node->sprite->source, caster_node->sprite, (SVECTOR *)delta, 0) &&
-            !(caster_node->sprite->flags & 0x8000)) {
+            !(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
         source_2 = caster_node->position;
@@ -58,7 +58,7 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, Sp
         motion->x.w.i = source_2->x.w.i;
         motion->y.w.i = source_2->y.w.i;
         motion->z.w.i = source_2->z.w.i;
-        if (!(caster_node->sprite->flags & 0x8000)) {
+        if (!(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             motion->x.w.i += delta[0];
             motion->y.w.i += delta[1];
             motion->z.w.i += delta[2];

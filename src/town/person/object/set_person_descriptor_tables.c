@@ -5,7 +5,7 @@
 
 extern s32 *D_800D6330[];
 extern PersonDescriptor D_800D6338;
-extern s32 D_800D6360[];
+extern TownStateHandler D_800D6360[];
 extern TownIndexedHandler D_800D6364[];
 
 /*

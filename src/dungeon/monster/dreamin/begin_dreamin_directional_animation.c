@@ -14,5 +14,5 @@ void begin_dreamin_directional_animation(ActorRecord *body, ObjectPosition *unus
     body->action_phase = 0;
     body->unk_A4.halves.low = 8;
     context->frameTable = dreamin_action_16_direction_frames;
-    select_sprite_entry(context, dreamin_action_16_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + directionSource->facing + 0x100) >> 9) & 7], 0);
+    select_sprite_entry(context, dreamin_action_16_direction_frames[VIEW_DIRECTION(directionSource->facing)], 0);
 }

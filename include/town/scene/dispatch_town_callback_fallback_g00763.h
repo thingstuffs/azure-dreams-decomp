@@ -1,7 +1,6 @@
 #ifndef TOWN_SCENE_DISPATCH_TOWN_CALLBACK_FALLBACK_G00763_H
 #define TOWN_SCENE_DISPATCH_TOWN_CALLBACK_FALLBACK_G00763_H
 /* dispatch town callback fallback g00763. Shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_80774928. */
 
 #include "common.h"
 #include "shared/town_root.h"
@@ -15,9 +14,8 @@ typedef struct CallbackEntry {
 } CallbackEntry;
 
 extern void *D_800174D8;
-extern u8 D_80017404[], D_8001770A[];
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void run_entry_callback_or_set_buffers(s32 value0, s32 value1);
 void set_shared_buffer_pointers(s32 unused0, s32 unused1);
 

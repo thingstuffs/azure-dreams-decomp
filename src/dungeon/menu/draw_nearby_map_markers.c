@@ -9,12 +9,11 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
 #include "sdk/libgte.h"
 
 #include "dungeon/level/floor_object_positions.h"
 
-extern s16 get_tile_chebyshev_distance(Rec_D_80082E80 *start_record, Rec_D_80082E80 *end_record);
+extern s16 get_tile_chebyshev_distance(SpriteFrameState *start_record, SpriteFrameState *end_record);
 
 
 
@@ -92,8 +91,8 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
                 if (!(dungeon_floor_flags & FLOOR_MONSTERS_VISIBLE)) {
                     if (object.value->room_index < 0 ||
                         object.value->room_index != reference_tile_object.room_index) {
-                        distance = get_tile_chebyshev_distance((Rec_D_80082E80 *)object.value,
-                                                 (Rec_D_80082E80 *)&reference_tile_object);
+                        distance = get_tile_chebyshev_distance(object.value,
+                                                 &reference_tile_object);
                         if ((s16)distance >= 4) {
                             continue;
                         }

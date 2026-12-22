@@ -1,6 +1,4 @@
-/* Start dispatch event.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_804688AC.
- */
+/* Start dispatch event. */
 #include "town/scene/event/start_dispatch_event_g01230.h"
 #include "town/scene/event.h"
 #include "town/player/state.h"

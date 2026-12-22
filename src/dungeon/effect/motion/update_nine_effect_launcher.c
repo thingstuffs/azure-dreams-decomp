@@ -99,7 +99,7 @@ void advance_image_tint_transition(ImageTintTransitionBody *transition) {
         }
         g_dungeon_status.active_actor = 0;
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
-        NODE_HEADER(transition)->flags |= 0x8000;
+        NODE_HEADER(transition)->flags |= NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     default:
         break;
@@ -136,7 +136,7 @@ void update_nine_effect_launcher(EllipseEffectBody *entity, ObjectPosition *posi
             if (resolve_record_orientation_or_fallback(owner_sprite->source, owner_sprite,
                               &entity->offset, 0) != 0) {
                 entity->active = 1;
-            } else if (owner_sprite->flags & 0x8000) {
+            } else if (owner_sprite->flags & SPRITE_OFFSCREEN) {
                 entity->active = 1;
                 entity->offset.vz = -0x40;
             }
@@ -169,8 +169,7 @@ void update_nine_effect_launcher(EllipseEffectBody *entity, ObjectPosition *posi
     if (state == 2) {
         sprite->color.word += 0xFFFBFBFCU;
         if (sprite->color.c.r == 0) {
-            NODE_HEADER(entity)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(entity);
         }
     }
 }
@@ -323,7 +322,7 @@ void advance_effect_motion_and_color_fade(HomingEffectBody *effect, ObjectPositi
     life_left = effect->remaining_ticks - 1;
     effect->remaining_ticks = life_left;
     if ((life_left << 0x10) <= 0) {
-        NODE_HEADER(effect)->flags = NODE_HEADER(effect)->flags | 0x8000;
+        NODE_HEADER(effect)->flags = NODE_HEADER(effect)->flags | NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -339,9 +338,8 @@ void *spawn_thirty_two_angled_particles(s16 x, s16 y, s16 z, s16 angle, s32 unus
     SpriteFrameState *sprite;
     ObjectPosition *motion;
     ObjectNodeHeader *particle;
-    /* UNION: spawn_thirty_two_angled_particles holds the sprite color word and the flags in this temp and
-     * then the new particle's body pointer. Byte trial: one s32 with a body-pointer cast, or one body
-     * pointer with integer casts, both change the register allocation. */
+    /* UNION: effect_state holds the sprite color word and flags, then the new particle's body pointer; one
+     * s32 or one pointer does not match. */
     union { HomingEffectBody * pointer; s32 value; } effect_state;
     s32 size_texture;
 
@@ -398,8 +396,7 @@ void fade_effect_color_by_quarter(TrailFadeBody *effect_data, ObjectPosition *un
     color->color.c.b = blue - (blue >> 2);
 
     if (color->color.c.r < 4) {
-        NODE_HEADER(effect_data)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect_data);
     }
 }
 
@@ -434,7 +431,7 @@ ObjectNodeHeader *spawn_effect_actor_or_curved_trail(s16 x, s16 y, s16 z, s16 an
             prim->source = positioned_motion_sprite_data;
             prim->color.word = 0x808080;
             prim->tpage_abr = 96;
-            prim->flags |= 0xC;
+            prim->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             trail = NODE_BODY(actor);
             trail->initial_value = 16;
         }
@@ -570,7 +567,6 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
     s32 state6_spin_arg;
     s32 state6_target_base;
     s32 alternate_delta;
-    s32 alternate_scale;
     u16 approach_frames;
 
     image_tint_update_count = (s16) (image_tint_update_count + 1);
@@ -585,8 +581,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
         state = effect->phase;
         switch (state) {
         case 0:
-            resolve_record_orientation_or_fallback(((SpriteAttachmentEntry **)actor_direction_sprites)[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
-                + dungeon_actor_ring_anchor->facing + 0x100) >> 9) & 7], &reference_tile_object, &effect->target_position, 0);
+            resolve_record_orientation_or_fallback(actor_direction_sprites[VIEW_DIRECTION(dungeon_actor_ring_anchor->facing)], &reference_tile_object, &effect->target_position, 0);
             sin_x = rcos(dungeon_actor_ring_anchor->facing);
             cos_x = rcos(dungeon_actor_ring_anchor->facing - 0x400);
             state0_move = &view_reference_entity;
@@ -699,8 +694,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
             if (__builtin_abs(approach_gap_z) >= 0x40) {
                 break;
             }
-            resolve_record_orientation_or_fallback(((SpriteAttachmentEntry **)actor_direction_sprites)[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
-                + dungeon_actor_ring_anchor->facing + 0x100) >> 9) & 7], &reference_tile_object, &effect->target_position, 0);
+            resolve_record_orientation_or_fallback(actor_direction_sprites[VIEW_DIRECTION(dungeon_actor_ring_anchor->facing)], &reference_tile_object, &effect->target_position, 0);
             state1_move = &view_reference_entity;
             effect->target_position.vx += (u16)state1_move->x.w.i;
             state1_actor = ((ActorPointerSlotView *) &primary_actor_record)->actor;
@@ -1071,7 +1065,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
             tint_transition_image_pending = 0;
             do {
                 NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags
-                    | 0x8000);
+                    | NODE_REMOVE);
                 object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
                 return;
             } while (0);
@@ -1117,10 +1111,10 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
         return;
     }
     owner_node = (ObjectNodeHeader *)(unsigned long)(owner_ref | 0x80000000);
-    if (owner_node->flags & 0x8000) {
+    if (owner_node->flags & NODE_REMOVE) {
 
         NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags
-            | 0x8000);
+            | NODE_REMOVE);
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
         return;
     }
@@ -1134,9 +1128,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
         alternate_delta = related_motion->z.w.i;
         alternate_value = motion->z.w.i;
         alternate_delta -= alternate_value;
-        alternate_scale = alternate_delta << 2;
-        alternate_scale += alternate_delta;
-        aim_angle = alternate_scale << 1;
+        aim_angle = alternate_delta * 10;
         alternate_value = aim_angle + 0x400;
         visual->angle_x = alternate_value;
         visual->flags = actor_sprite->flags;
@@ -1222,7 +1214,7 @@ void *create_nine_linked_effects(s32 x, s32 y, s32 z, s32 angle)
         part->angle_z = spawn_angle - 0x400;
         part->source = &linked_homing_part_animation_slots[object_index];
         part->tpage_abr = 0x60;
-        part->flags |= 0xC;
+        part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
         entity = NODE_BODY(*object_slot);
         if (object_index != 0) {
@@ -1325,7 +1317,7 @@ void select_sprite_entry_and_clear_flags(SpriteFrameState *sprite, s16 entry_ind
     sprite->frame_ticks = 0;
     slot = sprite->source;
     entries = slot->entries;
-    sprite->flags &= 0x9FFF;
+    sprite->flags &= ~SPRITE_ANIM_DONE;
     sprite->frame_entry = &entries[entry_index];
 }
 
@@ -1347,18 +1339,18 @@ void step_and_clamp_entry_index(SpriteFrameState *sprite, s16 *index_step, s32 m
     }
     index = sprite->frame_index;
     if (index < (s16)min_index) {
-        clamp_flags = sprite->flags | 0x4000;
+        clamp_flags = sprite->flags | SPRITE_ANIM_ENDED;
         sprite->frame_index = min_index;
         sprite->flags = clamp_flags;
         return;
     }
     if (index > (s16)max_index) {
-        clamp_flags = sprite->flags | 0x4000;
+        clamp_flags = sprite->flags | SPRITE_ANIM_ENDED;
         sprite->frame_index = max_index;
         sprite->flags = clamp_flags;
         return;
     }
-    sprite->flags &= 0xBFFF;
+    sprite->flags &= ~SPRITE_ANIM_ENDED;
 }
 
 /* Sets the current animation-entry address using the owner table base and a 0x16-byte stride. */
@@ -1416,8 +1408,8 @@ ActorRecord *find_eligible_nearby_entity(SpriteFrameState *source_sprite)
     if (node != primary_actor_record) {
         do {
             ObjectNodeHeader *entry_link;
-            if (((check_entity_interaction_compatibility(primary_actor_record, node) << 16) != 0) &&
-                ((check_entity_eligibility(node) << 16) != 0) &&
+            if ((check_entity_interaction_compatibility(primary_actor_record, node) != 0) &&
+                (check_entity_eligibility(node) != 0) &&
                 !(NODE_HEADER(node)->flags & 0x2000)) {
                 entity_floor = source_sprite->room_index;
                 owner = NODE_HEADER(node)->sprite;

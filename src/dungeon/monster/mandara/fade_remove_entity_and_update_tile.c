@@ -13,6 +13,8 @@
 
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
 
 /* Fades out an entity, then removes it and updates its tile flags. */
 void fade_remove_entity_and_update_tile(ActorRecord *fade_state, ObjectPosition *unused, SpriteFrameState *visual_data, ActorRecord *entity) {
@@ -34,7 +36,7 @@ void fade_remove_entity_and_update_tile(ActorRecord *fade_state, ObjectPosition 
                         /* fallthrough */
     case 1:
         entity_flags = entity->flags14;
-        if (entity_flags & 0x4000) {
+        if (entity_flags & ACTOR_PARTY_MEMBER) {
             if (!(entity_flags & 0x20000000)) {
                 announce_familiar_defeat(entity);
             }
@@ -53,7 +55,7 @@ void fade_remove_entity_and_update_tile(ActorRecord *fade_state, ObjectPosition 
                 visual_data->color.word += (s32)0xFFEFEFF0;
             }
             visual_data->tpage_abr = 0x20;
-            visual_data->flags |= 0xC;
+            visual_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         } else {
             visual_data->color.word = 0x00808080;
         }
@@ -61,7 +63,7 @@ void fade_remove_entity_and_update_tile(ActorRecord *fade_state, ObjectPosition 
         if (fade_state->action_timer == 0) {
             play_sound_if_enabled(0x805);
         }
-        if (!(visual_data->flags & 0x8000)) {
+        if (!(visual_data->flags & SPRITE_OFFSCREEN)) {
             if (visual_data->color.c.r >= 0x10U) {
                 return;
             }
@@ -78,13 +80,12 @@ void fade_remove_entity_and_update_tile(ActorRecord *fade_state, ObjectPosition 
         tile_x = visual_data->tile_x;
         tile_y = visual_data->tile_y;
         tile_mask = 0x3000;
-        if (entity->flags1C & 0x2000) {
+        if (entity->flags1C & ACTOR_PLAYER_SIDE) {
             tile_mask = 0x300;
         }
         update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
         unlink_entity_node(entity);
-        NODE_HEADER(entity)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(entity);
         break;
     default:
         return;

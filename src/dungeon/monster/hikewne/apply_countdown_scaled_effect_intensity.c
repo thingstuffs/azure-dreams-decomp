@@ -53,7 +53,7 @@ void grow_and_fade_tracking_sprite(HikewneExpandingFadeBody *effect_arg, ObjectP
     advance_sprite_animation_and_textures(render_state);
 
     if ((s16)effect->ticks_left <= 0) {
-        NODE_HEADER(effect)->flags |= 0x8000;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags = (s32)(object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }
@@ -82,10 +82,10 @@ void create_tracking_fade_sprite(ActorRecord *unused, ObjectPosition *source_pos
         sprite->tpage_abr = 0x20;
         sprite->clut = 0xFF80;
         sprite->offset_y = 0xFFF1;
-        sprite->flags = (u16) (sprite->flags | 0xC);
+        sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         register_node(effect, project_sprite_chain);
         sprite->frameTable = hikewne_tracking_fade_direction_frames;
-        select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + facing_source->facing + 0x100) >> 9) & 7)
+        select_sprite_entry(sprite, *(VIEW_DIRECTION(facing_source->facing)
             + hikewne_tracking_fade_direction_frames), 0);
         effect_pos = effect->position;
         effect_pos->x.w.i = source_pos->x.w.i;

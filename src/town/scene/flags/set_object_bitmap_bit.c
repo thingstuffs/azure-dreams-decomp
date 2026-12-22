@@ -9,7 +9,7 @@ void set_object_bitmap_bit(s32 bit_index) {
     s32 *flag_word;
     s32 word_index;
     s32 adjusted_id;
-    Rec_D_80016000 *context;
+    TownResourceContext *context;
 
     if (bit_index != 0) {
         context = town_scene_root;
@@ -18,7 +18,7 @@ void set_object_bitmap_bit(s32 bit_index) {
             adjusted_id = bit_index + 0x1F;
         }
         word_index = adjusted_id >> 5;
-        flag_word = (s32 *)((word_index * 4) + (long)context->object_bitmap);
+        flag_word = (s32 *)((word_index * 4) + (long)context->event_flags);
         *flag_word = (1 << (bit_index - (word_index << 5))) | *flag_word;
     }
 }

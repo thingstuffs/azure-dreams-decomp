@@ -12,10 +12,6 @@ extern u8 kid_slot_a_child_display_direction_frames[];
 
 typedef unsigned long uptr;
 
-   /* object in func_8014C8DC */
-
-
-   /* item in func_8014C8DC */
 
 
 extern s32 generate_random_value(void);
@@ -23,8 +19,8 @@ extern s32 generate_random_value(void);
 struct SpriteFrameState;
 #include "engine/texture.h"
 
-extern u8 child_texture_entries[];
-extern u8 child_object_update_address[];
+#include "dungeon/data.h"
+void child_object_update_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void D_8014CBF8(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite);
 void D_8014D400(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 kid_slot_a_direction_frames[];

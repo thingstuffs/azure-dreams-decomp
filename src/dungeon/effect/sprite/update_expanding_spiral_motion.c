@@ -11,8 +11,6 @@ struct Dst;
 struct Elem;
 
 
-   /* arg0 in update_expanding_spiral_motion */
-
 /* Advance expanding spiral motion and update the moving object. */
 void update_expanding_spiral_motion(ExpandingSpiralBody *motion, ObjectPosition *position, SpriteFrameState *object)
 {
@@ -53,7 +51,7 @@ void update_expanding_spiral_motion(ExpandingSpiralBody *motion, ObjectPosition 
         (s16)((s32)(0 - ((rcos(motion->angle -
                                         angle_table->view.camera_rotation.parts.viewAngle) >> 4) << 8)) >> 8);
     advance_sprite_animation_and_textures(object);
-    if (object->flags & 0x6000) {
+    if (object->flags & SPRITE_ANIM_DONE) {
         select_record_entry_and_value(object, ribbon_sprite_entries, 0);
     }
 }

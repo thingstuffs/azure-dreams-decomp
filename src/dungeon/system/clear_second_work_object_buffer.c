@@ -5,7 +5,7 @@
 typedef struct S_800255D0_0 {
     u8 pad_00[0x14];
     ObjectNodeHeader *parent;
-} S_800255D0_0;   /* arg0 in clear_second_work_object_buffer */
+} S_800255D0_0;
 
 /* Clears the object buffer of the record's work (the work's second value, +0x48) and returns success. */
 s32 clear_second_work_object_buffer(S_800255D0_0 *record) {

@@ -15,8 +15,6 @@ extern S_80053604_Main g_game_work;
 /* Draws a full-screen additive or subtractive fade, advances its timer, and reports completion. */
 s16 render_screen_fade_increasing_intensity(TransitionSlot *fade)
 {
-    u32 addr_mask;
-    register u32 tag_mask;
     u32 color;
     DR_MODE *tpage;
     POLY_F4 *poly;
@@ -53,25 +51,14 @@ s16 render_screen_fade_increasing_intensity(TransitionSlot *fade)
     if (!done) {
         fade->elapsed_frames = (fade->elapsed_frames) + 1;
     }
-    *(u32 *)&poly->red = color; /* BYTES: Writing the channels separately changes the quad setup (B20-177a). */
+    *(u32 *)&poly->red = color; /* BYTES: Writing the channels separately changes the quad setup. */
     SetPolyF4(poly);
     SetSemiTrans(poly, 1);
-    /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers. */
-    do {
-        addr_mask = 0x00FFFFFF;
-    } while (0);
-    poly->x3 = 320;
-    poly->x2 = 320;
-    poly->x1 = 0;
-    poly->x0 = 0;
-    poly->y2 = 0;
-    poly->y0 = 0;
-    tag_mask = 0xFF000000;
-    poly->y3 = 224;
-    poly->y1 = 224;
-    poly->tag = (poly->tag & tag_mask) | (main_state->renderState->orderTag[0] & addr_mask);
-    main_state->renderState->orderTag[0] = (main_state->renderState->orderTag[0] & tag_mask) | (((u32) poly) & addr_mask);
-    tpage->tag = (tpage->tag & tag_mask) | (main_state->renderState->orderTag[0] & addr_mask);
-    main_state->renderState->orderTag[0] = (main_state->renderState->orderTag[0] & tag_mask) | (((u32) tpage) & addr_mask);
+    poly->x2 = poly->x3 = 320;
+    poly->x0 = poly->x1 = 0;
+    poly->y0 = poly->y2 = 0;
+    poly->y1 = poly->y3 = 224;
+    addPrim(&main_state->renderState->orderTag[0], poly);
+    addPrim(&main_state->renderState->orderTag[0], tpage);
     return done;
 }

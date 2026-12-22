@@ -23,7 +23,7 @@ void begin_action_33_and_dispatch(ActorRecord *object, ObjectPosition *unused_1,
 s32 begin_actor_attack(ActorRecord *body, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor);
 s32 check_active_object_state_567(void);
 s32 check_enabled_neighbor_height(s32 world_x, s32 world_y, s16 world_z, u32 direction, s32 disabled);
-s32 check_entity_eligibility(ActorRecord *actor);
+s16 check_entity_eligibility(ActorRecord *actor);
 s32 check_row_column_or_diagonal_alignment(SpriteFrameState *source, SpriteFrameState *target);
 s32 check_tile_path_clear(ActorRecord *source, ActorRecord *target);
 s32 choose_best_eligible_entry_for_actor(ActorRecord *actor_arg, s32 action_arg, SpriteFrameState *origin);
@@ -35,7 +35,7 @@ void update_actor_facing_animation(ActorRecord *actor, ObjectPosition *motion, S
 extern void update_actor_movement_and_map_flags(ActorRecord *obj, ObjectPosition *move_mode,struct SpriteFrameState *actor, ActorRecord *map);
 
 s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, SpriteFrameState *visual, ActorRecord *actor);
-s32 check_actor_floor_trap(SpriteFrameState *actor, ActorRecord *target);
+s16 check_actor_floor_trap(SpriteFrameState *actor, ActorRecord *target);
 void advance_actor_action_controller(ActorRecord *controller, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_actor_flagged_action(ActorRecord *entity, ObjectPosition *unused, SpriteFrameState *status, ActorRecord *stats_actor);
 void initialize_actor_direction_table(ActorRecord *object, ObjectPosition *unusedContext, SpriteFrameState *tableTarget, ActorRecord *headingSource);
@@ -47,7 +47,7 @@ void update_actor_landing(ActorRecord *motion_state, ObjectPosition *transform, 
 void dispatch_actor_actions_and_integrate_gravity(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_actor_gravity(ActorRecord *object, ObjectPosition *motion, SpriteFrameState *entity);
 
-s32 resolve_monster_move_choice(ActorRecord *initial, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move);
+s16 resolve_monster_move_choice(ActorRecord *initial, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move);
 
 
 s32 roll_actor_stack_split(ActorRecord *actor, s32 chance);
@@ -64,20 +64,20 @@ s32 try_move_actor_to_valid_position(ActorRecord *actor, ObjectPosition *positio
 void apply_clamped_actor_value_delta(ActorRecord *entity);
 
 /* dungeon/actor/process_selected_actor_record.c */
-s32 process_selected_actor_record(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *record);
-s32 check_scaled_value_threshold(ActorRecord *state);
+s16 process_selected_actor_record(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *record);
+s16 check_scaled_value_threshold(ActorRecord *state);
 
 
 s32 attempt_action_six_if_eligible(ActorRecord *entity, s16 threshold, s8 action_arg);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 s32 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out);
 
-s32 lookup_definition_pair_value(s16 firstKey, s16 secondKey);
+s16 lookup_definition_pair_value(s16 firstKey, s16 secondKey);
 
 s32 advance_actor_pending_action(ActorRecord *actor_state, ObjectPosition *action, SpriteFrameState *status, ActorRecord *actor);
 ActorRecord *advance_staged_entity_load(SpriteFrameState *unused, ActorRecord *entity); /* every path returns null; callers store it as the replacement actor */
-void advance_status_timers(ActorRecord *record);
+#include "dungeon/actor/status.h"
 void begin_actor_display_action(ActorRecord *actor, ObjectPosition *unused, SpriteFrameState *display, u8 *facing_variants);
 void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *target, u8 *direction_table, void *next_state);
 s32 cap_pending_actor_value_delta(ActorRecord *entry);
@@ -156,7 +156,7 @@ extern u8 egg_bomb_monster_removed_message[];
 void draw_paired_clipped_sprites(ActorRecord *left_object, ActorRecord *right_object);
 s32 roll_sleep_effect(ActorRecord *record, s16 chance, s8 action);
 
-extern u8 D_800260DC[];
+void D_800260DC(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 s32 try_attack_target_tile(ActorRecord *object_ptr, void *action_context, SpriteFrameState *target_ptr, ActorRecord *actor_ptr);
 s32 update_spinning_actor_fall(ActorRecord *animation, ObjectPosition *position, SpriteFrameState *tile, ActorRecord *object);

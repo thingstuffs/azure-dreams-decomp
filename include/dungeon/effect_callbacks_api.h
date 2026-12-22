@@ -4,7 +4,7 @@
 #include "common.h"
 #include "dungeon/effect.h"
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;

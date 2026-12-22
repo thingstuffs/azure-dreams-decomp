@@ -1,4 +1,5 @@
 #include "dungeon/player/object.h"
+#include "dungeon/item.h"
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/item/actor_target.h"
 #include "common.h"
@@ -11,7 +12,6 @@
 #include "dungeon/effect.h"
 
 ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
-extern u8 resident_globals_page[];
 
 
 /*
@@ -26,7 +26,7 @@ s32 try_turn_actor_toward_target(ActorRecord *action_state, ObjectPosition *acti
 
     result = actor->movement_queue_state & 0x7F;
     actor->movement_queue_state = result;
-    status = (DungeonGlobalStatus *)(resident_globals_page + 0x3460);
+    status = &g_dungeon_status;
     result = 0;
     if (status->flags & 0x2000) {
         return -1;
@@ -34,7 +34,7 @@ s32 try_turn_actor_toward_target(ActorRecord *action_state, ObjectPosition *acti
 
     nearby_actor = probe_directional_neighbor(actor, target->tile_x,
         target->tile_y, actor->facing);
-    if ((check_entity_interaction_compatibility(actor, nearby_actor) << 0x10) == 0) {
+    if (check_entity_interaction_compatibility(actor, nearby_actor) == 0) {
         return result;
     }
 

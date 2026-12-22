@@ -15,6 +15,7 @@
 
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
+#include "shared/actor_action_flags.h"
 
 struct SpriteFrameState;
 
@@ -33,7 +34,7 @@ void update_timed_tile_approach(ActorRecord *body, ObjectPosition *motion, Sprit
     phase = body->action_phase;
     switch (phase) {
     case 0:
-        if ((sprite->flags & 0x6000) == 0) {
+        if ((sprite->flags & SPRITE_ANIM_DONE) == 0) {
             break;
         }
         sprite->frameTable = blume_hop_direction_frames;
@@ -108,19 +109,19 @@ end_state:
     }
 
     entity_flags = entity->flags1C;
-    if ((entity_flags & 0x2000) != 0) {
-        if ((entity->action_flags & 0x8000) != 0) {
-            entity->action_flags &= 0x7FFF;
+    if ((entity_flags & ACTOR_PLAYER_SIDE) != 0) {
+        if ((entity->action_flags & ACTOR_ACTION_PENDING) != 0) {
+            entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
-    } else if ((entity_flags & 0x410) == 0) {
-        if ((entity_flags & 0x20000) != 0) {
+    } else if ((entity_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) == 0) {
+        if ((entity_flags & ACTOR_PLAYER_AWARE) != 0) {
             entity->facing = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
                 reference_tile_object.tile_y, direction_work);
         }
     }
 
-    if ((check_actor_floor_trap(sprite, entity) << 16) > 0) {
+    if (check_actor_floor_trap(sprite, entity) > 0) {
         body->unk_8C.handler = dispatch_blume_actions;
         on_actor_status_updated(entity);
     }

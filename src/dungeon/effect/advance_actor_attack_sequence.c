@@ -48,7 +48,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
     case 1:
         if ((unsigned short)player->actor.unk_A4.halves.high != 0) {
             animation->frameTable = actor_attack_frames;
-            set_sprite_animation_frame(animation, actor_attack_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0,
+            set_sprite_animation_frame(animation, actor_attack_frames[VIEW_DIRECTION(actor->facing)], 0,
                 1);
             player->action_frames = 0;
             if (player->actor.unk_A4.halves.high >= 2U) {
@@ -59,11 +59,12 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         }
         player->actor.action_state_flags = (u16) (player->actor.action_state_flags & 0xDFFF);
         player->actor.action_phase = (u8) (player->actor.action_phase + 1);
+    /* fallthrough */
     case 2:
         if ((unsigned short)player->actor.unk_A4.halves.high == 0) {
             select_nearby_target_and_initialize_slot(NODE_HEADER(actor), motion, 8, 0x300);
             animation->frameTable = player_attack_target_select_direction_frames;
-            set_sprite_animation_frame(animation, player_attack_target_select_direction_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0,
+            set_sprite_animation_frame(animation, player_attack_target_select_direction_frames[VIEW_DIRECTION(actor->facing)], 0,
                 1);
             player->action_frames = 0;
             player->actor.action_phase = (u8) (player->actor.action_phase + 1);
@@ -71,7 +72,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         }
         break;
     case 3:
-        if (animation->flags & 0xE000) {
+        if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             u8 *next_animations;
 
             launch_direction_offset = (actor->facing >> 8) & 0xE;
@@ -79,7 +80,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
             motion->velocity_y.v = (dir_step_y[launch_direction_offset >> 1] << 0x11);
             motion->velocity_z.v = 0xFFEBC000;
             animation->frameTable = player_attack_leap_direction_frames;
-            set_sprite_animation_frame(animation, player_attack_leap_direction_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0,
+            set_sprite_animation_frame(animation, player_attack_leap_direction_frames[VIEW_DIRECTION(actor->facing)], 0,
                 1);
 
             if ((actor->weapon) != 0) {
@@ -94,13 +95,12 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         }
         break;
     case 4:
-        if (animation->flags & 0xE000) {
+        if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             u8 *next_v1;
 
             windup_animations = player->action_frames;
             animation->frameTable = windup_animations;
-            set_sprite_animation_frame(animation, *(windup_animations + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
-                >> 9) & 7)), 0, 1);
+            set_sprite_animation_frame(animation, *(windup_animations + VIEW_DIRECTION(actor->facing)), 0, 1);
 
             if ((actor->weapon) != 0) {
                 next_v1 = player_attack_strike_direction_frames;
@@ -113,7 +113,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         }
         break;
     case 5:
-        if (animation->flags & 0xE000) {
+        if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             if (player->actor.tail.player.attack_spell_id != 0) {
                 attack_spell_used_flag[0] = 1;
                 player->actor.action_phase = (u8) (player->actor.action_phase + 1);
@@ -127,7 +127,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
     case 15:
         attack_delay = player->actor.action_timer - 1;
         player->actor.action_timer = attack_delay;
-        if (((attack_delay << 0x10) <= 0) || (animation->flags & 0x8000)) {
+        if (((attack_delay << 0x10) <= 0) || (animation->flags & SPRITE_OFFSCREEN)) {
             sound_id = 0x606;
             if ((actor->weapon) != 0) {
                 sound_id = 0x605;
@@ -135,8 +135,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
             play_sound_if_enabled(sound_id);
             attack_animations = player->action_frames;
             animation->frameTable = attack_animations;
-            set_sprite_animation_frame(animation, *(attack_animations + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
-                >> 9) & 7)), 0, 1);
+            set_sprite_animation_frame(animation, *(attack_animations + VIEW_DIRECTION(actor->facing)), 0, 1);
             player->action_frames = player_attack_start_frames;
             player->actor.action_timer = 2U;
             player->actor.action_phase = 7U;
@@ -145,7 +144,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         break;
     case 6:
         animation->flags = (u16) (animation->flags
-            | 0x800);
+            | SPRITE_ANIM_PAUSED);
         player->actor.action_state_flags = (u16) (player->actor.action_state_flags | 8);
         vertical_velocity = motion->velocity_z.v;
         motion->velocity_x.v = 0;
@@ -160,22 +159,21 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
             motion->velocity_y.v = (dir_step_y[resume_direction_offset >> 1] << 0x11);
             motion->velocity_z.v = vertical_velocity;
             animation->flags =
-                (u16) (animation->flags & 0xF7FF);
+                (u16) (animation->flags & ~SPRITE_ANIM_PAUSED);
             player->actor.action_timer = 4U;
             player->actor.action_state_flags = (u16) (player->actor.action_state_flags & 0xFFF7);
             player->actor.action_phase = (u8) (player->actor.action_phase + 1);
             create_oriented_offset_effect(NODE_HEADER(player), player->trail_sprite_source, 0x40);
             mix_animations = player->action_frames;
             animation->frameTable = mix_animations;
-            set_sprite_animation_frame(animation, *(mix_animations + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
-                >> 9) & 7)), 0, 1);
+            set_sprite_animation_frame(animation, *(mix_animations + VIEW_DIRECTION(actor->facing)), 0, 1);
             player->action_frames = player_attack_start_frames;
             apply_spell_element_bonus(player->actor.tail.player.attack_spell_id, actor->target, actor);
             return;
         }
         break;
     case 7:
-        if (animation->flags & 0x8000) {
+        if (animation->flags & SPRITE_OFFSCREEN) {
             player->actor.action_timer = 0U;
         } else {
             player->actor.action_timer = player->actor.action_timer - 1;
@@ -206,9 +204,9 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
             }
         }
         if ((player->actor.action_timer <= 0)
-            && (animation->flags & 0xE000)) {
+            && (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             animation->frameTable = player_attack_start_frames;
-            set_sprite_animation_frame(animation, player_attack_start_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0,
+            set_sprite_animation_frame(animation, player_attack_start_frames[VIEW_DIRECTION(actor->facing)], 0,
                 1);
             player->action_frames = player_attack_followup_frames;
             player->actor.action_phase = (u8) (player->actor.action_phase + 1);
@@ -224,8 +222,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
             }
             if (player->actor.action_timer <= 0) {
                 animation->frameTable = player_attack_followup_frames;
-                set_sprite_animation_frame(animation, player_attack_followup_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
-                    >> 9) & 7], 0, 1);
+                set_sprite_animation_frame(animation, player_attack_followup_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
                 player->action_frames = player_attack_frames;
                 player->actor.action_phase = 9U;
                 return;
@@ -237,10 +234,10 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         s32 delta_x;
         s32 delta_y;
 
-        if (animation->flags & 0xE000) {
+        if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             motion->velocity_z.v = 0;
             animation->frameTable = player_attack_frames;
-            set_sprite_animation_frame(animation, player_attack_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0,
+            set_sprite_animation_frame(animation, player_attack_frames[VIEW_DIRECTION(actor->facing)], 0,
                 1);
             player->actor.action_timer = 2U;
             delta_x = animation->tile_x << 6;
@@ -265,7 +262,7 @@ bump_state_9b:
         s32 end_timer_state;
         return_delay = player->actor.action_timer - 1;
         player->actor.action_timer = return_delay;
-        if (((return_delay << 0x10) <= 0) || (animation->flags & 0x8000)) {
+        if (((return_delay << 0x10) <= 0) || (animation->flags & SPRITE_OFFSCREEN)) {
             SpriteFrameState *case10_animation;
 
             motion->velocity_z.v = 0;
@@ -274,8 +271,7 @@ bump_state_9b:
             set_record_integer_tile_center(motion, animation->tile_x, animation->tile_y);
             case10_animation = animation;
             case10_animation->frameTable = player_attack_end_direction_frames;
-            set_sprite_animation_frame(case10_animation, player_attack_end_direction_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
-                >> 9) & 7], 0, 1);
+            set_sprite_animation_frame(case10_animation, player_attack_end_direction_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
             process_unflagged_linked_entries(actor->next_actor_header);
             end_base = &g_dungeon_status;
             end_mask = ~ACTOR_ELEMENT_MASK;

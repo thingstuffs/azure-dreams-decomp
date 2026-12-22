@@ -4,7 +4,7 @@
 #include "town/minigame/keima.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
-#include "records/Rec_D_80100D98.h"
+#include "town/map/camera.h"
 #include "sdk/libgte.h"
 #include "town/minigame/entry_state.h"
 #include "town/person/position.h"
@@ -23,11 +23,11 @@
 struct IntVector3;
 #include "town/player/clear_global_slot_n_5_copy_source_slot_n_2_global_slot_n_2_api.h"
 #include "town/scene/secondary_object_list_g00528.h"
-extern Rec_D_80100D98 town_position_reference_state;
 #include "shared/dir_step.h"
 #include "shared/minigame_body.h"
 #include "town/scene/collision.h"
 #include "dungeon/actor.h"
+#include "shared/pad_state.h"
 
 /* Updates movement, jumping, course progress, and sprite orientation from player input. */
 void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -77,25 +77,25 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
     if ((ground_height << 0x10) > 0) {
         ground_height = 0;
     }
-    if ((controls->pressed_buttons & 0x20) && (actor->speed <= 0x200000)) {
+    if ((controls->pressed_buttons & PAD_CIRCLE) && (actor->speed <= 0x200000)) {
         spawn_person_radial_effects(motion);
         actor->speed = (s32) (actor->speed + 0x80000);
     }
-    if (controls->pressed_buttons & 0x40) {
+    if (controls->pressed_buttons & PAD_CROSS) {
         motion_adjustment = actor->speed;
         if (motion_adjustment >= (s32) 0xFFE00000) {
             actor->speed = (s32) (motion_adjustment + 0xFFF80000);
         }
     }
     held_buttons = controls->buttons;
-    if (held_buttons & 0x20) {
+    if (held_buttons & PAD_CIRCLE) {
         speed = actor->speed;
         if (speed < 0) {
             actor->speed = (s32) (speed + 0x20000);
         } else if (speed <= 0xFFFFF) {
             actor->speed = (s32) (speed + 0x18000);
         }
-    } else if (held_buttons & 0x40) {
+    } else if (held_buttons & PAD_CROSS) {
         speed = actor->speed;
         if (speed > 0) {
             actor->speed = (s32) (speed + 0xFFFE0000);
@@ -112,10 +112,10 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
         actor->speed = 0;
     }
     held_buttons = controls->buttons;
-    if (held_buttons & 0x8000) {
+    if (held_buttons & PAD_LEFT) {
         heading_or_speed = (u16)actor->facing + 0x20;
         actor->facing = heading_or_speed & 0xFFF;
-    } else if (held_buttons & 0x2000) {
+    } else if (held_buttons & PAD_RIGHT) {
         heading_or_speed = (u16)actor->facing + 0xFE0;
         actor->facing = heading_or_speed & 0xFFF;
     }
@@ -142,7 +142,7 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
     motion_adjustment |= 0xFFFF;
     heading_or_speed = abs(heading_or_speed);
     motion_adjustment = motion_adjustment < heading_or_speed;
-    if (motion_adjustment && (controls->buttons & 0xA000)) {
+    if (motion_adjustment && (controls->buttons & (PAD_RIGHT | PAD_LEFT))) {
         if (angle_delta < -0x180) {
             view_angle = actor->facing + 0x980;
         } else if (angle_delta >= 0x181) {
@@ -192,7 +192,7 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
         motion_flags = actor->flags | 1;
     }
     actor->flags = motion_flags;
-    if ((controls->pressed_buttons & 0x10) && (ground_height == motion->z.w.i)) {
+    if ((controls->pressed_buttons & PAD_TRIANGLE) && (ground_height == motion->z.w.i)) {
         motion->velocity_z.v = -0x140000;
     }
     motion->velocity_z.v = (motion->velocity_z.v + 0x20000);
@@ -267,11 +267,11 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
         actor->facing_sector = (s16) angle_delta;
     }
     if (dir_sprite_flag[angle_delta] != 0) {
-        sprite->flags |= 1;
+        sprite->flags |= SPRITE_FLIP_X;
     } else {
-        sprite->flags &= 0xFFFE;
+        sprite->flags &= ~SPRITE_FLIP_X;
     }
     step_actor_animation(sprite, 0);
-    copy_object_position_and_velocity((struct ObjectPosition *)(&town_position_reference_state), motion);
-    ((&town_position_reference_state))->unk_08 = 0;
+    copy_object_position_and_velocity(&town_position_reference_state, motion);
+    town_position_reference_state.z.v = 0;
 }

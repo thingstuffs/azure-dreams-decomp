@@ -11,6 +11,7 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/system.h"
 #include "dungeon/actor/spend_actor_mp_api.h"
+#include "shared/actor_action_flags.h"
 
 
 /* Updates action movement and directional animation through three states. */
@@ -25,20 +26,20 @@ void advance_kewne_uncached_leap_attack(ActorRecord *action, ObjectPosition *mot
     switch (action->action_phase) {
     case 0:
         flags = object->flags;
-        if (flags & 0x8000) {
-            object->flags = flags | 0x6000;
+        if (flags & SPRITE_OFFSCREEN) {
+            object->flags = flags | SPRITE_ANIM_DONE;
             action->action_phase = 2;
             resolve_attack_damage_and_effects(actor, object, actor->facing, 1);
             return;
         }
-        if ((flags & 0x6000) == 0) {
+        if ((flags & SPRITE_ANIM_DONE) == 0) {
             return;
         }
         if (action->height_offset.parts.high != 0) {
             return;
         }
         object->frameTable = kewne_uncached_leap_attack_direction_frames;
-        select_sprite_entry(object, kewne_uncached_leap_attack_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(object, kewne_uncached_leap_attack_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
         action->action_timer = 0;
         play_sound_if_enabled(0x808);
         action->action_phase++;
@@ -61,14 +62,14 @@ void advance_kewne_uncached_leap_attack(ActorRecord *action, ObjectPosition *mot
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
         }
-        if (object->frame_index == 5 && (object->flags & 0x9000)) {
+        if (object->frame_index == 5 && (object->flags & (SPRITE_ANIM_STEPPED | SPRITE_OFFSCREEN))) {
             resolve_attack_damage_and_effects(actor, object, actor->facing, 1);
         }
-        if ((object->flags & 0x6000) == 0) {
+        if ((object->flags & SPRITE_ANIM_DONE) == 0) {
             return;
         }
         object->frameTable = kewne_uncached_turn_direction_frames;
-        select_sprite_entry(object, kewne_uncached_turn_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(object, kewne_uncached_turn_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
@@ -77,13 +78,13 @@ void advance_kewne_uncached_leap_attack(ActorRecord *action, ObjectPosition *mot
         return;
 
     case 2:
-        if ((object->flags & 0xE000) == 0) {
+        if ((object->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
         spend_actor_mp(actor, 0x100);
         action->unk_8C.handler = dispatch_kewne_uncached_actions;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
-        actor->action_flags &= 0x7FFF;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     }
 }

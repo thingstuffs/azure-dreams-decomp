@@ -20,8 +20,7 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
-
-   /* arg1 in update_actor_callbacks_movement_and_terrain */
+#include "shared/actor_status_flags.h"
 
 
 
@@ -80,8 +79,8 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
         body->height_offset.value = body->height_offset.value +
             motion->velocity_z.v;
         sprite_flags = sprite_arg->flags;
-        if (!(sprite_flags & 0x8000)) {
-            view_direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor_base->facing + 0x100) >> 9) & 7;
+        if (!(sprite_flags & SPRITE_OFFSCREEN)) {
+            view_direction = VIEW_DIRECTION(actor_base->facing);
             if (body->sprite_direction != view_direction) {
                 u8 *facing_frames = sprite_arg->frameTable;
                 select_indirect_table_entry(sprite_arg,
@@ -90,20 +89,20 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                 body->sprite_direction = view_direction;
             }
             if (dir_sprite_flag[view_direction] != 0) {
-                sprite_arg->flags |= 1;
+                sprite_arg->flags |= SPRITE_FLIP_X;
             } else {
-                sprite_arg->flags &= 0xFFFE;
+                sprite_arg->flags &= ~SPRITE_FLIP_X;
             }
             apply_monster_koyaw_data(actor_base->flags1C, &sprite_arg->color.c.r);
-            if (!(actor_base->flags1C & 0x20)) {
+            if (!(actor_base->flags1C & ACTOR_PARALYZED)) {
                 if (!(sprite_arg->flags & 0x40)) {
                     advance_sprite_animation_and_textures(sprite_arg);
                 }
             } else {
-                sprite_arg->flags |= 0x7000;
+                sprite_arg->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
                 actor_base->flags1C &= 0xFFFBFFFF;
             }
-            animated_flags = actor_base->flags1C & 0xF7FFFFFF;
+            animated_flags = actor_base->flags1C & ACTOR_GROUNDED_CLEAR_MASK;
             actor_base->flags1C = animated_flags;
             if (animated_flags & 0x40000) {
                 if (!(sprite_arg->flags & 0x40)) {
@@ -151,17 +150,17 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                         body->height_offset.parts.high = floor_offset;
                         body->fall_ticks = 0;
                         motion->velocity_z.v = 0;
-                        actor_base->flags1C |= 0x08000000;
+                        actor_base->flags1C |= ACTOR_GROUNDED;
                     }
                 }
             }
         } else {
-            if (sprite_flags & 0x800) {
-                sprite_arg->flags = sprite_flags & 0x8FFF;
+            if (sprite_flags & SPRITE_ANIM_PAUSED) {
+                sprite_arg->flags = sprite_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
             } else {
-                sprite_arg->flags = sprite_flags | 0x7000;
+                sprite_arg->flags = sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
             }
-            static_flags = actor_base->flags1C & 0xF7FFFFFF;
+            static_flags = actor_base->flags1C & ACTOR_GROUNDED_CLEAR_MASK;
             actor_base->flags1C = static_flags;
             if (!(static_flags & 0x40000)) {
 
@@ -178,7 +177,7 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                         body->height_offset.parts.high = floor_offset;
                         body->fall_ticks = 0;
                         motion->velocity_z.v = 0;
-                        actor_base->flags1C |= 0x08000000;
+                        actor_base->flags1C |= ACTOR_GROUNDED;
                     }
                 }
             } else {
@@ -215,8 +214,8 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
             }
         }
         actor_flags = actor_base->flags1C;
-        if (actor_flags & 0x40000000) {
-            actor_base->flags1C = actor_flags & 0xBFFFFFFF;
+        if (actor_flags & ACTOR_REFRESH_GROUND) {
+            actor_base->flags1C = actor_flags & ACTOR_REFRESH_GROUND_CLEAR_MASK;
             tile_height = sample_terrain_surface_height(
                 (sprite_arg->tile_x << 6) | 0x20,
                 (sprite_arg->tile_y << 6) | 0x20,

@@ -1,6 +1,4 @@
 /* Creates indexed effect objects and copies adjusted vectors while their state references match. */
-/* inferred-strong indexed_effect_vectors_g00583; joins CL:town/func_800AAAE8; no crossing cuts. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800AAAE8. */
 #include "town/menu/indexed_effect_vectors_g00583.h"
 #include "town/player/record.h"
 #include "shared/object_flags.h"
@@ -30,13 +28,13 @@ void create_item_category_effect(s32 index, s32 kind) {
 
         position = object->position;
         data = object->sprite;
-        state->item_subtype = index;
-        state->item_kind = saved_kind;
+        state->item.subtype = index;
+        state->item.kind = saved_kind;
 
         if ((saved_kind & 0xFF) == 0x12) {
             dispatch_result = item_effect_descriptor;
         } else {
-            dispatch_result = lookup_item_category_mapped_value(state->item_kind, state->item_subtype);
+            dispatch_result = lookup_item_category_mapped_value(state->item.kind, state->item.subtype);
         }
         data->source = dispatch_result;
         register_node_if_unregistered(state, project_sprite_chain);
@@ -52,8 +50,7 @@ void follow_view_reference_or_retire(TownObjectRecord *object, ObjectPosition *p
     if ((player->action_callback != invoke_object_state_callback) ||
         (player->sub_callback != forward_state_callback_dispatch)) {
         unlink_node_if_registered(object);
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
         return;
     }
 

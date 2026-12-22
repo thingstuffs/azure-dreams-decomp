@@ -50,7 +50,7 @@ MenuDisplayNode *run_object_setup_and_finalize(MenuTableSetup *setup, s32 contex
 extern int dungeon_menu_tag(void *forwarded_ptr, int unused_arg, void *second_ptr);
 
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void initialize_nine_records_and_vectors(MenuTableSetup *setup);
 s32 initialize_nine_record_tables(MenuTableSetup *setup, MenuDisplayNode *nodes);
 void *create_dungeon_menu_object(void);

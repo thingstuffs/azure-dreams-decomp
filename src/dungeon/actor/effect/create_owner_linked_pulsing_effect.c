@@ -17,7 +17,7 @@ struct ObjectNodeHeader;
 #include "dungeon/level.h"
 #include "dungeon/actor/spell_resource_ids_g01008.h"
 
-extern M2C_UNK pulsing_effect_sprite_source;
+#include "dungeon/data.h"
 
 /* Create and register an object using the spawn position, source state, and owner. */
 void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos_arg, ActorRecord *source_state, Rec_D_800287A4 *owner_arg) {
@@ -42,7 +42,7 @@ void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos_arg, ActorRec
         position->z.w.i = (u16) spawn_pos->z.w.i;
         map_data = object->sprite;
         map_data->source = &pulsing_effect_sprite_source;
-        map_data->flags = (u16) (map_data->flags | 0xC);
+        map_data->flags = (u16) (map_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         map_data->tile_x = (s8) ((u16) position->x.w.i >> 6);
         map_data->tile_y = (s8) ((u16) position->y.w.i >> 6);
         object_state = NODE_BODY(object);
@@ -60,7 +60,7 @@ void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos_arg, ActorRec
         object_state->facing = (s16) (owner->unk_2A - 0x800);
         object_state->start_z.v = (s32) spawn_pos->z.v;
         if (create_actor_spell_effect(object_state, &object_state->spell_id, 0, &object_state->action_flags) == 0) {
-            object_flags = object->flags | 0x8000;
+            object_flags = object->flags | NODE_REMOVE;
             global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
             object->flags = object_flags;
             object_flag_block.flags = global_flags;

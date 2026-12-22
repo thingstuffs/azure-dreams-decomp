@@ -1,6 +1,7 @@
 #include "shared/vector.h"
 #include "modules/dungeon_ovl_1858800.h"
 #include "shared/gpu_packets.h"
+#include "shared/object_flags.h"
 #include "shared/audio_commands.h"
 /* Projectile movement and impact sequencing with projected textured sprite animation. */
 #include "common.h"
@@ -13,9 +14,8 @@
 #include "dungeon/item.h"
 #include "dungeon/system.h"
 
-/* The module's entry pointer: the first word of its read-only data, at the row's own address
- * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The state table of the switch below follows
- * it at 0x80024008 (gcc's .align 3 for jump tables), and the code starts after the table. */
+/* The module's entry pointer, the first word of its read-only data. The state table of the switch below
+ * follows it, and then the code. */
 void (*const dungeon_1858800_entry)(TimedSpriteSpellBody *, ObjectPosition *, SpriteFrameState *) =
     run_timed_sprite_projectile;
 
@@ -38,11 +38,9 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
     ActorRecord *target;
     s32 step_x;
     s32 step_y;
-    s32 world_x;
     s32 range;
     s32 facing_or_tile;
     s32 abs_dy;
-    s32 world_y;
     s32 flags;
     s32 ground_z;
     s32 offset_y;
@@ -92,9 +90,9 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
                 child->position->velocity_z.v = -rand() << 1;
                 sprite->scale_y = 0x1000;
                 sprite->scale_x = 0x1000;
-                sprite->flags |= 0xC;
+                sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 if (rand() & 1) {
-                    sprite->flags |= 1;
+                    sprite->flags |= SPRITE_FLIP_X;
                 }
                 sprite->tpage_abr = 96;
                 sprite->frame_entry = &secondary_sprite;
@@ -124,7 +122,7 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
                           caster_obj->sprite, &launch_offset, 0) == 0) {
             launch_offset.vy = 0;
             launch_offset.vx = 0;
-            launch_offset.vz = (caster_sprite->flags & 0x8000) ? -48 : 0;
+            launch_offset.vz = (caster_sprite->flags & SPRITE_OFFSCREEN) ? -48 : 0;
         }
         motion->x.v = caster_obj->position->x.v +
                               ((s32)launch_offset.vx << 16);
@@ -165,7 +163,7 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
             facing_or_tile = caster_sprite->tile_y + step_y * distance;
         } else {
             sprite = NODE_HEADER(target)->sprite;
-            if ((sprite->flags & 0x8000) && (effect_sprite->flags & 0x8000)) {
+            if ((sprite->flags & SPRITE_OFFSCREEN) && (effect_sprite->flags & SPRITE_OFFSCREEN)) {
                 effect->spell.phase = 3;
                 return;
             }
@@ -223,16 +221,8 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
-        world_x = motion->x.w.i;
-        if (world_x < 0) {
-            world_x += 63;
-        }
-        if ((world_x >> 6) == caster->target_tile_x) {
-            world_y = motion->y.w.i;
-            if (world_y < 0) {
-                world_y += 63;
-            }
-            if ((world_y >> 6) == caster->target_tile_y) {
+        if ((motion->x.w.i / 64) == caster->target_tile_x) {
+            if ((motion->y.w.i / 64) == caster->target_tile_y) {
                 effect->travel_ticks = 0;
             }
         }
@@ -274,8 +264,7 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
             return;
         }
         g_dungeon_status.active_actor = 0;
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
         return;
     }
 }
@@ -334,7 +323,6 @@ next_record:
         poly->y1 = poly->y3 = screen[1].vy;
 
         tex_u = frame_record->frame;
-        ot_offset = depth << 2;
         tex_u = (tex_u & 3) << 5;
         poly->u0 = poly->u1 = tex_u;
         poly->u2 = poly->u3 = tex_u + 31;
@@ -342,12 +330,7 @@ next_record:
         poly->v0 = poly->v2 = tex_v - 128;
         poly->v1 = poly->v3 = tex_v - 97;
 
-        poly->tag = (poly->tag & 0xFF000000) |
-                    (*(u32 *)((u8 *)&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + ot_offset) &
-                     0x00FFFFFF);
-        *(u32 *)((u8 *)&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + ot_offset) =
-            (*(u32 *)((u8 *)&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + ot_offset) & 0xFF000000) |
-            ((u32)poly & 0x00FFFFFF);
+        addPrim(&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth], poly);
     }
 
     next = NODE_HEADER(render_record)->chain_next;
@@ -359,12 +342,8 @@ next_record:
     return 0;
 }
 
-/* MECHANISM: Separate stack screen/pointer bases force the retail 0x50 frame and s7/s4 roles.
-   A 40-byte FT4 plus uncached OT re-addressing restores the body length and reloads.
-   The record walk is a loop whose top is the first statement after the prologue (retail
-   word 15, the `j 0x80024934` back edge at word 137); the projection loop must index through
-   `screen_base`, not through `screen` directly, or gcc materialises the array address again
-   (`addiu $s0,$sp,0x18`) where retail copies the base register (`move $s0,$s7`). */
+/* In draw_animated_projectile_quads the points are projected through screen_base, not through screen
+ * directly, to match the original. */
 #include "shared/slus_callbacks.h"
 
 /* Updates effect motion and advances its timed sprite animation. */
@@ -416,7 +395,7 @@ void update_timed_sprite_effect(ProjectileParticle *effect, ObjectPosition *moti
         return;
     case 1:
         advance_sprite_animation_and_textures(sprite);
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
         }
@@ -452,7 +431,7 @@ void update_timed_sprite_effect(ProjectileParticle *effect, ObjectPosition *moti
                         /* fall through */
     case 2:
         advance_sprite_animation_and_textures(sprite);
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         }
@@ -461,6 +440,3 @@ void update_timed_sprite_effect(ProjectileParticle *effect, ObjectPosition *moti
         return;
     }
 }
-/* Historic per-row note: The natural 0x20 frame follows from three held arguments and explicit state CFG labels.
-   Zero-arg noreturn dispatchers plus a guarded $v0 tail-slot pointer reproduce all five retail tails.
-   Volatile ordered initial loads, direct scalar RMWs, and a comparison-local memory fence close scheduling. */

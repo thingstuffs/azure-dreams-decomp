@@ -22,7 +22,7 @@ void create_fixed_offset_effect_sprite(ActorRecord *unused, ObjectPosition *orig
         node_sub = node->sprite;
         node_sub->tpage_abr = 0x20;
         node_sub->depth_bias = 6;
-        node_sub->flags |= 0xC;
+        node_sub->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         position = node->position;
         position->x.v = origin->x.v + 0x180000;
         position->y.v = origin->y.v;

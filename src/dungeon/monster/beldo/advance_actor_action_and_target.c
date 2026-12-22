@@ -19,6 +19,7 @@
 #include "dungeon/monster/beldo.h"
 #include "dungeon/monster/beldo/expanding_fade.h"
 #include "dungeon/data.h"
+#include "shared/actor_action_flags.h"
 
 struct S_80170E18_3;
 
@@ -46,7 +47,7 @@ void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion
     switch (state) {
     case 0:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            kind_index = actor->action_flags & 0x3FFF;
+            kind_index = actor->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (kind_index) {
             case 7:
                 is_special = 1;
@@ -71,7 +72,7 @@ void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion
                 break;
             }
         } else {
-            kind = actor->action_flags & 0x3FFF;
+            kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (kind) {
             case 3:
                 action_entry = &actor->abilities[2].id;
@@ -146,23 +147,24 @@ void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion
         action->unk_8C.handler = &update_beldo_turn_action;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
-        actor->action_flags &= 0x7FFF;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
     case 1:
         if (get_cd_command_queue_depth() != 0) {
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         action->action_phase++;
         play_sound_if_enabled(0x703);
 
+    /* fallthrough */
     case 2:
         ticks = action->action_timer;
         next_ticks = ticks + 1;
         action->action_timer = next_ticks;
-        if ((s16)ticks < 8 && !(sprite->flags & 0x8000)) {
+        if ((s16)ticks < 8 && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         prior_state = action->action_phase;
@@ -176,7 +178,7 @@ void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion
             ticks = action->action_timer;
             next_ticks = ticks + 1;
             action->action_timer = next_ticks;
-            if ((s16)ticks < 15 && !(sprite->flags & 0x8000)) {
+            if ((s16)ticks < 15 && !(sprite->flags & SPRITE_OFFSCREEN)) {
                 return;
             }
         }
@@ -186,7 +188,7 @@ void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion
         (sprite->frameTable) = beldo_spell_direction_frames;
         select_sprite_entry(
             sprite,
-            beldo_spell_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            beldo_spell_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         return;
 
@@ -195,25 +197,25 @@ void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion
         ticks = action->action_timer;
         next_ticks = ticks + 1;
         action->action_timer = next_ticks;
-        if ((s16)ticks < 3 && !(sprite->flags & 0xE000)) {
+        if ((s16)ticks < 3 && !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        sprite->flags |= 0x800;
+        sprite->flags |= SPRITE_ANIM_PAUSED;
         prior_state = action->action_phase;
         action->action_phase = prior_state + 1;
         return;
 
     case 5:
-        sprite->flags |= 0x800;
+        sprite->flags |= SPRITE_ANIM_PAUSED;
         ticks = action->action_timer;
         next_ticks = ticks + 1;
         action->action_timer = next_ticks;
-        if ((s16)ticks < 10 && !(sprite->flags & 0x8000)) {
+        if ((s16)ticks < 10 && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         action->action_timer = 0;
         action->action_phase++;
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         return;
 
     case 6:
@@ -223,7 +225,7 @@ void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion
         return;
 
     case 7:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_z.v = 0;
@@ -237,7 +239,7 @@ void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion
         (sprite->frameTable) = beldo_frame_set_1;
         select_sprite_entry(
             sprite,
-            beldo_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            beldo_frame_set_1[VIEW_DIRECTION(actor->facing)],
             0);
         action->unk_9E = 0;
         action->height_offset.parts.high = -0x20;
@@ -253,7 +255,7 @@ void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion
         actor->pending_turn_updates--;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
-        actor->action_flags &= 0x7FFF;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         return;
     default:

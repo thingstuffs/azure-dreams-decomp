@@ -19,7 +19,7 @@ void *select_response_cycling_sbs34_state(TownObjectSet *context, s32 unused, s3
     s32 state_index;
 
     if (event_id == 1) {
-        return D_8001B3D2;
+        return nico_house_event_1_response;
     }
 
     result = get_special_data_for_low_value_id(event_id);
@@ -49,5 +49,5 @@ void *select_response_cycling_sbs34_state(TownObjectSet *context, s32 unused, s3
     if (resolve_entry_flag(nico_house_gated_cycle_response_entries, context, event_id) == 0) {
         return result;
     }
-    return D_8001B333;
+    return nico_house_gated_cycle_override_response;
 }

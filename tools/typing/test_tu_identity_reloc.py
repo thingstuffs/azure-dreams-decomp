@@ -406,7 +406,8 @@ class RoundtripPassesTheFlag(unittest.TestCase):
         @contextlib.contextmanager
         def at_revision(root, rev, patch):
             yield ['src/a.c']
-        with tempfile.TemporaryDirectory() as td, mock.patch.object(T, 'at_revision', at_revision):
+        with tempfile.TemporaryDirectory() as td, mock.patch.object(T, 'at_revision', at_revision), \
+                mock.patch.object(T, 'readers_of_added', return_value=([], [])):
             real = T.main
             with mock.patch.object(T, 'main', side_effect=lambda argv: calls.append(argv) or 0):
                 real(['roundtrip', '--base', 'HEAD', '--root', td, '--receipt', str(Path(td) / 'r.jsonl'),

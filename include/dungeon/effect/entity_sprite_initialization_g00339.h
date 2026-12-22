@@ -6,7 +6,6 @@
 struct ObjectNodeHeader;
 struct SpriteFrameState;
 /* Entity sprite initialization shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:dungeon/func_800ACB90. */
 
 #include "common.h"
 #include "shared/entity.h"
@@ -18,13 +17,12 @@ struct SpriteFrameState;
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
 #include "dungeon/effect/tracked_sprite.h"
-/* (void *)reg_s3 in create_actor_node_at_tile */
 extern ObjectNodeHeader *allocate_list_node(s32, void *);
-extern void register_node(void *, void *);
+#include "engine/node/registration.h"
 
 
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void initialize_entity_sprite_effect(ObjectNodeHeader *node, ObjectPosition *position,struct SpriteFrameState *sprite, s16 unused);
 
 #endif

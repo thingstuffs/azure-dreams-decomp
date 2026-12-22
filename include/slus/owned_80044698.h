@@ -1,7 +1,6 @@
 #ifndef SLUS_OWNED_80044698_H
 #define SLUS_OWNED_80044698_H
 
-/* Present C interface; historical filename and TU boundary remain inferred. */
 #include "common.h"
 
 

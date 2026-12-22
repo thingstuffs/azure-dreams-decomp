@@ -15,8 +15,6 @@
 
 #include "dungeon/effect/expiring_sprite_effect_g00370.h"
 
-   /* arg3 in create_radial_effect_segments */
-
 /* Creates eight radial effect segments using the source position and render data. */
 void create_radial_effect_segments(ActorRecord *unused, ObjectPosition *origin, SpriteFrameState *render_template, ActorRecord *orientation) {
     s32 end_y_scaled;
@@ -51,7 +49,7 @@ void create_radial_effect_segments(ActorRecord *unused, ObjectPosition *origin, 
             effect->update_callback = &update_expiring_sprite_effect;
             *render_data = *copy_src;
             render_data->tpage_abr = 0x20;
-            render_data->flags = (u16) (render_data->flags | 0xC);
+            render_data->flags = (u16) (render_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
             register_node(effect, &draw_linked_depth_sliced_quads);
             position = effect->position;
             position->x.w.i = (u16) origin->x.w.i;
@@ -82,8 +80,7 @@ void create_radial_effect_segments(ActorRecord *unused, ObjectPosition *origin, 
             effect_state->y[1] = (s16) end_y;
             position->velocity_z.w.i = 0;
             render_data->frameTable = direction_table;
-            select_sprite_entry(render_data, *((u8 *) (((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + orientation->facing + 0x100)
-                >> 9) & 7) + (s32) direction_table))), 0);
+            select_sprite_entry(render_data, *((u8 *) ((VIEW_DIRECTION(orientation->facing) + (s32) direction_table))), 0);
         }
         segment += 1;
         end_angle += 0x200;

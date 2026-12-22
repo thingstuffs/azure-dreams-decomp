@@ -37,7 +37,7 @@ void create_colored_effect_with_sound(ObjectNodeHeader *source, s32 color, unsig
         effect_data->lifetime = 0x1E;
         render_flags = effect->sprite;
         render_flags->tpage_abr = 0x20;
-        render_flags->flags = (u16) (render_flags->flags | 0xC);
+        render_flags->flags = (u16) (render_flags->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         position = effect->position;
         position->x.w.i = (u16) source->position->x.w.i;
         position->y.w.i = (u16) source->position->y.w.i;
@@ -53,7 +53,7 @@ void create_colored_effect_with_sound(ObjectNodeHeader *source, s32 color, unsig
         effect_data->color = packed_color;
         render_data->clut = 0x7DCE;
         sprite_data = fading_sprite_entries;
-        render_data->flags = (u16) (render_data->flags | 0x100);
+        render_data->flags = (u16) (render_data->flags | SPRITE_OWN_CLUT);
         select_record_entry_and_value(render_data, sprite_data, 0);
         sound = sound_id & 0xFFFF;
         if (sound != 0) {

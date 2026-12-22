@@ -30,18 +30,18 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
     switch (state) {
 
     case 0:
-        if (record->flags & 0x8000) {
+        if (record->flags & SPRITE_OFFSCREEN) {
             u8 *animation_ids;
 
             action->action_phase = 5;
             action->action_timer = 0;
-            record->flags |= 0x6000;
+            record->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, record, actor->facing, 1);
 
             animation_ids = uboat_default_frames;
             record->frameTable = animation_ids;
             select_sprite_entry(record,
-                animation_ids[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                animation_ids[VIEW_DIRECTION(actor->facing)],
                 0);
             if (action->tail.scratch.u_boat.state != 0) {
                 return;
@@ -66,7 +66,7 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
 
         timer = action->action_timer;
         action->action_timer = timer - 1;
-        if ((s16)timer > 0 && !(record->flags & 0x8000)) {
+        if ((s16)timer > 0 && !(record->flags & SPRITE_OFFSCREEN)) {
             return;
         }
 
@@ -101,7 +101,7 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
             animation_ids = u_boat_frame_set_1;
             record->frameTable = animation_ids;
             select_sprite_entry(record,
-                animation_ids[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                animation_ids[VIEW_DIRECTION(actor->facing)],
                 1);
 
             direction_x = dir_step_x;
@@ -131,7 +131,7 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
 
         timer = action->action_timer;
         action->action_timer = timer - 1;
-        if ((s16)timer <= 0 || (record->flags & 0x8000)) {
+        if ((s16)timer <= 0 || (record->flags & SPRITE_OFFSCREEN)) {
             action->action_timer = 4;
             action->action_phase++;
         }
@@ -149,7 +149,7 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
 
         timer = action->action_timer - 1;
         action->action_timer = timer;
-        if (timer == 3 || (record->flags & 0x8000)) {
+        if (timer == 3 || (record->flags & SPRITE_OFFSCREEN)) {
             u8 *animation_ids;
 
             motion->velocity_z.v = 0;
@@ -160,7 +160,7 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
             animation_ids = uboat_default_frames;
             record->frameTable = animation_ids;
             select_sprite_entry(record,
-                animation_ids[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                animation_ids[VIEW_DIRECTION(actor->facing)],
                 0);
             action->height_offset.parts.high = -0x20;
             if (action->tail.scratch.u_boat.state == 0) {
@@ -169,7 +169,7 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
         }
 
         if (action->action_timer > 0 &&
-            !(record->flags & 0x8000)) {
+            !(record->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         action->action_timer = 2;
@@ -183,7 +183,7 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
 
         timer = action->action_timer;
         action->action_timer = timer - 1;
-        if ((s16)timer > 0 && !(record->flags & 0x8000)) {
+        if ((s16)timer > 0 && !(record->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         action->action_timer = 6;
@@ -215,7 +215,7 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
 
         action->action_timer--;
         if (action->action_timer > 0 &&
-            !(record->flags & 0x8000)) {
+            !(record->flags & SPRITE_OFFSCREEN)) {
             return;
         }
 

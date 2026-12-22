@@ -11,8 +11,6 @@
 #include "dungeon/player/object.h"
 #include "dungeon/monster/picket.h"
 
-   /* arg0 in update_picket_dash_motion */
-
 
 /* Update directional motion, then settle the entity at its grid position. */
 void update_picket_dash_motion(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *grid_pos, ActorRecord *entity) {
@@ -20,8 +18,6 @@ void update_picket_dash_motion(ActorRecord *action, ObjectPosition *motion, Spri
     s32 velocity_y;
     s32 direction;
     s32 velocity_x;
-    s32 biased_velocity_x;
-    s32 biased_velocity_y;
     s32 tracked_entity;
     s16 *directions_x;
     s32 ticks_left;
@@ -53,7 +49,7 @@ void update_picket_dash_motion(ActorRecord *action, ObjectPosition *motion, Spri
             begin_actor_display_action(action, motion, grid_pos, picket_frame_set);
             return;
         }
-        if (grid_pos->flags & 0x8000) {
+        if (grid_pos->flags & SPRITE_OFFSCREEN) {
             action->action_timer = 0;
             action->action_phase = 2;
             return;
@@ -65,15 +61,8 @@ void update_picket_dash_motion(ActorRecord *action, ObjectPosition *motion, Spri
         }
         action->action_timer = duration;
 
-        velocity_x = motion->velocity_x.v;
-        biased_velocity_x = velocity_x;
-        if (velocity_x < 0) {
-            biased_velocity_x = velocity_x + 3;
-        }
-        velocity_y = motion->velocity_y.v;
-        motion->velocity_x.v = velocity_x - (biased_velocity_x >> 2);
-        biased_velocity_y = velocity_y;
-        motion->velocity_y.v = velocity_y - (biased_velocity_y / 4);
+        motion->velocity_x.v -= motion->velocity_x.v / 4;
+        motion->velocity_y.v -= motion->velocity_y.v / 4;
                         /* fall through */
     case 1:
         directions_x = dir_step_x;

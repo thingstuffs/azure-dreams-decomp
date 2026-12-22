@@ -3,9 +3,9 @@
 
 #include "common.h"
 
-extern void *restaurant_patty_new_mode_response_pointers[3];
-extern s32 restaurant_patty_love_mode_response_pointers[];
-extern s32 restaurant_patty_love_selector_response_pointers[];
+extern s32 *restaurant_patty_new_mode_response_pointers[3];
+extern s32 *restaurant_patty_love_mode_response_pointers[];
+extern s32 *restaurant_patty_love_selector_response_pointers[];
 extern u8 restaurant_active_cue_response[];
 
 extern u8 scene_selector_one_default_data[9];

@@ -9,13 +9,7 @@
 
 
 
-/* RETAIL jump table for the state==1 dispatch: an ABSOLUTE in
- * config/generated/slus_006.14.undefined_syms.txt (0x8002D5C0, 28 entries,
- * live cases 0/6/9/0x15/0x1B, every other index -> the `tail` block).
- * Dispatching through it means this TU emits NO compiler-generated jump table
- * into .text-referenced .rodata, which is what makes the object LINK. */
-
-extern u32 gpu_scratch_write_pointer[1];     /* retail extent 5: small data at -G8 */
+#include "slus/gpu_scratch_data.h"
 
 #define CDBUF (cd_command_result.bytes)
 
@@ -44,10 +38,8 @@ process_queue:
         if (state == 0xFF) {
             queue = cd_command_records;
             head_index = cd_command_read_index;
-                            /* head_index*24 SPLIT into two carriers (head_index*3, then <<3): one 4-ref temp for
-             * the whole chain outranks the address %hi in local-alloc
-             * (floor_log2(4)*4/5 vs floor_log2(2)*2/4) and steals $v0; two 2-ref
-             * carriers do not, so the %hi keeps retail's $v0.  Same 3 insns. */
+                            /* head_index * 24 is split into head_index * 3 and then times 8 to match the
+                             * original. */
             head_stride = head_index * 3;
             switch (*((u8 *)queue + head_stride * 8)) {
             case 0:
@@ -94,7 +86,8 @@ process_queue:
             case 6:
             {
                 u32 *read_info;
-                u32 read_word, read_addr, sector_count;
+                u32 read_word, sector_count;
+                u32 *read_buffer;
                 sync_result = CdSync(1, sync_status);
                 if (sync_result == 0)
                     break;
@@ -109,11 +102,11 @@ process_queue:
                 command = &queue[cd_command_read_index];
                 read_info = (u32 *)command->unk04;
                 read_word = read_info[0];
-                read_addr = read_word & 0x7FFFFF;
-                if (read_addr == 0)
-                    read_addr = gpu_scratch_write_pointer[0];
+                read_buffer = (u32 *)(read_word & 0x7FFFFF);
+                if (read_buffer == 0)
+                    read_buffer = gpu_scratch_write_pointer;
                 else
-                    read_addr = read_addr | 0x80000000;
+                    read_buffer = (u32 *)((read_word & 0x7FFFFF) | 0x80000000);
                 sector_count = read_info[0] >> 23;
                 if (sector_count == 0) {
                     u8 *state_ptr = &cd_command_phase[0];
@@ -121,7 +114,7 @@ process_queue:
                     state_ptr[-3] += 1;
                     break;
                 }
-                cd_read_tail_word_address = (read_addr + (sector_count << 11)) - 4;
+                cd_read_tail_word_address = read_buffer + (sector_count << 9) - 1;
                 cd_command_mode_byte = 0x80;
                 if (CdControl(0xE, &cd_command_phase[1], 0) == 0)
                     return;
@@ -146,7 +139,7 @@ process_queue:
                         return;
                     }
                 }
-                if (CdRead(sector_count, (u32 *)read_addr, 0x80) == 0)
+                if (CdRead(sector_count, read_buffer, 0x80) == 0)
                     return;
                 cd_command_phase[0] = 1;
                 break;
@@ -361,7 +354,7 @@ process_queue:
                     break;
                 if (cd_read_sync_result == 0) {
                     if (cd_verify_read_tail != 0) {
-                        if ((*(u32 *)cd_read_tail_word_address & 0xFFFF0000) == 0x10120000)
+                        if ((*cd_read_tail_word_address & 0xFFFF0000) == 0x10120000)
                             break;
                         cd_inc_retry_counters();
                         cd_command_status_flags[0] = 0;

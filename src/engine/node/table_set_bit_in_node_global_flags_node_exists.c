@@ -3,8 +3,6 @@
 #include "shared/object_flags.h"
 #include "engine/node.h"
 
-/* --- gcc 2.7.2 -O2 -G0 TU --- */
-
 /* Sets a "used"/flag bit (0x8000) both on the node's 16-bit flags field and
  * on the global 32-bit flags word, when the node pointer is non-NULL. */
 extern int D_800814A0;

@@ -7,7 +7,7 @@
 
 /* Randomize color during an update, then reset it when the timer expires or state changes. */
 void randomize_person_color(TownObjectRecord *object, struct MovingCollider *context, ObjectPosition *position, SpriteFrameState *sprite) {
-    void *previous_state;
+    TownStateHandler previous_state;
     s16 ticks_left;
 
     sprite->color.c.r = scale_random_by_limit(0x100);

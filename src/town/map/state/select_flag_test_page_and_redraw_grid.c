@@ -1,4 +1,4 @@
-/* Relinked copy of town/func_80875204 (func_80875204.c); retail differs only at relocation sites. */
+/* The same code as func_80875204, linked at another address. */
 #include "common.h"
 #include "town/devkit.h"
 #include "town/map/state.h"

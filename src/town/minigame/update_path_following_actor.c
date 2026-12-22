@@ -98,14 +98,13 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
         directions = path_actor_direction_frames;
         sprite->frameTable = directions;
         sprite->animation_resource = sprite_config;
-        select_sprite_entry(sprite, path_actor_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+        select_sprite_entry(sprite, path_actor_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         actor->state = (u16) (actor->state + 1);
         break;
     case 3:
         sprite->frameTable = path_actor_direction_frames - 8;
-        select_sprite_entry(sprite, (path_actor_direction_frames - 8)[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
-            >> 9) & 7], 0);
+        select_sprite_entry(sprite, (path_actor_direction_frames - 8)[VIEW_DIRECTION(actor->facing)], 0);
         actor->state = idle_state;
         break;
     case 0x100:

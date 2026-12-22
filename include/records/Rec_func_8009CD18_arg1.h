@@ -1,8 +1,4 @@
-/* Rec_func_8009CD18_arg1: record class from the struct census (tools/gen_records.py).
- * Provenance: param:town:func_8009CD18:arg1; 2 functions (town 2); span 0x22.
- * Reached as a parameter in: func_800A6DA0:arg2 (1), func_800A6E1C:arg2 (1)
- * Every view here is one some function reads the offset with; member names are offsets
- * until evidence names them.  Regenerate, never hand-edit: the census is the source. */
+/* Record read at the offsets below; a member is named by its offset until its meaning is known. */
 #ifndef REC_FUNC_8009CD18_ARG1_H
 #define REC_FUNC_8009CD18_ARG1_H
 

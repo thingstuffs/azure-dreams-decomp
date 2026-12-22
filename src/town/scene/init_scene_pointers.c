@@ -1,3 +1,4 @@
+#include "town/data.h"
 #include "town/scene/event.h"
 #include "town/scene/event/dispatch_resources.h"
 #include "shared/record_ptrs.h"
@@ -14,6 +15,6 @@
 /* Run setup and install the global and context pointers. */
 void init_scene_pointers(void) {
     init_sbs48_scene_flags();
-    D_80017B90 = &vivian_outing_entry_data;
+    vivian_outing_active_sets = &vivian_outing_entry_data;
     town_scene_root->position->default_script = vivian_outing_default_script;
 }

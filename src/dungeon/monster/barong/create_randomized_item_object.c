@@ -31,7 +31,7 @@ void create_randomized_item_object(ActorRecord *owner, ObjectPosition *source_po
     register_node(entity, project_sprite_chain);
 
     render = entity->sprite;
-    render->flags &= 0xFFF3;
+    render->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
     work = NODE_BODY(entity);
     work->owner = owner;
     work->item = object->carried_item;

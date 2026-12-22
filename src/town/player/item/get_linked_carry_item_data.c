@@ -4,14 +4,14 @@
 #include "town/player/item.h"
 
 /* Return the linked record data when its type or data tag qualifies, or zero. */
-void *get_linked_carry_item_data(TownPlayerRecord *record, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
+DungeonItemEntry *get_linked_carry_item_data(TownPlayerRecord *record, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     TownObjectRecord *linked_record = record->carried_object;
 
     if (linked_record != 0) {
         s32 type = 4;
 
-        if (((u8)linked_record->scene_mode == type) || (linked_record->item_kind == 0xD)) {
-            return &linked_record->item_subtype;
+        if ((linked_record->collider.head.mode == type) || (linked_record->item.kind == 0xD)) {
+            return &linked_record->item;
         }
     }
     return 0;

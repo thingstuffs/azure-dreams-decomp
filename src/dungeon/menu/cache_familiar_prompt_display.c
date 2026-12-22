@@ -1,5 +1,4 @@
 #include "engine/graphics.h"
-#include "engine/menu/entry_words.h"
 #include "engine/text.h"
 #include "engine/util.h"
 #include "engine/menu.h"
@@ -85,7 +84,7 @@ void advance_familiar_prompt_opening(CachedFamiliarPrompt *prompt)
         s32 entry = select_display_spacing_table_entry(prompt->opening_step, 5);
         s32 width;
 
-        prompt->parts[0]->handler = (void *)(unsigned long)(u32)read_display_spacing_word(entry);
+        prompt->parts[0]->handler = read_display_spacing_word(entry);
         width = read_display_spacing_byte(entry);
         set_item_panel_height(prompt->packets, width == 16 ? 0 : width - 8);
         prompt->opening_step++;
@@ -100,10 +99,10 @@ void advance_familiar_prompt_opening(CachedFamiliarPrompt *prompt)
 
 static RECT cached_familiar_backdrop_rect = {-23, -8, 46, 16};
 
-void build_familiar_backdrop(CachedFamiliarBackdrop *backdrop)
+void build_familiar_backdrop(OutlinedGradientCommands *backdrop)
 {
-    fill_primitive_pair(backdrop->lines, &cached_familiar_backdrop_rect);
-    build_tinted_gradient_rect((u8 *)&backdrop->gradient, &cached_familiar_backdrop_rect,
+    fill_primitive_pair(backdrop->outline, &cached_familiar_backdrop_rect);
+    build_tinted_gradient_rect(&backdrop->fill.top.command, &cached_familiar_backdrop_rect,
                                &shared_primitive_color);
 }
 
@@ -142,7 +141,6 @@ void populate_familiar_page_labels(ItemMenuPart **parts, CachedFamiliarPrompt *p
 
 void refresh_familiar_slot_markers(ItemMenuPart **parts, CachedFamiliarPrompt *prompt)
 {
-    const u8 *marker_parts;
     s32 index;
     s32 row;
 
@@ -160,7 +158,6 @@ void refresh_familiar_slot_markers(ItemMenuPart **parts, CachedFamiliarPrompt *p
     }
     row = 0;
     index = prompt->current_page * 5;
-    marker_parts = cached_familiar_marker_parts;
     for (; row < 5; row++, index++) {
         s32 slot;
 
@@ -169,12 +166,10 @@ void refresh_familiar_slot_markers(ItemMenuPart **parts, CachedFamiliarPrompt *p
         }
         slot = get_menu_actor_index(prompt->actors[index]);
         if (slot != 2) {
-            /* The indexed offset is the first operand of the address addition. */
-            const u8 *marker_part = (const u8 *)(slot + (unsigned long)marker_parts);
 
-            parts[*marker_part]->position->x = 48;
-            parts[*marker_part]->position->y = (row % 5) * 16 + 22;
-            parts[*marker_part]->handler = get_assigned_familiar_marker(slot);
+            parts[cached_familiar_marker_parts[slot]]->position->x = 48;
+            parts[cached_familiar_marker_parts[slot]]->position->y = (row % 5) * 16 + 22;
+            parts[cached_familiar_marker_parts[slot]]->handler = get_assigned_familiar_marker(slot);
         }
     }
 }
@@ -184,7 +179,7 @@ void populate_familiar_prompt_parts(CachedFamiliarPrompt *prompt, ItemMenuPart *
     ItemMenuPart *part;
     SpritePartTexture *frame;
 
-    build_positioned_text_glyphs((u8 *)prompt->packets->fainted_marker, cached_familiar_fainted_text, 0);
+    build_positioned_text_glyphs(prompt->packets->fainted_marker, cached_familiar_fainted_text, 0);
     parts[0]->handler = 0;
     parts[1]->handler = prompt->packets;
     if (prompt->actor_count != 0) {

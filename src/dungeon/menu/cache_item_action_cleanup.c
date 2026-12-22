@@ -3,6 +3,7 @@
 #include "shared/audio_commands.h"
 #include "shared/game_work.h"
 #include "slus.h"
+#include "shared/pad_state.h"
 
 void queue_action_cleanup_message(CachedItemActionMenu *menu)
 {
@@ -41,7 +42,7 @@ void start_action_close(CachedItemActionMenu *menu)
 {
     queue_action_cleanup_message(menu);
     if (ensure_action_close(menu) == 0) {
-        NODE_HEADER(menu)->update_callback = ensure_action_close;
+        NODE_HEADER(menu)->update_callback = (void (*)())ensure_action_close;
     }
 }
 
@@ -56,7 +57,7 @@ void finish_action_cleanup(ObjectNodeHeader *node)
 
 void poll_action_notice_cancel(CachedItemActionMenu *body)
 {
-    if (g_game_work.buttons != 0 && (g_game_work.pressed_buttons & 0x20) != 0) {
+    if (g_game_work.buttons != 0 && (g_game_work.pressed_buttons & PAD_CIRCLE) != 0) {
         SD_Call(AUDIO_CANCEL);
         enqueue_script_message_command();
         NODE_HEADER(body)->flags |= OBJECT_REMOVE_PENDING;

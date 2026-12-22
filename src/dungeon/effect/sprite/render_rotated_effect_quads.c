@@ -18,16 +18,12 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
     u16 saved_draw_mode;
     u32 shifted_mode;
     ObjectPosition *callback_arg;
-    Blk16 *copy_end;
-    u32 addr_mask;
-    s32 draw_arg;
     GameWork *render_state;
     MATRIX *view_matrix;
     s32 texture_word;
     GpuContext *render_context;
     GpuContext *final_context;
     s32 base_rotation;
-    s32 packet_mask;
     s32 row_index;
     s32 clut_offset;
     s32 tpage_offset;
@@ -37,11 +33,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
     s16 quad_y;
     s32 wave_phase;
     SpritePartCallback draw_callback;
-    u32 *row_tag;
-    u32 *start_tag;
-    u32 *end_tag;
     DR_PRIO *priority;
-    POLY_FT4 *restore_arg;
     POLY_FT4 *packet;
     ObjectPosition *draw_callback_arg;
     s32 wave_value;
@@ -64,8 +56,6 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
     SpriteQuadScratch *scratch;
     SpritePartCommand *frame;
     SpriteFrameState *sprite;
-    void *setup_arg;
-    setup_arg = screen_pos;
     sprite = NODE_HEADER(effect)->sprite;
     callback_arg = NODE_HEADER(effect)->position;
     render_context = g_game_work.draw_buffer;
@@ -84,23 +74,15 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
     scratch->screen_origin.y = (u16) ((u16)screen_pos->y - 0x78);
     saved_draw_mode = (u16) draw_mode;
     shifted_mode = draw_mode << 0x10;
-    draw_arg = 0;
     if (shifted_mode != 0) {
         priority = (DR_PRIO *)packet;
-        SetPriority(priority, draw_arg, draw_arg);
-        packet_mask = 0xFFFFFF;
-        draw_arg = 0xFF000000;
-        priority->tag = (priority->tag & 0xFF000000) | (*scratch->ordering_table & packet_mask);
-        start_tag = scratch->ordering_table;
-        setup_arg = (void *) (((s32) packet) & packet_mask);
+        SetPriority(priority, 0, 0);
+        addPrim(scratch->ordering_table, priority);
         packet = (POLY_FT4 *)(priority + 1);
-        *start_tag = ((*start_tag) & 0xFF000000) | ((s32) setup_arg);
     }
-    copy_end = (Blk16 *)quad_copies + 2;
-    addr_mask = 0xFFFFFF;
     view_matrix = &effect_view_matrix;
     view_matrix->t[2] = render_state->view.projection_distance;
-    PushMatrix((s32) setup_arg, draw_arg);
+    PushMatrix();
     view_axis_x = render_state->view.camera_rotation.parts.camera_rotation_x;
     view_axis_y = render_state->view.camera_rotation.parts.camera_rotation_y;
     view_axis_z = render_state->view.camera_rotation.parts.viewAngle;
@@ -128,8 +110,6 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
     scratch->sprite_flags = sprite->flags;
     do {
     if (!(frame->flags & 0x20)) {
-        Blk16 *copy_dst;
-        Blk16 *copy_src;
 
         scratch->uv_u_start = frame->data.texture.u0;
         scratch->uv_v_start = frame->data.texture.v0;
@@ -254,28 +234,13 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
         /* BYTES: The sprite color and command are written together. Separate members generate four byte stores. */
         *(s32 *) &packet->r0 = sprite->color.word;
         quad_copies[0] = *packet;
-        copy_dst = (Blk16 *) &quad_copies[1];
-        copy_src = (Blk16 *) quad_copies;
-        do {
-            *(copy_dst++) = *(copy_src++);
-        } while (copy_src != copy_end);
-        *((Blk8 *) copy_dst) = *((Blk8 *) copy_src);
+        quad_copies[1] = quad_copies[0];
         row_index = 0;
         wave_phase = effect->ramp_level;
         do {
-            Blk16 *packet_dst;
-            Blk16 *packet_src;
-            s32 link_lower_2;
-            s32 tag_high_2;
 
             setlen(packet, 9);
-            packet_dst = (Blk16 *) packet;
-            packet_src = (Blk16 *) quad_copies;
-            do {
-                *(packet_dst++) = *(packet_src++);
-            }
-            while (packet_src != copy_end);
-            *((Blk8 *) packet_dst) = *((Blk8 *) packet_src);
+            *packet = quad_copies[0];
             wave_value = rsin(wave_phase);
             packet->x0 = (packet->x0
                 + (((s32) (wave_value * effect->values[row_index])) >> 0x10));
@@ -298,11 +263,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
             row_index += 1;
             packet->v2 = (quad_copies[1].v0) + 1;
             packet->v3 = (quad_copies[1].v0) + 1;
-            packet->tag = (packet->tag & 0xFF000000) | (*scratch->ordering_table & addr_mask);
-            row_tag = scratch->ordering_table;
-            tag_high_2 = (*row_tag & 0xFF000000);
-            link_lower_2 = (s32)packet & addr_mask;
-            *row_tag = tag_high_2 | link_lower_2;
+            addPrim(scratch->ordering_table, packet);
             quad_copies[1] = *packet;
             next_row_y = quad_copies[1].y0 + 1;
             quad_copies[1].y0 = next_row_y;
@@ -325,17 +286,12 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
     if ((s8) frame->flags < 0) break;
     frame++;
     } while (1);
-    restore_arg = packet;
     if ((saved_draw_mode << 0x10) != 0) {
-        priority = (DR_PRIO *)restore_arg;
+        priority = (DR_PRIO *)packet;
         SetPriority(priority, 0, 1);
-        priority->tag = (priority->tag & 0xFF000000) | (*scratch->ordering_table & 0xFFFFFF);
-        end_tag = scratch->ordering_table;
-        restore_arg = (POLY_FT4 *) (((s32) packet) & 0xFFFFFF);
+        addPrim(scratch->ordering_table, priority); 
         packet = (POLY_FT4 *)(priority + 1);
-        *end_tag = ((*end_tag) & 0xFF000000) | ((s32) restore_arg);
     }
-    /* The preceding packet link leaves restore_arg available. The SDK PopMatrix takes no arguments. */
     PopMatrix();
     final_context = render_state->draw_buffer;
     final_context->packetCursor = packet;
@@ -403,7 +359,7 @@ void draw_effect_and_restore_clip(OrbChildEffect *draw_data, RECT *clip_rect, Si
             rect_y -= 0xE0;
         }
         fill_packet->y = rect_y;
-        /* BYTES: Packing the width and height separately changes the fill command (B20-83a). */
+        /* BYTES: Packing the width and height separately changes the fill command. */
         fill_packet->size = *(s32 *)&clip_rect->w;
         fill_packet->tag.addr = *order_table;
         *order_table = (*order_table & tag_mask) |

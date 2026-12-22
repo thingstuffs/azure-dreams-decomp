@@ -17,6 +17,7 @@
 #include "dungeon/monster/saber.h"
 #include "dungeon/actor.h"
 #include "dungeon/monster/viper.h"
+#include "shared/actor_status_flags.h"
 
 
 
@@ -30,7 +31,7 @@ void update_actor_directional_animation(ActorRecord *actor_in, ObjectPosition *p
     state = actor_in->action_phase;
     switch (state) {
     case 0:
-    if (!(target->flags & 0xE000)) {
+    if (!(target->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
         return;
     }
 
@@ -66,11 +67,11 @@ void update_actor_directional_animation(ActorRecord *actor_in, ObjectPosition *p
             return;
         }
         entity_flags = entity->flags1C;
-        if (entity_flags & 0x100) {
+        if (entity_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor_in, position, target, entity);
             return;
         }
-        if (entity_flags & 0x80000) {
+        if (entity_flags & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(actor_in, position, target, entity);
             update_timed_effect_size_and_position(actor_in, position, target, entity);
             return;
@@ -105,7 +106,7 @@ void update_actor_directional_animation(ActorRecord *actor_in, ObjectPosition *p
     return;
 
     case 2:
-    if (!(target->flags & 0xE000)) {
+    if (!(target->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
         return;
     }
 

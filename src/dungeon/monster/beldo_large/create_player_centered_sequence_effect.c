@@ -29,7 +29,7 @@ void create_player_centered_sequence_effect(ActorRecord *unused_sequence, Object
         sub_object = object-> sprite;
         sub_object->tpage_abr = 0x20;
         sub_object->depth_bias = 0;
-        sub_object->flags |= 0xC;
+        sub_object->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
         position = object->position;
         position->x.v = view_reference_entity.x.v;

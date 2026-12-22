@@ -33,8 +33,7 @@ void update_ramping_color_effect(OffsetColorEffectBody *effect, ObjectPosition *
     effect->extent = scaled_value;
     phase = effect->elapsed_ticks;
     if (phase >= 0x40) {
-        NODE_HEADER(effect)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
         return;
     }
     if (phase < 0x10) {

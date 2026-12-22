@@ -1,6 +1,4 @@
-/* Cache scaled service result.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/ll34_581000_80016000:80017FB8, PD:town/ll34_594800_80016000:80019268.
- */
+/* Cache scaled service result. */
 #include "town/scene/service/cache_scaled_service_result_g00738.h"
 #include "town/scene/service.h"
 #include "town/shop/object.h"

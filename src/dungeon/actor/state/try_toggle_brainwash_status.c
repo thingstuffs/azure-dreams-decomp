@@ -36,7 +36,7 @@ u32 try_toggle_brainwash_status(ActorRecord *attacker, ActorRecord *target) {
         chance = base_chance;
     }
     if (chance >= 0x30) {
-        if (attacker->flags1C & 0x2000) {
+        if (attacker->flags1C & ACTOR_PLAYER_SIDE) {
             if (!(target->flags1C & ACTOR_PLAYER_SIDE)) {
                 if ((get_entity_effect_value(target, STATUS_BRAINWASH) << 0x10) != 0) {
                     clear_slots_of_type(target, STATUS_BRAINWASH);

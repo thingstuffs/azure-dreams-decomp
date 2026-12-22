@@ -1,10 +1,6 @@
 #include "shared/gpu_packets.h"
 #include "shared/sprite_part_command.h"
 #include "dungeon/effect/particle.h"
-/* Rowbase phase-2 landing shape (docs/rowbase_lane_phase2.md): natural plain C
- * at the Beldo region true base 0x80174334 — the function defines its
- * TRUE-space name draw_gouraud_textured_ribbon_quad; the j->0x8017xxxx words are its own local
- * if/else joins (gap probe 5). No pins, no noreturn scaffolding. */
 #include "common.h"
 #include "shared/game_work.h"
 #include "sdk/libgpu.h"
@@ -33,7 +29,7 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
     scratch->local_matrix.t[0] = position->x.w.i;
     scratch->local_matrix.t[1] = position->y.w.i;
     scratch->local_matrix.t[2] = position->z.w.i;
-    render_state->flags |= 0x8000;
+    render_state->flags |= SPRITE_OFFSCREEN;
 
     PushMatrix();
 
@@ -89,7 +85,7 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
              ((u16)(packet->y2 + 0x20) < 0x121)) |
             (((u16)(packet->x3 + 0x20) < 0x181) &&
              ((u16)(packet->y3 + 0x20) < 0x121))) {
-            render_state->flags &= 0x7FFF;
+            render_state->flags &= ~SPRITE_OFFSCREEN;
 
             scratch->uv_u_extent += scratch->uv_u_start;
             if (scratch->uv_u_extent & 0x100) {
@@ -161,12 +157,8 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
             }
 
             packet->code |= render_state->color.c.code;
-            packet->tag = (packet->tag & 0xFF000000) |
-                (scratch->ordering_table[scratch->ot_index] & 0x00FFFFFF);
 
-            scratch->ordering_table[scratch->ot_index] =
-                (scratch->ordering_table[scratch->ot_index] & 0xFF000000) |
-                ((u32)packet & 0x00FFFFFF);
+            addPrim(&scratch->ordering_table[scratch->ot_index], packet);
         }
     }
 

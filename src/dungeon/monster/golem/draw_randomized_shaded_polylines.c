@@ -1,5 +1,4 @@
 #include "shared/gpu_packets.h"
-#include "shared/ot_link.h"
 #include "dungeon/effect/projected_quad_scratch.h"
 #include "common.h"
 #include "shared/game_work.h"
@@ -12,9 +11,8 @@
 /* A three-point shaded polyline occupies eight words. The renderer sets
  * the length byte separately before updating the low 24 bits of the tag. */
 typedef struct S_80175A90_2 {
-    /* UNION: draw_randomized_shaded_polylines sets the length byte at +3 of each prim it takes from the
-     * packet cursor, then rewrites the low 24 bits of the same tag word when it links that prim. Byte trial:
-     * the byte store spelled on a plain u32 word (mask and or) compiles differently. */
+    /* UNION: the length byte at +3 is set on its own, then the low 24 bits of the same tag word are rewritten
+     * when the prim is linked; a plain u32 does not match. */
     union { struct { u32 v; } at00; struct { u8 pad[0x3]; u8 v; } at03; } unk_00;   /* overlapping accesses */
     u8 r0, g0, b0, code;
     u16 x0, y0;
@@ -36,8 +34,6 @@ void draw_randomized_shaded_polylines(ObjectPosition *start_pos, ObjectPosition 
     S_80175A90_2 *prim;
     s32 line_index = 0;
     s32 endpoint_red = 0xC0;
-    u32 addr_mask = 0x00FFFFFF;
-    u32 length_mask = 0xFF000000;
 
     GpuContext *initial_context = render_state->draw_buffer;
 
@@ -131,10 +127,7 @@ void draw_randomized_shaded_polylines(ObjectPosition *start_pos, ObjectPosition 
 
         depth = scratch->ot_index;
         if (depth < 0x1E0) {
-            prim->unk_00.at00.v =
-                (prim->unk_00.at00.v & length_mask) |
-                (scratch->ordering_table[depth] & addr_mask);
-            OT_SETADDR(&scratch->ordering_table[scratch->ot_index], prim, length_mask, addr_mask);
+            addPrim(&scratch->ordering_table[scratch->ot_index], prim);
         }
 
         line_index++;

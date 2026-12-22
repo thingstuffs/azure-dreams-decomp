@@ -32,7 +32,7 @@ void begin_baloon_attack(ActorRecord *action_state, ObjectPosition *action_conte
                 (u16) (action_state->action_state_flags & 0xFFF7);
             entity->flags1C = (entity->flags1C & 0xFFFBFFFF);
             (sprite->frameTable) = baloon_attack_frames;
-            select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7)
+            select_sprite_entry(sprite, *(VIEW_DIRECTION(entity->facing)
                 + baloon_attack_frames), 0);
             prepare_directional_attack(entity, sprite, entity->facing, 1, 0);
             entity->accuracy = 0x7C;

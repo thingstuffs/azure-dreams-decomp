@@ -5,11 +5,10 @@
 #define NULL 0
 #endif
 
-/* Put each INCLUDE_ASM'd function in its own .text.<name> section so the linker
- * can sort all functions (C + asm, across multi-compiler TU files) back into
- * address order via SORT_BY_NAME(.text.func_*). Defined here (not in the
- * splat-regenerated include_asm.h) so a re-split can't clobber it; the guard
- * makes include_asm.h skip its own plain-.text definition. */
+/* Puts each INCLUDE_ASM function in its own .text.<name> section so the linker can sort all functions (C and
+ * asm) back into address order with SORT_BY_NAME(.text.func_*). Defined here and not in include_asm.h so that
+ * regenerating that file cannot overwrite it; the guard makes include_asm.h skip its own plain .text
+ * definition. */
 #if !defined(M2CTX) && !defined(PERMUTER)
 #define INCLUDE_ASM(FOLDER, NAME) \
     __asm__( \
@@ -33,45 +32,24 @@ typedef short          s16;
 typedef unsigned int   u32;
 typedef int            s32;
 
-/* ===========================================================================
- * gte_* -- GTE (COP2) intrinsic family.
- *
- * gcc 2.7.2 has no C lowering for coprocessor 2 -- no intrinsic, no builtin,
- * no pattern -- so the original psyq source could not have contained plain C
- * for these words either: the COP2 stream comes from psyq's own
- * `inline_c.h`/`gtemac.h`, whose gte_* macros are fixed inline-asm templates.
- * The macros below reproduce those templates, so they are the original source
- * construct, not a transcription of the target. Every gte_* body is a fixed
- * psyq template: COP2 transfer/command words only (the %0 operands are gcc's
- * choice), plus the load-delay `nop`s and the `sra`/`sh`/`sw` that belong to a
- * psyq macro's own published body. Both arms below define the same set of
- * macros.
- *
- * MATCHING ARM. Every template is __volatile__ spelled out: gcc 2.7.2 does not
- * treat an output-less asm as implicitly volatile, and every GTE op has side
- * effects on the COP2 register file that gcc cannot see. Stores also carry a
- * "memory" clobber; loads and commands deliberately do not (that is psyq's own
- * shape). Command words are written as the `cop2 <imm25>` mnemonic, which
- * assembles to the exact retail word with mipsel-linux-gnu-as -march=r3000;
- * `.word 0x4Axxxxxx` is the equivalent fallback if a future binutils drops the
- * r3000 cop2 mnemonic. No "+r" constraint is used (gcc 2.7.x rejects `+`).
- *
- * PORT ARM (-DNON_MATCHING) is a REAL GTE, not a no-op: these ops COMPUTE
- * values that the surrounding C then stores and branches on, so a stub would
- * silently corrupt the port. gte_port_* below implements the psx-spx GTE
- * semantics (1/4096 fixed point, saturation, FIFOs, the UNR division) over one
- * shared register file, `g_gte`; exactly one port TU defines the storage with
- *     #define GTE_PORT_STATE_OWNER
- *     #include "common.h"
- * and the ported libgte (SetRotMatrix/SetTransMatrix/SetGeomOffset/...) must
- * write g_gte's control registers -- the ops here only READ them.
- * MODELLED: MAC0-3 and IR0-3 saturation+flags, SZ/SXY/RGB FIFOs, OTZ, and the
- * FLAG register (bit 31 error summary over the documented lanes) because
- * func_800CA184 reads FLAG via gte_stflg. NOT modelled (documented, not
- * accidental): the 44-bit MAC accumulator's wrap-on-overflow (we flag and keep
- * the wide value), per-term overflow detection (we check the accumulated sum),
- * and the RTPS/RTPT lm=1 IR3-flag quirk (every row here uses lm=0 there).
- * =========================================================================== */
+/* gte_* macros for the GTE (COP2). C has no way to express these operations, so they come from PsyQ's own
+ * inline_c.h and gtemac.h, whose gte_* macros are fixed asm templates. The macros below reproduce those
+ * templates, including the nops and stores that are part of a PsyQ macro's own body. Both arms define the
+ * same set of macros.
+ * The game build writes every template __volatile__ on purpose, because an asm without outputs is not
+ * otherwise treated as volatile. Stores also clobber "memory"; loads and commands do not, as in PsyQ.
+ * Commands are written as cop2 with a 25-bit number. The "+r" constraint is not used because it is rejected
+ * by the original compiler.
+ * The port build (NON_MATCHING) is a real GTE, not a stub, because the C stores and branches on the computed
+ * values. gte_port_* follows the psx-spx description (1/4096 fixed point, saturation, FIFOs, UNR division)
+ * over one shared register file, g_gte. Exactly one port file defines its storage by defining
+ * GTE_PORT_STATE_OWNER before including common.h. The ported libgte (SetRotMatrix, SetTransMatrix,
+ * SetGeomOffset and so on) must write the control registers of g_gte; the operations here only read them.
+ * Modelled: MAC0 to MAC3 and IR0 to IR3 saturation and flags, the SZ, SXY and RGB FIFOs, OTZ, and the FLAG
+ * register (bit 31 is the error summary), which func_800CA184 reads through gte_stflg. Not modelled on
+ * purpose: wrap on overflow of the 44-bit MAC accumulator (the wide value is kept and flagged), overflow
+ * detection per term (the sum is checked), and the IR3 flag quirk of RTPS and RTPT with lm=1 (the game uses
+ * lm=0 there). */
 #ifdef NON_MATCHING
 
 typedef struct {
@@ -108,7 +86,7 @@ extern GteState g_gte;
 /* FLAG lanes that feed the bit-31 error summary (psx-spx: bits 30..23, 18..13). */
 #define GTE_FLAG_ERROR_MASK 0x7F87E000u
 
-/* MAC1..3 <- 44-bit accumulator, flagged, then arithmetic-shifted by `sh`. */
+/* MAC1 to MAC3 take the 44-bit accumulator: the overflow flag is set, then the value is shifted right arithmetically by `sh`. */
 static __inline__ s32 gte_port_setmac(int i, long long v, int sh)
 {
     if (v > 0x7FFFFFFFFFFLL) {
@@ -416,7 +394,7 @@ static __inline__ void gte_port_stsv(void *p)
 #define gte_stflg(r0)           (*(u32 *)(void *)(r0) = g_gte.flag)
 #define gte_strgb(r0)           (*(u32 *)(void *)(r0) = gte_port_rgb2())
 
-#else /* !NON_MATCHING -- byte-matching arm: psyq's own COP2 templates */
+#else /* !NON_MATCHING, psyq's own COP2 templates */
 
 /* -- transfers ---------------------------------------------------------- */
 #define gte_ldv0(r0) \
@@ -428,28 +406,21 @@ static __inline__ void gte_port_stsv(void *p)
                          : : "r"(r0), "r"(r1), "r"(r2))
 #define gte_ldrgb(r0) \
     __asm__ __volatile__("lwc2 $6, 0(%0)" : : "r"(r0))
-/* IR0 from a REGISTER value (not memory) -- retail 0x800AFEC4 `mtc2 $v1,$8`. */
+/* Loads IR0 from a register value, not from memory. */
 #define gte_ldir0(r0) \
     __asm__ __volatile__("mtc2 %0, $8" : : "r"(r0))
 
 /* -- commands ----------------------------------------------------------- */
-/* The two leading nops are part of psyq's command macros: they cover the GTE's
- * load-use latency after the lwc2/mtc2 transfer that precedes the command. */
+/* The two leading nops are part of PsyQ's command macros. They cover the GTE's load-use latency after the
+ * transfer that precedes the command. */
 #define gte_rtv0tr()    __asm__ __volatile__("nop;nop;cop2 0x0480012")
 #define gte_rtps()      __asm__ __volatile__("nop;nop;cop2 0x0180001")
 #define gte_rtpt()      __asm__ __volatile__("nop;nop;cop2 0x0280030")
-/* _nn ("no nops"): the SAME command with psyq's two leading hazard nops omitted.
- * Retail omits them wherever the load-use latency after the preceding lwc2/mtc2
- * is ALREADY covered -- by the scheduled instructions that separate the transfer
- * from the command, or by a preceding command's own latency. Those sites are
- * two words shorter than the plain macro can express, and no source-level or
- * scheduling change can delete literal nop text embedded in a fixed asm template.
- *
- * USE ONLY where the retail bytes show no leading nops. These are NOT a general
- * optimisation: dropping the cover where the hazard is real changes GTE results
- * on hardware. Within a single function some sites need the nops and others do
- * not (func_800AED64 carries both forms -- its second gte_rtpt() keeps them, and
- * blanket removal there measured aligned 8 with two words missing). */
+/* _nn ("no nops"): the same command without PsyQ's two leading nops. The original omits them where the
+ * latency after the preceding transfer is already covered, by the code between the transfer and the command
+ * or by a preceding command. Use these only where the original has no leading nops: dropping them where the
+ * hazard is real changes GTE results on hardware, and some calls in one function need them while others do
+ * not. */
 #define gte_rtps_nn()   __asm__ __volatile__("cop2 0x0180001")
 #define gte_rtpt_nn()   __asm__ __volatile__("cop2 0x0280030")
 #define gte_ncds_nn()   __asm__ __volatile__("cop2 0x0E80413")
@@ -471,8 +442,7 @@ static __inline__ void gte_port_stsv(void *p)
 #define gte_stsxy3_g3(r0) \
     __asm__ __volatile__("swc2 $12, 8(%0);swc2 $13, 16(%0);swc2 $14, 24(%0)" \
                          : : "r"(r0) : "memory")
-/* SXY0/1/2 into three DISTINCT addresses (retail func_8004C36C) -- not the
- * one-base POLY_G3 form above; each vertex earns its own address register. */
+/* SXY0/1/2 into three separate addresses, unlike the POLY_G3 form above, which takes one. */
 #define gte_stsxy3(r0, r1, r2) \
     __asm__ __volatile__("swc2 $12, 0(%0);swc2 $13, 0(%1);swc2 $14, 0(%2)" \
                          : : "r"(r0), "r"(r1), "r"(r2) : "memory")

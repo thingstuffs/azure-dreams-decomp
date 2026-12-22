@@ -44,12 +44,12 @@ void wait_blume_status_and_animate(ActorRecord *controller, ObjectPosition *cont
     actor = actor_in;
     switch (state) {
     case 0:
-        if (sprite->flags & 0xE000) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             DungeonGlobalStatus *counter;
 
             (sprite->frameTable) = blume_direction_frames_2;
             select_sprite_entry(sprite,
-                blume_direction_frames_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                blume_direction_frames_2[VIEW_DIRECTION(actor->facing)],
                 0);
             counter = &g_dungeon_status;
             counter->activity_counts.parts.pending_action_count--;
@@ -145,9 +145,9 @@ void wait_blume_status_and_animate(ActorRecord *controller, ObjectPosition *cont
 
         (sprite->frameTable) = blume_status_wait_frames;
         select_sprite_entry(sprite,
-            blume_status_wait_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            blume_status_wait_frames[VIEW_DIRECTION(actor->facing)],
             0);
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             controller->unk_8C.handler = dispatch_blume_actions;
             break;
         } else {
@@ -160,7 +160,7 @@ void wait_blume_status_and_animate(ActorRecord *controller, ObjectPosition *cont
         break;
 
     case 2:
-        if (sprite->flags & 0xE000) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             DungeonGlobalStatus *counter_m = &g_dungeon_status;
             counter_m->activity_counts.parts.pending_action_count--;
 

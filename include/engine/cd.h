@@ -1,6 +1,6 @@
 #ifndef ENGINE_CD_H
 #define ENGINE_CD_H
-/* Prototypes of the functions defined in src/engine/cd/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/cd/. */
 
 #include "common.h"
 

@@ -1,6 +1,6 @@
 #ifndef MAIN_DATA_H
 #define MAIN_DATA_H
-/* Imported data declarations for this image; maintained by tools/headers. */
+/* Data declarations for this image. */
 
 #include "common.h"
 #include "shared/object_node.h"
@@ -32,7 +32,7 @@ void D_800274D8(struct CardChooserBody *menu);
 
 
 
-extern u8 D_80027A9C[ ];
+void D_80027A9C(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 card_message_window_fill_template[ ];
 extern u8 card_shaded_panel_packet_tags[ ];
 extern u8 card_file_list_chain_indices;
@@ -55,7 +55,7 @@ extern u8 card_rotated_grid_object[ ];
 extern ObjectNodeHeader card_boot_slot_selection_menu_node;
 extern u8 card_boot_choice_panel_node[ ];
 extern u8 card_save_heading_object[ ];
-extern s32 text_sprite_builder_address[ 4 ];
+s32 text_sprite_builder_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern SpritePartCommand settings_screen_panel_sprite_source[];
 extern s32 card_file_list_entry_0_display_payload;
 extern s32 card_file_list_entry_1_display_payload;
@@ -112,7 +112,7 @@ extern u8 card_dev_low_blocks_top_message[ ];
 extern u8 card_dev_low_blocks_bottom_message[ ];
 extern u8 card_dev_remaining_saves_suffix_text[ ];
 extern short card_dev_save_title_template[ ];
-extern u8 D_80402F04[ ];
+void D_80402F04(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 struct CardSaveOperationBody;
 /* Installed address of finish_save_slot_check. */
 void D_80405CB8(struct CardSaveOperationBody *operation);
@@ -122,7 +122,7 @@ void D_80405CB8(struct CardSaveOperationBody *operation);
 void D_80407D90(struct CardChooserBody *menu);
 void D_80407DB8(struct CardChooserBody *menu);
 
-extern void *D_80407F40;
+void D_80407F40(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 struct CardDevAllocatedObject;
 extern void (*card_object_callbacks[])(struct CardDevAllocatedObject *object);
@@ -180,13 +180,13 @@ extern u8 D_804F281B[ ];
 extern u8 D_805030EF[ ];
 extern u8 attract_scene_index[ ];
 extern s32 dev_card_directory_counts[ ];
-extern s32 display_registration_tag;
+s32 display_registration_tag(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 runtime_state_restore_requested;
 extern u8 save_heading_chain_indices[];
 extern u8 settings_palette_rect;
 
 
-/* Imported data with no C definition (decision 74), formerly one-symbol headers. */
+/* Imported data that no C file defines. */
 /* Devkit card-server directory records at 0x80409290. The search routines
  * advance by 0x28 bytes; the remaining-block reader uses the size at 0x18. */
 typedef struct DevCardDirectoryEntry {

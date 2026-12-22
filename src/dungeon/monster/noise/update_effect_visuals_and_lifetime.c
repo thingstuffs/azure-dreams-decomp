@@ -58,12 +58,7 @@ void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *state_arg, O
     }
 
     effect_params = effect->source;
-    scaled_offset = (effect_params->data.texture.height + effect_params->offset_y) *
-              effect->scale_y;
-    if (scaled_offset < 0) {
-        scaled_offset += 0xFFF;
-    }
-    scaled_offset >>= 12;
+    scaled_offset = ((effect_params->data.texture.height + effect_params->offset_y) * effect->scale_y) / 4096;
     effect->offset_y = (s16)(((s32)(-scaled_offset)) / 2);
 
     if (state->use_linked_position == 0) {
@@ -78,7 +73,7 @@ void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *state_arg, O
         coord_work.position.vz = reference_coords->z.w.i;
         reference_value = RotTransPers(&coord_work.position, &coord_work.screen_xy, &coord_work.depth_cue, &coord_work.gte_flag);
         effect->depth_bias = position_value - reference_value -
-            (view_direction_depth_biases[((g_game_work.view.camera_rotation.parts.viewAngle + state->direction + 0x100) >> 9) & 7] * 2);
+            (view_direction_depth_biases[VIEW_DIRECTION(state->direction)] * 2);
     } else {
         effect->depth_bias = 4;
     }
@@ -86,7 +81,6 @@ void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *state_arg, O
     next_ticks = state->ticks_remaining - 1;
     state->ticks_remaining = next_ticks;
     if ((next_ticks << 16) <= 0) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
 }

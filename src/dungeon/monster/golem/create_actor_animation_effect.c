@@ -10,8 +10,6 @@
 #include "engine/graphics.h"
 #include "dungeon/monster/golem.h"
 
-   /* dst in create_actor_animation_effect */
-
 
 
 #include "dungeon/data.h"
@@ -37,7 +35,7 @@ void * create_actor_animation_effect(ActorRecord *unused, ObjectPosition *positi
         primitive->scale_y = 0x1000;
         primitive->scale_x = 0x1000;
         primitive->depth_bias = 1;
-        primitive->flags |= 0xC;
+        primitive->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         primitive->tpage_abr |= 0x20;
         select_sprite_entry(primitive, 0x37, 0);
 

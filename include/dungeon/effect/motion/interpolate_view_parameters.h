@@ -82,6 +82,7 @@ typedef struct OrbitProjectileBody {
 
 /* State shared by the orbiting sprite and the directed effect it creates on expiry. */
 typedef struct AttachedRandomAngleEffectBody {
+    /* PAD: Bytes 0x0E-0x1F, 0x2C-0xC7 keep the body layout. Nothing uses them after the node is cleared. */
     TargetedDamageSpell *owner;
     s16 phase;
     s16 timer;
@@ -95,11 +96,10 @@ typedef struct AttachedRandomAngleEffectBody {
     u8 pad_2C[0x9C];
 } AttachedRandomAngleEffectBody;
 
-/* Advance the seven-stage action and its attached movement/effects.
- * Every finished stage clears the tick counter and steps to the next phase in place
- * (the compiler merges the identical stage tails into one copy). */
+/* Advance the seven-stage action and its attached movement and effects. Every finished stage clears the tick
+ * counter and steps to the next phase. */
 void view_interpolation_update_address(void);
-void register_node(void *, void *);
+#include "engine/node/registration.h"
 void SetTile(void *);
 void AddPrim(void *, void *);
 #include "engine/node/allocation.h"
@@ -115,7 +115,7 @@ void D_8002457C(TargetCompletionEffectBody *, ObjectPosition *, struct SpriteFra
 #include "dungeon/effect/sprite/rotating_entries.h"
 extern SpritePartCommand orbit_projectile_trail_commands;
 #include "dungeon/effect/sprite/rising_entries.h"
-extern u8 D_80024C0C[];
+void D_80024C0C(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern SpritePartCommand orbit_projectile_sprite_source[];
 #include "dungeon/effect/sprite/shared_entries.h"
 void D_80025094(AttachedRandomAngleEffectBody *, ObjectPosition *, struct SpriteFrameState *);
@@ -136,5 +136,4 @@ void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, ObjectPositi
 void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, ObjectPosition *transform, struct SpriteFrameState *visual);
 void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, s16 effect_index);
 void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual);
-extern void (*const D_80024000)(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual);
 #endif

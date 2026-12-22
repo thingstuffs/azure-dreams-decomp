@@ -40,7 +40,7 @@ void create_jittered_child_effect(ObjectNodeHeader *parent, s32 effect_value, s1
         effect->sprite->depth_bias = 0;
         state = effect->sprite;
         effect_data = NODE_BODY(effect);
-        state->flags = state->flags | 0xC;
+        state->flags = state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         effect->sprite->tpage_abr = 0x20;
         transform = effect->position;
         transform->velocity_z.v = 0;

@@ -1,5 +1,6 @@
 #include "shared/actor_property_flags.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/actor_status_flags.h"
 #include "dungeon/monster/tyrant/update_tyrant_actor.h"
 #include "engine/entity.h"
 #include "dungeon/item.h"
@@ -85,7 +86,7 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     }
 
     part_flags = sprite->flags;
-    if (!(part_flags & 0x8000)) {
+    if (!(part_flags & SPRITE_OFFSCREEN)) {
         view_angle = g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100;
         state_direction = (view_angle >> 9) & ACTOR_ELEMENT_MASK;
         previous_direction = body->sprite_direction;
@@ -102,23 +103,23 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
         direction_flag = dir_sprite_flag[direction_index];
         if (direction_flag != 0) {
-            sprite->flags |= 1;
+            sprite->flags |= SPRITE_FLIP_X;
         } else {
-            sprite->flags &= 0xFFFE;
+            sprite->flags &= ~SPRITE_FLIP_X;
         }
-        if (!(entity->flags1C & 0x20)) {
+        if (!(entity->flags1C & ACTOR_PARALYZED)) {
             if (!(sprite->flags & 0x40)) {
                 advance_sprite_animation_and_textures(sprite);
             }
         } else {
-            sprite->flags |= 0x7000;
+            sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
         }
         apply_monster_koyaw_data(entity->flags1C, &sprite->color.c.r);
     } else {
-        if (part_flags & 0x800) {
-            new_part_flags = part_flags & 0x8FFF;
+        if (part_flags & SPRITE_ANIM_PAUSED) {
+            new_part_flags = part_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
         } else {
-            new_part_flags = part_flags | 0x7000;
+            new_part_flags = part_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
         }
         sprite->flags = new_part_flags;
     }
@@ -140,23 +141,23 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if ((s16)ground_height < 0x200) {
             base_height = entity->ground_height;
             if (body->height_offset.parts.high + base_height < (s16)ground_height) {
-                entity->flags1C &= 0xF7FFFFFF;
+                entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
             } else {
                 if ((s16)ground_height >= base_height) {
                     body->height_offset.value = 0;
                     motion->velocity_z.v = 0;
-                    entity->flags1C |= 0x08000000;
+                    entity->flags1C |= ACTOR_GROUNDED;
                     body->fall_ticks = 0;
                 } else {
                     motion->velocity_z.v = 0;
-                    entity->flags1C |= 0x08000000;
+                    entity->flags1C |= ACTOR_GROUNDED;
                     body->fall_ticks = 0;
                     body->height_offset.parts.high = ground_height - entity->ground_height;
                 }
             }
             entity_flags = entity->flags1C;
-            if (entity_flags & 0x40000000) {
-                entity->flags1C = entity_flags & 0xBFFFFFFF;
+            if (entity_flags & ACTOR_REFRESH_GROUND) {
+                entity->flags1C = entity_flags & ACTOR_REFRESH_GROUND_CLEAR_MASK;
                 ground_height = sample_terrain_surface_height(
                     (sprite->tile_x << 6) | 0x20,
                     (sprite->tile_y << 6) | 0x20,
@@ -166,10 +167,10 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 entity->ground_height = ground_height;
             }
         } else {
-            entity->flags1C &= 0xF7FFFFFF;
+            entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         }
     } else {
-        entity->flags1C &= 0xF7FFFFFF;
+        entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
     }
 
     motion->z.w.i =

@@ -8,17 +8,17 @@
 #include "dungeon/system.h"
 #include "dungeon/level.h"
 #include "dungeon/player/action_handlers_data.h"
+#include "shared/pad_state.h"
 
 /* Waits for status slot 1 to clear, processes linked actors, and updates pending-action and dungeon flags. */
 void update_timed_actor_action(ActorRecord *object, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *resource) {
     s32 state;
-        /* MATCH: Keep the guard result in v0 across argument setup. */
+        /* guard holds each test result in a local to match the original. */
     s32 guard;
     GameWork *work;
-        /* MATCH: Keep the shared flag table in its retail saved register. */
+        /* The status pointer is kept in the local status to match the original. */
     DungeonGlobalStatus *status;
-        /* MATCH: Keep the incoming resource in a3 for the pass-through call. */
-        /* MATCH: Set a0 in both guard delay slots without a redundant call-slot move. */
+        /* resource is passed on through the local callResource to match the original. */
     ActorRecord *callResource;
 
     state = object->action_phase;
@@ -29,9 +29,9 @@ void update_timed_actor_action(ActorRecord *object, ObjectPosition *unused_1, Sp
         object->action_phase += 1;
         break;
     case 1:
-                /* MATCH: Prevent propagation of the a3 copy into the a0 argument setup. */
+                /* callResource is set from resource in two places on purpose; this is needed to match the original. */
         if ((g_dungeon_status.flags & 4) == 0 && (object->unk_A0.parts.high & 0x10) != 0) {
-            guard = work->buttons & 0x20;
+            guard = work->buttons & PAD_CIRCLE;
             callResource = resource;
             if (guard != 0) {
                 guard = check_action_available_without_nearby_actor();

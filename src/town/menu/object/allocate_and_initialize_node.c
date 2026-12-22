@@ -30,7 +30,7 @@ static ObjectNodeHeader *create_catalog_display_node(ObjectNodeHeader *owner) {
             SD_Call(0x701);
         } else {
             release_null_terminated_entries(payload->allocations);
-            node->flags |= 0x8000;
+            node->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             node = 0;
         }

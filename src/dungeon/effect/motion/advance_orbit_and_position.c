@@ -25,7 +25,7 @@ void advance_orbit_and_position(IndexedColorSpriteBody *orbit, ObjectPosition *p
     }
     orbit->orbit_angle = (s16) (next_angle - ((wrap_angle >> 0xC) << 0xC));
     advance_sprite_animation_and_textures(object);
-    if (object->flags & 0x6000) {
+    if (object->flags & SPRITE_ANIM_DONE) {
         select_record_entry_and_value(object, &high_particle_sprite_entries, 0);
         position->x.w.i = (s16) (orbit->center_x + ((s32) ((rsin(orbit->orbit_angle) >> 4) * 0x1C) >> 8));
         position->y.w.i = (s16) (orbit->center_y + ((s32) ((rcos(orbit->orbit_angle) >> 4) * 0x1C) >> 8));

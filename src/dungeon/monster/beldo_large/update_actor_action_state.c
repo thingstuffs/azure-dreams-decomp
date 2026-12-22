@@ -23,6 +23,7 @@ s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/monster/beldo_large_frames.h"
 
 #include "dungeon/actor/state.h"
+#include "shared/actor_status_flags.h"
 
 /* Processes object action states, dispatches actor_arg actions, and updates directional tiles. */
 void update_beldo_large_action_state(ActorRecord *obj_arg, ObjectPosition *context_arg, SpriteFrameState *target_arg, ActorRecord *actor_arg) {
@@ -41,14 +42,13 @@ void update_beldo_large_action_state(ActorRecord *obj_arg, ObjectPosition *conte
     action_state = obj_arg->action_phase;
     switch (action_state) {
     case 0:
-        if (!(target_arg->flags & 0xE000)) {
+        if (!(target_arg->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         obj_kind = obj_arg->tail.scratch.beldo_large.pose;
         if (obj_kind == 0xE || (obj_kind < 0xF ? obj_kind == 0xD : obj_kind == 0xF)) {
             (target_arg->frameTable) = beldo_large_frame_set_4;
-            select_sprite_entry(target_arg, beldo_large_frame_set_4[((g_game_work.view.camera_rotation.parts.viewAngle + actor_arg->facing + 0x100)
-                >> 9) & 7], 0);
+            select_sprite_entry(target_arg, beldo_large_frame_set_4[VIEW_DIRECTION(actor_arg->facing)], 0);
         }
         counter_base = &g_dungeon_status;
         counter_value = (counter_base->activity_counts.parts.pending_action_count);
@@ -62,8 +62,7 @@ void update_beldo_large_action_state(ActorRecord *obj_arg, ObjectPosition *conte
         if (obj_kind == 0xE || (obj_kind < 0xF ? obj_kind == 0xD : obj_kind == 0xF)) {
             if (target_arg->frameTable != beldo_large_frame_set_4) {
                 (target_arg->frameTable) = beldo_large_frame_set_4;
-                select_sprite_entry(target_arg, beldo_large_frame_set_4[((g_game_work.view.camera_rotation.parts.viewAngle + actor_arg->facing + 0x100)
-                    >> 9) & 7], 0);
+                select_sprite_entry(target_arg, beldo_large_frame_set_4[VIEW_DIRECTION(actor_arg->facing)], 0);
             }
         }
         target = target_arg;
@@ -71,8 +70,7 @@ void update_beldo_large_action_state(ActorRecord *obj_arg, ObjectPosition *conte
             obj_kind = obj_arg->tail.scratch.beldo_large.pose;
             if (obj_kind == 0xE || (obj_kind < 0xF ? obj_kind == 0xD : obj_kind == 0xF)) {
                 (target->frameTable) = beldo_large_frame_set_7;
-                select_sprite_entry(target, beldo_large_frame_set_7[((g_game_work.view.camera_rotation.parts.viewAngle + actor_arg->facing + 0x100)
-                    >> 9) & 7], 0);
+                select_sprite_entry(target, beldo_large_frame_set_7[VIEW_DIRECTION(actor_arg->facing)], 0);
             }
         } else {
             held_base = &g_dungeon_status;
@@ -95,11 +93,11 @@ void update_beldo_large_action_state(ActorRecord *obj_arg, ObjectPosition *conte
                 return;
             }
             actor_flags = actor_arg->flags1C;
-            if (actor_flags & 0x100) {
+            if (actor_flags & ACTOR_PUSH_PENDING) {
                 begin_pushed_actor_move(obj_arg, context_arg, target, actor_arg);
                 return;
             }
-            if (actor_flags & 0x80000) {
+            if (actor_flags & ACTOR_LIFTED) {
                 begin_actor_move_to_target_facing(obj_arg, context_arg, target, actor_arg);
                 update_multi_form_actor_movement(obj_arg, context_arg, target, actor_arg);
                 return;
@@ -135,11 +133,10 @@ void update_beldo_large_action_state(ActorRecord *obj_arg, ObjectPosition *conte
             obj_kind = obj_arg->tail.scratch.beldo_large.pose;
             if (obj_kind == 0xE || (obj_kind < 0xF ? obj_kind == 0xD : obj_kind == 0xF)) {
                 (target->frameTable) = beldo_large_frame_set_7;
-                select_sprite_entry(target, beldo_large_frame_set_7[((g_game_work.view.camera_rotation.parts.viewAngle + actor_arg->facing + 0x100)
-                    >> 9) & 7], 0);
+                select_sprite_entry(target, beldo_large_frame_set_7[VIEW_DIRECTION(actor_arg->facing)], 0);
             }
         }
-        if (target->flags & 0x8000) {
+        if (target->flags & SPRITE_OFFSCREEN) {
             break;
         }
         counter_base = &g_dungeon_status;
@@ -151,7 +148,7 @@ void update_beldo_large_action_state(ActorRecord *obj_arg, ObjectPosition *conte
 
     case 2:
         target = target_arg;
-        if (!(target->flags & 0xE000)) {
+        if (!(target->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         counter_base = &g_dungeon_status;

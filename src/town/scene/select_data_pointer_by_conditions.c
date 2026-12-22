@@ -19,7 +19,7 @@ void select_data_pointer_by_conditions(void **out_data) {
     s32 state_index;
     register TownValues *condition_table;
 
-    condition_table = (TownValues *)(D_80010000 + 0x7134);
+    condition_table = (TownValues *)(D_80010000.save_image + 0x7134);
     condition_ids = *condition_table;
     if (get_script_flag_mask(F_veld_kill) != 0) {
         selected_data = &D_80017530;

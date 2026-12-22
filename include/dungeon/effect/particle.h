@@ -59,9 +59,8 @@ typedef struct TwoRowObjectGroupBody {
     s16 row;
     s16 angle;
     s32 color_step;
-    /* UNION: update_rotating_effect_vertices steps the packed color word of its TwoRowObjectGroupBody by
-     * color_step and tests the top byte (+3) of the same word. Byte trial: a plain s32 with the byte test
-     * spelled as a mask compiles differently. */
+    /* UNION: update_rotating_effect_vertices steps the packed color word by color_step and tests its top byte
+     * (+3); a plain s32 with a mask does not match. */
     union {
         struct { s32 v; } at00;
         struct { u8 pad[0x3]; u8 v; } at03;
@@ -169,6 +168,7 @@ typedef struct DisplaySpawnerEffectBody {
 
 /* The spell owns the sprite command at +0x96. Its tiled fade child signals completion at +0x90. */
 typedef struct ParticleCleanupWork {
+    /* PAD: Bytes 0x0C-0x77, 0x7C-0x7D, 0x80-0x81, 0x84-0x87, 0x8C-0x8F, 0x92-0x95 keep the body layout. Nothing uses them after the node is cleared. */
     SpellEffectHeader spell;
     u8 pad_0C[0x6C];
     s16 target_height;
@@ -253,7 +253,7 @@ typedef struct GrowingTargetRipple {
     s16 unk_12; /* set to 1 by the creator, read by neither callback */
 } GrowingTargetRipple;
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 #include "shared/dungeon_effect_views.h"
 struct JitteredGroupEffectBody;
 struct FadingProjectileSpellBody;
@@ -283,8 +283,9 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
 
 /* Lifetime and original position for a short-lived red spark. */
 typedef struct ShortLivedRedSparkBody {
+    /* PAD: Bytes 0x00-0x13, 0x16-0x31, 0x36-0x41 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x14];
-    s16 unk_14;
+    s16 direction; /* the slot of JitteredCountdownParticleBody.direction; the one caller passes 0 and nothing reads it */
     u8 pad_16[0x1C];
     u16 ticks_remaining;
     s16 total_ticks;
@@ -296,7 +297,7 @@ typedef struct ShortLivedRedSparkBody {
 
 /* The two countdown values used by the layered sprite pulse callback. */
 typedef struct LayeredSpritePulseBody {
-    /* PAD: Bytes 0x00-0x17 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x17 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x18];
     s16 ticks_remaining;
     s16 total_ticks;
@@ -415,11 +416,11 @@ extern SpritePartCommand actor_effect_impact_sprite_commands[1];
 extern SpritePartTexture moving_effect_sprite_command;
 extern SpritePartCommand palette_transition_trail_commands[];
 extern s16 D_8002992C;
-extern s32 D_8010AC34;
+void D_8010AC34(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void D_80167C74(TargetedRibbonBody *, ObjectPosition *, SpriteFrameState *);
 struct FadeEffect;
 void D_80164DA4(struct FadeEffect *, ObjectPosition *);
-extern u8 D_80166914[];
+s32 D_80166914(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void D_80165580(void *, ObjectPosition *, SpriteFrameState *);
 void D_800245EC(ParticleCleanupEffectBody *, ObjectPosition *, SpriteFrameState *);
 void D_80167A2C(void *, ObjectPosition *, SpriteFrameState *);

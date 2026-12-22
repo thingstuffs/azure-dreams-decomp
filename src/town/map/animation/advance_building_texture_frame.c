@@ -89,6 +89,7 @@ void advance_building_texture_frame(BuildingSelectionHandlerBody *state)
         rect->w = 16;
         rect->h = 1;
         LoadImage(rect, upload_data);
+    /* fallthrough */
     default:
         return;
     }

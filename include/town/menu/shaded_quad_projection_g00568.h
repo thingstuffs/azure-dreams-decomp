@@ -2,8 +2,6 @@
 #define TOWN_MENU_SHADED_QUAD_PROJECTION_G00568_H
 
 struct ObjectPosition;
-/* inferred-strong shaded_quad_projection_g00568; shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800A56D0. */
 
 #include "common.h"
 #include "shared/gpu_packets.h"
@@ -23,7 +21,7 @@ typedef struct OutputPair {
 
 
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void project_and_enqueue_shaded_quad(SVECTOR vertex_0, SVECTOR vertex_1, SVECTOR vertex_2, SVECTOR vertex_3, s32 shade);
 
 #endif

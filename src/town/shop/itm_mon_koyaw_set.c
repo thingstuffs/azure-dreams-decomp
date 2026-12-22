@@ -1,4 +1,5 @@
 #include "common.h"
+#include "town/shop.h"
 #include "shared/game_state.h"
 
 
@@ -33,6 +34,4 @@ void itm_mon_koyaw_set(s32 slot, u8 *entry_flags, TownSlotSnapshot *record, s8 r
     }
 }
 
-/* MECHANISM: The retail leaf is frameless and holds the runtime index in $t2 across both regions.
-   Explicit destination/end live ranges wrap a 16-byte chunk assignment, exposing $t0/$t1
-   while retaining GCC's load-four/store-four lowering; the post-copy page base is scope-split. */
+/* The base address is set up again as copy_page after the record copy, to match the original. */

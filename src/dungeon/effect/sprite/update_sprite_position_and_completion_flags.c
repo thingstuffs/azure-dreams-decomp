@@ -10,8 +10,7 @@
 void lower_sprite_until_animation_finishes(void *body, ObjectPosition *position, SpriteFrameState *object) {
     position->z.v += 0xFFFE8000;
     advance_sprite_animation_and_textures(object);
-    if (object->flags & 0x6000) {
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (object->flags & SPRITE_ANIM_DONE) {
+        NODE_MARK_REMOVE(body);
     }
 }

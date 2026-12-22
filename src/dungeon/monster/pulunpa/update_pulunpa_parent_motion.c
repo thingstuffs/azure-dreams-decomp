@@ -11,6 +11,7 @@
 #include "dungeon/monster/pulunpa.h"
 #include "dungeon/monster/pulunpa.h"
 #include "dungeon/monster/pulunpa_frame_set_3.h"
+#include "shared/actor_status_flags.h"
 
 /* Updates object state or selects a source table entry from the target direction. */
 /* Updates Pulunpa's parent-relative motion and floor traps, then restores the idle frames for its normal
@@ -22,7 +23,7 @@ void update_pulunpa_parent_motion(ActorRecord *object_arg, ObjectPosition *posit
     void *state_table;
 
     if (update_actor_transform_from_parent(object_arg, position, source_arg, actor) != 0) {
-        if ((check_actor_floor_trap(source, target) << 0x10) > 0) {
+        if (check_actor_floor_trap(source, target) > 0) {
             if (((u32)object->unk_A4.value >> 24) != 0) {
                 object->unk_8C.handler = pulunpa_variant_action_address;
             } else {
@@ -34,18 +35,18 @@ void update_pulunpa_parent_motion(ActorRecord *object_arg, ObjectPosition *posit
 
     state_table = source->frameTable;
     if (state_table == pulunpa_direction_frames) {
-        if (target->flags1C & 0x208) {
+        if (target->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) {
             return;
         }
         source->frameTable = D_801762C8;
-        select_sprite_entry(source, D_801762C8[((g_game_work.view.camera_rotation.parts.viewAngle + target->facing + 0x100) >> 9) & 7],
+        select_sprite_entry(source, D_801762C8[VIEW_DIRECTION(target->facing)],
             0);
     } else if (state_table == pulunpa_frame_set_3) {
-        if (target->flags1C & 0x208) {
+        if (target->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) {
             return;
         }
         source->frameTable = D_80176328;
-        select_sprite_entry(source, D_80176328[((g_game_work.view.camera_rotation.parts.viewAngle + target->facing + 0x100) >> 9) & 7],
+        select_sprite_entry(source, D_80176328[VIEW_DIRECTION(target->facing)],
             0);
     } else {
         return;

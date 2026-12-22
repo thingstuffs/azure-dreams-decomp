@@ -1,3 +1,4 @@
+#include "shared/pad_state.h"
 #include "slus/gp_d92c_owned.h"
 
 #include "engine/audio.h"
@@ -21,13 +22,13 @@ int update_reset_button_hold(void)
         return 0;
     }
     trigger_flags = (input_state->pressed_buttons);
-    if (trigger_flags & 0x100) {
-        if (!(input_state->buttons & 0x800)) {
+    if (trigger_flags & PAD_SELECT) {
+        if (!(input_state->buttons & PAD_START)) {
             camera_shoulder_repeat_latch = 1;
         }
     }
-    else if (trigger_flags & 0x800) {
-        if (input_state->buttons & 0x100) {
+    else if (trigger_flags & PAD_START) {
+        if (input_state->buttons & PAD_SELECT) {
             camera_shoulder_repeat_latch = 1;
         }
         else {
@@ -37,13 +38,13 @@ int update_reset_button_hold(void)
         }
     }
     held_flags = input_state->buttons;
-    if (!(held_flags & 0x100)) {
+    if (!(held_flags & PAD_SELECT)) {
         camera_shoulder_repeat_latch = 0;
         camera_shoulder_hold_ticks = 0;
         return 0;
     }
     if (camera_shoulder_repeat_latch != 0) {
-        if (held_flags & 0x800) {
+        if (held_flags & PAD_START) {
             camera_shoulder_hold_ticks += animation_tick_scale;
             if (camera_shoulder_hold_ticks >= 0x169) {
                 camera_shoulder_hold_ticks = 0x168;

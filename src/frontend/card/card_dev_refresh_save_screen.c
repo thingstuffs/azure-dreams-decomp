@@ -4,10 +4,11 @@
 #include "frontend/card/server_aliases.h"
 #include "frontend/card/server_imports.h"
 #include "shared/object_node.h"
+#include "shared/object_node_flags.h"
 
 
-/* Dual symbols at the same address force load-via-v1 / store-via-at RMW
- * (retail uses separate %hi materializations, not a reused base reg). */
+/* card_ui_dirty_flags is loaded and stored in separate steps to match the original; the simpler form does
+ * not. */
 
 /* Processes object components and sets the object and global 0x8000 flags. */
 void release_card_screen_parts(ObjectNodeHeader *node) {
@@ -26,7 +27,7 @@ void release_card_screen_parts(ObjectNodeHeader *node) {
         }
         object_flags = node->flags;
         global_flags = card_ui_dirty_flags;
-        object_flags |= 0x8000;
+        object_flags |= NODE_REMOVE;
         global_flags |= 0x8000;
         node->flags = object_flags;
         card_ui_dirty_flags = global_flags;

@@ -1,17 +1,14 @@
 #ifndef TOWN_PERSON_ACTOR_OUTPUT_STATE_G00671_H
 #define TOWN_PERSON_ACTOR_OUTPUT_STATE_G00671_H
 /* shared declarations for actor output state. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800CAA34. */
 
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/town_object.h"
 #include "town/person/lookup_motion.h"
 
-/* arg0 in raise_object_while_counter_runs */
-
 #include "town/person/position.h"
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void raise_object_while_counter_runs(TownObjectRecord *state, ObjectPosition *output);
 
 #endif

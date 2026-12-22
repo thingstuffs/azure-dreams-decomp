@@ -1,4 +1,4 @@
-/* Relinked copy of town/func_808781C8 (func_808781C8.c); its step flag is 0x107 (twin 0x1F9), otherwise retail differs only at relocation sites. */
+/* The same code exists with step flag 0x1F9; this copy uses 0x107. */
 #include "town/shop/state.h"
 #include "common.h"
 #include "town/scene/flags.h"

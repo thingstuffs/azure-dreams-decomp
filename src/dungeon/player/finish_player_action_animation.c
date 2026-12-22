@@ -4,12 +4,13 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/player.h"
 #include "dungeon/player/object.h"
+#include "shared/actor_status_flags.h"
 
 /* Selects the target's input handler from flags and clears global state when the update returns zero. */
 void finish_player_action_animation(ActorRecord *target, ObjectPosition *unused, SpriteFrameState *flag_data, ActorRecord *source) {
     ActorActionHandler handler;
-    if (!(source->flags1C & 0x100000)) {
-        if (flag_data->flags & 0xE000) {
+    if (!(source->flags1C & ACTOR_CARRYING)) {
+        if (flag_data->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             handler = handle_player_input;
         } else {
             return;

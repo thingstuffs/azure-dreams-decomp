@@ -27,8 +27,8 @@ typedef struct FallingParticleFieldSpellBody {
     u16 unk_14;
 } FallingParticleFieldSpellBody;
 
-extern s32 random_particle_update_address[];
-extern s32 D_80024740[];
+void random_particle_update_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+s32 D_80024740(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* Spawns a timed particle effect, processes its midpoint target, and marks completion. */
 
@@ -59,17 +59,16 @@ typedef struct FallingParticleImpactBody {
 
 
 
-extern M2C_UNK D_80024928;
+void D_80024928(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 #include "dungeon/effect/sprite/moving_entries.h"
 #include "dungeon/effect/sprite/rising_entries.h"
 
 /* Updates effect motion and spawns an impact effect on reaching the surface. */
 
-extern void (*const D_80024000)(FallingParticleFieldSpellBody *, ObjectPosition *);
 
 
 ObjectNodeHeader *allocate_list_node(s32, void *);
-void register_node(void *, void *);
+#include "engine/node/registration.h"
 s16 sample_terrain_surface_height();
 s32 decrement_flagged_item_parameters(ActorRecord *object);
 void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPosition *output);

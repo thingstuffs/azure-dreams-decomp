@@ -10,7 +10,7 @@
 #include "dungeon/effect/shade_callbacks_api.h"
 
 
-extern s32 D_80026490;
+#include "dungeon/effect/shade/staged_fade_data.h"
 
 /* Creates three groups of sixteen objects at the supplied coordinates. */
 void *create_effect_object_groups(s16 x, s16 y, s16 z)

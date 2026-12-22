@@ -11,21 +11,12 @@
 /* The previous-detail transition temporarily clears the catalog handlers.
  * The display argument is passed through both calls while the slots are saved globally. */
 
-/* Vertical display offset shared by the two scrolling steps. */
-typedef struct S_801260E8_4 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-} S_801260E8_4;
-
 void animate_catalog_previous_detail(CatalogDisplay *context)
 {
     s32 action_index;
     s32 object_index;
-    s32 initial_offset;
-    s8 *initial_base;
-    TownInitialPosition *initial_data;
     ItemMenuPart *target_object;
-    S_801260E8_4 *object_data;
+    ItemMenuDisplayPosition *object_data;
     void *data_word;
     u16 object_word;
     s32 clear_index;
@@ -59,38 +50,36 @@ void animate_catalog_previous_detail(CatalogDisplay *context)
         return;
     case 7:
         object_index = 14;
-        initial_base = (s8 *)catalog_grid_layout;
-        initial_offset = 0;
         do {
-            initial_data = (TownInitialPosition *)((u32)initial_offset + (unsigned long)initial_base);
-            initial_offset += 8;
             target_object = catalog_display_node_slots[object_index];
-            data_word = initial_data->data;
+            data_word = catalog_grid_layout[object_index - 14].data;
             object_index += 1;
             target_object->handler = data_word;
         } while (object_index < 16);
+    /* fallthrough */
     case 8:
     case 9:
     case 10:
         object_index = 14;
         do {
-            object_data = (S_801260E8_4 *)catalog_display_node_slots[object_index]->vector;
-            object_word = object_data->unk_02;
+            object_data = catalog_display_node_slots[object_index]->vector;
+            object_word = object_data->position.rotation_y;
             object_index += 1;
-            object_data->unk_02 = (u16)(object_word - 0x100);
+            object_data->position.rotation_y = (u16)(object_word - 0x100);
         } while (object_index < 28);
         return;
     case 11:
         restore_linked_values_from_backup(context);
+    /* fallthrough */
     case 12:
     case 13:
     case 14:
         object_index = 14;
         do {
-            object_data = (S_801260E8_4 *)catalog_display_node_slots[object_index]->vector;
-            object_word = object_data->unk_02;
+            object_data = catalog_display_node_slots[object_index]->vector;
+            object_word = object_data->position.rotation_y;
             object_index += 1;
-            object_data->unk_02 = (u16)(object_word - 0x100);
+            object_data->position.rotation_y = (u16)(object_word - 0x100);
         } while (object_index < 28);
         break;
     case 16:
@@ -104,12 +93,11 @@ void animate_catalog_previous_detail(CatalogDisplay *context)
             clear_index_2 += 1;
             clear_entry_2->handler = 0;
         } while (clear_index_2 < 28);
+    /* fallthrough */
     case 19:
     default:
         break;
     }
 }
 
-/* MECHANISM: The one-argument ABI plus external 20-way table/local epilogue edges yields the
-   retail 0x18 frame and CFG. Scoped clear-loop locals recover v1/v0 coloring and the cursor
-   delay slot; a0/a1 loop roles plus load-boundary keeps preserve the remaining schedules. */
+/* The two clearing loops each have their own variables, to match the original. */

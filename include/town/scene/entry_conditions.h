@@ -30,7 +30,8 @@ s32 scene_condition_false_i(void);
 extern u8 D_000008D8[];
 extern s16 *scene_flag_list_pointers_b[];
 extern s16 *scene_flag_list_pointers[];
-extern u8 D_A06FF53C[];
-extern u8 D_A06FF554[];
-extern u8 D_80700018[];
+extern const EntryConditionTable devkit_first_failed_entry_conditions;
+extern const EntryConditionTable devkit_first_failed_entry_conditions_b;
+extern const EntryConditionTable indexed_failed_test_conditions;
+extern const EntryConditionTable devkit_first_failure_conditions;
 #endif

@@ -10,14 +10,14 @@
 s32 initialize_storage_window_resources(StorageMenuObject *menu, s32 input)
 {
     DisplayPositionWords *defaults;
-    s32 *state_data;
+    u16 **state_data;
     ItemMenuPart **setup_result;
     void *init_result;
     s32 success;
 
     success = 0;
-    state_data = (s32 *)&menu->allocations[0];
-    setup_result = (ItemMenuPart **)rebuild_pointer_pool(state_data, input, 0xC);
+    state_data = menu->allocations;
+    setup_result = rebuild_pointer_pool(state_data, input, 0xC);
     menu->parts = setup_result;
     if (setup_result != 0) {
         defaults = &display_vector_defaults;

@@ -1,4 +1,4 @@
-/* Relinked copy of town/dispatch_first_rejected_entry (dispatch_first_rejected_entry.c); retail differs only at relocation sites. */
+/* The same code as dispatch_first_rejected_entry, linked at another address. */
 #include "town/scene/entry_conditions.h"
 #include "town/scene.h"
 #include "town/devkit/flag_test_imports.h"

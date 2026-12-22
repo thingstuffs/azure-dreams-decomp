@@ -30,7 +30,6 @@ struct DroppedObjectMotionBody;
 /* Applies data to an object, updates its slots, and handles delayed consumption. */
 s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *data, s16 action, struct DroppedObjectMotionBody *context)
 {
-    u8 *slot_scan;
     SpriteFrameState *object_sprite;
     DungeonGlobalStatus *status;
     ActorRecord *current_object;
@@ -40,11 +39,9 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *data, s16 action, stru
     ActorRecord *search_actor;
     void *search_body;
     ObjectPosition *callback;
-    const DefEntry *message_table;
     void *message_start;
     s32 slot;
     s32 scan_slot;
-    s32 slot_count;
     void *message_end;
     s16 delay_timer;
     u32 flags;
@@ -74,41 +71,27 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *data, s16 action, stru
                 /* BYTES: The status block is reached through the page base; naming it as g_dungeon_status changes the compiled unit. */
                 status_page = (u8 *)0x80080000;
             } else {
-                message_table = item_action_definitions;
-                slot_scan = (u8 *)object;
-scan_next:
-                if (slot_scan[8] == 0) {
-                    flags = object->flags14;
-                    if (flags & ACTOR_ELEMENT_FIRE) {
-                        scan_slot = ((data->subtype - 1) * 3) + 1;
-                        slot_scan[8] = scan_slot;
-                    } else if (flags & ACTOR_ELEMENT_WATER) {
-                        scan_slot = ((data->subtype - 1) * 3) + 2;
-                        slot_scan[8] = scan_slot;
-                    } else if (flags & ACTOR_ELEMENT_WIND) {
-                        scan_slot = ((data->subtype - 1) * 3) + 3;
-                        slot_scan[8] = scan_slot;
-                    }
-
-                    slot_count = data->amount;
-                    slot_count /= 10;
-                    ((ActorAbility *)(slot_scan + 8))->stored_level = slot_count;
-                    ((ActorAbility *)(slot_scan + 8))->effective_level = slot_count;
-
-                    if (object->flags14 & 0x4000) {
-                        message_start = get_unused_text_buffer();
-                        message_end = append_entity_display_text(object, message_start);
-                        message_end = expand_text_control_codes(magic_ball_effect_lead_text, message_end);
-                        message_end = expand_text_control_codes(
-                            message_table[slot_scan[8]].normal_name, message_end);
-                        message_end = expand_text_control_codes(magic_ball_effect_suffix_text, message_end);
-                        clear_byte_and_advance(message_end);
-                        display_text_with_fullwidth_adjustment(message_start);
-                    }
-                } else {
-                    slot_scan += 3;
-                    if ((s32)slot_scan < (s32)object + 9) {
-                        goto scan_next;
+                for (scan_slot = 0; scan_slot < 3; scan_slot++) {
+                    if (object->abilities[scan_slot].id == 0) {
+                        if (object->flags14 & ACTOR_ELEMENT_FIRE) {
+                            object->abilities[scan_slot].id = ((data->subtype - 1) * 3) + 1;
+                        } else if (object->flags14 & ACTOR_ELEMENT_WATER) {
+                            object->abilities[scan_slot].id = ((data->subtype - 1) * 3) + 2;
+                        } else if (object->flags14 & ACTOR_ELEMENT_WIND) {
+                            object->abilities[scan_slot].id = ((data->subtype - 1) * 3) + 3;
+                        }
+                        object->abilities[scan_slot].effective_level = object->abilities[scan_slot].stored_level = data->amount / 10;
+                        if (object->flags14 & ACTOR_PARTY_MEMBER) {
+                            message_start = get_unused_text_buffer();
+                            message_end = append_entity_display_text(object, message_start);
+                            message_end = expand_text_control_codes(magic_ball_effect_lead_text, message_end);
+                            message_end = expand_text_control_codes(
+                                item_action_definitions[object->abilities[scan_slot].id].normal_name, message_end);
+                            message_end = expand_text_control_codes(magic_ball_effect_suffix_text, message_end);
+                            clear_byte_and_advance(message_end);
+                            display_text_with_fullwidth_adjustment(message_start);
+                        }
+                        break;
                     }
                 }
                 clear_item_slot(data);

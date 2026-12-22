@@ -13,11 +13,10 @@ void update_owner_positioned_sprite(OwnerPositionedSpriteBody *body, ObjectPosit
     s32 flags1E;
 
     outer = body->owner;
-    flags1E = outer->flags & 0x8000;
+    flags1E = outer->flags & NODE_REMOVE;
     sprite_effect_update_count++;
     if (flags1E != 0) {
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
         return;
     }
     field_c_target->color.word = outer->sprite->color.word;

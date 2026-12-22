@@ -14,7 +14,7 @@
 
 /* Test the object status, reversing the result when the linked record has bit 3 set. */
 s32 check_door_status_inverted(TownObjectRecord *door) {
-    if ((((TownSpawnEntry *)door->spawn_active)->flags & 8) != 0) {
+    if ((door->spawn_entry->flags & 8) != 0) {
         return door->item_slot == 0;
     }
     return door->item_slot != 0;
@@ -42,8 +42,8 @@ void initialize_door_variant(TownObjectRecord *record_data, ObjectPosition *posi
         }
         record_data->state_callback = handler;
     }
-    ((SceneCollider *)record_data)->position = position;
-    ((SceneCollider *)record_data)->bounds = &town_door_collision_bounds;
+    record_data->collider.head.position = position;
+    record_data->collider.head.bounds = &town_door_collision_bounds;
     record_data->phase = 0;
 }
 
@@ -51,7 +51,7 @@ void initialize_door_variant(TownObjectRecord *record_data, ObjectPosition *posi
 void update_door_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite)
 {
     register TownObjectRecord *callback_object;
-    u8 *linked_flag;
+    TownSpawnEntry *spawn_entry;
     s32 check_result;
     void (*callback)(void *, void *, ObjectPosition *, SpriteFrameState *);
 
@@ -59,9 +59,9 @@ void update_door_object(TownObjectRecord *object, ObjectPosition *position, Spri
     callback_object = object;
 
     if (check_result != 0) {
-        linked_flag = object->spawn_active;
-        if (linked_flag != 0) {
-            *linked_flag = 0;
+        spawn_entry = object->spawn_entry;
+        if (spawn_entry != 0) {
+            spawn_entry->active = 0;
         }
         unlink_node_if_registered(object);
         NODE_HEADER(object)->flags |= NODE_REMOVE;
@@ -75,10 +75,10 @@ void update_door_object(TownObjectRecord *object, ObjectPosition *position, Spri
 
 /* Install the next object handler when the update call succeeds. */
 void create_door_shared_object(TownObjectRecord *object, TownObjectRecord *unused_context, ObjectPosition *origin, SpriteFrameState *unused_data) {
-    u8 *active_flag = object->spawn_active;
+    TownSpawnEntry *spawn_entry = object->spawn_entry;
     u8 status_byte = ((u8)(object->state_index));
 
-    if (create_default_display_object(object, active_flag, origin, status_byte) != 0) {
+    if (create_default_display_object(object, spawn_entry, origin, status_byte) != 0) {
         object->state_callback = &check_door_entry_and_open;
     }
 }
@@ -271,7 +271,7 @@ void change_door_map(TownObjectRecord *door, s32 *map_table) {
 void create_door_transition_objects(TownObjectRecord *entity, TownObjectRecord *unused_context, ObjectPosition *origin, SpriteFrameState *unused_data) {
     s16 step_result;
 
-    step_result = create_display_object_series(entity, entity->spawn_active, origin, entity->unk_90);
+    step_result = create_display_object_series(entity, entity->spawn_entry, origin, entity->unk_90);
     entity->unk_90 = step_result;
     if ((step_result << 0x10) == 0) {
         entity->state_callback = &start_door_entry_or_wait;

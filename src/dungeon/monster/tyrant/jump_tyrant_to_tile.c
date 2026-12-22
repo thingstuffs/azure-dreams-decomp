@@ -1,5 +1,5 @@
 #include "shared/actor_status_flags.h"
-/* Relinked copy of dungeon/func_80B1AA58 (func_80B1AA58.c); this jump variant keeps its counter at +0xA0 (twin +0xA8) and uses launch speed 0xFFE80000 / gravity 0x60000 (twin 0xFFEE0000 / 0x40000); otherwise retail differs only at relocation sites. */
+/* A second version of another jump routine. Its counter unk_A0 is at +0xA0 (the other uses +0xA8), and it uses launch speed 0xFFE80000 and gravity 0x60000 instead of 0xFFEE0000 and 0x40000. */
 #include "common.h"
 #include "dungeon/actor.h"
 #include "shared/tile_object.h"
@@ -21,6 +21,7 @@
 #include "dungeon/data.h"
 #include "dungeon/monster/tyrant_frames.h"
 #include "dungeon/monster/tyrant/spawn.h"
+#include "shared/actor_action_flags.h"
 
 /* Updates a jump toward the destination tile and completes movement when its timer expires. */
 void jump_tyrant_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -33,13 +34,13 @@ void jump_tyrant_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
     state = jump->action_phase;
     switch (state) {
     case 0:
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
         sprite->frameTable = tyrant_slot_f_hop_start_direction_frames;
         select_sprite_entry(
             sprite,
-            tyrant_slot_f_hop_start_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            tyrant_slot_f_hop_start_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         jump->action_state_flags |= 8;
         motion->velocity_z.v = 0xFFE80000;
@@ -47,6 +48,7 @@ void jump_tyrant_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
         jump->unk_A0.value = 0;
         jump->action_phase++;
 
+    /* fallthrough */
     case 1:
         frames_left = jump->action_timer;
         jump->height_offset.value -= jump->unk_A0.value;
@@ -76,6 +78,7 @@ void jump_tyrant_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
             jump->action_phase++;
         }
 
+    /* fallthrough */
     case 2:
         if (actor->flags1C & ACTOR_GROUNDED) {
             jump->action_state_flags &= 0xFFF7;
@@ -86,10 +89,11 @@ void jump_tyrant_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
             sprite->frameTable = tyrant_slot_f_landing_direction_frames;
             select_sprite_entry(
                 sprite,
-                tyrant_slot_f_landing_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                tyrant_slot_f_landing_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
             jump->action_phase++;
         }
+    /* fallthrough */
     default:
         break;
     }
@@ -109,12 +113,12 @@ void jump_tyrant_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
         }
 
         actor_flags = actor->flags1C;
-        if (actor_flags & 0x2000) {
-            if (actor->action_flags & 0x8000) {
-                actor->action_flags &= 0x7FFF;
+        if (actor_flags & ACTOR_PLAYER_SIDE) {
+            if (actor->action_flags & ACTOR_ACTION_PENDING) {
+                actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             }
-        } else if (!(actor_flags & 0x410)) {
-            if (actor_flags & 0x20000) {
+        } else if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+            if (actor_flags & ACTOR_PLAYER_AWARE) {
 
                 actor->facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
@@ -123,7 +127,7 @@ void jump_tyrant_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
         }
 
 finish:
-        if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
+        if (check_actor_floor_trap(sprite, actor) > 0) {
             jump->unk_8C.handler = tyrant_slot_f_action_callback;
             on_actor_status_updated(actor);
         }

@@ -45,16 +45,19 @@ void cast_garuda_targeted_spell(ActorRecord *action_state, ObjectPosition *motio
             switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
             case 7:
                 is_special = 1;
+            /* fallthrough */
             case 3:
                 action_data = &actor->abilities[2].id;
                 break;
             case 6:
                 is_special = 1;
+            /* fallthrough */
             case 2:
                 action_data = &actor->abilities[1].id;
                 break;
             case 5:
                 is_special = 1;
+            /* fallthrough */
             case 1:
                 action_data = &actor->abilities[0].id;
                 break;
@@ -118,7 +121,7 @@ void cast_garuda_targeted_spell(ActorRecord *action_state, ObjectPosition *motio
                               &action_state->action_state_flags) == 0) {
                 return;
             }
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
             create_two_row_object_group(position, (s16)(((s32)*action_data - 1) % 3));
             play_sound_if_enabled(0x703);
             action_state->action_phase++;
@@ -141,20 +144,21 @@ void cast_garuda_targeted_spell(ActorRecord *action_state, ObjectPosition *motio
 
     case 1:
         if (get_cd_command_queue_depth() != 0) {
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         action_state->action_phase++;
 
+    /* fallthrough */
     case 2:
         if (!((sprite->frame_index == 3) &&
-              (sprite->flags & 0x1000)) &&
-            !(sprite->flags & 0xE000)) {
+              (sprite->flags & SPRITE_ANIM_STEPPED)) &&
+            !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         action_state->action_state_flags |= 0x80;
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_z.v = 0;
@@ -165,7 +169,7 @@ void cast_garuda_targeted_spell(ActorRecord *action_state, ObjectPosition *motio
             sprite->frameTable = garuda_frame_set_3;
             select_sprite_entry(
                 sprite,
-                garuda_frame_set_3[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                garuda_frame_set_3[VIEW_DIRECTION(actor->facing)],
                 0);
         }
 
@@ -173,7 +177,7 @@ void cast_garuda_targeted_spell(ActorRecord *action_state, ObjectPosition *motio
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         action_state->unk_8C.handler = update_creature_animation_action;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {

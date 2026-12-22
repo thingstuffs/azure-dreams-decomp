@@ -12,6 +12,8 @@
 #include "dungeon/monster/ghosh.h"
 #include "dungeon/item.h"
 #include "dungeon/data.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_status_flags.h"
 
 /* Advance the command stream and update the object's direction, animation, and effects. */
 s32 advance_boss_command_stream(ActorRecord *object_arg, ObjectPosition *context_arg, SpriteFrameState *entity_arg) {
@@ -68,7 +70,7 @@ s32 advance_boss_command_stream(ActorRecord *object_arg, ObjectPosition *context
     obj_flags = obj->action_flags;
     angle <<= 9;
     obj->facing = angle;
-    obj_flags |= 0x8000;
+    obj_flags |= ACTOR_ACTION_PENDING;
     obj->action_flags = obj_flags;
     opcode = command & 0xF8;
 
@@ -90,7 +92,7 @@ s32 advance_boss_command_stream(ActorRecord *object_arg, ObjectPosition *context
         if (old_anim != anim) {
             (entity->frameTable) = anim;
             select_sprite_entry(entity,
-                *((((g_game_work.view.camera_rotation.parts.viewAngle + obj->facing + 0x100) >> 9) & 7) + anim),
+                *(VIEW_DIRECTION(obj->facing) + anim),
                 0);
         }
         break;
@@ -100,7 +102,7 @@ s32 advance_boss_command_stream(ActorRecord *object_arg, ObjectPosition *context
         if (old_anim != anim) {
             (entity->frameTable) = anim;
             select_sprite_entry(entity,
-                *((((g_game_work.view.camera_rotation.parts.viewAngle + obj->facing + 0x100) >> 9) & 7) + anim),
+                *(VIEW_DIRECTION(obj->facing) + anim),
                 0);
         }
         break;
@@ -110,17 +112,17 @@ s32 advance_boss_command_stream(ActorRecord *object_arg, ObjectPosition *context
         if (old_anim != anim) {
             (entity->frameTable) = anim;
             select_sprite_entry(entity,
-                *((((g_game_work.view.camera_rotation.parts.viewAngle + obj->facing + 0x100) >> 9) & 7) + anim),
+                *(VIEW_DIRECTION(obj->facing) + anim),
                 0);
         }
         break;
     case 0xE8:
         old_anim = entity->frameTable;
-        anim = D_80174A9C;
+        anim = ghosh_command_e8_d8_frames;
         if (old_anim != anim) {
             (entity->frameTable) = anim;
             select_sprite_entry(entity,
-                anim[((g_game_work.view.camera_rotation.parts.viewAngle + obj->facing + 0x100) >> 9) & 7],
+                anim[VIEW_DIRECTION(obj->facing)],
                 0);
             create_ghosh_pulunpa_actor(entity->tile_x, entity->tile_y,
                 context_arg->z.w.i);
@@ -129,17 +131,17 @@ s32 advance_boss_command_stream(ActorRecord *object_arg, ObjectPosition *context
         break;
     case 0xD8:
         old_anim = entity->frameTable;
-        anim = D_80174A9C;
+        anim = ghosh_command_e8_d8_frames;
         if (old_anim != anim) {
             (entity->frameTable) = anim;
             select_sprite_entry(entity,
-                anim[((g_game_work.view.camera_rotation.parts.viewAngle + obj->facing + 0x100) >> 9) & 7],
+                anim[VIEW_DIRECTION(obj->facing)],
                 0);
-            entity->flags |= 0x800;
+            entity->flags |= SPRITE_ANIM_PAUSED;
         }
         break;
     case 0xD0:
-        entity_flag = entity->flags & 0x800;
+        entity_flag = entity->flags & SPRITE_ANIM_PAUSED;
         entity->flags = entity_flag;
         if (entity_flag != 0) {
             entity->flags = 0;
@@ -150,13 +152,13 @@ s32 advance_boss_command_stream(ActorRecord *object_arg, ObjectPosition *context
         if (entity->frameTable != anim) {
             (entity->frameTable) = anim;
             select_sprite_entry(entity,
-                anim[((g_game_work.view.camera_rotation.parts.viewAngle + obj->facing + 0x100) >> 9) & 7],
+                anim[VIEW_DIRECTION(obj->facing)],
                 0);
             create_sprite_above_boss();
             audio_x = entity->tile_x;
             audio_y = entity->tile_y;
             audio_param = 0x3000;
-            if (obj->flags1C & 0x2000) {
+            if (obj->flags1C & ACTOR_PLAYER_SIDE) {
                 audio_param = 0x300;
             }
             update_map_cell_flags_with_item_limit(audio_x, audio_y, audio_param);

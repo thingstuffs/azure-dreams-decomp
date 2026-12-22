@@ -5,7 +5,7 @@
 
 static inline const TownFlagDependency *flag_dependency_at(const TownFlagDependency *records, s32 index)
 {
-    /* BYTES: Indexing a typed dependency table changes the address calculation (bytes-20261220-657). */
+    /* BYTES: Indexing a typed dependency table changes the address calculation. */
     return (const TownFlagDependency *)(index * sizeof(TownFlagDependency) + (unsigned long)records);
 }
 

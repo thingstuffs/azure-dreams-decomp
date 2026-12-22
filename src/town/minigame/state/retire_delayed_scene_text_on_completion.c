@@ -30,8 +30,7 @@ void retire_delayed_scene_text_on_completion(TownCollectionText *object) {
         break;
     case 1:
         if (status_data->flags & TOWN_COLLECTION_FINISHED) {
-            NODE_HEADER(object)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(object);
         }
         break;
     }

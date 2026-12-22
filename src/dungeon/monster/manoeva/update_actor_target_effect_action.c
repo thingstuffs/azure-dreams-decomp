@@ -25,6 +25,8 @@
 
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_property_flags.h"
 
 void *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 value);
 
@@ -60,14 +62,14 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
     switch (state) {
     case 0:
         sprite_flags = sprite->flags;
-        if (!(sprite_flags & 0xE000)) {
+        if (!(sprite_flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        if (!(sprite_flags & 0x8000)) {
+        if (!(sprite_flags & SPRITE_OFFSCREEN)) {
             play_sound_if_enabled(0x80D);
         }
         body->action_phase = body->action_phase + 1;
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0;
             return;
         }
@@ -76,7 +78,7 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
 
     case 1:
         if (!(body->action_timer & 3)) {
-            if (!(sprite->flags & 0x8000)) {
+            if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 spawn_offset_motion_object(body, context, sprite, 0);
                 spawn_offset_motion_object(body, context, sprite, 1);
             }
@@ -136,12 +138,13 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
         }
 
         body->action_phase = body->action_phase + 1;
+    /* fallthrough */
     case 2:
         map_flags = actor->flags14;
         sound_x = sprite->tile_x;
         sound_y = sprite->tile_y;
         tile_mask = 0x3000;
-        if (map_flags & 0x2000) {
+        if (map_flags & ACTOR_CLASS_ENABLED) {
             tile_mask = 0x300;
         }
         update_map_cell_flags_with_item_limit(sound_x, sound_y, tile_mask);
@@ -156,7 +159,7 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
             register_node(object, process_linked_states_mode_zero);
             sprite->color.c.code = 0;
             sprite->clut = sprite->clut - 0x80;
-            sprite->flags |= 0xC;
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             unlink_entity_node(actor);
             callback_flags = node_storage;
             *(u32 *)&callback_flags->update_callback |= 0x80000000;
@@ -168,7 +171,7 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
         sound_x = sprite->tile_x;
         sound_y = sprite->tile_y;
         tile_mask = 0x3000;
-        if (map_flags & 0x2000) {
+        if (map_flags & ACTOR_CLASS_ENABLED) {
             tile_mask = 0x300;
         }
         cycle_map_cell_flags(sound_x, sound_y, tile_mask);
@@ -200,9 +203,9 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
         retire_tracked_effect_by_id(object);
         sprite->color.c.code = 0;
         sprite->color.unsigned_word = 0x00808080;
-        sprite->flags |= 0x800;
+        sprite->flags |= SPRITE_ANIM_PAUSED;
         sprite->clut = sprite->clut + 0x80;
-        sprite->flags &= 0xFFF3;
+        sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         body->action_phase = body->action_phase + 1;
         return;
 
@@ -216,7 +219,7 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
                 g_dungeon_status.activity_counts.parts.pending_action_count - 1;
             actor->pending_turn_updates = 0;
             actor->flags1C &= 0xEFFFFFFF;
-            actor->action_flags &= 0x7FFF;
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
     }
 }

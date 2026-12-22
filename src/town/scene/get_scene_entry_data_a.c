@@ -3,7 +3,7 @@
 #include "town.h"
 
 
-/* Returns the address of D_8001968C. */
+/* Returns the address of home_return_entry_data_a. */
 s32 *get_scene_entry_data_a(void) {
-    return &D_8001968C;
+    return &home_return_entry_data_a;
 }

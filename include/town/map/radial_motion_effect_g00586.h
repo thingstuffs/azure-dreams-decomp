@@ -1,7 +1,6 @@
 #ifndef TOWN_MAP_RADIAL_MOTION_EFFECT_G00586_H
 #define TOWN_MAP_RADIAL_MOTION_EFFECT_G00586_H
 /* Radial motion effect shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800AB02C. */
 
 #include "common.h"
 #include "shared/object_node.h"
@@ -10,11 +9,6 @@
 #include "shared/dir_step.h"
 #include "shared/dungeon_moving_views.h"
 #include "engine/node.h"
-
-/* arg0 in create_reverse_motion_effect */
-
-/* arg1 in spawn_radial_effect_objects */
-/* object in spawn_radial_effect_objects */
 
 /* The two radial spawners fill the same coordinate and launch velocity fields. */
 typedef struct ReverseMotionSource {
@@ -38,7 +32,7 @@ typedef struct ReverseMotionSource {
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 ObjectNodeHeader *create_reverse_motion_effect(ReverseMotionSource *source_motion, u32 flags);
 
 #endif

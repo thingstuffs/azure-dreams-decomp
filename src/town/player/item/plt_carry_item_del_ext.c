@@ -29,7 +29,7 @@ void plt_carry_item_del_ext(void) {
         do {
             linked_object = base->carried_object;
         } while (0);
-        if (linked_object != 0 && ((u8)linked_object->scene_mode == 4 || linked_object->item_kind == 0xD)) {
+        if (linked_object != 0 && (linked_object->collider.head.mode == 4 || linked_object->item.kind == 0xD)) {
             saved_object->state_callback = unlink_and_remove_scene_object;
             base->carried_object = 0;
         }

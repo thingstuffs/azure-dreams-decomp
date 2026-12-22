@@ -10,6 +10,6 @@
 // Assigns the state's data table and invokes the shared handlers.
 void initialize_object_state_from_selector(TownObjectRecord *context, ObjectPosition *selector, SpriteFrameState *state) {
     state->source = selector_object_sprite_source;
-    init_scene_node_mode_3(context, selector, &town_object_resource_table);
+    init_scene_node_mode_3(&context->collider.head, selector, &town_object_resource_table);
     initialize_optional_object_state(context, selector, state, 0);
 }

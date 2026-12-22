@@ -1,3 +1,4 @@
+#include "town/data.h"
 #include "town/scene.h"
 #include "town/player.h"
 #include "shared/record_ptrs.h"
@@ -10,6 +11,6 @@
 void start_race_track_and_clear_flag(void)
 {
     town_scene_root->services->callback_1EC();
-    D_80017AA4 = D_8001798C;
+    race_track_active_sets = race_track_object_set_data;
     clear_script_flag_bit(0x591);
 }

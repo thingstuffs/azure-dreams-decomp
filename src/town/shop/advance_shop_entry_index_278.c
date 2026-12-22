@@ -1,4 +1,4 @@
-/* Relinked copy of town/func_808781C8 (func_808781C8.c); its step flag is 0x278 (twin 0x1F9), otherwise retail differs only at relocation sites. */
+/* The same code exists with step flag 0x1F9; this copy uses 0x278. */
 #include "town/scene/flag_list.h"
 #include "common.h"
 #include "town/shop/state.h"
@@ -14,7 +14,7 @@ s32 advance_shop_entry_index_278(s32 index) {
     if (test_linked_flag_80000c6c(shop_entry_278_guard_flag[0]) == 0 &&
         test_linked_flag_80000c6c(0x278) != 0) {
         if (is_next_entry_zero_after_skipping(index) != 0) {
-            func_80000BC8(D_00000F28[index].first);
+            func_80000BC8(scene_flag_list_links[index].first);
             func_80000C18(0x278);
             return dispatch_first_rejected_entry_b();
         }

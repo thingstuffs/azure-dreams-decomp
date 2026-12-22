@@ -1,4 +1,5 @@
 #include "shared/object_node.h"
+#include "dungeon/item.h"
 /* Ghosh tile stepping and staged actor movement. */
 #include "common.h"
 #include "dungeon/system/random.h"
@@ -17,12 +18,13 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 s32 check_movement_clearance_and_height(s32, void *, void *, s32);
-s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);
 #include "dungeon/item/actor_target.h"
 #include "dungeon/item/position.h"
 #include "dungeon/actor/state.h"
 
 #include "dungeon/effect.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_status_flags.h"
 
 /* Add one signed direction step, retaining the low tile byte. */
 static __inline__ u8 advance_tile(u8 tile, const s16 *table, u16 direction)
@@ -60,8 +62,8 @@ void advance_boss_actor_movement_state(ActorRecord *move_state, ObjectPosition *
     if (g_dungeon_status.flags & 0x2000) {
         update_actor_proximity_flag(sprite, actor, 3, 6, &move_state->route_room);
         move_flags = actor->flags1C;
-        if (move_flags & 0x410) {
-            if (move_flags & 0x400) {
+        if (move_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
+            if (move_flags & ACTOR_CONFUSED) {
                 target = find_adjacent_actor(actor, sprite->tile_x,
                     sprite->tile_y);
                 if (target != 0) {
@@ -87,8 +89,8 @@ void advance_boss_actor_movement_state(ActorRecord *move_state, ObjectPosition *
                 }
             }
         } else {
-            if (!(actor->action_flags & 0x8000)) {
-                if (move_flags & 0x20000) {
+            if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
+                if (move_flags & ACTOR_PLAYER_AWARE) {
                     ActorRecord **heading_ref = &primary_actor_record;
                     SpriteFrameState *position_base = &reference_tile_object;
                     ActorRecord *heading_base;
@@ -157,13 +159,13 @@ void advance_boss_actor_movement_state(ActorRecord *move_state, ObjectPosition *
                 actor->movement_queue_state++;
                 update_map_cell_flags_with_item_limit(sprite->tile_x,
                     sprite->tile_y,
-                              (actor->flags1C & 0x2000) ? 0x300 : 0x3000);
+                              (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
                 step_coord = ((u16)actor->facing >> 9) & 7;
                 sprite->tile_x = advance_tile(sprite->tile_x, x_offsets, step_coord);
                 sprite->tile_y = advance_tile(sprite->tile_y, dir_step_y, step_coord);
                 step_coord = sprite->tile_x;
                 tile_y = sprite->tile_y;
-                if (actor->flags1C & 0x2000) {
+                if (actor->flags1C & ACTOR_PLAYER_SIDE) {
                     tile_mask = 0x300;
                 } else {
                     tile_mask = 0x3000;
@@ -183,11 +185,11 @@ void advance_boss_actor_movement_state(ActorRecord *move_state, ObjectPosition *
         move_result = turn_index < 8;
         if (move_result == 0) {
             actor->movement_queue_state &= 0x7F;
-            actor->action_flags = (u16) (actor->action_flags & 0x7FFF);
+            actor->action_flags = (u16) (actor->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK);
             update_actor_status_and_mp(actor);
             return;
         }
-        actor->action_flags = (u16) (actor->action_flags & 0x7FFF);
+        actor->action_flags = (u16) (actor->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK);
         move_state->route_room =  sprite->room_index;
         actor->pending_turn_updates = (u8) (actor->pending_turn_updates - 1);
         g_dungeon_status.activity_counts.parts.pending_movement_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_movement_count) + 1);

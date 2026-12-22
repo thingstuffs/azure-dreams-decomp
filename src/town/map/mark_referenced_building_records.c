@@ -20,7 +20,7 @@ void mark_referenced_building_records(void) {
     entryIndex = 0;
     recordBase = town_building_records;
     markedFlag = 1;
-    /* BYTES: Removing the one-trip loop changes the building scan (B20-307a). */
+    /* BYTES: Removing the one-trip loop changes the building scan. */
     do {
         indexPageCursor = (u8 *)0x80010000;
     } while (0);

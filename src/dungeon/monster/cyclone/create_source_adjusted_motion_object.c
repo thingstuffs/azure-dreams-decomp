@@ -48,7 +48,7 @@ ObjectNodeHeader *create_source_adjusted_motion_object(ActorRecord *actor, Objec
         render->scale_y = 0x800;
         render->scale_x = 0x800;
         render->color.word = 0x00808080;
-        render->flags |= 0xC;
+        render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render->tpage_abr |= 0x20;
         select_sprite_entry(render, 0x47, 0);
 

@@ -7,7 +7,7 @@
 #include "dungeon/globals.h"
 
 
-extern s32 D_8010B4EC;
+void D_8010B4EC(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* Emit particles at the parent-relative position and retire the emitter when its lifetime expires. */
 void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPosition *position, s32 spawn_context) {
@@ -37,7 +37,7 @@ void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPositio
                 func_7010B864(particle, emitter, position, spawn_context);
                 particle->body.remaining_ticks = 0xA;
                 particle->body.initial_ticks = 0xA;
-                particle->header.update_callback = &D_8010B4EC;
+                particle->header.update_callback = D_8010B4EC;
                 particle_state = particle->header.position;
                 particle_state->velocity_x.v = (s32) (((func_700750E0() & 0x7FFF) - 0x4000) << 7);
                 particle_state->velocity_y.v = (s32) (((func_700750E0() & 0x7FFF) - 0x4000) << 7);

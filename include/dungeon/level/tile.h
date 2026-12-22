@@ -1,4 +1,3 @@
-/* Complete resident-engine cohort contract; review pending. */
 #ifndef DUNGEON_ENGINE_TILE_MAP_H
 #define DUNGEON_ENGINE_TILE_MAP_H
 #include "common.h"

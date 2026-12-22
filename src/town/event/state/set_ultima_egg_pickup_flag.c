@@ -1,5 +1,4 @@
 #include "script_symbols.h"
-/* Recovered retail twin. */
 #include "common.h"
 #include "shared/object_flags.h"
 #include "engine/object.h"

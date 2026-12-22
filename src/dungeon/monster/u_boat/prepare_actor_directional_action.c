@@ -17,13 +17,14 @@ struct ObjectPosition;
 #include "dungeon/effect.h"
 #include "dungeon/monster/u_boat.h"
 #include "dungeon/player/object.h"
+#include "shared/actor_action_flags.h"
 
 typedef struct S_801717D0_3 {
     u8 pad_00[0x98];
     s32 unk_98;
     u8 pad_9C[0xA];
     u16 unk_A6;
-} S_801717D0_3;   /* player in prepare_actor_directional_action */
+} S_801717D0_3;
 
 /* Prepares an entity action, updates its directional animation, and advances the counter. */
 void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *action_param, SpriteFrameState *action_sprite, u8 *frame_table, ActorActionHandler fallback_handler)
@@ -44,7 +45,7 @@ void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *actio
     self = entity;
     self->movement_queue_state &= 0x7F;
 
-    if ((self->flags1C & ACTOR_PLAYER_SIDE) && (((s16)self->action_flags & 0x3FFF) >= 5)) {
+    if ((self->flags1C & ACTOR_PLAYER_SIDE) && (((s16)self->action_flags & ACTOR_ACTION_CODE_MASK) >= 5)) {
         special_action = 1;
         if ((unsigned short)dungeon_actor_ring_anchor->unk_A4.halves.high == 2) {
             counter = g_dungeon_status.activity_counts.parts.pending_action_count;
@@ -56,7 +57,7 @@ void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *actio
         if ((player->unk_98 & 0x3000) == 0x2000 &&
             player->unk_A6 != special_action) {
             player->unk_A6 = special_action;
-            /* BYTES: The actor and halfword views both change the flags update (bytes-20261220-661, bytes-20261220-662). */
+            /* BYTES: The actor and halfword views both change the flags update. */
             *(u16 *)&player->unk_98 |= 0x1000;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
         } else {

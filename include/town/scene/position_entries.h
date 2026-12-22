@@ -36,21 +36,17 @@ extern ScenePositionTemplate flag_20_choice_position_template;
 
 extern s16 flag_20_choice_position_flags[];
 
-extern u8 D_80017A2F[];
-extern char D_80017AB4[];
-extern char D_80018042[];
-extern char D_800182CA[];
-extern u8 D_80018481[];
-extern char D_8001857B[];
-extern u8 D_80018642[];
-extern char D_80018898[];
-extern u8 D_80018B70[];
-extern u8 D_80018D54[];
-extern u8 D_80018F15[];
-extern u8 D_800190C3[];
-extern u8 D_8001A41C[];
-extern s32 *D_80018BA4;
-extern u8 D_80018ED1[9];
+extern u8 casino_room_selection_49_override_response[];
+extern char gym_selection_45_override_response[];
+extern char gym_selection_69_override_response[];
+extern u8 casino_selection_50_override_response[];
+extern char gym_selection_52_override_response[];
+extern u8 casino_selection_33_override_response[];
+extern char gym_selection_41_42_override_response[];
+extern u8 casino_selection_12_pad14_response[];
+extern u8 monster_shop_count_zero_54_response[];
+extern u8 monster_shop_count_zero_entry_38_response[];
+extern u8 sbs17_choice_first_value_12_override_response[9];
 extern ScenePositionEntry hospital_cherrl_trigger_clear_position;
 extern ScenePositionEntry hospital_cherrl_trigger_set_position;
 

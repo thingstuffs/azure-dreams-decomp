@@ -1,5 +1,4 @@
 /* Advance monster status opening and display spacing. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B8E20, CL:town/func_800B8E78. */
 #include "slus.h"
 #include "town/shop/monster_status_opening_g00633.h"
 #include "town/shop.h"
@@ -30,7 +29,7 @@ void layout_monster_status_entries(ItemMenuPart **parts, s32 display_mode) {
         if ((entry_index == 0) && (mode == 4)) {
             entry_id -= 1;
         }
-        entry->handler = (void *)(long)read_display_spacing_word(entry_id);
+        entry->handler = read_display_spacing_word(entry_id);
         spacing = read_display_spacing_byte(entry_id);
         if (spacing == 0x10) {
             entry->position->y = 0;

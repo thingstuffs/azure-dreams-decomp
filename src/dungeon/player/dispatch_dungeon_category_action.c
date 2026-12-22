@@ -1,12 +1,4 @@
 #include "shared/item_ids.h"
-/* dispatch_dungeon_category_action (dungeon overlay) -- MATCHES at gcc 2.8.1 (words_off=0).
- * s32-returning; the r<0 path does `func_80098B10(); return -1;`. gcc emits a
- * dead `j $Lepi` with the `li v0,-1` return-value setup in ITS delay slot; the
- * sibcall `jal func_80098B10` (member of config/sibcall_syms.dungeon.txt) is
- * left as jal because that delay is non-nop. maspsx LEAD-22 SHAPE C relocates
- * the `li v0,-1` into the converted `j func_80098B10` delay slot, matching
- * retail (`j 0x98b10 / li v0,-1`). Config: 2.8.1.
- */
 #include "common.h"
 #include "shared/tile_object.h"
 #include "dungeon/menu/state.h"

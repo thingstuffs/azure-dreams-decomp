@@ -76,7 +76,7 @@ void *spawn_hikewne_actor(s16 mask, s16 value_at_24, s16 value_at_25, s32 value_
         actor->flags1C |= 0x40000;
         actor2->height_offset.parts.high = -0x20;
         part_b->tpage_abr = 0x20;
-        part_b->flags |= 0xC;
+        part_b->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         try_move_actor_to_valid_position(actor2, part_a, part_b, actor);
     }
     return actor;

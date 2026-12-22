@@ -22,7 +22,6 @@ void tick_linear_effect_with_double_refresh(ShortLivedRedSparkBody *state, Objec
     timer = state->ticks_remaining - 1;
     state->ticks_remaining = timer;
     if ((timer << 16) <= 0) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
 }

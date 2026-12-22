@@ -96,7 +96,7 @@ void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoin
     scratch->unk_074 = 0;
     scratch->ordering_table = &global_base->orderTag[GPU_ORDER_DEPTH_BASE];
     packet_next = global_base->packetCursor;
-    sprite->flags = (u16) (sprite->flags | 0x8000);
+    sprite->flags = (u16) (sprite->flags | SPRITE_OFFSCREEN);
     scratch->endpoint_x = (u16) endpoints->x.w.i;
     scratch->endpoint_y = (u16) endpoints->y.w.i;
     render_state = &g_game_work;
@@ -291,7 +291,7 @@ void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoin
                 s32 right_uv;
 
                 setlen(packet_next, 9);
-                sprite->flags = (u16) (sprite->flags & 0x7FFF);
+                sprite->flags = (u16) (sprite->flags & ~SPRITE_OFFSCREEN);
                 coord_work = scratch->texture_width;
                 coord_end = scratch->texture_u;
                 coord_work -= 1;

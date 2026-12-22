@@ -3,7 +3,7 @@
 struct OrbitingTeleportEffectBody;
 struct TargetTrackingBody;
 
-/* Function contracts owned by src/dungeon/effect/ (decision 74; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/dungeon/effect/. */
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
@@ -71,11 +71,12 @@ s32 process_linked_states_mode_zero(ActorRecord *initial_state, ObjectPosition *
 /* Each jitter child follows the preceding child's position. The controller cycles
  * its seven sprite commands and passes the child's index as the jitter phase. */
 typedef struct JitterEffectBody {
+    /* PAD: Bytes 0x00-0x13, 0x1E-0x2D, 0x30-0x31, 0x34-0x3B keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x14];
     ObjectPosition *anchor;
     u16 base_position[3];
     u8 pad_1e[0x10];
-    s16 unk_2E;
+    s16 fade_step; /* 8 from the creator; the update subtracts 8 from fade itself */
     u8 pad_30[2];
     s16 phase;
     u8 pad_34[8];
@@ -83,7 +84,7 @@ typedef struct JitterEffectBody {
 } JitterEffectBody;
 void jitter_effect_position_and_fade(JitterEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 #include "shared/dungeon_moving_views.h"
 #include "shared/sprite_part_command.h"
 void update_oriented_offset_effect_position(PayloadObjectBody *state, ObjectPosition *position);

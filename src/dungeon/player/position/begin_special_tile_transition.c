@@ -27,7 +27,7 @@ void begin_special_tile_transition(ActorRecord *state, ObjectPosition *unused_po
     clear_player_linked_action_flags();
     if ((s16)get_entity_effect_value(actor, STATUS_FROG) == 0) {
         entity->frameTable = player_wait_frames;
-        set_sprite_animation_frame(entity, player_wait_frames[((s32)(g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0, 1);
+        set_sprite_animation_frame(entity, player_wait_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
     }
     tile_type = lookup_definition_pair_value(entity->tile_x, entity->tile_y);
     if (tile_type == 3) {

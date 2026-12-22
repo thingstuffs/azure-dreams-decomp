@@ -7,6 +7,7 @@
 
 
 #include "dungeon/data.h"
+#include "shared/actor_status_flags.h"
 
 extern s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height);
 
@@ -36,7 +37,7 @@ void update_actor_floor_contact(ActorRecord *object_arg, ObjectPosition *motion_
     floor_contact_callbacks[object_base->action_id](object_base, motion, entity, object_base);
 
     entity_flags = entity->flags;
-    if (!(entity_flags & 0x8000)) {
+    if (!(entity_flags & SPRITE_OFFSCREEN)) {
         if (!(entity_flags & 0x40)) {
             advance_sprite_animation_and_textures(entity);
         }
@@ -58,7 +59,7 @@ void update_actor_floor_contact(ActorRecord *object_arg, ObjectPosition *motion_
                               (s16)((object_base->ground_height) - 0x20));
         if (floor_height < 0x200) {
             if (object->height_offset.parts.high + object_base->ground_height < floor_height) {
-                object->action_state_flags &= 0xFFFF;   /* BYTES: +0x98 no-op write-back: retail reads the field, the unchanged store compiles away (decision 39) */
+                object->action_state_flags &= 0xFFFF;   /* BYTES: this statement changes nothing; it is kept because the original reads action_state_flags here. */
             } else {
                 if (floor_height >= object_base->ground_height) {
                     object->height_offset.value = 0;
@@ -66,11 +67,11 @@ void update_actor_floor_contact(ActorRecord *object_arg, ObjectPosition *motion_
                     object->height_offset.parts.high = floor_height - (object_base->ground_height);
                 }
                 motion->velocity_z.v = 0;
-                object_base->flags1C |= 0x08000000;
+                object_base->flags1C |= ACTOR_GROUNDED;
                 object->fall_ticks = 0;
             }
 
-            if ((object_base->flags1C) & 0x40000000) {
+            if ((object_base->flags1C) & ACTOR_REFRESH_GROUND) {
                 object_base->flags1C &= ~0x40000000;
                 floor_height = sample_terrain_surface_height(
                     (entity->tile_x << 6) | 0x20,
@@ -89,5 +90,5 @@ void update_actor_floor_contact(ActorRecord *object_arg, ObjectPosition *motion_
     motion->z.w.i = (object_base->ground_height)
         + object->height_offset.parts.high;
     entity->flags |= 0x40;
-    object_base->flags1C |= 0x200;
+    object_base->flags1C |= ACTOR_ASLEEP;
 }

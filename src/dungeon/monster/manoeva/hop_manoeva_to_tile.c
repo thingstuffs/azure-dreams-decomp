@@ -39,10 +39,10 @@ void hop_manoeva_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
             break;
         }
 
-        sprite->frameTable = D_801765F0;
+        sprite->frameTable = manoeva_hop_launch_frames;
         select_sprite_entry(
             sprite,
-            D_801765F0[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            manoeva_hop_launch_frames[VIEW_DIRECTION(actor->facing)],
             0);
         action->action_state_flags |= 8;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
@@ -91,10 +91,10 @@ void hop_manoeva_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
             set_record_integer_tile_center(motion, sprite->tile_x,
                           sprite->tile_y);
 
-            sprite->frameTable = D_801765F8;
+            sprite->frameTable = manoeva_hop_landing_frames;
             select_sprite_entry(
                 sprite,
-                D_801765F8[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                manoeva_hop_landing_frames[VIEW_DIRECTION(actor->facing)],
                 0);
             action->action_phase++;
         }
@@ -118,12 +118,12 @@ void hop_manoeva_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
         }
 
         actor_flags = actor->flags1C;
-        if (actor_flags & 0x2000) {
+        if (actor_flags & ACTOR_PLAYER_SIDE) {
             if (actor->action_flags & ACTOR_ACTION_PENDING) {
                 actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             }
-        } else if (!(actor_flags & 0x410)) {
-            if (actor_flags & 0x20000) {
+        } else if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+            if (actor_flags & ACTOR_PLAYER_AWARE) {
                 actor->facing =
                     get_rounded_facing_and_rounding_flag(sprite->tile_x,
                                   sprite->tile_y,
@@ -131,7 +131,7 @@ void hop_manoeva_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
             }
         }
 
-        if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
+        if (check_actor_floor_trap(sprite, actor) > 0) {
             action->unk_8C.handler = manoeva_action_resume_address;
             on_actor_status_updated(actor);
         }

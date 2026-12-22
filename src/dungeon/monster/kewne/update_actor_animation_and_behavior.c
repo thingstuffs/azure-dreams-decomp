@@ -28,7 +28,6 @@
 #include "dungeon/data.h"
 
 
-extern u8 kewne_turn_frames[];
 
 /* Updates actor animation and dispatches dungeon behavior based on status and position. */
 /* Selects Kewne's movement, attacks, spells, and turn processing while resetting its idle animation and
@@ -54,7 +53,7 @@ void update_actor_animation_and_behavior(ActorRecord *actor, ObjectPosition *con
         anim_table = kewne_reset_direction_frames;
         (sprite->frameTable) = anim_table;
         select_sprite_entry(sprite,
-            anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            anim_table[VIEW_DIRECTION(entity->facing)],
             0);
         return;
     }
@@ -88,12 +87,12 @@ void update_actor_animation_and_behavior(ActorRecord *actor, ObjectPosition *con
 
         current_anim = sprite->frameTable;
         if (current_anim == kewne_turn_frames) {
-            if (sprite->flags & 0xE000) {
+            if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
                 u8 *reset_anim = kewne_direction_frames;
 
                 (sprite->frameTable) = reset_anim;
                 select_sprite_entry(sprite,
-                    reset_anim[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                    reset_anim[VIEW_DIRECTION(entity->facing)],
                     0);
                 sprite->frame_ticks = 1;
                 actor->unk_A0.parts.high = 0;
@@ -104,7 +103,7 @@ void update_actor_animation_and_behavior(ActorRecord *actor, ObjectPosition *con
             if (current_anim != anim_table) {
                 (sprite->frameTable) = anim_table;
                 select_sprite_entry(sprite,
-                    anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                    anim_table[VIEW_DIRECTION(entity->facing)],
                     0);
                 sprite->frame_ticks = 1;
                 actor->unk_A0.parts.high = 0;
@@ -163,12 +162,12 @@ void update_actor_animation_and_behavior(ActorRecord *actor, ObjectPosition *con
                     return;
                 }
             }
-            if ((resolve_monster_move_choice(actor, context, sprite, 0) << 16) == 0) {
+            if (resolve_monster_move_choice(actor, context, sprite, 0) == 0) {
                 return;
             }
             action_flags = entity->action_flags | 0x4000;
             entity->action_flags = action_flags;
-            if (!(action_flags & 0x8000)) {
+            if (!(action_flags & ACTOR_ACTION_PENDING)) {
                 choose_hikewne_move(actor, context, sprite, entity);
             return;
             }
@@ -177,7 +176,7 @@ void update_actor_animation_and_behavior(ActorRecord *actor, ObjectPosition *con
         switch (((u32)((entity->action_flags & ACTOR_ACTION_CODE_MASK) - 1))) {
         case 7:
         case 8:
-            if ((try_kewne_attack(actor, context, sprite, entity) << 16) != 0) {
+            if (try_kewne_attack(actor, context, sprite, entity) != 0) {
                 return;
             }
             start_kewne_attack_action(actor, context, sprite, entity);

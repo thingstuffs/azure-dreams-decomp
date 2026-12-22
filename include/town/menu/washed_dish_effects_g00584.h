@@ -1,7 +1,5 @@
 #ifndef TOWN_MENU_WASHED_DISH_EFFECTS_G00584_H
 #define TOWN_MENU_WASHED_DISH_EFFECTS_G00584_H
-/* inferred-strong washed_dish_effects_g00584; shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D0E44, PD:town/engine:800F8A70. */
 
 #include "common.h"
 #include "shared/object_flags.h"
@@ -13,7 +11,6 @@ typedef struct {
     s32 words[3];
 } TownRecord;
 
-extern s32 project_sprite_chain(void *group_data, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 unused);
 #include "engine/node.h"
 #include "town/menu.h"
 extern s32 washed_dish_sprite_indices[3];
@@ -21,7 +18,7 @@ extern s32 washed_dish_sprite_indices[3];
 extern s32 dish_counter;
 extern TownRecord washed_dish_sprite_sources[];
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void select_washed_dish_record_or_retire(TownObjectRecord *object, ObjectPosition *check_context, SpriteFrameState *record_holder);
 s32 washed_dish_suu_set(s32 new_count);
 s32 washed_dish_suu_inc(void);

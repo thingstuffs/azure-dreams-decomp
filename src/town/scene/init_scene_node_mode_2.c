@@ -9,8 +9,7 @@
  * Initializes the scene-list record with the supplied values and sets its mode byte at offset 0x14
  * to 2.
  */
-void init_scene_node_mode_2(void *record, struct ObjectPosition *position, struct CollisionBounds *bounds) {
-    SceneCollider *node = record;
-    init_scene_list_node(record, position, bounds);
+void init_scene_node_mode_2(struct SceneCollider *node, struct ObjectPosition *position, struct CollisionBounds *bounds) {
+    init_scene_list_node(node, position, bounds);
     node->mode = 2;
 }

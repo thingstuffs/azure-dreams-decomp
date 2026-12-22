@@ -29,6 +29,7 @@ void complete_actor_arc_movement(ActorRecord *action, ObjectPosition *motion, Sp
         entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         action->unk_A0.value = 0;
         action->action_phase++;
+    /* fallthrough */
     case 1:
         frames_left = action->action_timer;
         action->height_offset.value -= action->unk_A0.value;
@@ -58,6 +59,7 @@ void complete_actor_arc_movement(ActorRecord *action, ObjectPosition *motion, Sp
             entity->flags1C |= ACTOR_GROUNDED;
             action->action_phase++;
         }
+    /* fallthrough */
     case 2:
         if (entity->flags1C & ACTOR_GROUNDED) {
             action->action_state_flags &= 0xFFF7;
@@ -82,12 +84,12 @@ void complete_actor_arc_movement(ActorRecord *action, ObjectPosition *motion, Sp
         }
 
         entity_flags = entity->flags1C;
-        if (entity_flags & 0x2000) {
+        if (entity_flags & ACTOR_PLAYER_SIDE) {
             if (entity->action_flags & ACTOR_ACTION_PENDING) {
                 entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             }
-        } else if (!(entity_flags & 0x410)) {
-            if (entity_flags & 0x20000) {
+        } else if (!(entity_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+            if (entity_flags & ACTOR_PLAYER_AWARE) {
 
                 entity->facing = get_rounded_facing_and_rounding_flag(
                     destination->tile_x, destination->tile_y,
@@ -95,7 +97,7 @@ void complete_actor_arc_movement(ActorRecord *action, ObjectPosition *motion, Sp
             }
         }
 
-        if ((check_actor_floor_trap(destination, entity) << 16) > 0) {
+        if (check_actor_floor_trap(destination, entity) > 0) {
             action->unk_8C.handler = battnel_action_resume_address;
             on_actor_status_updated(entity);
         }

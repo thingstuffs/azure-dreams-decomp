@@ -3,6 +3,6 @@
 
 #include "common.h"
 
-extern u8 linked_mesh_processor_address[];
+s32 linked_mesh_processor_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #endif

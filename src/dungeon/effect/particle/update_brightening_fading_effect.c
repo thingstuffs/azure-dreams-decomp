@@ -22,13 +22,10 @@
 #include "shared/dir_step.h"
 #include "sdk/libgpu_packets.h"
 #include "dungeon/system.h"
+#include "slus.h"
 #include "slus/display_commands.h"
 
-   /* obj in update_seven_by_seven_tile_grid_spell */
-
    /* the 0x18 bytes before source in update_seven_by_seven_tile_grid_spell, addressed as source[-1] */
-
-   /* display in update_seven_by_seven_tile_grid_spell */
 
 extern s32 D_80027328;
 
@@ -138,8 +135,7 @@ void update_seven_by_seven_tile_grid_spell(void *object)
         if ((s16)terrain_effect_update_count == 0) {
             g_dungeon_status.active_actor = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            NODE_HEADER(object_bytes)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(object_bytes);
         }
         break;
     }
@@ -190,7 +186,7 @@ void update_brightening_fading_effect(BrighteningFadeBody *effect, ObjectPositio
             if (resolve_record_orientation_or_fallback(source_state->source, source_state,
                               &effect->attachment, 0) != 0) {
                 effect->initialized = 1;
-            } else if (source_state->flags & 0x8000) {
+            } else if (source_state->flags & SPRITE_OFFSCREEN) {
                 effect->initialized = 1;
                 effect->attachment.vz = -0x40;
             }
@@ -219,15 +215,10 @@ void update_brightening_fading_effect(BrighteningFadeBody *effect, ObjectPositio
     } else if (phase == 2) {
         sprite->color.word += 0xFFEFEFF0;
         if (sprite->color.c.r == 0) {
-            NODE_HEADER(effect)->flags |= 0x8000;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
     }
 }
-
-   /* obj in func_8002453C */
-
-   /* part in func_8002453C */
 
 
 
@@ -338,7 +329,7 @@ void *create_settling_tile_object(s16 world_x, s16 world_y, s16 world_z, s16 coo
         cell = cells[cell_x + (cell_y << map->shiftX)].kind;
         mesh->mesh_index = cell;
         if (cell == 0) {
-            u16 obj_flags = obj->flags | 0x8000;
+            u16 obj_flags = obj->flags | NODE_REMOVE;
             s32 global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
             obj->flags = obj_flags;
             object_flag_block.flags = global_flags;
@@ -452,28 +443,11 @@ void animate_tile_heights_and_transition(DungeonState *state, ObjectPosition *or
         timer = state->timer - 1;
         state->timer = timer;
         if ((timer << 16) <= 0) {
-            NODE_HEADER(state)->flags |= 0x8000;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(state);
         }
     }
 }
 #include "shared/gpu_packets.h"
-
-   /* scratch in project_height_grid_object_quad */
-
-   /* table in project_height_grid_object_quad */
-
-   /* table2 in project_height_grid_object_quad */
-
-   /* base in project_height_grid_object_quad */
-
-   /* object in project_height_grid_object_quad */
-
-   /* texture in project_height_grid_object_quad */
-
-   /* packet in project_height_grid_object_quad */
-
-   /* *global in project_height_grid_object_quad */
 
 #define VFIELD(p, type, offset) (*(volatile type *)((u8 *)(p) + (offset)))
 
@@ -519,19 +493,17 @@ void project_height_grid_object_quad(SpritePartTexture *tile_command, ObjectPosi
     scratch->object_matrix.t[1] = origin->y.w.i + ((tile_y - 3) << 6);
     scratch->object_matrix.t[2] = origin->z.w.i;
 
-    height_row = (u16 *)((u32)(tile_y * 2) +
-        (unsigned long)(height_grid + tile_x * 0x10));
+    height_row = (u16 *)(height_grid + tile_x * 0x10);
     height_grid += 0x10;
-    next_height_row = (u16 *)((u32)(tile_y * 2) +
-        (unsigned long)(height_grid + tile_x * 0x10));
+    next_height_row = (u16 *)(height_grid + tile_x * 0x10);
     {
 
-        depth = height_row[0];
+        depth = height_row[tile_y];
         scratch->vertices[0].vz = (s16)depth / 2;
     }
-    scratch->vertices[1].vz = (s16)next_height_row[0] / 2;
-    scratch->vertices[2].vz = (s16)height_row[1] / 2;
-    scratch->vertices[3].vz = (s16)next_height_row[1] / 2;
+    scratch->vertices[1].vz = (s16)next_height_row[tile_y] / 2;
+    scratch->vertices[2].vz = (s16)height_row[tile_y + 1] / 2;
+        scratch->vertices[3].vz = (s16)next_height_row[tile_y + 1] / 2;
 
     packet = render_ctx->packetCursor;
     PushMatrix();
@@ -695,7 +667,7 @@ void project_height_grid_object_quad(SpritePartTexture *tile_command, ObjectPosi
             packet->color.word = object->color.word;
             packet->tag.link.len = 9;
             packet->color.c.code = 0x2C;
-            if (object->flags & 4) {
+            if (object->flags & SPRITE_SEMI_TRANS) {
                 packet->color.c.code = 0x2E;
             }
 
@@ -762,7 +734,7 @@ void create_animated_tile_grid(s16 x, s16 y, s16 z) {
     s16 next_column;
     u16 *row;
     void *init_object;
-    void *callback;
+    void (*callback)();
     SpriteFrameState *render_state;
     ObjectNodeHeader *object;
     ObjectPosition *position;
@@ -828,8 +800,7 @@ void advance_ballistic_fading_effect(BallisticTileFragmentBody *state, ObjectPos
     ticks_left = state->ticks_left - 1;
     state->ticks_left = ticks_left;
     if ((ticks_left << 16) <= 0) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
 }
 
@@ -930,7 +901,7 @@ void draw_depth_biased_textured_quad(s32 unused, ObjectPosition *position, Sprit
             packet->color.word = sprite->color.word;
             packet->tag.link.len = 9;
             packet->color.c.code = 0x2C;
-            if (sprite->flags & 4) {
+            if (sprite->flags & SPRITE_SEMI_TRANS) {
                 packet->color.c.code = 0x2E;
             }
             packet_addr = (unsigned long)packet & 0xFFFFFF;
@@ -964,14 +935,6 @@ s32 draw_linked_object_chain(BallisticTileFragmentBody *payload, ObjectPosition 
     }
 }
 
-
-   /* object in spawn_ballistic_tile_fragment_particle */
-
-   /* position in spawn_ballistic_tile_fragment_particle */
-
-   /* render in spawn_ballistic_tile_fragment_particle */
-
-   /* primitive in spawn_ballistic_tile_fragment_particle */
 
 struct ObjectNodeHeader;
 extern s32 rand();
@@ -1114,6 +1077,7 @@ void restore_saved_map_tile_region(void)
     row = center_row - 3;
     first_column = center_column - 3;
     do {
+        DungeonGenerationCell *cells;
         s16 column;
         s32 row_index;
 
@@ -1124,7 +1088,8 @@ void restore_saved_map_tile_region(void)
         do {
             tile_value = *source_tile++;
             columns_copied++;
-            ((DungeonGenerationCell *)map->cells)[column + (row_index << map->shiftX)].value = tile_value;
+            cells = map->cells;
+            cells[column + (row_index << map->shiftX)].value = tile_value;
             column++;
             if (columns_copied >= 7) {
                 break;
@@ -1141,14 +1106,11 @@ void restore_saved_map_tile_region(void)
 void *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height) {
     S_81960530_0 *scratch;
     LitMeshFace *polygon;
-    u8 *vertices;
+    PackedQuadVertex *vertices;
     SVECTOR *planes;
     LitMeshFace *best_polygon;
-    DungeonGenerationCell *map_entry;
-    PackedQuadVertex *vertex;
-    SVECTOR *plane_vertex;
+    DungeonGenerationCell *cells;
     MapGrid *map_data;
-    SVECTOR *plane;
     s16 cell_index;
     s32 height;
     u16 cell_x;
@@ -1165,13 +1127,13 @@ void *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height) {
     map_data = &g_game_work.map;
     cell_index += ((u16)world_y >> 6) << map_data->shiftX;
     scratch->query.cell_index = cell_index;
-    map_entry = (DungeonGenerationCell *)((long)cell_index * 6 + (unsigned long)map_data->cells);
+    cells = map_data->cells;
     vertices = map_data->vertices;
     planes = map_data->surface_planes;
     best_polygon = 0;
-    if (map_entry->kind != 0) {
-        scratch->query.face_offset = -(u16)map_entry->value;
-        best_polygon = map_data->cell_faces[map_entry->kind];
+    if (cells[cell_index].kind != 0) {
+        scratch->query.face_offset = -(u16)cells[cell_index].value;
+        best_polygon = map_data->cell_faces[cells[cell_index].kind];
         polygon = best_polygon;
         if (planes[best_polygon->normal_index].vz < -0x7FF) {
             do {
@@ -1179,36 +1141,29 @@ void *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height) {
                     cell_x = scratch->query.query_x;
                     cell_y = scratch->query.query_y;
 
-                    vertex = (PackedQuadVertex *)((unsigned long)polygon->vertex_indices[0] * sizeof(*vertex) + (unsigned long)vertices);
-                    scratch->unk_154.at00.v = vertex->xy;
+                    scratch->unk_154.at00.v = vertices[polygon->vertex_indices[0]].xy;
                     scratch->unk_154.at00u.v = scratch->unk_154.at00p.v - cell_x;
                     scratch->unk_154.at02.v = scratch->unk_154.at02u.v - cell_y;
 
-                    vertex = (PackedQuadVertex *)((unsigned long)polygon->vertex_indices[1] * sizeof(*vertex) + (unsigned long)vertices);
-                    scratch->unk_158.at00.v = vertex->xy;
+                    scratch->unk_158.at00.v = vertices[polygon->vertex_indices[1]].xy;
                     scratch->unk_158.at00u.v = scratch->unk_158.at00p.v - cell_x;
                     scratch->unk_158.at02.v = scratch->unk_158.at02u.v - cell_y;
 
-                    vertex = (PackedQuadVertex *)((unsigned long)polygon->vertex_indices[3] * sizeof(*vertex) + (unsigned long)vertices);
-                    scratch->unk_15C.at00.v = vertex->xy;
+                    scratch->unk_15C.at00.v = vertices[polygon->vertex_indices[3]].xy;
                     scratch->unk_15C.at00u.v = scratch->unk_15C.at00p.v - cell_x;
                     scratch->unk_15C.at02.v = scratch->unk_15C.at02u.v - cell_y;
 
-                    vertex = (PackedQuadVertex *)((unsigned long)polygon->vertex_indices[2] * sizeof(*vertex) + (unsigned long)vertices);
-                    scratch->unk_160.at00.v = vertex->xy;
+                    scratch->unk_160.at00.v = vertices[polygon->vertex_indices[2]].xy;
                     scratch->unk_160.at00u.v = scratch->unk_160.at00p.v - cell_x;
                     scratch->unk_160.at02.v = scratch->unk_160.at02u.v - cell_y;
 
                     if (is_point_in_quad(scratch) != 0) {
-                        plane = (SVECTOR *)((unsigned long)polygon->normal_index * sizeof(*plane) + (unsigned long)planes);
-                        plane_vertex = (SVECTOR *)((unsigned long)polygon->vertex_indices[0] * sizeof(*plane_vertex)
-                            + (unsigned long)vertices);
-                        height = (plane->vx * (plane_vertex->vx
+                        height = (planes[polygon->normal_index].vx * (((SVECTOR *)vertices)[polygon->vertex_indices[0]].vx
                             - (s16)scratch->query.query_x) +
-                                  plane->vy * (plane_vertex->vy
+                                  planes[polygon->normal_index].vy * (((SVECTOR *)vertices)[polygon->vertex_indices[0]].vy
                                       - (s16)scratch->query.query_y) +
-                                  plane->vz * plane_vertex->vz) /
-                                plane->vz;
+                                  planes[polygon->normal_index].vz * ((SVECTOR *)vertices)[polygon->vertex_indices[0]].vz) /
+                                planes[polygon->normal_index].vz;
                         scratch->query.candidate_height = height;
                         height += scratch->query.face_offset;
                         scratch->query.candidate_height = height;
@@ -1410,15 +1365,7 @@ void build_shaded_textured_quad(s32 y_offset, Input *origin, Input *quad_data, s
     globals->draw_buffer->packetCursor = record;
 }
 
-   /* scratch in update_rotating_fading_tile_quad */
-
    /* the 0x2 bytes before arg0 in update_rotating_fading_tile_quad, addressed as arg0[-1] */
-
-   /* arg0 in update_rotating_fading_tile_quad */
-
-   /* arg1 in update_rotating_fading_tile_quad */
-
-   /* arg2 in update_rotating_fading_tile_quad */
 
 s32 rand();
 
@@ -1532,7 +1479,7 @@ void update_rotating_fading_tile_quad(TerrainTileQuadBody *quad, ObjectPosition 
                     brightening_effect_update_count = 0U;
                 }
             }
-            NODE_HEADER(quad)->flags |= 0x8000;
+            NODE_HEADER(quad)->flags |= NODE_REMOVE;
             object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         }
     }
@@ -1778,13 +1725,13 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
     switch (state->state) {
     case 0:
     {
-        s32 transform_offset;
+        s32 direction;
 
         position.vx = ((u16)view_reference_entity.x.w.i);
         position.vy = ((u16)view_reference_entity.y.w.i);
         position.vz = dungeon_actor_ring_anchor->ground_height - 0x50;
-        transform_offset = ((g_game_work.view.camera_rotation.parts.viewAngle + dungeon_actor_ring_anchor->facing + 0x100) >> 7) & 0x1C;
-        resolve_record_orientation_or_fallback(*(void **)((s32)transform_offset + (unsigned long)actor_direction_sprites), ((&reference_tile_object)),
+        direction = VIEW_DIRECTION(dungeon_actor_ring_anchor->facing);
+        resolve_record_orientation_or_fallback(actor_direction_sprites[direction], ((&reference_tile_object)),
                       &position_offset, 0);
         position.vx += position_offset.vx;
         state->x = position.vx;
@@ -1794,16 +1741,13 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
         state->z = position.vz;
         state->state++;
     }
+    /* fallthrough */
     case 1:
     {
         s32 step_offset;
 
         current_coord = state->cur_x;
-        distance = state->x - current_coord;
-        if (distance < 0) {
-            distance += 7;
-        }
-        step_offset = (distance >> 3) * (state->step + 1);
+        step_offset = ((state->x - current_coord) / 8) * (state->step + 1);
         target->x = (u16)target->x +
             (current_coord + step_offset - target->x) / state->timer;
     }
@@ -1811,11 +1755,7 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
         s32 step_offset;
 
         current_coord = state->cur_y;
-        distance = state->y - current_coord;
-        if (distance < 0) {
-            distance += 7;
-        }
-        step_offset = (distance >> 3) * (state->step + 1);
+        step_offset = ((state->y - current_coord) / 8) * (state->step + 1);
         target->y = (u16)target->y +
             (current_coord + step_offset - target->y) / state->timer;
     }
@@ -1866,8 +1806,7 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
         state->state = phase_value + 1;
         return;
     }
-    NODE_HEADER(state)->flags |= NODE_REMOVE;
-    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    NODE_MARK_REMOVE(state);
     return;
 
     case 3:
@@ -1889,8 +1828,7 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
             (s16)(((table->tile_y +
                     (dir_step_y[direction] * 4)) << 6) + 0x20),
             dungeon_actor_ring_anchor->ground_height);
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
         return;
     }
     }
@@ -1904,7 +1842,7 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
 void *allocate_nine_position_objects(ObjectPosition *position)
 {
     s32 slot;
-    s32 *object_handler;
+    void (*object_handler)();
     s32 *control_handler;
     s32 last_slot;
     ObjectNodeHeader *object;
@@ -1926,7 +1864,7 @@ void *allocate_nine_position_objects(ObjectPosition *position)
         object = allocate_flagged_object_node(2);
         if (object != NULL) {
             object->update_callback = object_handler;
-            register_node(object, &linked_mesh_processor_address);
+            register_node(object, linked_mesh_processor_address);
             positions = object->position;
             pos_x = position->x.w.i;
             state = NODE_BODY(object);

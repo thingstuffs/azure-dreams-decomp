@@ -33,14 +33,13 @@ void update_relative_depth_and_expire(SelectedItemActionEffectBody *state, Objec
     coords.vy = reference_pos->y.w.i;
     coords.vz = reference_pos->z.w.i;
     reference_depth = RotTransPers(&coords, transform_result, &transform_aux, &transform_flags);
-    direction_offset = &view_direction_depth_biases[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100)
-        >> 9) & 7];
+    direction_offset = &view_direction_depth_biases[VIEW_DIRECTION(state->facing)];
     entity->depth_bias = (s16) ((position_depth - reference_depth) - (*direction_offset * 2));
     advance_sprite_animation_and_textures(entity);
     ticks_left = state->ticks_remaining - 1;
     state->ticks_remaining = ticks_left;
     if ((ticks_left << 0x10) <= 0) {
-        NODE_HEADER(state)->flags |= 0x8000;
+        NODE_HEADER(state)->flags |= NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
 }

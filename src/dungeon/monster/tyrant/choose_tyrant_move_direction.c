@@ -2,9 +2,12 @@
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_status_flags.h"
 #include "dungeon/monster/tyrant/choose_tyrant_move_direction.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/item/actor_target.h"
+#include "dungeon/actor/state.h"
 
 /* Updates actor movement, choosing a direction and recording its path. */
 /* Chooses Tyrant's next clear step, with a flagged nearby-target shortcut, then records the path and
@@ -45,8 +48,8 @@ void choose_tyrant_move_direction(ActorRecord *move_work, ObjectPosition *entry_
 
     update_actor_proximity_flag(position, actor, 3, 6, &move_work->route_room);
     actor_flags = actor->flags1C;
-    if (actor_flags & 0x410) {
-        if (actor_flags & 0x400) {
+    if (actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
+        if (actor_flags & ACTOR_CONFUSED) {
             target_link = find_adjacent_actor(actor, position->tile_x, position->tile_y);
             if (target_link != 0) {
                 target_sprite = NODE_HEADER(target_link)->sprite;
@@ -72,9 +75,9 @@ void choose_tyrant_move_direction(ActorRecord *move_work, ObjectPosition *entry_
                 return;
             }
         }
-    } else if (actor_flags & 0x2000) {
-        if (actor->action_flags & 0x8000) {
-        } else if (!(actor_flags & 0x20000)) {
+    } else if (actor_flags & ACTOR_PLAYER_SIDE) {
+        if (actor->action_flags & ACTOR_ACTION_PENDING) {
+        } else if (!(actor_flags & ACTOR_PLAYER_AWARE)) {
             select_actor_route_target(position, move_work->route_room, actor, &move_work->action_state_flags);
         } else {
             u16 *angle_work;
@@ -130,7 +133,7 @@ void choose_tyrant_move_direction(ActorRecord *move_work, ObjectPosition *entry_
         if (tile_kind >= 0 && (room->flags & 2)) {
             select_actor_route_target(position, move_work->route_room, actor, &move_work->action_state_flags);
         } else
-            if (actor->action_flags & 0x8000) {
+            if (actor->action_flags & ACTOR_ACTION_PENDING) {
             } else {
                 target_link = find_adjacent_actor(actor, position->tile_x, position->tile_y);
                 if (!(move_work->action_state_flags & 0x8000)) {
@@ -157,7 +160,7 @@ void choose_tyrant_move_direction(ActorRecord *move_work, ObjectPosition *entry_
                             return;
                         }
                     }
-                    if (!(actor->flags1C & 0x20000)) {
+                    if (!(actor->flags1C & ACTOR_PLAYER_AWARE)) {
                         select_actor_route_target(position, move_work->route_room, actor, &move_work->action_state_flags);
                     } else {
                         u8 *goal = (u8 *)&reference_tile_position_alias - 0x24;
@@ -210,7 +213,7 @@ void choose_tyrant_move_direction(ActorRecord *move_work, ObjectPosition *entry_
 
             update_map_cell_flags_with_item_limit(
                 position->tile_x, position->tile_y,
-                (actor->flags1C & 0x2000) ? 0x300 : 0x3000);
+                (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
             move_offset = (actor->facing >> 9) & 7;
             step = dir_step_x;
@@ -220,7 +223,7 @@ void choose_tyrant_move_direction(ActorRecord *move_work, ObjectPosition *entry_
             position->tile_y += dir_step_y[move_offset];
             cycle_map_cell_flags(
                 position->tile_x, position->tile_y,
-                (actor->flags1C & 0x2000) ? 0x300 : 0x3000);
+                (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
             break;
         }
 
@@ -235,12 +238,12 @@ void choose_tyrant_move_direction(ActorRecord *move_work, ObjectPosition *entry_
 
     if (step_index >= 8) {
         actor->movement_queue_state &= 0x7F;
-        actor->action_flags &= 0x7FFF;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         update_actor_status_and_mp(actor);
         return;
     }
 
-    actor->action_flags &= 0x7FFF;
+    actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     move_work->route_room = position->room_index;
     actor->pending_turn_updates--;
     g_dungeon_status.activity_counts.parts.pending_movement_count++;

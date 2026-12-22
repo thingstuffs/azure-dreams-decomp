@@ -38,7 +38,7 @@ void decelerate_directional_motion_and_center(ActorRecord *body, ObjectPosition 
             begin_actor_display_action(body, motion, sprite, grineut_slot_e_defeat_direction_frames);
             return;
         }
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0;
             body->action_phase = 3;
             return;
@@ -54,13 +54,14 @@ void decelerate_directional_motion_and_center(ActorRecord *body, ObjectPosition 
         motion->velocity_x.v -= motion->velocity_x.v / 4;
         motion->velocity_y.v -= motion->velocity_y.v / 4;
 
+    /* fallthrough */
     case 1:
         motion->velocity_x.v -= dir_step_x[direction] << 14;
         motion->velocity_y.v -= dir_step_y[direction] << 14;
 
         if (body->action_timer > 0) {
             body->action_timer = body->action_timer - 1;
-        } else if (sprite->flags & 0x6000) {
+        } else if (sprite->flags & SPRITE_ANIM_DONE) {
             body->action_timer = 0;
         }
 
@@ -79,7 +80,7 @@ void decelerate_directional_motion_and_center(ActorRecord *body, ObjectPosition 
         sprite->frameTable = grineut_frame_set_11;
         select_sprite_entry(
             sprite,
-            grineut_frame_set_11[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            grineut_frame_set_11[VIEW_DIRECTION(entity->facing)],
             0);
         body->action_phase++;
         return;
@@ -87,14 +88,14 @@ void decelerate_directional_motion_and_center(ActorRecord *body, ObjectPosition 
     case 2:
         motion->velocity_x.v -= dir_step_x[direction] << 14;
         motion->velocity_y.v -= dir_step_y[direction] << 14;
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
 
         sprite->frameTable = grineut_frame_set_11;
         select_sprite_entry(
             sprite,
-            grineut_frame_set_11[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            grineut_frame_set_11[VIEW_DIRECTION(entity->facing)],
             0);
         body->action_timer = 8;
         body->action_phase++;

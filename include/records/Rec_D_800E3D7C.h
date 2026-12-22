@@ -1,9 +1,4 @@
-/* Rec_D_800E3D7C: record class from the struct census (tools/gen_records.py).
- * Provenance: global:D_80174704; 537 functions (dungeon 569, town 73); span 0x12C.
- * Rooted at: D_800E3D7C (18), D_80083780 (6), D_80083498 (2), D_80174704 (1)
- * Reached as a parameter in: BODY_NAME:arg0 (5), func_800930F0:arg0 (2), func_800AA888:arg3 (2), func_800B3D10:arg2 (2), func_80170E54:arg3 (2), func_80172258:arg3 (2), +589 more
- * Every view here is one some function reads the offset with; member names are offsets
- * until evidence names them.  Regenerate, never hand-edit: the census is the source. */
+/* Record read at the offsets below; a member is named by its offset until its meaning is known. */
 #ifndef REC_D_800E3D7C_H
 #define REC_D_800E3D7C_H
 

@@ -1,6 +1,4 @@
-/* Read map cell at tile g01115.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_8008E9D4, CL:town/func_8008EA64, CL:town/func_8008EAB4, CL:town/func_8008EB2C, PD:town/engine:800CFCA8, PD:town/engine:800FC428.
- */
+/* Read map cell at tile g01115. */
 #include "slus/map_state.h"
 #include "town/map/position/read_map_cell_at_tile_g01115.h"
 #include "shared/object_node.h"
@@ -80,7 +78,7 @@ void advance_index_and_mark_completion(TownMapEntryProcessorBody *processor)
     nextIndex = processor->current_index + 1;
     processor->current_index = nextIndex;
     if (nextIndex >= 0x80) {
-        NODE_HEADER(processor)->flags |= 0x8000;
+        NODE_HEADER(processor)->flags |= NODE_REMOVE;
         town_map_processor = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

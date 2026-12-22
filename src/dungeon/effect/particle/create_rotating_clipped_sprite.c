@@ -26,7 +26,7 @@ void create_rotating_clipped_sprite(u32 *source_pos, s16 variant) {
         child = object->sprite;
         child->tpage_abr = 0x20;
         child->depth_bias = 0;
-        child->flags |= 0xC;
+        child->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         buffer = object->position;
         buffer->x.v = source_pos[0];
         buffer->y.v = source_pos[1];

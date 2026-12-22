@@ -2,7 +2,7 @@
 #include "engine/scene/cd_cohort_types.h"
 u8 cd_command_read_index = 0;
 u8 cd_command_mode_byte = 0;
-u32 cd_read_tail_word_address = 0;
+u32 *cd_read_tail_word_address = 0;
 SlusCdResult cd_command_result = {0};
 u8 cd_verify_read_tail = 0;
 u16 cd_command_poll_ticks = 0;

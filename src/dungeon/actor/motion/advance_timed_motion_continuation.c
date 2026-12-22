@@ -41,7 +41,7 @@ void advance_timed_motion_continuation(ActorRecord *actor, ObjectPosition *motio
         actor->action_phase = next_state;
         return;
     case 2:
-        if ((status->flags & 0x6000) == 0) {
+        if ((status->flags & SPRITE_ANIM_DONE) == 0) {
             return;
         }
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {

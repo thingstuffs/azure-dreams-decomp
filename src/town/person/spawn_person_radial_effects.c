@@ -7,8 +7,6 @@
 
 
 
-   /* base in spawn_person_radial_effects */
-
 /* Spawns effects near the source position in evenly spaced directions. */
 void spawn_person_radial_effects(ObjectPosition *origin) {
     PersonRadialEffectSource effect;

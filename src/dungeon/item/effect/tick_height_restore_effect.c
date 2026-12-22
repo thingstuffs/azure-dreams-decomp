@@ -16,8 +16,7 @@ void tick_height_restore_effect(HeightRestoreTask *task) {
     if (remainingTicks <= 0) {
         destination = task->target;
         destination->ground_height = task->height;
-        NODE_HEADER(task)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(task);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
     }
 }

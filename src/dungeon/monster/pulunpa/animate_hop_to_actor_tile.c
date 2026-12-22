@@ -16,6 +16,7 @@
 #include "dungeon/system.h"
 #include "sdk/libgte.h"
 #include "dungeon/monster/pulunpa_direction_frames.h"
+#include "shared/actor_action_flags.h"
 
 
 
@@ -33,13 +34,11 @@ void animate_hop_to_actor_tile(ActorRecord *action, ObjectPosition *motion, Spri
     phase = action->action_phase;
     switch (phase) {
     case 0:
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             sprite->frameTable = pulunpa_hop_takeoff_frames;
             select_sprite_entry(
                 sprite,
-                pulunpa_hop_takeoff_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >>
-                            9) &
-                           7],
+                pulunpa_hop_takeoff_frames[VIEW_DIRECTION(actor->facing)],
                 0);
             action->action_state_flags |= 8;
             actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
@@ -93,9 +92,7 @@ void animate_hop_to_actor_tile(ActorRecord *action, ObjectPosition *motion, Spri
             sprite->frameTable = pulunpa_hop_landing_frames;
             select_sprite_entry(
                 sprite,
-                pulunpa_hop_landing_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >>
-                            9) &
-                           7],
+                pulunpa_hop_landing_frames[VIEW_DIRECTION(actor->facing)],
                 0);
             action->action_phase++;
         }
@@ -116,22 +113,22 @@ void animate_hop_to_actor_tile(ActorRecord *action, ObjectPosition *motion, Spri
             g_dungeon_status.activity_counts.parts.pending_movement_count = (u16)g_dungeon_status.activity_counts.parts.pending_movement_count - 1;
         }
         actor_flags = actor->flags1C;
-        if (actor_flags & 0x2000) {
+        if (actor_flags & ACTOR_PLAYER_SIDE) {
             u16 status_flags;
 
             status_flags = actor->action_flags;
-            if (status_flags & 0x8000) {
-                actor->action_flags = status_flags & 0x7FFF;
+            if (status_flags & ACTOR_ACTION_PENDING) {
+                actor->action_flags = status_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
             }
-        } else if (!(actor_flags & 0x410)) {
-            if (actor_flags & 0x20000) {
+        } else if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+            if (actor_flags & ACTOR_PLAYER_AWARE) {
                 actor->facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y, &target_distance);
             }
         }
         apply_poison_damage(actor, motion);
-        if ((check_actor_floor_trap(sprite, actor) << 0x10) > 0) {
+        if (check_actor_floor_trap(sprite, actor) > 0) {
             action->unk_8C.handler = pulunpa_action_resume_address;
             on_actor_status_updated(actor);
         }

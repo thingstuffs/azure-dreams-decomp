@@ -40,23 +40,23 @@ void update_directional_movement_and_settle(ActorRecord *action, ObjectPosition 
 
     switch (state) {
     case 0:
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             action->action_phase = 0xFF;
-            sprite->flags |= 0x6000;
+            sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
         sprite->frameTable = kraken_charge_windup_direction_frames;
         select_sprite_entry(sprite,
-            kraken_charge_windup_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            kraken_charge_windup_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         action->action_phase++;
         return;
     case 1:
-        if (sprite->flags & 0xE000) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             sprite->frameTable = kraken_frame_set_4;
             select_sprite_entry(sprite,
-                kraken_frame_set_4[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                kraken_frame_set_4[VIEW_DIRECTION(actor->facing)],
                 0);
             motion->velocity_x.v = (dir_x << 18) + (dir_x << 17);
             motion->velocity_y.v = (dir_y << 18) + (dir_y << 17);
@@ -78,7 +78,7 @@ void update_directional_movement_and_settle(ActorRecord *action, ObjectPosition 
         target_y = sprite->tile_y << 6;
         current_y = motion->y.w.i - 0x20;
         motion->velocity_y.v = ((target_y - current_y) << 0xF) >> 1;
-        if (sprite->flags & 0xE000) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
             actor->flags1C = ((actor->flags1C) | (0x40000));

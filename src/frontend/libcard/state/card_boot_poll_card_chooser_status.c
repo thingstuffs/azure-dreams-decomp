@@ -7,6 +7,7 @@
 #include "frontend/libcard/state.h"
 #include "main/data.h"
 #include "main.h"
+#include "shared/pad_state.h"
 
 
 /* Updates the selected callback or triggers a one-time action when no callback is selected. */
@@ -14,7 +15,7 @@ void card_boot_poll_card_chooser_status(CardChooserBody *state) {
     s32 callback_index;
     void (*callback)(CardChooserBody *);
 
-    if ((g_game_work.buttons != 0) && ((g_game_work.pressed_buttons) & 0x20)) {
+    if ((g_game_work.buttons != 0) && ((g_game_work.pressed_buttons) & PAD_CIRCLE)) {
         card_boot_toggle_channel();
         state->wait_notice_state = 0;
         (NODE_HEADER(state))->update_callback = card_boot_update_card_chooser_input;

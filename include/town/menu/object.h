@@ -1,6 +1,6 @@
 #ifndef TOWN_MENU_OBJECT_H
 #define TOWN_MENU_OBJECT_H
-/* Prototypes of the functions defined in src/town/menu/object/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/menu/object/. */
 
 #include "common.h"
 #include "town/menu/object_setup.h"
@@ -31,17 +31,17 @@ typedef struct DoorDisplayBody {
     u8 pad_18[8];
     s16 part_index;
     u8 pad_22[0x1E];
-    u8 *active_flag;
+    TownSpawnEntry *spawn_entry; /* shared with the owner */
 } DoorDisplayBody;
 
 /* allocate_and_initialize_display_object_g01137.c */
-struct ObjectNodeHeader *allocate_and_initialize_display_object(struct TownObjectRecord *owner, u8 *active_flag, ObjectPosition *origin, s32 part_index, DoorDisplayCallback update,
+struct ObjectNodeHeader *allocate_and_initialize_display_object(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry, ObjectPosition *origin, s32 part_index, DoorDisplayCallback update,
     DoorDisplayCallback initialize);
-s32 create_display_object_series(struct TownObjectRecord *owner, u8 *active_flag, ObjectPosition *origin, s32 count);
+s32 create_display_object_series(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry, ObjectPosition *origin, s32 count);
 void run_callback_until_state_clears(DoorDisplayBody *object, ObjectPosition *position, struct LitMeshSprite *mesh);
 void initialize_directional_object_state(DoorDisplayBody *object, ObjectPosition *placement, struct LitMeshSprite *state);
 void copy_directional_value(DoorDisplayBody *object, ObjectPosition *unused, struct LitMeshSprite *mesh);
-struct ObjectNodeHeader *create_default_display_object(struct TownObjectRecord *owner, u8 *active_flag, ObjectPosition *origin, s32 part_index);
+struct ObjectNodeHeader *create_default_display_object(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry, ObjectPosition *origin, s32 part_index);
 
 struct DoorTransitionEffect;
 
@@ -81,7 +81,7 @@ void render_shaded_object_primitive(struct DoorProjectionChild *object, ObjectPo
 
 /* swap_catalog_paired_entries.c */
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 #include "shared/sprite_frame_state.h"
 #include "shared/town_object.h"
 

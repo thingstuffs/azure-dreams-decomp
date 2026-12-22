@@ -10,6 +10,7 @@ struct ObjectNodeHeader;
 #include "dungeon/item.h"
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/level.h"
+#include "shared/actor_action_flags.h"
 
 
 
@@ -18,14 +19,14 @@ void prepare_multi_form_actor_transition(s32 unused0, s32 unused1, s32 unused2, 
     s32 i;
     ActorRecord *body;
     ActorRecord *item;
-            /* MATCH: keep the byte-store constant in v0, independent of outgoing a2. */
+            /* The stored byte constant is held in the local one to match the original. */
     s32 one;
-            /* MATCH: prepare outgoing a0 before materializing the byte-store constant. */
+            /* callp is a separate local to match the original. */
     u8 *callp;
 
     i = 0;
     body = NODE_BODY(beldo_actor_nodes);
-    body->action_flags &= 0x7FFF;
+    body->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     GAME_STATE->log.head.flags &= 0xFFF6;
     reset_timed_sequence_data();
     body->tail.scratch.beldo_large.script_active = 0;

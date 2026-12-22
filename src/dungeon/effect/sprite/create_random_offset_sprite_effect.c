@@ -42,7 +42,7 @@ void create_random_offset_sprite_effect(SpiralEffectController *owner, ObjectPos
         sprite->tpage_abr =
             (u16)(sprite->tpage_abr | 0x60);
         sprite->flags =
-            (u16)(sprite->flags | 0x10C);
+            (u16)(sprite->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT));
         register_node(effect, project_sprite_chain);
         effect_pos = effect->position;
         rand();

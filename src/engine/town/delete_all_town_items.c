@@ -3,8 +3,8 @@
 
 #include "engine/town.h"
 #include "town/menu/window.h"
+#include "town/shop.h"
 
-extern s32 town_item_list; /* BYTES: the typed form changes the compiled bytes; the scalar view keeps the small-data load. */
 
 /* Process the global value repeatedly until it becomes zero. */
 void delete_all_town_items(void) {

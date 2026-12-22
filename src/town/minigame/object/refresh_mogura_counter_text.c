@@ -15,8 +15,7 @@ void refresh_mogura_counter_text(TownTextSpriteInit *entry) {
         format_decimal_field_space_padded(*entry->value_source, strlen(entry->text),
             entry->text);
         if (text_info->flags & 2) {
-            NODE_HEADER(entry)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(entry);
         }
     }
 }

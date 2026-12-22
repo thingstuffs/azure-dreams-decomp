@@ -24,7 +24,7 @@ struct ItemMenuStateNode;
 struct ShopWindow;
 s32 load_menu_display_resource(struct ShopWindow *, s32);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 struct ObjectPosition;
 s32 classify_object_against_bounds(struct TownObjectRecord *object, struct ObjectPosition *position);
 
@@ -84,7 +84,7 @@ void update_scale_effect_and_advance(TownObjectRecord *state, ObjectPosition *po
 
 void set_window_sprite_for_mode(struct TownObjectRecord *owner, struct SpriteFrameState *object, s32 mode, s32 flags);
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void spawn_randomized_motion_burst(ObjectPosition *input);
 
 void start_effect_when_bookshelf_fell(struct TownObjectRecord *object);

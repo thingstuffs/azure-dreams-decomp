@@ -13,7 +13,7 @@
 #include "dungeon/effect/sprite/shared_entries.h"
 
 /*
- * Allocates type 0x212 with handler D_8002548C and gray D_800DEB70 sprite data at scale 0x1800.
+ * Allocates type 0x212 with handler D_8002548C and gray shared_effect_sprite_entries sprite data at scale 0x1800.
  * Copies the supplied position with half the owner height offset subtracted from Z and registers
  * sprite projection.
  */
@@ -28,9 +28,9 @@ void create_owner_offset_sprite_effect(PlacedEffectSpellBody *owner, ObjectPosit
     if (effect != NULL) {
         s32 zero;
         s32 color;
-        SpriteSourceEntry *sprite_data = D_800DEB70;
+        SpriteSourceEntry *sprite_data = shared_effect_sprite_entries;
 
-        effect->update_callback = &D_8002548C;
+        effect->update_callback = D_8002548C;
         color = 0x80;
 
         sprite = effect->sprite;
@@ -44,7 +44,7 @@ void create_owner_offset_sprite_effect(PlacedEffectSpellBody *owner, ObjectPosit
         select_record_entry_and_value(sprite, sprite_data, zero);
         sprite->scale_y = 0x1800;
         sprite->scale_x = 0x1800;
-        sprite->flags = sprite->flags | 0xC;
+        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         sprite->tpage_abr = sprite->tpage_abr | 0x20;
         effect_pos = effect->position;
         effect_pos->x.v = position->x.v;

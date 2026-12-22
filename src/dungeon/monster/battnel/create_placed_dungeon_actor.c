@@ -14,6 +14,7 @@
 #include "engine/node/allocation.h"
 #include "dungeon/actor.h"
 #include "dungeon/monster/battnel.h"
+#include "shared/actor_status_flags.h"
 
 /* Creates a dungeon actor with the supplied placement and spawn flags. */
 /* Creates Battnel with default frames at battnel_slot_d_direction_frames, applies spawn flags, and attempts valid tile
@@ -61,7 +62,7 @@ void *create_placed_dungeon_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 r
             work->flags1C = pending_flags;
             } else if (kind >= 2) {
                 flags_or_roll = work->flags14 | ACTOR_CLASS_ENABLED;
-            pending_flags = work->flags1C | 0x2000;
+            pending_flags = work->flags1C | ACTOR_PLAYER_SIDE;
             work->flags14 = flags_or_roll;
             work->flags1C = pending_flags;
             } else {
@@ -73,7 +74,7 @@ void *create_placed_dungeon_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 r
                     if (!(flags_or_roll & 1)) {
                         break;
                     }
-                    work->flags1C |= 0x200;
+                    work->flags1C |= ACTOR_ASLEEP;
                     set_or_clear_actor_status_slot(work, STATUS_SLEEP,
                                   (generate_random_value() & 0x3F) | 0x20);
                     part_b->frameTable = battnel_slot_d_sleep_direction_frames;

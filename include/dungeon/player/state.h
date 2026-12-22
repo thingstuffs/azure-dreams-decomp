@@ -1,7 +1,7 @@
 #ifndef DUNGEON_PLAYER_STATE_H
 #define DUNGEON_PLAYER_STATE_H
 
-/* Function contracts owned by src/dungeon/player/state/ (decision 74; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/dungeon/player/state/. */
 #include "common.h"
 #include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
@@ -12,7 +12,8 @@ void enter_idle_timeout_pose(ActorRecord *state, ObjectPosition *unused, SpriteF
 
 
 void clear_item_slot(DungeonItemEntry *slot);
-s32 resolve_item_attack(DungeonItemEntry *request, void *record_data);
+struct DroppedObjectMotionBody;
+s32 resolve_item_attack(DungeonItemEntry *request, struct DroppedObjectMotionBody *thrown);
 
 extern u8 player_idle_timeout_direction_frames[];
 

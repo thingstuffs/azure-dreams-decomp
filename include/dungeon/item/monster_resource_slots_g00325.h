@@ -1,7 +1,6 @@
 #ifndef DUNGEON_ITEM_MONSTER_RESOURCE_SLOTS_G00325_H
 #define DUNGEON_ITEM_MONSTER_RESOURCE_SLOTS_G00325_H
 /* Monster resource slots shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:dungeon/func_8009BE50, PD:dungeon/engine:800E3DA0, PD:dungeon/engine:800E3DB0, PD:dungeon/engine:800E3DD0, PD:dungeon/engine:800E3DE0. */
 
 #include "common.h"
 
@@ -24,8 +23,7 @@ typedef struct MonsterResourceSlot {
 
 MonsterFactory load_monster_code_module(s32 resource_id, void *resource_entry, s32 wait_for_read);
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 s32 has_matching_six_slot_entry(s32 entry_id_word);
-void decrement_monster_entry_count(s16 requested_id, s16 requested_type);
 
 #endif

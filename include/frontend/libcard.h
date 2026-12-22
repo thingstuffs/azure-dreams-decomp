@@ -10,7 +10,7 @@ struct ObjectNodeHeader;
 struct CardFileListPanel;
 struct CardFileListEntry;
 #include "frontend/libcard/save_heading.h"
-/* Prototypes of the functions defined in src/frontend/libcard/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/frontend/libcard/. */
 
 #include "common.h"
 #include "frontend/libcard/command_panel.h"
@@ -77,7 +77,7 @@ typedef struct Object_800128C8 {
 struct CardMessageDialogBody;
 struct SpritePartTexture;
 struct CardChoiceOwner;
-struct S_800491F4;
+struct ItemMenuPart;
 
 /* advance_card_boot_stream_pair.c */
 void advance_card_boot_stream_pair(struct CardChoiceOwner *state);
@@ -203,10 +203,10 @@ void card_boot_layout_left_right_labels(struct CardChoiceOwner *owner);
 void card_boot_layout_command_panel(CardCommandPanelBody *panel);
 
 /* card_boot_link_choice_panel_nodes.c */
-struct S_800491F4 *card_boot_link_choice_panel_nodes(CardChoiceDisplayNode **nodes);
+struct ItemMenuPart *card_boot_link_choice_panel_nodes(CardChoiceDisplayNode **nodes);
 
 /* card_boot_link_command_panel_nodes.c */
-struct S_800491F4 *card_boot_link_command_panel_nodes(CardChoiceDisplayNode **input);
+struct ItemMenuPart *card_boot_link_command_panel_nodes(CardChoiceDisplayNode **input);
 
 /* card_boot_mark_object_complete.c */
 void card_boot_mark_object_complete(struct ObjectNodeHeader *object);
@@ -247,7 +247,7 @@ void card_boot_save_selected_slot(CardSaveMenuBody *menu);
 void card_boot_select_copy_source_slot(struct CardSlotMenuState *menu);
 
 /* card_boot_set_centered_rectangle.c */
-u8 *card_boot_set_centered_rectangle(u8 *target, s32 width, s32 height);
+struct OutlinedGradientCommands *card_boot_set_centered_rectangle(struct OutlinedGradientCommands *target, s32 width, s32 height);
 
 /* card_boot_set_menu_choice.c */
 void card_boot_set_menu_choice(CardChooser *object, s32 state_value);
@@ -391,7 +391,7 @@ void libcard_start(void);
 void libcard_stop(void);
 
 /* link_save_heading_draw_nodes.c */
-struct S_800491F4 *link_save_heading_draw_nodes(void *input);
+struct ItemMenuPart *link_save_heading_draw_nodes(void *input);
 
 /* message_dialog_lifecycle_g00381.c */
 void card_boot_measure_five_line_message(CardMenuEntry *entry);
@@ -423,7 +423,7 @@ void card_boot_format_empty_slot_guidance(struct CardFileListPanel *context);
 void card_boot_format_default_empty_slot_guidance(struct CardFileListPanel *context);
 
 /* link_file_list_node_pointers.c */
-struct S_800491F4 *link_file_list_node_pointers(struct CardFileListEntry **target);
+struct ItemMenuPart *link_file_list_node_pointers(struct CardFileListEntry **target);
 
 /* create_next_card_slot_window.c */
 void create_next_card_slot_window(CardSlotMenuState *state_arg);
@@ -462,6 +462,7 @@ void set_save_heading_owner(ObjectNodeHeader **dest, ObjectNodeHeader *owner);
 /* Linked copies of card_boot_set_centered_rectangle. */
 u8 *func_80403868(u8 *, s32, s32);
 u8 *func_80403F1C(u8 *, s32, s32);
-u8 *func_80027080(u8 *, s32, s32);
+struct OutlinedGradientCommands *func_80027080(struct OutlinedGradientCommands *target, s32 width, s32 height);
 
+void card_boot_recheck_selected_channel(void);
 #endif

@@ -6,16 +6,16 @@
 
 /* Updates a four-phase animation and clears its activity flag on completion. */
 void update_four_phase_animation(TownObjectRecord *object, ObjectPosition *context) {
-    u8 *activity_flag;
+    TownSpawnEntry *spawn_entry;
     s32 phase;
     s32 phase_ticks;
     s32 quarter_ticks;
     s8 radius_bias;
 
     if (classify_object_against_bounds(object, context) != 0) {
-        activity_flag = object->spawn_active;
-        if (activity_flag != 0) {
-            *activity_flag = 0;
+        spawn_entry = object->spawn_entry;
+        if (spawn_entry != 0) {
+            spawn_entry->active = 0;
         }
         NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;

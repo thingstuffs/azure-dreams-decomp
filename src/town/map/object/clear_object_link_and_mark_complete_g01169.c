@@ -1,6 +1,4 @@
-/* Clear object link and mark complete.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_800BDDA8, CL:town/func_800BDE1C.
- */
+/* Clear object link and mark complete. */
 #include "town/map/object/clear_object_link_and_mark_complete_g01169.h"
 #include "shared/object_flags.h"
 #include "town/map/object.h"
@@ -12,12 +10,11 @@
 void retire_object_when_out_of_bounds(TownObjectRecord *object, ObjectPosition *context) {
     if (classify_object_against_bounds(object, context) != 0) {
         unlink_scene_list_node(object);
-        if (object->spawn_active != 0) {
-            *object->spawn_active = 0;
+        if (object->spawn_entry != 0) {
+            object->spawn_entry->active = 0;
         }
         unlink_node_if_registered(object);
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
     }
 }
 
@@ -42,7 +39,7 @@ void init_lit_mesh_object(TownObjectRecord *object, ObjectPosition *position, Li
     sprite->color.c.b = g_game_work.view.tint.parts.tint_b;
     position->z.v += 0x200000;
 
-    init_scene_node_mode_3(object, position, town_lit_mesh_collision_bounds);
+    init_scene_node_mode_3(&object->collider.head, position, town_lit_mesh_collision_bounds);
 }
 
 /* Update the object and advance its state angle by 0x20 modulo 0x1000. */

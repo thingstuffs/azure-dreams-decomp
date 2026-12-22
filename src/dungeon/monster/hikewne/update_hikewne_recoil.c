@@ -17,8 +17,6 @@ void update_hikewne_recoil(ActorRecord *motion_state, ObjectPosition *motion, Sp
     s16 timer;
     s32 x_speed_or_entity;
     s32 velocity_z;
-    s32 rounded_velocity;
-    s32 state;
     s32 countdown;
 
     switch (motion_state->action_phase) {
@@ -37,7 +35,7 @@ void update_hikewne_recoil(ActorRecord *motion_state, ObjectPosition *motion, Sp
             begin_actor_display_action(motion_state, motion, tile_state, hikewne_motion_frame_set);
             return;
         }
-        if (tile_state->flags & 0x8000) {
+        if (tile_state->flags & SPRITE_OFFSCREEN) {
             motion_state->action_timer = 0;
             motion_state->action_phase = 2;
             return;
@@ -50,20 +48,12 @@ void update_hikewne_recoil(ActorRecord *motion_state, ObjectPosition *motion, Sp
                         /* fall through */
 
     case 1:
-        x_speed_or_entity = motion->velocity_x.v;
-        rounded_velocity = x_speed_or_entity;
-        if (x_speed_or_entity < 0) {
-            rounded_velocity = x_speed_or_entity + 3;
-        }
-        velocity_z = motion->velocity_y.v;
-        motion->velocity_x.v = x_speed_or_entity - (rounded_velocity >> 2);
-
-        rounded_velocity = velocity_z;
-        motion->velocity_y.v = velocity_z - (rounded_velocity / 4);
+        motion->velocity_x.v -= motion->velocity_x.v / 4;
+        motion->velocity_y.v -= motion->velocity_y.v / 4;
 
         if (motion_state->action_timer > 0) {
             motion_state->action_timer = motion_state->action_timer - 1;
-        } else if (tile_state->flags & 0x6000) {
+        } else if (tile_state->flags & SPRITE_ANIM_DONE) {
             motion_state->action_timer = 0;
         }
 

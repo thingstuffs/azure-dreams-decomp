@@ -8,7 +8,7 @@
 /* Resets the player's sleep action state and installs the directional sleep animation. */
 void begin_player_sleep_action(void *record_arg, ObjectPosition *unused, SpriteFrameState *object, ActorRecord *entity) {
     ActorRecord *record = record_arg;
-    /* MATCH: Keep the shared data pointer in a0 after the first call. */
+    /* The shared data pointer is kept in the local data to match the original. */
     u8 *data;
     s32 mask;
 
@@ -18,9 +18,9 @@ void begin_player_sleep_action(void *record_arg, ObjectPosition *unused, SpriteF
     record->action_timer = 0;
     clear_player_linked_action_flags();
     mask = ~0x20;
-    /* MATCH: Emit the mask before loading the data pointer. */
+    /* mask is set before data is loaded because the original does it in this order. */
     data = &player_sleep_direction_frames;
     entity->flags1C = (entity->flags1C & mask);
     object->frameTable = data;
-    set_sprite_animation_frame(object, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7) + data), 0, 1);
+    set_sprite_animation_frame(object, *(VIEW_DIRECTION(entity->facing) + data), 0, 1);
 }

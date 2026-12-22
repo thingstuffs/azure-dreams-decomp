@@ -1,14 +1,9 @@
-/* Handler state and command requests
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/ll34_5db800_80016000:80018340, PD:town/ll34_5db800_80016000:800183D0.
- * PD:town/ll34_5db800_80016000:80018340
- * PD:town/ll34_5db800_80016000:800183D0
- */
+/* Handler state and command requests */
 #include "town/scene.h"
 #include "town/scene/service/selected_building_data.h"
 
 /* Private declarations retained from the member sources. */
 /* Handler state and command requests */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/ll34_5db800_80016000:80018340, PD:town/ll34_5db800_80016000:800183D0. */
 
 #include "common.h"
 #include "shared/record_ptrs.h"
@@ -18,7 +13,7 @@
 /* Set the state to 9 and cache the callback result using a copy of the global arguments. */
 s32 request_handler_state_9(void) {
     DungeonItemEntry callback_args;
-    Rec_D_80016000 *context;
+    TownResourceContext *context;
     TownServiceTable *callback_table;
 
     callback_args = carpenter_buy_price_item;

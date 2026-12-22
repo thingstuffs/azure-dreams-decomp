@@ -80,7 +80,7 @@ void update_color_cycling_shrink_effect(ColorCyclingShrinkEffect *effect_arg, Ob
 
     case 1:
         sprite->clut = 0;
-        sprite->flags = (u16)(sprite->flags & 0xFEFF);
+        sprite->flags = (u16)(sprite->flags & ~SPRITE_OWN_CLUT);
         state_or_scale = (0x19 - effect->elapsed_ticks) << 8;
         sprite->scale_y = state_or_scale;
         sprite->scale_x = state_or_scale;
@@ -105,10 +105,10 @@ void update_color_cycling_shrink_effect(ColorCyclingShrinkEffect *effect_arg, Ob
             return;
         }
         effect->elapsed_ticks = 0;
-        NODE_HEADER(effect)->flags |= 0x8000;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         final_state = effect->phase;
         global_flags = object_flag_block.flags;
         effect->phase = final_state + 1;
-        object_flag_block.flags = global_flags | 0x8000;
+        object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
     }
 }

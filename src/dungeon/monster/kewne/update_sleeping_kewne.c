@@ -23,6 +23,7 @@ extern s32 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/monster/kewne_frames.h"
 
 #include "dungeon/actor/state.h"
+#include "shared/actor_status_flags.h"
 
 
 
@@ -37,15 +38,15 @@ void update_sleeping_kewne(ActorRecord *actor, ObjectPosition *context, SpriteFr
     state = actor->action_phase;
     switch (state) {
     case 0:
-        if (!(render_record->flags & 0xE000)) {
+        if (!(render_record->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         render_record->frameTable = kewne_frame_set_1;
         select_sprite_entry(render_record,
-            kewne_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor_state->facing + 0x100) >> 9) & 7],
+            kewne_frame_set_1[VIEW_DIRECTION(actor_state->facing)],
             0);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers (ledger/onetrip_loadbearing.jsonl: dungeon/func_809A2650). */
+        /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */
         do {
             actor->action_phase++;
         } while (0);
@@ -73,11 +74,11 @@ void update_sleeping_kewne(ActorRecord *actor, ObjectPosition *context, SpriteFr
                 return;
             }
             actor_flags = actor_state->flags1C;
-            if (actor_flags & 0x100) {
+            if (actor_flags & ACTOR_PUSH_PENDING) {
                 begin_pushed_actor_move(actor, context, render_record, actor_state);
                 return;
             }
-            if (actor_flags & 0x80000) {
+            if (actor_flags & ACTOR_LIFTED) {
                 begin_actor_move_to_target_facing(actor, context, render_record, actor_state);
                 value = actor->height_offset.parts.high;
                 value_offset = actor->unk_A0.parts.high;
@@ -123,10 +124,10 @@ void update_sleeping_kewne(ActorRecord *actor, ObjectPosition *context, SpriteFr
         }
         render_record->frameTable = kewne_frame_set_2;
         select_sprite_entry(render_record,
-            kewne_frame_set_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor_state->facing + 0x100) >> 9) & 7],
+            kewne_frame_set_2[VIEW_DIRECTION(actor_state->facing)],
             0);
         actor_state->flags1C = ((actor_state->flags1C) | (0x40000));
-        if (render_record->flags & 0x8000) {
+        if (render_record->flags & SPRITE_OFFSCREEN) {
             actor->unk_8C.handler = kewne_action_resume_address;
             return;
         }
@@ -135,7 +136,7 @@ void update_sleeping_kewne(ActorRecord *actor, ObjectPosition *context, SpriteFr
         return;
 
     case 2:
-        if (!(render_record->flags & 0xE000)) {
+        if (!(render_record->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;

@@ -61,7 +61,6 @@ void update_settings_color_cycle(ColorEffect *effect)
     }
 
     if (((s16)owner->flags & 0x8000) != 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

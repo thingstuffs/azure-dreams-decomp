@@ -2,6 +2,7 @@
 #include "dungeon/data.h"
 #include "dungeon/effect/mesh.h"
 #include "dungeon/effect/jittering.h"
+#include "shared/object_flags.h"
 #include "shared/audio_commands.h"
 /* Timed target tinting, source-relative arcing motion, and linked effect setup. */
 #include "shared/sprite_frame_state.h"
@@ -20,14 +21,12 @@
 
 extern u16 child_effects_alive_count[];
 
-extern u8 resident_globals_page[];
 
 
 
 
-/* The module's entry pointer: the first word of its read-only data, at the row's own address
- * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The phase table of the switch below follows
- * it at 0x80024008 (gcc's .align 3 for jump tables), and the code starts after the table. */
+/* The module's entry pointer, the first word of its read-only data. The phase table of the switch below
+ * follows it, and then the code. */
 void (*const dungeon_19ba800_entry)(TargetTintWork *) = update_directional_actor_effect;
 
 /* Advances a timed effect sequence, updates the entry tint, and draws the animation. */
@@ -52,12 +51,12 @@ void update_directional_actor_effect(TargetTintWork *state_data)
         result = (u16)state->spell.phase;
         result++;
         state->spell.phase = result;
+    /* fallthrough */
     case 1:
         if ((*state->spell.context & 0x80) == 0) {
             break;
         }
-        manager =
-            *(void **)(resident_globals_page + 0x14A8);
+        manager = primary_actor_record;
 
         state->timer = 0x12;
         result = (unsigned short)manager->unk_A4.halves.high - 1;
@@ -95,7 +94,7 @@ void update_directional_actor_effect(TargetTintWork *state_data)
             }
             child->color.word = tint;
         }
-        if ((reference_tile_object.flags & 0x8000) == 0) {
+        if ((reference_tile_object.flags & SPRITE_OFFSCREEN) == 0) {
             state->timer--;
             if (state->timer >= 0) {
                 break;
@@ -119,8 +118,7 @@ void update_directional_actor_effect(TargetTintWork *state_data)
         if ((s16)child_effects_alive_count[0] == 0) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             g_dungeon_status.active_actor = 0;
-            NODE_HEADER(state)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(state);
         }
     }
     if (state->spell.phase >= 2) {
@@ -144,13 +142,11 @@ void update_directional_actor_effect(TargetTintWork *state_data)
 
 
 
-   /* position in update_delayed_arc_effect */
-
 typedef struct S_8199AAD4_5 {
     void * unk_00;
     u8 pad_04[0x4];
     void * unk_08;
-} S_8199AAD4_5;   /* entry in update_delayed_arc_effect */
+} S_8199AAD4_5;
 
 
 #include "dungeon/player/actor_sprite_sources.h"
@@ -169,7 +165,7 @@ void update_delayed_arc_effect(LinkedEffectControllerBody *self, ObjectPosition 
     ObjectPosition *target_node;
     ObjectNodeHeader *call_node;
     ObjectPosition *position;
-    s32 *entry_base;
+    struct SpriteAttachmentEntry **entry_base;
     ObjectNodeHeader *object_entry;
     ObjectNodeHeader *created;
     SpritePartCommand *table_end;
@@ -188,7 +184,7 @@ void update_delayed_arc_effect(LinkedEffectControllerBody *self, ObjectPosition 
     switch (state) {
     case 0:
         sprite = self->owner_node->sprite;
-        if ((sprite->flags & 0x8000) ||
+        if ((sprite->flags & SPRITE_OFFSCREEN) ||
             resolve_record_orientation_or_fallback(sprite->source, sprite, &delta, 0)) {
             position = self->owner_node->position;
             coords->x.w.i = position->x.w.i;
@@ -196,7 +192,7 @@ void update_delayed_arc_effect(LinkedEffectControllerBody *self, ObjectPosition 
             position_z = (u16)position->z.w.i;
             coords->z.w.i = position_z;
 
-            if (!(sprite->flags & 0x8000)) {
+            if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 coords->x.w.i += delta.vx;
                 coords->y.w.i += delta.vy;
                 tail_z_2 = coords->z.w.i;
@@ -237,15 +233,15 @@ finish:
         count = self->state.p;
         flags_value = object_flag_block.flags;
         count++;
-        flags_value |= 0x8000;
+        flags_value |= OBJECT_REMOVE_PENDING;
         self->state.p = count;
         object_flag_block.flags = flags_value;
         return;
 
     case 2:
         iteration = 0;
-        table_end = (SpritePartCommand *)jitter_phase_amplitudes;
-        table_start_2 = table_end - 7;
+        table_end = &arc_trail_part_commands[7];
+        table_start_2 = arc_trail_part_commands;
 loop_top:
         object_entry = self->anchor;
         start_x = coords->x.w.i;

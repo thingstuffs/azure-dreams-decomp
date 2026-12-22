@@ -166,6 +166,7 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
             camera->state++;
         }
 
+    /* fallthrough */
     case 21:
     default:
         break;

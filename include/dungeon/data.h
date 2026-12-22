@@ -10,7 +10,7 @@
 #include "dungeon/monster/u_boat_frames.h"
 #include "dungeon/monster/weadog_frames.h"
 #include "dungeon/monster/baloon_frames.h"
-/* Imported data declarations for this image; maintained by tools/headers. */
+/* Data declarations for this image. */
 
 #include "common.h"
 #include "m2c_compat.h"
@@ -35,7 +35,7 @@ struct S_800B50B0_Entity;
 extern struct DungeonParameters dungeon_ellipse_parameters;
 extern u8 manoeva_frame_set[ ];
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 
 extern u8 familiar_call_text[ ];
 extern u8 genus_change_text[ ];
@@ -61,7 +61,7 @@ extern u16 dungeon_status_flags_alias;
 
 extern u8 battle_message_buffers[ ];
 
-extern u8 child_particle_draw_address[ ];
+s32 child_particle_draw_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern SpriteSourceEntry countdown_sprite_entries[];
 extern SpriteSourceEntry directional_effect_entries[];
 extern s16 linked_effect_chain_count[ 6 ];
@@ -87,8 +87,8 @@ extern s16 linked_effect_chain_updated[ 6 ];
 extern SpritePartCommand screen_effect_sprite_entries[];
 extern u8 screen_transition_pixels[ ];
 
-extern u8 paired_random_effect_callback[ 12 ];
-extern u8 radial_effect_colors[ ];
+void paired_random_effect_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+extern SpriteColor radial_effect_colors; /* the first colour of the radial effect */
 extern u8 radial_effect_frames[];
 extern u8 ring_effect_work[ ];
 extern u8 staged_glow_data[ ];
@@ -138,13 +138,13 @@ extern MonsterInitialStats species_base_stats[];
 extern char stack_split_text[ ];
 extern u8 status_name_separator[ 12 ];
 extern u8 unicorn_effect_load_done[ ];
-extern s32 unicorn_image_load_done[ ];
+extern u8 unicorn_image_load_done[ ];
 
 extern u8 baloon_fall_frames[ 8 ];
 #include "dungeon/monster/barong_frames.h"
 
 #include "dungeon/monster/beldo_frames.h"
-extern u8 child_object_update_address[ ];
+void child_object_update_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 child_texture_entries[ ];
 extern u8 death_frame_set_4[ 8 ];
 extern u8 death_frame_set_5[ 8 ];
@@ -195,11 +195,13 @@ extern u8 ashra_frame_set_3[ ];
 extern u8 tyrant_frame_set_1[ ];
 extern u8 unicorn_frame_set_1[ ];
 
-extern u8 actor_surface_callback_address[ ];
-extern u8 linked_object_draw_address[ ];
+struct TownObjectRecord;
+struct MovingCollider;
+void actor_surface_callback_address(struct TownObjectRecord *actor, struct MovingCollider *subject, struct ObjectPosition *motion, struct SpriteFrameState *context);
+s32 linked_object_draw_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 player_move_frames[ ];
 
-/* Effect-bank data with no C definition (decision 74), formerly one-symbol headers. */
+/* Effect-bank data that no C file defines. */
 /* Sprite source table in the effect bank's data at 0x80025AF0; its allocation
  * extent is not established. */
 extern SpriteSourceEntry random_variant_sprite_entries[];
@@ -207,7 +209,7 @@ extern SpriteSourceEntry random_variant_sprite_entries[];
  * and allocation extent are unknown. */
 extern SpritePartCommand tinted_sprite_entries[];
 
-/* Dungeon data with no C definition (decision 74), formerly one-symbol headers. */
+/* Dungeon data that no C file defines. */
 /* Direction-indexed signed x/y steps at 0x800E2468. */
 typedef SignedPair16 ActorDirectionStep;
 
@@ -312,7 +314,7 @@ extern u8 grineut_slot_d_defeat_direction_frames[];
 extern u8 grineut_slot_f_defeat_direction_frames[];
 extern u8 growth_promoted_ability_text[];
 extern u8 hard_ability_text[];
-extern s32 holy_bell_expiry_message;
+extern u8 holy_bell_expiry_message[];
 extern u8 hp_increased_ability_text[];
 extern u8 item_interaction_followup_direction_frames[];
 extern u8 item_interaction_start_direction_frames[];
@@ -344,13 +346,13 @@ extern u8 player_facing_camera_direction_frames[];
 extern u8 player_item_render_update_address[];
 void ashra_action_continuation_address(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 return_effect_sprite_source[];
-extern s32 actor_fade_draw_address;
-extern s32 attached_fade_draw_address;
+s32 actor_fade_draw_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+s32 attached_fade_draw_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void destination_motion_resume_address(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern void *floor_exit_screen_rectangle;
 extern u8 fusion_period[];
-extern u8 ghosh_object_callback_2[];
-extern u8 golem_object_callback[9];
+s32 ghosh_object_callback_2(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void golem_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern s8 jitter_phase_amplitudes[];
 extern void *kid_effect_sprite_source;
 extern u8 nyuel_frame_set_8[];
@@ -366,7 +368,7 @@ extern u8 paired_move_fall_rise_direction_frames[];
 extern u8 paired_move_idle_direction_frames[];
 extern u8 paired_move_start_direction_frames[];
 extern SpritePartCommand viewport_transition_sprite_source[];
-extern u8 zu_object_callback[];
+s32 zu_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 zu_roar_direction_frames[];
 extern u8 zu_timed_effect_return_direction_frames[];
 extern u8 zu_timed_effect_wait_direction_frames[];
@@ -467,5 +469,16 @@ extern SpritePartTexture pulsing_orb_fade_part_textures[];
 extern SpritePartTexture pulsing_orb_rectangle_part_texture;
 extern u8 u_boat_frame_set_2[];
 extern char *unaware_actor_status_label;
+
+extern s32 alternate_spell_audio_cues[];
+extern SpritePartCommand pulsing_effect_sprite_source[];
+extern SpritePartCommand salam_particle_sprite_source;
+extern SpritePartCommand linked_effect_segment_sprite_commands[];
+extern SpritePartCommand pulsing_effect_ellipse_commands[];
+extern u8 dungeon_familiar_command_direction_prompt_message[];
+extern u8 dungeon_familiar_command_collar_buttons_label_message[];
+extern const u8 no_effect_target_prefix[48];
+extern const u8 no_effect_target_period[4];
+extern u8 beldo_large_recovery_ready_flag;
 
 #endif

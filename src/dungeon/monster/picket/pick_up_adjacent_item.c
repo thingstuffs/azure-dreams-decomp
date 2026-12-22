@@ -77,7 +77,7 @@ DungeonItemEntry *pick_up_adjacent_item(SpriteFrameState *origin, ActorRecord *a
                 return 0;
             }
 
-            item_ptr = (DungeonItemEntry *)(count + (u8 *)GAME_STATE->items); /* BYTES: the integer sum keeps the addu operand order; table index spellings change the unit (bytes-20261221-m45) */
+            item_ptr = (DungeonItemEntry *)(count + (u8 *)GAME_STATE->items); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
             item_data = *(s32 *)item_ptr;
             item_dest = picket_slot_c_item_result;
             *(s32 *)item_dest = item_data;

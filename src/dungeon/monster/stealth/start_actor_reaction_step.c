@@ -41,7 +41,7 @@ void start_actor_reaction_step(ActorRecord *owner, ObjectPosition *unused, Sprit
         owner->unk_A4.halves.high = 1;
         owner->action_timer = 0;
 
-        part->flags |= 0xC;
+        part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         part->clut -= 0x80;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         actor->pending_turn_updates--;
@@ -52,7 +52,7 @@ void start_actor_reaction_step(ActorRecord *owner, ObjectPosition *unused, Sprit
         facing_frames = part->frameTable;
         select_sprite_entry(part,
             facing_frames[
-                ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                VIEW_DIRECTION(actor->facing)],
             0);
     }
 }

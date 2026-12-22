@@ -1,6 +1,6 @@
 #ifndef ENGINE_CAMERA_H
 #define ENGINE_CAMERA_H
-/* Prototypes of the functions defined in src/engine/camera/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/camera/. */
 
 #include "common.h"
 
@@ -52,4 +52,6 @@ extern s32 camera_default_rotation_xy;
 extern short camera_shoulder_hold_ticks;
 extern short camera_shoulder_repeat_latch;
 
+#include "shared/vec3s.h"
+void project_vector_by_view_angle(Vec3s *input, Vec3s *output);
 #endif

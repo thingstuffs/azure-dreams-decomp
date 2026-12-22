@@ -46,6 +46,7 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
     case 0:
         register_node(NODE_HEADER(state), draw_linked_segment_aligned_quads);
         state->phase++;
+    /* fallthrough */
     case 1:
         node = state->node;
         if (node == 0) {
@@ -142,7 +143,7 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
                     color.y = ((u16)(base->y.w.i));
                     color.z = dungeon_actor_ring_anchor->ground_height - 0x50;
                     direction =
-                        ((g_game_work.view.camera_rotation.parts.viewAngle + dungeon_actor_ring_anchor->facing + 0x100) >> 9) & 7;
+                        VIEW_DIRECTION(dungeon_actor_ring_anchor->facing);
                     resolve_record_orientation_or_fallback(
                         actor_direction_sprites[direction],
                         &reference_tile_object,
@@ -199,7 +200,7 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
             }
             return;
         }
-        if (node->flags & 0x8000) {
+        if (node->flags & NODE_REMOVE) {
             state->steps = 2;
             state->phase++;
         }
@@ -243,8 +244,7 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
         tint->color.c.b = fade;
         state->steps--;
         if (state->steps <= 0) {
-            NODE_HEADER(state)->flags |= 0x8000;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(state);
         }
     }
 }

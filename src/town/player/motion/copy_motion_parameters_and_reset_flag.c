@@ -13,7 +13,7 @@ void copy_motion_parameters_and_reset_flag(TownPlayerRecord *record_arg, ObjectP
     u16 saved_value;
     u16 source_value;
 
-    *(s32 *)((s8 *)record + 0) = (s32)invoke_object_state_callback;
+    record->action_callback = invoke_object_state_callback;
     record->move_target_x = source->x.w.i;
     saved_value = (u16)record->facing;
     source_value = source->y.w.i;

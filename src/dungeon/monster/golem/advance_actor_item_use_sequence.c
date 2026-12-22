@@ -20,9 +20,8 @@
 #include "dungeon/actor.h"
 #include "dungeon/monster/golem.h"
 #include "dungeon/player/object.h"
+#include "shared/actor_action_flags.h"
 
-
-   /* entity in advance_actor_item_use_sequence */
 
 
 /* Advances an actor's item-use sequence and resets its state when the action ends. */
@@ -46,7 +45,7 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
     switch (action_state) {
     case 0:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            item_selector = (actor->action_flags & 0x3FFF) - 1;
+            item_selector = (actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
             switch (item_selector) {
             case 6:
                 special_mode = 1;
@@ -72,7 +71,7 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
                 break;
             }
         } else {
-            item_selector = actor->action_flags & 0x3FFF;
+            item_selector = actor->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (item_selector) {
             case 3:
                 item = &actor->abilities[2].id;
@@ -134,31 +133,33 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
             body->unk_8C.handler = golem_action_continuation_address;
             actor->target_tile_y = 0;
             actor->target_tile_x = 0;
-            actor->action_flags &= 0x7FFF;
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             break;
         }
 
     case 1:
         if (get_cd_command_queue_depth()) {
-            sprite->flags |= 0x0800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             break;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         body->action_phase++;
 
+    /* fallthrough */
     case 2:
         if ((sprite->frame_index == 3 &&
-             (sprite->flags & 0x1000)) ||
-            (sprite->flags & 0xE000)) {
+             (sprite->flags & SPRITE_ANIM_STEPPED)) ||
+            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             create_actor_animation_effect(body, position, sprite);
             body->action_phase++;
         }
 
+    /* fallthrough */
     case 3:
         if ((sprite->frame_index == 4 &&
-             (sprite->flags & 0x1000)) ||
-            (sprite->flags & 0xE000)) {
-            sprite->flags |= 0x0800;
+             (sprite->flags & SPRITE_ANIM_STEPPED)) ||
+            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 1;
             body->action_state_flags |= 0x0080;
         }
@@ -167,9 +168,9 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
         body->action_timer = remaining_ticks;
         if ((s16)remaining_ticks <= 0) {
             body->action_timer = 0;
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             break;
         }
 
@@ -180,7 +181,7 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
         if (sprite->frameTable != golem_direction_frames) {
             (sprite->frameTable) = golem_direction_frames;
             select_sprite_entry(sprite,
-                golem_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                golem_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
         }
 
@@ -194,7 +195,7 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
-        actor->action_flags &= 0x7FFF;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
 
     }

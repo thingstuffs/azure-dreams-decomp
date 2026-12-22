@@ -39,13 +39,10 @@ void fade_scene_tile_across_terminal_phase(SceneTileObject *effect) {
         faded_color = effect->panel.color + (s32)0xFFF7F7F8;
         effect->panel.color = faded_color;
         if (faded_color <= 0x80808) {
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
         break;
     }
 }
 
-/* MECHANISM: Retail is a frameless leaf; 0x80020358 is its local epilogue.
-   State labels preserve block order and the jump delay-slot stores.
-   Split state-1/state-2 values free $a0 for the object and yield $v1/$v0 roles. */
+/* The two fading cases use separate color variables, to match the original. */

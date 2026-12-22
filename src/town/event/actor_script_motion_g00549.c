@@ -1,6 +1,4 @@
 /* Dispatches town actor scripts and updates actor surface motion, slot state, and output values. */
-/* inferred-strong actor_script_motion_g00549; joins CL:town/func_8009DB64; no crossing cuts. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_8009DB64. */
 #include "town/event/actor_script_motion_g00549.h"
 #include "town/player/record.h"
 #include "shared/entity_height_offsets.h"
@@ -18,7 +16,7 @@
 
 /* Dispatches town object actions for the active script and owner state. */
 s32 dispatch_active_town_object_script(TownObjectRecord *object, MovingCollider *owner, ObjectPosition *context, struct SpriteFrameState *extra_ptr) {
-    TownVtable *vtable;
+    TownStateHandler *handlers;
     MovingCollider *control;
     MovingCollider *control_page;
     MovingCollider *owner_control;
@@ -31,8 +29,8 @@ s32 dispatch_active_town_object_script(TownObjectRecord *object, MovingCollider 
         if (owner->pending_flags[selected_face_owner_flag_indices[index]] != 0) {
             if (control->pending_flags[index] == 1) {
                 if (scene_object_payload_alias.action_callback == D_800924EC) {
-                    vtable = object->state_handlers;
-                    vtable->func0(object, owner, context, extra_ptr);
+                    handlers = object->state_handlers;
+                    handlers[MOVABLE_TOUCHED](object, owner, context, extra_ptr);
                     return 1;
                 }
             }
@@ -47,13 +45,13 @@ s32 dispatch_active_town_object_script(TownObjectRecord *object, MovingCollider 
                 }
             }
         }
-        /* BYTES: Reusing the collider pointer changes the lookup after the branches join (bytes-20261220-624-50). */
+        /* BYTES: Reusing the collider pointer changes the lookup after the branches join. */
         control_page = (MovingCollider *)0x800D0000;
     } else {
-        /* BYTES: Reusing the collider pointer changes the lookup after the branches join (bytes-20261220-624-52). */
+        /* BYTES: Reusing the collider pointer changes the lookup after the branches join. */
         control_page = (MovingCollider *)0x800D0000;
     }
-    /* BYTES: Reusing the collider pointer changes the lookup after the branches join (bytes-20261220-624-55). */
+    /* BYTES: Reusing the collider pointer changes the lookup after the branches join. */
     owner_control = (MovingCollider *)((u8 *)control_page - 0x34C);
     if (((owner_control->pending_flags[0] != 0) && (owner_control->slots[0] == &owner->head)) ||
         ((owner->pending_flags[1] != 0) &&
@@ -62,8 +60,8 @@ s32 dispatch_active_town_object_script(TownObjectRecord *object, MovingCollider 
         if ((active_script == D_80091F64) ||
             (active_script == update_airborne_object_with_land_timer) ||
             (active_script == update_actor_and_dispatch_state)) {
-            vtable = object->state_handlers;
-            vtable->func18(object, owner, context, extra_ptr);
+            handlers = object->state_handlers;
+            handlers[MOVABLE_AIRBORNE](object, owner, context, extra_ptr);
         }
     }
     return 0;
@@ -72,7 +70,7 @@ s32 dispatch_active_town_object_script(TownObjectRecord *object, MovingCollider 
 /* Update movement and height, transition the actor state, and copy its value to the context. */
 void update_actor_surface_motion(TownObjectRecord *actor, MovingCollider *subject, ObjectPosition *motion, SpriteFrameState *context) {
     s16 surface_height;
-    void *actor_callback;
+    TownStateHandler actor_callback;
     HeightBandValues *values;
 
     surface_height = get_min_surface_probe_capped(motion, &position_query_scratch);
@@ -101,7 +99,7 @@ void update_actor_surface_motion(TownObjectRecord *actor, MovingCollider *subjec
 /* Runs handlers when any slot flag is set and copies the stored value for eligible states. */
 void update_actor_slots_and_output(TownObjectRecord *state_owner, MovingCollider *update_target, ObjectPosition *update_context, SpriteFrameState *output) {
     s32 slot;
-    void *current_state;
+    TownStateHandler current_state;
     HeightBandValues *values;
 
     for (slot = 0; slot < 6; slot++) {

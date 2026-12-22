@@ -74,8 +74,6 @@ void set_script_flag_sbs32_pad34(void);
 void start_race_track_and_clear_flag(void);
 void set_active_entry_script_flag(void);
 void mark_active_entry_script_flag(void);
-extern u8 D_8001798C[];
-extern u8 *D_80017AA4;
 
 s32 process_entry_with_exit_flag(struct TownObjectSet *, s32);
 
@@ -111,9 +109,9 @@ s32 *get_data_pointer_1691_c(void);
 struct ObjectPosition;
 struct ObjectNodeHeader;
 
-/* The slot machine of the old minigame program (create_town_hud, update_slot_machine). Its allocator is that
- * program's own (func_800373DC), so the allocated body sizes are not established; members are named from the
- * creator's stores and the updater's uses. */
+/* The slot machine of the old minigame program (create_town_hud, update_slot_machine). It allocates through
+ * that program's own function (func_800373DC), so the sizes of the allocated bodies are not known. Members
+ * are named from what the creator stores and how the updater uses them. */
 
 /* Body of the machine's root node: create_town_hud allocates it, installs update_slot_machine and creates the
  * three reels into reels[]. */
@@ -196,7 +194,7 @@ typedef struct {
 
 /* Street-event opcode 0x4C callbacks. */
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 void func_800C8D34(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *sprite);
@@ -231,7 +229,9 @@ struct UnsignedPair16;
 TownSpawnEntry *build_entry_list(s32 entry_index);
 TownSpawnEntry *build_selected_entry_output(s32 selected_index);
 TownSpawnEntry *build_three_value_block(void);
-void init_scene_node_mode_3(void *record, struct ObjectPosition *position, void *bounds);
+struct SceneCollider;
+struct CollisionBounds;
+void init_scene_node_mode_3(struct SceneCollider *node, struct ObjectPosition *position, struct CollisionBounds *bounds);
 void copy_town_record_pair_fields(TownSpawnEntry *dest, const struct UnsignedPair16 *src);
 void copy_words(s32 *dst, s32 *src, s32 count);
 s32 find_entry_index_by_grid_bytes(s32 match_byte_1, s32 match_byte_0);
@@ -249,7 +249,7 @@ s32 has_entry_at_grid_position(s32 grid_y, s32 grid_x);
 
 u8 *select_town_response_data(void);
 
-void init_scene_node_mode_1(void *record, struct ObjectPosition *position, void *bounds);
+void init_scene_node_mode_1(struct SceneCollider *node, struct ObjectPosition *position, struct CollisionBounds *bounds);
 
 #include "shared/town_object.h"
 s32 advance_counter_modulo_eight(void);
@@ -257,7 +257,7 @@ void advance_town_events_and_dispatch_entry(void);
 s32 apply_record_value_when_enabled(struct TownObjectSet *entry, s32 entry_index);
 void blit_default_rectangle(void);
 s32 is_bar_top_flag_set(void);
-void init_scene_node_mode_4(TownObjectRecord *record, struct ObjectPosition *position, struct CollisionBounds *bounds);
+void init_scene_node_mode_4(struct SceneCollider *node, struct ObjectPosition *position, struct CollisionBounds *bounds);
 void set_dispatch_mode_two(s32 state_input);
 s32 find_eligible_entry(struct TownObjectSet *set, s32 unused_group_bits);
 s32 get_linked_record_value(void);
@@ -282,13 +282,17 @@ void apply_entry_keyed_values(struct ScenePositionEntry *entryTable, struct Town
 s32 find_entry_index_or_assert(struct ScenePositionEntry *entries, s32 key);
 void *lookup_entry_value_and_set_flag(struct ScenePositionEntry *entries, struct TownObjectSet *context, s32 lookup_key);
 void process_flagged_entries_mode_append(TownFlaggedSceneEntryTable *entries);
-s32 *select_fallback_when_below_threshold(void *input);
+s32 *select_fallback_when_below_threshold(s32 *input);
 /* Address-qualified entries of distinct diagnostic devkit builds. */
 s32 is_next_entry_zero_after_skipping_80700ce8(s32 list_index);
 
 s32 *select_alternate_data_for_conditions(s32 **out_data);
 
-struct TownInput;
+/* The request a choice predicate receives; the low six bits of its last byte are the town state value. */
+typedef struct TownInput {
+    u8 pad_00[3];
+    s8 value;
+} TownInput;
 void initialize_falling_object_sprite(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *sprite);
 s32 match_input_low_bits_to_state(struct TownInput *input);
 s32 is_player_in_target_region(void);
@@ -324,46 +328,32 @@ s32 apply_entry_set_mascot2(SquareSceneEntry *entry, s32 entry_index);
 
 void set_speech_balloon_preset_c(void);
 
-extern u8 slot_31_first_source_table[];
+extern s32 *slot_31_first_source_table[];
 
-extern u8 slot_31_second_source_table[];
+extern PersonDescriptor slot_31_second_source_table[];
 
-extern u8 slot_31_first_registration_table[];
+extern TownStateHandler slot_31_first_registration_table[];
 
-extern u8 slot_31_second_registration_table[];
+extern TownIndexedHandler slot_31_second_registration_table[];
 
 void initialize_scene_slot_82(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context);
 
 s32 rand_sn(s32 limit);
 
-extern u8 D_8001C33C[];
 extern s32 devkit_scene_list_cursor_index;
-extern u8 D_8001A730[9];
-extern char D_8001B9E8[];
-extern u8 D_8001EEA7[];
+extern char bar_pad06_message[];
 extern char scene_sno_trace_format[];
 extern char scene_sno_trace_kind_label[];
 extern char scene_sno_trace_flags_label[];
 extern char scene_sno_trace_value_label[];
-extern s32 D_800174DC;
-extern s32 D_80017768;
-extern s32 D_80017788;
-extern s32 D_80017868;
-extern s32 D_800178D4;
-extern s32 *D_800179D8;
-extern u8 D_80017B10[];
+extern u8 temple_scene_record[];
 extern u8 D_800181F7[];
-extern s32 D_800189D4;
 extern u8 D_80018FD0[];
-extern s32 D_80019544;
 extern s32 hospital_cherrl_scene_default_script;
-extern s8 D_8001C921[];
+extern s8 bar_pad15_clear_default_script[];
 extern s32 hospital_cherrl_first_visit_default_script;
-extern u8 D_800D3C00[];
 extern u32 item_panel_state_sprite_sources[];
 
-extern RECT D_800D43B0;
-extern RECT D_800D43B8;
 
 s32 select_next_eligible_wrapped_entry(void);
 s32 is_next_entry_zero_after_skipping_b(s32 list_index);
@@ -398,6 +388,7 @@ typedef struct SceneCellRecord {
     u8 pad[24];
 } SceneCellRecord;
 
+extern SceneCellRecord restaurant_cell_record_entries[];
 void mark_indexed_records_8000(SceneCellRecord *entries, u8 *entry_indices);
 
 void *select_mode_response_by_kind(s32 unused_0, s32 unused_1, s32 data_kind);

@@ -23,6 +23,7 @@
 #include "shared/sprite_source.h"
 #include "town/player/state.h"
 #include "town/person/person_record_history_g00592.h"
+#include "shared/pad_state.h"
 
 
 extern u8 D_80020224[];
@@ -86,6 +87,7 @@ void process_slot_machine_state(SlotMachineState *state, ObjectPosition *positio
         state->count = 0;
         initialize_town_context_action();
         state->mode = 1;
+    /* fallthrough */
     case 1:
         money = town_money;
         if ((u32)money[0] < 100U) {
@@ -109,7 +111,7 @@ void process_slot_machine_state(SlotMachineState *state, ObjectPosition *positio
         return;
 
     case 2:
-        if ((((u32)input->buttons) & 0x5000) != 0) {
+        if ((((u32)input->buttons) & (PAD_UP | PAD_DOWN)) != 0) {
             u16 timer = state->timer;
             state->timer = timer - 1;
             if ((s16)timer < 0) {
@@ -119,8 +121,8 @@ void process_slot_machine_state(SlotMachineState *state, ObjectPosition *positio
             state->timer = 5;
         }
 
-        if ((((u32)input->pressed_buttons) & 0x1000) != 0 ||
-            ((((u32)input->buttons) & 0x1000) != 0 &&
+        if ((((u32)input->pressed_buttons) & PAD_UP) != 0 ||
+            ((((u32)input->buttons) & PAD_UP) != 0 &&
              state->timer <= 0)) {
             if (state->count < 3) {
                 SD_Call(AUDIO_CURSOR_MOVE);
@@ -133,8 +135,8 @@ void process_slot_machine_state(SlotMachineState *state, ObjectPosition *positio
             }
         }
 
-        if ((((u32)input->pressed_buttons) & 0x4000) != 0 ||
-            ((((u32)input->buttons) & 0x4000) != 0 &&
+        if ((((u32)input->pressed_buttons) & PAD_DOWN) != 0 ||
+            ((((u32)input->buttons) & PAD_DOWN) != 0 &&
              state->timer <= 0)) {
             if (state->count >= 2) {
                 SD_Call(AUDIO_CURSOR_MOVE);
@@ -144,13 +146,13 @@ void process_slot_machine_state(SlotMachineState *state, ObjectPosition *positio
             }
         }
 
-        if ((((u32)input->pressed_buttons) & 0x20) != 0) {
+        if ((((u32)input->pressed_buttons) & PAD_CIRCLE) != 0) {
             state->timer = 10;
             state->mode = 3;
             return;
         }
 
-        if ((((u32)input->pressed_buttons) & 0x40) == 0 ||
+        if ((((u32)input->pressed_buttons) & PAD_CROSS) == 0 ||
             state->count == 0) {
             return;
         }
@@ -208,7 +210,7 @@ void process_slot_machine_state(SlotMachineState *state, ObjectPosition *positio
         state->timer2 = timer_2 - 1;
         if ((s16)timer_2 <= 0)
             state->timer2 = 0;
-        if ((((u32)input->pressed_buttons) & 0x40) != 0 &&
+        if ((((u32)input->pressed_buttons) & PAD_CROSS) != 0 &&
             state->timer2 == 0) {
             MinigameReelNode *reel;
             SD_Call(AUDIO_SLOT_REEL_STOP);

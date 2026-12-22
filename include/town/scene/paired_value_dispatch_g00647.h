@@ -1,7 +1,6 @@
 #ifndef TOWN_SCENE_PAIRED_VALUE_DISPATCH_G00647_H
 #define TOWN_SCENE_PAIRED_VALUE_DISPATCH_G00647_H
 /* Paired value dispatch shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800C3620, PD:town/engine:800D25C0. */
 
 #include "common.h"
 #include "shared/object_node.h"
@@ -14,7 +13,7 @@ extern s16 scene_resident_flag_ids[66];
 
 #include "engine/object.h"
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 s32 clear_paired_flags_and_install_handler(void);
 void clear_paired_resident_flags(void);
 

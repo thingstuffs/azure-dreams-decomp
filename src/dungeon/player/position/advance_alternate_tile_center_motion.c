@@ -34,7 +34,7 @@ void advance_alternate_tile_center_motion(PlayerRecord *actor, ObjectPosition *m
         u8 *anim_table = player_alternate_motion_frames;
         if (old_anim_table != anim_table) {
             sprite->frameTable = anim_table;
-            set_sprite_animation_frame(sprite, anim_table[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + stats_actor->facing + 0x100) >> 9) & 7], 0,
+            set_sprite_animation_frame(sprite, anim_table[VIEW_DIRECTION(stats_actor->facing)], 0,
                 1);
         }
     }
@@ -46,7 +46,7 @@ void advance_alternate_tile_center_motion(PlayerRecord *actor, ObjectPosition *m
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        if ((collect_ground_item(actor, motion, sprite, stats_actor) << 0x10) > 0) {
+        if (collect_ground_item(actor, motion, sprite, stats_actor) > 0) {
             actor->actor.unk_8C.handler = handle_carrying_player_input;
         }
     }

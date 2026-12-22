@@ -1,6 +1,6 @@
 #ifndef FRONTEND_CARD_MENU_H
 #define FRONTEND_CARD_MENU_H
-/* Prototypes of the functions defined in src/frontend/card/menu/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/frontend/card/menu/. */
 
 #include "common.h"
 #include "frontend/libcard/card_chooser.h"

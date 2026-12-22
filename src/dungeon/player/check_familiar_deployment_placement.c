@@ -9,6 +9,7 @@
 
 #include "dungeon/player/familiar_record_entry.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/actor_status_flags.h"
 
 extern void *familiar_record_slots[];
 
@@ -54,7 +55,7 @@ s32 check_familiar_deployment_placement(void *actor_arg, void *unused, struct Sp
         }
     }
     selected_slot = ((ActorRecord *)(((actor_base->unk_8A * 4) + actor_arg)))->tail.scratch.common.unk_AC.address;
-    if ((selected_slot != NULL) && !(selected_slot->flags1C & 0x20000)) {
+    if ((selected_slot != NULL) && !(selected_slot->flags1C & ACTOR_PLAYER_AWARE)) {
         return 2;
     }
     clear_player_linked_action_flags();

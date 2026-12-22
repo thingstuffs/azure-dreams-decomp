@@ -9,8 +9,8 @@
 #include "town/data.h"
 void initialize_falling_object_sprite(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *sprite) {
     select_record_entry_and_value(sprite, falling_object_sprite_sources, 0);
-    init_scene_list_node(object, context, &common_object_bounds);
+    init_scene_list_node(&object->collider.head, context, &common_object_bounds);
     initialize_optional_object_state(object, context, sprite, common_object_state_handlers);
-    object->item_kind = 13;
-    object->item_subtype = 5;
+    object->item.kind = 13;
+    object->item.subtype = 5;
 }

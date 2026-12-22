@@ -20,8 +20,8 @@
 #include "town/minigame/object.h"
 #include "town/player.h"
 #include "town/player/state.h"
+#include "slus/utility_hooks.h"
 
-extern void return_zero_variadic(void *, s32);
 
 /* The stage at +0x36 selects camera setup, animation and final camera clamping. */
 void update_collection_cutscene_step(TownCollectionSequence *scene)
@@ -349,26 +349,25 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
 
     case 0x100:
         clear_resident_bit(0xA5);
-        NODE_HEADER(scene)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(scene);
         break;
 
     }
 
     if (scene->state >= 4) {
-        s32 *motion = (s32 *)((u8 *)(&view_reference_entity));
+        ObjectPosition *motion = &view_reference_entity;
 
-        if (motion[0] <= 0x03CFFFFF) {
-            motion[0] = 0x03D00000;
+        if (motion->x.v <= 0x03CFFFFF) {
+            motion->x.v = 0x03D00000;
         }
-        if (motion[1] <= 0x044FFFFF) {
-            motion[1] = 0x04500000;
+        if (motion->y.v <= 0x044FFFFF) {
+            motion->y.v = 0x04500000;
         }
-        if (motion[0] > 0x04700000) {
-            motion[0] = 0x04700000;
+        if (motion->x.v > 0x04700000) {
+            motion->x.v = 0x04700000;
         }
-        if (motion[1] > 0x04700000) {
-            motion[1] = 0x04700000;
+        if (motion->y.v > 0x04700000) {
+            motion->y.v = 0x04700000;
         }
     }
 }

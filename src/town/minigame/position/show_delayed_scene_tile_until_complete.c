@@ -43,7 +43,7 @@ void show_delayed_scene_tile_until_complete(SceneTileObject *object)
     case 1:
         if (status_data->flags & TOWN_COLLECTION_FINISHED) {
             page = 0x80080000;
-            NODE_HEADER(object)->flags |= 0x8000;
+            NODE_HEADER(object)->flags |= NODE_REMOVE;
             ((S_80020360_2 *)((void *)page))->unk_14A0 |= 0x8000;
         }
         break;

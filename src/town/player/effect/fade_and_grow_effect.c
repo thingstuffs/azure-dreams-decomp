@@ -14,8 +14,7 @@ void fade_and_grow_effect(TownObjectRecord *record, s32 unused, SpriteFrameState
     intensity = effect->color.c.b;
     intensity -= 0x10;
     if (intensity < 0) {
-        NODE_HEADER(record)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(record);
         return;
     }
 

@@ -1,5 +1,4 @@
 #include "common.h"
 
-/* Logical four-byte allocation. In the native TU these zero bytes arise
- * solely from the first switch table's minimal eight-byte alignment. */
+/* These four zero bytes are only the padding that aligns the first switch table to eight bytes. */
 const u32 D_80170804=0;

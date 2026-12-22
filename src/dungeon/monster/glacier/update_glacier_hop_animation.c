@@ -37,13 +37,13 @@ void update_glacier_hop_animation(ActorRecord *action, ObjectPosition *motion, S
     state = action->action_phase;
     switch (state) {
     case 0:
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
         sprite->frameTable = glacier_hop_takeoff_frames;
         select_sprite_entry(
             sprite,
-            glacier_hop_takeoff_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            glacier_hop_takeoff_frames[VIEW_DIRECTION(actor->facing)],
             0);
         action->action_state_flags |= 8;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
@@ -97,7 +97,7 @@ void update_glacier_hop_animation(ActorRecord *action, ObjectPosition *motion, S
             sprite->frameTable = glacier_hop_landing_frames;
             select_sprite_entry(
                 sprite,
-                glacier_hop_landing_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                glacier_hop_landing_frames[VIEW_DIRECTION(actor->facing)],
                 0);
             action->action_phase++;
         }
@@ -129,19 +129,19 @@ void update_glacier_hop_animation(ActorRecord *action, ObjectPosition *motion, S
     }
 
     actor_flags = actor->flags1C;
-    if (actor_flags & 0x2000) {
+    if (actor_flags & ACTOR_PLAYER_SIDE) {
         if (actor->action_flags & ACTOR_ACTION_PENDING) {
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
-    } else if (!(actor_flags & 0x410)) {
-        if (actor_flags & 0x20000) {
+    } else if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+        if (actor_flags & ACTOR_PLAYER_AWARE) {
             actor->facing = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y,
                 reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_aux);
         }
     }
 
-    if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
+    if (check_actor_floor_trap(sprite, actor) > 0) {
         action->unk_8C.handler = update_glacier_actor_behavior;
         on_actor_status_updated(actor);
     }

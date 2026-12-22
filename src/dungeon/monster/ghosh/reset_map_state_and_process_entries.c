@@ -8,8 +8,8 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/item.h"
 #include "dungeon/data.h"
+#include "dungeon/actor/spell_effect_cache_data.h"
 
-extern s8 spell_effect_selector_cache;
 
 /* Reset map state, update coordinate lookup values, and process both active entries. */
 void reset_map_state_and_process_entries(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {

@@ -29,7 +29,7 @@ void update_airborne_actor_motion(ActorRecord *body, ObjectPosition *motion, Spr
         select_nearby_target_and_initialize_slot(NODE_HEADER(actor), motion, 8, 0x300);
         sprite->frameTable = actor_alternate_frames;
         select_record_entry_and_value(sprite,
-            actor_alternate_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+            actor_alternate_frames[VIEW_DIRECTION(actor->facing)], 0);
         dir_offset = (actor->facing >> 9) & 7;
         motion->velocity_x.v = (dir_step_x[dir_offset] << 0x11);
         dir_y = dir_step_y[dir_offset];
@@ -40,7 +40,7 @@ void update_airborne_actor_motion(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_phase = (u8) (body->action_phase + 1);
         return;
     case 1:
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0U;
         } else {
             body->action_timer = body->action_timer - 1;
@@ -59,14 +59,14 @@ void update_airborne_actor_motion(ActorRecord *body, ObjectPosition *motion, Spr
             }
         }
         if (body->action_timer <= 0) {
-            if (sprite->flags & 0xE000) {
+            if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
                 sprite->frameTable = actor_default_frames;
                 select_record_entry_and_value(sprite,
-                    actor_default_frames[((g_game_work.view.camera_rotation.parts.viewAngle +
-                                           actor->facing + 0x100) >> 9) & 7], 0);
+                    actor_default_frames[VIEW_DIRECTION(actor->facing)], 0);
                 body->action_phase = (u8) (body->action_phase + 1);
             }
         }
+    /* fallthrough */
     case 2:
         if (!(body->unk_A0.parts.high & 0x10)) {
             return;
@@ -79,15 +79,14 @@ void update_airborne_actor_motion(ActorRecord *body, ObjectPosition *motion, Spr
         }
         sprite->frameTable = actor_default_frames;
         select_record_entry_and_value(sprite,
-            actor_default_frames[((g_game_work.view.camera_rotation.parts.viewAngle +
-                                   actor->facing + 0x100) >> 9) & 7], 0);
+            actor_default_frames[VIEW_DIRECTION(actor->facing)], 0);
         body->action_phase = 3U;
         return;
     case 3:
     {
         s32 coord;
         u32 delta;
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_z.v = 0;
@@ -105,7 +104,7 @@ void update_airborne_actor_motion(ActorRecord *body, ObjectPosition *motion, Spr
     case 4:
         ticks_left = body->action_timer - 1;
         body->action_timer = ticks_left;
-        if ((ticks_left << 0x10) > 0 && !(sprite->flags & 0x8000)) {
+        if ((ticks_left << 0x10) > 0 && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         motion->velocity_z.v = 0;

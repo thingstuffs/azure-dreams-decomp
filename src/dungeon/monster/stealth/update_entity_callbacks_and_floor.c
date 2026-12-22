@@ -20,6 +20,7 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
+#include "shared/actor_status_flags.h"
 
 /* Local views retain the signed and packed accesses used by this actor update. */
 
@@ -89,14 +90,14 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
         body->unk_A4.halves.low = fade_frame + 1;
         if ((s16)fade_frame >= 9) {
             sprite->color.word = 0x808080;
-            sprite->flags &= 0xFFF3;
+            sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
             sprite->clut += 0x80;
             body->unk_A4.halves.low = -1;
         }
     }
 
     part_flags = sprite->flags;
-    if (!(part_flags & 0x8000)) {
+    if (!(part_flags & SPRITE_OFFSCREEN)) {
         view_direction = (g_game_work.view.camera_rotation.parts.viewAngle + state_alias->facing + 0x100) >> 9;
         direction = view_direction & 7;
         if (body->sprite_direction != direction) {
@@ -109,24 +110,24 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
 
         direction_enabled = dir_sprite_flag[direction];
         if (direction_enabled != 0) {
-            sprite->flags |= 1;
+            sprite->flags |= SPRITE_FLIP_X;
         } else {
-            sprite->flags &= 0xFFFE;
+            sprite->flags &= ~SPRITE_FLIP_X;
         }
 
-        if (!(state_alias->flags1C & 0x20)) {
+        if (!(state_alias->flags1C & ACTOR_PARALYZED)) {
             if (!(sprite->flags & 0x40)) {
                 advance_sprite_animation_and_textures(sprite);
             }
         } else {
-            sprite->flags |= 0x7000;
+            sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
         }
         apply_monster_koyaw_data(state_alias->flags1C, &sprite->color.word);
     } else {
-        if (part_flags & 0x800) {
-            sprite->flags = part_flags & 0x8FFF;
+        if (part_flags & SPRITE_ANIM_PAUSED) {
+            sprite->flags = part_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
         } else {
-            sprite->flags = part_flags | 0x7000;
+            sprite->flags = part_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
         }
     }
 
@@ -147,23 +148,23 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
         if ((s16)sample_height < 0x200) {
             base_height = state_alias->ground_height;
             if ((body->height_offset.parts.high + base_height) < (s16)sample_height) {
-                state_alias->flags1C &= 0xF7FFFFFF;
+                state_alias->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
             } else {
                 if ((s16)sample_height >= base_height) {
                     body->height_offset.value = 0;
                     motion->velocity_z.v = 0;
-                    state_alias->flags1C |= 0x08000000;
+                    state_alias->flags1C |= ACTOR_GROUNDED;
                     body->fall_ticks = 0;
                 } else {
                     motion->velocity_z.v = 0;
-                    state_alias->flags1C |= 0x08000000;
+                    state_alias->flags1C |= ACTOR_GROUNDED;
                     body->fall_ticks = 0;
                     body->height_offset.parts.high = (s16)sample_height - state_alias->ground_height;
                 }
             }
             state_flags = state_alias->flags1C;
-            if (state_flags & 0x40000000) {
-                state_alias->flags1C = state_flags & 0xBFFFFFFF;
+            if (state_flags & ACTOR_REFRESH_GROUND) {
+                state_alias->flags1C = state_flags & ACTOR_REFRESH_GROUND_CLEAR_MASK;
                 sample_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
                                              (sprite->tile_y << 6) | 0x20,
                                              state_alias->ground_height - 0x20);
@@ -175,7 +176,7 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
             return;
         }
     }
-    state_alias->flags1C &= 0xF7FFFFFF;
+    state_alias->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
 
     motion->z.w.i = state_alias->ground_height + body->height_offset.parts.high;
     sprite->flags |= 0x40;

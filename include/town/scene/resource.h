@@ -17,7 +17,7 @@ void reserve_movie_resources_mode_2(s32 unused_0, s32 unused_1, s32 unused_2, s3
 
 void reset_resource_entry(s32 index);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 void reserve_twch_load(s32 character_id);
 void load_reserved_slot_resources(void);
 
@@ -35,7 +35,8 @@ typedef struct GymTimerBody {
 
 void increment_counter_and_load_resource(GymTimerBody *record);
 extern u8 gym_timer_format[];
-extern u8 D_8001FD7A[];
-extern u8 D_8052B2A4[];
+struct ObjectPosition;
+struct SpriteFrameState;
+void D_8052B2A4(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #endif

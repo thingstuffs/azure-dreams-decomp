@@ -5,7 +5,7 @@ struct LitMeshSprite;
 #include "shared/entity.h"
 #include "common.h"
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 void initialize_lit_mesh_object_with_phase(DoorDisplayBody *object, ObjectPosition *position, struct LitMeshSprite *state);
 
 struct TownObjectRecord;

@@ -31,8 +31,7 @@ void advance_random_rotation_flight_sprite(LinkedCounterSpriteBody *body, Object
         } while (next_index < update_count);
     }
 
-    if (target->flags & 0x6000) {
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (target->flags & SPRITE_ANIM_DONE) {
+        NODE_MARK_REMOVE(body);
     }
 }

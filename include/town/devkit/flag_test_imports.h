@@ -1,14 +1,12 @@
 #ifndef TOWN_DEVKIT_FLAG_TEST_IMPORTS_H
 #define TOWN_DEVKIT_FLAG_TEST_IMPORTS_H
 /*
- * Imports of the devkit flag-test scene program: the scene images at TOWN 0x7F4000-0x804000 linked at 0x80700000
- * and its low copies at TOWN 0x82D800-0x846000 (sub-images linked at 0x80700000, 0xA0700000, 0x80003000 and
- * 0x80000000; docs/evidence/town_prototypes_run7/owner_audit.md, devkit_8070_scenes and devkit_low_copies).
- * Several builds of one program: their calls target the devkit layout they were linked against (other builds'
- * windows at 0x8070xxxx / 0xA070xxxx, the BIOS-RAM 0x8000xxxx copies, a devkit town engine), which are
- * mid-function, data or nothing in the retail images.  Each import is declared once here, so the call
- * keeps its bytes.
- *
+ * Imports of the devkit flag-test scene program: the scene images at TOWN 0x7F4000-0x804000 linked at
+ * 0x80700000 and its low copies at TOWN 0x82D800-0x846000 (sub-images linked at 0x80700000, 0xA0700000,
+ * 0x80003000 and 0x80000000). Several builds of one program: their calls target the devkit layout they were
+ * linked against (other builds' windows at 0x8070xxxx / 0xA070xxxx, the copies in low memory at 0x8000xxxx, a
+ * devkit town engine), which are mid-function, data or nothing in the shipped images. Each import is declared
+ * once here, so the call keeps its address.
  * foreign-program: town 0x7F4000-0x804000; town 0x82D800-0x846000
  */
 #include "common.h"

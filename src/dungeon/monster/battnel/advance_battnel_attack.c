@@ -41,9 +41,9 @@ void advance_battnel_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
 
     switch (state) {
     case 0:
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             action->action_phase = 0xFF;
-            sprite->flags |= 0x6000;
+            sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
@@ -51,7 +51,7 @@ void advance_battnel_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
         sprite->frameTable = battnel_attack_direction_frames;
         select_sprite_entry(
             sprite,
-            battnel_attack_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            battnel_attack_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
 
         if (actor->target != 0) {
@@ -118,7 +118,7 @@ void advance_battnel_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
 
     case 0xFF:
         motion->velocity_z.v += 0x18000;
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_z.v = 0;
@@ -130,7 +130,7 @@ void advance_battnel_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
         sprite->frameTable = battnel_attack_recover_direction_frames;
         select_sprite_entry(
             sprite,
-            battnel_attack_recover_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            battnel_attack_recover_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 0x100);

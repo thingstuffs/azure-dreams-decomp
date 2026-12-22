@@ -4,6 +4,6 @@
 
 struct SpriteFrameState;
 
-/* The shared callback ABI passes position and sprite; this initializer uses only the output slot. */
+/* The shared callback is passed position and sprite; this initializer uses only the output argument. */
 
 #endif

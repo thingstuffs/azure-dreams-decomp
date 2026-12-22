@@ -4,7 +4,7 @@
 typedef struct S_800C830C_0 {
     u8 pad_00[0x74];
     s32 unk_74;
-} S_800C830C_0;   /* D_80082674 in mascot_anime_chg */
+} S_800C830C_0;
 
 
 extern S_800C830C_0 *D_80082674;

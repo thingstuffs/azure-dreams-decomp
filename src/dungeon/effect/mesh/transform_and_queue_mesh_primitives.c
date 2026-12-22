@@ -9,6 +9,7 @@
 #include "dungeon/effect/mesh/projectile_trail_flash.h"
 #include "dungeon/effect/mesh/star_edge_effect.h"
 #include "shared/actor_property_flags.h"
+#include "shared/object_flags.h"
 #include "shared/actor_status_ids.h"
 /* Mesh and point rendering, star effects, and projectile trails with target hit animation. */
 #include "modules/dungeon_native_abi.h"
@@ -91,7 +92,7 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
     scratch->local_matrix.t[0] = transform->x.w.i;
     scratch->local_matrix.t[1] = transform->y.w.i;
     scratch->local_matrix.t[2] = transform->z.w.i;
-    object->flags |= 0x8000;
+    object->flags |= SPRITE_OFFSCREEN;
 
     PushMatrix();
 
@@ -163,7 +164,7 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
 
                 setlen(packet, 9);
                 packet->code = 0x2C;
-                object->flags &= 0x7FFF;
+                object->flags &= ~SPRITE_OFFSCREEN;
 
                 scratch->uv_u_extent += scratch->uv_u_start;
                 if (scratch->uv_u_extent & 0x100) {
@@ -192,7 +193,7 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
                 /* BYTES: write each texture coordinate pair as a halfword. */
                 *(u16 *)&packet->u0 = scratch->uv_v_start +
                                            scratch->uv_u_start;
-                /* BYTES: Separate U and V stores change the mesh setup (P20-25b). */
+                /* BYTES: Separate U and V stores change the mesh setup. */
                 *(u16 *)&packet->u1 = scratch->uv_v_start + scratch->uv_u_extent;
 
                 texture_adjust = object->tpage_abr;
@@ -202,9 +203,9 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
                     packet->tpage = texture->tpage;
                 }
 
-                /* BYTES: Separate U and V stores change the mesh setup (P20-26b). */
+                /* BYTES: Separate U and V stores change the mesh setup. */
                 *(u16 *)&packet->u2 = scratch->uv_v_extent + scratch->uv_u_start;
-                /* BYTES: Separate U and V stores change the mesh setup (P20-27b). */
+                /* BYTES: Separate U and V stores change the mesh setup. */
                 *(u16 *)&packet->u3 = scratch->uv_v_extent + scratch->uv_u_extent;
 
                 if (packet->x0 > packet->x3) {
@@ -225,9 +226,7 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
                 }
 
                 __builtin_memcpy(&packet->r0, &object->color.word, sizeof(object->color.word));
-                setaddr(packet, getaddr(scratch->ordering_table + scratch->ot_index));
-                scratch->ordering_table[scratch->ot_index] = (scratch->ordering_table[scratch->ot_index] & 0xFF000000) |
-                ((unsigned long)packet & 0x00FFFFFF);
+                addPrim(&scratch->ordering_table[scratch->ot_index], packet);
             }
         }
 
@@ -301,17 +300,13 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
             /* BYTES: copy the color word before setting the line command. */
             *(u32 *)&line->r0 = render_flags;
             line->code = 0x42;
-            line->tag.word = (line->tag.word & 0xFF000000) | (scratch->ordering_table[scratch->ot_index] & 0x00FFFFFF);
-            scratch->ordering_table[scratch->ot_index] = (scratch->ordering_table[scratch->ot_index] & 0xFF000000) |
-                ((unsigned long)line & 0x00FFFFFF);
+            addPrim(&scratch->ordering_table[scratch->ot_index], line);
 
             tpage_state = game_work->draw_buffer;
             tpage = tpage_state->packetCursor;
             tpage_state->packetCursor = tpage + 1;
             SetDrawMode(tpage, 0, 0, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
-            tpage->tag = (tpage->tag & 0xFF000000) | (scratch->ordering_table[scratch->ot_index] & 0x00FFFFFF);
-            scratch->ordering_table[scratch->ot_index] = (scratch->ordering_table[scratch->ot_index] & 0xFF000000) |
-                ((unsigned long)tpage & 0x00FFFFFF);
+            addPrim(&scratch->ordering_table[scratch->ot_index], tpage);
         }
 
         if ((s8)texture->flags < 0) {
@@ -363,7 +358,6 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
     GpuContext *frame;
     ProjectedPointPacket *point_packet;
     DR_MODE *draw_mode_packet;
-    u8 *unused_ptr;
     s32 point_index;
     u32 depth;
     s32 point_count;
@@ -432,18 +426,16 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
                         points->intensity) / points->divisor);
                     setlen(point_packet, 2);
                     point_packet->color.c.code = 0x6A;
-                    setaddr(point_packet, getaddr(&scratch->ordering_table[scratch->ot_index]));
                     tail = (u8 *)((u32)scratch->ot_index * 4);
                     tail += (u32)scratch->ordering_table;
-                    setaddr(tail, point_packet);
+                    addPrim(&scratch->ordering_table[scratch->ot_index], point_packet);
                     draw_mode_packet = global->draw_buffer->packetCursor;
                     global->draw_buffer->packetCursor = draw_mode_packet + 1;
                     SetDrawMode(draw_mode_packet, 0, 0,
                                   GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
-                    setaddr(draw_mode_packet, getaddr(&scratch->ordering_table[scratch->ot_index]));
                     tag = (u8 *)((u32)scratch->ot_index * 4);
                     tag += (u32)scratch->ordering_table;
-                    setaddr(tag, draw_mode_packet);
+                    addPrim(&scratch->ordering_table[scratch->ot_index], draw_mode_packet);
                     point_count = points->point_count;
                 } else {
                     point_count = points->point_count;
@@ -474,8 +466,7 @@ void rotate_point_cloud_until_expired(RandomRadialVectorEffectBody *object, Obje
     point_cloud_update_flag[0] = 1;
     object_data->intensity = remaining;
     if ((s16)remaining <= 0) {
-        NODE_HEADER(object_data)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object_data);
     }
 }
 
@@ -483,7 +474,6 @@ void rotate_point_cloud_until_expired(RandomRadialVectorEffectBody *object, Obje
 #include "sdk/libgpu_types.h"
 #include "engine/graphics/sprite_scratch.h"
 
-extern u8 resident_globals_page[];
 extern s32 RotTransPers(void *, void *, void *, void *);
 
 /* Projects a colored point and links its drawing packets into the ordering table. */
@@ -497,14 +487,9 @@ s32 project_colored_point_to_ordering_table(TerrainSeekingColoredPointBody *rend
     ObjectNodeHeader *next_node;
     u8 blue;
     u32 depth_index;
-    u32 length_mask;
-    u32 address_mask;
-    u32 *mode_ot_entry;
 
-    context_slot = (GpuContext **)(resident_globals_page + 0x3160);
+    context_slot = &g_game_work.draw_buffer;
     context = *context_slot;
-    address_mask = 0x00FFFFFF;
-    length_mask = 0xFF000000;
     scratch = SPRITE_SCRATCH;
     scratch->packet_cursor = context->packetCursor;
     scratch->ordering_table = &context->orderTag[GPU_ORDER_DEPTH_BASE];
@@ -519,8 +504,6 @@ s32 project_colored_point_to_ordering_table(TerrainSeekingColoredPointBody *rend
                                    &scratch->gte_flag);
         scratch->sort_depth = depth_index;
         if (depth_index < 0x1E0U) {
-            u32 *ot_entry;
-            u32 ot_tag;
 
             point_packet->color.word = render_data->color;
             point_packet->color.c.r = (u8)((point_packet->color.c.r * render_data->intensity) /
@@ -533,21 +516,13 @@ s32 project_colored_point_to_ordering_table(TerrainSeekingColoredPointBody *rend
             point_packet->color.c.code = 0x6A;
             point_packet->color.c.b = blue;
 
-            point_packet->tag = (point_packet->tag & length_mask) |
-                (scratch->ordering_table[scratch->sort_depth] & address_mask);
-            ot_entry = (u32 *)(scratch->sort_depth * 4 + (u32)scratch->ordering_table);
-            ot_tag = *ot_entry;
-            *ot_entry = (ot_tag & length_mask) |
-                       ((u32)point_packet & address_mask);
+            addPrim(&scratch->ordering_table[scratch->sort_depth], point_packet);
 
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
             SetDrawMode(mode_packet, 0, 0, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
 
-            mode_packet->tag = (mode_packet->tag & length_mask) |
-                (scratch->ordering_table[scratch->sort_depth] & address_mask);
-            mode_ot_entry = (u32 *)(scratch->sort_depth * 4 + (u32)scratch->ordering_table);
-            *mode_ot_entry = (*mode_ot_entry & length_mask) | ((u32)mode_packet & address_mask);
+            addPrim(&scratch->ordering_table[scratch->sort_depth], mode_packet);
         }
 
         next_node = NODE_HEADER(render_data)->chain_next;
@@ -578,8 +553,7 @@ void advance_colored_point_toward_terrain(TerrainSeekingColoredPointBody *object
     counter = object->intensity - 4;
     object->intensity = counter;
     if ((counter << 16) <= 0) {
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
     }
 }
 #include "shared/dungeon_moving_views.h"
@@ -655,8 +629,6 @@ void create_terrain_seeking_colored_point(
 #include "shared/dungeon_projectile_views.h"
 
 
-
-   /* r0 in func_800251E8 */
 
 s32 rsin(s32);
 s32 rcos(s32);
@@ -811,7 +783,7 @@ void advance_fading_effect_animation(StarEdgeEffectBody *effect_data, ObjectPosi
         effect_data->base_green = 0xFF;
         effect_data->base_red = 0xFF;
         effect_data->base_blue = 0;
-        colors->flags |= 0xC;
+        colors->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         break;
         case 8:
         default:
@@ -870,13 +842,11 @@ void update_projectile_trail_flash(ProjectileTrailFlashBody *effect, s32 unused,
         effect->duration;
 
     if (effect->remaining_ticks <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 
-    if (primitive->flags & 0x8000) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (primitive->flags & SPRITE_OFFSCREEN) {
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -937,7 +907,7 @@ void initialize_star_effect_sequence(StarSequenceBody *state_data, ObjectPositio
             register_node(node, draw_chained_mesh_records);
 
             sprite = node->sprite;
-            sprite->flags &= 0xFFF3;
+            sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
 
             dest_position = node->position;
             dest_position->x.w.i = source_position->x.w.i;
@@ -1048,8 +1018,7 @@ void initialize_star_effect_sequence(StarSequenceBody *state_data, ObjectPositio
                 state_data->frame = 0;
                 state_data->edge_index++;
                 if (state_data->edge_index >= 5) {
-                    NODE_HEADER(state_data)->flags |= NODE_REMOVE;
-                    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                    NODE_MARK_REMOVE(state_data);
                 }
             }
             break;
@@ -1134,10 +1103,11 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
         effect->direction = (facing >> 9) & 7;
         effect->spell.phase += 1;
 
+    /* fallthrough */
     case 1:
         origin_sprite = owner_node->sprite;
         if (get_sprite_attachment_vector(origin_sprite->source, origin_sprite, origin_offset, 0) == 0) {
-            if (!(owner_node->sprite->flags & 0x8000)) {
+            if (!(owner_node->sprite->flags & SPRITE_OFFSCREEN)) {
                 return;
             }
         }
@@ -1147,7 +1117,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
         motion->y.w.i = (u16)owner_pos->y.w.i;
         owner_z = (u16)owner_pos->z.w.i;
         motion->z.w.i = owner_z;
-        if (!(owner_node->sprite->flags & 0x8000)) {
+        if (!(owner_node->sprite->flags & SPRITE_OFFSCREEN)) {
             motion->x.w.i = (u16)motion->x.w.i + origin_offset[0];
             motion->y.w.i = (u16)motion->y.w.i + origin_offset[1];
             effect_z = (u16)motion->z.w.i + origin_offset[2];
@@ -1167,7 +1137,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
             sprite->color.c.g = 0x80;
             sprite->color.c.r = 0x80;
             sprite->color.c.b = 0x20;
-            sprite->flags |= 0xC;
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             effect->flags |= 4;
         }
 
@@ -1241,7 +1211,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
                 spawn_sprite = flash_node->sprite;
 
                 spawn_sprite->tpage_abr = 0x20;
-                spawn_sprite->flags |= 0xC;
+                spawn_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 spawn_pos = flash_node->position;
                 spawn_pos->x.w.i = (u16)motion->x.w.i;
                 spawn_pos->y.w.i = (u16)motion->y.w.i;
@@ -1325,7 +1295,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
             star_node->update_callback = initialize_star_effect_sequence;
             spawn_sprite = star_node->sprite;
             spawn_sprite->tpage_abr = 0x20;
-            spawn_sprite->flags |= 0xC;
+            spawn_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             spawn_pos = star_node->position;
             spawn_pos->x.w.i = (u16)motion->x.w.i;
             spawn_pos->y.w.i = (u16)motion->y.w.i;
@@ -1345,9 +1315,6 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
         fade_out_tick = (s16)next_tick;
         effect->timer = next_tick;
         if (fade_out_tick < 0x14) {
-            s32 base_color;
-            s32 brightness;
-
             sprite->color.c.r = ((0x14 - fade_out_tick) * 0xE0) / 0x14;
             sprite->color.c.g = ((0x14 - effect->timer) * 0xE0) / 0x14;
             sprite->color.c.b = ((0x14 - effect->timer) * 0x20) / 0x14;
@@ -1359,17 +1326,10 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
                 effect->sprite_data.u0 = effect->sprite_data.u0 - 0x18;
             }
 
-            particle_index = 0;
-spawn_burst_particle:
-            particle_color = rand();
-            target = NODE_HEADER(effect);
-            base_color = 0x0020E0E0;
-            particle_color &= 0xFF;
-            brightness = particle_color | 0x80;
-            create_terrain_seeking_colored_point(target, effect->direction, base_color, brightness, 0, 0, 0);
-            particle_index += 1;
-            if (particle_index < 4)
-                goto spawn_burst_particle;
+            for (particle_index = 0; particle_index < 4; particle_index++) {
+                create_terrain_seeking_colored_point(NODE_HEADER(effect), effect->direction, 0x0020E0E0,
+                                                     (rand() & 0xFF) | 0x80, 0, 0, 0);
+            }
             return;
 
         }

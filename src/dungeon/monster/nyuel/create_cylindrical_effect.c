@@ -49,7 +49,7 @@ void create_cylindrical_effect(ActorRecord *source, ObjectPosition *origin)
         register_node(init_entity, project_sprite_chain);
 
         prim = entity->sprite;
-        prim->flags |= 0xC;
+        prim->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         prim->tpage_abr = base_color;
         prim->flags |= 0x80;
 

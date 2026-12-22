@@ -26,7 +26,7 @@ s32 set_event_flags_for_entry_codes(void)
 
     entry_index = 1;
     do {
-        entry_code = town_scene_root->town_state->entry_codes[entry_index];
+        entry_code = town_scene_root->town_state->building_palette[0][entry_index];
         switch (entry_code) {
         case 5:
             selected_id = 0x9AF;

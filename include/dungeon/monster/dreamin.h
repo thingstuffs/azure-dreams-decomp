@@ -25,7 +25,7 @@ extern u8 dreamin_landing_direction_frames[];
 extern u8 dreamin_attack_direction_frames[];
 extern u8 dreamin_spell_direction_frames[];
 extern u8 dreamin_hypnosis_direction_frames[];
-extern u8 dreamin_object_callback[];
+void dreamin_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void dreamin_slot_f_action_callback(ActorRecord *body, ObjectPosition *position,
                                     struct SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -40,5 +40,7 @@ struct SpriteFrameState;
 
 /* Linked copy of dispatch_dreamin_actions. */
 void func_80152E68(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+
+void begin_dreamin_directional_animation(ActorRecord *body, ObjectPosition *unused, SpriteFrameState *context, ActorRecord *directionSource);
 
 #endif

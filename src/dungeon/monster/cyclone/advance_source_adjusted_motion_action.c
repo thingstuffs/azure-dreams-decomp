@@ -8,6 +8,7 @@
 #include "dungeon/player/object.h"
 #include "dungeon/system.h"
 #include "dungeon/monster/cyclone_frames.h"
+#include "shared/actor_action_flags.h"
 
 struct SpriteFrameState;
 
@@ -25,17 +26,17 @@ void advance_source_adjusted_motion_action(ActorRecord *controller, ObjectPositi
     switch (state) {
     case 0:
         object_flags = object->flags;
-        if (object_flags & 0x8000) {
-            object->flags = (u16) (object_flags | 0x6000);
+        if (object_flags & SPRITE_OFFSCREEN) {
+            object->flags = (u16) (object_flags | SPRITE_ANIM_DONE);
             controller->action_phase = 2;
             return;
         }
         if (object->frame_index != actor_selector) {
-            if ((object_flags & 0x6000) == 0) {
+            if ((object_flags & SPRITE_ANIM_DONE) == 0) {
                 break;
             }
-        } else if ((object_flags & 0x1000) == 0) {
-            if ((object_flags & 0x6000) == 0) {
+        } else if ((object_flags & SPRITE_ANIM_STEPPED) == 0) {
+            if ((object_flags & SPRITE_ANIM_DONE) == 0) {
                 break;
             }
         }
@@ -56,7 +57,7 @@ void advance_source_adjusted_motion_action(ActorRecord *controller, ObjectPositi
         if ((ticks_left << 0x10) != 0) {
             /* BUG: `|` where `&` was meant, so the test is always false and the flag is never
              * consulted. Retail compiles it as written. */
-            if ((object->flags | 0x8000) == 0) {
+            if ((object->flags | SPRITE_OFFSCREEN) == 0) {
                 break;
             }
         }
@@ -68,19 +69,19 @@ void advance_source_adjusted_motion_action(ActorRecord *controller, ObjectPositi
     case 2:
         ticks_left = controller->action_timer - 1;
         controller->action_timer = ticks_left;
-        if ((ticks_left << 0x10) != 0 && (object->flags & 0xE000) == 0) {
+        if ((ticks_left << 0x10) != 0 && (object->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
         spend_actor_mp(actor, 0x400);
         set_record_integer_tile_center(context, object->tile_x, object->tile_y);
         controller->unk_8C.handler = dispatch_cyclone_actions;
         g_dungeon_status.active_actor = 0;
-        actor->action_flags &= 0x7FFF;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     }
 
-    if (object->flags & 0xE000) {
+    if (object->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
         object->frameTable = cyclone_move_direction_frames;
-        select_sprite_entry(object, cyclone_move_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(object, cyclone_move_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
         controller->action_state_flags &= 0xFFF7;
     }
 

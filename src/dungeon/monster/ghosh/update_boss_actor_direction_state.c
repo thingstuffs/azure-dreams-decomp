@@ -11,6 +11,7 @@
 #include "dungeon/monster/ghosh_frames.h"
 
 #include "modules/dungeon_ovl_7f43f800_p01.h"
+#include "shared/actor_status_flags.h"
 
 /* Update actor direction, copy linked output state, and propagate status flags. */
 void update_boss_actor_direction_state(ActorRecord *actor_arg, ObjectPosition *position_arg, SpriteFrameState *sprite_arg)
@@ -47,7 +48,7 @@ void update_boss_actor_direction_state(ActorRecord *actor_arg, ObjectPosition *p
     }
 
     apply_monster_koyaw_data(base->flags1C, &sprite->color.c.r);
-    if ((base->flags1C & 0x20) == 0) {
+    if ((base->flags1C & ACTOR_PARALYZED) == 0) {
         advance_sprite_animation_and_textures(sprite);
     }
 
@@ -63,12 +64,12 @@ void update_boss_actor_direction_state(ActorRecord *actor_arg, ObjectPosition *p
         u8 *facing_frames;
 
         actor->facing = new_angle_bits;
-        facing_index = ((g_game_work.view.camera_rotation.parts.viewAngle + new_angle + 0x100) >> 9) & 7;
+        facing_index = VIEW_DIRECTION(new_angle);
         facing_frames = sprite->frameTable;
         select_sprite_entry(sprite, facing_frames[facing_index], 0);
     }
 
-    direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+    direction_index = VIEW_DIRECTION(actor->facing);
     direction_short = direction_index;
     if (actor->sprite_direction != direction_short) {
         u8 *facing_frames = sprite->frameTable;
@@ -81,23 +82,22 @@ void update_boss_actor_direction_state(ActorRecord *actor_arg, ObjectPosition *p
     position->y.w.i = source->y.w.i;
     position->z.w.i = source->z.w.i;
 
-    effect_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+    effect_index = VIEW_DIRECTION(actor->facing);
     effect = view_direction_depth_biases[effect_index];
     sprite->depth_bias = effect << 2;
     sprite->scale_x = linked->scale_x;
     sprite->scale_y = linked->scale_y;
     sprite->clut = linked->clut;
 
-    if (owner->flags & 0x8000) {
-        NODE_HEADER(actor)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (owner->flags & NODE_REMOVE) {
+        NODE_MARK_REMOVE(actor);
     }
 
     if (saved_base->action_id == 0x13) {
         actor->action_id++;
-        NODE_HEADER(actor)->flags |= 0x8000;
+        NODE_HEADER(actor)->flags |= NODE_REMOVE;
         global_flags = object_flag_block.flags;
         actor->action_timer = 0;
-        object_flag_block.flags = global_flags | 0x8000;
+        object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
     }
 }

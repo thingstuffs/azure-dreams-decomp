@@ -15,8 +15,7 @@ void update_owner_linked_sprite_effect(OwnerLinkedSpriteEffectBody *object_slot,
     spell = object_slot->owner;
     spell->line_activity += 1;
     advance_sprite_animation_and_textures(state);
-    if (state->flags & 0x6000) {
-        NODE_HEADER(object_slot)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (state->flags & SPRITE_ANIM_DONE) {
+        NODE_MARK_REMOVE(object_slot);
     }
 }

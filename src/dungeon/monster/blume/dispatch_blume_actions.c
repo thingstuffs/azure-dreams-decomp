@@ -25,6 +25,8 @@
 #include "dungeon/monster/glacier.h"
 #include "dungeon/actor/motion.h"
 #include "dungeon/actor/state.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_status_flags.h"
 
 
 
@@ -58,12 +60,12 @@ void dispatch_blume_actions(ActorRecord *actor_in, ObjectPosition *actor_data_in
         (sprite_in->frameTable) = early_anim_table;
         select_sprite_entry(
             sprite_in,
-            early_anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + status_in->facing + 0x100) >> 9) & 7],
+            early_anim_table[VIEW_DIRECTION(status_in->facing)],
             0);
         return;
     }
 
-    if (status_in->flags1C & 0x200) {
+    if (status_in->flags1C & ACTOR_ASLEEP) {
         if (sprite_in->frameTable == blume_direction_frames_2) {
             actor_in->action_id = 13;
             actor_in->action_phase = 1;
@@ -79,7 +81,7 @@ void dispatch_blume_actions(ActorRecord *actor_in, ObjectPosition *actor_data_in
     if ((g_dungeon_status.flags & 0x2000) == 0) {
         u32 next_state;
 
-        if (status_in->flags1C & 0x100) {
+        if (status_in->flags1C & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor_in, actor_data_in, sprite_in, status_in);
             return;
         }
@@ -92,7 +94,7 @@ void dispatch_blume_actions(ActorRecord *actor_in, ObjectPosition *actor_data_in
                 (sprite_in->frameTable) = anim_table;
                 select_sprite_entry(
                     sprite_in,
-                    anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + status_in->facing + 0x100) >> 9) & 7],
+                    anim_table[VIEW_DIRECTION(status_in->facing)],
                     0);
             }
             actor_in->action_id = next_state;
@@ -106,7 +108,7 @@ void dispatch_blume_actions(ActorRecord *actor_in, ObjectPosition *actor_data_in
             }
         }
 
-        if (status_in->flags1C & 0x80000) {
+        if (status_in->flags1C & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(actor_in, actor_data_in, sprite_in, status_in);
             func_80174890(actor_in, actor_data_in, sprite_in, status_in);
             return;
@@ -121,7 +123,7 @@ void dispatch_blume_actions(ActorRecord *actor_in, ObjectPosition *actor_data_in
     sprite_in->room_index = tile_id;
 
     if (status_in->pending_turn_updates > 0) {
-        if (status_in->flags1C & 0x20) {
+        if (status_in->flags1C & ACTOR_PARALYZED) {
             update_actor_status_and_mp(status_in);
             return;
         }
@@ -130,7 +132,7 @@ void dispatch_blume_actions(ActorRecord *actor_in, ObjectPosition *actor_data_in
             return;
         }
         action_flags = status_in->action_flags;
-        if ((action_flags & 0x8000) == 0) {
+        if ((action_flags & ACTOR_ACTION_PENDING) == 0) {
             if (g_dungeon_status.flags & 0x2000) {
                 void *previous_body;
                 ActorRecord *previous_actor;
@@ -147,13 +149,13 @@ void dispatch_blume_actions(ActorRecord *actor_in, ObjectPosition *actor_data_in
             }
             action_flags = status_in->action_flags | 0x4000;
             status_in->action_flags = action_flags;
-            if ((action_flags & 0x8000) == 0) {
+            if ((action_flags & ACTOR_ACTION_PENDING) == 0) {
                 set_action_sprite_frame(actor_in, actor_data_in, sprite_in, status_in);
             return;
             }
         }
 
-        switch (status_in->action_flags & 0x3FFF) {
+        switch (status_in->action_flags & ACTOR_ACTION_CODE_MASK) {
         case 8:
             if ((s16)try_dragon_attack(actor_in, actor_data_in, sprite_in, status_in) != 0) {
                 return;
@@ -191,10 +193,10 @@ void dispatch_blume_actions(ActorRecord *actor_in, ObjectPosition *actor_data_in
     }
 
     status_flags = status_in->flags1C;
-    if (!(status_flags & 0x2000)) {
+    if (!(status_flags & ACTOR_PLAYER_SIDE)) {
         if ((tile_id < 0) ||
             !(dungeon_rooms[tile_id].flags & 2)) {
-            if (!(status_flags & 0x430)) {
+            if (!(status_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
                 if ((s16)test_neighbor_position_relation(
                         sprite_in->tile_x, sprite_in->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
@@ -220,6 +222,6 @@ void dispatch_blume_actions(ActorRecord *actor_in, ObjectPosition *actor_data_in
     (sprite_in->frameTable) = anim_table;
     select_sprite_entry(
         sprite_in,
-        anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + status_in->facing + 0x100) >> 9) & 7],
+        anim_table[VIEW_DIRECTION(status_in->facing)],
         0);
 }

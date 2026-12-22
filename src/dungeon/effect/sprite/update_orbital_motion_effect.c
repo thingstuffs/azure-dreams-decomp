@@ -21,7 +21,7 @@ void update_orbital_motion_effect(PhaseColoredOrbitBody *motion, ObjectPosition 
     tick = motion->elapsed_ticks + 1;
     motion->elapsed_ticks = tick;
     if (motion->lifetime < (s16) tick) {
-        NODE_HEADER(motion)->flags |= 0x8000;
+        NODE_HEADER(motion)->flags |= NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         return;
     }
@@ -35,7 +35,7 @@ void update_orbital_motion_effect(PhaseColoredOrbitBody *motion, ObjectPosition 
     position->x.v = (s32) (position->velocity_x.v + (((rcos(angle) >> 4) * motion->wave_offset) << 8));
     position->y.v = (s32) (position->velocity_y.v + (((rsin((s16) motion->angle) >> 4) * motion->wave_offset) << 8));
     advance_sprite_animation_and_textures(object);
-    if (object->flags & 0x6000) {
+    if (object->flags & SPRITE_ANIM_DONE) {
         select_record_entry_and_value(object, &shared_sprite_entries, 0);
     }
 }

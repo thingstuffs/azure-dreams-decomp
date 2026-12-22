@@ -26,7 +26,7 @@ void interpolate_selection_menu_entry_coordinates(AnimatedSelectionMenuBody *sta
 
     for (entry_index = 0; entry_index < settings->count; entry_index++) {
         entry_slot = (AnimatedSelectionEntry **)settings + entry_index;
-        value_row = selection_menu_animation_keys + entry_index * 3;
+        value_row = selection_menu_animation_keys[entry_index];
         start_value = value_row[settings->previous_index];
         value_delta = value_row[settings->selected_index] - start_value;
 

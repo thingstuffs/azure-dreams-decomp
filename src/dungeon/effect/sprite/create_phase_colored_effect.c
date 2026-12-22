@@ -10,8 +10,6 @@
 #include "slus.h"
 
 
-   /* coords in create_phase_colored_effect */
-
 
 #define NORETURN
 
@@ -20,7 +18,6 @@
 /* Creates an effect node with phase-based color, random rotation, and offset coordinates. */
 void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPosition *source_coords, s32 phase_index, s32 effect_param)
 {
-    s32 scaled_color;
     s32 color_level;
     s32 phase_half;
     s32 random_angle;
@@ -41,12 +38,8 @@ void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPositio
         base->elapsed_ticks = 0;
         base->lifetime = 0x10;
 
-        scaled_color = entity_height_offsets[owner->target->species] * 3;
-        if (scaled_color < 0) {
-            scaled_color += 3;
-        }
+        color_level = entity_height_offsets[owner->target->species] * 3 / 4;
         phase = (s16)(phase_index + 1);
-        color_level = scaled_color >> 2;
         base->orbit_scale = color_level;
         base->wave_offset = color_level;
         base->angle = effect_param;
@@ -60,9 +53,9 @@ void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPositio
         phase_bit = phase - (phase_half * 2);
         part->color.c.b = phase_bit * 0x80;
         part->clut = 0x7DCF;
-        part->flags |= 0xC;
+        part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         part->tpage_abr |= 0x20;
-        part->flags |= 0x100;
+        part->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(part, shared_sprite_entries, 0);
 
         random_angle = rand();

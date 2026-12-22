@@ -2,14 +2,15 @@
 #define DUNGEON_ITEM_OWNER_ATTACHED_COLOR_EFFECT_H
 
 #include "common.h"
+#include "shared/entity.h"
 
 /* create_owner_attached_color_effect installs the two-phase tint updater. */
 typedef struct OwnerAttachedColorBody {
-    void *owner;
+    ActorRecord *owner;
     u8 pad_04[4];
-    u16 phase;
-    u16 unk_0A;
-    u16 ticks_left;
+    s16 phase;
+    u16 owner_facing;
+    s16 ticks_left;
 } OwnerAttachedColorBody;
 
 #endif

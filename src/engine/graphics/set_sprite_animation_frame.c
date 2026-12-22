@@ -17,6 +17,6 @@ void set_sprite_animation_frame(SpriteFrameState *obj, s16 frame_group, s16 fram
     frame = obj->frame_entry;
     frame_value = frame->value;
     divisor = animation_tick_scale;
-    obj->flags = obj->flags & 0x9FFF;
+    obj->flags = obj->flags & ~SPRITE_ANIM_DONE;
     obj->frame_ticks = (u8)((s32)frame_value / (s32)divisor);
 }

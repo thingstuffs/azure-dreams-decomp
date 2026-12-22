@@ -40,29 +40,29 @@ void advance_turn_animation_and_restore_heading(ActorRecord *actor, ObjectPositi
             u8 *frame;
             u8 *animation_table = kewne_frame_set_4;
             animation->frameTable = animation_table;
-            frame = ((unsigned long)(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + transform->facing + 0x100) >> 9) & 7)) + animation_table;
+            frame = ((unsigned long)VIEW_DIRECTION(transform->facing)) + animation_table;
             select_sprite_entry(animation, *frame, 0);
             phase = actor->action_phase + 1;
             actor->action_phase = phase;
             return;
         }
-        if ((animation->flags & 0x8000) == 0) {
+        if ((animation->flags & SPRITE_OFFSCREEN) == 0) {
             return;
         }
         animation_table_2 = kewne_frame_set_4;
         animation->frameTable = animation_table_2;
-        frame_2 = ((unsigned long)(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + transform->facing + 0x100) >> 9) & 7)) + animation_table_2;
+        frame_2 = ((unsigned long)VIEW_DIRECTION(transform->facing)) + animation_table_2;
         select_sprite_entry(animation, *frame_2, 0);
         phase = actor->action_phase + 1;
         actor->action_phase = phase;
         return;
     case 2:
-        if (animation->flags & 0xE000) {
+        if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             u8 *frame;
             u8 *animation_table;
             animation_table = kewne_turn_hold_frames;
             animation->frameTable = animation_table;
-            frame = ((unsigned long)(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + transform->facing + 0x100) >> 9) & 7)) + animation_table;
+            frame = ((unsigned long)VIEW_DIRECTION(transform->facing)) + animation_table;
             select_sprite_entry(animation, *frame, 0);
             phase = actor->action_phase + 1;
             actor->action_phase = phase;
@@ -74,7 +74,7 @@ void advance_turn_animation_and_restore_heading(ActorRecord *actor, ObjectPositi
             u8 *frame;
             u8 *animation_table = kewne_frame_set_4;
             animation->frameTable = animation_table;
-            frame = ((unsigned long)(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + transform->facing + 0x100) >> 9) & 7)) + animation_table;
+            frame = ((unsigned long)VIEW_DIRECTION(transform->facing)) + animation_table;
             select_sprite_entry(animation, *frame, 0);
             phase = actor->action_phase + 1;
             actor->action_phase = phase;
@@ -84,7 +84,7 @@ void advance_turn_animation_and_restore_heading(ActorRecord *actor, ObjectPositi
             u8 *frame;
             u8 *animation_table = kewne_frame_set_4;
             animation->frameTable = animation_table;
-            frame = ((unsigned long)(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + transform->facing + 0x100) >> 9) & 7)) + animation_table;
+            frame = ((unsigned long)VIEW_DIRECTION(transform->facing)) + animation_table;
             select_sprite_entry(animation, *frame, 0);
             phase = actor->action_phase + 1;
             actor->action_phase = phase;
@@ -95,14 +95,13 @@ void advance_turn_animation_and_restore_heading(ActorRecord *actor, ObjectPositi
         actor->action_phase = phase;
         return;
     case 4:
-        if (animation->flags & 0xE000) {
+        if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             u8 *animation_table;
 
             transform->flags1C = (transform->flags1C | 0x40000);
             animation_table = kewne_turn_frames;
             animation->frameTable = animation_table;
-            select_sprite_entry(animation, animation_table[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + transform->facing
-                + 0x100) >> 9) & 7], 0);
+            select_sprite_entry(animation, animation_table[VIEW_DIRECTION(transform->facing)], 0);
             actor->unk_8C.handler = kewne_action_resume_address;
             transform->facing = actor->tail.scratch.kewne.saved_facing;
             actor->tail.scratch.kewne.charge_ticks = 0;

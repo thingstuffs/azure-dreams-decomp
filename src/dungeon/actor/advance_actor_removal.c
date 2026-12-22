@@ -1,4 +1,5 @@
 #include "dungeon/player/familiar_record.h"
+#include "engine/entity.h"
 #include "dungeon/actor/actor_page.h"
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "shared/object_flags.h"
@@ -20,7 +21,6 @@
 #include "engine/scene.h"
 #include "shared/game_state.h"
 
-s32 get_entity_class(ActorRecord *actor);
 struct DungeonItemEntry;
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
@@ -29,6 +29,8 @@ struct DungeonItemEntry;
 #include "dungeon/item/effect.h"
 #include "dungeon/player/state.h"
 #include "dungeon/data.h"
+#include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
 
 struct Entity;
 
@@ -83,7 +85,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         register s32 next_state;
 
         if (actor->town_monster_slot != 0xFD) {
-            if ((has_active_actor_or_pending_action(actor) << 0x10) != 0) {
+            if (has_active_actor_or_pending_action(actor) != 0) {
                 break;
             }
         } else {
@@ -96,7 +98,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
     }
 
     case 3:
-        if (actor->flags1C & 0x80000) {
+        if (actor->flags1C & ACTOR_LIFTED) {
             clear_player_linked_action_flags();
         }
         if (actor->town_monster_slot < 0x40U) {
@@ -119,7 +121,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
             visual->clut = 0xFF80U;
         }
         visual->tpage_abr = 0x20;
-        visual->flags |= 0xC;
+        visual->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         state->action_timer = 0x10;
         actor->flags1C |= 0x10000000;
         state->action_phase++;
@@ -141,7 +143,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         fade_ticks = state->action_timer - 1;
         state->action_timer = fade_ticks;
         if (((fade_ticks << 0x10) > 0) &&
-            !(visual->flags & 0x8000)) {
+            !(visual->flags & SPRITE_OFFSCREEN)) {
             return 0;
         }
         event_source = get_unused_text_buffer();
@@ -187,7 +189,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
             effect_x = visual->tile_x;
             effect_y = visual->tile_y;
             effect_flags = 0x3000;
-            if (effect_actor_flags & 0x2000) {
+            if (effect_actor_flags & ACTOR_PLAYER_SIDE) {
                 effect_flags = 0x300;
             }
             /*
@@ -199,8 +201,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
             update_map_cell_flags_with_item_limit(effect_x, effect_y, effect_flags);
         }
         unlink_entity_node(actor);
-        NODE_HEADER(actor)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(actor);
         state4_count = g_dungeon_status.activity_counts.parts.pending_action_count;
         state4_owner = g_dungeon_status.active_actor;
         state4_count--;
@@ -212,8 +213,8 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         return 0;
 
     case 16:
-        actor->flags14 = actor_flags | 0x4000;
-        flags_mask = actor_flags & 0x4000;
+        actor->flags14 = actor_flags | ACTOR_PARTY_MEMBER;
+        flags_mask = actor_flags & ACTOR_PARTY_MEMBER;
         adjust_source_value_and_finalize(actor, dungeon_actor_returned_to_town_tail_message);
         if (flags_mask == 0) {
             actor->flags14 &= ~0x4000;
@@ -248,7 +249,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
             effect_x = visual->tile_x;
             effect_y = visual->tile_y;
             effect_flags = 0x3000;
-            if (effect_actor_flags & 0x2000) {
+            if (effect_actor_flags & ACTOR_PLAYER_SIDE) {
                 effect_flags = 0x300;
             }
             /*
@@ -261,7 +262,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         }
         unlink_entity_node(actor);
         update_flags = &object_flag_block.flags;
-        NODE_HEADER(actor)->flags |= 0x8000;
+        NODE_HEADER(actor)->flags |= NODE_REMOVE;
         *update_flags |= OBJECT_REMOVE_PENDING;
         state16_count = g_dungeon_status.activity_counts.parts.pending_action_count;
         state16_count--;

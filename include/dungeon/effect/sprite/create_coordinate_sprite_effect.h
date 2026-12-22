@@ -44,7 +44,7 @@ typedef struct RadialRingSpriteBody {
 #include "dungeon/effect/screen.h"
 #include "sdk/rand.h"
 #include "dungeon/system.h"
-s32 register_node(ObjectNodeHeader *, void *);
+#include "engine/node/registration.h"
 extern u8 coordinate_effect_sprite_data[];
 #include "shared/sprite_source.h"
 extern SpritePartCommand randomly_rotated_effect_sprite_commands[];

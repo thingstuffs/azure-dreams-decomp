@@ -54,16 +54,19 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
             switch (action_id - 1) {
             case 6:
                 use_player = 1;
+            /* fallthrough */
             case 2:
                 ability_id = &action->abilities[2].id;
                 break;
             case 5:
                 use_player = 1;
+            /* fallthrough */
             case 1:
                 ability_id = &action->abilities[1].id;
                 break;
             case 4:
                 use_player = 1;
+            /* fallthrough */
             case 0:
                 ability_id = &action->abilities[0].id;
                 break;
@@ -114,7 +117,7 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
             if (create_actor_spell_effect(action, ability_id, use_player, &actor->action_state_flags) == 0) {
                 return;
             }
-            sprite->flags = (u16) (sprite->flags & 0xF7FF);
+            sprite->flags = (u16) (sprite->flags & ~SPRITE_ANIM_PAUSED);
             play_sound_if_enabled(0x703);
             actor->action_phase = (u8) (actor->action_phase + 1);
             new_effect = (SentinelSpriteNode *)allocate_list_node(0x112, &scene_object_list_anchor.next);
@@ -138,7 +141,7 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
             effect_anim = 0x2D;
             effect_sprite->flags = sprite_flags;
             sprite_angle = sprite->clut;
-            effect_sprite -> tpage_abr = 0 ; effect_sprite -> flags = ( u16 ) ( sprite_flags | 0xC ) ; effect_sprite -> clut = ( s16 ) ( sprite_angle - 0x80 ) ; effect_sprite -> color . word = (s32) sprite->color.word;
+            effect_sprite -> tpage_abr = 0 ; effect_sprite -> flags = ( u16 ) ( sprite_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS) ) ; effect_sprite -> clut = ( s16 ) ( sprite_angle - 0x80 ) ; effect_sprite -> color . word = (s32) sprite->color.word;
             select_sprite_entry(effect_sprite, effect_anim, 0);
             return;
         } else {
@@ -158,24 +161,25 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
         }
     case 1:
         if (get_cd_command_queue_depth() != 0) {
-            sprite->flags = (u16) (sprite->flags | 0x800);
+            sprite->flags = (u16) (sprite->flags | SPRITE_ANIM_PAUSED);
             return;
         }
-        sprite->flags = (u16) (sprite->flags & 0xF7FF);
+        sprite->flags = (u16) (sprite->flags & ~SPRITE_ANIM_PAUSED);
         actor->action_phase = (u8) (actor->action_phase + 1);
+    /* fallthrough */
     case 2:
         stored_effect = actor->unk_A0.effect_node;
         if (stored_effect != NULL) {
             new_effect = stored_effect;
             effect_sprite = new_effect->header.sprite;
-            if (effect_sprite->flags & 0xE000) {
+            if (effect_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
                 new_effect->body.removal_sentinel = 0xFF;
                 actor->unk_A0.effect_node = NULL;
             }
         }
-        if ((sprite->frame_index == 4 && (sprite->flags & 0x1000)) ||
-            (sprite->flags & 0xE000)) {
-            sprite->flags = (u16) (sprite->flags | 0x800);
+        if ((sprite->frame_index == 4 && (sprite->flags & SPRITE_ANIM_STEPPED)) ||
+            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            sprite->flags = (u16) (sprite->flags | SPRITE_ANIM_PAUSED);
             actor->action_timer = 3U;
             actor->action_state_flags = (u16) (actor->action_state_flags | 0x80);
         }
@@ -183,9 +187,9 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
         actor->action_timer = ticks_left;
         if ((ticks_left << 0x10) <= 0) {
             actor->action_timer = 0U;
-            sprite->flags = (u16) (sprite->flags & 0xF7FF);
+            sprite->flags = (u16) (sprite->flags & ~SPRITE_ANIM_PAUSED);
         }
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_z.v = 0;
@@ -194,13 +198,13 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != maximum_frame_set_4) {
             sprite->frameTable = maximum_frame_set_4;
-            select_sprite_entry(sprite, maximum_frame_set_4[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + action->facing + 0x100) >> 9) & 7], 0);
+            select_sprite_entry(sprite, maximum_frame_set_4[VIEW_DIRECTION(action->facing)], 0);
         }
         if ((g_dungeon_status.active_actor) != 0) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
-        sprite->flags = (u16) (sprite->flags & 0xF7FF);
+        sprite->flags = (u16) (sprite->flags & ~SPRITE_ANIM_PAUSED);
         actor->unk_8C.handler = dispatch_dragon_actions;
         advance_status_timers(action);
         if (action->pending_turn_updates > 0) {

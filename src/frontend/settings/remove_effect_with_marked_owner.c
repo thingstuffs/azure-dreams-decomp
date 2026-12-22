@@ -5,7 +5,6 @@
 /* Remove this effect node once its owner is marked for removal. */
 void remove_effect_with_marked_owner(ColorEffect *body) {
     if ((s16)body->owner->flags & NODE_REMOVE) {
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
     }
 }

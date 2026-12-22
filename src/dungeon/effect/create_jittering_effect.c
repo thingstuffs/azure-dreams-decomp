@@ -36,9 +36,9 @@ ObjectNodeHeader *create_jittering_effect(ObjectNodeHeader *previous, s32 x, s32
         index = frame;
         if (index != 0) {
             render->tpage_abr = (index - 1) << 5;
-            render->flags |= 0xC;
+            render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         }
-        work->unk_2E = 8;
+        work->fade_step = 8;
         work->fade = 0x80;
         work->anchor = anchor;
         work->phase = phase;

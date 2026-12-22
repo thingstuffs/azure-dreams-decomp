@@ -14,6 +14,7 @@
 #include "dungeon/monster/ghosh.h"
 #include "sdk/libgte.h"
 #include "dungeon/data.h"
+#include "shared/actor_action_flags.h"
 
 /* Updates movement, directional animation, and action completion. */
 void update_movement_and_directional_animation(ActorRecord *state, ObjectPosition *motion,
@@ -39,6 +40,7 @@ void update_movement_and_directional_animation(ActorRecord *state, ObjectPositio
         state->unk_9E = 5;
         state->unk_A0.value = 0;
         state->action_phase = (u8) (state->action_phase + 1);
+    /* fallthrough */
     case 1:
         move_ticks = state->unk_9E;
         state->height_offset.value = (s32) (state->height_offset.value - state->unk_A0.value);
@@ -61,6 +63,7 @@ void update_movement_and_directional_animation(ActorRecord *state, ObjectPositio
             entity->flags1C = (entity->flags1C | ACTOR_GROUNDED);
             state->action_phase = (u8) (state->action_phase + 1);
         }
+    /* fallthrough */
     case 2:
         if (entity->flags1C & ACTOR_GROUNDED) {
             state->action_state_flags = (u16) (state->action_state_flags & 0xFFF7);
@@ -77,16 +80,14 @@ void update_movement_and_directional_animation(ActorRecord *state, ObjectPositio
             anims = ghosh_frame_set_3;
             if (current_anims != anims) {
                 (actor->frameTable) = anims;
-                select_sprite_entry(actor, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100)
-                    >> 9) & 7) + anims), 0);
+                select_sprite_entry(actor, *(VIEW_DIRECTION(entity->facing) + anims), 0);
             }
         } else {
             current_anims = actor->frameTable;
             anims = ghosh_frame_set_4;
             if (current_anims != anims) {
                 (actor->frameTable) = anims;
-                select_sprite_entry(actor, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100)
-                    >> 9) & 7) + anims), 0);
+                select_sprite_entry(actor, *(VIEW_DIRECTION(entity->facing) + anims), 0);
             }
         }
         break;
@@ -104,20 +105,20 @@ void update_movement_and_directional_animation(ActorRecord *state, ObjectPositio
             g_dungeon_status.activity_counts.parts.pending_movement_count = (s16) ((u16) g_dungeon_status.activity_counts.parts.pending_movement_count - 1);
         }
         entity_flags = entity->flags1C;
-        if (entity_flags & 0x2000) {
+        if (entity_flags & ACTOR_PLAYER_SIDE) {
             status_flags = entity->action_flags;
-            if (status_flags & 0x8000) {
-                entity->action_flags = status_flags & 0x7FFF;
+            if (status_flags & ACTOR_ACTION_PENDING) {
+                entity->action_flags = status_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
             }
         } else {
-            if (!(entity_flags & 0x410)) {
-                if (entity_flags & 0x20000) {
+            if (!(entity_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+                if (entity_flags & ACTOR_PLAYER_AWARE) {
                     entity->facing = get_rounded_facing_and_rounding_flag(actor->tile_x,
                         actor->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_info);
                 }
             }
         }
-        if ((check_actor_floor_trap(actor, entity) << 0x10) > 0) {
+        if (check_actor_floor_trap(actor, entity) > 0) {
             state->unk_8C.handler = ghosh_action_resume_address;
             on_actor_status_updated(entity);
         }

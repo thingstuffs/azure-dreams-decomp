@@ -9,10 +9,6 @@
 
 
 
-   /* arg1 in expand_fade_effect_and_expire */
-
-   /* src in expand_fade_effect_and_expire */
-
 
 /* Copy the effect position, expand and fade its primitive, and flag expiration. */
 void expand_fade_effect_and_expire(BeldoExpandingFadeBody *effect_arg, ObjectPosition *position, SpriteFrameState *primitive)
@@ -41,7 +37,7 @@ void expand_fade_effect_and_expire(BeldoExpandingFadeBody *effect_arg, ObjectPos
     advance_sprite_animation_and_textures(primitive);
 
     if ((s16)effect->ticks_left <= 0) {
-        NODE_HEADER(effect)->flags |= 0x8000;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags = (s32)(object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }

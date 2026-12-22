@@ -8,8 +8,7 @@ void tick_menu_motion_fade(MenuRingAnimationState *obj, struct ObjectPosition *c
 {
     obj->timer--;
     if (obj->timer < 0) {
-        NODE_HEADER(obj)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(obj);
         return;
     }
 

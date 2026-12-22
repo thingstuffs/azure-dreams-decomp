@@ -55,7 +55,7 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
         actor->duration = duration;
         motion->velocity_y.v = -0x400000 / actor->ticks;
         if (actor->hole < 2) {
-            anim->flags |= 1;
+            anim->flags |= SPRITE_FLIP_X;
         }
         if (actor->hole & 1) {
             anim->depth_bias = -0x100;
@@ -144,7 +144,7 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
             anim->depth_bias = 0;
             actor->surfaced_data = mogura_surfaced_collision_data;
             actor->flags |= 2;
-            init_scene_node_mode_1(actor, motion, minigame_actor_bounds);
+            init_scene_node_mode_1(&actor->scene, motion, minigame_actor_bounds);
             owner->rate++;
         }
         if (actor->ticks == 3) {
@@ -211,12 +211,11 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
     case 8:
         if (actor->ticks <= 0) {
             unlink_scene_list_node(actor);
-            if (actor->active_flag != 0) {
-                *actor->active_flag = 0;
+            if (actor->spawn_entry != 0) {
+                actor->spawn_entry->active = 0;
             }
             unlink_node_if_registered(actor);
-            NODE_HEADER(actor)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(actor);
         }
         break;
 

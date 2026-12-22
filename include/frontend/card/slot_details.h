@@ -27,7 +27,7 @@ typedef struct CardDevSlotDetails {
 typedef struct CardDevInfoNode {
     u8 pad_00[0xC];
     MenuDisplayNode *template_node;
-    void *update_callback;
+    void (*update_callback)();
     u8 pad_14[0xA];
     u16 flags;
 } CardDevInfoNode;

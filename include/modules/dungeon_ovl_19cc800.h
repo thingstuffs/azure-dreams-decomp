@@ -55,6 +55,5 @@ void animate_waving_point_pair_and_fade(struct WavingSegmentEffectBody *state, O
 void *create_positioned_linked_mesh_effect(s16 x, s16 y, s16 z, s16 effect_param);
 #include "dungeon/effect/travel.h"
 void *spawn_warp_trail_sprites(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor);
-s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 s32 draw_linked_model_chain(void *, s32, void *);
 #endif

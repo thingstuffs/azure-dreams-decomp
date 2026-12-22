@@ -29,6 +29,7 @@
 #include "dungeon/monster/tyrant/actions.h"
 
 #include "dungeon/monster/tyrant_frames.h"
+#include "shared/actor_action_flags.h"
 
 
 /* Updates a dungeon actor's behavior, facing, and animation from its current state. */
@@ -52,8 +53,7 @@ void update_dungeon_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
             inactive_anims = tyrant_dormant_direction_frames;
             (map_object_arg->frameTable) = inactive_anims;
             select_sprite_entry(map_object_arg,
-                inactive_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor_state_arg->facing + 0x100)
-                    >> 9) & 7],
+                inactive_anims[VIEW_DIRECTION(actor_state_arg->facing)],
                 0);
         }
         actor_arg->tail.scratch.tyrant.duration = 0;
@@ -87,8 +87,7 @@ void update_dungeon_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
             if (map_object_arg->frameTable != anim_table) {
                 (map_object_arg->frameTable) = anim_table;
                 select_sprite_entry(map_object_arg,
-                    anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor_state_arg->facing + 0x100)
-                        >> 9) & 7],
+                    anim_table[VIEW_DIRECTION(actor_state_arg->facing)],
                     0);
             }
             actor_arg->action_id = next_state;
@@ -125,7 +124,7 @@ void update_dungeon_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
             choose_tyrant_move_direction(actor_arg, context_arg, map_object_arg, actor_state_arg);
             return;
         }
-        if (!(actor_state_arg->action_flags & 0x8000)) {
+        if (!(actor_state_arg->action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & 0x2000) {
                 void *previous_body;
                 ActorRecord *previous_actor;
@@ -141,13 +140,13 @@ void update_dungeon_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
                 return;
             }
             actor_state_arg->action_flags |= 0x4000;
-            if (!(actor_state_arg->action_flags & 0x8000)) {
+            if (!(actor_state_arg->action_flags & ACTOR_ACTION_PENDING)) {
                 choose_tyrant_move_direction(actor_arg, context_arg, map_object_arg, actor_state_arg);
             return;
             }
         }
 
-        switch (actor_state_arg->action_flags & 0x3FFF) {
+        switch (actor_state_arg->action_flags & ACTOR_ACTION_CODE_MASK) {
         case 8:
             if ((s16)try_begin_tyrant_attack(actor_arg, context_arg, map_object_arg, actor_state_arg) == 0) {
                 begin_dragon_attack(actor_arg, context_arg, map_object_arg, actor_state_arg);
@@ -219,6 +218,6 @@ void update_dungeon_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
     }
     (map_object_arg->frameTable) = anim_table;
     select_sprite_entry(map_object_arg,
-        ((((g_game_work.view.camera_rotation.parts.viewAngle + actor_state_arg->facing + 0x100) >> 9) & 7) + anim_table)[0],
+        (VIEW_DIRECTION(actor_state_arg->facing) + anim_table)[0],
         0);
 }

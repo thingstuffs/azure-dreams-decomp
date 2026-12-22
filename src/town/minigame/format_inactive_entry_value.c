@@ -36,7 +36,6 @@ void format_inactive_entry_value(KeimaExitState *entry)
         text[5] = 0x30;
     }
     if (status->flags & NODE_REMOVE) {
-        NODE_HEADER(entry)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(entry);
     }
 }

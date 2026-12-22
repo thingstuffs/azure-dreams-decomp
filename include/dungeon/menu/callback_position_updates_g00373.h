@@ -10,7 +10,6 @@ typedef void (*Func)(void *, MenuDisplayNode *);
 
 
 
-/* arg0 in slide_menu_cursor_to_index */
 struct DungeonMenuSetupBody;
 
 
@@ -27,7 +26,7 @@ extern u8 menu_cursor_target_positions[];
 
 #include "dungeon/data.h"
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void move_value_toward_target(struct DungeonMenuSetupBody *menu, s32 unused_coord, s32 unused_y);
 void slide_menu_cursor_to_index(struct DungeonMenuSetupBody *state);
 void update_state_activity_flags(struct DungeonMenuSetupBody *record);

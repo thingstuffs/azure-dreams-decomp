@@ -1,9 +1,9 @@
 /* Advance and update the player state. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_8009D728, PD:town/engine:800D0620. */
 #include "town/player/state_update_g00548.h"
 #include "town/player.h"
 #include "shared/sprite_frame_state.h"
 #include "town/event.h"
+#include "shared/pad_state.h"
 #include "town/player_callbacks_api.h"
 
 /* Update the entity state and handler from global flags and the signed counter. */
@@ -11,17 +11,17 @@ void update_player_global_state(TownPlayerRecord *entity, ObjectPosition *positi
     GameWork *state = &g_game_work;
     s32 adjustment;
 
-    if (((u32)state->pressed_buttons) & 0x40) {
+    if (((u32)state->pressed_buttons) & PAD_CROSS) {
         entity->timer = 4;
         dispatch_selected_entry_if_nonzero(timed_action_direction_frames, entity, sprite);
         entity->sub_callback = advance_timed_action_handler;
-    } else if ((((u32)state->pressed_buttons) & 0x1000) && ((adjustment = town_player_target_adjustment) >= 0)) {
+    } else if ((((u32)state->pressed_buttons) & PAD_UP) && ((adjustment = town_player_target_adjustment) >= 0)) {
         town_player_target_adjustment = adjustment - 1;
         entity->facing = 0x800;
         entity->timer = 4;
         dispatch_selected_entry_if_nonzero(player_interaction_handler_entries, entity, sprite);
         entity->sub_callback = advance_player_toward_target;
-    } else if ((((u32)state->pressed_buttons) & 0x4000) && ((adjustment = town_player_target_adjustment) <= 0)) {
+    } else if ((((u32)state->pressed_buttons) & PAD_DOWN) && ((adjustment = town_player_target_adjustment) <= 0)) {
         town_player_target_adjustment = adjustment + 1;
         entity->facing = 0;
         entity->timer = 4;

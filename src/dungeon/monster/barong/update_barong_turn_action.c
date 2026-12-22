@@ -51,7 +51,7 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         sprite->frameTable = current_anim;
         if (current_anim != barong_frame_set_2) {
             (sprite->frameTable) = barong_frame_set_5;
-            select_sprite_entry(sprite, barong_frame_set_5[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)], 0);
+            select_sprite_entry(sprite, barong_frame_set_5[VIEW_DIRECTION(actor->facing)], 0);
         }
         return;
     }
@@ -82,7 +82,7 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
             if (sprite->frameTable != anim_table) {
                 (sprite->frameTable) = anim_table;
                 select_sprite_entry(sprite,
-                    anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                    anim_table[VIEW_DIRECTION(actor->facing)],
                     0);
             }
             body->unk_9E = 0;
@@ -107,7 +107,7 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
             func_8017430C(body, position, sprite, actor);
             event_table = barong_frame_set_1;
             (sprite->frameTable) = event_table;
-            direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+            direction_index = VIEW_DIRECTION(actor->facing);
             anim_sprite = sprite;
             anim_entry = event_table + direction_index;
             select_sprite_entry(anim_sprite, anim_entry[0], 0);
@@ -146,12 +146,12 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
                     return;
                 }
             }
-            if ((relink_hikewne_path(body, position, sprite, 0) << 16) == 0) {
+            if (relink_hikewne_path(body, position, sprite, 0) == 0) {
                 return;
             }
             action_flags = actor->action_flags | 0x4000;
             actor->action_flags = action_flags;
-            if (!(action_flags & 0x8000)) {
+            if (!(action_flags & ACTOR_ACTION_PENDING)) {
                 choose_block_move_slot_a(body, position, sprite, actor);
                 return;
             }
@@ -160,7 +160,7 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         action_flags = actor->action_flags & ACTOR_ACTION_CODE_MASK;
         switch (action_flags) {
         case 8:
-            if ((try_dragon_attack(body, position, sprite, actor) << 16) != 0) {
+            if (try_dragon_attack(body, position, sprite, actor) != 0) {
                 return;
             }
             begin_dragon_attack(body, position, sprite, actor);
@@ -189,6 +189,7 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
             }
         }
 
+        /* fallthrough */
         case 12:
             update_actor_status_and_mp(actor);
             return;
@@ -233,5 +234,5 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         return;
     }
     (sprite->frameTable) = anim_table;
-    select_sprite_entry(sprite, anim_table[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)], 0);
+    select_sprite_entry(sprite, anim_table[VIEW_DIRECTION(actor->facing)], 0);
 }

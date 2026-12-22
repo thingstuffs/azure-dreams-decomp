@@ -22,6 +22,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/system.h"
 #include "dungeon/monster/barong_frames.h"
+#include "shared/actor_action_flags.h"
 
 /* Updates an item-use action, its animation, and its particle effects. */
 /* Starts a targeted spell, emits randomly colored particles during its animation, then restores movement
@@ -45,7 +46,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
     switch (state) {
     case 0:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            switch (actor->action_flags & 0x3FFF) {
+            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
             case 7:
                 is_special = 1;
                 /* fallthrough */
@@ -69,7 +70,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
                 break;
             }
         } else {
-            switch (actor->action_flags & 0x3FFF) {
+            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
             case 3:
                 item_slot = &actor->abilities[2].id;
                 break;
@@ -127,10 +128,10 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
 
             animations = barong_frame_set_3;
             sprite->frameTable = animations;
-            select_sprite_entry(sprite, animations[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)], 0);
+            select_sprite_entry(sprite, animations[VIEW_DIRECTION(actor->facing)], 0);
             next_state = body->action_phase + 1;
             body->action_phase = next_state;
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
 
@@ -145,24 +146,25 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
         body->unk_8C.handler = barong_action_resume_address;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
-        actor->action_flags &= 0x7FFF;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
     case 1:
         if (get_cd_command_queue_depth()) {
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
         body->action_phase++;
         play_sound_if_enabled(0x703);
 
+    /* fallthrough */
     case 2:
         timer_2 = body->action_timer - 1;
         body->action_timer = timer_2;
-        if (timer_2 <= 0 || (sprite->flags & 0xE000)) {
+        if (timer_2 <= 0 || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             body->action_state_flags |= 0x80;
             body->action_phase++;
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 0xF;
         }
         if (body->action_timer == 8) {
@@ -171,8 +173,8 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
 
             animations = barong_frame_set;
             sprite->frameTable = animations;
-            sprite->flags &= 0xF7FF;
-            direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
+            direction = VIEW_DIRECTION(actor->facing);
             select_sprite_entry(sprite, animations[direction], 0);
         }
         if (body->action_timer < 2) {
@@ -207,7 +209,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
             register_node(particle, project_sprite_chain);
             particle_sprite = particle->sprite;
             particle_sprite->tpage_abr = low_color;
-            particle_sprite->flags |= 0xC;
+            particle_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
             particle_position = particle->position;
 
@@ -240,7 +242,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
                 continue;
             }
             particle_sprite->clut = color_roll + 0x7DC6;
-            particle_sprite->flags |= 0x100;
+            particle_sprite->flags |= SPRITE_OWN_CLUT;
             switch (color_choice) {
             case 1:
                 particle_sprite->color.c.r = high_color;
@@ -272,9 +274,9 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
             body->action_timer = timer;
             if (timer <= 0) {
                 body->action_timer = 0;
-                sprite->flags &= 0xF7FF;
+                sprite->flags &= ~SPRITE_ANIM_PAUSED;
             }
-            if (!(sprite->flags & 0xE000)) {
+            if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
                 return;
             }
             motion->velocity_z.v = 0;
@@ -287,9 +289,9 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
 
                 animations = barong_direction_frames;
                 sprite->frameTable = animations;
-                direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+                direction = VIEW_DIRECTION(actor->facing);
                 select_sprite_entry(sprite, animations[direction], 0);
-                sprite->flags &= 0xF7FF;
+                sprite->flags &= ~SPRITE_ANIM_PAUSED;
             }
             if ((g_dungeon_status.active_actor) != 0) {
                 return;
@@ -300,7 +302,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
             actor->target_tile_y = 0;
             actor->target_tile_x = 0;
             actor->pending_turn_updates = actor->pending_turn_updates - 1;
-            actor->action_flags &= 0x7FFF;
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         }
 

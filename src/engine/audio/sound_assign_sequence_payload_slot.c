@@ -8,22 +8,22 @@
 /* Store the fetched value in the global selected by the low 16 bits. */
 void sound_assign_sequence_payload_slot(s32 selector) {
     s32 slot_id;
-    s32 value;
+    void *payload;
 
-    value = read_sound_payload_slot();
+    payload = read_sound_payload_slot();
     slot_id = selector & 0xFFFF;
     switch (slot_id) {                              /* irregular */
     case 17:
-        audio_bank_owner_payloads[0] = value;
+        audio_bank_owner_payloads[0] = payload;
         return;
     case 18:
-        sequence_payload_slot_18[0] = value;
+        sequence_payload_slot_18[0] = payload;
         return;
     case 20:
-        sequence_payload_slot_20[0] = value;
+        sequence_payload_slot_20[0] = payload;
         return;
     case 24:
-        sequence_payload_slot_24[0] = value;
+        sequence_payload_slot_24[0] = payload;
         return;
     }
 }

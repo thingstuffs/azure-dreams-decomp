@@ -163,29 +163,19 @@ update_positions:
     table_join = motion_table;
     move_x0 = effect_data->velocity_x;
     pos_x0 = (u16 *)((effect_data->ribbon_index * 0x60) + (s32)table_join);
-    if (move_x0 < 0)
-        move_x0 += 0xFFFF;
-    *pos_x0 += move_x0 >> 0x10;
+    *pos_x0 += move_x0 / 65536;
     move_y0 = effect_data->velocity_y;
     pos_y0 = (void *)((effect_data->ribbon_index * 0x60) + (s32)table_join);
-    if (move_y0 < 0)
-        move_y0 += 0xFFFF;
-    pos_y0[0][1] = (u16) (pos_y0[0][1] + (move_y0 >> 0x10));
+    pos_y0[0][1] = (u16) (pos_y0[0][1] + (move_y0 / 65536));
     move_z0 = effect_data->velocity_z;
     pos_z0 = (void *)((effect_data->ribbon_index * 0x60) + (s32)table_join);
-    if (move_z0 < 0)
-        move_z0 += 0xFFFF;
-    pos_z0[0][2] = (u16) (pos_z0[0][2] + (move_z0 >> 0x10));
+    pos_z0[0][2] = (u16) (pos_z0[0][2] + (move_z0 / 65536));
     move_x1 = effect_data->velocity_x;
     pos_x1 = (void *)((effect_data->ribbon_index * 0x60) + (s32)table_join);
-    if (move_x1 < 0)
-        move_x1 += 0xFFFF;
-    pos_x1[1][0] = (u16) (pos_x1[1][0] + (move_x1 >> 0x10));
+    pos_x1[1][0] = (u16) (pos_x1[1][0] + (move_x1 / 65536));
     move_y1 = effect_data->velocity_y;
     pos_y1 = (void *)((effect_data->ribbon_index * 0x60) + (s32)table_join);
-    if (move_y1 < 0)
-        move_y1 += 0xFFFF;
-    pos_y1[1][1] = (u16) (pos_y1[1][1] + (move_y1 >> 0x10));
+    pos_y1[1][1] = (u16) (pos_y1[1][1] + (move_y1 / 65536));
     move_z1 = effect_data->velocity_z;
     pos_z1 = (void *)((effect_data->ribbon_index * 0x60) + (s32)table_join);
     if (move_z1 < 0)
@@ -295,7 +285,7 @@ copy_pairs:
                 register_node(object, &D_80166D14);
                 object_flags = object->sprite;
                 object_flags->tpage_abr = 0x20;
-                object_flags->flags = (u16) (object_flags->flags | 0xC);
+                object_flags->flags = (u16) (object_flags->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
                 object_origin = object->position;
                 history_index = 0;
                 object_origin->x.v = (s32) origin->x.v;
@@ -358,7 +348,7 @@ copy_pairs:
     life_left = (u16) effect_data->ticks_left - 1;
     effect_data->ticks_left = life_left;
     if ((life_left << 0x10) <= 0) {
-        NODE_HEADER(effect_data)->flags = (u16) (NODE_HEADER(effect_data)->flags | 0x8000);
+        NODE_HEADER(effect_data)->flags = (u16) (NODE_HEADER(effect_data)->flags | NODE_REMOVE);
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }

@@ -1,6 +1,7 @@
 #include "shared/object_node_flags.h"
 /* Tries to move the actor to a valid position and starts a wait on overlap. */
 #include "dungeon/actor/movement_overlap_wait_g00334.h"
+#include "shared/actor_status_flags.h"
 #include "dungeon/actor.h"
 
 /* Try to move the entity, update positional sounds, and select the next action state. */
@@ -14,22 +15,22 @@ s32 try_move_actor_to_valid_position(ActorRecord *actor, ObjectPosition *positio
 
     if (((has_pending_dungeon_activity(entity) << 16) == 0) &&
         ((NODE_HEADER(actor)->flags & NODE_REMOVE) == 0) &&
-        ((entity->flags1C & 0x80000) == 0) &&
+        ((entity->flags1C & ACTOR_LIFTED) == 0) &&
         ((entity->flags14 & 0x100000) == 0) &&
         ((player_state = primary_actor_record->action_id) != 0x18) &&
         (player_state != 0x11) &&
-        ((check_entity_eligibility(entity) << 16) != 0)) {
+        (check_entity_eligibility(entity) != 0)) {
         old_x = sprite->tile_x;
         old_y = sprite->tile_y;
         move_result = (s16)update_object_coordinates_if_valid(sprite, entity);
         if (move_result != 0) {
-            entity_flags = entity->flags1C | 0x40000000;
+            entity_flags = entity->flags1C | ACTOR_REFRESH_GROUND;
             entity->flags1C = entity_flags;
-            update_map_cell_flags_with_item_limit(old_x, old_y, (entity_flags & 0x2000) ? 0x300 : 0x3000);
+            update_map_cell_flags_with_item_limit(old_x, old_y, (entity_flags & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
             post_flags = entity->flags1C;
             cycle_map_cell_flags(sprite->tile_x,
                           sprite->tile_y,
-                          (post_flags & 0x2000) ? 0x300 : 0x3000);
+                          (post_flags & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
             if (move_result == 1) {
                 begin_actor_overlap_wait(actor, position, sprite, entity);

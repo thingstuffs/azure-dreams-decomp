@@ -61,7 +61,7 @@ void dispatch_dreamin_actions(ActorRecord *actor, ObjectPosition *context, Sprit
         status_flags = dungeon_status->flags;
 
         if ((status_flags & 0x2000) == 0) {
-            if (initial_flags & 0x100) {
+            if (initial_flags & ACTOR_PUSH_PENDING) {
                 begin_pushed_actor_move(actor, context, sprite, state);
                 return;
             }
@@ -71,7 +71,7 @@ void dispatch_dreamin_actions(ActorRecord *actor, ObjectPosition *context, Sprit
                     sprite->frameTable = dreamin_direction_frames;
                     select_sprite_entry(
                         sprite,
-                        dreamin_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7],
+                        dreamin_direction_frames[VIEW_DIRECTION(state->facing)],
                         0);
                 }
                 actor->action_id = 14;
@@ -181,7 +181,7 @@ void dispatch_dreamin_actions(ActorRecord *actor, ObjectPosition *context, Sprit
         }
 
         flags = (state->flags1C);
-        if ((flags & 0x2000) == 0) {
+        if ((flags & ACTOR_PLAYER_SIDE) == 0) {
             entry_index = (s8)result;
             if (entry_index >= 0) {
                 entry_base = dungeon_rooms;
@@ -189,7 +189,7 @@ void dispatch_dreamin_actions(ActorRecord *actor, ObjectPosition *context, Sprit
             }
             if (entry_index < 0 ||
                 !(entry->flags & 2)) {
-                if ((flags & 0x430) == 0) {
+                if ((flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED)) == 0) {
                     if ((s16)test_neighbor_position_relation(
                             sprite->tile_x, sprite->tile_y,
                             reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
@@ -213,7 +213,7 @@ void dispatch_dreamin_actions(ActorRecord *actor, ObjectPosition *context, Sprit
         sprite->frameTable = dreamin_direction_frames;
         select_sprite_entry(
             sprite,
-            dreamin_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7],
+            dreamin_direction_frames[VIEW_DIRECTION(state->facing)],
             0);
     }
 }

@@ -126,11 +126,11 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
 
                 do {
                     u32 command_payload;
-                    /* BYTES: 3-word copy preserves load/store schedule; struct assignment changes bytes. */
+                    /* BYTES: the three words are copied one by one; a struct assignment does not match. */
                     ((u32 *)&work->command)[0] = ((u32 *)cmd)[0];
-                    /* BYTES: 3-word copy preserves load/store schedule; struct assignment changes bytes. */
+                    /* BYTES: the three words are copied one by one; a struct assignment does not match. */
                     ((u32 *)&work->command)[1] = ((u32 *)cmd)[1];
-                    /* BYTES: 3-word copy preserves load/store schedule; struct assignment changes bytes. */
+                    /* BYTES: the three words are copied one by one; a struct assignment does not match. */
                     command_payload = ((u32 *)&work->command)[2] = ((u32 *)cmd)[2];
                     if (command_payload != 0) {
                         if (work->command.flags & 1) {

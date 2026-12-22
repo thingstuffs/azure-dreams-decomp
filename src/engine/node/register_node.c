@@ -2,8 +2,8 @@
 #include "engine/node.h"
 #include "slus/data.h"
 
-/* Registers a node under an existing or newly allocated registration ID. */
-s32 register_node(ObjectNodeHeader *entry, void *registration_id)
+/* Registers a node under its draw callback, taking a free registry slot for a callback not registered yet. */
+s32 register_node(ObjectNodeHeader *entry, s32 (*draw_callback)())
 {
     s32 slot;
     s32 first_free;
@@ -18,7 +18,7 @@ s32 register_node(ObjectNodeHeader *entry, void *registration_id)
     no_slot = first_free;
 
     for (; slot < 0x20; slot++) {
-        if (registered_draw_callbacks[slot] == registration_id) {
+        if (registered_draw_callbacks[slot] == draw_callback) {
             head = registered_draw_objects[slot];
             entry->chain_next = head;
             if (head != 0) {
@@ -45,8 +45,8 @@ s32 register_node(ObjectNodeHeader *entry, void *registration_id)
         if (node_registration_ids[0] != 0) {
             s32 preferred_index = 0;
             do {
-                if (node_registration_ids[preferred_index] == registration_id) {
-                    registered_draw_callbacks[first_free] = registration_id;
+                if (node_registration_ids[preferred_index] == draw_callback) {
+                    registered_draw_callbacks[first_free] = draw_callback;
                     registered_draw_objects[first_free] = entry;
                     success = 1;
                     entry->draw_prev = (ObjectNodeHeader *)&registered_draw_objects[first_free];
@@ -57,7 +57,7 @@ s32 register_node(ObjectNodeHeader *entry, void *registration_id)
             } while (node_registration_ids[preferred_index] != 0);
         }
 
-        registered_draw_callbacks[last_free] = registration_id;
+        registered_draw_callbacks[last_free] = draw_callback;
         registered_draw_objects[last_free] = entry;
         success = 1;
         entry->draw_prev = (ObjectNodeHeader *)&registered_draw_objects[last_free];

@@ -10,6 +10,7 @@
 #include "slus/runtime_saved_state_data.h"
 #include "slus/animation_tick_data.h"
 #include "slus/saved_volume_scales_data.h"
+#include "shared/pad_state.h"
 
 /* Handles the options menu, adjusting audio levels and applying display settings. */
 void handle_settings_menu_input(SettingsScreenBody *menu)
@@ -44,6 +45,7 @@ void handle_settings_menu_input(SettingsScreenBody *menu)
     case 0:
         menu->state = ((u16) menu->state) + 1;
 
+    /* fallthrough */
     case 1:
         if (render_screen_fade_decreasing_intensity(&menu->fade) == 0) {
             return;
@@ -148,13 +150,13 @@ void handle_settings_menu_input(SettingsScreenBody *menu)
             }
         }
 
-        if ((pad->buttons & 9) == 9) {
-            if ((pad->pressed_buttons) & 2) {
+        if ((pad->buttons & (PAD_L2 | PAD_R1)) == 9) {
+            if ((pad->pressed_buttons) & PAD_R2) {
                 menu->shade = (menu->shade + 1) & 3;
             }
         }
 
-        if (!((pad->pressed_buttons) & 0x840)) {
+        if (!((pad->pressed_buttons) & (PAD_CROSS | PAD_START))) {
             return;
         }
         shade = (s16) menu->shade;
@@ -221,14 +223,15 @@ void handle_settings_menu_input(SettingsScreenBody *menu)
         menu->fade.param = 0x10;
         menu->state = ((u16) menu->state) + 1;
 
+    /* fallthrough */
     case 4:
         if (render_screen_fade_increasing_intensity(&menu->fade) == 0) {
             return;
         }
         create_settings_controller();
         settings_flags = &object_flag_block;
-        NODE_HEADER(menu)->flags |= 0x8000;
-        settings_flags->flags |= 0x8000;
+        NODE_HEADER(menu)->flags |= NODE_REMOVE;
+        settings_flags->flags |= OBJECT_REMOVE_PENDING;
         return;
 
     }

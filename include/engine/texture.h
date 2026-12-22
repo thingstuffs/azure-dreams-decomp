@@ -1,6 +1,6 @@
 #ifndef ENGINE_TEXTURE_H
 #define ENGINE_TEXTURE_H
-/* Prototypes of the functions defined in src/engine/texture/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/texture/. */
 
 #include "engine/texture/sprite_resources.h"
 #include "common.h"
@@ -27,10 +27,9 @@ struct S_80047738;
 struct S_800485E0_Obj;
 struct S_800489F4_Obj;
 struct SpritePartList;
-struct S_800491F4;
 
 /* build_reverse_indexed_chain.c */
-struct S_800491F4 *build_reverse_indexed_chain(void *table, const u8 *indices, s32 index_limit);
+struct ItemMenuPart *build_reverse_indexed_chain(void *table, const u8 *indices, s32 index_limit);
 
 /* clear_marked_slot_entries.c */
 void clear_marked_slot_entries(void);

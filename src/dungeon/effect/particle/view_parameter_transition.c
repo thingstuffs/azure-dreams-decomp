@@ -32,6 +32,7 @@
 #include "sdk/memory.h"
 #include "sdk/abs.h"
 #include "sdk/rand.h"
+#include "dungeon/data.h"
 
 void (*const dungeon_188e800_entry)(MovingColorWork *, ObjectPosition *, SpriteFrameState *) = update_moving_effect_particles_and_cleanup;
 
@@ -127,37 +128,23 @@ s32 draw_linked_brightness_points(PointRecord *start_node, ObjectPosition *start
             s32 color_or_tpage;
             PointPacket *mode_packet;
 
-            *(u32 *)&packet->r = node->color; /* BYTES: Channel stores change brightness scaling (B20-66a). */
-            color_or_tpage = packet->r * node->brightness;
-            if (color_or_tpage < 0) {
-                color_or_tpage += 0xFF;
-            }
-            packet->r = color_or_tpage >> 8;
+            *(u32 *)&packet->r = node->color; /* BYTES: Channel stores change brightness scaling. */
+            packet->r = packet->r * node->brightness / 256;
 
-            color_or_tpage = packet->g * node->brightness;
-            if (color_or_tpage < 0) {
-                color_or_tpage += 0xFF;
-            }
-            packet->g = color_or_tpage >> 8;
+            packet->g = packet->g * node->brightness / 256;
 
-            color_or_tpage = packet->b * node->brightness;
-            if (color_or_tpage < 0) {
-                color_or_tpage += 0xFF;
-            }
-            packet->b = color_or_tpage >> 8;
+            packet->b = packet->b * node->brightness / 256;
             setlen(packet, 2);
             packet->code = 0x6A;
 
-            setaddr(packet, getaddr(&scratch->ot[scratch->index]));
-            scratch->ot[scratch->index] = (scratch->ot[scratch->index] & 0xFF000000) | ((u32)packet & 0x00FFFFFF);
+            addPrim(&scratch->ot[scratch->index], packet);
 
             mode_packet = scratch->cursor;
             scratch->cursor = mode_packet + 1;
             color_or_tpage = GetTPage(0, 1, 0, 0);
             SetDrawMode(mode_packet, 0, 0, (u16)color_or_tpage, 0);
 
-            setaddr(mode_packet, getaddr(&scratch->ot[scratch->index]));
-            scratch->ot[scratch->index] = (scratch->ot[scratch->index] & 0xFF000000) | ((u32)mode_packet & 0x00FFFFFF);
+            addPrim(&scratch->ot[scratch->index], mode_packet);
         }
 
         prev_entry = NODE_HEADER(node)->chain_next;
@@ -195,8 +182,7 @@ void lift_attached_particle_above_terrain_and_age(PointRecord *state, ObjectPosi
     countdown = state->brightness - 8;
     state->brightness = countdown;
     if (countdown <= 0) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
 }
 
@@ -360,13 +346,13 @@ void advance_rotating_fading_effect(RotatingFadeBody *anim, ObjectPosition *posi
         anim->timer = finish_timer;
         if ((finish_timer << 0x10) <= 0) {
             NODE_HEADER(anim)->flags = (u16) (NODE_HEADER(anim)->flags
-                | 0x8000);
+                | NODE_REMOVE);
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
         break;
     }
-    if (sprite->flags & 0x8000) {
-        NODE_HEADER(anim)->flags = (u16) (NODE_HEADER(anim)->flags | 0x8000);
+    if (sprite->flags & SPRITE_OFFSCREEN) {
+        NODE_HEADER(anim)->flags = (u16) (NODE_HEADER(anim)->flags | NODE_REMOVE);
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
     return;
@@ -406,6 +392,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
         effect_data->direction = (owner_bits >> 9) & 7;
         effect_data->spell.phase++;
 
+    /* fallthrough */
     case 1:
     {
         ActorRecord *target;
@@ -416,7 +403,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
         struct SpriteAttachmentEntry *attachment;
 
         attachment = get_sprite_attachment_vector(record->source, record, &origin_offset, 0);
-        if (attachment == 0 && !(entity->sprite->flags & 0x8000)) {
+        if (attachment == 0 && !(entity->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
 
@@ -425,7 +412,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
         state = (u16)source_position->z.w.i;
         effect_pos->z.w.i = state;
 
-        if (!(entity->sprite->flags & 0x8000)) {
+        if (!(entity->sprite->flags & SPRITE_OFFSCREEN)) {
             ObjectNodeHeader *task;
 
             effect_pos->x.w.i += (u16)origin_offset.vx;
@@ -439,7 +426,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
                 display->color.c.b = 0x14;
                 display->color.c.g = 0x14;
                 display->color.c.r = 0x14;
-                display->flags |= 0x0C;
+                display->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 effect_data->flags |= 4;
             }
         } else {
@@ -454,7 +441,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
                 display->color.c.b = 0x14;
                 display->color.c.g = 0x14;
                 display->color.c.r = 0x14;
-                display->flags |= 0x0C;
+                display->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 effect_data->flags |= 4;
             }
         }
@@ -632,7 +619,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
 
             spawn_display = source->sprite;
             spawn_display->tpage_abr = 0x20;
-            spawn_display->flags |= 0x0C;
+            spawn_display->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             spawn_pos = source->position;
 
             trig = rsin(anim->angle);
@@ -737,14 +724,14 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
             effect_data->timer = old_frame;
             if (effect_active == 0) {
                 g_dungeon_status.active_actor = 0;
-                NODE_HEADER(effect_data)->flags |= NODE_REMOVE;
-                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                NODE_MARK_REMOVE(effect_data);
             } else {
                 attached_particles_alive = 0;
             }
         }
     }
 
+    /* fallthrough */
     default:
         break;
     }

@@ -8,6 +8,7 @@
 #include "town/person/position.h"
 #include "town/minigame.h"
 #include "town/player.h"
+#include "shared/pad_state.h"
 
 
 
@@ -35,17 +36,17 @@ void update_gym_lane_selection(struct TownPlayerRecord *unused, EntityRec *objec
 
         record_base->velocity_x.v = 0;
         record_base->x.w.i = choice_id;
-        if ((buttons & 0x8000) && choice_index != 0) {
+        if ((buttons & PAD_LEFT) && choice_index != 0) {
             gym_lane--;
             record_base->velocity_x.v = 0xFFD00000;
             gym_lane_delay = 3;
-            apply_global_scene_value(D_800D00C0);
-        } else if (((button_base->pressed_buttons) & 0x2000) && gym_lane < 2) {
+            apply_global_scene_value(type_six_action_handler_table);
+        } else if (((button_base->pressed_buttons) & PAD_RIGHT) && gym_lane < 2) {
             gym_lane++;
             view_reference_entity.velocity_x.v = 0x300000;
             gym_lane_delay = 3;
-            apply_global_scene_value(D_800D00C0);
-        } else if (reference_tile_object.flags & 0x6000) {
+            apply_global_scene_value(type_six_action_handler_table);
+        } else if (reference_tile_object.flags & SPRITE_ANIM_DONE) {
             apply_global_scene_value(movement_action_handler_table);
         }
     }

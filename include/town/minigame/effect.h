@@ -1,6 +1,6 @@
 #ifndef TOWN_MINIGAME_EFFECT_H
 #define TOWN_MINIGAME_EFFECT_H
-/* Prototypes of the functions defined in src/town/minigame/effect/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/minigame/effect/. */
 
 #include "common.h"
 #include "shared/entity.h"

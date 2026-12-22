@@ -81,7 +81,7 @@ void *spawn_stealth_slot_g(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
             object_base = NODE_HEADER(actor);
             actor->unk_A4.halves.high = 1;
             part1->tpage_abr = 0x60;
-            part1->flags |= 0xC;
+            part1->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             part1->clut -= 0x80;
             unlink_node(object_base);
             retire_tracked_effect_by_id(object_base);

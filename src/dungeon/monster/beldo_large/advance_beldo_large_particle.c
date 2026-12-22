@@ -33,7 +33,7 @@ void advance_beldo_large_particle(TimedOffsetMotionBody *obj, ObjectPosition *po
     accel_x = obj->acceleration_x;
     accel_y = obj->acceleration_y;
     accel_z = obj->acceleration_z;
-    /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: dungeon/func_81339BB0). */
+    /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
     do {
         *& obj->velocity_x = velocity_x + accel_x;
     } while (0);
@@ -61,7 +61,7 @@ void advance_beldo_large_particle(TimedOffsetMotionBody *obj, ObjectPosition *po
                 distance = -distance;
             }
             if (distance < 0x10) {
-                NODE_HEADER(obj)->flags |= 0x8000;
+                NODE_HEADER(obj)->flags |= NODE_REMOVE;
                 D_800814A0.value = D_800814A0.value | OBJECT_REMOVE_PENDING;
             }
         }
@@ -77,7 +77,7 @@ void advance_beldo_large_particle(TimedOffsetMotionBody *obj, ObjectPosition *po
     remaining_time = obj->timer - 8;
     obj->timer = remaining_time;
     if ((remaining_time << 0x10) <= 0) {
-        NODE_HEADER(obj)->flags |= 0x8000;
+        NODE_HEADER(obj)->flags |= NODE_REMOVE;
         D_800814A0.value = D_800814A0.value | OBJECT_REMOVE_PENDING;
     }
 }

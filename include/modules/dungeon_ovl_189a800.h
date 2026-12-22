@@ -17,7 +17,7 @@ struct ObjectPosition;
 struct StarEdgeEffectBody;
 void transform_and_queue_mesh_primitives(struct StarEdgeEffectBody *mesh, struct ObjectPosition *position,
                                          struct SpriteFrameState *sprite, s32 depth_bias);
-/* Bank callbacks whose definitions precede their users in the native TU. */
+/* Bank callbacks whose definitions precede their users in the file. */
 void rotate_point_cloud_until_expired(struct RandomRadialVectorEffectBody *object, struct ObjectPosition *unused, SpriteFrameState *target);
 void advance_fading_effect_animation(struct StarEdgeEffectBody *effect_data, struct ObjectPosition *unused_arg, SpriteFrameState *color_data);
 struct ProjectileTrailFlashBody;

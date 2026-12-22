@@ -6,7 +6,7 @@
 
 /* The first access through the root slot preserves the reload before y. */
 typedef struct S_func_8001A854_0 {
-    Rec_D_80016000 *root;
+    TownResourceContext *root;
 } S_func_8001A854_0;
 
 /* Calls the state handler and copies two state values to the output. */

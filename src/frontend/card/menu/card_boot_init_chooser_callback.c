@@ -8,11 +8,8 @@
 
 /* Unknown field access, like `*(type_ptr) &expr->unk_offset` */
 
-/* Narrow absolute symbol binds: these two -0x10 stores in the retail asm use
- * lui/addiu (address-of relocation form), not lui/ori (raw int), against two
- * EXE-side code addresses that are not yet named func_ symbols in this repo.
- * Bind them locally as opaque objects at their real linked addresses so the
- * store compiles to the same %hi/%lo(addiu) address computation. */
+/* D_80407F40 is a code address that has no function name yet. It is declared as a plain object so that the
+ * store matches. */
 
 /* Chooses the next menu callback and, when needed, initializes its message and active-state flags. */
 void card_boot_init_chooser_callback(CardChooserBody *ptr) {
@@ -23,5 +20,5 @@ void card_boot_init_chooser_callback(CardChooserBody *ptr) {
     ptr->format_countdown = 1;
     forward_target_value_initcardmessageobject_parameters(NODE_HEADER(ptr), &ptr->wait_notice_state);
     ptr->wait_notice_state = 1;
-    NODE_HEADER(ptr)->update_callback = &D_80407F40;
+    NODE_HEADER(ptr)->update_callback = D_80407F40;
 }

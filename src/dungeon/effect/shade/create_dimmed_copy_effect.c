@@ -35,7 +35,7 @@ s32 create_dimmed_copy_effect(ColorCyclingBurstEffect *source, ObjectPosition *s
         if (visual->color.c.b != 0) {
             visual->color.c.b = 0xC0;
         }
-        visual->flags = visual->flags | 0xC;
+        visual->flags = visual->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         visual->tpage_abr = visual->tpage_abr | 0x60;
         select_record_entry_and_value(visual, shaded_quad_frame_set, 0);
         init_data = draw_linked_sprites_clipped;

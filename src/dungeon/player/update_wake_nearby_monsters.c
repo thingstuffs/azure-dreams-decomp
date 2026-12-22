@@ -59,21 +59,21 @@ void update_wake_nearby_monsters(ActorRecord *controller, ObjectPosition *motion
     state = controller->action_phase;
     switch (state) {
     case 0:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         initialize_timed_motion_step(0x10, 8);
         sprite->frameTable = player_wake_monsters_action_direction_frames;
         set_sprite_animation_frame(
             sprite,
-            player_wake_monsters_action_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entry->facing + 0x100) >> 9) & 7],
+            player_wake_monsters_action_direction_frames[VIEW_DIRECTION(entry->facing)],
             0,
             1);
         controller->action_phase++;
         return;
 
     case 1:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
 
@@ -107,6 +107,7 @@ void update_wake_nearby_monsters(ActorRecord *controller, ObjectPosition *motion
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         controller->unk_8C.handler = handle_player_input;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
+    /* fallthrough */
     default:
         return;
     }

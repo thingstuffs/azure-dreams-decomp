@@ -76,9 +76,10 @@ typedef Vec3s ArachneVertex;
 /* The creator sets the line segment endpoints and the two countdown halfwords.
  * The node update counts the first halfword down and the draw callback reads both endpoints. */
 typedef struct ArachneLineSegmentBody {
+    /* PAD: Bytes 0x00-0x19, 0x1E-0x63 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x1A];
     u16 ticks;
-    s16 unk_1C;
+    s16 total_ticks; /* the creator's copy of ticks; not read */
     u8 pad_1E[0x46];
     ArachneVertex first;
     ArachneVertex second;
@@ -99,9 +100,8 @@ void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *node, struct
 #include "dungeon/actor/lifecycle.h"
 s16 sample_terrain_surface_height();
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-void update_actor_status_and_mp(ActorRecord *entity);
 s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
-void begin_actor_move_to_target_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+#include "dungeon/actor/motion.h"
 void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 s32 check_movement_clearance_and_height(u32, void *, void *, s16);
@@ -109,30 +109,25 @@ s32 update_actor_proximity_flag(struct SpriteFrameState *source, ActorRecord *st
 s16 get_actor_height_difference(ActorRecord *left_record, ActorRecord *right_record);
 s16 check_diagonal_side_height(s32 direction, s16 tile_x, s16 tile_y, s16 height);
 ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
-u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
+s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
 struct ObjectNodeHeader;
-s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition *motion, void *target_tile, ActorRecord *actor);
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
 s32 resolve_record_orientation_or_fallback();
 #include "engine/cd.h"
 #include "dungeon/effect/particle.h"
 #include "dungeon/level/unlink_entity_node_api.h"
-s32 update_actor_hop_and_shrink(struct ActorRecord *animation, struct ObjectPosition *motion, SpriteFrameState *scale, struct ActorRecord *render);
 
 s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 s32 func_80042900(ActorRecord *entry, s32 effect_id);
 s32 get_tile_chebyshev_distance(void *, void *);
 
-s32 update_actor_transform_from_parent(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 s32 interpolate_actor_to_terrain_tile(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 void func_80065770();
 s32 ratan2(s32, s32);
-void project_sprite_commands(void *context, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
 void unlink_node(ObjectNodeHeader *);
-void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
 #include "engine/graphics.h"
 s32 lookup_masked_byte_table(ActorRecord *actor);
 #include "dungeon/item.h"
@@ -150,7 +145,6 @@ extern u8 arachne_landing_direction_frames[];
 extern u8 arachne_wake_and_fade_direction_frames[];
 extern s16 arachne_sprite_vertex_y_offset;
 extern void *arachne_transition_sprite_source[];
-extern u8 resource_completion_callback_address[];
 extern u8 dungeon_resource_buffer[];
 extern u32 arachne_image_commands[];
 extern s32 arachne_transition_effect_offsets[];

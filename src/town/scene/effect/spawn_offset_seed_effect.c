@@ -11,7 +11,7 @@
 void spawn_offset_seed_effect(ObjectPosition *seed) {
     u32 page;
     u16 flags;
-    s32 global_word;
+    void *source_entry;
     SpriteFrameState *sprite;
     ObjectPosition *motion;
     ProjectileObject *slot;
@@ -33,14 +33,13 @@ void spawn_offset_seed_effect(ObjectPosition *seed) {
         sprite->tpage_abr = 0x60;
         flags = sprite->flags;
         sprite->frame_entry = offset_seed_effect_frames;
-        sprite->flags = flags | 0xD;
-        global_word = offset_seed_effect_frames_source_alias[0];
+        sprite->flags = flags | (SPRITE_FLIP_X | SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS);
+        source_entry = offset_seed_effect_frames_source_alias[0];
         page |= 0x80F0;
         sprite->frame_index = 0;
         sprite->frame_ticks = 0;
         sprite->color.word = page;
-        *(s32 *)&sprite->source = global_word;
+        sprite->source = source_entry;
     }
 }
-/* MECHANISM: Symbol-typed hi/lo globals preserve the 0x20 frame and natural s2/s1/s0 held roles. A
-   named 0x00800000 page kept live splits the late ori and fills the global-load delay. */
+/* page starts as 0x00800000 and has 0x80F0 ORed in later, because the simpler form does not match. */

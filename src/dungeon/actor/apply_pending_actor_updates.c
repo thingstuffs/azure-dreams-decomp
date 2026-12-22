@@ -12,6 +12,8 @@
 
 #include "dungeon/player.h"
 #include "dungeon/player/menu_action_data.h"
+#include "shared/actor_status_flags.h"
+#include "shared/pad_state.h"
 
 
 /* Apply pending actor updates and handle input-driven state transitions. */
@@ -22,7 +24,7 @@ void apply_pending_actor_updates(ActorRecord *controller, ObjectPosition *move_s
     GameWork *input_state = &g_game_work;
 
     if (pending_delta < 0) {
-        entity->flags &= 0xF7FF;
+        entity->flags &= ~SPRITE_ANIM_PAUSED;
         run_saved_actor_action(controller, move_state, entity, actor);
         return;
     }
@@ -31,9 +33,9 @@ void apply_pending_actor_updates(ActorRecord *controller, ObjectPosition *move_s
         apply_pending_byte_increase(controller, move_state, entity, actor);
     }
 
-    if (!(GAME_STATE->log.head.flags & 1) && (input_state->buttons & 0x80)) {
+    if (!(GAME_STATE->log.head.flags & 1) && (input_state->buttons & PAD_SQUARE)) {
         actor->unk_8A = 2;
-        menu_action_argument = 2;
+        dungeon_menu_action_state.argument = 2;
         begin_player_menu_action(controller, move_state, entity, create_animated_selection_menu_owner);
         selected_item_record_alias.item = NULL;
         player->wait_object = 0;
@@ -42,8 +44,8 @@ void apply_pending_actor_updates(ActorRecord *controller, ObjectPosition *move_s
     }
 
     if (controller->action_id != 0x3A &&
-        (actor->flags1C & 0x200)) {
-        entity->flags &= 0xF7FF;
+        (actor->flags1C & ACTOR_ASLEEP)) {
+        entity->flags &= ~SPRITE_ANIM_PAUSED;
         finish_paralyzed_actor_action(controller, move_state, entity, actor);
     }
 }

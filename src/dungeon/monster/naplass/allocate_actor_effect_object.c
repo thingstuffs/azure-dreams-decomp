@@ -68,7 +68,7 @@ void *allocate_actor_effect_object(s16 kind_flags, s16 x, s16 y, s16 part_value)
         actor->action_id = 0xFF;
         actor->route_room = -1;
         actor->unk_8C.handler = naplass_action_continuation_address;
-        part_b->flags |= 0xC;
+        part_b->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

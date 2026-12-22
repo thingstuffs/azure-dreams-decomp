@@ -1,4 +1,5 @@
 #include "shared/town_handler.h"
+#include "dungeon/actor/object.h"
 #include "town/scene/collision.h"
 struct TownPlayerRecord;
 #include "script_symbols.h"
@@ -13,6 +14,7 @@ struct TownPlayerRecord;
 #include "town/player/position.h"
 #include "town.h"
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
+#include "shared/pad_state.h"
 
 /* Resolve the floor and slope before choosing a player action.
  * A pending collision suppresses both the height correction and the
@@ -41,11 +43,11 @@ void update_actor_input_actions(TownPlayerRecord *context, ObjectPosition *entit
     }
 
     state_flags = (state->pressed_buttons);
-    if (state_flags & 0x10) {
+    if (state_flags & PAD_TRIANGLE) {
         initialize_actor_action_state(context, entity, sprite);
         return;
     }
-    if (state_flags & 0x40) {
+    if (state_flags & PAD_CROSS) {
         check_result = select_adjacent_source_entry(context, &town_actor_control.collider);
         if (check_result != 0) {
             if (check_result == 2) {
@@ -61,7 +63,7 @@ void update_actor_input_actions(TownPlayerRecord *context, ObjectPosition *entit
         }
     }
     else {
-        if (state->buttons & 0xF000) {
+        if (state->buttons & PAD_DIRECTIONS) {
             store_input_angle(context);
             if (select_entry_by_input_direction(&town_actor_control.collider) > 0) {
                 return;

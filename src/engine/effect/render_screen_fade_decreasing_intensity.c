@@ -20,10 +20,6 @@ s16 render_screen_fade_decreasing_intensity(TransitionSlot *fade)
     D80083160_t *render_state;
     DR_MODE *tpage_pkt;
     POLY_F4 *poly;
-    u32 addr_mask;
-    u32 length_mask;
-    GpuContext *draw_ctx;
-    u32 poly_addr;
     s32 blend_mode;
     u16 tpage;
     s32 color;
@@ -45,30 +41,15 @@ s16 render_screen_fade_decreasing_intensity(TransitionSlot *fade)
         color = 0x100 - ((fade->elapsed_frames << 8) / fade->param);
         color = color + ((color << 8) + (color << 16));
     }
-    *(u32 *)&poly->red = color; /* BYTES: Writing the channels separately changes the quad setup (B20-176a, B20-176b). */
+    *(u32 *)&poly->red = color; /* BYTES: Writing the channels separately changes the quad setup. */
     SetPolyF4(poly);
     SetSemiTrans(poly, 1);
-    /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers. */
-    do {
-        addr_mask = 0xFFFFFF;
-    } while (0);
-    poly->x3 = 0x140;
-    poly->x2 = 0x140;
-    length_mask = 0xFF000000;
-    poly->x1 = 0;
-    poly->x0 = 0;
-    poly->y2 = 0;
-    poly->y0 = 0;
-    poly->y3 = 0xE0;
-    poly->y1 = 0xE0;
-    poly->tag = (poly->tag & length_mask) | (render_state->ctx->orderTag[0] & addr_mask);
-    draw_ctx = render_state->ctx;
-    poly_addr = (u32)poly & addr_mask;
-    draw_ctx->orderTag[0] = (draw_ctx->orderTag[0] & length_mask) | poly_addr;
-    tpage_pkt->tag =
-        (tpage_pkt->tag & length_mask) | (render_state->ctx->orderTag[0] & addr_mask);
-    render_state->ctx->orderTag[0] =
-        (render_state->ctx->orderTag[0] & length_mask) | ((u32)tpage_pkt & addr_mask);
+    poly->x2 = poly->x3 = 320;
+    poly->x0 = poly->x1 = 0;
+    poly->y0 = poly->y2 = 0;
+    poly->y1 = poly->y3 = 224;
+    addPrim(&render_state->ctx->orderTag[0], poly);
+    addPrim(&render_state->ctx->orderTag[0], tpage_pkt);
     fade->elapsed_frames++;
     return 0;
 }

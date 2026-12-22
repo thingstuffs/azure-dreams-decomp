@@ -1,6 +1,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/monster/troll/update_kind_directional_tables.h"
 #include "shared/sprite_frame_state.h"
+#include "dungeon/actor/motion.h"
 
 /* Updates directional tables for kinds 13 through 15 and processes object state. */
 void update_kind_directional_tables(ActorRecord *owner, ObjectPosition *context, SpriteFrameState *display_arg, ActorRecord *state_arg)
@@ -53,7 +54,7 @@ void update_kind_directional_tables(ActorRecord *owner, ObjectPosition *context,
         if (current_table != selected_table) {
             display->frameTable = selected_table;
             direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
-            select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)selected_table), 0); /* BYTES: the integer sum keeps the addu operand order; table index spellings swap it (bytes-20261221-m14) */
+            select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)selected_table), 0); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
         }
         break;
     default:
@@ -61,7 +62,7 @@ void update_kind_directional_tables(ActorRecord *owner, ObjectPosition *context,
     }
 
     if (update_actor_transform_from_parent(owner, context, display, state) != 0) {
-        if ((check_actor_floor_trap(display, state) << 16) > 0) {
+        if (check_actor_floor_trap(display, state) > 0) {
             owner->unk_8C.handler = func_801544BC;
         }
         return;

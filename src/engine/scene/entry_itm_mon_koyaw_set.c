@@ -1,10 +1,10 @@
 #include "common.h"
+#include "town/shop.h"
 #include "shared/game_state.h"
 
 #include "engine/scene.h"
 #include "shared/dungeon_item_entries.h"
 
-void itm_mon_koyaw_set(s32 slot, u8 *entry_flags, TownSlotSnapshot *record, s8 record_byte);
 
 /* Process kind 0x13 entries with nonnegative codes in their indexed records. */
 void refresh_monster_items_from_creature_records(void) {

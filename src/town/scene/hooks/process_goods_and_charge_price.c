@@ -9,10 +9,10 @@
 
 /* Refresh the shared state and subtract scene_price from the context counter. */
 void process_goods_and_charge_price(void) {
-    TownStateRecord *context;
+    GameState *context;
 
     process_flagged_goods_entries();
     process_lshop_entries_default(town_event_records);
     context = town_scene_root->town_state;
-    context->money = (s32) (((signed int)context->money) - scene_price);
+    context->town_money -= scene_price;
 }

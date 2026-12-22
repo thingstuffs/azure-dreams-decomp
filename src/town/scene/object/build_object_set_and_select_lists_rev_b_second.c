@@ -13,7 +13,7 @@ void build_object_set_and_select_lists_rev_b(TownObjectSet *entries, TownSpawnEn
     s32 bucket_id;
     TownSpawnEntry **pp;
     s32 *first_header;
-    TownCdHeaderEntry *cd_header_2;
+    PackedResourceEntry *cd_header_2;
     s32 cdhd_cnt;
     TownSpawnEntry *p;
     s32 entry_index;
@@ -30,11 +30,9 @@ void build_object_set_and_select_lists_rev_b(TownObjectSet *entries, TownSpawnEn
             entry = &entries[entry_index];
             flags = entry->flags;
 
-            bucket_bits = flags >> 19;
+            bucket_bits = (flags >> 24) & 0x3F;
             bank_bits = (flags >> 23) & 1;
-            if ((((TownSpawnGroup *)((bucket_bits & 0x7E0) +
-                          *((s32 *)((u8 *)(town_scene_root->unk_30) +
-                                    (bank_bits * 4)))))->marked != 0) ||
+            if ((town_scene_root->banks[bank_bits][bucket_bits].marked != 0) ||
                 (bank_bits != 0)) {
                 if (entry->cd_header != 0) {
                     s32 choice_index = run_flag_test_callbacks(entry);
@@ -79,14 +77,14 @@ void build_object_set_and_select_lists_rev_b(TownObjectSet *entries, TownSpawnEn
             bank_bits = record_flags >> 21;
 
             if (bucket_bits != bucket_id) {
-                TownSpawnGroup **bucket_banks;
-                TownSpawnGroup *bucket_base;
+                TownBuildingRecord **bucket_banks;
+                TownBuildingRecord *bucket_base;
 
                 pp++;
                 bucket_id = bucket_bits;
-                bucket_banks = town_scene_root->unk_30;
+                bucket_banks = town_scene_root->banks;
                 bucket_base = bucket_banks[(bank_bits & 4) >> 2];
-                bucket_base[bucket_id].rectangle.entry_list = pp;
+                bucket_base[bucket_id].position_entry.entry_list = pp;
                 *pp = 0;
             }
             object_record = entry->object_record;
@@ -117,7 +115,7 @@ void build_object_set_and_select_lists_rev_b(TownObjectSet *entries, TownSpawnEn
         do {
             cd_header_2++;
             cdhd_cnt++;
-        } while (cd_header_2->header_address != 0);
+        } while (cd_header_2->descriptor != 0);
     }
 
     town_scene_root->services->callback_168(

@@ -1,5 +1,4 @@
 /* Item menu object lifecycle. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B0CB4. */
 #include "town/shop/item_menu_object_lifecycle_g00600.h"
 #include "shared/object_flags.h"
 #include "town/shop.h"
@@ -50,8 +49,7 @@ ObjectNodeHeader *create_item_menu_object(ObjectNodeHeader **list_head) {
 /* Marks the menu object for removal, schedules child cleanup, and resumes message and selection handling. */
 void release_item_menu_object(ItemMenuState *state) {
     ItemMenuObjectNode *child = state->menu_object;
-    NODE_HEADER(state)->flags |= NODE_REMOVE;
-    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    NODE_MARK_REMOVE(state);
     release_item_menu_child_object(child);
     schedule_item_menu_child_release(state->display_controller);
     set_advance_inner_value_callback(state->dual_buffer_object);

@@ -26,8 +26,7 @@ void fade_scene_tile_when_linked_state_clears(SceneTileObject *entry) {
         level = entry->panel.color + 0xFFF7F7F8U;
         entry->panel.color = level;
         if (level <= 0x80808) {
-            NODE_HEADER(entry)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(entry);
         }
         break;
 
@@ -35,5 +34,5 @@ void fade_scene_tile_when_linked_state_clears(SceneTileObject *entry) {
         break;
     }
 
-             /* Retains the register allocation required for a byte-exact match. */
+             /* The state is read twice, into state and prev_state, because the simpler form does not match. */
 }

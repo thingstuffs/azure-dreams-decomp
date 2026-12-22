@@ -3,7 +3,7 @@
 #include "town/menu/object.h"
 #include "common.h"
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 struct TownObject;
 struct ObjectPosition;
 struct LitMeshSprite;

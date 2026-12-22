@@ -22,7 +22,7 @@ void get_item_name_text(DungeonItemEntry *item, char *const *fallbacks) {
     } else if (read_item_category_flag_ten(item) != 0) {
         item_text = fallbacks[0];
     } else {
-                        /* 3-statement category_table form: lui fills prior branch delay; category_id then add */
+                        /* category_table is set in a statement of its own before category_id is added, because the shorter form does not match. */
         category_table = itemCategoryTable;
         category_id = item->kind;
         category = category_table + category_id;

@@ -1,11 +1,11 @@
 #include "slus.h"
-/* Message dialog lifecycle; G00381; inferred-strong; CL/PD joins as listed below, no proven or weak cut crossed */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:main/func_8000F934, CL:main/func_8000FAE8, CL:main/func_8000FB20, CL:main/func_8000FB48, CL:main/func_8000FBE8, CL:main/func_8000FC48, CL:main/func_8000FC90. */
+/* Message dialog lifecycle. */
 #include "frontend/libcard/message_dialog_lifecycle_g00381.h"
 #include "shared/object_node.h"
 #include "frontend/libcard.h"
 #include "engine/scene.h"
 #include "frontend/libcard/message_dialog.h"
+#include "shared/object_node_flags.h"
 #include "frontend/libcard/message_callbacks_api.h"
 
 /* Record the maximum string length and last nonempty slot across five strings. */
@@ -95,10 +95,10 @@ ObjectNodeHeader *card_boot_create_or_reset_message_dialog(ObjectNodeHeader *val
     context = NODE_BODY(base);
     if (find_active_list_node(base) == 0) {
         base = initialize_scene_object_in_buffer(0, base, 0x27A);
-        register_node(base, card_boot_render_panel_hierarchy);
+        register_node(base, (s32 (*)())card_boot_render_panel_hierarchy);
     } else {
         card_boot_close_message_dialog(context->mode != 2);
-        base->flags &= 0x7FFF;
+        base->flags &= ~NODE_REMOVE;
         bzero(context, 0x9C8);
     }
     card_boot_initialize_dialog_draw_nodes(context, 7);

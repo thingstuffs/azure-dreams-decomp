@@ -8,7 +8,7 @@
 void create_settings_controller_and_flag_removal(void *entry_arg) {
     if (NODE_HEADER(entry_arg)->flags & 0x2000) {
         create_settings_controller();
-        NODE_HEADER(entry_arg)->flags = NODE_HEADER(entry_arg)->flags | 0x8000;
+        NODE_HEADER(entry_arg)->flags = NODE_HEADER(entry_arg)->flags | NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

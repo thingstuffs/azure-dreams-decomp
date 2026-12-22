@@ -19,7 +19,6 @@ void set_value_output_position(SettingsOwnerLinkedBody *body, ObjectPosition *ou
     }
     output->y.w.i = card_value_output_y_by_type[owner->row];
     if (((s16)owner->flags & NODE_REMOVE) != 0) {
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
     }
 }

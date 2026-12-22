@@ -95,6 +95,7 @@ void advance_ghosh_trail_fade(GhoshTrailFade *fade, ObjectPosition *position);
 
 /* Callback entry points. */
 typedef struct GhoshBrightenBody {
+    /* PAD: Bytes 0x00-0x2B keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x2C];
     SpritePartTexture sprite_source;
 } GhoshBrightenBody;
@@ -173,7 +174,7 @@ extern u8 ghosh_default_action_script[];
 extern u8 *ghosh_encounter_action_scripts[];
 extern u8 *ghosh_direction_action_scripts[];
 extern u8 ghosh_boss_hurt_direction_frames[];
-extern u8 D_80174A9C[];
+extern u8 ghosh_command_e8_d8_frames[];
 extern SpritePartCommand ghosh_tracked_fade_sprite_source[];
 extern u8 ghosh_retreat_fade_direction_frames[9];
 extern u8 ghosh_boss_default_command_stream[];
@@ -192,7 +193,7 @@ struct GhoshOverheadBurstBody;
 void D_801723D0(struct GhoshOverheadBurstBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 extern ActorActionHandler ghosh_action_handlers[];
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 void create_offset_sprite_by_variant(ObjectPosition *origin, s16 x_offset, s16 y_offset, s16 z_offset, s16 variant);
 void create_random_velocity_particle(ObjectPosition *position, s32 x_offset, s32 y_offset, s32 z_offset);
 

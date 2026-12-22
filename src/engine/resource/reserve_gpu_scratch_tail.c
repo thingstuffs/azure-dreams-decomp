@@ -11,8 +11,8 @@ u8 *reserve_gpu_scratch_tail(s32 byte_count)
     u8 *current_base;
     u8 *reserved_start;
     s32 remaining_size;
-    u8 *buffer_base;
-    u8 *buffer_end;
+    void *buffer_base;
+    void *buffer_end;
 
     buffer_base = gpu_scratch_buffer_base;
     buffer_end = buffer_base + gpu_scratch_ring_size;

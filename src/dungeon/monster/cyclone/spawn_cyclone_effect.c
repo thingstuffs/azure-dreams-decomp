@@ -38,7 +38,7 @@ ObjectNodeHeader *create_source_to_owner_sprite(ActorRecord *owner, ObjectPositi
         child->scale_y = 0x800;
         child->scale_x = 0x800;
         child->color.word = 0x808080;
-        child->flags |= 0xC;
+        child->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         child->tpage_abr |= 0x20;
         select_sprite_entry(child, 0x47, 0);
 
@@ -58,18 +58,8 @@ ObjectNodeHeader *create_source_to_owner_sprite(ActorRecord *owner, ObjectPositi
             coords->z.w.i = part->path.z.w.i;
         }
 
-        delta = reference->x.v - part->path.x.v;
-        if (delta < 0) {
-            delta += 31;
-        }
-        delta >>= 5;
-        part->path.velocity_x.v = delta;
-        delta = reference->y.v - part->path.y.v;
-        if (delta < 0) {
-            delta += 31;
-        }
-        delta >>= 5;
-        part->path.velocity_y.v = delta;
+        part->path.velocity_x.v = (reference->x.v - part->path.x.v) / 32;
+        part->path.velocity_y.v = (reference->y.v - part->path.y.v) / 32;
         delta = (reference->z.v -
                  ((s32)entity_height_offsets[owner->target->species] << 15) -
                  part->path.z.v) / 32;

@@ -34,7 +34,7 @@ void advance_actor_timed_tile_motion(ActorRecord *controller, ObjectPosition *tr
                 break;
             }
         } else {
-            if ((entity->flags & 0x8000) == 0) {
+            if ((entity->flags & SPRITE_OFFSCREEN) == 0) {
                 return;
             }
             controller->action_timer = 0;

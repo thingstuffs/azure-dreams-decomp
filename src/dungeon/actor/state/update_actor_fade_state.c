@@ -44,6 +44,7 @@ void update_actor_fade_state(ActorRecord *state, ObjectPosition *unused, SpriteF
         data->color.word = 0x808080;
         state->action_timer = 0x10;
         state->action_phase = (u8) (state->action_phase + 1);
+    /* fallthrough */
     case 1:
         byte0 = (u8) data->color.word;
         data->color.c.r = (u8) (byte0 + ((0x20
@@ -61,7 +62,7 @@ void update_actor_fade_state(ActorRecord *state, ObjectPosition *unused, SpriteF
         data->scale_y = (u16) (value1E - (value1E / state->action_timer));
         countdownNext = state->action_timer - 1;
         state->action_timer = countdownNext;
-        if (((countdownNext << 0x10) <= 0) || ((data->flags & 0x8000) != 0)) {
+        if (((countdownNext << 0x10) <= 0) || ((data->flags & SPRITE_OFFSCREEN) != 0)) {
             statusValue = ((s32)g_dungeon_status.pending_display_owner);
             if (statusValue == NODE_HEADER(entity)) {
                 g_dungeon_status.pending_display_owner = (s32) (statusValue & 0x7FFFFFFF);

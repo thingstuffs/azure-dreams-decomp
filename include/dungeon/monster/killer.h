@@ -17,7 +17,7 @@ void advance_killer_attack_animation(ActorRecord *action_state, ObjectPosition *
 
 void advance_killer_jump_attack(ActorRecord *action_record, ObjectPosition *motion_data, SpriteFrameState *status_record, ActorRecord *entity_data);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 void *spawn_killer(s16 flags, s32 kind_id, s32 variant, s32 spawn_value);
 void *spawn_killer_slot_b(s16 spawn_flags, s32 grid_x, s32 grid_y, s16 part_value);
 void *spawn_killer_slot_c(s16 init_flags, s32 pos_x, s32 pos_y, s16 init_value);

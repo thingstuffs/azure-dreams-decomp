@@ -13,14 +13,6 @@
 struct ObjectNodeHeader;
 struct S_80170A98_2;
 
-   /* work in func_80158854 */
-
-   /* obj in func_80158854 */
-
-   /* part_a in func_80158854 */
-
-   /* part_b in func_80158854 */
-
 extern void func_80158A58(void *entity, struct S_80170A98_2 *motion, SpriteFrameState *monster);
 void func_80158E5C(ActorRecord *body, ObjectPosition *position,
                    SpriteFrameState *sprite, ActorRecord *actor);

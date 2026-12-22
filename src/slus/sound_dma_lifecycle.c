@@ -185,25 +185,9 @@ void _spu_Fr_(s32 ram_address, s16 spu_address, s32 block_count)
     spu_dma_read_direction = 1;
     *spu_dma_channel_control_register = 0x01000200;
 }
-/* func_8005D1D0 -- BYTE-EXACT, gcc 2.7.2 -O2 -G0, aspsx 2.56.
- *
- * Key shapes (see NOTES.txt for the full derivation and the negative sweep):
- *   `transfer_arg` carries BOTH of case 3's va_arg reads AND case 2's, so its pseudo is used
- *        in more than one basic block.  local-alloc's combine_regs then takes its
- *        `reg_qty[ureg] < 0` early-out and refuses to tie either the shift result or
- *        the andi result to the dying value -- which is what lets the block-count
- *        statements be written in retail's order (shift first) without the andi
- *        stealing $a0.  No register pin is needed on it.
- *   NO register pin is needed anywhere in the block-count code: once `transfer_arg` is the
- *        shared multi-block pseudo, the earlier version's `size`->$a0 and `blocks`->$v1
- *        pins are both dead (ablated, still MATCH) and were removed.
- *   The shift MUST be logical: `transfer_arg` is s32, so the (u32) casts are what make it
- *        `srl` rather than `sra`.
- *   Semantics carried from the earlier version: CHCR default 0x1000201 with 0x1000200 when
- *        D_800799A8 == 1; the block count is srl/andi/sltu/addu, branchless.
- *   D_800799AC is declared a volatile OBJECT with the store cast back to non-volatile
- *        so the reload survives cse without costing the bne's delay-slot fill.
- */
+/* transfer_arg takes the argument of case 2 and both arguments of case 3; sharing this one variable is needed
+ * to match the original.
+ * It is an s32, so the (u32) casts are needed to make the shifts unsigned. */
 
 typedef char *va_list_t;
 #define VA_ARG(ap, T)      (ap += sizeof(T), *(T *)(ap - sizeof(T)))
@@ -223,9 +207,8 @@ s32 _spu_t(s32 command, ...)
     s32 transfer_mode;
     s32 dma_control;
 
-    /* NOTE: the variadic arguments are found with NEXT_ARG, not by walking off &command: gcc -m32 copies command
-     * to a local, and the walk then read stale stack slots for commands 2 and 3.  The address is still taken
-     * so the a0 home store retail has stays. */
+    /* NOTE: the arguments are read with NEXT_ARG because the native build copies command to a local; &command
+     * is still taken because the original stores it. */
     args = NEXT_ARG(command);
     (void)&command;
 

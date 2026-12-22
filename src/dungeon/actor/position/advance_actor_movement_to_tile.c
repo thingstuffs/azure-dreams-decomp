@@ -10,8 +10,6 @@
 #include "dungeon/actor/position.h"
 
 
-   /* entity in advance_actor_movement_to_tile */
-
 
 /* Updates the actor and entity counter, then advances the entity or sets its callback. */
 void advance_actor_movement_to_tile(ActorRecord *entity_ptr, ObjectPosition *input_arg_1, void *input_arg_2, ActorRecord *actor_ptr)

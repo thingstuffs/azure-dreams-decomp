@@ -1,4 +1,5 @@
 #include "main.h"
+#include "dungeon/system.h"
 #include "shared/object_node.h"
 #include "shared/game_state.h"
 #include "shared/audio_commands.h"
@@ -9,7 +10,6 @@
 #include "main/data.h"
 #include "slus.h"
 
-void configure_shared_fade_primitive(void);
 
 
 /* Processes the current selection and stores the next state. */

@@ -28,7 +28,3 @@ s32 run_three_teardown_passes(TownObjectSet *kind, s32 value)
     return result;
 }
 
-/* MECHANISM: True-space naming makes the apparent func_80017684 jump a local
-   epilogue edge; a shared result local preserves the retail failure-first CFG.
-   Two call-spanning arguments naturally occupy s0/s1, while the wide array
-   declaration forces D_80016000 through its retail hi/lo access. */

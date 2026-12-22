@@ -95,17 +95,9 @@ s32 draw_flagged_particle_points(PointRecord *first_point, ObjectPosition *first
         if (scratch->index < 0x1E0U) {
             __builtin_memcpy(&tile->r, &point->color, sizeof(point->color));
 
-            color_value = (s32)tile->r * point->brightness;
-            if (color_value < 0) {
-                color_value += 0x7F;
-            }
-            tile->r = color_value >> 7;
+            tile->r = tile->r * point->brightness / 128;
 
-            color_value = (s32)tile->g * point->brightness;
-            if (color_value < 0) {
-                color_value += 0x7F;
-            }
-            tile->g = color_value >> 7;
+            tile->g = tile->g * point->brightness / 128;
 
             color_value = (s32)tile->b * point->brightness;
             tile->b = (color_value / 128);
@@ -147,8 +139,7 @@ void count_down_effect_by_eight(PointRecord *point)
     counter -= 8;
     point->brightness = counter;
     if (counter <= 0) {
-        NODE_HEADER(point)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(point);
     }
 }
 
@@ -164,8 +155,8 @@ void spawn_jittered_point_child(ObjectNodeHeader *parent, s32 direction, s32 col
     spawned = allocate_list_node(0x211, &parent->next);
     if (spawned != 0) {
         spawned->update_callback = count_down_effect_by_eight;
-        /* Retail uses unsigned high-half arithmetic; the u16 store also
-         * preserves CDK combine/scheduling before the next rand call. */
+        /* The sum is done unsigned and stored through a (u16) cast because the original does it so; the cast
+         * also keeps the code before the next rand call matching. */
         jitter = rand();
         (spawned->position->x).w.i =
             (u16)((parent->position->x).w.i +
@@ -206,8 +197,10 @@ void advance_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, Obj
     collide_y = position->y.w.i;
     collide_z = position->z.w.i;
     particle_activity = 1;
-    if (((s16)sample_terrain_surface_height(collide_x, collide_y, collide_z) < 0x200) && ((check_left_tile_and_center_height((u16)position->x.w.i,
-        (u16)position->y.w.i, position->z.w.i) << 0x10) != 0)) {
+    if (((s16)sample_terrain_surface_height(collide_x, collide_y, collide_z) < 0x200) && (check_left_tile_and_center_height((u16)position->x.w.i,
+        (u16)position->y.w.i, position->z.w.i) != 0)) {
+        /* BUG: the acceleration was already added above, so this subtracts more than the move added. A blocked
+         * sprite ends one acceleration step away from where it started, here in x and below in y. */
         position->x.v = (s32) (position->x.v - effect->velocity_x);
         effect->velocity_x = 0;
         effect->accel_x = 0;
@@ -215,7 +208,7 @@ void advance_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, Obj
     position->y.v = (s32) (position->y.v + effect->velocity_y);
     effect->velocity_y = (s32) (effect->velocity_y + effect->accel_y);
     if (((s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i, position->z.w.i) < 0x200)
-        && ((check_left_tile_and_center_height((u16)position->x.w.i, (u16)position->y.w.i, position->z.w.i) << 0x10) != 0)) {
+        && (check_left_tile_and_center_height((u16)position->x.w.i, (u16)position->y.w.i, position->z.w.i) != 0)) {
         position->y.v = (s32) (position->y.v - effect->velocity_y);
         effect->velocity_y = 0;
         effect->accel_y = 0;
@@ -261,12 +254,10 @@ void advance_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, Obj
     life_left = (u16) effect->remaining_ticks - 1;
     effect->remaining_ticks = life_left;
     if ((life_left << 0x10) <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
-    if (sprite->flags & 0x8000) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (sprite->flags & SPRITE_OFFSCREEN) {
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -282,16 +273,18 @@ void advance_terrain_colliding_sprite(LingeringBallisticSpriteBody *motion_arg, 
     advance_sprite_animation_and_textures(update_id);
     position->x.v += motion->velocity_x;
     motion->velocity_x += motion->accel_x;
-    if ((check_left_tile_and_center_height(position->x.w.i & 0xFFFF, position->y.w.i & 0xFFFF,
-        position->z.w.i) << 16) != 0) {
+    if (check_left_tile_and_center_height(position->x.w.i & 0xFFFF, position->y.w.i & 0xFFFF,
+        position->z.w.i) != 0) {
+        /* BUG: the acceleration was already added above, so this subtracts more than the move added. A blocked
+         * sprite ends one acceleration step away from where it started, here in x and below in y. */
         position->x.v -= motion->velocity_x;
         motion->velocity_x = 0;
         motion->accel_x = 0;
     }
     position->y.v += motion->velocity_y;
     motion->velocity_y += motion->accel_y;
-    if ((check_left_tile_and_center_height(position->x.w.i & 0xFFFF, position->y.w.i & 0xFFFF,
-        position->z.w.i) << 16) != 0) {
+    if (check_left_tile_and_center_height(position->x.w.i & 0xFFFF, position->y.w.i & 0xFFFF,
+        position->z.w.i) != 0) {
         position->y.v -= motion->velocity_y;
         motion->velocity_y = 0;
         motion->accel_y = 0;
@@ -311,8 +304,7 @@ void advance_terrain_colliding_sprite(LingeringBallisticSpriteBody *motion_arg, 
         motion->ticks_left = 0;
     }
     if ((s16)motion->ticks_left <= 0) {
-        NODE_HEADER(motion)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(motion);
     }
 }
 
@@ -339,8 +331,7 @@ void fade_staged_rectangle_sprite(StagedRectangleSpriteBody *effect, s32 unused,
     }
 
     if ((s16)effect->ticks_left <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -362,9 +353,9 @@ void create_randomized_paletted_sprite(void *unused_0, void *unused_1, void *unu
         node->update_callback = advance_colliding_particle_sprite;
         register_node(node, project_sprite_chain);
         render = node->sprite;
-        render->flags |= 0xC;
+        render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render->tpage_abr = 0x60;
-        render->flags |= 2;
+        render->flags |= SPRITE_FLIP_Y;
         render->depth_bias = 0;
         position = node->position;
         position->x.w.i = x;
@@ -391,20 +382,10 @@ void create_randomized_paletted_sprite(void *unused_0, void *unused_1, void *unu
         render->color.c.g = 0x80;
         render->color.c.r = 0x80;
         render->clut = 0x7DCF;
-        render->flags |= 0x100;
+        render->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render, effect_sprite_sources, 0);
     }
 }
-
-   /* sub in func_8196B4A4 */
-
-   /* node in func_8196B4A4 */
-
-   /* part in func_8196B4A4 */
-
-   /* coords in func_8196B4A4 */
-
-   /* coord_base in func_8196B4A4 */
 
 
 
@@ -434,7 +415,7 @@ void create_lingering_ballistic_sprite(StagedParticleSpell *source, s32 unused_1
 
         sprite = effect->sprite;
         sprite->tpage_abr = 0x20;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->angle_z = (((s16)rand()) & 7) << 9;
         sprite->depth_bias = 0;
 
@@ -473,21 +454,11 @@ void create_lingering_ballistic_sprite(StagedParticleSpell *source, s32 unused_1
         sprite->color.c.r = sprite->color.c.g =
             sprite->color.c.b = 0x80;
         sprite->clut = 0x7DCE;
-        sprite->flags |= 0x100;
+        sprite->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(sprite, shared_sprite_entries, 0);
     }
 }
 
-
-   /* sub in func_8196B780 */
-
-   /* node in func_8196B780 */
-
-   /* part in func_8196B780 */
-
-   /* coords in func_8196B780 */
-
-   /* coord_base in func_8196B780 */
 
 
 
@@ -517,7 +488,7 @@ void create_brief_ballistic_sprite(StagedParticleSpell *source, s32 unused_1, s3
 
         sprite = effect->sprite;
         sprite->tpage_abr = 0x20;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->angle_z = (((s16)rand()) & 7) << 9;
         sprite->depth_bias = 0;
 
@@ -556,15 +527,11 @@ void create_brief_ballistic_sprite(StagedParticleSpell *source, s32 unused_1, s3
         sprite->color.c.r = sprite->color.c.g =
             sprite->color.c.b = 0x80;
         sprite->clut = 0x7DCE;
-        sprite->flags |= 0x100;
+        sprite->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(sprite, fading_sprite_entries, 0);
     }
 }
 
-
-   /* work in func_8196BA5C */
-
-   /* obj in func_8196BA5C */
 
    /* The timed rectangle effect reads the player position from the primary actor's node header. */
 
@@ -572,9 +539,6 @@ void create_brief_ballistic_sprite(StagedParticleSpell *source, s32 unused_1, s3
 void create_timed_rectangle_effect(StagedRectangleSpriteBody *owner) {
     s16 center[2];
     RectTable slot_rects;
-    const Rect16 *copy_src;
-    Rect16 *copy_dst;
-    const Rect16 *copy_end;
     s16 slot;
     s32 rect_offset;
     Rect16 *rect;
@@ -585,23 +549,7 @@ void create_timed_rectangle_effect(StagedRectangleSpriteBody *owner) {
     ObjectPosition *child_vector;
     u16 ticks_left;
 
-    copy_dst = slot_rects.rect;
-    copy_src = target_particle_texture_rects.rect;
-    if ((unsigned long)copy_src & 3) {
-        copy_end = copy_src + sizeof(RectTable) / sizeof(*copy_src);
-        do {
-            *(PackedBlock *)copy_dst = *(const PackedBlock *)copy_src;
-            copy_src += 2;
-            copy_dst += 2;
-        } while (copy_src != copy_end);
-    } else {
-        copy_end = copy_src + sizeof(RectTable) / sizeof(*copy_src);
-        do {
-            *(AlignedBlock *)copy_dst = *(const AlignedBlock *)copy_src;
-            copy_src += 2;
-            copy_dst += 2;
-        } while (copy_src != copy_end);
-    }
+    slot_rects = target_particle_texture_rects;
 
     particle_activity = 1;
 
@@ -613,6 +561,7 @@ void create_timed_rectangle_effect(StagedRectangleSpriteBody *owner) {
     if (slot != 8) {
         owner->occupied_slots[slot] = 1;
         rect_offset = (s32)slot << 3;
+        /* BYTES: indexing or stepping the rectangle array forms the table address before the offset. */
         rect = (Rect16 *)((u8 *)&slot_rects + rect_offset);
         center[0] = rect->x + ((s16)rect->w >> 1);
         center[1] = rect->y + 0x30;
@@ -630,7 +579,7 @@ void create_timed_rectangle_effect(StagedRectangleSpriteBody *owner) {
 
             display = child->sprite;
             display->depth_bias = 4;
-            display->flags &= 0xFFF3;
+            display->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
 
             source_vector = NODE_HEADER(primary_actor_record)->position;
             child_vector = child->position;
@@ -645,7 +594,7 @@ void create_timed_rectangle_effect(StagedRectangleSpriteBody *owner) {
             display->color.c.g = 0x80;
             display->color.c.r = 0x80;
 
-            *(PackedVec3 *)&child_work->part = staged_particle_sprite_data;
+            __builtin_memcpy(&child_work->part, &staged_particle_sprite_data, sizeof(child_work->part));
             display->source = &child_work->part;
             child_work->part.u0 = (u8)rect->x - 0x40;
             child_work->part.v0 = (u8)rect->y;
@@ -655,15 +604,10 @@ void create_timed_rectangle_effect(StagedRectangleSpriteBody *owner) {
     ticks_left = owner->ticks_left - 1;
     owner->ticks_left = ticks_left;
     if ((s16)ticks_left <= 0) {
-        NODE_HEADER(owner)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(owner);
     }
 }
 
-
-   /* work in func_8196BD3C */
-
-   /* obj in func_8196BD3C */
 
    /* The staged rectangle reads its source position pointer from the header preceding the source body. */
 
@@ -686,7 +630,7 @@ void create_staged_rectangle_sprite(StagedParticleSpell *source, s32 unused_posi
         display = object->sprite;
         display->tpage_abr = 0x20;
         display->depth_bias = 0;
-        display->flags |= 0xC;
+        display->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
         source_pos = NODE_HEADER(source)->position;
         object_pos = object->position;
@@ -732,8 +676,7 @@ void expand_and_animate_sprite_effect(StagedParticleEffectBody *effect, ObjectPo
         }
     }
     if ((s16)effect->ticks_left <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -774,6 +717,8 @@ void advance_particle_emitting_projectile(StagedParticleEffectBody *object, Obje
     collide_z = position->z.w.i;
     particle_activity = 1;
     if ((s16)check_left_tile_and_center_height(collide_x, collide_y, collide_z) != 0) {
+        /* BUG: the acceleration was already added above, so this subtracts more than the move added. A blocked
+         * sprite ends one acceleration step away from where it started, here in x and below in y. */
         position->x.v -= object->velocity_x;
         object->velocity_x = 0;
         object->accel_x = 0;
@@ -828,13 +773,11 @@ void advance_particle_emitting_projectile(StagedParticleEffectBody *object, Obje
                   (s16)(position->z.w.i - ((u16)view_reference_entity.z.w.i)));
 
     if ((s16)--object->ticks_left <= 0) {
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
     }
 
-    if (render_state->flags & 0x8000) {
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (render_state->flags & SPRITE_OFFSCREEN) {
+        NODE_MARK_REMOVE(object);
     }
 }
 
@@ -858,15 +801,17 @@ void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, Objec
     check_y = position->y.w.i;
     check_z = position->z.w.i;
     particle_activity = 1;
-    if ((check_left_tile_and_center_height(check_x, check_y, check_z) << 0x10) != 0) {
+    if (check_left_tile_and_center_height(check_x, check_y, check_z) != 0) {
+        /* BUG: the acceleration was already added above, so this subtracts more than the move added. A blocked
+         * sprite ends one acceleration step away from where it started, here in x and below in y. */
         position->x.v -= effect->velocity_x;
         effect->velocity_x = 0;
         effect->accel_x = 0;
     }
     position->y.v += effect->velocity_y;
     effect->velocity_y += effect->accel_y;
-    if ((check_left_tile_and_center_height((u16)position->x.w.i, (u16)position->y.w.i,
-        position->z.w.i) << 0x10) != 0) {
+    if (check_left_tile_and_center_height((u16)position->x.w.i, (u16)position->y.w.i,
+        position->z.w.i) != 0) {
         position->y.v -= effect->velocity_y;
         effect->velocity_y = 0;
         effect->accel_y = 0;
@@ -914,12 +859,10 @@ void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, Objec
     life_left = effect->ticks_left - 1;
     effect->ticks_left = life_left;
     if ((life_left << 0x10) <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
-    if (sprite->flags & 0x8000) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (sprite->flags & SPRITE_OFFSCREEN) {
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -961,6 +904,7 @@ void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, 
         next_state = (u16)work->spell.phase + 1;
         particle_activity = 1;
         work->spell.phase = next_state;
+    /* fallthrough */
     case 1:
         context = work->spell.context;
         if ((*context & 0x80) == 0) {
@@ -998,7 +942,7 @@ void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, 
                         register_node(effect, project_sprite_chain);
                         sprite = effect->sprite;
                         sprite->tpage_abr = 32;
-                        sprite->flags |= 0xC;
+                        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                         sprite->depth_bias = -4;
                         pos = effect->position;
                         pos->x.w.i = work->x;
@@ -1028,7 +972,7 @@ void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, 
                         register_node(effect, project_sprite_chain);
                         sprite = effect->sprite;
                         sprite->tpage_abr = 32;
-                        sprite->flags |= 0xC;
+                        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                         sprite->depth_bias = -4;
                         pos = effect->position;
                         pos->x.w.i = work->x;
@@ -1098,7 +1042,7 @@ void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, 
                             register_node(effect, project_sprite_chain);
                             sprite = effect->sprite;
                             sprite->tpage_abr = 32;
-                            sprite->flags |= 0xC;
+                            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                             motion->velocity_z = (s32)0xFFF20000;
                             motion->accel_z = 0x00020000;
                             motion->velocity_x = (s32)offsets.p[work->table_index].x << 19;
@@ -1135,7 +1079,7 @@ void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, 
                                 register_node(effect, project_sprite_chain);
                                 sprite = effect->sprite;
                                 sprite->tpage_abr = 32;
-                                sprite->flags |= 0xC;
+                                sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                                 motion->velocity_z = (s32)0xFFF20000;
                                 motion->accel_z = 0x00020000;
                                 motion->velocity_x = (s32)offsets.p[work->table_index].x << 18;
@@ -1177,7 +1121,7 @@ void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, 
                     register_node(effect, project_sprite_chain);
                     sprite = effect->sprite;
                     sprite->tpage_abr = 32;
-                    sprite->flags |= 0xC;
+                    sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                     pos = effect->position;
                     pos->x.w.i = work->x;
                     local_y = work->y;
@@ -1203,7 +1147,7 @@ void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, 
             }
         }
 
-        if ((reference_tile_object.flags & 0x8000) == 0) {
+        if ((reference_tile_object.flags & SPRITE_OFFSCREEN) == 0) {
             work->timer--;
             if (work->timer >= 0) {
                 return;
@@ -1217,8 +1161,7 @@ void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, 
             g_dungeon_status.active_actor = 0;
             reference_tile_object.depth_bias = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            NODE_HEADER(work)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(work);
             return;
         }
         particle_activity = 0;

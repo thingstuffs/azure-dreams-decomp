@@ -3,11 +3,7 @@
 #include "sdk/libapi.h"
 #include "slus/data.h"
 
-/* S_800737C0: a plain s32 flag/mutex scalar. The shared record view has
- * padding (size > 8B) to force hi/lo access while keeping gcc from CSE-ing
- * a materialized base register (retail re-issues %hi/%lo per store) -
- * matches the sibling functions close_timer_2_update_event / open_timer_2_update_event that also
- * touch this same global. */
+/* audio_timer_setup_guard is a flag used as a lock. */
 
 /* Stops hardware timer 2 in a critical section, then clears the mode and lock flags. */
 void stop_timer_2_updates(void)

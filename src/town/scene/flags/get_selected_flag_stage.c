@@ -1,4 +1,4 @@
-/* Relinked copy of town/func_80878314 (func_80878314.c); the selected-flag operand is spelled as the symbol it is (the twin spells the address as a literal), otherwise retail differs only at relocation sites. */
+/* This function exists twice. The other copy gives the address of the selected flag as a literal. */
 #include "town/shop/state.h"
 #include "town/scene/entry_flag_queries.h"
 #include "common.h"

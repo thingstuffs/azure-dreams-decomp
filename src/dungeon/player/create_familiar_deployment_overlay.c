@@ -10,7 +10,7 @@
 
 #include "dungeon/player/familiar_deployment_overlay.h"
 #include "engine/node/allocation.h"
-s32 register_node(struct ObjectNodeHeader *entry, void *registration_id);
+#include "engine/node/registration.h"
 
 /* Create a sprite effect at the supplied position and attach it to its owner. */
 void create_familiar_deployment_overlay(void *owner_body, ObjectPosition *source_pos, SpriteFrameState *owner) {

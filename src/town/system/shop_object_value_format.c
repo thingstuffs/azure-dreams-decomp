@@ -12,7 +12,7 @@
  * Builds text glyphs for an item's numeric value and flag marker, returning 0 for unsupported
  * categories.
  */
-static void *format_item_value_and_flag_marker(void *output, DungeonItemEntry *item) {
+static void *format_item_value_and_flag_marker(struct SpritePartTexture *output, DungeonItemEntry *item) {
     u8 text[0x20];
     u8 category;
     s32 category_kind;

@@ -72,7 +72,7 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
             endpoint = *node->position;
             i = node->sprite->tile_x - caster_sprite->tile_x;
             j = node->sprite->tile_y - caster_sprite->tile_y;
-            if ((node->sprite->flags & 0x8000) && (sprite->flags & 0x8000)) {
+            if ((node->sprite->flags & SPRITE_OFFSCREEN) && (sprite->flags & SPRITE_OFFSCREEN)) {
                 spell->effect.phase = 1;
                 spell->timer = 0;
                 return;
@@ -138,7 +138,7 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
                 *node->position = endpoint;
                 particle->scale_x = particle->scale_y = 0x2000;
                 particle->tpage_abr = 0;
-                particle->flags |= 12;
+                particle->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 entry = spark_sprite_entries;
                 particle->frame_entry = entry;
                 command = entry->source;
@@ -165,7 +165,7 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
                     node->position->z.w.i = endpoint.z.w.i - rand() % 72 - 16;
                     particle->scale_x = particle->scale_y = ONE;
                     particle->tpage_abr = 0x60;
-                    particle->flags |= 12;
+                    particle->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                     entry = &timed_projectile_sprite_entries;
                     particle->frame_entry = entry;
                     command = entry->source;

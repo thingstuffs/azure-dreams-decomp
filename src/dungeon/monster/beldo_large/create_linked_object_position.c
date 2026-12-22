@@ -36,7 +36,7 @@ void create_linked_object_position(void)
         register_node(object, project_sprite_chain);
         render_flags = object->sprite;
         render_flags->flags =
-            (u16)(render_flags->flags & 0xFFF3);
+            (u16)(render_flags->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS)));
         object_data->source_data = source_data;
         object_pos = object->position;
         object_pos->x.w.i = (u16)source_pos->x.w.i;

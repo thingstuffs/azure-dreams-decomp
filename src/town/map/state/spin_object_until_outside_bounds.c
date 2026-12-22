@@ -9,16 +9,15 @@
 /* Clear the object's linked flag and mark completion, or advance its wrapped angle. */
 void spin_object_until_outside_bounds(TownObjectRecord *object, ObjectPosition *position)
 {
-    u8 *linked_flag;
+    TownSpawnEntry *spawn_entry;
 
     if (classify_object_against_bounds(object, position) != 0) {
-        linked_flag = object->spawn_active;
-        if (linked_flag != 0) {
-            *linked_flag = 0;
+        spawn_entry = object->spawn_entry;
+        if (spawn_entry != 0) {
+            spawn_entry->active = 0;
         }
         unlink_node_if_registered(object);
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
         return;
     }
 

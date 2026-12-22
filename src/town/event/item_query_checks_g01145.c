@@ -1,6 +1,5 @@
-/* Item query checks g01145.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_800AC118, CL:town/func_800AC164, CL:town/func_800AC198, CL:town/func_800AC210, CL:town/func_800AC278, CL:town/func_800AC2D8, CL:town/func_800AC37C, CL:town/func_800AC3CC (+1 more).
- */
+/* Item query checks g01145. */
+#include "town/data.h"
 #include "slus/map_state.h"
 #include "town/player/record.h"
 #include "town/event/item_query_checks_g01145.h"
@@ -122,8 +121,7 @@ s32 filter_entry_by_kind(s32 unused, DungeonItemEntry *entry) {
 }
 
 /* Returns the table entry for a group and record, with a special-case override. */
-u8 *get_group_record_table_entry(s32 group_id, void *record) {
-    DungeonItemEntry *item = record;
+u8 *get_group_record_table_entry(s32 group_id, DungeonItemEntry *item) {
     s32 table_index;
     u8 ***table_slot;
     u8 ***tables;
@@ -132,7 +130,7 @@ u8 *get_group_record_table_entry(s32 group_id, void *record) {
     u8 *result;
 
     table_index = find_sentinel_table_value_index(group_id);
-    if ((table_index != -1) && (filter_entry_by_kind(group_id, record) != 0)) {
+    if ((table_index != -1) && (filter_entry_by_kind(group_id, item) != 0)) {
         if ((item->kind == 13) && (group_id == 9)) {
             if (item->subtype == 3) {
                 if (test_resident_bitmap_bit(F_takoyaki_morau) != 0) {
@@ -146,7 +144,7 @@ u8 *get_group_record_table_entry(s32 group_id, void *record) {
                 column = 3;
             }
         } else {
-            column = classify_listed_entry_type(record);
+            column = classify_listed_entry_type(item);
         }
         row_index = classify_item_check_result(table_index);
         tables = item_query_group_response_tables;
@@ -217,7 +215,7 @@ void delete_carry_item_and_retry_sound(void) {
     if ((get_linked_carry_item_data(state_base, node->position,
                        node->sprite) != 0) &&
         ((carried = state_base->carried_object) != NULL) &&
-        (*(u16 *)&carried->item_subtype == 0xD04)) {
+        (*(u16 *)&carried->item == 0xD04)) {
         retry_sound_sequence_when_ready();
     }
     plt_carry_item_del_ext();
@@ -230,8 +228,8 @@ void *select_response_text(struct SceneCollider *source, TownObjectRecord *targe
     void *update;
 
     if ((source != 0) && (target != 0)) {
-        if ((((u8)target->scene_mode == 4) ||
-             (target->item_kind != 0)) &&
+        if (((target->collider.head.mode == 4) ||
+             (target->item.kind != 0)) &&
             ((update = NODE_HEADER(source)->update_callback,
               (update == update_object_position_or_cleanup)) ||
              (update == update_object_motion_and_flags) ||
@@ -244,20 +242,20 @@ void *select_response_text(struct SceneCollider *source, TownObjectRecord *targe
             if (response_kind == 5) {
                 u8 *text5;
                 void *data_base;
-                if (*(u16 *)&target->item_subtype == 0xB05) {
-                    /* BYTES: Copying the pointer to the named script changes the shared store (bytes-20261220-625-248, bytes-20261220-636-248). */
+                if (*(u16 *)&target->item == 0xB05) {
+                    /* BYTES: Copying the pointer to the named script changes the shared store. */
                     data_base = (void *)0x80100000;
                     text5 = person_slot_5_special_item_response_text;
                 } else {
-                    /* BYTES: Copying the pointer to the named script changes the shared store (bytes-20261220-625-251, bytes-20261220-636-251). */
+                    /* BYTES: Copying the pointer to the named script changes the shared store. */
                     data_base = (void *)0x80100000;
                     text5 = person_slot_5_default_item_response_text;
                 }
                 *(void **)((u8 *)data_base + 0xE38) = text5;
             } else {
                 u8 *text_call;
-                text_call = get_group_record_table_entry(response_kind, &target->item_subtype);
-                D_80100E38[0] = text_call;
+                text_call = get_group_record_table_entry(response_kind, &target->item);
+                group_response_text_slot[0] = text_call;
                 if (text_call == 0) {
                     return 0;
                 }

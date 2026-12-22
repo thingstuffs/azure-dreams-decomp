@@ -33,6 +33,7 @@ void update_radial_effect(RadialEffectState *effect) {
         effect->timer = 0x3C;
         effect->state += 1;
 
+    /* fallthrough */
     case 1:
     {
         s32 spawn_index = 7;
@@ -57,7 +58,7 @@ void update_radial_effect(RadialEffectState *effect) {
                 object_inner->scale_x = 0x600;
                 object_inner->tpage_abr = 0x20;
                 object_inner->frame_entry = object_template;
-                object_inner->flags = object_inner->flags | 0xC;
+                object_inner->flags = object_inner->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                 object_inner->source = object_template->source;
                 object_inner->frame_index = 0;
                 object_inner->frame_ticks = 0;
@@ -85,8 +86,7 @@ void update_radial_effect(RadialEffectState *effect) {
         effect->timer = ticks_left_2;
         if ((s16)ticks_left_2 <= 0) {
             g_dungeon_status.activity_counts.parts.pending_action_count -= 1;
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
         return;
     }

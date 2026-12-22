@@ -80,7 +80,6 @@ s32 draw_dimmed_height_effect_points(PointRecord *first_point, ObjectPosition *f
     PointPacket *tile;
     PointPacket *draw_mode;
     GpuContext *final_render_ctx;
-    s32 color_value;
     s32 draw_page;
     ObjectNodeHeader *next_node;
 
@@ -100,23 +99,11 @@ s32 draw_dimmed_height_effect_points(PointRecord *first_point, ObjectPosition *f
         if (scratch->index < 0x1E0U) {
             __builtin_memcpy(&tile->r, &point->color, sizeof(point->color));
 
-            color_value = tile->r * point->brightness;
-            if (color_value < 0) {
-                color_value += 0xFF;
-            }
-            tile->r = color_value >> 8;
+            tile->r = tile->r * point->brightness / 256;
 
-            color_value = tile->g * point->brightness;
-            if (color_value < 0) {
-                color_value += 0xFF;
-            }
-            tile->g = color_value >> 8;
+            tile->g = tile->g * point->brightness / 256;
 
-            color_value = tile->b * point->brightness;
-            if (color_value < 0) {
-                color_value += 0xFF;
-            }
-            tile->b = color_value >> 8;
+            tile->b = tile->b * point->brightness / 256;
 
             setlen(tile, 2);
             tile->code = 0x6A;
@@ -166,8 +153,7 @@ void raise_effect_toward_terrain_height(PointRecord *state, ObjectPosition *posi
     countdown = state->brightness - 8;
     state->brightness = countdown;
     if ((s32)(countdown << 16) <= 0) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
 }
 
@@ -518,6 +504,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         effect->spell.phase = next_state;
     }
 
+    /* fallthrough */
     case 1:
     {
         ObjectPosition *motion;
@@ -534,7 +521,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         offset_ready = get_sprite_attachment_vector(owner_base->sprite->source,
                            owner_base->sprite, start_offset, 0);
         if (offset_ready == 0 &&
-            !(owner_base->sprite->flags & 0x8000)) {
+            !(owner_base->sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         motion = binding;
@@ -542,7 +529,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         motion->y.w.i = source_pos->y.w.i;
         base_z = source_pos->z.w.i;
         motion->z.w.i = base_z;
-        if (!(owner_base->sprite->flags & 0x8000)) {
+        if (!(owner_base->sprite->flags & SPRITE_OFFSCREEN)) {
             motion->x.w.i += start_offset[0];
             motion->y.w.i += start_offset[1];
             motion->z.w.i += start_offset[2];
@@ -557,7 +544,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
                 sprite->color.c.b = 20;
                 sprite->color.c.g = 20;
                 sprite->color.c.r = 20;
-                sprite->flags |= 0xC;
+                sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 sprite->tpage_abr = 0;
                 sprite->scale_y = 0x800;
                 sprite->scale_x = 0x800;
@@ -733,7 +720,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
             sprite = child_object->sprite;
             sprite->tpage_abr = 32;
             sprite->depth_bias = 6;
-            sprite->flags |= 0xC;
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             child_pos = child_object->position;
             child_data->unk_0A = 0;
             child_data->unk_0C = 0;
@@ -869,8 +856,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, S
         case 0:
         {
             g_dungeon_status.active_actor = 0;
-            NODE_HEADER(effect)->flags|= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
             break;
         }
         default:

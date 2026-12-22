@@ -2,7 +2,7 @@
 #define ENGINE_EFFECT_H
 struct ResourceTransitionBody;
 struct ObjectPosition;
-/* Prototypes of the functions defined in src/engine/effect/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/effect/. */
 
 #include "common.h"
 #include "engine/effect/data.h"
@@ -47,10 +47,6 @@ typedef struct CdCueEffectBody {
 } CdCueEffectBody;
 
 #include "shared/object_node.h"
-typedef struct CdCueEffectNode {
-    ObjectNodeHeader header;
-    CdCueEffectBody body;
-} CdCueEffectNode;
 
 /* Controller body of the cd cue effect (create_cd_cue_effect) and the children it creates; a child
  * that ends clears its slot and counts itself in finished. */
@@ -60,10 +56,10 @@ typedef struct Controller {
     s16 attached;
     s16 finished;
     CdCueVisualStep *script;
-    CdCueEffectNode *child0; /* staged motion, init_arc_motion_sprite */
+    ObjectNodeHeader *child0; /* staged motion, init_arc_motion_sprite */
     ObjectNodeHeader *child1; /* sine motion node, init_orbit_motion_sprite */
-    CdCueEffectNode *child2; /* fade in and out, init_fade_in_out_effect */
-    CdCueEffectNode *child3; /* colour fade, init_color_fade_effect */
+    ObjectNodeHeader *child2; /* fade in and out, init_fade_in_out_effect */
+    ObjectNodeHeader *child3; /* colour fade, init_color_fade_effect */
     ObjectNodeHeader *group; /* the cue sequence node (init_shaded_line_effect_sequence) */
 } Controller;
 
@@ -124,10 +120,10 @@ void flag_fade_manager_dirty(void);
 s32 has_tile_coordinate_pair(s32 first_value, s32 second_value);
 
 /* init_color_fade_effect.c */
-void init_color_fade_effect(CdCueEffectNode *object, struct Controller *context);
+void init_color_fade_effect(ObjectNodeHeader *object, struct Controller *context);
 
 /* init_fade_in_out_effect.c */
-void init_fade_in_out_effect(CdCueEffectNode *object, struct Controller *owner);
+void init_fade_in_out_effect(ObjectNodeHeader *object, struct Controller *owner);
 
 /* link_typed_list_node.c */
 void link_typed_list_node(struct ObjectNodeHeader *anchor, struct ObjectNodeHeader *node);
@@ -195,7 +191,7 @@ void update_sine_motion_effect(struct EffectState800517CC *effect, ObjectPositio
 /* update_staged_motion_effect.c */
 void update_staged_motion_effect(CdCueEffectBody *obj, ObjectPosition *position, SpriteFrameState *flags);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 #include "shared/gpu_packets.h"
 #include "shared/menu_display.h"
 void init_gauge_object(struct MenuSelectionBody *object, s32 selection);

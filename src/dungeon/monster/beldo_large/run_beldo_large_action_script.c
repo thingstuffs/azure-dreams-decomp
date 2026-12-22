@@ -12,6 +12,7 @@
 #include "dungeon/monster/beldo_large_frames.h"
 #include "dungeon/monster/beldo_large_data.h"
 #include "dungeon/effect/sprite/beldo_pulse_data.h"
+#include "shared/actor_action_flags.h"
 
 
 
@@ -21,7 +22,7 @@ s32 run_beldo_large_action_script(ActorRecord *entity, ObjectPosition *action_va
 {
     s32 angle_out[2];
     ActorRecord *actor;
-    u8 *script;
+    EncounterScriptStep *script;
     s32 command;
     s32 command_byte;
     s32 animation;
@@ -33,8 +34,8 @@ s32 run_beldo_large_action_script(ActorRecord *entity, ObjectPosition *action_va
     u8 *sequence;
     u8 *start_sequence;
     u8 *old_sequence;
-    u8 *jump_script;
-    s32 duration;
+    EncounterScriptStep *jump_script;
+    u8 duration;
     s32 state;
     u16 timer;
     s32 event_state;
@@ -46,28 +47,28 @@ top:
         return 0;
     }
     script = encounter_script_cursor;
-    command = script[1];
+    command = script->command;
     command_byte = (u8) command;
     if (command_byte == 0) {
         /* Clear the active flag set at script startup. */
         entity->tail.scratch.beldo_large.script_active = 0;
     } else {
-        duration = script[0];
+        duration = script->ticks;
         timer = (u16)(beldo_script_timer + 1);
         beldo_script_timer = (s16)timer;
         if (duration < (s16)timer) {
-            encounter_script_cursor = script + 2;
+            encounter_script_cursor = script + 1;
             beldo_script_timer = 0;
         }
         old_flags = actor->action_flags;
         actor->facing = (s16)((command & 7) << 9);
-        actor->action_flags = (u16)(old_flags | 0x8000);
+        actor->action_flags = (u16)(old_flags | ACTOR_ACTION_PENDING);
         opcode = command_byte & 0xF8;
         switch (opcode) {
         case 0xD0:
             jump_script = encounter_script_cursor;
             beldo_script_timer = 0;
-            jump_script += *(s8 *)jump_script * 2;
+            jump_script += jump_script->ticks;
             encounter_script_cursor = jump_script;
             goto top;
 
@@ -114,7 +115,7 @@ top:
             }
             frame_slot = &aux->frameTable;
             *frame_slot = sequence;
-            sequence_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+            sequence_index = VIEW_DIRECTION(actor->facing);
             sequence_index += (long)sequence;
             select_sprite_entry(aux, *(u8 *)sequence_index, 0);
             break;
@@ -229,6 +230,7 @@ top:
                 entity->action_phase = next_phase;
                 entity->action_timer = 0;
                 entity->tail.scratch.beldo_large.shake_step = 0;
+            /* fallthrough */
             case 1:
                 actor->facing = get_rounded_facing_and_rounding_flag(aux->tile_x, aux->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y, angle_out);
@@ -276,6 +278,7 @@ top:
                     select_sprite_entry(aux, idle_sequence[(u16)sequence_index], 0);
                 }
             }
+            /* fallthrough */
             case 2:
                 actor->facing = get_rounded_facing_and_rounding_flag(aux->tile_x, aux->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y, angle_out);

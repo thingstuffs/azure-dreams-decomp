@@ -1,16 +1,18 @@
 #ifndef SHARED_GAME_STATE_H
 #define SHARED_GAME_STATE_H
 
-/* The resident game state block at 0x80010000, below the executable. One record tiles +0x0 .. +0x5C84; the
- * save file is the first 0x6000 bytes of it (0xC0 card units of 128 bytes), so the card image runs 0x37C bytes
- * past the cleared block (+0x5C84 .. +0x5FFF are written and checksummed but never accessed). The block is
- * reset by one bzero of 0x5C84 bytes; options, message speed and the first familiar direction and AI mode
- * survive the reset. In-block addresses are built with lui/ori, so every access spells the address as an integer
- * constant, never as a linked symbol (&game_state would assemble to addiu). */
+/* The resident game state block at 0x80010000, below the executable. One record covers +0x0 .. +0x5C84. The
+ * save file is its first 0x6000 bytes (0xC0 card units of 128 bytes), so the card image runs 0x37C bytes past
+ * the cleared block (+0x5C84 .. +0x5FFF are written and checksummed but never accessed). The block is reset
+ * by one bzero of 0x5C84 bytes; options, message speed and the first familiar direction and AI mode survive
+ * the reset. Addresses inside the block are written as integer constants on purpose; a linked symbol does not
+ * match. */
 
 #include "common.h"
+#include "dungeon/player/familiar_record_entry.h"
 #include "shared/dungeon_item_entries.h"
 #include "shared/resident_resources.h"
+#include "shared/town_pointees.h"
 
 #define GAME_STATE ((GameState *)0x80010000)
 
@@ -21,7 +23,7 @@ typedef struct ItemDataSlotRecord {
 
 /* The 84-byte encoded slot snapshot written by build_entity_slot_snapshot: ActorRecord +0x00..+0x4B copied as 0x13
  * words, then the two items[] indices of the equipped item pointers (+0x4C, +0x4D) and the +0x54 word. */
-typedef struct S_800422DC_Self {
+typedef struct TownSlotSnapshot {
     unsigned char  pad0[0x11];
     unsigned char  level;
     unsigned char  ai_mode;
@@ -44,7 +46,7 @@ typedef struct ActionLogHeader {
     s32 seed;      /* floor random seed, restored, advanced and rewritten when a floor is built */
     u16 flags;     /* general session flag word (system_update_flags); bits 0-1 record/resume, bit 2 go-up path */
     u16 length;    /* entries recorded; append_packed_action_record writes at data + length * 2 */
-    u16 repeat;    /* countdown the monster script readers decrement; one retail word read, compared with 3 */
+    u16 repeat;    /* countdown the monster script readers decrement; one place reads it as a whole word and compares it with 3 */
     u16 cursor;
 } ActionLogHeader;                    /* 0x0C */
 
@@ -69,8 +71,9 @@ typedef struct MapViewSettings {
 } MapViewSettings;                    /* 0x10; +0x3630/+0x3634 are also read as words by the viewport transition */
 
 typedef struct TextRecord {
-    u8 text[0x12];
-    u8 type;           /* +0x12; +0x11 is also read alone as a prefix byte */
+    char text[0x11];
+    u8 subtype;        /* +0x11; for type 19 this overwrites the last of the 18 text bytes copied in */
+    u8 type;           /* +0x12 */
 } TextRecord;                         /* 0x13 */
 
 /* Written at each floor exit (snapshot_inventory_and_familiars), read back by floor setup. */
@@ -79,7 +82,7 @@ typedef struct FloorCarry {
     DungeonItemEntry items[20];                   /* 0x054 */
     u8 item_list[20];                             /* 0x0A4 items[] index of each list entry, 0xFF none */
     u8 familiar_slots[20];                        /* 0x0B8 familiar_record_storage index, 0xFF none */
-    u8 familiar_records[20][0x8C];                /* 0x0CC copy of familiar_record_storage (0xAF0) */
+    D_800E3E48_Entry familiar_records[20];        /* 0x0CC copy of familiar_record_storage (0xAF0) */
     u16 player_F8;                                /* 0xBBC copy of player +0xF8 */
     u8 familiar_items[2];                         /* 0xBBE items[] index held by each familiar slot */
     u8 unk_BC0[4];
@@ -120,16 +123,17 @@ typedef struct GameState {
     u16 unk_20A4;
     u8 unk_20A6[0xEE];
     FloorCarry carry;             /* 0x2194 */
-    s32 town_money;               /* 0x2D5C */
+    u32 town_money;               /* 0x2D5C capped at one billion; every price test compares it unsigned */
     u32 deepest_floor;            /* 0x2D60 */
     u8 unk_2D64[4];
-    s32 unk_2D68;
+    u32 unk_2D68;                 /* an amount the town compares with 10000 and 20000 */
     u8 carry_player_FA[2];        /* 0x2D6C copy of player +0xFA..+0xFB */
     u8 message_speed;             /* 0x2D6E */
     u8 pad_2D6F;
     u32 event_flags[0x104];       /* 0x2D70 resident flag bitmap; script ids reach 5327 (word 166), the rest is an upper bound */
     GameOptions options;          /* 0x3180 */
-    u8 unk_3188[0x214];
+    TownProgressEntry town_progress[66]; /* 0x3188 one entry per scene entry index; fixed slots 13, 22 and 34 */
+    u8 unk_3398[4];
     s16 best_score_339C, best_score_339E; /* 0x339C */
     u8 unk_33A0[4];               /* held: the town reads an s16, the dungeon a word */
     u8 building_slots[34][2];     /* 0x33A4 */
@@ -137,9 +141,9 @@ typedef struct GameState {
     ResourceCategoryPair item_data_keys[20]; /* 0x3564 */
     s32 keima_best_time;          /* 0x35B4 */
     u8 unk_35B8[4];
-    u16 high_display_best_score;  /* 0x35BC */
-    u16 tako_best_score;          /* 0x35BE */
-    u16 snowball_best_score;      /* 0x35C0 */
+    s16 high_display_best_score;  /* 0x35BC */
+    s16 tako_best_score;          /* 0x35BE */
+    s16 snowball_best_score;      /* 0x35C0 */
     s16 gym_high_score;           /* 0x35C2 */
     SpeakerSoundEntry speaker_sounds[17]; /* 0x35C4 query count and per-speaker sound selection */
     u8 building_palette[2][2];    /* 0x3608 */
@@ -154,9 +158,8 @@ typedef struct GameState {
     s32 dungeon_seed;             /* 0x3628 */
     s32 saved_turn_counter;       /* 0x362C */
     MapViewSettings map_view;     /* 0x3630 */
-    u8 unk_3640[0x78];
-    u8 map_variant;                  /* 0x36B8 read-only: 0xB/0xC/0xD choose map entry lists and texture sets */
-    u8 unk_36B9[0x57];
+    u8 goods_history[16][12];     /* 0x3640 last twelve goods of each group, newest first */
+    u8 goods_history_heads[16];   /* 0x3700 per-group counter, wrapped at the group's limit */
     ActionLog log;                /* 0x3710 */
     u8 log_data[0x2000];          /* 0x3720 */
     u8 item_mark_bits[0x13][8];   /* 0x5720 one bit per item of each item category group (item flag 0x400) */
@@ -164,6 +167,9 @@ typedef struct GameState {
     TextRecord text_records[64];  /* 0x57C0 */
     s32 text_record_next;         /* 0x5C80 wraps at 64 */
 } GameState;                                      /* 0x5C84 */
+
+/* The newest entry of this goods group picks the town's map entry lists and texture sets (0xB, 0xC or 0xD). */
+#define TOWN_MAP_GOODS_GROUP 10
 
 /* The card file is this block plus the unused tail. */
 typedef struct GameStateSaveFile {

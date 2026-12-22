@@ -1,4 +1,5 @@
 #include "dungeon/actor/actor_page.h"
+#include "dungeon/item.h"
 #include "shared/audio_commands.h"
 #include "shared/sound_state.h"
 #include "dungeon/globals.h"
@@ -27,8 +28,6 @@
 #include "dungeon/effect.h"
 #include "dungeon/actor/effect.h"
 #include "dungeon/data.h"
-
-   /* arg3 in advance_actor_replacement_sequence */
 
 typedef struct S_80174B20_9 {
     u8 pad_00[0x4];
@@ -93,8 +92,9 @@ void advance_actor_replacement_sequence(ActorRecord *state, ObjectPosition *posi
         state->action_phase = (u8) (state->action_phase + 1);
         actor->unk_8A = actor->facing;
         actor->flags1C = (actor->flags1C & 0xFFFBFFFF);
+    /* fallthrough */
     case 2:
-        direction = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+        direction = VIEW_DIRECTION(actor->facing);
         if (kid_image_load_done == 0 || direction != 2) {
             if (direction == 2) {
                 return;
@@ -110,6 +110,7 @@ void advance_actor_replacement_sequence(ActorRecord *state, ObjectPosition *posi
         select_nearby_target_and_initialize_slot(NODE_HEADER(actor), position, 8, 0x300);
         state->action_timer = 0x10U;
         state->action_phase = (u8) (state->action_phase + 1);
+    /* fallthrough */
     case 3:
         previous_ticks = state->action_timer;
         fade_ticks = previous_ticks - 1;
@@ -181,6 +182,7 @@ void advance_actor_replacement_sequence(ActorRecord *state, ObjectPosition *posi
             sprite = ((S_80174B20_9 *)((u8 *)actor - 0x20));
             sprite->unk_10 = (s32) (sprite->unk_10 | 0x80000000);
         }
+    /* fallthrough */
     case 6:
         if (state->action_phase != 6) {
             return;
@@ -207,9 +209,9 @@ void advance_actor_replacement_sequence(ActorRecord *state, ObjectPosition *posi
         actor->target->facing = actor->facing;
         replacement = actor->target;
         sprite = (S_80174B20_9 *)NODE_HEADER(replacement)->sprite;
-        select_indirect_table_entry((sprite), sprite->unk_2C[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
-            + (s16) replacement->facing + 0x100) >> 9) & 7], sprite->unk_04);
+        select_indirect_table_entry((sprite), sprite->unk_2C[VIEW_DIRECTION((s16) replacement->facing)], sprite->unk_04);
         sprite->unk_14 = (u16) (sprite->unk_14 & 0xFFFE);
+    /* fallthrough */
     case 8:
         finish_ticks = state->action_timer - 1;
         state->action_timer = finish_ticks;
@@ -217,7 +219,7 @@ void advance_actor_replacement_sequence(ActorRecord *state, ObjectPosition *posi
             return;
         }
         actor->target->facing = actor->unk_8A;
-        NODE_HEADER(state)->flags |= 0x8000;
+        NODE_HEADER(state)->flags |= NODE_REMOVE;
         global_flags = object_flag_block.flags;
         active_count = g_dungeon_status.activity_counts.parts.pending_action_count;
         object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;

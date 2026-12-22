@@ -20,7 +20,7 @@ void leave_map_screen_and_release_objects(s32 unused_0, s32 unused_1, s32 unused
     ActorRecord *actor;
 
     actor = NODE_BODY(ghosh_actor_node);
-    /* BYTES: The halfword cast keeps the body address separate from the field displacement. (bytes-20261221-m11) */
+    /* BYTES: The halfword cast keeps the body address separate from the field displacement. */
     *(u16 *)&actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     dungeon_floor_flags &= 0xF7FFFFFF;
     system_update_flags &= 0xFFF6;

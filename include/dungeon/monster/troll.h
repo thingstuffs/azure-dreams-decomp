@@ -1,7 +1,7 @@
 #ifndef DUNGEON_MONSTER_TROLL_H
 #define DUNGEON_MONSTER_TROLL_H
 
-/* Function contracts owned by src/dungeon/monster/troll/ (decision 74; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/dungeon/monster/troll/. */
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
@@ -21,8 +21,8 @@ void choose_troll_move(ActorRecord *move_input, ObjectPosition *action_context, 
 
 
 
-struct SegmentedLineState;
-void draw_segmented_motion_lines(struct SegmentedLineState *state, ObjectPosition *position, SpriteFrameState *sprite, s32 depth_bias);
+struct FlashLineBody;
+void draw_segmented_motion_lines(struct FlashLineBody *state, ObjectPosition *position, SpriteFrameState *sprite, s32 depth_bias);
 void advance_timed_directional_action(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 
 
@@ -37,7 +37,7 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
 
 void spawn_random_color_burst_particle(ActorRecord *source, ObjectPosition *position, SpriteFrameState *unused_sprite, ActorRecord *unused_actor);
 
-s32 draw_segmented_motion_line_chain(struct SegmentedLineState *state, ObjectPosition *position, SpriteFrameState *sprite);
+s32 draw_segmented_motion_line_chain(struct FlashLineBody *state, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern u8 troll_ranged_form_attack_direction_frames[8];
 extern u8 troll_slot_c_ranged_form_attack_direction_frames[8];
@@ -48,8 +48,8 @@ extern u8 troll_slot_d_ranged_form_attack_direction_frames[8];
 extern u8 troll_slot_f_ranged_form_attack_direction_frames[8];
 extern u8 troll_ranged_form_spell_direction_frames[];
 
-extern u8 D_80175DF4[];
-extern u8 D_80175DFC[];
+extern u8 troll_form_13_spell_direction_frames[];
+extern u8 troll_form_14_spell_direction_frames[];
 
 void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_index, SpriteFrameState *actor, ActorRecord *path_state);
 
@@ -62,5 +62,7 @@ void func_8015921C(struct ActorRecord *, struct ObjectPosition *, struct SpriteF
 
 /* Linked copy of create_actor_action_effect. */
 void func_801594FC(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+
+void select_kind_display_entry(ActorRecord *owner, ObjectPosition *context, SpriteFrameState *display_arg, ActorRecord *state_arg);
 
 #endif

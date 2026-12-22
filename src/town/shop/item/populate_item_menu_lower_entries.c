@@ -9,8 +9,6 @@ void populate_item_menu_lower_entries(ItemMenuObject *context) {
     ItemMenuPart *empty_slot;
     ItemMenuPart **slots;
     register s32 entry_index;
-    s32 page_index;
-    s32 index_offset;
     void *value;
     register s32 has_entry;
     s32 slot_index;
@@ -20,11 +18,8 @@ void populate_item_menu_lower_entries(ItemMenuObject *context) {
     ItemMenuState *entries;
     ItemMenuObject *ctx = context;
 
-    page_index = ctx->menu->page;
     slot_index = 6;
-    index_offset = page_index << 2;
-    index_offset += page_index;
-    entry_index = index_offset << 1;
+    entry_index = ctx->menu->page * 10;
     while (1) {
         entries = ctx->menu;
         has_entry = entry_index < entries->count;

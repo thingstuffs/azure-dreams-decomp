@@ -1,7 +1,6 @@
-/* Resource install.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_8008D588, CL:town/func_8008D5BC, CL:town/func_8008D630, CL:town/func_8008D6EC, CL:town/func_8008D7CC, CL:town/func_8008D850, CL:town/func_8008D988, PD:town/engine:800CF720.
- */
+/* Resource install. */
 #include "town/scene/resource/resource_install_g00520.h"
+#include "shared/town_object.h"
 #include "town/scene/resource.h"
 #include "engine/script.h"
 #include "dungeon/system/resource.h"
@@ -92,8 +91,8 @@ void ensure_resource_at_front(s32 resource_flag, s32 resource_group, s32 resourc
 }
 
 /* Loads town state from item flags and dispatches the selected object value. */
-void submit_object_resource_data(ScriptedSceneObject *object) {
-    ScriptedSpawnKey *item;
+void submit_object_resource_data(TownObjectRecord *object) {
+    TownSpawnEntry *item;
     u32 type_mask;
     u32 extra_flags;
     s32 option_bit;
@@ -103,26 +102,26 @@ void submit_object_resource_data(ScriptedSceneObject *object) {
     u8 *data_base;
     register u32 data_offset;
 
-    item = object->item98;
-    if (item != 0 && (type_mask = item->flags0 & 0xC0000000) == 0xC0000000) {
-        town_resource_context.slot = object->value60;
-        option_bit = (item->flags0 >> 23) & 1;
+    item = object->spawn_entry;
+    if (item != 0 && (type_mask = item->creation_argument & 0xC0000000) == 0xC0000000) {
+        town_resource_context.slot = object->slot;
+        option_bit = (item->creation_argument >> 23) & 1;
         town_resource_context.bank = option_bit;
-        high_code = (item->flags0 & 0x3F000000) >> 24;
+        high_code = (item->creation_argument & 0x3F000000) >> 24;
         town_resource_context.entry_index = high_code;
-        low_code = (item->flags0 & 0x007F0000) >> 16;
+        low_code = (item->creation_argument & 0x007F0000) >> 16;
         town_resource_context.resource_id = low_code;
-        extra_flags = item->flags1;
+        extra_flags = item->callback_id;
         if ((extra_flags & type_mask) == type_mask) {
             town_resource_context.extra_group = (extra_flags & 0x3F000000) >> 24;
-            town_resource_context.extra_id = (item->flags1 & 0x007F0000) >> 16;
+            town_resource_context.extra_id = (item->callback_id & 0x007F0000) >> 16;
         }
         ensure_resource_at_front(option_bit, high_code, low_code);
         data_base = (u8 *)0x80016000;
-        data_offset = (u16)item->flags0;
+        data_offset = (u16)item->creation_argument;
         script = data_base + data_offset;
     } else {
-        script = object->script;
+        script = (u8 *)object->creation_argument;
     }
     call_script(script);
 }

@@ -12,7 +12,7 @@ void finish_beldo_tile_move(ActorRecord *entity, ObjectPosition *motion, SpriteF
     if (update_actor_movement_to_tile(entity, motion, sprite, actor) != 0) {
         spend_actor_mp(actor, 0);
         advance_status_timers(actor);
-        if ((check_actor_floor_trap(sprite, actor) << 0x10) <= 0) {
+        if (check_actor_floor_trap(sprite, actor) <= 0) {
             return;
         }
         entity->unk_8C.handler = update_beldo_turn_action;

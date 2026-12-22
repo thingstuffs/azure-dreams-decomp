@@ -13,8 +13,7 @@ void slide_until_countdown_expires(TownObjectRecord *object, ObjectPosition *pos
     countdown = object->timer - 1;
     object->timer = countdown;
     if ((s16)countdown < 0) {
-        NODE_HEADER(object)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
     } else {
         position->x.v += 0xFFEAAAAB;
     }

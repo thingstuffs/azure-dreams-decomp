@@ -9,8 +9,6 @@
 #include "slus/data.h"
 #include "slus/node_update_data.h"
 
-extern ResourceReadState scene_geometry[];
-
 /* Loads the entry's resource data and selects its working buffer. */
 void load_scene_resource_group(s16 entry_index)
 {
@@ -23,7 +21,7 @@ void load_scene_resource_group(s16 entry_index)
     entry = &dispatch_resource_records[entry_index];
     resource_type = entry->mode;
     node_update_mode = 0;
-    scene_geometry[0].map_base = 0;
+    scene_geometry.cells = 0;
     if (resource_type != 0) {
         if (resource_type != 4) {
             if (runtime_dispatch_state.mode != resource_type) {

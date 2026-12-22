@@ -47,4 +47,3 @@ s32 initialize_catalog_display_nodes(CatalogDisplay *context) {
     return result;
 }
 
-/* MECHANISM: The natural loop shape yields the exact 32-byte frame and s1/s0/ra saves. */

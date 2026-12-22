@@ -27,7 +27,7 @@ void wait_for_hikewne_mp_recovery(ActorRecord *actor, ObjectPosition *context, S
     {
         u8 *direction_anims;
 
-        if (!(animation->flags & 0xE000)) {
+        if (!(animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
 
@@ -35,7 +35,7 @@ void wait_for_hikewne_mp_recovery(ActorRecord *actor, ObjectPosition *context, S
         direction_anims = hikewne_frame_set_2;
         (animation->frameTable) = direction_anims;
         select_sprite_entry(animation,
-            direction_anims[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            direction_anims[VIEW_DIRECTION(entity->facing)],
             0);
         actor->action_phase++;
         return;
@@ -48,7 +48,7 @@ void wait_for_hikewne_mp_recovery(ActorRecord *actor, ObjectPosition *context, S
 
             (animation->frameTable) = hikewne_frame_set_3;
             select_sprite_entry(animation,
-                hikewne_frame_set_3[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                hikewne_frame_set_3[VIEW_DIRECTION(entity->facing)],
                 0);
             entity->flags1C |= 0x40000;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -71,12 +71,12 @@ void wait_for_hikewne_mp_recovery(ActorRecord *actor, ObjectPosition *context, S
         }
 
         entity_flags = (entity->flags1C);
-        if (entity_flags & 0x100) {
+        if (entity_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor, context, animation, entity);
             return;
         }
 
-        if (entity_flags & 0x80000) {
+        if (entity_flags & ACTOR_LIFTED) {
             u16 stored_value;
             u16 pending_decrement;
 
@@ -108,7 +108,7 @@ void wait_for_hikewne_mp_recovery(ActorRecord *actor, ObjectPosition *context, S
 
         (animation->frameTable) = hikewne_frame_set_3;
         select_sprite_entry(animation,
-            hikewne_frame_set_3[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            hikewne_frame_set_3[VIEW_DIRECTION(entity->facing)],
             0);
         entity->flags1C |= 0x40000;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -116,7 +116,7 @@ void wait_for_hikewne_mp_recovery(ActorRecord *actor, ObjectPosition *context, S
     }
         break;
     case 2:
-        if (animation->flags & 0xE000) {
+        if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
 
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             entity->flags1C &= ~ACTOR_MP_EMPTY;

@@ -23,7 +23,7 @@
 struct ObjectNodeHeader;
 
 typedef struct RotatingDirectionalSpriteBody {
-    /* PAD: Bytes 0x00-0x39 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x39 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x3A];
     s16 ticks_left;
     s16 duration;
@@ -88,7 +88,7 @@ s32 func_80069EF8(void);
 void D_80024C50(LinkedTrailSpellBody *, ObjectPosition *, SpriteFrameState *, s16, s16, s16);
 
 extern const SpriteDirectionSteps rotating_sprite_direction_steps;
-extern u8 D_800246F0[];
+void D_800246F0(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 #include "dungeon/data.h"
 extern u16 D_80082E94;
 

@@ -39,10 +39,11 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
         action->direction = ((u16)owner->facing >> 9) & 7;
         aux_sprite->color.word = 0x00808080;
 
+    /* fallthrough */
     case 1:
         owner_node = NODE_HEADER(owner);
         if (resolve_record_orientation_or_fallback(owner_node->sprite->source, owner_node->sprite, &offset.orientation, 0) == 0 &&
-            !(owner_node->sprite->flags & 0x8000)) {
+            !(owner_node->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
 
@@ -53,7 +54,7 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
         position_z = position->z.w.i;
         motion->z.w.i = position_z;
 
-        if (!(owner_node->sprite->flags & 0x8000)) {
+        if (!(owner_node->sprite->flags & SPRITE_OFFSCREEN)) {
             s16 adjusted_z;
             motion->x.w.i += offset.orientation.vx;
             motion->y.w.i += offset.orientation.vy;
@@ -213,8 +214,7 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
     case 5:
         if (action->active_child_count == 0) {
             g_dungeon_status.active_actor = 0;
-            NODE_HEADER(action)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(action);
         }
         break;
 

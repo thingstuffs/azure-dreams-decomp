@@ -1,7 +1,6 @@
 #ifndef SLUS_COMMAND_WORDS_H
 #define SLUS_COMMAND_WORDS_H
 
-/* Present C interface; historical filename and TU boundary remain inferred. */
 #include "common.h"
 
 

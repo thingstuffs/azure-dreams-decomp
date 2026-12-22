@@ -114,7 +114,7 @@ class ProductionFlagsTest(unittest.TestCase):
 
         with patch.object(I, 'production_recipes', return_value=self.table()), \
              patch.object(I, 'command', side_effect=fake_command), \
-             patch.object(layout_identity.subprocess, 'run', side_effect=fake_run):
+             patch.object(layout_identity, 'execute', side_effect=fake_run):
             res = I.capture_one(self.root, 'src/town/devkit/a.c', recipe)
         self.assertEqual([a[a.index('-G8') + 1:a.index('-o')] for a in seen],
                          [['--aspsx-version=2.40'], [], ['--aspsx-version=2.40']])   # home, other, canonical
@@ -131,7 +131,7 @@ class ProductionFlagsTest(unittest.TestCase):
             Path(argv[argv.index('-o') + 1]).write_bytes(b'o')
             return subprocess.CompletedProcess(argv, 0, b'', b'')
 
-        with patch.object(layout_identity.subprocess, 'run', side_effect=fake_run):
+        with patch.object(layout_identity, 'execute', side_effect=fake_run):
             layout_identity.reassemble(self.root, b'', self.root, 'dungeon', ['--expand-div'],
                                        {'MASPSX_NORETURN_FILE': 'build/.state/evidence/bank.txt'})
         self.assertEqual(seen['MASPSX_NORETURN_FILE'], str(self.root / 'build/.state/evidence/bank.txt'))

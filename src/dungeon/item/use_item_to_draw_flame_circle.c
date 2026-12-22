@@ -56,7 +56,7 @@ s32 use_item_to_draw_flame_circle(ActorRecord *object, DungeonItemEntry *value, 
             result = 0;
             return result;
         }
-        display_formatted_context_message(&flame_circle_message);
+        display_formatted_context_message(flame_circle_message);
     }
     clear_item_slot(value);
     result = 1;

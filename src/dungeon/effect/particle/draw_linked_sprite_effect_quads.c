@@ -8,6 +8,8 @@
 #include "shared/object_node_flags.h"
 #include "shared/dungeon_sprite_data.h"
 /* Linked sprite quad rendering, nearby target effects, and fading radial grids. */
+#include "shared/actor_status_flags.h"
+#include "shared/object_flags.h"
 #include "dungeon/effect/particle/draw_linked_sprite_effect_quads.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
@@ -26,9 +28,8 @@
 #include "sdk/libc.h"
 
 
-/* The module's entry pointer: the first word of its read-only data, at the row's own address
- * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The phase table of the switch below follows
- * it at 0x80024008 (gcc's .align 3 for jump tables), and the code starts after the table. */
+/* The module's entry pointer, the first word of its read-only data. The phase table of the switch below
+ * follows it, and then the code. */
 void (*const dungeon_19d2800_entry)(DirectionalTargetSpell *, ObjectPosition *) = update_radial_grid_area_strike_spell;
 
 /* Advances a timed effect, spawns its visuals, and applies it to nearby targets. */
@@ -65,6 +66,7 @@ void update_radial_grid_area_strike_spell(DirectionalTargetSpell *effect, Object
         position->y.v = location->position->y.v;
         position->z.v = location->position->z.v;
         effect->effect.phase = effect->effect.phase + 1;
+    /* fallthrough */
     case 1:
         if (!(*effect->effect.context & 0x80)) {
             return;
@@ -151,7 +153,7 @@ void update_radial_grid_area_strike_spell(DirectionalTargetSpell *effect, Object
 next_target:
                 target = find_eligible_nearby_entry(((SpriteFrameState *)location)->tile_x, ((SpriteFrameState *)location)->tile_y, ring_origin, target);
                 if (target != 0) {
-                    if (!(target->flags1C & 0x2000)) {
+                    if (!(target->flags1C & ACTOR_PLAYER_SIDE)) {
                         apply_attack_power_and_element_effects(target, 0x10, effect->effect.variant, 0xC, caster->facing,
                             caster, 2);
                     }
@@ -159,7 +161,7 @@ next_target:
                 }
             }
         }
-        if (!(reference_tile_object.flags & 0x8000)) {
+        if (!(reference_tile_object.flags & SPRITE_OFFSCREEN)) {
             if ( effect->ticks_left >= 0) {
                 return;
             }
@@ -170,8 +172,7 @@ next_target:
         }
         g_dungeon_status.active_actor = 0;
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
         return;
     }
 }
@@ -322,6 +323,7 @@ void update_animated_target_effect(SpriteEffect *effect)
         effect->age = 0;
         effect->size = 0x30;
         effect->phase++;
+    /* fallthrough */
     case 1:
         last_particle = 0xE;
         approach_data = &reference_tile_object;
@@ -378,8 +380,7 @@ void update_animated_target_effect(SpriteEffect *effect)
     case 3:
         last_particle = 5;
         if (effect->age == 0xF) {
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
         break;
     }
@@ -411,7 +412,7 @@ void update_animated_target_effect(SpriteEffect *effect)
                 sprite->scale_x = 0x1000;
                 sprite->tpage_abr = 0x60;
                 sprite->frame_entry = display;
-                sprite->flags |= 0xC;
+                sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 display_link = display->source;
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
@@ -432,9 +433,8 @@ void mark_owner_while_sprite_animates(AnimatedTargetParticle *effect, ObjectPosi
 
     owner->child_flags |= 0x8000;
     advance_sprite_animation_and_textures(sprite);
-    if (sprite->flags & 0x6000) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (sprite->flags & SPRITE_ANIM_DONE) {
+        NODE_MARK_REMOVE(effect);
     }
 }
 

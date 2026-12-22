@@ -2,10 +2,10 @@
 #include "shared/audio_commands.h"
 #include "engine/sprite.h"
 /* Twin shop input. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B016C, CL:town/func_800B02BC, CL:town/func_800B03A4, CL:town/func_800B03D0. */
 #include "town/shop/twin_shop_input_g00597.h"
 #include "engine/message/data.h"
 #include "engine/message.h"
+#include "shared/pad_state.h"
 #include "shared/game_work.h"
 
 /* Look up the item selected by the grid. */
@@ -33,45 +33,45 @@ void handle_twin_shop_input(GridMenuObject *menu) {
         return;
     }
 
-    if ((pad_state->pressed_buttons) & 0x10) {
+    if ((pad_state->pressed_buttons) & PAD_TRIANGLE) {
         SD_Call(AUDIO_ACCEPT);
         set_status_from_flagged_total(menu);
         close_twin_shop(NODE_HEADER(menu));
         return;
     }
-    if ((pad_state->pressed_buttons) & 0x20) {
+    if ((pad_state->pressed_buttons) & PAD_CIRCLE) {
         SD_Call(AUDIO_CANCEL);
         runtime_script_state.variables[14] = 0;
         close_twin_shop(NODE_HEADER(menu));
         return;
     }
-    if ((pad_state->pressed_buttons) & 0x40) {
+    if ((pad_state->pressed_buttons) & PAD_CROSS) {
         confirm_selected_entry(menu);
         return;
     }
-    if (!(held_buttons & 0xF000)) {
+    if (!(held_buttons & PAD_DIRECTIONS)) {
         return;
     }
 
-    if ((pad_state->pressed_buttons) & 0xF000) {
+    if ((pad_state->pressed_buttons) & PAD_DIRECTIONS) {
         menu->repeat_ticks = 0;
-        if ((pad_state->pressed_buttons) & 0x8000)
+        if ((pad_state->pressed_buttons) & PAD_LEFT)
             selection_step = -5;
-        else if ((pad_state->pressed_buttons) & 0x2000)
+        else if ((pad_state->pressed_buttons) & PAD_RIGHT)
             selection_step = 5;
-        else if ((pad_state->pressed_buttons) & 0x1000)
+        else if ((pad_state->pressed_buttons) & PAD_UP)
             selection_step = -1;
-        else if ((pad_state->pressed_buttons) & 0x4000)
+        else if ((pad_state->pressed_buttons) & PAD_DOWN)
             selection_step = 1;
     } else {
         if (menu->repeat_ticks >= 9) {
-            if (held_buttons & 0x8000)
+            if (held_buttons & PAD_LEFT)
                 selection_step = -5;
-            else if (held_buttons & 0x2000)
+            else if (held_buttons & PAD_RIGHT)
                 selection_step = 5;
-            else if (held_buttons & 0x1000)
+            else if (held_buttons & PAD_UP)
                 selection_step = -1;
-            else if (held_buttons & 0x4000)
+            else if (held_buttons & PAD_DOWN)
                 selection_step = 1;
             menu->repeat_ticks = *&menu->repeat_ticks - 1;
         } else {
@@ -93,7 +93,7 @@ void handle_twin_shop_input(GridMenuObject *menu) {
         set_shop_page_and_selection(menu->subrecord, row, selection);
     }
     set_shop_selected_entry(menu->subrecord, selection);
-    if (pad_state->buttons & 0x40) {
+    if (pad_state->buttons & PAD_CROSS) {
         confirm_selected_entry(menu);
     }
     refresh_selected_item_name(menu);

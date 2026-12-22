@@ -23,7 +23,7 @@ void dispatch_record_handler(TownObjectRecord *record, struct ObjectPosition *di
 
         dispatch_object_state(record, dispatch_arg, dispatch_data);
         state = &town_actor_control.collider;
-        if (record == (void *)state->head.selected) {
+        if (&record->collider.head == state->head.selected) {
             state->head.selected = 0;
             return;
         }

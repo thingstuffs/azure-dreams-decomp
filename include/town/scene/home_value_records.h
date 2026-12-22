@@ -10,7 +10,6 @@ typedef UnsignedPair16 TownSpawnOffset;
 
 void fill_records_from_selection_kinds(TownSpawnEntry *records, TownSpawnOffset **value_sets);
 
-extern TownSpawnEntry D_80017BD8[];
 
 extern TownSpawnEntry scene_copied_entry_state[5];
 extern const TownSpawnOffset scene_copied_entry_pairs[8];

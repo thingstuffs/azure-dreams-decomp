@@ -51,7 +51,7 @@ void *spawn_beldo_at_tile(s16 entity_id, s32 tile_x, s16 tile_y, u16 initial_hei
         entity_state->unk_8C.handler = &update_beldo_turn_action;
         entity_state->flags1C = (entity_state->flags1C | 0x40000);
         tile_state->tpage_abr = 0x20;
-        tile_state->flags = (u16) (tile_state->flags | 0xC);
+        tile_state->flags = (u16) (tile_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         try_move_actor_to_valid_position(entity_state, position, tile_state, entity_state);
         position->z.w.i = view_reference_entity.z.w.i;
         position->velocity_z.w.i = (s16) (position->z.w.i - 0x20);

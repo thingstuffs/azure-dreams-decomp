@@ -42,7 +42,7 @@ void spawn_short_lived_objects_around_origin(ShortLivedSpawnerObject *self, Obje
                 primitive->scale_x = 0x1000;
                 allocation = NODE_BODY(object);
                 if (origin->velocity_x.v < 0) {
-                    primitive->flags |= 1;
+                    primitive->flags |= SPRITE_FLIP_X;
                 }
                 resource = short_lived_particle_sprite_sources;
                 primitive->frame_entry = resource;
@@ -61,7 +61,6 @@ void spawn_short_lived_objects_around_origin(ShortLivedSpawnerObject *self, Obje
 
     self->timer = timer;
     if ((s16)timer <= 0) {
-        NODE_HEADER(self)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(self);
     }
 }

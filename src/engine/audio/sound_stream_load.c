@@ -1,9 +1,11 @@
 /* Double-buffered sound stream selection and loading of sound-set resources from CD. */
 #include "slus/gp_af3_pair.h"
 #include "common.h"
+#include "engine/audio/data.h"
 #include "engine/cd.h"
 #include "sdk/libgpu.h"
 #include "slus.h"
+#include "engine/audio.h"
 
 
 s8 sound_stream_state_index = -1;

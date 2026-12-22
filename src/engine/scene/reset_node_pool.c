@@ -17,9 +17,9 @@ void reset_node_pool(u8 *unused_buffer)
     SceneNodeSlot *free_node;
     SceneNodeSlot *clear_node;
     ObjectNodeHeader **slots_a_base;
-    void **slots_b_base;
+    s32 (**slots_b_base)();
     ObjectNodeHeader **slot_a;
-    void **slot_b;
+    s32 (**slot_b)();
 
     free_node = scene_node_pool;
 

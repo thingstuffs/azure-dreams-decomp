@@ -17,8 +17,6 @@
 #include "shared/gpu_packets.h"
 #include "shared/object_node.h"
 
-   /* input in advance_actor_death_transition */
-
 /* Waits for the death animation and delay, then changes scenes or restores player input in state 0x10. */
 void advance_actor_death_transition(ActorRecord *context, ObjectPosition *unused, SpriteFrameState *input, ActorRecord *entity) {
     GameWork *work;
@@ -29,7 +27,7 @@ void advance_actor_death_transition(ActorRecord *context, ObjectPosition *unused
     state = context->action_phase;
     switch (state) {
     case 0:
-        if (input->flags & 0xE000) {
+        if (input->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             adjust_source_value_and_finalize(entity, dungeon_actor_exhausted_tail_message);
             context->action_timer = 0x80;
             context->action_phase++;
@@ -62,7 +60,7 @@ void advance_actor_death_transition(ActorRecord *context, ObjectPosition *unused
         break;
 
     case 0x10:
-        if (input->flags & 0xE000) {
+        if (input->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             entity->hp = entity->max_hp;
             entity->facing = 0x400 - ((((u16)work->view.camera_rotation.parts.viewAngle) + 0x100) & 0xE00);
             context->unk_8C.handler = (ActorActionHandler)handle_player_input;

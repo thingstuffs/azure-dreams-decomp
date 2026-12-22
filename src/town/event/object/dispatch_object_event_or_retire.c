@@ -22,23 +22,23 @@ void dispatch_object_event_or_retire(TownObjectRecord *object, ObjectPosition *p
     ObjectPosition *saved_position = position;
     struct SpriteFrameState *saved_sprite = sprite;
     void (*update)(TownObjectRecord *, TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
-    u8 *status_ptr;
+    TownSpawnEntry *spawn_entry;
 
     if (classify_object_against_bounds(object, position) != 0) {
         unlink_scene_list_node(object);
-        status_ptr = object->spawn_active;
-        if (status_ptr != 0) {
-            *status_ptr = 0;
+        spawn_entry = object->spawn_entry;
+        if (spawn_entry != 0) {
+            spawn_entry->active = 0;
         }
         unlink_node_if_registered(object);
         NODE_HEADER(object)->flags =
-            (u16)(NODE_HEADER(object)->flags | 0x8000);
+            (u16)(NODE_HEADER(object)->flags | NODE_REMOVE);
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         return;
     }
     update = object->state_callback;
     update(object, object, saved_position, saved_sprite);
-    if (!(NODE_HEADER(object)->flags & 0x8000)) {
+    if (!(NODE_HEADER(object)->flags & NODE_REMOVE)) {
         set_state_bytes_from_flags(update_object_and_clear_status_fields(saved_position), object);
     }
 }

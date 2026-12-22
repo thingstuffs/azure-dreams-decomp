@@ -13,8 +13,6 @@
 #include "sdk/libgpu_packets.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
 
-   /* *global in project_depth_sliced_quads */
-
 /* Project depth-sliced quads and link visible packets into the ordering table. */
 void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias)
 {
@@ -22,12 +20,9 @@ void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPositio
     GameWork *render_context = &g_game_work;
     POLY_F4 *packet;
     s32 ot_index;
-    s32 depth_span;
     s32 abs_depth_span;
     s32 abs_depth_span_2;
     s32 coord_index;
-    u32 address_mask;
-    u32 length_mask;
     u16 depth_edges[4];
     MATRIX matrix;
 
@@ -35,7 +30,7 @@ void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPositio
     scratch->local_matrix.t[0] = position->x.w.i;
     scratch->local_matrix.t[1] = position->y.w.i;
     scratch->local_matrix.t[2] = position->z.w.i;
-    render_state->flags |= 0x8000;
+    render_state->flags |= SPRITE_OFFSCREEN;
 
     PushMatrix();
 
@@ -59,8 +54,6 @@ void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPositio
 
     abs_depth_span = abs(((s16)depth_edges[0]) - ((s16)depth_edges[2]));
     if (abs_depth_span >= 0x11) {
-        address_mask = 0x00FFFFFF;
-        length_mask = 0xFF000000;
         do {
             scratch->vertices[0].vx = (geometry->x[0]);
             scratch->vertices[1].vx = (geometry->x[1]);
@@ -95,16 +88,12 @@ void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPositio
                      ((u16)(packet->y2 + 0x20) < 0x121)) |
                     (((u16)(packet->x3 + 0x20) < 0x181) &&
                      ((u16)(packet->y3 + 0x20) < 0x121))) {
-                    render_state->flags &= 0x7FFF;
+                    render_state->flags &= ~SPRITE_OFFSCREEN;
                     /* BYTES: The RGB value and command byte are written together. Separate members write four bytes individually. */
                     *(u32 *)&packet->red = render_state->color.word;
                     SetPolyF4(packet);
 
-                    packet->tag = (packet->tag & length_mask) |
-                        (scratch->ordering_table[scratch->ot_index] & address_mask);
-                    scratch->ordering_table[scratch->ot_index] =
-                        (scratch->ordering_table[scratch->ot_index] & length_mask) |
-                        ((u32)packet & address_mask);
+                    addPrim(&scratch->ordering_table[scratch->ot_index], packet);
                 }
             }
             abs_depth_span_2 = abs(((s16)depth_edges[0]) - ((s16)depth_edges[2]));
@@ -143,16 +132,12 @@ void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPositio
                  ((u16)(packet->y2 + 0x20) < 0x121)) |
                 (((u16)(packet->x3 + 0x20) < 0x181) &&
                  ((u16)(packet->y3 + 0x20) < 0x121))) {
-                render_state->flags &= 0x7FFF;
+                render_state->flags &= ~SPRITE_OFFSCREEN;
                 /* BYTES: The RGB value and command byte are written together. Separate members write four bytes individually. */
                 *(u32 *)&packet->red = render_state->color.word;
                 SetPolyF4(packet);
 
-                packet->tag = (packet->tag & 0xFF000000) |
-                    (scratch->ordering_table[scratch->ot_index] & 0x00FFFFFF);
-                scratch->ordering_table[scratch->ot_index] =
-                    (scratch->ordering_table[scratch->ot_index] & 0xFF000000) |
-                    ((u32)packet & 0x00FFFFFF);
+                addPrim(&scratch->ordering_table[scratch->ot_index], packet);
             }
         }
     }

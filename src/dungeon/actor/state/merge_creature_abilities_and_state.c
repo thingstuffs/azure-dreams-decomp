@@ -30,7 +30,6 @@ void copy_entity_record();
 #include "shared/dungeon_floor.h"
 #include "shared/object_node.h"
 extern void *familiar_record_slots[];
-extern u8 resident_globals_page[];
 
 /* Seen markers for the two inputs, followed by the three output slots. */
 typedef struct FusionAbilities {
@@ -394,7 +393,7 @@ merge_donor_primary:
         result->flags1C = (s32) (result->flags1C & ~ACTOR_MP_EMPTY);
     }
     if (destination == 0) {
-        update_owner_class_bits(result);
+        update_owner_class_bits((ActorRecord *)result);
     }
     if ((result->carried_item.kind != 0) && !(result->carried_item.flags & 0x20)) {
         *(s32 *)&result->carried_item = 0;
@@ -413,8 +412,6 @@ merge_donor_primary:
         }
     }
     if (destination == 0) {
-        u8 *slot_page;
-        u8 *slot_page_2;
         PlayerRecord *runtime_base;
 
         mark_owned_linked_actor_actions(donor);
@@ -426,11 +423,10 @@ merge_donor_primary:
          */
         decrement_monster_entry_count(donor->species, 3);
         slot_index = find_linked_object_slot_index(donor);
-        slot_page = resident_globals_page;
-        slot_base = *(PlayerRecord **) (slot_page + 0x14A8);
+        slot_base = (PlayerRecord *)primary_actor_record;
         slot_item = &slot_base->familiar_items[(s16)slot_index];
 
-        slot_flags = donor->flags1C & 0x2000;
+        slot_flags = donor->flags1C & ACTOR_PLAYER_SIDE;
         donor_position = NODE_HEADER(donor)->sprite;
         donor_runtime = *slot_item;
         room_x = donor_position->tile_x;
@@ -452,8 +448,7 @@ merge_donor_primary:
             *(s32 *)&GAME_STATE->town_monster_entries[room_index] = 0;
         }
         slot_index = find_linked_object_slot_index(donor);
-        slot_page_2 = resident_globals_page;
-        runtime_base = *(PlayerRecord **) (slot_page_2 + 0x14A8);
+        runtime_base = (PlayerRecord *)primary_actor_record;
 
         runtime_base->familiar_items[(s16)slot_index] = 0;
         zero_words(&familiar_record_storage[donor_runtime->flags & 0x1F], 0x23);
@@ -465,9 +460,9 @@ merge_donor_primary:
             (result_kind != 0x39)) {
             result->status_flags = (s32) (result_traits & 0xFF7FFFFF);
         }
-        NODE_HEADER(donor)->flags |= 0x8000;
+        NODE_HEADER(donor)->flags |= NODE_REMOVE;
         global_flags = object_flag_block.flags;
-        global_flags |= 0x8000;
+        global_flags |= OBJECT_REMOVE_PENDING;
         object_flag_block.flags = global_flags;
     }
     return result;

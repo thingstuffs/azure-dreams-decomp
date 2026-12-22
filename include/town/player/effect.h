@@ -3,7 +3,7 @@
 struct SpriteFrameState;
 
 #include "town/player/record.h"
-/* Prototypes of the functions defined in src/town/player/effect/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/player/effect/. */
 
 #include "common.h"
 #include "shared/entity.h"

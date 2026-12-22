@@ -1,7 +1,6 @@
 #ifndef SLUS_JTBL_8005EDA0_H
 #define SLUS_JTBL_8005EDA0_H
 
-/* Present C interface; historical filename and TU boundary remain inferred. */
 #include "common.h"
 #include "engine/audio/spu/reverb_start_address.h"
 #include "shared/spu_voice.h"

@@ -4,7 +4,7 @@
 #include "town/shop/position.h"
 
 /* Replace the entry's text, set its position, and select display mode 2. */
-void set_display_entry_text_and_position(ItemMenuPart *entry, s32 text, s32 text_style, s16 x, s32 y) {
+void set_display_entry_text_and_position(ItemMenuPart *entry, const char *text, s32 text_style, s16 x, s32 y) {
     void *old_text;
 
     old_text = entry->handler;

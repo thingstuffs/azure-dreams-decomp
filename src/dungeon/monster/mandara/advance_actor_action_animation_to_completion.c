@@ -25,23 +25,23 @@ void advance_actor_action_animation_to_completion(ActorRecord *action, ObjectPos
     action->action_timer--;
     switch (state) {
     case 0:
-        if (animation->flags & 0x8000) {
+        if (animation->flags & SPRITE_OFFSCREEN) {
             action->action_phase = 0xFF;
-            animation->flags |= 0x6000;
+            animation->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
             return;
         }
         animation->frameTable = mandara_attack_direction_frames;
         select_sprite_entry(animation,
-            mandara_attack_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            mandara_attack_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         action->action_phase++;
         return;
 
     case 1:
         if (((animation->frame_index == 3) &&
-             (animation->flags & 0x1000)) ||
-            (animation->flags & 0x8000)) {
+             (animation->flags & SPRITE_ANIM_STEPPED)) ||
+            (animation->flags & SPRITE_OFFSCREEN)) {
             play_sound_if_enabled(0x804);
             resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
             action->action_phase = 0xFF;
@@ -49,7 +49,7 @@ void advance_actor_action_animation_to_completion(ActorRecord *action, ObjectPos
         return;
 
     case 0xFF:
-        if (animation->flags & 0xE000) {
+        if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             set_record_integer_tile_center(actor_id, animation->tile_x, animation->tile_y);
             spend_actor_mp(actor, 0x100);
             action->unk_8C.handler = update_mandara_behavior;

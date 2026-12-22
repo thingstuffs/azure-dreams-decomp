@@ -21,7 +21,7 @@ void mark_group_for_removal(ObjectNodeHeader *node)
     do {
         child = sequence->children[child_index];
         D_800814A0 |= OBJECT_REMOVE_PENDING;
-        child->flags |= 0x8000;
+        child->flags |= NODE_REMOVE;
         child_index++;
     } while (child_index < 16);
 

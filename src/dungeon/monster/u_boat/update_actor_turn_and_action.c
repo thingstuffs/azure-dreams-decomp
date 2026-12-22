@@ -57,7 +57,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *context, 
             anim_table = u_boat_frame_set;
             (sprite->frameTable) = anim_table;
             select_sprite_entry(sprite,
-                anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                anim_table[VIEW_DIRECTION(actor->facing)],
                 0);
             return;
         } else {
@@ -95,7 +95,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *context, 
             if (sprite->frameTable != anim_table) {
                 (sprite->frameTable) = anim_table;
                 select_sprite_entry(sprite,
-                    anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                    anim_table[VIEW_DIRECTION(actor->facing)],
                     0);
                 sprite->frame_ticks = 1;
                 is_active = entity->tail.scratch.u_boat.state;
@@ -161,12 +161,12 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *context, 
                     return;
                 }
             }
-            if ((relink_hikewne_path(entity, context, sprite, 0) << 16) == 0) {
+            if (relink_hikewne_path(entity, context, sprite, 0) == 0) {
                 return;
             }
             action_state = actor->action_flags | 0x4000;
             actor->action_flags = action_state;
-            if (!(action_state & 0x8000)) {
+            if (!(action_state & ACTOR_ACTION_PENDING)) {
                 choose_and_execute_actor_step(entity, context, sprite, actor);
                 return;
             }

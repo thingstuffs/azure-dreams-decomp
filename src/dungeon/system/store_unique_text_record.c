@@ -27,7 +27,7 @@ void store_unique_text_record(char *text, s32 type, s32 value) {
     type_base = (u8 *)0x80010000;
     do {
         if ((type_base[0x57D2] == type) &&
-            (strncmp(text, (char *)record->text, 18) == 0)) {
+            (strncmp(text, record->text, 18) == 0)) {
             return;
         }
         record++;
@@ -43,9 +43,9 @@ void store_unique_text_record(char *text, s32 type, s32 value) {
     }
 
     records_base = GAME_STATE->text_records;
-    strncpy((char *)records_base[write_slot].text, text, 18);
+    strncpy(records_base[write_slot].text, text, 18);
     if (type == 19) {
-        data_base->text_records[write_slot].text[17] = value;
+        data_base->text_records[write_slot].subtype = value;
     }
     data_base->text_records[write_slot].type = type;
 }

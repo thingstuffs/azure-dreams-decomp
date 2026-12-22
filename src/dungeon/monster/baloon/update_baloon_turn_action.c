@@ -24,6 +24,7 @@
 #include "dungeon/player/object.h"
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
+#include "shared/actor_action_flags.h"
 
 /* Update actor movement, animation, and action handling for the dungeon turn. */
 void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -51,7 +52,7 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         anim_table = baloon_reset_direction_frames;
         (sprite->frameTable) = anim_table;
         select_sprite_entry(sprite,
-            anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + move_data->facing + 0x100) >> 9) & 7],
+            anim_table[VIEW_DIRECTION(move_data->facing)],
             0);
         return;
     }
@@ -91,7 +92,7 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         if (current_anim != anim_table) {
             (sprite->frameTable) = anim_table;
             select_sprite_entry(sprite,
-                anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + move_data->facing + 0x100) >> 9) & 7],
+                anim_table[VIEW_DIRECTION(move_data->facing)],
                 0);
             sprite->frame_ticks = 1;
             body->unk_A0.parts.high = 0;
@@ -133,7 +134,7 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
             return;
         }
         if ((sprite->tile_x != reference_tile_object.tile_x || sprite->tile_y != reference_tile_object.tile_y)) {
-            if (!(move_data->action_flags & 0x8000)) {
+            if (!(move_data->action_flags & ACTOR_ACTION_PENDING)) {
                 if (g_dungeon_status.flags & 0x2000) {
                     ObjectNodeHeader *previous_node;
                     void *previous_body;
@@ -147,18 +148,18 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
                         return;
                     }
                 }
-                if ((relink_hikewne_path(body, position, sprite, 0) << 16) == 0) {
+                if (relink_hikewne_path(body, position, sprite, 0) == 0) {
                     return;
                 }
                 action_state = move_data->action_flags | 0x4000;
                 move_data->action_flags = action_state;
-                if (!(action_state & 0x8000)) {
+                if (!(action_state & ACTOR_ACTION_PENDING)) {
                     choose_troll_move(body, position, sprite, move_data);
                     return;
                 }
             }
 
-            action_state = move_data->action_flags & 0x3FFF;
+            action_state = move_data->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (action_state) {
             case 8:
                 if ((try_baloon_attack(body, position, sprite, move_data) << 16) != 0) {

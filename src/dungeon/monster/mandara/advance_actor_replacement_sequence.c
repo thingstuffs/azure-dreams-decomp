@@ -22,7 +22,6 @@ void fade_out_timed_effect(MandaraWavyStripBody *effect, ObjectPosition *unused,
     ticks_left = (u16)effect->ticks_remaining - 1;
     effect->ticks_remaining = ticks_left;
     if (ticks_left <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

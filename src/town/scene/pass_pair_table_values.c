@@ -1,4 +1,4 @@
-/* Relinked copy of town/pass_pair_16_bit_table (pass_pair_16_bit_table.c); retail differs only at relocation sites. */
+/* The same code as pass_pair_16_bit_table, linked at another address. */
 #include "town/shop/state.h"
 #include "common.h"
 #include "town/scene.h"

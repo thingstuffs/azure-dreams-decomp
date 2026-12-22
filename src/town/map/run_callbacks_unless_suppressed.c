@@ -10,15 +10,14 @@
 void run_callbacks_unless_suppressed(TownObjectRecord *body, ObjectPosition *position)
 {
     TownRangeEntry *entry = map_active_callbacks;
-    u8 *status_byte;
+    TownSpawnEntry *spawn_entry;
 
     if (classify_object_against_bounds(body, position) != 0) {
-        status_byte = body->spawn_active;
-        if (status_byte != 0) {
-            *status_byte = 0;
+        spawn_entry = body->spawn_entry;
+        if (spawn_entry != 0) {
+            spawn_entry->active = 0;
         }
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
         return;
     }
 

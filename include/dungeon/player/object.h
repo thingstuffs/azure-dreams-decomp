@@ -1,7 +1,7 @@
 #ifndef DUNGEON_PLAYER_OBJECT_H
 #define DUNGEON_PLAYER_OBJECT_H
 
-/* Function contracts owned by src/dungeon/player/object/ (decision 74; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/dungeon/player/object/. */
 #include "dungeon/player/object/experience.h"
 #include "common.h"
 #include "dungeon/player/object/action_state.h"
@@ -11,7 +11,7 @@
 void begin_throw_carried_object(ActorRecord *object, ObjectPosition *unused_context, SpriteFrameState *unused_sprite, ActorRecord *actor);
 void clear_counted_action(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
 s32 find_free_familiar_record_slot(void);
-void *register_item_object_in_free_slot(void *target, void *ptr1, void *ptr2, s16 flag);
+void *register_item_object_in_free_slot(void *target, const u8 *ptr1, const u8 *ptr2, s16 flag);
 void try_begin_put_down_carried_object(ActorRecord *state, ObjectPosition *target, SpriteFrameState *sprite, ActorRecord *actor);
 
 
@@ -20,10 +20,10 @@ void try_begin_put_down_carried_object(ActorRecord *state, ObjectPosition *targe
 void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *entity);
 
 /* dungeon/player/object/can_entity_gain_level.c */
-u32 check_entity_interaction_compatibility(ActorRecord *entity, ActorRecord *other_entity);
+s16 check_entity_interaction_compatibility(ActorRecord *entity, ActorRecord *other_entity);
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 
 
 void mark_owned_linked_actor_actions(struct ActorRecord *owner_entity);

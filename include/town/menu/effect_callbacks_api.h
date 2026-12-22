@@ -2,7 +2,7 @@
 #define TOWN_MENU_EFFECT_CALLBACKS_API_H
 #include "common.h"
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 struct TownObjectRecord;
 struct SpriteFrameState;
 struct S_800A79F0_0;

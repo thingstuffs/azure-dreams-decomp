@@ -42,7 +42,7 @@ typedef struct OriginFollowingFadeSpriteBody {
 void run_fading_sprite_sequence(FadingSpriteSequenceBody *, ObjectPosition *, SpriteFrameState *);
 void follow_origin_and_fade_sprite(OriginFollowingFadeSpriteBody *state, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* Bank flag: scalar declaration matches retail scheduling. */
+/* Set by this overlay's effects. It is declared as a plain s16 because another form does not match. */
 extern s16 fading_quad_effect_updated;
 extern SpritePartTexture fading_sprite_sequence_source;
 extern SpritePartTexture visible_quad_payload_template;
@@ -70,7 +70,7 @@ void pulse_timed_visual_brightness(struct FadingSequenceChildBody *effect, Objec
 
 /* Countdown initialized by create_fading_jittered_sprite. */
 typedef struct QuarterColorFadeBody {
-    /* PAD: Bytes 0x00-0x37 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x37 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad[0x38];
     s16 timer;
     s16 divisor;

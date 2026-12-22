@@ -2,7 +2,7 @@
 #define TOWN_PLAYER_MOTION_H
 struct SpriteFrameState;
 struct TownObjectRecord;
-/* Prototypes of the functions defined in src/town/player/motion/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/player/motion/. */
 
 #include "common.h"
 #include "shared/town_object.h"

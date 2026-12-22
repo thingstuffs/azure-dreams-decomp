@@ -43,7 +43,7 @@ typedef struct EllipseEffectBody {
     s16 active;
 } EllipseEffectBody;
 typedef struct HomingEffectBody {
-    /* PAD: Bytes 0x00-0x2F, 0x32-0x35 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x2F, 0x32-0x35 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x30];
     s16 remaining_ticks;
     u8 pad_32[0x4];
@@ -52,7 +52,7 @@ typedef struct HomingEffectBody {
 
 /* The trail creator writes 16 here. The fade itself tests the sprite color. */
 typedef struct TrailFadeBody {
-    /* PAD: Bytes 0x00-0x2F keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x2F keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x30];
     s16 initial_value;
 } TrailFadeBody;
@@ -110,8 +110,7 @@ extern M2C_UNK tint_transition_vram_row;
 extern s16 tint_transition_image_pending;
 extern u8 tint_transition_kind;
 extern ActorRecord *tint_transition_source;
-extern void register_node(void *, void *);
-void draw_textured_ellipse(void *parameters, GpuRect *rectangle, u16 fill_rect, u16 draw_mode);
+#include "engine/node/registration.h"
 extern s32 launcher_second_ellipse_parameters;
 extern s32 double_ellipse_effect_commands;
 extern s32 double_ellipse_first_parameters;
@@ -123,17 +122,18 @@ extern s16 curved_trail_sample_count;
 extern FixedPosition3D curved_trail_position;
 void apply_attack_power_and_element_effects(ActorRecord *, s16, s16, s16, s16, void *, u16);
 s32 calculate_planar_heading(s16 start_x, s16 start_y, s16 end_x, s16 end_y);
+void draw_textured_ellipse(void *parameters, GpuRect *rectangle, u16 fill_rect, u16 draw_mode); /* kept here: dungeon/effect/screen.h also prototypes the next routine */
+/* Unprototyped: the s16 parameters of the definition add conversions at the call in update_nine_effect_launcher.c. */
 void spawn_blinking_sprite_flash();
 extern u8 linked_homing_part_animated_flags[];
 extern u8 homing_effect_frame_particle_counts[];
 #include "dungeon/player/actor_sprite_sources.h"
 extern LauncherAnimationSlot linked_homing_part_animation_slots[];
 extern u8 linked_homing_part_parent_indices[];
-extern void draw_linked_model_chain(void);
-extern s32 has_enough_available_nodes(s32 limit);
+s32 draw_linked_model_chain(void *, s32, void *);
 extern ObjectNodeHeader *allocate_list_node(s32, void *);
 extern s16 get_tile_chebyshev_distance(void *, void *);
-extern u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
+extern s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 extern u8 launcher_camera_z_ease_pending_flag[16];
 void advance_image_tint_transition(ImageTintTransitionBody *transition);
 void update_nine_effect_launcher(EllipseEffectBody *entity, ObjectPosition *position, SpriteFrameState *sprite);

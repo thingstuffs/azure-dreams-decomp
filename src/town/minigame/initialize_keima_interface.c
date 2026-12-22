@@ -38,7 +38,7 @@ s32 initialize_race_track_interface(void) {
     KeimaExitState *widget_params;
     s32 sprite_index;
     s32 handler_page;
-    u8 *sprite_handler;
+    void (*sprite_handler)();
     SpriteFrameState *grid_sprite;
     ObjectNodeHeader *new_obj;
     SpriteFrameState *sprite_state;

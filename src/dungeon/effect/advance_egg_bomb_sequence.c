@@ -53,7 +53,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
     case 0:
         if ((find_valid_nearby_position(0, (u16) coord_arg->x.w.i >> 6, (u16) coord_arg->y.w.i >> 6, &spawn_x, &spawn_y) << 0x10) == 0) {
             g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
-            display_formatted_context_message(&egg_bomb_no_room_message);
+            display_formatted_context_message(egg_bomb_no_room_message);
             (NODE_HEADER(egg_bomb)->flags) = (u16) (NODE_HEADER(egg_bomb)->flags | NODE_REMOVE);
             object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
             return;
@@ -121,7 +121,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
     case 1:
         remaining_frames = egg_bomb->frames_left - 1;
         egg_bomb->frames_left = remaining_frames;
-        if (((remaining_frames << 0x10) > 0) && !(sprite->flags & 0x8000)
+        if (((remaining_frames << 0x10) > 0) && !(sprite->flags & SPRITE_OFFSCREEN)
             && ((state_base->pressed_buttons) == 0)) {
             break;
         }
@@ -150,7 +150,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
         break;
     }
     tracked_monster = egg_bomb->monster;
-    if ((tracked_monster != NULL) && (NODE_HEADER(tracked_monster)->flags & 0x8000)) {
+    if ((tracked_monster != NULL) && (NODE_HEADER(tracked_monster)->flags & NODE_REMOVE)) {
         egg_bomb->monster_removed = 1;
     }
 }

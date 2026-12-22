@@ -30,8 +30,7 @@ void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect)
     next_frame = effect->frame + 1;
     effect->frame = next_frame;
     if (effect->duration < (s16)next_frame) {
-        NODE_HEADER(effect)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
         return;
     }
 

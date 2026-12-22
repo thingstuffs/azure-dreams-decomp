@@ -17,8 +17,7 @@ void move_particle_until_animation_ends(void *object_data, ObjectPosition *motio
     motion->y.v += delta_y;
     motion->z.v += delta_z;
     advance_sprite_animation_and_textures(result);
-    if (result->flags & 0x6000) {
-        NODE_HEADER(object_data)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (result->flags & SPRITE_ANIM_DONE) {
+        NODE_MARK_REMOVE(object_data);
     }
 }

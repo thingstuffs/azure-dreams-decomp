@@ -41,7 +41,7 @@ void *create_linked_actor_fade_effect(ObjectNodeHeader *source) {
         config->color.word = 0x808080;
         config->scale_x = size;
         source_actor = NODE_BODY(source);
-        config->flags |= 0xC;
+        config->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         fade = NODE_BODY(entity);
         fade->counter = 0x10;
         fade->owner = source_actor;

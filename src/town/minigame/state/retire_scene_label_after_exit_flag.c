@@ -10,7 +10,6 @@ void retire_scene_label_after_exit_flag(TakoLabelBody *object, ObjectPosition *u
     TakoMinigameState *sub = object->parent;
 
     if (state == 0 && (sub->flags & 8)) {
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
     }
 }

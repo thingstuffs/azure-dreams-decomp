@@ -1,7 +1,7 @@
 #ifndef DUNGEON_PLAYER_H
 #define DUNGEON_PLAYER_H
 
-/* Function contracts owned by src/dungeon/player/ (decision 74; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/dungeon/player/. */
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
@@ -60,7 +60,7 @@ void update_familiar_deployment_overlay(struct FamiliarDeploymentOverlayBody *bo
 
 void begin_player_jump(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 struct DungeonItemEntry;
 void equip_item_and_update_status(ActorRecord *context, DungeonItemEntry *item);
 
@@ -73,7 +73,7 @@ s16 get_item_slot_number(DungeonItemEntry *item);
 void resolve_familiar_deployment_request(void *player_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, struct DungeonItemEntry *selection_ptr);
 struct SpriteFrameState;
 s32 reveal_triggered_trap(PlayerRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *unused_target);
-void store_recalled_familiar(s32 slot_table, ObjectPosition *unused_arg1, void *unused_arg2, ActorRecord *owner);
+void store_recalled_familiar(struct PlayerRecord *player, ObjectPosition *unused_arg1, void *unused_arg2, ActorRecord *owner);
 
 
 void update_familiar_command_selection(PlayerRecord *state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -130,4 +130,5 @@ extern u8 dungeon_already_carrying_item_suffix_text[];
 extern u8 player_wake_monsters_action_direction_frames[];
 extern u8 player_jump_direction_frames[8];
 
+extern s32 (*filtered_render_draw_callbacks[])(void *, struct ObjectPosition *, struct SpriteFrameState *);
 #endif

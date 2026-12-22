@@ -1,4 +1,4 @@
-/* Relinked copy of town/func_808B98AC (func_808B98AC.c); retail differs only at relocation sites. */
+/* The same code as func_808B98AC, linked at another address. */
 #include "common.h"
 #include "town/devkit.h"
 extern u32 D_00004160, D_00004608;

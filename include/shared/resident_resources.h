@@ -1,9 +1,7 @@
 #ifndef SHARED_RESIDENT_RESOURCES_H
 #define SHARED_RESIDENT_RESOURCES_H
-#include "common.h"
 
-
-/* Exact access views shared across registered binary consumers. */
+/* Plain C types throughout: some readers do not include common.h. */
 /* Signed key and bitmap-bit value in the resident zero-terminated mapping table. */
 /* Borrowed key-to-bitmap mapping table rooted at resident_bitmap_key_map.
  * set_resident_bits_for_matching_key follows entries until the zero-key terminator. */
@@ -25,15 +23,15 @@ typedef struct ResourceCacheEntry {
     /* 0x04 */ int size; /* bytes of cache buffer the entry's data takes */
 } ResourceCacheEntry;
 extern ResourceCacheEntry resource_cache_records[];
-extern u8 *town_resource_buffer;
+extern unsigned char *town_resource_buffer;
 
 /* Four-byte rows at game state +0x35C4. The two script setters update
  * the active sound and, for a pair, the value restored after use. */
 typedef struct SpeakerSoundEntry {
-    u8 query_count;
-    u8 unk_01;
-    u8 current;
-    u8 fallback;
+    unsigned char query_count;
+    unsigned char unk_01;
+    unsigned char current;
+    unsigned char fallback;
 } SpeakerSoundEntry;
 
 /* Category/index pair in the twenty-entry table shared by resource slot operations. */
@@ -46,78 +44,56 @@ typedef struct ResourceCategoryPair {
 
 /* Signed cached object code and state selector in D_80083D78. */
 
-/* Twelve-byte resource-read state with one active word and two opaque signed words. */
-typedef struct ResourceReadState {
-    int map_base;
-    int pad4;
-    int pad8;
-} ResourceReadState;
+extern unsigned char cached_selection_row_left_template[12];
+extern unsigned char cached_selection_row_middle_template[12];
+extern unsigned char cached_item_secondary_cursor[];
 
-extern u8 cached_selection_row_left_template[12];
-extern u8 cached_selection_row_middle_template[12];
-extern u8 cached_item_secondary_cursor[];
-
-extern u8 menu_leaf_template_6[12];
-extern u8 shared_decode_staging_buffer[16400];
+extern unsigned char menu_leaf_template_6[12];
+extern unsigned char shared_decode_staging_buffer[16400];
 
 /* One row of a zero-terminated packed resource list (types-once verdict 3, DF-06): the dungeon and town copies of
  * the D54C module walk the same rows. packed_key holds the flag (bit 23), group (bits 24-29) and ID (bits 16-22)
  * that ensure_resource_at_front takes; a zero descriptor ends the list (find_packed_resource_descriptor returns
  * the descriptor word, whose first word the caller reads as a block count). */
 typedef struct PackedResourceEntry {
-    u32 packed_key;
-    u32 *descriptor;
+    unsigned int packed_key;
+    int *descriptor; /* the scene list builders store the CD header of the matching object set here */
 } PackedResourceEntry;
 
 struct TownServiceTable;
 struct TownResourceLinks;
-struct TownSceneBanks;
+struct TownBuildingRecord;
+struct TownPositionState;
+struct TownProgressEntry;
+struct TownSpawnEntry;
 struct GameState;
 struct TownBuildingSlotRectangle;
 
 /* town_resource_context (0x801131B8): the resident resource/controller context. initialize_town_resource_context
- * (town/menu/window.c) fills it and publishes it at 0x80016000; submit_object_resource_data fills the first six
- * words for the current object in both images, and both images' cache movers use the buffer at +0x2C
- * (types-once verdict 3: one object, formerly DungeonCacheState and func_8009FE60_TownState). */
+ * (town/menu/window.c) fills it and stores its address in the word at 0x80016000. Scene code reaches it there as
+ * town_scene_root, the root of the loaded town scene. submit_object_resource_data fills the first six words for
+ * the current object in both images, and both images' cache movers use the buffer at +0x2C. */
 typedef struct TownResourceContext {
-    s32 slot;
-    s32 bank;
-    s32 entry_index;
-    s32 resource_id;
-    s32 extra_group;
-    s32 extra_id;
-    u32 *event_flags;
-    s32 *script_variables;
-    struct TownServiceTable *services;
-    struct TownResourceLinks *links;
-    u8 pad_28[4];
-    u8 *cache_buffer;
-    struct TownSceneBanks *banks;
-    PackedResourceEntry *resources;
-    struct GameState *game;
-    struct TownBuildingSlotRectangle *rectangles;
-    u8 *progress;
+    /* 0x00 */ int slot; /* object slot, passed on to the selected scene choice */
+    /* 0x04 */ int bank;
+    /* 0x08 */ int entry_index; /* scene entry: indexes event_data and the rows of a bank */
+    /* 0x0C */ int resource_id;
+    /* 0x10 */ int extra_group;
+    /* 0x14 */ int extra_id; /* index of the current row in the scene's object-set table */
+    /* 0x18 */ unsigned int *event_flags; /* resident flag bitmap, 32 flags per word */
+    /* 0x1C */ struct TownPositionState *position; /* the script variables, which scene callbacks use as a position */
+    /* 0x20 */ struct TownServiceTable *services;
+    /* 0x24 */ struct TownResourceLinks *links;
+    /* 0x28 */ struct TownSpawnEntry *spawn_entries;
+    /* 0x2C */ unsigned char *cache_buffer;
+    /* 0x30 */ struct TownBuildingRecord **banks; /* bank 0: buildings, bank 1: map variants */
+    /* 0x34 */ PackedResourceEntry *resources;
+    /* 0x38 */ struct GameState *town_state; /* the resident game state */
+    /* 0x3C */ struct TownBuildingSlotRectangle *rectangles;
+    /* 0x40 */ struct TownProgressEntry *event_data; /* saved progress entries, by entry_index or a fixed slot */
 } TownResourceContext;
 
 extern TownResourceContext town_resource_context;
-
-/* The packed spawn key and the object view that submit_object_resource_data reads in both images' copy of the
- * D54C module (one routine compiled twice: dungeon/func_7FFED9F8 and town/func_8008D9F8): a pooled scene object
- * whose +0x98 spawn entry carries the packed resource key in its words at +8/+C. */
-typedef struct ScriptedSpawnKey {
-    u8 pad0[8];
-    u32 flags0;
-    u32 flags1;
-} ScriptedSpawnKey;
-
-typedef struct ScriptedSceneObject {
-    u8 pad0[0x48];
-    u8 *script;
-    u8 pad4C[0x14];
-    s32 value60;
-    u8 pad64[0x34];
-    ScriptedSpawnKey *item98;
-} ScriptedSceneObject;
 
 void ensure_packed_resource_list(PackedResourceEntry *entries);
 

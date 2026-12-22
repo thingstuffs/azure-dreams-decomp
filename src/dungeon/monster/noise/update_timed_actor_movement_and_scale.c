@@ -2,6 +2,7 @@
 #include "shared/entity.h"
 #include "shared/actor_status_flags.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/actor_action_flags.h"
 #include "dungeon/monster/noise/update_timed_actor_movement_and_scale.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/item.h"
@@ -24,7 +25,7 @@ void update_timed_actor_movement_and_scale(ActorRecord *state, ObjectPosition *m
             break;
         sprite->frameTable = noise_hop_direction_frames;
         select_sprite_entry(sprite,
-                      noise_hop_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                      noise_hop_direction_frames[VIEW_DIRECTION(actor->facing)],
                       0);
         state->action_state_flags |= 8;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
@@ -96,7 +97,7 @@ void update_timed_actor_movement_and_scale(ActorRecord *state, ObjectPosition *m
             sprite->scale_x = 0x1000;
             sprite->frameTable = noise_landing_direction_frames;
             select_sprite_entry(sprite,
-                          noise_landing_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                          noise_landing_direction_frames[VIEW_DIRECTION(actor->facing)],
                           0);
             state->action_phase += 1;
         }
@@ -123,20 +124,20 @@ void update_timed_actor_movement_and_scale(ActorRecord *state, ObjectPosition *m
         if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0)
             g_dungeon_status.activity_counts.parts.pending_movement_count = (u16)g_dungeon_status.activity_counts.parts.pending_movement_count - 1;
         actor_flags = actor->flags1C;
-        if (actor_flags & 0x2000) {
-            if (actor->action_flags & 0x8000) {
-                actor->action_flags &= 0x7fff;
+        if (actor_flags & ACTOR_PLAYER_SIDE) {
+            if (actor->action_flags & ACTOR_ACTION_PENDING) {
+                actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             }
         } else {
-            if (!(actor_flags & 0x410)) {
-                if (actor_flags & 0x20000) {
+            if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+                if (actor_flags & ACTOR_PLAYER_AWARE) {
                     actor->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
                                                     reference_tile_object.tile_x, reference_tile_object.tile_y,
                                                     &direction_scratch);
                 }
             }
         }
-        if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
+        if (check_actor_floor_trap(sprite, actor) > 0) {
             state->unk_8C.handler = update_noise_behavior;
             on_actor_status_updated(actor);
         }

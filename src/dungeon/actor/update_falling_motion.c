@@ -11,12 +11,12 @@
 #include "town/map.h"
 #include "slus.h"
 
-typedef void (*Callback)(void *, void *, void *, void *);
 
 #include "town/map/position.h"
 
 /* Updates motion, handles ground contact, and checks the tile height limit. */
 #include "dungeon/actor_callbacks_api.h"
+#include "shared/object_node_flags.h"
 
 void update_falling_motion(TownObjectRecord *owner, MovingCollider *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 ground_height;
@@ -33,14 +33,14 @@ void update_falling_motion(TownObjectRecord *owner, MovingCollider *actor, Objec
     ground_height_s32 = ground_height;
     if (motion->z.w.i >= ground_height_s32) {
         stop_at_max_z(actor, motion, ground_height_s32);
-        ((Callback *)owner->state_handlers)[1](owner, actor, motion, sprite);
+        owner->state_handlers[MOVABLE_LANDED](owner, actor, motion, sprite);
     } else if (actor->pending_flags[1] != 0) {
         motion->velocity_x.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_z.v = 0;
-        ((Callback *)owner->state_handlers)[1](owner, actor, motion, sprite);
+        owner->state_handlers[MOVABLE_LANDED](owner, actor, motion, sprite);
     }
-    if ((NODE_HEADER(owner)->flags & 0x8000) == 0 &&
+    if ((NODE_HEADER(owner)->flags & NODE_REMOVE) == 0 &&
         owner->state_callback == actor_surface_callback_address) {
         s32 tile_type;
 

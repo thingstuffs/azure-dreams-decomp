@@ -4,8 +4,8 @@
 #include "dungeon/item/message/text.h"
 #include "dungeon/item/message/buffer.h"
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-void display_formatted_context_message(void *context);
+/* Functions and data declared for other files. */
+void display_formatted_context_message(const u8 *context);
 
-extern void * blind_item_name_text[];
+extern const char *blind_item_name_text[];
 #endif

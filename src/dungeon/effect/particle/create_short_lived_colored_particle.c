@@ -43,7 +43,7 @@ void create_short_lived_colored_particle(ObjectNodeHeader *source, s16 duration,
         sprite->scale_y = 0x200;
         sprite->scale_x = 0x200;
         sprite->color.word = held_scale;
-        sprite->flags = (u16) (sprite->flags & 0xFFF3);
+        sprite->flags = (u16) (sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS)));
         effect_state->launch_color.word = held_scale;
         effect_state->current_color.word = held_scale;
         effect_state->display_color = held_scale;

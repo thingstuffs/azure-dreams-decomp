@@ -1,4 +1,5 @@
 #include "dungeon/player/object.h"
+#include "dungeon/item.h"
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/item/actor_target.h"
 #include "shared/entity.h"
@@ -10,6 +11,8 @@
 
 #include "dungeon/monster/killer.h"
 #include "dungeon/effect.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_status_flags.h"
 
 extern ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
 
@@ -30,7 +33,7 @@ s32 validate_direction_and_initialize_action(ActorRecord *action_state, ObjectPo
     }
 
     neighbor = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->facing);
-    if ((check_entity_interaction_compatibility(actor, neighbor) << 16) == 0) {
+    if (check_entity_interaction_compatibility(actor, neighbor) == 0) {
         return result;
     }
 
@@ -38,7 +41,7 @@ s32 validate_direction_and_initialize_action(ActorRecord *action_state, ObjectPo
     if (flags & 0x2000) {
         return -1;
     }
-    if ((actor->action_flags & 0x8000) == 0 && (flags & 8) != 0) {
+    if ((actor->action_flags & ACTOR_ACTION_PENDING) == 0 && (flags & 8) != 0) {
         return -1;
     }
 
@@ -60,7 +63,7 @@ s32 validate_direction_and_initialize_action(ActorRecord *action_state, ObjectPo
     action_state->unk_8C.handler = 0;
     if (action_state->action_state_flags & 0x8000) {
         action_state->action_id = 0x17;
-        if (actor->flags1C & 0x1000) {
+        if (actor->flags1C & ACTOR_ANGRY) {
             action_state->action_state_flags |= 0x4000;
         } else {
             action_state->action_state_flags &= 0xBFFF;

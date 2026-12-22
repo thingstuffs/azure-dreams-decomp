@@ -32,7 +32,7 @@ void advance_effect_fade_and_flag(OppositeOffsetEffectBody *effect, ObjectPositi
 
 s32 update_hop_and_shrink_callback(ActorRecord *state, ObjectPosition *context, SpriteFrameState *data, ActorRecord *render);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecord *caster);
 
 extern u8 attached_effect_period[];

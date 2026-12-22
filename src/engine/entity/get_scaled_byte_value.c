@@ -1,3 +1,4 @@
+#include "engine/item.h"
 #include "shared/dungeon_item_entries.h"
 
 /* Returns the signed byte scaled by ten times the mask, or unchanged if the mask is zero. */

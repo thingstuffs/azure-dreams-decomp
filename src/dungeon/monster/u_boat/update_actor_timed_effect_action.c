@@ -50,7 +50,7 @@ void update_actor_timed_effect_action(ActorRecord *action, ObjectPosition *posit
     phase = action->action_phase;
     switch (phase) {
     case 0:
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             s32 finish_phase;
             pack_and_submit_cell_height_levels();
             finish_phase = 5;
@@ -58,7 +58,7 @@ void update_actor_timed_effect_action(ActorRecord *action, ObjectPosition *posit
             action->action_timer = finish_phase;
             dungeon_floor_flags = global_flags | FLOOR_MAP_VIEW_HOLD;
             action->action_phase = finish_phase;
-            sprite->flags = (u16) (sprite->flags | 0x6000);
+            sprite->flags = (u16) (sprite->flags | SPRITE_ANIM_DONE);
             return;
         }
         position->velocity_z.v = 0;
@@ -78,7 +78,7 @@ void update_actor_timed_effect_action(ActorRecord *action, ObjectPosition *posit
         }
         if (action->height_offset.parts.high == 0) {
             sprite->frameTable = uboat_aura_start_frames;
-            select_sprite_entry(sprite, uboat_aura_start_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+            select_sprite_entry(sprite, uboat_aura_start_frames[VIEW_DIRECTION(actor->facing)], 0);
             play_sound_if_enabled(0x800);
             action->action_timer = 2U;
             action->action_phase = (u8) (action->action_phase + 1);
@@ -103,7 +103,7 @@ void update_actor_timed_effect_action(ActorRecord *action, ObjectPosition *posit
         effect_state->source = position;
         effect_sprite = effect->sprite;
         effect_sprite->tpage_abr = 0x40;
-        effect_sprite->flags = (u16) (effect_sprite->flags | 0xC);
+        effect_sprite->flags = (u16) (effect_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         effect_position = effect->position;
         effect_position->x.w.i = (u16) ((u16)position->x.w.i);
         effect_position->y.w.i = (u16) ((u16)position->y.w.i);
@@ -120,12 +120,12 @@ void update_actor_timed_effect_action(ActorRecord *action, ObjectPosition *posit
         start_timer = action->action_timer - 1;
         action->action_timer = start_timer;
         if ((start_timer << 0x10) > 0) {
-            if (!(sprite->flags & 0xE000)) {
+            if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
                 return;
             }
         }
         sprite->frameTable = uboat_aura_later_frames;
-        select_sprite_entry(sprite, uboat_aura_later_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(sprite, uboat_aura_later_frames[VIEW_DIRECTION(actor->facing)], 0);
         action->action_timer = 3U;
         action->action_phase = (u8) (action->action_phase + 1);
         action->tail.scratch.u_boat.saved_x = position->x.w.i;
@@ -165,7 +165,7 @@ void update_actor_timed_effect_action(ActorRecord *action, ObjectPosition *posit
                 actor->ground_height = action->tail.scratch.u_boat.saved_ground_height;
                 saved_angle = action->unk_A4.halves.high;
                 actor->facing = saved_angle;
-                view_dir = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + (s16) saved_angle + 0x100) >> 9) & 7;
+                view_dir = VIEW_DIRECTION((s16) saved_angle);
                 facing_frames = sprite->frameTable;
                 select_indirect_table_entry(sprite, facing_frames[view_dir], sprite->frame_index);
                 action->sprite_direction = view_dir;
@@ -186,12 +186,12 @@ void update_actor_timed_effect_action(ActorRecord *action, ObjectPosition *posit
             action->action_timer = 0U;
             action->tail.scratch.u_boat.step = (u8) (action->tail.scratch.u_boat.step + 1);
             sprite->frameTable = u_boat_aura_frames;
-            select_sprite_entry(sprite, u_boat_aura_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+            select_sprite_entry(sprite, u_boat_aura_frames[VIEW_DIRECTION(actor->facing)], 0);
             sprite->flags = (u16) (sprite->flags & 0x9F7F);
             play_sound_if_enabled(0x801);
             return;
         case 2:
-            if (!(sprite->flags & 0xE000)) {
+            if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
                 return;
             }
             position->velocity_z.v = 0;
@@ -204,7 +204,7 @@ void update_actor_timed_effect_action(ActorRecord *action, ObjectPosition *posit
                 return;
             }
             sprite->frameTable = uboat_default_frames;
-            select_sprite_entry(sprite, uboat_default_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+            select_sprite_entry(sprite, uboat_default_frames[VIEW_DIRECTION(actor->facing)], 0);
             action->action_timer = 5U;
             action->action_phase = (u8) (action->action_phase + 1);
             if (action->tail.scratch.u_boat.state != 0) {

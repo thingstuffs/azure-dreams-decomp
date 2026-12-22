@@ -1,5 +1,7 @@
 #ifndef FRONTEND_LIBCARD_COMMAND_PANEL_H
 #define FRONTEND_LIBCARD_COMMAND_PANEL_H
+#include "shared/sprite_part_command.h"
+#include "slus/display_commands.h"
 #include "frontend/libcard/paired_choice.h"
 
 /* The constructor binds all eighteen slots. The three visible rows
@@ -16,19 +18,20 @@ enum {
 
 typedef struct CardCommandPanelBody {
     struct ObjectNodeHeader *owner;
-    u8 highlight_packets[0x78];
+    OutlinedGradientCommands highlight_packets;
+    u8 pad_64[0x18];
     u8 row_offsets[3];
     u8 pad_7F;
     s32 animation_frames;
     s32 animation_tick;
     s32 selected_entry;
     s32 previous_selection;
-    u8 label_text[3][0x48];
+    SpritePartTexture label_text[3][6];
     MenuDisplayBlock display_block;
     DisplayPositionWords display_vector;
     DisplayPositionWords node_vector;
     u8 sprite[0xC];
-    struct S_800491F4 *chain;
+    struct ItemMenuPart *chain;
     CardChoiceDisplayNode *entries[CARD_COMMAND_ENTRIES];
     CardChoiceDisplayNode nodes[CARD_COMMAND_ENTRIES];
     MenuDisplayBlock blocks[CARD_COMMAND_ENTRIES];

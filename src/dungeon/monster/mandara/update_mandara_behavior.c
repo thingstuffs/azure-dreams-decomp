@@ -32,6 +32,8 @@
 #include "dungeon/actor/state.h"
 #include "dungeon/level.h"
 #include "dungeon/monster/mandara_frames.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_status_flags.h"
 
 
 /* Selects movement, attacks, and spells from actor status, including a timed directional particle
@@ -65,8 +67,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
             u32 post_index;
 
             sprite->frameTable = post_table;
-            post_index = ((g_game_work.view.camera_rotation.parts.viewAngle +
-                entity->facing + 0x100) >> 9) & 7;
+            post_index = VIEW_DIRECTION(entity->facing);
             select_sprite_entry(sprite,
                 post_table[post_index],
                 0);
@@ -74,7 +75,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
         return;
     }
 
-    if (entity->flags1C & 0x200) {
+    if (entity->flags1C & ACTOR_ASLEEP) {
         if (sprite->frameTable == mandara_frame_set_1) {
             self_object->action_id = 0xD;
             self_object->action_phase = 1;
@@ -90,7 +91,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
     if (!(g_dungeon_status.flags & 0x2000)) {
         u32 state;
 
-        if (entity->flags1C & 0x100) {
+        if (entity->flags1C & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(self_object, aux_entity, sprite, entity);
             return;
         }
@@ -100,7 +101,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
             if (sprite->frameTable != mandara_direction_frames) {
                 sprite->frameTable = mandara_direction_frames;
                 select_sprite_entry(sprite,
-                    mandara_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                    mandara_direction_frames[VIEW_DIRECTION(entity->facing)],
                     0);
             }
             self_object->action_id = state;
@@ -114,7 +115,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
                     self_object->tail.scratch.mandara.saved_facing = entity->facing;
                     entity->facing =
                         (entity->movement_facing + 0x800) & 0xFFF;
-                    sprite->flags &= 0x9FFF;
+                    sprite->flags &= ~SPRITE_ANIM_DONE;
                     self_object->unk_A4.halves.high = 300;
                 }
                 self_object->tail.scratch.mandara.phase++;
@@ -140,7 +141,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
                     self_object->tail.scratch.mandara.phase++;
                     sprite->frameTable = mandara_frame_set;
                     select_sprite_entry(sprite,
-                        mandara_frame_set[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                        mandara_frame_set[VIEW_DIRECTION(entity->facing)],
                         0);
                     self_object->unk_A4.halves.high = 0;
                     return;
@@ -188,7 +189,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
                     part->scale_x = 0x1000;
                     part->tpage_abr = 0;
                     part->frame_entry = &secondary_sprite;
-                    part->flags |= 0xC;
+                    part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                     texture_word = secondary_sprite.source;
                     color |= 0x8080;
                     part->frame_index = 0;
@@ -202,7 +203,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
                 old_timer = self_object->unk_A4.halves.high;
                 self_object->unk_A4.halves.high = old_timer + 1;
                 if ((s16)old_timer >= 3) {
-                    sprite->flags &= 0xF7FF;
+                    sprite->flags &= ~SPRITE_ANIM_PAUSED;
                     aux_entity->velocity_y.v = 0;
                     aux_entity->velocity_x.v = 0;
                     self_object->unk_A4.halves.high = 4;
@@ -218,7 +219,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
 
                 self_object->unk_A4.halves.high = timer;
                 if (((s32)timer << 16) <= 0) {
-                    sprite->flags &= 0xF7FF;
+                    sprite->flags &= ~SPRITE_ANIM_PAUSED;
                     aux_entity->velocity_y.v = 0;
                     aux_entity->velocity_x.v = 0;
                     self_object->unk_A4.halves.high = 3;
@@ -258,7 +259,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
                     entity->facing = self_object->tail.scratch.mandara.saved_facing;
                     sprite->frameTable = mandara_direction_frames;
                     select_sprite_entry(sprite,
-                        mandara_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                        mandara_direction_frames[VIEW_DIRECTION(entity->facing)],
                         0);
                     self_object->tail.scratch.mandara.phase = 0;
                     return;
@@ -272,7 +273,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
             self_object->action_state_flags &= 0xFFF3;
             if (entity->hp_delta == 0 ||
                 begin_ready_actor_directional_action(self_object, aux_entity, sprite, mandara_hurt_direction_frames) == 0) {
-                if (entity->flags1C & 0x80000) {
+                if (entity->flags1C & ACTOR_LIFTED) {
                     begin_actor_move_to_target_facing(self_object, aux_entity, sprite, entity);
                     func_80174250(self_object, aux_entity, sprite, entity);
                     return;
@@ -290,7 +291,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
     sprite->room_index = result;
 
     if (entity->pending_turn_updates > 0) {
-        if (entity->flags1C & 0x20) {
+        if (entity->flags1C & ACTOR_PARALYZED) {
             update_actor_status_and_mp(entity);
             return;
         }
@@ -298,27 +299,27 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
             choose_block_move_slot_a(self_object, aux_entity, sprite, entity);
             return;
         }
-        if (!(entity->action_flags & 0x8000)) {
+        if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
             if ((g_dungeon_status.flags & 0x2000) &&
                 ((check_entity_relation(entity,
                     (previous_node = primary_actor_record->previous_actor_header,
                     previous_body = NODE_BODY(previous_node), previous_actor = previous_body)) << 16) != 0)) {
                 return;
             }
-            if ((relink_hikewne_path(self_object, aux_entity, sprite, 0) << 16) == 0) {
+            if (relink_hikewne_path(self_object, aux_entity, sprite, 0) == 0) {
                 return;
             }
             entity->action_flags |= 0x4000;
-            if (!(entity->action_flags & 0x8000)) {
+            if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
                 choose_block_move_slot_a(self_object, aux_entity, sprite, entity);
                 return;
             }
         }
 
-        switch (entity->action_flags & 0x3FFF) {
+        switch (entity->action_flags & ACTOR_ACTION_CODE_MASK) {
         case 8:
         case 9:
-            if ((entity->action_flags & 0x3FFF) == 9) {
+            if ((entity->action_flags & ACTOR_ACTION_CODE_MASK) == 9) {
                 case_flags = self_object->action_state_flags | 0x8000;
             } else {
                 case_flags = self_object->action_state_flags & 0x7FFF;
@@ -348,6 +349,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
                 return;
             }
         }
+        /* fallthrough */
         case 12:
             update_actor_status_and_mp(entity);
             return;
@@ -369,10 +371,10 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
 
     final_flags =
         entity->flags1C;
-    if (!(final_flags & 0x2000)) {
+    if (!(final_flags & ACTOR_PLAYER_SIDE)) {
         if ((result < 0) || !(dungeon_rooms[result].flags & 2)) {
             u32 final_mask =
-                final_flags & 0x430;
+                final_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED);
             if (!final_mask) {
 
                 if ((test_neighbor_position_relation(
@@ -396,8 +398,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
             u32 post_index;
 
             sprite->frameTable = post_table;
-            post_index = ((g_game_work.view.camera_rotation.parts.viewAngle +
-                entity->facing + 0x100) >> 9) & 7;
+            post_index = VIEW_DIRECTION(entity->facing);
             select_sprite_entry(sprite,
                 post_table[post_index],
                 0);

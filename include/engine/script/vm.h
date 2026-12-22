@@ -1,6 +1,6 @@
 #ifndef ENGINE_SCRIPT_VM_H
 #define ENGINE_SCRIPT_VM_H
-/* Prototypes of the functions defined in src/engine/script/vm/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/script/vm/. */
 
 #include "common.h"
 #include "engine/message/controller.h"
@@ -74,7 +74,7 @@ void script_clear_variable(struct MessageWindow *window);
 void script_copy_variable_reversed(struct MessageWindow *window);
 
 /* vm_op_divide_values.c */
-s32 script_divide(struct MessageWindow *window);
+void script_divide(struct MessageWindow *window);
 
 /* vm_op_fill_sixteen_values.c */
 void script_fill_variables(struct MessageWindow *window);
@@ -136,7 +136,7 @@ void noop_after_window_shrink(void);
 void noop_after_menu_slot_release(void);
 void noop_after_cursor_extent_completion(void);
 void noop_runtime_record_idle(struct MessageWindow *window);
-void noop_installed_script_action(void);
+void noop_installed_script_action(struct MessageWindow *window);
 void script_nop_02(void);
 void script_nop_03(void);
 void script_nop_04(void);

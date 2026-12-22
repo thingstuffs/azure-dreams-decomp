@@ -11,8 +11,8 @@ void dispatch_flag_test_state(void) {
     u8 state_index;
     TownObjectSet *state;
 
-    /* BYTES: Indexing the table directly changes the address calculation (bytes-20261220-651). */
-    state = (TownObjectSet *)((town_scene_root->unk_14 * 0x1C) + (unsigned long)installed_object_sets);
+    /* BYTES: Indexing the table directly changes the address calculation. */
+    state = (TownObjectSet *)((town_scene_root->extra_id * 0x1C) + (unsigned long)installed_object_sets);
     state_index = state->flags;
-    state->choices[state_index].text(state, state_index, ((s32)town_scene_root->unk_00));
+    state->choices[state_index].text(state, state_index, town_scene_root->slot);
 }

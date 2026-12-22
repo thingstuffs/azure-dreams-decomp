@@ -35,7 +35,7 @@ void update_expanding_spiral_sprite(ExpandingSpiralBody *state, ObjectPosition *
         (s32)(0 - ((rcos(state->angle - angle_table->view.camera_rotation.parts.viewAngle) >> 4) << 8)) >> 8;
 
     advance_sprite_animation_and_textures(sprite);
-    if (sprite->flags & 0x6000) {
+    if (sprite->flags & SPRITE_ANIM_DONE) {
         select_record_entry_and_value(sprite, ribbon_sprite_entries, 0);
     }
 }

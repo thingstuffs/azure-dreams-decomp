@@ -29,7 +29,7 @@ void _SpuInit(s32 channel);
 s32 SpuReserveReverbWorkArea(s32 enabled);
 void _spu_setReverbAttr(struct SoundReverbParameters *source);
 s32 SpuSetReverb(s32 enable);
-s32 _spu_Fw(s32 channel, s32 playback_param);
+s32 _spu_Fw(u8 *addr, u32 size);
 s32 _spu_Fr(s32 buffer_addr, s32 size);
 
 #endif

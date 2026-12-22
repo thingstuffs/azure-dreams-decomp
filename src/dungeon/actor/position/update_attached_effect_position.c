@@ -81,13 +81,11 @@ void update_attached_effect_position(ActorStatusPanel *object, ObjectPosition *p
             do {
                 void *entry = object->text_buffers[entry_index];
                 if (entry != 0) {
-                    NODE_HEADER(entry)->flags |= 0x8000;
-                    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                    NODE_MARK_REMOVE(entry);
                 }
                 entry_index++;
             } while (entry_index < 4);
-            NODE_HEADER(object)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(object);
             return;
         }
     }

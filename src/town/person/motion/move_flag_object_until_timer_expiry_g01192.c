@@ -1,6 +1,4 @@
-/* Move flag object until timer expiry.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_800CF814.
- */
+/* Move flag object until timer expiry. */
 #include "town/person/motion/move_flag_object_until_timer_expiry_g01192.h"
 
 /* Moves the object by fixed steps until its timer expires, then advances the state. */

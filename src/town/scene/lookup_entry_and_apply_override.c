@@ -18,17 +18,17 @@ void *lookup_entry_and_apply_override(TownObjectSet *lookup_key, s32 unused, s32
     entry_data = apply_entry_position(&casino_override_response_entries, casino_override_required_entry_flags, lookup_key, entry_id);
 
     if (entry_id == 50 && resolve_entry_flag(&casino_override_response_entries, lookup_key, 50)) {
-        return D_80018481;
+        return casino_selection_50_override_response;
     }
     if (entry_id == 33 && resolve_entry_flag(&casino_override_response_entries, lookup_key, 33)) {
-        return D_80018642;
+        return casino_selection_33_override_response;
     }
     if (entry_id == 12) {
         if (!resolve_entry_flag(&casino_override_response_entries, lookup_key, 12)) {
             clear_script_flag_bit(F_sbs43_pad14);
         }
         if (get_script_flag_mask(F_sbs43_pad14)) {
-            return D_80018B70;
+            return casino_selection_12_pad14_response;
         }
     }
     return entry_data;

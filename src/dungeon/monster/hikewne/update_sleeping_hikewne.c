@@ -22,6 +22,7 @@ extern s32 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/monster/hikewne_frames.h"
 
 #include "dungeon/actor/state.h"
+#include "shared/actor_status_flags.h"
 
 /* Advances the actor state sequence and selects effects for its facing direction. */
 /* Animates Hikewne's status-slot-1 entry and recovery, updates MP and turns while active, then restores
@@ -37,7 +38,7 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
     case 0:
     {
         u8 *local_table_0;
-        if ((entity->flags & 0xE000) == 0) {
+        if ((entity->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
 
@@ -125,7 +126,7 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
             }
 
             actor_flags = actor->flags1C;
-            if ((actor_flags & 0x100) != 0) {
+            if ((actor_flags & ACTOR_PUSH_PENDING) != 0) {
                 begin_pushed_actor_move(action, context, entity, actor);
                 return;
             }
@@ -181,7 +182,7 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
         frame_index &= 7;
         frame = frame_index + local_table_3;
         select_sprite_entry(entity, *frame, 0);
-        if ((entity->flags & 0x8000) != 0) {
+        if ((entity->flags & SPRITE_OFFSCREEN) != 0) {
             break;
         }
         action->action_phase++;
@@ -196,7 +197,7 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
         u32 phase_flag = 0x40000;
         u32 phase_flags;
 
-        if ((entity->flags & 0xE000) == 0) {
+        if ((entity->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
 

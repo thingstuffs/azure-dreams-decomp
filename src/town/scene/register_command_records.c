@@ -8,5 +8,5 @@
 s32 register_command_records(void)
 {
     init_sequential_command_records(scene_command_records);
-    return D_80019B88 = town_scene_root->services->open_shop(0, 0, 0, scene_command_records);
+    return scene_command_shop_handle = town_scene_root->services->open_shop(0, 0, 0, scene_command_records);
 }

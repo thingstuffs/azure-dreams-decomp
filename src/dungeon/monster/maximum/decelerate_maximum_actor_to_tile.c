@@ -7,6 +7,7 @@
 #include "dungeon/actor.h"
 
 #include "dungeon/monster/maximum.h"
+#include "shared/actor_status_flags.h"
 
 /* Updates directional movement, then returns the actor to its tile position. */
 void decelerate_maximum_actor_to_tile(ActorRecord *animation, ObjectPosition *motion,
@@ -15,10 +16,8 @@ void decelerate_maximum_actor_to_tile(ActorRecord *animation, ObjectPosition *mo
     s32 direction;
     s32 state;
     s32 move_ticks;
-    s32 biased_x;
     s32 velocity_x;
     s32 velocity_y;
-    s32 biased_y;
 
     timer = (u16)animation->action_timer - 1;
     direction = ((u16)actor->movement_facing >> 9) & 7;
@@ -38,7 +37,7 @@ void decelerate_maximum_actor_to_tile(ActorRecord *animation, ObjectPosition *mo
             begin_actor_display_action(animation, motion, tile, maximum_frame_set_3);
             return;
         }
-        if ((tile->flags & 0x8000) != 0) {
+        if ((tile->flags & SPRITE_OFFSCREEN) != 0) {
             animation->action_phase = 3;
             return;
         }
@@ -50,19 +49,12 @@ void decelerate_maximum_actor_to_tile(ActorRecord *animation, ObjectPosition *mo
         motion->velocity_x.v = dir_step_x[direction] << 18;
         motion->velocity_y.v = dir_step_y[direction] << 18;
         move_ticks = 5;
-        if ((actor->flags1C & 0x228) != 0) {
+        if ((actor->flags1C & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY)) != 0) {
             move_ticks = 8;
         }
         animation->action_timer = move_ticks;
-        velocity_x = motion->velocity_x.v;
-        biased_x = velocity_x;
-        if (velocity_x < 0) {
-            biased_x = velocity_x + 3;
-        }
-        velocity_y = motion->velocity_y.v;
-        motion->velocity_x.v = velocity_x - (biased_x >> 2);
-        biased_y = velocity_y;
-        motion->velocity_y.v = velocity_y - (biased_y / 4);
+        motion->velocity_x.v -= motion->velocity_x.v / 4;
+        motion->velocity_y.v -= motion->velocity_y.v / 4;
         animation->action_phase = animation->action_phase + 1;
         break;
     case 2:

@@ -13,6 +13,7 @@
 #include "dungeon/item.h"
 
 #include "dungeon/player/object/action_state.h"
+#include "shared/actor_status_flags.h"
 
 /* Dispatch an target action and update the actor and destination state. */
 void dispatch_target_action(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *destination, ActorRecord *target)
@@ -30,7 +31,7 @@ void dispatch_target_action(ActorRecord *actor, ObjectPosition *action_context, 
 
         if ((get_entity_effect_value(target, STATUS_SLEEP) << 16) == 0) {
             if (!(flags->flags & 0x2000)) {
-                if (target->flags1C & 0x100) {
+                if (target->flags1C & ACTOR_PUSH_PENDING) {
                     begin_pushed_actor_move(actor, action_context, destination, target);
                     return;
                 }
@@ -45,7 +46,7 @@ void dispatch_target_action(ActorRecord *actor, ObjectPosition *action_context, 
                     return;
                 }
 
-                if (target->flags1C & 0x80000) {
+                if (target->flags1C & ACTOR_LIFTED) {
                     begin_actor_move_to_target_facing(actor, action_context, destination, target);
                     update_actor_transform_from_parent_callback(actor, action_context, destination, target);
                     return;

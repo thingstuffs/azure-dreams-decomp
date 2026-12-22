@@ -51,7 +51,7 @@ struct ObjectPosition;
 
 /* Lifetime, angle, center and radius shared by the angled-source updater. */
 typedef struct AngledSourceEffectBody {
-    /* PAD: Bytes 0x03-0x19, 0x1C-0x1D, 0x22-0x3F keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x03-0x19, 0x1C-0x1D, 0x22-0x3F keep the body layout. Nothing uses them after the node is cleared. */
     u8 base_red;
     u8 base_green;
     u8 base_blue;
@@ -78,7 +78,6 @@ struct ActorRecord;
 #include "dungeon/actor/lifecycle.h"
 s16 sample_terrain_surface_height();
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-void update_actor_status_and_mp(ActorRecord *entity);
 s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
 void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
@@ -87,11 +86,10 @@ s16 get_actor_height_difference(ActorRecord *left_record, ActorRecord *right_rec
 s16 check_diagonal_side_height(s32 direction, s16 tile_x, s16 tile_y, s16 height);
 s32 check_directional_move_and_terrain(u32, void *, ActorRecord *, u16);
 ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
-u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
+s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
 struct ObjectNodeHeader;
-s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition *motion, void *target_tile, ActorRecord *actor);
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
 #include "engine/cd.h"
@@ -102,19 +100,16 @@ s32 get_tile_chebyshev_distance(void *, void *);
 
 
 s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *target_tile, ActorRecord *height_state);
-void project_sprite_commands(void *context, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
-void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
 #include "engine/graphics.h"
 s32 lookup_masked_byte_table(ActorRecord *actor);
 #include "dungeon/level/unlink_entity_node_api.h"
-void decrement_monster_entry_count(s16 requested_id, s16 requested_type);
 #include "dungeon/actor/state/create_status_linked_render_effect_api.h"
 extern u8 clown_direction_frames[];
 extern u8 clown_alt_direction_frames[];
 extern ActorActionHandler clown_callbacks[];
 extern u8 clown_hurt_direction_frames[];
 extern u8 clown_spell_direction_frames[];
-extern u8 D_80174254[];
+extern u8 clown_reset_direction_frames[];
 extern u8 clown_attack_direction_frames[];
 extern u8 clown_frame_set[];
 extern u8 clown_defeat_direction_frames[];
@@ -123,7 +118,6 @@ extern s16 clown_fade_count;
 #include "dungeon/effect/sprite/shared_entries.h"
 #include "engine/node.h"
 extern void *clown_transition_sprite_source;
-extern u8 resource_completion_callback_address[];
 extern u8 dungeon_resource_buffer[];
 extern u32 clown_image_commands[];
 extern s32 clown_cd_effect_resource_offsets[];
@@ -165,10 +159,10 @@ void fade_entity_colors_to_neutral(MonsterTintTransition *entity, ObjectPosition
 
 void finish_actor_action_animation(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *anim, ActorRecord *actor);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 void *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_value);
 
-extern u8 clown_object_callback_3[];
+void clown_object_callback_3(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 
 #endif

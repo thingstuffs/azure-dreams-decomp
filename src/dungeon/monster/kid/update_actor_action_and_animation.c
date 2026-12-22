@@ -34,13 +34,13 @@ void update_actor_action_and_animation(ActorRecord *controller_in, ObjectPositio
     switch (state) {
     case 0:
         controller_in->height_offset.value += 0x100000;
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         sprite->frameTable = kid_alt_spawn_direction_frames;
         actor = (ActorRecord *)((u8 *)actor + 0x2A);
         select_sprite_entry(sprite,
-            kid_alt_spawn_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + *(s16 *)actor + 0x100) >> 9) & 7],
+            kid_alt_spawn_direction_frames[VIEW_DIRECTION(*(s16 *)actor)],
             0);
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -51,11 +51,11 @@ void update_actor_action_and_animation(ActorRecord *controller_in, ObjectPositio
         if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) == 0) {
             sprite->frameTable = kid_frame_set_4;
             select_sprite_entry(sprite,
-                kid_frame_set_4[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                kid_frame_set_4[VIEW_DIRECTION(actor->facing)],
                 0);
             actor_flags = actor->flags1C | 0x40000;
             actor->flags1C = actor_flags;
-            if (sprite->flags & 0x8000) {
+            if (sprite->flags & SPRITE_OFFSCREEN) {
                 actor->flags1C = actor_flags & ~0x200;
                 controller_in = (ActorRecord *)((u8 *)controller_in + 0x8C);
                 *(ActorActionHandler *)controller_in = update_kid_behavior;
@@ -81,11 +81,11 @@ void update_actor_action_and_animation(ActorRecord *controller_in, ObjectPositio
                 return;
             }
             actor_flags = actor->flags1C;
-            if (actor_flags & 0x100) {
+            if (actor_flags & ACTOR_PUSH_PENDING) {
                 begin_pushed_actor_move(controller_in, motion, sprite, actor);
                 return;
             }
-            if (actor_flags & 0x80000) {
+            if (actor_flags & ACTOR_LIFTED) {
                 begin_actor_move_to_target_facing(controller_in, motion, sprite, actor);
                 controller_in->tail.scratch.kid.bob_frame = 0;
                 func_80174218(controller_in, motion, sprite, actor);
@@ -128,11 +128,11 @@ void update_actor_action_and_animation(ActorRecord *controller_in, ObjectPositio
             }
             sprite->frameTable = kid_frame_set_4;
             select_sprite_entry(sprite,
-                kid_frame_set_4[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                kid_frame_set_4[VIEW_DIRECTION(actor->facing)],
                 0);
             actor_flags = actor->flags1C | 0x40000;
             actor->flags1C = actor_flags;
-            if (sprite->flags & 0x8000) {
+            if (sprite->flags & SPRITE_OFFSCREEN) {
                 actor->flags1C = actor_flags & ~0x200;
                 controller_in = (ActorRecord *)((u8 *)controller_in + 0x8C);
                 *(ActorActionHandler *)controller_in = update_kid_behavior;
@@ -153,14 +153,14 @@ void update_actor_action_and_animation(ActorRecord *controller_in, ObjectPositio
             controller_in->action_state_flags |= 0x4000;
             motion->velocity_z.v = 0xFFEC0000;
         }
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_z.v = 0;
         controller_in->tail.scratch.kid.bob_frame = 0;
         sprite->frameTable = kid_direction_frames;
         select_sprite_entry(sprite,
-            kid_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            kid_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;

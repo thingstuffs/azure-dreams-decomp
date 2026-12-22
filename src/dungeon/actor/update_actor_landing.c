@@ -37,6 +37,7 @@ void update_actor_landing(ActorRecord *motion_state, ObjectPosition *transform, 
         actor->flags1C = (actor->flags1C & ACTOR_GROUNDED_CLEAR_MASK);
         motion_state->unk_A4.value = 0;
         motion_state->action_phase = (u8) (motion_state->action_phase + 1);
+    /* fallthrough */
     case 1:
         frames_left = motion_state->action_timer;
         motion_state->height_offset.value = (s32) (motion_state->height_offset.value
@@ -62,6 +63,7 @@ void update_actor_landing(ActorRecord *motion_state, ObjectPosition *transform, 
             actor->flags1C = (actor->flags1C | ACTOR_GROUNDED);
             motion_state->action_phase = (u8) (motion_state->action_phase + 1);
         }
+    /* fallthrough */
     case 2:
         if (actor->flags1C & ACTOR_GROUNDED) {
             motion_state->action_state_flags = (u16) (motion_state->action_state_flags & 0xFFF7);
@@ -71,10 +73,10 @@ void update_actor_landing(ActorRecord *motion_state, ObjectPosition *transform, 
             set_record_integer_tile_center(transform, map_entity->tile_x, map_entity->tile_y);
             animation_table = actor_action_frames;
             map_entity->frameTable = animation_table;
-            select_record_entry_and_value(map_entity, animation_table[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
-                + actor->facing + 0x100) >> 9) & 7], 0);
+            select_record_entry_and_value(map_entity, animation_table[VIEW_DIRECTION(actor->facing)], 0);
             motion_state->action_phase = (u8) (motion_state->action_phase + 1);
         }
+    /* fallthrough */
     default:
         next_timer = motion_state->action_timer - 1;
         motion_state->action_timer = next_timer;
@@ -97,7 +99,7 @@ void update_actor_landing(ActorRecord *motion_state, ObjectPosition *transform, 
                     }
                 }
             }
-            if ((check_actor_floor_trap(map_entity, actor) << 0x10) > 0) {
+            if (check_actor_floor_trap(map_entity, actor) > 0) {
                 motion_state->unk_8C.handler = update_actor_facing_animation;
                 on_actor_status_updated(actor);
             }

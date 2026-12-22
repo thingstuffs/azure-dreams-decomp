@@ -17,6 +17,7 @@
 
 #include "dungeon/data.h"
 #include "dungeon/player/familiar_frames.h"
+#include "shared/actor_status_flags.h"
 
 /* Check the item, report restrictions, and create an action object for the actor and sprite. */
 ObjectNodeHeader *begin_holding_item(void *actor, ObjectPosition *position, struct SpriteFrameState *sprite, DungeonItemEntry *item)
@@ -111,11 +112,11 @@ print_message:
 
     set_sprite_animation_frame(
         message,
-        sound_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor_state->facing + 0x100) >> 9) & 7],
+        sound_table[VIEW_DIRECTION(actor_state->facing)],
         0,
         1);
     play_sound_if_enabled(0x511);
-    actor_state->flags1C |= 0x100000;
+    actor_state->flags1C |= ACTOR_CARRYING;
     clear_item_slot(item);
     return result;
 

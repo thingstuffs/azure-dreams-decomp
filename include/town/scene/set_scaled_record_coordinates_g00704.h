@@ -1,7 +1,6 @@
 #ifndef TOWN_SCENE_SET_SCALED_RECORD_COORDINATES_G00704_H
 #define TOWN_SCENE_SET_SCALED_RECORD_COORDINATES_G00704_H
 /* Set scaled record coordinates. Shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - XB:town/func_8032FE28. */
 
 #include "common.h"
 #include "shared/record_ptrs.h"
@@ -11,7 +10,7 @@
 
 #include "town/map/variant_data.h"
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void set_scaled_record_coordinates(s32 unused, s32 x, s32 y);
 void set_scaled_pointer_value(s32 value);
 void set_position_from_tile_and_entry_offsets(s32 unused, u32 x, u32 y);

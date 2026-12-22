@@ -1,8 +1,4 @@
-/* Rec_func_800AF254_arg1: record class from the struct census (tools/gen_records.py).
- * Provenance: param:town:func_800AF254:arg1; 7 functions (town 9); span 0xAC.
- * Reached as a parameter in: func_800AF36C:arg0 (2), func_800AF8B0:arg0 (2), func_800AF674:arg0 (1), func_800AF860:arg0 (1), func_800AFD00:arg0 (1), func_800AFD5C:arg0 (1), +1 more
- * Every view here is one some function reads the offset with; member names are offsets
- * until evidence names them.  Regenerate, never hand-edit: the census is the source. */
+/* Record read at the offsets below; a member is named by its offset until its meaning is known. */
 #ifndef REC_FUNC_800AF254_ARG1_H
 #define REC_FUNC_800AF254_ARG1_H
 

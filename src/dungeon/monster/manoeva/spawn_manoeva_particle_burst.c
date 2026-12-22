@@ -10,8 +10,6 @@
 #include "sdk/libc.h"
 
 
-   /* arg0 in spawn_manoeva_particle_burst */
-
 
 
 /* Spawns up to sixteen particles with randomized offsets and velocities. */
@@ -40,7 +38,7 @@ void spawn_manoeva_particle_burst(ObjectPosition *origin, SpriteFrameState *sour
             sprite->animation_resource = image;
             sprite_flags = sprite->flags;
             source_y = source_sprite->clut;
-            sprite->flags = sprite_flags | 0xC;
+            sprite->flags = sprite_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
             sprite->clut = source_y - 0x80;
             select_sprite_entry(sprite, 0x41, 0);
             motion = particle->position;

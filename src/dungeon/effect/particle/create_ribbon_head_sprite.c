@@ -26,7 +26,7 @@ void create_ribbon_head_sprite(TargetedRibbonBody *source, ObjectPosition *origi
         render_state = object->sprite;
         render_state->tpage_abr = 0x20;
         render_state->depth_bias = 0;
-        render_state->flags = (u16) (render_state->flags | 0xC);
+        render_state->flags = (u16) (render_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         position = object->position;
         position->x.v = origin->x.v + (ribbon_vertices[source->ribbon_index][0][0][0] << 0x11);
         position->y.v = origin->y.v + (ribbon_vertices[source->ribbon_index][0][0][1] << 0x11);

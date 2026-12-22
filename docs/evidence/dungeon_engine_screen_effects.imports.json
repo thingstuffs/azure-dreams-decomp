@@ -19,19 +19,7 @@
       "basis": "Existing proven runtime DMA load receipt, unchanged."
     }
   },
-  "views": {
-    "D_80080000": {
-      "symbol": "D_80080000",
-      "kind": "data",
-      "vma": 2148007936,
-      "foff": 342016,
-      "view_bytes": 4,
-      "owner": "retail_asset:baserom/slus_006.14",
-      "asset": "baserom/slus_006.14",
-      "map": "slus_load",
-      "evidence": "docs/evidence/dungeon_engine_screen_effects.imports.json"
-    }
-  },
+  "views": {},
   "runtime_views": {
     "D_801C9E40": {
       "symbol": "D_801C9E40",

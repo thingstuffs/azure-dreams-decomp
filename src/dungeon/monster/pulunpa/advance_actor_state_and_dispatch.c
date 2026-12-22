@@ -33,7 +33,7 @@ void advance_actor_state_and_dispatch(ActorRecord *body, ObjectPosition *positio
         u8 *facing_frames;
 
 
-        if ((sprite->flags & 0xE000) == 0) {
+        if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
 
@@ -47,7 +47,7 @@ void advance_actor_state_and_dispatch(ActorRecord *body, ObjectPosition *positio
         select_sprite_entry(
             sprite,
             facing_frames[
-                ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                VIEW_DIRECTION(actor->facing)],
             0);
         goto increment_state;
     }
@@ -121,7 +121,7 @@ void advance_actor_state_and_dispatch(ActorRecord *body, ObjectPosition *positio
         select_sprite_entry(
             sprite,
             facing_frames_2[
-                ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                VIEW_DIRECTION(actor->facing)],
             0);
 
         g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -133,7 +133,7 @@ increment_state:
     case 2:
     {
 
-        if ((sprite->flags & 0xE000) == 0) {
+        if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
 

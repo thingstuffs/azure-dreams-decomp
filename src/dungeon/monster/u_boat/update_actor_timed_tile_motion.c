@@ -17,6 +17,8 @@
 
 #include "dungeon/monster/u_boat.h"
 #include "dungeon/item.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_status_flags.h"
 
 /* Updates timed actor movement, landing animations, and the next action. */
 void update_actor_timed_tile_motion(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
@@ -30,17 +32,17 @@ void update_actor_timed_tile_motion(ActorRecord *action, ObjectPosition *motion,
     phase = action->action_phase;
     switch (phase) {
     case 0:
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
         anim_table_2 = uboat_timed_motion_frames;
 
         sprite->frameTable = anim_table_2;
         select_sprite_entry(sprite,
-            anim_table_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            anim_table_2[VIEW_DIRECTION(actor->facing)],
             1);
         action->action_state_flags |= 8;
-        actor->flags1C &= 0xF7FFFFFF;
+        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         action->tail.scratch.u_boat.ticks = 5;
         action->unk_A4.value = 0;
         action->action_phase++;
@@ -78,13 +80,13 @@ void update_actor_timed_tile_motion(ActorRecord *action, ObjectPosition *motion,
         if (next_move_ticks < 0) {
             action->height_offset.parts.high = -0x10;
             action->action_state_flags &= 0xFFF7;
-            actor->flags1C |= 0x08000000;
+            actor->flags1C |= ACTOR_GROUNDED;
             action->action_phase++;
         }
     }
                         /* fallthrough */
     case 2:
-        if (actor->flags1C & 0x08000000) {
+        if (actor->flags1C & ACTOR_GROUNDED) {
             u8 *anim_table;
 
             action->action_state_flags &= 0xFFF7;
@@ -96,7 +98,7 @@ void update_actor_timed_tile_motion(ActorRecord *action, ObjectPosition *motion,
 
             sprite->frameTable = anim_table;
             select_sprite_entry(sprite,
-                anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                anim_table[VIEW_DIRECTION(actor->facing)],
                 0);
             action->action_phase++;
         }
@@ -108,7 +110,7 @@ void update_actor_timed_tile_motion(ActorRecord *action, ObjectPosition *motion,
         if (sprite->frameTable != anim_table) {
             sprite->frameTable = anim_table;
             select_sprite_entry(sprite,
-                anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                anim_table[VIEW_DIRECTION(actor->facing)],
                 0);
             if (action->tail.scratch.u_boat.state == 0) {
                 create_owner_linked_directional_object(action, motion, sprite);
@@ -136,19 +138,19 @@ void update_actor_timed_tile_motion(ActorRecord *action, ObjectPosition *motion,
     }
     actor_flags = actor->flags1C;
 
-    if (actor_flags & 0x2000) {
-        if (actor->action_flags & 0x8000) {
-            actor->action_flags &= 0x7FFF;
+    if (actor_flags & ACTOR_PLAYER_SIDE) {
+        if (actor->action_flags & ACTOR_ACTION_PENDING) {
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
-    } else if (!(actor_flags & 0x410)) {
-        if (actor_flags & 0x20000) {
+    } else if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+        if (actor_flags & ACTOR_PLAYER_AWARE) {
             actor->facing = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y,
                 reference_tile_object.tile_x, reference_tile_object.tile_y, &target_distance);
         }
     }
 
-    if ((check_actor_floor_trap(sprite, actor) << 16) <= 0) {
+    if (check_actor_floor_trap(sprite, actor) <= 0) {
         return;
     }
     action->unk_8C.handler = update_actor_turn_and_action;

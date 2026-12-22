@@ -7,7 +7,7 @@
 
 
 /* Format and output an item's value and flag marker for supported item categories. */
-void *format_item_value_and_flag_marker(void *output, DungeonItemEntry *item) {
+void *format_item_value_and_flag_marker(struct SpritePartTexture *output, DungeonItemEntry *item) {
     u8 text[0x20];
     u8 category;
     s32 category_kind;

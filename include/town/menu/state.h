@@ -1,7 +1,7 @@
 #ifndef TOWN_MENU_STATE_H
 #define TOWN_MENU_STATE_H
 #include "town/menu/object.h"
-/* Prototypes of the functions defined in src/town/menu/state/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/menu/state/. */
 
 #include "common.h"
 #include "shared/entity.h"
@@ -34,7 +34,7 @@ typedef struct DoorProjectionChild {
 
 void initialize_indexed_render_state(DoorProjectionChild *object, ObjectPosition *unused, struct SpriteFrameState *render_state);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 struct CatalogDisplay;
 void initialize_catalog_state(struct CatalogDisplay *state);
 

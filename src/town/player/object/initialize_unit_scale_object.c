@@ -13,7 +13,7 @@ void initialize_unit_scale_object(TownObjectRecord *object, ObjectPosition *posi
     NODE_HEADER(object)->update_callback = retire_object_on_check_or_callback;
     object->state_callback = &start_effect_when_bookshelf_fell;
     initialize_sprite_defaults(object, transform, 0xA);
-    init_scene_node_mode_3(object, position, &bookshelf_effect_object_bounds);
+    init_scene_node_mode_3(&object->collider.head, position, &bookshelf_effect_object_bounds);
     transform->offset_x = 0x1000;
     transform->scale_y = 0x1000;
     transform->scale_x = 0x1000;

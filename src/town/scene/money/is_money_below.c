@@ -7,5 +7,5 @@
 
 /* Returns whether the stored value is below the threshold. */
 s32 is_money_below(s32 threshold) {
-    return town_scene_root->town_state->money < threshold;
+    return town_scene_root->town_state->town_money < threshold;
 }

@@ -124,7 +124,7 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
     render_state = &g_game_work.draw_buffer;
 
     if (scene_sprite_list_initialized == 0) {
-        u8 *sprite_slot;
+        SpritePartTexture *sprite_slot;
         s32 origin_offset;
         SpritePartTexture *glyph;
         u8 *sprite_ids;
@@ -144,7 +144,7 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
                 scene_sprite_list_base = glyph;
             }
             sprite_index++;
-            sprite_slot += 0xC;
+            sprite_slot++;
         } while (sprite_index < 0xE);
     }
 

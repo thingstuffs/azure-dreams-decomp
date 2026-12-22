@@ -32,7 +32,7 @@ void return_actor_to_tile_center(ActorRecord *action, ObjectPosition *motion, Sp
             begin_actor_display_action(action, motion, entity, garuda_zero_hp_display_frames);
             return;
         }
-        if (entity->flags & 0x8000) {
+        if (entity->flags & SPRITE_OFFSCREEN) {
             action->action_timer = 0;
             action->action_phase = 2;
             return;
@@ -46,6 +46,7 @@ void return_actor_to_tile_center(ActorRecord *action, ObjectPosition *motion, Sp
         motion->velocity_x.v -= motion->velocity_x.v / 4;
         motion->velocity_y.v -= motion->velocity_y.v / 4;
 
+    /* fallthrough */
     case 1:
         motion->velocity_x.v +=
             dir_step_x[((actor->movement_facing) >> 9) & 7] << 10;
@@ -53,7 +54,7 @@ void return_actor_to_tile_center(ActorRecord *action, ObjectPosition *motion, Sp
             dir_step_y[((actor->movement_facing) >> 9) & 7] << 10;
         if (action->action_timer > 0) {
             action->action_timer = action->action_timer - 1;
-        } else if (entity->flags & 0x6000) {
+        } else if (entity->flags & SPRITE_ANIM_DONE) {
             action->action_timer = 0;
         }
         if (action->action_timer != 0) {

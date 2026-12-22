@@ -17,7 +17,7 @@ s32 dispatch_by_leading_id_flags(void) {
     set_count = 0;
     if (*flag_ids != 0) {
         s32 flag_group;
-        flag_bits = devkit_state_block_pointer;
+        flag_bits = devkit_state_block_pointer->flag_bits;
         flag_cursor = flag_ids;
         do {
         flag_id = (s32)*flag_cursor;

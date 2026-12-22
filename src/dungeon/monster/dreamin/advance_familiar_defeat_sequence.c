@@ -19,6 +19,7 @@ extern void try_apply_action_by_chance(void *, s32, s32);
 
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
+#include "shared/actor_action_flags.h"
 
 /*
  * Runs the familiar's two-step defeat: shows its defeat message and animation, then spends its MP,
@@ -46,7 +47,7 @@ void advance_familiar_defeat_sequence(ActorRecord *work, ObjectPosition *part_a,
         actor->target = object;
         part_b->frameTable = dreamin_hypnosis_direction_frames;
         select_sprite_entry(part_b,
-            dreamin_hypnosis_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            dreamin_hypnosis_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         play_sound_if_enabled(0x812);
         work->action_phase = work->action_phase + 1;
@@ -55,7 +56,7 @@ void advance_familiar_defeat_sequence(ActorRecord *work, ObjectPosition *part_a,
         part_a->velocity_x.v = 0;
         return;
     case 1:
-        if (!(part_b->flags & 0xE000)) {
+        if (!(part_b->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         spend_actor_mp(actor, 0xC00);
@@ -63,7 +64,7 @@ void advance_familiar_defeat_sequence(ActorRecord *work, ObjectPosition *part_a,
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         if (actor->pending_turn_updates == 0) {
-            actor->action_flags &= 0x7FFF;
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         } else {
             actor_update_node_cursor = NODE_HEADER(actor);
         }

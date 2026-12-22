@@ -1,5 +1,5 @@
 #include "common.h"
-extern void *spawn_mode_dependent_112_object(s16,s16,s16,s16);
+#include "dungeon/monster/volcano.h"
 
-/* Logical entry allocation; the native TU owns the physical typed entry. */
+/* A separate listing of the entry pointer to spawn_mode_dependent_112_object; the real entry is provided by another file. */
 void *(*const D_80170800)(s16,s16,s16,s16)=spawn_mode_dependent_112_object;

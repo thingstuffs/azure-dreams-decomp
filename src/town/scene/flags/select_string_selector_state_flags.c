@@ -1,3 +1,4 @@
+#include "town/data.h"
 #include "town/scene/entry_flag_queries.h"
 #include "slus/data.h"
 #include "slus/event_string_fallback_data.h"
@@ -20,9 +21,9 @@ char *select_string_selector_state_flags(struct TownObjectSet *unused_0, s32 unu
 
     switch (selector - 12) {
     case 7:
-        return D_8001BF7C;
+        return bar_state_flags_selector_19_message;
     case 6:
-        return D_80021EE4;
+        return bar_state_flags_selector_18_message;
     case 40:
     case 41:
     case 42:

@@ -33,7 +33,6 @@ void ease_value_and_remove_node(FloatingNumberWidgetBody *widget)
         flag_object_for_removal(body);
         body = widget->label_buffer;
         flag_object_for_removal(body);
-        NODE_HEADER(widget)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(widget);
     }
 }

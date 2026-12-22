@@ -47,13 +47,13 @@ void update_entity_animation_and_color_fade(ActorRecord *controller, ObjectPosit
     switch (state) {
     case 0:
         entity->flags1C |= 0x10000000;
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         sprite->frameTable = maximum_frame_set_2;
         select_sprite_entry(
             sprite,
-            maximum_frame_set_2[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            maximum_frame_set_2[VIEW_DIRECTION(entity->facing)],
             0);
         counter_base = &g_dungeon_status;
         counter_base->activity_counts.parts.pending_action_count =
@@ -66,9 +66,9 @@ void update_entity_animation_and_color_fade(ActorRecord *controller, ObjectPosit
             sprite->frameTable = maximum_frame_set_1;
             select_sprite_entry(
                 sprite,
-                maximum_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                maximum_frame_set_1[VIEW_DIRECTION(entity->facing)],
                 0);
-            if (sprite->flags & 0x8000) {
+            if (sprite->flags & SPRITE_OFFSCREEN) {
                 entity->flags1C &= ~ACTOR_ASLEEP;
                 entity->flags1C &= 0xEFFFFFFF;
                 sprite->color.word = 0x808080;
@@ -100,11 +100,11 @@ void update_entity_animation_and_color_fade(ActorRecord *controller, ObjectPosit
         }
 
         flags = entity->flags1C;
-        if (flags & 0x100) {
+        if (flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(controller, update_mode, sprite, entity);
             return;
         }
-        if (flags & 0x80000) {
+        if (flags & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(controller, update_mode, sprite, entity);
             advance_actor_state_with_child(controller, update_mode, sprite, entity);
             return;
@@ -143,9 +143,9 @@ void update_entity_animation_and_color_fade(ActorRecord *controller, ObjectPosit
         sprite->frameTable = maximum_frame_set_1;
         select_sprite_entry(
             sprite,
-            maximum_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            maximum_frame_set_1[VIEW_DIRECTION(entity->facing)],
             0);
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             entity->flags1C &= ~ACTOR_ASLEEP;
             entity->flags1C &= 0xEFFFFFFF;
             sprite->color.word = 0x808080;
@@ -159,7 +159,7 @@ void update_entity_animation_and_color_fade(ActorRecord *controller, ObjectPosit
         return;
 
     case 2:
-        if (!(sprite->flags & 0x8000)) {
+        if (!(sprite->flags & SPRITE_OFFSCREEN)) {
             if (sprite->color.c.r < 0x80U) {
                 return;
             }

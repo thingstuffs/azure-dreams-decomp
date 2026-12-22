@@ -16,8 +16,6 @@
 #include "dungeon/monster/weadog.h"
 
 
-   /* arg1 in advance_timed_sprite_flashing_sequence */
-
 /* Advance a timed sprite flashing sequence and clean up the actor when it finishes. */
 /* Times Weadog's attack animation and damage around sprite pauses, then spends MP and restores the action
  * callback. */
@@ -34,10 +32,10 @@ void advance_timed_sprite_flashing_sequence(ActorRecord *action, ObjectPosition 
     case 0:
     {
         call_actor = actor;
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             action->action_phase = 4;
             call_sprite = sprite;
-            call_sprite->flags |= 0x6000;
+            call_sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(call_actor, call_sprite, call_actor->facing, 1);
             return;
         }
@@ -46,7 +44,7 @@ void advance_timed_sprite_flashing_sequence(ActorRecord *action, ObjectPosition 
         motion->velocity_x.v = 0;
         sprite->frameTable = weadog_frame_set_2;
         select_sprite_entry(sprite,
-            weadog_frame_set_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            weadog_frame_set_2[VIEW_DIRECTION(actor->facing)],
             0);
         action->action_timer = 0;
         action->action_phase++;
@@ -57,17 +55,17 @@ void advance_timed_sprite_flashing_sequence(ActorRecord *action, ObjectPosition 
         if (++action->action_timer == 5) {
             action->action_timer = 0;
             action->action_phase++;
-            sprite->flags |= 0x0800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
         return;
 
     case 2:
         if (++action->action_timer == 6 ||
-            (sprite->flags & 0xE000)) {
+            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             action->action_timer = 0;
             action->action_phase++;
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(0x804);
             return;
         }
@@ -75,18 +73,18 @@ void advance_timed_sprite_flashing_sequence(ActorRecord *action, ObjectPosition 
 
     case 3:
         if (++action->action_timer == 5 ||
-            (sprite->flags & 0xE000)) {
-            sprite->flags |= 0x0800;
+            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            sprite->flags |= SPRITE_ANIM_PAUSED;
         }
         if (action->action_timer == 12 ||
-            (sprite->flags & 0xE000)) {
+            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             action->action_timer = 0;
             action->action_phase++;
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         call_actor = actor;
         if (action->action_timer == 1 ||
-            (sprite->flags & 0xE000)) {
+            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             call_sprite = sprite;
             resolve_attack_damage_and_effects(call_actor, call_sprite, call_actor->facing, 1);
             return;
@@ -94,7 +92,7 @@ void advance_timed_sprite_flashing_sequence(ActorRecord *action, ObjectPosition 
         return;
 
     case 4:
-        if (sprite->flags & 0xE000) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             spend_actor_mp(actor, 0x100);
             action->unk_8C.handler = weadog_action_resume_address;
             g_dungeon_status.active_actor = 0;

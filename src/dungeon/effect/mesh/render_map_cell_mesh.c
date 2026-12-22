@@ -26,13 +26,6 @@ typedef struct CellFace {
     s32 info;           /* 0x14 */
 } CellFace;
 
-/* A map vertex (8 bytes): packed x/y word and height. */
-typedef struct MapVertex {
-    s32 xy;
-    u16 z;
-    u16 pad_06;
-} MapVertex;
-
 /* A map normal (8 bytes): packed x/y word and height sign. */
 typedef struct MapNormal {
     s32 xy;
@@ -146,9 +139,6 @@ void render_map_cell_mesh(void) {
     MapGrid *map;
     GameWork *scene;
     CellFace *face;
-    MapNormal *normal;
-    DungeonGenerationCell *cell;
-    DungeonGenerationCell *neighbor;
     s32 packet_addr;
     u8 *packet_code;
     u8 *packet_bytes;
@@ -455,10 +445,9 @@ next_edge_step:
                 while (scratch->max_x >= scratch->min_x.word) {
                     cell_index = scratch->row_base + scratch->column;
                     scratch->cell_index = cell_index;
-                    cell = (DungeonGenerationCell *)((cell_index * 6) + (unsigned long)cells);
                     packet_bytes = packet;
                     packet_code = packet_bytes + 7;
-                    if (cell->kind != 0) {
+                    if (cells[cell_index].kind != 0) {
                         s32 vertex_value;
                         s32 vertex_offset;
                         MapVertex *vertex;
@@ -467,7 +456,7 @@ next_edge_step:
                         s32 cell_height_2;
 
                         /* BYTES: Preserve the full height store before the unsigned halfword reads. */
-                        scratch->cell_height = cell->value;
+                        scratch->cell_height = cells[cell_index].value;
                         face = map->cell_faces[cells[scratch->cell_index].kind];
 next_face:
                         vertex_value = face->attr;
@@ -476,17 +465,15 @@ next_face:
                         vertex_value = face->v0;
                         vertex_offset = face->info;
                         /* Keep the scaled index first. Array indexing reverses the address add. */
-                        vertex = (MapVertex *)(vertex_value * sizeof(MapVertex) +
-                                               (s32)vertices);
-                        /* BYTES: Splitting the UV, count and flags changes the face transfer (P20-24a, P20-24b). */
+                        /* BYTES: Splitting the UV, count and flags changes the face transfer. */
                         *(s32 *)&scratch->face_uv3 = vertex_offset;
-                        vertex_value = vertex->xy;
+                        vertex_value = vertices[vertex_value].xy;
                         vertex_offset = (u16)scratch->cell_height;
                         scratch->vtx.word = vertex_value;
                         vertex_value = face->v0;
                         vertex_x = scratch->vtx.parts.x;
                         vertex = (MapVertex *)(vertex_value * sizeof(MapVertex) +
-                                               (s32)vertices);
+ (s32)vertices);
                         vertex_xy += vertex_x;
                         vertex_value = vertex->z;
                         vertex_xy &= 0xFFFF;
@@ -503,13 +490,11 @@ next_face:
 
                         vertex_xy = scratch->min_x.parts.x;
                         vertex_offset = (u16)scratch->cell_height;
-                        vertex = (MapVertex *)(vertex_value * sizeof(MapVertex) +
-                                               (s32)vertices);
-                        scratch->vtx.word = vertex->xy;
+                        scratch->vtx.word = vertices[vertex_value].xy;
                         vertex_value = face->v1;
                         vertex_x = scratch->vtx.parts.x;
                         vertex = (MapVertex *)(vertex_value * sizeof(MapVertex) +
-                                               (s32)vertices);
+ (s32)vertices);
                         vertex_xy += vertex_x;
                         vertex_value = vertex->z;
                         vertex_xy &= 0xFFFF;
@@ -525,9 +510,7 @@ next_face:
                         scratch->v[1].xy = vertex_xy;
 
                         vertex_xy = scratch->min_x.parts.x;
-                        vertex = (MapVertex *)(vertex_value * sizeof(MapVertex) +
-                                               (s32)vertices);
-                        vertex_value = vertex->xy;
+                        vertex_value = vertices[vertex_value].xy;
                         scratch->vtx.word = vertex_value;
                         third_x = scratch->vtx.parts.x;
                         vertex_offset = scratch->vtx.parts.y;
@@ -538,9 +521,7 @@ next_face:
                         vertex_xy |= vertex_value;
                         scratch->v[2].xy = vertex_xy;
                         vertex_value = face->v2;
-                        vertex = (MapVertex *)(vertex_value * sizeof(MapVertex) +
-                                               (s32)vertices);
-                        vertex_offset = vertex->z;
+                        vertex_offset = vertices[vertex_value].z;
                         vertex_value = (u16)scratch->cell_height;
                         vertex_offset -= vertex_value;
                         scratch->v[2].z = (u16)vertex_offset;
@@ -563,9 +544,8 @@ next_face:
                                     normal_index = scratch->face_attr.parts.x;
                                     if (scratch->last_normal != normal_index) {
                                         scratch->last_normal = normal_index;
-                                        normal = (MapNormal *)((normal_index * 8) + (unsigned long)normals);
-                                        if (normal->z >= 0) {
-                                            normal_xy = normal->xy;
+                                        if (normals[normal_index].z >= 0) {
+                                            normal_xy = normals[normal_index].xy;
                                             if (!(normal_xy & 0x0FFF0FFF)) {
                                                 s32 neighbor_offset;
                                                 s32 row_offset_mask;
@@ -607,8 +587,7 @@ next_face:
                                                 error_step += neighbor_offset;
                                                 neighbor_index = error_step;
                                                 scratch->neighbor_index = neighbor_index;
-                                                neighbor = (DungeonGenerationCell *)((neighbor_index * 6) + (unsigned long)cells);
-                                                neighbor_flags = neighbor->flags;
+                                                neighbor_flags = cells[neighbor_index].flags;
                                                 if (!(neighbor_flags & 1)) {
                                                     if (neighbor_flags & 0x80) {
                                                         if (cells[scratch->cell_index].flags & 0x80) {
@@ -625,7 +604,7 @@ next_face:
                                                         }
                                                         scratch->min_height = max_height;
                                                     } else if (!(neighbor_flags & 0x40)) {
-                                                        scratch->min_height = -(s32) neighbor->value;
+                                                        scratch->min_height = -(s32) cells[neighbor_index].value;
                                                     } else {
                                                         scratch->min_height = max_height;
                                                     }

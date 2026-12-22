@@ -24,13 +24,9 @@ s32 set_entry_flag_if_s24_door_open(struct TownObjectSet *record, s32 entry_inde
 struct TownSpawnEntry;
 struct TownSpawnEntry *populate_records_and_normalize_kind(void);
 
-extern u8 D_8001ADE7[16];
-extern u8 D_8001AE39[16];
-extern u8 D_8001E240[];
-extern u8 D_8001E27C[];
-extern u8 D_8001E2E0[];
+extern u8 library_record_check_fail_response[16];
+extern u8 library_record_check_pass_response[16];
 extern u8 library_first_entry_response[16];
-extern u8 D_8001E6B4[];
-extern u8 D_8001D6B0[];
-extern u8 D_8001D7A0[];
+extern u8 bar_pad32_set_default_script[];
+extern u8 bar_pad32_clear_default_script[];
 #endif

@@ -1,4 +1,5 @@
 #include "slus/stream_cue.h"
+#include "dungeon/data.h"
 #include "shared/entity.h"
 #include "dungeon/system.h"
 #include "dungeon/item.h"
@@ -9,6 +10,7 @@
 #include "dungeon/actor/spell_resource_ids_g01008.h"
 #include "shared/object_flags.h"
 #include "dungeon/actor.h"
+#include "dungeon/actor/spell_effect_cache_data.h"
 
 /*
  * Looks up the spell resource and, when the player-linked flag is set, substitutes 0x33, 0x3A, and
@@ -105,7 +107,7 @@ void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *
         current_spell_effect_variant = entry_variant;
         effect_data = load_spell_effect_code((u8) effect_id, mode_arg, ((ActorRecord *)actor)->species);
         if (effect_data == 0) {
-            effect_flags = effect->flags | 0x8000;
+            effect_flags = effect->flags | NODE_REMOVE;
             global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
             effect->flags = effect_flags;
             object_flag_block.flags = global_flags;
@@ -139,13 +141,13 @@ void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *
             } else {
                 select_nearby_target_and_initialize_slot(effect, effect_position, 8, 0x300);
             }
-            /* BYTES: retail evidence: the test's operands survive (the arm compiled away); reconstructed as a conditional update of a local nothing reads in the retail build - any dead local set reproduces the bytes (decision 45, docs/evidence/r97_decisions.md) */
+            /* BYTES: the original tests this value but the branch left no code; the assignment inside is a stand-in that nothing reads. */
             if (text_context) {
                 effect_mode = 0;
             }
         } else {
             map_state = &reference_tile_object;
-            if (!(actor_state->flags & 0x8000) && !(map_state->flags & 0x8000)) {
+            if (!(actor_state->flags & SPRITE_OFFSCREEN) && !(map_state->flags & SPRITE_OFFSCREEN)) {
                 process_nearby_object_midpoint(map_state, actor_state, dungeon_actor_ring_anchor->ground_height,
                     ((ActorRecord *)actor)->ground_height, 8, 0x300);
             } else {
@@ -190,12 +192,10 @@ s32 load_spell_effect_code(selection_id, alternate_table, unused)
     s32 change_result;
     u32 index_hi;
     s32 doubled_index;
-    s32 *selection_entry;
     s32 *selection_table;
     s32 *resource_data;
     s32 *message_data;
     s32 message_offset;
-    s32 entry_offset;
     s32 state_value;
 
     resource_data = (s32 *)0x80024000;
@@ -230,9 +230,7 @@ s32 load_spell_effect_code(selection_id, alternate_table, unused)
             doubled_index = index_hi >> 15;
             state_value = cd_cue_base;
         }
-        entry_offset = (s32)(doubled_index << 16) >> 14;
-        selection_entry = (s32 *)(entry_offset + (unsigned long)selection_table);
-        sound_set_cd_cue_parameters(0, state_value, selection_entry[0], selection_entry[1]);
+        sound_set_cd_cue_parameters(0, state_value, selection_table[(s16)doubled_index], selection_table[(s16)doubled_index + 1]);
         Control_CD(0x15, (void *)read_stream_cue_start_offset(), 0);
 
         change_result = changed;

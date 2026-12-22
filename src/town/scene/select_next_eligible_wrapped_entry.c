@@ -15,7 +15,7 @@ s32 select_next_eligible_wrapped_entry(void)
     u8 *order;
     u8 *order_cursor;
 
-    start_index = scene_progress_event_entry[4];
+    start_index = scene_progress_event_entry->state;
     order_index = start_index + 1;
     if (order_index != start_index) {
         entries = town_indexed_values;
@@ -33,6 +33,6 @@ s32 select_next_eligible_wrapped_entry(void)
             order_cursor++;
         } while (order_index != start_index);
     }
-    scene_progress_event_entry[4] = order_index;
+    scene_progress_event_entry->state = order_index;
     return town_wrapped_entry_order[order_index];
 }

@@ -60,7 +60,7 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
 
     case 1:
         source = effect->source_node->sprite;
-        if ((source->flags & 0x8000) ||
+        if ((source->flags & SPRITE_OFFSCREEN) ||
             resolve_record_orientation_or_fallback(source->source, source, &offset, 0) != 0) {
             ObjectPosition *position;
             u16 source_z;
@@ -71,7 +71,7 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
             source_z = position->z.w.i;
             motion->z.w.i = source_z;
 
-            if (!(source->flags & 0x8000)) {
+            if (!(source->flags & SPRITE_OFFSCREEN)) {
                 u16 offset_z;
 
                 motion->x.w.i += offset.vx;
@@ -101,7 +101,7 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
         motion->velocity_y.v = position_2->y.v;
         motion->velocity_z.v = (primary_actor_record->ground_height - 0x50) << 16;
 
-        if (resolve_record_orientation_or_fallback(*(void **)((((g_game_work.view.camera_rotation.parts.viewAngle + primary_actor_record->facing + 0x100) >> 7) & 0x1C) + (long)actor_direction_sprites),
+        if (resolve_record_orientation_or_fallback(actor_direction_sprites[VIEW_DIRECTION(primary_actor_record->facing)],
                           ((&reference_tile_object)), &offset, 0) != 0) {
             motion->velocity_x.v += offset.vx << 16;
             motion->velocity_y.v += offset.vy << 16;
@@ -145,8 +145,7 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
             break;
         }
 
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
         return;
     }
 
@@ -180,7 +179,7 @@ void allocate_effect_and_initialize_sprite(ObjectNodeHeader *effect_data, u16 *e
         sprite->clut = 0x7E00;
         sprite->source = render_param;
         sprite->tpage_abr = (u16) (sprite->tpage_abr | 0x20);
-        sprite->flags = (u16) (sprite->flags | 0x10C);
+        sprite->flags = (u16) (sprite->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT));
     }
 }
 
@@ -221,7 +220,7 @@ void update_circling_offset_effect(TexturedOffsetObjectBody *effect, ObjectPosit
     if (!(brightness & 0xFF) || (scale = sprite->scale_y - 0x100,
         sprite->scale_y = scale, sprite->scale_x = scale,
         sprite->angle_z = effect->angle, advance_sprite_animation_and_textures(sprite),
-        ((sprite->flags & 0x6000) != 0))) {
+        ((sprite->flags & SPRITE_ANIM_DONE) != 0))) {
         (NODE_HEADER(effect)->flags) = (u16) (NODE_HEADER(effect)->flags | NODE_REMOVE);
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -239,7 +238,7 @@ void create_textured_offset_object(EffectWithEndpointsBody *source_object)
     s32 word_z;
     u16 offset_length;
     u16 offset_angle;
-    s32 *link;
+    void (*link)();
     EffectWithEndpointsBody *source = source_object;
     ObjectNodeHeader *object;
     TexturedOffsetObjectBody *data;
@@ -277,7 +276,7 @@ void create_textured_offset_object(EffectWithEndpointsBody *source_object)
         primitive->angle_y = scale_component >> 12;
         angle_or_zero = (u16)data->angle;
         primitive->tpage_abr |= 0x20;
-        primitive->flags |= 0xC;
+        primitive->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         primitive->angle_z = angle_or_zero;
         register_node(object, project_sprite_chain);
 
@@ -423,6 +422,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
         effect_arg->spell.phase++;
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
         allocate_effect_and_initialize_sprite(NODE_HEADER(effect_arg->spell.caster), effect_arg->spell.context, &three_way_target_effect_sprite_source);
+    /* fallthrough */
     case 1:
         if (*effect_arg->spell.context & 0x80) {
             effect_arg->ticks_left = 0xAU;
@@ -466,10 +466,8 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
         offset_mode = 0;
         view_heading += state_or_heading;
         view_heading += 0x100;
-        view_heading >>= 7;
-        view_heading &= 0x1C;
         if (resolve_record_orientation_or_fallback(
-                (void *)(s32)*(s32 *)(view_heading + (long)actor_direction_sprites),
+                actor_direction_sprites[(view_heading >> 9) & 7],
                 reference_sprite, &offset, offset_mode) != 0) {
             position->x.v = (s32)(position->x.v + (offset.vx << 0x10));
             position->y.v = (s32)(position->y.v + (offset.vy << 0x10));
@@ -568,7 +566,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
             }
         } else {
         }
-        if (!(reference_tile_object.flags & 0x8000)) {
+        if (!(reference_tile_object.flags & SPRITE_OFFSCREEN)) {
             tint_delay = effect_arg->ticks_left - 1;
             effect_arg->ticks_left = tint_delay;
             if ((s16)tint_delay >= 0) {
@@ -592,6 +590,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
             effect_arg->spell.phase = next_state_c3 + 1;
             break;
         }
+    /* fallthrough */
     case 4:
         /* BYTES: The status block is reached through the page base; naming it as g_dungeon_status changes the compiled unit. */
         effect_pool_page = (u8 *)0x80080000;
@@ -602,7 +601,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
         effect_pool->active_actor = NULL;
         effect_pool->activity_counts.parts.pending_action_count = effect_pool->activity_counts.parts.pending_action_count - 1;
         NODE_HEADER(effect_arg)->flags |= NODE_REMOVE;
-        object_flag_block.flags = object_flag_block.flags | 0x8000;
+        object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         return;
     default:
         break;

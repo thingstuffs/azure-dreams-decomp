@@ -23,7 +23,7 @@ void cycle_prop_animation_until_done(TownPropAnimationActor *self, ObjectPositio
         }
         return;
     case 1:
-        if (destination->flags & 0x6000) {
+        if (destination->flags & SPRITE_ANIM_DONE) {
             callValue = self->sources[2];
             select_record_entry_and_value(destination, callValue, 0);
             self->state++;

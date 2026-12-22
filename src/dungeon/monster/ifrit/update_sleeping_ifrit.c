@@ -34,14 +34,14 @@ void update_sleeping_ifrit(ActorRecord *in_action, ObjectPosition *in_context, S
     state = in_action->action_phase;
     switch (state) {
     case 0:
-        if (in_sprite->flags & 0xE000) {
+        if (in_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             u8 *direction_frames;
             DungeonGlobalStatus *system_base;
 
             direction_frames = ifrit_frame_set;
             (in_sprite->frameTable) = direction_frames;
             select_sprite_entry(in_sprite,
-                direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
             system_base = &g_dungeon_status;
             system_base->activity_counts.parts.pending_action_count--;
@@ -77,12 +77,12 @@ void update_sleeping_ifrit(ActorRecord *in_action, ObjectPosition *in_context, S
             }
 
             actor_flags = actor->flags1C;
-            if (actor_flags & 0x100) {
+            if (actor_flags & ACTOR_PUSH_PENDING) {
                 begin_pushed_actor_move(in_action, context, in_sprite, actor);
                 return;
             }
 
-            if (actor_flags & 0x80000) {
+            if (actor_flags & ACTOR_LIFTED) {
                 begin_actor_move_to_target_facing(in_action, context, in_sprite, actor);
                 func_80173F28(in_action, context, in_sprite, actor);
                 return;
@@ -126,7 +126,7 @@ void update_sleeping_ifrit(ActorRecord *in_action, ObjectPosition *in_context, S
             }
         }
 
-        if (!(in_sprite->flags & 0x8000)) {
+        if (!(in_sprite->flags & SPRITE_OFFSCREEN)) {
             DungeonGlobalStatus *system_base = &g_dungeon_status;
 
             system_base->activity_counts.parts.pending_action_count++;
@@ -136,7 +136,7 @@ void update_sleeping_ifrit(ActorRecord *in_action, ObjectPosition *in_context, S
         break;
 
     case 2:
-        if (!(in_sprite->flags & 0xE000)) {
+        if (!(in_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;

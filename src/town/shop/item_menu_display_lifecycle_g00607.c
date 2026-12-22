@@ -1,5 +1,4 @@
 /* Item menu display lifecycle. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B2F64. */
 #include "town/shop/item_menu_display_lifecycle_g00607.h"
 #include "shared/object_node.h"
 #include "town/shop.h"
@@ -39,8 +38,8 @@ void release_item_menu_display(ItemMenuInput *record) {
     ObjectNodeHeader *record_value;
     s32 global_flags;
 
-    NODE_HEADER(record)->flags = (u16) (NODE_HEADER(record)->flags | 0x8000);
-    global_flags = object_flag_block.flags | 0x8000;
+    NODE_HEADER(record)->flags = (u16) (NODE_HEADER(record)->flags | NODE_REMOVE);
+    global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     record_value = record->object;
     object_flag_block.flags = global_flags;
     release_item_menu_list_object(record_value);

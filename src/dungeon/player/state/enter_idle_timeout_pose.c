@@ -11,8 +11,7 @@ void enter_idle_timeout_pose(ActorRecord *state, ObjectPosition *unused, SpriteF
 
     if (state->action_id != next_state) {
         animation->frameTable = player_idle_timeout_direction_frames;
-        set_sprite_animation_frame(animation, player_idle_timeout_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + orientation->facing + 0x100)
-            >> 9) & 7], 0, 1);
+        set_sprite_animation_frame(animation, player_idle_timeout_direction_frames[VIEW_DIRECTION(orientation->facing)], 0, 1);
         g_dungeon_status.flags |= 0x100;
         state->action_id = next_state;
         state->action_phase = 0;

@@ -18,7 +18,7 @@ typedef struct minigame_pickup_source {
     /* 0x04 */ struct TownEffect *owner; /* betting effect that spawned the pickup; its flag 8 retires every pickup */
     /* 0x08 */ SceneCollider scene;
     /* 0x20 */ u8 pad_20[0x30];
-    /* 0x50 */ u8 *callback_data; /* D_80020014, shared with the casino models */
+    /* 0x50 */ u8 *callback_data; /* casino_minigame_callback_data, shared with the casino models */
     /* 0x54 */ s16 x; /* grid column: also the coin denomination (0, 1, 2 = 1, 10, 100) */
     /* 0x56 */ s16 y; /* grid row: the sprite shows while it is below the matching payout digit */
 } minigame_pickup_source;

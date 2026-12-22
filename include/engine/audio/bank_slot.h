@@ -3,9 +3,9 @@
 #include "common.h"
 
 /* The bank loader and the raw sample writer both use this tail at +0x0C.
- * The SPU transfer interface stores its source and destination as words. */
+ * The SPU transfer interface stores its source in main memory and its destination in sound RAM. */
 typedef struct SoundSlotTransfer {
-    s32 body_address;
+    void *body_address;
     s32 spu_address;
     s32 body_size;
     u8 volume;

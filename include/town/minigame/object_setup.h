@@ -13,7 +13,7 @@ void spawn_state_position_object(TownObjectRecord *caller_data, ObjectPosition *
 void initialize_actor_with_visual_child(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *state);
 
 extern u8 D_800223D8[8];
-extern u8 D_800223E0[8];
+void D_800223E0(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern void *minigame_reward_total_text;
 extern void *minigame_display_banner_message_address;
 extern CollisionBounds slot_machine_lit_mesh_bounds[];

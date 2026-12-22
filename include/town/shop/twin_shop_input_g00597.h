@@ -1,7 +1,6 @@
 #ifndef TOWN_SHOP_TWIN_SHOP_INPUT_G00597_H
 #define TOWN_SHOP_TWIN_SHOP_INPUT_G00597_H
 /* Twin shop input declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B016C, CL:town/func_800B02BC, CL:town/func_800B03A4, CL:town/func_800B03D0. */
 
 #include "common.h"
 #include "engine/script.h"
@@ -14,7 +13,7 @@
 #include "slus.h"
 extern void confirm_selected_entry(GridMenuObject *menu);
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void refresh_selected_item_name(GridMenuObject *record);
 
 #endif

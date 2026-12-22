@@ -8,6 +8,7 @@
 #include "dungeon/player/object.h"
 #include "engine/scene.h"
 #include "dungeon/actor.h"
+#include "shared/actor_status_flags.h"
 
 /* Initialize movement from the source object, set vertical speed, and advance the tile. */
 void begin_actor_throw_from_attachment(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *entity) {
@@ -27,7 +28,7 @@ void begin_actor_throw_from_attachment(ActorRecord *state, ObjectPosition *motio
     state->action_phase = 0;
     state->unk_8C.handler = 0;
     initial_direction = entity->target->facing;
-    entity->flags1C &= 0xFFF7FFFF;
+    entity->flags1C &= ACTOR_LIFTED_CLEAR_MASK;
     entity->movement_facing = initial_direction;
     state->action_timer = 2;
 

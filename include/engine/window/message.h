@@ -1,6 +1,6 @@
 #ifndef ENGINE_WINDOW_MESSAGE_H
 #define ENGINE_WINDOW_MESSAGE_H
-/* Prototypes of the functions defined in src/engine/window/message/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/window/message/. */
 
 #include "common.h"
 

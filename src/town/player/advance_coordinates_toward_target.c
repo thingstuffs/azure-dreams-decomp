@@ -4,8 +4,6 @@
 #include "common.h"
 
 
-   /* out in advance_coordinates_toward_target */
-
 #include "town/player/object/entity_record_fields.h"
 #include "town/player.h"
 #include "town/player/object.h"

@@ -19,7 +19,7 @@ void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectP
     parent = motion->parent;
     parent->child_updates = (u16) (parent->child_updates + 1);
     advance_sprite_animation_and_textures(status);
-    if (status->flags & 0x6000) {
+    if (status->flags & SPRITE_ANIM_DONE) {
         NODE_HEADER(motion)->flags |= NODE_REMOVE;
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
@@ -57,9 +57,9 @@ void *create_randomized_source_effect(TargetLiftSpellBody *parent)
         render_data->color.c.r = 0x80;
         render_data->color.c.b = 0;
         render_data->clut = 0x7DCF;
-        render_data->flags |= 0xC;
+        render_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render_data->tpage_abr |= 0x20;
-        render_data->flags |= 0x100;
+        render_data->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render_data, homing_particle_sprite_entries, 0);
         render_data->scale_y = 0x1000;
         render_data->scale_x = 0x1000;
@@ -147,8 +147,7 @@ void advance_scaled_rotating_effect(ScaledRotatingEffectBody *object, ObjectPosi
         return;
 
     case 3:
-        NODE_HEADER(object)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
 
         return;
     default:
@@ -187,7 +186,7 @@ void * create_scaled_rotating_effect(TargetLiftSpellBody *parent, ObjectPosition
         render->color.c.g = 0x80;
         render->color.c.r = 0x80;
         render->source = &scaled_rotating_effect_commands;
-        render->flags = (u16) (render->flags | 0xC);
+        render->flags = (u16) (render->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         render->tpage_abr = (u16) (render->tpage_abr | 0x60);
         angle = rand();
         angle_random = angle;
@@ -200,7 +199,7 @@ void * create_scaled_rotating_effect(TargetLiftSpellBody *parent, ObjectPosition
         size_fixed = parent->timer << 8;
         render->scale_y = size_fixed;
         render->scale_x = size_fixed;
-        register_node(object, &clipped_sprite_renderer_address);
+        register_node(object, clipped_sprite_renderer_address);
 
         transform = object->position;
         *transform = *parent_position;
@@ -265,11 +264,12 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
         effect->spell.phase++;
         effect->direction = (u16)((actor->facing >> 9) & 7);
         render->color.word = 0x808080;
+    /* fallthrough */
     case 1:
         actor_node = NODE_HEADER(actor);
         motion_data = actor_node->sprite;
         if (resolve_record_orientation_or_fallback(motion_data->source, motion_data, &scratch.movement_delta, 0) == 0) {
-            if ((actor_node->sprite->flags & 0x8000) == 0) {
+            if ((actor_node->sprite->flags & SPRITE_OFFSCREEN) == 0) {
                 break;
             }
         }
@@ -279,7 +279,7 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
         copied_z = origin_pos->z.w.i;
         position->z.w.i = copied_z;
 
-        if ((actor_node->sprite->flags & 0x8000) == 0) {
+        if ((actor_node->sprite->flags & SPRITE_OFFSCREEN) == 0) {
             u16 position_z;
             s32 offset_z;
 
@@ -377,9 +377,9 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
             do {
                 signed_tile_x = (s16)tile_x;
                 signed_tile_y = (s16)tile_y;
-                if ((check_layer_offset_height((signed_tile_x << 6) & 0xFFC0, (signed_tile_y << 6) & 0xFFC0,
+                if (check_layer_offset_height((signed_tile_x << 6) & 0xFFC0, (signed_tile_y << 6) & 0xFFC0,
                                    actor->ground_height,
-                                   (s16)(effect->direction << 9)) << 16) == 0) {
+                                   (s16)(effect->direction << 9)) == 0) {
                     s16 floor = sample_terrain_surface_height(
                         ((signed_tile_x + dir_step_x[(s16)effect->direction]) << 6) + 0x20 & 0xFFE0,
                         ((signed_tile_y + dir_step_y[(s16)effect->direction]) << 6) + 0x20 & 0xFFE0,
@@ -576,8 +576,7 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
             break;
         }
         g_dungeon_status.active_actor = 0;
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
         break;
 
     case 2:

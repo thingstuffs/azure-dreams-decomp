@@ -8,9 +8,9 @@
 void initialize_building_selection_handler(void) {
     ObjectNodeHeader *obj;
     BuildingSelectionHandlerBody *body;
-    TownMapVariantRecord *entry_table;
+    TownBuildingRecord *entry_table;
     u8 *entry_indices;
-    TownMapVariantRecord *entry;
+    TownBuildingRecord *entry;
     u8 entry_index;
     s32 entry_kind;
 
@@ -22,7 +22,7 @@ void initialize_building_selection_handler(void) {
         body->animation_tick = 0;
         entry_index = entry_indices[body->animation_tick];
         entry = &entry_table[entry_index];
-        entry_kind = (body->selection_kind = entry->entry_kind);
+        entry_kind = (body->selection_kind = entry->tile_entry);
 
         if (entry_kind != 0x21) {
             if (entry_kind >= 0x21) {

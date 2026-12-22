@@ -66,16 +66,19 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
             switch (dispatch_index) {
             case 6:
                 special_mode = 1;
+            /* fallthrough */
             case 2:
                 anim = &actor->abilities[2].id;
                 break;
             case 5:
                 special_mode = 1;
+            /* fallthrough */
             case 1:
                 anim = &actor->abilities[1].id;
                 break;
             case 4:
                 special_mode = 1;
+            /* fallthrough */
             case 0:
                 anim = &actor->abilities[0].id;
                 break;
@@ -131,7 +134,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
             pos[1] = ((u16)motion->y.w.i);
             pos[2] = ((u16)motion->z.w.i);
             if (create_actor_spell_effect(actor, anim, special_mode, &body->action_state_flags) != 0) {
-                sprite->flags &= 0xF7FF;
+                sprite->flags &= ~SPRITE_ANIM_PAUSED;
                 play_sound_if_enabled(0x703);
                 create_two_row_object_group(pos, (s16)((*anim - 1) % 3));
                 current_state = body->action_phase;
@@ -158,21 +161,22 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
         }
     case 1:
         if (get_cd_command_queue_depth() != 0) {
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         body->action_phase++;
+    /* fallthrough */
     case 2:
         if (resolve_record_orientation_or_fallback(sprite->source, sprite, &delta, 0) == 0) {
             delta.vx = delta.vy = delta.vz = 0;
         }
-        if ((sprite->frame_index == 3 && (sprite->flags & 0x1000)) ||
-            (sprite->flags & 0xE000)) {
-            sprite->flags |= 0x800;
+        if ((sprite->frame_index == 3 && (sprite->flags & SPRITE_ANIM_STEPPED)) ||
+            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 6;
             body->action_state_flags |= 0x80;
-            if (!(sprite->flags & 0x8000)) {
+            if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 flags = body->action_state_flags;
                 body->action_state_flags = flags | 0x8000;
                 effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
@@ -204,7 +208,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
         body->action_timer = timer;
         if ((s32)(timer << 16) <= 0) {
             body->action_state_flags &= 0x7FFF;
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
 
         if (body->action_state_flags & 0x8000) {
@@ -238,26 +242,26 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
                     target_sprite->clut = sprite->clut - 0x80;
                     target_sprite->tpage_abr = 0x60;
                     target_sprite->color.word = 0x00808080;
-                    target_sprite->flags |= 0xC;
+                    target_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                     select_sprite_entry(target_sprite, 0x2F, 0);
                 }
                 particle_count--;
             } while (particle_count >= 0);
         }
 
-        if (sprite->flags & 0xE000) {
-            sprite->flags &= 0xF7FF;
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
             sprite->frameTable = ifrit_item_use_direction_frames;
             select_sprite_entry(
                 sprite,
-                ifrit_item_use_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                ifrit_item_use_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
             body->action_phase = body->action_phase + 1;
             return;
         }
         return;
     case 3:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_z.v = 0;
@@ -268,12 +272,12 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
             sprite->frameTable = ifrit_direction_frames;
             select_sprite_entry(
                 sprite,
-                ifrit_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                ifrit_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
         }
         if ((g_dungeon_status.active_actor) == 0) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            sprite->flags &= 0xF7FF;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
             body->unk_8C.address = ifrit_action_resume_address;
             advance_status_timers(actor);
             if (actor->pending_turn_updates > 0) {

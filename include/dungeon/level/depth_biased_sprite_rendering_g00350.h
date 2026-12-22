@@ -1,7 +1,6 @@
 #ifndef DUNGEON_LEVEL_DEPTH_BIASED_SPRITE_RENDERING_G00350_H
 #define DUNGEON_LEVEL_DEPTH_BIASED_SPRITE_RENDERING_G00350_H
 /* Depth biased sprite rendering shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:dungeon/func_800B6D74. */
 
 #include "common.h"
 #include "slus/data.h"
@@ -15,6 +14,6 @@
 
 #include "engine/entity.h"
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 
 #endif

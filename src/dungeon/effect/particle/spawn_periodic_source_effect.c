@@ -6,7 +6,7 @@
 #include "sdk/memory.h"
 
 
-extern s32 D_8010C460;
+void D_8010C460(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* Periodically spawns an effect and retires the source when its countdown expires. */
 void spawn_periodic_source_effect(TimedParticleEmitter *source, ObjectPosition *origin, s32 spawn_arg2) {
@@ -25,7 +25,7 @@ void spawn_periodic_source_effect(TimedParticleEmitter *source, ObjectPosition *
             func_7010C7A8(effect, source, origin, spawn_arg2);
             effect->body.remaining_ticks = 0x1E;
             effect->body.initial_ticks = 0x1E;
-            effect->header.update_callback = &D_8010C460;
+            effect->header.update_callback = D_8010C460;
             effect_position = effect->header.position;
             emitter_data = source->source;
             effect_position->z.w.i = (u16) (effect_position->z.w.i

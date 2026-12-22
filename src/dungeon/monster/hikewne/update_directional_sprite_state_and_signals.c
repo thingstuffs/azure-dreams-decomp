@@ -25,7 +25,7 @@ void update_directional_sprite_state_and_signals(ActorRecord *controller, Object
             select_sprite_entry(
                 sprite,
                 hikewne_alt_direction_frames[
-                    ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                    VIEW_DIRECTION(actor->facing)],
                 0);
         }
     } else if (direction_table == hikewne_alt_direction_frames) {
@@ -34,13 +34,13 @@ void update_directional_sprite_state_and_signals(ActorRecord *controller, Object
             select_sprite_entry(
                 sprite,
                 hikewne_direction_frames[
-                    ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                    VIEW_DIRECTION(actor->facing)],
                 0);
         }
     }
 
     if (update_actor_transform_from_parent(controller, update_arg, sprite, actor) != 0) {
-        if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
+        if (check_actor_floor_trap(sprite, actor) > 0) {
             controller->unk_8C.handler = update_hikewne_actor_behavior;
         }
     } else if ((sprite->frameTable == hikewne_frame_set_2) &&
@@ -48,7 +48,7 @@ void update_directional_sprite_state_and_signals(ActorRecord *controller, Object
         (sprite->frameTable) = hikewne_direction_frames;
         select_sprite_entry(
             sprite,
-            hikewne_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            hikewne_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
     }
 }

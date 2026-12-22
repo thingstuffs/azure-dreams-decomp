@@ -9,7 +9,7 @@
 /* Finds an entry by ID and invokes error callbacks if it is missing. */
 s32 find_eight_byte_entry_or_assert(ScenePositionEntry *entries, s32 entry_id) {
     s32 entry_index;
-    Rec_D_80016000 **root;
+    TownResourceContext **root;
     TownServiceTable *callbacks;
 
     entry_index = 0;
@@ -27,7 +27,7 @@ s32 find_eight_byte_entry_or_assert(ScenePositionEntry *entries, s32 entry_id) {
             return entry_index;
         }
     }
-    root = &((TownResidentPage *)D_80010000)->scene_root;
+    root = &D_80010000.scene_root;
     callbacks = (*root)->services;
     callbacks->callback_168(scene_entry_assert_format, scene_entry_assert_filename, 0x28);
     (*root)->services->callback_174(1);

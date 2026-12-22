@@ -17,7 +17,7 @@
 void restore_pending_town_event(void) {
     void *pending;
     void *new_value;
-    Rec_D_80016000 *state;
+    TownResourceContext *state;
 
     if (get_script_flag_mask(Fp_pool_open) == 0) {
         TownResidentPage *page = (TownResidentPage *)0x80010000;
@@ -25,8 +25,8 @@ void restore_pending_town_event(void) {
         page->scene_root->services->callback_2F4(-1, -5);
     }
     reset_town_event_state();
-    state = ((TownResidentPage *)D_80010000)->scene_root;
-    new_value = &D_80010000[0xD07C];
+    state = D_80010000.scene_root;
+    new_value = &D_80010000.save_image[0xD07C];
     state->position->default_script = new_value;
     pending = *(s32 **)((s8 *)state->event_data + (state->entry_index * 8));
     if (pending != NULL) {

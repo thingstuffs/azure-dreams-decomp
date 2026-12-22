@@ -48,7 +48,7 @@ void copy_position_with_z_offset(ObjectPosition *position, SpriteFrameState *spr
 
 struct POLY_FT4;
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 #include "dungeon/actor.h"
 #include "sdk/libgpu_packets.h"
 void *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *draw_settings,

@@ -39,7 +39,7 @@ void create_facing_offset_object(ActorRecord *owner, ObjectPosition *position, S
         register_node(allocated, project_sprite_chain);
         child = allocated->sprite;
         child->tpage_abr = 0x20;
-        child->flags |= 0xc;
+        child->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         block->tile_x = (s8)(sprite->tile_x + glacier_direction_offsets[(owner->facing >> 9) & 7].x);
         direction_offset = glacier_direction_offsets + ((owner->facing >> 9) & 7);
         block->tile_y = (s8)(sprite->tile_y + direction_offset->y);

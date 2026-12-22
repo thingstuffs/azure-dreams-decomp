@@ -9,6 +9,7 @@ struct ObjectPosition;
 #include "dungeon/item/message.h"
 
 #include "shared/dungeon_floor.h"
+#include "shared/actor_status_flags.h"
 
 /* Start the actor action and apply its target effect unless a blocking flag is set. */
 s32 begin_target_flagged_action(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *unused, ActorRecord *target) {
@@ -20,7 +21,7 @@ s32 begin_target_flagged_action(PlayerRecord *player, ObjectPosition *position, 
         adjust_source_value_and_finalize(dungeon_actor_ring_anchor, dungeon_already_carrying_item_suffix_text);
         return 0;
     }
-    target->flags1C |= 0x100000;
+    target->flags1C |= ACTOR_CARRYING;
     player->unk_124 = 0;
     player->actor.action_id = 0x22;
     player->actor.action_phase = 0;

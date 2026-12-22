@@ -27,10 +27,13 @@ extern u8 naplass_wake_finish_direction_frames[];
 extern u8 naplass_wake_effect_direction_frames[];
 
 extern u8 naplass_frame_set_4[8];
-extern u8 naplass_object_callback[];
+void naplass_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void naplass_slot_f_action_callback(ActorRecord *body, ObjectPosition *position,
                                     SpriteFrameState *sprite, ActorRecord *actor);
 
 void D_80173EC0(NaplassHomingParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+
+void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor_state);
+void start_naplass_status_action(ActorRecord *action_state, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor);
 
 #endif

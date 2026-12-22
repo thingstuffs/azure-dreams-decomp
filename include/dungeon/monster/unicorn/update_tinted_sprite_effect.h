@@ -10,7 +10,7 @@
 
 /* Color and position retained by the rising tinted sprite. */
 typedef struct TintedSpriteEffectBody {
-    /* PAD: Bytes 0x03-0x19, 0x1C-0x3F keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x03-0x19, 0x1C-0x3F keep the body layout. Nothing uses them after the node is cleared. */
     u8 red;
     u8 green;
     u8 blue;
@@ -27,7 +27,7 @@ typedef struct TintedSpriteEffectBody {
 #include "records/Rec_D_80082E80.h"
 
 typedef struct AngularOffsetEffectBody {
-    /* PAD: Bytes 0x03-0x19, 0x1C-0x1D, 0x22-0x3F keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x03-0x19, 0x1C-0x1D, 0x22-0x3F keep the body layout. Nothing uses them after the node is cleared. */
     u8 red;
     u8 green;
     u8 blue;

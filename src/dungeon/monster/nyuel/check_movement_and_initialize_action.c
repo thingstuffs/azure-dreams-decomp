@@ -33,7 +33,7 @@ s32 check_movement_and_initialize_action(ActorRecord *action_state, ObjectPositi
     }
     nearby_actor = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y,
         actor->facing);
-    if ((check_entity_interaction_compatibility(actor, nearby_actor) << 0x10) == 0) {
+    if (check_entity_interaction_compatibility(actor, nearby_actor) == 0) {
         return 0;
     }
     flags = g_dungeon_status.flags;
@@ -61,7 +61,7 @@ s32 check_movement_and_initialize_action(ActorRecord *action_state, ObjectPositi
         actor->attack_bonus = 0;
         direction_table = nyuel_frame_set_8;
         (sprite->frameTable) = direction_table;
-        select_sprite_entry(sprite, direction_table[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(sprite, direction_table[VIEW_DIRECTION(actor->facing)], 0);
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
         prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
         return 1;

@@ -81,7 +81,7 @@ void create_settings_controller(void) {
     object = allocate_flagged_object_node(1);
     if (object != NULL) {
         object->update_callback = sync_settings_object_with_child;
-        register_node(object, &display_registration_tag);
+        register_node(object, display_registration_tag);
         effect_state = NODE_BODY(object);
         effect_state->panel.x = 0x60;
         effect_state->panel.y = -0x100;

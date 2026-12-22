@@ -42,7 +42,7 @@ void advance_saber_hit_recoil(ActorRecord *action, ObjectPosition *motion, Sprit
             begin_actor_display_action(action, motion, actor, saber_frame_set);
             return;
         }
-        if (actor->flags & 0x8000) {
+        if (actor->flags & SPRITE_OFFSCREEN) {
             action->action_timer = 0;
             action->action_phase = 3;
         }
@@ -57,7 +57,7 @@ void advance_saber_hit_recoil(ActorRecord *action, ObjectPosition *motion, Sprit
                 dir_step_x[(entity->movement_facing >> 9) & 7] << 20;
             motion->velocity_y.v =
                 dir_step_y[(entity->movement_facing >> 9) & 7] << 20;
-            actor->flags |= 0x800;
+            actor->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
         if (timer >= 7) {
@@ -71,7 +71,7 @@ void advance_saber_hit_recoil(ActorRecord *action, ObjectPosition *motion, Sprit
             return;
         }
         if (timer == state) {
-            actor->flags &= 0xF7FF;
+            actor->flags &= ~SPRITE_ANIM_PAUSED;
             return;
         }
         if (timer != 0) {
@@ -121,7 +121,7 @@ void advance_saber_hit_recoil(ActorRecord *action, ObjectPosition *motion, Sprit
             actor->frameTable = saber_direction_frames;
             select_sprite_entry(
                 actor,
-                saber_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                saber_direction_frames[VIEW_DIRECTION(entity->facing)],
                 0);
         }
         tracked_entity = ((s32)g_dungeon_status.pending_display_owner);

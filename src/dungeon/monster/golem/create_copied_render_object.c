@@ -35,7 +35,7 @@ s32 create_copied_render_object(ActorRecord *owner, ObjectPosition *source_state
         primitive->color.c.r = 0x80;
         primitive->scale_y = 0x1000;
         primitive->scale_x = 0x1000;
-        primitive->flags |= 0xC;
+        primitive->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         primitive->tpage_abr |= 0x20;
         select_sprite_entry(primitive, 0x38, 0);
 

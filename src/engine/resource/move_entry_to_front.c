@@ -16,7 +16,7 @@ s32 activate_resource_and_upload(s32 entry_group, s32 entry_index) {
     s32 result;
 
     if (entry_index >= 0) {
-        entries = (SpeakerResourceEntry *)lookup_resource_value(entry_group);
+        entries = lookup_resource_value(entry_group);
         if (entries != 0) {
             entry_data = entries[entry_index].data;
             if (entry_data != 0) {

@@ -13,20 +13,17 @@
 #include "engine/graphics.h"
 #include "town/shop/item.h"
 #include "town/shop/item_menu_display_lifecycle_g00607.h"
-/* object in create_item_menu_child_at_position */
-
-/* payload in create_item_menu_child_at_position */
 
 
 static s32 load_item_menu_display_resource(ItemMenuTransition *payload, s32 value);
-extern void register_node(void *object, void *callback);
+#include "engine/node/registration.h"
 
 /* Allocates menu display entries, copies the default vector, and shares it among the entries on success. */
 static s32 load_item_menu_display_resource(ItemMenuTransition *object, s32 resource_id) {
     s32 success = 0;
-    ItemMenuPart **parts = (ItemMenuPart **)rebuild_pointer_pool((s32 *)object->allocations, resource_id, 8);
+    ItemMenuPart **parts = rebuild_pointer_pool(object->allocations, resource_id, 8);
 
-    object->rows = (ItemMenuRows *)parts;
+    object->parts = parts;
     if (parts != 0) {
         object->part_vector.words.unk0 = display_vector_defaults.unk0;
         object->part_vector.words.unk4 = display_vector_defaults.unk4;
@@ -49,13 +46,13 @@ ObjectNodeHeader *create_item_menu_child_at_position(ObjectNodeHeader *parent, s
         payload = NODE_BODY(object);
         if (load_item_menu_display_resource(payload, 0x1A) != 0) {
             object->sprite = (SpriteFrameState *)&payload->position_links;
-            payload->unk_D4 = link_item_menu_display_entries(payload->rows);
+            payload->chain = link_item_menu_display_entries(payload->parts);
             initialize_item_menu_list_display(payload, parent, resource_id, resource_data, x, y, entry_ids);
             register_node(object, draw_tinted_node_sprites_scratch);
             object->update_callback = advance_item_menu_object_animation;
         } else {
             release_null_terminated_entries(payload->allocations);
-            object->flags |= 0x8000;
+            object->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             object = 0;
         }

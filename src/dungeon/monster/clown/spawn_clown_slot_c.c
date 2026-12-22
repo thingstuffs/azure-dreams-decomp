@@ -31,7 +31,7 @@ void *spawn_clown_slot_c(s16 init_flags, s16 pos_x, s16 pos_y, s16 init_value)
     if (object != 0) {
         state = 
         NODE_BODY(object);
-        object->update_callback = &clown_object_callback_2;
+        object->update_callback = clown_object_callback_2;
         state->species = MONSTER_CLOWN;
         register_node(object, project_sprite_chain);
         config_data = object->position;

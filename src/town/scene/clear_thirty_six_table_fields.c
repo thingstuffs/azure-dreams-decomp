@@ -15,12 +15,12 @@
 void init_town_event_counter(void)
 {
     s32 current_town_value;
-    TownStateRecord *town = town_scene_root->town_state;
+    GameState *town = town_scene_root->town_state;
 
-    current_town_value = town->unk_35BE;
+    current_town_value = town->tako_best_score;
     scene_counter_clear_callback = clear_thirty_six_table_fields;
     if (current_town_value < 40) {
-        town->unk_35BE = 40;
+        town->tako_best_score = 40;
     }
     clear_script_flag_bit(F_sbs42_pad11);
     clear_script_flag_bit(F_sbs42_pad12);

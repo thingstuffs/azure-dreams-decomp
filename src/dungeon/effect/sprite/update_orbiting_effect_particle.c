@@ -36,6 +36,7 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
             << 0x10) / effect->ticks);
         effect->angle = rand();
         effect->phase++;
+    /* fallthrough */
     case 1:
         motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
         color_step = 0x40000;

@@ -36,6 +36,7 @@ void update_encounter_retreat_fade(void) {
         effect->action_id = 1;
         effect->action_timer = 0;
 
+    /* fallthrough */
     case 1:
         elapsed = effect->action_timer++;
         if ((s16)elapsed >= 0x24) {
@@ -48,8 +49,8 @@ void update_encounter_retreat_fade(void) {
             position->velocity_x.v = -0x200000;
             sprite->tpage_abr = 0x20;
             sprite->frameTable = ghosh_retreat_fade_direction_frames;
-            sprite->flags |= 0xC;
-            select_sprite_entry(sprite, ghosh_retreat_fade_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + direction_data->facing + 0x100) >> 9) & 7],
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            select_sprite_entry(sprite, ghosh_retreat_fade_direction_frames[VIEW_DIRECTION(direction_data->facing)],
                 0);
         }
         break;

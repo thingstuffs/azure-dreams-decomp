@@ -6,7 +6,6 @@
 #include "frontend/card/message_display.h"
 #include "frontend/libcard.h"
 
-/* The initializer branch loads the dialog root into a1 before this call. */
 s32 process_global();
 
 /* Initializes or retrieves the memory card message object. */

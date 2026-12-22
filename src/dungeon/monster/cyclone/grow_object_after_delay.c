@@ -16,7 +16,7 @@ void grow_object_after_delay(DirectionalRenderObjectBody *animation, ObjectPosit
 
     animation->ticks = animation->ticks + 1;
     advance_sprite_animation_and_textures(object);
-    if (object->flags & 0x6000) {
+    if (object->flags & SPRITE_ANIM_DONE) {
         direction_index = g_game_work.view.camera_rotation.parts.viewAngle;
         direction_index += animation->facing_angle;
         direction_index += 0x100;

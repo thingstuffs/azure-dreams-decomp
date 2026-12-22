@@ -392,8 +392,8 @@ s32 play_movie_frames_with_skip_fade(s32 unused,s32 frame_limit,s32 stream,s32 m
     /* NOTE: display is filled in only after the first frame decodes. If that decode fails and the movie is tall
      * enough, the stale display below reaches the display-environment call. Retail has the same stale read. */
     display.isrgb24 = 0;
-    /* The integer ratio truncates to one. This compiler retains the width
-       read (retail word 310) while deleting the redundant store. */
+    /* 3 / 2 is 1 in integers, so the width does not change. The statement is kept because the original still
+     * reads the width here. */
     display.disp.w *= 3 / 2;
     if (active_movie->height >= 225) func_800678E0(&display);
     else func_800678E0(&(*screen_slot)->disp);

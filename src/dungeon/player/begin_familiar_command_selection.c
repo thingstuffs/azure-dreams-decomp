@@ -8,6 +8,7 @@
 #include "dungeon/player/input.h"
 #include "engine/graphics.h"
 #include "dungeon/player/familiar_frames.h"
+#include "shared/actor_status_flags.h"
 
 
 
@@ -29,8 +30,8 @@ s32 begin_familiar_command_selection(PlayerRecord *player, ObjectPosition *conte
     saved_mode = action_mode;
     if (target != 0) {
         target_flags = target->flags1C;
-        if (target_flags & 0x20000) {
-            if (!(target_flags & 0x80000)) {
+        if (target_flags & ACTOR_PLAYER_AWARE) {
+            if (!(target_flags & ACTOR_LIFTED)) {
                 player->selected_familiar = target;
                 player->actor.action_id = 0x27;
                 player->actor.action_phase = 0;
@@ -49,8 +50,7 @@ s32 begin_familiar_command_selection(PlayerRecord *player, ObjectPosition *conte
                     direction_frames = player_wait_frames;
                 }
                 display->frameTable = direction_frames;
-                set_sprite_animation_frame(display, direction_frames[((s32)(g_game_work.view.camera_rotation.parts.viewAngle
-                    + actor_heading->facing + 0x100) >> 9) & 7], 0, 1);
+                set_sprite_animation_frame(display, direction_frames[VIEW_DIRECTION(actor_heading->facing)], 0, 1);
                 player->familiar_command_from_menu = saved_mode;
                 return 1;
             }

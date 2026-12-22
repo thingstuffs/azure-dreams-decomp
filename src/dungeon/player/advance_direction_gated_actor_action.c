@@ -35,20 +35,20 @@ void advance_direction_gated_actor_action(PlayerRecord *controller, ObjectPositi
         break;
     case 1:
         if (GAME_STATE->log.head.flags & 8) {
-            if (actor->flags & 0x6000) {
+            if (actor->flags & SPRITE_ANIM_DONE) {
                 if (actor->frameTable == player_facing_camera_direction_frames) {
                     controller->actor.action_phase = 0x10;
                 } else {
                     controller->actor.unk_8C.handler =handle_player_input;
                 }
             }
-        } else if ((resolve_record_orientation_or_fallback(actor->source, actor, &query_result, 0) != 0) || (actor->flags & 0x8000)) {
+        } else if ((resolve_record_orientation_or_fallback(actor->source, actor, &query_result, 0) != 0) || (actor->flags & SPRITE_OFFSCREEN)) {
             create_radial_effect_controller(controller->upgrade_effect_color);
             controller->actor.action_phase++;
         }
         break;
     case 2:
-        if ((actor->flags & 0x8000) || ((s16)g_dungeon_status.activity_counts.parts.pending_action_count < 2)) {
+        if ((actor->flags & SPRITE_OFFSCREEN) || ((s16)g_dungeon_status.activity_counts.parts.pending_action_count < 2)) {
             if (controller->pending_item_action != 0) {
                 begin_deferred_player_item_effect(controller, context, actor, facing);
                 return;

@@ -8,6 +8,7 @@
 /* Spell trail controller at node +0x20, seeded by create_actor_spell_effect.
  * This overlay advances it through launch, travel/emission, hit and cleanup phases. */
 typedef struct GroundTrailSpell {
+    /* PAD: Bytes 0x0C-0x4F keep the body layout. Nothing uses them after the node is cleared. */
     SpellEffectHeader spell;
     u8 pad_0C[0x44];
     u16 phase_ticks; /* phase/travel countdown in update ticks; travel lasts 12 ticks per tile */
@@ -63,14 +64,14 @@ typedef struct TrailTriangle {
     s16 y1; /* vertex 1 jittered screen Y, in pixels */
     s16 x2; /* vertex 2 jittered screen X, in pixels */
     s16 y2; /* vertex 2 jittered screen Y, in pixels */
-} TrailTriangle;   /* packet1 in func_80024A1C */
+} TrailTriangle;
 
 /* Depth-indexed view into the current frame ordering table; the renderer borrows the draw context.
  * draw_jittered_triangle_trails offsets the base by depth * 4 before using +0xB0. */
 typedef struct TrailOrderEntry {
     u8 pad_00[0xB0];
     u32 tag; /* ordering-table tag at draw context +0xB0 + depth * 4 */
-} TrailOrderEntry;   /* entry in func_80024A1C */
+} TrailOrderEntry;
 
 
 

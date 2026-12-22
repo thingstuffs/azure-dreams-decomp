@@ -1,6 +1,7 @@
 #include "common.h"
 #include "shared/game_work.h"
 #include "dungeon/player/motion.h"
+#include "shared/pad_state.h"
 
 /* Converts directional input to an angle, optionally stepping from the current angle, and updates flags. */
 s32 resolve_player_input_facing(s16 direction_offset, s16 *flags, s16 *angle) {
@@ -19,8 +20,8 @@ s32 resolve_player_input_facing(s16 direction_offset, s16 *flags, s16 *angle) {
 
     input_state = ((u16)g_game_work.buttons);
     result_angle = -1;
-    direction_mask = input_state & 0xF000;
-    if (!(input_state & 0x10)) {
+    direction_mask = input_state & PAD_DIRECTIONS;
+    if (!(input_state & PAD_TRIANGLE)) {
         *flags &= 0xFFF;
     }
     input_direction = input_state >> 0xC;

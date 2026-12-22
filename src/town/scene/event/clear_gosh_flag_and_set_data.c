@@ -10,7 +10,7 @@
 
 /* Run operation 0xFE5 and attach the outing default script to the state object. */
 s32 clear_ghosh_flag_and_set_data(void) {
-    Rec_D_80016000 *root;
+    TownResourceContext *root;
     TownPositionState *position;
     s32 *value;
 

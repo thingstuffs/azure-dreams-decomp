@@ -18,6 +18,7 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
+#include "shared/actor_status_flags.h"
 
 /* Updates entity behavior, movement, directional animation, and ground-relative height. */
 /* Runs Hikewne state callbacks from hikewne_slot_f_behavior_handlers, alternates its bobbing idle frames, and resolves ground
@@ -77,11 +78,11 @@ void update_entity_behavior_movement_and_height(ActorRecord *entity, ObjectPosit
     entity->height_offset.value += motion->velocity_z.v;
     sprite_flags = sprite->flags;
 
-    if (!(sprite_flags & 0x8000)) {
+    if (!(sprite_flags & SPRITE_OFFSCREEN)) {
         u32 flip_flags;
         u32 airborne_flags;
 
-        sprite_direction = ((g_game_work.view.camera_rotation.parts.viewAngle + entity_state->facing + 0x100) >> 9) & 7;
+        sprite_direction = VIEW_DIRECTION(entity_state->facing);
         anim_direction = sprite_direction;
         if (entity->sprite_direction != anim_direction) {
             u8 *facing_frames = sprite->frameTable;
@@ -91,22 +92,22 @@ void update_entity_behavior_movement_and_height(ActorRecord *entity, ObjectPosit
             entity->sprite_direction = sprite_direction;
         }
         if (dir_sprite_flag[anim_direction] != 0) {
-            flip_flags = sprite->flags | 1;
+            flip_flags = sprite->flags | SPRITE_FLIP_X;
         } else {
-            flip_flags = sprite->flags & 0xFFFE;
+            flip_flags = sprite->flags & ~SPRITE_FLIP_X;
         }
         sprite->flags = flip_flags;
         apply_monster_koyaw_data(entity_state->flags1C, &sprite->color.c.r);
-        if (!(entity_state->flags1C & 0x20)) {
+        if (!(entity_state->flags1C & ACTOR_PARALYZED)) {
             if (!(sprite->flags & 0x40)) {
                 advance_sprite_animation_and_textures(sprite);
             }
         } else {
-            sprite->flags |= 0x7000;
+            sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
             entity_state->flags1C &= 0xFFFBFFFF;
         }
 
-        airborne_flags = entity_state->flags1C & 0xF7FFFFFF;
+        airborne_flags = entity_state->flags1C & ACTOR_GROUNDED_CLEAR_MASK;
         entity_state->flags1C = airborne_flags;
         airborne_flags &= 0x40000;
         if (!airborne_flags) {
@@ -123,7 +124,7 @@ void update_entity_behavior_movement_and_height(ActorRecord *entity, ObjectPosit
                     entity->height_offset.parts.high = ground_delta;
                     entity->fall_ticks = 0;
                     motion->velocity_z.v = 0;
-                    entity_state->flags1C |= 0x08000000;
+                    entity_state->flags1C |= ACTOR_GROUNDED;
                 }
             }
         } else {
@@ -138,8 +139,7 @@ void update_entity_behavior_movement_and_height(ActorRecord *entity, ObjectPosit
                     entity->unk_A0.value = rsin(bob_angle) << 7;
                     if (SPRITE_FRAME_PAIR(sprite) == 0x103) {
                         (sprite->frameTable) = hikewne_frame_set_15;
-                        select_sprite_entry(sprite, hikewne_frame_set_15[((g_game_work.view.camera_rotation.parts.viewAngle
-                            + entity_state->facing + 0x100) >> 9) & 7], 0);
+                        select_sprite_entry(sprite, hikewne_frame_set_15[VIEW_DIRECTION(entity_state->facing)], 0);
                     }
                 } else if (sprite->frameTable == hikewne_frame_set_15) {
                     bob_tick = entity->unk_9E++;
@@ -148,8 +148,7 @@ void update_entity_behavior_movement_and_height(ActorRecord *entity, ObjectPosit
                     entity->unk_A0.value = rsin(bob_angle) << 7;
                     if (SPRITE_FRAME_PAIR(sprite) == 0x103) {
                         (sprite->frameTable) = hikewne_frame_set_14;
-                        select_sprite_entry(sprite, hikewne_frame_set_14[((g_game_work.view.camera_rotation.parts.viewAngle
-                            + entity_state->facing + 0x100) >> 9) & 7], 0);
+                        select_sprite_entry(sprite, hikewne_frame_set_14[VIEW_DIRECTION(entity_state->facing)], 0);
                     }
                 }
             }
@@ -171,10 +170,10 @@ void update_entity_behavior_movement_and_height(ActorRecord *entity, ObjectPosit
             }
         }
     } else {
-        sprite->flags = (sprite_flags & 0x800)
-            ? (sprite_flags & 0x8FFF)
-        : (sprite_flags | 0x7000);
-        entity_state->flags1C &= 0xF7FFFFFF;
+        sprite->flags = (sprite_flags & SPRITE_ANIM_PAUSED)
+            ? (sprite_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED)))
+        : (sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
+        entity_state->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         if (!(entity_state->flags1C & 0x40000)) {
             bob_offset = entity->unk_A0.value;
             entity->unk_9E = 0;
@@ -189,7 +188,7 @@ void update_entity_behavior_movement_and_height(ActorRecord *entity, ObjectPosit
                     entity->height_offset.parts.high = ground_delta;
                     entity->fall_ticks = 0;
                     motion->velocity_z.v = 0;
-                    entity_state->flags1C |= 0x08000000;
+                    entity_state->flags1C |= ACTOR_GROUNDED;
                 }
             }
         } else {
@@ -204,8 +203,7 @@ void update_entity_behavior_movement_and_height(ActorRecord *entity, ObjectPosit
                     entity->unk_A0.value = rsin(bob_angle) << 7;
                     if (SPRITE_FRAME_PAIR(sprite) == 0x103) {
                         (sprite->frameTable) = hikewne_frame_set_15;
-                        select_sprite_entry(sprite, hikewne_frame_set_15[((g_game_work.view.camera_rotation.parts.viewAngle
-                            + entity_state->facing + 0x100) >> 9) & 7], 0);
+                        select_sprite_entry(sprite, hikewne_frame_set_15[VIEW_DIRECTION(entity_state->facing)], 0);
                     }
                 } else if (sprite->frameTable == hikewne_frame_set_15) {
                     bob_tick = entity->unk_9E++;
@@ -214,8 +212,7 @@ void update_entity_behavior_movement_and_height(ActorRecord *entity, ObjectPosit
                     entity->unk_A0.value = rsin(bob_angle) << 7;
                     if (SPRITE_FRAME_PAIR(sprite) == 0x103) {
                         (sprite->frameTable) = hikewne_frame_set_14;
-                        select_sprite_entry(sprite, hikewne_frame_set_14[((g_game_work.view.camera_rotation.parts.viewAngle
-                            + entity_state->facing + 0x100) >> 9) & 7], 0);
+                        select_sprite_entry(sprite, hikewne_frame_set_14[VIEW_DIRECTION(entity_state->facing)], 0);
                     }
                 }
             }

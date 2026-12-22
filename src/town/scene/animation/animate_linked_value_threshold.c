@@ -14,7 +14,7 @@ typedef struct S_808127A4_0 {
     void * unk_0C;
     u8 pad_10[0x6];
     u16 unk_16;
-} S_808127A4_0;   /* arg0 in animate_linked_value_threshold */
+} S_808127A4_0;
 
 typedef struct S_808127A4_1 {
     u8 pad_00[0x5C];
@@ -58,6 +58,3 @@ void animate_linked_value_threshold(void *record_ptr_arg) {
     }
 }
 
-/* MECHANISM: Retail-order state cases preserve the 0x20 s0/s1 frame and CFG. Split predicate/read
-   lifetimes and signed s16 arm stores recover a0/v1/v0 roles. Symbolic load plus literal store forces
-   independent global load/store bases. */

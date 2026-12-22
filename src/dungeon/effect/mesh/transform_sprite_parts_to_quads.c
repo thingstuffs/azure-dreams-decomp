@@ -45,7 +45,7 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
     scratch->vertices[1].vz = 0;
     scratch->vertices[0].vz = 0;
     packet = work->draw_buffer->packetCursor;
-    sprite->flags |= 0x8000;
+    sprite->flags |= SPRITE_OFFSCREEN;
     PushMatrix();
     scratch->extent_x = sprite->offset_x;
     scratch->extent_y = sprite->offset_y;
@@ -138,7 +138,7 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
                     s32 tpage_base;
                     s32 tpage;
 
-                    sprite->flags &= 0x7FFF;
+                    sprite->flags &= ~SPRITE_OFFSCREEN;
                     u_end = scratch->uv_u_extent + scratch->uv_u_start;
                     scratch->uv_u_extent = u_end;
                     if (u_end & 0x100) {

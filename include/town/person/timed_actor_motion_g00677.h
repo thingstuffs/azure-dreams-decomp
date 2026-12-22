@@ -1,7 +1,6 @@
 #ifndef TOWN_PERSON_TIMED_ACTOR_MOTION_G00677_H
 #define TOWN_PERSON_TIMED_ACTOR_MOTION_G00677_H
 /* shared declarations for timed actor motion. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D6268. */
 
 #include "common.h"
 #include "shared/town_object.h"

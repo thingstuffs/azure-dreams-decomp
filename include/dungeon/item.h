@@ -2,7 +2,7 @@
 #define DUNGEON_ITEM_H
 #include "shared/sprite_part_command.h"
 
-/* Function contracts owned by src/dungeon/item/ (decision 74; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/dungeon/item/. */
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
@@ -93,7 +93,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
 
 
 u8 *copy_fullwidth_vowel_bytes(u8 *dst, const u8 *character);
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 ActorRecord *scan_actor_along_heading(ActorRecord *source, s32 start_x, s32 start_y, s16 heading, s16 max_steps);
 
 void append_packed_action_record(ActorRecord *object, s32 action_code, s32 payload, s32 extra_byte);
@@ -231,21 +231,22 @@ extern u8 weapon_upgrade_no_equipment_message[];
 extern u8 weapon_upgrade_period[];
 extern u8 weapon_upgrade_space_text[];
 extern u8 weapon_upgrade_wrong_item_message[];
-extern u8 D_80024024[];
-extern u8 D_80164800[];
-extern u8 D_8016A800[];
+extern u8 resolved_item_effect_message[];
+extern u8 monster_slot_e_module_base[];
+extern u8 monster_slot_f_module_base[];
 
 void *find_compatible_adjacent_actor(ActorRecord *entity, u16 x, u16 y);
 void update_all_actor_proximity_flags(s16 near_limit, s16 far_limit);
 
-extern u8 D_80024024[];
-extern u8 D_80164800[];
-extern u8 D_8016A800[];
+extern u8 resolved_item_effect_message[];
+extern u8 monster_slot_e_module_base[];
+extern u8 monster_slot_f_module_base[];
 
-extern u8 D_80024E5C[];
+void D_80024E5C(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 D_800DDC42;
 
 extern u8 egg_reversion_message[0x1E];
 extern SpriteSourceEntry scattered_particle_sprite_source;
 
+void set_continuation_value(void *value);
 #endif

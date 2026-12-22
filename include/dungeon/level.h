@@ -51,7 +51,7 @@ void install_trap_handler_after_floor_trap_check(ActorRecord *owner, ObjectPosit
 s32 sample_terrain_surface_height(s32 x, s32 y, s16 min_height);
 
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 s32 place_floor_trap_at_tile(s16 x, s16 y, s16 z, s32 type_id, struct ObjectNodeHeader *attached_node);
 
 void apply_scaled_entity_velocity(struct ActorRecord *entity);

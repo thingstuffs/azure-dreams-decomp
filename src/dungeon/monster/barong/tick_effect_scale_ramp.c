@@ -22,12 +22,10 @@ void tick_effect_scale_ramp(BarongScaleRampBody *countdown, ObjectPosition *unus
     sprite->scale_x = next_value;
 
     if ((s16)countdown->count <= 0) {
-        NODE_HEADER(countdown)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(countdown);
     }
 
-    if (sprite->flags & 0x8000) {
-        NODE_HEADER(countdown)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (sprite->flags & SPRITE_OFFSCREEN) {
+        NODE_MARK_REMOVE(countdown);
     }
 }

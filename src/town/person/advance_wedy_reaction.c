@@ -11,7 +11,7 @@
 void advance_weedy_reaction(TownObjectRecord *context, ObjectPosition *accumulators, SpriteFrameState *flagState) {
     accumulators->x.v = (s32) (accumulators->x.v + 0x40000);
     accumulators->y.v = (s32) (accumulators->y.v - 0x15555);
-    if (flagState->flags & 0x8000) {
+    if (flagState->flags & SPRITE_OFFSCREEN) {
         set_resident_bitmap_bit(F_act_wedy);
         unlink_scene_list_node(context);
         clear_object_slot_and_mark_removed(context);

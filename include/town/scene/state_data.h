@@ -54,7 +54,6 @@ extern s32 scene_saved_choice_index;
 /* The library scene names the middle halfword of its three dependency flag IDs here. */
 extern s16 scene_request_flag_id;
 
-extern s32 D_80019A70[];
 
 /* Linked copy of copy_indexed_entry_to_state. */
 TownSpawnEntry *func_80017F5C(s32);

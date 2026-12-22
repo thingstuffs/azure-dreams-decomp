@@ -1,7 +1,7 @@
 #ifndef TOWN_MINIGAME_STATE_H
 #define TOWN_MINIGAME_STATE_H
 struct SceneTileObject;
-/* Prototypes of the functions defined in src/town/minigame/state/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/minigame/state/. */
 
 #include "common.h"
 #include "town/scene/collision.h"

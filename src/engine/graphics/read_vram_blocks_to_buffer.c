@@ -4,22 +4,10 @@
 
 #include "sdk/libgpu_types.h"
 
-/* D_80081480 / D_8008148C: pointer-valued words (retail neighbours D_80081485 / D_80081490 bound them). */
-typedef struct {
-    void *field_0;
-} S_80081480_8004B568;
-
-typedef struct {
-    void *field_0;
-} S_8008148C_8004B568;
-
-extern S_80081480_8004B568 gpu_scratch_write_pointer;
-extern S_8008148C_8004B568 gpu_scratch_buffer_base;
+#include "slus/gpu_scratch_data.h"
 
 /*
  * Reads two adjacent VRAM blocks and decodes their data into a buffer at 0x80016000.
- *
- * RLE-style byte decoder; returns the advanced dst pointer ($a1 at exit).
  */
 void read_vram_blocks_to_buffer(void)
 {
@@ -38,7 +26,7 @@ void read_vram_blocks_to_buffer(void)
     rect_x = 0x140;
     rect_w = 0x40;
     rect_h = 0x80;
-    gpu_scratch_write_pointer.field_0 = gpu_scratch_buffer_base.field_0;
+    gpu_scratch_write_pointer = gpu_scratch_buffer_base;
     rect_y = 0x100;
 
     for (; block_index < 2; block_index++) {
@@ -46,9 +34,9 @@ void read_vram_blocks_to_buffer(void)
         rect.x = rect_x;
         rect.w = rect_w;
         rect.h = rect_h;
-        StoreImage(&rect, gpu_scratch_buffer_base.field_0);
+        StoreImage(&rect, gpu_scratch_buffer_base);
         rect_y += 0x80;
         DrawSync(0);
-        decode_dst = decompress_lz(gpu_scratch_write_pointer.field_0, decode_dst);
+        decode_dst = decompress_lz(gpu_scratch_write_pointer, decode_dst);
     }
 }

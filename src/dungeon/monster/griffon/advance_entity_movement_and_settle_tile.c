@@ -38,7 +38,7 @@ void advance_entity_movement_and_settle_tile(ActorRecord *controller, ObjectPosi
             begin_actor_display_action(controller, motion, sprite, griffon_slot_d_defeat_direction_frames);
             return;
         }
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             controller->action_timer = 0;
             controller->action_phase = 3;
             return;
@@ -54,6 +54,7 @@ void advance_entity_movement_and_settle_tile(ActorRecord *controller, ObjectPosi
         motion->velocity_x.v -= motion->velocity_x.v / 4;
         motion->velocity_y.v -= motion->velocity_y.v / 4;
 
+    /* fallthrough */
     case 1:
         motion->velocity_x.v +=
             dir_step_x[(entity->movement_facing >> 9) & 7] << 14;
@@ -62,7 +63,7 @@ void advance_entity_movement_and_settle_tile(ActorRecord *controller, ObjectPosi
 
         if (controller->action_timer > 0) {
             controller->action_timer = controller->action_timer - 1;
-        } else if (sprite->flags & 0x6000) {
+        } else if (sprite->flags & SPRITE_ANIM_DONE) {
             controller->action_timer = 0;
         }
 
@@ -79,7 +80,7 @@ void advance_entity_movement_and_settle_tile(ActorRecord *controller, ObjectPosi
         sprite->frameTable = griffon_frame_set_10;
         select_sprite_entry(
             sprite,
-            griffon_frame_set_10[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            griffon_frame_set_10[VIEW_DIRECTION(entity->facing)],
             0);
         controller->action_phase++;
         return;
@@ -88,14 +89,14 @@ void advance_entity_movement_and_settle_tile(ActorRecord *controller, ObjectPosi
             dir_step_x[(entity->movement_facing >> 9) & 7] << 14;
         motion->velocity_y.v +=
             dir_step_y[(entity->movement_facing >> 9) & 7] << 14;
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
 
         sprite->frameTable = griffon_frame_set_10;
         select_sprite_entry(
             sprite,
-            griffon_frame_set_10[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            griffon_frame_set_10[VIEW_DIRECTION(entity->facing)],
             0);
         controller->action_timer = 8;
         controller->action_phase++;

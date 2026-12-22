@@ -12,8 +12,8 @@ typedef struct TownSpawnEntry {
     u8 state_94;
     u8 state_95;
     u8 variant;
-    s32 creation_argument; /* door spawns use an address-valued key */
-    s32 callback_id; /* target address or tagged callback-table index */
+    u32 creation_argument; /* packed resource key; door spawns use an address-valued key */
+    u32 callback_id; /* target address or tagged callback-table index; in the scripted key, the second resource */
     u16 x_offset;
     u16 y_offset;
 } TownSpawnEntry;
@@ -32,16 +32,8 @@ typedef struct TownRectangle {
     TownRectangleCallback callback;
 } TownRectangle;
 
-typedef struct TownMapVariantRecord {
-    u8 entry_kind;
-    u8 unk_01[3];
-    u8 rect_width;
-    u8 rect_height;
-    u8 unk_06[6];
-    TownRectangle position_entry;
-} TownMapVariantRecord;
-
-/* The 67 stored building records have a 32-byte stride. */
+/* One 32-byte row of a scene bank: the 67 stored building records and the map variants share this layout. The
+ * object-set builders index both banks with it and hang the select lists on position_entry. */
 typedef struct TownBuildingRecord {
     u8 tile_entry;
     u8 tile_entry_enabled;
@@ -55,13 +47,6 @@ typedef struct TownBuildingRecord {
     s16 marked;
     TownRectangle position_entry;
 } TownBuildingRecord;
-
-/* initialize_town_resource_context publishes this directory at root +0x30.
- * The scene flags select bank 0 or 1 and a 32-byte row in that bank. */
-typedef struct TownSceneBanks {
-    TownBuildingRecord *buildings;
-    TownMapVariantRecord *variants;
-} TownSceneBanks;
 
 /* Two scans add the slot offset to the game page before accessing
  * the pair at +0x33A4. Each step advances this address by two bytes. */
@@ -87,18 +72,7 @@ typedef struct TownBuildingSlotRectangle {
 extern u8 town_map_variant;
 extern TownBuildingRecord town_building_records[67];
 extern TownBuildingSlotRectangle town_building_slot_rectangles[34];
-extern TownMapVariantRecord town_map_variants[];
+extern TownBuildingRecord town_map_variants[];
 
-extern u8 D_800D1D5C[];
-extern u8 D_800D1D64[];
-extern u8 D_800D1D6C[];
-extern u8 D_800D1DB4[];
-extern u8 D_800D1DBC[];
-extern u8 D_800D1DC4[];
-extern u8 D_800D1DCC[];
-extern u8 D_800D1DD4[];
-extern u8 D_800D1DDC[];
-extern u8 D_800D1DE4[];
-extern u8 D_800D1DEC[];
 extern u16 building_map_grid_cells[];
 #endif

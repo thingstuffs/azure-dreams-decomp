@@ -9,42 +9,19 @@
 void suspend_sequence_slot(s16 slot_index)
 {
     SpuVoiceAttr_ request;
-    SoundVoiceRecord *entry;
     s32 entry_index;
-    s32 *entry_id;
-    SoundSequenceSlot *slots;
 
-    entry_index = 0;
     audio_update_guard = 1;
-    if (audio_voice_count > 0) {
-        s32 entry_count;
-
-        entry_id = audio_voice_masks;
-        entry = audio_voice_records;
-loop:
-        if (entry->channel < 0x10U) {
-            if (entry->active != 0) {
-                s32 request_type;
-                request_type = 3;
-                request.mask = request_type;
-                request.voice = *entry_id;
-                request.volume.left = 0;
-                request.volume.right = 0;
-                apply_spu_voice_attributes(&request);
-            }
+    for (entry_index = 0; entry_index < audio_voice_count; entry_index++) {
+        if (audio_voice_records[entry_index].channel < 0x10U && audio_voice_records[entry_index].active != 0) {
+            request.mask = 3;
+            request.voice = audio_voice_masks[entry_index];
+            request.volume.left = 0;
+            request.volume.right = 0;
+            apply_spu_voice_attributes(&request);
         }
-        entry_id++;
-        entry++;
-        entry_count = audio_voice_count;
-        /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers. */
-        do {
-            entry_index++;
-        } while (0);
-        if (entry_index < entry_count)
-            goto loop;
     }
-    slots = audio_sequence_slots;
-    slots[slot_index].state = 4;
+    audio_sequence_slots[slot_index].state = 4;
     audio_update_guard = 0;
     audio_sequence_active[0] = 0;
 }

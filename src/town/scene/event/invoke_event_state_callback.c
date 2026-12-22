@@ -18,5 +18,4 @@ void *invoke_event_state_callback(struct TownObjectSet *unused_0, s32 unused_1, 
     return callbacks[town_event_state->dispatchState]();
 }
 
-/* MECHANISM: A two-entry sibling stack array creates the retail 0x20 frame and 0x10/0x14 callback
-   slots; the callback's void ABI emits no args. */
+/* The two callbacks are placed in a local array on each call, to match the original. */

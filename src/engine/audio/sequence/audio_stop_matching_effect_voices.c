@@ -8,35 +8,25 @@
 /* Clears matching active indirect-channel slots, redispatches each twice, and applies their combined flags. */
 void audio_stop_matching_effect_voices(s32 packed_key, s32 packed_channel)
 {
-    SoundVoiceRecord *slot;
-    s32 *slot_flags;
     s32 combined_flags;
     s32 slot_index;
 
-    slot_index = 0;
-    combined_flags = slot_index;
+    combined_flags = 0;
     audio_update_guard = 1;
 
-    if (audio_voice_count > 0) {
-        slot_flags = audio_voice_masks;
-        slot = audio_voice_records;
-loop:
-        if (slot->active != 0 && (u16)slot->channel >= 0x10 && slot->note == (packed_channel >> 8) &&
-            slot->bank_id == (packed_key >> 8) && slot->program_id == (u16)(packed_key & 0x7F)) {
-            combined_flags |= *slot_flags;
-            slot->active = 0;
-            slot->note = 0;
-            sound_apply_indexed_voice_envelope(slot_index, slot);
-            SpuSetKey(0, *slot_flags);
-            sound_apply_indexed_voice_envelope(slot_index, slot);
-            SpuSetKey(0, *slot_flags);
-            combined_flags |= *slot_flags;
-        }
-        slot_flags++;
-        slot++;
-        slot_index++;
-        if (slot_index < audio_voice_count) {
-            goto loop;
+    for (slot_index = 0; slot_index < audio_voice_count; slot_index++) {
+        if (audio_voice_records[slot_index].active != 0 && (u16)audio_voice_records[slot_index].channel >= 0x10 &&
+            audio_voice_records[slot_index].note == (packed_channel >> 8) &&
+            audio_voice_records[slot_index].bank_id == (packed_key >> 8) &&
+            audio_voice_records[slot_index].program_id == (packed_key & 0x7F)) {
+            combined_flags |= audio_voice_masks[slot_index];
+            audio_voice_records[slot_index].active = 0;
+            audio_voice_records[slot_index].note = 0;
+            sound_apply_indexed_voice_envelope(slot_index, &audio_voice_records[slot_index]);
+            SpuSetKey(0, audio_voice_masks[slot_index]);
+            sound_apply_indexed_voice_envelope(slot_index, &audio_voice_records[slot_index]);
+            SpuSetKey(0, audio_voice_masks[slot_index]);
+            combined_flags |= audio_voice_masks[slot_index];
         }
     }
 

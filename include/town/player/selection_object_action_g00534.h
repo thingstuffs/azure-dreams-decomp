@@ -2,7 +2,6 @@
 #define TOWN_PLAYER_SELECTION_OBJECT_ACTION_G00534_H
 struct TownPlayerRecord;
 /* shared declarations for selection object action. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_80096098. */
 
 #include "shared/town_handler.h"
 #include "common.h"
@@ -20,6 +19,7 @@ typedef struct {
 
 extern void write_resource_command(void *ptr, s32 value);
 #include "town/player/item.h"
+#include "slus/data.h"
 #include "town/player/action_initializers.h"
 #include "town/shop.h"
 extern s32 count_live_item_links(void);
@@ -29,9 +29,8 @@ extern u8 town_drop_monster_rejected_message[];
 extern u8 town_monster_entries_full_message[];
 extern u8 town_special_range_item_rejected_message[];
 #include "town/menu/indexed_effect_vectors_g00583.h"
-extern s32 town_record_capacities[];
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 s32 is_town_state_pair_accepted(void);
 #include "town/player.h"
 void create_selected_town_object(void);

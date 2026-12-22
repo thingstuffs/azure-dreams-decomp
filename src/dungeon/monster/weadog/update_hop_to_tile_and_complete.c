@@ -14,6 +14,8 @@
 #include "sdk/libgte.h"
 
 #include "dungeon/monster/weadog.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_status_flags.h"
 
 /* Updates an actor's hop to its tile and finishes the timed action. */
 void update_hop_to_tile_and_complete(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
@@ -41,14 +43,15 @@ void update_hop_to_tile_and_complete(ActorRecord *action, ObjectPosition *motion
         sprite->frameTable = weadog_slot_f_hop_direction_frames;
         select_sprite_entry(
             sprite,
-            weadog_slot_f_hop_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            weadog_slot_f_hop_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         action->action_state_flags |= 8;
-        actor->flags1C &= 0xF7FFFFFF;
+        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         action->unk_9E = 5;
         action->unk_A0.value = 0;
         action->action_phase++;
 
+    /* fallthrough */
     case 1:
         move_ticks = action->unk_9E;
         action->height_offset.value -= action->unk_A0.value;
@@ -74,12 +77,13 @@ void update_hop_to_tile_and_complete(ActorRecord *action, ObjectPosition *motion
         if (phase_ticks < 0) {
             action->height_offset.value = 0;
             action->action_state_flags &= 0xFFF7;
-            actor->flags1C |= 0x08000000;
+            actor->flags1C |= ACTOR_GROUNDED;
             action->action_phase++;
         }
 
+    /* fallthrough */
     case 2:
-        if (actor->flags1C & 0x08000000) {
+        if (actor->flags1C & ACTOR_GROUNDED) {
             action->action_state_flags &= 0xFFF7;
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
@@ -89,7 +93,7 @@ void update_hop_to_tile_and_complete(ActorRecord *action, ObjectPosition *motion
             sprite->frameTable = weadog_slot_f_landing_direction_frames;
             select_sprite_entry(
                 sprite,
-                weadog_slot_f_landing_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                weadog_slot_f_landing_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
             action->action_phase++;
         }
@@ -101,10 +105,11 @@ void update_hop_to_tile_and_complete(ActorRecord *action, ObjectPosition *motion
             sprite->frameTable = anim_table;
             select_sprite_entry(
                 sprite,
-                anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                anim_table[VIEW_DIRECTION(actor->facing)],
                 0);
         }
 
+    /* fallthrough */
     default:
         break;
     }
@@ -127,19 +132,19 @@ void update_hop_to_tile_and_complete(ActorRecord *action, ObjectPosition *motion
     }
 
     actor_flags = actor->flags1C;
-    if (actor_flags & 0x2000) {
-        if (actor->action_flags & 0x8000) {
-            actor->action_flags &= 0x7FFF;
+    if (actor_flags & ACTOR_PLAYER_SIDE) {
+        if (actor->action_flags & ACTOR_ACTION_PENDING) {
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
-    } else if (!(actor_flags & 0x410)) {
-        if (actor_flags & 0x20000) {
+    } else if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+        if (actor_flags & ACTOR_PLAYER_AWARE) {
             actor->facing = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y,
                 reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_aux);
         }
     }
 
-    if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
+    if (check_actor_floor_trap(sprite, actor) > 0) {
         action->unk_8C.handler = D_8016BCE8;
         on_actor_status_updated(actor);
     }

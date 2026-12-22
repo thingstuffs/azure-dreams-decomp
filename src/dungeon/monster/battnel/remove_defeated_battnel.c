@@ -10,6 +10,8 @@
 
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
 
 /* Advance the action phase and process the actor when the tile flags are set. */
 void remove_defeated_battnel(ActorRecord *action, ObjectPosition *unused, SpriteFrameState *tile, ActorRecord *actor) {
@@ -27,7 +29,7 @@ void remove_defeated_battnel(ActorRecord *action, ObjectPosition *unused, Sprite
             return;
         }
         status_flags = actor->flags14;
-        if (status_flags & 0x4000) {
+        if (status_flags & ACTOR_PARTY_MEMBER) {
             if (!(status_flags & 0x20000000)) {
                 announce_familiar_defeat(actor);
             }
@@ -37,7 +39,7 @@ void remove_defeated_battnel(ActorRecord *action, ObjectPosition *unused, Sprite
         play_sound_if_enabled(0x805);
         /* fall through */
     case 1:
-        if (tile->flags & 0xE000) {
+        if (tile->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
                 *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7FFFFFFF;
             }
@@ -49,14 +51,13 @@ void remove_defeated_battnel(ActorRecord *action, ObjectPosition *unused, Sprite
             x = tile->tile_x;
             y = tile->tile_y;
             strength = 0x3000;
-            if (actor_flags & 0x2000) {
+            if (actor_flags & ACTOR_PLAYER_SIDE) {
                 strength = 0x300;
             }
             update_map_cell_flags_with_item_limit(x, y, strength);
             unlink_entity_node(actor);
 
-            NODE_HEADER(actor)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(actor);
         }
         break;
     }

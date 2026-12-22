@@ -1,4 +1,5 @@
 #include "engine/texture.h"
+#include "engine/item.h"
 #include "engine/sprite.h"
 #include "engine/menu.h"
 #include "dungeon/menu_cache.h"
@@ -10,6 +11,7 @@
 #include "slus/menu_count_template.h"
 #include "slus.h"
 #include "engine/graphics.h"
+#include "shared/pad_state.h"
 
 /* Restore the base positions and colors for the two command rows. */
 void style_selection_rows(CachedSelectionPanel *panel)
@@ -76,10 +78,10 @@ void process_selection_input(CachedSelectionPanel *panel)
 
     if (g_game_work.buttons != 0 && panel->enabled != 0) {
         pressed = g_game_work.pressed_buttons;
-        if (pressed & 0x20) {
+        if (pressed & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             schedule_party_menu_close(panel->owner);
-        } else if (pressed & 0x40) {
+        } else if (pressed & PAD_CROSS) {
             SD_Call(AUDIO_ACCEPT);
             if (panel->selected_row != 0) {
                 start_menu_message_mode(panel->owner);
@@ -89,13 +91,13 @@ void process_selection_input(CachedSelectionPanel *panel)
                 NODE_HEADER(panel)->update_callback = slide_selection_panel_out;
                 panel->enabled = 0;
             }
-        } else if (g_game_work.buttons & 0x5000) {
+        } else if (g_game_work.buttons & (PAD_UP | PAD_DOWN)) {
             direction = 0;
-            if (pressed & 0x4000) {
+            if (pressed & PAD_DOWN) {
                 direction = 1;
                 panel->repeat_delay = 0;
                 panel->duration = 3;
-            } else if (pressed & 0x1000) {
+            } else if (pressed & PAD_UP) {
                 direction = -1;
                 panel->repeat_delay = 0;
                 panel->duration = 3;
@@ -104,10 +106,10 @@ void process_selection_input(CachedSelectionPanel *panel)
 
                 panel->repeat_delay--;
                 held = g_game_work.buttons;
-                if (held & 0x4000) {
+                if (held & PAD_DOWN) {
                     direction = 1;
                     panel->duration = 2;
-                } else if (held & 0x1000) {
+                } else if (held & PAD_UP) {
                     direction = -1;
                     panel->duration = 2;
                 }
@@ -284,8 +286,7 @@ const u8 cached_selection_panel_draw_order[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
 
 ItemMenuPart *link_selection_panel_entries(ItemMenuPart **parts)
 {
-    return (ItemMenuPart *)build_reverse_indexed_chain(parts,
-                                                       cached_selection_panel_draw_order, 10);
+    return build_reverse_indexed_chain(parts, cached_selection_panel_draw_order, 10);
 }
 
 /* Allocate the ten draw parts and their shared command storage. */
@@ -294,9 +295,9 @@ s32 prepare_selection_parts(CachedSelectionPanel *panel, s32 count)
     s32 ready = 0;
     u16 **resources = panel->resources;
 
-    panel->parts = (ItemMenuPart **)rebuild_pointer_pool((s32 *)resources, count, 8);
+    panel->parts = rebuild_pointer_pool(resources, count, 8);
     if (panel->parts != 0) {
-        panel->row_packets = append_allocated_node_body((s32 *)resources, 8);
+        panel->row_packets = append_allocated_node_body(resources, 8);
         if (panel->row_packets != 0) {
             panel->part_vector.words.unk0 = display_vector_defaults.unk0;
             panel->part_vector.words.unk4 = display_vector_defaults.unk4;
@@ -334,7 +335,7 @@ ObjectNodeHeader *create_party_command_panel(ObjectNodeHeader *owner)
     return node;
 }
 
-void initialize_selection_panel_packets(void *packets)
+void initialize_selection_panel_packets(struct OutlinedGradientCommands *packets)
 {
     init_packet_pair_and_gradient(packets, &cached_selection_panel_rectangle);
 }

@@ -1,8 +1,4 @@
-/* Rec_D_80100B70: record class from the struct census (tools/gen_records.py).
- * Provenance: global:D_80100B70; 2 functions (town 2); span 0x70.
- * Reached as a parameter in: func_800A12B4:arg0 (1), func_800A1354:arg0 (1)
- * Every view here is one some function reads the offset with; member names are offsets
- * until evidence names them.  Regenerate, never hand-edit: the census is the source. */
+/* Record read at the offsets below; a member is named by its offset until its meaning is known. */
 #ifndef REC_D_80100B70_H
 #define REC_D_80100B70_H
 

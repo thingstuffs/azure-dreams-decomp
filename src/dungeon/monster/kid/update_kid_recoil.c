@@ -22,8 +22,6 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
     s32 direction;
     s32 velocity_x;
     s32 velocity_y;
-    s32 rounded_velocity_x;
-    s32 rounded_velocity_y;
     s16 landing_timer;
 
     direction = (actor->movement_facing >> 9) & 7;
@@ -39,7 +37,7 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
             return;
         }
 
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0;
             body->action_phase = 2;
             return;
@@ -59,15 +57,8 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
         }
         body->action_timer = flight_timer;
 
-        velocity_x = motion->velocity_x.v;
-        rounded_velocity_x = velocity_x;
-        if (velocity_x < 0) {
-            rounded_velocity_x = velocity_x + 3;
-        }
-        velocity_y = motion->velocity_y.v;
-        motion->velocity_x.v = velocity_x - (rounded_velocity_x >> 2);
-        rounded_velocity_y = velocity_y;
-        motion->velocity_y.v = velocity_y - (rounded_velocity_y / 4);
+        motion->velocity_x.v -= motion->velocity_x.v / 4;
+        motion->velocity_y.v -= motion->velocity_y.v / 4;
         return;
 
     case 1:
@@ -76,7 +67,7 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
 
         if (body->action_timer > 0) {
             body->action_timer--;
-        } else if (sprite->flags & 0x6000) {
+        } else if (sprite->flags & SPRITE_ANIM_DONE) {
             body->action_timer = 0;
         }
         if (body->action_timer != 0) {
@@ -133,7 +124,7 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
         actor->flags1C |= ACTOR_GROUNDED;
         actor->flags1C |= 0x00040000;
         sprite->frameTable = kid_alt_direction_frames;
-        select_sprite_entry(sprite,(u8)(kid_alt_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7]),
+        select_sprite_entry(sprite,(u8)(kid_alt_direction_frames[VIEW_DIRECTION(actor->facing)]),
             0);
 
         if ((g_dungeon_status.pending_display_owner) == NODE_HEADER(actor)) {

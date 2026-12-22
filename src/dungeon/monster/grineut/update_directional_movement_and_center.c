@@ -36,7 +36,7 @@ void update_directional_movement_and_center(ActorRecord *action, ObjectPosition 
             begin_actor_display_action(action, motion, actor, grineut_slot_d_defeat_direction_frames);
             break;
         }
-        if (actor->flags & 0x8000) {
+        if (actor->flags & SPRITE_OFFSCREEN) {
             action->action_timer = 0;
             action->action_phase = 3;
             break;
@@ -58,7 +58,7 @@ void update_directional_movement_and_center(ActorRecord *action, ObjectPosition 
 
         if (action->action_timer > 0) {
             action->action_timer = action->action_timer - 1;
-        } else if (actor->flags & 0x6000) {
+        } else if (actor->flags & SPRITE_ANIM_DONE) {
             action->action_timer = 0;
         }
 
@@ -75,7 +75,7 @@ void update_directional_movement_and_center(ActorRecord *action, ObjectPosition 
         actor->frameTable = grineut_frame_set_10;
         select_sprite_entry(
             actor,
-            grineut_frame_set_10[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            grineut_frame_set_10[VIEW_DIRECTION(entity->facing)],
             0);
         action->action_phase++;
         return;
@@ -83,14 +83,14 @@ void update_directional_movement_and_center(ActorRecord *action, ObjectPosition 
     case 2:
         motion->velocity_x.v -= dir_step_x[direction] << 14;
         motion->velocity_y.v -= dir_step_y[direction] << 14;
-        if (!(actor->flags & 0x6000)) {
+        if (!(actor->flags & SPRITE_ANIM_DONE)) {
             break;
         }
 
         actor->frameTable = grineut_frame_set_10;
         select_sprite_entry(
             actor,
-            grineut_frame_set_10[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            grineut_frame_set_10[VIEW_DIRECTION(entity->facing)],
             0);
         action->action_timer = 8;
         action->action_phase++;

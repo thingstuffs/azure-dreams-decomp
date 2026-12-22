@@ -20,7 +20,7 @@ void advance_effect_fade_and_remove(VariantEffectWithRandomMotionBody *effect, O
 
     if (primitive->frame_entry != 0) {
         advance_sprite_animation_and_textures(primitive);
-        if (primitive->flags & 0x4000) {
+        if (primitive->flags & SPRITE_ANIM_ENDED) {
             select_record_entry_and_value(primitive, effect->sprite_entries, 0);
         }
     }

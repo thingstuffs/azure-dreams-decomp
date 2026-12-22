@@ -82,10 +82,11 @@ def scan_findings(code, out, err, what):
     return findings
 
 
-def run(argv, root, env=None, timeout=None):
-    """(returncode, stdout, stderr) of one command in root."""
+def run(argv, root, env=None, timeout=None, stdin=None):
+    """(returncode, stdout, stderr) of one command in root; stdin is text for its standard input."""
     try:
-        done = subprocess.run(argv, cwd=root, capture_output=True, text=True, env=env, timeout=timeout)
+        done = subprocess.run(argv, cwd=root, capture_output=True, text=True, env=env, timeout=timeout,
+                              **({} if stdin is None else {'input': stdin}))
     except subprocess.TimeoutExpired as exc:
         return 124, exc.stdout or '', (exc.stderr or '') + '\ntimeout after %ss' % timeout
     return done.returncode, done.stdout, done.stderr
@@ -293,8 +294,8 @@ class Preflight:
     # ---- helpers
     base_is_head = False
 
-    def tool(self, *argv, timeout=None, env=None):
-        return run([self.py, *argv], self.root, env=env or self.env, timeout=timeout)
+    def tool(self, *argv, timeout=None, env=None, stdin=None):
+        return run([self.py, *argv], self.root, env=env or self.env, timeout=timeout, stdin=stdin)
 
     def renamed(self):
         """{new path: BASE path} of the exact moves BASE..HEAD (tools/lint/exact_moves.py: rows of the reviewed move
@@ -542,7 +543,7 @@ class Preflight:
         renames = self.renamed()
         script = (
             'import json,subprocess,sys\nsys.path.insert(0,"tools/build")\nimport land_make as L\n'
-            'base,files,renames=sys.argv[1],json.loads(sys.argv[2]),json.loads(sys.argv[3]);grown=[];tb={};ta={}\n'
+            'base=sys.argv[1];files,renames=json.load(sys.stdin);grown=[];tb={};ta={}\n'
             'for f in files:\n'
             ' old=subprocess.run(["git","show",base+":"+renames.get(f,f)],capture_output=True,text=True).stdout\n'
             ' try:new=open(f,errors="replace").read()\n'
@@ -551,7 +552,8 @@ class Preflight:
             ' grown+=[(f,k,b[k],a[k]) for k in L.DEBT if a[k]>b[k]]\n'
             ' for k in L.DEBT: tb[k]=tb.get(k,0)+b[k]; ta[k]=ta.get(k,0)+a[k]\n'
             'print(json.dumps([grown,tb,ta]))\n')
-        code, out, err = self.tool('-c', script, self.base, json.dumps(files), json.dumps(renames))
+        # on standard input: one argument holds at most 128 KiB, which a change of some 3,000 files exceeds
+        code, out, err = self.tool('-c', script, self.base, stdin=json.dumps([files, renames]))
         if code:
             raise StepFailure('debt counter did not run: %s' % last_line(err))
         grown, before, after = json.loads(last_line(out) or '[[], {}, {}]')

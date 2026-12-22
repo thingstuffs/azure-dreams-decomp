@@ -1,7 +1,7 @@
 #ifndef ENGINE_RESOURCE_H
 #define ENGINE_RESOURCE_H
 struct ResourceTransitionBody;
-/* Prototypes of the functions defined in src/engine/resource/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/resource/. */
 
 #include "common.h"
 #include "shared/runtime_dispatch.h"
@@ -36,7 +36,7 @@ void compose_and_install_camera_transform(void);
 void mark_object_removal_for_inner_release(void *body);
 void adjust_gpu_scratch_ring_size(int amount);
 void load_scene_texture_resource(void);
-void flag_object_for_removal(unsigned short *object);
+void flag_object_for_removal(void *body);
 
 /* entry_scene_begin_transition_data_read.c */
 void load_transition_image_and_begin_data_read(struct ResourceTransitionBody *record);
@@ -48,7 +48,7 @@ void request_scene_dispatch_state(s32 requested_state);
 void begin_scene_dispatch_resource_loading(void);
 
 /* find_sentinel_table_value.c */
-s32 lookup_resource_value(s32 lookup_key);
+struct SpeakerResourceEntry *lookup_resource_value(s32 lookup_key);
 
 /* has_table_entry.c */
 s32 has_table_entry(s32 unused, s32 entry_index);

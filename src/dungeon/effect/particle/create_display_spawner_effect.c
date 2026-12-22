@@ -9,6 +9,7 @@
 #include "dungeon/effect/particle.h"
 #include "slus.h"
 #include "dungeon/system.h"
+#include "shared/object_flags.h"
 #include "dungeon/data.h"
 
 void (*const dungeon_19b4800_entry)(struct PaletteTransitionSpellBody *, ObjectPosition *, SpriteFrameState *) = update_palette_particle_transition;
@@ -55,10 +56,7 @@ void fade_linked_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPositio
 /* Creates an object in the first free rectangle slot and decrements the owner timer. */
 void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
     s16 center[2];
-    RectTable rect_table;
-    const Rect16 *copy_src;
-    Rect16 *copy_dst;
-    const Rect16 *copy_end;
+    RectTable rect_table = linked_particle_texture_rects;
     s16 slot;
     s32 rect_offset;
     Rect16 *rect;
@@ -69,23 +67,6 @@ void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
     ObjectPosition *child_words;
     u16 timer;
 
-    copy_dst = rect_table.rect;
-    copy_src = linked_particle_texture_rects.rect;
-    if ((u32)copy_src & 3) {
-        copy_end = copy_src + sizeof(RectTable) / sizeof(*copy_src);
-        do {
-            *(PackedBlock *)copy_dst = *(const PackedBlock *)copy_src;
-            copy_src += 2;
-            copy_dst += 2;
-        } while (copy_src != copy_end);
-    } else {
-        copy_end = copy_src + sizeof(RectTable) / sizeof(*copy_src);
-        do {
-            *(AlignedBlock *)copy_dst = *(const AlignedBlock *)copy_src;
-            copy_src += 2;
-            copy_dst += 2;
-        } while (copy_src != copy_end);
-    }
 
     parent_effect_update_flag = 1;
 
@@ -114,7 +95,7 @@ void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
 
             display = child->sprite;
             display->depth_bias = 4;
-            display->flags &= 0xFFF3;
+            display->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
 
             source_words = NODE_HEADER(primary_actor_record)->position;
             child_words = child->position;
@@ -159,12 +140,12 @@ void create_display_spawner_effect(SpellEffectHeader *parent, ObjectPosition *un
         state = NODE_BODY(object);
         state->timer = 0x9;
         state->source_owner = parent;
-        (object->update_callback) = (s32 *)spawn_free_slot_display_effect;
+        object->update_callback = spawn_free_slot_display_effect;
         register_node(object, project_sprite_chain);
         part = object->sprite;
         part->tpage_abr = 0x20;
         part->depth_bias = 0;
-        part->flags = (u16) (part->flags | 0xC);
+        part->flags = (u16) (part->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         parent_position = NODE_HEADER(parent)->position;
         position = object->position;
         position->x.v = (s32) parent_position->x.v;
@@ -207,8 +188,7 @@ void fade_primitive_effect(TransitionParticlePayload *particle, ObjectPosition *
     }
 
     if (particle->lifetime <= 0) {
-        NODE_HEADER(particle)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(particle);
     }
 }
 #include "shared/entity_objects.h"

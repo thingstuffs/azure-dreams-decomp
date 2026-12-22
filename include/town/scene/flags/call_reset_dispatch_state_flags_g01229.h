@@ -3,7 +3,6 @@
 
 #include "town/player/state.h"
 /* Call reset dispatch state flags. Shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_804686A4. */
 
 #include "common.h"
 #include "shared/town_event_state.h"
@@ -17,8 +16,6 @@ typedef void *(*EventOpcodeHandler)(void);
 
 
 extern s32 func_8001E82C(void);
-extern void *D_80018448[];
-extern void *D_800186A8[];
 
 void process_history_entries_by_mode(void);
 
@@ -29,7 +26,7 @@ extern void *home_event_opcode_results[0x10];
 /* Shared import declarations; data casts preserve each measured view. */
 extern void func_8001E5F0(s32 event_flag_id);
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void *advance_event_state_after_reset(void);
 void *tick_shop_event_state(void);
 void *query_event_state_or_reset(void);

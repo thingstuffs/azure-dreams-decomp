@@ -9,8 +9,6 @@
 
 
 
-   /* ptr in func_806D2AB0 */
-
 
 
 

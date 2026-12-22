@@ -29,6 +29,7 @@ extern struct SpriteAttachmentEntry *get_sprite_attachment_vector(struct SpriteA
 
 
 #include "dungeon/monster/blume.h"
+#include "shared/actor_action_flags.h"
 
 /* Spawns directional particles, advances the actor animation, and resets its state after a delay. */
 /* Emits two directional particle bursts, toggles the target's paired status, and spends MP before
@@ -53,15 +54,16 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
         source_pos->velocity_x.v = 0;
         state->action_timer = 0;
         state->action_phase++;
-        source_render->flags &= 0x9FFF;
+        source_render->flags &= ~SPRITE_ANIM_DONE;
 
+    /* fallthrough */
     case 1:
         frame = (state->action_timer);
         if (frame == 0 || frame == 7) {
             Resource10DirectionOffset *directions_2;
             s16 particle_index;
 
-            if (!(source_render->flags & 0x8000)) {
+            if (!(source_render->flags & SPRITE_OFFSCREEN)) {
                 play_sound_if_enabled(0x80D);
             }
 
@@ -105,7 +107,7 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
                     copy_dst += 0x10;
                 } while (copy_src != copy_end);
 
-                render->flags &= 0xFFFC;
+                render->flags &= (~(SPRITE_FLIP_X | SPRITE_FLIP_Y));
                 register_node(particle, project_sprite_chain);
                 animation = blume_particle_frames[0];
                 render->frameTable = blume_particle_frames;
@@ -186,9 +188,9 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
                     register_node(particle, project_sprite_chain);
 
                     render = particle->sprite;
-                    render->flags |= 0x0C;
+                    render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                     render->tpage_abr = 0x60;
-                    render->flags |= 2;
+                    render->flags |= SPRITE_FLIP_Y;
 
                     position = particle->position;
                     position->x.w.i = ((u16)source_pos->x.w.i);
@@ -233,14 +235,14 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
                     render->color.c.r = 0x80;
                     render->color.c.b = 0;
                     render->clut = 0x7DCF;
-                    render->flags |= 0x100;
+                    render->flags |= SPRITE_OWN_CLUT;
                     select_record_entry_and_value(render, effect_sprite_sources, 0);
                 }
             }
         }
 
         state->action_timer++;
-        if (source_render->flags & 0xE000) {
+        if (source_render->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             void *active_object;
 
             state->action_phase++;
@@ -252,7 +254,7 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
         return;
 
     case 2:
-        if (source_render->flags & 0xE000) {
+        if (source_render->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             s32 direction_index;
 
             source_pos->velocity_z.v = 0;
@@ -263,7 +265,7 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
                 u8 *facing_frames;
 
                 source_render->frameTable = blume_direction_frames;
-                source_render->flags &= 0xF7FF;
+                source_render->flags &= ~SPRITE_ANIM_PAUSED;
                 direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
                 facing_frames = source_render->frameTable;
                 select_sprite_entry(source_render, facing_frames[direction_index & 7], 0);
@@ -276,11 +278,11 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
     case 3:
         timer = state->action_timer;
         state->action_timer = timer - 1;
-        if ((s16)timer <= 0 || (source_render->flags & 0xE000)) {
+        if ((s16)timer <= 0 || (source_render->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             spend_actor_mp(actor, 0x1000);
             state->unk_8C.handler = dispatch_blume_actions;
             g_dungeon_status.active_actor = 0;
-            (actor->action_flags) &= 0x7FFF;
+            (actor->action_flags) &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
 
         return;

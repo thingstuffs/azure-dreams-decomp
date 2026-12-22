@@ -13,6 +13,7 @@ struct ObjectPosition;
 #include "dungeon/effect.h"
 #include "dungeon/system.h"
 #include "dungeon/data.h"
+#include "shared/actor_status_flags.h"
 
 extern s8  D_80080AA0;
 
@@ -26,10 +27,9 @@ s32 begin_selected_target_level_up(ActorRecord *actor_state, ObjectPosition *act
         actor_state->action_phase = 0;
         actor_state->unk_8C.handler = 0;
         select_nearby_target_and_initialize_slot(NODE_HEADER(actor_state), action_arg, 8, 0x300);
-        if (!(target->flags1C & 0x100000)) {
+        if (!(target->flags1C & ACTOR_CARRYING)) {
             sprite->frameTable = return_magic_frames;
-            set_sprite_animation_frame(sprite, return_magic_frames[((g_game_work.view.camera_rotation.parts.viewAngle + target->facing + 0x100)
-                >> 9) & 7], 1, 1);
+            set_sprite_animation_frame(sprite, return_magic_frames[VIEW_DIRECTION(target->facing)], 1, 1);
         }
         play_sound_if_enabled(0x201);
         if (!(GAME_STATE->log.head.flags & 2)) {

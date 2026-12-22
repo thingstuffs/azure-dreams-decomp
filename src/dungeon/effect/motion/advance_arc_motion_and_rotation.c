@@ -28,7 +28,6 @@ void advance_arcing_effect_motion(TransformArcSpriteBody *state, ObjectPosition 
     next_frame = (u16)state->elapsed + 1;
     state->elapsed = next_frame;
     if (state->duration < next_frame) {
-        NODE_HEADER(state)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
 }

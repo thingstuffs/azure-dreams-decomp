@@ -9,6 +9,7 @@
 #include "dungeon/monster/death.h"
 #include "dungeon/monster/death_frames.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/actor_status_flags.h"
 
 /* Advance the entity along its path and update its movement state. */
 void advance_entity_path_state(ActorRecord *motion_state, ObjectPosition *unused, SpriteFrameState *entity, ActorRecord *path_state) {
@@ -31,7 +32,7 @@ void advance_entity_path_state(ActorRecord *motion_state, ObjectPosition *unused
     if (entity->frameTable != death_direction_frames) {
         (entity->frameTable) = death_direction_frames;
         select_sprite_entry(entity,
-                      death_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + path_state->facing + 0x100) >> 9) & 7],
+                      death_direction_frames[VIEW_DIRECTION(path_state->facing)],
                       0);
     }
 
@@ -48,7 +49,7 @@ void advance_entity_path_state(ActorRecord *motion_state, ObjectPosition *unused
         old_x = entity->tile_x;
         old_y = entity->tile_y;
         distance = 0x3000;
-        if (flags & 0x2000) {
+        if (flags & ACTOR_PLAYER_SIDE) {
             distance = 0x300;
         }
 
@@ -59,7 +60,7 @@ void advance_entity_path_state(ActorRecord *motion_state, ObjectPosition *unused
         path_state->unk_8A += 1;
 
         cycle_map_cell_flags(entity->tile_x, entity->tile_y,
-                      (path_state->flags1C & 0x2000) ? 0x300 : 0x3000);
+                      (path_state->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
         path_state->facing =
             get_rounded_facing_and_rounding_flag(old_x, old_y, entity->tile_x,
@@ -68,7 +69,7 @@ void advance_entity_path_state(ActorRecord *motion_state, ObjectPosition *unused
 
     motion_state->action_id = 0xF;
     motion_state->unk_8C.handler = 0;
-    path_state->flags1C |= 0x40000000;
+    path_state->flags1C |= ACTOR_REFRESH_GROUND;
 
     if (g_dungeon_status.flags & 0x80) {
         motion_state->action_timer = 0;

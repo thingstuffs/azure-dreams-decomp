@@ -7,7 +7,7 @@ s32 func_80017978(s32 value, s32 data);
 s32 func_80018604(void);
 s32 func_80017A54(s32 *table, s32 key, s32 index);
 s32 *func_80017B0C(s32 *table, s32 *state, s32 key, s32 index);
-extern s32 D_8001A714;
+extern s32 monster_shop_entry_38_override_response;
 s32 test_and_set_mama_ret_first(void);
 void set_shared_buffer_pointer(void);
 s32 process_entry_at_count_threshold(struct TownObjectSet *check_value, s32 check_data);

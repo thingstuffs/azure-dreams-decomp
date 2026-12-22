@@ -57,7 +57,6 @@ typedef struct GpuContext {
  * steps between them. */
 extern GpuContext upper_draw_context[2];
 
-/* Exact access views shared across registered binary consumers. */
 /* Three signed words supplying packed GPU vertex colors; not a position vector. */
 typedef struct PacketColorWords {
     int vertex1_color;

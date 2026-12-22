@@ -195,8 +195,8 @@ void update_spawn_controller(MoleGameController *controller)
         break;
 
     case 5:
-        NODE_HEADER(controller)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(controller);
+    /* fallthrough */
     default:
         break;
     }

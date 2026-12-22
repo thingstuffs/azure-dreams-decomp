@@ -12,7 +12,7 @@
 
 /* Reset the indexed flag, install handlers, and update the object on input flags 0x6000. */
 void reset_indexed_flag_install_handlers(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *input) {
-    if (input->flags & 0x6000) {
+    if (input->flags & SPRITE_ANIM_DONE) {
         initialize_object_entries(object, input, person_menu_object_entries);
         object_index_slots[object->slot].motion_id = 0;
         object->state_handlers = town_actor_mode_13_state_handlers;

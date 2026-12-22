@@ -28,6 +28,7 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
+#include "shared/actor_status_flags.h"
 
 
 
@@ -123,15 +124,15 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
         body->sprite_direction = state_direction;
     }
 
-    sprite->flags &= 0xFFFE;
+    sprite->flags &= ~SPRITE_FLIP_X;
     apply_monster_koyaw_data(actor->flags1C, &sprite->color.c.r);
 
-    if (!(actor->flags1C & 0x20)) {
+    if (!(actor->flags1C & ACTOR_PARALYZED)) {
         if (!(sprite->flags & 0x40)) {
             advance_sprite_animation_and_textures(sprite);
         }
     } else {
-        sprite->flags |= 0x7000;
+        sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
         actor->flags1C &= 0xFFFBFFFF;
     }
 
@@ -164,8 +165,8 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
         position->z.w.i = position->z.w.i - 4;
     }
 
-    if (actor->flags1C & 0x40000000) {
-        actor->flags1C &= 0xBFFFFFFF;
+    if (actor->flags1C & ACTOR_REFRESH_GROUND) {
+        actor->flags1C &= ACTOR_REFRESH_GROUND_CLEAR_MASK;
         floor_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
                               (sprite->tile_y << 6) | 0x20,
                               actor->ground_height - 0x20);

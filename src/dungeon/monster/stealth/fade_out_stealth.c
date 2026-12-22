@@ -9,6 +9,7 @@
 
 
 #include "dungeon/monster/stealth.h"
+#include "shared/actor_action_flags.h"
 
 /* Dims the effect and clears its object and owner state when flagged. */
 void fade_out_stealth(ActorRecord *effect, ObjectPosition *unused, SpriteFrameState *primitive, ActorRecord *owner) {
@@ -20,7 +21,7 @@ void fade_out_stealth(ActorRecord *effect, ObjectPosition *unused, SpriteFrameSt
         primitive->color.c.b = intensity;
         primitive->color.c.g = intensity;
         primitive->color.c.r = intensity;
-        if (primitive->flags & 0xE000) {
+        if (primitive->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             effect_object = NODE_HEADER(effect);
             unlink_node(effect_object);
             retire_tracked_effect_by_id(effect_object);
@@ -28,7 +29,7 @@ void fade_out_stealth(ActorRecord *effect, ObjectPosition *unused, SpriteFrameSt
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             primitive->color.word = 0;
             owner->pending_turn_updates = 0;
-            owner->action_flags &= 0x7FFF;
+            owner->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             effect->unk_8C.handler = stealth_behavior_entry;
         }
     }

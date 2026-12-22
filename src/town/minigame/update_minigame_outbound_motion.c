@@ -52,8 +52,7 @@ void update_minigame_outbound_motion(void *object)
         label->y += label->step_y;
         label->y += label->step_y >> 2;
         if ((u16)(label->y + 8) >= 249) {
-            NODE_HEADER(label)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(label);
         }
         break;
     }

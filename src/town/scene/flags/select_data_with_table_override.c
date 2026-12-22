@@ -12,7 +12,7 @@ void *select_data_with_table_override(TownObjectSet *selection_value, s32 unused
 
     result = apply_entry_position(&sbs17_choice_position_entries[1], sbs17_choice_position_flags, selection_value, selection_mode);
     if (town_pair_table_has_first(12) != 0) {
-        result = D_80018ED1;
+        result = sbs17_choice_first_value_12_override_response;
     }
     return result;
 }

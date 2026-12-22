@@ -5,7 +5,7 @@
 s32 store_state_byte_and_return(s32 value) {
     DevkitPageState *state;
 
-    state = *(void **)0xA0700F40;
+    state = devkit_state_block_pointer;
     state->status = (u8) state->status;
     return value;
 }

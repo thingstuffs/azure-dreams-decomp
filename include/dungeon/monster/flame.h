@@ -126,7 +126,6 @@ struct ActorRecord;
 #include "dungeon/actor/lifecycle.h"
 s16 sample_terrain_surface_height();
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-void update_actor_status_and_mp(ActorRecord *entity);
 s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
 void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
@@ -135,11 +134,10 @@ s16 get_actor_height_difference(ActorRecord *left_record, ActorRecord *right_rec
 s16 check_diagonal_side_height(s32 direction, s16 tile_x, s16 tile_y, s16 height);
 s32 check_directional_move_and_terrain(u32, void *, ActorRecord *, u16);
 ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
-u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
+s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
 struct ObjectNodeHeader;
-s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition *motion, void *target_tile, ActorRecord *actor);
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
 #include "engine/cd.h"
@@ -152,14 +150,12 @@ s32 get_tile_chebyshev_distance(void *, void *);
 s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *target_tile, ActorRecord *height_state);
 void project_sprite_commands(void *context, struct ObjectPosition *position, struct SpriteFrameState *entry, s16 depth_bias);
 void unlink_node(ObjectNodeHeader *);
-void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
 s32 lookup_masked_byte_table(ActorRecord *actor);
 #include "dungeon/item.h"
 #include "dungeon/actor/state/create_status_linked_render_effect_api.h"
-extern u8 child_texture_entries[];
+#include "dungeon/data.h"
 extern u8 flame_direction_frames[];
 extern u8 flame_alt_direction_frames[];
-extern u8 resident_globals_page[];
 extern ActorActionHandler flame_callbacks[];
 extern u8 flame_hurt_direction_frames[];
 extern u8 flame_spell_direction_frames[];
@@ -168,7 +164,6 @@ extern u8 flame_frame_set[];
 extern s16 flame_sprite_vertex_y_offset[];
 extern u8 flame_strip_sprite_source[];
 extern void *flame_transition_sprite_source[];
-extern u8 resource_completion_callback_address[];
 extern u8 dungeon_resource_buffer[];
 extern u32 flame_image_commands[];
 extern s32 flame_transition_effect_offsets[];
@@ -181,7 +176,7 @@ void dispatch_flame_actions(ActorRecord *actor, ObjectPosition *actor_context, S
 void advance_flame_path_step(ActorRecord *motion, ObjectPosition *unused, struct SpriteFrameState *actor, ActorRecord *path_state);
 void choose_flame_move(ActorRecord *move_data, ObjectPosition *context, SpriteFrameState *position_data, ActorRecord *actor_data);
 s32 try_flame_attack(ActorRecord *action_state, ObjectPosition *motion_param, SpriteFrameState *sprite, ActorRecord *actor);
-s32 relink_flame_path(ActorRecord *entity_arg, ObjectPosition *primary_context_arg, SpriteFrameState *secondary_context_arg, s32 force_state_arg);
+s16 relink_flame_path(ActorRecord *entity_arg, ObjectPosition *primary_context_arg, SpriteFrameState *secondary_context_arg, s32 force_state_arg);
 void finish_flame_tile_move(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *source, ActorRecord *target);
 void finish_flame_linked_motion(ActorRecord *state, ObjectPosition *entity, SpriteFrameState *position, ActorRecord *graphic);
 void complete_flame_attack_animation(ActorRecord *body, struct ObjectPosition *motion, struct SpriteFrameState *sprite, ActorRecord *actor);

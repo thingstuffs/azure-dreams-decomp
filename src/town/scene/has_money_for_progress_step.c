@@ -8,5 +8,5 @@
 
 /* Checks whether the stored value meets the scene_progress_step threshold. */
 s32 has_money_for_progress_step(void) {
-    return (u32) town_scene_root->town_state->money >= (u32) scene_progress_step;
+    return town_scene_root->town_state->town_money >= (u32) scene_progress_step;
 }

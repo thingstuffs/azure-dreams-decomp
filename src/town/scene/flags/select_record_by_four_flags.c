@@ -10,7 +10,7 @@
 typedef struct S_8001C7A0_1 {
     u8 pad_00[0x10];
     void * unk_10;
-} S_8001C7A0_1;   /* owner in select_record_by_four_flags */
+} S_8001C7A0_1;
 
 /* Selects the first record matching all four flag checks, or the default data. */
 void select_record_by_four_flags(void)

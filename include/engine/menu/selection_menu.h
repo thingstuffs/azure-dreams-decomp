@@ -19,12 +19,12 @@ typedef struct MenuSelectionWidgets {
 } MenuSelectionWidgets;
 
 struct ObjectNodeHeader;
-struct PrimitivePairEntry;
+struct OutlinedGradientCommands;
 
 /* Controller state shared by the input, fade and cleanup callbacks. */
 typedef struct MenuSelectionBody {
     void *callback; /* The leading dispatch switches from the gauge ramp to menu input. */
-    void *saved_callback;
+    void (*saved_callback)();
     s32 fade_ticks;
     s32 repeat_ticks;
     s32 animation_frames;
@@ -32,9 +32,9 @@ typedef struct MenuSelectionBody {
     s32 previous_selection;
     s32 selected_entry;
     s32 result;
-    void *pending_callback;
+    void (*pending_callback)();
     struct ObjectNodeHeader *attachment;
-    struct PrimitivePairEntry *secondary_draw_commands;
+    struct OutlinedGradientCommands *secondary_draw_commands;
     MenuDisplayBlock gauge_block;
     StorageVector gauge_vector;
     u8 pad_4C[0xC];

@@ -12,7 +12,7 @@
 s32 create_burst_particle_spawner(struct ObjectPosition *origin)
 {
     ObjectNodeHeader *object;
-    u8 (*object_data)[16];
+    void (*object_data)();
     ObjectNodeHeader *created_object;
     ObjectNodeHeader **init_data;
     clear_resident_bit(0x97);

@@ -11,10 +11,6 @@
 #include "engine/node/allocation.h"
 struct ObjectNodeHeader;
 
-   /* part_a in func_8014C86C */
-
-
-   /* elem in func_8014C86C */
 
 extern s32 generate_random_value(void);
 #include "engine/texture.h"

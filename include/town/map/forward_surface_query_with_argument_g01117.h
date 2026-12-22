@@ -1,7 +1,6 @@
 #ifndef TOWN_MAP_FORWARD_SURFACE_QUERY_WITH_ARGUMENT_G01117_H
 #define TOWN_MAP_FORWARD_SURFACE_QUERY_WITH_ARGUMENT_G01117_H
 /* Forward surface query with argument. Shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_8008F958, CL:town/func_8008FE64, CL:town/func_80090320, CL:town/func_80090854, CL:town/func_80090D8C, CL:town/func_800912C0, PD:town/engine:800FE480, PD:town/engine:800FE484. */
 
 #include "common.h"
 #include "shared/position_views.h"
@@ -127,7 +126,7 @@ extern s32 town_map_column_extent;
 extern s32 town_map_row_extent;
 s32 check_scratch_quad_half_turn_gaps(void *scratch);
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 s16 find_min_qualifying_plane_height_at(const IntVector3 *record, TownMapVector **plane_out);
 s32 find_greatest_cell_intersection(s32, s32, s32);
 s32 find_lowest_surface_height(s32, s32, s32);

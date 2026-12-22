@@ -13,6 +13,7 @@
 #include "dungeon/item/begin_familiar_restoration_effects_g01015.h"
 #include "dungeon/monster/u_boat.h"
 #include "engine/graphics.h"
+#include "shared/actor_action_flags.h"
 
 /* Updates the actor's height offset, spawns an effect, and advances its animation phases. */
 void enter_actor_aura_mode(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -47,12 +48,12 @@ void enter_actor_aura_mode(ActorRecord *body, ObjectPosition *position, SpriteFr
         } else {
             body->height_offset.parts.high = target_offset;
         }
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             body->height_offset.parts.high = 0;
         }
         phase_ticks = body->action_timer + 1;
         body->action_timer = phase_ticks;
-        if (((s16)phase_ticks == 1) || (sprite->flags & 0x8000)) {
+        if (((s16)phase_ticks == 1) || (sprite->flags & SPRITE_OFFSCREEN)) {
             body->tail.scratch.u_boat.aura_active = 1;
             allocation_head_address = NODE_HEADER(body);
             allocation_head = allocation_head_address;
@@ -67,7 +68,7 @@ void enter_actor_aura_mode(ActorRecord *body, ObjectPosition *position, SpriteFr
                 effect_state->source = position;
                 effect_sprite = effect->sprite;
                 effect_sprite->tpage_abr = 0x40;
-                effect_sprite->flags |= 0xC;
+                effect_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 effect_position = effect->position;
                 effect_position->x.w.i = ((u16) position->x.w.i);
                 effect_position->y.w.i = ((u16) position->y.w.i);
@@ -84,38 +85,38 @@ void enter_actor_aura_mode(ActorRecord *body, ObjectPosition *position, SpriteFr
         if (body->height_offset.parts.high == 0) {
             (sprite->frameTable) = uboat_aura_start_frames;
             select_sprite_entry(sprite,
-                          uboat_aura_start_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
-                              >> 9) & 7],
+                          uboat_aura_start_frames[VIEW_DIRECTION(actor->facing)],
                           0);
             body->action_timer = 2;
             body->action_phase++;
-            if (!(sprite->flags & 0x8000)) {
+            if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 play_sound_if_enabled(0x800);
             }
         }
-        if (!(sprite->flags & 0x8000)) {
+        if (!(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
 
+    /* fallthrough */
     case 1:
         first_delay = body->action_timer - 1;
         body->action_timer = first_delay;
-        if (((first_delay << 0x10) <= 0) || (sprite->flags & 0xE000)) {
+        if (((first_delay << 0x10) <= 0) || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             (sprite->frameTable) = uboat_aura_later_frames;
             select_sprite_entry(sprite,
-                          uboat_aura_later_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
-                              >> 9) & 7],
+                          uboat_aura_later_frames[VIEW_DIRECTION(actor->facing)],
                           0);
             body->action_timer = 3;
             body->action_phase++;
         }
-        if (!(sprite->flags & 0x8000)) {
+        if (!(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
+    /* fallthrough */
     case 2:
         second_delay = body->action_timer - 1;
         body->action_timer = second_delay;
-        if (((second_delay << 0x10) <= 0) || (sprite->flags & 0x8000)) {
+        if (((second_delay << 0x10) <= 0) || (sprite->flags & SPRITE_OFFSCREEN)) {
             body->action_timer = 0x1E;
             body->tail.scratch.u_boat.ticks = 0;
             body->tail.scratch.u_boat.step = 0;
@@ -127,7 +128,7 @@ void enter_actor_aura_mode(ActorRecord *body, ObjectPosition *position, SpriteFr
             sprite->depth_bias = 0;
             body->unk_8C.handler = update_actor_turn_and_action;
             g_dungeon_status.active_actor = 0;
-            actor->action_flags &= 0x7FFF;
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
         return;
     default:

@@ -17,8 +17,10 @@ struct ObjectNodeHeader;
 #include "dungeon/effect/screen.h"
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
+#include "dungeon/actor/spell_effect_cache_data.h"
+#include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
 
-extern s8 spell_effect_selector_cache[];
 
 /* Initialize an entity sprite, its position, and direction-dependent display flags. */
 void initialize_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPosition *position, SpriteFrameState *sprite, s32 init_flags)
@@ -42,7 +44,7 @@ void initialize_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPositio
             /* animation_resource stays an int until its pointee is decided. */
             sprite->animation_resource = (s32)(unsigned long)loaded_entity_sprite_resource;
         }
-        spell_effect_selector_cache[0] = -1;
+        spell_effect_selector_cache = -1;
     } else {
         if (entity_data->species != 0x38) {
             load_and_upload_sprite_resource(entity_data->species);
@@ -66,31 +68,31 @@ void initialize_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPositio
     sprite->scale_y = 0x1000;
     sprite->scale_x = 0x1000;
     sprite->color.word = 0x2C808080;
-    sprite->flags |= 0x8000;
+    sprite->flags |= SPRITE_OFFSCREEN;
 
     frame_table = sprite->frameTable;
 
     select_sprite_entry(sprite,
-                  frame_table[((g_game_work.view.camera_rotation.parts.viewAngle + entity_data->facing + 0x100) >> 9) & 7],
+                  frame_table[VIEW_DIRECTION(entity_data->facing)],
                   0);
 
     insert_node_before_primary_actor(node);
-    if ((entity_data->flags14 & 0x4000) == 0) {
+    if ((entity_data->flags14 & ACTOR_PARTY_MEMBER) == 0) {
         copy_species_name_to_actor(entity_data);
     }
 
     cycle_map_cell_flags(sprite->tile_x,
                   sprite->tile_y,
-                  (entity_data->flags1C & 0x2000) ? 0x300 : 0x3000);
+                  (entity_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
     entity_data->movement_queue_state = 0;
-    entity_data->flags1C |= 0x40000000;
+    entity_data->flags1C |= ACTOR_REFRESH_GROUND;
     create_tracked_effect(node, 0, &sprite->frameTable, &entity_data->facing);
 
     if (dir_sprite_flag[
-            ((g_game_work.view.camera_rotation.parts.viewAngle + entity_data->facing + 0x100) >> 9) & 7] != 0) {
-        sprite->flags |= 1;
+            VIEW_DIRECTION(entity_data->facing)] != 0) {
+        sprite->flags |= SPRITE_FLIP_X;
         return;
     }
-    sprite->flags &= 0xFFFE;
+    sprite->flags &= ~SPRITE_FLIP_X;
 }

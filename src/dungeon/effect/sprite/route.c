@@ -69,8 +69,6 @@ s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_
         scratch->index = depth_index;
 
         if (depth_index < 0x1E0) {
-            u32 *ot_entry;
-            u32 ot_tag;
             s32 color_or_tpage;
             s32 texture_depth;
             s32 blend_mode;
@@ -78,18 +76,10 @@ s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_
             s32 opcode;
             PointPacket *mode_packet;
 
-            *(u32 *)&packet->r = node->color; /* BYTES: Channel stores change brightness scaling (B20-84a). */
-            color_or_tpage = packet->r * node->brightness;
-            if (color_or_tpage < 0) {
-                color_or_tpage += 0xFF;
-            }
-            packet->r = color_or_tpage >> 8;
+            *(u32 *)&packet->r = node->color; /* BYTES: Channel stores change brightness scaling. */
+            packet->r = packet->r * node->brightness / 256;
 
-            color_or_tpage = packet->g * node->brightness;
-            if (color_or_tpage < 0) {
-                color_or_tpage += 0xFF;
-            }
-            packet->g = color_or_tpage >> 8;
+            packet->g = packet->g * node->brightness / 256;
 
             color_or_tpage = packet->b * node->brightness;
             if (color_or_tpage < 0) {
@@ -105,21 +95,15 @@ s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_
             page_x = texture_depth;
             packet->code = opcode;
 
-            setaddr(packet, getaddr(&scratch->ot[scratch->index]));
 
-            ot_entry = (u32 *)((scratch->index << 2) + (u32)scratch->ot);
-            ot_tag = *ot_entry;
-            *ot_entry = (ot_tag & 0xFF000000) | ((u32)packet & 0x00FFFFFF);
+            addPrim(&scratch->ot[scratch->index], packet);
 
             mode_packet = scratch->cursor;
             scratch->cursor = mode_packet + 1;
             color_or_tpage = GetTPage(texture_depth, blend_mode, page_x, texture_depth);
             SetDrawMode(mode_packet, 0, 0, (u16)color_or_tpage, 0);
 
-            setaddr(mode_packet, getaddr(&scratch->ot[scratch->index]));
-            scratch->ot[scratch->index] =
-                (scratch->ot[scratch->index] & 0xFF000000) |
-                ((u32)mode_packet & 0x00FFFFFF);
+            addPrim(&scratch->ot[scratch->index], mode_packet);
         }
 
         prev_entry = NODE_HEADER(node)->chain_next;
@@ -163,21 +147,10 @@ void advance_jittered_effect_toward_terrain(PointRecord *object_data, ObjectPosi
 
     object->brightness -= 8;
     if (object->brightness <= 0) {
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
     }
 }
 
-
-   /* held_arg0 in func_80024358 */
-
-   /* dest1 in func_80024358 */
-
-   /* dest2 in func_80024358 */
-
-   /* call_obj in func_80024358 */
-
-   /* dest3 in func_80024358 */
 
 
 
@@ -269,13 +242,11 @@ void move_and_grow_timed_sprite(GrowingTimedSpriteBody *state, ObjectPosition *p
     ticks_left = state->remaining - 1;
     state->remaining = ticks_left;
     if ((s16)ticks_left <= 0) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
 
-    if (object->flags & 0x8000) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (object->flags & SPRITE_OFFSCREEN) {
+        NODE_MARK_REMOVE(state);
     }
 }
 
@@ -289,8 +260,7 @@ void tick_route_effect_countdown(ChasingStarEffectBody *record)
     counter--;
     record->remaining = counter;
     if ((counter << 16) <= 0) {
-        NODE_HEADER(record)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(record);
     }
 }
 
@@ -320,8 +290,10 @@ void advance_damped_ground_sliding_sprite(SlidingGroundSpriteBody *state, Object
     state->velocity_x += state->accel_x;
     x = position->x.w.i;
     y = position->y.w.i;
-    if ((check_left_tile_and_center_height(x, y,
-                       (collision_z = position->z.w.i, linked_point_effect_updated[0] = 1, collision_z)) << 0x10) != 0) {
+    if (check_left_tile_and_center_height(x, y,
+                       (collision_z = position->z.w.i, linked_point_effect_updated[0] = 1, collision_z)) != 0) {
+        /* BUG: the acceleration was already added above, so this subtracts more than the move added. A blocked
+         * sprite ends one acceleration step away from where it started, here in x and below in y. */
         position->x.v -= state->velocity_x;
         state->velocity_x = 0;
         state->accel_x = 0;
@@ -330,7 +302,7 @@ void advance_damped_ground_sliding_sprite(SlidingGroundSpriteBody *state, Object
     state->velocity_y += state->accel_y;
     x = position->x.w.i;
     y = position->y.w.i;
-    if ((check_left_tile_and_center_height(x, y, position->z.w.i) << 0x10) != 0) {
+    if (check_left_tile_and_center_height(x, y, position->z.w.i) != 0) {
         position->y.v -= state->velocity_y;
         state->velocity_y = 0;
         state->accel_y = 0;
@@ -373,30 +345,14 @@ void advance_damped_ground_sliding_sprite(SlidingGroundSpriteBody *state, Object
     life_left = state->ticks_left - 1;
     state->ticks_left = life_left;
     if ((life_left << 0x10) <= 0) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
-    if (sprite->flags & 0x8000) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (sprite->flags & SPRITE_OFFSCREEN) {
+        NODE_MARK_REMOVE(state);
     }
 }
 #include "shared/dungeon_sprite_data.h"
 #include "shared/slus_callbacks.h"
-
-   /* entity in update_chasing_star_effect */
-
-   /* pos in update_chasing_star_effect */
-
-   /* star in update_chasing_star_effect */
-
-   /* gfx in update_chasing_star_effect */
-
-   /* a local view in update_chasing_star_effect */
-
-   /* obj in update_chasing_star_effect */
-
-   /* p in update_chasing_star_effect */
 
 
 #include "dungeon/data.h"
@@ -441,8 +397,7 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
         if ((check_adjacent_tile_height_clearance(pos->x.w.i, pos->y.w.i,
                            pos->z.w.i, star_body->target) << 0x10) != 0) {
             star_body->spell_state->child_finished = 1;
-            NODE_HEADER(star_body)->flags |= 0x8000;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(star_body);
             return;
         }
         if (star_body->has_target != 0) {
@@ -591,8 +546,7 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
             pos->z.v += star_body->velocity_z;
             if (star_body->steps_left <= 0) {
                 star_body->spell_state->child_finished = 1;
-                NODE_HEADER(star_body)->flags |= 0x8000;
-                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                NODE_MARK_REMOVE(star_body);
                 return;
             }
         }
@@ -627,9 +581,9 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
         obj->update_callback = advance_damped_ground_sliding_sprite;
         register_node(obj, project_sprite_chain);
         sprite = obj->sprite;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr = 0x60;
-        sprite->flags |= 2;
+        sprite->flags |= SPRITE_FLIP_Y;
         motion = obj->position;
         r2 = rand() & 0x1F;
         b2 = (u16)pos->x.w.i - 0x10;
@@ -648,7 +602,7 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
         sprite->color.c.b = 0x80;
         sprite->color.c.g = 0x80;
         sprite->color.c.r = 0x80;
-        flags = sprite->flags | 0x100;
+        flags = sprite->flags | SPRITE_OWN_CLUT;
         sprite->clut = 0x7DCF;
         sprite->flags = flags;
         select_record_entry_and_value(sprite, effect_sprite_sources, 0);
@@ -672,7 +626,7 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
                 obj->update_callback = move_and_grow_timed_sprite;
                 register_node(obj, project_sprite_chain);
                 sprite = obj->sprite;
-                flags = sprite->flags | 0xC;
+                flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                 sprite->tpage_abr = 0;
                 sprite->flags = flags;
                 motion = obj->position;
@@ -696,7 +650,7 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
                 sprite->color.c.b = 0x80;
                 sprite->color.c.g = 0x80;
                 sprite->color.c.r = 0x80;
-                flags = sprite->flags | 0x100;
+                flags = sprite->flags | SPRITE_OWN_CLUT;
                 sprite->clut = 0x7DC0;
                 sprite->flags = flags;
                 select_record_entry_and_value(sprite, directional_sprite_entries, 0);
@@ -725,8 +679,7 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
         gfx->scale_y -= 0x32;
         if (star_body->counter >= 0x15) {
             star_body->spell_state->child_finished = 1;
-            NODE_HEADER(star_body)->flags |= 0x8000;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(star_body);
             return;
         }
     }
@@ -737,7 +690,7 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
         obj->update_callback = tick_route_effect_countdown;
         register_node(obj, project_sprite_chain);
         sprite = obj->sprite;
-        flags = sprite->flags | 0xC;
+        flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         sprite->tpage_abr = 0x60;
         sprite->flags = flags;
         motion = obj->position;
@@ -763,7 +716,7 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
         obj->update_callback = tick_route_effect_countdown;
         register_node(obj, project_sprite_chain);
         sprite = obj->sprite;
-        flags = sprite->flags | 0xC;
+        flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         sprite->tpage_abr = 0x60;
         sprite->flags = flags;
         motion = obj->position;
@@ -824,9 +777,10 @@ void follow_entity_effect_and_cleanup(ChasingStarSpellBody *state, ObjectPositio
         state->direction = variant_bits;
         state->spell.phase = next_state;
 
+    /* fallthrough */
     case 1:
         if (get_sprite_attachment_vector(header->sprite->source, header->sprite, &delta, 0) == 0) {
-            if (!(header->sprite->flags & 0x8000)) {
+            if (!(header->sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
             }
         }
@@ -835,7 +789,7 @@ void follow_entity_effect_and_cleanup(ChasingStarSpellBody *state, ObjectPositio
         source_z = source->z.w.i;
         position->z.w.i = source_z;
 
-        if (!(header->sprite->flags & 0x8000)) {
+        if (!(header->sprite->flags & SPRITE_OFFSCREEN)) {
             position->x.w.i += delta.vx;
             position->y.w.i += delta.vy;
             position->z.w.i += delta.vz;
@@ -923,7 +877,7 @@ void follow_entity_effect_and_cleanup(ChasingStarSpellBody *state, ObjectPositio
             register_node(spawn, project_sprite_chain);
             graphic = spawn->sprite;
             graphic->tpage_abr = 0;
-            graphic->flags |= 0xC;
+            graphic->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             spawn_position = spawn->position;
             spawn_position->x.v = position->x.v;
             spawn_position->y.v = position->y.v;
@@ -948,7 +902,7 @@ void follow_entity_effect_and_cleanup(ChasingStarSpellBody *state, ObjectPositio
         if (state->follow_marker == 99) {
             spawn = state->star;
             spawn_position = state->star_position;
-            if (spawn->flags & 0x8000) {
+            if (spawn->flags & NODE_REMOVE) {
                 state->follow_marker = 0;
             } else {
                 position->x.v = spawn_position->x.v;
@@ -976,8 +930,7 @@ void follow_entity_effect_and_cleanup(ChasingStarSpellBody *state, ObjectPositio
             state->cleanup_ticks = ticks;
             if (pending == 0) {
                 g_dungeon_status.active_actor = 0;
-                NODE_HEADER(state)->flags |= NODE_REMOVE;
-                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                NODE_MARK_REMOVE(state);
             } else {
                 linked_point_effect_updated[0] = 0;
             }

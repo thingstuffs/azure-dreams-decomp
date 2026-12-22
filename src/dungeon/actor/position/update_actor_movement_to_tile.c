@@ -13,8 +13,6 @@ typedef struct Motion Motion;
 typedef struct TilePos TilePos;
 typedef struct ObjA3 ObjA3;
 
-   /* arg0 in update_actor_movement_to_tile */
-
 
 /* Update motion toward the target tile and finalize movement when the countdown expires. */
 s32 update_actor_movement_to_tile(ActorRecord *move_state_arg, struct ObjectPosition *motion_arg, void *target_tile_arg, ActorRecord *actor) {

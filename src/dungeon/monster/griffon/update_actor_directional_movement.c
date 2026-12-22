@@ -35,7 +35,7 @@ void update_actor_directional_movement(ActorRecord *action, ObjectPosition *moti
             begin_actor_display_action(action, motion, sprite, griffon_slot_b_defeat_direction_frames);
             return;
         }
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             action->action_timer = 0;
             action->action_phase = 3;
             return;
@@ -51,6 +51,7 @@ void update_actor_directional_movement(ActorRecord *action, ObjectPosition *moti
         motion->velocity_x.v -= motion->velocity_x.v / 4;
         motion->velocity_y.v -= motion->velocity_y.v / 4;
 
+    /* fallthrough */
     case 1:
         motion->velocity_x.v +=
             dir_step_x[(actor->movement_facing >> 9) & 7] << 14;
@@ -59,7 +60,7 @@ void update_actor_directional_movement(ActorRecord *action, ObjectPosition *moti
 
         if (action->action_timer > 0) {
             action->action_timer = action->action_timer - 1;
-        } else if (sprite->flags & 0x6000) {
+        } else if (sprite->flags & SPRITE_ANIM_DONE) {
             action->action_timer = 0;
         }
 
@@ -75,7 +76,7 @@ void update_actor_directional_movement(ActorRecord *action, ObjectPosition *moti
             sprite->frameTable = griffon_frame_set_8;
             select_sprite_entry(
                 sprite,
-                griffon_frame_set_8[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                griffon_frame_set_8[VIEW_DIRECTION(actor->facing)],
                 0);
             action->action_phase++;
         }
@@ -86,14 +87,14 @@ void update_actor_directional_movement(ActorRecord *action, ObjectPosition *moti
             dir_step_x[(actor->movement_facing >> 9) & 7] << 14;
         motion->velocity_y.v +=
             dir_step_y[(actor->movement_facing >> 9) & 7] << 14;
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
 
         sprite->frameTable = griffon_frame_set_8;
         select_sprite_entry(
             sprite,
-            griffon_frame_set_8[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            griffon_frame_set_8[VIEW_DIRECTION(actor->facing)],
             0);
         action->action_timer = 8;
         action->action_phase++;

@@ -1,7 +1,6 @@
 #ifndef TOWN_MAP_SHADED_TILE_RENDERING_G00594_H
 #define TOWN_MAP_SHADED_TILE_RENDERING_G00594_H
 /* Shaded tile rendering. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800AF9D8, PD:town/engine:800D1548. */
 
 #include "common.h"
 #include "shared/dungeon_trail_views.h"
@@ -12,9 +11,8 @@
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 
-/* Scratchpad of render_shaded_map_tiles. The projection instructions
- * fill the two depths and clip area. The empty-cell pass reuses this
- * storage with its own edge count and normal. */
+/* Scratchpad of render_shaded_map_tiles. The GTE projection fills the two depths and the clip area. The
+ * empty-cell pass reuses this storage with its own edge count and normal. */
 typedef struct S_func_800AED64_4 {
     s32 base_color;
     s32 lit_color;
@@ -84,9 +82,8 @@ typedef struct MapTilePacketCoords {
     u16 uv3;
 } MapTilePacketCoords;
 
-/* UNION: render_shaded_map_tiles ORs offsets into the scratchpad base address for the edge tables and writes
- * the tile state through the same base as a record pointer. Byte trial: one record pointer with integer
- * casts reschedules the setup loads. */
+/* UNION: render_shaded_map_tiles uses the scratchpad base both as an address to OR offsets into and as a
+ * record pointer; casts do not match. */
 typedef union { S_func_800AED64_4 *ptr; u32 address; } ScratchAddress;
 
 /* The empty-cell loop biases the scratch base by the edge index first.
@@ -137,7 +134,7 @@ typedef struct MapQuadScratch {
 
 
 extern MapTileTextureCoords map_tile_uvs;
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 #include "town/map.h"
 
 #endif

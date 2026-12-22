@@ -1,4 +1,3 @@
-/* Complete resident-engine cohort contract; review pending. */
 #ifndef DUNGEON_ENGINE_DUNGEON_UTIL_H
 #define DUNGEON_ENGINE_DUNGEON_UTIL_H
 #include "common.h"
@@ -11,6 +10,7 @@
 #include "shared/game_work.h"
 #include "shared/gpu_packets.h"
 #include "shared/object_flags.h"
+#include "shared/sprite_part_command.h"
 #include "shared/object_node.h"
 #include "shared/record_ptrs.h"
 #include "shared/slus_callbacks.h"
@@ -24,7 +24,7 @@
  * callback. The constructor stores the linked actor at +4 and seeds a
  * four-tick brightening phase; the callback then fades over sixteen ticks. */
 typedef struct PulsingEffectWork {
-    /* PAD: Bytes 0x00-0x03, 0x08-0x63 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x03, 0x08-0x63 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[4];
     void *target;
     u8 pad_08[0x5C];
@@ -50,7 +50,7 @@ typedef struct SinePulseBody {
     u16 draw_flags;
     u8 pad_0A[2];
     s32 phase;
-    DisplayCommand glyphs[12];
+    SpritePartTexture glyphs[12];
     u32 glyph_color;
     u8 pad_A4[0x2C];
     DisplayCommand *command_list[2];

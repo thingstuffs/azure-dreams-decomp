@@ -1,6 +1,6 @@
 #ifndef ENGINE_INPUT_H
 #define ENGINE_INPUT_H
-/* Prototypes of the functions defined in src/engine/input/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/input/. */
 
 #include "common.h"
 

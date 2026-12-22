@@ -1,3 +1,4 @@
+#include "engine/graphics.h"
 #include "modules/dungeon_ovl_19cc800.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/effect/travel.h"
@@ -10,6 +11,7 @@
 #include "shared/gpu_packets.h"
 #include "shared/dungeon_effect_status.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 #include "shared/audio_commands.h"
 /* Warp sequencing, camera effects, linked sprite pieces, particle trails, and color fades. */
 #include "shared/sprite_frame_state.h"
@@ -18,6 +20,7 @@
 #include "dungeon/effect/state.h"
 #include "dungeon/item/position.h"
 #include "dungeon/system.h"
+#include "engine/scene.h"
 
 void (*const dungeon_19cc800_entry)(struct EventState *event) = run_warp_effect_sequence;
 #include "shared/record_ptrs.h"
@@ -27,7 +30,6 @@ void (*const dungeon_19cc800_entry)(struct EventState *event) = run_warp_effect_
 #include "shared/entity.h"
 
 
-extern void upload_vram_row_and_cache(void *, s32, s32, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 extern s32 decode_and_upload_image(void *, void *);
 
 /* The module entry occupies the
@@ -55,7 +57,7 @@ void run_warp_effect_sequence(EventState *event) {
         decode_and_upload_image(warp_effect_texture_image, setup);
         upload_vram_row_and_cache(warp_effect_palette_row, 0x7AC0, 1, 2);
         object = primary_actor_record;
-        D_800287A0 = 1;
+        warp_effect_active_flag = 1;
         event_option = event->spell.variant;
         warp_position_phase = 0;
         warp_attack_option = event_option;
@@ -65,6 +67,7 @@ void run_warp_effect_sequence(EventState *event) {
         ((PlayerRecord *)primary_actor_record)->special_attack = 1;
         event->spell.phase++;
     }
+    /* fallthrough */
     case 1:
         if ((*event->spell.context & 0x80) == 0) {
             break;
@@ -91,7 +94,7 @@ void run_warp_effect_sequence(EventState *event) {
         break;
 
     case 3:
-        D_800287A0 = 0;
+        warp_effect_active_flag = 0;
         event->timer1A = 0x20;
         event->mode20 = 0;
         event->spell.phase++;
@@ -114,8 +117,7 @@ void run_warp_effect_sequence(EventState *event) {
         if ((s16)warp_effect_counters[0] == 0) {
             g_dungeon_status.active_actor = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            NODE_HEADER(event)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(event);
         }
     }
     if (event->mode20 < 0) {
@@ -154,9 +156,9 @@ void advance_effect_phases(WarpPhaseEffectBody *object, ObjectPosition *record, 
         data_ptr = object->source_node->sprite;
         if (object->initialized == 0) {
             if (resolve_record_orientation_or_fallback(data_ptr->source, data_ptr,
-                              &object->offset_x, 0) == 0) {
-                if (data_ptr->flags & 0x8000) {
-                    object->offset_z = -0x40;
+                              &object->offset, 0) == 0) {
+                if (data_ptr->flags & SPRITE_OFFSCREEN) {
+                    object->offset.vz = -0x40;
                 }
             }
             object->initialized = 1;
@@ -164,11 +166,11 @@ void advance_effect_phases(WarpPhaseEffectBody *object, ObjectPosition *record, 
 
         offsets = object->source_node->position;
         record->x.w.i =
-            offsets->x.w.i + object->offset_x;
+            offsets->x.w.i + (u16)object->offset.vx;
         record->y.w.i =
-            offsets->y.w.i + object->offset_y;
+            offsets->y.w.i + (u16)object->offset.vy;
         record->z.w.i =
-            offsets->z.w.i + (u16)object->offset_z;
+            offsets->z.w.i + (u16)object->offset.vz;
         if (spawn_nine_warp_trail_sprites(record) != 0) {
             register_node(NODE_HEADER(object), project_sprite_chain);
             object->phase = (u16)((u16)object->phase + 1);
@@ -184,8 +186,7 @@ void advance_effect_phases(WarpPhaseEffectBody *object, ObjectPosition *record, 
     } else if (mode == 2) {
         sprite->color.word += 0xFFEFEFF0;
         if ((u8)sprite->color.word == 0) {
-            NODE_HEADER(object)->flags |= 0x8000;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(object);
         }
     }
 }
@@ -257,10 +258,10 @@ void run_warp_cutscene(WarpTrailMotion *motion, ObjectPosition *position, Sprite
         entity = dungeon_actor_ring_anchor;
         base.vz = entity->ground_height - 0x50;
         index =
-            ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 7) & 0x1C;
+            VIEW_DIRECTION(entity->facing);
 
         resolve_record_orientation_or_fallback(
-            *(void **)(index + (unsigned long)actor_direction_sprites),
+            actor_direction_sprites[index],
             ((&reference_tile_object)), &delta, 0);
 
         base.vx += delta.vx;
@@ -271,6 +272,7 @@ void run_warp_cutscene(WarpTrailMotion *motion, ObjectPosition *position, Sprite
         motion->target_z = base.vz;
         motion->state++;
 
+    /* fallthrough */
     case 1:
         position->velocity_x.w.i +=
             (motion->current_x +
@@ -354,8 +356,6 @@ void run_warp_cutscene(WarpTrailMotion *motion, ObjectPosition *position, Sprite
 }
 
 
-
-   /* src in func_819AD1DC */
 
 /* Spawn the nine trail sprites at the source position, the last one larger and all fading with distance. */
 void *spawn_nine_warp_trail_sprites(ObjectPosition *src)
@@ -447,8 +447,7 @@ void advance_effect_motion_and_speed(MotionRecord *motion, ObjectPosition *posit
     next_speed = (u16)motion->speed - 8;
     motion->speed = next_speed;
     if ((next_speed << 16) <= 0) {
-        NODE_HEADER(motion)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(motion);
     }
 }
 
@@ -527,11 +526,10 @@ void copy_follower_owner_position_and_color(FollowerRecord *record, ObjectPositi
     s32 owner_done;
 
     owner = record->owner;
-    owner_done = owner->flags & 0x8000;
+    owner_done = owner->flags & NODE_REMOVE;
     warp_effect_counters[0]++;
     if (owner_done != 0) {
-        NODE_HEADER(record)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(record);
         return;
     }
     render->color.word = owner->sprite->color.word;
@@ -677,7 +675,7 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
             motion->velocity_y.v >> 16) - 0x400);
         advance_animation_index_within_bounds(sprite, &entity->animation_index, entity->animation_start, entity->animation_end);
         copy_anim_entry_and_widen_fields(&entity->animation_state, sprite->frame_entry);
-        if (sprite->flags & 0x4000) {
+        if (sprite->flags & SPRITE_ANIM_ENDED) {
             sprite->frame_index = 0;
         }
         if (entity->hits_left > 0) {
@@ -685,8 +683,8 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
             tile_y = (s16) motion->y.w.i / 64;
             entity->current_tile.tile.y = (s16) tile_y;
             if (entity->previous_tile.packed != entity->current_tile.packed) {
-                if ((check_left_tile_and_center_height(((entity->current_tile.tile.x << 6) + 0x20) & 0xFFE0,
-                    ((tile_y << 6) + 0x20) & 0xFFE0, motion->z.w.i) << 0x10) != 0) {
+                if (check_left_tile_and_center_height(((entity->current_tile.tile.x << 6) + 0x20) & 0xFFE0,
+                    ((tile_y << 6) + 0x20) & 0xFFE0, motion->z.w.i) != 0) {
                     entity->fade_ticks = 4;
                     entity->phase = 3;
                     return;
@@ -740,7 +738,7 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
         return;
     } else {
         attached = (void *) ((s32) link | 0x80000000);
-        if (attached->flags & 0x8000) {
+        if (attached->flags & NODE_REMOVE) {
             NODE_HEADER(entity)->flags = (u16) (NODE_HEADER(entity)->flags | NODE_REMOVE);
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
@@ -785,7 +783,6 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
 typedef struct Obj Obj;
 
 
-extern s32 has_enough_available_nodes(s32 limit);
 
 /* Reads the signed halfword at the supplied byte offset in the direction table. */
 static __inline__ s16 dir_step(s16 *table, u16 offset) {
@@ -845,7 +842,7 @@ void *create_linked_sprite_pieces(s16 x, s16 y, s16 z, s16 heading) {
         sprite->tpage_abr = 0x20;
         sprite->angle_x = 0x400;
         sprite->angle_z = heading - 0x400;
-        sprite->flags = sprite_flags | 0xC;
+        sprite->flags = sprite_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
 
         effect_state = NODE_BODY(objects[piece_index]);
         if (piece_index != 0) {
@@ -914,18 +911,18 @@ void advance_animation_index_within_bounds(SpriteFrameState *sprite, s16 *index_
     }
     index = sprite->frame_index;
     if (index < (s16)min_index) {
-        clamp_flags = sprite->flags | 0x4000;
+        clamp_flags = sprite->flags | SPRITE_ANIM_ENDED;
         sprite->frame_index = min_index;
         sprite->flags = clamp_flags;
         return;
     }
     if (index > (s16)max_index) {
-        clamp_flags = sprite->flags | 0x4000;
+        clamp_flags = sprite->flags | SPRITE_ANIM_ENDED;
         sprite->frame_index = max_index;
         sprite->flags = clamp_flags;
         return;
     }
-    sprite->flags &= 0xBFFF;
+    sprite->flags &= ~SPRITE_ANIM_ENDED;
 }
 
 
@@ -996,8 +993,7 @@ void fade_warp_color_by_half(AnimFrame *owner, ObjectPosition *unused, SpriteFra
     sprite->color.c.g = green - (green >> 1);
     sprite->color.c.b = blue - (blue >> 1);
     if (sprite->color.c.r < 8) {
-        NODE_HEADER(owner)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(owner);
     }
 }
 
@@ -1041,8 +1037,6 @@ s32 draw_warp_pieces(AnimFrame *frame, ObjectPosition *position, SpriteFrameStat
 }
 
 
-
-   /* arg1 in create_fading_copy_effect */
 
 /* The complete frame copy uses unaligned loads and stores. */
 typedef struct Block32 {
@@ -1212,8 +1206,7 @@ void fade_warp_color_by_quarter(WarpTrailSpriteBody *record, ObjectPosition *unu
     color->color.c.b = blue - (blue >> 2);
 
     if (color->color.c.r < 4) {
-        NODE_HEADER(record)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(record);
     }
 }
 
@@ -1249,7 +1242,7 @@ void *spawn_warp_trail_sprites(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor) 
             prim->source = warp_sprite_entries;
             prim->color.word = 0x808080;
             prim->tpage_abr = 32;
-            prim->flags |= 0xC;
+            prim->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             trail_body = NODE_BODY(actor);
             trail_body->fade_parameter = 16;
         }

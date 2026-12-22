@@ -26,8 +26,7 @@ void fade_scene_tile_after_completion_flag(SceneTileObject *state, s32 unused_lo
         level = state->panel.color + 0xFFF7F7F8U;
         state->panel.color = level;
         if (level <= 0x80808) {
-            NODE_HEADER(state)->flags |= 0x8000;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(state);
         }
         break;
     }

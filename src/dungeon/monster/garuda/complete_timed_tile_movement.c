@@ -41,7 +41,7 @@ void complete_timed_tile_movement(ActorRecord *action, ObjectPosition *motion, S
     state = action->action_phase;
     switch (state) {
     case 0:
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
         (sprite->frameTable) = garuda_tile_move_start_frames;
@@ -55,7 +55,7 @@ void complete_timed_tile_movement(ActorRecord *action, ObjectPosition *motion, S
         break;
     case 1:
         action->height_offset.value += 0xC0000;
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
         (sprite->frameTable) = garuda_tile_move_raised_frames;
@@ -145,12 +145,12 @@ void complete_timed_tile_movement(ActorRecord *action, ObjectPosition *motion, S
     }
 
     entity_flags = entity->flags1C;
-    if (entity_flags & 0x2000) {
+    if (entity_flags & ACTOR_PLAYER_SIDE) {
         if (entity->action_flags & ACTOR_ACTION_PENDING) {
             entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
-    } else if (!(entity_flags & 0x410)) {
-        if (entity_flags & 0x20000) {
+    } else if (!(entity_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+        if (entity_flags & ACTOR_PLAYER_AWARE) {
             entity->facing = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y,
                 reference_tile_object.tile_x, reference_tile_object.tile_y, direction_work);

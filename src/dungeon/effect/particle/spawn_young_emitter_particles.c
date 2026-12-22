@@ -5,19 +5,13 @@
 #include "dungeon/effect/head_bank_imports.h"
 #include "dungeon/data.h"
 
-extern s32 D_8010C994;
+void D_8010C994(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* Spawns randomized particles while the emitter is young and marks it inactive when its timer expires. */
 void spawn_young_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition *origin, s32 init_param_2) {
-    s32 z_offset;
     s32 spawn_count;
-    s32 rand_value;
-    s32 pos_z;
-    s32 pos_x;
-    s32 pos_y;
     u16 age_or_flags;
     u16 ticks_left;
-    u16 active_count;
     u16 *flag_word;
     ObjectPosition *position;
     EmitterHeightSource *emitter_data;
@@ -35,26 +29,12 @@ void spawn_young_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition
                 position = particle->header.position;
                 particle->body.remaining_ticks = 8;
                 particle->body.initial_ticks = 8;
-                particle->header.update_callback = &D_8010C994;
-                rand_value = func_700750E0();
-                pos_x = (u16)position->x.w.i;
-                pos_x -= 0x1F;
-                pos_x += rand_value & 0x3F;
-                position->x.w.i = pos_x;
-                rand_value = func_700750E0();
-                pos_y = (u16)position->y.w.i;
-                pos_y -= 0x1F;
-                pos_y += rand_value & 0x3F;
-                position->y.w.i = pos_y;
+                particle->header.update_callback = D_8010C994;
+                position->x.w.i += (func_700750E0() & 0x3F) - 0x1F;
+                position->y.w.i += (func_700750E0() & 0x3F) - 0x1F;
                 emitter_data = emitter->source;
                 particle->body.origin_z = position->z.w.i;
-                rand_value = func_700750E0();
-                z_offset = emitter_height_offsets[emitter_data->height_index];
-                pos_z = (u16)position->z.w.i;
-                z_offset += 0x20;
-                z_offset -= rand_value & 0xF;
-                pos_z -= z_offset;
-                position->z.w.i = pos_z;
+                position->z.w.i -= emitter_height_offsets[emitter_data->height_index] + 0x20 - (func_700750E0() & 0xF);
                 particle->header.sprite->color.word = 0;
             }
         } while (spawn_count < 2);
@@ -63,10 +43,8 @@ void spawn_young_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition
     emitter->lifetime = ticks_left;
     if ((ticks_left << 0x10) <= 0) {
         flag_word = &NODE_HEADER(emitter)->flags;
-        z_offset = (s32)emitted_effect_counter;
         *flag_word |= 0x8000;
-        active_count = *(u16 *)z_offset - 1;
         particle_object_flags |= 0x8000;
-        *(u16 *)z_offset = active_count;
+        emitted_effect_counter[0]--;
     }
 }

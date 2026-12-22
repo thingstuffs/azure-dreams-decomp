@@ -6,7 +6,6 @@
 #include "shared/game_work.h"
 #include "dungeon/effect/spell_effect.h"
 #include "dungeon/effect/particle/get_a_random_sign_either.h"
-/* gv in func_8002404C */
 
 
 typedef struct Row_818F2800_S_BODY_2 {
@@ -17,7 +16,7 @@ typedef struct Row_818F2800_S_BODY_2 {
     u16 unk_04;
     u16 unk_06;
     void *unk_08;
-} Row_818F2800_S_BODY_2;   /* sp in func_8002404C */
+} Row_818F2800_S_BODY_2;
 
 /* Local rotation and the previous strip's right edge for each of the two halves. */
 typedef struct SpriteStripProjection {

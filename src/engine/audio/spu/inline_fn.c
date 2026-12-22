@@ -21,9 +21,8 @@ inline u8 *inline_fn_8005DA88(SoundReverbParameters *params)
 }
 
 /* Update reverb mode, depth, delay and feedback, optionally clearing its work area. */
-s32 SpuSetReverbModeParam(void *request)
+s32 SpuSetReverbModeParam(SpuReverbAttr *attributes)
 {
-    S_80057A94_msg *settings = request;
     SoundReverbParameters reverb_params;
     s32 flags;
     s32 update_all;
@@ -50,12 +49,12 @@ s32 SpuSetReverbModeParam(void *request)
     mode_changed = 0;
     delay_changed = 0;
     clear_work_area = 0;
-    flags = settings->type;
+    flags = attributes->mask;
     feedback_changed = 0;
     update_all = flags == 0;
     reverb_params.mask = 0;
     if (update_all || (flags & 1)) {
-        mode = settings->f4;
+        mode = attributes->mode;
         if (mode & 0x100) {
             mode &= ~0x100;
             clear_work_area = 1;
@@ -111,7 +110,7 @@ s32 SpuSetReverbModeParam(void *request)
                     while (delay_bytes != (-1));
                     reverb_params.mask = 0x0C011C00;
                 }
-                delay = settings->fc;
+                delay = attributes->delay;
                 spu_reverb_delay[0] = delay;
                 delay_offset = (delay << 12) / 127;
                 reverb_params.p18 = (s16) (((delay << 13) / 127) - reverb_params.p04);
@@ -143,7 +142,7 @@ s32 SpuSetReverbModeParam(void *request)
                         reverb_params.mask |= 0x80;
                     }
                 }
-                feedback = settings->f10;
+                feedback = attributes->feedback;
                 spu_reverb_feedback[0] = feedback;
                 reverb_params.p12 = (s16) ((feedback * 0x8100) / 127);
             }
@@ -159,12 +158,12 @@ s32 SpuSetReverbModeParam(void *request)
     }
     if (!mode_changed) {
         if (update_all || (flags & 2)) {
-            spu_registers->rvoll = settings->x;
-            spu_reverb_depth_left[0] = settings->x;
+            spu_registers->rvoll = attributes->depth.left;
+            spu_reverb_depth_left[0] = attributes->depth.left;
         }
         if (update_all || (flags & 4)) {
-            spu_registers->rvolr = settings->y;
-            spu_reverb_depth_right[0] = settings->y;
+            spu_registers->rvolr = attributes->depth.right;
+            spu_reverb_depth_right[0] = attributes->depth.right;
         }
     } else {
         spu_registers->rvoll = 0;

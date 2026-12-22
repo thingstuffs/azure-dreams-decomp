@@ -1,7 +1,7 @@
 #ifndef INCLUDE_DUNGEON_MONSTER_NYUEL_SPAWN_FACTORY_DEFAULT_H
 #define INCLUDE_DUNGEON_MONSTER_NYUEL_SPAWN_FACTORY_DEFAULT_H
 
-/* Contracts owned by src/dungeon/monster/nyuel/spawn_nyuel.c. */
+/* Functions defined in src/dungeon/monster/nyuel/spawn_nyuel.c. */
 #include "common.h"
 
 void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height);

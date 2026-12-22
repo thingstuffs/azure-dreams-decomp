@@ -1,4 +1,5 @@
+#include "town/data.h"
 #include "common.h"
 #include "town.h"
 
-void set_scene_entry_flag_c(void) { D_800179E0 = 1; }
+void set_scene_entry_flag_c(void) { scene_entry_c_rescan_requested = 1; }

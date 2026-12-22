@@ -1,5 +1,4 @@
 #include "shared/entity.h"
-#include "shared/ot_link.h"
 #include "shared/sprite_frame_state.h"
 
 struct ObjectPosition;
@@ -43,7 +42,7 @@ const struct CallbackBlock saber_slot_g_callback_table __attribute__((section(".
     }
 };
 
-/* The PS1 link needs the retail extent of the callback block and following code. */
+/* The symbol's size covers the callback block and the code after it, as in the original. */
 #ifdef __mips__
 __asm__(".size saber_slot_g_callback_table, 644");
 #endif
@@ -59,8 +58,6 @@ s32 queue_projected_translucent_pixel(u8 *node_data, ObjectPosition *position)
     TILE_1 *packet;
     DR_MODE *mode_packet;
     s32 depth_index;
-    u32 addr_mask = 0x00FFFFFF;
-    u32 length_mask = 0xFF000000;
 
     scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->packet_cursor = first_packet;
@@ -94,18 +91,14 @@ s32 queue_projected_translucent_pixel(u8 *node_data, ObjectPosition *position)
             packet->b0 = b;
             packet->code = 106;
 
-            packet->tag = (packet->tag & length_mask) |
-                          (scratch->ordering_table[scratch->ot_index] & addr_mask);
-            OT_SETADDR(&scratch->ordering_table[scratch->ot_index], packet, length_mask, addr_mask);
+            addPrim(&scratch->ordering_table[scratch->ot_index], packet);
 
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
             tpage = (u16)GetTPage(0, 1, 0, 0);
             SetDrawMode(mode_packet, 0, 0, tpage, 0);
 
-            mode_packet->tag = (mode_packet->tag & length_mask) |
-                          (scratch->ordering_table[scratch->ot_index] & addr_mask);
-            OT_SETADDR(&scratch->ordering_table[scratch->ot_index], mode_packet, length_mask, addr_mask);
+            addPrim(&scratch->ordering_table[scratch->ot_index], mode_packet);
         }
 
         next_node = NODE_HEADER(node_data)->chain_next;

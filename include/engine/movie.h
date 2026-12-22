@@ -1,6 +1,6 @@
 #ifndef ENGINE_MOVIE_H
 #define ENGINE_MOVIE_H
-/* Prototypes of the functions defined in src/engine/movie/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/movie/. */
 
 #include "common.h"
 #include "shared/movie_list.h"

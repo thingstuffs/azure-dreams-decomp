@@ -8,9 +8,6 @@
 
 /*
  * Returns the active/key-on state of the first selected voice, or -1 if none is selected.
- *
- * Rodata owner: the row's switch emits its jump table(s) into this object's .rodata, placed at the
- * retail address by config/slus_modules.json (assets/800.bin carve).
  */
 s32 SpuGetKeyStatus(s32 voice_mask)
 {
@@ -285,8 +282,6 @@ void SpuGetVoiceAttr(SpuVoiceAttr_ *voice_attr)
     s32 voice_index;
     s32 voice_bit;
     SpuVoiceRegisters *voice_regs;
-    SpuVoiceRegisters *voice;
-    s32 voice_offset;
     u16 *pitch_regs;
     u16 *envelope_regs;
     s32 volume_or_note;
@@ -310,15 +305,13 @@ void SpuGetVoiceAttr(SpuVoiceAttr_ *voice_attr)
         return;
     }
     left_mode = 0;
-    voice_offset = voice_index * 16;
     voice_regs = (SpuVoiceRegisters *)spu_registers;
     volume_word = voice_index * 2;
     voice_word = voice_index * 8;
-    voice = (SpuVoiceRegisters *)(voice_offset + (unsigned long)voice_regs);
-    volume_or_note = voice->volume_left;
-    /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence). */
+    volume_or_note = voice_regs[voice_index].volume_left;
+    /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
     do {
-        right_volume = voice->volume_right;
+        right_volume = voice_regs[voice_index].volume_right;
     } while (0);
     if (volume_or_note & 0x8000) {
         switch (volume_or_note & 0xF000) {

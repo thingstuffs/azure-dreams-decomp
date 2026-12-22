@@ -30,13 +30,13 @@ void complete_actor_jump_to_destination(ActorRecord *jump, ObjectPosition *motio
     state = jump->action_phase;
     switch (state) {
     case 0:
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
         sprite->frameTable = ashra_frame_set_1;
         select_sprite_entry(
             sprite,
-            ashra_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            ashra_frame_set_1[VIEW_DIRECTION(actor->facing)],
             0);
         jump->action_state_flags |= 8;
         motion->velocity_z.v = 0xFFEE0000;
@@ -44,6 +44,7 @@ void complete_actor_jump_to_destination(ActorRecord *jump, ObjectPosition *motio
         jump->tail.scratch.ashra.jump_height = 0;
         jump->action_phase++;
 
+    /* fallthrough */
     case 1:
         frames_left = jump->action_timer;
         jump->height_offset.value -= jump->tail.scratch.ashra.jump_height;
@@ -73,6 +74,7 @@ void complete_actor_jump_to_destination(ActorRecord *jump, ObjectPosition *motio
             jump->action_phase++;
         }
 
+    /* fallthrough */
     case 2:
         if (actor->flags1C & ACTOR_GROUNDED) {
             jump->action_state_flags &= 0xFFF7;
@@ -83,10 +85,11 @@ void complete_actor_jump_to_destination(ActorRecord *jump, ObjectPosition *motio
             sprite->frameTable = ashra_frame_set_2;
             select_sprite_entry(
                 sprite,
-                ashra_frame_set_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                ashra_frame_set_2[VIEW_DIRECTION(actor->facing)],
                 0);
             jump->action_phase++;
         }
+    /* fallthrough */
     default:
         break;
     }
@@ -106,12 +109,12 @@ void complete_actor_jump_to_destination(ActorRecord *jump, ObjectPosition *motio
         }
 
         actor_flags = actor->flags1C;
-        if (actor_flags & 0x2000) {
+        if (actor_flags & ACTOR_PLAYER_SIDE) {
             if (actor->action_flags & ACTOR_ACTION_PENDING) {
                 actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             }
-        } else if (!(actor_flags & 0x410)) {
-            if (actor_flags & 0x20000) {
+        } else if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+            if (actor_flags & ACTOR_PLAYER_AWARE) {
 
                 actor->facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
@@ -120,7 +123,7 @@ void complete_actor_jump_to_destination(ActorRecord *jump, ObjectPosition *motio
         }
 
 finish:
-        if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
+        if (check_actor_floor_trap(sprite, actor) > 0) {
             jump->unk_8C.handler = ashra_action_continuation_address;
             on_actor_status_updated(actor);
         }

@@ -109,17 +109,18 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         particle_update_flag = 1;
         effect->direction = (s16) ((parent_flags >> 9) & 7);
         effect->spell.phase = (s16) ((u16) effect->spell.phase + 1);
+    /* fallthrough */
     case 1:
         parent_sprite = parent_object->sprite;
         if (resolve_record_orientation_or_fallback(parent_sprite->source, parent_sprite, &offset, 0) == 0
-            && !(parent_object->sprite->flags & 0x8000)) {
+            && !(parent_object->sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         motion->x.w.i = (u16) parent_position->x.w.i;
         motion->y.w.i = (u16) parent_position->y.w.i;
         parent_height = parent_position->z.w.i;
         motion->z.w.i = parent_height;
-        if (!(parent_object->sprite->flags & 0x8000)) {
+        if (!(parent_object->sprite->flags & SPRITE_OFFSCREEN)) {
             motion->x.w.i = (u16) (motion->x.w.i + ((u16)offset.vx));
             motion->y.w.i = (u16) (motion->y.w.i + ((u16)offset.vy));
             motion->z.w.i = (u16) (motion->z.w.i + ((u16)offset.vz));
@@ -134,7 +135,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             sprite->color.c.r = 0x14;
             sprite->scale_y = 0x1000;
             sprite->scale_x = 0x1000;
-            sprite->flags = (u16) (sprite->flags | 0xC);
+            sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
             effect->flags = (u8) (effect->flags | 4);
         }
         if (!(*effect->spell.context & 0x80)) {
@@ -223,7 +224,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
                 impact_target = parent->target;
                 target_hit_flags = NODE_HEADER(impact_target)->sprite;
                 if ((u32) (impact_target->species - 0x33) >= 4U) {
-                    target_hit_flags->flags = (u16) (target_hit_flags->flags | 0x800);
+                    target_hit_flags->flags = (u16) (target_hit_flags->flags | SPRITE_ANIM_PAUSED);
                     hit_target = parent->target;
                     hit_target->flags14 = (hit_target->flags14 | 0x100000);
                 }
@@ -309,7 +310,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             register_node(first_object, project_sprite_chain);
             first_sprite = first_object->sprite;
             first_sprite->depth_bias = 0;
-            render_value = first_sprite->flags | 0xC;
+            render_value = first_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
             first_sprite->flags = render_value;
             render_value = 0x40;
             first_sprite->tpage_abr = render_value;
@@ -344,7 +345,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             (second_object->update_callback) = &advance_timed_visual_effect;
             register_node(second_object, project_sprite_chain);
             second_sprite = second_object->sprite;
-            second_sprite->flags &= 0xFFF3;
+            second_sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
             second_sprite->tpage_abr = 0x20;
             second_sprite->flags |= 0x80;
             child_effect->owner = parent;
@@ -379,7 +380,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             register_node(third_object, project_sprite_chain);
             second_sprite = third_object->sprite;
             second_sprite->depth_bias = 0;
-            render_value = second_sprite->flags & 0xFFF3;
+            render_value = second_sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
             second_sprite->flags = render_value;
             render_value = 0x20;
             second_sprite->tpage_abr = render_value;
@@ -415,7 +416,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             register_node(fourth_object, project_sprite_chain);
             second_sprite = fourth_object->sprite;
             second_sprite->depth_bias = 0;
-            render_value = second_sprite->flags | 0xC;
+            render_value = second_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
             second_sprite->flags = render_value;
             render_value = 0x20;
             second_sprite->tpage_abr = render_value;
@@ -496,7 +497,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             return;
         }
         target_release_sprite = NODE_HEADER(parent->target)->sprite;
-        target_release_sprite->flags = (u16) (target_release_sprite->flags & 0xF7FF);
+        target_release_sprite->flags = (u16) (target_release_sprite->flags & ~SPRITE_ANIM_PAUSED);
         released_target = parent->target;
         released_target->flags14 = (released_target->flags14 & 0xFFEFFFFF);
         effect->spell.phase = 8;

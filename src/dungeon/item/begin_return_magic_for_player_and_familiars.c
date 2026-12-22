@@ -1,4 +1,5 @@
 #include "dungeon/actor/actor_page.h"
+#include "engine/entity.h"
 #include "dungeon/player.h"
 #include "common.h"
 #include "shared/object_node.h"
@@ -7,7 +8,6 @@
 #include "dungeon/item/effect.h"
 #include "dungeon/data.h"
 
-extern s32 get_entity_class(void *);
 
 /* Update the two occupied object slots using their table heights when enabled. */
 s32 begin_return_magic_for_player_and_familiars(void)

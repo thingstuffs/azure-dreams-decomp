@@ -52,6 +52,7 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
         func_802441A4(input);
         bet_state = 1;
         self->state = bet_state;
+    /* fallthrough */
     case 1:
         if (COUNT_VALUE < 1000U) {
             return;
@@ -193,7 +194,7 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
         }
         self->payout = 0;
         {
-                                    /* Padding preserves the retail stack frame, including a dead spill slot. */
+                                    /* The padding members are never used; without them the code does not match. */
             struct MatrixFrame {
                 s32 pad[22];
                 s32 values[9];
@@ -226,7 +227,7 @@ matrix_outer:
                     {
                         reel = NODE_BODY(*(ObjectNodeHeader **)(reel_slot + ((unsigned long)self->reels - (unsigned long)self)));
                         symbol_index = reel->symbol;
-                                                                        /* These no-ops preserve loop placement and register allocation. */
+                                                                        /* These lines leave symbol_index unchanged; they are kept because without them the code does not match. */
                         symbol_index = symbol_index * 3 - symbol_index - symbol_index;
                         symbol_index = symbol_index * 3 - symbol_index - symbol_index;
                         symbol_index = symbol_index * 3 - symbol_index - symbol_index;
@@ -236,7 +237,7 @@ matrix_outer:
                         symbol_index = symbol_index * 3 - symbol_index - symbol_index;
                         symbol_index = symbol_index * 3 - symbol_index - symbol_index;
                         symbol_index = symbol_index * 3 - symbol_index - symbol_index;
-                                                                        /* Keep this expression together to preserve temporary register allocation. */
+                                                                        /* This is kept as one expression because splitting it does not match. */
                         *(s32 *)symbol_dst = reel_strip[(row_or_digit_sum + symbol_index) % 12];
                         symbol_dst -= sizeof(s32);
                         row_or_digit_sum--;
@@ -254,7 +255,7 @@ matrix_outer:
 
             bet_count = self->bet;
             {
-                                                /* This zero seed preserves reel_slot's reference count and a dead spill slot. */
+                                                /* scan_index always comes to zero here; it is written this way because the simpler form does not match. */
                 s32 slot_offset = reel_slot - (unsigned long)self;
                 scan_index = slot_offset * 3 - slot_offset - slot_offset - slot_offset;
                 if (bet_count > 0) {

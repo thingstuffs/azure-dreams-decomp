@@ -37,7 +37,7 @@ void update_multi_form_actor_movement(ActorRecord *object, ObjectPosition *updat
         break;
     default:
         if (update_actor_transform_from_parent(object, update_param, state, input) != 0) {
-            if ((check_actor_floor_trap(state, input) << 0x10) > 0) {
+            if (check_actor_floor_trap(state, input) > 0) {
                 object->unk_8C.handler = beldo_large_action_resume_address;
             }
         }
@@ -46,12 +46,12 @@ void update_multi_form_actor_movement(ActorRecord *object, ObjectPosition *updat
     }
     if (current_table != mode_table) {
         state->frameTable = mode_table;
-        select_sprite_entry(state, *(u8 *)((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + input->facing + 0x100) >> 9) & 7) /* BYTES: the integer sum keeps the addu operand order; table index spellings change the unit (bytes-20261221-m47) */
+        select_sprite_entry(state, *(u8 *)(VIEW_DIRECTION(input->facing) /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
             + (u32) mode_table), 0);
     }
 
     if (update_actor_transform_from_parent(object, update_param, state, input) != 0) {
-        if ((check_actor_floor_trap(state, input) << 0x10) > 0) {
+        if (check_actor_floor_trap(state, input) > 0) {
             object->unk_8C.handler = beldo_large_action_resume_address;
         }
     }

@@ -2,13 +2,12 @@
 #define TOWN_PERSON_OBJECT_INITIALIZE_OBJECT_RESOURCES_G01178_H
 struct TownObjectRecord;
 /* Initialize object resources. Shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_800C7AB4. */
 
 #include "common.h"
 #include "shared/entity_objects.h"
 #include "shared/town_object.h"
 #include "shared/entity.h"
-#include "records/Rec_D_80100D98.h"
+#include "town/map/camera.h"
 #include "shared/vector.h"
 #include "shared/object_index_slots.h"
 #include "shared/object_node.h"
@@ -18,13 +17,10 @@ struct TownObjectRecord;
 extern s32 camera_chase_heading_entries[];
 extern s32 *camera_chase_animation_lists[];
 extern PersonDescriptor camera_chase_descriptor;
-extern TownIndexedHandler camera_chase_state_handlers[];
+extern TownStateHandler camera_chase_state_handlers[];
 extern TownIndexedHandler camera_chase_script_action_handlers[];
-extern Rec_D_80100D98 town_position_reference_state;
-extern IntVector3 camera_chase_override_target;
 extern void D_800C5100(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
-/* object in create_gray_sprite_user_object */
-extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
+#include "engine/node/registration.h"
 s32 D_800345B8(u8 *, ObjectPosition *, SpriteFrameState *);
 #include "town/data.h"
 
@@ -32,6 +28,6 @@ s32 D_800345B8(u8 *, ObjectPosition *, SpriteFrameState *);
 #include "town/person/object_setup.h"
 #include "town/person.h"
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 
 #endif

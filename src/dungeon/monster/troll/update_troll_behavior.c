@@ -60,21 +60,21 @@ void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFr
                 return;
             }
             (sprite->frameTable) = &troll_frame_set_8;
-            select_sprite_entry(sprite, troll_frame_set_8[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7], 0);
+            select_sprite_entry(sprite, troll_frame_set_8[VIEW_DIRECTION(state->facing)], 0);
             return;
         case 0xE:
             if (sprite->frameTable == &troll_kind14_direction_frames) {
                 return;
             }
             (sprite->frameTable) = &troll_frame_set_9;
-            select_sprite_entry(sprite, troll_frame_set_9[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7], 0);
+            select_sprite_entry(sprite, troll_frame_set_9[VIEW_DIRECTION(state->facing)], 0);
             return;
         case 0xF:
             if (sprite->frameTable == &troll_kind15_direction_frames) {
                 return;
             }
             (sprite->frameTable) = &troll_frame_set_10;
-            select_sprite_entry(sprite, troll_frame_set_10[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7], 0);
+            select_sprite_entry(sprite, troll_frame_set_10[VIEW_DIRECTION(state->facing)], 0);
             return;
         }
         return;
@@ -132,22 +132,19 @@ void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFr
             case 0xD:
                 if (sprite->frameTable != &troll_frame_set_1) {
                     (sprite->frameTable) = &troll_frame_set_1;
-                    select_sprite_entry(sprite, troll_frame_set_1[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100)
-                        >> 9) & 7], 0);
+                    select_sprite_entry(sprite, troll_frame_set_1[VIEW_DIRECTION(state->facing)], 0);
                 }
                 break;
             case 0xE:
                 if (sprite->frameTable != &troll_frame_set_2) {
                     (sprite->frameTable) = &troll_frame_set_2;
-                    select_sprite_entry(sprite, troll_frame_set_2[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100)
-                        >> 9) & 7], 0);
+                    select_sprite_entry(sprite, troll_frame_set_2[VIEW_DIRECTION(state->facing)], 0);
                 }
                 break;
             case 0xF:
                 if (sprite->frameTable != &troll_frame_set_3) {
                     (sprite->frameTable) = &troll_frame_set_3;
-                    select_sprite_entry(sprite, troll_frame_set_3[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100)
-                        >> 9) & 7], 0);
+                    select_sprite_entry(sprite, troll_frame_set_3[VIEW_DIRECTION(state->facing)], 0);
                 }
                 break;
             }
@@ -206,7 +203,7 @@ void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFr
             }
             action_flags = state->action_flags | 0x4000;
             state->action_flags = action_flags;
-            if (!(action_flags & 0x8000)) {
+            if (!(action_flags & ACTOR_ACTION_PENDING)) {
                 choose_troll_move(actor, context, sprite, state);
                 return;
             }
@@ -234,16 +231,17 @@ void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFr
                 update_actor_status_and_mp(state);
                 return;
             }
+        /* fallthrough */
         case 1:
         case 2:
         case 3:
             action_mode = state->carried_item.subtype;
             switch (action_mode) {
             case 0xD:
-                begin_actor_spell_action(actor, context, sprite, &D_80175DF4, &update_troll_behavior);
+                begin_actor_spell_action(actor, context, sprite, &troll_form_13_spell_direction_frames, &update_troll_behavior);
                 return;
             case 0xE:
-                begin_actor_spell_action(actor, context, sprite, &D_80175DFC, &update_troll_behavior);
+                begin_actor_spell_action(actor, context, sprite, &troll_form_14_spell_direction_frames, &update_troll_behavior);
                 return;
             case 0xF:
                 begin_actor_spell_action(actor, context, sprite, &troll_ranged_form_spell_direction_frames, &update_troll_behavior);
@@ -257,7 +255,7 @@ void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFr
         }
     }
     state_flags = state->flags1C;
-    if ((state_flags & 0x2000) || (room_id >= 0 && (dungeon_rooms[room_id].flags & 2)) || (state_flags & 0x430)) {
+    if ((state_flags & ACTOR_PLAYER_SIDE) || (room_id >= 0 && (dungeon_rooms[room_id].flags & 2)) || (state_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
         if (g_dungeon_status.flags & 0x2000) {
             return;
         }
@@ -295,7 +293,7 @@ void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFr
         return;
     }
     (sprite->frameTable) = next_row;
-    select_sprite_entry(sprite, *(u8 *)((unsigned long)(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7)
-        + (unsigned long)next_row), 0); /* BYTES: the integer sum keeps the addu operand order; table index spellings swap it (bytes-20261221-m22) */
+    select_sprite_entry(sprite, *(u8 *)((unsigned long)VIEW_DIRECTION(state->facing)
+        + (unsigned long)next_row), 0); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
     return;
 }

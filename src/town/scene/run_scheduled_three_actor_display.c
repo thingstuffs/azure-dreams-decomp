@@ -1,25 +1,5 @@
-/* TOWN func_808141B8 -- BYTE-EXACT, HELD for the owner (do NOT land from here).
- *
- * Identity : container TOWN.BIN foff 0x7941B8, size 0x458 (278 words)
- *            target sha256 12b07a072717047e47f4d36d3bfaaa919a35bc9dd40513e1cb4aa1f3053fb65d
- * Config   : 2.6.3-G0  (unmodified stock toolchain/compilers/gcc-2.6.3)
- * LINK BASE: 0x8052EDB8  -- NOT the synthetic row vram 0x808141B8.
- *
- * The row's 7 `j` words are the function's OWN local jumps in its true address
- * space, not calls to external noreturn dispatchers:
- *     j 0x8052F1E0 (x4) = `jump done`      -> function offset +0x428
- *     j 0x8052F1F0 (x2) = `return`         -> function offset +0x438 (epilogue)
- *     j 0x8052F1A0 (x1) = if/else else-skip-> function offset +0x3E8
- * All three independently solve link base 0x8052EDB8, i.e. delta 0x7FD9AC00 --
- * the delta already PROVEN for the bracketing tracked rowbase regions
- * town100_79380C (0x79380C..0x7938C0) and town100_7946C8 (0x7946C8..0x794CC4).
- * Landing needs a config/overlays/town.rowbase.jsonl record for
- * foff [0x7941B8,0x794610) with delta 0x7FD9AC00; the function is then named
- * run_scheduled_three_actor_display (true-space naming), as it is here.
- *
- * The state-two flag test reads the address of the controller flag halfword.
- * This keeps its load after the write to D_801328F8 with the registered compiler.
- */
+/* The state two flag test reads the flags through the pointer controller_flags, which keeps the read after
+ * the write to D_801328F8 as in the original. */
 #include "common.h"
 #include "shared/game_state.h"
 #include "town/scene/collection.h"
@@ -130,7 +110,7 @@ void run_scheduled_three_actor_display(TownScoreCounterBody *town_state)
             color += (0x90 - color) >> 1;
             D_80095AAE = color;
             D_80095AAD = color;
-            *(u8 *)&score_minigame_tint_color = color;
+            score_minigame_tint_color.c.r = color;
 
             for (i = 7; i >= 0; i--) {
                 x = (((func_80071494() & 0x3F) - 0x20) << 16) + town_motion_state.x.v;
@@ -157,7 +137,7 @@ void run_scheduled_three_actor_display(TownScoreCounterBody *town_state)
             func_80050BD8(0xAE4);
         }
         func_8003F75C(2);
-        score_minigame_tint_color = 0x00808080;
+        score_minigame_tint_color.word = 0x00808080;
         {
             u16 *flags = &NODE_HEADER(town_state)->flags;
             *flags |= 0x8000;

@@ -13,12 +13,6 @@ struct ObjectNodeHeader;
 struct ObjectNodeHeader;
 
 
-   /* result in func_8015E854 */
-
-   /* data08 in func_8015E854 */
-
-   /* data0C in func_8015E854 */
-
 
 extern s32 generate_random_value(void);
 

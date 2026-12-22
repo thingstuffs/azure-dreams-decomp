@@ -1,7 +1,7 @@
 #ifndef DUNGEON_MONSTER_GOLEM_H
 #define DUNGEON_MONSTER_GOLEM_H
 
-/* Function contracts owned by src/dungeon/monster/golem/ (decision 74; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/dungeon/monster/golem/. */
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
@@ -75,12 +75,14 @@ void begin_golem_attack(ActorRecord *action_state, ObjectPosition *action_contex
 void advance_multi_stage_actor_effect(ActorRecord *body, ObjectPosition *incoming_entity, SpriteFrameState *sprite, ActorRecord *incoming_actor);
 
 
-extern u8 golem_particle_update_address[];
+void golem_particle_update_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void D_80175018(RandomizedOffsetObjectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern ActorActionHandler golem_behavior_handlers[];
 
 void *create_golem_actor(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 spawn_height);
+
+void initialize_directional_action_state(ActorRecord *body);
 
 #endif

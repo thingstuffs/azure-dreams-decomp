@@ -3,8 +3,9 @@
 
 #include "common.h"
 
-/* Current scratch write position and scratch buffer base in the resident SLUS program. */
-extern s32 gpu_scratch_write_pointer;
-extern s32 gpu_scratch_buffer_base;
+/* Untyped scratch memory: it takes disc payloads, decoded pixels, layout and palette records in turn.
+ * The write pointer advances through the buffer and returns to its base when the ring is full. */
+extern void *gpu_scratch_write_pointer;
+extern void *gpu_scratch_buffer_base;
 
 #endif

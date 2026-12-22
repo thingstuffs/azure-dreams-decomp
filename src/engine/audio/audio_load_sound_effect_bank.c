@@ -38,7 +38,7 @@ void audio_load_sound_effect_bank(s16 record_id)
         SD_Call(((2 << slot) | 0x10) & 0xFFFF);
         drain_audio_commands_and_service_channels();
         do {
-            available = (s16)test_sound_channel_availability(record->bank_slot);
+            available = test_sound_channel_availability(record->bank_slot);
         } while (available != ready_value);
     }
 }

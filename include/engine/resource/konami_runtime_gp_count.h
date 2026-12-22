@@ -1,7 +1,6 @@
 #ifndef SLUS_KONAMI_RUNTIME_GP_COUNT_H
 #define SLUS_KONAMI_RUNTIME_GP_COUNT_H
 
-/* Present C interface; historical filename and TU boundary remain inferred. */
 #include "shared/runtime_dispatch.h"
 #include "common.h"
 

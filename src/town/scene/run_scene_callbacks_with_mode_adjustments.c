@@ -5,8 +5,8 @@
 
 /* Invoke town callbacks and initialize state values with mode-dependent adjustments. */
 void run_scene_callbacks_with_mode_adjustments(void) {
-    Rec_D_80016000 **root_ptr;
-    Rec_D_80016000 *root;
+    TownResourceContext **root_ptr;
+    TownResourceContext *root;
     TownPositionState *state;
 
     root_ptr = &town_scene_root;

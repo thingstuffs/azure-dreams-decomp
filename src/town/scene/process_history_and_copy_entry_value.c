@@ -11,5 +11,5 @@
 void process_history_and_copy_entry_value(void)
 {
     process_history_entries_by_mode();
-    D_80019548[0] = history_entry_set_values[town_scene_root->entry_index];
+    history_active_sets[0] = history_entry_set_values[town_scene_root->entry_index];
 }

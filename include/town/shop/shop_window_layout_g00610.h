@@ -1,7 +1,6 @@
 #ifndef TOWN_SHOP_SHOP_WINDOW_LAYOUT_G00610_H
 #define TOWN_SHOP_SHOP_WINDOW_LAYOUT_G00610_H
 /* Shop window layout declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B3A28, CL:town/func_800B3C30. */
 
 #include "common.h"
 #include "shared/sprite_part_command.h"
@@ -46,7 +45,7 @@ typedef struct ShopWindow {
     /* 0xBC */ ItemMenuDisplayLinks links; /* the node's sprite part: points at display and position */
     /* 0xC8 */ ItemMenuPart *chain; /* the part chain link_shop_nodes_in_configured_order builds */
     /* 0xCC */ ShopWindowWidgets *widgets; /* the part table: the pool handle load_menu_display_resource stores */
-    /* 0xD0 */ s32 part_buffers[6]; /* part table, two buffers in each bank and the terminator */
+    /* 0xD0 */ u16 *part_buffers[6]; /* part table, two buffers in each bank and the terminator */
 } ShopWindow;
 
 extern SpritePartTexture shop_window_sprite_commands[];
@@ -55,7 +54,7 @@ extern SpritePartTexture shop_row_highlight_commands[];
 extern char shop_price_suffix_text[];
 void initialize_shop_parts(ItemMenuDisplayLinks *owner, ItemMenuDisplayBlock *display, ItemMenuDisplayPosition *position);
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void initialize_shop_window_layout(ShopWindow *ui);
 void initialize_shop_window_state(ShopWindow *r, ObjectNodeHeader *owner, s32 value_08, s32 value_0c, s32 value_10, s32 value_14, DungeonItemEntry *items, s32 value_18);
 

@@ -17,7 +17,6 @@
 #include "engine/object.h"
 #include "town/shop/target_position_data.h"
 
-void itm_mon_koyaw_set(s32 slot, u8 *entry_flags, TownSlotSnapshot *record, s8 record_byte);
 
 /* Move toward the target and finalize the object when its countdown expires. */
 #include "town/shop_callbacks_api.h"
@@ -36,7 +35,7 @@ void move_item_to_shop_target_and_store(TownObjectRecord *object, struct MovingC
     ticks_or_flags = object->timer - 1;
     object->timer = ticks_or_flags;
     if ((ticks_or_flags << 0x10) <= 0) {
-        itm_mon_koyaw_set(shop_target_entry_index, &object->item_subtype, &town_slot_snapshot, 0);
+        itm_mon_koyaw_set(shop_target_entry_index, &object->item.subtype, &town_slot_snapshot, 0);
         unlink_scene_list_node(object);
         unlink_node_if_registered(object);
         flags = &NODE_HEADER(object)->flags;

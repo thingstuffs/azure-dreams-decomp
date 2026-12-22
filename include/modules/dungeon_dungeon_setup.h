@@ -1,5 +1,6 @@
 #ifndef DUNGEON_DUNGEON_SETUP_H
 #define DUNGEON_DUNGEON_SETUP_H
+#include "dungeon/level/monster_spawn.h"
 #include "dungeon/player/item.h"
 #include "dungeon/player/saved_held_item_data.h"
 #include "engine/audio/data.h"
@@ -29,6 +30,7 @@ struct ObjectPosition;
 #include "shared/record_ptrs.h"
 #include "shared/slus_callbacks.h"
 #include "slus/menu_count_template.h"
+#include "slus/data.h"
 #include "shared/dir_step.h"
 #include "shared/entity.h"
 #include "sdk/rand.h"
@@ -38,23 +40,6 @@ typedef struct {
     s8 green;
     s8 blue;
 } dungeon_setup_80283000_ColorState;
-typedef struct dungeon_setup_802835B8_S_800165B8_3 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    s32 unk_0C;
-    u8 pad_10[0x4];
-    u16 unk_14;
-    u8 pad_16[0x6];
-    s16 unk_1C;
-    s16 unk_1E;
-    u8 pad_20[0x4];
-    u8 unk_24;
-    u8 unk_25;
-    s8 unk_26;
-    u8 pad_27[0x1];
-    s32 unk_28;
-    void * unk_2C;
-} dungeon_setup_802835B8_S_800165B8_3;
 typedef struct {
     u8 bytes[13];
 } __attribute__((packed)) dungeon_setup_802835B8_Copy13;
@@ -68,16 +53,15 @@ typedef struct
     DungeonItemEntry dest;
 }
 dungeon_setup_80284068_Cursor;
-/* UNION: init_koh_properties_and_entry_tables steps the cursor back four bytes at a time and copies entries
- * through the same cursor as a record pointer. Byte trial: a record pointer with casts, or a byte pointer
- * with casts, changes the loop's base register offsets. */
+/* UNION: init_koh_properties_and_entry_tables steps a cursor back by bytes and copies records through it;
+ * pointer casts do not match. */
 typedef union
 {
     u8 *raw;
     dungeon_setup_80284068_Cursor *entry;
 }
 dungeon_setup_80284068_CursorPtr;
-extern u8 monster_spawn_records;
+extern FloorMonsterSpawn monster_spawn_records[];
 extern dungeon_setup_80283000_ColorState lower_draw_context;
 extern u8 D_80080AA0[16];
 #include "dungeon/level/generation_cell.h"
@@ -86,7 +70,6 @@ void file_load_com(void *);
 s32 load_dungeon_sprite_bundle(void);
 void *bzero(void *, s32);
 extern s32 deepest_floor_alias;
-extern s32 loaded_sprite_bundle_attributes;
 extern M2C_UNK dungeon_setup_file_entry_0;
 extern M2C_UNK dungeon_setup_file_entry_1;
 extern M2C_UNK dungeon_setup_file_entry_2;
@@ -101,7 +84,6 @@ extern u8 dungeon_resource_buffer[];
 extern void clear_floor_resource_state_table(void);
 #include "dungeon/actor/effect.h"
 #include "engine/item.h"
-extern void request_scene_dispatch_state(s32);
 extern void pack_tagged_resource_descriptor(s32, void *, void *, s32);
 #include "modules/control_cd.h"
 extern void invalidate_four_sprite_resource_slots(void);
@@ -109,12 +91,9 @@ extern s32 tower_entry_count_alias;
 #include "dungeon/player/button_latch_data.h"
 extern s32 D_800E3D1C;
 extern u8 familiar_record_storage[];
-extern void *initialize_scene_object_in_buffer(s32 flags_or_addr, void *buffer, s16 word_count);
-extern void register_node(void *, void *);
+#include "engine/node/registration.h"
 extern void zero_words(void *dst, s32 count);
 extern s16 select_dungeon_spawn_tile(u8 *, u8 *); /* Unprototyped: retail call extends the result to this declared width; no shared prototype keeps it */
-extern s32 test_resident_bit(s16 value);
-extern s32 func_80033BC0(s32);
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
 #include "engine/texture.h"
 extern s32 get_entity_effect_value(void *, s32);
@@ -123,13 +102,10 @@ extern s32 get_entity_effect_value(void *, s32);
 extern s8 find_active_rect_containing_point(s32, s32, void *, u16); /* Unprototyped: retail call passes more arguments than the callee reads */
 extern void process_global_buffer_and_submit(void);
 extern void *create_pulsing_effect_object(void);
-extern s32 dungeon_mode_state;
 extern s8 D_80082A3B;
 void D_80089AA0(ActorRecord *, ObjectPosition *, void *);
 #include "dungeon/player/attack_frame_data.h"
-extern s32 attack_followup_actor_sprite_sources[];
 #include "dungeon/player/input.h"
-extern void *dungeon_menu_action_state[];
 extern u8 monster_resource_cache_slots[];
 extern u8 familiar_record_slots[];
 extern void D_800C7B38();

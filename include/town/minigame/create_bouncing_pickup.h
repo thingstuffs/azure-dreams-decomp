@@ -11,7 +11,6 @@
 struct ObjectNodeHeader;
 struct SpriteFrameState;
 struct ObjectPosition;
-extern s32 project_sprite_chain(void *, struct ObjectPosition *, struct SpriteFrameState *, s32);
 #include "town/data.h"
 
 

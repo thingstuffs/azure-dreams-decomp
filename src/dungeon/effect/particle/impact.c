@@ -1,3 +1,4 @@
+#include "engine/graphics.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
 #include "shared/vector.h"
 #include "shared/audio_commands.h"
@@ -17,6 +18,8 @@ struct ObjectPosition;
 #include "engine/resource.h"
 #include "sdk/libgpu.h"
 #include "dungeon/system.h"
+#include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 #include "dungeon/data.h"
 
 void (*const dungeon_19de800_entry)(ImpactFadeSpell *effect) = advance_particle_fade_and_cleanup;
@@ -31,14 +34,11 @@ const SpriteDirectionSteps impact_direction_steps = {{{1,0},{1,1},{0,1},{-1,1},{
 Primitive *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_height) {
     Work *scratch;
     Primitive *polygon;
-    Vertex *vertices;
-    Vertex *planes;
+    MapVertex *vertices;
+    SVECTOR *planes;
     Primitive *best_polygon;
-    DungeonGenerationCell *map_entry;
-    WorkPair *vertex_xy;
-    Vertex *plane_vertex;
+    DungeonGenerationCell *cells;
     MapGrid *map_data;
-    Vertex *plane;
     s16 cell_index;
     s32 height;
     u16 cell_x;
@@ -55,61 +55,48 @@ Primitive *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_height)
     map_data = &g_game_work.map;
     cell_index += ((u16)world_y >> 6) << map_data->shiftX;
     scratch->query.cell_index = cell_index;
-    map_entry = (DungeonGenerationCell *)((long)cell_index * sizeof(DungeonGenerationCell) +
-                                          (unsigned long)map_data->cells);
+    cells = map_data->cells;
     vertices = map_data->vertices;
     planes = map_data->surface_planes;
     best_polygon = 0;
-    if (map_entry->kind != 0) {
-        scratch->query.face_offset = -map_entry->value;
-        best_polygon = map_data->cell_faces[map_entry->kind];
+    if (cells[cell_index].kind != 0) {
+        scratch->query.face_offset = -cells[cell_index].value;
+        best_polygon = map_data->cell_faces[cells[cell_index].kind];
         polygon = best_polygon;
-        if (planes[best_polygon->next].z < -0x7FF) {
+        if (planes[best_polygon->next].vz < -0x7FF) {
             do {
                 if ((polygon->flags & 1) == 0) {
                     cell_x = scratch->query.query_x;
                     cell_y = scratch->query.query_y;
 
                     /* Copy the packed X/Y pair before subtracting the query point. */
-                    vertex_xy = (WorkPair *)((unsigned long)polygon->v0 * sizeof(Vertex) +
-                                             (unsigned long)vertices);
-                    scratch->p0.word = vertex_xy->word;
+                    scratch->p0.word = vertices[polygon->v0].xy;
                     scratch->p0.half.x -= cell_x;
                     scratch->p0.half.y -= cell_y;
 
-                    vertex_xy = (WorkPair *)((unsigned long)polygon->v1 * sizeof(Vertex) +
-                                             (unsigned long)vertices);
-                    scratch->p1.word = vertex_xy->word;
+                    scratch->p1.word = vertices[polygon->v1].xy;
                     scratch->p1.half.x -= cell_x;
                     scratch->p1.half.y -= cell_y;
 
-                    vertex_xy = (WorkPair *)((unsigned long)polygon->v3 * sizeof(Vertex) +
-                                             (unsigned long)vertices);
-                    scratch->p2.word = vertex_xy->word;
+                    scratch->p2.word = vertices[polygon->v3].xy;
                     scratch->p2.half.x -= cell_x;
                     scratch->p2.half.y -= cell_y;
 
-                    vertex_xy = (WorkPair *)((unsigned long)polygon->v2 * sizeof(Vertex) +
-                                             (unsigned long)vertices);
-                    scratch->p3.word = vertex_xy->word;
+                    scratch->p3.word = vertices[polygon->v2].xy;
                     scratch->p3.half.x -= cell_x;
                     scratch->p3.half.y -= cell_y;
 
                     if (is_point_in_quad(scratch) != 0) {
-                        plane = (Vertex *)((unsigned long)polygon->next * sizeof(Vertex) +
-                                          (unsigned long)planes);
-                        plane_vertex = (Vertex *)((unsigned long)polygon->v0 * sizeof(Vertex) +
-                                                 (unsigned long)vertices);
                         height =
-                            (plane->x *
-                             (plane_vertex->x -
+                            (planes[polygon->next].vx *
+                             ((s16)vertices[polygon->v0].xy -
                               (s16)scratch->query.query_x) +
-                             plane->y *
-                             (plane_vertex->y -
+                             planes[polygon->next].vy *
+                             ((vertices[polygon->v0].xy >> 16) -
                               (s16)scratch->query.query_y) +
-                             plane->z *
-                             plane_vertex->z) /
-                            plane->z;
+                             planes[polygon->next].vz *
+                             (s16)vertices[polygon->v0].z) /
+                            planes[polygon->next].vz;
                         scratch->query.candidate_height = height;
                         height += scratch->query.face_offset;
                         scratch->query.candidate_height = height;
@@ -131,7 +118,7 @@ Primitive *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_height)
                     }
                 }
                 polygon++;
-            } while (planes[polygon->next].z < -0x7FF);
+            } while (planes[polygon->next].vz < -0x7FF);
         }
     }
 
@@ -203,8 +190,7 @@ void scale_effect_by_phase(ScalingImpactBody *effect)
     if ((next_ticks << 16) <= 0) {
         sprite->scale_y = 0x1000U;
         sprite->scale_x = 0x1000U;
-        NODE_HEADER(effect)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -318,8 +304,7 @@ void update_impact_particle_slow_shrink(ImpactParticleWork *effect, ObjectPositi
     frames_left = effect->ticks_left - 1;
     effect->ticks_left = frames_left;
     if ((frames_left << 0x10) <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -392,7 +377,7 @@ void shrink_effect_and_spawn_particles(ShrinkingEntryEffectBody *effect, ObjectP
             register_node(object, project_sprite_chain);
             sprite = object->sprite;
             sprite->tpage_abr = 0x20;
-            sprite->flags |= 0xC;
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             position = object->position;
             position->x.w.i =
                 origin->x.w.i + offset_x;
@@ -423,7 +408,7 @@ void shrink_effect_and_spawn_particles(ShrinkingEntryEffectBody *effect, ObjectP
                 sprite->color.c.b = 0x10;
             }
             sprite->clut = 0x7DCF;
-            sprite->flags |= 0x100;
+            sprite->flags |= SPRITE_OWN_CLUT;
             select_record_entry_and_value(sprite, effect_sprite_sources, 0);
         }
     }
@@ -440,8 +425,7 @@ void shrink_effect_and_spawn_particles(ShrinkingEntryEffectBody *effect, ObjectP
         actor->hp = 0;
         actor->hp_delta = -1;
         actor->target = dungeon_actor_ring_anchor;
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -529,7 +513,7 @@ void project_visible_textured_quad(ImpactParticleWork *quad, ObjectPosition *pos
     scratch->local_matrix.t[0] = position->x.w.i;
     scratch->local_matrix.t[1] = position->y.w.i;
     scratch->local_matrix.t[2] = position->z.w.i;
-    render_state->flags |= 0x8000;
+    render_state->flags |= SPRITE_OFFSCREEN;
 
     PushMatrix();
 
@@ -582,7 +566,7 @@ void project_visible_textured_quad(ImpactParticleWork *quad, ObjectPosition *pos
              ((u16)(packet->y2 + 0x20) < 0x121)) |
             (((u16)(packet->x3 + 0x20) < 0x181) &&
              ((u16)(packet->y3 + 0x20) < 0x121))) {
-            render_state->flags &= 0x7FFF;
+            render_state->flags &= ~SPRITE_OFFSCREEN;
             __builtin_memcpy(&packet->clut, &quad->face.pad08[2], sizeof(packet->clut));
             __builtin_memcpy(&packet->tpage, &quad->face.pad08[6], sizeof(packet->tpage));
             packet->u0 = quad->face.pad08[0];
@@ -609,12 +593,8 @@ void project_visible_textured_quad(ImpactParticleWork *quad, ObjectPosition *pos
             }
 
             packet->code |= render_state->color.c.code;
-            packet->tag = (packet->tag & 0xFF000000) |
-                (scratch->ordering_table[scratch->ot_index] & 0x00FFFFFF);
 
-            scratch->ordering_table[scratch->ot_index] =
-                (scratch->ordering_table[scratch->ot_index] & 0xFF000000) |
-                ((u32)packet & 0x00FFFFFF);
+            addPrim(&scratch->ordering_table[scratch->ot_index], packet);
         }
     }
 
@@ -645,8 +625,6 @@ s32 draw_linked_meshes(ImpactParticleWork *initial_mesh, ObjectPosition *positio
 /* Updates motion and rotation and marks the object finished when flagged or expired. */
 void advance_rotating_ballistic_particle_and_expire(ImpactParticleWork *state, ObjectPosition *position, SpriteFrameState *render_state) {
     s32 x_step;
-    s32 y_step;
-    s32 z_step;
     u16 end_flag;
     u16 ticks_left;
     u16 frame_count;
@@ -670,23 +648,14 @@ void advance_rotating_ballistic_particle_and_expire(ImpactParticleWork *state, O
         x_step += 0xFFFF;
     }
     position->x.w.i = (u16)position->x.w.i + (x_step >> 16);
-    y_step = state->velocity_y;
-    if (y_step < 0) {
-        y_step += 0xFFFF;
-    }
-    position->y.w.i = (u16)position->y.w.i + (y_step >> 16);
-    z_step = state->velocity_z;
-    if (z_step < 0) {
-        z_step += 0xFFFF;
-    }
-    position->z.w.i = (u16)position->z.w.i + (z_step >> 16);
-    end_flag = render_state->flags & 0x8000;
+    position->y.w.i = (u16)position->y.w.i + (state->velocity_y / 65536);
+    position->z.w.i = (u16)position->z.w.i + (state->velocity_z / 65536);
+    end_flag = render_state->flags & SPRITE_OFFSCREEN;
     render_state->flags = end_flag;
     if ((end_flag != 0) || (ticks_left = state->ticks_left - 1,
                             state->ticks_left = ticks_left,
                             ((ticks_left << 16) <= 0))) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
 }
 
@@ -732,7 +701,7 @@ void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_sourc
 
             transform = particle->sprite;
             transform->tpage_abr = 0x20;
-            transform->flags |= 0xC;
+            transform->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
             position_jitter = rand();
             min_x = saved_x - 0x20;
@@ -950,7 +919,7 @@ void update_owner_following_effect(OwnerFollowingWork *effect_in, ObjectPosition
     impact_effect_update_flag = 1;
     half_tile = 0x20;
     visual_in->tpage_abr = half_tile;
-    visual_in->flags |= 0xC;
+    visual_in->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
     owner = effect_in->owner;
     world = primary_actor_record;
 
@@ -1064,9 +1033,8 @@ void update_owner_following_effect(OwnerFollowingWork *effect_in, ObjectPosition
             break;
         }
     } else {
-        if (owner->flags & 0x8000) {
-            NODE_HEADER(effect_in)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        if (owner->flags & NODE_REMOVE) {
+            NODE_MARK_REMOVE(effect_in);
             return;
         }
         owner_pos = owner->position;
@@ -1076,7 +1044,7 @@ void update_owner_following_effect(OwnerFollowingWork *effect_in, ObjectPosition
         owner = effect_in->owner;
         flags = visual_in->flags;
         owner_visual = owner->sprite;
-        flags |= 0xC;
+        flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         visual_in->flags = flags;
         visual_in->tpage_abr = half_tile;
         select_mesh_entry(visual_in, owner_visual->frame_index);
@@ -1107,118 +1075,67 @@ u16 angle;
 {
     ObjectNodeHeader *objects[21];
     SpriteDirectionSteps direction_offsets;
-    u8 *table_page;
-    u32 object_index;
-    ObjectNodeHeader **slot;
-    ObjectNodeHeader *new_object;
-    ObjectNodeHeader *cleanup_object;
-    ObjectNodeHeader *current_object;
+    s16 object_index;
     ObjectPosition *position;
     SpriteFrameState *render;
+    OwnerFollowingWork *work;
     s32 x_offset;
     u16 y_offset;
-    OwnerFollowingWork *data_entry;
-    OctantStep *data_entry_2;
-
-    s32 slot_offset;
-
-    s32 failure_index;
-    s32 failure_test;
-    s32 flag_work;
-    s32 index_offset;
-    u16 render_flags;
-    u16 cleanup_flags;
-    s32 color;
-    uptr alloc_parent;
-    s32 predecessor_test;
-    u8 *alloc_page;
+    OctantStep *direction;
+    ObjectNodeHeader *parent;
+    ObjectNodeHeader *node;
+    u16 flags;
 
     direction_offsets = impact_direction_steps;
-    object_index = 0;
-    do {
-        if (((u32)(u16)object_index << 16) != 0) {
-            alloc_parent = (uptr)objects[0];
+    for (object_index = 0; object_index < 21; object_index++) {
+        if (object_index != 0) {
+            parent = objects[0];
         } else {
-            alloc_parent = (uptr)&scene_object_list_anchor;
+            parent = (ObjectNodeHeader *)&scene_object_list_anchor;
         }
-        new_object = allocate_list_node(0x12, (ObjectNodeHeader *)alloc_parent);
-        index_offset = ((s32)(s16)object_index) << 2;
-        slot = (ObjectNodeHeader **)((uptr)index_offset + (uptr)objects);
-        *slot = new_object;
-        if (new_object != 0) {
-            color = 0x800000;
-            new_object->update_callback = update_owner_following_effect;
-            color |= 0x8080;
-            data_entry_2 = &direction_offsets.entries[(angle >> 9) & 7];
-            x_offset = data_entry_2->x;
-            position = (*slot)->position;
+        objects[object_index] = allocate_list_node(0x12, parent);
+        if (objects[object_index] != NULL) {
+            objects[object_index]->update_callback = update_owner_following_effect;
+            direction = &direction_offsets.entries[(angle >> 9) & 7];
+            x_offset = direction->x;
+            position = objects[object_index]->position;
             position->x.w.i = x + (x_offset << 7);
-            y_offset = data_entry_2->y;
+            y_offset = direction->y;
             position->z.w.i = z - 0x90;
-            position->y.w.i = y + (((s32)y_offset << 16) >> 9);
-
-            render = (*slot)->sprite;
+            /* BYTES: y_offset << 7 is stored without the sign extension that the routine performs. */
+            position->y.w.i = y + ((y_offset << 16) >> 9);
+            render = objects[object_index]->sprite;
             render->angle_z = angle - 0x400;
             render->angle_x = 0x400;
-            render->offset_x = 0x1000;
-            render->scale_y = 0x1000;
-            render->scale_x = 0x1000;
-            render->source = &owner_following_chain_sources[(s16)object_index];
-            render_flags = render->flags;
+            render->scale_x = render->scale_y = render->offset_x = 0x1000;
+            render->source = &owner_following_chain_sources[object_index];
             render->tpage_abr = 0x20;
-            render->color.word = color;
-            render_flags |= 0xC;
-            render->flags = render_flags;
-            register_node(*slot, draw_linked_model_chain);
-
-            current_object = *slot;
-            data_entry = NODE_BODY(current_object);
-            if ((s16)object_index != 0) {
-                data_entry->owner = objects[0];
+            render->color.word = 0x808080;
+            render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            register_node(objects[object_index], draw_linked_model_chain);
+            work = NODE_BODY(objects[object_index]);
+            if (object_index != 0) {
+                work->owner = objects[0];
             } else {
-                /* Keep the page bias on the address load and its inverse on the store. */
-                alloc_page = (u8 *)&D_80028630 + 0x79D0;
-                *(ObjectPosition **)(alloc_page - 0x79D0) = position;
+                D_80028630 = position;
             }
-            render->scale_y = 0;
-            render->scale_x = 0;
-            render->offset_x = 0;
-            data_entry->move_ticks = 0x3C;
-            data_entry->spawn_angle = angle;
-            data_entry->min_index = 0;
-            data_entry->max_index = 0xF;
+            render->offset_x = render->scale_x = render->scale_y = 0;
+            work->move_ticks = 0x3C;
+            work->spawn_angle = angle;
+            work->min_index = 0;
+            work->max_index = 0xF;
         } else {
-            failure_index = object_index - 1;
-            failure_test = failure_index << 16;
-            object_index = failure_index;
-            failure_index = failure_test;
-            if (failure_index >= 0) {
-                do {
-                    slot_offset = (s32)((u32)object_index << 16);
-                    alloc_parent = object_index - 1;
-                    predecessor_test = (s32)(alloc_parent << 16);
-                    object_index = alloc_parent;
-                    slot_offset >>= 14;
-                    alloc_page = (u8 *)((uptr)slot_offset + (uptr)objects);
-                    alloc_parent = predecessor_test;
-                    cleanup_object = *(ObjectNodeHeader **)alloc_page;
-                    cleanup_flags = cleanup_object->flags;
-                    flag_work = object_flag_block.flags;
-                    flag_work |= 0x8000;
-                    object_flag_block.flags = flag_work;
-                    cleanup_flags |= 0x8000;
-                    cleanup_object->flags = cleanup_flags;
-                } while ((s32)alloc_parent >= 0);
+            for (object_index--; object_index >= 0; object_index--) {
+                node = objects[object_index];
+                flags = node->flags;
+                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                node->flags = flags | NODE_REMOVE;
             }
             return 0;
         }
-        failure_index = object_index + 1;
-        object_index = failure_index;
-        failure_index <<= 16;
-    } while ((failure_index >> 16) < 21);
+    }
     return (s32)objects[0];
 }
-
 
 /* Copy a compact record, widen its signed fields, and apply zero values when its flag is clear. */
 void copy_effect_transform(AnimFrame *dst, AnimEntry *src) {
@@ -1259,18 +1176,18 @@ void step_entry_index_clamped(SpriteFrameState *sprite, s16 *index_step, s32 min
     }
     index = sprite->frame_index;
     if (index < (s16)min_index) {
-        clamp_flags = sprite->flags | 0x4000;
+        clamp_flags = sprite->flags | SPRITE_ANIM_ENDED;
         sprite->frame_index = min_index;
         sprite->flags = clamp_flags;
         return;
     }
     if (index > (s16)max_index) {
-        clamp_flags = sprite->flags | 0x4000;
+        clamp_flags = sprite->flags | SPRITE_ANIM_ENDED;
         sprite->frame_index = max_index;
         sprite->flags = clamp_flags;
         return;
     }
-    sprite->flags &= 0xBFFF;
+    sprite->flags &= ~SPRITE_ANIM_ENDED;
 }
 
 /* Complete callable clone in selector 72. */
@@ -1310,8 +1227,7 @@ void update_impact_particle_fast_shrink(ImpactParticleWork *effect, ObjectPositi
     ticks_left = effect->ticks_left - 1;
     effect->ticks_left = ticks_left;
     if ((ticks_left << 0x10) <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -1333,7 +1249,7 @@ void create_impact_particle_at_offset(
         register_node(effect, project_sprite_chain);
         sprite = effect->sprite;
         sprite->tpage_abr = 0x40;
-        sprite->flags = (u16) (sprite->flags | 0xC);
+        sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         (effect->position)->x.w.i =
             (s16) (base_x + offset_x);
         (effect->position)->y.w.i =
@@ -1362,14 +1278,13 @@ void create_impact_particle_at_offset(
             sprite->color.c.b = 0x10;
         }
         sprite->clut = 0x7DCF;
-        sprite->flags = (u16) (sprite->flags | 0x100);
+        sprite->flags = (u16) (sprite->flags | SPRITE_OWN_CLUT);
         select_record_entry_and_value(sprite, effect_sprite_sources, 0);
     }
 }
 #include "shared/tile_object.h"
 #include "shared/entity_objects.h"
 
-extern void upload_vram_row_and_cache(void *, s32, s32, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 
 /* Advances a particle effect through its timed color fade and cleanup states. */
 void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect)
@@ -1405,6 +1320,7 @@ void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect)
         impact_effect_update_flag = 1;
         effect->unk_2A = 0;
         effect->spell.phase = next_state + 1;
+    /* fallthrough */
     case 1:
         context = effect->spell.context;
         if ((*context & 0x80) == 0) {
@@ -1491,6 +1407,7 @@ void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect)
     case 3:
         effect->elapsed_ticks = 0;
         effect->spell.phase = effect->spell.phase + 1;
+    /* fallthrough */
     case 4:
         if (colors->view.tint.parts.tint_r >= 0x3D) {
             colors->view.tint.parts.tint_r -= 2;
@@ -1516,7 +1433,7 @@ void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect)
             colors->view.tint.parts.tint_g += 10;
             colors->view.tint.parts.tint_b += 10;
         }
-        if ((reference_tile_object.flags & 0x8000) == 0) {
+        if ((reference_tile_object.flags & SPRITE_OFFSCREEN) == 0) {
             effect->ticks_left = effect->ticks_left - 1;
             if (effect->ticks_left >= 0) {
                 return;
@@ -1550,8 +1467,7 @@ void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect)
         g_dungeon_status.activity_counts.parts.pending_action_count =
             g_dungeon_status.activity_counts.parts.pending_action_count - 1;
         reference_tile_object.depth_bias = 0;
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
         return;
     }
 

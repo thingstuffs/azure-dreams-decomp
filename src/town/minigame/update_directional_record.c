@@ -8,8 +8,6 @@
 #include "engine/texture.h"
 #include "town/minigame.h"
 
-   /* arg0 in update_directional_record */
-
 
 /* Update the record for its current direction and set its direction flag. */
 void update_directional_record(KeimaPathActor *orientation, KeimaPathActor *state_ptr, SpriteFrameState *record) {
@@ -18,13 +16,15 @@ void update_directional_record(KeimaPathActor *orientation, KeimaPathActor *stat
     s32 angle_sector;
     u16 angle;
     u16 flags;
+    u8 *frames;
 
     angle = (orientation->facing + 0x2000) & 0xFFF;
     orientation->facing = angle;
     angle_sector = (s32)(g_game_work.view.camera_rotation.parts.viewAngle + angle + 0x100) >> 9;
     direction = angle_sector & 7;
-    if (record->flags & 0x6000) {
-        select_sprite_entry(record, ((u8 *)record->frameTable)[direction], 0);
+    if (record->flags & SPRITE_ANIM_DONE) {
+        frames = record->frameTable;
+        select_sprite_entry(record, frames[direction], 0);
     }
     if (state_ptr->sprite_direction == direction) {
         /* Keep the current frame and still update the direction flag below. */
@@ -37,9 +37,9 @@ void update_directional_record(KeimaPathActor *orientation, KeimaPathActor *stat
     }
     direction_data = dir_sprite_flag + direction;
     if (direction_data[0] != 0) {
-        flags = record->flags | 1;
+        flags = record->flags | SPRITE_FLIP_X;
     } else {
-        flags = record->flags & 0xFFFE;
+        flags = record->flags & ~SPRITE_FLIP_X;
     }
     record->flags = flags;
 }

@@ -57,10 +57,7 @@ void fade_tinted_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPositio
 /* Creates a display effect in a free slot and expires the owner when its timer ends. */
 void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
     s16 center[2];
-    RectTable rect_table;
-    const Rect16 *copy_src;
-    Rect16 *copy_dst;
-    const Rect16 *copy_end;
+    RectTable rect_table = high_particle_texture_rects;
     s16 slot;
     s32 rect_offset;
     Rect16 *rect;
@@ -71,23 +68,6 @@ void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
     ObjectPosition *vector_dst;
     u16 timer;
 
-    copy_dst = rect_table.rect;
-    copy_src = high_particle_texture_rects.rect;
-    if ((unsigned long)copy_src & 3) {
-        copy_end = copy_src + sizeof(RectTable) / sizeof(*copy_src);
-        do {
-            *(PackedBlock *)copy_dst = *(const PackedBlock *)copy_src;
-            copy_src += 2;
-            copy_dst += 2;
-        } while (copy_src != copy_end);
-    } else {
-        copy_end = copy_src + sizeof(RectTable) / sizeof(*copy_src);
-        do {
-            *(AlignedBlock *)copy_dst = *(const AlignedBlock *)copy_src;
-            copy_src += 2;
-            copy_dst += 2;
-        } while (copy_src != copy_end);
-    }
 
     for (slot = 0; slot < 8; slot++) {
         if (owner->slot_flags[slot] == 0) {
@@ -115,7 +95,7 @@ void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
 
             display = effect->sprite;
             display->depth_bias = 4;
-            display->flags &= 0xFFF3;
+            display->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
 
             vector_src = NODE_HEADER(primary_actor_record)->position;
             vector_dst = effect->position;
@@ -140,8 +120,7 @@ void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
     timer = owner->timer - 1;
     owner->timer = timer;
     if ((s16)timer <= 0) {
-        NODE_HEADER(owner)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(owner);
     }
 }
 
@@ -165,7 +144,7 @@ void create_free_slot_display_spawner(SpellEffectHeader *source, ObjectPosition 
         part = object->sprite;
         part->tpage_abr = 0x20;
         part->depth_bias = 0;
-        part->flags = (u16) (part->flags | 0xC);
+        part->flags = (u16) (part->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         source_position = NODE_HEADER(source)->position;
         position = object->position;
         position->x.v = (s32) source_position->x.v;
@@ -218,17 +197,9 @@ s32 draw_brightness_scaled_point_chain(PointRecord *first_point, ObjectPosition 
         if (scratch->index < 0x1E0U) {
             *(u32 *)&tile->r = point->color;
 
-            color_value = (s32)tile->r * point->brightness;
-            if (color_value < 0) {
-                color_value += 0x7F;
-            }
-            tile->r = color_value >> 7;
+            tile->r = tile->r * point->brightness / 128;
 
-            color_value = (s32)tile->g * point->brightness;
-            if (color_value < 0) {
-                color_value += 0x7F;
-            }
-            tile->g = color_value >> 7;
+            tile->g = tile->g * point->brightness / 128;
 
             color_value = (s32)tile->b * point->brightness;
             tile->b = (color_value / 128);
@@ -270,8 +241,7 @@ void lower_timed_effect_position(PointRecord *point, ObjectPosition *position)
     brightness = point->brightness - 8;
     point->brightness = brightness;
     if (brightness <= 0) {
-        NODE_HEADER(point)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(point);
     }
 }
 
@@ -336,8 +306,7 @@ void advance_timed_effect_animation(TintAnimationBody *object, ObjectPosition *u
     object->timer--;
     advance_sprite_animation_and_textures(sprite);
     if (object->timer <= 0) {
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
     }
 }
 
@@ -351,8 +320,7 @@ void tick_packed_sprite_countdown(PackedSpriteEffectBody *object)
     counter--;
     object->remaining = counter;
     if ((counter << 16) <= 0) {
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
     }
 }
 
@@ -375,7 +343,7 @@ void *create_packed_sprite_effect(SpellEffectHeader *source, ObjectPosition *unu
         (object->update_callback) = &tick_packed_sprite_countdown;
         register_node(object, project_sprite_chain);
         render_state = object->sprite;
-        render_state->flags |= 0xC;
+        render_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render_param_copy = render_param;
         render_state->tpage_abr = (s16) (render_param_copy << 5);
         render_state->flags |= 0x80;
@@ -460,6 +428,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
         tint_particle_effect_updated = (u16)enabled;
         effect->spell.phase = old_state + 1;
 
+    /* fallthrough */
     case 1:
         if ((*effect->spell.context & 0x80) == 0) {
             return;
@@ -541,10 +510,10 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
                         particle->update_callback = spawn_data;
                         register_node(particle, project_sprite_chain);
                         sprite = particle->sprite;
-                        sprite->flags = (u16)(sprite->flags | 0xC);
+                        sprite->flags = (u16)(sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
                         position = particle->position;
                         if ((rand() & 1) == 0) {
-                            sprite->flags = (u16)(sprite->flags | 1);
+                            sprite->flags = (u16)(sprite->flags | SPRITE_FLIP_X);
                         }
                         position->x.w.i = effect->attachment_x;
                         position->y.w.i = effect->attachment_y;
@@ -627,10 +596,10 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
                             particle->update_callback = spawn_data;
                             register_node(particle, project_sprite_chain);
                             sprite = particle->sprite;
-                            sprite->flags = (u16)(sprite->flags | 0xC);
+                            sprite->flags = (u16)(sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
                             position = particle->position;
                             if ((rand() & 1) == 0) {
-                                sprite->flags = (u16)(sprite->flags | 1);
+                                sprite->flags = (u16)(sprite->flags | SPRITE_FLIP_X);
                             }
                             position->x.w.i = effect->midpoint_x;
                             position->y.w.i = effect->midpoint_y;
@@ -708,7 +677,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
         register_node(particle, project_sprite_chain);
         bits = 0x20;
         sprite = particle->sprite;
-        /* BYTES: Non-struct stores preserve store scheduling around primary_actor_record load. */
+        /* BYTES: the halfword is stored through a cast; a plain member store moves relative to the primary_actor_record read. */
         *(u16 *)&sprite->tpage_abr = (u16)bits;
         {
             s16 *depth_bias = &sprite->depth_bias;
@@ -716,7 +685,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
             *depth_bias = 8;
         }
         actor_position = primary_actor_record;
-        sprite->flags = (u16)(sprite->flags | 0xC);
+        sprite->flags = (u16)(sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         position = particle->position;
         actor_position = NODE_HEADER(actor_position)->position;
         actor_pos = actor_position;
@@ -754,10 +723,10 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
                     particle->update_callback = particle_script;
                     register_node(particle, project_sprite_chain);
                     sprite = particle->sprite;
-                    sprite->flags = (u16)(sprite->flags | 0xC);
+                    sprite->flags = (u16)(sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
                     sprite->tpage_abr = 0x60;
                     if ((rand() & 1) == 0) {
-                        sprite->flags = (u16)(sprite->flags | 1);
+                        sprite->flags = (u16)(sprite->flags | SPRITE_FLIP_X);
                     }
                     position = particle->position;
                     if (get_sprite_attachment_vector(spawn_tile->source, spawn_tile, (SVECTOR *)&effect->attachment_x, 0) != 0) {
@@ -809,16 +778,12 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
         if (target_actor != 0) {
             target_actor->flags1C |= 0x10000000;
             model_color = NODE_HEADER(target_actor)->sprite;
-            fade = effect->timer * 0x7F;
-            if (fade < 0) {
-                fade += 15;
-            }
-            model_color->color.c.r = (u8)((fade >> 4) - 0x80);
+            model_color->color.c.r = (u8)(((effect->timer * 0x7F) / 16) - 0x80);
             fade = (16 - effect->timer) << 3;
             model_color->color.c.b = (u8)fade;
             model_color->color.c.g = (u8)fade;
         }
-        if ((reference_tile_object.flags & 0x8000) == 0) {
+        if ((reference_tile_object.flags & SPRITE_OFFSCREEN) == 0) {
             effect->timer = effect->timer - 1;
             if (effect->timer >= 0) {
                 return;
@@ -843,7 +808,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
             g_dungeon_status.active_actor = 0;
             reference_tile_object.depth_bias = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(bits_2 - 1);
-            NODE_HEADER(effect)->flags = (u16)(NODE_HEADER(effect)->flags | 0x8000);
+            NODE_HEADER(effect)->flags = (u16)(NODE_HEADER(effect)->flags | NODE_REMOVE);
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
         }

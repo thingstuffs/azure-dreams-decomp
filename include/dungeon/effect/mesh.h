@@ -51,7 +51,7 @@ typedef struct OwnerLinkedSpriteEffectBody {
     PlacedEffectSpellBody *owner;
 } OwnerLinkedSpriteEffectBody;
 typedef struct TerrainSeekingColoredPointBody {
-    /* PAD: Bytes 0x06-0x0F, 0x14-0xB3 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x06-0x0F, 0x14-0xB3 keep the body layout. Nothing uses them after the node is cleared. */
     u32 color;
     s16 direction;
     u8 pad_06[0xA];
@@ -179,7 +179,7 @@ s32 queue_projected_mesh_points_and_texture_packets(struct PointRecord *item_dat
 void build_visible_tile_quads(MeshEffectObjectBody *tiles);
 void update_owner_linked_sprite_effect(OwnerLinkedSpriteEffectBody *object, ObjectPosition *unused, SpriteFrameState *state);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 void render_map_cell_mesh(void);
 
@@ -232,8 +232,6 @@ typedef struct FivePointOrbitBody {
 void *create_five_point_orbit_effect(struct ApproachingImpactSpellBody *owner, ObjectPosition *source_data, s16 ground_height);
 
 /* Each native module importing these text bytes declares them in a header of its own module contract. */
-extern const u8 no_effect_target_prefix[48];
-extern const u8 no_effect_target_period[4];
 /* Full-screen fade keeps its owning spell active until the countdown ends. */
 typedef struct ScreenOverlayFadeBody {
     struct ApproachingImpactSpellBody *owner;
@@ -299,10 +297,10 @@ typedef struct TravelingStripWorkspace {
 extern u8 D_8007CCD8[];
 extern s32 random_angle_sprite_sources[];
 extern s32 wind_protect_text;
-extern u8 D_80024050[];
-extern u8 D_80024D84[9];
-extern u8 D_800251E8[9];
-extern s32 D_8002548C;
+void D_80024050(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+s32 D_80024D84(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void D_800251E8(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void D_8002548C(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 extern SpritePartCommand arc_trail_part_commands[7];
 
@@ -322,4 +320,10 @@ void create_particle_burst_effect(struct ObjectNodeHeader *line);
 s32 draw_shaded_rotating_vertex_strip(ShadedVertexStripRecord *record);
 void update_timed_movement_sequence(InterpolatedLineBody *entity);
 
+void create_expand_fade_sprite_effect(void);
+s32 queue_gouraud_textured_quad(s32 color0, s32 color1, s32 color2, s32 color3);
+s32 queue_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vertex_color2);
+
+#include "shared/object_node.h"
+void create_random_angle_sprite_effect(ObjectNodeHeader *object_value, u16 *spell_context);
 #endif

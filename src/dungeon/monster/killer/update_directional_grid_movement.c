@@ -37,7 +37,7 @@ void update_directional_grid_movement(ActorRecord *action, ObjectPosition *motio
             begin_actor_display_action(action, motion, entity, killer_defeat_direction_frames);
             return;
         }
-        if (entity->flags & 0x8000) {
+        if (entity->flags & SPRITE_OFFSCREEN) {
             action->action_timer = 0;
             action->action_phase = 2;
             return;
@@ -62,7 +62,7 @@ void update_directional_grid_movement(ActorRecord *action, ObjectPosition *motio
             y_table[table_index] << 14;
         if (action->action_timer > 0) {
             action->action_timer = action->action_timer - 1;
-        } else if (entity->flags & 0x6000) {
+        } else if (entity->flags & SPRITE_ANIM_DONE) {
             action->action_timer = 0;
         }
         if (action->action_timer != 0) {

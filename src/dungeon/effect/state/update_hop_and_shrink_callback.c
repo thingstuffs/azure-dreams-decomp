@@ -1,4 +1,5 @@
 #include "common.h"
+#include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
 #include "dungeon/effect/state.h"
 

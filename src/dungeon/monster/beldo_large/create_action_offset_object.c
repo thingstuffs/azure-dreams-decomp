@@ -36,7 +36,7 @@ void create_action_offset_object(void) {
         object_state = NODE_BODY(object);
         register_node(object, project_sprite_chain);
         render_flags = object->sprite;
-        render_flags->flags = (u16) ((render_flags->flags & 0xFFF3) | 0x80);
+        render_flags->flags = (u16) ((render_flags->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS))) | 0x80);
         object_state->source_data = owner_state;
         object_pos = object->position;
         object_pos->x.w.i = (u16) owner_pos->x.w.i;

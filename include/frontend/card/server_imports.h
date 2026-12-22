@@ -1,19 +1,17 @@
 #ifndef FRONTEND_CARD_SERVER_IMPORTS_H
 #define FRONTEND_CARD_SERVER_IMPORTS_H
 /*
- * The devkit memory-card server (MAIN +0x269000-+0x275800, linked at 0x80400000; its assertion strings name the
- * file c_server.c) and the overlapping TOWN window (+0x26E000-+0x272000, linked at 0x80405000). The windows
- * share code at some addresses. The save callbacks at 0x80405A3C and 0x80405CB8 are present in MAIN.
- * This header declares calls to functions with no readable name at their address and the server's library stubs.
- *
- * The 0x804xxxxx entries are server functions.  Their rows are linked at the true address (rowbase records,
- * tools/headers/rebase_placeholder_rows.py), so the address spelling names the same symbol as the readable name
- * in the comment; the callers keep the address spelling because include/frontend/card.h types those prototypes
- * with generated layouts the devkit callers do not use. The named frame and slot helpers use their own
- * placed addresses. The 0x8003xxxx-0x8007xxxx entries are not
- * functions of the retail SLUS (mid-function or data): the server was linked against a devkit build of the
- * executable, so each is declared once here with its address spelling.
- *
+ * The development-kit memory-card server, loaded at 0x80400000 (its assertion strings name the file
+ * c_server.c), and the overlapping TOWN window at 0x80405000. The windows share code at some addresses, and
+ * the save callbacks at 0x80405A3C and 0x80405CB8 are present in MAIN. This header declares calls to
+ * functions that have no readable name at their address, and the server's library stubs.
+ * The 0x804xxxxx entries are server functions, and the address name is the same function as the readable name
+ * in the comment. Callers keep the address name because include/frontend/card.h types those prototypes with
+ * layouts that the development-kit callers do not use. The named frame and slot helpers use their own
+ * addresses.
+ * The 0x8003xxxx to 0x8007xxxx entries are not functions of the released SLUS (they fall in the middle of a
+ * function or in data): the server was linked against a development build of the executable, so each is
+ * declared once here under its address name.
  * foreign-program: main 0x269000-0x275800; town 0x26E000-0x272000
  */
 #include "common.h"
@@ -137,7 +135,7 @@ struct DevCardDirectoryEntry *nextfile_8007CAC8(struct DevCardDirectoryEntry *en
 void rename_8007CAD8(const char *old_path, const char *new_path);
 void erase_8007CAE8(const char *path);
 void ChangeClearPAD_8007CB08(s32 mode);
-/* the server's own libcard BIOS stubs (config/names.tsv: address-suffixed, the plain names are the SLUS stubs) */
+/* The server's own libcard BIOS stubs. Their names carry the address because the plain names are the stubs of the main executable. */
 s32 _card_status_80408644(s32);
 void _card_wait_80408654(s32);
 s32 _card_info_80408664(s32);
@@ -147,7 +145,7 @@ void _new_card_804086CC(void);
 void _ExitCard_804087C8(void);
 void install_card_bios_patch_804088A0(void);
 void swap_card_bios_patch_80408958(void);
-/* the server's libcard entries (assembler rows linked at their placeholder; callers jal the true address) */
+/* The server's libcard entries, written in assembly. Callers call them at these addresses. */
 void InitCARD2_80408798(s32);
 void StartCARD2_804087A8(void);
 void StopCARD2_804087B8(void);

@@ -1,7 +1,7 @@
 #ifndef INCLUDE_DUNGEON_ACTOR_TIMED_VISUAL_SLOT_E_H
 #define INCLUDE_DUNGEON_ACTOR_TIMED_VISUAL_SLOT_E_H
 
-/* Contracts owned by src/dungeon/func_80F96A60.c. */
+/* Functions defined in src/dungeon/func_80F96A60.c. */
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"

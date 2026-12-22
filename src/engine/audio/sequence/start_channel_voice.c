@@ -9,15 +9,8 @@
 #include "engine/audio/bank_table.h"
 
 /* Starts a channel voice with sample, pitch, envelope, and panned volume settings. */
-s32 start_voice_on_channel(channel_arg, bank_arg, program_arg, tone_arg, note_arg, fine_note_arg, left_gain_arg, right_gain_arg)
-s16 channel_arg;
-s16 bank_arg;
-s16 program_arg;
-s16 tone_arg;
-s16 note_arg;
-s16 fine_note_arg;
-u16 left_gain_arg;
-u16 right_gain_arg;
+s32 start_voice_on_channel(s16 channel_arg, s16 bank_arg, s16 program_arg, s16 tone_arg, s16 note_arg, s16 fine_note_arg,
+                           s16 left_gain_arg, s16 right_gain_arg)
 {
     SpuVoiceAttr_ voice_request;
     u16 program;

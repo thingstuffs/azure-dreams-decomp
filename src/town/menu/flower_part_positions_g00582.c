@@ -1,6 +1,4 @@
 /* Creates flower gift objects and updates their linked part positions. */
-/* inferred-strong flower_part_positions_g00582; joins CL:town/func_800AA910; no crossing cuts. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800AA910. */
 #include "town/menu/flower_part_positions_g00582.h"
 #include "shared/object_flags.h"
 #include "town/event/state.h"
@@ -42,8 +40,7 @@ void update_linked_part_position(TownObjectRecord *part, ObjectPosition *positio
 
     if (service_script_controller() == 0) {
         unlink_node_if_registered(part);
-        NODE_HEADER(part)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(part);
         return;
     }
 

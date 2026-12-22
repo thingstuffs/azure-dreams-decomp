@@ -42,7 +42,7 @@ void update_boss_actor_action(ActorRecord *actor, ObjectPosition *context, Sprit
         if (current_state != next_state) {
             if (sprite->frameTable != ghosh_direction_frames) {
                 sprite->frameTable = ghosh_direction_frames;
-                select_sprite_entry(sprite, ghosh_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7], 0);
+                select_sprite_entry(sprite, ghosh_direction_frames[VIEW_DIRECTION(entity->facing)], 0);
             }
             actor->action_id = next_state;
         }
@@ -54,7 +54,7 @@ void update_boss_actor_action(ActorRecord *actor, ObjectPosition *context, Sprit
             begin_actor_move_to_target_facing(actor, context, sprite, entity);
             func_8017092C(actor, context, sprite, entity);
             sprite->frameTable = ghosh_direction_frames;
-            select_sprite_entry(sprite, ghosh_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7], 0);
+            select_sprite_entry(sprite, ghosh_direction_frames[VIEW_DIRECTION(entity->facing)], 0);
             actor->height_offset.value = 0;
             return;
         }

@@ -127,7 +127,7 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
             primitive_flags = primitive->flags;
             if ((signed_flags >= 0) && (primitive_flags & 8)) {
                 reverse_winding = primitive_flags & 4;
-                /* BYTES: Packing the three screen points from their components changes the facing test (B20-277a). */
+                /* BYTES: Packing the three screen points from their components changes the facing test. */
                 if (NormalClip(
                         *(s32 *)&scratch->projected_vertices[0],
                         *(s32 *)&scratch->projected_vertices[1],
@@ -174,7 +174,7 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
                 u32 *ordering_bucket = (u32 *)scratch->unk_C0;
 
 
-                /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: dungeon/func_800AAF90). */
+                /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
                 do {
                     packet = emit_gpu_packets(ordering_bucket, params, &primitive, (u8 *)packet);
                 } while (0);
@@ -217,7 +217,7 @@ void *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *draw_settings
     /* BYTES: Copy the color word before setting the packet command. */
     *(u32 *)&packet->r0 = draw_settings->color.word;
     SetPolyFT4(packet);
-    /* BYTES: Sharing a command pointer across the palette store changes the texture page lookup (B20-278a). */
+    /* BYTES: Sharing a command pointer across the palette store changes the texture page lookup. */
     packet->clut = (*texture_cursor)->clut;
     page_override = draw_settings->tpage_abr;
     if (page_override != 0) {

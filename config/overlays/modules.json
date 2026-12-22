@@ -2044,26 +2044,6 @@
           "evidence": "docs/evidence/dungeon_ovl_19ba800.imports.json"
         },
         {
-          "symbol": "D_80024AE0",
-          "kind": "data",
-          "vma": 2147633888,
-          "foff": 26981088,
-          "view_bytes": 1,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "bank_tail",
-          "evidence": "docs/evidence/dungeon_ovl_19ba800.imports.json"
-        },
-        {
-          "symbol": "D_80080000",
-          "kind": "runtime_data",
-          "vma": 2148007936,
-          "view_bytes": 5292,
-          "owner": "resident_runtime:slus",
-          "evidence": "docs/evidence/dungeon_ovl_19ba800.imports.json",
-          "declaration": "src/dungeon/effect/mesh/update_directional_actor_effect.c"
-        },
-        {
           "symbol": "D_800814A0",
           "kind": "runtime_data",
           "vma": 2148013216,
@@ -3086,7 +3066,8 @@
       "headers": [
         "include/modules/dungeon_native_abi.h",
         "include/modules/dungeon_ovl_189a800.h",
-        "include/dungeon/effect/mesh.h"
+        "include/dungeon/effect/mesh.h",
+        "include/dungeon/data.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -3397,15 +3378,6 @@
           "declaration": "src/dungeon/effect/mesh/transform_and_queue_mesh_primitives.c"
         },
         {
-          "symbol": "D_80080000",
-          "kind": "runtime_data",
-          "vma": 2148007936,
-          "view_bytes": 12644,
-          "owner": "resident_runtime:slus",
-          "evidence": "docs/evidence/dungeon_ovl_189a800.imports.json",
-          "declaration": "src/dungeon/effect/mesh/transform_and_queue_mesh_primitives.c"
-        },
-        {
           "symbol": "D_800814A0",
           "kind": "runtime_data",
           "vma": 2148013216,
@@ -3628,7 +3600,8 @@
       "region": "native_188e800_80024000",
       "headers": [
         "include/modules/dungeon_native_abi.h",
-        "include/dungeon/effect/particle/view_parameter_transition.h"
+        "include/dungeon/effect/particle/view_parameter_transition.h",
+        "include/dungeon/data.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -4835,6 +4808,7 @@
       "source": "src/dungeon/effect/particle/project_textured_quad_or_callback.c",
       "region": "native_1894800_80024000",
       "headers": [
+        "include/dungeon/data.h",
         "include/dungeon/effect/particle/project_textured_quad_or_callback.h",
         "include/modules/dungeon_native_abi.h"
       ],
@@ -8020,6 +7994,15 @@
           "evidence": "docs/evidence/dungeon_ovl_18a0800.imports.json"
         },
         {
+          "symbol": "D_80083160",
+          "kind": "runtime_data",
+          "vma": 2148020576,
+          "view_bytes": 512,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_ovl_18a0800.imports.json",
+          "declaration": "include/shared/game_work.h"
+        },
+        {
           "symbol": "func_80045C34",
           "kind": "function",
           "vma": 2147769396
@@ -8045,15 +8028,6 @@
           "asset": "baserom/slus_006.14",
           "map": "slus_load",
           "evidence": "docs/evidence/dungeon_ovl_18a0800.imports.json"
-        },
-        {
-          "symbol": "D_80080000",
-          "kind": "runtime_data",
-          "vma": 2148007936,
-          "view_bytes": 4,
-          "owner": "resident_runtime:slus",
-          "evidence": "docs/evidence/dungeon_ovl_18a0800.imports.json",
-          "declaration": "include/shared/game_work.h"
         },
         {
           "symbol": "D_800814A0",
@@ -17986,17 +17960,6 @@
           "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
         },
         {
-          "symbol": "D_800E0000",
-          "kind": "data",
-          "vma": 2148401152,
-          "foff": 1026208,
-          "view_bytes": 4,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "dungeon_resident",
-          "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
-        },
-        {
           "symbol": "D_800E0458",
           "kind": "data",
           "vma": 2148402264,
@@ -18602,6 +18565,17 @@
           "kind": "data",
           "vma": 2148404664,
           "foff": 1029720,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_transition_effects.imports.json"
+        },
+        {
+          "symbol": "D_800E0DD0",
+          "kind": "data",
+          "vma": 2148404688,
+          "foff": 1029744,
           "view_bytes": 4,
           "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
           "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
@@ -20824,17 +20798,6 @@
       ],
       "imports": [
         {
-          "symbol": "D_80080000",
-          "kind": "data",
-          "vma": 2148007936,
-          "foff": 342016,
-          "view_bytes": 4,
-          "owner": "retail_asset:baserom/slus_006.14",
-          "asset": "baserom/slus_006.14",
-          "map": "slus_load",
-          "evidence": "docs/evidence/dungeon_engine_screen_effects.imports.json"
-        },
-        {
           "symbol": "D_80083160",
           "kind": "function",
           "vma": 2148020576
@@ -22424,17 +22387,6 @@
           "evidence": "docs/evidence/dungeon_engine_menu_effects.imports.json"
         },
         {
-          "symbol": "D_80080000",
-          "kind": "data",
-          "vma": 2148007936,
-          "foff": 342016,
-          "view_bytes": 4,
-          "owner": "retail_asset:baserom/slus_006.14",
-          "asset": "baserom/slus_006.14",
-          "map": "slus_load",
-          "evidence": "docs/evidence/dungeon_engine_menu_effects.imports.json"
-        },
-        {
           "symbol": "D_80081498",
           "kind": "data",
           "vma": 2148013208,
@@ -22624,17 +22576,6 @@
           "kind": "data",
           "vma": 2148398016,
           "foff": 1023072,
-          "view_bytes": 4,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "dungeon_resident",
-          "evidence": "docs/evidence/dungeon_engine_menu_effects.imports.json"
-        },
-        {
-          "symbol": "D_800E0000",
-          "kind": "data",
-          "vma": 2148401152,
-          "foff": 1026208,
           "view_bytes": 4,
           "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
           "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
@@ -34745,15 +34686,6 @@
           "asset": "baserom/slus_006.14",
           "map": "slus_load",
           "evidence": "docs/evidence/dungeon_floor_generate.imports.json"
-        },
-        {
-          "symbol": "D_80080000",
-          "kind": "runtime_data",
-          "vma": 2148007936,
-          "view_bytes": 5292,
-          "owner": "resident_runtime:slus",
-          "evidence": "docs/evidence/dungeon_floor_generate.imports.json",
-          "declaration": "src/dungeon/effect/mesh/update_directional_actor_effect.c"
         },
         {
           "symbol": "D_80080A88",
@@ -60793,17 +60725,6 @@
           "evidence": "docs/evidence/dungeon_resource06_slot0.imports.json"
         },
         {
-          "symbol": "D_80080000",
-          "kind": "data",
-          "vma": 2148007936,
-          "foff": 342016,
-          "view_bytes": 4,
-          "owner": "retail_asset:baserom/slus_006.14",
-          "asset": "baserom/slus_006.14",
-          "map": "slus_load",
-          "evidence": "docs/evidence/dungeon_resource06_slot0.imports.json"
-        },
-        {
           "symbol": "D_800814A0",
           "kind": "runtime_data",
           "vma": 2148013216,
@@ -74255,11 +74176,11 @@
           "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
         },
         {
-          "symbol": "D_800E0000",
+          "symbol": "D_800DCF5E",
           "kind": "data",
-          "vma": 2148401152,
-          "foff": 1026208,
-          "view_bytes": 6,
+          "vma": 2148388702,
+          "foff": 1013758,
+          "view_bytes": 2,
           "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
         },
         {

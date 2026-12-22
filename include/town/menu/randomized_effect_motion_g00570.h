@@ -1,7 +1,5 @@
 #ifndef TOWN_MENU_RANDOMIZED_EFFECT_MOTION_G00570_H
 #define TOWN_MENU_RANDOMIZED_EFFECT_MOTION_G00570_H
-/* inferred-strong randomized_effect_motion_g00570; shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D0B20. */
 
 #include "common.h"
 #include "engine/node/registration.h"
@@ -33,7 +31,7 @@ extern void decrease_primitive_brightness_and_mark_cleanup(RandomizedEffectMotio
 
 extern SpriteSourceEntry *randomized_effect_animation_lists[];
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void initialize_randomized_motion_vector(RandomizedEffectMotionBody *obj, ObjectPosition *position, SpriteFrameState *record);
 void advance_motion_and_reset_appearance(RandomizedEffectMotionBody *state, ObjectPosition *transform, SpriteFrameState *appearance);
 

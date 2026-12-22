@@ -25,6 +25,9 @@ struct ObjectPosition;
 #include "dungeon/actor.h"
 #include "dungeon/effect/particle.h"
 #include "dungeon/system.h"
+#include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
+#include "dungeon/data.h"
 void (*const dungeon_1894800_entry)(TargetParticleStatusSpellBody *, ObjectPosition *, SpriteFrameState *) = update_animated_effect_sprite;
 
 
@@ -96,7 +99,7 @@ void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosit
     packet = render_state->packetCursor;
     render_state->packetCursor = packet + 1;
 
-    material->flags |= 0x8000;
+    material->flags |= SPRITE_OFFSCREEN;
     PushMatrix();
 
     scratch->scale.vz = 0x2000;
@@ -154,7 +157,7 @@ void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosit
                 ) {
                 setlen(packet, 9);
                 packet->code = 0x2C;
-                material->flags &= 0x7FFF;
+                material->flags &= ~SPRITE_OFFSCREEN;
 
                 scratch->uv_u_extent += scratch->uv_u_start;
                 if (scratch->uv_u_extent & 0x100) {
@@ -220,11 +223,7 @@ void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosit
 
                 /* BYTES: The sprite color and command are written together. Separate members generate four byte stores. */
                 *(u32 *)&packet->r0 = material->color.word;
-                packet->tag = (packet->tag & 0xFF000000) |
-                    (scratch->ordering_table[scratch->ot_index] & 0x00FFFFFF);
-                scratch->ordering_table[scratch->ot_index] =
-                    (scratch->ordering_table[scratch->ot_index] & 0xFF000000) |
-                    ((u32)packet & 0x00FFFFFF);
+                addPrim(&scratch->ordering_table[scratch->ot_index], packet);
             }
         }
     } else {
@@ -302,7 +301,7 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
     scratch->local_matrix.t[0] = position->x.w.i;
     scratch->local_matrix.t[1] = position->y.w.i;
     scratch->local_matrix.t[2] = position->z.w.i;
-    material->flags = material->flags | 0x8000;
+    material->flags = material->flags | SPRITE_OFFSCREEN;
     saved_depth_bias = depth_bias;
     PushMatrix();
     scratch->scale.vz = 0x2000;
@@ -402,9 +401,8 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
                     if ((any_corner_visible | corner_3_visible) != 0) {
                         u32 address_mask;
                         u32 tag_mask;
-                        u32 *ordering_slot;
 
-                        material->flags = material->flags & 0x7FFF;
+                        material->flags = material->flags & ~SPRITE_OFFSCREEN;
                         SetPolyFT4(quad);
                         uv_end = scratch->uv_u_extent + scratch->uv_u_start;
                         scratch->uv_u_extent = uv_end;
@@ -469,9 +467,7 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
                         tag_mask = 0xFF000000;
                         /* BYTES: Color and command are written together. Separate members generate four byte stores. */
                         *(s32 *)&quad->r0 = material->color.word;
-                        setaddr(quad, getaddr(&scratch->ordering_table[scratch->ot_index]));
-                        ordering_slot = (u32 *)(scratch->ot_index * 4 + (unsigned long)scratch->ordering_table);
-                        setaddr(ordering_slot, quad);
+                        addPrim(&scratch->ordering_table[scratch->ot_index], quad);
                     }
                 }
             }
@@ -516,14 +512,9 @@ s32 project_colored_point(TerrainSeekingPointBody *render_data, ObjectPosition *
     ObjectNodeHeader *next_node;
     u8 blue;
     u32 depth_index;
-    u32 length_mask;
-    u32 address_mask;
-    u32 *mode_ot_entry;
 
     context = g_game_work.draw_buffer;
     context_slot = &g_game_work.draw_buffer;
-    address_mask = 0x00FFFFFF;
-    length_mask = 0xFF000000;
     scratch = SPRITE_SCRATCH;
     scratch->packet_cursor = context->packetCursor;
     scratch->ordering_table = &context->orderTag[GPU_ORDER_DEPTH_BASE];
@@ -538,8 +529,6 @@ s32 project_colored_point(TerrainSeekingPointBody *render_data, ObjectPosition *
                                    &scratch->gte_flag);
         scratch->sort_depth = depth_index;
         if (depth_index < 0x1E0U) {
-            u32 *ot_entry;
-            u32 ot_tag;
 
             point_packet->color.word = render_data->color;
             point_packet->color.c.r = (u8)((point_packet->color.c.r * render_data->intensity) /
@@ -552,21 +541,13 @@ s32 project_colored_point(TerrainSeekingPointBody *render_data, ObjectPosition *
             point_packet->color.c.code = 0x6A;
             point_packet->color.c.b = blue;
 
-            point_packet->tag = (point_packet->tag & length_mask) |
-                (scratch->ordering_table[scratch->sort_depth] & address_mask);
-            ot_entry = (u32 *)(scratch->sort_depth * 4 + (u32)scratch->ordering_table);
-            ot_tag = *ot_entry;
-            *ot_entry = (ot_tag & length_mask) |
-                       ((u32)point_packet & address_mask);
+            addPrim(&scratch->ordering_table[scratch->sort_depth], point_packet);
 
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
             SetDrawMode(mode_packet, 0, 0, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
 
-            mode_packet->tag = (mode_packet->tag & length_mask) |
-                (scratch->ordering_table[scratch->sort_depth] & address_mask);
-            mode_ot_entry = (u32 *)(scratch->sort_depth * 4 + (u32)scratch->ordering_table);
-            *mode_ot_entry = (*mode_ot_entry & length_mask) | ((u32)mode_packet & address_mask);
+            addPrim(&scratch->ordering_table[scratch->sort_depth], mode_packet);
         }
 
         next_node = NODE_HEADER(render_data)->chain_next;
@@ -595,8 +576,7 @@ void advance_point_effect_toward_terrain(TerrainSeekingPointBody *state, ObjectP
     countdown = state->intensity - 4;
     state->intensity = countdown;
     if ((countdown << 16) <= 0) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
 }
 #include "shared/dungeon_moving_views.h"
@@ -797,8 +777,7 @@ void spawn_randomized_spark_burst(TexturedSparkSphereBody *p, ObjectPosition *un
         if (temp > 0) {
             return;
         }
-        NODE_HEADER(p)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(p);
         return;
     default:
         return;
@@ -916,12 +895,13 @@ void update_animated_effect_sprite(TargetParticleStatusSpellBody *effect, Object
         (&sphere_particle_effect_updated)[0] = 1;
         effect->direction = ((obj->facing >> 9) & 7);
         effect->spell.phase = (effect->spell.phase + 1);
+    /* fallthrough */
     case 1:
         result = get_sprite_attachment_vector(
             caster_node->sprite->source,
             caster_node->sprite, &delta, 0);
         if (result == 0) {
-            if (!(caster_node->sprite->flags & 0x8000U)) {
+            if (!(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
                 return;
             }
         }
@@ -929,13 +909,13 @@ void update_animated_effect_sprite(TargetParticleStatusSpellBody *effect, Object
         entity->y.w.i = caster_position->y.w.i;
         z_value = caster_position->z.w.i;
         entity->z.w.i = z_value;
-        if (!(caster_node->sprite->flags & 0x8000U)) {
+        if (!(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             entity->x.w.i += delta.vx;
             entity->y.w.i += delta.vy;
             entity->z.w.i = entity->z.w.i + delta.vz;
         } else {
 L0_adjust_z:
-                                       /* MATCH: retain the alternate z calculation's scheduling boundary. */
+                                       /* This separate branch for z is written this way to match the original. */
             entity->z.w.i = z_value - 0x40;
         }
         if (!(*effect->spell.context & 0x80U)) {
@@ -947,7 +927,7 @@ L0_adjust_z:
             sprite->color.c.b = 0x80;
             sprite->color.c.g = 0x80;
             sprite->color.c.r = 0x80;
-            sprite->flags |= 0xC;
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             effect->render_flags |= 4;
         }
         if (obj->target != 0) {
@@ -1019,7 +999,7 @@ L0_adjust_z:
                 spawn->update_callback = update_effect_quad_and_completion;
                 register_node(spawn, project_linked_quad_record);
                 work = spawn->sprite;
-                work->flags |= 0xC;
+                work->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 work->tpage_abr = 0x20;
                 dst = spawn->position;
                 quad->radius = (rand() & 7) + 12;
@@ -1137,7 +1117,7 @@ L1_calc:
             register_node(spawn_2, draw_chained_object_records);
             work = spawn_2->sprite;
             work->tpage_abr = 0x20;
-            work->flags |= 0x000C;
+            work->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             dst = spawn_2->position;
             dst->x.v = target_position->x.v;
             dst->y.v = target_position->y.v;
@@ -1241,8 +1221,7 @@ L1_calc:
         effect->phase_timer = old_count;
         if (seen == 0) {
             g_dungeon_status.active_actor = 0;
-            NODE_HEADER(effect)->flags |= 0x8000;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
             return;
         }
         (&sphere_particle_effect_updated)[0] = 0;

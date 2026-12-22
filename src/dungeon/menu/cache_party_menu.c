@@ -80,7 +80,7 @@ void start_party_menu_close(CachedPartyMenu *menu)
     release_party_menu_children(menu);
     if (menu->preserve_owner == 0) {
         if (ensure_party_menu_close(menu) == 0) {
-            NODE_HEADER(menu)->update_callback = ensure_party_menu_close;
+            NODE_HEADER(menu)->update_callback = (void (*)())ensure_party_menu_close;
         }
     } else {
         NODE_HEADER(menu)->flags |= OBJECT_REMOVE_PENDING;

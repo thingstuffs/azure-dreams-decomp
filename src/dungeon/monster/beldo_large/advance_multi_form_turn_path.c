@@ -39,7 +39,7 @@ void advance_multi_form_turn_path(ActorRecord *actor, ObjectPosition *unused, Sp
         if (sprite->frameTable != beldo_large_frame_set_10) {
             (sprite->frameTable) = beldo_large_frame_set_10;
             select_sprite_entry(sprite,
-                beldo_large_frame_set_10[((g_game_work.view.camera_rotation.parts.viewAngle + movement->facing + 0x100) >> 9) & 7],
+                beldo_large_frame_set_10[VIEW_DIRECTION(movement->facing)],
                 0);
         }
         break;
@@ -47,7 +47,7 @@ void advance_multi_form_turn_path(ActorRecord *actor, ObjectPosition *unused, Sp
         if (sprite->frameTable != beldo_large_frame_set) {
             (sprite->frameTable) = beldo_large_frame_set;
             select_sprite_entry(sprite,
-                beldo_large_frame_set[((g_game_work.view.camera_rotation.parts.viewAngle + movement->facing + 0x100) >> 9) & 7],
+                beldo_large_frame_set[VIEW_DIRECTION(movement->facing)],
                 0);
         }
         break;
@@ -55,7 +55,7 @@ void advance_multi_form_turn_path(ActorRecord *actor, ObjectPosition *unused, Sp
         if (sprite->frameTable != beldo_large_frame_set_15) {
             (sprite->frameTable) = beldo_large_frame_set_15;
             select_sprite_entry(sprite,
-                beldo_large_frame_set_15[((g_game_work.view.camera_rotation.parts.viewAngle + movement->facing + 0x100) >> 9) & 7],
+                beldo_large_frame_set_15[VIEW_DIRECTION(movement->facing)],
                 0);
         }
         break;
@@ -63,7 +63,7 @@ void advance_multi_form_turn_path(ActorRecord *actor, ObjectPosition *unused, Sp
         if (sprite->frameTable != beldo_large_frame_set_16) {
             (sprite->frameTable) = beldo_large_frame_set_16;
             select_sprite_entry(sprite,
-                beldo_large_frame_set_16[((g_game_work.view.camera_rotation.parts.viewAngle + movement->facing + 0x100) >> 9) & 7],
+                beldo_large_frame_set_16[VIEW_DIRECTION(movement->facing)],
                 0);
         }
         break;

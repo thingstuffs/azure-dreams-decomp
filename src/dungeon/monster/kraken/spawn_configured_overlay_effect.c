@@ -113,7 +113,7 @@ void *spawn_kraken(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
                     elem_flags = elem->flags;
                     elem->tpage_abr = 96;
                     elem->animation_resource = child_arg;
-                    elem->flags = elem_flags | 0xC;
+                    elem->flags = elem_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
 
                     elem->clut = ((s16)(part_b->clut)) - 128;
                     elem->color.word = ((u32)(0x00C0C0C0));

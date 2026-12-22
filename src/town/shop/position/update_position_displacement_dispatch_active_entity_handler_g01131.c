@@ -1,6 +1,4 @@
-/* Update position displacement dispatch active entity handler.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_800A1A60, CL:town/func_800A1D2C, CL:town/func_800A1D60.
- */
+/* Update position displacement dispatch active entity handler. */
 #include "town/shop/position/update_position_displacement_dispatch_active_entity_handler_g01131.h"
 #include "town/player/record.h"
 #include "town/scene/collision.h"
@@ -40,8 +38,8 @@ void bob_entity_and_dispatch_handler(TownObjectRecord *entity, SceneCollider *se
  */
 void move_entity_toward_view_reference(TownObjectRecord *entity, TownObjectRecord *state, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 result[5];
-    u8 *linked_flag;
-    u8 *clear_flag;
+    TownSpawnEntry *spawn_entry;
+    TownSpawnEntry *cleared_entry;
     u16 ticks_left;
     u32 delta_y;
     s32 offset_z;
@@ -58,21 +56,21 @@ void move_entity_toward_view_reference(TownObjectRecord *entity, TownObjectRecor
     if ((ticks_left << 16) <= 0) {
         slot = entity->item_slot;
         if (remove_object_if_item_found(entity, state, motion, sprite, result) != 0) {
-            if (entity->item_kind == 0x13) {
+            if (entity->item.kind == 0x13) {
                 GameState *game = GAME_STATE;
                 s32 record_index = game->town_monster_entries[slot].flags & 0x3F;
                 game->town_monsters[record_index].unk_44 = 1;
-                linked_flag = entity->spawn_active;
-                if (linked_flag != NULL) {
-                    *linked_flag = 0;
+                spawn_entry = entity->spawn_entry;
+                if (spawn_entry != NULL) {
+                    spawn_entry->active = 0;
                 }
                 pulsing_item_sync_timer_flag[0] = 0;
-                clear_flag = linked_flag;
+                cleared_entry = spawn_entry;
             } else {
                 *(s32 *)&GAME_STATE->town_monster_entries[slot] = 0;
-                clear_flag = entity->spawn_active;
-                if (clear_flag != NULL) {
-                    *clear_flag = 0;
+                cleared_entry = entity->spawn_entry;
+                if (cleared_entry != NULL) {
+                    cleared_entry->active = 0;
                 }
             }
             dispatch_paired_table_values();
@@ -93,8 +91,8 @@ void move_entity_toward_view_reference(TownObjectRecord *entity, TownObjectRecor
 void start_entity_bob(TownObjectRecord *entity, TownObjectRecord *state, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
     s32 variant_id;
-    state->scene_mode = 1;
-    state->scene_active = 1;
+    state->collider.head.mode = 1;
+    state->collider.head.active = 1;
     position->velocity_x.v = 0;
     position->velocity_y.v = 0;
     position->velocity_z.v = 0;
@@ -103,7 +101,7 @@ void start_entity_bob(TownObjectRecord *entity, TownObjectRecord *state, ObjectP
     entity->state_callback = D_8009EE9C;
     entity->timer = scale_random_by_limit(0x1000);
     variant_id = 0x12;
-    if (entity->item_kind != variant_id) {
+    if (entity->item.kind != variant_id) {
         entity->slot = 0x59;
     }
     else {
@@ -120,7 +118,7 @@ void start_slot_entity_move_toward_view(TownObjectRecord *entity, SceneCollider 
     action->mode = 4;
     callback = &D_8009EF88;
     action->active = 0;
-    state = entity->item_kind;
+    state = entity->item.kind;
     entity->state_callback = callback;
     entity->timer = 8;
 
@@ -134,13 +132,13 @@ void start_slot_entity_move_toward_view(TownObjectRecord *entity, SceneCollider 
 
 /* get_target_itemp: Prepares the target item and returns its item data pointer, or zero. */
 s32 get_target_itemp(void) {
-    u8 *target_object = (u8 *)town_actor_control.collider.head.selected;
+    TownObjectRecord *target_object = (TownObjectRecord *)town_actor_control.collider.head.selected;
 
     if (target_object != 0) {
         s32 item_type = 4;
 
-        if (target_object[0x14] == item_type) {
-            return (s32)(target_object + 0x4C);
+        if (target_object->collider.head.mode == item_type) {
+            return (s32)&target_object->item;
         }
         return 0;
     }
@@ -216,27 +214,27 @@ void snapshot_entity_slot_and_start_jitter(TownObjectRecord *entity, SceneCollid
     register_node_if_unregistered(entity, (project_sprite_chain));
     GAME_STATE->town_monster_entries[slot_index].kind = 0x13;
     memset(&town_actor_scratch, 0, 0x54);
-    func_80042640(&town_actor_scratch, entity->item_subtype);
+    func_80042640(&town_actor_scratch, entity->item.subtype);
     record_index = slot_index;
-    apply_actor_template_and_direction(&town_actor_scratch, entity->item_subtype, 0);
+    apply_actor_template_and_direction(&town_actor_scratch, entity->item.subtype, 0);
     build_entity_slot_snapshot(&town_slot_snapshot, &town_actor_scratch);
     snapshots = GAME_STATE->town_monsters;
     snapshots[record_index] = town_slot_snapshot;
     stored_entry = ((ActorRecord *)GAME_STATE->town_monsters)->name;
     record_offset = record_index * sizeof(TownSlotSnapshot);
     stored_entry += record_offset;
-    source_entry = get_mode_table_entry(entity->item_subtype);
+    source_entry = get_mode_table_entry(entity->item.subtype);
     *(struct PackedTownEntry *)stored_entry = *source_entry;
     game = GAME_STATE;
     game->town_monster_entries[slot_index].flags = (game->town_monster_entries[slot_index].flags & 0xC0) | record_index;
     /* The first 0x4C bytes of a snapshot are copied from the actor. */
     game->town_monsters[record_index].town_monster_slot = slot_index;
-    entity->item_kind = game->town_monster_entries[slot_index].kind;
-    entity->unk_4F = game->town_monster_entries[slot_index].flags;
+    entity->item.kind = game->town_monster_entries[slot_index].kind;
+    entity->item.flags = game->town_monster_entries[slot_index].flags;
     record_index = game->town_monster_entries[entity->item_slot].flags & 0x3F;
     record_value = game->town_monsters[record_index].flags14;
-    func_8003E188(entity->item_subtype, 1);
-    set_window_sprite_for_mode(entity, context, entity->item_subtype, record_value);
+    func_8003E188(entity->item.subtype, 1);
+    set_window_sprite_for_mode(entity, context, entity->item.subtype, record_value);
     entity->state_callback = &jitter_and_pulse_entity_scale;
     entity->timer = 0xA;
 }

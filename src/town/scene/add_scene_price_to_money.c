@@ -6,8 +6,8 @@
 
 /* Adds the global increment to the current state's accumulator. */
 void add_scene_price_to_money(void) {
-    TownStateRecord *state;
+    GameState *state;
 
     state = town_scene_root->town_state;
-    state->money = (s32) (((signed int)state->money) + scene_price);
+    state->town_money += scene_price;
 }

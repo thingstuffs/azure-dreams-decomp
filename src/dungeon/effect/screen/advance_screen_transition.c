@@ -48,6 +48,7 @@ void advance_screen_transition(ScreenTransitionSpellBody *body)
     ((PlayerRecord *)primary_actor_record)->special_attack = 1;
 
     body->spell.phase++;
+/* fallthrough */
 case 1:
     if ((*body->spell.context & 0x80) == 0) {
         break;
@@ -77,6 +78,7 @@ case 1:
         }
         body->timer_1C = 0x18;
         body->spell.phase++;
+    /* fallthrough */
     case 3:
         body->timer_1C--;
         if (body->timer_1C >= 0xB) {
@@ -115,8 +117,7 @@ case 1:
             g_dungeon_status.active_actor = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
-        NODE_HEADER(body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(body);
         break;
 
     default:

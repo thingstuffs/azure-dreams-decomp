@@ -1,4 +1,4 @@
-/* Relinked copy of town/func_808BB5EC (func_808BB5EC.c); retail differs only at relocation sites; the twin's jump loop is spelled as the indexed do-while of its sibling func_808816D8. */
+/* This function exists twice in the game. */
 #include "town/scene/list_setup_data.h"
 #include "common.h"
 #include "town/scene.h"

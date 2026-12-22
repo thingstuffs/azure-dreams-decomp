@@ -95,7 +95,7 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
                     particle->scale_x = particle->scale_y = ONE;
                     particle->tpage_abr = 0x60;
                     particle->frame_entry = effect_sprite_sources;
-                    particle->flags |= 12;
+                    particle->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                     particle->source = effect_sprite_sources[0].source;
                     particle->frame_index = 0;
                     particle->frame_ticks = 0;
@@ -104,8 +104,7 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
             }
         }
         if (effect->ticks >= 28) {
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
         break;
     }
@@ -134,7 +133,7 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
             particle->scale_x = ONE + (burst << 10);
             particle->scale_y = effect->phase == 3 ? 0x15e0 + (burst << 10) : ONE;
             particle->tpage_abr = 0x60;
-            particle->flags |= 12;
+            particle->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             particle->frame_entry = &secondary_sprite;
             command = secondary_sprite.source;
             particle->frame_index = 0;

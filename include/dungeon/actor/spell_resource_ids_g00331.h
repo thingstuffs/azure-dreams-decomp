@@ -1,7 +1,6 @@
 #ifndef DUNGEON_ACTOR_SPELL_RESOURCE_IDS_G00331_H
 #define DUNGEON_ACTOR_SPELL_RESOURCE_IDS_G00331_H
 /* Spell resource ids shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:dungeon/func_800A3C30, PD:dungeon/engine:800DD8E7. */
 
 #include "common.h"
 #include "shared/record_ptrs.h"
@@ -14,7 +13,7 @@ typedef struct Inner {
 
 #include "dungeon/actor/spell_resource_ids_data.h"
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 s32 resolve_spell_effect_resource_id(s16 index);
 
 #endif

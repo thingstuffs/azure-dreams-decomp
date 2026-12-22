@@ -1,10 +1,9 @@
-/* Update item menu record g01150.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_800B2100, CL:town/func_800B2150, CL:town/func_800B2264.
- */
+/* Update item menu record g01150. */
 #include "shared/audio_commands.h"
 #include "town/shop/item/update_item_menu_record_g01150.h"
 #include "town/shop/item.h"
 #include "engine/graphics.h"
+#include "shared/pad_state.h"
 #include "shared/game_state.h"
 
 /* Run the record update sequence and process its stored value. */
@@ -61,19 +60,19 @@ void update_item_menu_selection(ItemMenuObject *obj)
         return;
     }
     if (obj->menu->count == 0) {
-        if ((g_game_work.pressed_buttons) & 0x20) {
+        if ((g_game_work.pressed_buttons) & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             set_item_menu_release_callback(obj->owner);
         }
         return;
     }
 
-    if ((g_game_work.pressed_buttons) & 0x20) {
+    if ((g_game_work.pressed_buttons) & PAD_CIRCLE) {
         SD_Call(AUDIO_CANCEL);
         set_item_menu_release_callback(obj->owner);
         return;
     }
-    if ((g_game_work.pressed_buttons) & 0x40) {
+    if ((g_game_work.pressed_buttons) & PAD_CROSS) {
         SD_Call(AUDIO_ACCEPT);
         obj->menu->display_controller = open_selected_item_display(obj);
         if (obj->menu->display_controller != 0) {
@@ -82,7 +81,7 @@ void update_item_menu_selection(ItemMenuObject *obj)
         obj->saved_update = ITEM_MENU_OBJECT_NODE(obj)->header.update_callback;
         ITEM_MENU_OBJECT_NODE(obj)->header.update_callback = D_800AF96C;
         return;
-    } else if ((g_game_work.pressed_buttons) & 0x10) {
+    } else if ((g_game_work.pressed_buttons) & PAD_TRIANGLE) {
         SD_Call(AUDIO_MENU_CONFIRM);
         sort_entries_by_category(GAME_STATE->item_list);
         refresh_item_menu_page(obj);
@@ -91,28 +90,28 @@ void update_item_menu_selection(ItemMenuObject *obj)
         return;
     }
 
-    if (!(held_buttons & 0xF000)) {
+    if (!(held_buttons & PAD_DIRECTIONS)) {
         return;
     }
-    if ((g_game_work.pressed_buttons) & 0xF000) {
+    if ((g_game_work.pressed_buttons) & PAD_DIRECTIONS) {
         obj->repeat_delay = 0;
-        if ((g_game_work.pressed_buttons) & 0x8000)
+        if ((g_game_work.pressed_buttons) & PAD_LEFT)
             move_step = -5;
-        else if ((g_game_work.pressed_buttons) & 0x2000)
+        else if ((g_game_work.pressed_buttons) & PAD_RIGHT)
             move_step = 5;
-        else if ((g_game_work.pressed_buttons) & 0x1000)
+        else if ((g_game_work.pressed_buttons) & PAD_UP)
             move_step = -1;
-        else if ((g_game_work.pressed_buttons) & 0x4000)
+        else if ((g_game_work.pressed_buttons) & PAD_DOWN)
             move_step = 1;
     } else {
         if (obj->repeat_delay >= 5) {
-            if (held_buttons & 0x8000)
+            if (held_buttons & PAD_LEFT)
                 move_step = -5;
-            else if (held_buttons & 0x2000)
+            else if (held_buttons & PAD_RIGHT)
                 move_step = 5;
-            else if (held_buttons & 0x1000)
+            else if (held_buttons & PAD_UP)
                 move_step = -1;
-            else if (held_buttons & 0x4000)
+            else if (held_buttons & PAD_DOWN)
                 move_step = 1;
             obj->repeat_delay = *&obj->repeat_delay - 1;
         } else {
@@ -168,7 +167,7 @@ void advance_item_menu_open_ramp(ItemMenuObject *object) {
     object->open_step = nextStep;
     if (nextStep < 6) {
     } else {
-        ITEM_MENU_OBJECT_NODE(object)->header.update_callback = &item_menu_record_callback;
+        ITEM_MENU_OBJECT_NODE(object)->header.update_callback = item_menu_record_callback;
     }
     update_item_menu_selection(object);
 }

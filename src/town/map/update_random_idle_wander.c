@@ -51,6 +51,8 @@ void update_random_idle_wander(TownWanderBody *actor, ObjectPosition *motion, Sp
             anim_script = town_wander_state_64_start_sprites;
             actor->state = 0x40;
         }
+        /* BUG: an else is missing before this test. A choice of 0 to 3 also takes the arm below 8, which replaces
+         * the state and sprites just set, so state 0x40 is never entered here. */
         if (choice == 4) {
             actor->direction = rand() & 1;
             anim_script = town_wander_state_96_start_sprites;
@@ -94,7 +96,7 @@ void update_random_idle_wander(TownWanderBody *actor, ObjectPosition *motion, Sp
         actor->previous_state = actor->state;
         break;
     case 0x40:
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             anim_script = town_wander_state_64_repeat_sprites;
         }
         if (timer > 0) {
@@ -111,14 +113,14 @@ void update_random_idle_wander(TownWanderBody *actor, ObjectPosition *motion, Sp
         actor->state = 0x61;
         break;
     case 0x61:
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
         anim_script = town_wander_state_97_finish_sprites;
         actor->state = 0xF0;
         break;
     case 0x80:
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             anim_script = town_wander_state_128_repeat_sprites;
         }
         if (timer > 0) {
@@ -136,7 +138,7 @@ void update_random_idle_wander(TownWanderBody *actor, ObjectPosition *motion, Sp
         actor->state = 0;
         break;
     case 0xF0:
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
         actor->state = 0;
@@ -144,9 +146,9 @@ void update_random_idle_wander(TownWanderBody *actor, ObjectPosition *motion, Sp
     }
 
     if (actor->direction != 0) {
-        sprite->flags &= 0xFFFE;
+        sprite->flags &= ~SPRITE_FLIP_X;
     } else {
-        sprite->flags |= 1;
+        sprite->flags |= SPRITE_FLIP_X;
     }
     if (anim_script != 0) {
         select_record_entry_and_value(sprite, anim_script, 0);

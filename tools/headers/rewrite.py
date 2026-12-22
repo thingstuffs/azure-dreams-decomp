@@ -8,7 +8,7 @@ try:
 except ImportError:
     import plan as P
 
-BANNER = 'Prototypes of the functions defined in {src}/ (one true prototype each; maintained by tools/headers).'
+BANNER = 'Prototypes of the functions defined in {src}/.'
 
 
 def header_text(plan, h):
@@ -23,11 +23,10 @@ def header_text(plan, h):
     if h.startswith('include/sdk/'):
         lib = h.rsplit('/', 1)[1][:-2]
         out = [f'/* Stand-in declarations for the Psy-Q SDK library {lib}. The SDK is copyrighted and not distributed here; builders who own it can replace this file with the SDK header. */',
-               '/* Generated call contracts; maintained by tools/headers. */',
                f'#ifndef {guard}', f'#define {guard}', '', '#include "common.h"']
     else:
         banner = BANNER.format(src=src) if not h.endswith('/data.h') else \
-            'Imported data declarations for this image; maintained by tools/headers.'
+            'Data declarations for this image.'
         out = [f'#ifndef {guard}', f'#define {guard}', '/* ' + banner + ' */', '', '#include "common.h"']
     for t in th:
         out.append(f'#include "{t[len("include/"):]}"')
@@ -53,7 +52,7 @@ def header_text(plan, h):
     return '\n'.join(out) + '\n'
 
 
-APPEND_MARK = '/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */'
+APPEND_MARK = '/* Functions and data declared for other files. */'
 
 
 def append_text(plan, h, names, text):

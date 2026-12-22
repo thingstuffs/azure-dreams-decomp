@@ -1,6 +1,4 @@
-/* Approach player angle target.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_8009D150.
- */
+/* Approach player angle target. */
 #include "town/player/approach_player_angle_target_g01125.h"
 #include "town/player.h"
 

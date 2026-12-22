@@ -54,17 +54,17 @@ void *spawn_tyrant_with_slot_f_action(s16 spawn_flags, s16 param_a, s16 param_b,
         state_data = result;
 
         if ((spawn_flags & 3) == 1) {
-            result->flags14 |= 0x6000;
+            result->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
             result->flags1C |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
             result->action_state_flags |= 0x4000;
         } else {
             if ((spawn_flags & 3) >= 2) {
-                result->flags14 |= 0x2000;
+                result->flags14 |= ACTOR_CLASS_ENABLED;
                 result->flags1C |= ACTOR_PLAYER_SIDE;
                 result->action_state_flags |= 0x4000;
             } else {
                 if (((spawn_flags & -4) << 16) == 0 &&
-                    !(result->flags14 & 0x200)) {
+                    !(result->flags14 & ACTOR_RESIST_SLEEP)) {
                     if (generate_random_value() & 1) {
                         result->flags1C |= ACTOR_ASLEEP;
                         value = generate_random_value();
@@ -82,9 +82,9 @@ void *spawn_tyrant_with_slot_f_action(s16 spawn_flags, s16 param_a, s16 param_b,
         tail_actor->unk_8C.handler = tyrant_slot_f_action_callback;
         tail_flags = part_data->flags;
         tail_entity = part_data;
-        tail_flags |= 0xC;
+        tail_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         tail_entity->flags = tail_flags;
-        tail_actor->tail.scratch.tyrant.element = result->flags14 & 7;
+        tail_actor->tail.scratch.tyrant.element = result->flags14 & ACTOR_ELEMENT_MASK;
         try_move_actor_to_valid_position(tail_actor, motion, tail_entity, result);
     }
     return result;

@@ -1,4 +1,4 @@
-/* Relinked copy of town/func_808816D8 (func_808816D8.c); the busy-flag store names this copy's flag 0x807007B0 (twin 0x80700740), otherwise retail differs only at relocation sites. */
+/* This redraw code exists twice. The other copy sets devkit_entry_list_busy_flag, this one devkit_rekey_list_busy_flag. */
 #include "common.h"
 #include "town/devkit.h"
 #include "town/devkit/list_methods_data.h"

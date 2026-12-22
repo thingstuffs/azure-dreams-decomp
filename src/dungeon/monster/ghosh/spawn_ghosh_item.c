@@ -33,7 +33,7 @@ void spawn_ghosh_item(void)
         object_state = NODE_BODY(spawned_object);
         register_node(spawned_object, project_sprite_chain);
         render_part = spawned_object->sprite;
-        render_part->flags &= 0xFFF3;
+        render_part->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         object_state->owner = owner_state;
         spawn_pos = spawned_object->position;
         spawn_pos->x.w.i = source_pos->x.w.i;

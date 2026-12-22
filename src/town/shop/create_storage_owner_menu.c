@@ -29,7 +29,7 @@ ObjectNodeHeader *create_storage_owner_menu(ObjectNodeHeader *owner) {
             return object;
         }
         release_null_terminated_entries(menu->allocations);
-        object->flags |= 0x8000;
+        object->flags |= NODE_REMOVE;
         object = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

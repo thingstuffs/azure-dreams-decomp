@@ -9,7 +9,7 @@
 #include "engine/audio/bank_table.h"
 
 extern AudioChannelControl audio_channel_controls[16];
-extern s32 D_80073734_late[4] __asm__("D_80073734");  /* second view: retail hoists the base per voice loop */
+extern s32 D_80073734_late[4] __asm__("D_80073734");  /* D_80073734_late is a second declaration of D_80073734, made because the voice loops do not match without it. */
 
 /* Allocates or reuses voices for matching tones and applies channel note settings. */
 void start_channel_note(u8 channel_id, s16 note, u8 velocity)

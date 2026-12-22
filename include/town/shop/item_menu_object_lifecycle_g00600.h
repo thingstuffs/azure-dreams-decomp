@@ -1,7 +1,6 @@
 #ifndef TOWN_SHOP_ITEM_MENU_OBJECT_LIFECYCLE_G00600_H
 #define TOWN_SHOP_ITEM_MENU_OBJECT_LIFECYCLE_G00600_H
 /* Item menu object lifecycle declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B0CB4. */
 
 #include "common.h"
 #include "town/shop/display_objects.h"
@@ -14,7 +13,7 @@ extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_h
 extern s32 func_800B0718(void);
 #include "town/player/selection_object_action_g00534.h"
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 #include "town/shop.h"
 
 #endif

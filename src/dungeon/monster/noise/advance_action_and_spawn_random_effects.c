@@ -18,7 +18,7 @@ void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition
     s32 projection_aux;
     s32 projection_flags;
     ObjectNodeHeader *owner;
-    u16 spawn_count;                                       /* compiler-managed */
+    u16 spawn_count;
     u8 *directions;
     u16 *position_ptr;
     s32 *screen_pos;
@@ -44,9 +44,9 @@ void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition
     state = action->action_phase;
     switch (state) {
     case 0:
-    if (sprite->flags & 0x8000) {
+    if (sprite->flags & SPRITE_OFFSCREEN) {
         action->action_phase = 3U;
-        sprite->flags = (u16) (sprite->flags | 0x6000);
+        sprite->flags = (u16) (sprite->flags | SPRITE_ANIM_DONE);
         resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
         return;
     }
@@ -60,11 +60,11 @@ void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition
     case 1:
     wait_tick = action->action_timer + 1;
     action->action_timer = wait_tick;
-    if (((s16) wait_tick != 4) && !(sprite->flags & 0x8000)) {
+    if (((s16) wait_tick != 4) && !(sprite->flags & SPRITE_OFFSCREEN)) {
         return;
     }
     (sprite->frameTable) = noise_frame_set_1;
-    select_sprite_entry(sprite, noise_frame_set_1[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+    select_sprite_entry(sprite, noise_frame_set_1[VIEW_DIRECTION(actor->facing)], 0);
 
     action->action_timer = 0U;
     action->action_phase = (u8) (action->action_phase + 1);
@@ -73,16 +73,16 @@ void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition
     case 2:
     effect_tick = action->action_timer + 1;
     action->action_timer = effect_tick;
-    if (((s16) effect_tick == 0x11) || (sprite->flags & 0x8000)) {
+    if (((s16) effect_tick == 0x11) || (sprite->flags & SPRITE_OFFSCREEN)) {
         action->action_timer = 0U;
         action->action_phase = (u8) (action->action_phase + 1);
     }
-    if ((action->action_timer == 0xB) || (sprite->flags & 0x8000)) {
+    if ((action->action_timer == 0xB) || (sprite->flags & SPRITE_OFFSCREEN)) {
         resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
     }
-    if (sprite->flags & 0xE000) {
+    if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
         (sprite->frameTable) = noise_attack_followup_direction_frames;
-        select_sprite_entry(sprite, noise_attack_followup_direction_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(sprite, noise_attack_followup_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
     }
     spawn_tick = action->action_timer;
     if ((u32) (spawn_tick - 9) < 5U) {
@@ -100,7 +100,7 @@ void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition
                 effect_data->remaining = 0x19;
                 effect_data->initial_count = 0x19;
                 /* This address holds damp_and_fade_effect_sprite in the Noise overlay. */
-                effect->update_callback = &project_sprite_entries_to_quads;
+                effect->update_callback = (void (*)())project_sprite_entries_to_quads;
                 effect_data->anchor = motion;
                 effect_data->facing = actor->facing;
                 effect_sprite = effect->sprite;
@@ -158,8 +158,7 @@ void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition
                 position[2] = motion->z.w.i;
                 effect_sprite->depth_bias = (s16) ((effect_depth - RotTransPers(position_ptr,
                     screen_pos, &projection_aux, &projection_flags))
-                    - (view_direction_depth_biases[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + effect_data->facing
-                    + 0x100) >> 9) & 7] * 2));
+                    - (view_direction_depth_biases[VIEW_DIRECTION(effect_data->facing)] * 2));
             }
             next_count = spawn_count + 1;
             spawn_count = next_count;
@@ -168,7 +167,7 @@ void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition
     return;
 
     case 3:
-    if (sprite->flags & 0xE000) {
+    if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
         spend_actor_mp(actor, 0x100);
         action->unk_8C.handler = &update_noise_behavior;
         g_dungeon_status.active_actor = 0;

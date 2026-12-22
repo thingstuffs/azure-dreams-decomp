@@ -17,6 +17,7 @@
 #include "dungeon/monster/beldo_large_frames.h"
 
 #include "dungeon/actor/state.h"
+#include "shared/actor_status_flags.h"
 
 /* Advance the actor_arg state, updating directional tables and the shared counter. */
 void wait_multi_form_actor_mp(ActorRecord *context, ObjectPosition *callback_arg, SpriteFrameState *object_arg, ActorRecord *actor_arg) {
@@ -32,7 +33,7 @@ void wait_multi_form_actor_mp(ActorRecord *context, ObjectPosition *callback_arg
     state = context->action_phase;
     switch (state) {
     case 0:
-        if (!(object_arg->flags & 0xE000)) {
+        if (!(object_arg->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -61,7 +62,7 @@ void wait_multi_form_actor_mp(ActorRecord *context, ObjectPosition *callback_arg
             if (kind == 0xE || (kind < 0xF ? kind == 0xD : kind == 0xF)) {
                 (object->frameTable) = beldo_large_frame_set_7;
                 select_sprite_entry(object,
-                    beldo_large_frame_set_7[((g_game_work.view.camera_rotation.parts.viewAngle + actor_arg->facing + 0x100) >> 9) & 7], 0);
+                    beldo_large_frame_set_7[VIEW_DIRECTION(actor_arg->facing)], 0);
             }
             g_dungeon_status.activity_counts.parts.pending_action_count++;
             context->action_phase++;
@@ -79,11 +80,11 @@ void wait_multi_form_actor_mp(ActorRecord *context, ObjectPosition *callback_arg
             return;
         }
         actor_flags = actor_arg->flags1C;
-        if (actor_flags & 0x100) {
+        if (actor_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(context, callback_arg, object, actor_arg);
             return;
         }
-        if (actor_flags & 0x80000) {
+        if (actor_flags & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(context, callback_arg, object, actor_arg);
             update_multi_form_actor_movement(context, callback_arg, object, actor_arg);
             return;
@@ -105,14 +106,14 @@ void wait_multi_form_actor_mp(ActorRecord *context, ObjectPosition *callback_arg
         if (kind == 0xE || (kind < 0xF ? kind == 0xD : kind == 0xF)) {
             (object->frameTable) = beldo_large_frame_set_7;
             select_sprite_entry(object,
-                beldo_large_frame_set_7[((g_game_work.view.camera_rotation.parts.viewAngle + actor_arg->facing + 0x100) >> 9) & 7], 0);
+                beldo_large_frame_set_7[VIEW_DIRECTION(actor_arg->facing)], 0);
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         context->action_phase++;
         return;
     case 2:
         object = object_arg;
-        if (object->flags & 0xE000) {
+        if (object->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             context->unk_8C.handler = beldo_large_action_resume_address;
         }

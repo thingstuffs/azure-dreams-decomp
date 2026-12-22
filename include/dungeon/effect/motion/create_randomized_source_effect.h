@@ -70,15 +70,14 @@ typedef struct RandomSourceMotionScratch {
 } RandomSourceMotionScratch;
 
 /* Updates effect movement, target spinning, and completion across animation states. */
-void initialize_timed_motion_step(u16, u32);
 #include "slus.h"
 void drain_audio_commands_and_service_channels(void);
-extern u8 D_80024048[];
+void D_80024048(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 #include "modules/dungeon_ovl_1852800.h"
 #include "shared/entity.h"
 void D_80024288(ScaledRotatingEffectBody *, ObjectPosition *, SpriteFrameState *);
 extern SpritePartCommand scaled_rotating_effect_commands;
-extern s32 clipped_sprite_renderer_address(u8 *first_data, s32 link_value, SpriteFrameState *value_record);
+#include "engine/graphics/lit_mesh_callback_data.h"
 void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectPosition *position, SpriteFrameState *status);
 void *create_randomized_source_effect(TargetLiftSpellBody *parent);
 void advance_scaled_rotating_effect(ScaledRotatingEffectBody *object, ObjectPosition *motion, SpriteFrameState *effect);

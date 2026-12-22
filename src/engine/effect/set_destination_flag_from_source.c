@@ -24,8 +24,8 @@ void initialize_shared_sprite_fade_display(void) {
     dst->flags = 0;
     dst->tpage_abr = 0;
 
-    if (context->source == (SpriteSourceEntry *)flagged_effect_source_1 ||
-        context->source == (SpriteSourceEntry *)flagged_effect_source_0) {
+    if (context->source == flagged_effect_source_1 ||
+        context->source == flagged_effect_source_0) {
         dst->flags |= 0x400;
     }
 

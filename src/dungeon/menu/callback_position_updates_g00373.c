@@ -47,7 +47,7 @@ void move_value_toward_target(DungeonMenuSetupBody *menu, s32 unused_coord, s32 
         mode = mode % 2;
     }
     result = link_indexed_entry_chain(handle, mode);
-    /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence). */
+    /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
     do {
         /* The head display node sits in the node's sprite slot; draw_tinted_node_sprites reads it back as a node. */
         dungeon_menu_object->sprite = (SpriteFrameState *)result;

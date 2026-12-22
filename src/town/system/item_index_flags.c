@@ -8,13 +8,6 @@
 #include "town/shop.h"
 #include "engine/node.h"
 
-/* Sibling of w_800510DC.c / code9.c / code10.c: sets the "used"/flag bit
- * (0x8000) on a 16-bit flags field 2 bytes before a0, and on the global
- * 32-bit flags word D_800814A0. Here the target reuses a SINGLE lui-computed
- * base register across both the load and the store of D_800814A0 (no second
- * lui before the store), the "array/struct >8B" codegen shape noted in
- * w_800510DC.c rather than the two-independent-lui -G0 shape. */
-
 
 /*
  * Initializes tagged data in the object payload, unlinks the object from both scene lists, and
@@ -22,18 +15,17 @@
  */
 static void remove_object_with_item_data(TownObjectRecord *object, s32 item_index)
 {
-    install_slot_record_with_extra_data(item_index, &object->item_subtype);
+    install_slot_record_with_extra_data(item_index, &object->item);
     unlink_scene_list_node(object);
     unlink_node_if_registered(object);
-    NODE_HEADER(object)->flags |= NODE_REMOVE;
-    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    NODE_MARK_REMOVE(object);
 }
 
 /*
  * Returns zero when get_item_chk finds no item; otherwise updates the indexed item data and
  * removal flags and returns one.
  */
-s32 remove_object_if_item_found(TownObjectRecord *object, void *unused_subject, struct ObjectPosition *unused_motion,
+s32 remove_object_if_item_found(TownObjectRecord *object, TownObjectRecord *unused_subject, struct ObjectPosition *unused_motion,
                                 struct SpriteFrameState *unused_sprite, s32 *unused_work) {
     s32 item_index;
 

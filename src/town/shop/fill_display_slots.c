@@ -56,4 +56,3 @@ void fill_display_slots(ActorRecord *source, ItemMenuPart **output) {
         } while (index < 3);
     }
 }
-/* MECHANISM: A 3-pointer stack array forces the retail 0x40 frame. */

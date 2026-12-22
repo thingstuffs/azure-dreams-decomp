@@ -1,9 +1,5 @@
 #include "sdk/libc.h"
-/* Format compared object statistics and populate display rows.
- * Evidence: proven (string literals).
- * town/engine#g1058 J1[800892C0,800892C8,800892CC,800892F0,800892FC,80089304,80089324,8008933C,80089340]
- * B2@0x8008929c; B2@0x80089ae8; partial span, complete TU edges unknown.
- */
+/* Format compared object statistics and populate display rows. */
 #include "town/shop/stat_display.h"
 #include "engine/menu.h"
 #include "engine/text.h"
@@ -176,9 +172,8 @@ void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display) {
     } scratch;
     s16 icon_y;
     s32 text_y;
-    s32 item_data;
+    const char *item_data;
     s32 row_index;
-    DungeonItemEntry **entry_slot;
     DungeonItemEntry *entry;
     DungeonItemEntry *entry_info;
     ItemMenuPartPosition *icon;
@@ -191,16 +186,15 @@ void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display) {
     icon_y = 0x66;
     text_y = 0xD8;
     for (; row_index < 3; row_index++) {
-        entry_slot = (DungeonItemEntry **)((s32)(row_index << 2) + (long)&scratch.entries[0]);
         row_display = display + row_index;
-        entry = *entry_slot;
+        entry = scratch.entries[row_index];
         if (entry == NULL) {
             break;
         }
         item_data = select_item_data(entry, &scratch.text_style);
         set_display_entry_text_and_position(row_display[6], item_data, scratch.text_style, 0x58, text_y);
-        set_storage_entry_text(row_display[9], format_optional_signed_value(*entry_slot, scratch.detail_text), 0, 0xA0, text_y);
-        entry_info = *entry_slot;
+        set_storage_entry_text(row_display[9], format_optional_signed_value(scratch.entries[row_index], scratch.detail_text), 0, 0xA0, text_y);
+        entry_info = scratch.entries[row_index];
         row_display[12]->handler = lookup_item_category_mapped_value(entry_info->kind, entry_info->subtype);
         row_display[12]->position->x = -0x30;
         text_y += 0x10;

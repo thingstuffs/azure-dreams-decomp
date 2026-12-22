@@ -39,7 +39,7 @@ void update_griffon_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFr
             begin_actor_display_action(action, motion, sprite, griffon_slot_f_defeat_direction_frames);
             return;
         }
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             action->action_timer = 0;
             action->action_phase = 3;
             return;
@@ -64,7 +64,7 @@ void update_griffon_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFr
 
         if (action->action_timer > 0) {
             action->action_timer = action->action_timer - 1;
-        } else if (sprite->flags & 0x6000) {
+        } else if (sprite->flags & SPRITE_ANIM_DONE) {
             action->action_timer = 0;
         }
 
@@ -81,7 +81,7 @@ void update_griffon_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFr
         sprite->frameTable = griffon_frame_set_12;
         select_sprite_entry(
             sprite,
-            griffon_frame_set_12[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            griffon_frame_set_12[VIEW_DIRECTION(entity->facing)],
             0);
         action->action_phase++;
         return;
@@ -91,14 +91,14 @@ void update_griffon_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFr
             dir_step_x[(entity->movement_facing >> 9) & 7] << 14;
         motion->velocity_y.v +=
             dir_step_y[(entity->movement_facing >> 9) & 7] << 14;
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
 
         sprite->frameTable = griffon_frame_set_12;
         select_sprite_entry(
             sprite,
-            griffon_frame_set_12[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            griffon_frame_set_12[VIEW_DIRECTION(entity->facing)],
             0);
         action->action_timer = 8;
         action->action_phase++;

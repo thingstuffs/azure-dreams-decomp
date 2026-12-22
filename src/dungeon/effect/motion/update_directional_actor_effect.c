@@ -14,9 +14,8 @@
 #include "dungeon/system.h"
 
 
-/* The module's entry pointer: the first word of its read-only data, at the row's own address
- * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The switch table follows it at 0x80024008
- * (gcc's .align 3 for jump tables), and the code starts after the table. */
+/* The module's entry pointer, the first word of its read-only data. The switch table of the switch below
+ * follows it, and then the code. */
 
 void (*const dungeon_1972800_entry)(TimedModelTintSpellBody *, void *) = update_spiral_darkening_spell;
 
@@ -52,6 +51,7 @@ void update_spiral_darkening_spell(TimedModelTintSpellBody *effect, void *color_
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = directional_effect_sprite_data;
         create_timed_model_effect(NODE_HEADER(effect->spell.caster), effect->spell.context, 0, 0);
         effect->spell.phase++;
+    /* fallthrough */
     case 1:
         actor_slot = &primary_actor_record;
         if (!(*effect->spell.context & 0x80)) {
@@ -103,7 +103,7 @@ void update_spiral_darkening_spell(TimedModelTintSpellBody *effect, void *color_
                 model_colors->color.c.b = 0x20U;
             }
         }
-        if (!(reference_tile_object.flags & 0x8000)) {
+        if (!(reference_tile_object.flags & SPRITE_OFFSCREEN)) {
             fade_left = (u16) effect->countdown - 1;
             effect->countdown = fade_left;
             if ((fade_left << 0x10) >= 0) {
@@ -125,16 +125,14 @@ void update_spiral_darkening_spell(TimedModelTintSpellBody *effect, void *color_
         }
         g_dungeon_status.active_actor = 0;
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
-        NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | 0x8000);
+        NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | NODE_REMOVE);
         object_flag_block.flags =
-            (s32) (object_flag_block.flags | 0x8000);
+            (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
     spiral_effect_active_count[0] = 0;
     return;
 }
 
-
-   /* arg2 in update_spiraling_effect_growth_and_fade */
 
 /* Updates a spiraling effect's growth, motion, and fade-out. */
 void update_spiraling_effect_growth_and_fade(SpiralingBody *effect, ObjectPosition *position, SpriteFrameState *sprite_arg)
@@ -240,10 +238,8 @@ void update_spiraling_effect_growth_and_fade(SpiralingBody *effect, ObjectPositi
 }
 
 
-/* Spawn the spiraling effect unless the shared bank stop flag is set.
- * The third ABI argument is unused in retail. The final argument mirrors
- * the direction and is retained in the spawned state.
- */
+/* Spawn the spiraling effect unless the shared bank stop flag is set. The third argument is unused. The final
+ * argument mirrors the direction and is kept in the spawned state. */
 void spawn_spiral_effect(ObjectNodeHeader *anchor, s16 angle, s16 unused, ActorRecord *target, s32 mirrored)
 {
     ObjectNodeHeader *node;
@@ -266,7 +262,7 @@ void spawn_spiral_effect(ObjectNodeHeader *anchor, s16 angle, s16 unused, ActorR
     sprite = node->sprite;
     sprite->source = directional_effect_sprite_data;
     sprite->tpage_abr = 0x20;
-    sprite->flags |= 0xC;
+    sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
     state = NODE_BODY(node);
     state->start_angle = angle;
     if (mirrored != 0) state->start_angle = angle + 0x800;

@@ -1,6 +1,4 @@
-/* Flagged tile scan.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800AE700, CL:town/func_800AE78C, CL:town/func_800AEA50, CL:town/func_800AEC1C.
- */
+/* Flagged tile scan. */
 #include "town/map/flagged_tile_scan_g00593.h"
 #include "slus/tile_key_pair_count_data.h"
 #include "town/map.h"
@@ -22,8 +20,7 @@ void append_valid_key_pair(s32 first_value, s32 second_value, u32 unused_cell) {
 
 /* Visit and count flagged grid cells along two opposite directions for up to ten steps. */
 s32 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y) {
-        /* The six spilled locals. Declaration order == stack slot order:
-       0x10, 0x18, 0x20, 0x28, 0x30, 0x34($sp). */
+        /* The declaration order of the first six locals matters; another order does not match. */
     u16 *map_base;
     u16 reverse_dir;
     u16 fwd_count;
@@ -41,7 +38,7 @@ s32 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y
     register s16 fwd_x;
     register s16 fwd_blocked;
     register s16 rev_blocked;
-    register GridInfo *grid;
+    register MapGrid *grid;
     register s32 step_count;
     s32 one;
     register s32 fwd_x_test;
@@ -62,7 +59,6 @@ s32 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y
     s32 rev_dx;
     s32 visit_count;
     s32 fwd_dy;
-    s32 rev_step_offset;
     s32 rev_dy;
     s32 fwd_map_x;
     u16 *fwd_map_base;
@@ -71,7 +67,6 @@ s32 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y
     s32 rev_row_shift;
     s32 rev_map_x;
     void *y_steps_addr;
-    s16 *rev_y_step;
     s32 rev_step_dir;
     grid = &scene_geometry;
     rev_blocked = 0;
@@ -82,7 +77,7 @@ s32 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y
     fwd_y = start_y;
     step_count = 0;
     one = 1;
-    map_base = scene_geometry.map_base;
+    map_base = scene_geometry.cells;
     x_steps = dir_step_x;
     rev_count = 0;
     fwd_count = 0;
@@ -98,20 +93,20 @@ s32 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y
         fwd_x_test = fwd_x << 0x10;
         fwd_check_x = fwd_x_test >> 0x10;
         if ((fwd_check_x < 0) ||
-            ((fwd_check_x < (one << grid->x_shift)) == 0)) {
+            ((fwd_check_x < (one << grid->shiftX)) == 0)) {
             fwd_blocked = 1;
         }
         fwd_y_high = fwd_y << 0x10;
         fwd_check_y = fwd_y_high >> 0x10;
         if ((fwd_check_y < 0) ||
-            ((fwd_check_y < (one << grid->y_shift)) == 0)) {
+            ((fwd_check_y < (one << grid->shiftY)) == 0)) {
             fwd_blocked = 1;
         }
         fwd_stopped = fwd_blocked;
         if (fwd_stopped == 0) {
             fwd_map_x = (fwd_x << 0x10) >> 0x10;
             fwd_map_y = (fwd_y << 0x10) >> 0x10;
-            fwd_row_shift = grid->x_shift;
+            fwd_row_shift = grid->shiftX;
             fwd_map_base = map_base;
             fwd_cell = &fwd_map_base[fwd_map_x + (fwd_map_y << fwd_row_shift)];
             fwd_cell_flags = *fwd_cell;
@@ -138,20 +133,20 @@ s32 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y
         rev_x_high = rev_x << 0x10;
         rev_check_x = rev_x_high >> 0x10;
         if ((rev_check_x < 0) ||
-            ((rev_check_x < (one << grid->x_shift)) == 0)) {
+            ((rev_check_x < (one << grid->shiftX)) == 0)) {
             rev_blocked = 1;
         }
         rev_y_high = rev_y << 0x10;
         rev_check_y = rev_y_high >> 0x10;
         if ((rev_check_y < 0) ||
-            ((rev_check_y < (one << grid->y_shift)) == 0)) {
+            ((rev_check_y < (one << grid->shiftY)) == 0)) {
             rev_blocked = 1;
         }
         rev_stopped = rev_blocked;
         if (rev_stopped == 0) {
             rev_map_x = (rev_x << 0x10) >> 0x10;
             rev_map_y = (rev_y << 0x10) >> 0x10;
-            rev_row_shift = grid->x_shift;
+            rev_row_shift = grid->shiftX;
             rev_map_base = map_base;
             rev_cell = &rev_map_base[rev_map_x + (rev_map_y << rev_row_shift)];
             rev_cell_flags = *rev_cell;
@@ -159,15 +154,11 @@ s32 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y
                 *rev_cell = rev_cell_flags | 0x4000;
                 append_valid_key_pair((u16)rev_x, (u16)rev_y, rev_cell_flags);
                 {
-                    register u16 *rev_x_step;
 
                     rev_count += 1;
                     rev_step_dir = reverse_dir;
-                    rev_step_offset = rev_step_dir << 1;
-                    rev_x_step = (u16 *)(rev_step_offset + (unsigned long)x_steps);
-                    rev_y_step = dir_step_y + rev_step_dir;
-                    rev_dx = *rev_x_step;
-                    rev_dy = (u16)*rev_y_step;
+                    rev_dx = (u16)x_steps[rev_step_dir];
+                    rev_dy = (u16)dir_step_y[rev_step_dir];
                     rev_x += rev_dx;
                     rev_y += rev_dy;
                 }
@@ -176,8 +167,8 @@ s32 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y
             }
         }
         step_count += 1;
-        visit_count = fwd_x << 0x10; /* loop-bottom reference; keeps the s2/s3
-                                       walker birth order (do not remove) */
+        visit_count = fwd_x << 0x10; /* The value assigned to visit_count here is never used; the assignment
+                                      * is kept because without it the code does not match. */
     } while (step_count < 10);
     visit_count = (s16)(fwd_count + rev_count);
     return visit_count;

@@ -1,6 +1,6 @@
 #ifndef TOWN_EVENT_STATE_H
 #define TOWN_EVENT_STATE_H
-/* Prototypes of the functions defined in src/town/event/state/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/event/state/. */
 
 #include "common.h"
 #include "shared/town_object.h"
@@ -19,7 +19,7 @@ struct SpriteFrameState;
 void initialize_object_state_from_selector(TownObjectRecord *context, ObjectPosition *selector, SpriteFrameState *state);
 
 /* initialize_optional_object_state.c */
-void initialize_optional_object_state(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *sprite, void *init_value);
+void initialize_optional_object_state(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *sprite, TownStateHandler *state_handlers);
 
 /* init_trigger_action_object.c */
 void init_trigger_action_object(TownObjectRecord *record_data, ObjectPosition *placement, struct SpriteFrameState *unused_sprite);
@@ -36,10 +36,10 @@ void set_actor_drop_state(TownObjectRecord *object, struct MovingCollider *state
 /* spawn_and_flag_object_parts_g01128.c */
 void spawn_and_flag_object_parts(struct TownObjectRecord *object, s32 unused, ObjectPosition *position);
 void unlink_and_remove_scene_object(TownObjectRecord *object, struct MovingCollider *unused_owner, ObjectPosition *unused_position, s32 unused_dispatch_param);
-struct ObjectNodeHeader *create_town_effect_object(struct ObjectNodeHeader *parent, IntVector3 *position, void *update_callback, void *state_callback);
+struct ObjectNodeHeader *create_town_effect_object(struct ObjectNodeHeader *parent, IntVector3 *position, void (*update_callback)(), TownStateHandler state_callback);
 void run_object_secondary_callback(struct TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *context);
 void update_timed_object_to_height_limit(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *appearance);
-void fade_object_primitive(void *object, ObjectPosition *unusedContext, SpriteFrameState *primitive);
+void fade_object_primitive(TownObjectRecord *object, ObjectPosition *unusedContext, SpriteFrameState *primitive);
 void spawn_randomized_effect_parts(struct TownObjectRecord *source_data, IntVector3 *origin);
 
 extern s32 selector_object_sprite_source[];

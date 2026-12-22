@@ -19,16 +19,10 @@ struct ObjectNodeHeader;
 extern s32 town_resource_descriptors[218];
 #include "town/data.h"
 #include "engine/object.h"
-s32 register_node(struct ObjectNodeHeader *entry, void *registration_id);
+#include "engine/node/registration.h"
 #include "engine/window/params.h"
 #include "town/map/state_data.h"
-extern u8 D_80037714;
-extern const WindowParameters *D_800CFB74[];
-extern TownMapUpdate D_800CFC44[];
 
-extern void *town_map_state_values[];
-extern u8 town_map_cancel_script[];
-extern u8 town_map_confirm_script[];
 void process_pending_resource_load(void);
 void write_resource_command(s32 value, s32 command);
 void write_town_map_resource_command(s32 entry_index);

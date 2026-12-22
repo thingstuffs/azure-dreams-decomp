@@ -10,6 +10,8 @@
 #include "dungeon/system.h"
 #include "dungeon/item.h"
 #include "dungeon/level.h"
+#include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
 typedef struct Ent Ent;
 
 typedef long long s64;
@@ -31,8 +33,8 @@ s32 begin_front_tile_attack(ActorRecord *body, ObjectPosition *unused, SpriteFra
             + (u16)dir_step_y[direction]) & 0xFFFF, (s16) actor->ground_height);
         actor->target = target;
         if (!(GAME_STATE->log.head.flags & 1) && (target != 0)
-            && (target->flags14 & 0x4000)
-            && (GAME_STATE->options.toggle_flags & 1) && !(actor->flags1C & 0x410)) {
+            && (target->flags14 & ACTOR_PARTY_MEMBER)
+            && (GAME_STATE->options.toggle_flags & 1) && !(actor->flags1C & (ACTOR_BLIND | ACTOR_CONFUSED))) {
             actor->target = NULL;
             return 0;
         }

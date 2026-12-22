@@ -586,7 +586,7 @@
       "flags": "-G0",
       "placement": "initialize_item_menu_panel_rectangle",
       "bindings": {
-        "D_800D15B8": "0x800247f0",
+        "item_menu_panel_rectangle": "0x800247f0",
         "build_panel_rectangle_packets": "0x80048e00"
       },
       "functions": [

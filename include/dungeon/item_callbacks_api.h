@@ -6,6 +6,7 @@ struct ActorRecord;
 /* The linked fade factory initializes the counter and retains its source actor.
  * Its installed ascent callback advances the phase and draws this many streaks. */
 typedef struct dungeon_return_magic_object {
+    /* PAD: Bytes 0x00-0x49, 0x4E-0x51, 0x54-0x67 keep the body layout. Nothing uses them after the node is cleared. */
     unsigned char pad_00[0x4A];
     short phase;
     unsigned short counter;
@@ -15,7 +16,7 @@ typedef struct dungeon_return_magic_object {
     struct ActorRecord *owner;
 } ReturnMagicAscentBody;
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 struct OrbitingParticleBody;
 struct ObjectPosition;
 struct RadialParticleBurstBody;

@@ -64,8 +64,7 @@ void update_settings_phase_motion(SettingsEffectObjectBody *state, ObjectPositio
         return;
 
     case 255:
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
         return;
 
     default:

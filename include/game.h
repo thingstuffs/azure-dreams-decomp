@@ -1,11 +1,10 @@
 #ifndef GAME_H
 #define GAME_H
 
-/* Reconstructed game types. Data-table names, record sizes and field lists are
- * cross-referenced from the Azure Dreams randomizer's romAddresses/rowLength map
- * (ref/adrando-findings.md) — facts about the binary only (addresses, sizes,
- * names are not copyrightable); no code was copied. Layouts marked "provisional"
- * still need exact field offsets confirmed from the disassembly / ref/adrando. */
+/* Reconstructed game types. Data table names, record sizes and field lists are cross-referenced from the
+ * romAddresses/rowLength map of the Azure Dreams randomizer. These are facts about the binary only
+ * (addresses, sizes and names are not copyrightable); no code was copied. Layouts marked "provisional" still
+ * need exact field offsets to be confirmed. */
 
 /* One ability (spell) slot: three bytes, no padding, so three slots fill +0x08..+0x10 of the
  * species template and of the actor that init_monster_from_stats seeds from it.  Action codes

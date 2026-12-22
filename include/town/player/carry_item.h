@@ -8,7 +8,7 @@ struct ObjectPosition;
 struct SpriteFrameState;
 
 /* The node supplies position and sprite; the lookup only reads record. */
-void *get_linked_carry_item_data(struct TownPlayerRecord *record, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+struct DungeonItemEntry *get_linked_carry_item_data(struct TownPlayerRecord *record, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void *plt_carry_on_chk_ext(void);
 #include "town/player/item.h"
 

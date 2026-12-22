@@ -7,6 +7,7 @@
 #include "dungeon/monster/beldo.h"
 #include "engine/scene.h"
 #include "shared/object_node.h"
+#include "shared/object_node_flags.h"
 
 /* Copies part state and applies smoothed position offsets and phase-dependent shading. */
 void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition *output_transform, SpriteFrameState *target_part)
@@ -69,7 +70,7 @@ void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosi
             render_part->color.c.g = brightness;
             render_part->color.c.r = brightness;
         }
-        if (!(owner_part->flags & 0x8000) &&
+        if (!(owner_part->flags & SPRITE_OFFSCREEN) &&
             owner_part->frame_index == 0xC && owner_part->frame_ticks == 1) {
             func_800A4398(0x709);
         }
@@ -92,15 +93,15 @@ void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosi
             render_part->color.c.g = brightness;
             render_part->color.c.r = brightness;
         }
-        if (!(owner_part->flags & 0x8000) &&
+        if (!(owner_part->flags & SPRITE_OFFSCREEN) &&
             owner_part->frame_index == 0x4 && owner_part->frame_ticks == 1) {
             func_800A4398(0x709);
         }
     }
 
     func_80047454(render_part);
-    if (owner->flags & 0x8000) {
-        NODE_HEADER(root)->flags |= 0x8000;
+    if (owner->flags & NODE_REMOVE) {
+        NODE_HEADER(root)->flags |= NODE_REMOVE;
         beldo_old_transition_flags[0] |= 0x8000;
     }
 }

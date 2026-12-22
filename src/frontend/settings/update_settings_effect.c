@@ -128,7 +128,7 @@ void update_settings_effect(SettingsVisualEffectBody *effect) {
                 sprite->angle_z = -effect->angle;
             }
             sprite->tpage_abr = 0x60;
-            sprite->flags = (u16) (sprite->flags | 0xC);
+            sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
             sprite->source = effect_tables.sources[color_step_or_index];
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;

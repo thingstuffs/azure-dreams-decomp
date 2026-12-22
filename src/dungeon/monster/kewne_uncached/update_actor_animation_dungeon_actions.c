@@ -44,7 +44,7 @@ void update_actor_animation_dungeon_actions(ActorRecord *actor, ObjectPosition *
         anim_table = kewne_uncached_slot_b_reset_direction_frames;
         (sprite->frameTable) = anim_table;
         select_sprite_entry(sprite,
-            anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            anim_table[VIEW_DIRECTION(entity->facing)],
             0);
         return;
     }
@@ -79,10 +79,10 @@ void update_actor_animation_dungeon_actions(ActorRecord *actor, ObjectPosition *
         }
         current_anim = sprite->frameTable;
         if (current_anim == kewne_uncached_slot_b_turn_direction_frames) {
-            if (sprite->flags & 0xE000) {
+            if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
                 (sprite->frameTable) = kewne_uncached_frame_set;
                 select_sprite_entry(sprite,
-                    kewne_uncached_frame_set[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                    kewne_uncached_frame_set[VIEW_DIRECTION(entity->facing)],
                     0);
                 sprite->frame_ticks = 1;
                 actor->unk_A0.parts.high = 0;
@@ -93,7 +93,7 @@ void update_actor_animation_dungeon_actions(ActorRecord *actor, ObjectPosition *
             if (current_anim != idle_anim) {
                 (sprite->frameTable) = idle_anim;
                 select_sprite_entry(sprite,
-                    *((((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7) + idle_anim),
+                    *(VIEW_DIRECTION(entity->facing) + idle_anim),
                     0);
                 sprite->frame_ticks = 1;
                 actor->unk_A0.parts.high = 0;
@@ -148,7 +148,7 @@ void update_actor_animation_dungeon_actions(ActorRecord *actor, ObjectPosition *
                         return;
                     }
                 }
-                if ((func_801551CC(actor, context, sprite, 0) << 16) == 0) {
+                if (func_801551CC(actor, context, sprite, 0) == 0) {
                     return;
                 }
                 behavior = entity->action_flags | 0x4000;
@@ -160,7 +160,7 @@ void update_actor_animation_dungeon_actions(ActorRecord *actor, ObjectPosition *
                 switch (behavior) {
                 case 8:
                 case 9:
-                    if ((func_80154E10(actor, context, sprite, entity) << 16) != 0) {
+                    if (func_80154E10(actor, context, sprite, entity) != 0) {
                         return;
                     }
                     func_801550A8(actor, context, sprite, entity);
@@ -185,6 +185,7 @@ void update_actor_animation_dungeon_actions(ActorRecord *actor, ObjectPosition *
                     }
                 }
 
+                /* fallthrough */
                 case 12:
                     update_actor_status_and_mp(entity);
                     return;

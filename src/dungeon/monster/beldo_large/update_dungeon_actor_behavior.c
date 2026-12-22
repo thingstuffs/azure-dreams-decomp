@@ -114,7 +114,7 @@ void update_beldo_particle_burst(EncounterBurstBody *effect) {
         }
         timer_snapshot = effect->ticks;
         if (ramp_count > 0) {
-            /* BYTES: retail evidence: the test's operands survive (the arm compiled away); reconstructed as a conditional update of a local nothing reads in the retail build - any dead local set reproduces the bytes (decision 45, docs/evidence/r97_decisions.md) */
+            /* BYTES: the original tests this value but the branch left no code; the assignment inside is a stand-in that nothing reads. */
             if (timer_snapshot) {
                 next_state = 0;
             }
@@ -174,8 +174,7 @@ void update_beldo_particle_burst(EncounterBurstBody *effect) {
         return;
     case 3:
         g_dungeon_status.active_actor = 0;
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
 
         return;
     default:

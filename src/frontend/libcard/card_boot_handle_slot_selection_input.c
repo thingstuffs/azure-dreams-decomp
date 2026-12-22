@@ -7,6 +7,7 @@
 #include "frontend/libcard.h"
 #include "slus.h"
 #include "main.h"
+#include "shared/pad_state.h"
 
 
 /* Handle menu selection, directional repeat, and closing from controller input and update status. */
@@ -25,13 +26,13 @@ void card_boot_handle_slot_selection_input(CardSlotMenuState *object)
     needs_refresh = selection_step;
     if (held_buttons != 0) {
         pressed_buttons = (g_game_work.pressed_buttons);
-        if (pressed_buttons & 0x20) {
+        if (pressed_buttons & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             card_boot_destroy_slot_selection_menu(NODE_HEADER(object));
             init_card_boot_request_object(object->request, 0);
             return;
         }
-        if (pressed_buttons & 0x40) {
+        if (pressed_buttons & PAD_CROSS) {
             SD_Call(AUDIO_MENU_CONFIRM);
             if (object->slot_focus == 0) {
                 set_record_pair_to_one(object);
@@ -39,13 +40,13 @@ void card_boot_handle_slot_selection_input(CardSlotMenuState *object)
             } else {
                 card_boot_dispatch_selected_menu_action(object);
             }
-        } else if (held_buttons & 0x5000) {
-            if (pressed_buttons & 0x5000) {
+        } else if (held_buttons & (PAD_UP | PAD_DOWN)) {
+            if (pressed_buttons & (PAD_UP | PAD_DOWN)) {
                 object->repeat_ticks = 0;
                 pressed_buttons = (g_game_work.pressed_buttons);
-                if (pressed_buttons & 0x1000) {
+                if (pressed_buttons & PAD_UP) {
                     selection_step = -1;
-                } else if (pressed_buttons & 0x4000) {
+                } else if (pressed_buttons & PAD_DOWN) {
                     selection_step = 1;
                 }
             } else {
@@ -53,17 +54,17 @@ void card_boot_handle_slot_selection_input(CardSlotMenuState *object)
                 if (repeat_ticks >= 13) {
                     object->repeat_ticks = repeat_ticks - 4;
                     repeat_buttons = g_game_work.buttons;
-                    if (repeat_buttons & 0x1000) {
+                    if (repeat_buttons & PAD_UP) {
                         selection_step = -1;
-                    } else if (repeat_buttons & 0x4000) {
+                    } else if (repeat_buttons & PAD_DOWN) {
                         selection_step = 1;
                     }
                 } else {
                     object->repeat_ticks = repeat_ticks + 1;
                 }
             }
-        } else if (held_buttons & 0xA000) {
-            if (held_buttons & 0x2000) {
+        } else if (held_buttons & (PAD_RIGHT | PAD_LEFT)) {
+            if (held_buttons & PAD_RIGHT) {
                 object->slot_focus = 1;
             } else {
                 object->slot_focus = 0;

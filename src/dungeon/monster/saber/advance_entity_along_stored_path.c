@@ -10,6 +10,7 @@
 #include "dungeon/item.h"
 #include "dungeon/monster/saber.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/actor_status_flags.h"
 
 extern s32 check_movement_clearance_and_height(u32, void *, void *, s16);
 
@@ -47,14 +48,14 @@ void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion,
         (sprite->frameTable) = saber_frame_set_9;
         select_sprite_entry(
             sprite,
-            saber_frame_set_9[((g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7],
+            saber_frame_set_9[VIEW_DIRECTION(state->facing)],
             0);
     }
 
     x = sprite->tile_x;
     y = sprite->tile_y;
     move_flags = 0x3000;
-    if (state->flags1C & 0x2000) {
+    if (state->flags1C & ACTOR_PLAYER_SIDE) {
         move_flags = 0x300;
     }
     update_map_cell_flags_with_item_limit(x, y, move_flags);
@@ -77,14 +78,14 @@ void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion,
     next_x = sprite->tile_x;
     next_y = sprite->tile_y;
 
-    if (state->flags1C & 0x2000) {
+    if (state->flags1C & ACTOR_PLAYER_SIDE) {
         move_flags = 0x300;
     }
     cycle_map_cell_flags(next_x, next_y, move_flags);
 
     state->facing = heading;
     if (move_result == 3) {
-        if (!(g_dungeon_status.flags & 0x80) && !(sprite->flags & 0x8000)) {
+        if (!(g_dungeon_status.flags & 0x80) && !(sprite->flags & SPRITE_OFFSCREEN)) {
             initialize_actor_facing_sprite(body, motion, sprite, state);
             body->unk_8C.handler = 0;
         } else {
@@ -95,7 +96,7 @@ void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion,
         body->action_id = 0xF;
         body->unk_8C.handler = 0;
     }
-    state->flags1C |= 0x40000000;
+    state->flags1C |= ACTOR_REFRESH_GROUND;
     if (g_dungeon_status.flags & 0x80) {
         body->action_timer = 0;
         return;

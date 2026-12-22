@@ -28,14 +28,15 @@ void advance_troll_attack_sequence(ActorRecord *action, ObjectPosition *motion, 
         motion->velocity_x.v = 0;
         action->action_timer = 0;
         action->action_phase++;
-        if (!(sprite->flags & 0x8000)) {
+        if (!(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
 
+    /* fallthrough */
     case 1:
         timer = action->action_timer + 1;
         action->action_timer = timer;
-        if ((timer != 4) && !(sprite->flags & 0x8000)) {
+        if ((timer != 4) && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         action->action_timer = 0;
@@ -44,19 +45,19 @@ void advance_troll_attack_sequence(ActorRecord *action, ObjectPosition *motion, 
         case 13:
             sprite->frameTable = troll_slot_c_form_13_attack_direction_frames;
             select_sprite_entry(sprite,
-                troll_slot_c_form_13_attack_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                troll_slot_c_form_13_attack_direction_frames[VIEW_DIRECTION(entity->facing)],
                 0);
             return;
         case 14:
             sprite->frameTable = troll_slot_c_form_14_attack_direction_frames;
             select_sprite_entry(sprite,
-                troll_slot_c_form_14_attack_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                troll_slot_c_form_14_attack_direction_frames[VIEW_DIRECTION(entity->facing)],
                 0);
             return;
         case 15:
             sprite->frameTable = troll_slot_c_ranged_form_attack_direction_frames;
             select_sprite_entry(sprite,
-                troll_slot_c_ranged_form_attack_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                troll_slot_c_ranged_form_attack_direction_frames[VIEW_DIRECTION(entity->facing)],
                 0);
             action->action_phase = 5;
             play_sound_if_enabled(0x60C);
@@ -68,7 +69,7 @@ void advance_troll_attack_sequence(ActorRecord *action, ObjectPosition *motion, 
     case 2:
         timer = action->action_timer + 1;
         action->action_timer = timer;
-        if ((timer == 5) || (sprite->flags & 0x8000)) {
+        if ((timer == 5) || (sprite->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(entity, sprite, entity->facing, 1);
             action->action_timer = 0;
             action->action_phase++;
@@ -80,7 +81,7 @@ void advance_troll_attack_sequence(ActorRecord *action, ObjectPosition *motion, 
         return;
 
     case 3:
-        if (sprite->flags & 0xE000) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             spend_actor_mp(entity, 0x100);
             action->unk_8C.handler = troll_slot_c_action_callback;
             g_dungeon_status.active_actor = 0;
@@ -92,23 +93,24 @@ void advance_troll_attack_sequence(ActorRecord *action, ObjectPosition *motion, 
     case 5:
         timer = action->action_timer + 1;
         action->action_timer = timer;
-        if ((timer == 10) || (sprite->flags & 0x8000)) {
-            sprite->flags |= 0x0800;
+        if ((timer == 10) || (sprite->flags & SPRITE_OFFSCREEN)) {
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(0x804);
             func_8015921C(action, motion, sprite, entity);
             func_801594FC(action, motion, sprite, entity);
         }
         if ((action->action_timer == 12) ||
-            (sprite->flags & 0x8000)) {
+            (sprite->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(entity, sprite, entity->facing,
                 action->tail.scratch.troll.travel_steps);
         }
         if ((action->action_timer == 20) ||
-            (sprite->flags & 0x8000)) {
-            sprite->flags &= 0xF7FF;
+            (sprite->flags & SPRITE_OFFSCREEN)) {
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
             action->action_timer = 0;
             action->action_phase = 3;
         }
+    /* fallthrough */
     case 4:
     default:
         return;

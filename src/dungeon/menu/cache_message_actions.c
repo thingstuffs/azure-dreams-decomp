@@ -4,6 +4,7 @@
 #include "shared/audio_commands.h"
 #include "shared/game_work.h"
 #include "slus.h"
+#include "shared/pad_state.h"
 
 /* Queue a script message and install the panel-specific continuation. */
 void queue_menu_message(ObjectNodeHeader *node)
@@ -35,7 +36,7 @@ void start_menu_message_mode(ObjectNodeHeader *node)
 /* Play the cancellation sound and schedule the owning node to close. */
 void poll_party_menu_cancel(CachedPartyMenu *menu)
 {
-    if (g_game_work.buttons != 0 && (g_game_work.pressed_buttons & 0x20)) {
+    if (g_game_work.buttons != 0 && (g_game_work.pressed_buttons & PAD_CIRCLE)) {
         SD_Call(AUDIO_CANCEL);
         schedule_party_menu_close(NODE_HEADER(menu));
     }
@@ -44,7 +45,7 @@ void poll_party_menu_cancel(CachedPartyMenu *menu)
 /* Play the cancellation sound and schedule the action menu to close. */
 void poll_cached_action_owner_cancel(CachedItemActionMenu *menu)
 {
-    if (g_game_work.buttons != 0 && (g_game_work.pressed_buttons & 0x20)) {
+    if (g_game_work.buttons != 0 && (g_game_work.pressed_buttons & PAD_CIRCLE)) {
         SD_Call(AUDIO_CANCEL);
         schedule_action_menu_close(NODE_HEADER(menu));
     }

@@ -1,4 +1,4 @@
-/* Variant of reset_and_release_beldo_effect_slots (dungeon/func_81254460, file 0x1274460) in the stale Beldo bank: it reads offset 0x397C of the fixed page 0x800E0000 where the home reads 0x3D7C; every other difference is a relocation to the stale-bank data. */
+/* A second version of reset_and_release_beldo_effect_slots for the stale Beldo bank. It reads offset 0x397C of the fixed page 0x800E0000 where the other reads 0x3D7C, and uses that bank's data. */
 #include "common.h"
 #include "dungeon/stale_bank_imports.h"
 #include "shared/game_state.h"
@@ -37,8 +37,8 @@ void reset_and_release_beldo_effect_slots_variant(void) {
     beldo_command_ticks_stale_bank = 0;
     /* BYTES: Signed halfword stores keep the script load after the three clears. */
     *(s16 *)&flags_base->log.head.cursor = 0;
-    *(s16 *)&flags_base->log.head.repeat = 0; /* BYTES: the member store moves the script load (bytes-20261221-m7) */
-    *(s16 *)&flags_base->log.head.length = 0; /* BYTES: the member store moves the script load (bytes-20261221-m8) */
+    *(s16 *)&flags_base->log.head.repeat = 0; /* BYTES: the member store moves the script load */
+    *(s16 *)&flags_base->log.head.length = 0; /* BYTES: the member store moves the script load */
     state_flags = (state_flags | 9) & 0xFFEF;
     flags_base->log.head.flags = state_flags;
     saved_state = beldo_reset_log_data_pointer;

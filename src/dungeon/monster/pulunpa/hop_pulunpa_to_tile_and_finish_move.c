@@ -28,12 +28,12 @@ void hop_pulunpa_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *moti
     move_state = body->action_phase;
     switch (move_state) {
     case 0:
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             u8 *direction_table = pulunpa_alternate_hop_takeoff_frames;
 
             (sprite->frameTable) = direction_table;
             select_sprite_entry(sprite,
-                direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                direction_table[VIEW_DIRECTION(actor->facing)],
                 0);
             body->action_state_flags |= 8;
             actor->flags1C &= ~ACTOR_GROUNDED;
@@ -97,7 +97,7 @@ void hop_pulunpa_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *moti
             direction_table = pulunpa_alternate_hop_landing_frames;
             (sprite->frameTable) = direction_table;
             select_sprite_entry(sprite,
-                direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                direction_table[VIEW_DIRECTION(actor->facing)],
                 0);
             body->action_phase++;
         }
@@ -126,19 +126,19 @@ void hop_pulunpa_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *moti
     }
 
     actor_flags = (actor->flags1C);
-    if (actor_flags & 0x2000) {
+    if (actor_flags & ACTOR_PLAYER_SIDE) {
         if (actor->action_flags & ACTOR_ACTION_PENDING) {
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
-    } else if (!(actor_flags & 0x410)) {
-        if (actor_flags & 0x20000) {
+    } else if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+        if (actor_flags & ACTOR_PLAYER_AWARE) {
             actor->facing = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y,
                 reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_aux);
         }
     }
 
-    if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
+    if (check_actor_floor_trap(sprite, actor) > 0) {
         body->unk_8C.handler = pulunpa_variant_action_address;
         on_actor_status_updated(actor);
     }

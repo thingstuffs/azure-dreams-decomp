@@ -23,19 +23,7 @@
 #include "town/player/interaction_updates.h"
 #include "town/scene/active_object_overlap_g00529.h"
 
-extern CollisionBounds view_reference_bounds;
 
-
-typedef void (*OwnerMotionHandler)(TownObjectRecord *, MovingCollider *, ObjectPosition *, s32);
-
-/* The dispatcher selects one callback according to the current player action. */
-typedef struct OwnerMotionHandlers {
-    u8 pad_00[8];
-    OwnerMotionHandler interaction;
-    OwnerMotionHandler timed_state;
-    OwnerMotionHandler other_action;
-    OwnerMotionHandler input_motion;
-} OwnerMotionHandlers;
 
 /* Resolve the owner position and dispatch its handler for the current town state. */
 void resolve_owner_position_and_dispatch(TownObjectRecord *object, MovingCollider *owner, ObjectPosition *resolved_pos, s32 dispatch_param)
@@ -45,7 +33,7 @@ void resolve_owner_position_and_dispatch(TownObjectRecord *object, MovingCollide
     void (*current_state)();
     s32 target_z;
     s32 dispatched;
-    OwnerMotionHandlers *handlers;
+    TownStateHandler *handlers;
 
     resolved_pos->x.v = view_reference_entity.x.v;
     resolved_pos->y.v = view_reference_entity.y.v;
@@ -66,13 +54,13 @@ void resolve_owner_position_and_dispatch(TownObjectRecord *object, MovingCollide
 
     if (current_state == update_actor_interaction_actions || current_state == update_airborne_object_until_ground) {
         handlers = object->state_handlers;
-        handlers->interaction(object, owner, resolved_pos, dispatch_param);
+        handlers[MOVABLE_INTERACTION](object, owner, resolved_pos, dispatch_param);
     } else if (current_state == update_input_motion_and_action) {
         handlers = object->state_handlers;
-        handlers->input_motion(object, owner, resolved_pos, dispatch_param);
+        handlers[MOVABLE_INPUT_MOTION](object, owner, resolved_pos, dispatch_param);
     } else if (current_state == update_entity_and_dispatch_timed_state) {
         handlers = object->state_handlers;
-        handlers->timed_state(object, owner, resolved_pos, dispatch_param);
+        handlers[MOVABLE_TIMED_STATE](object, owner, resolved_pos, dispatch_param);
     } else if (current_state == dispatch_fallback_request) {
         unlink_and_remove_scene_object(object, owner, resolved_pos, dispatch_param);
     } else {
@@ -83,12 +71,12 @@ void resolve_owner_position_and_dispatch(TownObjectRecord *object, MovingCollide
               current_state == no_op_scene_callback_b || service_script_controller() != 0) ||
             previous_owner != owner) {
             handlers = object->state_handlers;
-            handlers->other_action(object, owner, resolved_pos, dispatch_param);
+            handlers[MOVABLE_OTHER_ACTION](object, owner, resolved_pos, dispatch_param);
         } else {
             dispatched = 0;
         }
     }
-    if (dispatched != 0 && check_object_type_and_data_tag(&object->item_subtype) != 0) {
+    if (dispatched != 0 && check_object_type_and_data_tag(&object->item) != 0) {
         retry_sound_sequence_when_ready();
     }
 }

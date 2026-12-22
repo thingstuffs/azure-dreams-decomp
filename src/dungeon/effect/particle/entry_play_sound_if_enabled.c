@@ -55,6 +55,7 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
         effect->direction = (angle >> 9) & 7;
         effect->spell.phase++;
 
+    /* fallthrough */
     case 1:
         {
             u16 position_z;
@@ -63,7 +64,7 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
 
             parent_sprite = parent_node->sprite;
             if ((get_sprite_attachment_vector(parent_sprite->source, parent_sprite, &offset, 0) != 0)
-                || (parent_node->sprite->flags & 0x8000)) {
+                || (parent_node->sprite->flags & SPRITE_OFFSCREEN)) {
                 s32 coord;
                 s32 coord_2;
 
@@ -71,7 +72,7 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
                 position->y.w.i = parent_position->y.w.i;
                 position_z = parent_position->z.w.i;
                 position->z.w.i = position_z;
-                if (!(parent_node->sprite->flags & 0x8000)) {
+                if (!(parent_node->sprite->flags & SPRITE_OFFSCREEN)) {
                     position->x.w.i = (u16) (position->x.w.i + offset.vx);
                     position->y.w.i = (u16) (position->y.w.i + offset.vy);
                     final_z = position->z.w.i;
@@ -202,7 +203,7 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
 
             node = effect->lead_node;
             spawn_position = effect->lead_position;
-            if (node->flags & 0x8000) {
+            if (node->flags & NODE_REMOVE) {
                 effect->lead_marker = 0;
             } else {
                 position->x.v = spawn_position->x.v;
@@ -225,7 +226,7 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
 
             node = effect->lead_node;
             spawn_position = effect->lead_position;
-            if (node->flags & 0x8000) {
+            if (node->flags & NODE_REMOVE) {
                 effect->lead_marker = 0;
             } else {
                 position->x.v = spawn_position->x.v;
@@ -243,8 +244,7 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
             effect->phase_timer = old_counter;
             if (global_state == 0) {
                 g_dungeon_status.active_actor = 0;
-                NODE_HEADER(effect)->flags |= 0x8000;
-                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                NODE_MARK_REMOVE(effect);
             } else {
                 particle_effect_active = 0;
             }

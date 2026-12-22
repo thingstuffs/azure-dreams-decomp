@@ -25,12 +25,12 @@ void finish_frog_status_action(ActorRecord *state, ObjectPosition *motion, Sprit
         state->action_phase++;
     }
 
-    if (sprite->flags & 0xE000) {
+    if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
         sprite->frameTable = actor_default_frames;
         select_record_entry_and_value(
             sprite,
             actor_default_frames[
-                ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                VIEW_DIRECTION(actor->facing)],
             0);
 
         tracked_addr = ((s32)g_dungeon_status.pending_display_owner);

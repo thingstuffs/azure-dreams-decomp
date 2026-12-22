@@ -18,13 +18,14 @@ void update_picket_item_drop_effect(PicketItemDropBody *drop, ObjectPosition *mo
     state = drop->phase;
     switch (state) {
     case 0:
-        if (visual->flags & 0x8000) {
+        if (visual->flags & SPRITE_OFFSCREEN) {
             drop->phase = 2;
             return;
         }
         drop->timer = 12;
         drop->phase = drop->phase + 1;
 
+    /* fallthrough */
     case 1:
         target_x = drop->tile_x << 6;
         current_x = motion->x.w.i - 0x20;
@@ -59,8 +60,7 @@ void update_picket_item_drop_effect(PicketItemDropBody *drop, ObjectPosition *mo
                       drop->tile_y,
                       (s16)(((u16) motion->z.w.i) - 0x20),
                       visual->source, &drop->drop_item_descriptor);
-        NODE_HEADER(drop)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(drop);
 
         return;
     }

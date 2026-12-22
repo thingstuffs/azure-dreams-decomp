@@ -51,7 +51,7 @@ typedef struct TownPlayerRecord {
 } TownPlayerRecord;
 
 /* The scene object anchor's own body: the town player. */
-extern TownPlayerRecord scene_object_payload_alias;
+#include "shared/town_handler.h"
 
 
 #endif

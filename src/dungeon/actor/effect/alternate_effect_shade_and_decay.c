@@ -32,7 +32,7 @@ void alternate_effect_shade_and_decay(AlternatingShadeBody *effect_arg, struct O
     effect->ticks_left = ticks_left;
     if ((ticks_left << 0x10) <= 0) {
         NODE_HEADER(effect)->flags =
-            (u16)(NODE_HEADER(effect)->flags | 0x8000);
+            (u16)(NODE_HEADER(effect)->flags | NODE_REMOVE);
         object_flag_block.flags = (s32)(object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }

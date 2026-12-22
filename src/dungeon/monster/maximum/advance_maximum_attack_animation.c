@@ -25,23 +25,23 @@ void advance_maximum_attack_animation(ActorRecord *action, ObjectPosition *actor
     action->action_timer--;
     switch (state) {
     case 0:
-        if (animation->flags & 0x8000) {
+        if (animation->flags & SPRITE_OFFSCREEN) {
             action->action_phase = 0xFF;
-            animation->flags |= 0x6000;
+            animation->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
             return;
         }
         animation->frameTable = maximum_frame_set;
         select_sprite_entry(animation,
-            maximum_frame_set[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            maximum_frame_set[VIEW_DIRECTION(actor->facing)],
             0);
         action->action_phase++;
         return;
 
     case 1:
         if (((animation->frame_index == 6) &&
-             (animation->flags & 0x1000)) ||
-            (animation->flags & 0x8000)) {
+             (animation->flags & SPRITE_ANIM_STEPPED)) ||
+            (animation->flags & SPRITE_OFFSCREEN)) {
             play_sound_if_enabled(0x808);
             resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
             action->action_phase = 0xFF;
@@ -49,7 +49,7 @@ void advance_maximum_attack_animation(ActorRecord *action, ObjectPosition *actor
         return;
 
     case 0xFF:
-        if (animation->flags & 0xE000) {
+        if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             set_record_integer_tile_center(actor_id, animation->tile_x, animation->tile_y);
             spend_actor_mp(actor, 0x200);
             action->unk_8C.address = maximum_action_continuation_address;

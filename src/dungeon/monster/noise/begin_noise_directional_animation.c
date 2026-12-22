@@ -13,5 +13,5 @@ void begin_noise_directional_animation(ActorRecord *state, ObjectPosition *unuse
     state->action_phase = 0;
     state->unk_9E = 2;
     context->frameTable = noise_hop_start_direction_frames;
-    select_sprite_entry(context, noise_hop_start_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + source->facing + 0x100) >> 9) & 7], 0);
+    select_sprite_entry(context, noise_hop_start_direction_frames[VIEW_DIRECTION(source->facing)], 0);
 }

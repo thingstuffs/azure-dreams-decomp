@@ -38,8 +38,7 @@ ObjectNodeHeader *create_directional_render_object(ActorRecord *direction_src, O
         select_sprite_entry(
             render_data,
             cyclone_view_direction_entries[
-                ((g_game_work.view.camera_rotation.parts.viewAngle + object_state->facing_angle + 0x100) >> 9) &
-                7],
+                VIEW_DIRECTION(object_state->facing_angle)],
             0);
         data_dst = object->position;
         *data_dst = *data_src;

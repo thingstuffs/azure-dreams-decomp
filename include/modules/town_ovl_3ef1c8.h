@@ -9,6 +9,7 @@
 #include "shared/town_pointees.h"
 #include "shared/town_root.h"
 #include "town/scene/entry_requests.h"
+#include "town/scene/position_entry.h"
 #include "town/scene/response_checks.h"
 
 struct TownObjectSet;
@@ -63,7 +64,7 @@ extern s32 scene_response_context;
 extern s32 fur_shop_entry_flag_interaction_response_entries;
 struct InputRecord;
 extern struct InputRecord fur_shop_map_change_input;
-extern s32 D_8001A974;
+extern ScenePositionEntry fur_shop_selector_nine_response_entries[];
 extern s32 fur_shop_below_threshold_response;
 extern s32 fur_shop_selector_one_response;
 extern s32 fur_shop_other_selector_response;

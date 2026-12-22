@@ -4,9 +4,9 @@
 #include "shared/sprite_part_command.h"
 
 /* Builds positioned glyph records from text and embedded formatting commands. */
-void *build_positioned_text_glyphs(u8 *glyph_buf, u8 *text, s32 style)
+void *build_positioned_text_glyphs(SpritePartTexture *glyphs, char *text, s32 style)
 {
-    u8 *first_glyph;
+    SpritePartTexture *first_glyph;
     s32 x;
     s32 y;
     s32 spacing;
@@ -15,9 +15,9 @@ void *build_positioned_text_glyphs(u8 *glyph_buf, u8 *text, s32 style)
     s32 char_code;
     x = 0;
     y = 0;
-    first_glyph = glyph_buf;
+    first_glyph = glyphs;
     spacing = 0;
-    text_byte = *text;
+    text_byte = (u8)*text;
     if (text_byte != 0) {
         do {
             char_code = text_byte & 0xFF;
@@ -35,12 +35,12 @@ void *build_positioned_text_glyphs(u8 *glyph_buf, u8 *text, s32 style)
             }
             else if (char_code == 0x9) {
                 text += 1;
-                if ((*text) == 0x73) {
+                if ((u8)*text == 0x73) {
                     text += 1;
-                    spacing = (*text) - 0x30;
+                    spacing = (u8)*text - 0x30;
                 }
                 else {
-                    x += ((*text) - 0x30) * (spacing + 8);
+                    x += ((u8)*text - 0x30) * (spacing + 8);
                 }
                 text += 1;
             }
@@ -48,13 +48,13 @@ void *build_positioned_text_glyphs(u8 *glyph_buf, u8 *text, s32 style)
                 text = read_decimal_digit_value(text + 1, &style);
             }
             else if (char_code == 0xC) {
-                u8 *next_text;
+                char *next_text;
                 next_text = read_decimal_digit_value(text + 1, &x_offset);
                 x += x_offset;
                 text = next_text;
             }
             else {
-                SpritePartTexture *glyph = (SpritePartTexture *)glyph_buf;
+                SpritePartTexture *glyph = glyphs;
                 s8 draw_code;
                 s32 glyph_width;
                 glyph->flags = 0;
@@ -67,18 +67,18 @@ void *build_positioned_text_glyphs(u8 *glyph_buf, u8 *text, s32 style)
                 glyph->offset_y = y - 0x80;
                 glyph->tpage = ((style & 0x300) >> 3) | 0xF;
                 set_glyph_style_index(glyph, style);
-                decode_glyph_fields(glyph, *text);
+                decode_glyph_fields(glyph, (u8)*text);
                 text += 1;
                 glyph_width = glyph->width;
-                glyph_buf += sizeof(*glyph);
+                glyphs++;
                 x += glyph_width + spacing;
             }
-            text_byte = *text;
+            text_byte = (u8)*text;
         }
         while (text_byte != 0);
     }
-    if (glyph_buf != first_glyph) {
-        (glyph_buf - sizeof(SpritePartTexture))[0] |= 0x80;
+    if (glyphs != first_glyph) {
+        glyphs[-1].flags |= 0x80;
     }
     else {
         first_glyph = 0;

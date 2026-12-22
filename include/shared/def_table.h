@@ -7,10 +7,10 @@
  * Keep the shared DefEntry name: non-spell consumers also inspect the trailing
  * action bytes, whose complete domains have not been established. */
 typedef struct DefEntry {
-    /* 0x00 */ const unsigned char *normal_name;
-    /* 0x04 */ const unsigned char *normal_description;
-    /* 0x08 */ const unsigned char *alternate_name;
-    /* 0x0C */ const unsigned char *alternate_description;
+    /* 0x00 */ const char *normal_name;
+    /* 0x04 */ const char *normal_description;
+    /* 0x08 */ const char *alternate_name;
+    /* 0x0C */ const char *alternate_description;
     /* 0x10 */ unsigned char element_flags;
     /* 0x11 */ unsigned char status_effect_id;
     /* 0x12 */ unsigned char kind;

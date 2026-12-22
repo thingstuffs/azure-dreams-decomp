@@ -97,7 +97,7 @@ set_endpoint:
     transform_rec.source = points;
     transform_rec.destination = points;
     transform_rec.rotation.vz = -view_angle;
-    transform_rec.translation = *(SVECTOR *)&effect->origin_x;
+    transform_rec.translation = effect->origin;
     transform_rec.count = 2;
     transform_rec.rotation_mode = 0;
     transform_rotated_vertices(transform);

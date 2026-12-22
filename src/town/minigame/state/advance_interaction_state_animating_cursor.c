@@ -37,6 +37,7 @@ void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self
             }
         }
         MoveImage(&entries.entries[entry_index], 0x188, 0x180);
+    /* fallthrough */
     case 3:
         x_range_check = 0x3FFFFF;
         current_x = view_reference_entity.x.v;

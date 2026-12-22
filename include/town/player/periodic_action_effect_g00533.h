@@ -2,7 +2,6 @@
 #define TOWN_PLAYER_PERIODIC_ACTION_EFFECT_G00533_H
 struct TownPlayerRecord;
 /* shared declarations for periodic action effect. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_8009408C. */
 
 #include "shared/town_handler_entries.h"
 #include "common.h"
@@ -22,7 +21,7 @@ void initialize_action_object(struct TownPlayerRecord *record, struct ObjectPosi
 extern IntVector3 periodic_radial_effect_spread;
 extern ObjectPosition periodic_effect_position;
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void update_actor_with_periodic_effect(struct TownPlayerRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #endif

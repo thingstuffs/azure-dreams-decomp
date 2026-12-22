@@ -29,6 +29,7 @@ void update_actor_death_motion(ActorRecord *body, ObjectPosition *motion, Sprite
     u16 next_timer;
     u32 velocity_x;
     u8 *anim_table;
+    u8 *frames;
 
     if (body->action_phase == 0) {
         apply_clamped_actor_value_delta(actor);
@@ -42,12 +43,12 @@ void update_actor_death_motion(ActorRecord *body, ObjectPosition *motion, Sprite
         return;
     }
     if ((sprite->frameTable == player_damage_frames_2)
-        && (sprite->flags & 0x6000)) {
+        && (sprite->flags & SPRITE_ANIM_DONE)) {
         anim_frames = body->action_timer - 1;
         body->action_timer = anim_frames;
         if ((anim_frames << 0x10) > 0) {
-            set_sprite_animation_frame(sprite, ((u8 *)sprite->frameTable)[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
-                + actor->facing + 0x100) >> 9) & 7], 0, 1);
+            frames = sprite->frameTable;
+            set_sprite_animation_frame(sprite, frames[VIEW_DIRECTION(actor->facing)], 0, 1);
         }
     }
     frames_left = body->action_timer;
@@ -69,11 +70,10 @@ void update_actor_death_motion(ActorRecord *body, ObjectPosition *motion, Sprite
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         }
     }
-    if (sprite->flags & 0xE000) {
+    if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
         anim_table = player_wait_frames;
         sprite->frameTable = anim_table;
-        set_sprite_animation_frame(sprite, anim_table[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
-            >> 9) & 7], 0, 1);
+        set_sprite_animation_frame(sprite, anim_table[VIEW_DIRECTION(actor->facing)], 0, 1);
         if (((s32)g_dungeon_status.pending_display_owner) == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = (s32) (((s32)g_dungeon_status.pending_display_owner) & 0x7FFFFFFF);
         }

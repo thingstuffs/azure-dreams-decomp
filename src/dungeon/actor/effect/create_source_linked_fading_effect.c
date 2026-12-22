@@ -8,8 +8,6 @@
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 
-   /* arg0 in create_source_linked_fading_effect */
-
    /* ((S_800CB4C0_6 *)arg0)->unk_08 in create_source_linked_fading_effect */
 
 #include "shared/sprite_source.h"
@@ -34,7 +32,7 @@ void *create_source_linked_fading_effect(ObjectNodeHeader *source, s16 copy_posi
         display->scale_y = 0x1400;
         display->scale_x = 0x1400;
         display->tpage_abr = 0x20;
-        display->flags = (u16) (display->flags | 0xC);
+        display->flags = (u16) (display->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         if ((copy_position << 0x10) == 0) {
             object->position = source->position;
         } else {

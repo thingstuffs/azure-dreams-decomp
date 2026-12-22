@@ -25,6 +25,8 @@
 #include "dungeon/monster/dragon/transition_effect.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/callback.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_status_flags.h"
 
 
 /* Updates a dungeon actor's state, animation, and facing direction. */
@@ -50,12 +52,12 @@ void update_kid_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFram
         anim_table = kid_frame_set_3;
         (sprite_in->frameTable) = anim_table;
         select_sprite_entry(sprite_in,
-            anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+            anim_table[VIEW_DIRECTION(entity->facing)],
             0);
         return;
     }
 
-    if ((entity->flags1C) & 0x200) {
+    if ((entity->flags1C) & ACTOR_ASLEEP) {
         if (sprite_in->frameTable == kid_frame_set_4) {
             actor->action_id = 0xD;
             actor->action_phase = 1;
@@ -69,7 +71,7 @@ void update_kid_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFram
     }
 
     if (!(g_dungeon_status.flags & 0x2000)) {
-        if ((entity->flags1C) & 0x100) {
+        if ((entity->flags1C) & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor, context, sprite_in, entity);
             return;
         }
@@ -85,7 +87,7 @@ void update_kid_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFram
             actor->tail.scratch.kid.bob_frame = 0;
             (sprite_in->frameTable) = anim_table;
             select_sprite_entry(sprite_in,
-                anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                anim_table[VIEW_DIRECTION(entity->facing)],
                 actor->tail.scratch.kid.bob_frame);
         }
 
@@ -98,7 +100,7 @@ void update_kid_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFram
             }
         }
 
-        if ((entity->flags1C) & 0x80000) {
+        if ((entity->flags1C) & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(actor, context, sprite_in, entity);
             actor->tail.scratch.kid.bob_frame = 0;
             func_80174218(actor, context, sprite_in, entity);
@@ -106,7 +108,7 @@ void update_kid_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFram
         }
 
         if ((can_entity_gain_level(entity) << 16) != 0) {
-            if ((process_selected_actor_record(actor, context, sprite_in, entity) << 16) != 0) {
+            if (process_selected_actor_record(actor, context, sprite_in, entity) != 0) {
                 wait_for_kid_action_slot(actor, context, sprite_in, entity);
             }
         }
@@ -116,7 +118,7 @@ void update_kid_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFram
     sprite_in->room_index = room_id;
 
     if (entity->pending_turn_updates > 0) {
-        if ((entity->flags1C) & 0x20) {
+        if ((entity->flags1C) & ACTOR_PARALYZED) {
             update_actor_status_and_mp(entity);
             return;
         }
@@ -124,7 +126,7 @@ void update_kid_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFram
             select_zu_movement(actor, context, sprite_in, entity);
             return;
         }
-        if (!(entity->action_flags & 0x8000)) {
+        if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & 0x2000) {
                 void *previous_body;
                 ActorRecord *previous_actor;
@@ -136,21 +138,21 @@ void update_kid_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFram
                     return;
                 }
             }
-            if ((relink_hikewne_path(actor, context, sprite_in, 0) << 16) == 0) {
+            if (relink_hikewne_path(actor, context, sprite_in, 0) == 0) {
                 return;
             }
             action_state = entity->action_flags | 0x4000;
             entity->action_flags = action_state;
-            if (!(action_state & 0x8000)) {
+            if (!(action_state & ACTOR_ACTION_PENDING)) {
                 select_zu_movement(actor, context, sprite_in, entity);
                 return;
             }
         }
 
-        switch ((entity->action_flags & 0x3FFF) - 1) {
+        switch ((entity->action_flags & ACTOR_ACTION_CODE_MASK) - 1) {
         case 7:
         case 8:
-            if ((try_dragon_attack(actor, context, sprite_in, entity) << 16) != 0) {
+            if (try_dragon_attack(actor, context, sprite_in, entity) != 0) {
                 return;
             }
             begin_kid_attack_action(actor, context, sprite_in, entity);
@@ -178,6 +180,7 @@ void update_kid_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFram
             }
         }
 
+        /* fallthrough */
         case 0:
         case 1:
         case 2:
@@ -199,11 +202,11 @@ void update_kid_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFram
         }
     }
 
-    if (!((entity->flags1C) & 0x2000)) {
+    if (!((entity->flags1C) & ACTOR_PLAYER_SIDE)) {
         s32 room_index = room_id;
 
         if ((room_index < 0) || !(dungeon_rooms[room_index].flags & 2)) {
-            if (!((entity->flags1C) & 0x430)) {
+            if (!((entity->flags1C) & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
                 if ((test_neighbor_position_relation(
                         sprite_in->tile_x, sprite_in->tile_y,

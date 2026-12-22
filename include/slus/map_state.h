@@ -35,7 +35,7 @@ typedef struct MapRuntimeState {
     void **variable_addresses;
     MapChangeCallback callback;
     u16 previous_scene_selector;
-    u16 previous_map_index;
+    s16 previous_map_index;
     u8 pad_2C[4];
 } MapRuntimeState;
 

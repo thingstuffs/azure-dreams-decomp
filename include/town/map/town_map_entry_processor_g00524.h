@@ -1,7 +1,6 @@
 #ifndef TOWN_MAP_TOWN_MAP_ENTRY_PROCESSOR_G00524_H
 #define TOWN_MAP_TOWN_MAP_ENTRY_PROCESSOR_G00524_H
 /* Town map entry processor shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_8008E9D4, CL:town/func_8008EA64, CL:town/func_8008EAB4, CL:town/func_8008EB2C, PD:town/engine:800CFCA8, PD:town/engine:800FC428. */
 
 #include "common.h"
 #include "slus/town_map_selection_data.h"
@@ -15,7 +14,7 @@ extern u8 town_map_packed_pixels[0x2000];
 #include "town/map/entry_processor_data.h"
 void D_8008C304(TownMapEntryProcessorBody *);
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void create_town_map_entry_processor(void);
 
 #endif

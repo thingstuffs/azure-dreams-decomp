@@ -116,7 +116,7 @@ void D_800246C4(RadialSparkBody *);
 void D_800249FC(PositionedRenderEffectBody *, s32, SpriteFrameState *);
 extern SpritePartTexture positioned_effect_sprite_commands_template;
 
-extern u8 D_80024C0C[16];
+void D_80024C0C(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 #include "dungeon/data.h"
 #include "shared/entity.h"
 void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias);

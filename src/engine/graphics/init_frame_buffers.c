@@ -18,7 +18,7 @@ void init_frame_buffers(void)
 
     runtime_dispatch_state.status_flags |= 1;
     buffer_base = gpu_scratch_buffer_base;
-    /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence). */
+    /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
     do {
         gpu_scratch_write_pointer = buffer_base;
     } while (0);

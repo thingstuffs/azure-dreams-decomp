@@ -18,7 +18,7 @@ void *select_message_text_marking_pad25(struct TownObjectSet *handler_arg_a, s32
 
     switch (selector - 12) {
     case 7:
-        /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers (ledger/onetrip_loadbearing.jsonl: town/func_8070E180). */
+        /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */
         do {
             result = select_address_based_input(handler_arg_a, handler_arg_b);
         } while (0);
@@ -34,7 +34,7 @@ void *select_message_text_marking_pad25(struct TownObjectSet *handler_arg_a, s32
             return result;
         }
         set_script_flag_bit(F_sbs32_pad25);
-        return D_80020934;
+        return bar_pad25_message;
     case 40:
     case 41:
     case 42:

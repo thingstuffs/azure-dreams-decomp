@@ -17,6 +17,7 @@
 #include "dungeon/system.h"
 
 #include "shared/dungeon_floor.h"
+#include "shared/actor_property_flags.h"
 /* Defer the item for the player or try feeding it; otherwise show the reset text and restore the actor's attack, defense and status slots. */
 s32 use_item_to_reset_actor_statuses(ActorRecord *actor, DungeonItemEntry *cause, s16 amount)
 {
@@ -40,7 +41,7 @@ s32 use_item_to_reset_actor_statuses(ActorRecord *actor, DungeonItemEntry *cause
     }
     create_timed_paired_particle_emitter(NODE_HEADER(actor)->position, 0x20C0C0, actor);
 
-    if (actor->flags14 & 0x4000) {
+    if (actor->flags14 & ACTOR_PARTY_MEMBER) {
         handle = get_unused_text_buffer();
         msg = status_reset_lead_text;
         msg_arg = handle;

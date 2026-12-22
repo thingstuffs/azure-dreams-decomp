@@ -18,8 +18,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/item.h"
 
-   /* counter_base in apply_monster_equipment_item */
-
  /* Unprototyped: zero, one or three arguments; retail replaces all incoming arguments. */
 struct DungeonItemEntry;
 #include "shared/dungeon_floor.h"

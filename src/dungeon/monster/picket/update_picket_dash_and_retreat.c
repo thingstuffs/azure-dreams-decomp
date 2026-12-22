@@ -26,6 +26,7 @@
 
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/actor_action_flags.h"
 
 extern s16 select_dungeon_spawn_tile(u8 *, u8 *); /* Unprototyped: retail call extends the result to this declared width; no shared prototype keeps it */
 
@@ -52,10 +53,10 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
     direction_offset &= 0xE;
     state_id = state->action_phase;
     x_step_ptr = &x_step_ptr[direction_offset >> 1];
-    direction_offset += (u32)((u8 *)dir_step_y); /* BYTES: the integer sum keeps the addu operand order; table index spellings change the unit (bytes-20261221-m43) */
+    direction_offset += (u32)((u8 *)dir_step_y); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
     raw_direction = state_id < 6;
     x_step = *x_step_ptr;
-    y_step = *(s16 *)direction_offset; /* BYTES: the integer sum keeps the addu operand order; table index spellings change the unit (bytes-20261221-m44) */
+    y_step = *(s16 *)direction_offset; /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
     if (!raw_direction) {
         return;
     }
@@ -65,14 +66,15 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
             (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
         sprite->frameTable = picket_frame_set_2;
         select_sprite_entry(sprite,
-            picket_frame_set_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+            picket_frame_set_2[VIEW_DIRECTION(actor->facing)], 0);
         motion->velocity_x.v = (x_step << 19) + (x_step << 18);
         motion->velocity_y.v = (y_step << 19) + (y_step << 18);
         state->action_timer = 4;
         play_sound_if_enabled(0x80E);
         state->action_phase++;
+    /* fallthrough */
     case 1:
-        if (!(sprite->flags & 0x8000)) {
+        if (!(sprite->flags & SPRITE_OFFSCREEN)) {
             state->action_timer--;
             if (state->action_timer > 0) {
                 return;
@@ -83,8 +85,7 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
         frame_slot = &sprite->frameTable;
         *frame_slot = picket_frame_set_8;
         select_sprite_entry(sprite,
-            picket_frame_set_8[((g_game_work.view.camera_rotation.parts.viewAngle +
-                actor->facing + 0x100) >> 9) & 7], 0);
+            picket_frame_set_8[VIEW_DIRECTION(actor->facing)], 0);
         state->action_timer = 0;
         motion->velocity_x.v = (-x_step) << 18;
         motion->velocity_y.v = (-y_step) << 18;
@@ -92,14 +93,14 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
         return;
 
     case 2:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         sprite->frameTable = picket_frame_set_1;
         select_sprite_entry(sprite,
-            picket_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+            picket_frame_set_1[VIEW_DIRECTION(actor->facing)], 0);
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             state->action_timer = 7;
             state->action_phase = 5;
@@ -113,7 +114,7 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
         {
             u16 angle = actor->facing;
             if ((actor->facing == 0x400) ||
-                (sprite->flags & 0x8000)) {
+                (sprite->flags & SPRITE_OFFSCREEN)) {
                 select_sprite_entry(sprite, 0x37, 0);
                 state->action_phase++;
                 return;
@@ -127,7 +128,7 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
         }
 
     case 4:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         select_sprite_entry(sprite, 0x38, 0);
@@ -172,7 +173,7 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
             if (state->action_timer == 4) {
                 play_sound_if_enabled(0x705);
             }
-            if (!(sprite->flags & 0x8000)) {
+            if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 state->action_timer++;
                 if (state->action_timer < 8) {
                     return;
@@ -188,8 +189,7 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
             spend_actor_mp(actor, 0x200);
             facing_frames = sprite->frameTable;
             select_sprite_entry(sprite,
-                facing_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
-                    >> 9) & 7], 0);
+                facing_frames[VIEW_DIRECTION(actor->facing)], 0);
             cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
                 (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
@@ -198,7 +198,7 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
             state->unk_8C.handler = update_picket_behavior;
             advance_status_timers(actor);
             actor->pending_turn_updates = 0;
-            actor->action_flags &= 0x7FFF;
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
         }
     }

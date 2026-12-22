@@ -43,8 +43,8 @@ void lower_animated_sprite(ColoredOffsetSpriteBody *counter_state, ObjectPositio
     counter_state->update_count = (u16) (counter_state->update_count + 1);
     value_state->z.v = (s32) (value_state->z.v + 0xFFF60000);
     advance_sprite_animation_and_textures(status);
-    if (status->flags & 0x6000) {
-        NODE_HEADER(counter_state)->flags = (u16) (NODE_HEADER(counter_state)->flags | 0x8000);
+    if (status->flags & SPRITE_ANIM_DONE) {
+        NODE_HEADER(counter_state)->flags = (u16) (NODE_HEADER(counter_state)->flags | NODE_REMOVE);
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }
@@ -73,9 +73,9 @@ ObjectNodeHeader *create_colored_offset_sprite(ReachableTileTravelBody *owner, O
         render_state = object->sprite;
         render_state->color.word = render_param;
         render_state->clut = 0x7DCF;
-        render_state->flags |= 0xC;
+        render_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render_state->tpage_abr |= 0x20;
-        render_state->flags |= 0x100;
+        render_state->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render_state, shared_sprite_entries, 0);
         render_state->angle_z = rand() % 0x1000;
         render_state->scale_y = 0xC00;
@@ -195,11 +195,7 @@ void cycle_seven_color_fade(RadialBandBody *effect, ObjectPosition *render_arg, 
             fade_out_cycle = (s16) fade_out_tick % 7 + 1;
             packed_color = (s32) ((u32) fade_out_cycle << 16);
             fade_out_color = packed_color >> 16;
-            fade_work = fade_out_color;
-            if (fade_out_color < 0) {
-                fade_work = fade_out_color + 3;
-            }
-            fade_out_red.v = fade_work >> 2;
+            fade_out_red.v = fade_out_color / 4;
             fade_work = (s16) effect->frame;
             fade_in_color = 0x30;
             fade_work = fade_in_color - fade_work;
@@ -227,19 +223,12 @@ void cycle_seven_color_fade(RadialBandBody *effect, ObjectPosition *render_arg, 
             color_out->color.c.b = (s8) product_result;
         } else {
             effect->target->flags1C &= 0xEFFFFFFF;
-            NODE_HEADER(effect)->flags |= 0x8000;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
     }
 }
 #include "shared/gpu_packets.h"
 #include "shared/game_work.h"
-
-   /* scratch in func_80024790 */
-
-   /* base in func_80024790 */
-
-   /* packet in func_80024790 */
 
 
 
@@ -252,11 +241,6 @@ s32 draw_indexed_shaded_quad(s32 texture_index, SpriteFrameState *color_source_a
     RadialBandQuadScratch *scratch;
     s32 texture_u;
     s16 texture_id;
-    u32 *ot_read;
-    u32 *ot_write;
-    u32 depth_index;
-    u32 write_depth;
-    u32 ot_entry;
     ScratchPair *screen_xy0;
     ScratchPair *screen_xy1;
     ScratchPair *screen_xy2;
@@ -335,28 +319,12 @@ s32 draw_indexed_shaded_quad(s32 texture_index, SpriteFrameState *color_source_a
     packet->x3 = scratch->screen[3].parts.x;
     packet->y3 = scratch->screen[3].parts.y;
 
-    depth_index = scratch->ot_index;
-    if (depth_index < 0x1E0) {
-        ot_read = scratch->ordering_table;
-        ot_entry = ot_read[depth_index];
-        packet->tag =
-            (packet->tag & 0xFF000000) |
-            (ot_entry & 0x00FFFFFF);
-        write_depth = scratch->ot_index;
-        ot_write = scratch->ordering_table;
-        ot_write[write_depth] =
-            (ot_write[write_depth] & 0xFF000000) |
-            ((u32)packet & 0x00FFFFFF);
+    if ((u32)scratch->ot_index < 0x1E0) {
+        addPrim(&scratch->ordering_table[scratch->ot_index], packet);
     }
 
     return 0;
 }
-
-   /* arg0 in draw_two_radial_effect_bands */
-
-   /* arg1 in draw_two_radial_effect_bands */
-
-   /* sc in draw_two_radial_effect_bands */
 
 /* Builds and draws two eight-segment radial bands around the effect center. */
 s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *center, SpriteFrameState *draw_arg) {
@@ -631,7 +599,7 @@ void update_seven_color_spark_effect(SevenColorSparkBody *obj, ObjectPosition *m
         variant_s16 = (s16) variant_index;
         red = variant_s16;
         gfx->clut = 0;
-        gfx->flags = (u16) (gfx->flags & 0xFEFF);
+        gfx->flags = (u16) (gfx->flags & ~SPRITE_OWN_CLUT);
         if (variant_s16 < 0) {
             red = variant_s16 + 3;
         }
@@ -676,22 +644,12 @@ void update_seven_color_spark_effect(SevenColorSparkBody *obj, ObjectPosition *m
         break;
 
     case 3:
-        if (gfx->flags & 0x6000) {
-            NODE_HEADER(obj)->flags = (u16) (NODE_HEADER(obj)->flags | 0x8000);
+        if (gfx->flags & SPRITE_ANIM_DONE) {
+            NODE_HEADER(obj)->flags = (u16) (NODE_HEADER(obj)->flags | NODE_REMOVE);
             object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         }
     }
 }
-
-   /* obj in spawn_owner_random_variant_effect */
-
-   /* render in spawn_owner_random_variant_effect */
-
-   /* owner in spawn_owner_random_variant_effect */
-
-   /* transform in spawn_owner_random_variant_effect */
-
-   /* dst in spawn_owner_random_variant_effect */
 
 /* Spawn a 0x212 effect object for the owner with a random variant and spin, and copy the transform into it. */
 s32 spawn_owner_random_variant_effect(ReachableTileTravelBody *owner, ObjectPosition *transform) {
@@ -724,7 +682,7 @@ s32 spawn_owner_random_variant_effect(ReachableTileTravelBody *owner, ObjectPosi
         render->color.c.g = 0x80;
         render->color.c.r = 0x80;
         render->clut = 0x7E00;
-        render->flags = (u16) (render->flags | 0x100);
+        render->flags = (u16) (render->flags | SPRITE_OWN_CLUT);
         select_record_entry_and_value(render, model, 0);
         adjusted = rand();
         random = adjusted;
@@ -756,8 +714,7 @@ void advance_spinning_effect_motion(TravelSpinBody *owner, ObjectPosition *vec, 
     vec->z.v += vec->velocity_z.v;
 
     if ((s16)owner->elapsed_ticks > owner->duration) {
-        NODE_HEADER(owner)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(owner);
     }
 }
 
@@ -790,7 +747,7 @@ s32 spawn_owned_random_spin_effect(ReachableTileTravelBody *owner, ObjectPositio
         render->color.c.g = 0x80;
         render->color.c.r = 0x80;
         render->clut = 0x7E00;
-        render->flags |= 0x100;
+        render->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render, seven_color_sprite_data, 0);
         random = rand();
         adjusted = random;
@@ -857,6 +814,7 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, Obje
         state->spell.phase++;
         state->direction = (u16) (((u16) owner->facing >> 9) & 7);
         render->color.word = 0x808080;
+    /* fallthrough */
     case 1:
         source_header = NODE_HEADER(owner);
         source_data = source_header->sprite;
@@ -866,7 +824,7 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, Obje
             motion_in->x.w.i = (u16) source_position->x.w.i;
             motion_in->y.w.i = (u16) source_position->y.w.i;
         } else {
-            if (!(source_header->sprite->flags & 0x8000)) {
+            if (!(source_header->sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
             }
             binding = source_header->position;
@@ -876,7 +834,7 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, Obje
         }
         source_z = source_position->z.w.i;
         motion_in->z.w.i = source_z;
-        if (!(source_header->sprite->flags & 0x8000)) {
+        if (!(source_header->sprite->flags & SPRITE_OFFSCREEN)) {
             motion_in->x.w.i = (u16) (motion_in->x.w.i
                 + frame.offset.distance[0]);
             motion_in->y.w.i = (u16) (motion_in->y.w.i

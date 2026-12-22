@@ -25,7 +25,7 @@ void create_randomly_rotated_offset_effect(ActorRecord *unused_ptr, ObjectPositi
         register_node(node, project_sprite_chain);
         data = node->sprite;
         data->tpage_abr = 0x60;
-        data->flags |= 0xC;
+        data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         pos = node->position;
         pos->x.w.i = ((u16)source_pos->x.w.i);
         pos->y.w.i = ((u16)source_pos->y.w.i);

@@ -13,12 +13,13 @@
 #include "dungeon/player/motion.h"
 #include "dungeon/player/object.h"
 #include "dungeon/data.h"
+#include "shared/actor_status_flags.h"
 
 
 
    /* The player push update reads the attached object from the player record. */
 
-s32 has_action_input_without_modifier(); /* Unprototyped: zero or one argument; retail replaces all incoming argument registers. */
+s16 has_action_input_without_modifier(); /* Declared without a prototype: it takes no argument or one that is ignored. */
 
 /* Updates actor movement and animation through the action states. */
 void update_player_push(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *stats) {
@@ -36,11 +37,10 @@ void update_player_push(ActorRecord *actor, ObjectPosition *motion, SpriteFrameS
     action_state = actor->action_phase;
     switch (action_state) {
     case 0:
-        if (sprite->flags & 0xE000) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             if (sprite->frameTable != player_push_loop_frames) {
                 sprite->frameTable = player_push_loop_frames;
-                set_sprite_animation_frame(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100)
-                    >> 9) & 7) + player_push_loop_frames), 0, 1);
+                set_sprite_animation_frame(sprite, *(VIEW_DIRECTION(stats->facing) + player_push_loop_frames), 0, 1);
                 return;
             }
         } else {
@@ -51,7 +51,7 @@ void update_player_push(ActorRecord *actor, ObjectPosition *motion, SpriteFrameS
             if (((stats->facing >> 9) & 7) == ((heading_or_coord >> 0x19) & 7)) {
                 return;
             }
-            if ((has_action_input_without_modifier(heading_or_coord) << 0x10) == 0) {
+            if (has_action_input_without_modifier(heading_or_coord) == 0) {
                 return;
             }
         }
@@ -66,21 +66,21 @@ void update_player_push(ActorRecord *actor, ObjectPosition *motion, SpriteFrameS
             return;
         }
         sprite->frameTable = player_push_frames;
-        set_sprite_animation_frame(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7)
+        set_sprite_animation_frame(sprite, *(VIEW_DIRECTION(stats->facing)
             + player_push_frames), 0, 1);
         attachment = ((PlayerRecord *)actor)->unk_124;
-        attachment->flags1C = (attachment->flags1C | 0x100);
+        attachment->flags1C = (attachment->flags1C | ACTOR_PUSH_PENDING);
         ((ActorRecord *)(((PlayerRecord *)actor)->unk_124))->movement_facing = stats->facing;
         ((ActorRecord *)(((PlayerRecord *)actor)->unk_124))->target = stats;
         actor->action_phase = (u8) (actor->action_phase + 1);
         return;
     case 17:
-        if (sprite->flags & 0xE000) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             sprite->frameTable = player_push_move_direction_frames;
-            set_sprite_animation_frame(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100)
-                >> 9) & 7) + player_push_move_direction_frames), 0, 1);
+            set_sprite_animation_frame(sprite, *(VIEW_DIRECTION(stats->facing) + player_push_move_direction_frames), 0, 1);
             actor->action_phase = (u8) (actor->action_phase + 1);
         }
+    /* fallthrough */
     case 18:
         move_state = &g_dungeon_status;
         if (move_state->movement_frames_left != 0) {
@@ -119,7 +119,7 @@ void update_player_push(ActorRecord *actor, ObjectPosition *motion, SpriteFrameS
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         sprite->frameTable = player_push_loop_frames;
-        set_sprite_animation_frame(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7)
+        set_sprite_animation_frame(sprite, *(VIEW_DIRECTION(stats->facing)
             + player_push_loop_frames), 0, 1);
         actor->action_timer = 2U;
         actor->action_phase = 0x13U;
@@ -153,8 +153,8 @@ void update_player_push(ActorRecord *actor, ObjectPosition *motion, SpriteFrameS
             }
         }
         anim_flags = sprite->flags;
-        if (!(anim_flags & 0x8000)) {
-            if (!(anim_flags & 0x6000)) {
+        if (!(anim_flags & SPRITE_OFFSCREEN)) {
+            if (!(anim_flags & SPRITE_ANIM_DONE)) {
                 return;
             }
             if (actor->action_timer != 0) {

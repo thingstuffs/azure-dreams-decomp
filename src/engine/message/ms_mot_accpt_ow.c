@@ -3,6 +3,7 @@
 #include "shared/object_index_slots.h"
 #include "shared/object_node.h"
 #include "shared/town_object.h"
+#include "town/person/object.h"
 
 #include "engine/message.h"
 

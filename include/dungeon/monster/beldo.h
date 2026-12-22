@@ -1,7 +1,7 @@
 #ifndef DUNGEON_MONSTER_BELDO_H
 #define DUNGEON_MONSTER_BELDO_H
 
-/* Function contracts owned by src/dungeon/monster/beldo/ (decision 74; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/dungeon/monster/beldo/. */
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_moving_views.h"
@@ -47,7 +47,7 @@ extern u8 beldo_sleep_direction_frames[];
 extern u8 beldo_spell_direction_frames[8];
 extern u8 beldo_hurt_direction_frames[];
 
-extern void *beldo_object_callback[];
+void beldo_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void reset_beldo_effect_state_for_entry(s32 entry_index);
 void reset_beldo_effect_state(void);
@@ -62,5 +62,9 @@ void func_80173A48(void);
 void func_80173C30(void);
 
 extern u8 beldo_effect_pool_script[];
+
+void remove_beldo_active_entity(void);
+s32 return_zero_beldo_hook(void);
+void shift_beldo_entity_tile(s32 offset_index);
 
 #endif

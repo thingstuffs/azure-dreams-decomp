@@ -33,6 +33,6 @@ void start_actor_hit_reaction(ActorRecord *work, ObjectPosition *part_a, SpriteF
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(g_dungeon_status.activity_counts.parts.pending_action_count + 1);
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
         (part_b->frameTable) = viper_frame_set_1;
-        select_sprite_entry(part_b, viper_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(part_b, viper_frame_set_1[VIEW_DIRECTION(actor->facing)], 0);
     }
 }

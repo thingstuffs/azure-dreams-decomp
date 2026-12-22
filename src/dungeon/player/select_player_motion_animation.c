@@ -30,7 +30,7 @@ void select_player_motion_animation(void *entity_data, ObjectPosition *unused, S
         if (current_page != page) {
             entity_data = sprite;
             sprite->frameTable = page;
-            set_sprite_animation_frame(entity_data, *(u8 *)((((g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7) + (u32)page),
+            set_sprite_animation_frame(entity_data, *(u8 *)(VIEW_DIRECTION(state->facing) + (u32)page),
                 0, 1);
         }
     }

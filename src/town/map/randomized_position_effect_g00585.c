@@ -1,8 +1,6 @@
 #include "engine/graphics/sprite_animation.h"
 #include "shared/entity.h"
-/* Randomized position effect.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800AAD70.
- */
+/* Randomized position effect. */
 #include "town/map/randomized_position_effect_g00585.h"
 #include "town/map/timed_primitive_body.h"
 #include "shared/object_node.h"
@@ -34,7 +32,7 @@ void *create_randomized_position_effect(ObjectPosition *source_position) {
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
         sprite->tpage_abr = 0x60;
-        sprite->flags = (u16) (sprite->flags | 0xC);
+        sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         random_offset = scale_random_by_limit(7);
         effect_state = NODE_BODY(object);
         effect_state->ticks_left = (s16) (random_offset + scale_random_by_limit(7));

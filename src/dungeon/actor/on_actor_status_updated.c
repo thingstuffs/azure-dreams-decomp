@@ -1,7 +1,7 @@
 #include "common.h"
 #include "dungeon/actor.h"
 
-/* Three registered JAL consumers pass an actor and discard the result. */
+/* Its three callers pass an actor and ignore any result. */
 void on_actor_status_updated(ActorRecord *actor)
 {
 }

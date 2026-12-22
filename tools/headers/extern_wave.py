@@ -402,6 +402,10 @@ def main(argv=None):
         before_total = sum(local_externs(f, read(root, f) if f not in original else original[f]) for f in files)
         after_total = sum(local_externs(f, read(root, f)) for f in files)
         patch = []
+        listed = read(root, P.GENERATED_LIST)
+        if not args.dry_run and P.record_generated(root, [f for f in changed if f.endswith('.h') and original[f] is None]):
+            original[P.GENERATED_LIST], final[P.GENERATED_LIST] = listed, read(root, P.GENERATED_LIST)
+            changed.append(P.GENERATED_LIST)
         for f in changed:
             patch.extend(difflib.unified_diff((original[f] or '').splitlines(True), (final[f] or '').splitlines(True),
                                               'a/' + f if original[f] is not None else '/dev/null', 'b/' + f))

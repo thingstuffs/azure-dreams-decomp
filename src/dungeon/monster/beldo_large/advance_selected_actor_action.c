@@ -147,10 +147,10 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
 
     case 1:
         if (get_cd_command_queue_depth() != 0) {
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         action->action_phase++;
         play_sound_if_enabled(0x703);
                         /* fall through */
@@ -158,7 +158,7 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
     case 2:
         action->action_timer--;
         if (action->action_timer > 0 &&
-            !(sprite->flags & 0xE000)) {
+            !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         action->action_state_flags |= 0x80;
@@ -169,7 +169,7 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
         if ((g_dungeon_status.active_actor) == 0) {
             action->action_timer = 0;
         }
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
 
@@ -184,7 +184,7 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
             direction_table = beldo_large_frame_set_2;
             if (current_table != direction_table) {
                 (sprite->frameTable) = direction_table;
-                select_sprite_entry(sprite, *((unsigned long)(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + direction_table), 0);
+                select_sprite_entry(sprite, *((unsigned long)VIEW_DIRECTION(actor->facing) + direction_table), 0);
             }
             break;
         case 1:
@@ -192,7 +192,7 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
             direction_table = beldo_large_frame_set_5;
             if (current_table != direction_table) {
                 (sprite->frameTable) = direction_table;
-                select_sprite_entry(sprite, *((unsigned long)(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + direction_table), 0);
+                select_sprite_entry(sprite, *((unsigned long)VIEW_DIRECTION(actor->facing) + direction_table), 0);
             }
             break;
         case 2:
@@ -200,7 +200,7 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
             direction_table = beldo_large_frame_set_1;
             if (current_table != direction_table) {
                 (sprite->frameTable) = direction_table;
-                select_sprite_entry(sprite, *((unsigned long)(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + direction_table), 0);
+                select_sprite_entry(sprite, *((unsigned long)VIEW_DIRECTION(actor->facing) + direction_table), 0);
             }
             break;
         case 3:
@@ -208,7 +208,7 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
             direction_table = beldo_large_frame_set_3;
             if (current_table != direction_table) {
                 (sprite->frameTable) = direction_table;
-                select_sprite_entry(sprite, *((unsigned long)(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) + direction_table), 0);
+                select_sprite_entry(sprite, *((unsigned long)VIEW_DIRECTION(actor->facing) + direction_table), 0);
             }
             break;
         default:

@@ -6,6 +6,7 @@
 
 #include "frontend/card/message_display.h"
 #include "frontend/card/server_aliases.h"
+#include "shared/object_node_flags.h"
 
 /* Processes the global state, optionally flags its linked object, and returns the state value. */
 s32 refresh_card_message_object(s32 flag_linked_object) {
@@ -18,7 +19,7 @@ s32 refresh_card_message_object(s32 flag_linked_object) {
             linked_object->flags |= 0x2000;
         }
         process_four_referenced_values(state_data);
-        NODE_HEADER(state_data)->flags = (u16) (NODE_HEADER(state_data)->flags | 0x8000);
+        NODE_HEADER(state_data)->flags = (u16) (NODE_HEADER(state_data)->flags | NODE_REMOVE);
         card_ui_dirty_flags_store_alias[0] = card_ui_dirty_flags | 0x8000;
     }
     return state_data->selection;

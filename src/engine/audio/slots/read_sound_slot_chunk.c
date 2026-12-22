@@ -6,7 +6,7 @@
 #include "engine/audio/bank_table.h"
 
 /* Reads a bounded chunk from the selected entry and advances its cursor. */
-s32 read_sound_slot_chunk(s32 dest, u32 read_size, s16 entry_id)
+s32 read_sound_slot_chunk(void *source, u32 read_size, s16 entry_id)
 {
     s32 new_cursor;
     s32 end;
@@ -28,7 +28,7 @@ s32 read_sound_slot_chunk(s32 dest, u32 read_size, s16 entry_id)
         read_size = remaining;
     }
 
-    if (write_spu_transfer_data(dest, read_size) != read_size) {
+    if (write_spu_transfer_data(source, read_size) != read_size) {
         return -1;
     }
 

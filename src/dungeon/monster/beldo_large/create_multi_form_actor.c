@@ -10,13 +10,13 @@
 #include "engine/node/allocation.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect/sprite.h"
-
-
+#include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
 
 /* Creates Beldo's multi-form actor when the center-tile check allows it, then initializes its hidden
  * sprite and state. */
-u8 *create_multi_form_actor(s16 init_flags, s32 value24, s32 value25, s32 value0A) {
-    u8 *result;
+ActorRecord *create_multi_form_actor(s16 init_flags, s32 value24, s32 value25, s32 value0A) {
+    ActorRecord *result;
     s32 mode;
     ObjectNodeHeader *obj;
     ActorRecord *child;
@@ -49,11 +49,11 @@ u8 *create_multi_form_actor(s16 init_flags, s32 value24, s32 value25, s32 value0
             second->frameTable = beldo_initial_direction_frames;
             second->tile_y = saved_value25;
             if (mode == 1) {
-                child->flags14 = child->flags14 | 0x6000;
+                child->flags14 = child->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
                 child->flags1C = child->flags1C | 0x6000;
             } else if (mode >= 2) {
-                child->flags14 = child->flags14 | 0x2000;
-                child->flags1C = child->flags1C | 0x2000;
+                child->flags14 = child->flags14 | ACTOR_CLASS_ENABLED;
+                child->flags1C = child->flags1C | ACTOR_PLAYER_SIDE;
             }
             child->tail.scratch.beldo_large.pose = 0;
             second->flags = second->flags | 0x400;
@@ -63,7 +63,7 @@ u8 *create_multi_form_actor(s16 init_flags, s32 value24, s32 value25, s32 value0
             child->unk_8C.handler = beldo_large_action_resume_address;
             child->tail.scratch.beldo_large.shake_step = 0;
             second->flags = second->flags | 0x80;
-            try_move_actor_to_valid_position(child, first, second, (ActorRecord *)result);
+            try_move_actor_to_valid_position(child, first, second, result);
         }
     }
     return result;

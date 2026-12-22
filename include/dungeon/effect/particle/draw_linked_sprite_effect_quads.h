@@ -6,6 +6,7 @@
 
 /* Timed spell that creates a textured sprite and a separate radial grid. */
 typedef struct DirectionalTargetSpell {
+    /* PAD: Bytes 0x0C-0x4F keep the body layout. Nothing uses them after the node is cleared. */
     SpellEffectHeader effect;
     u8 pad_0C[0x44];
     s16 ticks_left;
@@ -56,6 +57,7 @@ void update_animated_target_effect(SpriteEffect *effect);
 s32 draw_linked_sprite_effect_quads(SpriteEffect *);
 /* Scattered sprite with an owner flag and an initialized state slot. */
 typedef struct AnimatedTargetParticle {
+    /* PAD: Bytes 0x04-0x4B, 0x4E-0x4F keep the body layout. Nothing uses them after the node is cleared. */
     DirectionalTargetSpell *owner;
     u8 pad_04[0x48];
     s16 initial_state;

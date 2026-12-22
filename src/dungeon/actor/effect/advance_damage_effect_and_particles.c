@@ -12,6 +12,7 @@
 #include "dungeon/actor/state.h"
 #include "shared/object_node.h"
 #include "dungeon/effect/screen.h"
+#include "shared/actor_action_flags.h"
 
 
 /* Advances the actor rotation and color effect through fading and cleanup. */
@@ -45,13 +46,14 @@ void advance_damage_effect_and_particles(ActorRecord *effect, ObjectPosition *co
     switch (phase) {
     case 0:
         effect->tail.scratch.damage.fade_complete = 1;
-        if (record->flags & 0x8000) {
+        if (record->flags & SPRITE_OFFSCREEN) {
             resolve_attack_damage_and_effects(actor, record, actor->facing, 0);
             effect->action_phase = 4U;
             return;
         }
         effect->tail.scratch.damage.saved_facing = actor->facing;
         effect->action_phase = (u8) (effect->action_phase + 1);
+    /* fallthrough */
     case 1:
         effect->action_state_flags |= 8;
         effect_level = effect->unk_A0.parts.high + 0x10;
@@ -131,11 +133,12 @@ void advance_damage_effect_and_particles(ActorRecord *effect, ObjectPosition *co
         }
         effect->action_state_flags = (u16) (effect->action_state_flags & 0xFFF7);
         effect->action_phase = (u8) (effect->action_phase + 1);
+    /* fallthrough */
     case 4:
         effect->unk_A0.parts.high = 0U;
         set_record_integer_tile_center(context, record->tile_x, record->tile_y);
         g_dungeon_status.active_actor = 0;
-        actor->action_flags = (u16) ((actor->action_flags) & 0x7FFF);
+        actor->action_flags = (u16) ((actor->action_flags) & ACTOR_ACTION_CLEAR_PENDING_MASK);
         advance_status_timers(actor);
         cycles_left = effect->tail.scratch.damage.cycles_left - 1;
         effect->tail.scratch.damage.cycles_left = cycles_left;

@@ -14,7 +14,7 @@
  * (at least one), queue one LINE_F2 packet per segment in the ordering
  * table, then queue a draw-mode packet. Sprite flags 8/4 select the
  * semi-transparency bit of both the sprite and the line color command. */
-void draw_segmented_motion_lines(SegmentedLineState *state,
+void draw_segmented_motion_lines(FlashLineBody *state,
     ObjectPosition *position, SpriteFrameState *sprite, s32 depth_bias)
 {
     GpuContext **context_ref = &g_game_work.draw_buffer;
@@ -32,7 +32,7 @@ void draw_segmented_motion_lines(SegmentedLineState *state,
     scratch->rotation.t[0] = position->x.w.i;
     scratch->rotation.t[1] = position->y.w.i;
     scratch->rotation.t[2] = position->z.w.i;
-    sprite->flags |= 0x8000;
+    sprite->flags |= SPRITE_OFFSCREEN;
     PushMatrix();
     scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = 0x2000;
     scratch->angles.vx = sprite->angle_x;

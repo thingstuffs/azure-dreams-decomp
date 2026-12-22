@@ -7,6 +7,7 @@
 #include "dungeon/monster/ghosh.h"
 #include "sdk/libgte.h"
 #include "dungeon/data.h"
+#include "shared/actor_status_flags.h"
 
 
 
@@ -26,14 +27,15 @@ void update_boss_timed_animation(ActorRecord *actor, ObjectPosition *transform, 
             (animation->frameTable) = anim_table;
             select_sprite_entry(
                 animation,
-                *(((((g_game_work.view.camera_rotation.parts.viewAngle + motion->facing + 0x100) >> 9) & 7)) + anim_table),
+                *(VIEW_DIRECTION(motion->facing) + anim_table),
                 0);
         }
         actor->action_state_flags |= 8;
-        motion->flags1C &= 0xF7FFFFFF;
+        motion->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         actor->unk_9E = 5;
         actor->unk_A4.value = 0;
         actor->action_phase++;
+    /* fallthrough */
     case 1:
         timer = actor->unk_9E;
         actor->height_offset.value -= actor->unk_A4.value;
@@ -47,11 +49,12 @@ void update_boss_timed_animation(ActorRecord *actor, ObjectPosition *transform, 
         if (next_timer < 0) {
             actor->height_offset.value = 0;
             actor->action_state_flags &= 0xFFF7;
-            motion->flags1C |= 0x08000000;
+            motion->flags1C |= ACTOR_GROUNDED;
             actor->action_phase++;
         }
+    /* fallthrough */
     case 2:
-        if (!(motion->flags1C & 0x08000000)) {
+        if (!(motion->flags1C & ACTOR_GROUNDED)) {
             return;
         }
         actor->action_state_flags &= 0xFFF7;
@@ -66,7 +69,7 @@ void update_boss_timed_animation(ActorRecord *actor, ObjectPosition *transform, 
             (animation->frameTable) = ghosh_frame_set_8 - 0x50;
             select_sprite_entry(
                 animation,
-                (ghosh_frame_set_8 - 0x50)[((g_game_work.view.camera_rotation.parts.viewAngle + motion->facing + 0x100) >> 9) & 7],
+                (ghosh_frame_set_8 - 0x50)[VIEW_DIRECTION(motion->facing)],
                 0);
         }
     }

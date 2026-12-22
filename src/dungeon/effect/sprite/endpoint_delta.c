@@ -4,55 +4,33 @@
 #include "shared/game_work.h"
 #include "dungeon/effect/sprite.h"
 #include "engine/graphics/sprite_scratch.h"
+#include "sdk/libgpu.h"
+#include "sdk/libgpu_packets.h"
 #include "sdk/libgte.h"
 #include "dungeon/effect/projected_quad_scratch.h"
 
 typedef struct AnimatedLineScratch {
     u8 pad_00[0x18];
-    u32 * unk_18;
+    u32 *ordering_table;
     u8 pad_1C[0x48];
-    u16 unk_64;
-    u16 unk_66;
-    u16 unk_68;
+    u16 start_x;
+    u16 start_y;
+    u16 start_z;
     u8 pad_6A[0x2];
-    u16 unk_6C;
-    u16 unk_6E;
-    u16 unk_70;
+    u16 end_x;
+    u16 end_y;
+    u16 end_z;
     u8 pad_72[0x12];
     s32 depth_cue; /* RotTransPers depth-cue output */
     s32 gte_flag; /* RotTransPers GTE flag output */
     u8 pad_8C[0x28];
-    s32 unk_B4;
+    s32 mean_depth;
     u8 pad_B8[0x20];
     ScratchPair screen[2];
     u8 pad_E0[0x14];
-    s32 unk_F4;
-    s32 unk_F8;
-} AnimatedLineScratch;   /* scratch in draw_animated_shaded_lines */
-
-   /* ctx in draw_animated_shaded_lines */
-
-typedef struct S_800247D4_2 {
-    /* UNION: draw_animated_shaded_lines sets the length byte on the packet from packetCursor and preserves
-     * it when linking the tag word. */
-    union { struct { u32 v; } at00; struct { u8 pad[0x3]; u8 v; } at03; } unk_00;   /* overlapping accesses */
-    u8 unk_04;
-    u8 unk_05;
-    u8 unk_06;
-    u8 unk_07;
-    u16 unk_08;
-    u16 unk_0A;
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0x1];
-    u16 unk_10;
-    u16 unk_12;
-} S_800247D4_2;   /* packet in draw_animated_shaded_lines */
-
-typedef struct S_800247D4_4 {
-    u32 unk_00;
-} S_800247D4_4;   /* Ordering-table word read through bucket_addr in draw_animated_shaded_lines. */
+    s32 start_depth;
+    s32 end_depth;
+} AnimatedLineScratch;
 
 /* Returns the end-minus-start difference shifted into the high halfword. */
 static __inline__ s32 endpoint_delta(u16 end, u16 start)
@@ -74,7 +52,7 @@ s32 draw_animated_shaded_lines(SpiralEffectController *effect, SpriteFrameState 
     s32 radial_step;
     AnimatedLineScratch *scratch;
     s32 lines_left;
-    S_800247D4_2 *packet;
+    LINE_G2 *packet;
     void *project_work_a = 0;
     void *project_work_b = 0;
     s32 fixed_delta;
@@ -94,7 +72,7 @@ s32 draw_animated_shaded_lines(SpiralEffectController *effect, SpriteFrameState 
     color_base = 0x40;
     radial_step = 0x15;
     scratch = (AnimatedLineScratch *)0x1F800000;
-    scratch->unk_18 = &initial_render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->ordering_table = &initial_render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
 
     do {
         u16 *start_pos;
@@ -108,19 +86,19 @@ s32 draw_animated_shaded_lines(SpiralEffectController *effect, SpriteFrameState 
         packet = render_ctx->packetCursor;
         render_ctx->packetCursor = packet + 1;
 
-        packet->unk_00.at03.v = 4;
-        packet->unk_07 = 0x50;
+        setlen(packet, 4);
+        packet->code = 0x50;
 
-        scratch->unk_64 = effect->saved.x.w.i;
-        scratch->unk_66 = effect->saved.y.w.i;
-        scratch->unk_68 = effect->saved.z.w.i;
+        scratch->start_x = effect->saved.x.w.i;
+        scratch->start_y = effect->saved.y.w.i;
+        scratch->start_z = effect->saved.z.w.i;
 
         angle = (radial_step % 8) << 9;
-        scratch->unk_6C =
+        scratch->end_x =
             effect->target[0].w.i + ((rsin(angle) * 2) >> 8);
-        scratch->unk_6E =
+        scratch->end_y =
             effect->target[1].w.i + ((rcos(angle) * 2) >> 8);
-        scratch->unk_70 = effect->target[2].w.i;
+        scratch->end_z = effect->target[2].w.i;
 
         stage_index = effect->timer - 1;
         switch (stage_index) {
@@ -129,8 +107,8 @@ s32 draw_animated_shaded_lines(SpiralEffectController *effect, SpriteFrameState 
             s32 red_offset;
             s32 start_or_fade;
 
-            end_or_blue = scratch->unk_6C;
-            start_or_fade = scratch->unk_64;
+            end_or_blue = scratch->end_x;
+            start_or_fade = scratch->start_x;
             fixed_delta &= 0xFFFF;
             fixed_delta |= endpoint_delta(end_or_blue, start_or_fade);
             fixed_delta &= delta_mask;
@@ -138,52 +116,52 @@ s32 draw_animated_shaded_lines(SpiralEffectController *effect, SpriteFrameState 
             fixed_delta *= effect->timer + 1;
 
             offset_or_depth = fixed_delta >> 16;
-            end_or_blue = scratch->unk_6E;
-            y_or_blue = scratch->unk_66;
+            end_or_blue = scratch->end_y;
+            y_or_blue = scratch->start_y;
             fixed_delta &= 0xFFFF;
             fixed_delta |= (end_or_blue - y_or_blue) << 16;
             fixed_delta &= delta_mask;
             start_or_fade += offset_or_depth;
-            scratch->unk_6C = start_or_fade;
+            scratch->end_x = start_or_fade;
             fixed_delta >>= 3;
             fixed_delta *= effect->timer + 1;
 
             offset_or_depth = fixed_delta >> 16;
-            end_or_blue = scratch->unk_70;
-            start_or_fade = scratch->unk_68;
+            end_or_blue = scratch->end_z;
+            start_or_fade = scratch->start_z;
             fixed_delta &= 0xFFFF;
             fixed_delta |= (end_or_blue - start_or_fade) << 16;
             fixed_delta &= delta_mask;
             y_or_blue += offset_or_depth;
-            scratch->unk_6E = y_or_blue;
+            scratch->end_y = y_or_blue;
             fixed_delta >>= 3;
             fixed_delta *= effect->timer + 1;
             start_or_fade += fixed_delta >> 16;
-            scratch->unk_70 = start_or_fade;
+            scratch->end_z = start_or_fade;
 
             start_or_fade = effect->timer;
             red_offset =
                 (start_or_fade + 1) * red_scale;
 
             y_or_blue = (start_or_fade + 1) * blue_scale;
-            packet->unk_04 = color_base;
-            packet->unk_05 = color_base;
-            packet->unk_06 = color_base;
-            packet->unk_0D = color_base - ((7 - start_or_fade) * 8);
+            packet->r0 = color_base;
+            packet->g0 = color_base;
+            packet->b0 = color_base;
+            packet->g1 = color_base - ((7 - start_or_fade) * 8);
             red = 0x40 + red_offset;
 
-            packet->unk_0C = red;
-            packet->unk_0E = 0x40 + y_or_blue;
+            packet->r1 = red;
+            packet->b1 = 0x40 + y_or_blue;
         }
             break;
 
         case 7:
-        packet->unk_04 = color_base;
-        packet->unk_05 = color_base;
-        packet->unk_06 = color_base;
-        packet->unk_0C = (u8)red_cap;
-        packet->unk_0D = 0;
-        packet->unk_0E = 0xFF;
+        packet->r0 = color_base;
+        packet->g0 = color_base;
+        packet->b0 = color_base;
+        packet->r1 = (u8)red_cap;
+        packet->g1 = 0;
+        packet->b1 = 0xFF;
             break;
 
         case 8: case 9: case 10: case 11: case 12: case 13: case 14:
@@ -192,8 +170,8 @@ s32 draw_animated_shaded_lines(SpiralEffectController *effect, SpriteFrameState 
             s32 color_step;
             s32 start_or_fade;
 
-            end_or_blue = scratch->unk_6C;
-            start_or_fade = scratch->unk_64;
+            end_or_blue = scratch->end_x;
+            start_or_fade = scratch->start_x;
             fixed_delta &= 0xFFFF;
             fixed_delta |= endpoint_delta(end_or_blue, start_or_fade);
             fixed_delta &= delta_mask;
@@ -201,28 +179,28 @@ s32 draw_animated_shaded_lines(SpiralEffectController *effect, SpriteFrameState 
             fixed_delta *= effect->timer - 7;
 
             offset_or_depth = fixed_delta >> 16;
-            end_or_blue = scratch->unk_6E;
-            y_or_blue = scratch->unk_66;
+            end_or_blue = scratch->end_y;
+            y_or_blue = scratch->start_y;
             fixed_delta &= 0xFFFF;
             fixed_delta |= (end_or_blue - y_or_blue) << 16;
             fixed_delta &= delta_mask;
             start_or_fade += offset_or_depth;
-            scratch->unk_64 = start_or_fade;
+            scratch->start_x = start_or_fade;
             fixed_delta >>= 3;
             fixed_delta *= effect->timer - 7;
 
             offset_or_depth = fixed_delta >> 16;
-            end_or_blue = scratch->unk_70;
-            start_or_fade = scratch->unk_68;
+            end_or_blue = scratch->end_z;
+            start_or_fade = scratch->start_z;
             fixed_delta &= 0xFFFF;
             fixed_delta |= (end_or_blue - start_or_fade) << 16;
             fixed_delta &= delta_mask;
             y_or_blue += offset_or_depth;
-            scratch->unk_66 = y_or_blue;
+            scratch->start_y = y_or_blue;
             fixed_delta >>= 3;
             fixed_delta *= effect->timer - 7;
             start_or_fade += fixed_delta >> 16;
-            scratch->unk_68 = start_or_fade;
+            scratch->start_z = start_or_fade;
 
             start_or_fade = effect->timer;
             color_step = start_or_fade - 7;
@@ -230,44 +208,44 @@ s32 draw_animated_shaded_lines(SpiralEffectController *effect, SpriteFrameState 
                 color_step * red_scale;
 
             y_or_blue = color_step * blue_scale;
-            packet->unk_0D = 0;
+            packet->g1 = 0;
             color_step = 0xFF;
-            packet->unk_0C = (u8)red_cap;
+            packet->r1 = (u8)red_cap;
             start_or_fade = red_scale - start_or_fade;
             start_or_fade <<= 3;
-            packet->unk_0E = (u8)color_step;
+            packet->b1 = (u8)color_step;
             red = 0x40 + red_offset;
 
-            packet->unk_04 = red;
-            packet->unk_05 = (u8)start_or_fade;
-            packet->unk_06 = 0x40 + y_or_blue;
+            packet->r0 = red;
+            packet->g0 = (u8)start_or_fade;
+            packet->b0 = 0x40 + y_or_blue;
         }
         }
 
         project_work_a = &scratch->depth_cue;
         project_work_b = &scratch->gte_flag;
-        start_pos = &scratch->unk_64;
+        start_pos = &scratch->start_x;
         start_screen = &scratch->screen[0].word;
         start_depth = RotTransPers(start_pos, start_screen, project_work_a, project_work_b);
-        scratch->unk_F4 = start_depth;
-        end_pos = &scratch->unk_6C;
+        scratch->start_depth = start_depth;
+        end_pos = &scratch->end_x;
         end_screen = &scratch->screen[1].word;
         end_depth = RotTransPers(end_pos, end_screen, project_work_a, project_work_b);
-        scratch->unk_F8 = end_depth;
+        scratch->end_depth = end_depth;
 
-        packet->unk_08 = scratch->screen[0].parts.x;
-        packet->unk_0A = scratch->screen[0].parts.y;
-        packet->unk_10 = scratch->screen[1].parts.x;
-        packet->unk_12 = scratch->screen[1].parts.y;
+        packet->x0 = scratch->screen[0].parts.x;
+        packet->y0 = scratch->screen[0].parts.y;
+        packet->x1 = scratch->screen[1].parts.x;
+        packet->y1 = scratch->screen[1].parts.y;
 
-        depth_sum = scratch->unk_F4;
-        depth_or_sign = scratch->unk_F8;
+        depth_sum = scratch->start_depth;
+        depth_or_sign = scratch->end_depth;
 
         depth_sum += depth_or_sign;
         depth_or_sign = (u32)depth_sum >> 31;
         depth_sum += depth_or_sign;
         offset_or_depth = depth_sum >> 1;
-        scratch->unk_B4 = offset_or_depth;
+        scratch->mean_depth = offset_or_depth;
         if ((u32)offset_or_depth < 0x1E0U) {
             u32 bucket_addr;
             u32 *ordering_table;
@@ -279,13 +257,13 @@ s32 draw_animated_shaded_lines(SpiralEffectController *effect, SpriteFrameState 
 
             tag_mask = 0xFF000000;
 
-            bucket_addr += (u32)scratch->unk_18;
-            packet->unk_00.at00.v =
-                (packet->unk_00.at00.v & tag_mask) |
-                (((S_800247D4_4 *)((void *)bucket_addr))->unk_00 & address_mask);
-            ordering_table = scratch->unk_18;
-            ordering_table[scratch->unk_B4] =
-                (ordering_table[scratch->unk_B4] & tag_mask) |
+            bucket_addr += (u32)scratch->ordering_table;
+            packet->tag =
+                (packet->tag & tag_mask) |
+                (*(u32 *)bucket_addr & address_mask);
+            ordering_table = scratch->ordering_table;
+            ordering_table[scratch->mean_depth] =
+                (ordering_table[scratch->mean_depth] & tag_mask) |
                 ((u32)packet & address_mask);
         }
 

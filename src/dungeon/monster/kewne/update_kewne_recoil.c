@@ -5,15 +5,12 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/monster/kewne.h"
+#include "shared/actor_status_flags.h"
 
 
 /* Decays motion, then aligns the actor with its grid position. */
 void update_kewne_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 state;
-    s32 x_velocity;
-    s32 z_velocity;
-    s32 x_rounding;
-    s32 z_rounding;
     s32 tile_coord;
     s32 center_offset;
     s16 motion_frames;
@@ -31,7 +28,7 @@ void update_kewne_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFram
             begin_actor_display_action(action, motion, sprite, kewne_defeat_direction_frames);
             return;
         }
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             action->action_timer = 0;
             action->action_phase = 2;
             return;
@@ -41,26 +38,20 @@ void update_kewne_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFram
         motion->velocity_y.v =
             (-dir_step_y[(actor->movement_facing >> 9) & 7]) << 15;
         motion_frames = -1;
-        if (actor->flags1C & 0x228) {
+        if (actor->flags1C & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY)) {
             motion_frames = 8;
         }
         action->action_timer = motion_frames;
 
 
+    /* fallthrough */
     case 1:
-        x_velocity = motion->velocity_x.v;
-        x_rounding = x_velocity;
-        if (x_velocity < 0) {
-            x_rounding = x_velocity + 3;
-        }
-        z_velocity = motion->velocity_y.v;
-        motion->velocity_x.v = x_velocity - (x_rounding >> 2);
-        z_rounding = z_velocity;
-        motion->velocity_y.v = z_velocity - (z_rounding / 4);
+        motion->velocity_x.v -= motion->velocity_x.v / 4;
+        motion->velocity_y.v -= motion->velocity_y.v / 4;
         if (action->action_timer > 0) {
             next_frames = action->action_timer - 1;
             action->action_timer = next_frames;
-        } else if (sprite->flags & 0x6000) {
+        } else if (sprite->flags & SPRITE_ANIM_DONE) {
             action->action_timer = 0;
         }
         if (action->action_timer != 0) {

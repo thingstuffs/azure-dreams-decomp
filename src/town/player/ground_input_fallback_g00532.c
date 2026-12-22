@@ -1,8 +1,8 @@
 /* ground input fallback. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800938A0. */
 #include "town/player/ground_input_fallback_g00532.h"
 #include "town/player.h"
 #include "town/player/position.h"
+#include "shared/pad_state.h"
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
 
 /* Update the actor against ground height, then dispatch input actions. */
@@ -23,11 +23,11 @@ void update_actor_ground_and_input(TownPlayerRecord *controller, ObjectPosition 
             set_height_and_slope_velocity(actor, ground_height, &position_query_scratch);
         }
     }
-    if ((input_state->pressed_buttons) & 0x10) {
+    if ((input_state->pressed_buttons) & PAD_TRIANGLE) {
         initialize_actor_action_state(controller, actor, sprite);
         return;
     }
-    if (input_state->buttons & 0xF000) {
+    if (input_state->buttons & PAD_DIRECTIONS) {
         store_input_angle(controller);
     }
 }
@@ -43,7 +43,7 @@ void update_and_fallback_on_input(TownPlayerRecord *value, ObjectPosition *conte
 
     if (previous_action == value->action_callback) {
         saved_sprite = sprite;
-        if (!(state->buttons & 0x20)) {
+        if (!(state->buttons & PAD_CIRCLE)) {
             initialize_scene_action_record(value, context, saved_sprite);
             return;
         }
@@ -63,7 +63,7 @@ void update_input_and_fallback_action(TownPlayerRecord *value, ObjectPosition *p
     state = &g_game_work;
     old_action = value->action_callback;
     update_actor_ground_and_input(value, (position), sprite);
-    if ((old_action == value->action_callback) && !(state->buttons & 0x20)) {
+    if ((old_action == value->action_callback) && !(state->buttons & PAD_CIRCLE)) {
         initialize_scene_action_record(value, position, sprite);
     }
 }

@@ -10,11 +10,12 @@
 #include "dungeon/item.h"
 #include "dungeon/system.h"
 
-/* Loader entry pointer; gcc emits the five-state switch table after alignment. */
+/* The module's entry pointer. The five-state switch table comes after it. */
 void (*const dungeon_184c800_entry)(DirectionalProjectileBody *, ObjectPosition *, SpriteFrameState *) = update_ranged_projectile_spell;
 
-/* The stack frame of the launch/trail states: a target point, a launch offset, a particle spec handed to transform_rotated_vertices
- * and the particle's velocity vector (offsets are from the frame base; the frame starts at sp+0x20). */
+/* The locals of the launch and trail states: a target point, a launch offset, a particle spec handed to
+ * transform_rotated_vertices and the particle's velocity vector.
+ * The offsets beside the fields count so that the first member of EffectFrame is at 0x20. */
 typedef struct ParticleSpec {
     s16 *vec_a;         /* 0x40: both point at vel_x */
     s16 *vec_b;         /* 0x44 */
@@ -139,7 +140,7 @@ void update_ranged_projectile_spell(DirectionalProjectileBody *effect, ObjectPos
                 frame.launch.vy = 0;
                 frame.launch.vx = 0;
                 height_offset = 0;
-                if (owner_sprite->flags & 0x8000) {
+                if (owner_sprite->flags & SPRITE_OFFSCREEN) {
                     height_offset = -0x30;
                 }
                 frame.launch.vz = height_offset;
@@ -165,7 +166,7 @@ void update_ranged_projectile_spell(DirectionalProjectileBody *effect, ObjectPos
             visual->frame_ticks = 0;
             visual->tpage_abr = 0x20;
             visual->source = launch_source;
-            sprite_color = visual->flags | 0xC;
+            sprite_color = visual->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
             visual->flags = sprite_color;
             target = scan_actor_along_heading(owner, owner_sprite->tile_x, owner_sprite->tile_y, owner->facing,
                 (s16) (sprite_work = get_spell_range(5)));
@@ -341,7 +342,7 @@ spawn_trail:
             trail_sprite->scale_x = 0x800;
             trail_sprite->tpage_abr = 0x60;
             trail_sprite->frame_entry = trail_texture;
-            trail_sprite->flags = (u16) (trail_sprite->flags | 0xC);
+            trail_sprite->flags = (u16) (trail_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
             trail_sprite->source = trail_texture->source;
             trail_sprite->frame_index = 0;
             trail_sprite->frame_ticks = 0;
@@ -370,8 +371,8 @@ spawn_trail:
 
             advance_sprite_animation_and_textures(visual_2);
             sprite_flags = visual_2->flags;
-            if (sprite_flags & 0x6000) {
-                visual_2->flags = (u16) (sprite_flags & 0x9FFF);
+            if (sprite_flags & SPRITE_ANIM_DONE) {
+                visual_2->flags = (u16) (sprite_flags & ~SPRITE_ANIM_DONE);
                 flight_texture = directional_sprite_entries;
                 visual_2->frame_entry = flight_texture;
                 flight_source = flight_texture->source;
@@ -397,7 +398,7 @@ spawn_trail:
                 }
                 visual = (SpriteFrameState *)sprite_or_step_x;
 
-                hit_texture = D_800DEB70;
+                hit_texture = shared_effect_sprite_entries;
                 visual->frame_entry = hit_texture;
                 hit_source = hit_texture->source;
                 visual->frame_index = 0;
@@ -424,7 +425,7 @@ spawn_trail:
         SpriteFrameState *visual = (SpriteFrameState *)sprite_or_step_x;
 
         advance_sprite_animation_and_textures(visual);
-        if (visual->flags & 0x6000) {
+        if (visual->flags & SPRITE_ANIM_DONE) {
             if (owner->target != 0) {
                 apply_attack_power_and_element_effects(owner->target, 0xA, effect->spell.variant, 2,
                     (s32) owner->facing, owner, 2);
@@ -455,7 +456,7 @@ spawn_trail:
                         burst_sprite->tpage_abr = 0x20;
                         burst_texture = directional_effect_entries;
                         burst_sprite->frame_entry = burst_texture;
-                        burst_sprite->flags = (u16) (burst_sprite->flags | 0xC);
+                        burst_sprite->flags = (u16) (burst_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
                         burst_source = burst_texture->source;
                         burst_sprite->frame_index = 0;
                         burst_sprite->frame_ticks = 0;
@@ -492,7 +493,7 @@ spawn_trail:
         g_dungeon_status.active_actor = 0;
         NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | NODE_REMOVE);
         object_flag_block.flags =
-            (s32) (object_flag_block.flags | 0x8000);
+            (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
         return;
     }
 }
@@ -531,7 +532,7 @@ void update_sprite_fade_countdown_effect(SpriteFadeCountdownBody *effect_arg, Ob
 
     case 1:
         advance_sprite_animation_and_textures(sprite);
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
         }
@@ -539,8 +540,7 @@ void update_sprite_fade_countdown_effect(SpriteFadeCountdownBody *effect_arg, Ob
         fade_step = (rand() & 0xF) + 9;
         if (fade_step >= sprite->color.c.r) {
             sprite->color.word = 0;
-            NODE_HEADER(effect)->flags |= 0x8000;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
             return;
         }
 
@@ -579,15 +579,14 @@ void update_falling_damped_sprite_effect(SpriteFadeCountdownBody *object, Object
     }
     case 1:
         advance_sprite_animation_and_textures(effect);
-        if (effect->flags & 0x6000) {
+        if (effect->flags & SPRITE_ANIM_DONE) {
             effect->frame_index = 0;
             effect->frame_ticks = 0;
         }
         fade_step = (rand() & 0xF) + 4;
         if (fade_step >= effect->color.c.r) {
             effect->color.word = 0;
-            NODE_HEADER(object)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(object);
             return;
         } else {
             u8 fade_value = effect->color.c.b - fade_step;

@@ -4,9 +4,6 @@
 #include "common.h"
 #include "shared/object_node.h"
 
-/* Rodata owner: the row's switch emits its jump table(s) into this object's .rodata,
- * placed at the retail address by config/slus_modules.json (assets/800.bin carve). */
-
 #include "slus.h"
 #include "engine/effect.h"
 
@@ -23,7 +20,7 @@ void update_scene_effect_controller(Controller *controller)
 
     if (controller->state < 4 && (events->flags10 & 0x40)) {
         if (controller->child0 != 0) {
-            controller->child0->header.flags |= 0x8000;
+            controller->child0->flags |= 0x8000;
             controller->child0 = 0;
             D_800814A0 |= OBJECT_REMOVE_PENDING;
             controller->finished++;
@@ -35,13 +32,13 @@ void update_scene_effect_controller(Controller *controller)
             controller->finished++;
         }
         if (controller->child2 != 0) {
-            controller->child2->header.flags |= 0x8000;
+            controller->child2->flags |= 0x8000;
             controller->child2 = 0;
             D_800814A0 |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
         if (controller->child3 != 0) {
-            controller->child3->header.flags |= 0x8000;
+            controller->child3->flags |= 0x8000;
             controller->child3 = 0;
             D_800814A0 |= OBJECT_REMOVE_PENDING;
             controller->finished++;
@@ -114,7 +111,7 @@ void update_scene_effect_controller(Controller *controller)
         return;
     default:
         if (controller->child0 != 0) {
-            controller->child0->header.flags |= 0x8000;
+            controller->child0->flags |= 0x8000;
             controller->child0 = 0;
             D_800814A0 |= OBJECT_REMOVE_PENDING;
             controller->finished++;
@@ -126,13 +123,13 @@ void update_scene_effect_controller(Controller *controller)
             controller->finished++;
         }
         if (controller->child2 != 0) {
-            controller->child2->header.flags |= 0x8000;
+            controller->child2->flags |= 0x8000;
             controller->child2 = 0;
             D_800814A0 |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
         if (controller->child3 != 0) {
-            controller->child3->header.flags |= 0x8000;
+            controller->child3->flags |= 0x8000;
             controller->child3 = 0;
             D_800814A0 |= OBJECT_REMOVE_PENDING;
             controller->finished++;

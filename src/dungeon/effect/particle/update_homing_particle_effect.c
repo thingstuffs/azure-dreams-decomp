@@ -25,6 +25,8 @@
 #include "dungeon/level.h"
 #include "dungeon/item/actor_target.h"
 #include "dungeon/item.h"
+#include "shared/actor_property_flags.h"
+#include "shared/actor_status_flags.h"
 #include "engine/node/registration.h"
 
 
@@ -66,8 +68,6 @@ void update_target_distortion_strike_spell(DistortionStrikeSpellBody *strike, Ob
     s32 rounded_x;
     s32 rounded_y;
     s32 rounded_height;
-    s32 jitter_x;
-    s32 jitter_y;
     s32 origin_x;
     s32 origin_y;
     u16 scale_y;
@@ -125,20 +125,12 @@ void update_target_distortion_strike_spell(DistortionStrikeSpellBody *strike, Ob
                 do {
                     spawn_value = rand();
                     jitter_position_x = object->position;
-                    jitter_x = spawn_value;
                     jitter_base = ((u16)(jitter_position_x->x.w.i)) - 0x10;
-                    if (spawn_value < 0) {
-                        jitter_x = spawn_value + 0x1F;
-                    }
-                    jitter_position_x->x.w.i = jitter_base + (spawn_value - ((jitter_x >> 5) << 5));
+                    jitter_position_x->x.w.i = jitter_base + (spawn_value % 32);
                     spawn_value = rand(spawn_value, jitter_position_x, jitter_base);
                     jitter_position_y = object->position;
-                    jitter_y = spawn_value;
                     jitter_base = ((u16)(jitter_position_y->y.w.i)) - 0x10;
-                    if (spawn_value < 0) {
-                        jitter_y = spawn_value + 0x1F;
-                    }
-                    jitter_position_y->y.w.i = jitter_base + (spawn_value - ((jitter_y >> 5) << 5));
+                    jitter_position_y->y.w.i = jitter_base + (spawn_value % 32);
                     jitter_count -= 1;
                 } while (jitter_count >= 0);
                 particle_position = object->position;
@@ -159,7 +151,7 @@ void update_target_distortion_strike_spell(DistortionStrikeSpellBody *strike, Ob
                 sprite->tpage_abr = 0;
                 sprite->color.word = color;
                 sprite->frame_entry = particle_texture;
-                sprite_flags |= 0xC;
+                sprite_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 sprite->flags = sprite_flags;
                 texture_source = particle_texture->source;
                 sprite->frame_index = 0;
@@ -183,7 +175,7 @@ void update_target_distortion_strike_spell(DistortionStrikeSpellBody *strike, Ob
                 source->target_tile_y = source_sprite->tile_y;
             } else {
                 sprite = NODE_HEADER(found_target)->sprite;
-                if (!(sprite->flags & 0x8000) || !(effect_sprite->flags & 0x8000)) {
+                if (!(sprite->flags & SPRITE_OFFSCREEN) || !(effect_sprite->flags & SPRITE_OFFSCREEN)) {
                     source->target_tile_x = sprite->tile_x;
                     source->target_tile_y = sprite->tile_y;
                 } else {
@@ -261,20 +253,13 @@ void update_target_distortion_strike_spell(DistortionStrikeSpellBody *strike, Ob
                 burst_position_y = object->position;
                 origin_y = (u16)position->y.w.i;
                 particle_data->target_y = origin_y;
-                if (random_y < 0) {
-                    rounded_y = random_y + 0x7F;
-                }
-                burst_position_y->y.w.i = (s16) ((origin_y + (random_y - ((rounded_y >> 7) << 7)))
+                burst_position_y->y.w.i = (s16) ((origin_y + (random_y % 128))
                     - 0x40);
                 rounded_height = rand((s32) origin_y, burst_position_y);
                 random_height = rounded_height;
                 burst_position = object->position;
                 particle_data->target_z = ground_height;
-                if (random_height < 0) {
-                    rounded_height = random_height + 0x3F;
-                }
-                burst_position->z.w.i = (s16) ((ground_height + (random_height - ((rounded_height
-                    >> 6) << 6))) - 0x80);
+                burst_position->z.w.i = (s16) ((ground_height + (random_height % 64)) - 0x80);
                 color = 0x101010;
                 sprite_flags = sprite->flags;
                 sprite->scale_y = 0x1000;
@@ -282,7 +267,7 @@ void update_target_distortion_strike_spell(DistortionStrikeSpellBody *strike, Ob
                 sprite->tpage_abr = 0x20;
                 sprite->color.word = color;
                 sprite->frame_entry = homing_particle_sprite_entries;
-                sprite_flags |= 0xC;
+                sprite_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 sprite->flags = sprite_flags;
                 texture_source = homing_particle_sprite_entries[0].source;
                 sprite->frame_index = 0;
@@ -363,9 +348,9 @@ void try_apply_attached_actor_status(S_81832FE8_0 *owner) {
     object = owner->target;
     if (object != NULL) {
         flags = object->flags14;
-        if (flags & 0x20) return;
-        if (flags & 1) {
-            object->flags1C |= 0x20;
+        if (flags & ACTOR_RESIST_PARALYSIS) return;
+        if (flags & ACTOR_ELEMENT_FIRE) {
+            object->flags1C |= ACTOR_PARALYZED;
             set_or_clear_actor_status_slot(owner->target, STATUS_PARALYSIS, (rand() & 0x3F) | 0x20);
         }
     }
@@ -380,9 +365,8 @@ void update_shrinking_effect_sprite(HomingShrinkParticle *owner, ObjectPosition 
     state->scale_x = adjusted_value;
     owner->spell->particle_flags |= 0x8000;
     advance_sprite_animation_and_textures(state);
-    if (state->flags & 0x6000) {
-        NODE_HEADER(owner)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (state->flags & SPRITE_ANIM_DONE) {
+        NODE_MARK_REMOVE(owner);
     }
 }
 
@@ -407,7 +391,6 @@ void update_homing_brightening_effect(HomingBrightenParticle *effect, struct Obj
     owner->particle_flags = (u16) (owner->particle_flags | 0x8000);
     advance_sprite_animation_and_textures(primitive);
     if ((u8) primitive->color.word >= 0x91U) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

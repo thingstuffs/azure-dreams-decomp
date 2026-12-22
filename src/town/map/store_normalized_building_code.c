@@ -9,9 +9,6 @@ void store_normalized_building_code(s32 code) {
     TownFiveWords slot_ids;
     s16 code_index;
     s32 scan_count;
-    s32 duplicate_code;
-    TownBuildingSlotCursor *scan_slot;
-    GameState *scan_base;
 
     stored_code = code;
     slot_ids = building_pair_indices;
@@ -26,13 +23,9 @@ void store_normalized_building_code(s32 code) {
     case 0x2A:
         stored_code = 9;
         scan_count = 0;
-        /* BYTES: index from the save page before adding the building slot offset. */
-        scan_base = GAME_STATE;
-        duplicate_code = 9;
         do {
-            scan_slot = (TownBuildingSlotCursor *)((u32)(slot_ids.value[scan_count] * 2) + (unsigned long)scan_base);
-            if (scan_slot->building_id == duplicate_code) return;
-            if (scan_slot->palette == duplicate_code) return;
+            if (GAME_STATE->building_slots[slot_ids.value[scan_count]][0] == 9) return;
+            if (GAME_STATE->building_slots[slot_ids.value[scan_count]][1] == 9) return;
             scan_count += 1;
         } while (scan_count < 5);
         scan_count = 0;

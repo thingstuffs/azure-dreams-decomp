@@ -15,6 +15,7 @@
 #include "town/minigame/effect.h"
 #include "town/player/object.h"
 #include "town/data.h"
+#include "shared/pad_state.h"
 
 extern s16 D_800834C8[1];
 
@@ -30,7 +31,7 @@ void update_tako_minigame(TakoMinigameState *state)
     s32 object_state;
 
     scene_data = &g_game_work;
-    if (((u32)scene_data->pressed_buttons) & 0x40) {
+    if (((u32)scene_data->pressed_buttons) & PAD_CROSS) {
         state->counter = 0;
     }
     state->counter++;

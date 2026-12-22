@@ -3,8 +3,7 @@
 #include "slus/data.h"
 #include "sdk/libapi.h"
 
-/* audio_timer_setup_guard: "in-progress" guard flag for the RCnt/event init sequence.
- * The shared compiler view retains hi/lo addressing. */
+/* audio_timer_setup_guard is the "in progress" flag for the root counter and event setup. */
 /* audio_timer_event_handle: stores the event handle returned by OpenEvent. */
 /* audio_update_guard: mode/status flag, cleared at the end of the init sequence. */
 

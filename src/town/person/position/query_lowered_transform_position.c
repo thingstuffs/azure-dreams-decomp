@@ -23,6 +23,4 @@ s16 query_lowered_transform_position(void *position) {
     return find_min_qualifying_plane_height_at(&adjusted_position, &result_ptr);
 }
 
-/* MECHANISM: A 24-byte escaped record plus an 8-byte pointee force the retail 0x40 frame.
-   Copying both leading fields before linking sp30 to sp28 delays that address live range,
-   reproducing the exact prologue, stack-store order, callee ABI setup, and s16 return. */
+/* result_ptr is set after x and y are copied and before z, to match the original. */

@@ -1,14 +1,13 @@
 #include "town/player/initialize_scene_for_mode_api.h"
 #include "shared/sprite_frame_state.h"
-/* Initialize effect and adjust value.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_800A7E6C, CL:town/func_800A8134.
- */
+/* Initialize effect and adjust value. */
 #include "town/player/effect/initialize_effect_and_adjust_value_g01140.h"
 #include "shared/game_work.h"
 #include "town/player/effect.h"
 #include "town/player.h"
 #include "town/player/position.h"
 #include "town/player/state_fields.h"
+#include "town/map/camera.h"
 #include "town/map/object.h"
 #include "town/scene/motion.h"
 #include "town/player/motion.h"
@@ -17,6 +16,7 @@
 #include "engine/window.h"
 #include "town/player/record.h"
 #include "town/map.h"
+#include "shared/pad_state.h"
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
 
 /* Initialize the object and adjust its record value before final setup. */
@@ -42,7 +42,7 @@ void update_effect_record_and_dispatch(TownPlayerRecord *handler, ObjectPosition
     store_position_and_compute_delta(record);
     resolve_collider_overlaps(&town_actor_control.collider, record);
     handler->action_callback(handler, record, sprite);
-    if (!(NODE_HEADER(handler)->flags & 0x8000)) {
+    if (!(NODE_HEADER(handler)->flags & NODE_REMOVE)) {
         if (record->y.v <= 0x06500000) {
             record->y.v = 0x06500000;
             record->velocity_y.v = 0x180000;
@@ -63,7 +63,7 @@ void turn_entity_toward_target(TownPlayerRecord *entity, struct ObjectPosition *
     void (*entity_type)();
     s16 *flip_table;
     u16 sprite_flags;
-    u8 *render_state;
+    ObjectPosition *render_state;
     GameWork *input_state;
     s32 direction;
     s32 current_angle;
@@ -73,12 +73,12 @@ void turn_entity_toward_target(TownPlayerRecord *entity, struct ObjectPosition *
     clear_blocked_motion(transform);
 
     entity_type = entity->action_callback;
-    if (entity_type == update_actor_movement_and_actions && (input_state->buttons & 0x2000)) {
+    if (entity_type == update_actor_movement_and_actions && (input_state->buttons & PAD_RIGHT)) {
         target_angle = entity->facing;
         current_angle = entity->display_facing;
         target_angle -= 0x200;
         entity->display_facing = step_angle_toward(current_angle, target_angle, 0x200);
-    } else if (entity_type == update_actor_movement_and_actions && (input_state->buttons & 0x8000)) {
+    } else if (entity_type == update_actor_movement_and_actions && (input_state->buttons & PAD_LEFT)) {
         target_angle = entity->facing;
         current_angle = entity->display_facing;
         target_angle += 0x200;
@@ -98,15 +98,15 @@ void turn_entity_toward_target(TownPlayerRecord *entity, struct ObjectPosition *
     flip_table = town_scene_effect_flips;
 
     if (flip_table[direction] != 0) {
-        sprite->flags |= 1;
+        sprite->flags |= SPRITE_FLIP_X;
     } else {
-        sprite->flags &= 0xFFFE;
+        sprite->flags &= ~SPRITE_FLIP_X;
     }
     step_actor_animation(sprite, 0);
-    render_state = town_position_reference_state;
+    render_state = &town_position_reference_state;
 
     copy_object_position_and_velocity(render_state, transform);
-    *(s32 *)(render_state + 8) = 0;
+    render_state->z.v = 0;
 }
 
 /*
@@ -135,7 +135,7 @@ void update_object_view_transition(TownPlayerRecord *state_arg, ObjectPosition *
     GameWork *town;
     ObjectPosition *coords;
 
-         /* MATCH: Order the s2 parameter copy before the s0 copy. */
+         /* object is copied into object_ref before the address of g_game_work is taken, to match the original. */
     object_ref = object;
     town = &g_game_work;
     resolve_collision_axis_order((object_ref));
@@ -205,14 +205,14 @@ void update_actor_movement_and_actions(TownPlayerRecord *state, ObjectPosition *
     direction = (((u16)input->view.camera_rotation.parts.viewAngle) + 0x800) & 0xFFF;
     state->facing = direction;
 
-    if (((u32)input->buttons) & 0x20) {
+    if (((u32)input->buttons) & PAD_CIRCLE) {
         accelerate_toward_angle_capped(direction, town_movement_speed, actor);
         spawn_directional_effects(actor, (u16)scale_random_by_limit(1));
     }
 
-    if (((u32)input->buttons) & 0x10) {
+    if (((u32)input->buttons) & PAD_TRIANGLE) {
         apply_velocity_friction((actor));
-        if ((((u32)input->buttons) & 0x30) == 0x20) {
+        if ((((u32)input->buttons) & (PAD_TRIANGLE | PAD_CIRCLE)) == 0x20) {
             apply_velocity_friction((actor));
         }
     } else {
@@ -245,7 +245,7 @@ void update_actor_movement_and_actions(TownPlayerRecord *state, ObjectPosition *
     if (speed == 0) {
         input->view.camera_rotation.parts.viewAngle = (((u16)input->view.camera_rotation.parts.viewAngle) + 8) & 0xFFF0;
     } else {
-        if ((((u32)input->buttons) & 0x30) == 0x10) {
+        if ((((u32)input->buttons) & (PAD_TRIANGLE | PAD_CIRCLE)) == 0x10) {
             speed = (town_movement_speed * 3) / 2;
         }
     }
@@ -257,7 +257,7 @@ void update_actor_movement_and_actions(TownPlayerRecord *state, ObjectPosition *
     }
     speed = rounded_speed >> 16;
 
-    if (input->buttons & 0x2000) {
+    if (input->buttons & PAD_RIGHT) {
         s32 angle;
         angle = ((u16)input->view.camera_rotation.parts.viewAngle);
         angle = angle - 0x10;
@@ -266,7 +266,7 @@ void update_actor_movement_and_actions(TownPlayerRecord *state, ObjectPosition *
         spawn_directional_effects(actor, (u16)scale_random_by_limit(1));
     }
 
-    if (input->buttons & 0x8000) {
+    if (input->buttons & PAD_LEFT) {
         s32 angle;
         angle = ((u16)input->view.camera_rotation.parts.viewAngle);
         angle = angle + 0x10;
@@ -275,14 +275,14 @@ void update_actor_movement_and_actions(TownPlayerRecord *state, ObjectPosition *
         spawn_directional_effects(actor, (u16)scale_random_by_limit(1));
     }
 
-    if ((((u32)input->pressed_buttons) & 0x10) && (town_actor_control.collider.pending_flags[0] == 0)) {
+    if ((((u32)input->pressed_buttons) & PAD_TRIANGLE) && (town_actor_control.collider.pending_flags[0] == 0)) {
         state->action_callback = D_800A5DF8;
         state->timer = 8;
         state->state = 1;
         return;
     }
 
-    if (((u32)input->pressed_buttons) & 0x100) {
+    if (((u32)input->pressed_buttons) & PAD_SELECT) {
         state->action_callback = D_800A5DF8;
         state->timer = 8;
         state->state = 0;
@@ -376,7 +376,7 @@ void update_town_movement_and_actions(TownPlayerRecord *state, ObjectPosition *t
     }
 
     input_flags = globals->buttons;
-    if (input_flags & 0xF000) {
+    if (input_flags & PAD_DIRECTIONS) {
         store_input_angle(state);
         direction = input_angle_with_offset(globals->buttons,
                                   globals->view.camera_rotation.parts.viewAngle);
@@ -386,7 +386,7 @@ void update_town_movement_and_actions(TownPlayerRecord *state, ObjectPosition *t
         random_choice = scale_random_by_limit(1);
         spawn_directional_effects(table, (u16)random_choice);
     } else {
-        if (input_flags & 0x10) {
+        if (input_flags & PAD_TRIANGLE) {
             apply_velocity_friction(table);
         }
         apply_velocity_friction(table);
@@ -423,22 +423,22 @@ void update_town_movement_and_actions(TownPlayerRecord *state, ObjectPosition *t
     }
 
     speed /= 0x10000;
-    if (globals->buttons & 4) {
+    if (globals->buttons & PAD_L1) {
         turn_angle = ((u16)globals->view.camera_rotation.parts.viewAngle) + 0x10;
         globals->view.camera_rotation.parts.viewAngle = turn_angle + speed;
     }
-    if (globals->buttons & 8) {
+    if (globals->buttons & PAD_R1) {
         turn_angle = ((u16)globals->view.camera_rotation.parts.viewAngle) - 0x10;
         globals->view.camera_rotation.parts.viewAngle = turn_angle - speed;
     }
 
-    if (((globals->pressed_buttons) & 0x10) &&
+    if (((globals->pressed_buttons) & PAD_TRIANGLE) &&
         (town_actor_control.collider.pending_flags[0] == 0)) {
         initialize_effect_and_adjust_value(state, table, sprite);
         return;
     }
 
-    if ((globals->pressed_buttons) & 0x100) {
+    if ((globals->pressed_buttons) & PAD_SELECT) {
         state->action_callback = &update_object_view_transition;
         state->timer = 8;
     }

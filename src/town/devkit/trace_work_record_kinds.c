@@ -3,8 +3,8 @@
 #include "town/devkit.h"
 #include "town/devkit/page_trace_methods_data.h"
 
-/* Overlay work diagnostics in the uncached devkit image at TOWN +0x8395EC.
- * The trace also appears in the devkit image linked at 0x80700000. */
+/* Overlay work diagnostics in the uncached devkit image.
+ * The trace also appears in a second devkit image. */
 
 /* Copy the overlay work record, trace both kind fields, log the source location and flush the trace. */
 void trace_work_record_kinds(OvWork *p) {

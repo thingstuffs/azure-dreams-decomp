@@ -1,5 +1,4 @@
 #include "dungeon/monster/metal/queue_linked_point_packets.h"
-#include "shared/ot_link.h"
 #include "shared/dungeon_effect_views.h"
 #include "shared/object_node.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
@@ -14,8 +13,6 @@ s32 queue_linked_point_packets(PointRecord *item_data, ObjectPosition *coords)
     ProjectedPointPacket *first_packet = render_state->packetCursor;
     ProjectedPointPacket *packet;
     s32 ot_index;
-    u32 address_mask = 0x00FFFFFF;
-    u32 length_mask = 0xFF000000;
 
     scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->packet_cursor = first_packet;
@@ -49,18 +46,14 @@ s32 queue_linked_point_packets(PointRecord *item_data, ObjectPosition *coords)
             packet->color.c.b = b;
             packet->color.c.code = 106;
 
-            packet->tag = (packet->tag & length_mask) |
-                          (scratch->ordering_table[scratch->ot_index] & address_mask);
-            OT_SETADDR(&scratch->ordering_table[scratch->ot_index], packet, length_mask, address_mask);
+            addPrim(&scratch->ordering_table[scratch->ot_index], packet);
 
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
             tpage = (u16)GetTPage(0, 1, 0, 0);
             SetDrawMode(mode_packet, 0, 0, tpage, 0);
 
-            mode_packet->tag = (mode_packet->tag & length_mask) |
-                          (scratch->ordering_table[scratch->ot_index] & address_mask);
-            OT_SETADDR(&scratch->ordering_table[scratch->ot_index], mode_packet, length_mask, address_mask);
+            addPrim(&scratch->ordering_table[scratch->ot_index], mode_packet);
         }
 
         next_node = NODE_HEADER(item_data)->chain_next;

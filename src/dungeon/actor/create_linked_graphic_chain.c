@@ -16,7 +16,6 @@
 
 void *create_linked_graphic_chain(ObjectPosition *source_pos, ActorRecord *owner, s32 sprite_id, s16 effect_option) {
     s32 object_index;
-    s32 sprite_index;
     s32 fixed_x;
     s32 fixed_y;
     s32 fixed_z;
@@ -31,17 +30,15 @@ void *create_linked_graphic_chain(ObjectPosition *source_pos, ActorRecord *owner
     ObjectPosition *position;
     ObjectNodeHeader *object;
     ObjectNodeHeader *previous_object;
-    u8 *page_base;
 
     previous_object = NULL;
-    object_index = 0;
-    page_base = &D_800260DC[0];
-    sprite_index = (s16)sprite_id;
-create_object:
-    object = allocate_list_node(0x12, &scene_object_list_anchor.next);
-    if (object != NULL) {
-        object->update_callback = page_base;
-        register_node(object, &linked_object_draw_address);
+    for (object_index = 0; object_index < 6; object_index++) {
+        object = allocate_list_node(0x12, &scene_object_list_anchor.next);
+        if (object == NULL) {
+            break;
+        }
+        object->update_callback = D_800260DC;
+        register_node(object, linked_object_draw_address);
         position = object->position;
         pos_x = source_pos->x.w.i;
         position->x.w.i = pos_x;
@@ -54,7 +51,7 @@ create_object:
         position->velocity_z.w.i = pos_z;
         sprite = object->sprite;
         sprite_flags = sprite->flags;
-        sprite->source =  ((sprite_index * 0xC) + &linked_graphic_sprite_entries);
+        sprite->source = ((s16)sprite_id * 0xC) + &linked_graphic_sprite_entries;
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
         sprite->tpage_abr = 0x60;
@@ -82,13 +79,7 @@ create_object:
         }
         effect_state->trail.follow = previous_object;
         previous_object = object;
-        object_index += 1;
         effect_state->effect_option = effect_option;
-        if (object_index >= 6) {
-
-        } else {
-            goto create_object;
-        }
     }
     return object;
 }

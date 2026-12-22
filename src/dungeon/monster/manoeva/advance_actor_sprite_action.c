@@ -15,6 +15,7 @@
 
 
 #include "dungeon/monster/manoeva/action_sprite_effect.h"
+#include "shared/actor_action_flags.h"
 
 
 /* Advances an actor's animation sequence and handles its completion. */
@@ -31,20 +32,20 @@ void advance_actor_sprite_action(ActorRecord *action, ObjectPosition *motion, Sp
                         /* fall through */
     case 1:
         sprite_flags = sprite->flags;
-        if (sprite_flags & 0x8000) {
+        if (sprite_flags & SPRITE_OFFSCREEN) {
             action->action_phase = 3;
-            sprite->flags |= 0x6000;
+            sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
 
-        if (sprite_flags & 0x6000) {
+        if (sprite_flags & SPRITE_ANIM_DONE) {
             motion->velocity_x.v =
                 motion->velocity_y.v =
                 motion->velocity_z.v = 0;
             sprite->frameTable = manoeva_stopped_action_frames;
             select_sprite_entry(sprite,
-                manoeva_stopped_action_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                manoeva_stopped_action_frames[VIEW_DIRECTION(actor->facing)],
                 0);
             create_action_sprite_effect(NODE_HEADER(action));
             action->action_timer = 0;
@@ -58,14 +59,14 @@ void advance_actor_sprite_action(ActorRecord *action, ObjectPosition *motion, Sp
         action->action_timer = frame_count;
 
         if ((s16)frame_count == state ||
-            (sprite->flags & 0x8000)) {
+            (sprite->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
         }
 
-        if (sprite->flags & 0xE000) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             sprite->frameTable = manoeva_frame_set_2;
             select_sprite_entry(sprite,
-                manoeva_frame_set_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                manoeva_frame_set_2[VIEW_DIRECTION(actor->facing)],
                 0);
             action->action_phase++;
             action->action_state_flags &= 0xFFFE;
@@ -73,11 +74,11 @@ void advance_actor_sprite_action(ActorRecord *action, ObjectPosition *motion, Sp
         }
         break;
     case 3:
-        if (sprite->flags & 0xE000) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             spend_actor_mp(actor, 0x100);
             action->unk_8C.handler = manoeva_action_resume_address;
             g_dungeon_status.active_actor = 0;
-            (actor->action_flags) &= 0x7FFF;
+            (actor->action_flags) &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             advance_status_timers(actor);
         }
     }

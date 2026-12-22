@@ -11,6 +11,7 @@
 
 extern void *familiar_record_slots[];
 #include "shared/dungeon_floor.h"
+#include "shared/actor_status_flags.h"
 
 
 
@@ -34,12 +35,11 @@ void resolve_familiar_deployment_request(void *player_data, ObjectPosition *unus
     s32 value;
 
     object = (ActorRecord *)familiar_record_slots[selection->flags & 0x1F];
-    if (!(object->flags1C & 0x20000)) {
+    if (!(object->flags1C & ACTOR_PLAYER_AWARE)) {
         u8 *msg3;
         u8 *message;
 
         result = find_linked_object_slot_index(object);
-                /* Retail callee sets a3 = 10 at 0x80099114 before reading it; no incoming argument. */
         message = get_unused_text_buffer();
         if (result >= 0) {
             u8 *msg;

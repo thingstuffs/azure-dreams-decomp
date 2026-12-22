@@ -40,13 +40,13 @@ void advance_arcing_actor_move(ActorRecord *action, ObjectPosition *motion, Spri
     {
         u8 *phase_anims;
 
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
         phase_anims = barong_jump_takeoff_frames;
         (sprite->frameTable) = phase_anims;
         select_sprite_entry(sprite,
-            phase_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            phase_anims[VIEW_DIRECTION(actor->facing)],
             0);
         sprite->scale_y = 0x1000;
         action->action_state_flags |= 8;
@@ -103,7 +103,7 @@ void advance_arcing_actor_move(ActorRecord *action, ObjectPosition *motion, Spri
             phase_anims = barong_jump_landing_frames;
             (sprite->frameTable) = phase_anims;
             select_sprite_entry(sprite,
-                phase_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                phase_anims[VIEW_DIRECTION(actor->facing)],
                 0);
             sprite->scale_y = 0xC00;
             action->action_phase++;
@@ -115,7 +115,7 @@ void advance_arcing_actor_move(ActorRecord *action, ObjectPosition *motion, Spri
         if (sprite->frameTable != idle_anims) {
             (sprite->frameTable) = idle_anims;
             select_sprite_entry(sprite,
-                idle_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                idle_anims[VIEW_DIRECTION(actor->facing)],
                 0);
             sprite->scale_y = 0x1000;
         }
@@ -142,13 +142,13 @@ void advance_arcing_actor_move(ActorRecord *action, ObjectPosition *motion, Spri
     }
 
     actor_flags = actor->flags1C;
-    if (actor_flags & 0x2000) {
+    if (actor_flags & ACTOR_PLAYER_SIDE) {
         if (actor->action_flags & ACTOR_ACTION_PENDING) {
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
     } else {
-        if (!(actor_flags & 0x410)) {
-            if (actor_flags & 0x20000) {
+        if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+            if (actor_flags & ACTOR_PLAYER_AWARE) {
                 actor->facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x,
                     sprite->tile_y,
@@ -159,7 +159,7 @@ void advance_arcing_actor_move(ActorRecord *action, ObjectPosition *motion, Spri
         }
     }
 
-    if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
+    if (check_actor_floor_trap(sprite, actor) > 0) {
         action->unk_8C.handler = barong_action_resume_address;
         on_actor_status_updated(actor);
     }

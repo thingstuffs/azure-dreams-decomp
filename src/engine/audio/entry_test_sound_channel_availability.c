@@ -24,7 +24,7 @@ inner:
         if (entry == 0) {
             code += 0x10;
         }
-        if ((test_sound_channel_availability(entry) << 16) != 0) {
+        if (test_sound_channel_availability(entry) != 0) {
             stop_matching_effect_voices(code, region_offset);
         }
         entry_index++;

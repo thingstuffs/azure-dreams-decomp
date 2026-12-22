@@ -6,6 +6,7 @@
 
 /* Spell state for attachment tracking and directional particle spawning. */
 typedef struct AttachedParticleChainSpellBody {
+    /* PAD: Bytes 0x0C-0x7D, 0x80-0x81, 0x8A-0x8F, 0x98-0xA7, 0xAA-0xAF keep the body layout. Nothing uses them after the node is cleared. */
     SpellEffectHeader spell;
     u8 pad_0C[0x72];
     s16 direction;

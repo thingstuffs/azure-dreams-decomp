@@ -1,6 +1,6 @@
 #ifndef TOWN_SCENE_MOTION_H
 #define TOWN_SCENE_MOTION_H
-/* Prototypes of the functions defined in src/town/scene/motion/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/scene/motion/. */
 
 #include "common.h"
 #include "shared/entity.h"
@@ -106,12 +106,12 @@ void build_scene_land_building(s32 unused_0, s32 unused_1, s32 unused_2, s32 unu
 
 void shift_scene_position_left_down(void);
 
-extern s32 D_80017954;
-extern s32 D_800190C0[3];
-extern u8 D_800D756C[];
-extern u8 D_800D7574[];
-extern u8 D_800D759C[];
-extern u8 D_800D75A0[];
+extern s32 birth_rescan_requested;
+extern s32 cherrl_house_player_position[3];
+extern s32 *town_scene_slot_45_animation_tables[];
+extern PersonDescriptor town_scene_slot_45_descriptor[];
+extern TownStateHandler town_scene_slot_45_state_handlers[];
+extern TownIndexedHandler town_scene_slot_45_indexed_handlers[];
 
 extern char blend_position_first_vector_label[8];
 extern char blend_position_result_vector_label[8];

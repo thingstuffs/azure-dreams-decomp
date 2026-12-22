@@ -35,7 +35,7 @@ void *create_alternating_shade_sprite(s16 x, s16 y, s16 z, s32 size) {
         render_data->scale_y = saved_size;
         render_data->scale_x = saved_size;
         render_data->tpage_abr = 0x20;
-        render_data->flags |= 0xC;
+        render_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect_data = NODE_BODY(object);
         effect_data->ticks_left = 0x20;
         effect_data->intensity = 0x80;

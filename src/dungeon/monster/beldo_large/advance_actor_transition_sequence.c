@@ -19,6 +19,7 @@ typedef struct SystemFlagWord { u16 flags; } SystemFlagWord;
 
 
 #include "dungeon/monster/beldo_large_data.h"
+#include "shared/actor_action_flags.h"
 
 /* Advances the actor sequence, then resets its state and updates world objects. */
 void advance_actor_transition_sequence(ActorRecord *state_arg, ObjectPosition *work_arg, SpriteFrameState *sprite, ActorRecord *ctx_arg)
@@ -56,10 +57,10 @@ void advance_actor_transition_sequence(ActorRecord *state_arg, ObjectPosition *w
             state->action_phase++;
             (actor->frameTable) = beldo_large_frame_set_11;
             select_sprite_entry(actor,
-                beldo_large_frame_set_11[((g_game_work.view.camera_rotation.parts.viewAngle + ctx->facing + 0x100) >> 9) & 7],
+                beldo_large_frame_set_11[VIEW_DIRECTION(ctx->facing)],
                 0);
         } else {
-            if (D_80175DC0 == 0) {
+            if (beldo_large_recovery_ready_flag == 0) {
                 return;
             }
             state->action_timer = 0;
@@ -67,7 +68,7 @@ void advance_actor_transition_sequence(ActorRecord *state_arg, ObjectPosition *w
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             (actor->frameTable) = beldo_large_frame_set_11;
             select_sprite_entry(actor,
-                beldo_large_frame_set_11[((g_game_work.view.camera_rotation.parts.viewAngle + ctx->facing + 0x100) >> 9) & 7],
+                beldo_large_frame_set_11[VIEW_DIRECTION(ctx->facing)],
                 0);
         }
         return;
@@ -88,14 +89,14 @@ void advance_actor_transition_sequence(ActorRecord *state_arg, ObjectPosition *w
         return;
 
     case 3:
-        if (!(actor->flags & 0xE000)) {
+        if (!(actor->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         anim_table = beldo_large_frame_set_3;
         if (actor->frameTable != anim_table) {
             (actor->frameTable) = anim_table;
             select_sprite_entry(actor,
-                anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + ctx->facing + 0x100) >> 9) & 7],
+                anim_table[VIEW_DIRECTION(ctx->facing)],
                 0);
         }
         if (encounter_recovery_flag != 0) {
@@ -127,7 +128,7 @@ void advance_actor_transition_sequence(ActorRecord *state_arg, ObjectPosition *w
                 g_dungeon_status.active_actor = 0;
                 control_count++;
                 g_dungeon_status.activity_counts.parts.pending_action_count = control_count;
-                ctx->action_flags &= 0x7FFF;
+                ctx->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
                 global_flags = ((SystemFlagWord *)&system_update_flags)->flags;
                 ((SystemFlagWord *)&system_update_flags)->flags = global_flags | 8;
                 queue_pool_service_script(setup_data);
@@ -148,7 +149,7 @@ void advance_actor_transition_sequence(ActorRecord *state_arg, ObjectPosition *w
         state->unk_8C.handler = beldo_large_action_resume_address;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(ctx);
-        ctx->action_flags &= 0x7FFF;
+        ctx->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
     default:
         return;

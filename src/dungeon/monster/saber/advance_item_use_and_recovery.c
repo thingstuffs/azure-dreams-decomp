@@ -25,6 +25,7 @@
 #include "dungeon/monster/saber.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
+#include "shared/actor_action_flags.h"
 
 
 /* Advances item use, its visual effect, and the actor's recovery animation. */
@@ -54,7 +55,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
         ActorAbility *ability;
 
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            switch (actor->action_flags & 0x3FFF) {
+            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
             case 7:
                 special_or_effect = 1;
                 /* fallthrough */
@@ -78,7 +79,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
                 break;
             }
         } else {
-            switch (actor->action_flags & 0x3FFF) {
+            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
             case 3:
                 ability = &actor->abilities[2];
                 break;
@@ -144,23 +145,24 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
         body->unk_8C.handler = saber_behavior_entry;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
-        actor->action_flags &= 0x7FFF;
+        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
     }
 
     case 1:
         if (get_cd_command_queue_depth()) {
-            sprite->flags |= 0x800;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= 0xF7FF;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         body->action_phase++;
         play_sound_if_enabled(0x703);
 
+    /* fallthrough */
     case 2:
         timer_2 = body->action_timer - 1;
         body->action_timer = timer_2;
-        if (timer_2 == 0xB || (sprite->flags & 0xE000)) {
+        if (timer_2 == 0xB || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             effect_handle = allocate_list_node(0x112, &scene_object_list_anchor.next);
             if (effect_handle != 0) {
                 SpriteFrameState *actor_model;
@@ -186,7 +188,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
                 select_sprite_entry(item_sprite, animation_id, 0);
                 item_sprite->tpage_abr = 0x20;
                 item_sprite->clut = 0xFF80;
-                item_sprite->flags |= 0x0C;
+                item_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
                 actor_model = action_object->sprite;
                 item_position = effect_handle->position;
@@ -203,15 +205,15 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
         }
 
         if (body->action_timer == 0xB ||
-            (sprite->flags & 0xE000)) {
-            sprite->flags |= 0x800;
+            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            sprite->flags |= SPRITE_ANIM_PAUSED;
         }
         if (body->action_timer == 0 ||
-            (sprite->flags & 0xE000)) {
-            sprite->flags &= 0xF7FF;
+            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         if (body->action_timer <= 0 ||
-            (sprite->flags & 0xE000)) {
+            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             next_state = body->action_phase + 1;
             body->action_phase = next_state;
         }
@@ -219,17 +221,18 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
 
     case 3:
         if ((sprite->frame_index == 3 &&
-             (sprite->flags & 0x1000)) ||
-            (sprite->flags & 0x8000)) {
-            sprite->flags |= 0x800;
+             (sprite->flags & SPRITE_ANIM_STEPPED)) ||
+            (sprite->flags & SPRITE_OFFSCREEN)) {
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 0x14;
             body->action_state_flags |= 0x80;
-            sprite->flags |= 0x100;
+            sprite->flags |= SPRITE_OWN_CLUT;
             body->tail.scratch.saber.saved_clut = sprite->clut;
             sprite->clut = 0x7E80;
             body->action_phase++;
         }
 
+    /* fallthrough */
     case 4:
         {
             s16 timer;
@@ -241,13 +244,13 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
             body->action_timer = timer;
             if (timer <= 0) {
                 body->action_timer = 0;
-                sprite->flags &= 0xF7FF;
+                sprite->flags &= ~SPRITE_ANIM_PAUSED;
             }
             if (body->action_timer == 0x12) {
-                sprite->flags &= 0xFEFF;
+                sprite->flags &= ~SPRITE_OWN_CLUT;
                 sprite->clut = body->tail.scratch.saber.saved_clut;
             }
-            if (!(sprite->flags & 0xE000)) {
+            if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
                 return;
             }
 
@@ -255,7 +258,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            sprite->flags &= 0xFEFF;
+            sprite->flags &= ~SPRITE_OWN_CLUT;
             sprite->clut = body->tail.scratch.saber.saved_clut;
 
             if (sprite->frameTable != saber_direction_frames) {
@@ -264,9 +267,9 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
 
                 animations = saber_direction_frames;
                 sprite->frameTable = animations;
-                direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+                direction = VIEW_DIRECTION(actor->facing);
                 select_sprite_entry(sprite, animations[direction], 0);
-                sprite->flags &= 0xF7FF;
+                sprite->flags &= ~SPRITE_ANIM_PAUSED;
             }
             if ((g_dungeon_status.active_actor) != 0) {
                 return;
@@ -277,7 +280,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
             actor->target_tile_y = 0;
             actor->target_tile_x = 0;
             actor->pending_turn_updates = actor->pending_turn_updates - 1;
-            actor->action_flags &= 0x7FFF;
+            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         }
     }

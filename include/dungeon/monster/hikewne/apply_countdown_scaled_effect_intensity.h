@@ -30,8 +30,6 @@ typedef struct HikewneExpandingFadeBody {
 
 
 
-   /* src in func_80170970 */
-
 
 /* Copy the source transform, advance and fade the effect, and flag completion when its timer expires. */
 #include "shared/object_node.h"
@@ -45,8 +43,6 @@ typedef struct HikewneExpandingFadeBody {
 void grow_and_fade_tracking_sprite(HikewneExpandingFadeBody *effect, ObjectPosition *transform, SpriteFrameState *render_state);
 extern u8 hikewne_tracking_fade_direction_frames[8];
 
-
-   /* temp_v1_2 in func_80170A44 */
 
 
 

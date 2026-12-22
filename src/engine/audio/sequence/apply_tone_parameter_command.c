@@ -7,15 +7,11 @@
 
 
 /*
- * Changes a selected tone's fields and envelope bits, or configures SPU reverb from a channel
- * command.
- *
- * Rodata owner: the row's switch emits its jump table(s) into this object's .rodata, placed at the
- * retail address by config/slus_modules.json (assets/800.bin carve).
+ * Changes a selected tone's fields and envelope bits, or configures SPU reverb from a channel command.
  */
 void apply_tone_parameter_command(AudioChannelControl *command) {
     VagAtr *cell;
-    S_80057A94_msg message;
+    SpuReverbAttr attributes;
     u32 operation;
 
     cell = audio_get_current_bank_tone_record(command, command->tone_parameter & 0xF);
@@ -66,30 +62,30 @@ void apply_tone_parameter_command(AudioChannelControl *command) {
             SpuSetReverb(0);
         }
         if (command->tone_value != 0) {
-            message.type = 1;
-            message.f4 = command->tone_value;
+            attributes.mask = 1;
+            attributes.mode = command->tone_value;
             sound_ram_reserve_mode[0] = command->tone_value;
-            SpuSetReverbModeParam(&message);
+            SpuSetReverbModeParam(&attributes);
             SpuSetReverb(1);
         }
         break;
     case 16:
-        message.type = 6;
-        message.x = command->tone_value << 8;
-        message.y = command->tone_value << 8;
-        SpuSetReverbModeParam(&message);
+        attributes.mask = 6;
+        attributes.depth.left = command->tone_value << 8;
+        attributes.depth.right = command->tone_value << 8;
+        SpuSetReverbModeParam(&attributes);
         SpuSetReverb(1);
         break;
     case 17:
-        message.type = 0x10;
-        message.f10 = command->tone_value;
-        SpuSetReverbModeParam(&message);
+        attributes.mask = 0x10;
+        attributes.feedback = command->tone_value;
+        SpuSetReverbModeParam(&attributes);
         break;
     case 18:
     case 19:
-        message.type = 8;
-        message.fc = command->tone_value;
-        SpuSetReverbModeParam(&message);
+        attributes.mask = 8;
+        attributes.delay = command->tone_value;
+        SpuSetReverbModeParam(&attributes);
         break;
     case 0:
     case 13:

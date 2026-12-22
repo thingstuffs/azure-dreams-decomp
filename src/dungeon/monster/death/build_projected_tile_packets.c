@@ -1,5 +1,4 @@
 #include "sdk/libc.h"
-#include "shared/ot_link.h"
 #include "shared/dungeon_effect_views.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
 /* Death effect projection, motion, fading, and object creation. */
@@ -18,8 +17,6 @@ s32 build_projected_tile_packets(PointRecord *item_data, ObjectPosition *coords)
     ProjectedPointPacket *first_packet = render_state->packetCursor;
     ProjectedPointPacket *packet;
     s32 ot_index;
-    u32 address_mask = 0x00FFFFFF;
-    u32 length_mask = 0xFF000000;
 
     scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->packet_cursor = first_packet;
@@ -53,18 +50,14 @@ s32 build_projected_tile_packets(PointRecord *item_data, ObjectPosition *coords)
             packet->color.c.b = b;
             packet->color.c.code = 106;
 
-            packet->tag = (packet->tag & length_mask) |
-                          (scratch->ordering_table[scratch->ot_index] & address_mask);
-            OT_SETADDR(&scratch->ordering_table[scratch->ot_index], packet, length_mask, address_mask);
+            addPrim(&scratch->ordering_table[scratch->ot_index], packet);
 
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
             tpage = (u16)GetTPage(0, 1, 0, 0);
             SetDrawMode(mode_packet, 0, 0, tpage, 0);
 
-            mode_packet->tag = (mode_packet->tag & length_mask) |
-                          (scratch->ordering_table[scratch->ot_index] & address_mask);
-            OT_SETADDR(&scratch->ordering_table[scratch->ot_index], mode_packet, length_mask, address_mask);
+            addPrim(&scratch->ordering_table[scratch->ot_index], mode_packet);
         }
 
         next_node = NODE_HEADER(item_data)->chain_next;
@@ -140,8 +133,7 @@ void advance_damped_motion_and_fade_effect(FadeEffect *effect,ObjectPosition *mo
  effect->remaining=remaining;
  effect->output=effect->current.packed;
  if(remaining<=0) {
-  NODE_HEADER(effect)->flags|=NODE_REMOVE;
-  object_flag_block.flags|=OBJECT_REMOVE_PENDING;
+  NODE_MARK_REMOVE(effect);
  }
 }
 
@@ -183,17 +175,9 @@ void create_parent_return_effect(
         step_z = -(offset_z << 16) / (duration / 8);
         effect_data->velocity_z = step_z / 2;
 
-        rounded_step_x = -(offset_x << 16) / (duration / 8);
-        if (rounded_step_x < 0) {
-            rounded_step_x += 3;
-        }
-        effect_data->acceleration_x = rounded_step_x >> 2;
+        effect_data->acceleration_x = -(offset_x << 16) / (duration / 8) / 4;
 
-        rounded_step_z = step_y;
-        if (rounded_step_z < 0) {
-            rounded_step_z += 3;
-        }
-        effect_data->acceleration_y = rounded_step_z >> 2;
+        effect_data->acceleration_y = step_y / 4;
 
         rounded_step_z = step_z;
         effect_data->acceleration_z = (rounded_step_z / 4);
@@ -224,7 +208,7 @@ void spawn_parent_offset_random_motion_effect(ObjectNodeHeader *parent_arg, regi
     effect = allocate_list_node(0x211, parent);
     if (effect != NULL) {
         effect->update_callback = advance_damped_motion_and_fade_effect;
-        /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers (ledger/onetrip_loadbearing.jsonl: dungeon/func_80BC172C). */
+        /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */
         do {
             parent_x = parent->position->x.w.i;
             effect->position->x.w.i = (s16) (parent_x + offset_x);
@@ -281,7 +265,6 @@ void update_shrinking_fading_death_effect(DeathShrinkFadeBody *effect_arg, Objec
     ticks_left = effect->ticks_left - 1;
     effect->ticks_left = ticks_left;
     if ((ticks_left << 16) <= 0) {
-        NODE_HEADER(effect)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

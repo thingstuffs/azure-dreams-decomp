@@ -15,6 +15,7 @@
 #include "dungeon/monster/manoeva.h"
 #include "engine/entity.h"
 #include "sdk/libgte.h"
+#include "shared/actor_property_flags.h"
 
 
 /* Advances the motion arc and creates a linked object when the arrival effect completes. */
@@ -88,7 +89,7 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
         break;
 
     case 1:
-        if ((record->flags & 0xE000) != 0) {
+        if ((record->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) != 0) {
             if (find_or_retain_sprite_resource_slot(0x1E, 1) == 0) {
                 if (find_or_retain_sprite_resource_slot(0x1E, 3) == 0) {
                     return;
@@ -139,7 +140,7 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
 
                 source = motion->parent_actor;
                 linked_object = created;
-                if (source->flags14 & 0x4000) {
+                if (source->flags14 & ACTOR_PARTY_MEMBER) {
                     created->unk_A4.address = motion->parent_node;
                 } else {
                     if (source->unk_A4.address != 0) {
@@ -154,13 +155,13 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
 
                 owner = NODE_HEADER(created)->sprite;
                 owner->frameTable = manoeva_frame_set_2;
-                owner->flags |= 0x4000;
+                owner->flags |= SPRITE_ANIM_ENDED;
                 owner->clut = motion->source_clut;
                 {
                     u8 *facing_frames = owner->frameTable;
                     select_sprite_entry(owner,
                         facing_frames
-                            [((g_game_work.view.camera_rotation.parts.viewAngle + created->facing + 0x100) >> 9) & 7],
+                            [VIEW_DIRECTION(created->facing)],
                         0);
                 }
                 retain_spawn_resource(0x1E, 1);

@@ -19,13 +19,12 @@ typedef struct MandaraStripMaterial {
 
 /* Lifetime and placement for the wavy strips drawn during the spell. */
 typedef struct MandaraWavyStripBody {
+    /* PAD: Bytes 0x00-0x95, 0x98-0xA1, 0xAA-0xAB keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x96];
     s16 ticks_remaining;
     u8 pad_98[0xA];
-    s16 target_x;
-    s16 target_y;
-    u16 vertical_motion;
-    u8 pad_A8[0x4];
+    SVECTOR position; /* where the strips stand */
+    u8 pad_AA[2];
     u32 color;
 } MandaraWavyStripBody;
 
@@ -48,7 +47,7 @@ void fade_out_timed_effect(MandaraWavyStripBody *effect, ObjectPosition *unused,
 
 /* Animation counters and the image buffer consumed by StoreImage. */
 typedef struct MandaraEntryEffectBody {
-    /* PAD: Bytes 0x00-0x95, 0x98-0x9D keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x95, 0x98-0x9D keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x96];
     u16 frame;
     u8 pad_98[0x6];
@@ -81,7 +80,7 @@ extern u8 func_80175298[];
 void mandara_action_resume_address(ActorRecord *body, ObjectPosition *position,
                                    struct SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 mandara_hurt_direction_frames[];
-extern u8 mandara_object_callback[];
+void mandara_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void mandara_slot_c_action_resume_address(ActorRecord *body, ObjectPosition *position,
                                           struct SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 mandara_slot_c_direction_frames[];

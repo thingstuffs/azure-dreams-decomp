@@ -8,6 +8,7 @@
 #include "dungeon/player/object.h"
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/actor_status_flags.h"
 
 /* Repositions the current entity relative to the origin and updates its motion. */
 void shift_beldo_entity_tile(s32 offset_index)
@@ -28,7 +29,7 @@ void shift_beldo_entity_tile(s32 offset_index)
     entity->flags &= 0xFF7F;
 
     update_map_cell_flags_with_item_limit(entity->tile_x, entity->tile_y,
-                  (state->flags1C & 0x2000) ? 0x300 : 0x3000);
+                  (state->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
     origin = &reference_tile_object;
     offset_bytes = (u8 *)&offsets[offset_index * 2];
@@ -38,5 +39,5 @@ void shift_beldo_entity_tile(s32 offset_index)
     set_record_integer_tile_center(motion, entity->tile_x, entity->tile_y);
 
     cycle_map_cell_flags(entity->tile_x, entity->tile_y,
-                  (state->flags1C & 0x2000) ? 0x300 : 0x3000);
+                  (state->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 }

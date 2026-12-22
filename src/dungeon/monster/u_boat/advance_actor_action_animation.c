@@ -29,14 +29,14 @@ void advance_actor_action_animation(ActorRecord *action, ObjectPosition *actor_i
     action_state = action->action_phase;
     switch (action_state) {
     case 0:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         (sprite->frameTable) = uboat_action_frames;
         select_sprite_entry(sprite,
-                      uboat_action_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                      uboat_action_frames[VIEW_DIRECTION(actor->facing)],
                       0);
         action->action_phase++;
         return;
@@ -60,11 +60,11 @@ void advance_actor_action_animation(ActorRecord *action, ObjectPosition *actor_i
             return;
         }
         actor_flags = actor->flags1C;
-        if (actor_flags & 0x100) {
+        if (actor_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(action, actor_index, sprite, actor);
             return;
         }
-        if (actor_flags & 0x80000) {
+        if (actor_flags & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(action, actor_index, sprite, actor);
             value_before_reset = action->height_offset.parts.high;
             reset_offset = action->unk_A0.parts.high;
@@ -89,7 +89,7 @@ void advance_actor_action_animation(ActorRecord *action, ObjectPosition *actor_i
         }
         (sprite->frameTable) = u_boat_motion_frames;
         select_sprite_entry(sprite,
-                      u_boat_motion_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                      u_boat_motion_frames[VIEW_DIRECTION(actor->facing)],
                       0);
         actor->flags1C |= 0x40000;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -98,7 +98,7 @@ void advance_actor_action_animation(ActorRecord *action, ObjectPosition *actor_i
         return;
 
     case 2:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
 

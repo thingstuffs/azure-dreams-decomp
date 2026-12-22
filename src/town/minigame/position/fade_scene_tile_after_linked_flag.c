@@ -30,8 +30,7 @@ void fade_scene_tile_after_linked_flag(SceneTileObject *effect) {
         fade_value = effect->panel.color + 0xFFF7F7F8U;
         effect->panel.color = fade_value;
         if (fade_value <= 0x80808) {
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
         break;
     }

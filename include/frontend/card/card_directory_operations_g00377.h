@@ -1,7 +1,6 @@
 #ifndef FRONTEND_CARD_CARD_DIRECTORY_OPERATIONS_G00377_H
 #define FRONTEND_CARD_CARD_DIRECTORY_OPERATIONS_G00377_H
-/* Card directory operations; G00377; inferred-strong; CL/PD joins as listed below, no proven or weak cut crossed */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:main/func_8000EA04, PD:main/image_25c800:80027F18, PD:main/image_25c800:80028570. */
+/* Card directory operations. */
 
 #include "common.h"
 #include "modules/main_server_ship.h"
@@ -11,6 +10,6 @@ extern s32 firstfile2(void *, void *);
 extern void *nextfile(void *);
 extern void format(const char *device);
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 
 #endif

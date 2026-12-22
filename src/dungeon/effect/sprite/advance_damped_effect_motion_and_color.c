@@ -23,7 +23,6 @@ void advance_damped_effect_motion_and_color(SpriteDecayState *state, ObjectPosit
     state->life = remaining;
     state->display.word = state->faded.word;
     if ((s16)remaining <= 0) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
 }

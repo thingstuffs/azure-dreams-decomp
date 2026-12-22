@@ -22,11 +22,11 @@ void *allocate_paged_shop_item_list(ObjectNodeHeader *parent, s32 selected_index
             node->sprite = (SpriteFrameState *)&sub->links;
             sub->chain = link_shop_nodes_in_configured_order(sub->widgets);
             setup_shop_window(sub, parent, selected_index, item_count, page_index, last_page, item_base, display_mode);
-            register_node(node, (void *)draw_tinted_node_sprites_scratch);
+            register_node(node, draw_tinted_node_sprites_scratch);
             return node;
         }
-        release_null_terminated_entries((u16 **)sub->part_buffers);
-        node->flags |= 0x8000;
+        release_null_terminated_entries(sub->part_buffers);
+        node->flags |= NODE_REMOVE;
         node = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

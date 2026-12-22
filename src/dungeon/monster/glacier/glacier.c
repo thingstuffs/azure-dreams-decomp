@@ -20,8 +20,8 @@ void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPo
 
     position->x.v += effect->velocity_x;
     effect->velocity_x += effect->acceleration_x;
-    if ((check_left_tile_and_center_height((u16)position->x.w.i, (u16)position->y.w.i,
-                       position->z.w.i) << 16) != 0) {
+    if (check_left_tile_and_center_height((u16)position->x.w.i, (u16)position->y.w.i,
+                       position->z.w.i) != 0) {
         position->x.v -= effect->velocity_x;
         effect->velocity_x = 0;
         effect->acceleration_x = 0;
@@ -29,8 +29,8 @@ void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPo
 
     position->y.v += effect->velocity_y;
     effect->velocity_y += effect->acceleration_y;
-    if ((check_left_tile_and_center_height((u16)position->x.w.i, (u16)position->y.w.i,
-                       position->z.w.i) << 16) != 0) {
+    if (check_left_tile_and_center_height((u16)position->x.w.i, (u16)position->y.w.i,
+                       position->z.w.i) != 0) {
         position->y.v -= effect->velocity_y;
         effect->velocity_y = 0;
         effect->acceleration_y = 0;
@@ -70,13 +70,13 @@ void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPo
     effect->remaining = effect->remaining - 1;
     if (effect->remaining <= 0) {
         DungeonObjectFlagPage *status_page = (DungeonObjectFlagPage *)0x80080000;
-        NODE_HEADER(effect)->flags |= 0x8000;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         status_page->objects.flags |= OBJECT_REMOVE_PENDING;
     }
 
-    if (sprite->flags & 0x8000) {
+    if (sprite->flags & SPRITE_OFFSCREEN) {
         DungeonObjectFlagPage *status_page = (DungeonObjectFlagPage *)0x80080000;
-        NODE_HEADER(effect)->flags |= 0x8000;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         status_page->objects.flags |= OBJECT_REMOVE_PENDING;
     }
 }

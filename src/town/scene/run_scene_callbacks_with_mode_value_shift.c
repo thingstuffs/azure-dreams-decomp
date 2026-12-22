@@ -7,15 +7,15 @@
 
 /* Run town callbacks and, in mode 3, set the value to its previous value plus or minus 0x30. */
 s32 run_scene_callbacks_with_mode_value_shift(void) {
-    Rec_D_80016000 *context;
-    Rec_D_80016000 *context_4;
+    TownResourceContext *context;
+    TownResourceContext *context_4;
     TownServiceTable *calls_2;
     TownPositionState *state;
-    Rec_D_80016000 *context_3;
-    Rec_D_80016000 *context_2;
+    TownResourceContext *context_3;
+    TownResourceContext *context_2;
     TownPositionState *state_2;
     s32 adjusted_value;
-    Rec_D_80016000 **context_ptr;
+    TownResourceContext **context_ptr;
     s32 previous_value;
 
     context_ptr = &town_scene_root;
@@ -24,7 +24,7 @@ s32 run_scene_callbacks_with_mode_value_shift(void) {
     context->services->callback_258(10);
 
     context_4 = *context_ptr;
-    /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: town/func_804B8B48). */
+    /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
     do {
         calls_2 = *&context_4->services;
     } while (0);

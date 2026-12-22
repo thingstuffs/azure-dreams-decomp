@@ -7,6 +7,7 @@
 #include "shared/object_node_flags.h"
 #include "shared/audio_commands.h"
 /* Staged target effects, moving sprite fades, linked quad rendering, and five-point animation. */
+#include "shared/object_flags.h"
 #include "dungeon/effect/particle/advance_motion_and_fade_sprite.h"
 #include "shared/entity.h"
 #include "modules/dungeon_native_abi.h"
@@ -80,7 +81,7 @@ typedef struct S_func_81856800_11 {
 typedef union SignedProduct {
     long long value;
     struct {
-/* GCC 2.7.2 orders 64-bit words high first; the native i686 port orders them low first. */
+/* In the original a 64-bit value has its high word first; in the native i686 port the low word comes first. */
 #ifdef __mips__
         s32 hi;
         u32 lo;
@@ -94,9 +95,8 @@ typedef union SignedProduct {
 
 #include "dungeon/effect/sprite/shared_entries.h"
 
-/* Native module entry pointer: the first word of its read-only data, at the row's own address
- * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The state table of the switch below follows
- * it at 0x80024008 (gcc's .align 3 for jump tables), and the code starts after the table. */
+/* The module's entry pointer, the first word of its read-only data. The state table of the switch below
+ * follows it, and then the code. */
 void (*const dungeon_1876800_entry)(FadingProjectileSpellBody *, ObjectPosition *) = run_fading_sprite_projectile;
 
 /* Updates a staged movement effect, spawning particles and applying its final action. */
@@ -470,8 +470,7 @@ case2_spawn_loop:
             return;
         }
         g_dungeon_status.active_actor = 0;
-        NODE_HEADER(action)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(action);
     }
     }
 }
@@ -510,14 +509,13 @@ void advance_motion_and_fade_sprite(EffectRecord *effect, ObjectPosition *motion
 
     case 1:
         advance_sprite_animation_and_textures(sprite);
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
         }
         if (sprite->color.c.r <= effect->fade_step) {
             sprite->color.word = 0;
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
             return;
         }
         brightness = sprite->color.c.b - effect->fade_step;
@@ -727,8 +725,7 @@ void animate_jittering_five_point_effect(JitteringFivePointEffect *effect)
         effect->value34 += update_value;
         return;
     case 2:
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
         return;
     }
 }
@@ -757,8 +754,7 @@ void fade_packed_object_color_to_zero(JitteringFivePointEffect *object) {
         object->value34 = object->value34 - 0x303030;
         break;
     case 1:
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
         break;
     }
 }

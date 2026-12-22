@@ -25,6 +25,7 @@ void update_falling_object(TownMapFallingObject *object)
         object->motion.fixed.velocity_z.w.i = 0x14;
         object->state = (object->state) + 1;
 
+    /* fallthrough */
     case 1:
         object->motion.fixed.x.v += object->motion.fixed.velocity_x.v;
         object->motion.fixed.z.v += object->motion.fixed.velocity_z.v;
@@ -59,7 +60,7 @@ void update_falling_object(TownMapFallingObject *object)
             effect_sprite->tpage_abr = 0x60;
             effect_sprite->color.word = 0xA0A0A0;
             effect_sprite->frame_entry = map_animation_sprite_entries;
-            effect_sprite->flags |= 0xC;
+            effect_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             effect_sprite->source = map_animation_sprite_entries[0].source;
             effect_sprite->frame_index = 0;
             effect_sprite->frame_ticks = 0;
@@ -81,8 +82,7 @@ void update_falling_object(TownMapFallingObject *object)
         return;
 
     case 0xFF:
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
 
         return;
     default:

@@ -13,7 +13,7 @@ void move_hikewne_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrame
     if (update_actor_movement_to_tile(body, motion, sprite, actor) != 0) {
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);
-        if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
+        if (check_actor_floor_trap(sprite, actor) > 0) {
             body->unk_8C.handler = hikewne_action_resume_address;
             if (g_dungeon_status.flags & 0x80) {
                 body->height_offset.parts.high = -0x20;

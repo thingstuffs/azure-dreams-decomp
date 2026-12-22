@@ -8,8 +8,8 @@
 /* Call set_indexed_entry_flag when the current entry byte is at least two, then clear it and return success. */
 s32 consume_ready_entry(TownObjectSet *first_input, s32 second_input)
 {
-    Rec_D_80016000 *state_before;
-    Rec_D_80016000 *state_after;
+    TownResourceContext *state_before;
+    TownResourceContext *state_after;
 
     state_before = town_scene_root;
     if (((u8 *)state_before->event_data)[state_before->entry_index * 8] < 2U) {

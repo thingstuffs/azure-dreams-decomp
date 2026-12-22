@@ -1,3 +1,4 @@
+#include "town/data.h"
 #include "slus/data.h"
 #include "slus/event_string_fallback_data.h"
 #include "script_symbols.h"
@@ -17,9 +18,9 @@ char *select_message_text_marking_pad08(s32 unused_0, s32 unused_1, s32 selector
     switch (selector - 12) {
     case 7:
         set_script_flag_bit(F_sbs32_pad08);
-        return D_8001BA48;
+        return bar_pad08_message;
     case 6:
-        return D_800213D4;
+        return bar_pad08_selector_18_message;
     case 40:
     case 41:
     case 42:

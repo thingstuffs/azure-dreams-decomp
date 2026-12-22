@@ -1,3 +1,4 @@
+#include "town/data.h"
 #include "script_symbols.h"
 #include "town/scene/event/cherrl_script_data.h"
 #include "town/scene/event.h"
@@ -9,7 +10,7 @@
 
 /* Initializes state pointers and updates flags based on the current state. */
 void update_cheril_door_and_nurse_flags(void) {
-    D_800190D8 = &D_80018FEC;
+    cherrl_house_active_sets = &cherrl_house_object_set_data;
     set_script_flag_bit(F_sb24_door_dummy);
     clear_script_flag_bit(F_sb24_nd_dummy0);
 

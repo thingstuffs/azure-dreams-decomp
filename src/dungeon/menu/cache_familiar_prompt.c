@@ -19,12 +19,12 @@ static const u8 cached_familiar_prompt_draw_order[] __attribute__((aligned(4))) 
 
 ItemMenuPart *link_cached_action_parts(ItemMenuPart **parts)
 {
-    return (ItemMenuPart *)build_reverse_indexed_chain(parts, cached_action_draw_order, 27);
+    return build_reverse_indexed_chain(parts, cached_action_draw_order, 27);
 }
 
 ItemMenuPart *link_familiar_prompt_parts(ItemMenuPart **parts)
 {
-    return (ItemMenuPart *)build_reverse_indexed_chain(parts, cached_familiar_prompt_draw_order, 27);
+    return build_reverse_indexed_chain(parts, cached_familiar_prompt_draw_order, 27);
 }
 
 /* Clear the five action labels before releasing the remaining part storage. */
@@ -97,7 +97,7 @@ ObjectNodeHeader *create_cached_familiar_prompt_flow(ObjectNodeHeader *owner, s3
     do {
         while (*entries != 0) {
             if ((*entries)->kind == ITEM_KIND_FAMILIAR) {
-                actor = (ActorRecord *)(unsigned long)(u32)resolve_item_record_slot_value(*entries);
+                actor = resolve_item_record_slot_value(*entries);
                 break;
             }
             entries++;
@@ -135,7 +135,7 @@ void start_familiar_prompt_close(CachedFamiliarPromptFlow *flow)
     if (flow != 0) {
         release_familiar_prompt_flow_children(flow);
         if (ensure_familiar_prompt_close(&flow->owner_link) == 0) {
-            NODE_HEADER(flow)->update_callback = ensure_familiar_prompt_close;
+            NODE_HEADER(flow)->update_callback = (void (*)())ensure_familiar_prompt_close;
         }
     }
 }
@@ -219,9 +219,9 @@ s32 prepare_familiar_prompt(CachedFamiliarPrompt *prompt, s32 count)
     s32 ready = 0;
     u16 **resources = prompt->resources;
 
-    prompt->parts = (ItemMenuPart **)rebuild_pointer_pool((s32 *)resources, count, 9);
+    prompt->parts = rebuild_pointer_pool(resources, count, 9);
     if (prompt->parts != 0) {
-        prompt->packets = append_allocated_node_body((s32 *)resources, 9);
+        prompt->packets = append_allocated_node_body(resources, 9);
         if (prompt->packets != 0) {
             prompt->part_common.words.unk0 = display_vector_defaults.unk0;
             prompt->part_common.words.unk4 = display_vector_defaults.unk4;

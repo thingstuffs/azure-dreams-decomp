@@ -1,17 +1,12 @@
 #ifndef SHARED_RUNTIME_DISPATCH_H
 #define SHARED_RUNTIME_DISPATCH_H
 
-/* Shared state at D_80082E60, used by SLUS, MAIN, TOWN and DUNGEON.
- * The existing SlotTransitionState tag/field spellings are retained so its
- * current consumers need no mandatory source edits. field_0 is a flag word;
- * field_4 holds the dispatch value (including callback addresses). +0x08 is
- * a halfword with one low-byte read, which retains an explicit byte cast.
- * +0x0A selects resource/CD processing mode. +0x10..+0x16 are reached using
- * this same aggregate base; splitting them changes register/address formation.
- * Size 0x1C preserves >8-byte extern handling; it is a declaration bound,
- * not proof of the physical allocation's end. See phase-12 size/boundary A/B.
- * Older standalone D_80082E6A/6F/76 spellings remain unmodified pending their
- * own relocation/link proof; no adjacent symbol is absorbed by this header. */
+/* runtime_dispatch_state: shared state used by SLUS, MAIN, TOWN and DUNGEON. The SlotTransitionState tag and
+ * field spellings are kept so that its users need no edits. field_0 is a flag word and field_4 holds the
+ * dispatch value (including callback addresses). +0x08 is a halfword with one low-byte read, which keeps an
+ * explicit byte cast. +0x0A selects the resource/CD processing mode. +0x10..+0x16 are reached from this same
+ * base, and splitting them off does not match. The size 0x1C keeps it above 8 bytes on purpose; the real end
+ * of the object is not known. The older standalone D_80082E6A, 6F and 76 declarations remain. */
 /* Resident scene/resource dispatch state shared by the engine and overlays.
  * select_next_scene_mode resets transient state and load_scene_resource_group selects its resource category. */
 /* The resource table at 0x8006ce44 selects one of three resident void callbacks. */
@@ -39,7 +34,7 @@ extern RuntimeDispatchState runtime_dispatch_state;
 /* One row of a dispatch entry's vram_rows list (a zero source address ends it): upload_vram_entry_array passes the
  * source address, VRAM address and block count to upload_vram_row_and_cache. */
 typedef struct DispatchVramRow {
-    /* 0x00 */ int src_addr;
+    /* 0x00 */ void *src_addr;
     /* 0x04 */ unsigned short vram_addr;
     /* 0x06 */ unsigned short block_count;
     /* 0x08 */ int unk_08;

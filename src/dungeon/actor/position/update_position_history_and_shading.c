@@ -96,8 +96,7 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
                 previous_z = obj->previous.z.parts.whole.s;
                 current_z = obj->position.z.parts.whole.s;
                 if (previous_z == current_z) {
-                    NODE_HEADER(obj)->flags |= NODE_REMOVE;
-                    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                    NODE_MARK_REMOVE(obj);
                     return;
                 }
             }
@@ -129,8 +128,7 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
             previous_z = obj->previous.z.parts.whole.s;
             current_z = (s16)z;
             if (previous_z == current_z) {
-                NODE_HEADER(obj)->flags |= NODE_REMOVE;
-                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                NODE_MARK_REMOVE(obj);
                 return;
             }
         }

@@ -8,7 +8,7 @@
 void *alloc_gpu_scratch_ring(s32 size)
 {
     u8 *allocation;
-    u8 *buffer_base = gpu_scratch_buffer_base;
+    void *buffer_base = gpu_scratch_buffer_base;
 
     if (buffer_base + gpu_scratch_ring_size <= gpu_scratch_write_pointer + size) {
         gpu_scratch_write_pointer = buffer_base;

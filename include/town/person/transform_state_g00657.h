@@ -1,7 +1,6 @@
 #ifndef TOWN_PERSON_TRANSFORM_STATE_G00657_H
 #define TOWN_PERSON_TRANSFORM_STATE_G00657_H
 /* Transform state. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800C520C. */
 
 #include "common.h"
 #include "slus/town_map_selection_data.h"
@@ -15,7 +14,7 @@ extern CollisionBounds transform_collision_bounds[];
 extern void D_800C2A10(void *object);
 extern s16 transform_reference_angle;
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 CollisionBounds *get_transform_entry_by_index(s32 entry_index);
 void update_transform_motion_page(TownObjectRecord *object_data, ObjectPosition *motion);
 void update_transform_state_value(TownObjectRecord *object);

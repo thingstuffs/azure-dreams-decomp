@@ -7,10 +7,10 @@
 
 /* Decrements the object's counter and invokes a callback if the object check succeeds. */
 void pay_progress_step_and_build_land(void) {
-    TownStateRecord *counter_obj;
+    GameState *counter_obj;
 
     counter_obj = town_scene_root->town_state;
-    counter_obj->money = (u32) (((signed int)counter_obj->money) - scene_progress_step);
+    counter_obj->town_money -= scene_progress_step;
     if (check_progress_against_callback() != 0) {
         town_scene_root->services->BuildLandBuilding(0x10,
             5);

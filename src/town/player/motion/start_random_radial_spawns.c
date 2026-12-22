@@ -6,8 +6,6 @@
 #include "town/person.h"
 #include "town/player/effect.h"
 
-   /* arg1 in start_random_radial_spawns */
-
 
 
 

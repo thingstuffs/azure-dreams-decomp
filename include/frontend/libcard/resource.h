@@ -3,7 +3,7 @@
 #include "frontend/libcard/save_menu.h"
 #include "frontend/libcard/slot_menu.h"
 struct Object_800128C8;
-/* Prototypes of the functions defined in src/frontend/libcard/resource/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/frontend/libcard/resource/. */
 
 #include "common.h"
 struct ObjectNodeHeader;

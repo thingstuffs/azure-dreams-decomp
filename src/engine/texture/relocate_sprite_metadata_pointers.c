@@ -17,7 +17,7 @@ s32 relocate_sprite_metadata_pointers(void *object_addr)
         u8 *list = obj->parts.list;
         delta = (s32)object_addr - (s32)obj->anchor;
         obj->anchor = object_addr;
-        /* These addresses can still be file offsets before relocation. */
+        /* These addresses can still be file offsets until they are adjusted here. */
         obj->parts.list = list + delta;
         obj->parts.listEnd += delta;
         obj->image_data += delta;

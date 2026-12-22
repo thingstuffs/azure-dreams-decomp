@@ -1,5 +1,4 @@
 /* Applies fixed position-trace parameters and sets two linked record states. */
-/* Complete assigned cohort in retail order; compiled once as one native TU. */
 #include "town/scene/blend_position_trace_positive.h"
 #include "town/scene.h"
 

@@ -2,6 +2,8 @@
 #include "modules/dungeon_ovl_185e800.h"
 #include "shared/sprite_source.h"
 #include "shared/dungeon_sprite_data.h"
+#include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 #include "shared/audio_commands.h"
 /* Targeted effect movement, delayed sprite fading, and accelerating particle emission. */
 #include "shared/sprite_frame_state.h"
@@ -15,9 +17,8 @@
 #include "dungeon/item.h"
 #include "dungeon/system.h"
 
-/* The module's entry pointer: the first word of its read-only data, at the row's own address
- * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The state table of the switch below follows
- * it at 0x80024008 (gcc's .align 3 for jump tables), and the code starts after the table. */
+/* The module's entry pointer, the first word of its read-only data. The state table of the switch below
+ * follows it, and then the code. */
 void (*const dungeon_185e800_entry)(DelayedTargetEffect *, ObjectPosition *) = run_delayed_sprite_projectile;
 
 /* Move the effect toward its target, emit particles, and apply the delayed target effect. */
@@ -62,7 +63,7 @@ void run_delayed_sprite_projectile(DelayedTargetEffect *self, ObjectPosition *mo
                 particle->position->z.v = (u32)motion->z.v +
                     (((rand() & 0x1ff) - 255) << 11);
 
-                child_data->flags |= 0xc;
+                child_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 child_data->scale_y = 0x1000;
                 child_data->scale_x = 0x1000;
                 child_data->tpage_abr = 0x60;
@@ -185,7 +186,7 @@ void run_delayed_sprite_projectile(DelayedTargetEffect *self, ObjectPosition *mo
                 child_data->scale_x = 0xa00;
                 child_data->tpage_abr = 0x20;
                 child_data->frame_entry = landing_sprite_entries;
-                child_data->flags |= 0xe;
+                child_data->flags |= SPRITE_FLIP_Y | SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS;
                 child_data->source = landing_sprite_entries[0].source;
                 particle_data = NODE_BODY(particle);
                 child_data->frame_index = 0;
@@ -229,8 +230,7 @@ void run_delayed_sprite_projectile(DelayedTargetEffect *self, ObjectPosition *mo
         if (timer > 0)
             return;
         g_dungeon_status.active_actor = 0;
-        NODE_HEADER(self)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(self);
 
         return;
     }
@@ -262,15 +262,14 @@ void advance_delayed_fading_sprite(DelayParticle *effect, ObjectPosition *motion
         position->y.v += position->velocity_y.v;
         advance_sprite_animation_and_textures(sprite);
 
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
         }
 
         if ((s32)sprite->color.c.r <= effect->fade_step) {
             sprite->color.word = 0;
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
             return;
         }
 
@@ -347,7 +346,7 @@ void brighten_accelerate_and_fade_effect(DelayParticle *effect, ObjectPosition *
                     particle_sprite->scale_x = 0x1000;
                     particle_sprite->tpage_abr = 0x20;
                     particle_sprite->frame_entry = fading_sprite_entries;
-                    particle_sprite->flags = (u16) (particle_sprite->flags | 0xC);
+                    particle_sprite->flags = (u16) (particle_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
                     particle_source = fading_sprite_entries->source;
                     color |= 0x8080;
                     particle_sprite->frame_index = 0;
@@ -369,7 +368,7 @@ void brighten_accelerate_and_fade_effect(DelayParticle *effect, ObjectPosition *
         count_or_step = 0x10;
         if (count_or_step >= (s32) sprite->color.c.r) {
             sprite->color.word = 0;
-            NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | 0x8000);
+            NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | NODE_REMOVE);
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
         }

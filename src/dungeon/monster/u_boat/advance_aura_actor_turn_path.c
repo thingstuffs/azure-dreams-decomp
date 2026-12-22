@@ -36,7 +36,7 @@ void advance_aura_actor_turn_path(ActorRecord *actor, ObjectPosition *actor_slot
             (entity->frameTable != uboat_default_frames)) {
             entity->frameTable = uboat_default_frames;
             select_sprite_entry(entity,
-                uboat_default_frames[((g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7],
+                uboat_default_frames[VIEW_DIRECTION(state->facing)],
                 0);
             if (actor->tail.scratch.u_boat.state == 0) {
                 create_owner_linked_directional_object(actor, actor_slot, entity);
@@ -56,7 +56,7 @@ void advance_aura_actor_turn_path(ActorRecord *actor, ObjectPosition *actor_slot
             mode = 0x3000;
             flags = state->flags1C;
             tile_y = old_y;
-            if (flags & 0x2000) {
+            if (flags & ACTOR_PLAYER_SIDE) {
                 mode = 0x300;
             }
             update_map_cell_flags_with_item_limit(tile_x, tile_y, mode);
@@ -83,7 +83,7 @@ void advance_aura_actor_turn_path(ActorRecord *actor, ObjectPosition *actor_slot
         }
         state->facing = direction;
         if (move_result == 3 && (actor->tail.scratch.u_boat.aura_active == 0) && !(g_dungeon_status.flags & 0x80) &&
-            !(entity->flags & 0x8000)) {
+            !(entity->flags & SPRITE_OFFSCREEN)) {
             begin_dragon_directional_animation(actor, actor_slot, entity, state);
             actor->unk_8C.handler = 0;
             state->flags1C |= ACTOR_REFRESH_GROUND;

@@ -10,7 +10,7 @@
 
 // Process the flagged event, clear the object's indexed flag, and reset its state pointer.
 void initialize_object_on_input_flags(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *event) {
-    if (event->flags & 0x6000) {
+    if (event->flags & SPRITE_ANIM_DONE) {
         initialize_object_entries(object, event, input_flag_object_heading_entries);
         object_index_slots[object->slot].motion_id = 0;
         object->handler = dispatch_status_triggered_handler;

@@ -18,12 +18,8 @@
 #include "town/player/overlay_height_data.h"
 #include "town/data.h"
 
-   /* coord in draw_entry_overlays */
-
    /* &D_800D0504 in draw_entry_overlays */
 
-
-   /* late_entry in draw_entry_overlays */
 
 
 #define CUR_CTX (work->draw_buffer)
@@ -104,7 +100,7 @@ s32 draw_entry_overlays(void) {
                 textured = CUR_PAGE->packetCursor;
                 CUR_PAGE->packetCursor = textured + 1;
                 color = 0x808080;
-                /* BYTES: The colour and code bytes are stored as one word; four byte stores or setRGB0 change the unit (bytes-20261221-tf3). */
+                /* BYTES: The colour and code bytes are stored as one word; four byte stores or setRGB0 change the unit. */
                 *(u32 *)&textured->r0 = color;
                 SetPolyFT4(textured);
                 texture_depth = 2;

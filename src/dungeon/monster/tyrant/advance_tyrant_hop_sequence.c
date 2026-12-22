@@ -33,15 +33,15 @@ void advance_tyrant_hop_sequence(ActorRecord *work, ObjectPosition *part_a, Spri
     case 4:
         play_sound_if_enabled(0x51C);
         flags = part_b->flags;
-        if (flags & 0x8000) {
+        if (flags & SPRITE_OFFSCREEN) {
             work->action_phase = 7;
             return;
         }
-        if (!(flags & 0xE000)) {
+        if (!(flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         part_b->frameTable = tyrant_hop_start_direction_frames;
-        select_sprite_entry(part_b, (tyrant_hop_start_direction_frames)[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(part_b, (tyrant_hop_start_direction_frames)[VIEW_DIRECTION(actor->facing)], 0);
         work->action_state_flags = (u16) (work->action_state_flags | 8);
         part_a->velocity_z.v = 0xFFF00000;
         actor->flags1C = (actor->flags1C & ACTOR_GROUNDED_CLEAR_MASK);
@@ -81,23 +81,23 @@ void advance_tyrant_hop_sequence(ActorRecord *work, ObjectPosition *part_a, Spri
         part_a->velocity_x.v = 0;
         set_record_integer_tile_center(part_a, part_b->tile_x, part_b->tile_y);
         part_b->frameTable = tyrant_landing_direction_frames;
-        select_sprite_entry(part_b, tyrant_landing_direction_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(part_b, tyrant_landing_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
         work->action_phase++;
         return;
     case 3:
-        if (!(part_b->flags & 0xE000)) {
+        if (!(part_b->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         part_b->frameTable = tyrant_frame_set_1;
-        select_sprite_entry(part_b, tyrant_frame_set_1[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(part_b, tyrant_frame_set_1[VIEW_DIRECTION(actor->facing)], 0);
         work->action_phase++;
         return;
     case 7:
-        if (!(part_b->flags & 0xE000)) {
+        if (!(part_b->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         part_b->frameTable = tyrant_direction_frames;
-        select_sprite_entry(part_b, tyrant_direction_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(part_b, tyrant_direction_frames[VIEW_DIRECTION(actor->facing)], 0);
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         advance_status_timers(actor);
         actor->pending_turn_updates = 0;

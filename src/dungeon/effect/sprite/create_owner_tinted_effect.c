@@ -9,7 +9,7 @@
 #include "dungeon/data.h"
 
 
-extern M2C_UNK D_800254E0;
+void D_800254E0(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 
 
@@ -34,7 +34,7 @@ void *create_owner_tinted_effect(FacingTravelSpell *owner, ObjectPosition *initi
         s32 scale;
 
         state = NODE_BODY(object);
-        object->update_callback = &D_800254E0;
+        object->update_callback = D_800254E0;
         state->owner = owner;
         state->elapsed_ticks = 0;
         state->lifetime = owner->duration;
@@ -44,9 +44,9 @@ void *create_owner_tinted_effect(FacingTravelSpell *owner, ObjectPosition *initi
         render->color.c.r = 0x80;
         render->clut = 0x7E01;
         render->source = tinted_sprite_entries;
-        render->flags |= 0xC;
+        render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render->tpage_abr |= 0x20;
-        render->flags |= 0x100;
+        render->flags |= SPRITE_OWN_CLUT;
 
         render->angle_z = (s16)(rand() % 0x1000);
         call_obj = object;

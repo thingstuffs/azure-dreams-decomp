@@ -39,12 +39,13 @@ s32 fade_actor_to_removal(ActorRecord *state, ObjectPosition *unused, SpriteFram
         }
         visual->tpage_abr = 0x20;
         visual->clut = (u16) (visual->clut - 0x80);
-        visual->flags = (u16) (visual->flags | 0xC);
+        visual->flags = (u16) (visual->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         entity->flags1C = (entity->flags1C | 0x10000000);
         play_sound_if_enabled(0x805);
         visual->color.word = 0x808080;
         state->action_timer = 0x10;
         state->action_phase = (u8) (state->action_phase + 1);
+    /* fallthrough */
     case 1:
         break;
     default:
@@ -60,7 +61,7 @@ s32 fade_actor_to_removal(ActorRecord *state, ObjectPosition *unused, SpriteFram
     visual->color.c.b = (u8) (blue + ((s32) (0x20 - blue) / state->action_timer));
     frames_left = state->action_timer - 1;
     state->action_timer = frames_left;
-    if (!(((frames_left << 0x10) > 0) && ((visual->flags & 0x8000) == 0))) {
+    if (!(((frames_left << 0x10) > 0) && ((visual->flags & SPRITE_OFFSCREEN) == 0))) {
         entity_ref = ((s32)g_dungeon_status.pending_display_owner);
         if (entity_ref == NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = (s32) (entity_ref & 0x7FFFFFFF);
@@ -76,7 +77,7 @@ s32 fade_actor_to_removal(ActorRecord *state, ObjectPosition *unused, SpriteFram
             update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_flags);
         }
         unlink_entity_node(entity);
-        NODE_HEADER(entity)->flags = (u16) (NODE_HEADER(entity)->flags | 0x8000);
+        NODE_HEADER(entity)->flags = (u16) (NODE_HEADER(entity)->flags | NODE_REMOVE);
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         return 1;
     }

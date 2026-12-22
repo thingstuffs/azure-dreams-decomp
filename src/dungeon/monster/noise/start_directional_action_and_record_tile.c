@@ -23,9 +23,9 @@ void start_directional_action_and_record_tile(ActorRecord *action_state, ObjectP
             (sprite->frameTable) = noise_action_23_direction_frames;
             select_sprite_entry(
                 sprite,
-                noise_action_23_direction_frames[((s32)(g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                noise_action_23_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
-            sprite->flags = (u16)(sprite->flags | 0x800);
+            sprite->flags = (u16)(sprite->flags | SPRITE_ANIM_PAUSED);
             advance_status_timers(actor);
             actor->pending_turn_updates = actor->pending_turn_updates - 1;
             direction = (actor->facing >> 9) & 7;
@@ -74,15 +74,15 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
         timer = effect_state->action_timer - 1;
         effect_state->action_timer = timer;
         if (((timer << 16) <= 0) ||
-            (source_mesh->flags & 0x8000)) {
+            (source_mesh->flags & SPRITE_OFFSCREEN)) {
             effect_state->action_timer = 0;
             effect_state->action_phase++;
             flags = source_mesh->flags;
-            source_mesh->flags = flags & 0xF7FF;
+            source_mesh->flags = flags & ~SPRITE_ANIM_PAUSED;
         }
         return;
     case 1:
-        if (!(source_mesh->flags & 0x8000)) {
+        if (!(source_mesh->flags & SPRITE_OFFSCREEN)) {
             play_sound_if_enabled(0x80D);
         }
         count = 0;
@@ -148,8 +148,7 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
                 projection.position.vz = mesh_flags;
                 anchor_height = RotTransPers(&projection.position, &projection.screen_xy,
                     &projection.depth_cue, &projection.gte_flag);
-                lookup_value = view_direction_depth_biases[((g_game_work.view.camera_rotation.parts.viewAngle + effect_body->direction + 0x100)
-                    >> 9) & 7];
+                lookup_value = view_direction_depth_biases[VIEW_DIRECTION(effect_body->direction)];
                 effect_mesh->depth_bias = first_height - anchor_height - (lookup_value << 1);
                 continue;
             }
@@ -161,18 +160,17 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
         effect_state->action_phase++;
         return;
     case 2:
-        if (source_mesh->flags & 0xE000) {
+        if (source_mesh->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             if (source_mesh->frameTable != noise_direction_frames) {
                 u8 *facing_frames;
 
                 source_mesh->frameTable = noise_direction_frames;
-                source_mesh->flags &= 0xF7FF;
+                source_mesh->flags &= ~SPRITE_ANIM_PAUSED;
                 facing_frames = source_mesh->frameTable;
-                select_sprite_entry(source_mesh, facing_frames[((g_game_work.view.camera_rotation.parts.viewAngle
-                    + actor->facing + 0x100) >> 9) & 7], 0);
+                select_sprite_entry(source_mesh, facing_frames[VIEW_DIRECTION(actor->facing)], 0);
             }
         }
-        if (!(source_mesh->flags & 0x8000)) {
+        if (!(source_mesh->flags & SPRITE_OFFSCREEN)) {
             timer = effect_state->action_timer - 1;
             effect_state->action_timer = timer;
             if ((timer << 16) > 0) {
@@ -187,10 +185,9 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
             u8 *facing_frames;
 
             source_mesh->frameTable = noise_direction_frames;
-            source_mesh->flags &= 0xF7FF;
+            source_mesh->flags &= ~SPRITE_ANIM_PAUSED;
             facing_frames = source_mesh->frameTable;
-            select_sprite_entry(source_mesh, facing_frames[((g_game_work.view.camera_rotation.parts.viewAngle
-                + actor->facing + 0x100) >> 9) & 7], 0);
+            select_sprite_entry(source_mesh, facing_frames[VIEW_DIRECTION(actor->facing)], 0);
         }
         effect_state->action_phase++;
         return;

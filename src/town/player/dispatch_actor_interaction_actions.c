@@ -26,6 +26,7 @@ struct TownObjectRecord;
 #include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"
 #include "town/player/position.h"
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
+#include "shared/pad_state.h"
 
 /* Update the actor and dispatch town actions from input and interaction state. */
 void dispatch_actor_interaction_actions(TownPlayerRecord *actor, ObjectPosition *record, SpriteFrameState *sprite) {
@@ -51,11 +52,11 @@ void dispatch_actor_interaction_actions(TownPlayerRecord *actor, ObjectPosition 
     } else if (town_actor_control.collider.pending_flags[1] == 0) {
         set_height_and_slope_velocity((record), height, height_data);
     }
-    if ((input_state->pressed_buttons) & 0x10) {
+    if ((input_state->pressed_buttons) & PAD_TRIANGLE) {
         initialize_actor_action_state(actor, (record), sprite);
         return;
     }
-    if ((input_state->pressed_buttons) & 0x40) {
+    if ((input_state->pressed_buttons) & PAD_CROSS) {
         action_result = select_adjacent_source_entry(actor, &town_actor_control.collider);
         if (action_result != 0) {
             if (action_result == 2) {
@@ -84,7 +85,7 @@ void dispatch_actor_interaction_actions(TownPlayerRecord *actor, ObjectPosition 
         }
 
         /* A held direction starts ordinary movement only when no interaction was selected. */
-        if (input_state->buttons & 0xF000) {
+        if (input_state->buttons & PAD_DIRECTIONS) {
             initialize_motion_action(actor, record, sprite);
         }
     }

@@ -57,7 +57,7 @@ void create_expand_fade_sprite_effect(void)
         select_record_entry_and_value(render_data, render_config, 0);
         render_data->scale_y = 0x200;
         render_data->scale_x = 0x200;
-        render_data->flags = (u16) (render_data->flags | 0xC);
+        render_data->flags = (u16) (render_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         render_data->tpage_abr = (u16) (render_data->tpage_abr | 0x20);
         position = obj->position;
         axis_offset = (rsin(motion->angle) >> 4) * motion->radius;

@@ -1,7 +1,6 @@
 #ifndef TOWN_MAP_SOUND_SELECTION_G00648_H
 #define TOWN_MAP_SOUND_SELECTION_G00648_H
 /* Sound selection. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800C3884, CL:town/func_800C38D4, PD:town/engine:800D4244, PD:town/engine:800D4260. */
 
 #include "common.h"
 #include "engine/audio/data.h"
@@ -28,6 +27,6 @@ extern s16 town_sound_selection[];
 extern s16 town_sound_command[];
 extern s16 town_stream_index[];
 extern s16 town_sequence_command[];
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 
 #endif

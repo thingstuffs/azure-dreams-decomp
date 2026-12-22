@@ -105,7 +105,7 @@ repeat_settling:
             position->velocity_z.w.i, object->source, &item_data);
         goto mark_removed;
     }
-    if (object->flags & 0x8000) {
+    if (object->flags & SPRITE_OFFSCREEN) {
         goto repeat_settling;
     }
     do {
@@ -130,10 +130,9 @@ check_falling:
             - 0x20);
         position->z.w.frac = 0;
 mark_removed:
-        NODE_HEADER(motion)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(motion);
         return;
-    } while (object->flags & 0x8000);
+    } while (object->flags & SPRITE_OFFSCREEN);
     do {
             if (motion->phase != 0) {
                 return;
@@ -152,8 +151,8 @@ mark_removed:
                 next_tile = motion->tile_y + direction_step->y;
                 world_y = position->y.w.i;
                 if (next_tile == (world_y / 64)) {
-                    if (((check_left_tile_and_center_height((u16) position->x.w.i,
-                        (u16) position->y.w.i, position->z.w.i) << 0x10) != 0) ||
+                    if ((check_left_tile_and_center_height((u16) position->x.w.i,
+                        (u16) position->y.w.i, position->z.w.i) != 0) ||
                         (s16)sample_terrain_surface_height((u16) position->x.w.i,
                         (u16) position->y.w.i, position->z.w.i) >= 0x200) {
                         position->x.v = (s32) (position->x.v
@@ -188,13 +187,13 @@ mark_removed:
                 motion->acceleration_x = 0;
                 motion->velocity_x = 0;
                 motion->phase = (s16) ((u16) motion->phase + 1);
-                if ((find_valid_floor_item_position(motion->tile_x, motion->tile_y,
+                if (find_valid_floor_item_position(motion->tile_x, motion->tile_y,
                     (s16) ((u16) position->z.w.i - 0x20), &position->velocity_x.w.i, &position->velocity_y.w.i,
-                    &position->velocity_z.w.i) << 0x10) == 0) {
+                    &position->velocity_z.w.i) == 0) {
                     motion->phase = 2;
                     motion->velocity_z = 0xFFF80000;
                 }
             }
-    } while (object->flags & 0x8000);
+    } while (object->flags & SPRITE_OFFSCREEN);
     return;
 }

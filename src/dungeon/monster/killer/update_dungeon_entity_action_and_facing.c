@@ -26,6 +26,7 @@
 
 /* Updates the entity action, facing direction, and animation from dungeon state. */
 #include "dungeon.h"
+#include "shared/actor_status_flags.h"
 
 void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
@@ -45,13 +46,13 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
         if (sprite->frameTable != bank_actor_action_frames) {
             sprite->frameTable = bank_actor_default_frames;
             select_sprite_entry(sprite,
-                bank_actor_default_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                bank_actor_default_frames[VIEW_DIRECTION(actor->facing)],
                 0);
         }
         return;
     }
 
-    if ((actor->flags1C) & 0x200) {
+    if ((actor->flags1C) & ACTOR_ASLEEP) {
         if (sprite->frameTable == bank_actor_action_frames) {
             body->action_id = 0xD;
             body->action_phase = 1;
@@ -65,7 +66,7 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
     }
 
     if (!(g_dungeon_status.flags & 0x2000)) {
-        if ((actor->flags1C) & 0x100) {
+        if ((actor->flags1C) & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
@@ -77,7 +78,7 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
             if (sprite->frameTable != anim_table) {
                 sprite->frameTable = anim_table;
                 select_sprite_entry(sprite,
-                    anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                    anim_table[VIEW_DIRECTION(actor->facing)],
                     0);
             }
             body->action_id = next_state;
@@ -90,7 +91,7 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
             }
         }
 
-        if ((actor->flags1C) & 0x80000) {
+        if ((actor->flags1C) & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(body, position, sprite, actor);
             func_8016DA84(body, position, sprite, actor);
             return;
@@ -105,7 +106,7 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
     sprite->room_index = tile_record;
 
     if (actor->pending_turn_updates > 0) {
-        if ((actor->flags1C) & 0x20) {
+        if ((actor->flags1C) & ACTOR_PARALYZED) {
             update_actor_status_and_mp(actor);
             return;
         }
@@ -135,7 +136,7 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
             body->action_state_flags |= 0x8000;
         /* fall through */
         case 8:
-            if ((actor->flags1C) & 0x2000) {
+            if ((actor->flags1C) & ACTOR_PLAYER_SIDE) {
                 if ((actor->action_flags & ACTOR_ACTION_CODE_MASK) == 8) {
                     body->action_state_flags &= 0x7FFF;
                 }
@@ -176,11 +177,11 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
             choose_block_move_slot_a(body, position, sprite, actor);
             return;
         }
-    } else if (!((actor->flags1C) & 0x2000)) {
+    } else if (!((actor->flags1C) & ACTOR_PLAYER_SIDE)) {
         s32 record_index = (s8)tile_record;
 
         if ((record_index < 0) || !(dungeon_rooms[record_index].flags & 2)) {
-            if (!((actor->flags1C) & 0x430)) {
+            if (!((actor->flags1C) & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
                 if ((s16)test_neighbor_position_relation(sprite->tile_x,
                         sprite->tile_y, reference_tile_object.tile_x,
@@ -206,6 +207,6 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
     }
     sprite->frameTable = anim_table;
     select_sprite_entry(sprite,
-        anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+        anim_table[VIEW_DIRECTION(actor->facing)],
         0);
 }

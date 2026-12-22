@@ -3,7 +3,6 @@
 
 
 
-/* Exact access views shared across registered binary consumers. */
 /* Two bytes immediately before an object; bit 0x8000 marks retirement, preserving [-1] stride. */
 /* Two-byte view of the flags before an object payload, initialized by allocate_list_node.
  * Effect completion callbacks set bit 0x8000; [-1] addresses these preceding bytes. */

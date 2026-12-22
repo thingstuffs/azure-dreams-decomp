@@ -16,11 +16,11 @@ void select_object_state_by_mode(TownObjectRecord *record, ObjectPosition *conte
 
     if (mode != 0) {
         state->source = alternate_value;
-        init_scene_node_mode_3(record, context, bounds);
+        init_scene_node_mode_3(&record->collider.head, context, bounds);
         initialize_optional_object_state(record, context, state, 0);
         return;
     }
     state->source = default_value;
-    init_scene_list_node(record, context, bounds);
+    init_scene_list_node(&record->collider.head, context, bounds);
     initialize_optional_object_state(record, context, state, common_object_state_handlers);
 }

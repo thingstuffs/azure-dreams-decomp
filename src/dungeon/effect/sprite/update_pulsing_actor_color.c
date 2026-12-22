@@ -36,8 +36,7 @@ void update_pulsing_actor_color(FixedTileEffectIfAvailableBody *state_data, Obje
         fade_ticks = (u16) state->fade_ticks - 1;
         state->fade_ticks = fade_ticks;
         if ((fade_ticks << 0x10) <= 0) {
-            NODE_HEADER(state)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(state);
         }
     }
     actor->angle_z = (u16) (actor->angle_z + 0x40);

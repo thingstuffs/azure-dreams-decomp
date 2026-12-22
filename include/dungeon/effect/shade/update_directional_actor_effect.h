@@ -98,14 +98,14 @@ typedef struct ThreeWayTargetSpellBody {
 
 
 /* Updates a three-way effect, selects its target, and animates the target color. */
-void register_node(void *, void *);
+#include "engine/node/registration.h"
 
 #include "slus.h"
 #include "dungeon/item/actor_target.h"
 s16 get_surface_height_at_record(ObjectPosition *record);
 
 void D_800240F0(EffectAndInitializeSpriteBody *, struct ObjectPosition *, struct SpriteFrameState *);
-extern M2C_UNK D_8002455C[];
+void D_8002455C(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 #include "dungeon/data.h"
 void D_80024918(EffectWithEndpointsBody *);
 extern M2C_UNK three_way_target_effect_sprite_source;

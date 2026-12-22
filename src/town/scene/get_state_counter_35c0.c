@@ -5,5 +5,5 @@
 #include "town/scene.h"
 
 s16 get_scene_value_35c0(void) {
-    return town_scene_root->town_state->unk_35C0;
+    return town_scene_root->town_state->snowball_best_score;
 }

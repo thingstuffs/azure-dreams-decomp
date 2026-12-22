@@ -2,7 +2,7 @@
 #define ENGINE_TEXT_H
 struct ResourceTransitionBody;
 struct ObjectNodeHeader;
-/* Prototypes of the functions defined in src/engine/text/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/text/. */
 
 #include "common.h"
 
@@ -14,7 +14,7 @@ void *alloc_parsed_string(char *text, int parse_arg);
 void *func_8004E928(char *text, int parse_arg);
 
 /* build_positioned_text_glyphs.c */
-void *build_positioned_text_glyphs(u8 *glyph_buf, u8 *text, s32 style);
+void *build_positioned_text_glyphs(struct SpritePartTexture *glyphs, char *text, s32 style);
 
 /* decode_glyph_fields.c */
 struct SpritePartTexture *decode_glyph_fields(struct SpritePartTexture *record, s32 code);
@@ -29,7 +29,7 @@ void draw_double_byte_text(u8 *text, s16 start_x, s16 start_y);
 s32 fill_string_tail_and_detect_zero(u8 *buffer, s32 pair_count);
 
 /* fill_string_tail_and_detect_zero_second.c */
-char *fill_wide_string_tail(u8 *dst, s32 field_width);
+char *fill_wide_string_tail(char *dst, s32 field_width);
 
 /* format_decimal_field_space_padded.c */
 void format_decimal_field_space_padded(s32 value, s32 width, char *buf);
@@ -47,7 +47,7 @@ void get_glyph_vram_rectangle(s32 rect_id, struct RECT *vram_rect);
 s32 is_sound_mode_unblocked(void);
 
 /* remap_flagged_string_bytes.c */
-u8 *remap_flagged_string_bytes(u8 *string);
+char *remap_flagged_string_bytes(char *string);
 
 /* set_glyph_style_index.c */
 void set_style_for_tagged_glyph_entries(struct SpritePartTexture *entries, s32 process_arg);
@@ -62,9 +62,9 @@ void propagate_linked_removal_request(struct ResourceTransitionBody *body);
 s32 string_has_non_whitespace(u8 *text);
 
 /* write_char_pair.c */
-char *write_char_pair(u8 *buffer, char *code, s32 slot_index);
+char *write_char_pair(char *buffer, char *code, s32 slot_index);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 #include "shared/gpu_packets.h"
 #include "shared/menu_display.h"
 void initialize_text_entity_templates(MenuDisplayNode *entity, MenuDisplayBlock *main_data, StorageVector *aux_data);

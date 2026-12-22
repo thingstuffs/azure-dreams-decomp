@@ -51,7 +51,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
         u16 facing;
 
         record_index = 0;
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
 
@@ -75,7 +75,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
         (sprite->frameTable) = direction_table;
         select_sprite_entry(
             sprite,
-            direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            direction_table[VIEW_DIRECTION(actor->facing)],
             0);
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -108,10 +108,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
         angle_shifted = (unsigned short)action->tail.scratch.mandara.palette << 16;
         signed_angle = angle_shifted >> 16;
         rounded_angle = signed_angle;
-        if (rounded_angle < 0) {
-            rounded_angle += 7;
-        }
-        angle_remainder = signed_angle - ((rounded_angle >> 3) << 3);
+        angle_remainder = signed_angle - ((rounded_angle / 8) << 3);
         sprite->clut =
             GetClut(
                 ((((s32)(angle_remainder << 16) >> 18) << 6) + 0x340),
@@ -121,7 +118,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
         timer = action->action_timer - 1;
         action->action_timer = timer;
         if ((s16)timer > 0) {
-            if (!(sprite->flags & 0x8000)) {
+            if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 return;
             }
         }
@@ -166,7 +163,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
             (sprite->frameTable) = direction_table;
             select_sprite_entry(
                 sprite,
-                direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                direction_table[VIEW_DIRECTION(actor->facing)],
                 0);
 
             effect = allocate_list_node(0x10, &scene_object_list_anchor.next);
@@ -213,11 +210,11 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
         }
 
         actor_flags = (actor->flags1C);
-        if (actor_flags & 0x100) {
+        if (actor_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(action, context, sprite, actor);
             return;
         }
-        if (actor_flags & 0x80000) {
+        if (actor_flags & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(action, context, sprite, actor);
             func_80174250(action, context, sprite, actor);
             return;
@@ -269,7 +266,7 @@ second_call:
         (sprite->frameTable) = exit_table;
         select_sprite_entry(
             sprite,
-            exit_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            exit_table[VIEW_DIRECTION(actor->facing)],
             0);
 
         effect = allocate_list_node(0x10, &scene_object_list_anchor.next);
@@ -303,18 +300,14 @@ second_call:
 
         angle_shifted = (unsigned short)action->tail.scratch.mandara.palette << 16;
         signed_angle = angle_shifted >> 16;
-        rounded_angle = signed_angle;
-        if (rounded_angle < 0) {
-            rounded_angle += 7;
-        }
-        angle_remainder = signed_angle - ((rounded_angle >> 3) << 3);
+        angle_remainder = signed_angle - ((signed_angle / 8) << 3);
         sprite->clut =
             GetClut(
                 ((((s32)(angle_remainder << 16) >> 18) << 6) + 0x340),
                 ((angle_shifted >> 19) + 0x102)) -
             action->tail.scratch.mandara.angle;
 
-        if (!(sprite->flags & 0x8000)) {
+        if (!(sprite->flags & SPRITE_OFFSCREEN)) {
             timer = action->action_timer - 1;
             action->action_timer = timer;
             if ((s16)timer > 0) {

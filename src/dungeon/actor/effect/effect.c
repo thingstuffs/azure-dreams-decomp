@@ -22,10 +22,10 @@
 
 #include "sdk/abs.h"
 struct ObjectNodeHeader;
-/* Complete native TU in retail file order. Review pending. */
 #include "dungeon/level/outer_ring.h"
 #include "dungeon/actor/effect.h"
 #include "dungeon/actor.h"
+#include "shared/actor_status_flags.h"
 #include "dungeon/actor/effect/effect.h"
 #include "shared/item_ids.h"
 #include "shared/monster_ids.h"
@@ -42,7 +42,7 @@ struct ObjectNodeHeader;
 #include "engine/node.h"
 
 /* Finds the nearest matching floor item in the sprite's room and writes its coordinates. */
-u32 find_nearest_floor_item_in_room(SpriteFrameState *sprite, s32 filter, s16 *out_x, s16 *out_y) {
+s16 find_nearest_floor_item_in_room(SpriteFrameState *sprite, s32 filter, s16 *out_x, s16 *out_y) {
     s16 best_distance;
     s32 best_index;
     s32 i;
@@ -187,7 +187,7 @@ s32 find_first_empty_floor_item_slot(void) {
 #include "shared/dir_step.h"
 
 /* Finds a nearby unblocked position with a distance below 0x200. */
-s32 find_valid_floor_item_position(s16 x, s16 y, s16 z, s16 *out_x, s16 *out_y, s16 *out_distance) {
+s16 find_valid_floor_item_position(s16 x, s16 y, s16 z, s16 *out_x, s16 *out_y, s16 *out_distance) {
     u16 tile_flags;
     s32 distance;
     s32 i;
@@ -248,6 +248,7 @@ void update_effect_bounce_and_fade(BouncingItemBody *effect, ObjectPosition *mot
         effect->remaining = 4;
         effect->counter = 0;
         effect->state = effect->state + 1;
+    /* fallthrough */
     case 1:
         updated_value = effect->counter + 1;
         effect->counter = updated_value;
@@ -350,17 +351,12 @@ void update_floor_object_motion(ThrownItemBody *obj, ObjectPosition *pos, Sprite
             select_position_data_and_update_owner(&reference_tile_object, (dungeon_actor_ring_anchor));
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-                /* the u16 two bytes BEFORE the object: a negative offset, which the field-typing
-           pass (tools/xform/t4_fields.py) refuses to fold into a struct; a `_pre` struct
-           spelling was tried here and costs 9 words (const-remat), so it stays an explicit cast */
+                /* flags is in the node header just before obj. A struct that includes the header does not
+                 * match, so NODE_HEADER is used. */
         NODE_HEADER(obj)->flags |= NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
 }
-
-/* The allocator takes no arguments.
- * The preceding signed division needs no
- * argument setup for that call. */
 
 
 /* Create an object at the tile center, initialize its fields, and increment the object count. */
@@ -426,8 +422,8 @@ s32 place_item_at_valid_floor_position(s32 x, s32 y, s32 z, void *sprite_source,
     x_short = (s16)x;
     y_short = (s16)y;
     z_short = (s16)z;
-    if ((find_valid_floor_item_position(x_short, y_short, z_short,
-                       &tile_x, &tile_y, &tile_value) << 16) != 0) {
+    if (find_valid_floor_item_position(x_short, y_short, z_short,
+                       &tile_x, &tile_y, &tile_value) != 0) {
         s16 record_index;
         DungeonItemPosition *record;
 
@@ -910,10 +906,10 @@ void update_dropped_object_motion(DroppedObjectMotionBody *object, register Obje
             }
             place_item_at_valid_floor_position(tile->tile_x, tile->tile_y, drop_height,
                 tile->source, object->item);
-            NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | 0x8000);
+            NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | NODE_REMOVE);
             dungeon_flags = object_flag_block.flags;
             height = motion->z.w.i;
-            object_flag_block.flags = (s32) (dungeon_flags | 0x8000);
+            object_flag_block.flags = (s32) (dungeon_flags | OBJECT_REMOVE_PENDING);
             motion->z.w.i = effect_height_short((tile->tile_x << 6) | 0x20,
                 (tile->tile_y << 6) | 0x20, height);
             emit_scattered_effects_unless_blocked(motion);
@@ -926,9 +922,9 @@ void update_dropped_object_motion(DroppedObjectMotionBody *object, register Obje
 check_completion:
         if (world_page->player->unk_124 == 0) {
             s32 floor_flags;
-            NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | 0x8000);
+            NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | NODE_REMOVE);
             floor_flags = object_flag_block.flags;
-            floor_flags |= 0x8000;
+            floor_flags |= OBJECT_REMOVE_PENDING;
             unlink_entity_node((object_flag_block.flags = floor_flags, (ActorRecord *)object_data));  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */
             return;
         }
@@ -957,24 +953,24 @@ check_completion:
         hit_object = find_eligible_actor_at_tile_and_height((ActorRecord *)object_data, tile->tile_x, tile->tile_y,
             object_data->ground_height);
         if (hit_object != NULL) {
-            if ((hit_object->species == MONSTER_BARONG) && !(hit_object->flags1C & 0x228) && (thrown_item_barong_catch != 0)) {
+            if ((hit_object->species == MONSTER_BARONG) && !(hit_object->flags1C & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY)) && (thrown_item_barong_catch != 0)) {
                 hit_object->flags14 = (s32) (hit_object->flags14 | 0x800000);
                 *(s32 *)&hit_object->carried_item = *(s32 *)object->item;
-                NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | 0x8000);
+                NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | NODE_REMOVE);
                 object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
                 unlink_entity_node((ActorRecord *)object_data);  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */
                 g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
                 return;
             }
             if (dispatch_dungeon_category_action(hit_object, object->item, 0xD, object_data) != 0) {
-                NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | 0x8000);
+                NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | NODE_REMOVE);
                 object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
                 unlink_entity_node((ActorRecord *)object_data);  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */
                 g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
                 return;
             }
         }
-        if ((check_neighbor_tile_blocking(object_data->movement_facing, motion, tile) << 0x10) != 0) {
+        if (check_neighbor_tile_blocking(object_data->movement_facing, motion, tile) != 0) {
             steps_left = object_data->travel_steps - 1;
             object_data->travel_steps = steps_left;
             if ((steps_left << 0x10) > 0) {
@@ -993,10 +989,11 @@ check_completion:
         }
         place_item_at_valid_floor_position(tile->tile_x, tile->tile_y, land_height,
             tile->source, object->item);
-        NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | 0x8000);
+        NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | NODE_REMOVE);
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
         unlink_entity_node((ActorRecord *)object_data);  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
+    /* fallthrough */
     default:
         break;
     }
@@ -1069,14 +1066,12 @@ ObjectNodeHeader *create_dropped_item_object(void *owner, ObjectPosition *source
 void mark_category_items(s32 group_bit) {
     ItemCategory *group;
     s32 item_index;
-    s32 item_offset;
     s32 group_index;
     s32 byte_index_bias;
     s32 group_bitset_offset;
     u32 ram_base;
     s32 bit_mask;
     s32 bit_index;
-    u16 *item_flags;
     u16 flags;
     u8 *bitset_base;
 
@@ -1090,19 +1085,16 @@ void mark_category_items(s32 group_bit) {
             item_index = 0;
             if (group->count != 0) {
                 group_bitset_offset = group_index * 8;
-                item_offset = 0;
                 do {
-                    item_flags = (u16 *)(item_offset + (s32)group->records);
-                    flags = *item_flags;
+                    flags = ((ItemRecord *)group->records)[item_index].flags;
                     if (!(flags & 0x200)) {
-                        *item_flags = flags | 0x400;
+                        ((ItemRecord *)group->records)[item_index].flags = flags | 0x400;
                         byte_index_bias = item_index;
                         bitset_base = (u8 *)(group_bitset_offset + (byte_index_bias / 8) + ram_base);
                         bit_index = item_index & 7;
                         bitset_base[0x5720] = (u8) (bitset_base[0x5720] | (bit_mask
                             << bit_index));
                     }
-                    item_offset += sizeof(ItemRecord);
                 } while (++item_index < (s32)group->count);
             }
         }
@@ -1135,7 +1127,6 @@ void snapshot_item_flag_bitmap(u16 unused_saved_setting)
     s32 set_index;
     s32 bit_index;
     s32 cell_index;
-    u8 *cell_offset;
     s32 group_index;
     s32 clear_index;
     s32 one = 0;
@@ -1151,13 +1142,12 @@ void snapshot_item_flag_bitmap(u16 unused_saved_setting)
         if (item_category->count != 0) {
             group_bits_offset = group_index * 8;
             cell_group = item_category;
-            cell_offset = 0;
             do {
                 if (!(cell_index & 7)) {
                     clear_index = cell_index;
                     ((u8 *)ram)[group_bits_offset + (clear_index / 8) + 0x5720] = 0;
                 }
-                if (*(u16 *)(cell_offset + (s32)cell_group->records) & 0x400) {
+                if (((ItemRecord *)cell_group->records)[cell_index].flags & 0x400) {
                     set_index = cell_index;
                     bit_byte = group_bits_offset + (set_index / 8) + (s32)ram;
                     bit_index = cell_index & 7;
@@ -1166,7 +1156,6 @@ void snapshot_item_flag_bitmap(u16 unused_saved_setting)
                         bit_byte->unk_5720 |
                         (one << bit_index);
                 }
-                cell_offset += sizeof(ItemRecord);
             } while (++cell_index < (s32)cell_group->count);
         }
         group_index += 1;
@@ -1203,9 +1192,9 @@ s32 select_random_eligible_item_entry(ActorRecord *actor)
                     if (test_resident_bit(0x11F9) != 0) {
                         if (test_resident_bit(0x11FC) == 0) {
                             if ((s16)has_recorded_value_pair(0xD, 2) == 0) {
-                                /* BYTES: A scalar update changes the subtype store (P20-3b). */
+                                /* BYTES: A scalar update changes the subtype store. */
                                 *(u8 *)&result = 2;
-                                /* BYTES: A scalar update changes the kind store (P20-4b). */
+                                /* BYTES: A scalar update changes the kind store. */
                                 *((u8 *)&result + 1) = 0xD;
                                 NODE_HEADER(actor)->sprite->clut = 0xC;
                             }

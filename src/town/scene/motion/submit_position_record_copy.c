@@ -7,7 +7,7 @@
 /* Builds a record from the current state and submits it after calling the first state callback. */
 void submit_position_record_copy(void) {
     s32 record[6];
-    Rec_D_80016000 *state;
+    TownResourceContext *state;
 
     state = town_scene_root;
     record[0] = state->position->x;

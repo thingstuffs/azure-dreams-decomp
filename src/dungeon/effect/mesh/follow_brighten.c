@@ -67,7 +67,7 @@ void write_fixed_palette_pixels(s16 *unused0, s16 *unused1, SpriteFrameState *un
 void advance_owner_effect_counter(OwnerCounterSpriteBody *effect, ObjectPosition *unused, SpriteFrameState *state) {
     effect->owner->child_updates++;
     advance_sprite_animation_and_textures(state);
-    if (state->flags & 0x6000) {
+    if (state->flags & SPRITE_ANIM_DONE) {
         /* BYTES: keep the flag access before updating the removal word. */
         *(u16 *)((u8 *)effect - 2) |= NODE_REMOVE;
         D_800814A0 |= OBJECT_REMOVE_PENDING;
@@ -95,7 +95,7 @@ ObjectNodeHeader *create_owner_counter_sprite_effect(RadialTargetSpellBody *owne
         sub->scale_y = 4096;
         sub->scale_x = 4096;
         sub->clut = 0x7E09;
-        sub->flags |= 0x100;
+        sub->flags |= SPRITE_OWN_CLUT;
         register_node(obj, project_sprite_chain);
 
         vec = obj->position;
@@ -131,7 +131,7 @@ void advance_height_offset_and_placement(RadialHeightSpriteBody *state, ObjectPo
     }
     position->z.w.i = (s16)(state->origin_z + state->height_offset);
     advance_sprite_animation_and_textures(object);
-    if (object->flags & 0x6000) {
+    if (object->flags & SPRITE_ANIM_DONE) {
         select_record_entry_and_value(object, shared_sprite_entries, 0);
     }
 }
@@ -168,9 +168,9 @@ ObjectNodeHeader *create_radial_height_offset_effect(RadialTargetSpellBody *owne
         sprite->color.c.g = 0;
         sprite->color.c.r = 0;
         sprite->clut = (s16)sprite_mode;
-        sprite->flags = (u16) (sprite->flags | 0xC);
+        sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         sprite->tpage_abr = (u16) (sprite->tpage_abr | 0x20);
-        sprite->flags = (u16) (sprite->flags | 0x100);
+        sprite->flags = (u16) (sprite->flags | SPRITE_OWN_CLUT);
         select_record_entry_and_value(sprite, &shared_sprite_entries, (s16)frame_index % 16);
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
@@ -579,11 +579,12 @@ advance_ring_point_angle:
         state_arg->direction = direction;
         draw->color.word = color;
 
+    /* fallthrough */
     case 1:
         header = NODE_HEADER(entity);
         target_info = header->sprite;
         if (resolve_record_orientation_or_fallback(target_info->source, target_info, &work.distance, 0) == 0) {
-            if (!(header->sprite->flags & 0x8000)) {
+            if (!(header->sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
             }
         }
@@ -594,7 +595,7 @@ advance_ring_point_angle:
         motion_arg->y.w.i = source_position->y.w.i;
         source_z = source_position->z.w.i;
         motion_arg->z.w.i = source_z;
-        if (!(header->sprite->flags & 0x8000)) {
+        if (!(header->sprite->flags & SPRITE_OFFSCREEN)) {
             motion_arg->x.w.i += work.distance.vx;
             motion_arg->y.w.i += work.distance.vy;
             motion_arg->z.w.i += work.distance.vz;
@@ -849,7 +850,7 @@ create_loop:
             if (cleanup_effect != 0) {
                 cleanup_flags = cleanup_effect->flags;
                 global_flags = *(s32 *)((u8 *)cleanup_base + 0x14A0);
-                cleanup_flags |= 0x8000;
+                cleanup_flags |= NODE_REMOVE;
                 global_flags |= 0x8000;
                 cleanup_effect->flags = cleanup_flags;
                 *(s32 *)((u8 *)cleanup_base + 0x14A0) = global_flags;
@@ -866,8 +867,7 @@ create_loop:
             break;
         }
         g_dungeon_status.active_actor = 0;
-        NODE_HEADER(state_arg)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state_arg);
         break;
 
     case 8:

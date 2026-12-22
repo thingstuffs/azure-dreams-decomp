@@ -1,12 +1,10 @@
-/* Midpoint tracking.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800A75EC, CL:town/func_800A76BC.
- */
+/* Midpoint tracking. */
 #include "town/map/midpoint_tracking_g00574.h"
 #include "town/map.h"
 
 /* Restart tracking when the current point changes; otherwise update the midpoint. */
 void track_camera_midpoint(TownCameraState *state) {
-    IntVector3 *current;
+    ObjectPosition *current;
 
     current = state->target;
     if (current != state->previous_target) {
@@ -19,14 +17,14 @@ void track_camera_midpoint(TownCameraState *state) {
         blend_camera_toward_midpoint(state);
         return;
     }
-    state->position.x = (current->x + state->other->x) / 2;
-    state->position.y = (state->target->y + state->other->y) / 2;
-    state->position.z = (state->target->z + state->other->z) / 2;
+    state->position.x = (current->x.v + state->other->x.v) / 2;
+    state->position.y = (state->target->y.v + state->other->y.v) / 2;
+    state->position.z = (state->target->z.v + state->other->z.v) / 2;
 }
 
 /* Reset on target changes or move toward the midpoint of the two targets. */
 void blend_camera_toward_midpoint(TownCameraState *state) {
-    IntVector3 *target;
+    ObjectPosition *target;
 
     target = state->target;
     if (target != state->previous_target) {
@@ -38,9 +36,9 @@ void blend_camera_toward_midpoint(TownCameraState *state) {
         track_camera_midpoint(state);
         return;
     }
-    state->position.x += (((target->x + state->other->x) / 2) - state->position.x) / state->steps;
-    state->position.y += (((state->target->y + state->other->y) / 2) - state->position.y) / state->steps;
-    state->position.z += (((state->target->z + state->other->z) / 2) - state->position.z) / state->steps;
+    state->position.x += (((target->x.v + state->other->x.v) / 2) - state->position.x) / state->steps;
+    state->position.y += (((state->target->y.v + state->other->y.v) / 2) - state->position.y) / state->steps;
+    state->position.z += (((state->target->z.v + state->other->z.v) / 2) - state->position.z) / state->steps;
     state->steps--;
     if (state->steps <= 0) {
         state->track_target = track_camera_midpoint;

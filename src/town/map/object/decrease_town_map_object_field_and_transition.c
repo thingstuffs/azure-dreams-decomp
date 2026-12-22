@@ -5,7 +5,6 @@
 #include "town/map/state_ids_data.h"
 #include "dungeon/level/townmap.h"
 
-extern void *town_map_state_values[];
 
 /* Decrement the context's halfword at +0x0A, clamping it to zero and resetting the map state if it becomes negative. */
 void lower_town_map_object_value_to_input(TownMapBody *body)

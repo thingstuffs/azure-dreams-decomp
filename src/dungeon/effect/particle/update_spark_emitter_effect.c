@@ -14,10 +14,8 @@
 #include "dungeon/actor.h"
 #include "dungeon/data.h"
 
-   /* source in update_spark_emitter_effect */
-
 M2C_UNK func_800245BC();
-extern M2C_UNK spark_particle_update_address;
+void spark_particle_update_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* Spawns particles, moves the effect, and restores its owner after the fade. */
 void update_spark_emitter_effect(DirectionalParticleChainBody *effect, ObjectPosition *position) {
@@ -27,6 +25,8 @@ void update_spark_emitter_effect(DirectionalParticleChainBody *effect, ObjectPos
     s32 burst_speed;
     s32 spark_kind;
     s32 burst_kind;
+    s16 burst_height;
+    s32 random_drop;
     s32 effect_index;
     s32 neutral_color;
     s32 double_scale;
@@ -60,10 +60,10 @@ void update_spark_emitter_effect(DirectionalParticleChainBody *effect, ObjectPos
 
             spark = NODE_BODY(particle);
             spark->remaining_ticks = 9;
-            particle->update_callback = &spark_particle_update_address;
+            particle->update_callback = spark_particle_update_address;
             register_node(particle, project_sprite_chain);
             sprite = particle->sprite;
-            sprite->flags = (u16) (sprite->flags | 0xC);
+            sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
             debris = particle->position;
             random_offset = rand() & 0x1F;
             coordinate = ((u16) position->x.w.i);
@@ -96,16 +96,14 @@ void update_spark_emitter_effect(DirectionalParticleChainBody *effect, ObjectPos
         ticks_left = effect->timer - 1;
         effect->timer = ticks_left;
         if ((ticks_left << 0x10) <= 0) {
-            effect_index = 0;
             if (effect->has_target != 0) {
-loop_effects:
-                effect_index += 1;
-                burst_kind = rand() & 7;
-                burst_speed = (rand() & 0xFF) | 0x80;
-                func_800245BC(NODE_HEADER(effect), burst_kind, 0xF0, burst_speed, 0, 0,
-                    (s32) (s16) (-0x20 - (rand() & 0x1F)));
-                if (effect_index < 4) {
-                    goto loop_effects;
+                for (effect_index = 0; effect_index < 4; effect_index++) {
+                    burst_kind = rand() & 7;
+                    burst_speed = (rand() & 0xFF) | 0x80;
+                    random_drop = rand() & 0x1F;
+                    burst_height = -0x20;
+                    burst_height -= random_drop;
+                    func_800245BC(NODE_HEADER(effect), burst_kind, 0xF0, burst_speed, 0, 0, burst_height);
                 }
                 effect_index = 0;
                 do {
@@ -117,10 +115,10 @@ loop_effects:
 
                         spark->remaining_ticks = 0xD;
                         owner_position = NODE_HEADER(effect->target)->position;
-                        particle->update_callback = &spark_particle_update_address;
+                        particle->update_callback = spark_particle_update_address;
                         register_node(particle, project_sprite_chain);
                         sprite = particle->sprite;
-                        sprite->flags = (u16) (sprite->flags | 0xC);
+                        sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
                         spark->velocity_x = (s32) (((rand() & 0x7FFF) << 5) + 0xFFF80000);
                         spark->velocity_y = (s32) (((rand() & 0x7FFF) << 5) + 0xFFF80000);
                         spark->velocity_z = (s32) (((rand() & 0x3FFF) << 5) + 0xFFF80000);
@@ -159,10 +157,10 @@ loop_effects:
                         spark = NODE_BODY(particle);
                         spark->remaining_ticks = random_offset;
                         owner_position = NODE_HEADER(effect->target)->position;
-                        particle->update_callback = &spark_particle_update_address;
+                        particle->update_callback = spark_particle_update_address;
                         register_node(particle, project_sprite_chain);
                         sprite = particle->sprite;
-                        sprite->flags = (u16) (sprite->flags | 0xC);
+                        sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
                         debris = particle->position;
                         random_offset = rand() & 0xF;
                         coordinate = (u16)owner_position->x.w.i;
@@ -207,12 +205,12 @@ loop_effects:
                         effect->timer = 0;
                     } else {
                         NODE_HEADER(effect)->flags =
-                            (u16) (NODE_HEADER(effect)->flags | 0x8000);
+                            (u16) (NODE_HEADER(effect)->flags | NODE_REMOVE);
                         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
                         return;
                     }
                 } else {
-                    NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | 0x8000);
+                    NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | NODE_REMOVE);
                     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
                     return;
                 }
@@ -230,7 +228,7 @@ loop_effects:
             position->z.v = (s32) (position->z.v
                 + effect->velocity_z);
         } else {
-            NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | 0x8000);
+            NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | NODE_REMOVE);
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
         }
@@ -248,7 +246,7 @@ loop_effects:
                 owner_sprite->color.c.g = 0x80;
                 owner_sprite->color.c.r = 0x80;
             }
-            NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | 0x8000);
+            NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | NODE_REMOVE);
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }

@@ -11,8 +11,9 @@ void build_object_set_and_select_lists(TownObjectSet *records, TownSpawnEntry *o
 {
     TownSpawnEntry *next_object_set;
     TownSpawnEntry *p;
-    register TownCdHeaderEntry *cd_header_entry;
+    register PackedResourceEntry *cd_header_entry;
     TownSpawnEntry **pp;
+    TownBuildingRecord **banks;
     s32 bank_bits;
     s32 group_bits;
     register s32 group_id;
@@ -27,7 +28,7 @@ void build_object_set_and_select_lists(TownObjectSet *records, TownSpawnEntry *o
     register s32 record_index;
     TownObjectSet *record;
     TownObjectSet *direct_record;
-    register TownSpawnGroup *group_data;
+    register TownBuildingRecord *group_data;
     register TownObjectSet *lookup_entry;
     register void *groups;
     register TownResidentPage *data_page;
@@ -36,7 +37,7 @@ void build_object_set_and_select_lists(TownObjectSet *records, TownSpawnEntry *o
     TownCallback report_count;
     /* Each bank temporary holds the slot address before loading the bank. */
     void *group_bank;
-    TownSpawnGroup *group_entry;
+    TownBuildingRecord *group_entry;
 
     record_index = 0;
     p = ost_w;
@@ -47,16 +48,16 @@ void build_object_set_and_select_lists(TownObjectSet *records, TownSpawnEntry *o
             group_bits = flag_bits >> 0x13;
             flag_bits = flag_bits >> 0x17;
             bank_bits = flag_bits & 1;
-            group_entry = data_page->scene_root->unk_30;
+            banks = data_page->scene_root->banks;
             group_bank = (void *)(bank_bits * 4);
-            group_bank = (void *)((u32)group_bank + (u32)group_entry);
+            group_bank = (void *)((u32)group_bank + (u32)banks);
             group_entry = (void *)(group_bits & 0x7E0);
-            group_bank = *(TownSpawnGroup **)group_bank;
+            group_bank = *(TownBuildingRecord **)group_bank;
             group_entry = (void *)((u32)group_entry + (u32)group_bank);
             if (group_entry->marked != 0 || bank_bits != 0) {
                 record = (TownObjectSet *)((u32)(record_index * 0x1C) + (unsigned long)records);
                 if (record->cd_header != 0) {
-                    data_page->scene_root->unk_14 = record_index;
+                    data_page->scene_root->extra_id = record_index;
                     variant_index = find_eligible_entry(record, group_bits);
                     updated_flags = (record->flags & ~0xFF) |
                                (variant_index & 0xFF);
@@ -96,14 +97,14 @@ void build_object_set_and_select_lists(TownObjectSet *records, TownSpawnEntry *o
             group_id = flag_bits & 0x3F;
             if (group_id != previous_group) {
                 bank_bits = record_flags >> 0x15;
-                group_data = list_page->scene_root->unk_30;
+                banks = list_page->scene_root->banks;
                 flag_bits = bank_bits & 4;
-                groups = (void *)((u32)flag_bits + (unsigned long)group_data);
+                groups = (void *)((u32)flag_bits + (unsigned long)banks);
                 group_offset = group_id << 5;
-                groups = *(TownSpawnGroup **)groups;
+                groups = *(TownBuildingRecord **)groups;
                 group_data = (void *)((u32)group_offset + (unsigned long)groups);
                 pp += 1;
-                group_data->rectangle.entry_list = pp;
+                group_data->position_entry.entry_list = pp;
                 *pp = 0;
                 previous_group = group_id;
             }
@@ -124,11 +125,11 @@ void build_object_set_and_select_lists(TownObjectSet *records, TownSpawnEntry *o
 
     cd_header_entry = scene_object_image_data;
     cdhd_cnt = 1;
-    if (cd_header_entry->header_address != 0) {
+    if (cd_header_entry->descriptor != 0) {
         do {
             cd_header_entry++;
             cdhd_cnt += 1;
-        } while (cd_header_entry->header_address != 0);
+        } while (cd_header_entry->descriptor != 0);
     }
     report_count =
         ((TownCallback)town_scene_root->services->callback_168);

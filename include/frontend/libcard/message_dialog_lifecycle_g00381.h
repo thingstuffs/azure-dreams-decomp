@@ -1,23 +1,14 @@
 #ifndef FRONTEND_LIBCARD_MESSAGE_DIALOG_LIFECYCLE_G00381_H
 #define FRONTEND_LIBCARD_MESSAGE_DIALOG_LIFECYCLE_G00381_H
 #include "frontend/libcard/message.h"
-/* Message dialog lifecycle; G00381; inferred-strong; CL/PD joins as listed below, no proven or weak cut crossed */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:main/func_8000F934, CL:main/func_8000FAE8, CL:main/func_8000FB20, CL:main/func_8000FB48, CL:main/func_8000FBE8, CL:main/func_8000FC48, CL:main/func_8000FC90. */
+/* Message dialog lifecycle. */
 
 #include "common.h"
 #include "frontend/libcard.h"
 #include "frontend/libcard/interfaces.h"
 #include "frontend/libcard/message_dialog.h"
 
-/* body in card_boot_create_or_reset_message_dialog */
-
-/* out in set_handler */
-
-/* base in card_boot_create_or_reset_message_dialog */
-
-/* arg0 in card_boot_activate_message_dialog */
-
-extern void register_node(void *base, void *handler);
+#include "engine/node/registration.h"
 extern void *bzero(void *ptr, s32 size);
 #include "engine/menu/backdrop_node_data.h"
 extern u8 card_boot_message_dialog_node[];

@@ -17,6 +17,7 @@
 
 
 #include "dungeon/monster/blume.h"
+#include "shared/actor_status_flags.h"
 
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
@@ -55,15 +56,15 @@ void *spawn_blume_actor(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c)
         if (kind == 1) {
             flags0 = result->flags14;
             flags1 = result->flags1C;
-            flags0 |= 0x6000;
+            flags0 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
             flags1 |= 0x6000;
             result->flags14 = flags0;
             result->flags1C = flags1;
         } else if (kind >= 2) {
             flags0 = result->flags14;
             flags1 = result->flags1C;
-            flags0 |= 0x2000;
-            flags1 |= 0x2000;
+            flags0 |= ACTOR_CLASS_ENABLED;
+            flags1 |= ACTOR_PLAYER_SIDE;
             result->flags14 = flags0;
             result->flags1C = flags1;
         } else {

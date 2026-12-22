@@ -1,7 +1,9 @@
+#include "town/data.h"
 #include "town/minigame/create_bouncing_pickup.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "town/minigame.h"
+#include "shared/slus_callbacks.h"
 
 /* Creates a bouncing pickup from copied source and motion data and initializes its sprite. */
 void create_bouncing_pickup(minigame_pickup_source *source_data, ObjectPosition *initial_data)
@@ -12,7 +14,7 @@ void create_bouncing_pickup(minigame_pickup_source *source_data, ObjectPosition 
     SpriteFrameState *part;
     u8 *table;
 
-    table = D_80020014;
+    table = casino_minigame_callback_data;
     allocated = allocate_flagged_object_node(0x136);
     object = allocated;
     if (object != 0) {

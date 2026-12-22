@@ -70,14 +70,15 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
         actor->unk_8A = actor->facing;
         actor->flags1C = (actor->flags1C & (0xFFFBFFFF));
 
+    /* fallthrough */
     case 2:
     {
         s32 direction;
         u16 angle;
 
-        direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
+        direction = VIEW_DIRECTION(actor->facing);
         angle = actor->facing;
-        if (((u8 *)unicorn_image_load_done)[0] == 0 || direction != 2) {
+        if (unicorn_image_load_done[0] == 0 || direction != 2) {
             if (direction == 2) {
                 return;
             }
@@ -94,6 +95,7 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
         action->action_phase++;
     }
 
+    /* fallthrough */
     case 3:
     {
         u16 old_timer = action->action_timer;
@@ -170,7 +172,7 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
         }
         node = action->tail.scratch.unicorn.effect;
         effect_sprite = node->sprite;
-        if (effect_sprite->flags & 0xE000) {
+        if (effect_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             action->action_timer = 0x10;
             action->action_phase++;
             decrement_monster_entry_count(actor->species, 3);
@@ -181,6 +183,7 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
             *(u32 *)&node->update_callback |= 0x80000000;
         }
 
+    /* fallthrough */
     case 6:
         if (action->action_phase != 6) {
             return;
@@ -214,12 +217,13 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
         replacement_actor = actor->target;
 
         replacement_sprite = NODE_HEADER(replacement_actor)->sprite;
-        direction = ((g_game_work.view.camera_rotation.parts.viewAngle + replacement_actor->facing + 0x100) >> 9) & 7;
+        direction = VIEW_DIRECTION(replacement_actor->facing);
         direction_frames = replacement_sprite->frameTable;
         select_indirect_table_entry(replacement_sprite, direction_frames[direction], replacement_sprite->frame_index);
-        replacement_sprite->flags &= 0xFFFE;
+        replacement_sprite->flags &= ~SPRITE_FLIP_X;
     }
 
+    /* fallthrough */
     case 8:
         timer_2 = action->action_timer - 1;
         action->action_timer = timer_2;
@@ -228,8 +232,7 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
         }
 
         actor->target->facing = actor->unk_8A;
-        NODE_HEADER(action)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(action);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->pending_turn_updates = 0;
 

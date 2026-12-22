@@ -12,7 +12,7 @@ void decrement_timer_and_set_completion_flag(SpawnDisplayObject *work) {
     work->timer--;
     if (work->timer <= 0) {
         ObjectFlagBlock *status = &object_flag_block;
-        NODE_HEADER(work)->flags |= 0x8000;
-        status->flags |= 0x8000;
+        NODE_HEADER(work)->flags |= NODE_REMOVE;
+        status->flags |= OBJECT_REMOVE_PENDING;
     }
 }

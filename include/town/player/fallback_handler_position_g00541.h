@@ -3,7 +3,6 @@
 
 #include "town/player/record.h"
 /* shared declarations for fallback handler position. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800991C4, CL:town/func_800992D0, CL:town/func_800992FC. */
 
 #include "common.h"
 #include "shared/entity.h"
@@ -26,7 +25,7 @@ typedef struct TownOverlapBox {
 extern TownOverlapBox computed_position;
 extern TownOverlapBox *town_overlap_origin;
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void dispatch_fallback_position(TownPlayerRecord *entry, ObjectPosition *forwarded_a, SpriteFrameState *sprite);
 void clear_town_overlap_origin(void);
 void compute_fallback_position_offset(TownPlayerRecord *object, ObjectPosition *offset, SpriteFrameState *sprite);

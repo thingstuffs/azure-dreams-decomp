@@ -10,11 +10,9 @@ s16 transition_runtime_slot_index = 0;
 /* Refreshes controller input and runs the current entry's handlers, starting a state transition if none signals completion. */
 void load_scene_dispatch_resources(void)
 {
-    unsigned int copied_value;
     struct SlotTransitionState *state;
 
-    copied_value = gpu_scratch_buffer_base;
-    gpu_scratch_write_pointer = copied_value;
+    gpu_scratch_write_pointer = gpu_scratch_buffer_base;
     update_controller_buttons_and_triggers();
 
     state = &runtime_dispatch_state;

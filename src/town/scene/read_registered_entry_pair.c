@@ -9,6 +9,6 @@
 s32 read_registered_entry_pair(void) {
     TownShopHandle *handle = (TownShopHandle *)scene_registered_entry_handle;
 
-    D_80019544 = handle->cached_value;
+    registered_entry_cached_value = handle->cached_value;
     return handle->result_id;
 }

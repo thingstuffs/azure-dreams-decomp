@@ -4,4 +4,4 @@
 #include "shared/town_root.h"
 
 extern s32 D_80019438;
-void add_global_step_to_state_counter(void) { town_scene_root->town_state->money += D_80019438; }
+void add_global_step_to_state_counter(void) { town_scene_root->town_state->town_money += D_80019438; }

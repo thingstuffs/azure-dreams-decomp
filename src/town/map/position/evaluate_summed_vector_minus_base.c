@@ -1,4 +1,3 @@
-/* Recovered retail twin. */
 #include "common.h"
 #include "town/map/surface_queries.h"
 #include "town/map.h"

@@ -8,7 +8,7 @@
 void clear_subject_flag_and_run_fallback(TownObjectRecord *actor, TownObjectRecord *subject, ObjectPosition *motion, SpriteFrameState *context) {
     s32 scratch[6];
 
-    subject->scene_active = 0;
+    subject->collider.head.active = 0;
     if (remove_object_if_item_found(actor, subject, motion, context, scratch) == 0) {
         select_object_value_by_height_band(actor, subject, motion, context);
     }

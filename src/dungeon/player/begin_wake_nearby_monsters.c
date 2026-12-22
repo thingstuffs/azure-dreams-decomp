@@ -22,6 +22,6 @@ void begin_wake_nearby_monsters(ActorRecord *state_ptr, ObjectPosition *unused_p
     table = &player_wake_monsters_start_direction_frames[0];
     target_ptr->frameTable = table;
 
-    index = ((g_game_work.view.camera_rotation.parts.viewAngle + angle_ptr->facing + 0x100) >> 9) & 7;
+    index = VIEW_DIRECTION(angle_ptr->facing);
     set_sprite_animation_frame(target_ptr, table[index], 0, 1);
 }

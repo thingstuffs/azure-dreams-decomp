@@ -2,7 +2,7 @@
 #define DUNGEON_MONSTER_MANOEVA_H
 struct ActorRecord;
 
-/* Function contracts owned by src/dungeon/monster/manoeva/ (decision 74; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/dungeon/monster/manoeva/. */
 #include "common.h"
 #include "dungeon/monster/manoeva/offset_motion_object.h"
 #include "shared/entity.h"
@@ -34,10 +34,10 @@ typedef struct ManoevaTerrainEffectBody {
     s16 corner3_scale_y;
 } ManoevaTerrainEffectBody;
 
-/* Actor-state dispatch; the final argument is reserved by the caller ABI. */
+/* Actor state dispatch. Callers pass the last argument, but it is unused. */
 s32 dispatch_actor_action_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 unused_force_state);
 typedef struct ManoevaParticleBurstBody {
-    /* PAD: Bytes 0x00-0x1F keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x1F keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x20];
     s16 lifetime;
 } ManoevaParticleBurstBody;
@@ -70,7 +70,7 @@ void update_manoeva_particle_burst(ManoevaParticleBurstBody *effect, ObjectPosit
 void create_terrain_scaled_actor_effect(ObjectNodeHeader *source, s16 *facing, u8 *action, u16 *flags);
 void create_knockback_travel_object(ActorRecord *owner_data, ObjectPosition *position_arg, SpriteFrameState *source_arg, ActorRecord *context_arg);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 void spawn_manoeva_particle_burst(ObjectPosition *origin, SpriteFrameState *source_sprite);
 
 s32 draw_linked_record_chain(OffsetMotionObjectBody *record_data, ObjectPosition *position, SpriteFrameState *sprite);
@@ -96,5 +96,7 @@ void begin_manoeva_action_23(ActorRecord *action, ObjectPosition *unused, Sprite
 void manoeva_action_resume_address(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *state);
 
 s32 D_80175540(ManoevaTerrainEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+
+void initialize_directional_state_sprite(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *context, ActorRecord *indexSource);
 
 #endif

@@ -29,13 +29,13 @@ ObjectNodeHeader *create_offset_directional_effect(ActorRecord *body, ObjectPosi
         direction_state->base_clut = body->tail.scratch.cyclone.base_clut;
         sprite = effect->sprite;
         sprite->animation_resource = render_context->animation_resource;
-        sprite->flags |= 0x100;
+        sprite->flags |= SPRITE_OWN_CLUT;
         sprite->clut = direction_state->base_clut + ((direction_state->direction_index + 6) % 8);
         sprite->color.word = 0x808080;
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
         sprite->depth_bias = 1;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr |= 0x20;
         select_sprite_entry(sprite, 0x31, 0);
         effect_position = effect->position;

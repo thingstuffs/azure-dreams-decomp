@@ -23,8 +23,6 @@ s32 draw_projected_linked_records(TownCollectionLine *first_record) {
     u32 depth1_shifted;
     s32 depth0;
     s32 depth1;
-    u32 packet_addr;
-    u8 *ot_entry;
     TownCollectionLine *record;
     ObjectNodeHeader *next;
     DevkitMinigameDrawBuffer **render_root;
@@ -74,7 +72,7 @@ s32 draw_projected_linked_records(TownCollectionLine *first_record) {
         depth0_shifted = depth0_raw << 0x10;
         depth1_raw = depths[1];
         depth0 = (s32)depth0_shifted >> 0x10;
-        /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: town/func_8080DAB8). */
+        /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
         do {
             depth1_shifted = depth1_raw << 0x10;
         } while (0);
@@ -84,13 +82,8 @@ s32 draw_projected_linked_records(TownCollectionLine *first_record) {
             depth0_shifted = (u32)((s32)depth1_shifted >> 0x13);
         }
         ot_slot = (s32)(depth0_shifted << 0x10) >> 0xE;
-        primitive->tag.addr = getaddr((u8 *)((u32)ot_slot + (u32)*render_root) + 0xB0);
-        ot_entry = (u8 *)*render_root + ot_slot;
-        setaddr(ot_entry + 0xB0, (unsigned long)primitive);
-        setaddr(draw_mode, getaddr((u8 *)((u32)ot_slot + (u32)*render_root) + 0xB0));
-        ot_slot = ot_slot + (u8 *)*render_root;
-        packet_addr = (u32)draw_mode & 0xFFFFFF;
-        setaddr((u8 *)ot_slot + 0xB0, packet_addr);
+        addPrim((u8 *)*render_root + 0xB0 + ot_slot, primitive);
+        addPrim(ot_slot + (u32)*render_root + 0xB0, draw_mode);
         next = NODE_HEADER(record)->chain_next;
         if (next == 0) {
             break;

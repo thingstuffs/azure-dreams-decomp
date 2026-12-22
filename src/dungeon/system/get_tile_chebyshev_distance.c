@@ -1,10 +1,10 @@
 #include "common.h"
-#include "records/Rec_D_80082E80.h"
+#include "shared/sprite_frame_state.h"
 #include "dungeon.h"
 
 
 
 /* Returns the Chebyshev distance between two record positions. */
-s32 get_tile_chebyshev_distance(Rec_D_80082E80 *start_record, Rec_D_80082E80 *end_record) {
-    return get_byte_coordinate_chebyshev_distance(start_record->unk_24, start_record->unk_25, end_record->unk_24, end_record->unk_25);
+s32 get_tile_chebyshev_distance(SpriteFrameState *start_record, SpriteFrameState *end_record) {
+    return get_byte_coordinate_chebyshev_distance(start_record->tile_x, start_record->tile_y, end_record->tile_x, end_record->tile_y);
 }

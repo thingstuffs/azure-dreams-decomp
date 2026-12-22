@@ -2,7 +2,7 @@
 #define TOWN_SHOP_ITEM_H
 #include "town/shop/item_menu_cursor_transition_g00601.h"
 struct ItemMenuTransition;
-/* Prototypes of the functions defined in src/town/shop/item/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/shop/item/. */
 
 #include "common.h"
 #include "shared/gpu_packets.h"
@@ -30,7 +30,7 @@ void change_item_menu_selection(ObjectNodeHeader *object, s32 value_arg, s32 res
 void clear_item_menu_entry_groups(ItemMenuPart **parts);
 
 /* init_item_menu_sub_record_pair.c */
-void init_item_menu_sub_record_pair(void *data);
+void init_item_menu_sub_record_pair(struct OutlinedGradientCommands *commands);
 
 /* dispatch_item_menu_entry_callback.c */
 s32 dispatch_item_menu_entry_callback(ItemMenuTransition *state, struct DungeonItemEntry *callback_arg);
@@ -84,7 +84,7 @@ void layout_item_menu_lower_pair_columns(ItemMenuPart **parts);
 void layout_item_menu_upper_pair_columns(ItemMenuPart **parts);
 
 /* link_item_menu_display_entries.c */
-void *link_item_menu_display_entries(ItemMenuRows *entries);
+ItemMenuPart *link_item_menu_display_entries(ItemMenuPart **entries);
 
 /* populate_current_item_menu_page.c */
 void populate_current_item_menu_page(ItemMenuObject *state);
@@ -138,7 +138,6 @@ void advance_item_menu_open_ramp(ItemMenuObject *object);
 
 extern u8 home_rank_item_last_indices[];
 extern char *item_menu_entry_labels[];
-extern const RECT D_800D15B8;
 
 extern const RECT item_menu_gradient_panel_rectangle;
 

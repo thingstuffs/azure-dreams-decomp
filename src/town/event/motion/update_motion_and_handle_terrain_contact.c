@@ -15,8 +15,8 @@
 #include "town/data.h"
 #include "town/event.h"
 #include "slus.h"
+#include "shared/object_node_flags.h"
 
-typedef void (*Callback)(void *, void *, void *, s32);
 
 
 /* Update object motion, handle contact, and play the tile height sound. */
@@ -35,12 +35,12 @@ void update_motion_and_handle_terrain_contact(TownObjectRecord *object, struct M
     contact_height_ext = contact_height;
     if (motion->z.w.i >= contact_height_ext) {
         stop_at_max_z(collision, motion, contact_height_ext);
-        ((Callback *)object->state_handlers)[1](object, collision, motion, callback_arg);
+        object->state_handlers[MOVABLE_LANDED](object, collision, motion, callback_arg);
     } else if (collision->pending_flags[1] != 0) {
         motion->velocity_z.v = 0;
-        ((Callback *)object->state_handlers)[1](object, collision, motion, callback_arg);
+        object->state_handlers[MOVABLE_LANDED](object, collision, motion, callback_arg);
     }
-    if ((NODE_HEADER(object)->flags & 0x8000) == 0 &&
+    if ((NODE_HEADER(object)->flags & NODE_REMOVE) == 0 &&
         update_actor_surface_motion == object->state_callback) {
         s32 tile_type;
 

@@ -10,7 +10,7 @@
 
 /* Advance the town scene: clear flag 0x943 when it is set and the step check passes, otherwise hand back to the scene callback. */
 s32 update_and_test_pending_entry_flags(TownObjectSet *kind, s32 value) {
-    Rec_D_80016000 *root;
+    TownResourceContext *root;
 
     set_script_flag_sbs32_pad34();
     if (get_script_flag_mask(F_sbs32_pad25) != 0) {

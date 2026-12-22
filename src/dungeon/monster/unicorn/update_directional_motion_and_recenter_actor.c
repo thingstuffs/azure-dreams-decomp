@@ -32,7 +32,7 @@ void update_directional_motion_and_recenter_actor(ActorRecord *body, ObjectPosit
             begin_actor_display_action(body, motion, sprite, unicorn_defeat_direction_frames);
             return;
         }
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0;
             body->action_phase = 2;
             return;
@@ -54,7 +54,7 @@ void update_directional_motion_and_recenter_actor(ActorRecord *body, ObjectPosit
             dir_step_y[direction] << 14;
         if (body->action_timer > 0) {
             body->action_timer = body->action_timer - 1;
-        } else if (sprite->flags & 0x6000) {
+        } else if (sprite->flags & SPRITE_ANIM_DONE) {
             body->action_timer = 0;
         }
         if (body->action_timer != 0) {
@@ -131,7 +131,7 @@ void fade_and_remove_entity_sprite(ActorRecord *body, ObjectPosition *position, 
                         /* fallthrough */
     case 1:
         entity_flags = entity->flags14;
-        if (entity_flags & 0x4000) {
+        if (entity_flags & ACTOR_PARTY_MEMBER) {
             if (!(entity_flags & 0x20000000)) {
                 announce_familiar_defeat(entity);
             }
@@ -155,12 +155,12 @@ void fade_and_remove_entity_sprite(ActorRecord *body, ObjectPosition *position, 
             sprite->color.word += 0xFFEFEFF0;
         }
         sprite->tpage_abr = 0x20;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
     } else {
         sprite->color.word = 0x808080;
     }
 
-    if (!(sprite->flags & 0x8000)) {
+    if (!(sprite->flags & SPRITE_OFFSCREEN)) {
         if (sprite->color.c.r >= 0x10) {
             return;
         }
@@ -176,13 +176,12 @@ void fade_and_remove_entity_sprite(ActorRecord *body, ObjectPosition *position, 
     tile_x = sprite->tile_x;
     tile_y = sprite->tile_y;
     tile_mask = 0x3000;
-    if (entity->flags1C & 0x2000) {
+    if (entity->flags1C & ACTOR_PLAYER_SIDE) {
         tile_mask = 0x300;
     }
     update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
     unlink_entity_node(entity);
-    NODE_HEADER(entity)->flags |= NODE_REMOVE;
-    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    NODE_MARK_REMOVE(entity);
 
     return;
 }

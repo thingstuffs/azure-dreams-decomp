@@ -1,17 +1,15 @@
-/* Terrain surface height (G00351). */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:dungeon/func_800B771C. */
+/* Terrain surface height. */
 #include "dungeon/level/terrain_surface_height_g00351.h"
 #include "dungeon/level.h"
 
 /* Finds the lowest surface height at (x, y) that meets the minimum height. */
 s32 sample_terrain_surface_height(s32 x, s32 y, s16 min_height) {
-    TerrainMapCell *cell;
     s32 best_height_2;
     Work *work = (Work *)0x1F800000;
     MapGrid *tables;
     TerrainMapCell *cells;
-    Vertex *vertices;
-    Vertex *normals;
+    MapVertex *vertices;
+    SVECTOR *normals;
     s32 cell_x;
     s32 cell_y;
     Primitive *primitive;
@@ -43,14 +41,11 @@ s32 sample_terrain_surface_height(s32 x, s32 y, s16 min_height) {
     }
     work->query.cell_index += work->query.best_height << tables->shiftX;
     work->query.best_height = 0x400;
-    cell = (TerrainMapCell *)(
-        (unsigned long)((s16)work->query.cell_index * sizeof(TerrainMapCell)) +
-        (unsigned long)cells);
 
-    if (cell->face_index != 0) {
-        work->query.face_offset = -cell->height_offset;
+    if (cells[(s16)work->query.cell_index].face_index != 0) {
+        work->query.face_offset = -cells[(s16)work->query.cell_index].height_offset;
         primitive = tables->cell_faces[cells[(s16)*&work->query.cell_index].face_index];
-        while (normals[primitive->next].z < -2047) {
+        while (normals[primitive->next].vz < -2047) {
             u8 kind;
 
             if (!(primitive->flags & 1)) {
@@ -63,34 +58,25 @@ s32 sample_terrain_surface_height(s32 x, s32 y, s16 min_height) {
                 vertex_index = *&primitive->v0;
                 local_x = *&work->query.query_x;
                 local_y = *&work->query.query_y;
-                work->p0.word = *(u32 *)&vertices[vertex_index];
+                work->p0.word = vertices[vertex_index].xy;
                 work->p0.half.x -= local_x;
                 work->p0.half.y -= local_y;
-                work->p1.word = *(u32 *)&vertices[primitive->v1];
+                work->p1.word = vertices[primitive->v1].xy;
                 work->p1.half.x -= local_x;
                 work->p1.half.y -= local_y;
-                work->p2.word = *(u32 *)&vertices[primitive->v3];
+                work->p2.word = vertices[primitive->v3].xy;
                 work->p2.half.x -= local_x;
                 work->p2.half.y -= local_y;
-                work->p3.word = *(u32 *)&vertices[primitive->v2];
+                work->p3.word = vertices[primitive->v2].xy;
                 p3_x = work->p3.half.x - local_x;
                 p3_y = work->p3.half.y - local_y;
                 work->p3.half.x = p3_x;
                 work->p3.half.y = p3_y;
                 if (is_point_in_quad(work) != 0) {
-                    Vertex *normal = (Vertex *)(
-                        (unsigned long)(primitive->next * sizeof(Vertex)) +
-                        (unsigned long)normals);
-                    Vertex *vertex = (Vertex *)(
-                        (unsigned long)(primitive->v0 * sizeof(Vertex)) +
-                        (unsigned long)vertices);
-                    s32 delta_x = (s16)vertex->x - (s16)*&work->query.query_x;
-                    s32 delta_y = (s16)vertex->y - (s16)*&work->query.query_y;
-                    s32 x_term = (s16)normal->x * delta_x;
-                    s32 y_term = (s16)normal->y * delta_y;
-                    s32 z_term = (s16)normal->z * (s16)vertex->z;
-                    s32 height = (x_term + y_term + z_term) / (s16)normal->z;
-                    u16 raw_offset;
+                s32 height = (normals[primitive->next].vx * ((s16)vertices[primitive->v0].xy - (s16)work->query.query_x) +
+                              normals[primitive->next].vy * ((vertices[primitive->v0].xy >> 16) - (s16)work->query.query_y) +
+                              normals[primitive->next].vz * (s16)vertices[primitive->v0].z) / normals[primitive->next].vz;
+                u16 raw_offset;
                     s32 height_limit;
                     s32 cell_height;
 
@@ -121,7 +107,7 @@ s32 sample_terrain_surface_height(s32 x, s32 y, s16 min_height) {
     }
 
     best_height_2 = (s16)work->query.best_height;
-             /* MATCH: keep best_height sign extension before the shared epilogue. */
+             /* The height is copied to a local and sign-extended before the return to match the original. */
     return best_height_2;
 }
 

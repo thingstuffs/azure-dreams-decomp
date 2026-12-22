@@ -20,6 +20,16 @@ typedef struct DevkitShopChoices {
     s8 indices[4];
 } DevkitShopChoices;
 
+/* A scene list row has two steps; the flag word of a step comes before its value. */
+typedef struct DevkitSceneStep {
+    s32 flags;
+    s32 value;
+} DevkitSceneStep;
+
+typedef struct DevkitSceneRow {
+    DevkitSceneStep steps[2];
+} DevkitSceneRow;
+
 extern u8 devkit_globals_page[];
 
 /* Current shop selection word at 0x80701DC8. */
@@ -34,6 +44,6 @@ extern char devkit_shop_report_value_format[];
 extern char devkit_shop_report_kind_label[];
 extern char devkit_shop_report_mode_label[];
 extern char sno_label[];
-extern u8 D_807000C4[];
+extern DevkitSceneRow D_80700734[];
 extern u8 D_80700670[];
 #endif

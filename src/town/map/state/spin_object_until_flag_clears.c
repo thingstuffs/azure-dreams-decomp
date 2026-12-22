@@ -11,10 +11,9 @@
 void spin_object_until_flag_clears(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     s32 t;
-    if (*object->spawn_active == 0) {
+    if (object->spawn_entry->active == 0) {
         unlink_node_if_registered(object);
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
         return;
     }
 

@@ -15,6 +15,7 @@
 #include "dungeon/effect.h"
 #include "dungeon/system.h"
 #include "shared/dir_step.h"
+#include "shared/object_node_flags.h"
 
 extern u32 D_800814A0;
 s16 get_surface_height_at_record(ObjectPosition *);
@@ -68,13 +69,13 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
     case 1:
         source_node = NODE_HEADER(source_actor);
         attachment_sprite = source_node->sprite;
-        if ((resolve_record_orientation_or_fallback(attachment_sprite->source, attachment_sprite, &travel.offset.orientation, 0) != 0) || (source_node->sprite->flags & 0x8000)) {
+        if ((resolve_record_orientation_or_fallback(attachment_sprite->source, attachment_sprite, &travel.offset.orientation, 0) != 0) || (source_node->sprite->flags & SPRITE_OFFSCREEN)) {
             source_position = source_node->position;
             motion->x.w.i = source_position->x.w.i;
             motion->y.w.i = source_position->y.w.i;
             source_height = source_position->z.w.i;
             motion->z.w.i = source_height;
-            if (!(source_node->sprite->flags & 0x8000)) {
+            if (!(source_node->sprite->flags & SPRITE_OFFSCREEN)) {
                 motion->x.w.i = motion->x.w.i + travel.offset.distance[0];
                 motion->y.w.i = motion->y.w.i + travel.offset.distance[1];
                 motion->z.w.i = (u16)motion->z.w.i + travel.offset.distance[2];
@@ -111,10 +112,10 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
                     if (terrain_height >= 0x201) {
                         target->z.v = primary_actor_record->ground_height << 0x10;
                         spell->spell.phase = 5;
-                    } else if ((check_left_tile_and_center_height((u16)target->x.w.i, (u16)target->y.w.i, terrain_height) << 0x10) != 0) {
+                    } else if (check_left_tile_and_center_height((u16)target->x.w.i, (u16)target->y.w.i, terrain_height) != 0) {
                         target->z.v = primary_actor_record->ground_height << 0x10;
                         spell->spell.phase = 5;
-                    } else if ((increment_bounded_counter() << 0x10) == 0) {
+                    } else if (increment_bounded_counter() == 0) {
                         target->z.v = primary_actor_record->ground_height << 0x10;
                         spell->spell.phase = 5;
                     } else {
@@ -188,7 +189,7 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
             }
             visual = spell->visual;
             if (visual != 0) {
-                visual->flags |= 0x8000;
+                visual->flags |= NODE_REMOVE;
                 D_800814A0 |= 0x8000;
             }
             spell->ticks = 0;

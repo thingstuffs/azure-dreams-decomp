@@ -30,6 +30,7 @@
 #include "slus.h"
 #include "engine/graphics.h"
 #include "dungeon/effect/screen.h"
+#include "shared/pad_state.h"
 
 void show_cached_linked_actor_notice(void)
 {
@@ -105,7 +106,7 @@ void start_cached_linked_actor_close(CachedLinkedActorMenu *menu)
     release_cached_linked_actor_children(menu);
     if (menu->preserve_owner == 0) {
         if (ensure_cached_linked_actor_close(&menu->owner_link) == 0) {
-            NODE_HEADER(menu)->update_callback = ensure_cached_linked_actor_close;
+            NODE_HEADER(menu)->update_callback = (void (*)())ensure_cached_linked_actor_close;
         }
     } else {
         NODE_HEADER(menu)->flags |= OBJECT_REMOVE_PENDING;
@@ -218,12 +219,12 @@ static const u8 linked_actor_panel_draw_order[] __attribute__((aligned(4))) = {0
 
 ItemMenuPart *link_cached_actor_grid_parts(ItemMenuPart **parts)
 {
-    return (ItemMenuPart *)build_reverse_indexed_chain(parts, linked_actor_grid_draw_order, 50);
+    return build_reverse_indexed_chain(parts, linked_actor_grid_draw_order, 50);
 }
 
 ItemMenuPart *link_cached_actor_panel_parts(ItemMenuPart **parts)
 {
-    return (ItemMenuPart *)build_reverse_indexed_chain(parts, linked_actor_panel_draw_order, 50);
+    return build_reverse_indexed_chain(parts, linked_actor_panel_draw_order, 50);
 }
 
 const RECT cached_actor_command_panel_rectangle __attribute__((aligned(4))) = {-68, -8, 136, 16};
@@ -310,12 +311,12 @@ s32 prepare_actor_command_parts(CachedLinkedActorPanel *panel, s32 count)
     s32 ready = 0;
     u16 **resources = panel->resources;
 
-    panel->parts = (ItemMenuPart **)rebuild_pointer_pool((s32 *)resources, count, 12);
+    panel->parts = rebuild_pointer_pool(resources, count, 12);
     if (panel->parts != 0) {
-        ItemMenuDisplayPosition **vectors = (ItemMenuDisplayPosition **)allocate_entry_slots((s32 *)resources, 12, 12);
+        ItemMenuDisplayPosition **vectors = allocate_entry_slots(resources, 12, 12);
 
         if (vectors != 0) {
-            panel->panel_packets = append_allocated_node_body((s32 *)resources, 12);
+            panel->panel_packets = append_allocated_node_body(resources, 12);
             if (panel->panel_packets != 0) {
                 panel->part_vectors.words.unk0 = display_vector_defaults.unk0;
                 panel->part_vectors.words.unk4 = display_vector_defaults.unk4;
@@ -360,10 +361,10 @@ void *create_actor_command_description(s32 action, ActorRecord *actor)
     slot = action - 1;
     if ((u32)slot < 3) {
         strcpy(text, cached_actor_command_descriptions[0]);
-        strcat(text, (const char *)item_action_definitions[actor->abilities[slot].id].normal_name);
+        strcat(text, item_action_definitions[actor->abilities[slot].id].normal_name);
     } else if ((u32)(slot = action - 5) < 3) {
         strcpy(text, cached_actor_command_descriptions[1]);
-        strcat(text, (const char *)item_action_definitions[actor->abilities[slot].id].normal_name);
+        strcat(text, item_action_definitions[actor->abilities[slot].id].normal_name);
     } else if (action == 0) {
         strcpy(text, cached_actor_command_descriptions[2]);
     } else if (action == 12) {
@@ -706,16 +707,14 @@ void save_cached_linked_actor_action_flags(CachedLinkedActorPanel *panel)
 {
     s32 slot = 0;
     ActorRecord *player = primary_actor_record;
-    const u8 *base = (const u8 *)player;
 
     do {
-        ActorRecord *actor = read_cached_familiar_link(base);
+        ActorRecord *actor = player->tail.player.familiars[slot];
 
         if (actor != 0) {
             panel->saved_action_flags[slot] = actor->action_flags;
         }
         slot++;
-        base += sizeof(player->tail.player.familiars[0]);
     } while (slot < 2);
 }
 
@@ -723,16 +722,14 @@ void restore_cached_linked_actor_action_flags(CachedLinkedActorPanel *panel)
 {
     s32 slot = 0;
     ActorRecord *player = primary_actor_record;
-    const u8 *base = (const u8 *)player;
 
     do {
-        ActorRecord *actor = read_cached_familiar_link(base);
+        ActorRecord *actor = player->tail.player.familiars[slot];
 
         if (actor != 0) {
             actor->action_flags = panel->saved_action_flags[slot];
         }
         slot++;
-        base += sizeof(player->tail.player.familiars[0]);
     } while (slot < 2);
 }
 
@@ -780,38 +777,38 @@ void poll_actor_command_panel(CachedLinkedActorPanel *panel)
 
     if (input->buttons != 0) {
         if (is_actor_command_input_disabled(get_cached_player_familiar(panel->actor_index))) {
-            if (input->pressed_buttons & 0x20) {
+            if (input->pressed_buttons & PAD_CIRCLE) {
                 SD_Call(AUDIO_CANCEL);
                 restore_cached_linked_actor_action_flags(panel);
                 schedule_cached_linked_actor_close(panel->owner);
             }
             return;
         }
-        if (input->pressed_buttons & 0x20) {
+        if (input->pressed_buttons & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             restore_cached_linked_actor_action_flags(panel);
             schedule_cached_linked_actor_close(panel->owner);
-        } else if (input->pressed_buttons & 0x40) {
+        } else if (input->pressed_buttons & PAD_CROSS) {
             SD_Call(AUDIO_ACCEPT);
             apply_actor_command(panel);
             schedule_cached_linked_actor_cleanup(panel->owner);
-        } else if (input->buttons & 0x5000) {
+        } else if (input->buttons & (PAD_UP | PAD_DOWN)) {
             s32 step = 0;
 
-            if (input->pressed_buttons & 0x4000) {
+            if (input->pressed_buttons & PAD_DOWN) {
                 step = 1;
                 panel->repeat_delay = 0;
                 panel->transition_frames = 3;
-            } else if (input->pressed_buttons & 0x1000) {
+            } else if (input->pressed_buttons & PAD_UP) {
                 step = -1;
                 panel->repeat_delay = 0;
                 panel->transition_frames = 3;
             } else if (panel->repeat_delay >= 3) {
                 panel->repeat_delay--;
-                if (input->buttons & 0x4000) {
+                if (input->buttons & PAD_DOWN) {
                     step = 1;
                     panel->transition_frames = 2;
-                } else if (input->buttons & 0x1000) {
+                } else if (input->buttons & PAD_UP) {
                     step = -1;
                     panel->transition_frames = 2;
                 }
@@ -865,7 +862,7 @@ void schedule_cached_linked_actor_cleanup(ObjectNodeHeader *node)
 
 void poll_cached_linked_actor_cancel(CachedLinkedActorMenu *menu)
 {
-    if (g_game_work.buttons != 0 && (g_game_work.pressed_buttons & 0x20)) {
+    if (g_game_work.buttons != 0 && (g_game_work.pressed_buttons & PAD_CIRCLE)) {
         SD_Call(AUDIO_CANCEL);
         schedule_cached_linked_actor_close(NODE_HEADER(menu));
     }
@@ -881,7 +878,7 @@ void check_cached_linked_actor_close_signal(CachedLinkedActorMenu *menu)
     }
 }
 
-void initialize_linked_actor_panel_packets(void *packets)
+void initialize_linked_actor_panel_packets(struct OutlinedGradientCommands *packets)
 {
     init_packet_pair_and_gradient(packets, &cached_actor_command_panel_rectangle);
 }

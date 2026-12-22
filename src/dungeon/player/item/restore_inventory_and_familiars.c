@@ -24,7 +24,6 @@
 
 extern s32 familiar_record_slots[];
 
-extern s32 get_entity_class(ActorRecord *);
 
 
 /* Rebuild the dungeon's slot tables from the 0x80010000 save page: relink each of the 0x14 entries with its 0x8C record, re-point the two dispatch slots, then spawn and register an actor for every flagged party member. */
@@ -36,8 +35,8 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
     u16 spawn_x;
     u16 spawn_y;
     u16 flag_was_set;
-    u8 *page_base;
-    u8 *save_page;
+    GameState *page_base;
+    GameState *save_page;
     void *kind;
     u32 scratch;
     s32 slot_i;
@@ -69,7 +68,7 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
         } else {
             state->item_list[i] = 0;
         }
-        familiar_record_storage[i] = ((D_800E3E48_Entry *)state->carry.familiar_records)[i];
+        familiar_record_storage[i] = state->carry.familiar_records[i];
         entry_idx = state->carry.familiar_slots[i];
         if (entry_idx != 0xFF) {
             entry_idx32 = entry_idx;
@@ -80,13 +79,14 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
         i++;
     } while (i < 0x14);
 
-    save_page = (u8 *)0x80010000;
+    save_page = GAME_STATE;
     GAME_STATE->item_list[i] = 0;
     i = 0;
     page_base = save_page;
     ff2 = 0xFF;
     do {
         entry_idx32 = i + (unsigned long)page_base;
+        /* BYTES: indexing familiar_items from the page changes the registers and the address sum, and so does a separate address local. */
         item_index = ((GameState *)entry_idx32)->carry.familiar_items[0];
         if (item_index != ff2) {
             dungeon->familiar_items[i] = &GAME_STATE->items[item_index];

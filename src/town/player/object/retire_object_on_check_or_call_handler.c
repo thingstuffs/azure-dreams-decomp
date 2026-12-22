@@ -7,13 +7,13 @@
 
 /* Clears and marks a handled object, or dispatches to its callback. */
 void retire_object_on_check_or_call_handler(TownObjectRecord *object, ObjectPosition *position, s32 callback_data) {
-    u8 *status_flag;
-    s32 (*callback)(void *, ObjectPosition *, s32);
+    TownSpawnEntry *spawn_entry;
+    TownStateHandler callback;
 
     if (classify_object_against_bounds(object, position) != 0) {
-        status_flag = object->spawn_active;
-        if (status_flag != 0) {
-            *status_flag = 0;
+        spawn_entry = object->spawn_entry;
+        if (spawn_entry != 0) {
+            spawn_entry->active = 0;
         }
         unlink_node_if_registered(object);
         NODE_HEADER(object)->flags |= NODE_REMOVE;

@@ -7,8 +7,6 @@
 #include "shared/object_flags.h"
 #include "records/Rec_D_80082E80.h"
 
-   /* arg1 in update_damped_height_effect */
-
 
 /* Applies damped motion and height limits, updates the object, and checks its lifetime. */
 void update_damped_height_effect(DirectionalParticlesAndResetActorBody *state, ObjectPosition *position_arg, SpriteFrameState *object)
@@ -58,11 +56,9 @@ void update_damped_height_effect(DirectionalParticlesAndResetActorBody *state, O
     ticks_left = state->lifetime - 1;
     state->lifetime = ticks_left;
     if ((s16)ticks_left <= 0) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
-    if (object->flags & 0x8000) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (object->flags & SPRITE_OFFSCREEN) {
+        NODE_MARK_REMOVE(state);
     }
 }

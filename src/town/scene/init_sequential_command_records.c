@@ -8,7 +8,6 @@ DungeonItemEntry *init_sequential_command_records(DungeonItemEntry *records) {
     s32 record_id = 1;
     s32 initial_value = 0x19;
     DungeonItemEntry *record = records;
-    DungeonItemEntry *terminator;
 
     do {
         record = records + record_count;
@@ -20,12 +19,9 @@ DungeonItemEntry *init_sequential_command_records(DungeonItemEntry *records) {
         record_id += 1;
     } while (record_id < 0x10);
 
-    terminator = (DungeonItemEntry *)((u32)(record_count * 4) + (unsigned long)records);
-    terminator->kind = 0;
-    terminator->subtype = 0;
+    records[record_count].kind = 0;
+    records[record_count].subtype = 0;
     return records;
 }
 
-/* MECHANISM: Frameless leaf; a2 stays natural while a1/a3/v1/v0 hold the retail roles.
-   Naming the invariant a3 before the pointer init fixes the opening emission order.
-   An ordered u32 tail sum preserves retail's addu v0,v0,a0 operand order. */
+/* The terminator address is summed in this order because the original does it so. */

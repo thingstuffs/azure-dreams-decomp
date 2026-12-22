@@ -17,6 +17,6 @@ void begin_town_rain_step(void) {
     birth_step_data_slot._0 = &birth_rain_step_data;
     dispatch_table->callback_2EC(call_code, 0x100);
     clear_script_flag_bit(F_gy_mon_sw);
-    ((CallbackEntry *)((s8 *)town_scene_root->event_data
-        + town_scene_root->entry_index * 8))->callback = set_active_position_state_record;
+    ((CallbackEntry *)town_scene_root->event_data)[town_scene_root->entry_index].callback =
+        set_active_position_state_record;
 }

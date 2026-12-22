@@ -1,3 +1,4 @@
+#include "town/data.h"
 #include "slus/data.h"
 #include "town/scene/event/bar_messages.h"
 #include "slus/event_string_fallback_data.h"
@@ -18,7 +19,7 @@ void *select_message_text_marking_pad02(struct TownObjectSet *handler_arg_a, s32
 
     switch (selector) {
     case 19:
-        /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers (ledger/onetrip_loadbearing.jsonl: town/func_8070DFE0). */
+        /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */
         do {
             response = select_address_based_input(handler_arg_a, handler_arg_b);
         } while (0);
@@ -28,7 +29,7 @@ void *select_message_text_marking_pad02(struct TownObjectSet *handler_arg_a, s32
         }
         if (get_script_flag_mask(F_sbs32_pad02) == 0) {
             set_script_flag_bit(F_sbs32_pad02);
-            return D_8001B8CC;
+            return bar_address_input_first_fallback;
         }
         return bar_address_input_fallback_message;
     case 18:

@@ -21,6 +21,7 @@
 #include "dungeon/item/effect.h"
 #include "dungeon/item/message.h"
 #include "dungeon/system.h"
+#include "shared/actor_property_flags.h"
 
 
 /* Applies an item effect, selects its amount, and displays the result. */
@@ -82,7 +83,7 @@ s32 use_random_healing_item(ActorRecord *obj, DungeonItemEntry *payload, s16 eff
         }
         create_actor_value_popup(display_mode, obj, obj->hp_delta, 1);
     }
-    if (obj->flags14 & 0x4000) {
+    if (obj->flags14 & ACTOR_PARTY_MEMBER) {
         message_handle = get_unused_text_buffer();
         if (effect_state > 0) {
             clear_byte_and_advance(expand_text_control_codes(&healing_item_period[0], format_fullwidth_decimal(obj->hp_delta, expand_text_control_codes(&healing_item_full_hp_bonus_lead_text[0],

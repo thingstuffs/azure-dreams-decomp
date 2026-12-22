@@ -1,6 +1,6 @@
 #ifndef ENGINE_ENTITY_H
 #define ENGINE_ENTITY_H
-/* Prototypes of the functions defined in src/engine/entity/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/engine/entity/. */
 
 #include "common.h"
 
@@ -65,6 +65,9 @@ void reset_state_defaults(void);
 /* reset_tagged_entry_states.c */
 void reset_tagged_entry_states(void);
 
+/* set_troll_spawn_variant_code.c */
+void set_troll_spawn_variant_code(struct ActorRecord *entity);
+
 /* swap_saved_state_block.c */
 void swap_saved_state_block(void);
 
@@ -76,12 +79,13 @@ void mark_scripted_boundary_cells(void);
 
 /* update_owner_class_bits.c */
 void func_80042984(void *entity);
-void update_owner_class_bits(void *entity);
+void update_owner_class_bits(struct ActorRecord *entity);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 #include "shared/entity.h"
 s32 func_80042900(ActorRecord *entry, s32 effect_id);
 
 void map_familiar_spawn_variant_code(DungeonItemEntry *input);
 
+s32 get_entity_class(ActorRecord *actor);
 #endif

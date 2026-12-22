@@ -1,8 +1,4 @@
-/* Rec_D_80175D50: record class from the struct census (tools/gen_records.py).
- * Provenance: global:D_80175D50; 2 functions (dungeon 2); span 0xBB.
- * Rooted at: D_80175D50 (2)
- * Every view here is one some function reads the offset with; member names are offsets
- * until evidence names them.  Regenerate, never hand-edit: the census is the source. */
+/* Record read at the offsets below; a member is named by its offset until its meaning is known. */
 #ifndef REC_D_80175D50_H
 #define REC_D_80175D50_H
 

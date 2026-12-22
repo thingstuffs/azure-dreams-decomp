@@ -54,8 +54,7 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
 
             (sprite->frameTable) = next_anim_table;
             select_sprite_entry(sprite,
-                next_anim_table[((g_game_work.view.camera_rotation.parts.viewAngle +
-                    entity->facing + 0x100) >> 9) & 7],
+                next_anim_table[VIEW_DIRECTION(entity->facing)],
                 0);
         }
         return;
@@ -87,7 +86,7 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
             if (sprite->frameTable != anim_table) {
                 (sprite->frameTable) = anim_table;
                 select_sprite_entry(sprite,
-                    anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                    anim_table[VIEW_DIRECTION(entity->facing)],
                     0);
             }
             actor->action_id = actor_state;
@@ -135,12 +134,12 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
                     return;
                 }
             }
-            if ((relink_hikewne_path(actor, context, sprite, 0) << 16) == 0) {
+            if (relink_hikewne_path(actor, context, sprite, 0) == 0) {
                 return;
             }
             action_state = entity->action_flags | 0x4000;
             entity->action_flags = action_state;
-            if (!(action_state & 0x8000)) {
+            if (!(action_state & ACTOR_ACTION_PENDING)) {
                 choose_block_move_slot_a(actor, context, sprite, entity);
                 return;
             }
@@ -149,7 +148,7 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
         action_state = entity->action_flags & ACTOR_ACTION_CODE_MASK;
         switch (action_state) {
         case 8:
-            if ((try_dragon_attack(actor, context, sprite, entity) << 16) == 0) {
+            if (try_dragon_attack(actor, context, sprite, entity) == 0) {
                 begin_dragon_attack(actor, context, sprite, entity);
             }
             return;
@@ -184,6 +183,7 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
             }
         }
 
+        /* fallthrough */
         case 12:
             update_actor_status_and_mp(entity);
             return;
@@ -235,7 +235,6 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
 
     (sprite->frameTable) = anim_table;
     select_sprite_entry(sprite,
-        anim_table[((g_game_work.view.camera_rotation.parts.viewAngle +
-            entity->facing + 0x100) >> 9) & 7],
+        anim_table[VIEW_DIRECTION(entity->facing)],
         0);
 }

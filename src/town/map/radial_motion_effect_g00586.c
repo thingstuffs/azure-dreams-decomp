@@ -1,6 +1,4 @@
-/* Radial motion effect.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800AB02C.
- */
+/* Radial motion effect. */
 #include "engine/graphics/sprite_animation.h"
 #include "town/map/radial_motion_effect_g00586.h"
 #include "shared/entity.h"
@@ -50,7 +48,7 @@ ObjectNodeHeader *create_reverse_motion_effect(ReverseMotionSource *source_motio
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
         sprite->tpage_abr = 0x60;
-        sprite->flags = (u16) (sprite->flags | 0xC);
+        sprite->flags = (u16) (sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         speed_roll = scale_random_by_limit(7);
         launch_speed = speed_roll + scale_random_by_limit(7);
         launch->timer = launch_speed;

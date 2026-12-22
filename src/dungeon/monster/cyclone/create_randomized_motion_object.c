@@ -44,7 +44,7 @@ void * create_randomized_motion_object(ActorRecord *owner, ObjectPosition *initi
         part = object->sprite;
         object->sprite->color.word = color;
         sprite = part;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr |= 0x20;
         select_record_entry_and_value(sprite, &secondary_sprite, 0);
         advance_sprite_animation_and_textures(sprite);

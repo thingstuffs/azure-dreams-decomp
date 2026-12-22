@@ -58,8 +58,7 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition_arg, Objec
         } else {
             *encounter_overlay_object = 0;
         }
-        NODE_HEADER(transition)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(transition);
         return;
 
     case 10:
@@ -81,8 +80,7 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition_arg, Objec
         } else {
             *encounter_overlay_object = 0;
         }
-        NODE_HEADER(transition)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(transition);
         return;
     }
 }

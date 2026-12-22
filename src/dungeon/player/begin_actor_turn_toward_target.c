@@ -13,7 +13,7 @@ void begin_actor_turn_toward_target(PlayerRecord *player, ObjectPosition *unused
     s32 distance;
     SpriteFrameState *target;
 
-    if (sprite->flags & 0x8000) {
+    if (sprite->flags & SPRITE_OFFSCREEN) {
         motion->flags14 &= 0xFFFDFFFF;
         return;
     }
@@ -23,8 +23,7 @@ void begin_actor_turn_toward_target(PlayerRecord *player, ObjectPosition *unused
     g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count + 1);
     player->actor.action_timer = 0x10;
     sprite->frameTable = actor_attack_frames;
-    set_sprite_animation_frame(sprite, actor_attack_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + motion->facing + 0x100)
-        >> 9) & 7], 0, 1);
+    set_sprite_animation_frame(sprite, actor_attack_frames[VIEW_DIRECTION(motion->facing)], 0, 1);
     target = NODE_HEADER(g_dungeon_status.active_actor)->sprite;
     player->saved_facing = motion->facing;
     motion->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,

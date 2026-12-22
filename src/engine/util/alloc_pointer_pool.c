@@ -4,8 +4,7 @@
 #include "engine/resource.h"
 #include "shared/menu_display.h"
 
-/* Fixed 0x104-byte allocator (matched at gcc 2.8.1, defined in src/code7.c);
-   only the size arg is set explicitly by callers of this shape. */
+/* Only the size argument of allocate_node_body is set by this caller. */
 
 /* Allocates and initializes a fixed-size pool of pointers to paired 16-byte records. */
 void *alloc_pointer_pool(void **storage, s32 record_count)

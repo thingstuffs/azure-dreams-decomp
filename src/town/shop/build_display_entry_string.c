@@ -21,6 +21,3 @@ void build_display_entry_string(struct ActorRecord *actor, ItemMenuPart **parts)
     set_display_entry_text_and_position(parts[3], text, 0, 0x47, 0x88);
 }
 
-/* MECHANISM: A 64-byte stack object forces the 0x68 frame; s1/s2 hold args and s0 holds its address.
-   The 5-byte prefix (4 chars + NUL at D_800892C0) is copied by the inline memcpy expansion:
-   move_by_pieces copies the constant source address into one register, giving lw/lb 0/4($6). */

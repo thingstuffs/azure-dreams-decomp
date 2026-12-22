@@ -26,8 +26,7 @@ void update_shrinking_sprite_effect(ReturningSpriteEffect *effect, ObjectPositio
     if (distance_x < 0x10) {
         distance_y = __builtin_abs(effect->origin_y - position->y.w.i);
         if (distance_y < 0x10) {
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
     }
 
@@ -45,7 +44,6 @@ void update_shrinking_sprite_effect(ReturningSpriteEffect *effect, ObjectPositio
     effect->fade = effect->fade - 8;
     advance_sprite_animation_and_textures(sprite);
     if (effect->fade <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

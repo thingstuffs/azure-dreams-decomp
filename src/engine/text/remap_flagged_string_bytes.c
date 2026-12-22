@@ -2,7 +2,7 @@
 #include "engine/text.h"
 
 /* Adds 0x31 to characters flagged 0x10 in a nul-terminated string and returns its original pointer. */
-u8 *remap_flagged_string_bytes(u8 *string) {
+char *remap_flagged_string_bytes(char *string) {
     u8 *cursor = string;
     u8 *char_flags;
     u8 character;

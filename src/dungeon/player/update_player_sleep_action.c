@@ -13,6 +13,7 @@
 #include "dungeon/player.h"
 #include "dungeon/player/input.h"
 #include "dungeon/data.h"
+#include "shared/pad_state.h"
 
 /* Advances actor animation states, periodic events, and handler transitions. */
 void update_player_sleep_action(ActorRecord *controller, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *actor) {
@@ -22,7 +23,7 @@ void update_player_sleep_action(ActorRecord *controller, ObjectPosition *unused_
     (void)unused_position;
     switch (controller->action_phase) {
     case 0:
-        if (animation->flags & 0xE000) {
+        if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             animation->frameTable = &player_sleep_frames;
             set_sprite_animation_frame(animation, (&player_sleep_frames)[((s32)(scene->view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0,
                 1);
@@ -40,12 +41,12 @@ void update_player_sleep_action(ActorRecord *controller, ObjectPosition *unused_
             play_sound_if_enabled(event_code);
         }
         if (!(g_dungeon_status.flags & 4) && (controller->unk_A0.parts.high & 0x10)) {
-            if ((scene->buttons & 0x20) && (check_action_available_without_nearby_actor() != 0)) {
+            if ((scene->buttons & PAD_CIRCLE) && (check_action_available_without_nearby_actor() != 0)) {
                 g_dungeon_status.flags |= 0x80;
             }
             if ((get_entity_effect_value(actor, STATUS_SLEEP) << 0x10) == 0) {
                 animation->frameTable = return_magic_frames;
-                set_sprite_animation_frame(animation, return_magic_frames[((s32)(g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                set_sprite_animation_frame(animation, return_magic_frames[VIEW_DIRECTION(actor->facing)],
                     0, 1);
                 controller->unk_8C.handler = 0;
                 g_dungeon_status.activity_counts.parts.pending_action_count += 1;
@@ -59,7 +60,7 @@ void update_player_sleep_action(ActorRecord *controller, ObjectPosition *unused_
         break;
 
     case 2:
-        if (animation->flags & 0xE000) {
+        if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             actor->flags1C &= ~ACTOR_ASLEEP;
             process_unflagged_linked_entries_alt(actor->next_actor_header);
             process_unflagged_linked_entries(actor->next_actor_header);

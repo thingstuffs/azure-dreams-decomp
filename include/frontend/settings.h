@@ -1,6 +1,6 @@
 #ifndef FRONTEND_SETTINGS_H
 #define FRONTEND_SETTINGS_H
-/* Prototypes of the functions defined in src/frontend/settings/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/frontend/settings/. */
 
 #include "common.h"
 #include "engine/menu.h"
@@ -67,8 +67,8 @@ typedef struct ColorEffect {
     u8 pad_28[8];
 } ColorEffect;
 
-/* Display entry body shared by the settings table callbacks.  The allocator copies
- * a 40-byte payload; the callbacks use its source, packed value, result and index. */
+/* Display entry body shared by the settings table callbacks. Creating one copies a 40-byte body; the
+ * callbacks use its source, packed value, result and index. */
 typedef struct MainTitleValueEntry {
     s16 flags;
     u8 pad_02[2];
@@ -90,7 +90,7 @@ void create_settings_controller(void);
 
 struct ObjectNodeHeader;
 /* create_settings_sprite_object.c */
-struct ObjectNodeHeader *create_settings_sprite_object(struct SettingsPositionPair *position, void *update_callback, void *render_source, SettingsScreenBody *owner);
+struct ObjectNodeHeader *create_settings_sprite_object(struct SettingsPositionPair *position, void (*update_callback)(), void *render_source, SettingsScreenBody *owner);
 
 /* handle_settings_menu_input.c */
 void handle_settings_menu_input(SettingsScreenBody *menu);

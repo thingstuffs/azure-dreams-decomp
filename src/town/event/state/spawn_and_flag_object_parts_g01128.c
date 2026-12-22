@@ -1,8 +1,6 @@
 #include "shared/entity.h"
 #include "sdk/libc.h"
-/* Spawn and flag object parts.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_8009ED0C, CL:town/func_8009EEE8.
- */
+/* Spawn and flag object parts. */
 #include "shared/object_node.h"
 #include "town/event/state/spawn_and_flag_object_parts_g01128.h"
 #include "shared/object_flags.h"
@@ -43,7 +41,7 @@ void unlink_and_remove_scene_object(TownObjectRecord *object, struct MovingColli
 }
 
 /* Creates a type 0x116 object with an optional parent and position, and initializes its rendering. */
-ObjectNodeHeader *create_town_effect_object(ObjectNodeHeader *parent, IntVector3 *position, void *update_callback, void *state_callback) {
+ObjectNodeHeader *create_town_effect_object(ObjectNodeHeader *parent, IntVector3 *position, void (*update_callback)(), TownStateHandler state_callback) {
     TownObjectRecord *state;
     ObjectPosition *object_position;
     SpriteFrameState *render;
@@ -79,7 +77,7 @@ ObjectNodeHeader *create_town_effect_object(ObjectNodeHeader *parent, IntVector3
 
 /* Invoke the object's callback. */
 void run_object_secondary_callback(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *context) {
-    ((void (*)(TownObjectRecord *, ObjectPosition *, SpriteFrameState *))object->state_callback)(object, motion, context);
+    object->state_callback(object, motion, context);
 }
 
 /* Clear state, initialize the context resource, and set a 30-tick countdown and handler. */
@@ -101,8 +99,7 @@ void update_timed_object_to_height_limit(TownObjectRecord *object, ObjectPositio
     object->timer = timer;
     if ((s16)(timer) < 0) {
         unlink_node_if_registered(object);
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
         return;
     }
 
@@ -124,7 +121,7 @@ void update_timed_object_to_height_limit(TownObjectRecord *object, ObjectPositio
 }
 
 /* Dims the primitive by six per tick, then unlinks and marks the object for removal at zero brightness. */
-void fade_object_primitive(void *object, ObjectPosition *unusedContext, SpriteFrameState *primitive)
+void fade_object_primitive(TownObjectRecord *object, ObjectPosition *unusedContext, SpriteFrameState *primitive)
 {
     s32 brightness;
 
@@ -139,8 +136,7 @@ void fade_object_primitive(void *object, ObjectPosition *unusedContext, SpriteFr
         return;
     }
     unlink_node_if_registered(object);
-    NODE_HEADER(object)->flags |= NODE_REMOVE;
-    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    NODE_MARK_REMOVE(object);
 }
 
 /* Spawns up to six parts with source-selected data and randomized motion. */

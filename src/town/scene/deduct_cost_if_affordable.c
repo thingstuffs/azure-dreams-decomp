@@ -8,12 +8,12 @@ extern DungeonItemEntry D_8001BE60;
 
 /* Deducts the computed cost from the available balance if sufficient funds remain. */
 s32 deduct_cost_if_affordable(void) {
-    Rec_D_80016000 *context;
+    TownResourceContext *context;
     TownServiceTable *costProvider;
     int (*getCost)();
     u32 requiredAmount;
-    Rec_D_80016000 *updatedContext;
-    TownStateRecord *balanceOwner;
+    TownResourceContext *updatedContext;
+    GameState *balanceOwner;
     u32 availableAmount;
 
     context = town_scene_root;
@@ -23,10 +23,10 @@ s32 deduct_cost_if_affordable(void) {
 
     updatedContext = town_scene_root;
     balanceOwner = updatedContext->town_state;
-    availableAmount = balanceOwner->money;
+    availableAmount = balanceOwner->town_money;
 
     if (availableAmount >= requiredAmount) {
-        balanceOwner->money = availableAmount - requiredAmount;
+        balanceOwner->town_money = availableAmount - requiredAmount;
         return 1;
     }
     return 0;

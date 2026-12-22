@@ -11,7 +11,7 @@ s32 dispatch_scene_stage_at_count_two(s32 entry)
     if ((check_devkit_secondary_condition_8070021c(1) != 0) &&
         (*(*(ValueHolder **)0xA0700F5C)->value >= 2)) {
         forward_indexed_table_value(1);
-        state = *(void **)0xA0700F40;
+        state = devkit_state_block_pointer;
         state->status = state->status;
         return dispatch_first_failed_entry();
     }

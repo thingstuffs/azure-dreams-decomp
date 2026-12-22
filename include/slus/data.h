@@ -1,11 +1,12 @@
 #ifndef SLUS_DATA_H
 #define SLUS_DATA_H
 struct ResourceTransitionBody;
-/* Imported data declarations for this image; maintained by tools/headers. */
+/* Data declarations for this image. */
 
 #include "common.h"
 #include "sdk/libgpu_types.h"
 #include "shared/sprite_part_command.h"
+#include "shared/sprite_source.h"
 #include "sdk/libgte_matrix.h"
 #include "m2c_compat.h"
 #include "shared/game_work.h"
@@ -30,7 +31,7 @@ extern MovieListNode town_movie_callback_list;
 extern MovieListNode town_transition_callback_list;
 extern char scene_string_fallback[];
 extern MATRIX sprite_projection_matrix;
-extern int D_800212DC[ 8 ];
+void D_800212DC(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern s16 map_change_reset_state[ 5 ];
 extern s8 status_code_query_effect_ids[ ];
 extern u8 mapped_object_status_codes[ ];
@@ -117,8 +118,8 @@ extern char direct_load_resource_descriptor;
 extern s32 dispatch_entry_resource_values[ ];
 extern u8 entity_class_lookup[ 9 ];
 extern s32 entity_cubic_table_constant[ 3 ];
-extern u8 flagged_effect_source_0[ 12 ];
-extern u8 flagged_effect_source_1[ 12 ];
+extern struct SpriteSourceEntry flagged_effect_source_0[5];
+extern struct SpriteSourceEntry flagged_effect_source_1[5];
 extern u32 frame_packet_limit_pointers[ 3 ];
 extern GameView game_view_state_alias;
 extern s32 glyph_code_values[ ];
@@ -163,16 +164,15 @@ extern s32 message_row_heights[ ];
 extern u8 message_window_audio_sync_data[ ];
 extern s32 movie_frame_control;
 extern s32 movie_start_sector;
-extern void *node_registration_ids[ ];
+extern s32 (*node_registration_ids[ ])();
 extern s32 object_header_a_default_word_04[ 4 ];
 extern s32 object_header_a_default_word_08[ 4 ];
 extern u32 object_header_a_default_word_0c[ 4 ];
 extern s32 object_header_b_default_word_04[ ];
 extern s32 object_header_b_default_word_08[ ];
 extern s32 object_header_b_default_word_0c[ ];
-/* These are three adjacent imported words. Only the leading word at
- * each symbol is used. Padding keeps the original 12-byte declarations
- * above the compiler's small-data threshold. */
+/* Three adjacent imported words; only the first word at each name is used. The padding is on purpose: without
+ * the 12-byte size the access does not match. */
 typedef struct BackdropGlowWord {
     s32 value;
     u8 pad_04[8];
@@ -199,9 +199,9 @@ extern u16 resident_byte_lookup_keys[ ];
 extern u8 resident_byte_lookup_values[ ];
 extern RECT resource_directory_upload_rectangles[];
 extern s8 resource_sentinel_keys[ ];
-extern s32 resource_sentinel_values[ ];
+extern struct SpeakerResourceEntry *resource_sentinel_values[];
 extern u32 runtime_mode_two_values[ 3 ];
-extern u8 runtime_object_pool[ ];
+extern struct WindowModel runtime_object_pool[];
 extern u8 runtime_pool_service_script[ ];
 extern u8 runtime_saved_state_byte_06;
 extern u8 runtime_state_restore_requested;
@@ -230,12 +230,12 @@ extern ObjectNodeHeader scrolling_window_node_storage[]; /* WINDOW_NODE_STORAGE 
 extern struct InputRecord *second_house_rank_map_table[];
 extern s32 secondary_mode_resource_table;
 extern u8 secondary_packet_limit_indices[ 256 ];
-extern u8 selection_menu_animation_keys[ ];
+extern u8 selection_menu_animation_keys[][3];
 extern u8 selection_menu_shade_keys[ ];
 extern s32 sequence_header_word;
-extern s32 sequence_payload_slot_18[ ];
-extern s32 sequence_payload_slot_20[ ];
-extern s32 sequence_payload_slot_24[ ];
+extern void *sequence_payload_slot_18[];
+extern void *sequence_payload_slot_20[];
+extern void *sequence_payload_slot_24[];
 extern u8 session_reset_default_block[ 10 ];
 extern u8 session_reset_default_pair[ 10 ];
 /* Table of CD read descriptors; the first entry is the movie overlay. */
@@ -289,10 +289,10 @@ extern const WindowParameters window_overlay_parameter_template[];
 extern void *window_overlay_render_variants[ ];
 
 
-/* Imported data with no C definition (decision 74), formerly one-symbol headers. */
+/* Imported data that no C file defines. */
 extern s32 audio_timer_setup_guard;
-/* The timer-update enable flag at 0x80073824 is one word. Padding retains
- * retail hi/lo addressing in the two functions that access it. */
+/* The timer update enable flag is one word. The padding is on purpose: without it the two functions that use
+ * the flag do not match. */
 typedef struct AudioTimerUpdateEnabled {
     s32 value;
     s32 pad[2];
@@ -312,4 +312,5 @@ extern s32 spu_address_alignment_enabled;
 extern s32 spu_address_alignment_mask;
 extern s32 spu_transfer_complete;
 
+extern u8 indexed_count_byte_table[];
 #endif

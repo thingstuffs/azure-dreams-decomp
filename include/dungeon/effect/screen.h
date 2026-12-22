@@ -2,7 +2,7 @@
 #define DUNGEON_EFFECT_SCREEN_H
 struct SpriteFrameState;
 
-/* Function contracts owned by src/dungeon/effect/screen/ (decision 74; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/dungeon/effect/screen/. */
 #include "common.h"
 #include "sdk/libgte_matrix.h"
 #include "shared/gpu_packets.h"
@@ -31,6 +31,7 @@ typedef struct EffectObjectGroupsBody {
 } EffectObjectGroupsBody;
 
 typedef struct ScreenTransitionEffectBody {
+    /* PAD: Bytes 0x00-0x07, 0x0C-0x23, 0x30-0xC7 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x8];
     struct ObjectNodeHeader *owner; /* the caster's node; the flash follows its sprite and position */
     u8 pad_0C[0x18];
@@ -55,7 +56,7 @@ s32 queue_linked_visible_rectangle_copies(struct RectangleCopy *initial_state, O
 
 void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power, s16 power_bonus, s16 elements, s16 hit_angle, void *source, u16 hit_kind);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 void spawn_blinking_sprite_flash(s16 x, s16 y, s16 z);
 
 struct SpriteQuadScratch;
@@ -72,7 +73,7 @@ void *resolve_attack_damage_and_effects(struct ActorRecord *attacker, struct Spr
 void draw_textured_ellipse(void *parameters, GpuRect *rectangle, u16 fill_rect, u16 draw_mode);
 void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 
-void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, void *transform_data, s16 scale, s32 setup_word_5c, s32 setup_word_60);
+void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, void *transform_data, s16 scale, s32 setup_word_5c, s32 (*completion_routine)(void));
 void *create_orbiting_color_particle(s16 x, s16 y, s16 z, s16 angle, s16 value_50, s16 value_58, s32 state_word, s16 value_48);
 
 #include "shared/object_node.h"
@@ -93,6 +94,7 @@ extern u8 dungeon_battle_attack_possessive_tail_message[12];
 extern u8 dungeon_battle_damage_tail_message[11];
 extern u8 dungeon_battle_deflected_attack_tail_message[24];
 extern u8 dungeon_battle_in_battle_tail_message[26];
+extern u8 dungeon_battle_damage_infix_message[13];
 extern u8 dungeon_battle_suffered_infix_message[13];
 extern u8 dungeon_battle_trap_discovered_tail_message[23];
 extern u8 dungeon_shield_damage_power_lead_message[];
@@ -144,4 +146,5 @@ struct SpriteFrameState;
 void advance_screen_transition(struct ScreenTransitionSpellBody *body);
 void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, struct ObjectPosition *position, struct SpriteFrameState *color);
 
+void process_global_buffer_and_submit(void);
 #endif

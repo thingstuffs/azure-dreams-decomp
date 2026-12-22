@@ -1,7 +1,5 @@
 #include "engine/graphics/sprite_scratch.h"
 /* Transforms vectors and mesh quads and queues quads with randomized vertex colors. */
-/* inferred-strong mesh_quad_transform_g00591; joins CL:town/func_800AC7B4,CL:town/func_800AC8E4,CL:town/func_800AC908,CL:town/func_800AC9AC,PD:town/engine:80100D18,PD:town/engine:80100D1C,PD:town/engine:80100D40; no crossing cuts. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800AC7B4, CL:town/func_800AC8E4, CL:town/func_800AC908, CL:town/func_800AC9AC, PD:town/engine:80100D18, PD:town/engine:80100D1C, PD:town/engine:80100D40. */
 #include "town/event/mesh_quad_transform_g00591.h"
 #include "shared/gpu_packets.h"
 #include "town/event.h"
@@ -46,8 +44,6 @@ void transform_and_queue_mesh_quads(MeshQuadRecord *mesh, Fixed1616 origin[3])
     MenuLineG4 *quad;
     DR_MODE *draw_mode;
     s32 random_factor;
-    u32 address_mask;
-    u32 length_mask;
 
     quad_indices = mesh->quad_indices;
     vertices = mesh->vertices;
@@ -63,7 +59,6 @@ void transform_and_queue_mesh_quads(MeshQuadRecord *mesh, Fixed1616 origin[3])
         vertex_2 = &scratch->vertices[2];
         vertex_3 = &scratch->vertices[3];
         vertex_work = &scratch->translation;
-        address_mask = 0x00FFFFFF;
 
         do {
             render_state = render_state_ptr->draw_buffer;
@@ -125,15 +120,8 @@ void transform_and_queue_mesh_quads(MeshQuadRecord *mesh, Fixed1616 origin[3])
             SetDrawMode(draw_mode, 1, 0,
                           (u16)GetTPage(0, 0, 0x140, 0), 0);
 
-            length_mask = 0xFF000000;
-            draw_mode->tag = (draw_mode->tag & length_mask) |
-                (scratch->ordering_table[scratch->ordering_depth] & address_mask);
-            scratch->ordering_table[scratch->ordering_depth] =
-                (scratch->ordering_table[scratch->ordering_depth] & length_mask) | ((u32)draw_mode & address_mask);
-            quad->tag = (quad->tag & length_mask) |
-                (scratch->ordering_table[scratch->ordering_depth] & address_mask);
-            scratch->ordering_table[scratch->ordering_depth] =
-                (scratch->ordering_table[scratch->ordering_depth] & length_mask) | ((u32)quad & address_mask);
+            addPrim(&scratch->ordering_table[scratch->ordering_depth], draw_mode);
+            addPrim(&scratch->ordering_table[scratch->ordering_depth], quad);
 
             render_state = render_state_ptr->draw_buffer;
             draw_mode = render_state->packetCursor;
@@ -141,12 +129,8 @@ void transform_and_queue_mesh_quads(MeshQuadRecord *mesh, Fixed1616 origin[3])
             SetDrawMode(draw_mode, 1, 0,
                           (u16)GetTPage(0, 1, 0x140, 0), 0);
 
-            length_mask = 0xFF000000;
             quad_indices += 4;
-            draw_mode->tag = (draw_mode->tag & length_mask) |
-                (scratch->ordering_table[scratch->ordering_depth] & address_mask);
-            scratch->ordering_table[scratch->ordering_depth] =
-                (scratch->ordering_table[scratch->ordering_depth] & length_mask) | ((u32)draw_mode & address_mask);
+            addPrim(&scratch->ordering_table[scratch->ordering_depth], draw_mode);
         } while (*quad_indices != -1);
     }
 }

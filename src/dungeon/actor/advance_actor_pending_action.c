@@ -1,6 +1,7 @@
 #include "common.h"
 #include "dungeon/actor.h"
 #include "shared/dungeon_status.h"
+#include "shared/actor_status_flags.h"
 
 
 
@@ -16,7 +17,7 @@ s32 advance_actor_pending_action(ActorRecord *actor_state, ObjectPosition *actio
         begin_actor_flagged_action(actor_state, action, status, actor);
         return 1;
     }
-    if (!(actor->flags1C & 8)) {
+    if (!(actor->flags1C & ACTOR_MP_EMPTY)) {
         g_dungeon_status.activity_counts.parts.pending_action_count--;
     }
     actor_state->action_id = 5;
@@ -25,7 +26,7 @@ s32 advance_actor_pending_action(ActorRecord *actor_state, ObjectPosition *actio
     actor_state->action_state_flags &= 0xFFF7;
     *(s16 *)&actor->mp_fraction = 0;
     g_dungeon_status.activity_counts.parts.pending_action_count++;
-    actor->flags1C = (actor->flags1C | 8) & 0xFFFBFFFF;
-    status->flags |= 0x6000;
+    actor->flags1C = (actor->flags1C | ACTOR_MP_EMPTY) & 0xFFFBFFFF;
+    status->flags |= SPRITE_ANIM_DONE;
     return 1;
 }

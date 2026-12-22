@@ -10,9 +10,6 @@
 #include "engine/graphics.h"
 #include "engine/effect.h"
 
-/* Global >8-byte struct accessed via %hi/%lo (passed by address to func_8003DB94
- * as its `Elem`-shaped table argument). */
-
 /* callback/update-function pointers, assigned by address only */
 struct ObjectPosition;
 struct SpriteFrameState;
@@ -46,7 +43,7 @@ void init_orbit_motion_sprite(ObjectNodeHeader *object, struct Controller *slot)
 
     render_state->scale_y = 0x1000;
     render_state->scale_x = 0x1000;
-    register_node(object, (void *)draw_linked_sprites);
+    register_node(object, draw_linked_sprites);
 
     render_vector = object->position;
     render_vector->x.v = 0x01A00000;

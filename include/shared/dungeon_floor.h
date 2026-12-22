@@ -2,15 +2,14 @@
 #define SHARED_DUNGEON_FLOOR_H
 #include "common.h"
 
-/* Dungeon-overlay .bss floor state (r78 type consolidation phase 7).  Two SEPARATE objects: every row that uses
- * both forms its own lui for each (census/c800E29.jsonl), so they are not fields of one struct. */
+/* Dungeon floor state. The two objects below are separate, not fields of one struct. */
 
-/* D_800E296C: a floor state flag word (lw/sw only; bit tests, sets and clears in 60 rows). */
+/* A floor state flag word; its bits are tested, set and cleared. */
 extern int dungeon_floor_flags;
 
-/* D_800E2970: the floor's room table, 0x14-byte records indexed by a room number (a map cell: the corridor
- * builder func_80287C4C walks cells as idx % D_8001F660 / idx / D_8001F660 and joins room rectangles; tiles and
- * actors carry an s8 room index, -1 = none).  Offsets from 91 rows (lh/lb => signed, lhu-only => unsigned). */
+/* dungeon_rooms is the floor's room table, 0x14-byte records indexed by a room number. A room number is a map
+ * cell: the corridor builder func_80287C4C walks cells as idx % generation_room_columns and idx /
+ * generation_room_columns and joins room rectangles. Tiles and actors carry an s8 room index, -1 = none. */
 /* A room entry carries tile coordinates and the selector used for routing. */
 typedef struct DungeonRoomEntry {
     unsigned char x;
@@ -35,7 +34,6 @@ typedef struct DungeonRoom {
 extern DungeonRoom dungeon_rooms[];
 
 
-/* Exact access views shared across registered binary consumers. */
 /* Unsigned map tile identifier and flag bits read with two-byte element stride. */
 
 /* Resident generation state at 0x80081468. The recorded floor and room
@@ -48,5 +46,7 @@ typedef struct DungeonFloorGenerationState {
 
 extern DungeonFloorGenerationState floor_generation_state;
 extern s16 current_dungeon_floor;
+
+extern int dungeon_mode_state;
 
 #endif

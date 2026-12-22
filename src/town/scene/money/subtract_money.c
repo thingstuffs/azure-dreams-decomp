@@ -7,8 +7,8 @@
 
 /* Subtracts an amount from the record's value at offset 0x2D5C. */
 void subtract_money(s32 amount) {
-    TownStateRecord *record;
+    GameState *record;
 
     record = town_scene_root->town_state;
-    record->money = (s32) (((signed int)record->money) - amount);
+    record->town_money -= amount;
 }

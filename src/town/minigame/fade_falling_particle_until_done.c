@@ -23,8 +23,7 @@ void fade_falling_particle_until_done(u8 *effect, ObjectPosition *motion, Sprite
     }
 
     advance_sprite_animation_and_textures(visual);
-    if (visual->flags & 0x6000) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (visual->flags & SPRITE_ANIM_DONE) {
+        NODE_MARK_REMOVE(effect);
     }
 }

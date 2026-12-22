@@ -1,16 +1,3 @@
-/* row func_8132E2FC, true base 0x801652FC -- exemplar-seeded from landed
- * func_80BC1528 (MATCH @2.7.2-cdk-G0, gate_verified). Opcode-sequence
- * similarity 0.9843. Ordinary code: no symbol alias, no .text section
- * attribute, no literal word arrays, first word is the prologue.
- *
- * Adaptation measured off the retail stream:
- *   - one fewer parameter (exemplar's arg2 is gone; the value stored at
- *     obj+0x20 / tail+8 is arg1 here), so every later arg shifts one slot
- *   - `((S_801652FC_0 *)tail)->unk_14 = arg1` is absent
- *   - the six vector fields sit 0xC higher (0x36->0x42 ... 0x54->0x60)
- *   - the z bias is -40, not -100
- *   - the two overlay data symbols are this image's
- */
 #include "common.h"
 #include "engine/node/registration.h"
 #include "dungeon/effect/particle.h"
@@ -73,11 +60,7 @@ void create_converging_fading_particle(
         }
         state->acceleration_x = rounded_x >> 2;
 
-        rounded_z = quotient_y;
-        if (rounded_z < 0) {
-            rounded_z += 3;
-        }
-        state->acceleration_y = rounded_z >> 2;
+        state->acceleration_y = quotient_y / 4;
 
         rounded_z = quotient_z;
         state->acceleration_z = (rounded_z / 4);

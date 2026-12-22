@@ -7,7 +7,7 @@
 
 /* Store the step count and advance the state counter by twice that count plus one. */
 void store_step_count_and_advance_state(s32 step_count) {
-    Rec_D_80016000 *root;
+    TownResourceContext *root;
     TownProgressEntry *entries;
     s32 counter;
 

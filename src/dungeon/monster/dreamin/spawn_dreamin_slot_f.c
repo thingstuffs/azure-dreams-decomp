@@ -44,7 +44,7 @@ void *spawn_dreamin_in_slot_f(s16 init_flags, s16 x, s16 y, s16 initial_value) {
     if (object != 0) {
         body = object + 1;
         state = body;
-        object->update_callback = &dreamin_object_callback;
+        object->update_callback = dreamin_object_callback;
         state->species = MONSTER_DREAMIN;
         register_node(object, project_sprite_chain);
         object_data = object->position;

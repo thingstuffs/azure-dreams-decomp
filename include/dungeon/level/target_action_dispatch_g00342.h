@@ -19,15 +19,13 @@ typedef s32 (*D_800DF2A8_fn)(struct ActorRecord *actor, s16 slot_index, s32 slot
 
 
 #include "dungeon/actor/status.h"
-extern s32 get_entity_effect_value(void *entry, s32 effect_id);
 struct ActorRecord;
-extern void clear_slots_of_type(struct ActorRecord *owner, s8 match_type);
 extern s8 confusion_cleared_text[];
 extern D_800DF2A8_fn floor_trap_effect_handlers[];
 
 #include "dungeon/level/floor_object_sprite_sources.h"
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 s32 apply_speed_status_to_target(ActorRecord *target);
 s32 clear_confusion_status(ActorRecord *object);
 

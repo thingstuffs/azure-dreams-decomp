@@ -1,7 +1,6 @@
 #ifndef SLUS_STATE_DEFAULTS_H
 #define SLUS_STATE_DEFAULTS_H
 
-/* Present C interface; historical filename and TU boundary remain inferred. */
 #include "common.h"
 #include "shared/entity_objects.h"
 #include "shared/game_work.h"

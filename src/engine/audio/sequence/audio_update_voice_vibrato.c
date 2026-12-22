@@ -26,16 +26,15 @@ void audio_update_voice_vibrato(SoundVoiceRecord *envelope) {
             envelope->vibrato_depth = target_level;
         } else {
             if (ramp_ticks != 0) {
-                                                /* split so f2c loads into $v0 first, then f38 into $v1 */
+                                                /* The sum is written with vibrato_depth first because the original reads it first. */
                 envelope->vibrato_depth = envelope->vibrato_depth + envelope->vibrato_depth_step;
             } else {
                 envelope->vibrato_depth = envelope->vibrato_depth_step;
             }
             envelope->vibrato_ramp_ticks = envelope->vibrato_ramp_ticks + 1;
         }
-                        /* Dual-typed pointers defeat store-load CSE → sb then lb.
-           f25=0 early is scheduled into bgez delay under -fno-schedule-insns
-           with schedule-insns2 still active. */
+                        /* vibrato_phase is written through an unsigned pointer and read back through a signed
+                         * one because the simpler form does not match. */
         phase_unsigned = (u8 *)&envelope->vibrato_phase;
         phase_signed = &envelope->vibrato_phase;
         *phase_unsigned = *phase_unsigned + envelope->vibrato_rate;

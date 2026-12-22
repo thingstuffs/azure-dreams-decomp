@@ -51,13 +51,8 @@ void advance_item_flight_to_floor(WeadogFlightBody *motion, ObjectPosition *posi
 
 void finish_weadog_fade_in(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *context);
 
-typedef struct FlagBlock {
-    s32 value;
-    s32 pad[2];
-} FlagBlock;
-
 extern SpritePartCommand weadog_projectile_sprite_source[];
-extern u8 weadog_object_callback[];
+void weadog_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void weadog_action_resume_address(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void D_8015FCE8(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -72,5 +67,7 @@ extern u8 weadog_slot_f_idle_direction_frames[];
 extern u8 weadog_slot_f_hop_direction_frames[];
 extern u8 weadog_slot_f_landing_direction_frames[];
 void D_801718E0(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
+
+void finish_actor_turn_action(ActorRecord *action_state, ObjectPosition *context, SpriteFrameState *unused, ActorRecord *entity);
 
 #endif

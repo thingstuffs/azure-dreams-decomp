@@ -14,9 +14,8 @@
 #include "dungeon/item.h"
 #include "dungeon/system.h"
 
-/* The module's entry pointer: the first word of its read-only data, at the row's own address
- * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The state table of the switch below follows
- * it at 0x80024008 (gcc's .align 3 for jump tables), and the code starts after the table. */
+/* The module's entry pointer, the first word of its read-only data. The state table of the switch below
+ * follows it, and then the code. */
 void (*const dungeon_1840800_entry)(GroundTrailSpell *, ObjectPosition *, SpriteFrameState *) = run_ground_trail_projectile;
 
 /* Moves an attack toward its target, spawns trailing effects, and applies the hit. */
@@ -109,8 +108,8 @@ void run_ground_trail_projectile(GroundTrailSpell *spell, ObjectPosition *motion
         target_data = NODE_HEADER(target)->sprite;
         actor->target_tile_x = (u8) target_data->tile_x;
         actor->target_tile_y = (u8) target_data->tile_y;
-        if (target_data->flags & 0x8000) {
-            if (source->flags & 0x8000) {
+        if (target_data->flags & SPRITE_OFFSCREEN) {
+            if (source->flags & SPRITE_OFFSCREEN) {
                 goto start_hit;
             }
         }
@@ -268,8 +267,7 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
                   - (obj->z.w.i << 2))) & 0xFFF;
 
     if (obj->z.v < (s32)0xFFD00000 || obj->state == 3) {
-        NODE_HEADER(obj)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(obj);
     }
 
     if (obj->state == 0) {
@@ -372,10 +370,6 @@ s32 draw_jittered_triangle_trails(GroundTrailParticle *first_item)
     u32 depth_index;
     s32 point_index;
     s32 blend_mode;
-    s32 byte_offset;
-    u32 *ot_entry_base;
-    TrailOrderEntry *entry;
-    u32 ot_tag;
     ObjectNodeHeader *next;
 
     list_item = first_item;
@@ -413,22 +407,8 @@ s32 draw_jittered_triangle_trails(GroundTrailParticle *first_item)
             triangle->y2 = screen.xy.parts.y - (rand() & 1) - 1;
 
             if (depth_index < 0x1E0U) {
-                u32 addr_mask = 0x00FFFFFF;
-                u32 length_mask = 0xFF000000;
-
-                byte_offset = depth_index * 4;
-                setaddr(triangle, getaddr(&render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth_index]));
-                ot_entry_base = (u32 *)(byte_offset + (long)render_context->draw_buffer);
-                entry = (TrailOrderEntry *)ot_entry_base;
-                ot_tag = entry->tag;
-                entry->tag = (ot_tag & length_mask) |
-                    ((u32)triangle & addr_mask);
-
-                draw_mode->tag = (draw_mode->tag & length_mask) |
-                    ((&render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])[depth_index] & addr_mask);
-                (&render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])[depth_index] =
-                    ((&render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])[depth_index] & length_mask) |
-                    ((u32)draw_mode & addr_mask);
+                addPrim(&render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth_index], triangle);
+                addPrim(&render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth_index], draw_mode);
             }
             point_index--;
         } while (point_index >= 0);

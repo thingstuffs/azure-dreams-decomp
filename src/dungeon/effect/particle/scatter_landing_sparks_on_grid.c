@@ -50,7 +50,7 @@ void scatter_landing_sparks_on_grid(ObjectNodeHeader *source) {
                     particle->position->velocity_z.v = 0x200000;
                     register_node(particle, draw_linked_sprites_clipped);
                     sprite = particle->sprite;
-                    sprite->flags = (u16) (sprite->flags & 0xFFF3);
+                    sprite->flags = (u16) (sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS)));
                     jitter_or_scale = 0x1000 / (s32) (func_80167088(5) + 6);
                     sprite->color.c.r = 0xFF;
                     sprite->color.c.b = 0x20;

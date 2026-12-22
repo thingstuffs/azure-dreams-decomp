@@ -38,8 +38,8 @@ void animate_catalog_grid_cursor(CatalogDisplay *object)
         hidden_sprite->scale_x = 0;
         return;
     case CATALOG_CURSOR_POSITION:
-        object->parts->cursor->position->x = catalog_cursor_rows[object->column_index];
-        object->parts->cursor->position->y = catalog_cursor_columns[object->row_index];
+        object->parts->cursor->position->x = catalog_cursor_column_x[object->column_index];
+        object->parts->cursor->position->y = catalog_cursor_row_y[object->row_index];
         break;
     default:
         return;

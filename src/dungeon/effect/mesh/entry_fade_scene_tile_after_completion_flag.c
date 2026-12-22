@@ -30,10 +30,8 @@ s32 draw_shaded_rotating_vertex_strip(ShadedVertexStripRecord *record) {
     case 0:
     {
         s32 index = record->index;
-        s32 index_work;
 
-        index_work = (index << 2) + index;
-        shade_step = index_work << 18;
+        shade_step = (index * 20) << 16;
         break;
     }
     case 1:
@@ -45,11 +43,8 @@ s32 draw_shaded_rotating_vertex_strip(ShadedVertexStripRecord *record) {
     case 3:
     {
         s16 shade_base = record->index;
-        s32 index_offset;
 
-        index_offset = (shade_base << 2) + shade_base;
-        index_offset <<= 2;
-        shade_step = ((s32)(160 - index_offset)) << 16;
+        shade_step = (160 - shade_base * 20) << 16;
         break;
     }
     default:

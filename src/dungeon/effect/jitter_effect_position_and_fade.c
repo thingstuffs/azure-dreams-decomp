@@ -1,3 +1,4 @@
+#include "dungeon/effect/mesh.h"
 #include "common.h"
 #include "sdk/libc.h"
 #include "shared/object_flags.h"
@@ -44,7 +45,7 @@ void jitter_effect_position_and_fade(JitterEffectBody *effect, ObjectPosition *p
     next_command++;
     sprite->source = next_command;
     /* The seven arc trail commands end where the amplitude bytes begin. */
-    table_end = (SpritePartCommand *)jitter_phase_amplitudes;
+    table_end = &arc_trail_part_commands[7];
     if (next_command >= table_end) {
         sprite->source = table_end - 7;
     }
@@ -59,7 +60,6 @@ void jitter_effect_position_and_fade(JitterEffectBody *effect, ObjectPosition *p
     sprite->color.c.g = brightness;
     sprite->color.c.r = brightness;
     if (effect->fade <= 0) {
-        NODE_HEADER(effect)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

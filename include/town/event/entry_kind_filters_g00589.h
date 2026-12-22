@@ -1,7 +1,5 @@
 #ifndef TOWN_EVENT_ENTRY_KIND_FILTERS_G00589_H
 #define TOWN_EVENT_ENTRY_KIND_FILTERS_G00589_H
-/* inferred-strong entry_kind_filters_g00589; shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800AC118, CL:town/func_800AC278, CL:town/func_800AC2D8, CL:town/func_800AC37C. */
 
 #include "common.h"
 struct DungeonItemEntry;
@@ -16,6 +14,6 @@ extern s32 town_query_sell_price_limits[];
 extern u8 takoyaki_item_response;
 extern u8 **item_query_group_response_tables[];
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 
 #endif

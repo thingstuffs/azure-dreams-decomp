@@ -9,7 +9,7 @@
 #include "sdk/libgte.h"
 
 
-extern void register_node(void *, u8 *, s32, void *);
+extern s32 register_node(void *, s32 (*)(), s32, void *);
 
 
 #include "dungeon/effect/sprite/rising_entries.h"

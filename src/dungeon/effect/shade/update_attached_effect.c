@@ -39,11 +39,9 @@ void update_attached_effect(AttachedEffectBody *effect, ObjectPosition *position
         appearance->scale_x = next_scale;
     }
     if ((get_entity_effect_value(source, STATUS_DAMAGE_GUARD) << 0x10) == 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
-    if (source_header->flags & 0x8000) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (source_header->flags & NODE_REMOVE) {
+        NODE_MARK_REMOVE(effect);
     }
 }

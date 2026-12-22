@@ -21,6 +21,7 @@
 #include "dungeon/actor/spend_actor_mp_api.h"
 
 #include "shared/dungeon_floor.h"
+#include "shared/actor_action_flags.h"
 
 /* Displays a directional message, animates a rising attack, applies damage, spends MP, and restores actor
  * state. */
@@ -45,10 +46,10 @@ void advance_killer_jump_attack(ActorRecord *action_record, ObjectPosition *moti
         }
         display_text_with_fullwidth_adjustment(saved);
 
-        if (status_record->flags & 0x8000) {
+        if (status_record->flags & SPRITE_OFFSCREEN) {
             action_record->action_phase = 3;
             action_record->action_timer = 0;
-            status_record->flags |= 0x6000;
+            status_record->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(entity_data, status_record, entity_data->facing, 1);
             break;
         }
@@ -64,7 +65,7 @@ void advance_killer_jump_attack(ActorRecord *action_record, ObjectPosition *moti
         value = motion_data->velocity_z.v + 0x20000;
         motion_data->velocity_z.v = value;
         action_record->height_offset.value += value;
-        if (!(status_record->flags & 0xE000)) {
+        if (!(status_record->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             break;
         }
         status_record->frameTable = killer_jump_attack_strike_direction_frames;
@@ -77,10 +78,10 @@ void advance_killer_jump_attack(ActorRecord *action_record, ObjectPosition *moti
     case 2:
         timer = action_record->action_timer - 1;
         action_record->action_timer = timer;
-        if (((timer << 16) == 0) || (status_record->flags & 0x8000)) {
+        if (((timer << 16) == 0) || (status_record->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(entity_data, status_record, entity_data->facing, 1);
         }
-        if (!(status_record->flags & 0xE000)) {
+        if (!(status_record->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             break;
         }
         status_record->frameTable = killer_jump_attack_recover_direction_frames;
@@ -90,7 +91,7 @@ void advance_killer_jump_attack(ActorRecord *action_record, ObjectPosition *moti
         action_record->action_phase++;
         break;
     case 3:
-        if (status_record->flags & 0xE000) {
+        if (status_record->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             motion_data->velocity_y.v = 0;
             motion_data->velocity_x.v = 0;
             spend_actor_mp(entity_data, 0x1000);
@@ -105,7 +106,7 @@ void advance_killer_jump_attack(ActorRecord *action_record, ObjectPosition *moti
             }
             entity_data->luck = action_record->tail.scratch.killer.saved_luck;
             if (entity_data->pending_turn_updates == 0) {
-                entity_data->action_flags &= 0x7FFF;
+                entity_data->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             } else {
                 actor_update_node_cursor = NODE_HEADER(entity_data);
             }

@@ -11,12 +11,6 @@
 #undef AZ_FOREIGN_LOCAL_FUNC_802441A4
 
 
-/* RAW m2c DRAFT -- NOT A LANDABLE CANDIDATE.
- * Row func_8080F4A4, disassembled at the RECOVERED true load base
- * delta=0x7FD9AC00 (true vram 0x8052A0A4), not the synthetic
- * 0x80080000 sweep base the window yaml still declares.
- * Adoption requires the recovered overlay-base fix.
- */
 void func_802441A4();                    /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
 #include "town/scene/value_total_data.h"
 extern u8 D_80095AA0[16];
@@ -124,7 +118,7 @@ void update_betting_game(BettingGame *game) {
                 sprite->position->z.v = 0xFE000000;
                 sprite_data->scale_y = sprite_scale;
                 sprite_data->scale_x = sprite_scale;
-                sprite_data->flags = (u16) (sprite_data->flags | 0xC);
+                sprite_data->flags = (u16) (sprite_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
                 sprite_data->source = *sprite_entry;
                 sprite_data->frame_index = 0;
                 sprite_data->frame_ticks = 0;
@@ -148,7 +142,7 @@ void update_betting_game(BettingGame *game) {
                 town_motion_state.velocity_x.v = 0;
                 animated_sprite->angle = 0U;
                 func_802445FC((s32)betting_sprite_animation);
-                animated_sprite->animation = (s32)D_802483B8;
+                animated_sprite->animation = (s32)betting_fall_sprite_animation;
                 animated_sprite->update = D_8052B1EC;
             }
             game_data->phase = 1;
@@ -335,6 +329,7 @@ bounce_done:
         case 18:
             settle_speed = -0x30000;
             town_motion_state.velocity_z.v = settle_speed;
+        /* fallthrough */
         case 26:
             settle_anim = (s32)betting_sprite_animation;
             func_802445FC(settle_anim);
@@ -420,7 +415,7 @@ settle_done:
                         spawn_data.body.kind = random_kind;
                         coins_left = spawn_data.remaining[random_kind];
                     } while (coins_left <= 0);
-                    /* BYTES: Removing the one-trip loop reschedules the count update (bytes-20261220-653). */
+                    /* BYTES: Removing the one-trip loop reschedules the count update. */
                     do {
                         spawn_data.remaining[random_kind] = (s16) (coins_left - 1);
                     } while (0);

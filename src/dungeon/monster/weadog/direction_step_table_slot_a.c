@@ -2,7 +2,6 @@
 
 
 
-/* numeric; owner: dungeon/func_80F03000. */
 const u32 weadog_slot_a_direction_steps[8] __attribute__((aligned(4))) = {
     0x00000001,
     0x00010001,

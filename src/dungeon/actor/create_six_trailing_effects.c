@@ -23,7 +23,7 @@ void *create_six_trailing_effects(s16 x, s16 y, s16 z, SpriteFrameState *source)
 
     ObjectPosition *coords;
     ObjectNodeHeader *object;
-    /* BYTES: Passing the offset vector directly changes sprite allocation code (B20-275a). */
+    /* BYTES: Passing the offset vector directly changes sprite allocation code. */
     SpriteFrameState *render;
     ObjectNodeHeader *list_head;
 
@@ -60,7 +60,7 @@ void *create_six_trailing_effects(s16 x, s16 y, s16 z, SpriteFrameState *source)
             render->scale_y = 0x1000;
             render->scale_x = 0x1000;
             render->source = table_entry;
-            render->flags = (u16) (render->flags | 0xC);
+            render->flags = (u16) (render->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
             trail = NODE_BODY(object);
             trail->target = &state->previous;
             state->timer.s = 0x20;

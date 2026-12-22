@@ -12,6 +12,7 @@
 #include "dungeon/system.h"
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/menu_callbacks_api.h"
+#include "shared/pad_state.h"
 
 
 
@@ -152,7 +153,7 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
             if (shared_flags & state) {
                 transition->frames_left = 0x1E;
                 transition->state = (s16) ((u16) transition->state + 1);
-            } else if (!(input->buttons & 0x100)) {
+            } else if (!(input->buttons & PAD_SELECT)) {
                 transition->frames_left = 4;
                 transition->state = VIEWPORT_FOLLOW;
             }
@@ -223,8 +224,8 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
             render->offset_x = reference_tile_object.tile_x;
             render->offset_y = reference_tile_object.tile_y;
         }
-        if (input->buttons & 0x10) {
-            if ((input->pressed_buttons) & 8) {
+        if (input->buttons & PAD_TRIANGLE) {
+            if ((input->pressed_buttons) & PAD_R1) {
                 current_scale = transition->target_scale;
                 if (current_scale < 0x5000) {
                     next_scale = (u16) transition->target_scale + 0x1000;
@@ -237,7 +238,7 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
                 transition->frames_left = 4;
             }
         }
-        if (!(input->buttons & 0x100)) {
+        if (!(input->buttons & PAD_SELECT)) {
             break;
         }
         if ((has_pending_actor_or_turn_action(0) << 0x10) != 0) {

@@ -34,14 +34,14 @@ void update_flickering_layer_sprite(LayeredSpritePulseBody *effect_data, void *u
     effect->color.c.b = (s8) ((s32) (channel_2_scale * effect_data->ticks_remaining) / (s16) effect_data->total_ticks);
     effect_data->ticks_remaining = (s16) ((u16) effect_data->ticks_remaining - 1);
     if (rand() & 1) {
-        effect->flags = (u16) (effect->flags | 1);
+        effect->flags = (u16) (effect->flags | SPRITE_FLIP_X);
     } else {
-        effect->flags = (u16) (effect->flags & 0xFFFE);
+        effect->flags = (u16) (effect->flags & ~SPRITE_FLIP_X);
     }
     if (rand() & 1) {
-        effect->flags = (u16) (effect->flags | 2);
+        effect->flags = (u16) (effect->flags | SPRITE_FLIP_Y);
     } else {
-        effect->flags = (u16) (effect->flags & 0xFFFD);
+        effect->flags = (u16) (effect->flags & ~SPRITE_FLIP_Y);
     }
     advance_sprite_animation_and_textures(effect);
     if (effect_data->ticks_remaining <= 0) {

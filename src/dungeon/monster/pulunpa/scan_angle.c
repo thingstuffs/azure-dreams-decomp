@@ -15,6 +15,7 @@
 #include "dungeon/monster/pulunpa.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/monster/pulunpa_direction_frames.h"
+#include "shared/actor_property_flags.h"
 
 
 /*
@@ -52,7 +53,7 @@ s32 select_nearby_target_and_start_action(ActorRecord *action_state, ObjectPosit
             reference_found = 1;
         } else {
             neighbor_flags = neighbor->flags14;
-            if (neighbor_flags & 0x4000) {
+            if (neighbor_flags & ACTOR_PARTY_MEMBER) {
                 if (!(neighbor_flags & 0x20000000)) {
                     target = neighbor;
                 }
@@ -73,8 +74,7 @@ s32 select_nearby_target_and_start_action(ActorRecord *action_state, ObjectPosit
             actor_pos_arg->tile_y, target_pos->tile_x,
             target_pos->tile_y, &distance);
         actor_pos_arg->frameTable = pulunpa_target_facing_frames;
-        select_sprite_entry(actor_pos_arg, pulunpa_target_facing_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
-            >> 9) & 7], 0);
+        select_sprite_entry(actor_pos_arg, pulunpa_target_facing_frames[VIEW_DIRECTION(actor->facing)], 0);
         display_actor_message(actor);
         result = 1;
         return result;

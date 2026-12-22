@@ -54,7 +54,7 @@ s16 audio_configure_explicit_voice(s16 sound_id, s32 voice_id, s16 note, unsigne
             voice_attr.voice = *voice_mask;
             voice_attr.addr = sounds[sound_id].field_10;
             full_volume = 0x7F;
-            /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence). */
+            /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
             do {
                 voice = &voice_slots[voice_id];
             } while (0);

@@ -3,7 +3,6 @@
 #include "common.h"
 
 
-/* Exact access views shared across registered binary consumers. */
 /* Unsigned high coordinate half at +A used by menu placement. */
 
 /* Menu widget projection exposing the +8 component pointer. */

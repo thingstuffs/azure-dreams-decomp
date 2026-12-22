@@ -1,7 +1,7 @@
 #ifndef DUNGEON_ACTOR_POSITION_H
 #define DUNGEON_ACTOR_POSITION_H
 struct ActorRecord;
-/* Prototypes of the functions defined in src/dungeon/actor/position/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/dungeon/actor/position/. */
 
 #include "common.h"
 #include "records/Rec_func_8008ACDC_arg0.h"
@@ -17,6 +17,7 @@ struct S_800A9E70_2;
 struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
+#include "dungeon/actor/motion.h"
 
 /* advance_actor_movement_to_tile.c */
 void advance_actor_movement_to_tile(ActorRecord *entity_ptr, struct ObjectPosition *input_arg_1, void *input_arg_2, struct ActorRecord *actor_ptr);
@@ -47,7 +48,6 @@ s32 interpolate_actor_to_terrain_tile(struct ActorRecord *move_state, ObjectPosi
 void move_actor_to_destination_tile(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *destination, void *context);
 
 /* update_actor_movement_to_tile.c */
-s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition *motion, void *target_tile, ActorRecord *actor);
 
 /* Body of the status panel create_actor_status_panel attaches above an actor (allocate_list_node flags 0x12):
  * update_attached_effect_position updates it and transform_linked_quad_batches draws it, reading the first two

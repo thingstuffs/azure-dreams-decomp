@@ -1,4 +1,5 @@
 #include "shared/menu_display.h"
+#include "engine/item.h"
 #include "town/shop/state.h"
 #include "town/shop/monster_status_initialization_g00634.h"
 #include "dungeon/menu_cache_stats.h"
@@ -27,9 +28,9 @@ ObjectNodeHeader *allocate_menu_entry_object(ActorRecord *actor, s32 slot_index,
             return object;
         }
         release_null_terminated_entries(state->allocations);
-        object->flags |= 0x8000;
+        object->flags |= NODE_REMOVE;
         object = 0;
-        object_flag_block.flags |= 0x8000;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
     return object;
 }
@@ -45,8 +46,8 @@ void release_menu_entry_object(ObjectNodeHeader *object)
         release_status_entries(state->parts);
         release_monster_status_request_handles(state);
         flags = object_flag_block.flags;
-        object->flags |= 0x8000;
-        object_flag_block.flags = flags | 0x8000;
+        object->flags |= NODE_REMOVE;
+        object_flag_block.flags = flags | OBJECT_REMOVE_PENDING;
     }
 }
 
@@ -80,7 +81,7 @@ void invoke_menu_callback(ShopFirstCallbackObject *state)
 
 ItemMenuPart *link_menu_entries(ItemMenuPart **entries)
 {
-    return (ItemMenuPart *)build_reverse_indexed_chain(entries, menu_entry_link_table, 25);
+    return build_reverse_indexed_chain(entries, menu_entry_link_table, 25);
 }
 
 void initialize_menu_entry(ShopFirstCallbackObject *state, ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z)
@@ -94,7 +95,7 @@ s32 prepare_menu_entries(ShopFirstCallbackObject *state, s32 count)
 {
     s32 ready = 0;
 
-    state->parts = (ItemMenuPart **)rebuild_pointer_pool((s32 *)state->allocations, count, 12);
+    state->parts = rebuild_pointer_pool(state->allocations, count, 12);
     if (state->parts != 0) {
         state->resource_position.words.unk0 = display_vector_defaults.unk0;
         state->resource_position.words.unk4 = display_vector_defaults.unk4;
@@ -114,6 +115,5 @@ const u8 menu_entry_link_table[4] = {24, 21, 22, 25};
 
 ItemMenuPart *link_cached_monster_display_entries(ItemMenuPart **entries)
 {
-    return (ItemMenuPart *)build_reverse_indexed_chain(entries,
-                                                       cached_monster_display_link_table, 25);
+    return build_reverse_indexed_chain(entries, cached_monster_display_link_table, 25);
 }

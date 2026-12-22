@@ -19,6 +19,7 @@
 #include "engine/runtime.h"
 #include "dungeon/item/message.h"
 #include "dungeon/system.h"
+#include "shared/actor_property_flags.h"
 
 
 /* Handles an item's effect on an entity and updates the pending action count. */
@@ -28,7 +29,7 @@ s32 use_return_magic(ActorRecord *entity, DungeonItemEntry *item, s16 action_typ
         begin_deferred_item_action(entity, ((&view_reference_entity)), ((&reference_tile_object)), entity);
         return 0;
     }
-    if (entity->flags14 & 0x4000) {
+    if (entity->flags14 & ACTOR_PARTY_MEMBER) {
         void *original_value;
         void *current_value;
         void *adjusted_value;

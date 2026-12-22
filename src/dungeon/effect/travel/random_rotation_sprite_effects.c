@@ -33,8 +33,7 @@ void spin_and_expire_particle(RandomRotationSpriteEffectBody *state, ObjectPosit
     tick_count = state->ticks + 1;
     state->ticks = tick_count;
     if (state->lifetime < tick_count) {
-        NODE_HEADER(state)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
     }
 }
 
@@ -86,9 +85,8 @@ void update_randomized_grayscale_effect(RandomizedGrayscaleEffectBody *entry, Ob
     object->child_updates += 1;
     entry->ticks += 1;
     advance_sprite_animation_and_textures(target);
-    if (target->flags & 0x6000) {
-        NODE_HEADER(entry)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (target->flags & SPRITE_ANIM_DONE) {
+        NODE_MARK_REMOVE(entry);
     }
 }
 
@@ -146,8 +144,7 @@ void update_counted_sprite_effect(CountedSpriteEffectBody *entry, ObjectPosition
         break;
     case 0x10:
     {
-        NODE_HEADER(entry)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(entry);
         break;
     }
     }
@@ -178,9 +175,9 @@ void *create_counted_sprite_effect(LaunchedEffectBody *owner, ObjectPosition *in
         display->scale_x = 0x2000;
         display->scale_y = 0x1000;
         display->clut = 0x7DCF;
-        display->flags |= 0xC;
+        display->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         display->tpage_abr |= 0x20;
-        display->flags |= 0x100;
+        display->flags |= SPRITE_OWN_CLUT;
         register_node(object, project_sprite_chain);
         state = object->position;
         state->x.v = initial_state->x.v;
@@ -207,9 +204,8 @@ void animate_sprite_once_counting_owner_ticks(SpriteEffectWithDataBody *object_r
     object = object_ref->owner;
     object->child_updates += 1;
     advance_sprite_animation_and_textures(target);
-    if (target->flags & 0x6000) {
-        NODE_HEADER(object_ref)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (target->flags & SPRITE_ANIM_DONE) {
+        NODE_MARK_REMOVE(object_ref);
     }
 }
 
@@ -297,11 +293,12 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
         state->status = 0;
         part->color.word = 0x00808080;
 
+    /* fallthrough */
     case 1:
         owner_header = NODE_HEADER(owner);
         owner_sprite = owner_header->sprite;
         if (resolve_record_orientation_or_fallback(owner_sprite->source, owner_sprite, &attachment.orientation, 0) == 0) {
-            if (!(owner_header->sprite->flags & 0x8000)) {
+            if (!(owner_header->sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
             }
         }
@@ -311,7 +308,7 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
         motion->y.w.i = source_pos->y.w.i;
         source_z = source_pos->z.w.i;
         motion->z.w.i = source_z;
-        if (!(owner_header->sprite->flags & 0x8000)) {
+        if (!(owner_header->sprite->flags & SPRITE_OFFSCREEN)) {
             motion->x.w.i += attachment.orientation.vx;
             motion->y.w.i += attachment.orientation.vy;
             motion->z.w.i += attachment.orientation.vz;
@@ -361,14 +358,14 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
                     primary_actor_record->ground_height << 16;
                 target_pos->z.v = fallback_value;
                 state->spell.phase = 6;
-            } else if ((check_left_tile_and_center_height((u16)target_pos->x.w.i, (u16)target_pos->y.w.i, target_z) << 16) != 0) {
+            } else if (check_left_tile_and_center_height((u16)target_pos->x.w.i, (u16)target_pos->y.w.i, target_z) != 0) {
                 s32 fallback_value;
 
                 fallback_value =
                     primary_actor_record->ground_height << 16;
                 target_pos->z.v = fallback_value;
                 state->spell.phase = 6;
-            } else if ((increment_bounded_counter() << 16) == 0) {
+            } else if (increment_bounded_counter() == 0) {
                 s32 fallback_value;
 
                 fallback_value =
@@ -489,8 +486,7 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
             break;
         }
         g_dungeon_status.active_actor = 0;
-        NODE_HEADER(state)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state);
         break;
 
     case 6:

@@ -35,7 +35,7 @@ void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *positi
     scratch->local_matrix.t[0] = position->x.w.i;
     scratch->local_matrix.t[1] = position->y.w.i;
     scratch->local_matrix.t[2] = position->z.w.i;
-    render_state->flags |= 0x8000;
+    render_state->flags |= SPRITE_OFFSCREEN;
 
     PushMatrix();
 
@@ -58,11 +58,7 @@ void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *positi
     mode = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = mode + 1;
     SetDrawMode(mode, 0, 1, GetTPage(0, 0, 0, 0) & 0xFFFF, 0);
-    mode->tag = (mode->tag & 0xFF000000) |
-        (g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] & 0x00FFFFFF);
-    g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] =
-        (g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] & 0xFF000000) |
-        ((u32)mode & 0x00FFFFFF);
+    addPrim(&g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], mode);
 
     render_context = g_game_work.draw_buffer;
     packet = render_context->packetCursor;
@@ -97,7 +93,7 @@ void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *positi
              ((u16)(packet->y2 + 0x20) < 0x121)) |
             (((u16)(packet->x3 + 0x20) < 0x181) &&
              ((u16)(packet->y3 + 0x20) < 0x121))) {
-            render_state->flags &= 0x7FFF;
+            render_state->flags &= ~SPRITE_OFFSCREEN;
             texture_flags = texture[1];
             render_state->color.c.code = texture_flags;
             render_flags = scratch->render_flags;
@@ -117,20 +113,12 @@ void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *positi
             setlen(packet, 8);
             packet->code = 0x3A;
 
-            packet->tag = (packet->tag & 0xFF000000) |
-                (scratch->ordering_table[scratch->ot_index] & 0x00FFFFFF);
-            scratch->ordering_table[scratch->ot_index] =
-                (scratch->ordering_table[scratch->ot_index] & 0xFF000000) |
-                ((u32)packet & 0x00FFFFFF);
+            addPrim(&scratch->ordering_table[scratch->ot_index], packet);
 
             mode = render_state_ptr->draw_buffer->packetCursor;
             render_state_ptr->draw_buffer->packetCursor = mode + 1;
             SetDrawMode(mode, 0, 1, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
-            mode->tag = (mode->tag & 0xFF000000) |
-                (scratch->ordering_table[scratch->ot_index] & 0x00FFFFFF);
-            scratch->ordering_table[scratch->ot_index] =
-                (scratch->ordering_table[scratch->ot_index] & 0xFF000000) |
-                ((u32)mode & 0x00FFFFFF);
+            addPrim(&scratch->ordering_table[scratch->ot_index], mode);
         }
     }
 
@@ -169,8 +157,7 @@ void fade_four_colors_to_black(RadialSparkBody *work)
     }
 
     if (work->remaining <= 0) {
-        NODE_HEADER(work)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(work);
     }
 }
 
@@ -214,7 +201,7 @@ void create_randomized_radial_effect(ResolvedItemProjectile *source, ObjectPosit
 
         sprite = effect->sprite;
         sprite->tpage_abr = 0x20;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         elevation = rand() & 0xFFF;
         planar_radius = ((s16)source->burst_scale * rcos(elevation)) >> 12;
         state->vertices[0][2] = ((s16)source->burst_scale * rsin(elevation)) >> 12;
@@ -283,8 +270,7 @@ void update_effect_values_and_expire(PositionedRenderEffectBody *effect, s32 unu
     next_ticks = effect->ticks_left - 1;
     effect->ticks_left = next_ticks;
     if (next_ticks <= 0) {
-        NODE_HEADER(effect)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -307,7 +293,7 @@ void create_positioned_render_effect(ResolvedItemProjectile *source, ObjectPosit
         render_state = effect->sprite;
         render_state->tpage_abr = 0x40;
         render_state->depth_bias = 0xA;
-        render_state->flags = (u16) (render_state->flags | 0xC);
+        render_state->flags = (u16) (render_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         effect_position = effect->position;
         effect_position->x.w.i = (u16) position->x.w.i;
         effect_position->y.w.i = (u16) position->y.w.i;
@@ -356,12 +342,10 @@ void grow_sprite_to_double_scale_and_fade(FadingSpriteEffectBody *effect_body, s
     effect_data->color.c.r = fade_level;
 
     if (effect_body->ticks_left <= 0) {
-        NODE_HEADER(effect_body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect_body);
     }
-    if (effect_data->flags & 0x8000) {
-        NODE_HEADER(effect_body)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (effect_data->flags & SPRITE_OFFSCREEN) {
+        NODE_MARK_REMOVE(effect_body);
     }
 }
 
@@ -386,9 +370,9 @@ void create_random_offset_effect(ResolvedItemProjectile *projectile, ObjectPosit
         register_node(effect, project_sprite_chain);
 
         render_control = effect->sprite;
-        render_control->flags |= 0xC;
+        render_control->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render_control->tpage_abr = 0x60;
-        render_control->flags |= 2;
+        render_control->flags |= SPRITE_FLIP_Y;
 
         position = effect->position;
         random_value = rand();
@@ -405,7 +389,7 @@ void create_random_offset_effect(ResolvedItemProjectile *projectile, ObjectPosit
         render_style->color.c.g = 0x80;
         render_style->color.c.r = 0x80;
         render_style->clut = 0x7DCF;
-        render_style->flags = render_style->flags | 0x100;
+        render_style->flags = render_style->flags | SPRITE_OWN_CLUT;
         select_record_entry_and_value(render_style, effect_sprite_sources, 0);
     }
 }
@@ -586,8 +570,7 @@ void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPositi
                     + effect->velocity_z);
                 if (effect->range <= 0) {
                     effect->controller->complete = completion_state;
-                    NODE_HEADER(effect)->flags |= NODE_REMOVE;
-                    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                    NODE_MARK_REMOVE(effect);
                     return;
                 }
             }
@@ -601,8 +584,7 @@ void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPositi
             }
         } else {
             effect->controller->complete = completion_state;
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
             return;
         }
     }
@@ -687,8 +669,7 @@ update_impact:
         }
         if (end_frame >= 0x1B) {
             effect->controller->complete = completion_state;
-            NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
             return;
         }
     }

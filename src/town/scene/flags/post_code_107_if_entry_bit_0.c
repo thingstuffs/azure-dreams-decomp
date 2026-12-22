@@ -1,4 +1,4 @@
-/* Relinked copy of town/call_entry_has_bit_0 (call_entry_has_bit_0.c); it posts code 0x107 (twin 0x278), otherwise retail differs only at relocation sites. */
+/* The same code as call_entry_has_bit_0, but it posts code 0x107 instead of 0x278. */
 #include "town/shop/state.h"
 #include "town/scene/entry_flag_queries.h"
 #include "common.h"

@@ -1,5 +1,4 @@
 /* State countdown updates. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800A1510. */
 #include "town/shop/state_countdown_updates_g00558.h"
 #include "town/shop.h"
 #include "town/scene/motion.h"
@@ -14,7 +13,7 @@ void retarget_entity_to_nearest_entry(TownObjectRecord *object, struct MovingCol
     position->velocity_z.v = 0;
     object->state_callback = move_item_to_shop_target_and_store;
     object->timer = 0xA;
-    if (object->item_kind == 0x13) {
+    if (object->item.kind == 0x13) {
         result = shop_kind_19_target_entry;
     } else {
         result = find_nearest_unflagged_record_result(find_target_index_in_list(), position);

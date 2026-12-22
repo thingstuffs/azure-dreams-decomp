@@ -61,7 +61,7 @@ typedef struct FallingTimedSceneObject {
     u8 pad_4C[0x1C];
     s16 state;
     u8 pad_6A[0x2E];
-    s8 *active_flag;
+    struct TownSpawnEntry *spawn_entry; /* the entry that spawned the object, or null */
     u8 pad_9C[0x4];
     s16 phase;
     u16 timer;
@@ -140,7 +140,7 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, struct 
 void animate_falling_timed_object(struct FallingTimedSceneObject *obj, struct ObjectPosition *motion, struct SpriteFrameState *incoming_out);
 void animate_rising_effect_object(RisingEffectObject *obj, struct ObjectPosition *state_in, struct SpriteFrameState *sprite);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 /* Copied into the new score node before its bouncing callback is installed. */
 typedef struct BouncingScoreBody {
     s16 state;
@@ -169,7 +169,7 @@ extern u8 falling_timed_object_hit_scale_x_table[];
 extern u8 falling_timed_object_hit_scale_y_table[];
 extern u8 D_805266D8[];
 void D_8052BC80(FallingSceneLabel *);
-extern u8 D_8053013C[];
+extern u8 falling_timed_object_collision_bounds[];
 
 extern u8 rising_effect_split_negative_velocity_y_sprite_source[];
 extern u8 rising_effect_split_positive_velocity_y_sprite_source[];
@@ -183,7 +183,7 @@ extern u8 collection_center_image_cycle_tiles_alias[];
 extern char gym_survival_label[16];
 struct TownCollectionLine;
 void D_80528910(struct TownCollectionLine *line);
-extern u8 D_8052BC34[16];
+void D_8052BC34(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern TownRewardValues bouncing_score_pickup_reward_units;
 extern u8 scene_snowball_target_rebound_frames_a[];
 extern u8 scene_snowball_target_rebound_frames_b[];
@@ -196,4 +196,5 @@ typedef struct SceneWordTriple {
 } SceneWordTriple;
 
 extern SceneWordTriple scene_snowball_target_launch_animations;
+extern SceneWordTriple falling_object_kind_values;
 #endif

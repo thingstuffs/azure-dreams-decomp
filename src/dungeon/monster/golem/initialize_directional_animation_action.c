@@ -11,6 +11,7 @@
 #include "dungeon/player/object.h"
 #include "shared/object_node.h"
 #include "dungeon/data.h"
+#include "shared/actor_action_flags.h"
 
 
 
@@ -22,7 +23,7 @@ s32 initialize_directional_animation_action(ActorRecord *state_ptr, ObjectPositi
 
     entity->movement_queue_state &= 0x7F;
     if (!(g_dungeon_status.flags & 0x2000)) {
-        if ((entity->action_flags & 0x8000) || !(g_dungeon_status.flags & 8)) {
+        if ((entity->action_flags & ACTOR_ACTION_PENDING) || !(g_dungeon_status.flags & 8)) {
             if ((try_claim_dungeon_action_slot(entity) << 16) == 0) {
                 apply_camera_offset_and_select_target(NODE_HEADER(entity), action_arg, 8, 0x300);
                 if ((try_claim_dungeon_action_slot(entity) << 16) == 0) {
@@ -30,8 +31,7 @@ s32 initialize_directional_animation_action(ActorRecord *state_ptr, ObjectPositi
                     state->action_phase = 0;
                     state->unk_8C.handler = 0;
                     sprite->frameTable = golem_action_24_direction_frames;
-                    select_sprite_entry(sprite, golem_action_24_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100)
-                        >> 9) & 7], 0);
+                    select_sprite_entry(sprite, golem_action_24_direction_frames[VIEW_DIRECTION(entity->facing)], 0);
                     advance_status_timers(entity);
                     entity->pending_turn_updates--;
                     return 0;

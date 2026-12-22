@@ -23,7 +23,7 @@ void update_motion_and_brightness(void *object, ObjectPosition *motion, SpriteFr
         visual->color.c.r = brightness;
     }
     func_8003EA54(visual);
-    if (visual->flags & 0x6000) {
+    if (visual->flags & SPRITE_ANIM_DONE) {
         u16 *flags = &NODE_HEADER(object)->flags;
 
         *flags |= 0x8000;

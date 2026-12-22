@@ -1,5 +1,7 @@
 #include "shared/audio_commands.h"
 #include "dungeon/actor/spell_resource_ids_data.h"
+#include "shared/sprite_frame_state.h"
+#include "shared/object_flags.h"
 #include "dungeon/effect/sprite/ribbon_entries.h"
 /* Targeted effect movement, particle spawning, sprite growth, and fading. */
 #include "shared/sprite_frame_state.h"
@@ -23,9 +25,8 @@
 
 #include "shared/sprite_source.h"
 
-/* The module's entry pointer: the first word of its read-only data, at the row's own address
- * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The phase table of the switch below follows
- * it at 0x80024008 (gcc's .align 3 for jump tables), and the code starts after the table. */
+/* The module's entry pointer, the first word of its read-only data. The phase table of the switch below
+ * follows it, and then the code. */
 void (*const dungeon_18fa800_entry)(GrowingTargetSpellBody *, ObjectPosition *) = run_growing_target_effect;
 
 /* Advances a targeted effect through movement, particle spawning, target interaction, and cleanup. */
@@ -152,7 +153,7 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
             prim->frame_entry = resource_base;
             prim->scale_x = 0;
             prim->color.word = prim_color;
-            prim_flags |= 0xC;
+            prim_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             prim->flags = prim_flags;
             entry = prim->frame_entry;
             prim->source = entry->source;
@@ -237,8 +238,7 @@ void run_growing_target_effect(GrowingTargetSpellBody *effect_state, ObjectPosit
     } else {
         if (effect_state->ticks_left <= 0) {
             g_dungeon_status.active_actor = 0;
-            NODE_HEADER(effect_state)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect_state);
             break;
         }
     }
@@ -257,7 +257,7 @@ void advance_target_growth_and_fade(GrowingTargetBurstBody *owner, ObjectPositio
     owner->timer--;
     advance_sprite_animation_and_textures(target);
 
-    if (target->flags & 0x6000) {
+    if (target->flags & SPRITE_ANIM_DONE) {
         target->frame_index = 0;
         target->frame_ticks = 0;
     }
@@ -281,8 +281,7 @@ void advance_target_growth_and_fade(GrowingTargetBurstBody *owner, ObjectPositio
     case 1:
         if ((u8)((u32)(target->color.word)) < 9) {
             target->color.word = 0;
-            NODE_HEADER(owner)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(owner);
         } else {
             target->color.word = (u32)((u32)(target->color.word) + (0xFFEFEFF0));
         }

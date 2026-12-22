@@ -3,7 +3,7 @@
 #include "dungeon/system.h"
 
 /* Expand the supplied text into a free buffer and display the result. */
-void display_formatted_context_message(void *context) {
+void display_formatted_context_message(const u8 *context) {
     void *computed_value;
     void *cursor;
 

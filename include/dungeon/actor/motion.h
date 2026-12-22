@@ -14,7 +14,7 @@ struct SpriteFrameState;
 #include "dungeon/actor/callback.h"
 
 typedef struct RisingLandingEffectBody {
-    /* PAD: Bytes 0x04-0x47, 0x4A-0x4B, 0x4E-0x4F keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x04-0x47, 0x4A-0x4B, 0x4E-0x4F keep the body layout. Nothing uses them after the node is cleared. */
     void *owner;
     u8 pad_04[0x44];
     u16 timer;
@@ -46,7 +46,6 @@ struct Rec_D_80082E80;
 s32 update_actor_transform_from_parent(struct ActorRecord *state, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
 
 
-s32 update_actor_hop_and_shrink(struct ActorRecord *animation, struct ObjectPosition *motion, SpriteFrameState *scale, struct ActorRecord *render);
 
 s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition *motion, void *target_tile, ActorRecord *actor);
 struct S_800D9884_0;
@@ -90,7 +89,7 @@ void *create_six_trailing_effects(s16 x, s16 y, s16 z, SpriteFrameState *source)
 
 void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 s32 update_linked_actor_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 extern ActorActionHandler actor_brightness_callbacks[];

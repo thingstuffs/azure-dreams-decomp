@@ -15,6 +15,6 @@ void set_action_sprite_frame(ActorRecord *body, ObjectPosition *position, Sprite
     sprite->frameTable = glacier_hop_start_frames;
     select_sprite_entry(
         sprite,
-        glacier_hop_start_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+        glacier_hop_start_frames[VIEW_DIRECTION(actor->facing)],
         0);
 }

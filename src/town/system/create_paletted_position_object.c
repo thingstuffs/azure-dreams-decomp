@@ -50,7 +50,7 @@ void create_paletted_position_object(s32 signed_position, s32 palette_index, Kei
 
         aux_value = 0x60;
         primitive->tpage_abr = aux_value;
-        primitive->flags |= 0xC;
+        primitive->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
         value = settings->result_angle_z;
         allocation = NODE_BODY(object);

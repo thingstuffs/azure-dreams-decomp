@@ -33,7 +33,7 @@ void create_linked_child_object(ActorRecord *parent_state) {
         visual->scale_y = 0x800;
         child_state = NODE_BODY(child);
         child_state->owner = parent_state;
-        child_state->unk_0A = parent_state->facing;
+        child_state->owner_facing = parent_state->facing;
         child_state->ticks_left = 0x30;
         ellipse_rect.words[1] = pair_second;
         ellipse_rect.words[0] = pair_first;

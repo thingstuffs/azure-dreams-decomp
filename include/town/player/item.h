@@ -1,7 +1,7 @@
 #ifndef TOWN_PLAYER_ITEM_H
 #define TOWN_PLAYER_ITEM_H
 struct TownPlayerRecord;
-/* Prototypes of the functions defined in src/town/player/item/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/player/item/. */
 
 #include "common.h"
 #include "shared/town_object.h"

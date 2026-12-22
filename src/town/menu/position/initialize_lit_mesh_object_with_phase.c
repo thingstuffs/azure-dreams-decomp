@@ -13,7 +13,7 @@ void initialize_lit_mesh_object_with_phase(DoorDisplayBody *object, ObjectPositi
     state->frame_entry = 0;
     state->frame_index = 0;
     state->frame_ticks = 0;
-    register_node(NODE_HEADER(object), &lit_mesh_renderer_address);
+    register_node(NODE_HEADER(object), lit_mesh_renderer_address);
     position->x.v = object->origin->x.v;
     position->y.v = object->origin->y.v;
     position->z.v = object->origin->z.v;

@@ -5,7 +5,6 @@
 #include "dungeon/system.h"
 #include "town/map/position.h"
 
-extern u8 town_map_packed_pixels[0x2000];
 
 /* Upload the movie pixels for scene 12, map 19. */
 void upload_town_movie_pixels(void) {

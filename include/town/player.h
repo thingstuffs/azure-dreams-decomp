@@ -46,7 +46,7 @@ extern void (*town_player_action_callback)();
 /* An action routine installed in the player body; no C definition yet. */
 void update_threshold_object_with_interaction();
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 #include "shared/entity.h"
 /* Adds the gravity step to the position's vertical increment. */
 void add_vertical_gravity(struct ObjectPosition *position);
@@ -165,4 +165,5 @@ s16 call_callee_8008_c_570_global_800_d_0414_parameter(struct IntVector3 *, s32)
 s16 call_callee_8008_c_610_global_800_d_0418_parameter(struct IntVector3 *, s32);
 s16 call_callee_8008_c_6_b_8_global_800_d_041_c_parameter(struct IntVector3 *, s32);
 
+void update_actor_movement_actions(struct TownPlayerRecord *action, struct ObjectPosition *actor, struct SpriteFrameState *sprite);
 #endif

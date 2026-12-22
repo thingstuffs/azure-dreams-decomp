@@ -14,6 +14,7 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/effect/motion.h"
 #include "dungeon/system.h"
+#include "slus.h"
 
 /* Moves to a directional target, emits spiraling particles, and attempts a timed target effect before
    cleanup. */
@@ -87,7 +88,7 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
                 render_state->scale_x = 0x1000;
                 render_state->tpage_abr = 0x60;
                 render_state->frame_entry = sprite_set;
-                render_state->flags |= 0xC;
+                render_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 render_state->source = sprite_set->source;
                 render_state->frame_index = 0;
                 render_state->frame_ticks = 0;
@@ -114,8 +115,8 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
             actor->target_tile_y = actor_data->tile_y;
         } else {
             render_state = NODE_HEADER(found_target)->sprite;
-            if (render_state->flags & 0x8000) {
-                if (effect_sprite->flags & 0x8000) {
+            if (render_state->flags & SPRITE_OFFSCREEN) {
+                if (effect_sprite->flags & SPRITE_OFFSCREEN) {
                     effect_arg->effect.phase = 0xF0;
                     return;
                 }
@@ -214,8 +215,7 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
             return;
         }
         g_dungeon_status.active_actor = 0;
-        NODE_HEADER(effect_arg)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect_arg);
         return;
     }
 }
@@ -276,13 +276,12 @@ void shrink_spiraling_sprite_effect(SpiralingSpriteEffectBody *effect, ObjectPos
     position->z.w.i = offset.vz;
     advance_sprite_animation_and_textures(sprite);
 
-    if (sprite->flags & 0x6000) {
+    if (sprite->flags & SPRITE_ANIM_DONE) {
         sprite->frame_index = 0;
         sprite->frame_ticks = 0;
     }
 
     if (effect->ticks >= 0x20) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

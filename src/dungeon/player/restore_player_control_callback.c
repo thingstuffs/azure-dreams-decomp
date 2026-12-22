@@ -5,6 +5,7 @@
 #include "common.h"
 #include "dungeon/player.h"
 #include "engine/entity.h"
+#include "shared/actor_status_flags.h"
 
 /* Selects the target dispatch pointer from the source type and flags. */
 void restore_player_control_callback(void *target_data, ActorRecord *source) {
@@ -20,7 +21,7 @@ void restore_player_control_callback(void *target_data, ActorRecord *source) {
 
         s32 source_flags;
         source_flags = source_actor->flags1C;
-        source_flags &= 0x100000;
+        source_flags &= ACTOR_CARRYING;
         if (source_flags != 0) {
             target->unk_8C.handler = handle_carrying_player_input;
         } else {

@@ -8,7 +8,7 @@ struct RadialBandSegment;
 struct ObjectPosition;
 struct ActorRecord;
 
-/* Contracts owned by src/dungeon/modules/ovl_cd7000.c. */
+/* Functions defined in src/dungeon/modules/ovl_cd7000.c. */
 #include "modules/dungeon_ovl_cd7000.h"
 
 void initialize_gray_sprite_copy_slot_a(ObjectNodeHeader *object, ActorRecord *owner, struct ObjectPosition *source_coords);

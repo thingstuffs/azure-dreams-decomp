@@ -17,7 +17,6 @@ void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameSta
     s32 translation;
     void (*callback)(void *, ObjectPosition *, SpriteFrameState *, SpritePartCommand *);
     s32 x;
-    s32 packet_addr;
     s32 matrix_yy;
     s32 matrix_xx;
     POLY_FT4 *packet;
@@ -25,7 +24,6 @@ void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameSta
     s32 visible_0;
     s32 visible_1;
     s32 any_visible;
-    u32 addr_mask;
     s32 visible_3;
     SpritePartCommand *entry;
     SpriteQuadScratch *scratchpad;
@@ -53,8 +51,7 @@ void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameSta
     scratchpad->vertices[0].vz = 0;
     scratchpad->matrix_D0.t[2] = translation;
     packet = frame->packetCursor;
-    sprite->flags |= 0x8000;
-    addr_mask = 0xFFFFFF;
+    sprite->flags |= SPRITE_OFFSCREEN;
     PushMatrix();
 
     scratchpad->extent_x = sprite->offset_x;
@@ -165,7 +162,6 @@ void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameSta
 
             if (any_visible | visible_3) {
                 u16 tpage;
-                s32 *ot_bucket;
 
                 setlen(packet, 9);
                 *&sprite->flags &= 0x7FFF;
@@ -181,25 +177,25 @@ void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameSta
                     packet->clut = sprite->clut + entry->clut;
                 }
 
-                /* BYTES: Separate U and V stores change the clipped quad (P20-183b). */
+                /* BYTES: Separate U and V stores change the clipped quad. */
                 *(u16 *)&packet->u0 = (u16)scratchpad->uv_v_start + (u16)scratchpad->uv_u_start;
-                /* BYTES: Separate U and V stores change the clipped quad (P20-184b). */
+                /* BYTES: Separate U and V stores change the clipped quad. */
                 *(u16 *)&packet->u1 = (u16)scratchpad->uv_v_start + (u16)scratchpad->uv_u_extent;
                 visible_3 = sprite->tpage_abr;
                 if (visible_3 != 0) {
                     tpage = visible_3 + (entry->tpage & 0xFF9F);
                     packet->tpage = tpage;
-                    /* BYTES: Separate U and V stores change the clipped quad (P20-185b). */
+                    /* BYTES: Separate U and V stores change the clipped quad. */
                     *(u16 *)&packet->u2 = (u16)scratchpad->uv_v_extent + (u16)scratchpad->uv_u_start;
-                    /* BYTES: Separate U and V stores change the clipped quad (P20-186b). */
+                    /* BYTES: Separate U and V stores change the clipped quad. */
                     *(u16 *)&packet->u3 = (u16)scratchpad->uv_v_extent + (u16)scratchpad->uv_u_extent;
                     matrix_xx = (u16)scratchpad->matrix_50.m[0][0];
                 } else {
                     tpage = entry->tpage;
                     packet->tpage = tpage;
-                    /* BYTES: Separate U and V stores change the clipped quad (P20-187b). */
+                    /* BYTES: Separate U and V stores change the clipped quad. */
                     *(u16 *)&packet->u2 = (u16)scratchpad->uv_v_extent + (u16)scratchpad->uv_u_start;
-                    /* BYTES: Separate U and V stores change the clipped quad (P20-188b). */
+                    /* BYTES: Separate U and V stores change the clipped quad. */
                     *(u16 *)&packet->u3 = (u16)scratchpad->uv_v_extent + (u16)scratchpad->uv_u_extent;
                     matrix_xx = (u16)scratchpad->matrix_50.m[0][0];
                 }
@@ -237,17 +233,11 @@ void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameSta
                         sprite->color.c.code = x;
                     }
                 }
-                visible_0 = 0xFF000000;
-                /* BYTES: Separate channel stores change the final color transfer (P20-189b). */
+                /* BYTES: Separate channel stores change the final color transfer. */
                 *(u32 *)&packet->r0 = sprite->color.word;
-                packet_addr = (u32)packet & addr_mask;
 
-                packet->tag = (packet->tag & (u32)visible_0) |
-                    (scratchpad->ordering_table[scratchpad->sort_depth] & addr_mask);
-                /* the same slot as above, spelled as integer arithmetic: the pointer spelling allocates registers differently */
-                ot_bucket = (s32 *)(scratchpad->sort_depth * 4 + (unsigned long)scratchpad->ordering_table);
+                addPrim(&scratchpad->ordering_table[scratchpad->sort_depth], packet);
                 packet++;
-                *ot_bucket = (*ot_bucket & (u32)visible_0) | packet_addr;
             }
         }
     } else {

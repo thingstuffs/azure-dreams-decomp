@@ -1,7 +1,6 @@
 #ifndef TOWN_PLAYER_RADIAL_OFFSET_EFFECTS_G00543_H
 #define TOWN_PLAYER_RADIAL_OFFSET_EFFECTS_G00543_H
 /* Create randomized radial offset effects. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_8009A1CC. */
 
 #include "common.h"
 #include "shared/object_node.h"
@@ -19,13 +18,10 @@ struct Dst;
 
 struct Elem;
 
-/* arg1 in spawn_radial_objects */
-/* object in spawn_radial_objects */
-
 extern s32 town_radial_offset_callback;
 #include "town/data.h"
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 ObjectNodeHeader *create_randomized_offset_effect(ReverseMotionSource *source, u32 angle);
 
 #endif

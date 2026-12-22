@@ -1,7 +1,7 @@
 #ifndef DUNGEON_ACTOR_EFFECT_H
 #define DUNGEON_ACTOR_EFFECT_H
 
-/* Function contracts owned by src/dungeon/actor/effect/ (decision 74; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/dungeon/actor/effect/. */
 #include "dungeon/actor/lifecycle.h"
 #include "common.h"
 #include "shared/dungeon_item_entries.h"
@@ -91,7 +91,7 @@ void update_dropped_object_motion(DroppedObjectMotionBody *object, register Obje
 
 
 /* Callback entry points. */
-/* The offset sprite allocator sets the source body and starts the pulse timer. */
+/* The function that creates the offset sprite sets the source body and starts the pulse timer. */
 typedef struct OffsetSpritePulseBody {
     u8 pad_00[4];
     void *source_body;
@@ -120,14 +120,14 @@ typedef struct AngularSegmentBody {
 void advance_effect_positions_and_fade(AngularSegmentBody *effect, ObjectPosition *positions, SpriteFrameState *color);
 
 void unmark_selected_item(void *selection);
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 s32 place_item_at_valid_floor_position(s32 x, s32 y, s32 z, void *sprite_source, DungeonItemEntry *object_data);
 
 s32 try_apply_paralysis_effect(struct ActorRecord *actor, s32 chance, s32 action);
 #include "dungeon/actor/effect/create_item_render_object_api.h"
 s32 find_floor_item_at_world_position(s32 input_x, s32 input_y, s32 input_z);
 
-s32 find_valid_floor_item_position(s16 x, s16 y, s16 z, s16 *out_x, s16 *out_y, s16 *out_distance);
+s16 find_valid_floor_item_position(s16 x, s16 y, s16 z, s16 *out_x, s16 *out_y, s16 *out_distance);
 
 void mark_category_items(s32 group_bit);
 
@@ -181,7 +181,7 @@ typedef struct BouncingItemBody {
 void update_effect_bounce_and_fade(BouncingItemBody *effect, ObjectPosition *motion, SpriteFrameState *visual);
 
 typedef struct ThrownItemBody {
-    /* PAD: Bytes 0x00-0x97, 0x9C-0x9F, 0xA2-0xA9 keep the body layout. No use after node clearing in source or traces. */
+    /* PAD: Bytes 0x00-0x97, 0x9C-0x9F, 0xA2-0xA9 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad0[0x98];
     s32 item_descriptor;
     u8 pad9C[4];
@@ -193,5 +193,7 @@ typedef struct ThrownItemBody {
 } ThrownItemBody;
 
 void update_floor_object_motion(ThrownItemBody *obj, ObjectPosition *pos, SpriteFrameState *target);
+
+s16 find_nearest_floor_item_in_room(SpriteFrameState *sprite, s32 filter, s16 *out_x, s16 *out_y);
 
 #endif

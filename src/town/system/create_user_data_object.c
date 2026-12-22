@@ -8,9 +8,9 @@
 #include "town/system.h"
 
 
-extern M2C_UNK D_80023E64;
+void D_80023E64(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
-extern M2C_UNK user_data_object_sprite_source;
+#include "town/data.h"
 
 /* Creates an object with user data and initializes its position and rendering state. */
 void create_user_data_object(s32 user_data) {
@@ -21,7 +21,7 @@ void create_user_data_object(s32 user_data) {
 
     object = allocate_flagged_object_node(0x15);
     if (object != NULL) {
-        object->update_callback = &D_80023E64;
+        object->update_callback = D_80023E64;
         color = 0x800000;
         instance_data = NODE_BODY(object);
         register_node(object, draw_linked_sprites);
@@ -38,6 +38,6 @@ void create_user_data_object(s32 user_data) {
         render_state->frame_ticks = 0;
         color |= 0x8080;
         render_state->color.word = color;
-        render_state->flags = (u16) (render_state->flags | 0xC);
+        render_state->flags = (u16) (render_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
     }
 }

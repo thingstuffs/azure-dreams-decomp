@@ -3,8 +3,6 @@
 #include "frontend/card.h"
 #include "main/data.h"
 
-/* Address-taken via %hi/%lo — declare >8B so codegen uses lui+addiu, not gp. */
-
 void card_devkit_set_window_selection_marker(CardDevSlotWindow *panel, s32 flag) {
     CardMenuDisplayNode *targetPtr;
 

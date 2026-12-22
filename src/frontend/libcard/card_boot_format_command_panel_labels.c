@@ -6,7 +6,7 @@
 /* Processes three table values with addresses spaced 0x48 bytes apart from base + 0x90. */
 void card_boot_format_command_panel_labels(CardCommandPanelBody *panel) {
     u8 **tableEntry;
-    u8 *entry_text;
+    SpritePartTexture *entry_text;
     u8 *tableValue;
     s32 entriesProcessed;
 

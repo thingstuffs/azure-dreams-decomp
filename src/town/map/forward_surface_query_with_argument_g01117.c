@@ -1,6 +1,4 @@
-/* Forward surface query with argument.
- * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_8008F958, CL:town/func_8008FE64, CL:town/func_80090320, CL:town/func_80090854, CL:town/func_80090D8C, CL:town/func_800912C0, PD:town/engine:800FE480, PD:town/engine:800FE484.
- */
+/* Forward surface query with argument. */
 #include "town/map/forward_surface_query_with_argument_g01117.h"
 #include "sdk/libc.h"
 
@@ -317,7 +315,7 @@ s32 find_highest_surface_within_range(s32 world_x, s32 world_y, s16 height) {
                 grid_value = grid[scratch->lookup.index];
                 cell = map->cell_faces[grid_value & 0x3FFF];
                 face = (TownIndexedSurfaceCell *)cell;
-                /* BYTES: A full-width mask changes the surface test (B20-190a). */ if (!(((u8 *)&face->flags)[1] & 0x40)) {
+                /* BYTES: A full-width mask changes the surface test. */ if (!(((u8 *)&face->flags)[1] & 0x40)) {
                     cell--;
                     do {
                         if ((scratch->planes[cell->plane].z > 0) && !(cell->edge_flags & 1)) {
@@ -387,8 +385,6 @@ s16 find_smallest_surface_x_across_tiles(s32 query_x, s32 query_y, s32 query_z)
     GameWork *grid_data;
     TownMapVector *vertices;
     TownIndexedSurfaceCell *entry;
-    TownMapVector *plane;
-    TownMapVector *vertex;
     s16 block_base;
     s16 tile;
     s16 candidate_x;
@@ -485,19 +481,15 @@ s16 find_smallest_surface_x_across_tiles(s32 query_x, s32 query_y, s32 query_z)
                             - scratch->query.z;
 
                         if (check_scratch_quad_half_turn_gaps(scratch) != 0) {
-                            /* BYTES: Integer address arithmetic keeps the face index and plane-table base in their original temporaries before scaling the index. */
-                            plane = (TownMapVector *)(current->plane * sizeof(*scratch->planes) +
-                                                      (unsigned long)scratch->planes);
-                            vertex = (TownMapVector *)(current->v0 * sizeof(*vertices) + (unsigned long)vertices);
                             plane_x =
-                                (plane->y *
-                                 (vertex->y -
+                                (scratch->planes[current->plane].y *
+                                 (vertices[current->v0].y -
                                   (s16)scratch->query.y) +
-                                 plane->z *
-                                 (vertex->z -
+                                 scratch->planes[current->plane].z *
+                                 (vertices[current->v0].z -
                                   (s16)scratch->query.z) +
-                                 plane->x * vertex->x) /
-                                plane->x;
+                                 scratch->planes[current->plane].x * vertices[current->v0].x) /
+                                scratch->planes[current->plane].x;
                             scratch->query.result = plane_x;
                             plane_x += scratch->query.search.inner_offset;
                             scratch->query.result = plane_x;
@@ -626,7 +618,7 @@ s32 find_greatest_cell_intersection(s32 x, s32 y, s32 z)
                 tile_value = tiles[scratch->lookup.index];
                 cell = map->cell_faces[tile_value & 0x3FFF];
                 for (;;) {
-                    /* BYTES: A full-width mask changes the surface test (B20-191a). */ if (scratch->planes[cell->plane].x > 0 &&
+                    /* BYTES: A full-width mask changes the surface test. */ if (scratch->planes[cell->plane].x > 0 &&
                         !(((u8 *)&cell->flags)[1] & 1)) {
                         s32 plane_x;
 
@@ -656,27 +648,10 @@ s32 find_greatest_cell_intersection(s32 x, s32 y, s32 z)
                         scratch->quad[3].z = vertex_delta;
 
                         if (check_scratch_quad_half_turn_gaps(scratch) != 0) {
-                            u16 plane_index = cell->plane;
-                            u16 vertex_index = cell->v0;
-                            register TownMapVector *plane;
-                            register TownMapVector *vertex;
-                            s32 delta_y;
-                            s32 delta_z;
-                            s32 y_product;
-                            s32 z_product;
-                            s32 x_product;
 
-                            /* BYTES: Integer address arithmetic keeps the face index and plane-table base in their original temporaries before scaling the index. */
-                            plane = (TownMapVector *)(plane_index * sizeof(*scratch->planes) +
-                                                      (unsigned long)scratch->planes);
-                            vertex = (TownMapVector *)(vertex_index * sizeof(*vertices) +
-                                                       (unsigned long)vertices);
-                            delta_y = vertex->y - (s16)scratch->query.y;
-                            delta_z = vertex->z - (s16)scratch->query.z;
-                            y_product = plane->y * delta_y;
-                            z_product = plane->z * delta_z;
-                            x_product = plane->x * vertex->x;
-                            plane_x = (y_product + z_product + x_product) / plane->x;
+                            plane_x = (scratch->planes[cell->plane].y * (vertices[cell->v0].y - (s16)scratch->query.y) +
+                                scratch->planes[cell->plane].z * (vertices[cell->v0].z - (s16)scratch->query.z) +
+                                scratch->planes[cell->plane].x * vertices[cell->v0].x) / scratch->planes[cell->plane].x;
                             scratch->query.result = plane_x;
                             scratch->query.result += scratch->query.search.inner_offset;
                             if (scratch->query.search.range.bound >= scratch->query.result &&
@@ -811,7 +786,7 @@ s32 find_lowest_surface_height(s32 world_x, s32 world_y, s32 z)
                 for (;;) {
                     u16 flags_2;
 
-                    /* BYTES: A full-width mask changes the surface test (B20-192a). */ if ((scratch->planes[record->plane].y < 0) && !(((u8 *)&record->flags)[1] & 1)) {
+                    /* BYTES: A full-width mask changes the surface test. */ if ((scratch->planes[record->plane].y < 0) && !(((u8 *)&record->flags)[1] & 1)) {
                         s32 height;
                         u32 vertex_index;
 
@@ -959,7 +934,7 @@ s32 find_highest_valid_cell_height(s32 world_x, s32 world_z, s32 world_y)
                 cell = map->cell_faces[tile_entry & 0x3FFF];
 
                 for (;;) {
-                    /* BYTES: A full-width mask changes the surface test (B20-193a). */
+                    /* BYTES: A full-width mask changes the surface test. */
                     if (scratch->planes[cell->plane].y > 0 &&
                         !(((u8 *)&cell->flags)[1] & 1)) {
                         s32 cell_height;

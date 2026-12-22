@@ -14,8 +14,7 @@ void sync_settings_object_with_child(SettingsSyncObjectBody *object)
     if (object->state == 0) {
         object->panel.y = (sub_object->selected_item * 0x10) + 0xA0;
         if (sub_object->flags & 1) {
-            NODE_HEADER(object)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(object);
         }
     }
 }

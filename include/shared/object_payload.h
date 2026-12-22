@@ -3,7 +3,6 @@
 #include "common.h"
 
 
-/* Exact access views shared across registered binary consumers. */
 /* Object constructor result projection exposing its +8 payload pointer. */
 /* Partial object header exposing the position/payload pointer at +8.
  * Constructors supply this pointer; callers retain their own view of the pointed-to record. */

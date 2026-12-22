@@ -21,10 +21,9 @@
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 #include "dungeon/monster/hikewne_frames.h"
+#include "shared/actor_action_flags.h"
 
    /* the 0x14 bytes before active in advance_item_use_and_cleanup, addressed as active[-1] */
-
-   /* linked in advance_item_use_and_cleanup */
 
 /* Advance item use through effect activation, actor animation, and cleanup. */
 /* Starts a targeted spell, waits for loading, emits directional effects, and restores the actor after
@@ -54,20 +53,23 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
         if (item->flags1C & ACTOR_PLAYER_SIDE) {
             u32 kind_index;
 
-            kind_index = (item->action_flags & 0x3FFF) - 1;
+            kind_index = (item->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
             switch (kind_index) {
             case 6:
                 is_special = 1;
+            /* fallthrough */
             case 2:
                 effect_slot = &item->abilities[2].id;
                 break;
             case 5:
                 is_special = 1;
+            /* fallthrough */
             case 1:
                 effect_slot = &item->abilities[1].id;
                 break;
             case 4:
                 is_special = 1;
+            /* fallthrough */
             case 0:
                 effect_slot = &item->abilities[0].id;
                 break;
@@ -78,7 +80,7 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
         } else {
             s32 item_kind;
 
-            item_kind = item->action_flags & 0x3FFF;
+            item_kind = item->action_flags & ACTOR_ACTION_CODE_MASK;
             switch (item_kind) {
             case 3:
                 effect_slot = &item->abilities[2].id;
@@ -163,22 +165,23 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
         action->unk_8C.handler = update_hikewne_actor_behavior;
         item->target_tile_y = 0;
         item->target_tile_x = 0;
-        item->action_flags &= 0x7FFF;
+        item->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
     case 1:
         if (get_cd_command_queue_depth()) {
-            actor->flags |= 0x800;
+            actor->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        actor->flags &= 0xF7FF;
+        actor->flags &= ~SPRITE_ANIM_PAUSED;
         action->action_phase++;
 
+    /* fallthrough */
     case 2:
         timer_8 = action->action_timer;
         action->action_timer = timer_8 + 1;
         if ((s16)timer_8 < 8) {
-            if (!(actor->flags & 0x8000)) {
+            if (!(actor->flags & SPRITE_OFFSCREEN)) {
                 return;
             }
         }
@@ -195,7 +198,7 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
             timer = action->action_timer;
             action->action_timer = timer + 1;
             if ((s16)timer < 15) {
-                if (!(actor->flags & 0x8000)) {
+                if (!(actor->flags & SPRITE_OFFSCREEN)) {
                     return;
                 }
             }
@@ -205,7 +208,7 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
         play_sound_if_enabled(0x703);
         (actor->frameTable) = hikewne_item_use_direction_frames;
         select_sprite_entry(actor,
-            hikewne_item_use_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + item->facing + 0x100) >> 9) & 7],
+            hikewne_item_use_direction_frames[VIEW_DIRECTION(item->facing)],
             0);
         return;
 
@@ -215,27 +218,27 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
         timer_7 = action->action_timer;
         action->action_timer = timer_7 + 1;
         if ((s16)timer_7 < 3) {
-            if (!(actor->flags & 0xE000)) {
+            if (!(actor->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
                 return;
             }
         }
-        actor->flags |= 0x800;
+        actor->flags |= SPRITE_ANIM_PAUSED;
         action->action_phase++;
         return;
 
     case 5:
-        actor->flags |= 0x800;
+        actor->flags |= SPRITE_ANIM_PAUSED;
 
         timer_6 = action->action_timer;
         action->action_timer = timer_6 + 1;
         if ((s16)timer_6 < 10) {
-            if (!(actor->flags & 0x8000)) {
+            if (!(actor->flags & SPRITE_OFFSCREEN)) {
                 return;
             }
         }
         action->action_timer = 0;
         action->action_phase++;
-        actor->flags &= 0xF7FF;
+        actor->flags &= ~SPRITE_ANIM_PAUSED;
         return;
 
     case 6:
@@ -245,7 +248,7 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
         return;
 
     case 7:
-        if (!(actor->flags & 0xE000)) {
+        if (!(actor->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         motion->velocity_z.v = 0;
@@ -260,7 +263,7 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
 
         (actor->frameTable) = model;
         select_sprite_entry(actor,
-            model[((g_game_work.view.camera_rotation.parts.viewAngle + item->facing + 0x100) >> 9) & 7],
+            model[VIEW_DIRECTION(item->facing)],
             0);
         action->unk_9E = 0;
         action->height_offset.parts.high = -0x20;
@@ -276,23 +279,24 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
         item->target_tile_y = 0;
         item->target_tile_x = 0;
         item->pending_turn_updates--;
-        item->action_flags &= 0x7FFF;
+        item->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         return;
 
     case 16:
         if (get_cd_command_queue_depth()) {
-            actor->flags |= 0x800;
+            actor->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        actor->flags &= 0xF7FF;
+        actor->flags &= ~SPRITE_ANIM_PAUSED;
         action->action_phase++;
 
+    /* fallthrough */
     case 17:
         timer_5 = action->action_timer;
         action->action_timer = timer_5 + 1;
         if ((s16)timer_5 < 8 &&
-            !(actor->flags & 0x8000)) {
+            !(actor->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         next_state = action->action_phase;
@@ -308,7 +312,7 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
             timer = action->action_timer;
             action->action_timer = timer + 1;
             if ((s16)timer < 15 &&
-                !(actor->flags & 0x8000)) {
+                !(actor->flags & SPRITE_OFFSCREEN)) {
                 return;
             }
         }
@@ -317,7 +321,7 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
         play_sound_if_enabled(0x703);
         actor->frameTable = hikewne_item_use_direction_frames;
         select_sprite_entry(actor,
-            hikewne_item_use_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + item->facing + 0x100) >> 9) & 7],
+            hikewne_item_use_direction_frames[VIEW_DIRECTION(item->facing)],
             0);
         return;
 
@@ -327,17 +331,17 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
         timer_4 = action->action_timer;
         action->action_timer = timer_4 + 1;
         if ((s16)timer_4 < 2 &&
-            !(actor->flags & 0xE000)) {
+            !(actor->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        actor->flags |= 0x800;
+        actor->flags |= SPRITE_ANIM_PAUSED;
         next_state = action->action_phase;
         next_state++;
         action->action_phase = next_state;
         return;
 
     case 20:
-        actor->flags |= 0x800;
+        actor->flags |= SPRITE_ANIM_PAUSED;
         if ((action->action_timer) < 5) {
             create_tracking_fade_sprite(action, motion, actor, item);
         }
@@ -345,17 +349,17 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
         timer_3 = action->action_timer;
         action->action_timer = timer_3 + 1;
         if ((s16)timer_3 < 10 &&
-            !(actor->flags & 0x8000)) {
+            !(actor->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         action->action_timer = 0;
         action->action_phase++;
-        actor->flags &= 0xF7FF;
+        actor->flags &= ~SPRITE_ANIM_PAUSED;
         action->action_state_flags |= 0x80;
         return;
 
     case 21:
-        if (!(actor->flags & 0xE000)) {
+        if (!(actor->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         action->action_timer = 0;
@@ -364,7 +368,7 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
         (actor->frameTable) = hikewne_frame_set_17;
         select_sprite_entry(actor,
             hikewne_frame_set_17[
-                ((g_game_work.view.camera_rotation.parts.viewAngle + item->facing + 0x100) >> 9) & 7],
+                VIEW_DIRECTION(item->facing)],
             0);
         return;
 

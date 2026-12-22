@@ -5,6 +5,7 @@
 #include "dungeon/level.h"
 #include "dungeon/player/object.h"
 #include "dungeon/player.h"
+#include "shared/actor_status_flags.h"
 
 extern u8 D_800DCF58[9];
 
@@ -22,6 +23,7 @@ void update_player_random_warp(ActorRecord *motion, ObjectPosition *position, Sp
         actor->movement_facing = actor->facing & 0xFFF;
         actor->flags1C &= 0xFFFEFFFF;
         motion->action_phase++;
+    /* fallthrough */
     case 1:
         actor->facing += 0x200;
         position->velocity_z.v += 0xFFFF0000;
@@ -53,7 +55,7 @@ void update_player_random_warp(ActorRecord *motion, ObjectPosition *position, Sp
             return;
         }
         cycle_map_cell_flags(tile->tile_x, tile->tile_y,
-                      (actor->flags1C & 0x2000) ? 0x300 : 0x3000);
+                      (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
         flags_mask = 0xFFFEFFFF;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor_flags = actor->flags1C & flags_mask;

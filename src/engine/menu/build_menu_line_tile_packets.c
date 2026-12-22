@@ -4,6 +4,7 @@
 #include "engine/menu.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgpu_packets.h"
+#include "shared/object_node.h"
 
 /* Builds tile and draw-mode packets for each node and links enabled packets into the draw list. */
 s32 build_menu_line_tile_packets(MenuLineBody *first_node)
@@ -14,13 +15,9 @@ s32 build_menu_line_tile_packets(MenuLineBody *first_node)
     TILE *tile;
     DR_MODE *draw_mode;
     s32 tpage;
-    GpuContext *next_link;
-    u32 addr_mask;
-    u32 tag_mask;
+    ObjectNodeHeader *next;
     node = first_node;
     work = &g_game_work;
-    addr_mask = 0x00FFFFFF;
-    tag_mask = 0xFF000000;
     do {
         draw_base = work->draw_buffer;
         tile = draw_base->packetCursor;
@@ -35,10 +32,7 @@ s32 build_menu_line_tile_packets(MenuLineBody *first_node)
             SetSemiTrans(tile, 1);
         }
         if (!(node->panel.flags & 2)) {
-            tile->tag = (tile->tag & tag_mask) | (work->draw_buffer->orderTag[1] & addr_mask);
-            next_link = work->draw_buffer;
-            next_link->orderTag[1] = (next_link->orderTag[1] & tag_mask)
-            | (((u32)tile) & addr_mask);
+            addPrim(&work->draw_buffer->orderTag[1], tile);
         }
         draw_base = work->draw_buffer;
         draw_mode = draw_base->packetCursor;
@@ -46,13 +40,13 @@ s32 build_menu_line_tile_packets(MenuLineBody *first_node)
         tpage = GetTPage(0, node->panel.blend_mode, 0, 0);
         SetDrawMode(draw_mode, 0, 0, tpage & 0xFFFF, 0);
         if (!(node->panel.flags & 2)) {
-            draw_mode->tag = (draw_mode->tag & tag_mask) | (work->draw_buffer->orderTag[1] & addr_mask);
-            next_link = work->draw_buffer;
-            next_link->orderTag[1] = (next_link->orderTag[1] & tag_mask)
-            | (((u32)draw_mode) & addr_mask);
+            addPrim(&work->draw_buffer->orderTag[1], draw_mode);
         }
-        next_link = *((void **)(((u8 *)node) - 8));
-        node = (MenuLineBody *)(((u8 *)next_link) + 0x20);
-    } while (next_link != 0);
+        next = NODE_HEADER(node)->chain_next;
+            if (next == NULL) {
+                break;
+            }
+            node = NODE_BODY(next);
+        } while (1);
     return 0;
 }

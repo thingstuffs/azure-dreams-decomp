@@ -19,7 +19,7 @@ void follow_linked_position_or_retire(TownObjectRecord *object, ObjectPosition *
 {
     s32 x_offset;
     s32 y_offset;
-    u8 *object_flag;
+    TownSpawnEntry *spawn_entry;
     u8 link_id;
     u8 link_index;
     ObjectNodeHeader *linked_record;
@@ -29,13 +29,12 @@ void follow_linked_position_or_retire(TownObjectRecord *object, ObjectPosition *
     link_id = object->slot;
     link_index = link_id & 0xFF;
     if (classify_object_against_bounds(object, out_position) != 0) {
-        object_flag = object->spawn_active;
-        if (object_flag != 0) {
-            *object_flag = 0;
+        spawn_entry = object->spawn_entry;
+        if (spawn_entry != 0) {
+            spawn_entry->active = 0;
         }
         unlink_node_if_registered(object);
-        NODE_HEADER(object)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(object);
         return;
     }
 

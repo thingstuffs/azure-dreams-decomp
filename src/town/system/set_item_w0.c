@@ -2,8 +2,8 @@
 #include "town/shop/item.h"
 #include "town.h"
 #include "shared/dungeon_item_entries.h"
+#include "town/system.h"
 
-extern void *copy_item_entry_to_slot(s32 slot_index, const DungeonItemEntry *source_entry);
 
 /* set_item_w0: Packs four item parameter bytes and dispatches according to slot availability. */
 void *set_item_w0(s8 item_byte_0, s8 item_byte_1, s8 item_byte_2, s8 item_byte_3) {

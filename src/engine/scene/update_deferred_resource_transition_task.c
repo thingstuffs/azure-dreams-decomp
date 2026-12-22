@@ -20,7 +20,7 @@ void update_deferred_resource_transition_task(ScheduleDeferredResourceTransition
                 controller->slot_index = reserve_transition_slot(5, slot_arg);
             }
             unflag_all_active_nodes();
-            /* BYTES: direct address store avoids gp-relative addressing on node_update_mode. */
+            /* BYTES: node_update_mode is stored through its literal address; storing to the name does not match. */
             *(s8 *)0x80080A86 = 0;
             controller->state = 0;
         }
@@ -39,14 +39,14 @@ void update_deferred_resource_transition_task(ScheduleDeferredResourceTransition
             return;
         }
         flag_all_active_nodes();
-        /* BYTES: direct address store avoids gp-relative addressing on node_update_mode. */
+        /* BYTES: node_update_mode is stored through its literal address; storing to the name does not match. */
         *(s8 *)0x80080A86 = (state = 1);
         node->flags &= 0xF3FF;
     }
-    NODE_HEADER(controller)->flags |= 0x8000;
+    NODE_HEADER(controller)->flags |= NODE_REMOVE;
     global_flags = object_flag_block_load_alias[0];
     global_flags |= 0x8000;
 
-    /* BYTES: The named flags word changes the store sequence (B20-305a). */
+    /* BYTES: The named flags word changes the store sequence. */
     *(s32 *)0x800814A0 = global_flags;
 }

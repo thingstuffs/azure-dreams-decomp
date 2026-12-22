@@ -29,7 +29,7 @@ ObjectNodeHeader *allocate_display_object_and_copy_state(TransformSpellState *ow
         display->color.c.r = 0x80;
         display->source = transform_effect_sprite_source;
         display->clut = 0x7E02;
-        display->flags |= 0x100;
+        display->flags |= SPRITE_OWN_CLUT;
         rounded_random = rand();
         random_or_w2 = rounded_random;
         display->angle_z = random_or_w2 % 4096;
@@ -134,8 +134,6 @@ void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, ObjectP
 /* Creates an initially black, zero-scale sprite with copied motion and a random starting animation frame. */
 ObjectNodeHeader *create_randomized_transform_effect(TransformSpellState *owner, ObjectPosition *transform)
 {
-    s32 random_value;
-    s32 rounded_random;
     ObjectNodeHeader *return_value;
     SpriteFrameState *sprite;
     ObjectNodeHeader *object;
@@ -157,17 +155,11 @@ ObjectNodeHeader *create_randomized_transform_effect(TransformSpellState *owner,
         sprite->color.c.r = 0;
         sprite->scale_y = 0;
         sprite->scale_x = 0;
-        sprite->flags |= 0xC;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr |= 0x20;
-        sprite->flags |= 0x100;
-        random_value = rand();
-        rounded_random = random_value;
-        if (random_value < 0) {
-            rounded_random = random_value + 0xF;
-        }
-        select_record_entry_and_value(sprite, &ice_wall_sprite_source,
-                      (s16)(random_value - ((rounded_random >> 4) * 0x10)));
-        register_node(object, &transform_effect_tag);
+        sprite->flags |= SPRITE_OWN_CLUT;
+        select_record_entry_and_value(sprite, &ice_wall_sprite_source, rand() % 16);
+        register_node(object, transform_effect_tag);
         object_transform = object->position;
         return_value = object;
         *object_transform = *transform;

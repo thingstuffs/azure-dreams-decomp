@@ -37,12 +37,12 @@ s32 pick_available_love_option(void)
 
     if (choice != 0) {
         s32 *available_flags;
-        u32 root_page = 0x80010000;
+        TownResidentPage *root_page = (TownResidentPage *)0x80010000;
 
         available_flags = available;
 
         do {
-            choice = (*(Rec_D_80016000 **)(root_page + 0x6000))->services->rand_sn(4);
+            choice = root_page->scene_root->services->rand_sn(4);
         } while (available_flags[choice] == 0);
         set_script_flag_bit(choice + 0x9B7);
     } else {

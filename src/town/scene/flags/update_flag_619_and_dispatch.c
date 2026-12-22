@@ -17,6 +17,3 @@ void change_map_after_flag_test(s32 unused_0, s32 unused_1, s32 unused_2, s32 un
     town_scene_root->services->change_map(&pool_map_change_destination);
 }
 
-/* MECHANISM: The call-shaped body naturally gives the 0x18 frame with only ra saved.
-   The direct pointer/vtable load chain preserves the two dependent load-delay nops.
-   Town's 2.7.2-cdk-G0 schedule places the page base and indirect-call argument exactly. */

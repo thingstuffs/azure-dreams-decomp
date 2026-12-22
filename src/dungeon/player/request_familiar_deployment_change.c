@@ -11,6 +11,7 @@ extern void *familiar_record_slots[];
 s16 check_familiar_deployment_placement();
 #include "shared/dungeon_floor.h"
 #include "shared/object_node.h"
+#include "shared/actor_status_flags.h"
 
 /* Use or equip the item in the given slot: build the result message for the outcome, or fall through to the failure path. */
 s32 request_familiar_deployment_change(void *actor_arg, ObjectPosition *position, SpriteFrameState *display, DungeonItemEntry *item, s32 slot) {
@@ -27,11 +28,11 @@ s32 request_familiar_deployment_change(void *actor_arg, ObjectPosition *position
     player->actor.unk_8A = (s16) slot;
     if (reject_forbidden_familiar_recall(0) == 0) {
         if (player->familiar_slot_state[(s16)slot] == 2) {
-            display_formatted_context_message(&dungeon_familiar_collar_holder_blocks_takeout_message);
+            display_formatted_context_message(dungeon_familiar_collar_holder_blocks_takeout_message);
             return 1;
         }
         if (player->familiar_items[player->actor.unk_8A] == item) {
-            if (!(player->actor.tail.player.familiars[player->actor.unk_8A]->flags1C & 0x20000)) {
+            if (!(player->actor.tail.player.familiars[player->actor.unk_8A]->flags1C & ACTOR_PLAYER_AWARE)) {
                 /* Format the selected outcome, then terminate the message. */
                 msg = get_unused_text_buffer();
                 text = expand_text_control_codes(dungeon_familiar_lost_request_first_lead_message, msg);

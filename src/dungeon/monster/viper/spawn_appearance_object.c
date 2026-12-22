@@ -36,6 +36,7 @@ void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, Spri
             return;
         }
         actor->action_phase = 1;
+    /* fallthrough */
     case 1:
         if (actor_data->carried_item.kind != 0) {
             spawned_obj = allocate_flagged_object_node(0x12);
@@ -79,7 +80,7 @@ void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, Spri
 
         render->tpage_abr = 0x20;
         render->clut -= 0x80;
-        render->flags |= 0xC;
+        render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         actor_data->flags1C |= 0x10000000;
         render->color.word = 0x808080;
         actor->action_timer = 0x10;

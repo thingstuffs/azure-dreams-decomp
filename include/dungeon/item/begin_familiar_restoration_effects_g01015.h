@@ -33,20 +33,20 @@ typedef struct FamiliarRestorationBody {
     s16 angle_delta;
 } FamiliarRestorationBody;
 
-extern u8 D_800C152C[];
+s32 D_800C152C(void);
 extern u8 full_recovery_circle_sprite_sources[];
 extern u8 full_recovery_circle_message[];
 struct DungeonItemEntry;
 struct DroppedObjectMotionBody;
 
 
-extern s32 clipped_sprite_renderer_address(u8 *first_data, s32 link_value, struct SpriteFrameState *value_record);
-extern s32 D_800C1718[4];
+#include "engine/graphics/lit_mesh_callback_data.h"
+void D_800C1718(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* Shared import declarations; data casts preserve each measured view. */
 
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 s32 begin_familiar_restoration_effects(void);
 s32 use_item_to_draw_full_recovery_circle(ActorRecord *target, struct DungeonItemEntry *action_id, s16 action_type,
     struct DroppedObjectMotionBody *action_arg);

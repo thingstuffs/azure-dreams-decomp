@@ -33,7 +33,7 @@ void update_actor_state_and_directional_effect(ActorRecord *controller, ObjectPo
     {
         u8 *initial_effects;
 
-        if ((sprite->flags & 0xE000) == 0) {
+        if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
 

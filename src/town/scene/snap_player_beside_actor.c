@@ -8,9 +8,9 @@
 #include "town/scene/entry_requests.h"
 
 s32 snap_player_beside_actor(void) {
-    Rec_D_80016000 *object;
+    TownResourceContext *object;
     TownServiceTable *methods;
-    Rec_D_80016000 **object_slot;
+    TownResourceContext **object_slot;
     TownPositionState *initial_state;
     TownPositionState *updated_state;
     s32 saved_value;
@@ -20,7 +20,7 @@ s32 snap_player_beside_actor(void) {
     (*object_slot)->services->callback_258(15);
 
     object = *object_slot;
-    /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: town/func_8051F898). */
+    /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
     do {
         methods = object->services;
     } while (0);

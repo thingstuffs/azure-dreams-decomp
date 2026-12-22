@@ -1,4 +1,4 @@
 #include "common.h"
 
-/* Erased entry and prologue of the MAIN card server. */
+/* The erased start of the MAIN card server; it is all zeros. */
 const u32 D_802F11AC[29] __attribute__((aligned(4))) = { 0 };

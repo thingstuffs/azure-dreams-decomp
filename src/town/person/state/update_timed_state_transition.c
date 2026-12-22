@@ -1,5 +1,4 @@
 #include "town.h"
-/* Recovered retail twin. */
 #include "common.h"
 #include "town/person.h"
 #include "town/person/motion.h"

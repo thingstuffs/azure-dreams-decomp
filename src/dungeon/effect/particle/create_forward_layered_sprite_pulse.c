@@ -49,7 +49,7 @@ void create_forward_layered_sprite_pulse(s32 unused_phase, ActorRecord *unused_t
             render_flags = effect->sprite;
             render_flags->tpage_abr = 0x60;
             render_flags->flags =
-                (u16)(render_flags->flags | 0xC);
+                (u16)(render_flags->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
             effect_pos = effect->position;
             steps = (SignedPair16 *)&direction_offsets;
             effect_pos->x.v = source_pos->x.v;
@@ -75,7 +75,7 @@ void create_forward_layered_sprite_pulse(s32 unused_phase, ActorRecord *unused_t
             sprite->depth_bias = 0;
             sprite->clut = 0x7DCF;
             sprite->flags =
-                (u16)(sprite->flags | 0x100);
+                (u16)(sprite->flags | SPRITE_OWN_CLUT);
             select_record_entry_and_value(sprite, ribbon_sprite_entries, 0);
         }
         effect_index += 1;

@@ -28,7 +28,6 @@ void advance_damped_effect_and_expire(FadeEffect *effect, ObjectPosition *motion
     effect->remaining = ticks_left;
     effect->output = effect->current.packed;
     if (ticks_left <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }

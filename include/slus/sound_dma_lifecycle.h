@@ -7,11 +7,8 @@
 #include "engine/audio/spu.h"
 
 typedef volatile u16 SoundTransferRegister16;
-/* UNION: the status and transfer address registers of the one register block behind spu_registers are read
- * and written through the volatile member (ordered) by _spu_init, _spu_Fr_ and _spu_t and through the plain
- * member (value) by _spu_FwriteByIO, which polls the status it first read plainly. No function uses both
- * members; the object is the same hardware block in all four. Byte trial: with both registers declared
- * volatile alone, or plain alone, the unit compiles differently. */
+/* UNION: _spu_init, _spu_Fr_ and _spu_t use these SPU registers as volatile and _spu_FwriteByIO as plain; one
+ * form alone does not match. */
 typedef union SoundHalfwordCell {
     u16 value;
     SoundTransferRegister16 ordered;
@@ -76,9 +73,9 @@ extern char spu_fifo_status_timeout_label[];
 
 void DeliverEvent(u32 event_class, u32 event_spec);
 
-/* Address of the first variadic argument after the named parameter p.  Walking off &p only works where the
- * caller's argument area holds p (MIPS homes a0-a3); host gcc copies p to a local, so it uses its builtin,
- * and clang, which has no such builtin, keeps the walk. */
+/* Address of the first variadic argument after the named parameter p. Walking off &p only works where the
+ * caller's argument area holds p, as on MIPS. A host GNU C build may copy p to a local, so it uses its
+ * builtin; clang has no such builtin and keeps the walk. */
 #if defined(__GNUC__) && !defined(__clang__)
 #define NEXT_ARG(p) ((char *)__builtin_next_arg(p))
 #else

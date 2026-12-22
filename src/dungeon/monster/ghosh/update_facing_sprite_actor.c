@@ -22,7 +22,7 @@ void update_facing_sprite_actor(ActorRecord *state, ObjectPosition *unused, Spri
     advance_sprite_animation_and_textures(record);
     if (ghosh_pulunpa_node != 0) {
         calculated_direction =
-            ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
+            VIEW_DIRECTION(entity->facing);
         direction = calculated_direction;
 
         if (state->sprite_direction != direction) {
@@ -35,9 +35,9 @@ void update_facing_sprite_actor(ActorRecord *state, ObjectPosition *unused, Spri
 
         direction_flags = dir_sprite_flag;
         if (direction_flags[direction] != 0) {
-            record->flags |= 1;
+            record->flags |= SPRITE_FLIP_X;
         } else {
-            record->flags &= 0xFFFE;
+            record->flags &= ~SPRITE_FLIP_X;
         }
     }
 }

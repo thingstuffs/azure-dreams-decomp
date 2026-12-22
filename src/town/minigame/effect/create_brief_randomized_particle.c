@@ -49,6 +49,6 @@ void create_brief_randomized_particle(ObjectPosition *origin)
         sprite->frame_index = 0;
         sprite->frame_ticks = 0;
         sprite->color.word = color;
-        sprite->flags = sprite->flags | 0xC;
+        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
     }
 }

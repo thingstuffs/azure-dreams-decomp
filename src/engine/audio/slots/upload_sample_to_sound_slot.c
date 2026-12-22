@@ -5,7 +5,7 @@
 #include "engine/audio/sample_slot.h"
 
 /* Reserves a sound slot and transfers sample data to the requested sound RAM address. */
-s32 upload_sample_to_sound_slot(s32 src_addr, s32 sound_addr, s32 size, s16 requested_slot)
+s32 upload_sample_to_sound_slot(void *samples, s32 sound_addr, s32 size, s16 requested_slot)
 {
     s16 slot_id;
     s16 selected_slot;
@@ -36,7 +36,7 @@ s32 upload_sample_to_sound_slot(s32 src_addr, s32 sound_addr, s32 size, s16 requ
     slot = &audio_bank_slots[slot_index];
     slot->transfer.body_size = size;
     slot->marker = slot_id;
-    slot->source_address = src_addr;
+    slot->source = samples;
     slot->sample_size = size;
     slot->transfer.volume = 0x7F;
     slot->transfer.pan = 0x40;
@@ -47,11 +47,11 @@ s32 upload_sample_to_sound_slot(s32 src_addr, s32 sound_addr, s32 size, s16 requ
         return -1;
     }
     sound_addr = SpuSetTransferStartAddr(reserved_addr);
-    size = write_spu_transfer_data(src_addr, slot->transfer.body_size);
+    size = write_spu_transfer_data(samples, slot->transfer.body_size);
     if (size != slot->transfer.body_size) {
         return -1;
     }
-    slot->transfer.body_address = src_addr;
+    slot->transfer.body_address = samples;
     slot->transfer.spu_address = sound_addr;
     return slot_index;
 }

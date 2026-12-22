@@ -19,6 +19,7 @@
 #include "sdk/rand.h"
 /* Owner of the launched sprite sequence and its child counter at +0x14. */
 typedef struct LaunchedEffectBody {
+    /* PAD: Bytes 0x1D-0x97 keep the body layout. Nothing uses them after the node is cleared. */
     SpellEffectHeader spell;
     s16 unkC;
     s16 direction;
@@ -52,7 +53,7 @@ typedef struct CountedSpriteEffectBody {
 typedef struct SpriteEffectWithDataBody {
     LaunchedEffectBody *owner;
 } SpriteEffectWithDataBody;
-extern void register_node(void *, void *);
+#include "engine/node/registration.h"
 extern SpritePartCommand random_rotation_particle_source[];
 #include "shared/sprite_source.h"
 extern SpriteSourceEntry randomized_grayscale_effect_sprite_sources[];

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "engine/scene/palette_resource.h"
 
 #include "engine/cd.h"
 #include "engine/graphics.h"
@@ -8,7 +9,6 @@
 #include "engine/graphics/image_scratch.h"
 
 
-extern u8 scene_texture_data_resource[];
 
 /* Reads a texture and uploads it to VRAM, then reads the town menu code module; the status byte is cleared before each read. */
 void load_scene_texture_and_data(s8 *status) {

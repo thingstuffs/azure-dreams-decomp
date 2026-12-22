@@ -118,7 +118,7 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
 
     scratch->sort_depth = RotTransPers(&scratch->position, (s32 *)&scratch->screen_origin, &scratch->depth_cue,
                                        &scratch->gte_flag);
-    entry->flags |= 0x8000;
+    entry->flags |= SPRITE_OFFSCREEN;
     projected_depth = scratch->sort_depth;
     sort_depth = (base_depth = projected_depth - 10, base_depth - depth_bias);
     sprite_projection_matrix.t[2] = projected_depth * 4;
@@ -252,7 +252,7 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
                     u32 depth_offset_2;
 
                     packet->tag.len = 9;
-                    entry->flags &= 0x7FFF;
+                    entry->flags &= ~SPRITE_OFFSCREEN;
 
                     scratch->uv_u_extent += scratch->uv_u_start;
                     scratch->uv_v_extent =

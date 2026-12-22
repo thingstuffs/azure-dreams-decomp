@@ -3,7 +3,6 @@
 #include "common.h"
 
 
-/* Exact access views shared across registered binary consumers. */
 /* Two signed screen components used for ellipse triangle vertices. */
 typedef struct ScreenPoint16 {
     short vx;

@@ -3,7 +3,6 @@
 #include "town/map/state_ids_data.h"
 #include "dungeon/level/townmap.h"
 
-extern void *town_map_state_values[];
 
 /* Resume input and reset the countdown if the decrease takes the value below zero. */
 void lower_town_map_value_to_input(TownMapBody *state) {

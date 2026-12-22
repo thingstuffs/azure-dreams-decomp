@@ -18,6 +18,7 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/item.h"
 #include "dungeon/system.h"
+#include "slus.h"
 
 /* Body of the moving trail child: its callback's target/velocity record, whose first word is the parent
  * effect, and the phase after it (the impact child keeps its phase at the same offset). */
@@ -46,7 +47,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
     s32 delta_y;
     s32 frames;
     s32 velocity_y;
-    u8 *spawn_callback = D_800249DC;
+    void (*spawn_callback)() = D_800249DC;
     SpriteSourceEntry *template_data = fading_sprite_entries;
 
     actor = effect->spell.caster;
@@ -107,7 +108,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                 flags = render_data->flags;
                 render_data->color.word = 0x101010;
                 render_data->frame_entry = template_data;
-                render_data->flags = flags | 0xc;
+                render_data->flags = flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                 tpl = render_data->frame_entry;
                 render_data->source = tpl->source;
                 render_data->frame_index = 0;
@@ -133,7 +134,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
             if (resolve_record_orientation_or_fallback(actor_header->sprite->source, actor_header->sprite, &offset, 0) == 0) {
                 offset.vy = 0;
                 offset.vx = 0;
-                offset.vz = (actor_data->flags & 0x8000) ? -48 : 0;
+                offset.vz = (actor_data->flags & SPRITE_OFFSCREEN) ? -48 : 0;
             }
             target = scan_actor_along_heading(actor, actor_data->tile_x, actor_data->tile_y, actor->facing,
                                    (s16)get_spell_range(36));
@@ -143,8 +144,8 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                 actor->target_tile_y = actor_data->tile_y;
             } else {
                 render_data = NODE_HEADER(target)->sprite;
-                if ((render_data->flags & 0x8000) != 0) {
-                    if ((sprite->flags & 0x8000) != 0) {
+                if ((render_data->flags & SPRITE_OFFSCREEN) != 0) {
+                    if ((sprite->flags & SPRITE_OFFSCREEN) != 0) {
                         effect->spell.phase = 240;
                         return;
                     }
@@ -294,8 +295,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
     case 256:
         if (effect->ticks_left < 0) {
             g_dungeon_status.active_actor = 0;
-            NODE_HEADER(effect)->flags |= 0x8000;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(effect);
         }
         break;
     default:

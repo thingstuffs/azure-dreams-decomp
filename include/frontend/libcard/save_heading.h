@@ -1,5 +1,7 @@
 #ifndef FRONTEND_LIBCARD_SAVE_HEADING_H
 #define FRONTEND_LIBCARD_SAVE_HEADING_H
+#include "shared/sprite_part_command.h"
+#include "slus/display_commands.h"
 #include "frontend/libcard/display_node.h"
 #include "frontend/libcard/paired_choice.h"
 
@@ -15,8 +17,9 @@ enum {
  * +0xF0 refer to the display prefixes of the nodes starting at +0x100. */
 typedef struct CardHeadingDrawState {
     struct ObjectNodeHeader *owner;
-    u8 value_text[0x78];
-    u8 heading_text[0x3C];
+    OutlinedGradientCommands highlight_packets;
+    u8 pad_64[0x18];
+    SpritePartTexture heading_text[5];
     MenuDisplayBlock display_block;
     DisplayPositionWords display_vector;
     DisplayPositionWords common;

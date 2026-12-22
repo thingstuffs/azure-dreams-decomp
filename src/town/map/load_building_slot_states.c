@@ -10,7 +10,6 @@ void load_building_slot_states(void)
 {
     s32 entry_index;
     TownBuildingSlotRectangle *source_record;
-    u8 *page;
 
     source_record = town_building_slot_rectangles;
     for (entry_index = 0; entry_index < 0x22; entry_index++) {
@@ -19,12 +18,9 @@ void load_building_slot_states(void)
     }
 
     entry_index = 0;
-    /* BYTES: Loading the named page changes the size of the palette clear loop. */
-    page = (u8 *)0x80010000;
     do {
-        u8 *flag_slot = (u8 *)((uptr)entry_index + (uptr)page);
+        GAME_STATE->building_palette[0][entry_index] = 0;
+        GAME_STATE->building_palette[1][entry_index] = 0;
         entry_index++;
-        flag_slot[0x3608] = 0;
-        flag_slot[0x360A] = 0;
     } while (entry_index < 2);
 }

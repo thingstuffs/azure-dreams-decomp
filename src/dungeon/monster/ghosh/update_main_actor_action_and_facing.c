@@ -63,7 +63,7 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *con
     }
     if (!(g_dungeon_status.flags & 0x2000)) {
         state_flags = entity->flags1C;
-        override_flag = state_flags & 0x100;
+        override_flag = state_flags & ACTOR_PUSH_PENDING;
         action_actor = actor;
         if (override_flag) {
             begin_pushed_actor_move(action_actor, context, map_actor, entity);
@@ -79,8 +79,8 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *con
             }
             if (current_anim != idle_anim) {
                 map_actor->frameTable = idle_anim;
-                action_data = (u8 *)(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7);
-                action_data += (u32)idle_anim; /* BYTES: the integer sum keeps the addu operand order; table index spellings swap it (bytes-20261221-m27) */
+                action_data = (u8 *)VIEW_DIRECTION(entity->facing);
+                action_data += (u32)idle_anim; /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
                 select_sprite_entry(map_actor, *action_data, 0);
             }
             actor->action_id = 0xEU;
@@ -111,7 +111,7 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *con
             begin_actor_move_to_target_facing(actor, context, map_actor, entity);
             finish_actor_parent_motion(actor, context, map_actor, entity);
             map_actor->frameTable = ghosh_frame_set_3;
-            select_sprite_entry(map_actor, ghosh_frame_set_3[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7], 0);
+            select_sprite_entry(map_actor, ghosh_frame_set_3[VIEW_DIRECTION(entity->facing)], 0);
             actor->height_offset.value = 0;
             return;
         }
@@ -150,7 +150,7 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *con
             }
             action_flags = entity->action_flags | 0x4000;
             entity->action_flags = action_flags;
-            if (!(action_flags & 0x8000)) {
+            if (!(action_flags & ACTOR_ACTION_PENDING)) {
                 advance_actor_path(actor, context, map_actor, entity);
                 return;
             }
@@ -191,7 +191,7 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *con
         }
     }
     entity_flags = entity->flags1C;
-    if (entity_flags & 0x2000) {
+    if (entity_flags & ACTOR_PLAYER_SIDE) {
         return;
     }
     if (GAME_STATE->log.head.flags & 8) {
@@ -204,7 +204,7 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *con
             return;
         }
     }
-    if (entity_flags & 0x430) {
+    if (entity_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED)) {
         return;
     }
     if ((test_neighbor_position_relation(map_actor->tile_x, map_actor->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y) << 0x10)

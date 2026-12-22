@@ -1,6 +1,6 @@
 #ifndef TOWN_MAP_RESOURCE_H
 #define TOWN_MAP_RESOURCE_H
-/* Prototypes of the functions defined in src/town/map/resource/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/map/resource/. */
 
 #include "common.h"
 #include "town/scene/collision.h"
@@ -33,7 +33,7 @@ void write_resource_command(s32 value, s32 code);
 
 extern u32 town_map_resource_load_descriptor[2];
 
-extern u8 *yorozu_item_record_table_ptr[];
+extern struct ItemRecord *yorozu_item_record_table_ptr[];
 extern s32 yorozu_cycling_prop_mesh_pairs[][2];
 extern s32 yorozu_paired_prop_meshes[][2];
 extern s32 yorozu_multi_part_prop_meshes[];

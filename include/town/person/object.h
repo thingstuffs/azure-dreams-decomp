@@ -1,7 +1,7 @@
 #ifndef TOWN_PERSON_OBJECT_H
 #define TOWN_PERSON_OBJECT_H
 struct TownObjectRecord;
-/* Prototypes of the functions defined in src/town/person/object/ (one true prototype each; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/town/person/object/. */
 
 #include "common.h"
 #include "shared/town_object.h"
@@ -38,13 +38,16 @@ void set_person_descriptor_tables(struct TownObjectRecord *object);
 void set_object_data_tables_with_link(struct TownObjectRecord *object);
 
 /* call_object_callback.c */
-void call_object_callback(struct S_800C3960_0 *object, ObjectPosition *context, SpriteFrameState *motion);
+void call_object_callback(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *motion);
+
+/* The same routine under the name the resident message code compares with. */
+void person_motion_tag(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *motion);
 
 /* check_active_transform_object.c */
 s32 check_active_transform_object(TownObjectRecord *other);
 
 /* clear_object_slot_and_mark_removed.c */
-void clear_object_slot_and_mark_removed(void *object);
+void clear_object_slot_and_mark_removed(TownObjectRecord *object);
 
 /* clear_object_slot_and_run_callbacks.c */
 void clear_object_slot_and_run_callbacks(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
@@ -77,8 +80,8 @@ void initialize_orbiting_object(TownObjectRecord *object, ObjectPosition *unused
 /* Install the generic person handlers, store the four per-person data tables
  * (+0x58, +0x5C, +0x7C and the descriptor at +0x80) and register the object in
  * object_index_slots[slot]. */
-void func_800C3050(struct TownObjectRecord *object, s32 slot_index, void *field_58_value, void *field_5c_value, void *field_7c_value, void *field_80_value);
-void register_object_slot_with_tables(struct TownObjectRecord *object, s32 slot_index, void *field_58_value, void *field_5c_value, void *field_7c_value, void *field_80_value);
+void func_800C3050(struct TownObjectRecord *object, s32 slot_index, TownStateHandler *state_handlers, TownIndexedHandler *indexed_handlers, s32 **animation_tables, PersonDescriptor *descriptor);
+void register_object_slot_with_tables(struct TownObjectRecord *object, s32 slot_index, TownStateHandler *state_handlers, TownIndexedHandler *indexed_handlers, s32 **animation_tables, PersonDescriptor *descriptor);
 
 /* reset_heading_and_update_object.c */
 void reset_heading_and_update_object(TownObjectRecord *object, ObjectPosition *update_context, SpriteFrameState *setup_context);
@@ -202,7 +205,7 @@ void update_person_object(TownObjectRecord *object, ObjectPosition *position, Sp
 /* update_transform_object_on_request.c */
 void update_transform_object_on_request(TownObjectRecord *object, s32 request_data, s32 request_param, s32 check_param);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 void initialize_object_entries(TownObjectRecord *state, SpriteFrameState *output, s32 *entries);
 
 void interpolate_person_to_saved_position(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *output);
@@ -227,7 +230,7 @@ void advance_counter_and_start_entity_countdown(TownObjectRecord *object, Object
 
 extern u8 common_object_sprite_sources[];
 
-extern u8 person_approach_state_address[];
+void person_approach_state_address(TownObjectRecord *object, ObjectPosition *position);
 extern PersonDescriptor mia_descriptor;
 extern TownIndexedHandler mia_script_action_handlers[];
 

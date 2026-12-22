@@ -19,10 +19,6 @@
 #include "sdk/libc.h"
 #include "dungeon/monster/kraken_frames.h"
 
-   /* arg0 in update_actor_movement_and_emit_particles */
-
-   /* obj in update_actor_movement_and_emit_particles */
-
 
 
 /* Updates actor movement, emits particles, and settles the actor onto its tile. */
@@ -74,7 +70,7 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
 
                 particle_work->lifetime = 10;
                 sprite_flags = sprite->animation_resource;
-                component_work = particle_sprite->flags | 0xC;
+                component_work = particle_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                 particle_sprite->scale_y = 0x1800;
                 particle_sprite->scale_x = 0x1800;
                 particle_sprite->animation_resource = sprite_flags;
@@ -101,7 +97,7 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
             begin_actor_display_action(actor, motion, sprite, kraken_frame_set);
             break;
         }
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             actor->action_timer = 0;
             actor->action_phase = 2;
             break;
@@ -128,7 +124,7 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
         if (timer > 0) {
             actor->action_timer = actor->action_timer - 1;
         } else {
-            if (sprite->flags & 0x6000) {
+            if (sprite->flags & SPRITE_ANIM_DONE) {
                 actor->action_timer = 0;
             }
         }
@@ -183,7 +179,7 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->frameTable = kraken_frame_set_1;
             select_sprite_entry(sprite,
-                          kraken_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                          kraken_frame_set_1[VIEW_DIRECTION(entity->facing)],
                           0);
             if ((g_dungeon_status.pending_display_owner) == NODE_HEADER(entity)) {
                 *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7FFFFFFF;

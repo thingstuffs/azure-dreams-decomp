@@ -25,6 +25,8 @@ from layout_dependencies import consumer_paths, include_parents
 from layout_identity import canonical, digest, reassemble
 from source_layout import ROOT, registry, row_relative, slus_source
 
+execute = subprocess.run          # tools/typing/compile_memo.py puts its remembered steps here
+
 
 def maps(table, inline=False):
     data = rows(table)
@@ -120,7 +122,7 @@ def compilation_input(root, rel, recipe, workspace):
 
 
 def command(args, *, cwd, data=None, env=None):
-    result = subprocess.run(list(map(str, args)), cwd=cwd, input=data, capture_output=True, env=env)
+    result = execute(list(map(str, args)), cwd=cwd, input=data, capture_output=True, env=env)
     if result.returncode:
         raise ValueError('compile command failed: ' + result.stderr.decode(errors='replace')[-500:])
     return result.stdout

@@ -3,6 +3,7 @@
 #include "shared/game_state.h"
 #include "engine/entity.h"
 #include "dungeon/player/familiar_record.h"
+#include "shared/actor_status_flags.h"
 
 extern void copy_entity_record(void *dst, void *src);
 /* Copies source template data, updates object direction fields, and sets a flag. */
@@ -45,5 +46,5 @@ void apply_actor_template_and_direction(ActorRecord *obj, s16 unused, DungeonIte
             obj->ai_mode = (u8)slot[0x2098 / 2];
         }
     }
-    obj->flags1C |= 0x20000;
+    obj->flags1C |= ACTOR_PLAYER_AWARE;
 }

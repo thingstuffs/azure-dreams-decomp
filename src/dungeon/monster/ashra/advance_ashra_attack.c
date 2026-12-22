@@ -25,23 +25,23 @@ void advance_ashra_attack(ActorRecord *action, ObjectPosition *actor_id, SpriteF
     action->action_timer--;
     switch (state) {
     case 0:
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             action->action_phase = 0xFF;
-            sprite->flags |= 0x6000;
+            sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
         sprite->frameTable = ashra_frame_set_3;
         select_sprite_entry(sprite,
-            ashra_frame_set_3[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            ashra_frame_set_3[VIEW_DIRECTION(actor->facing)],
             0);
         action->action_phase++;
         return;
 
     case 1:
         if (((sprite->frame_index == 6) &&
-             (sprite->flags & 0x1000)) ||
-            (sprite->flags & 0x8000)) {
+             (sprite->flags & SPRITE_ANIM_STEPPED)) ||
+            (sprite->flags & SPRITE_OFFSCREEN)) {
             play_sound_if_enabled(0x808);
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             action->action_phase = 0xFF;
@@ -49,7 +49,7 @@ void advance_ashra_attack(ActorRecord *action, ObjectPosition *actor_id, SpriteF
         return;
 
     case 0xFF:
-        if (sprite->flags & 0xE000) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             set_record_integer_tile_center(actor_id, sprite->tile_x, sprite->tile_y);
             spend_actor_mp(actor, 0x100);
             action->unk_8C.handler = ashra_action_continuation_address;

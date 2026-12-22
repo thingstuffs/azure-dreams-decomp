@@ -1,17 +1,13 @@
 #ifndef TOWN_MENU_PRIMITIVE_SCALE_EFFECT_G00581_H
 #define TOWN_MENU_PRIMITIVE_SCALE_EFFECT_G00581_H
-/* inferred-strong primitive_scale_effect_g00581; shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800AA1AC, CL:town/func_800AA268. */
 
 #include "common.h"
 #include "shared/town_object.h"
 #include "shared/sprite_frame_state.h"
 
 
-/* arg2 in update_scale_effect_and_advance */
 
-
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 void initialize_neutral_primitive(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *primitive);
 
 #endif

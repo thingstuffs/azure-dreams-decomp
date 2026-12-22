@@ -15,6 +15,7 @@
 #include "dungeon/data.h"
 #include "dungeon/player/held_item_kind_data.h"
 #include "dungeon/player/familiar_frames.h"
+#include "shared/actor_status_flags.h"
 
 
 
@@ -29,20 +30,22 @@ void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFram
     s32 phase;
     ActorRecord *child;
     SpriteFrameState *anim_sprite;
+    u8 *frames;
 
     phase = action->actor.action_phase;
     switch (phase) {
     case 0:
-        if (sprite->flags & 0x6000) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             motion->velocity_z.v = 0xFFEA0000;
-            if (entity->flags1C & 0x100000) {
+            if (entity->flags1C & ACTOR_CARRYING) {
                 sprite->frameTable = player_throw_frame_set;
             } else {
                 sprite->frameTable = player_jump_direction_frames;
             }
             anim_sprite = sprite;
-            direction = ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
-            set_sprite_animation_frame(anim_sprite, ((u8 *)anim_sprite->frameTable)[direction], 0, 1);
+            direction = VIEW_DIRECTION(entity->facing);
+            frames = anim_sprite->frameTable;
+            set_sprite_animation_frame(anim_sprite, frames[direction], 0, 1);
             action->actor.action_phase++;
         }
         return;
@@ -55,13 +58,13 @@ void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFram
             s32 update_direction;
 
             motion->velocity_z.v = 0;
-            if (entity->flags1C & 0x100000) {
+            if (entity->flags1C & ACTOR_CARRYING) {
                 action->actor.unk_8C.handler = handle_carrying_player_input;
             } else {
                 anim_sprite = sprite;
                 animations = player_throw_followup_frames;
                 anim_sprite->frameTable = animations;
-                update_direction = ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
+                update_direction = VIEW_DIRECTION(entity->facing);
                 set_sprite_animation_frame(anim_sprite, animations[update_direction], 0, 1);
             }
             action->actor.action_phase++;
@@ -82,13 +85,13 @@ void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFram
                     ((ActorRecord *)action->unk_124)->attack_bonus = 2;
                     append_packed_action_record(entity, 0x30, action->actor.action_timer, 0);
 
-                    entity->flags1C &= 0xFFEFFFFF;
+                    entity->flags1C &= ACTOR_CARRYING_CLEAR_MASK;
                     saved_state = *(s32 *)&held_item_record;
                     *(s32 *)&held_item_record = 0;
                     g_dungeon_status.activity_counts.parts.pending_action_count++;
                     sprite->frameTable = player_jump_frame_set;
                     saved_held_item_word = saved_state;
-                    set_sprite_animation_frame(sprite, player_jump_frame_set[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7], 5, 1);
+                    set_sprite_animation_frame(sprite, player_jump_frame_set[VIEW_DIRECTION(entity->facing)], 5, 1);
                     play_sound_if_enabled(0x512);
                     return;
                 }
@@ -97,7 +100,7 @@ void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFram
         return;
     case 2:
         anim_sprite = sprite;
-        if ((anim_sprite->flags & 0x6000) &&
+        if ((anim_sprite->flags & SPRITE_ANIM_DONE) &&
             ((s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0)) {
             entity_flags = entity->flags1C;
             if (entity_flags & 0x200000) {

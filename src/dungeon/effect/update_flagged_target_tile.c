@@ -10,6 +10,7 @@
 #include "dungeon/player/object.h"
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/actor_status_flags.h"
 
 /* actor_render_callbacks[8] receives the same actor in both body slots. */
 /* Award experience for a flagged target, detach it, update its tile flags, then unlink it and flag it for removal. */
@@ -21,7 +22,7 @@ void update_flagged_target_tile(ActorRecord *unused_0, ObjectPosition *unused_1,
     u8 tile_y;
 
     target_body = target;
-    if (source->flags & 0xE000) {
+    if (source->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(target_body)) {
             g_dungeon_status.pending_display_owner = ((s32)g_dungeon_status.pending_display_owner) & 0x7FFFFFFF;
         }
@@ -31,7 +32,7 @@ void update_flagged_target_tile(ActorRecord *unused_0, ObjectPosition *unused_1,
         tile_x = source->tile_x;
         tile_y = source->tile_y;
         update_mask = 0x3000;
-        if (target_flags & 0x2000) {
+        if (target_flags & ACTOR_PLAYER_SIDE) {
             update_mask = 0x300;
         }
         update_map_cell_flags_with_item_limit(tile_x, tile_y, update_mask);

@@ -1,8 +1,8 @@
 #include "engine/scene/cd_cohort_types.h"
 #include "slus/runtime_saved_state_data.h"
 
-/* Two adjacent scalar globals (loaded/stored individually via $gp) that are
- * also treated as one small struct when their combined address is taken. */
+/* Two adjacent globals are read and written one at a time, but are treated as one small struct when their
+ * combined address is taken. */
 
 /* The byte at 0x800814AC also supplies the base address for the CD pair at
  * 0x800814B0, four bytes later. */

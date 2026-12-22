@@ -3,9 +3,8 @@
 #include "shared/entity.h"
 
 
-/* UNION: copy_entity_record tests the tag byte (+1) of grp48 on the destination and source records and
- * copies the same four-byte field whole between them. Byte trial: without the u32 member the field loses
- * word alignment and the copy compiles to lwl/lwr instead of lw/sw. */
+/* UNION: copy_entity_record tests the tag byte (+1) of grp48 and also copies the same four bytes whole;
+ * without the u32 member the copy does not match. */
 typedef union
 {
     u32 raw;

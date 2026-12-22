@@ -37,6 +37,7 @@ typedef struct GrowingTargetSpellBody {
 /* Body of the fading projectile spells: the common prefix, a wait counter and a flag halfword (bit 0x8000 is set by
  * every projectile particle's update and cleared by the spell; the staged variant also counts in its low bits). */
 typedef struct FadingProjectileSpellBody {
+    /* PAD: Bytes 0x0C-0x4F keep the body layout. Nothing uses them after the node is cleared. */
     SpellEffectHeader spell;
     u8 pad_0C[0x44];
     u16 wait_ticks;

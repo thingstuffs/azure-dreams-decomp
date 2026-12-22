@@ -18,9 +18,9 @@ void advance_or_block_fading_record(RadialParticleBurstBody *state, ObjectPositi
     u8 blue;
     u8 green;
 
-    if (record->flags & 0xE000) {
+    if (record->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
         NODE_HEADER(state)->flags =
-            (s16)(NODE_HEADER(state)->flags | 0x8000);
+            (s16)(NODE_HEADER(state)->flags | NODE_REMOVE);
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }

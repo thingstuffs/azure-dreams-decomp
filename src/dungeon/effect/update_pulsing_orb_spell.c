@@ -24,15 +24,11 @@
 #include "shared/sprite_part_command.h"
 
 
-/* The JAL at DUNGEON +0x190ead0 uses the three-argument chance-action ABI. */
 s32 try_apply_action_by_chance(void *actor, s32 chance, s32 action);
 
 /* The ellipse parameter block is local to the selector 37 bank. */
-/* The absolute operand at DUNGEON +0x190e704 selects the fading child texture. */
 #include "dungeon/effect.h"
 #include "dungeon/data.h"
-/* The absolute operand at DUNGEON +0x190e590 selects the ramp child textures. */
-/* The bank-local texture operand at DUNGEON +0x190deb4 supplies the spell sprite. */
 
 void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
@@ -70,15 +66,16 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
         draw_textured_ellipse(&pulsing_orb_ellipse_parameters, &rect.rect, 1, 0);
         rectangle_effect_updated = 1;
         spell->effect.phase++;
+    /* fallthrough */
     case 1:
         if (!get_sprite_attachment_vector(caster_node->sprite->source, caster_node->sprite, &offset, 0) &&
-            !(caster_node->sprite->flags & 0x8000)) {
+            !(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
         position->x.w.i = caster_position->x.w.i;
         position->y.w.i = caster_position->y.w.i;
         position->z.w.i = caster_position->z.w.i;
-        if (!(caster_node->sprite->flags & 0x8000)) {
+        if (!(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             position->x.w.i += offset.vx;
             position->y.w.i += offset.vy;
             position->z.w.i += offset.vz;
@@ -93,7 +90,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
             sprite->tpage_abr = 0x20;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
             sprite->scale_x = sprite->scale_y = 2000;
-            sprite->flags |= 12;
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             spell->flags |= 4;
         }
         if (caster->target) {
@@ -144,7 +141,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
             sprite->scale_x -= spell->pulse_step;
             sprite->scale_y -= spell->pulse_step;
         }
-        /* BYTES: The single-iteration loop weights references to spell so the compiler preserves the saved-register order. */
+        /* BYTES: without the loop that runs once, the saved values end up in other registers and do not match. */
         do {
             if (++spell->pulse_ticks >= spell->pulse_period) {
                 spell->pulse_ticks = 0;
@@ -232,7 +229,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
                 register_node(node, project_sprite_chain);
                 child_sprite = node->sprite;
                 child_sprite->tpage_abr = 0x20;
-                child_sprite->flags |= 12;
+                child_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 child_sprite->depth_bias = 6;
                 child_sprite->flags |= 0x80;
                 child_position = node->position;
@@ -296,7 +293,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
                 register_node(node, project_sprite_chain);
                 child_sprite = node->sprite;
                 child_sprite->tpage_abr = 0x20;
-                child_sprite->flags |= 12;
+                child_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 target_position = NODE_HEADER(caster->target)->position;
                 child_position = node->position;
                 child_position->x.v = target_position->x.v + ((((rand() & 31) + 16) * random_sign()) << 16);
@@ -341,8 +338,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
             spell->timer--;
             if (!rectangle_effect_updated) {
                 g_dungeon_status.active_actor = 0;
-                NODE_HEADER(spell)->flags |= NODE_REMOVE;
-                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+                NODE_MARK_REMOVE(spell);
             } else {
                 rectangle_effect_updated = 0;
             }

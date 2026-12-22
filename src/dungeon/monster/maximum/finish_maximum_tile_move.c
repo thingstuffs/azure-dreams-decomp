@@ -16,7 +16,7 @@ void finish_maximum_tile_move(ActorRecord *body, ObjectPosition *position, Sprit
     if (update_actor_movement_to_tile(body, position, sprite, actor) != 0) {
         spend_actor_mp(actor, 5);
         advance_status_timers(actor);
-        if ((check_actor_floor_trap(sprite, actor) << 0x10) <= 0) {
+        if (check_actor_floor_trap(sprite, actor) <= 0) {
             return;
         }
         body->unk_8C.handler = &dispatch_dragon_actions;

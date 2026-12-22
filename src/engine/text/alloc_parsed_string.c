@@ -5,12 +5,8 @@
 /* Returns 1 if the NUL-terminated string contains a byte other than
  * space (0x20) or newline (0x0A) before its terminator, else 0. */
 
-/* Pool allocator: matched (gcc 2.8.1, src/code7.c) as
- * `void allocate_node_body(int a0,int a1,int a2,int a3)` (forwards (0,0,a0,a3) to
- * create_node_with_record_pair). Declared here via a K&R (unspecified-args) prototype so the
- * call sets ONLY $a0=0x100 (matching the target, which never touches
- * a1-a3), and its real return value ($v0, forwarded from the inner call
- * despite the other TU's `void` signature) is captured here as a pointer. */
+/* Only the size 0x100 is passed to allocate_node_body, and the pointer it passes on from
+ * create_node_with_record_pair is used. */
 
 /*
  * Parses nonblank text into a new 0x100-byte buffer, returning NULL if blank or allocation fails.

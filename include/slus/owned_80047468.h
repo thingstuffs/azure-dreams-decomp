@@ -1,7 +1,6 @@
 #ifndef SLUS_OWNED_80047468_H
 #define SLUS_OWNED_80047468_H
 
-/* Present C interface; historical filename and TU boundary remain inferred. */
 #include "common.h"
 #include "shared/game_work.h"
 

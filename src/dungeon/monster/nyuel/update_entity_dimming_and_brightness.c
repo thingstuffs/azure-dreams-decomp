@@ -23,6 +23,7 @@ extern s32 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/monster/nyuel_frames.h"
 
 #include "dungeon/actor/state.h"
+#include "shared/actor_status_flags.h"
 
 /* Updates entity dimming, status behavior, and brightness recovery. */
 void update_entity_dimming_and_brightness(ActorRecord *controller, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {
@@ -42,7 +43,7 @@ void update_entity_dimming_and_brightness(ActorRecord *controller, ObjectPositio
         sprite->color.c.b = shade;
         sprite->color.c.g = shade;
         sprite->color.c.r = shade;
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         sprite->frameTable = nyuel_frame_set_1;
@@ -52,7 +53,7 @@ void update_entity_dimming_and_brightness(ActorRecord *controller, ObjectPositio
         facing_frames = sprite->frameTable;
         select_sprite_entry(sprite,
             facing_frames[
-                ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
+                VIEW_DIRECTION(entity->facing)],
             0);
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -63,7 +64,7 @@ void update_entity_dimming_and_brightness(ActorRecord *controller, ObjectPositio
 
     case 1:
         if ((get_entity_effect_value(entity, STATUS_SLEEP) << 16) == 0) {
-            if (sprite->flags & 0x8000) {
+            if (sprite->flags & SPRITE_OFFSCREEN) {
                 s32 cleared_flags;
 
                 sprite->color.c.b = 0x80;
@@ -94,11 +95,11 @@ void update_entity_dimming_and_brightness(ActorRecord *controller, ObjectPositio
                 return;
             }
             entity_flags = entity->flags1C;
-            if (entity_flags & 0x100) {
+            if (entity_flags & ACTOR_PUSH_PENDING) {
                 begin_pushed_actor_move(controller, context, sprite, entity);
                 return;
             }
-            if (entity_flags & 0x80000) {
+            if (entity_flags & ACTOR_LIFTED) {
                 begin_actor_move_to_target_facing(controller, context, sprite, entity);
                 func_801737C4(controller, context, sprite, entity);
                 return;
@@ -137,7 +138,7 @@ void update_entity_dimming_and_brightness(ActorRecord *controller, ObjectPositio
                 return;
             }
 
-            if (sprite->flags & 0x8000) {
+            if (sprite->flags & SPRITE_OFFSCREEN) {
                 s32 cleared_flags;
 
                 sprite->color.c.b = 0x80;

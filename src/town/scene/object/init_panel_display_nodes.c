@@ -67,7 +67,7 @@ s32 init_panel_display_nodes(void) {
         render_state->scale_x = 0x1000;
         func_80034A1C(render_state, collection_actor_jump_frames, 0);
         render_state->color.word = 0x00808080;
-        func_8023FAE8(NODE_BODY(node), node->position, D_8052FF84);
+        func_8023FAE8(NODE_BODY(node), node->position, collection_actor_collision_bounds);
     }
 
     remaining = 7;

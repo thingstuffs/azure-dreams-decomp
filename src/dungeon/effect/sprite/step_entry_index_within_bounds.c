@@ -18,16 +18,16 @@ void step_entry_index_within_bounds(SpriteFrameState *entry, s16 *step, s32 lowe
 
     index = entry->frame_index;
     if (index < (s16)lower) {
-        pending_update = entry->flags | 0x4000;
+        pending_update = entry->flags | SPRITE_ANIM_ENDED;
         entry->frame_index = lower;
         entry->flags = pending_update;
         return;
     }
     if (index > (s16)upper) {
-        pending_update = entry->flags | 0x4000;
+        pending_update = entry->flags | SPRITE_ANIM_ENDED;
         entry->frame_index = upper;
         entry->flags = pending_update;
         return;
     }
-    entry->flags &= 0xBFFF;
+    entry->flags &= ~SPRITE_ANIM_ENDED;
 }

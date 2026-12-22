@@ -9,6 +9,7 @@
 #include "dungeon/level.h"
 #include "dungeon/item.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/actor_status_flags.h"
 
 
    /* The movement queue index selects the next stored X and Y path entries. */
@@ -37,14 +38,14 @@ void advance_actor_path_and_facing(ActorRecord *body, ObjectPosition *unused, Sp
         (sprite->frameTable) = kewne_direction_frames;
         select_sprite_entry(
             sprite,
-            kewne_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            kewne_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
     }
 
     old_x = sprite->tile_x;
     old_y = sprite->tile_y;
     tile_mask = 0x3000;
-    if (actor->flags1C & 0x2000) {
+    if (actor->flags1C & ACTOR_PLAYER_SIDE) {
         tile_mask = 0x300;
     }
     update_map_cell_flags_with_item_limit(old_x, old_y, tile_mask);
@@ -58,7 +59,7 @@ void advance_actor_path_and_facing(ActorRecord *body, ObjectPosition *unused, Sp
     new_x = sprite->tile_x;
     new_y = sprite->tile_y;
     tile_mask = 0x3000;
-    if (actor->flags1C & 0x2000) {
+    if (actor->flags1C & ACTOR_PLAYER_SIDE) {
         tile_mask = 0x300;
     }
     cycle_map_cell_flags(new_x, new_y, tile_mask);
@@ -66,7 +67,7 @@ void advance_actor_path_and_facing(ActorRecord *body, ObjectPosition *unused, Sp
     actor->facing = get_rounded_facing_and_rounding_flag(
         old_x, old_y, sprite->tile_x, sprite->tile_y,
         &path_actor->action_state_flags);
-    actor->flags1C |= 0x40000000;
+    actor->flags1C |= ACTOR_REFRESH_GROUND;
     body->action_id = 0xF;
     body->unk_8C.handler = 0;
 

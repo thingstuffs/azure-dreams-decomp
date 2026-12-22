@@ -112,9 +112,5 @@ s32 create_title_menu_cursor(void)
     return 0;
 }
 
-/* MECHANISM: Declare the held s3 anchor before two independent 12-byte stack locals to match the 0x48 prologue.
-   The three-way selection is a switch: gcc 2.7.2 emits the balanced tree (beq ==1, slti 2, beq ==0,
-   beq ==2) retail shows, case 1 last so its addiu falls into the join; each case stores its own
-   anchor offset and the join stores the anchor (the old default arm's jump is now the missing-default fall-out).
-   The switch's end label also ends the fall-through extended block, so shared_part_y stays
-   s2+0xC instead of CSE-folding to s0+0x2C - no keep needed. */
+/* The case order of the switch and the position of anchor among the declarations are needed to match the
+ * original. */

@@ -18,10 +18,6 @@ s32 CheckBuildBuildingLandNo(u8 record_key, s8 *slots_out)
     u32 first_id;
     u32 second_id;
     u8 single_id;
-    TownBuildingSlotCursor *slot_pair;
-    TownBuildingSlotRectangle *entry;
-    TownBuildingRecord *match_record;
-    TownBuildingRecord *match_records;
 
     slot_count = 0;
     records_2 = town_building_records;
@@ -71,28 +67,20 @@ s32 CheckBuildBuildingLandNo(u8 record_key, s8 *slots_out)
     }
     case 1:
     {
-        TownBuildingSlotRectangle *entries;
-        GameState *slots_page;
         s32 excluded_id = 0;
         slot = 0;
         /* BYTES: index from the save page before adding the building slot offset. */
-        slots_page = GAME_STATE;
-        entries = &town_building_slot_rectangles[0];
         record_id = record_key & 0xFF;
-        match_records = town_building_records;
-        match_record = match_records + record_id;
         do {
             slot_index = slot & 0xFF;
-            slot_pair = (TownBuildingSlotCursor *)(slot_index * 2 + (unsigned long)slots_page);
-            first_id = slot_pair->building_id;
-            if (first_id == record_id || (second_id = slot_pair->palette, second_id == record_id)) {
+            first_id = GAME_STATE->building_slots[slot_index][0];
+            if (first_id == record_id || (second_id = GAME_STATE->building_slots[slot_index][1], second_id == record_id)) {
                 slots_out = slots_start;
                 slot_count = 0;
                 break;
             }
-            entry = (TownBuildingSlotRectangle *)(slot_index * 8 + (unsigned long)entries);
-            if (entry->width == match_record->slot_width &&
-                entry->height == match_record->slot_height &&
+            if (town_building_slot_rectangles[slot_index].width == town_building_records[record_id].slot_width &&
+                town_building_slot_rectangles[slot_index].height == town_building_records[record_id].slot_height &&
                 first_id >= 0x2D) {
                 excluded_id = 0x30;
                 if (first_id != excluded_id && second_id == 0) {

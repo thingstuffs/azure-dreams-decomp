@@ -21,7 +21,7 @@ void update_controller_buttons_and_triggers(void)
     history->old = prev_buttons;
     pad_state->buttons = read_combined_controller_buttons(0);
 
-    if ((pad_state->buttons & 0xF000) == 0xF000) {
+    if ((pad_state->buttons & PAD_DIRECTIONS) == 0xF000) {
         pad_state->buttons = 0;
     }
 

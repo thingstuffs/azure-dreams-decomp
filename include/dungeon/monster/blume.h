@@ -18,6 +18,7 @@ extern u8 blume_direction_frames_2[];
 
 
 typedef struct DirectionalParticlesAndResetActorBody {
+    /* PAD: Bytes 0x00-0x95, 0x9A, 0x9C-0x9D, 0xA0-0xA3 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x96];
     u16 lifetime;
     u16 hit_state;
@@ -80,7 +81,7 @@ extern u8 blume_hurt_direction_frames[];
 extern u8 blume_spell_direction_frames[];
 extern u8 blume_wait_direction_frames[];
 
-extern u8 D_80170FD8[];
+s32 D_80170FD8(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void D_80171A18(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 #endif

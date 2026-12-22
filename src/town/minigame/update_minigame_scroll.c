@@ -32,6 +32,7 @@ void update_minigame_scroll(MinigameDisplayObjectsBody *scroll)
         }
     }
 
+    /* fallthrough */
     case 3:
         scroll->scroll_offset = scroll->scroll_offset - scroll->step;
         if ((s16)scroll->scroll_offset < 0) {

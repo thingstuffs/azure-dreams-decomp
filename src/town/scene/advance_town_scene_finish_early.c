@@ -25,12 +25,12 @@ s32 advance_town_scene_finish_early(TownObjectSet *kind, s32 entry_index)
             TownPositionState *ptr;
             set_script_flag_bit(F_sbs32_pad31);
             ptr = town_scene_root->position;
-            ptr->default_script = D_8001D6B0;
+            ptr->default_script = bar_pad32_set_default_script;
         } else {
             TownPositionState *ptr;
             set_script_flag_bit(F_sbs32_pad31);
             ptr = town_scene_root->position;
-            ptr->default_script = D_8001D7A0;
+            ptr->default_script = bar_pad32_clear_default_script;
         }
     } else {
         func_80019988();
@@ -44,5 +44,3 @@ s32 advance_town_scene_finish_early(TownObjectSet *kind, s32 entry_index)
     return 0;
 }
 
-/* MECHANISM: Recovering 800183C4/800183EC as local joins removed phantom calls and the s2 hold,
-   yielding the retail 0x20/s0-s1-ra prologue. */

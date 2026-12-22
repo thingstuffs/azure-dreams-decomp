@@ -34,7 +34,7 @@ void update_viper_dash_motion(ActorRecord *action, ObjectPosition *motion, Sprit
             begin_actor_display_action(action, motion, tile, viper_frame_set);
             return;
         }
-        if (tile->flags & 0x8000) {
+        if (tile->flags & SPRITE_OFFSCREEN) {
             action->action_timer = 0;
             action->action_phase = 2;
             return;
@@ -56,7 +56,7 @@ void update_viper_dash_motion(ActorRecord *action, ObjectPosition *motion, Sprit
             dir_step_y[direction] << 14;
         if (action->action_timer > 0) {
             action->action_timer = action->action_timer - 1;
-        } else if (tile->flags & 0x6000) {
+        } else if (tile->flags & SPRITE_ANIM_DONE) {
             action->action_timer = 0;
         }
         if (action->action_timer != 0) {

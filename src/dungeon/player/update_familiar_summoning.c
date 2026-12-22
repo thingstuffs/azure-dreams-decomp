@@ -24,6 +24,7 @@
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 #include "dungeon/actor/entity_resource_read_complete.h"
+#include "shared/actor_status_flags.h"
 
    /* ((S_80095A10_2 *)arg3)->unk_60 in update_familiar_summoning */
 
@@ -49,12 +50,11 @@ void update_familiar_summoning(ActorRecord *actor, ObjectPosition *position, Spr
     resource_info = selected_item_record_alias.item;
     switch (state) {
     case 0:
-        if (!(animation->flags & 0xE000)) {
+        if (!(animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         animation->frameTable = familiar_save_restore_frames;
-        set_sprite_animation_frame(animation, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + context->facing + 0x100)
-            >> 9) & 7) + familiar_save_restore_frames), 0, 1);
+        set_sprite_animation_frame(animation, *(VIEW_DIRECTION(context->facing) + familiar_save_restore_frames), 0, 1);
         animation->flags = (u16) (animation->flags | 0x200);
         create_familiar_deployment_effect_with_owner_state(actor, position, animation);
         create_familiar_deployment_overlay(actor, position, animation);
@@ -106,7 +106,7 @@ void update_familiar_summoning(ActorRecord *actor, ObjectPosition *position, Spr
             apply_actor_template_and_class(object, object->species, resource_info);
             object_flags = object->flags1C;
             object_flags |= 0x02000000;
-            object_flags |= 0x20000;
+            object_flags |= ACTOR_PLAYER_AWARE;
             object->flags1C = object_flags;
             replay_actor_status_slots(object);
             play_sound_if_enabled(0x704);
@@ -128,22 +128,20 @@ void update_familiar_summoning(ActorRecord *actor, ObjectPosition *position, Spr
             return;
         }
         animation->frameTable = familiar_save_frames;
-        set_sprite_animation_frame(animation, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + context->facing + 0x100)
-            >> 9) & 7) + familiar_save_frames), 0, 1);
+        set_sprite_animation_frame(animation, *(VIEW_DIRECTION(context->facing) + familiar_save_frames), 0, 1);
         previous_state = actor->action_phase;
         actor->action_phase = (u8) (previous_state + 1);
         return;
     case 5:
         animation_flags = animation->flags;
-        if (!(animation_flags & 0x6000)) {
+        if (!(animation_flags & SPRITE_ANIM_DONE)) {
             return;
         }
         animation_table = player_wait_frames;
         animation->flags = (u16) (animation_flags & 0xFDFF);
 set_animation:
         animation->frameTable = animation_table;
-        set_sprite_animation_frame(animation, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + context->facing + 0x100)
-            >> 9) & 7) + animation_table), 0, 1);
+        set_sprite_animation_frame(animation, *(VIEW_DIRECTION(context->facing) + animation_table), 0, 1);
 advance_state:
         previous_state = actor->action_phase;
 store_next_state:

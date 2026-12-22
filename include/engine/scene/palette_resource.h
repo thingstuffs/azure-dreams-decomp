@@ -18,4 +18,6 @@ typedef struct LoadedPaletteHeader {
     s16 tile_index;
 } LoadedPaletteHeader;
 
+/* The CD command consumes the descriptor address. */
+extern PackedLoc scene_texture_data_resource[];
 #endif

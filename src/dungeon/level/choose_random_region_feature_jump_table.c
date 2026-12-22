@@ -1,6 +1,6 @@
 #include "modules/dungeon_floor_switch_owners.h"
 
-/* Exact jump_table span; dispatch consumer dungeon/func_8028A4AC. */
+/* Jump table of the switch in choose_random_region_feature. */
 const void *const D_80016000[13] __attribute__((aligned(4))) = {
     ((u8 *)choose_random_region_feature + 0x50),
     ((u8 *)choose_random_region_feature + 0x5C),

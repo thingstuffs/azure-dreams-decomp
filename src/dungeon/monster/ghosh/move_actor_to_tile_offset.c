@@ -4,6 +4,7 @@
 #include "dungeon/level.h"
 #include "dungeon/player/object.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/actor_status_flags.h"
 
 /* Reposition the current object using an indexed offset from the reference coordinates. */
 void move_actor_to_tile_offset(s32 offset_index) {
@@ -28,7 +29,7 @@ void move_actor_to_tile_offset(s32 offset_index) {
     object->flags &= 0xFF7F;
     x = object->tile_x;
     y = object->tile_y;
-    if (status->flags1C & 0x2000) {
+    if (status->flags1C & ACTOR_PLAYER_SIDE) {
         old_tile_mask = 0x300;
     }
     update_map_cell_flags_with_item_limit(x, y, old_tile_mask);
@@ -40,7 +41,7 @@ void move_actor_to_tile_offset(s32 offset_index) {
     status_flags = status->flags1C;
     x = object->tile_x;
     updated_y = object->tile_y;
-    if (status_flags & 0x2000) {
+    if (status_flags & ACTOR_PLAYER_SIDE) {
         cycle_map_cell_flags(x, updated_y, 0x300);
     } else {
         cycle_map_cell_flags(x, updated_y, 0x3000);

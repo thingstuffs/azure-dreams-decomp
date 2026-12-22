@@ -18,8 +18,6 @@ extern void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 extern s32 check_movement_clearance_and_height(u32, void *, void *, s16);
 extern s32 update_actor_proximity_flag(struct SpriteFrameState *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
 extern s32 generate_random_value(void);
-extern void update_actor_status_and_mp(ActorRecord *entity);
 extern s16 sample_terrain_surface_height();
 #include "dungeon/monster/tyrant/actions.h"
-extern u16 reference_tile_position_alias;
 #endif

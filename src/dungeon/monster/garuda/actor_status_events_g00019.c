@@ -11,6 +11,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
 #include "dungeon/level.h"
+#include "dungeon/actor/state.h"
 
 /* Updates actor state, animation, and callback according to entity status flags. */
 void wait_garuda_status_and_animate(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -25,12 +26,12 @@ void wait_garuda_status_and_animate(ActorRecord *body, ObjectPosition *position,
     state = body->action_phase;
     switch (state) {
     case 0:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         (sprite->frameTable) = garuda_frame_set_2;
         select_sprite_entry(sprite,
-            garuda_frame_set_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            garuda_frame_set_2[VIEW_DIRECTION(actor->facing)],
             0);
 
         counter_value = g_dungeon_status.activity_counts.parts.pending_action_count;
@@ -43,10 +44,10 @@ void wait_garuda_status_and_animate(ActorRecord *body, ObjectPosition *position,
         if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) == 0) {
             (sprite->frameTable) = garuda_frame_set_1;
             select_sprite_entry(sprite,
-                garuda_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                garuda_frame_set_1[VIEW_DIRECTION(actor->facing)],
                 0);
             actor->flags1C |= 0x40000;
-            if (!(sprite->flags & 0x8000)) {
+            if (!(sprite->flags & SPRITE_OFFSCREEN)) {
 
                 state = g_dungeon_status.activity_counts.parts.pending_action_count;
                 state++;
@@ -77,11 +78,11 @@ void wait_garuda_status_and_animate(ActorRecord *body, ObjectPosition *position,
             return;
         }
         status_flags = actor->flags1C;
-        if (status_flags & 0x100) {
+        if (status_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(body, context, sprite, actor);
             return;
         }
-        if (status_flags & 0x80000) {
+        if (status_flags & ACTOR_LIFTED) {
 
             begin_actor_move_to_target_facing(body, context, sprite, actor);
             current_value = body->height_offset.parts.high;
@@ -125,13 +126,13 @@ void wait_garuda_status_and_animate(ActorRecord *body, ObjectPosition *position,
         }
         (sprite->frameTable) = garuda_frame_set_1;
         select_sprite_entry(sprite,
-            garuda_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            garuda_frame_set_1[VIEW_DIRECTION(actor->facing)],
             0);
 
         updated_flags = actor->flags1C;
         updated_flags |= 0x40000;
         actor->flags1C = updated_flags;
-        if (sprite->flags & 0x8000) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             actor->flags1C &= ~0x200;
             body->unk_8C.address = garuda_action_resume_address;
             return;
@@ -145,7 +146,7 @@ void wait_garuda_status_and_animate(ActorRecord *body, ObjectPosition *position,
         return;
 
     case 2:
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
 
@@ -173,7 +174,7 @@ void wait_garuda_mp_and_animate(ActorRecord *entity_arg, ObjectPosition *context
     {
         u8 *direction_table;
 
-        if (!(sprite->flags & 0xE000)) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
 
@@ -181,7 +182,7 @@ void wait_garuda_mp_and_animate(ActorRecord *entity_arg, ObjectPosition *context
         direction_table = garuda_frame_set_2;
         (sprite->frameTable) = direction_table;
         select_sprite_entry(sprite,
-            direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            direction_table[VIEW_DIRECTION(actor->facing)],
             0);
         entity->action_phase++;
         return;
@@ -192,7 +193,7 @@ void wait_garuda_mp_and_animate(ActorRecord *entity_arg, ObjectPosition *context
 
             (sprite->frameTable) = garuda_frame_set_1;
             select_sprite_entry(sprite,
-                garuda_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                garuda_frame_set_1[VIEW_DIRECTION(actor->facing)],
                 0);
             actor->flags1C |= 0x40000;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -215,12 +216,12 @@ void wait_garuda_mp_and_animate(ActorRecord *entity_arg, ObjectPosition *context
         }
 
         actor_flags = (actor->flags1C);
-        if (actor_flags & 0x100) {
+        if (actor_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(entity, context, sprite, actor);
             return;
         }
 
-        if (actor_flags & 0x80000) {
+        if (actor_flags & ACTOR_LIFTED) {
             u16 previous_total;
             u16 pending_decrease;
 
@@ -257,7 +258,7 @@ void wait_garuda_mp_and_animate(ActorRecord *entity_arg, ObjectPosition *context
 
         (sprite->frameTable) = garuda_frame_set_1;
         select_sprite_entry(sprite,
-            garuda_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            garuda_frame_set_1[VIEW_DIRECTION(actor->facing)],
             0);
         actor->flags1C |= 0x40000;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -265,7 +266,7 @@ void wait_garuda_mp_and_animate(ActorRecord *entity_arg, ObjectPosition *context
         entity->action_phase++;
         return;
     case 2:
-        if (sprite->flags & 0xE000) {
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
 
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             actor->flags1C &= ~(ACTOR_MP_EMPTY | ACTOR_ASLEEP);

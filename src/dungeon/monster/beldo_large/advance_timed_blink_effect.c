@@ -84,8 +84,8 @@ void advance_timed_blink_effect(SecondaryEncounterObjectBody *state_data_arg, Ob
         }
         break;
     case 4:
-        NODE_HEADER(state_data)->flags |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(state_data);
+    /* fallthrough */
     case 0:
     case 3:
     default:

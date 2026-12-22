@@ -309,6 +309,14 @@ class DebtScanRiseTests(unittest.TestCase):
         with self.assertRaisesRegex(P.StepFailure, r'include/b.h volatile 0 -> 1 \(total over the changed files 0 -> 1\)'):
             s.preflight(accept_rises=rises).step_debt_scan()
 
+    def test_a_file_list_longer_than_one_argument(self):
+        s = self.scratch()
+        pf = s.preflight()
+        names = ['src/%s_%04d.c' % ('n' * 240, i) for i in range(600)]
+        self.assertGreater(sum(map(len, names)), 128 * 1024)
+        pf.changed = lambda: [('M', n) for n in names]
+        self.assertIn('growth in 600 changed C files', pf.step_debt_scan())
+
     def test_a_row_with_other_counts_does_not_pass(self):
         s = self.scratch()
         s.commit({'include/a.h': '', 'include/b.h': 'extern volatile int x;\n'})

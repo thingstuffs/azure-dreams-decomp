@@ -3,12 +3,12 @@
 #include "shared/sprite_part_command.h"
 struct SpriteFrameState;
 
-/* Function contracts owned by src/dungeon/actor/object/ (decision 74; maintained by tools/headers). */
+/* Prototypes of the functions defined in src/dungeon/actor/object/. */
 #include "common.h"
 struct ActorRecord;
 s32 count_occupied_entity_slots(struct ActorRecord *entity);
 
-/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+/* Functions and data declared for other files. */
 struct ActorRecord;
 s32 has_anchor_linked_object_flag(struct ActorRecord *object);
 s32 find_actor_ring_slot_by_value(struct ActorRecord *target_actor);
@@ -49,4 +49,8 @@ void func_800C899C(struct TownObjectRecord *, struct ObjectPosition *, struct Sp
 
 void apply_entity_action_flags(ActorRecord *object, s32 action);
 
+struct TownPlayerRecord;
+void init_radial_effects_action(struct TownPlayerRecord *record, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void initialize_busy_checked_countdown_action(struct TownPlayerRecord *state, ObjectPosition *argument, struct SpriteFrameState *sprite);
+void initialize_interaction_fallback_action(struct TownPlayerRecord *state, ObjectPosition *unused, struct SpriteFrameState *context);
 #endif

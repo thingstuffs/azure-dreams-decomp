@@ -13,7 +13,7 @@
 #include "shared/dungeon_height_query.h"
 
 /* Fade the primitive color by one step and flag completion when the counter reaches zero. */
-void update_stepped_rgb_flash(TargetedFlashEffectBody *fade_state, ObjectPosition *unused, SpriteFrameState *sprite)
+void update_stepped_rgb_flash(FlashLineBody *fade_state, ObjectPosition *unused, SpriteFrameState *sprite)
 {
     u16 steps_left;
     u8 red;
@@ -28,7 +28,7 @@ void update_stepped_rgb_flash(TargetedFlashEffectBody *fade_state, ObjectPositio
     steps_left = fade_state->remaining - 1;
     fade_state->remaining = steps_left;
     if ((steps_left << 0x10) <= 0) {
-        NODE_HEADER(fade_state)->flags = (u16)(NODE_HEADER(fade_state)->flags | 0x8000);
+        NODE_HEADER(fade_state)->flags = (u16)(NODE_HEADER(fade_state)->flags | NODE_REMOVE);
         object_flag_block.flags = (s32)(object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }
@@ -45,25 +45,24 @@ void update_normalized_gray_fade(ActorActionEffectBody *countdownState, ObjectPo
     output->color.c.b = scaledRemaining;
     output->color.c.g = scaledRemaining;
     if (countdownState->remaining_count <= 0) {
-        NODE_HEADER(countdownState)->flags |= 0x8000;
+        NODE_HEADER(countdownState)->flags |= NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
 }
 
 /* Advance the RGB fade toward black and set completion flags when it ends. */
-void update_saved_rgb_fade(ColorBurstFadeBody *fade, ObjectPosition *unused, SpriteFrameState *output)
+void update_saved_rgb_fade(FlashLineBody *fade, ObjectPosition *unused, SpriteFrameState *output)
 {
     s16 remaining;
 
     remaining = fade->remaining - 1;
     fade->remaining = remaining;
-    output->color.c.r = (fade->red * remaining) / fade->divisor;
-    output->color.c.g = (fade->green * (s16)fade->remaining) / fade->divisor;
-    output->color.c.b = (fade->blue * (s16)fade->remaining) / fade->divisor;
+    output->color.c.r = (fade->red * remaining) / fade->total_ticks;
+    output->color.c.g = (fade->green * fade->remaining) / fade->total_ticks;
+    output->color.c.b = (fade->blue * fade->remaining) / fade->total_ticks;
 
-    if ((s16)fade->remaining <= 0) {
-        NODE_HEADER(fade)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (fade->remaining <= 0) {
+        NODE_MARK_REMOVE(fade);
     }
 }
 
@@ -88,13 +87,12 @@ void update_growing_rotating_flash(GrowingRotatingFlashBody *effect, ObjectPosit
     }
 
     if ((s16)effect->lifetime <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 }
 
 /* Updates effect motion, handles collisions, grows the sprite, and flags expiration. */
-void update_growing_bouncing_effect(T_80170F94_S_80170F94_1 *effect, ObjectPosition *position, SpriteFrameState *sprite)
+void update_growing_bouncing_effect(GrowingBouncingEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s32 height;
     u16 frame_count;
@@ -102,45 +100,45 @@ void update_growing_bouncing_effect(T_80170F94_S_80170F94_1 *effect, ObjectPosit
     u16 scale_y;
     u16 ticks_left;
 
-    position->x.v += effect->unk_40;
-    effect->unk_40 += effect->unk_4C;
+    position->x.v += effect->velocity_x;
+    effect->velocity_x += effect->acceleration_x;
     if (check_left_tile_and_center_height((u16)position->x.w.i,
                       (u16)position->y.w.i,
                       position->z.w.i) << 16) {
-        position->x.v -= effect->unk_40;
-        effect->unk_40 = 0;
-        effect->unk_4C = 0;
+        position->x.v -= effect->velocity_x;
+        effect->velocity_x = 0;
+        effect->acceleration_x = 0;
     }
 
-    position->y.v += effect->unk_44;
-    effect->unk_44 += effect->unk_50;
+    position->y.v += effect->velocity_y;
+    effect->velocity_y += effect->acceleration_y;
     if (check_left_tile_and_center_height((u16)position->x.w.i,
                       (u16)position->y.w.i,
                       position->z.w.i) << 16) {
-        position->y.v -= effect->unk_44;
-        effect->unk_44 = 0;
-        effect->unk_50 = 0;
+        position->y.v -= effect->velocity_y;
+        effect->velocity_y = 0;
+        effect->acceleration_y = 0;
     }
 
-    position->z.v += effect->unk_48;
-    effect->unk_48 += effect->unk_54;
+    position->z.v += effect->velocity_z;
+    effect->velocity_z += effect->acceleration_z;
     height = position->z.w.i;
     if (sample_terrain_surface_height(position->x.w.i,
                       position->y.w.i,
                       (s16)((u16)position->z.w.i - 4)) - 0x10 < height) {
-        effect->unk_48 = 0;
+        effect->velocity_z = 0;
         position->z.w.i = sample_terrain_surface_height(
             position->x.w.i, position->y.w.i,
             (s16)((u16)position->z.w.i - 4)) - 0x11;
         position->z.w.frac = 0;
-        if (effect->unk_0E == 0) {
-            effect->unk_0E = 1;
-            effect->unk_18 = 0;
+        if (effect->landed == 0) {
+            effect->landed = 1;
+            effect->ticks_left = 0;
         }
     }
 
-    frame_count = effect->unk_1A + 1;
-    effect->unk_1A = frame_count;
+    frame_count = effect->updates + 1;
+    effect->updates = frame_count;
     if ((frame_count & 3) == 0) {
         advance_sprite_animation_and_textures(sprite);
     }
@@ -157,16 +155,14 @@ void update_growing_bouncing_effect(T_80170F94_S_80170F94_1 *effect, ObjectPosit
         sprite->scale_y = 0x1000;
     }
 
-    ticks_left = effect->unk_18 - 1;
-    effect->unk_18 = ticks_left;
+    ticks_left = effect->ticks_left - 1;
+    effect->ticks_left = ticks_left;
     if ((s16)ticks_left <= 0) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(effect);
     }
 
-    if (sprite->flags & 0x8000) {
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (sprite->flags & SPRITE_OFFSCREEN) {
+        NODE_MARK_REMOVE(effect);
     }
 }
 
@@ -180,7 +176,7 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
     void *init_effect;
     void *init_data;
     ObjectPosition *coords;
-    TargetedFlashEffectBody *effect_state;
+    FlashLineBody *effect_state;
     SpriteFrameState *source;
     SpriteFrameState *part;
     ObjectPosition *target_coords;
@@ -217,12 +213,12 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
     init_data = update_rotating_actor_aura;
     effect_state = NODE_BODY(effect);
     effect_state->remaining = 2;
-    effect_state->unk_1A = 2;
+    effect_state->total_ticks = 2;
     effect->update_callback = update_stepped_rgb_flash;
     register_node(init_effect, init_data);
 
     part = effect->sprite;
-    part->flags &= 0xFFF3;
+    part->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
 
     coords = effect->position;
     coords->x.w.i = position->x.w.i;
@@ -252,59 +248,59 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
     effect_state->blue = part->color.c.b;
 
     if (target->target == NULL) {
-        effect_state->unk_60 = 0;
-        effect_state->unk_5C = 0;
-        effect_state->unk_58 = 0;
+        effect_state->vector_z.w.frac = 0;
+        effect_state->vector_y.w.frac = 0;
+        effect_state->vector_x.w.frac = 0;
         grid_axis = ((u8)target->target_tile_y);
     } else {
         target_flags = target->flags14;
         untracked_mask = 0x04000000;
         if ((target_flags & untracked_mask) == 0) {
             direction_table = troll_facing_effect_xy_offsets;
-            effect_state->unk_60 = 0;
-            effect_state->unk_5C = 0;
-            effect_state->unk_58 = 0;
+            effect_state->vector_z.w.frac = 0;
+            effect_state->vector_y.w.frac = 0;
+            effect_state->vector_x.w.frac = 0;
 
             grid_axis = ((u16)target->facing);
             tracked_target = target->target;
             effect_x = coords->x.w.i;
             grid_axis = (u32)grid_axis >> 7;
             grid_axis &= 0x1C;
-            grid_axis += (u32)direction_table; /* BYTES: the integer sum keeps the addu operand order; table index spellings change the unit (bytes-20261221-m39) */
-            x_entry = (s16 *)grid_axis; /* BYTES: the integer sum keeps the addu operand order; table index spellings change the unit (bytes-20261221-m40) */
+            grid_axis += (u32)direction_table; /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
+            x_entry = (s16 *)grid_axis; /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
             target_coords = NODE_HEADER(tracked_target)->position;
             x_offset = *x_entry;
             target_x = target_coords->x.w.i;
             x_offset <<= 4;
             delta_x = target_x - effect_x;
             delta_x -= x_offset;
-            effect_state->unk_5A = delta_x / 2;
+            effect_state->vector_x.w.i = delta_x / 2;
 
             y_table_addr = ((u16)target->facing);
             centered_coord = target_coords->y.w.i;
             effect_z = coords->y.w.i;
             y_table_addr = (y_table_addr >> 7) & 0x1C;
-            y_table_addr += (u32)direction_table; /* BYTES: the integer sum keeps the addu operand order; table index spellings change the unit (bytes-20261221-m41) */
-            y_entry = (s16 *)y_table_addr; /* BYTES: the integer sum keeps the addu operand order; table index spellings change the unit (bytes-20261221-m42) */
+            y_table_addr += (u32)direction_table; /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
+            y_entry = (s16 *)y_table_addr; /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
             y_offset = y_entry[1];
             centered_coord = centered_coord - effect_z;
             y_offset <<= 4;
             centered_coord -= y_offset;
             centered_coord += (u32)centered_coord >> 31;
             centered_coord >>= 1;
-            effect_state->unk_5E = centered_coord;
+            effect_state->vector_y.w.i = centered_coord;
 
             effect_z = coords->z.w.i;
             z_delta = target_coords->z.w.i - effect_z;
             delta_z = z_delta;
             delta_z -= entity_height_offsets[target->target->species] >> 1;
-            effect_state->unk_62 = delta_z / 2;
+            effect_state->vector_z.w.i = delta_z / 2;
             return;
         }
 
-        effect_state->unk_60 = 0;
-        effect_state->unk_5C = 0;
-        effect_state->unk_58 = 0;
+        effect_state->vector_z.w.frac = 0;
+        effect_state->vector_y.w.frac = 0;
+        effect_state->vector_x.w.frac = 0;
 
         grid_axis = ((u8)target->target_tile_y);
     }
@@ -326,13 +322,13 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
     centered_coord -= 0x20;
 
     fallback_x = scaled_x - centered_coord;
-    effect_state->unk_5A = fallback_x / 2;
+    effect_state->vector_x.w.i = fallback_x / 2;
     centered_coord = coords->y.w.i;
     scaled_y = (grid_y << 16) >> 10;
-    effect_state->unk_62 = 0;
+    effect_state->vector_z.w.i = 0;
     centered_coord -= 0x20;
     fallback_y = scaled_y - centered_coord;
-    effect_state->unk_5E = fallback_y / 2;
+    effect_state->vector_y.w.i = fallback_y / 2;
 }
 
 /* Aims the effect using the linked target or its stored tile coordinates. */
@@ -365,7 +361,7 @@ void create_actor_action_effect(ActorRecord *source_object, ObjectPosition *sour
     effect_sprite->color.c.b = 0x80;
     effect_sprite->color.c.g = 0x80;
     effect_sprite->color.c.r = 0x80;
-    effect_sprite->flags = effect_sprite->flags & 0xfff3;
+    effect_sprite->flags = effect_sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
     register_node(effect, project_sprite_chain);
     effect_sprite->frameTable = &troll_ranged_effect_direction_frames;
     select_sprite_entry(effect_sprite,
@@ -411,7 +407,7 @@ void spawn_random_color_burst_particle(ActorRecord *source, ObjectPosition *posi
     s32 obj_or_angle;
     SpriteFrameState *effect_sprite;
     s32 data_or_speed;
-    ColorBurstFadeBody *effect_state;
+    FlashLineBody *effect_state;
     void *init_obj;
     ObjectPosition *effect_pos;
     u8 random_byte_1;
@@ -423,12 +419,12 @@ void spawn_random_color_burst_particle(ActorRecord *source, ObjectPosition *posi
         init_obj = node;
         effect_state = NODE_BODY(node);
         effect_state->remaining = 6;
-        effect_state->divisor = 6;
+        effect_state->total_ticks = 6;
         node->update_callback = &update_saved_rgb_fade;
-        register_node(init_obj, update_rotating_actor_aura);
+        register_node(init_obj, (s32 (*)())update_rotating_actor_aura);
         effect_sprite = node->sprite;
         effect_sprite->tpage_abr = 0x60;
-        effect_sprite->flags = (u16) (effect_sprite->flags | 0xC);
+        effect_sprite->flags = (u16) (effect_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         effect_pos = node->position;
         effect_pos->x.w.i = ((u16)(source_pos->x.w.i));
         effect_pos->y.w.i = ((u16)(source_pos->y.w.i));
@@ -444,19 +440,19 @@ void spawn_random_color_burst_particle(ActorRecord *source, ObjectPosition *posi
         random_byte_1 = effect_sprite->color.c.g;
         effect_state->green = random_byte_1;
         random_byte_2 = effect_sprite->color.c.b;
-        effect_state->unk_60 = 0;
-        effect_state->unk_5C = 0;
-        effect_state->unk_58 = 0;
+        effect_state->vector_z.w.frac = 0;
+        effect_state->vector_y.w.frac = 0;
+        effect_state->vector_x.w.frac = 0;
         effect_state->blue = random_byte_2;
         obj_or_angle = rand() & 0xFFF;
         data_or_speed =
             (source->tail.scratch.troll.flash_radius * rcos(obj_or_angle)) >> 0xC;
-        effect_state->unk_62 =
+        effect_state->vector_z.w.i =
             (source->tail.scratch.troll.flash_radius * rsin(obj_or_angle)) >> 0xC;
         obj_or_angle = rand() & 0xFFF;
-        effect_state->unk_5A =
+        effect_state->vector_x.w.i =
             (data_or_speed * rcos(obj_or_angle)) >> 0xC;
-        effect_state->unk_5E =
+        effect_state->vector_y.w.i =
             (data_or_speed * rsin(obj_or_angle)) >> 0xC;
     }
 }
@@ -477,7 +473,7 @@ void spawn_growing_rotating_flash(ActorRecord *unused, ObjectPosition *position,
         register_node(object, project_sprite_chain);
         child = object->sprite;
         child->tpage_abr = 0x60;
-        child->flags |= 0xC;
+        child->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         object_pos = object->position;
         object_pos->x.v = position->x.v;
         object_pos->y.v = position->y.v;
@@ -548,8 +544,7 @@ void update_tracked_attachment_sprite(TrackedAttachmentSpriteBody *object, Objec
         }
     }
 
-    NODE_HEADER(object)->flags |= NODE_REMOVE;
-    object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    NODE_MARK_REMOVE(object);
 }
 
 /* Creates a render object at the supplied position with an optional owner offset. */
@@ -572,7 +567,7 @@ void create_tracked_attachment_sprite(ActorRecord *body, ObjectPosition *base_po
         render = object->sprite;
         render->tpage_abr = 0x20;
         render->depth_bias = 8;
-        render->flags |= 0xC;
+        render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
         position = object->position;
         position->x.v = base_position->x.v;
@@ -655,7 +650,7 @@ void *create_actor_entity(s16 spawn_flags, s32 sprite_x, s32 sprite_y, s32 initi
         mode = spawn_flags & 3;
 
         if (mode == 1) {
-            /* BYTES: The cast keeps this store relative to the actor body. (bytes-20261221-m13) */
+            /* BYTES: The cast keeps this store relative to the actor body. */
             *(u32 *)&result->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
             branch_flags = result->flags1C;
             global_kind = (u8)entity_spawn_variant_code;
@@ -743,10 +738,10 @@ void *create_actor_entity(s16 spawn_flags, s32 sprite_x, s32 sprite_y, s32 initi
         }
         if (current_frames != frame_table) {
             (sprite->frameTable) = frame_table;
-            direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + result->facing + 0x100) >> 9) & 7;
+            direction_index = VIEW_DIRECTION(result->facing);
             select_sprite_entry(sprite,
                 *(u8 *)((u32)direction_index + (unsigned long)frame_table),
-                0); /* BYTES: the integer sum keeps the addu operand order; table index spellings swap it (bytes-20261221-m21) */
+                0); /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
         }
     }
     return result;

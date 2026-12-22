@@ -48,8 +48,8 @@ void animate_catalog_final_category_cursor(CatalogDisplay *obj)
     }
 
     case CATALOG_CURSOR_POSITION:
-        obj->parts->cursor->position->x = catalog_cursor_rows[obj->column_index];
-        obj->parts->cursor->position->y = catalog_cursor_columns[0];
+        obj->parts->cursor->position->x = catalog_cursor_column_x[obj->column_index];
+        obj->parts->cursor->position->y = catalog_cursor_row_y[0];
         break;
 
     default:

@@ -212,7 +212,7 @@ extern u8 volcano_frame_set_9[];
 extern u8 volcano_spell_direction_frames[];
 extern ActorActionHandler volcano_callbacks[];
 extern u8 volcano_rock_spawn_suffix_text[];
-extern u8 D_801745F8[];
+extern u8 volcano_action_suffix_text[];
 #include "engine/cd.h"
 extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 extern void func_80042640(void *, s32);
@@ -229,30 +229,24 @@ extern s32 check_movement_clearance_and_height(s16,void *,void *,s32);
 extern ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 extern s16 get_tile_chebyshev_distance(void *, void *);
-/* Signed differences arrive sign-extended in the 32-bit v0 ABI slot.
- * The two signed comparisons explicitly narrow that slot; the other caller
- * performs modulo-16-bit arithmetic. One whole-bank declaration is used. */
+/* The signed height difference comes back in a 32-bit value. The two signed comparisons narrow it explicitly,
+ * and the other caller does 16-bit wrapping arithmetic. One declaration serves the whole bank. */
 extern s32 get_actor_height_difference(void *,void *);
 extern s32 update_actor_proximity_flag(struct SpriteFrameState *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
 extern s16 try_claim_dungeon_action_slot();
 struct S_80047738;
 
-extern u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
+extern s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 extern s32 generate_random_value(void);
-extern void update_actor_status_and_mp(ActorRecord *entity);
 struct ObjectNodeHeader;
 extern void initialize_actor_sprite_and_animation(struct ObjectNodeHeader *node, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 init_flags);
 #include "dungeon/actor/lifecycle.h"
 extern void begin_pushed_actor_move(ActorRecord *state_in, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor_in);
 extern s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
-extern void begin_actor_move_to_target_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-extern s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition *motion, void *target_tile, ActorRecord *actor);
-extern s32 update_linked_actor_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-extern s32 update_actor_hop_and_shrink(struct ActorRecord *,struct ObjectPosition *,struct SpriteFrameState *,struct ActorRecord *);
+#include "dungeon/actor/motion.h"
 
 extern s32 interpolate_actor_to_terrain_tile(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
-extern s32 update_actor_transform_from_parent(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, ActorRecord *);
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
 extern s16 sample_terrain_surface_height(s32,s32,s16);
@@ -288,7 +282,7 @@ void finish_volcano_fade_in(ActorRecord *state, ObjectPosition *motion, SpriteFr
 void finish_volcano_floor_trap(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_volcano_flag_propagation(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_actor_state_when_allowed(ActorRecord *state_ctx, ObjectPosition *entity_id, SpriteFrameState *action, ActorRecord *entity);
-s32 select_actor_relation_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
+s16 select_actor_relation_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
 void update_gray_sprite_burst_effect(void *state_data, ObjectPosition *motion, SpriteFrameState *object);
 void create_four_gray_sprite_effects(ActorRecord *owner_arg, ObjectPosition *motion_arg, SpriteFrameState *origin_arg);
 void update_growing_gray_sprite_effect(GrowingGraySpriteBody *state, ObjectPosition *unused_position, SpriteFrameState *record);

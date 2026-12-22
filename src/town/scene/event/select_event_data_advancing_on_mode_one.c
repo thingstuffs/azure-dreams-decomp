@@ -10,7 +10,7 @@ extern u8 scene_event_data[];
 void *select_event_data_advancing_on_mode_one(struct TownObjectSet *entry, s32 entry_index, s32 mode) {
     if (mode == 1) {
         advance_event_dispatch_state();
-        return D_80022E7E;
+        return home_mode_one_event_response;
     } else if (mode == 4) {
         return scene_event_data;
     } else {

@@ -1,7 +1,6 @@
 #ifndef TOWN_SCENE_BUILD_SELECTED_ENTRY_OUTPUT_G01237_H
 #define TOWN_SCENE_BUILD_SELECTED_ENTRY_OUTPUT_G01237_H
 /* Build selected entry output. Shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - PR:town/ll34_3e5000_80016000:80017ADC, PR:town/ll34_3e5000_80016000:80017AE8, PR:town/ll34_3e5000_80016000:80017AF4, PR:town/ll34_3e5000_80016000:80017B00, PR:town/ll34_3e5000_80016000:80017B0C, PR:town/ll34_3e5000_80016000:80017B18. */
 
 #include "common.h"
 #include "town/scene/entry_output.h"
@@ -26,7 +25,7 @@ extern TownSpawnEntry home_four_record_output[5];
 extern TownSpawnEntry town_callback_output[3];
 extern TownSpawnEntry home_three_record_output[4];
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 #include "town/scene.h"
 TownSpawnEntry *build_four_record_value_block(void);
 TownSpawnEntry *build_two_record_value_block(void);

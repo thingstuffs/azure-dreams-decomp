@@ -5,7 +5,7 @@
 #include "dungeon/globals.h"
 
 
-extern s32 D_8010CEE0;
+void D_8010CEE0(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* Spawn effects on alternating early ticks and expire the source when its lifetime ends. */
 void spawn_alternating_tick_effects(TimedParticleEmitter *effect, ObjectPosition *origin, s32 init_param_2) {
@@ -24,7 +24,7 @@ void spawn_alternating_tick_effects(TimedParticleEmitter *effect, ObjectPosition
             func_7010D230(spawned_effect, effect, origin, init_param_2);
             spawned_effect->body.remaining_ticks = 0x1E;
             spawned_effect->body.initial_ticks = 0x1E;
-            spawned_effect->header.update_callback = &D_8010CEE0;
+            spawned_effect->header.update_callback = D_8010CEE0;
 
             position = spawned_effect->header.position;
             emitter_data = effect->source;

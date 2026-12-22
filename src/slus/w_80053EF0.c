@@ -5,11 +5,7 @@
 
 /*
  * Returns the blocking status for the selected mode from flags and pending state.
- *
- * Canonical status-block struct shared across the sound_playback_state family (see
- * src/w_800559B4.c, src/w_8005440C.c, src/w_800544A4.c): flags1@0x0, flags2@0x4. Padded past 8
- * bytes (matches the canonical SoundPlaybackState's real >0x30 size) so codegen uses %hi/%lo
- * addressing rather than $gp-relative.
+ * The status block is declared larger than 8 bytes on purpose; without that the access does not match.
  */
 s32 read_sound_mode_blocking_status(s32 mode) {
     s32 flags;

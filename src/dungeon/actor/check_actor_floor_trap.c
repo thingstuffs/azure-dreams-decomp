@@ -11,10 +11,11 @@
 
 extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/actor/state.h"
+#include "shared/object_node_flags.h"
 
 
 /* Trigger the flagged floor object at the actor's tile when the actor is near the reference tile and has MP; returns zero when it does. */
-s32 check_actor_floor_trap(SpriteFrameState *actor, ActorRecord *target)
+s16 check_actor_floor_trap(SpriteFrameState *actor, ActorRecord *target)
 {
     SpriteFrameState *player;
     DungeonGlobalStatus *dungeon_state;
@@ -24,7 +25,7 @@ s32 check_actor_floor_trap(SpriteFrameState *actor, ActorRecord *target)
     s32 cost;
     s8 adjustment;
 
-    if (NODE_HEADER(target)->flags & 0x8000) {
+    if (NODE_HEADER(target)->flags & NODE_REMOVE) {
         return 1;
     }
     player = &reference_tile_object;

@@ -40,19 +40,16 @@ typedef struct S_800A4A9C_0 {
 #include "sdk/abs.h"
 #include "dungeon/item/position.h"
 extern s32 generate_random_value(void);
-extern u32 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
-/* data in find_eligible_nearby_entry */
+extern s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 extern void *familiar_record_slots[];
 /* This data symbol has no shared-catalog address. */
-extern void clear_slots_of_type(void *, s8);
 
 /* Unified external declarations, checked against their definitions and callers. */
-extern s32 get_entity_effect_value(void *entity, s32 effect_id);
 extern s32 get_tile_chebyshev_distance(void *source, void *target);
 extern void end_status_effect_message(struct ActorRecord *actor, s16 effect_id);
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 s32 get_element_advantage(s32 left_mask, s32 right_mask);
 s32 get_spell_range(s16 entry_index);
 

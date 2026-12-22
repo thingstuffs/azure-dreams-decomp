@@ -2,7 +2,6 @@
 #define TOWN_PLAYER_CALL_THE_HANDLER_SELECTS_NONZERO_ENTRY_G01123_H
 struct TownPlayerRecord;
 /* call the handler selects nonzero entry g01123. Shared declarations. */
-/* Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_80097264, CL:town/func_80097300. */
 
 #include "common.h"
 #include "shared/town_object.h"
@@ -10,6 +9,6 @@ struct TownPlayerRecord;
 
 #include "slus/animation_tick_data.h"
 
-/* Functions defined in this translation unit. */
+/* Functions defined in this file. */
 
 #endif

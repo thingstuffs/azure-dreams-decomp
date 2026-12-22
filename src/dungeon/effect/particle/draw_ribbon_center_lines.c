@@ -17,12 +17,11 @@ void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *posit
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     GpuContext *render_state = g_game_work.draw_buffer;
     u32 draw_flags;
-    GpuContext **render_state_ref;
+    GameWork *work;
     ShadedLinePacket *packet;
     DR_MODE *mode;
     s8 *texture_entry;
     u32 color;
-    s32 zero;
     s32 ot_index;
     s32 mid_a_x;
     s32 mid_b_x;
@@ -34,20 +33,17 @@ void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *posit
     SVECTOR *point_b;
     SVECTOR *point_a_copy;
     SVECTOR *point_b_copy;
-    u32 address_mask;
-    u32 length_mask;
     u16 render_flags;
     s32 saved_depth_bias;
     MATRIX matrix;
 
     scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
-    address_mask = 0x00FFFFFF;
     scratch->local_matrix.t[0] = position->x.w.i;
     scratch->local_matrix.t[1] = position->y.w.i;
     saved_depth_bias = depth_bias;
     scratch->local_matrix.t[2] = position->z.w.i;
-    render_data->flags |= 0x8000;
-    render_state_ref = &g_game_work.draw_buffer;
+    render_data->flags |= SPRITE_OFFSCREEN;
+    work = &g_game_work;
     PushMatrix();
 
     scratch->scale.vz = 0x2000;
@@ -64,12 +60,11 @@ void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *posit
     SetRotMatrix(&scratch->composed_matrix);
 
     texture_entry = render_data->source;
-    length_mask = 0xFF000000;
     scratch->render_flags = render_data->flags;
 
     for (;;) {
-        packet = (*render_state_ref)->packetCursor;
-        (*render_state_ref)->packetCursor = packet + 1;
+        packet = work->draw_buffer->packetCursor;
+        work->draw_buffer->packetCursor = packet + 1;
 
         point_a = &scratch->vertices[0];
         mid_a_x = (geometry->start[0][0] + geometry->start[1][0]) / 2;
@@ -110,31 +105,19 @@ void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *posit
             render_data->color.c.code = draw_flags;
         }
 
-        zero = 0;
         color = geometry->colors[0].unsigned_word;
         packet->tag.bytes.len = 3;
         /* BYTES: Copy the color word before setting the line command. */
         *(u32 *)&packet->r0 = color;
         packet->code = 0x42;
 
-        packet->tag.word = (packet->tag.word & length_mask) |
-            (scratch->ordering_table[scratch->ot_index] & address_mask);
-        /* BYTES: The scaled bucket address keeps the link writes in order. */
-        *(u32 *)((unsigned long)scratch->ordering_table
-                 + scratch->ot_index * sizeof(*scratch->ordering_table)) =
-            (*(u32 *)((unsigned long)scratch->ordering_table
-                + scratch->ot_index * sizeof(*scratch->ordering_table)) & length_mask) |
-            ((unsigned long)packet & address_mask);
+        addPrim(&scratch->ordering_table[scratch->ot_index], packet);
 
-        mode = (*render_state_ref)->packetCursor;
-        (*render_state_ref)->packetCursor = mode + 1;
-        SetDrawMode(mode, zero, zero, GetTPage(zero, 1, zero, zero) & 0xFFFF, 0);
+        mode = work->draw_buffer->packetCursor;
+        work->draw_buffer->packetCursor = mode + 1;
+        SetDrawMode(mode, 0, 0, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
 
-        mode->tag = (mode->tag & length_mask) |
-            (scratch->ordering_table[scratch->ot_index] & address_mask);
-        scratch->ordering_table[scratch->ot_index] =
-            (scratch->ordering_table[scratch->ot_index] & length_mask) |
-            ((unsigned long)mode & address_mask);
+        addPrim(&scratch->ordering_table[scratch->ot_index], mode);
 
         if (*texture_entry < 0) {
             break;

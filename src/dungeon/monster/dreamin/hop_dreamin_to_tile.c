@@ -13,6 +13,8 @@
 #include "engine/graphics.h"
 #include "dungeon/item.h"
 #include "dungeon/monster/dreamin.h"
+#include "shared/actor_action_flags.h"
+#include "shared/actor_status_flags.h"
 
 
 /* Updates airborne movement, landing animation, and actor recovery when the timer expires. */
@@ -35,19 +37,20 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     phase = body->action_phase;
     switch (phase) {
     case 0:
-        if (!(sprite->flags & 0x6000)) {
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
         sprite->frameTable = dreamin_hop_direction_frames;
         select_sprite_entry(
             sprite,
-            dreamin_hop_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            dreamin_hop_direction_frames[VIEW_DIRECTION(actor->facing)],
             0);
         body->action_state_flags |= 8;
-        actor->flags1C &= 0xF7FFFFFF;
+        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         motion->velocity_z.v = 0xFFF00000;
         body->unk_A0.value = 0;
         body->action_phase++;
+    /* fallthrough */
     case 1:
         move_ticks = body->unk_A4.halves.low;
         body->height_offset.value =
@@ -75,11 +78,12 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if (next_tick < 0) {
             body->height_offset.value = 0;
             body->action_state_flags &= 0xFFF7;
-            actor->flags1C |= 0x08000000;
+            actor->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
         }
+    /* fallthrough */
     case 2:
-        if (actor->flags1C & 0x08000000) {
+        if (actor->flags1C & ACTOR_GROUNDED) {
             body->action_state_flags &= 0xFFF7;
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
@@ -88,7 +92,7 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             sprite->frameTable = dreamin_landing_direction_frames;
             select_sprite_entry(
                 sprite,
-                dreamin_landing_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                dreamin_landing_direction_frames[VIEW_DIRECTION(actor->facing)],
                 0);
             body->action_phase++;
         }
@@ -110,19 +114,19 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
 
         actor_flags = actor->flags1C;
-        if (actor_flags & 0x2000) {
-            if (actor->action_flags & 0x8000) {
-                actor->action_flags &= 0x7FFF;
+        if (actor_flags & ACTOR_PLAYER_SIDE) {
+            if (actor->action_flags & ACTOR_ACTION_PENDING) {
+                actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             }
-        } else if (!(actor_flags & 0x410)) {
-            if (actor_flags & 0x20000) {
+        } else if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+            if (actor_flags & ACTOR_PLAYER_AWARE) {
                 actor->facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_aux);
             }
         }
 
-        if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
+        if (check_actor_floor_trap(sprite, actor) > 0) {
             body->unk_8C.handler = dreamin_action_continuation_address;
             on_actor_status_updated(actor);
         }
